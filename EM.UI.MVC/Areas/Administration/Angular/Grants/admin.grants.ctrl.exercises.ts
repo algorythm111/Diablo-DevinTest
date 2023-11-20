@@ -1,143 +1,197 @@
-﻿(function () {
+﻿(() => {
+    class AdminGrantsExercisesController {
+        public readonly safeForReadOnly = this.$localStorage.userProfileLocal.securityLevel >= 2;
+        public readonly gridOptions = {} as uiGrid.IGridOptions;
 
-    'use strict';
+        public isInitialized = false;
+        public selectedExercises = [];
 
-    angular.module('admin.grants').controller('adminGrantsExercisesController', controllerFn);
+        static readonly $inject = [
+            "grantService",
+            "$scope",
+            "$window",
+            "$q",
+            "uiAlertsService",
+            "$confirm",
+            "$localStorage",
+            "uiMessageProvider"
+        ];
 
-    controllerFn.$inject = ["grantService", "$scope", "$window", "$q", "uiAlertsService", "$confirm", "$localStorage", "uiMessageProvider"];
+        constructor(
+            private readonly grantService: GrantService,
+            private readonly $scope,
+            private readonly $window,
+            private readonly $q,
+            private readonly uiAlertsService: uic.UiAlertsService,
+            private readonly $confirm,
+            private readonly $localStorage,
+            private readonly uiMessageProvider,
+        ) {
+            this.setupDateForExercises();
 
-    function controllerFn(grantService: GrantService, $scope, $window, $q, uiAlertsService, $confirm, $localStorage, uiMessageProvider) {
+            $scope.$on("grantDataReady", () => {
+                this.setupDateForExercises();
+            });
+            this.isInitialized = true;
+        }
 
-        var vm = this;
-        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
-        vm.grantService = grantService;
-        vm.isInitialized = false;
-        vm.selectedExercises = [];
-        vm.gridOptions = {};
-        vm.gridOptions.columnDefs = [
+        private getColumnDefs = () => [
             {
-                field: "sequenceNumber", displayName: "Sequence Number", enableColumnMenu: false, enableCellEdit: false, width: 150
+                field: "sequenceNumber",
+                displayName: "Sequence Number",
+                enableColumnMenu: false,
+                enableCellEdit: false,
+                width: 150,
             },
             {
-                field: "exerciseDate", displayName: "Exercise Date", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, cellClass: 'grid-align-center', type: "date", width: 150
+                field: "exerciseDate",
+                displayName: "Exercise Date",
+                enableColumnMenu: false,
+                cellFilter: "companyDate",
+                filterCellFiltered: true,
+                enableCellEdit: false,
+                cellClass: 'grid-align-center',
+                type: "date",
+                width: 150,
             },
             {
-                field: "sharesExercised", displayName: "Shares Exercised", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', width: 150, cellFilter: vm.grantService.formatShareNumber()
+                field: "sharesExercised",
+                displayName: "Shares Exercised",
+                enableColumnMenu: false,
+                enableCellEdit: false,
+                type: "number",
+                cellClass: 'grid-align-number-right',
+                width: 150,
+                cellFilter: 'companyShare',
             },
             {
-                field: "grantPrice", displayName: "Grant Price", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: grantService.priceCellFilter, width: 150
+                field: "grantPrice",
+                displayName: "Grant Price",
+                enableColumnMenu: false,
+                enableCellEdit: false,
+                type: "number",
+                cellClass: 'grid-align-number-right',
+                cellFilter: this.grantService.priceCellFilter,
+                width: 150,
             },
             {
-                field: "taxableGain", displayName: "Taxable Gain", enableColumnMenu: false, enableCellEdit: false, type: "number", cellClass: 'grid-align-number-right', cellFilter: grantService.priceCellFilter, width: 150
+                field: "taxableGain",
+                displayName: "Taxable Gain",
+                enableColumnMenu: false,
+                enableCellEdit: false,
+                type: "number",
+                cellClass: 'grid-align-number-right',
+                cellFilter: this.grantService.priceCellFilter,
+                width: 150,
             },
             {
-                field: "paymentMethod", displayName: "Grant Price Payment Method", enableColumnMenu: false, enableCellEdit: false, type: "text", width: 220
+                field: "paymentMethod",
+                displayName: "Grant Price Payment Method",
+                enableColumnMenu: false,
+                enableCellEdit: false,
+                type: "text",
+                width: 220,
             },
             {
-                field: "taxPayment", displayName: "Tax Payment Method", enableColumnMenu: false, enableCellEdit: false, type: "text", width: 200
+                field: "taxPayment",
+                displayName: "Tax Payment Method",
+                enableColumnMenu: false,
+                enableCellEdit: false,
+                type: "text",
+                width: 200,
             },
             {
-                field: "shareElection", displayName: "Share Election", enableColumnMenu: false, enableCellEdit: false, type: "text", width: 150
+                field: "shareElection",
+                displayName: "Share Election",
+                enableColumnMenu: false,
+                enableCellEdit: false,
+                type: "text",
+                width: 150,
             },
             {
-                field: "exerciseStatus", displayName: "Status", enableColumnMenu: false, enableCellEdit: false, type: "text", width: 150
+                field: "exerciseStatus",
+                displayName: "Status",
+                enableColumnMenu: false,
+                enableCellEdit: false,
+                type: "text",
+                width: 150,
             },
             {
-                field: "dateTraded", displayName: "Date Traded", enableColumnMenu: false, cellFilter: "date: MM/dd/yyyy", filterCellFiltered: true, enableCellEdit: false, cellClass: 'grid-align-center', type: "date", width: 150
+                field: "dateTraded",
+                displayName: "Date Traded",
+                enableColumnMenu: false,
+                cellFilter: "companyDate",
+                filterCellFiltered: true,
+                enableCellEdit: false,
+                cellClass: 'grid-align-center',
+                type: "date",
+                width: 150,
             }
         ];
 
-        vm.onClickToDetail = function (rowEntity) {
+        onClickToDetail = (rowEntity) => {
             var url = "/em/Administration/Transactions/Index#/Transactions/TransactionDetails/" +
                 rowEntity.id +
                 "/Detail";
-            $window.open(url, '_self');
+            this.$window.open(url, '_self');
         };
 
-        vm.isLongSharesEnabled = function () {
-            return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
-                $localStorage.userProfileLocal.enableLongShares;
+        isLongSharesEnabled = () => {
+            return typeof this.$localStorage.userProfileLocal.enableLongShares === "boolean" &&
+                this.$localStorage.userProfileLocal.enableLongShares;
         };
 
-        vm.deleteExercise = function () {
-            uiAlertsService.clearAlerts();
-
-            var hasActiveLots = vm.selectedExercises
-                .filter(function (t) {
-                    return t.hasLongSharesLots === true;
-                })
-                .length > 0;
-
-            uiAlertsService.clearAlerts();
+        deleteExercise = () => {
+            this.uiAlertsService.clearAlerts();
+            const hasActiveLots = this.selectedExercises.filter((t) => t.hasLongSharesLots === true).length > 0;
             if (hasActiveLots) {
-                uiAlertsService.addNewAlert({
-                    type: 'warning',
-                    message: uiMessageProvider.ActiveLotsWarning
-                });
+                this.uiAlertsService.addWarning(this.uiMessageProvider.ActiveLotsWarning);
                 return;
             }
 
             var confirmMessage = 'Deleting exercise(s). Continue?';
-            if (vm.isLongSharesEnabled()) {
+            if (this.isLongSharesEnabled()) {
                 confirmMessage = 'Deleting exercise(s). Long Share lots associated with this transaction will also be deleted. Continue?';
             }
 
-            $confirm({ text: confirmMessage }, { size: 'sm' }).then(function () {
-                vm.isInitialized = false;
-
-                const alert = {
-                    type: "info",
-                    message: "Deleting..."
-                };
-                uiAlertsService.addNewAlert(alert);
+            this.$confirm({ text: confirmMessage }, { size: 'sm' }).then(() => {
+                this.isInitialized = false;
+                this.uiAlertsService.addInfo("Deleting...");
 
                 var deletePromises = [];
-                vm.selectedExercises.forEach(function (exercise) {
-                    deletePromises.push(vm.grantService.deleteExercise(exercise.id));
+                this.selectedExercises.forEach((exercise) => {
+                    deletePromises.push(this.grantService.deleteExercise(exercise.id));
                 });
 
-                $q.all(deletePromises).then(function (results) {
+                this.$q.all(deletePromises).then((results) => {
                     var deleteNum = 0;
-                    results.forEach(function (result) {
+                    results.forEach((result) => {
                         if (result.successful) deleteNum++;
                     });
-                    if (deleteNum === vm.selectedExercises.length) {
-                        alert.type = 'success';
-                        alert.message = 'Deleted all selected exercise(s).';
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.addNewAlert(alert);
+                    if (deleteNum === this.selectedExercises.length) {
+                        this.uiAlertsService.success('Deleted all selected exercise(s).');
                     } else {
-                        alert.type = 'warning';
-                        alert.message = 'Unable to delete all selected exercise(s).';
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.addNewAlert(alert);
+                        this.uiAlertsService.warning('Unable to delete all selected exercise(s).');
                     }
-                    vm.selectedExercises = [];
-                    vm.isInitialized = true;
-                    vm.grantService.isInitialized.initialized = false;
-                    $scope.$emit('finishUpdatingInGrantsIndependentTab', true);
-                }, function (err) {
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.createErrorAlert(err);
-                }).finally(function () {
-                    vm.isInitialized = true;
+                    this.selectedExercises = [];
+                    this.isInitialized = true;
+                    this.grantService.isInitialized.initialized = false;
+                    this.$scope.$emit('finishUpdatingInGrantsIndependentTab', true);
+                }, (err) => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
+                }).finally(() => {
+                    this.isInitialized = true;
                 });
             });
         };
 
-        function setupDateForExercises() {
-            vm.gridOptions.data = vm.grantService.grant.exercises;
+        setupDateForExercises = () => {
+            this.gridOptions.columnDefs = this.getColumnDefs();
+            this.gridOptions.data = this.grantService.grant.exercises;
         };
-
-        setupDateForExercises();
-
-        $scope.$on("grantDataReady", function () {
-            setupDateForExercises();
-        });
-
-        vm.isInitialized = true;
-
-
     }
+
+    angular.module('admin.grants').controller('adminGrantsExercisesController', AdminGrantsExercisesController);
 
 })();

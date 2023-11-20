@@ -1,264 +1,316 @@
-﻿(function () {
+﻿(() => {
 
-    'use strict';
+    class AdminGrantsISODDController {
 
-    angular.module('admin.grants').controller('adminGrantsISODDController', controllerFn);
+        public readonly gridOptions = { columnDefs: [], data: [] };
+        public readonly safeForReadOnly = this.$localStorage.userProfileLocal.securityLevel >= 2;
+        public readonly selectedISODDs = [];
 
-    controllerFn.$inject = ["grantService", "grantGateway", "validationService", "$scope", "uiAlertsService", "$q", "$timeout", "$localStorage"];
+        public isInitialized = false;
+        public newISODD = this.grantService.getEmptyISODD();
+        public changeGridHeight = false;
+        public exerSeqNos = [];
 
-    function controllerFn(grantService: GrantService, grantGateway: GrantGateway, validationService, $scope, uiAlertsService, $q, $timeout, $localStorage) {
-
-        var vm = this;
-        vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
-
-        vm.grantService = grantService;
-        vm.grantGateway = grantGateway;
-        vm.isInitialized = false;
-        vm.newISODD = grantService.getEmptyISODD();
-        vm.changeGridHeight = false;
-        vm.selectedISODDs = [];
-        vm.gridOptions = {};
-        vm.exerSeqNos = [];
-        vm.gridOptions.columnDefs = [
-            {
-                field: "dispositionNumber", displayName: "Disposition Number", enableColumnMenu: false, enableCellEdit: false, type: "number", minWidth: 150
-            },
-            {
-                field: "exerciseSequenceNumber", displayName: "Exercise Sequence Number", enableColumnMenu: false, enableCellEdit: true, type: "number", minWidth: 200
-            },
-            {
-                field: "clientDispositionNumber", displayName: "Client Disposition Number", enableColumnMenu: false, enableCellEdit: true, type: "text", minWidth: 200
-            },
-            {
-                field: "exerciseDate", displayName: "Exercise Date", enableColumnMenu: false, filterCellFiltered: true, cellFilter: 'date:"MM/dd/yyyy"', enableCellEdit: true, type: "date",
-                minWidth: 150, cellClass: 'grid-align-center',
-                editableCellTemplate:
-                    "<div><form name=\"inputForm\">" +
-                    "<date-picker-inline-edit input-id=\"exerciseDate\" input-name=\"exerciseDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
-                    "</form></div>"
-            },
-            {
-                field: "fairMarketPriceOnExercise", displayName: "FMV on Exercise Date", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: grantService.priceCellFilter, minWidth: 200
-            },
-            {
-                field: "dispositionDate", displayName: "Disposition Date", enableColumnMenu: false, filterCellFiltered: true, cellFilter: 'date:"MM/dd/yyyy"', enableCellEdit: true, type: "date",
-                minWidth: 150, cellClass: 'grid-align-center',
-                editableCellTemplate:
-                    "<div><form name=\"inputForm\">" +
-                    "<date-picker-inline-edit input-id=\"dispositionDate\" input-name=\"dispositionDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
-                    "</form></div>"
-            },
-            {
-                field: "marketPriceOnDispositionDate", displayName: "Market Price On Disposition Date", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: grantService.priceCellFilter, minWidth: 250
-            },
-            {
-                field: "sharesDisposed", displayName: "Shares Disposed", enableColumnMenu: false, enableCellEdit: true, type: "number", minWidth: 150, cellFilter: vm.grantService.formatShareNumber()
-            },
-            {
-                field: "source", displayName: "Source", enableColumnMenu: false, editableCellTemplate: 'ui-grid/dropdownEditor', enableCellEdit: true, type: "text", minWidth: 150,
-                editDropdownOptionsArray: [
-                    { id: 'At Exercise (SDS)', value: 'At Exercise (SDS)' },
-                    { id: 'At Exercise (WHTC)', value: 'At Exercise (WHTC)' },
-                    { id: 'At Exercise (SDS/WHTC)', value: 'At Exercise (SDS/WHTC)' },
-                    { id: 'Sale', value: 'Sale' },
-                    { id: 'Gift', value: 'Gift' },
-                    { id: 'Other', value: 'Other' }
-                ],
-                filter: { type: 'select' }
-            },
-            {
-                field: "ordinaryIncome", displayName: "Ordinary Income", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: grantService.priceCellFilter, minWidth: 150
-            },
-            {
-                field: "transactionAmount", displayName: "Transaction Amount", enableColumnMenu: false, enableCellEdit: true, type: "number", cellClass: 'grid-align-number-right', cellFilter: grantService.priceCellFilter, minWidth: 150
-            }
+        static readonly $inject = [
+            "grantService",
+            "grantGateway",
+            "validationService",
+            "$scope",
+            "uiAlertsService",
+            "$q",
+            "$localStorage"
         ];
 
-        function setupDataForISODD() {
-            if (vm.grantService.grant.isoDisqualifyingDispositions) {
-                vm.gridOptions.data = vm.grantService.grant.isoDisqualifyingDispositions.forEach(function (item) {
+        constructor(
+            private readonly grantService: GrantService,
+            private readonly grantGateway: GrantGateway,
+            private readonly validationService: ValidationService,
+            private readonly $scope,
+            private readonly uiAlertsService: uic.UiAlertsService,
+            private readonly $q: ng.IQService,
+            private readonly $localStorage: LocalStorageService,
+        ) {
+            this.setupDataForISODD();
+
+            this.grantGateway.getExercises(grantService.grant.id)
+                .then((result) => {
+                    this.exerSeqNos = [];
+                    result.data.forEach((exer) => {
+                        this.exerSeqNos.push(exer.sequenceNumber);
+                    });
+                });
+
+            $scope.$on("manualValidation", (event, data) => {
+                validationService.setFormDirty($scope.transactionsForm);
+            });
+
+            $scope.$on("grantDataReady", () => {
+                this.setupDataForISODD();
+            });
+            this.isInitialized = true;
+        }
+
+        private getColumnDefs = () => {
+            return [
+                {
+                    field: "dispositionNumber",
+                    displayName: "Disposition Number",
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    type: "number",
+                    minWidth: 150,
+                },
+                {
+                    field: "exerciseSequenceNumber",
+                    displayName: "Exercise Sequence Number",
+                    enableColumnMenu: false,
+                    enableCellEdit: true,
+                    type: "number",
+                    minWidth: 200,
+                },
+                {
+                    field: "clientDispositionNumber",
+                    displayName: "Client Disposition Number",
+                    enableColumnMenu: false,
+                    enableCellEdit: true,
+                    type: "text",
+                    minWidth: 200,
+                },
+                {
+                    field: "exerciseDate",
+                    displayName: "Exercise Date",
+                    enableColumnMenu: false,
+                    filterCellFiltered: true,
+                    cellFilter: 'companyDate',
+                    enableCellEdit: true,
+                    type: "date",
+                    minWidth: 150,
+                    cellClass: 'grid-align-center',
+                    editableCellTemplate:
+                        "<div><form name=\"inputForm\">" +
+                        "<date-picker-inline-edit input-id=\"exerciseDate\" input-name=\"exerciseDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
+                        "</form></div>"
+                },
+                {
+                    field: "fairMarketPriceOnExercise",
+                    displayName: "FMV on Exercise Date",
+                    enableColumnMenu: false,
+                    enableCellEdit: true,
+                    type: "number",
+                    cellClass: 'grid-align-number-right',
+                    cellFilter: this.grantService.priceCellFilter,
+                    minWidth: 200,
+                },
+                {
+                    field: "dispositionDate",
+                    displayName: "Disposition Date",
+                    enableColumnMenu: false,
+                    filterCellFiltered: true,
+                    cellFilter: 'companyDate',
+                    enableCellEdit: true,
+                    type: "date",
+                    minWidth: 150,
+                    cellClass: 'grid-align-center',
+                    editableCellTemplate:
+                        "<div><form name=\"inputForm\">" +
+                        "<date-picker-inline-edit input-id=\"dispositionDate\" input-name=\"dispositionDate\" date-model=\"MODEL_COL_FIELD\"></date-picker-inline-edit>" +
+                        "</form></div>"
+                },
+                {
+                    field: "marketPriceOnDispositionDate",
+                    displayName: "Market Price On Disposition Date",
+                    enableColumnMenu: false,
+                    enableCellEdit: true,
+                    type: "number",
+                    cellClass: 'grid-align-number-right',
+                    cellFilter: this.grantService.priceCellFilter,
+                    minWidth: 250,
+                },
+                {
+                    field: "sharesDisposed",
+                    displayName: "Shares Disposed",
+                    enableColumnMenu: false,
+                    enableCellEdit: true,
+                    type: "number",
+                    minWidth: 150,
+                    cellFilter: 'companyShare',
+                },
+                {
+                    field: "source",
+                    displayName: "Source",
+                    enableColumnMenu: false,
+                    editableCellTemplate: 'ui-grid/dropdownEditor',
+                    enableCellEdit: true,
+                    type: "text",
+                    minWidth: 150,
+                    editDropdownOptionsArray: [
+                        { id: 'At Exercise (SDS)', value: 'At Exercise (SDS)' },
+                        { id: 'At Exercise (WHTC)', value: 'At Exercise (WHTC)' },
+                        { id: 'At Exercise (SDS/WHTC)', value: 'At Exercise (SDS/WHTC)' },
+                        { id: 'Sale', value: 'Sale' },
+                        { id: 'Gift', value: 'Gift' },
+                        { id: 'Other', value: 'Other' }
+                    ],
+                    filter: { type: 'select' }
+                },
+                {
+                    field: "ordinaryIncome",
+                    displayName: "Ordinary Income",
+                    enableColumnMenu: false,
+                    enableCellEdit: true,
+                    type: "number",
+                    cellClass: 'grid-align-number-right',
+                    cellFilter: this.grantService.priceCellFilter,
+                    minWidth: 150,
+                },
+                {
+                    field: "transactionAmount",
+                    displayName: "Transaction Amount",
+                    enableColumnMenu: false,
+                    enableCellEdit: true,
+                    type: "number",
+                    cellClass: 'grid-align-number-right',
+                    cellFilter: this.grantService.priceCellFilter,
+                    minWidth: 150,
+                }
+            ];
+        }
+
+        private setupDataForISODD = () => {
+            this.gridOptions.columnDefs = this.getColumnDefs();
+            if (this.grantService.grant.isoDisqualifyingDispositions) {
+                this.gridOptions.data = this.grantService.grant.isoDisqualifyingDispositions.forEach(item => {
                     if (item.exerciseSequenceNumber === 0) {
                         item.exerciseSequenceNumber = null;
                     }
                 });
 
-                vm.gridOptions.data = vm.grantService.grant.isoDisqualifyingDispositions;
-                vm.changeGridHeight = vm.gridOptions.data.length > 5;
+                this.gridOptions.data = this.grantService.grant.isoDisqualifyingDispositions;
+                this.changeGridHeight = this.gridOptions.data.length > 5;
             }
         }
 
-        setupDataForISODD();
-
         // add new ISO DD 
-        vm.addNewISODD = function () {
+        public addNewISODD = () => {
 
-            var activeForm = $scope.isoddForm;
+            const activeForm = this.$scope.isoddForm as IFormController;
 
             if (activeForm.$invalid) {
-                validationService.setFormDirty(activeForm);
-                uiAlertsService.clearAlerts();
-                uiAlertsService.createErrorAlert("There are missing fields required for save. See the tabs and fields indicated below.");
-                $scope.$broadcast('manualValidation', true);
+                this.validationService.setFormDirty(activeForm);
+                this.uiAlertsService.danger("There are missing fields required for save. See the tabs and fields indicated below.");
+                this.$scope.$broadcast('manualValidation', true);
             } else {
+                this.isInitialized = false;
+                this.uiAlertsService.clearAndSaving();
 
-                vm.isInitialized = false;
-                uiAlertsService.clearAlerts();
-                var alert: IAlert = {
-                    type: "info",
-                    message: "Saving..."
-                };
-                uiAlertsService.addNewAlert(alert);
+                const grantId = this.grantService.grant.id;
+                const savePromise = this.grantService.createISODD(grantId, this.newISODD);
 
-                var grantId = vm.grantService.grant.id;
-                var savePromise = grantService.createISODD(grantId, vm.newISODD);
-
-                savePromise.then(function (result) {
+                savePromise.then((result) => {
                     if (result.successful) {
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.createSavedAlert();
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createSavedAlert();
 
-                        var getPromise = grantService.getISODDs(grantId);
-                        getPromise.then(function (result) {
-
-                            result.data.forEach(function (item) {
+                        const getPromise = this.grantService.getISODDs(grantId);
+                        getPromise.then((result) => {
+                            result.data.forEach(item => {
                                 item.exerciseDate = item.exerciseDate ? new Date(item.exerciseDate) : null;
                                 item.dispositionDate = item.dispositionDate ? new Date(item.dispositionDate) : null;
                             });
 
-                            vm.gridOptions.data = result.data;
+                            this.gridOptions.data = result.data;
                         });
-                        getPromise.catch(function (err) {
-                            uiAlertsService.clearAlerts();
-                            uiAlertsService.createErrorAlert(err);
+                        getPromise.catch((err) => {
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.createErrorAlert(err);
                         });
 
-                        vm.newISODD = grantService.getEmptyISODD();
+                        this.newISODD = this.grantService.getEmptyISODD();
                     }
                 });
-                savePromise.catch(function (err) {
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.createErrorAlert(err);
+                savePromise.catch((err) => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
                 });
-                savePromise.finally(function () {
+                savePromise.finally(() => {
                     activeForm.$setPristine();
-                    vm.isInitialized = true;
+                    this.isInitialized = true;
                 });
-
             }
         }
 
         // delete selected isodds
-        vm.deleteISODDs = function () {
-            uiAlertsService.clearAlerts();
-            vm.isInitialized = false;
-            const alert: IAlert = {
-                type: "info",
-                message: "Deleting..."
-            };
+        public deleteISODDs = () => {
+            const deleteTable = {};
+            this.uiAlertsService.info("Deleting...");
 
-            var deleteTable = {};
-            uiAlertsService.addNewAlert(alert);
-
-            var deletePromises = [];
-            vm.selectedISODDs.forEach(function (isodd) {
-                deletePromises.push(grantService.deleteISODD(vm.grantService.grant.id, isodd.id));
+            const deletePromises = [];
+            this.selectedISODDs.forEach((isodd) => {
+                deletePromises.push(this.grantService.deleteISODD(this.grantService.grant.id, isodd.id));
                 if (!deleteTable[isodd.id]) {
                     deleteTable[isodd.id] = true;
                 }
             });
 
-            $q.all(deletePromises).then(function (results) {
+            this.isInitialized = false;
+            this.$q.all(deletePromises)
+                .finally(() => this.isInitialized = true)
+                .then((results) => {
 
-                var deleteNum = 0;
+                    let deleteNum = 0;
 
-                results.forEach(function (result) {
-                    if (result.successful) {
-                        deleteNum++;
-                    }
-                });
-
-                if (deleteNum === vm.selectedISODDs.length) {
-                    alert.type = 'success';
-                    alert.message = 'Deleted ' + deleteNum + ' ISO Disqualifying Disposition(s) successfully';
-
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.addNewAlert(alert);
-                    var newOptionData = [];
-                    vm.gridOptions.data.forEach(function (isodd) {
-                        if (!deleteTable[isodd.id]) {
-                            newOptionData.push(isodd);
+                    results.forEach((result) => {
+                        if (result.successful) {
+                            deleteNum++;
                         }
                     });
 
-                    vm.gridOptions.data = newOptionData;
-                    vm.isInitialized = true;
+                    if (deleteNum === this.selectedISODDs.length) {
+                        this.uiAlertsService.success('Deleted ' + deleteNum + ' ISO Disqualifying Disposition(s) successfully');
+                        const newOptionData = [];
+                        this.gridOptions.data.forEach((isodd) => {
+                            if (!deleteTable[isodd.id]) {
+                                newOptionData.push(isodd);
+                            }
+                        });
 
-                } else {
-                    alert.type = 'danger';
-                    alert.message = 'Unable to delete all selected ISO Disqualifying Disposition(s).';
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.addNewAlert(alert);
+                        this.gridOptions.data = newOptionData;
+                    } else {
+                        this.uiAlertsService.danger('Unable to delete all selected ISO Disqualifying Disposition(s).');
 
-                    var getPromise = grantService.getISODDs(void 0); // TODO check param
-                    getPromise.then(function (result) {
-                        vm.gridOptions.data = result.data;
-                    });
-                    getPromise.catch(function (err) {
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.createErrorAlert(err);
-                    });
-                }
-            }, function (err) {
-
-                uiAlertsService.clearAlerts();
-                uiAlertsService.createErrorAlert(err);
-                vm.isInitialized = true;
-            });
-
+                        const getPromise = this.grantService.getISODDs(void 0); // TODO check param
+                        getPromise.then((result) => {
+                            this.gridOptions.data = result.data;
+                        });
+                        getPromise.catch((err) => {
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.createErrorAlert(err);
+                        });
+                    }
+                }, (err) => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
+                });
         }
 
         // save change to ISODD 
-        vm.saveChangedISODD = function (rowEntity, oldValue) {
-            uiAlertsService.createSavingAlert();
+        public saveChangedISODD = (rowEntity, oldValue) => {
+            this.uiAlertsService.clearAndSaving();
 
-            var savePromise = grantService.updateISODD(vm.grantService.grant.id, rowEntity.id, rowEntity);
-            savePromise.then(function (result) {
+            const savePromise = this.grantService.updateISODD(this.grantService.grant.id, rowEntity.id, rowEntity);
+            savePromise.then((result) => {
                 if (result.successful) {
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.createSavedAlert();
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createSavedAlert();
                 }
             });
-            savePromise.catch(function (err) {
-                uiAlertsService.clearAlerts();
-                uiAlertsService.createErrorAlert(err);
-            });
-            savePromise.finally(function () {
-                uiAlertsService.clearAlerts();
+            savePromise.catch((err) => {
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert(err);
             });
         }
-
-
-        var exerPromise = vm.grantGateway.getExercises(vm.grantService.grant.id);
-        exerPromise.then(function (result) {
-            vm.exerSeqNos = [];
-            result.data.forEach(function (exer) {
-                vm.exerSeqNos.push(exer.sequenceNumber);
-            });
-        });
-
-        $scope.$on("manualValidation", function (event, data) {
-            validationService.setFormDirty($scope.transactionsForm);
-        });
-
-        $scope.$on("grantDataReady", function () {
-            setupDataForISODD();
-        });
-
-
-
-        vm.isInitialized = true;
-
-
     }
+
+    angular.module('admin.grants').controller('adminGrantsISODDController', AdminGrantsISODDController);
 
 })();
