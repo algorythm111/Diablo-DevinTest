@@ -82,6 +82,16 @@ button[class~='btn-lg'] + ul[class~='actions-dropdown-menu'] {
     &:focus {
         border-color: $input-group-addon-border-color;
     }
+
+    @at-root {
+        .has-success #{&} {
+            border-color: $brand-success;
+        }
+
+        .has-error #{&} {
+            border-color: $brand-danger;
+        }
+    }
     // patch the caret as the global one feels too big
     .caret {
         font-size: 1.2rem;
