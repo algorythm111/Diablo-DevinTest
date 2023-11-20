@@ -21,7 +21,6 @@ namespace EM.BusinessLogic.Transactions
         public string AwardTypeString { get; set; }
         public decimal? GrantPrice { get; set; }
         public CurrencyInput GrantPriceInput { get; set; }
-        public string GrantPriceInputCurrency { get; set; }
         public string StockExchangeCurrency { get; set; }
         public decimal? SharesGranted { get; set; }
         public decimal? SharesDistributed { get; set; }
