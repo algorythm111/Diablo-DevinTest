@@ -696,8 +696,9 @@
                         <div class="col-sm-1">
                             {{::transaction.issueDate | date: "MM/dd/yyyy"}}
                         </div>
-                        <div class="col-sm-1" ng-if="ctrl.grantService.useMulticurrencyLayout">
-                            {{::transaction.sharePrice}} {{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}
+                        <div class="col-sm-1">
+                            {{::transaction.sharePrice}} 
+                            <div ng-if="ctrl.transactionSvc.useMulticurrencyLayout">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</div>
                         </div>
                         <div class="col-sm-1">
                             {{::transaction.issueStatus}}
