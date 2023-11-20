@@ -209,54 +209,7 @@ namespace settings.utils {
                         infiniteScrollUp: false,
                         onRegisterApi: (gridApi) => {
                             $scope.fxRateGridApis = gridApi;
-                            gridApi.edit.on.afterCellEdit($scope,
-                                function (rowEntity, colDef, newValue, oldValue) {
-                                    //this.timeout(0, $scope).then(() => {
-                                    //    this.$confirm({ text: "Any change in exchange rate will not apply historic converted amount, updated rates will be consider for future computation.  Continue?" }, { size: "sm" })
-                                    //        .then(() => {
-                                    //deleteSelectedRows: this.deleteSelectedRows.bind(this),
-                                    $scope.update(rowEntity, oldValue, colDef);
-                                    //            });
-                                    //    });
-                                });
-                            gridApi.infiniteScroll.on.needLoadMoreData($scope, function () {
-                                this.nextPage = this.pagesLoaded + 1;
-                                this.loadServerData(null, null, this.nextPage == 1 ? true : false);
-                            }
-                            );
-
-                            gridApi.selection.on.rowSelectionChanged($scope,
-                                function () {
-                                    $scope.selectedRows = gridApi.selection.getSelectedRows();
-                                    $scope.validateDelete();
-                                    $scope.validateExport();
-                                });
-                            gridApi.selection.on.rowSelectionChangedBatch($scope,
-                                function () {
-                                    $scope.selectedRows = gridApi.selection.getSelectedRows();
-                                    $scope.validateDelete();
-                                    $scope.validateExport();
-                                });
-
-                            gridApi.core.on.sortChanged($scope, function (grid, sort) {
-                                this.sortChanged(grid, sort);
-                                this.$scope.gridApi.core.notifyDataChange(this.uiGridConstant.dataChange.COLUMN);
-                            });
-
-                            gridApi.core.on.filterChanged($scope,
-                                function () {
-                                    let grid = this.grid;
-                                    let gridCols = grid.columns;
-                                    this.pagesLoaded = 0;
-                                    this.nextPage = 1;
-
-                                    this.$scope.gridApi.selection.clearSelectedRows();
-                                    this.$scope.gridApi.infiniteScroll.resetScroll(false, false);
-
-                                    this.$timeout(500).then(() => {
-                                        this.loadServerData(gridCols, null, true);
-                                    });
-                                });
+                            this.GridEvent(gridApi);
                         }
                     }
                 };
@@ -299,19 +252,19 @@ namespace settings.utils {
                 const alert = {} as IAlert;
                 if (isValid) {
                     let createPromise = this.fxRateService.createExchangeRate(this.fxRateFormModel);
-                    createPromise.then(function (result) {
+                    createPromise.then((result) => {
                         if (result.successful) {
                             this.uiAlertsService.clearAlerts();
                             this.uiAlertsService.createSavedAlert();
                         }
                     });
-                    createPromise.catch(function (resp) {
+                    createPromise.catch((resp) => {
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.createErrorAlert(resp);
                     });
-                    createPromise.finally(function () {
+                    createPromise.finally(() => {
                         this.getExchangeRate();
-                        this.exchangeRate = {};
+                        //this.fxRateFormModel = {};
                         this.$scope.$broadcast("setFormPristine", true);
                     });
                 } else {
@@ -327,27 +280,71 @@ namespace settings.utils {
                 this.$confirm({ text: 'Deleting exchange rate cannot be reversed. Continue?' }, { size: 'sm' }).then(() => {
                     let rateIds = this.$scope.selectedRows.map(m => m.id);
                     let deletePromise = this.fxRateService.deleteExchangeRate(rateIds);
-                    deletePromise.then(function (result) {
+                    deletePromise.then((result) => {
                         if (result.successful) {
                             this.uiAlertsService.clearAlerts();
-                            let alert = {
+                            let alert: IAlert = {
                                 type: "success",
                                 message: "Selected exchange rate(s) deleted."
                             };
                             this.uiAlertsService.addNewAlert(alert);
                         }
                     });
-                    deletePromise.catch(function (err) {
+                    deletePromise.catch((err) => {
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.createErrorAlert(err);
                     });
-                    deletePromise.finally(function () {
+                    deletePromise.finally(() => {
                         //$scope.gridApi.selection.clearSelectedRows();
                         this.getExchangeRate();
                     });
                 });
             }
 
+            private GridEvent(gridApi: uiGrid.IGridApi) {
+                gridApi.edit.on.afterCellEdit(this.$scope,
+                    (rowEntity, colDef, newValue, oldValue) => {
+                        this.$scope.update(rowEntity, oldValue, colDef);
+                    });
+                gridApi.infiniteScroll.on.needLoadMoreData(this.$scope, () => {
+                    this.nextPage = this.pagesLoaded + 1;
+                    this.loadServerData(null, null, this.nextPage == 1 ? true : false);
+                }
+                );
+
+                gridApi.selection.on.rowSelectionChanged(this.$scope,
+                    () => {
+                        this.$scope.selectedRows = gridApi.selection.getSelectedRows();
+                        this.$scope.validateDelete();
+                        this.$scope.validateExport();
+                    });
+                gridApi.selection.on.rowSelectionChangedBatch(this.$scope,
+                    () => {
+                        this.$scope.selectedRows = gridApi.selection.getSelectedRows();
+                        this.$scope.validateDelete();
+                        this.$scope.validateExport();
+                    });
+
+                gridApi.core.on.sortChanged(this.$scope, (grid, sort) => {
+                    this.sortChanged(grid, sort);
+                    gridApi.core.notifyDataChange(this.uiGridConstant.dataChange.COLUMN);
+                });
+
+                gridApi.core.on.filterChanged(this.$scope,
+                    () => {
+                        //let grid = this.grid;
+                        //let gridCols = grid.columns;
+                        //this.pagesLoaded = 0;
+                        //this.nextPage = 1;
+
+                        //this.$scope.gridApi.selection.clearSelectedRows();
+                        //this.$scope.gridApi.infiniteScroll.resetScroll(false, false);
+
+                        //this.$timeout(500).then(() => {
+                        //    this.loadServerData(gridCols, null, true);
+                        //});
+                    });
+            }
             private update(rowEntity: IFxRateForm, oldValue: number, colDef: uiGrid.IColumnDef) {
                 this.$timeout(0).then(() => {
                     this.$confirm({ text: "Any change in exchange rate will not apply historic converted amount, updated rates will be consider for future computation.  Continue?" }, { size: "sm" })
@@ -428,7 +425,7 @@ namespace settings.utils {
                     this.fxRateData = result;
                     this.loadGridData();
                 });
-                dataPromise.catch(function (resp) {
+                dataPromise.catch((resp) => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(resp);
                 });
@@ -436,7 +433,7 @@ namespace settings.utils {
 
             private sortChanged(grid, sortColumns) {
                 this.loadServerData(grid.gridCols, sortColumns, true);
-                this.fxRateColumnDefs.forEach(function (col) {
+                this.fxRateColumnDefs.forEach((col) => {
                     col.headerCellClass = this.applySortStyles;
                 });
             }
@@ -444,7 +441,7 @@ namespace settings.utils {
             loadServerData(gridCols, sortCols, initialMode) {
                 if (gridCols) {
                     this.filters = {};
-                    gridCols.forEach(function (col) {
+                    gridCols.forEach((col) => {
                         if (col.filters[0].term) {
                             let defName = col.field;
                             let term = col.filters[0].term;
@@ -463,7 +460,7 @@ namespace settings.utils {
                 // set sorts
                 if (sortCols) {
                     this.sort = {};
-                    sortCols.forEach(function (col) {
+                    sortCols.forEach((col) => {
                         this.sort.sortColumn = col.field;
                         this.sort.sortDescending = col.sort.direction !== 'asc';
                     });
@@ -472,9 +469,9 @@ namespace settings.utils {
                 let promise = this.fxRateService.getExchangeRate(this.nextPage, this.pageSize, this.filters, this.sort);
                 this.mainUtilityService.isInitialized.intialized = false;
 
-                promise.then(function (result) {
+                promise.then((result) => {
                     this.totalResults = result.totalResults;
-                    this.pagesLoaded = Math.ceil(this.gridOptions.data.length / this.pageSize);
+                    this.pagesLoaded = Math.ceil(this.vm.fxRateGridOptions.data.length / this.pageSize);
 
                     if (initialMode) {
                         this.vm.fxRateGridOptions.data = result.data;
@@ -486,8 +483,8 @@ namespace settings.utils {
                     //$scope.gridApi.infiniteScroll.dataLoaded(false, keepLoading);
 
                 });
-                promise.finally(function () {
-                    this.utilitiesMainService.isInitialized.initialized = true;
+                promise.finally(() => {
+                    this.mainUtilityService.isInitialized.intialized = true;
                 });
             }
 
@@ -539,7 +536,7 @@ namespace settings.utils {
         interface IFxRateControllerScope extends ng.IScope {
             localStorage: any,
             accessibleMenus: any,
-            gridApi: uiGrid.IGridApi,
+            fxRateGridApis: uiGrid.IGridApi,
             fxRateForm: IFxRateForm,
             selectedRows: IFxRateForm[],
             canWrite: boolean,
@@ -548,7 +545,6 @@ namespace settings.utils {
             update,
             validateDelete,
             validateExport,
-            fxRateGridApis
         }
 
         interface IFxRateForm extends IFormController {
