@@ -80,6 +80,9 @@ namespace EM.BusinessLogic.Users
             // deserialize xml to a response object
             SAMLResponse samlResponse;
 
+            logDict["IpAddress"] = ipAddress;
+            logDict["SsoLogId"] = ssoLogId.ToString();
+
             var skipTokenAndTimestampTest = _schemaPropertiesRepository.GetSchemaPropertyValueByName("SKIP_TOKEN_AND_TIMESTAMP_CHECK") != "OFF";
 
             try
@@ -88,6 +91,8 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
+                logDict["Exception"] = ex.Message;
+                _userRepository.LogInformationFromDict($"SSO Log ID: {ssoLogId}, IP Address: {ipAddress}. Cannot parse SAML XML into SAMLResponse", logDict);
                 log.Error(ex, $"SSO Log ID: {ssoLogId}, IP Address: {ipAddress}. Cannot parse SAML XML into SAMLResponse");
                 return SSOSignInResult.SAML_NOT_ABLE_TO_BE_CONVERTED_TO_OBJECT;
             }
@@ -118,6 +123,7 @@ namespace EM.BusinessLogic.Users
 
             // load the SSO provider
             int ssoCompanyId = _userRepository.GetSSOCompanyID(samlResponseIssuer);
+            logDict["CompanyId"] = ssoCompanyId.ToString();
             Provider = _userRepository.GetSSOProvider(ssoCompanyId);
             _userRepository.LogSsoUpdate(ssoLogId, CompanyID: ssoCompanyId);
 
@@ -306,20 +312,26 @@ namespace EM.BusinessLogic.Users
                 {
                     case SSOLocationType.SAMLAttribute:
                         federationUser = samlAssertion.GetAttributeValue(Provider.AttributeNameContainingUser);
+                        logDict["FederationUser"] = federationUser;
                         _userRepository.LogSsoUpdate(ssoLogId, AttributeParticipant: federationUser);
                         break;
                     case SSOLocationType.SAMLSubject:
                         federationUser = samlAssertion.Subject.NameID.NameIdentifier;
+                        logDict["FederationUser"] = federationUser;
                         _userRepository.LogSsoUpdate(ssoLogId, FedMap: federationUser);
                         break;
                     case SSOLocationType.SAMLIssuer:
                         federationUser = samlAssertion.Issuer.NameIdentifier;
+                        logDict["FederationUser"] = federationUser;
                         _userRepository.LogSsoUpdate(ssoLogId, FedMap: federationUser);
                         break;
                 }
             }
             catch (Exception ex)
             {
+                logDict["Exception"] = ex.Message;
+                logDict["UserLocationType"] = Provider.UserLocation.ToString();
+                _userRepository.LogInformationFromDict($"SSO Log ID: {ssoLogId}, User Location Type: {Provider.UserLocation}. Unable to map to federated user", logDict);
                 log.Error(ex, $"SSO Log ID: {ssoLogId}, User Location Type: {Provider.UserLocation}. Unable to map to federated user");
                 switch (Provider.UserLocation)
                 {
@@ -340,20 +352,26 @@ namespace EM.BusinessLogic.Users
                 {
                     case SSOLocationType.SAMLAttribute:
                         federationCompany = samlAssertion.GetAttributeValue(Provider.AttributeNameContainingCompany);
+                        logDict["FederationCompany"] = federationCompany;
                         _userRepository.LogSsoUpdate(ssoLogId, AttributeCompany: federationCompany);
                         break;
                     case SSOLocationType.SAMLSubject:
                         federationCompany = samlAssertion.Subject.NameID.NameIdentifier;
+                        logDict["FederationCompany"] = federationCompany;
                         _userRepository.LogSsoUpdate(ssoLogId, Provider: federationCompany);
                         break;
                     case SSOLocationType.SAMLIssuer:
                         federationCompany = samlAssertion.Issuer.NameIdentifier;
+                        logDict["FederationCompany"] = federationCompany;
                         _userRepository.LogSsoUpdate(ssoLogId, Provider: federationCompany);
                         break;
                 }
             }
             catch (Exception ex)
             {
+                logDict["Exception"] = ex.Message;
+                logDict["CompanyLocationType"] = Provider.CompanyLocation.ToString();
+                _userRepository.LogInformationFromDict($"SSO Log ID: {ssoLogId}, Company Location Type: {Provider.CompanyLocation}. Unable to map to company", logDict);
                 log.Error(ex, $"SSO Log ID: {ssoLogId}, Company Location Type: {Provider.CompanyLocation}. Unable to map to company");
                 return SSOSignInResult.COMPANY_ELEMENT_NOT_IN_SSO_PROVIDER_SPECIFIED_LOCATION;
             }
@@ -363,6 +381,7 @@ namespace EM.BusinessLogic.Users
             if (samlAssertion.GetAttributeValue(Provider.AttributeNameContainingRole) != null)
             {
                 federationRole = samlAssertion.GetAttributeValue(Provider.AttributeNameContainingRole);
+                logDict["FederationRole"] = federationRole;
                 _userRepository.LogSsoUpdate(ssoLogId, AttributeRole: federationRole);
             }
 
@@ -386,15 +405,25 @@ namespace EM.BusinessLogic.Users
                 try
                 {
                     LoginId = _userRepository.LookupFederatedLoginId(federationUser, samlResponse.Issuer.NameIdentifier);
+                    logDict["LoginId"] = LoginId;
                     _userRepository.LogSsoUpdate(ssoLogId, LoginID: LoginId);
                 }
                 catch (Exception ex)
                 {
+                    logDict["Exception"] = ex.Message;
+                    logDict["FederationUser"] = federationUser;
+                    logDict["SAMLIssuer"] = samlResponse.Issuer.NameIdentifier;
+                    _userRepository.LogInformationFromDict($"SSO Log ID: {ssoLogId}, Login ID: {LoginId}, Federation User: {federationUser}, SAML Issuer: {samlResponse.Issuer.NameIdentifier}. Unable to lookup federated user", logDict);
                     log.Error(ex, $"SSO Log ID: {ssoLogId}, Login ID: {LoginId}, Federation User: {federationUser}, SAML Issuer: {samlResponse.Issuer.NameIdentifier}. Unable to lookup federated user");
                     return SSOSignInResult.FEDERATED_USER_LOOKUP_ERROR;
                 }
 
-                if (LoginId == "") return SSOSignInResult.FEDERATED_USER_NOT_FOUND;
+                if (LoginId == "")
+                {
+                    logDict["Error"] = "Federated user not found";
+                    _userRepository.LogInformationFromDict("SSOLogMessage: Federated user not found", logDict);
+                    return SSOSignInResult.FEDERATED_USER_NOT_FOUND;
+                }
 
                 Issuer = Provider.Issuer;
                 var federatedLoginResult = SSOLogin(ipAddress, 0, 0, SSOLoginType.Federated);
@@ -412,16 +441,25 @@ namespace EM.BusinessLogic.Users
             else
             {
                 companyId = _userRepository.MapFederatedCompanyId(federationCompany);
+                logDict["FederationCompany"] = federationCompany;
+                logDict["MappedCompanyId"] = companyId.ToString();
 
                 // test to see if it is a private provider - if so, the client companyid must equal the SSOProvider's companyid.
                 if (Provider.IsPrivateProvider && companyId != Provider.CompanyId)
                 {
+                    logDict["Error"] = "Provider is private but client companyId does not match SSOProvider's companyId";
+                    _userRepository.LogInformationFromDict("SSOLogMessage: Provider is private", logDict);
                     return SSOSignInResult.PROVIDER_IS_PRIVATE;
                 }
 
                 // verify that a relationship exists with the provider's SSO configuration
                 bool relationshipVerified = _userRepository.VerifySSOCompanyRelation(Provider.CompanyId, companyId);
-                if (!relationshipVerified) return SSOSignInResult.COMPANY_NOT_ASSOCIATED_WITH_AUTH_CREDENTIALS;
+                if (!relationshipVerified)
+                {
+                    logDict["Error"] = "Company not associated with the provider's SSO configuration";
+                    _userRepository.LogInformationFromDict("SSOLogMessage: Company not associated with auth credentials", logDict);
+                    return SSOSignInResult.COMPANY_NOT_ASSOCIATED_WITH_AUTH_CREDENTIALS;
+                }
             }
             _userRepository.LogSsoUpdate(ssoLogId, CompanyID: companyId);
 
@@ -452,6 +490,8 @@ namespace EM.BusinessLogic.Users
                     return SSOSignInResult.TOKEN_INVALID_ROLE;
             }
 
+            logDict["RoleId"] = roleId.ToString();
+
             // figure out the loginId the non-TDA way
             if (federationRole == "PARTICIPANT")
             {
@@ -478,6 +518,9 @@ namespace EM.BusinessLogic.Users
                 }
 
             }
+
+            logDict["LoginId"] = LoginId;
+
             _userRepository.LogSsoUpdate(ssoLogId, LoginID: LoginId);
 
             if (string.IsNullOrEmpty(LoginId)) return SSOSignInResult.TOKEN_INVALID_2;
