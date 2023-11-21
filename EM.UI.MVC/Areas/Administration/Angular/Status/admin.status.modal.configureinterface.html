@@ -132,7 +132,7 @@
             </div>
         </div>
 
-        <div class="row" ng-if="ctrl.hasOptionalFiles">
+        <div class="row" ng-if="ctrl.hasOptionalFiles && !ctrl.brokerProfile.showEnableDisableExportsModal">
             <div class="col-sm-12">
                 <span>Optional Export Files</span>
                 <div class="row" ng-repeat="(i,exportFile) in ctrl.brokerProfile.exportFileDefinitions track by $index">
