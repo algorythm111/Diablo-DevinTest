@@ -590,8 +590,8 @@
                                         </tr>
                                         <tr>
                                             <td>Shares Sold</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.exercisedSharesSold | customCurrency | suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
                                             <td class="text-right"></td>
+                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.exercisedSharesSold | number: ctrl.transactionSvc.sharePrecision}}</td>
                                         </tr>
                                         <tr>
                                             <td>Shares Withheld/Swapped</td>
