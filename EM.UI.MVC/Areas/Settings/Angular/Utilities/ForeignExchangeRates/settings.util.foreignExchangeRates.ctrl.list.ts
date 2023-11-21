@@ -98,8 +98,7 @@ namespace settings.utils {
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
                     cellClass: "grid-align-number-right",
-                    enableCellEdit: this.canWrite,
-                    cellEditableCondition: this.validateEdit,
+                    cellEditableCondition: this.$scope.validateEdit,
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
                 {
@@ -108,8 +107,7 @@ namespace settings.utils {
                     enableColumnMenu: false,
                     cellFilter: "currency : '' : '5'",
                     cellClass: "grid-align-number-right",
-                    enableCellEdit: this.canWrite,
-                    cellEditableCondition: this.validateEdit,
+                    cellEditableCondition: this.$scope.validateEdit,
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
                 {
@@ -118,8 +116,7 @@ namespace settings.utils {
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
                     cellClass: "grid-align-number-right",
-                    enableCellEdit: this.canWrite,
-                    cellEditableCondition: this.validateEdit,
+                    cellEditableCondition: this.$scope.validateEdit,
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
                 {
@@ -129,7 +126,7 @@ namespace settings.utils {
                     cellFilter: "currency :'' : '5'",
                     cellClass: "grid-align-number-right",
                     enableCellEdit: true,
-                    cellEditableCondition: this.validateEdit,
+                    cellEditableCondition: this.$scope.validateEdit,
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
                 {
@@ -138,8 +135,7 @@ namespace settings.utils {
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
                     cellClass: "grid-align-number-right",
-                    enableCellEdit: this.canWrite,
-                    cellEditableCondition: this.validateEdit,
+                    cellEditableCondition: this.$scope.validateEdit,
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
                 {
@@ -148,8 +144,7 @@ namespace settings.utils {
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
                     cellClass: "grid-align-number-right",
-                    enableCellEdit: this.canWrite,
-                    cellEditableCondition: this.validateEdit,
+                    cellEditableCondition: this.$scope.validateEdit,
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
                 {
@@ -184,6 +179,7 @@ namespace settings.utils {
                 this.$scope.accessibleMenus = this.$scope.localStorage["accessibleMenus"];
                 this.canWrite = this.$scope.localStorage?.roleId === this.roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === this.roleEnum.Stock_Option_Admin;
                 this.$scope.update = this.update.bind(this);
+                this.$scope.validateEdit = this.validateEdit.bind(this);
 
                 this.foreignExchangeRateEnabled = this.$scope.localStorage?.foreignExchangeRateEnabled;
                 this.allowMultiCurrency = this.$scope.localStorage?.companyCurrencySettings?.allowMultiCurrency;
@@ -292,7 +288,7 @@ namespace settings.utils {
                         this.uiAlertsService.createErrorAlert(err);
                     });
                     deletePromise.finally(() => {
-                        //$scope.gridApi.selection.clearSelectedRows();
+                        this.fxRateGridApis.selection.clearSelectedRows();
                         this.getExchangeRate();
                     });
                 });
@@ -496,7 +492,7 @@ namespace settings.utils {
             //}
 
             private validateEdit($scope) {
-                return $scope.row.entity.isOverrideRate;
+                return this.canWrite && $scope.row.entity.isOverrideRate;
             }
 
             private validateDelete() {
@@ -537,7 +533,8 @@ namespace settings.utils {
             localStorage: any,
             accessibleMenus: any,
             fxRateForm: IFxRateForm,
-            update
+            update,
+            validateEdit
         }
 
         interface ISortModel {
