@@ -28,7 +28,7 @@ namespace settings.utils {
 
             // server side filtering models
             nextPage: number = 1;
-            pageSize: number = 10;
+            pageSize: number = 500;
             pagesLoaded: number;
             totalResults: number;
             filters: any = {};
@@ -424,12 +424,12 @@ namespace settings.utils {
                             if (col.filters.length === 2) {
                                 let startDate = col.filters[0].term;
                                 let endDate = col.filters[1].term;
-                                this.filters[defName.toLowerCase()] = [startDate, endDate];
+                                this.filters[defName] = [startDate, endDate];
                             } else if (col.field === ExchangeRateBasis.Default) {
-                                this.filters[ExchangeRateBasis[this.exchangeRateBasis].toLowerCase()] = [term];
+                                this.filters[ExchangeRateBasis[this.exchangeRateBasis]] = [term];
                             }
                             else {
-                                this.filters[defName.toLowerCase()] = [term];
+                                this.filters[defName] = [term];
                             }
                         }
                     });
@@ -439,26 +439,12 @@ namespace settings.utils {
                 if (sortCols) {
                     this.sort = <ISortModel>{};
                     sortCols.forEach((col) => {
-                        //this.sort.push({ sortColumn: col.field });
                         this.sort = {
                             sortColumn: col.field === ExchangeRateBasis.Default ?
                                 ExchangeRateBasis[this.exchangeRateBasis] :
                                 col.field,
                             sortDescending: col.sort.direction !== 'asc'
                         }
-                        //this.sort.push(sort);
-                        //if (col.field === ExchangeRateBasis.Default) {
-                        //    this.sort.push({
-                        //        sortColumn: ExchangeRateBasis[this.exchangeRateBasis],
-                        //        sortDescending: col.sort.direction !== 'asc'
-                        //    });
-                        //} else {
-                        //    this.sort.push({
-                        //        sortColumn: col.field,
-                        //        sortDescending: col.sort.direction !== 'asc'
-                        //    });
-                        //}
-                        //this.sort.sortDescending = col.sort.direction !== 'asc';
                     });
                 }
 
@@ -466,18 +452,9 @@ namespace settings.utils {
                 this.mainUtilityService.isInitialized.intialized = false;
 
                 promise.then((result) => {
-                    this.totalResults = result.totalResults;
-                    this.pagesLoaded = Math.ceil(this.vm.fxRateGridOptions.data.length / this.pageSize);
-
-                    if (initialMode) {
-                        this.vm.fxRateGridOptions.data = result.data;
-                    } else {
-                        this.vm.fxRateGridOptions.data = this.vm.fxRateGridOptions.data.concat(result.data);
-                    }
-
-                    let keepLoading = this.totalResults - (this.pagesLoaded * this.pageSize) > 0;
-                    this.fxRateGridApis.infiniteScroll.dataLoaded(false, keepLoading);
-
+                    this.fxRateData = result;
+                    this.loadGridData();
+                    
                 });
                 promise.finally(() => {
                     this.mainUtilityService.isInitialized.intialized = true;

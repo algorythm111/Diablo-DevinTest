@@ -81,17 +81,24 @@ namespace EM.Entities.Repositories
                     AverageRate = rate.AVERAGERATE,
                     SpecialRate = rate.SPECIALRATE,
                     IsOverrideRate = rate.ISOVERRIDERATE.Equals("Y", StringComparison.OrdinalIgnoreCase)
-                })
-                .Sort(GetPriceSort(sortColumn), sortDescending);
+                });
 
-            //if (!sortColumn.Equals("CurrencyCode", StringComparison.OrdinalIgnoreCase) ||
-            //    !sortColumn.Equals("TargetCurrencyCode", StringComparison.OrdinalIgnoreCase))
-            //{
-            //    rates = rates
-            //        .OrderBy(p => p)
-            //        .ThenBy(o => o.CurrencyCode)
-            //        .ThenBy(o => o.TargetCurrencyCode);
-            //}
+            //Default sorting.
+            if (sortColumn.Equals(nameof(FxRateViewResult.AsOfDate), StringComparison.OrdinalIgnoreCase)
+                && sortDescending)
+            {
+                rates = rates
+                    .OrderByDescending(o => o.AsOfDate)
+                    .ThenBy(o => o.CurrencyCode)
+                    .ThenBy(o => o.TargetCurrencyCode);
+
+            }
+            else
+            {
+                rates = rates
+                    .Sort(GetPriceSort(sortColumn), sortDescending);
+
+            }
             var materializedRates = await rates.Skip(pageSize * (page - 1)).Take(pageSize).ToListAsync();
 
             return (materializedRates, rates.Count());
@@ -247,6 +254,8 @@ namespace EM.Entities.Repositories
         private static Expression<Func<V_EMS_FX_RATE, bool>> BuildFilterPredicate(IReadOnlyDictionary<string, List<string>> filters)
         {
             var predicate = PredicateBuilder.True<V_EMS_FX_RATE>();
+            if (filters.Count == 0)
+                return predicate;
 
             if (filters.ContainsKey("asOfDate") && filters["asOfDate"].Count == 2)
             {
@@ -290,12 +299,12 @@ namespace EM.Entities.Repositories
             if (filters.ContainsKey("currencyCode") && filters["currencyCode"].Count > 0)
             {
                 var currencyCode = filters["currencyCode"].FirstOrDefault();
-                predicate = predicate.And(x => x.CURRENCYCODE == currencyCode);
+                predicate = predicate.And(x => x.CURRENCYCODE == currencyCode.ToUpper());
             }
             if (filters.ContainsKey("targetCurrencyCode") && filters["targetCurrencyCode"].Count > 0)
             {
                 var targetCurrencyCode = filters["targetCurrencyCode"].FirstOrDefault();
-                predicate = predicate.And(x => x.TARGETCURRENCYCODE == targetCurrencyCode);
+                predicate = predicate.And(x => x.TARGETCURRENCYCODE == targetCurrencyCode.ToUpper());
             }
             return predicate;
         }
