@@ -11,7 +11,6 @@
         vm.validationContext = {};
         vm.transactionsGateway = transactionsGatewaySvc;
         vm.exercise = {};
-        vm.grant = vm.exercise.grant;
         vm.exerciseId = 0;
         vm.transactionType = "";
         vm.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
@@ -38,7 +37,7 @@
         };
 
         vm.useMulticurrencyLayout = (): boolean => {
-            return ["ISO", "NQSO", "PNQ"].indexOf(vm.grant.awardType) >= 0
+            return ["ISO", "NQSO", "PNQ"].indexOf(vm.exercise.grant.awardType) >= 0
             && vm.grant.stockExchangeCurrency // security currency
             && vm.isMultiCurrencyEnabled;
           };
