@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
@@ -32,6 +33,8 @@ namespace EM.BusinessLogic.Users
         private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
         private int _ssoLogId;
         private int _messageCount;
+        private Dictionary<string, string> logDict = new Dictionary<string, string>();
+
 
         public string SUID { get; private set; }
         public Role Role { get; private set; }
@@ -317,7 +320,7 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error(ex, $"SSO Log ID: {ssoLogId}, Federation User: {federationUser}, User Location Type: {Provider.UserLocation}. Unable to map to federated user");
+                log.Error(ex, $"SSO Log ID: {ssoLogId}, User Location Type: {Provider.UserLocation}. Unable to map to federated user");
                 switch (Provider.UserLocation)
                 {
                     case SSOLocationType.SAMLAttribute:
@@ -351,7 +354,7 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error(ex, $"SSO Log ID: {ssoLogId}, Federation Company: {federationCompany}, Company Location Type: {Provider.CompanyLocation}. Unable to map to company");
+                log.Error(ex, $"SSO Log ID: {ssoLogId}, Company Location Type: {Provider.CompanyLocation}. Unable to map to company");
                 return SSOSignInResult.COMPANY_ELEMENT_NOT_IN_SSO_PROVIDER_SPECIFIED_LOCATION;
             }
 
@@ -395,6 +398,7 @@ namespace EM.BusinessLogic.Users
 
                 Issuer = Provider.Issuer;
                 var federatedLoginResult = SSOLogin(ipAddress, 0, 0, SSOLoginType.Federated);
+                _userRepository.LogInformationFromDict("SSOLogMessage:", logDict);
                 return federatedLoginResult;
             }
             // end special handling for TDA
@@ -480,6 +484,7 @@ namespace EM.BusinessLogic.Users
 
             Issuer = Provider.Issuer;
             var loginResult = SSOLogin(ipAddress, roleId, companyId);
+            _userRepository.LogInformationFromDict("SSOLogMessage:", logDict);
             return loginResult;
         }
 

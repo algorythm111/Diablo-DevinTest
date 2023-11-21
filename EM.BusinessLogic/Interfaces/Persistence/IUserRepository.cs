@@ -119,6 +119,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
                            Boolean? ResponseVerified = null,
                            Boolean? AssertionEncrypted = null,
                            Boolean? PostSuccess = null);
+        void LogInformationFromDict(string message, Dictionary<string, string> logsDict = null);
 
         bool IsUserSA(int userId);
         bool IsCapTableAnalyticsEnabled(int userId);
