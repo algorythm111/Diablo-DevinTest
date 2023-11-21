@@ -47,7 +47,7 @@ namespace settings.utils {
             fxRateFormModel: IFxRateForm;
 
             //gridApi;
-            public fxRateGridApi: uiGrid.IGridApi;
+            public fxRateGridApis: uiGrid.IGridApi;
             public fxRateColumnDefs: uiGrid.IColumnDef[] = [
                 {
                     field: "id",
@@ -98,7 +98,7 @@ namespace settings.utils {
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
                     cellClass: "grid-align-number-right",
-                    enableCellEdit: this.$scope.canWrite,
+                    enableCellEdit: this.canWrite,
                     cellEditableCondition: this.validateEdit,
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
@@ -108,7 +108,7 @@ namespace settings.utils {
                     enableColumnMenu: false,
                     cellFilter: "currency : '' : '5'",
                     cellClass: "grid-align-number-right",
-                    enableCellEdit: this.$scope.canWrite,
+                    enableCellEdit: this.canWrite,
                     cellEditableCondition: this.validateEdit,
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
@@ -118,7 +118,7 @@ namespace settings.utils {
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
                     cellClass: "grid-align-number-right",
-                    enableCellEdit: this.$scope.canWrite,
+                    enableCellEdit: this.canWrite,
                     cellEditableCondition: this.validateEdit,
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
@@ -138,7 +138,7 @@ namespace settings.utils {
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
                     cellClass: "grid-align-number-right",
-                    enableCellEdit: this.$scope.canWrite,
+                    enableCellEdit: this.canWrite,
                     cellEditableCondition: this.validateEdit,
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
@@ -148,7 +148,7 @@ namespace settings.utils {
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
                     cellClass: "grid-align-number-right",
-                    enableCellEdit: this.$scope.canWrite,
+                    enableCellEdit: this.canWrite,
                     cellEditableCondition: this.validateEdit,
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
@@ -182,10 +182,7 @@ namespace settings.utils {
 
                 this.$scope.localStorage = $localStorage["userProfileLocal"];
                 this.$scope.accessibleMenus = this.$scope.localStorage["accessibleMenus"];
-                this.$scope.selectedRows = [];
-                this.$scope.canWrite = this.$scope.localStorage?.roleId === this.roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === this.roleEnum.Stock_Option_Admin;
-                this.$scope.validateDelete = this.validateDelete;
-                this.$scope.validateExport = this.validateExport;
+                this.canWrite = this.$scope.localStorage?.roleId === this.roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === this.roleEnum.Stock_Option_Admin;
                 this.$scope.update = this.update.bind(this);
 
                 this.foreignExchangeRateEnabled = this.$scope.localStorage?.foreignExchangeRateEnabled;
@@ -208,7 +205,7 @@ namespace settings.utils {
                         infiniteScrollDown: true,
                         infiniteScrollUp: false,
                         onRegisterApi: (gridApi) => {
-                            $scope.fxRateGridApis = gridApi;
+                            this.fxRateGridApis = gridApi;
                             this.GridEvent(gridApi);
                         }
                     }
@@ -241,9 +238,9 @@ namespace settings.utils {
             }
 
             exportSelected() {
-                this.$scope.fxRateGridApis.exporter.csvExport('selected', 'visible');
+                this.fxRateGridApis.exporter.csvExport('selected', 'visible');
                 this.$timeout(500).then(() => {
-                    this.$scope.fxRateGridApis.selection.clearSelectedRows();
+                    this.fxRateGridApis.selection.clearSelectedRows();
                 });
             }
 
@@ -278,7 +275,7 @@ namespace settings.utils {
 
             deleteSelected() {
                 this.$confirm({ text: 'Deleting exchange rate cannot be reversed. Continue?' }, { size: 'sm' }).then(() => {
-                    let rateIds = this.$scope.selectedRows.map(m => m.id);
+                    let rateIds = this.selectedRows.map(m => m.id);
                     let deletePromise = this.fxRateService.deleteExchangeRate(rateIds);
                     deletePromise.then((result) => {
                         if (result.successful) {
@@ -302,48 +299,43 @@ namespace settings.utils {
             }
 
             private GridEvent(gridApi: uiGrid.IGridApi) {
-                gridApi.edit.on.afterCellEdit(this.$scope,
-                    (rowEntity, colDef, newValue, oldValue) => {
-                        this.$scope.update(rowEntity, oldValue, colDef);
-                    });
+                gridApi.edit.on.afterCellEdit(this.$scope, (rowEntity, colDef, newValue, oldValue) => {
+                    this.$scope.update(rowEntity, oldValue, colDef);
+                });
                 gridApi.infiniteScroll.on.needLoadMoreData(this.$scope, () => {
                     this.nextPage = this.pagesLoaded + 1;
                     this.loadServerData(null, null, this.nextPage == 1 ? true : false);
-                }
-                );
+                });
 
-                gridApi.selection.on.rowSelectionChanged(this.$scope,
-                    () => {
-                        this.$scope.selectedRows = gridApi.selection.getSelectedRows();
-                        this.$scope.validateDelete();
-                        this.$scope.validateExport();
-                    });
-                gridApi.selection.on.rowSelectionChangedBatch(this.$scope,
-                    () => {
-                        this.$scope.selectedRows = gridApi.selection.getSelectedRows();
-                        this.$scope.validateDelete();
-                        this.$scope.validateExport();
-                    });
+                gridApi.selection.on.rowSelectionChanged(this.$scope, () => {
+                    this.selectedRows = gridApi.selection.getSelectedRows();
+                    this.validateDelete();
+                    this.validateExport();
+                });
+                gridApi.selection.on.rowSelectionChangedBatch(this.$scope, () => {
+                    this.selectedRows = gridApi.selection.getSelectedRows();
+                    this.validateDelete();
+                    this.validateExport();
+                });
 
                 gridApi.core.on.sortChanged(this.$scope, (grid, sort) => {
                     this.sortChanged(grid, sort);
                     gridApi.core.notifyDataChange(this.uiGridConstant.dataChange.COLUMN);
                 });
 
-                gridApi.core.on.filterChanged(this.$scope,
-                    () => {
-                        //let grid = this.grid;
-                        //let gridCols = grid.columns;
-                        //this.pagesLoaded = 0;
-                        //this.nextPage = 1;
+                gridApi.core.on.filterChanged(this.$scope, () => {
+                    let grid = gridApi.grid;
+                    let gridCols = grid.columns;
+                    this.pagesLoaded = 0;
+                    this.nextPage = 1;
 
-                        //this.$scope.gridApi.selection.clearSelectedRows();
-                        //this.$scope.gridApi.infiniteScroll.resetScroll(false, false);
+                    this.fxRateGridApis.selection.clearSelectedRows();
+                    this.fxRateGridApis.infiniteScroll.resetScroll(false, false);
 
-                        //this.$timeout(500).then(() => {
-                        //    this.loadServerData(gridCols, null, true);
-                        //});
-                    });
+                    //this.$timeout(500).then(() => {
+                    this.loadServerData(gridCols, null, true);
+                    //});
+                });
             }
             private update(rowEntity: IFxRateForm, oldValue: number, colDef: uiGrid.IColumnDef) {
                 this.$timeout(0).then(() => {
@@ -358,12 +350,12 @@ namespace settings.utils {
                                 closingRate: rowEntity.closeRate,
                                 specialRate: rowEntity.specialRate,
                             }
-
                             this.updateExchangeRate(price);
                         });
                 });
 
             }
+
             private updateExchangeRate(fxRate: IFxRateUpdateForm) {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createSavingAlert();
@@ -385,22 +377,8 @@ namespace settings.utils {
             }
 
             private getDefaultRate(fxRate: IFxRateForm) {
-                switch (this.exchangeRateBasis) {
-                    case 'Close':
-                        return fxRate['closeRate'];
-                    case 'Average':
-                        return fxRate['averageRate'];
-                    case 'High':
-                        return fxRate['highRate'];
-                    case 'Low':
-                        return fxRate['lowRate'];
-                    case 'Special':
-                        return fxRate['specialeRate'];
-                    case 'Open':
-                        return fxRate['openRate'];
-                    default:
-                        return '';
-                }
+                let key = ExchangeRateBasis[this.exchangeRateBasis]
+                return fxRate[key]
             }
 
             private loadGridData() {
@@ -416,7 +394,7 @@ namespace settings.utils {
 
                 this.mainUtilityService.isInitialized.intialized = true;
 
-                this.$scope.fxRateGridApis.infiniteScroll.dataLoaded(false, keepLoading);
+                this.fxRateGridApis.infiniteScroll.dataLoaded(false, keepLoading);
             }
 
             private getExchangeRate() {
@@ -438,7 +416,7 @@ namespace settings.utils {
                 });
             }
 
-            loadServerData(gridCols, sortCols, initialMode) {
+            private loadServerData(gridCols, sortCols, initialMode) {
                 if (gridCols) {
                     this.filters = {};
                     gridCols.forEach((col) => {
@@ -450,7 +428,10 @@ namespace settings.utils {
                                 let startDate = col.filters[0].term;
                                 let endDate = col.filters[1].term;
                                 this.filters[defName.toLowerCase()] = [startDate, endDate];
-                            } else {
+                            } else if (col.field === ExchangeRateBasis.Default) {
+                                this.filters[ExchangeRateBasis[this.exchangeRateBasis].toLowerCase()] = [term];
+                            }
+                            else {
                                 this.filters[defName.toLowerCase()] = [term];
                             }
                         }
@@ -462,6 +443,9 @@ namespace settings.utils {
                     this.sort = {};
                     sortCols.forEach((col) => {
                         this.sort.sortColumn = col.field;
+                        if (col.field === ExchangeRateBasis.Default) {
+                            this.sort.sortColumn = ExchangeRateBasis[this.exchangeRateBasis];
+                        }
                         this.sort.sortDescending = col.sort.direction !== 'asc';
                     });
                 }
@@ -480,7 +464,7 @@ namespace settings.utils {
                     }
 
                     let keepLoading = this.totalResults - (this.pagesLoaded * this.pageSize) > 0;
-                    //$scope.gridApi.infiniteScroll.dataLoaded(false, keepLoading);
+                    this.fxRateGridApis.infiniteScroll.dataLoaded(false, keepLoading);
 
                 });
                 promise.finally(() => {
@@ -533,18 +517,22 @@ namespace settings.utils {
             }
         }
 
+        enum ExchangeRateBasis {
+            Open = 'openRate',
+            Close = 'closeRate',
+            Average = 'averageRate',
+            High = 'highRate',
+            Low = 'lowRate',
+            Special = 'specialeRate',
+            Default = 'defaultRate'
+        }
+
         interface IFxRateControllerScope extends ng.IScope {
             localStorage: any,
             accessibleMenus: any,
-            fxRateGridApis: uiGrid.IGridApi,
-            fxRateForm: IFxRateForm,
-            selectedRows: IFxRateForm[],
-            canWrite: boolean,
-            canDelete: boolean,
-            canExport: boolean,
+            //fxRateGridApis: uiGrid.IGridApi,
+            //fxRateForm: IFxRateForm,
             update,
-            validateDelete,
-            validateExport,
         }
 
         interface IFxRateForm extends IFormController {

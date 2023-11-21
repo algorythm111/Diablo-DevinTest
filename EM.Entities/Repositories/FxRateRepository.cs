@@ -82,10 +82,15 @@ namespace EM.Entities.Repositories
                                                             SpecialRate = rate.SPECIALRATE,
                                                             IsOverrideRate = rate.ISOVERRIDERATE.Equals("Y", StringComparison.OrdinalIgnoreCase)
                                                         })
-                                                        .Sort(GetPriceSort(sortColumn), sortDescending)
-                                                        .OrderBy(o => o.CurrencyCode)
-                                                        .ThenBy(o => o.TargetCurrencyCode);
+                                                        .Sort(GetPriceSort(sortColumn), sortDescending);
 
+            if (!sortColumn.Equals("CurrencyCode", StringComparison.OrdinalIgnoreCase) ||
+                !sortColumn.Equals("TargetCurrencyCode", StringComparison.OrdinalIgnoreCase))
+            {
+                rates = rates
+                .OrderBy(o => o.CurrencyCode)
+                .ThenBy(o => o.TargetCurrencyCode);
+            }
             var materializedRates = await rates.Skip(pageSize * (page - 1)).Take(pageSize).ToListAsync();
 
             return (materializedRates, rates.Count());
