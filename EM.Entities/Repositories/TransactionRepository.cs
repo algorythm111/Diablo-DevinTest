@@ -2026,18 +2026,7 @@ namespace EM.Entities.Repositories
             if (filters.ContainsKey("grantPriceInput.value") && filters["grantPriceInput.value"].Count > 0)
                         {
             
-            var searchItem = filters["grantPriceInput.value"].FirstOrDefault();
-            string number = searchItem.WithoutLetters();
-                if (string.IsNullOrEmpty(number))
-                {
-                    predicate = predicate.And(x => false);
-                }
-
-                string letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
-                if (string.IsNullOrEmpty(letters))
-                {
-                    predicate = predicate.And(x => false);
-                }
+            predicate = PredicateBuilder.False<EMS_STOCK_REPURCHASE>();
             }
     
             if (filters.ContainsKey("grantDate") && filters["grantDate"].Count == 2)
