@@ -11,7 +11,7 @@
         vm.validationContext = {};
         vm.transactionsGateway = transactionsGatewaySvc;
         vm.exercise = {};
-        vm.grant = {} as admin.grants.IGrant;
+        vm.grant = vm.exercise.grant;
         vm.exerciseId = 0;
         vm.transactionType = "";
         vm.sharePrecision = $localStorage.userProfileLocal.sharePrecision;
