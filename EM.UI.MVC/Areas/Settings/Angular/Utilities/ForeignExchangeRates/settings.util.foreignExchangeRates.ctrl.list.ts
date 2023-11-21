@@ -66,7 +66,7 @@ namespace settings.utils {
                     displayName: "Date",
                     filterCellFiltered: true,
                     type: "date",
-                    cellFilter: "date:'MM/dd/yyyy'",
+                    cellFilter: "companyDate",
                     cellClass: "grid-align-center-read-only",
                     enableColumnMenu: false,
                     enableCellEdit: false,
@@ -262,9 +262,7 @@ namespace settings.utils {
                     });
                 } else {
                     this.uiAlertsService.clearAlerts();
-                    alert.type = "danger";
-                    alert.message = "There are missing fields required for save.";
-                    this.uiAlertsService.addNewAlert(alert);
+                    this.uiAlertsService.danger("There are missing fields required for save.");
                     this.$scope.$broadcast("fxRateModelValidation", true);
                 }
             }
