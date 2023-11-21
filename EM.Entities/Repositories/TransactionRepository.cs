@@ -391,7 +391,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "awardType") return x => new { x.AwardTypeString };
             if (sortCol == "grantDate") return x => new { x.GrantDate };
             if (sortCol == "grantPrice") return x => new { x.GrantPrice };
-            if (sortCol == "grantPriceInput.value") return x => new { x.GrantPriceInput.value };
+            if (sortCol == "grantPriceInput.value") return x => new { x.GrantPriceInput };
             if (sortCol == "sharesGranted") return x => new { x.SharesGranted };
             if (sortCol == "transactionType") return x => new { x.TransactionTypeString };
             if (sortCol == "exerciseStatus") return x => new { x.ExerciseStatusString };
