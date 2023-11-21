@@ -127,13 +127,21 @@
             { field: "taxPaymentMethod", displayName: "TAX PAYMENT METHOD", filter: { type: 'select' }, visible: false }
         ];
         
+        // to remove grantPriceInput.value, grantPriceInput.currency, and stockExchangeCurrency columns from columnDefs if allowMultiCurrency is off
+        const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
+        function removeMulticurrencyFields(field: string) {
+            const idx = columnDefs.findIndex(x => x.field === field)
+            if (idx !== -1) {
+                columnDefs.splice(idx, 1)
+            }
+        }
         
         if (!$localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency) {
-            const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
-            const idx = columnDefs.findIndex(x => x.field === 'grantPriceInput.value');
-            columnDefs.splice(idx, 1);
+            removeMulticurrencyFields('grantPriceInput.value');
+            removeMulticurrencyFields('grantPriceInput.currency');
+            removeMulticurrencyFields('stockExchangeCurrency');
         }
-
+        
         vm.isLongSharesEnabled = function () {
             return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
                 $localStorage.userProfileLocal.enableLongShares;
