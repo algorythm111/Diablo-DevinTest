@@ -391,7 +391,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "awardType") return x => new { x.AwardTypeString };
             if (sortCol == "grantDate") return x => new { x.GrantDate };
             if (sortCol == "grantPrice") return x => new { x.GrantPrice };
-            if (sortCol == "grantPriceInput.value") return x => new { x.GrantPriceInput };
+            if (sortCol == "grantPriceInput.value") return x => new { x.GrantPriceInput.value };
             if (sortCol == "sharesGranted") return x => new { x.SharesGranted };
             if (sortCol == "transactionType") return x => new { x.TransactionTypeString };
             if (sortCol == "exerciseStatus") return x => new { x.ExerciseStatusString };
@@ -1816,8 +1816,7 @@ namespace EM.Entities.Repositories
 
             if (filters.ContainsKey("grantPriceInput.value") && filters["grantPriceInput.value"].Count > 0)
                         {
-
-predicate = PredicateBuilder.False<...>();
+                predicate = PredicateBuilder.False<EMS_RS_TAXABLE_EVENT>();
             }
 
             if (filters.ContainsKey("eventShares") && filters["eventShares"].Count > 0)
