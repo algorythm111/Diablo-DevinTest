@@ -2025,7 +2025,6 @@ namespace EM.Entities.Repositories
             }
             if (filters.ContainsKey("grantPriceInput.value") && filters["grantPriceInput.value"].Count > 0)
             {
-
                 predicate = PredicateBuilder.False<EMS_STOCK_REPURCHASE>();
             }
 
@@ -5140,7 +5139,6 @@ namespace EM.Entities.Repositories
         {
             string featureCode = new FeatureCodeEnumTranslator()
                 .TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate).ToUpper();
-
             return context.BS__EMS_COMPANIES.Any(
                 c => c.COMPANYID == companyId
                   && c.ALLOWMULTICURRENCY == "Y"

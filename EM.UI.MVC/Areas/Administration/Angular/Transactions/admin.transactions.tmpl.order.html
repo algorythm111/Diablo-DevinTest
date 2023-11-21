@@ -12,37 +12,42 @@
                 <uib-accordion-group class="card card-default" is-open="ctrl.brokerageFirmInformation.open">
                     <uib-accordion-heading>
                         <span class="card-heading  no-border no-border">Brokerage Firm Information</span>
-                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.brokerageFirmInformation.open, 'glyphicon-chevron-right': !ctrl.brokerageFirmInformation.open}"></i>
+                        <i class="pull-right glyphicon"
+                            ng-class="{'glyphicon-chevron-down': ctrl.brokerageFirmInformation.open, 'glyphicon-chevron-right': !ctrl.brokerageFirmInformation.open}"></i>
                     </uib-accordion-heading>
                     <div class="card-body">
                         <div class="row">
                             <div class="form-group col-sm-6">
-                                <label for="branchBrokerageFirmName" class="form-label">BRANCH BROKERAGE FIRM NAME</label>
-                                <input type="text" name="branchBrokerageFirmName" id="branchBrokerageFirmName" class="form-control input-sm" disabled
-                                       ng-model="ctrl.transactionSvc.exercise.grant.broker.brokerName" />
+                                <label for="branchBrokerageFirmName" class="form-label">BRANCH BROKERAGE FIRM
+                                    NAME</label>
+                                <input type="text" name="branchBrokerageFirmName" id="branchBrokerageFirmName"
+                                    class="form-control input-sm" disabled
+                                    ng-model="ctrl.transactionSvc.exercise.grant.broker.brokerName" />
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="branchNumber" class="form-label">BRANCH NUMBER</label>
-                                <input type="text" name="branchNumber" id="branchNumber" class="form-control input-sm" disabled
-                                       ng-model="ctrl.transactionSvc.exercise.grant.broker.branchNumber" />
+                                <input type="text" name="branchNumber" id="branchNumber" class="form-control input-sm"
+                                    disabled ng-model="ctrl.transactionSvc.exercise.grant.broker.branchNumber" />
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="faNumber" class="form-label">FA NUMBER</label>
                                 <input type="text" name="faNumber" id="faNumber" class="form-control input-sm"
-                                       ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'" 
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.broker.faNumber" />
+                                    ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'"
+                                    ng-model="ctrl.transactionSvc.exercise.transaction.broker.faNumber" />
                             </div>
                         </div>
                         <div class="row">
                             <div class="form-group col-sm-3">
                                 <label for="financialAdvisor" class="form-label">FINANCIAL ADVISOR</label>
-                                <input type="text" name="financialAdvisor" id="financialAdvisor" class="form-control input-sm" disabled
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.order.advisorNameAtOrder" />
+                                <input type="text" name="financialAdvisor" id="financialAdvisor"
+                                    class="form-control input-sm" disabled
+                                    ng-model="ctrl.transactionSvc.exercise.transaction.order.advisorNameAtOrder" />
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="advisorsPhoneNumber" class="form-label">ADVISOR'S PHONE NUMBER</label>
-                                <input type="text" name="advisorsPhoneNumber" id="advisorsPhoneNumber" class="form-control input-sm" disabled
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.order.advisor.phoneNumber" />
+                                <input type="text" name="advisorsPhoneNumber" id="advisorsPhoneNumber"
+                                    class="form-control input-sm" disabled
+                                    ng-model="ctrl.transactionSvc.exercise.transaction.order.advisor.phoneNumber" />
                             </div>
                         </div>
                     </div>
@@ -50,56 +55,69 @@
                 <uib-accordion-group class="card card-default" is-open="ctrl.saleInformation.open">
                     <uib-accordion-heading>
                         <span class="card-heading  no-border no-border">Sale Information</span>
-                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.saleInformation.open, 'glyphicon-chevron-right': !ctrl.saleInformation.open}"></i>
+                        <i class="pull-right glyphicon"
+                            ng-class="{'glyphicon-chevron-down': ctrl.saleInformation.open, 'glyphicon-chevron-right': !ctrl.saleInformation.open}"></i>
                     </uib-accordion-heading>
                     <div class="card-body">
                         <div class="row">
                             <div class="form-group col-sm-6">
                                 <label for="sameDaySaleDate" class="form-label">SAME-DAY SALE DATE</label>
-                                <date-picker-input input-id="sameDaySaleDate" input-name="sameDaySaleDate" 
-                                                   date-model="ctrl.transactionSvc.exercise.transaction.dateTraded" is-readonly="ctrl.transactionSvc.exercise.transaction.exerciseStatus === 'Settled'"></date-picker-input>
+                                <date-picker-input input-id="sameDaySaleDate" input-name="sameDaySaleDate"
+                                    date-model="ctrl.transactionSvc.exercise.transaction.dateTraded"
+                                    is-readonly="ctrl.transactionSvc.exercise.transaction.exerciseStatus === 'Settled'"></date-picker-input>
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="exercisedSharesSold" class="form-label">EXERCISED SHARES SOLD</label>
-                                <input type="text" name="exercisedSharesSold" id="exercisedSharesSold" class="form-control input-sm" 
-                                       ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'" 
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.preOwnedSharesSold" valuetype="shares" format-numbers/>
+                                <input type="text" name="exercisedSharesSold" id="exercisedSharesSold"
+                                    class="form-control input-sm"
+                                    ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'"
+                                    ng-model="ctrl.transactionSvc.exercise.transaction.preOwnedSharesSold"
+                                    valuetype="shares" format-numbers />
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="salePrice" class="form-label">SALE PRICE</label>
-                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
-                                <input type="text" name="salePrice" id="salePrice" class="form-control input-sm"  disabled
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.preOwnedSharesPrice" />
-                                       <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency" class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
-                                    </div>
+                                <div
+                                    ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                                    <input type="text" name="salePrice" id="salePrice" class="form-control input-sm"
+                                        disabled
+                                        ng-model="ctrl.transactionSvc.exercise.transaction.preOwnedSharesPrice" />
+                                    <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency"
+                                        class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
                                 </div>
+                            </div>
                             <div class="form-group col-sm-3">
                                 <label for="grossProceeds" class="form-label">GROSS PROCEEDS</label>
-                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
-                                <input type="text" name="grossProceeds" id="grossProceeds" class="form-control input-sm"  disabled
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.grossProceeds" />
-                                       <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency" class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
-                                    </div>
+                                <div
+                                    ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                                    <input type="text" name="grossProceeds" id="grossProceeds"
+                                        class="form-control input-sm" disabled
+                                        ng-model="ctrl.transactionSvc.exercise.transaction.grossProceeds" />
+                                    <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency"
+                                        class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
                                 </div>
+                            </div>
                         </div>
                         <div class="row">
                             <div class="form-group col-sm-3">
                                 <label for="settlementDate" class="form-label">SETTLEMENT DATE</label>
-                                <date-picker-input input-id="settlementDate" input-name="settlementDate" date-model="ctrl.transactionSvc.exercise.transaction.settlementDate" 
-                                                   is-readonly="ctrl.transactionSvc.exercise.transaction.exerciseStatus == 'Settled'"></date-picker-input>
+                                <date-picker-input input-id="settlementDate" input-name="settlementDate"
+                                    date-model="ctrl.transactionSvc.exercise.transaction.settlementDate"
+                                    is-readonly="ctrl.transactionSvc.exercise.transaction.exerciseStatus == 'Settled'"></date-picker-input>
                             </div>
                             <div class="form-group col-sm-3">
                                 <label class="form-label">RELEASE FOR SETTLEMENT</label>
                                 <div class="checkbox checkbox-primary">
                                     <input type="checkbox" name="releaseForSettlement" id="releaseForSettlement"
-                                           ng-model="ctrl.transactionSvc.exercise.transaction.releaseForSettlement"/>
+                                        ng-model="ctrl.transactionSvc.exercise.transaction.releaseForSettlement" />
                                     <label for="releaseForSettlement"></label>
                                 </div>
                             </div>
                             <div class="form-group col-sm-4">
-                                <label for="validatedReleasedForSettlementCompany" class="form-label">VALIDATED/RELEASED FOR SETTLEMENT - COMPANY</label>
-                                <input type="text" name="validatedReleasedForSettlementCompany" id="validatedReleasedForSettlementCompany" 
-                                       class="form-control input-sm" disabled ng-value="ctrl.transactionSvc.exercise.transaction.releaseForSettlement | friendlyBoolFilter" />
+                                <label for="validatedReleasedForSettlementCompany" class="form-label">VALIDATED/RELEASED
+                                    FOR SETTLEMENT - COMPANY</label>
+                                <input type="text" name="validatedReleasedForSettlementCompany"
+                                    id="validatedReleasedForSettlementCompany" class="form-control input-sm" disabled
+                                    ng-value="ctrl.transactionSvc.exercise.transaction.releaseForSettlement | friendlyBoolFilter" />
                             </div>
                         </div>
                     </div>
@@ -107,85 +125,113 @@
                 <uib-accordion-group class="card card-default" is-open="ctrl.participantTransactionCosts.open">
                     <uib-accordion-heading>
                         <span class="card-heading  no-border no-border">Participant Transaction Costs</span>
-                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.participantTransactionCosts.open, 'glyphicon-chevron-right': !ctrl.participantTransactionCosts.open}"></i>
+                        <i class="pull-right glyphicon"
+                            ng-class="{'glyphicon-chevron-down': ctrl.participantTransactionCosts.open, 'glyphicon-chevron-right': !ctrl.participantTransactionCosts.open}"></i>
                     </uib-accordion-heading>
                     <div class="card-body">
                         <div class="row">
                             <div class="form-group col-sm-6">
                                 <label for="commission" class="form-label">COMMISSION</label>
-                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
-                                <input type="text" name="commission" id="commission" class="form-control input-sm"
-                                       ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'"
-                                       ng-change="ctrl.transactionSvc.calculateFeeAndCommissionTotal()"
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.commissionAmount" format-numbers/>
-                                       <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency" class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                                <div
+                                    ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                                    <input type="text" name="commission" id="commission" class="form-control input-sm"
+                                        ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'"
+                                        ng-change="ctrl.transactionSvc.calculateFeeAndCommissionTotal()"
+                                        ng-model="ctrl.transactionSvc.exercise.transaction.commissionAmount"
+                                        format-numbers />
+                                    <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency"
+                                        class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
                                 </div>
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="shippingAndHandling" class="form-label">SHIPPING AND HANDLING</label>
-                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
-                                <input type="text" name="shippingAndHandling" id="shippingAndHandling" class="form-control input-sm" 
-                                       ng-change="ctrl.transactionSvc.calculateFeeAndCommissionTotal()"
-                                       ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'" 
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.shippingHandlingFees" format-numbers/>
-                                       <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency" class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
-                                    </div>
-                                    </div>
+                                <div
+                                    ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                                    <input type="text" name="shippingAndHandling" id="shippingAndHandling"
+                                        class="form-control input-sm"
+                                        ng-change="ctrl.transactionSvc.calculateFeeAndCommissionTotal()"
+                                        ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'"
+                                        ng-model="ctrl.transactionSvc.exercise.transaction.shippingHandlingFees"
+                                        format-numbers />
+                                    <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency"
+                                        class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                                </div>
+                            </div>
                             <div class="form-group col-sm-3">
                                 <label for="secFee" class="form-label">SEC FEE</label>
-                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
-                                <input type="text" name="secFee" id="secFee" class="form-control input-sm" 
-                                       ng-change="ctrl.transactionSvc.calculateFeeAndCommissionTotal()"
-                                       ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'" 
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.secFee" format-numbers/>
-                                       <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency" class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
-                                    </div>
+                                <div
+                                    ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                                    <input type="text" name="secFee" id="secFee" class="form-control input-sm"
+                                        ng-change="ctrl.transactionSvc.calculateFeeAndCommissionTotal()"
+                                        ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'"
+                                        ng-model="ctrl.transactionSvc.exercise.transaction.secFee" format-numbers />
+                                    <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency"
+                                        class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                                </div>
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="brokerFees" class="form-label">BROKER FEE</label>
-                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">                               
-                                <input type="text" name="brokerFees" id="brokerFees" class="form-control input-sm"
-                                       ng-change="ctrl.transactionSvc.calculateFeeAndCommissionTotal()"
-                                       ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'"
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.brokerFees" format-numbers />
-                                       <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency" class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
-                                    </div>
+                                <div
+                                    ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                                    <input type="text" name="brokerFees" id="brokerFees" class="form-control input-sm"
+                                        ng-change="ctrl.transactionSvc.calculateFeeAndCommissionTotal()"
+                                        ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'"
+                                        ng-model="ctrl.transactionSvc.exercise.transaction.brokerFees" format-numbers />
+                                    <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency"
+                                        class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                                </div>
                             </div>
                         </div>
                         <div class="row">
                             <div class="form-group col-sm-3">
                                 <label for="transactionFee" class="form-label">TRANSACTION FEE</label>
-                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
-                                <input type="text" name="transactionFee" id="transactionFee" class="form-control input-sm" 
-                                       ng-change="ctrl.transactionSvc.calculateFeeAndCommissionTotal()"
-                                       ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'" 
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.transactionFees" format-numbers/>
-                                       <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency" class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
-                                    </div>
+                                <div
+                                    ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                                    <input type="text" name="transactionFee" id="transactionFee"
+                                        class="form-control input-sm"
+                                        ng-change="ctrl.transactionSvc.calculateFeeAndCommissionTotal()"
+                                        ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'"
+                                        ng-model="ctrl.transactionSvc.exercise.transaction.transactionFees"
+                                        format-numbers />
+                                    <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency"
+                                        class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                                </div>
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="otherFee" class="form-label">OTHER FEE</label>
-                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
-                                <input type="text" name="otherFee" id="otherFee" class="form-control input-sm" disabled
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.otherBrokerExpenses" format-numbers/>
-                                       <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency" class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
-                                    </div>
-                                    </div>
+                                <div
+                                    ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                                    <input type="text" name="otherFee" id="otherFee" class="form-control input-sm"
+                                        disabled ng-model="ctrl.transactionSvc.exercise.transaction.otherBrokerExpenses"
+                                        format-numbers />
+                                    <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency"
+                                        class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                                </div>
+                            </div>
                             <div class="form-group col-sm-3">
-                                <label for="totalCommisionsAndFees" class="form-label">TOTAL COMMISSIONS AND FEES</label>
-                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
-                                <input type="text" name="totalCommisionsAndFees" id="totalCommisionsAndFees" class="form-control input-sm" disabled
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.totalCommisionsAndFees" format-numbers/>
-                                       <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency" class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
-                                    </div>
+                                <label for="totalCommisionsAndFees" class="form-label">TOTAL COMMISSIONS AND
+                                    FEES</label>
+                                <div
+                                    ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                                    <input type="text" name="totalCommisionsAndFees" id="totalCommisionsAndFees"
+                                        class="form-control input-sm" disabled
+                                        ng-model="ctrl.transactionSvc.exercise.transaction.totalCommisionsAndFees"
+                                        format-numbers />
+                                    <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency"
+                                        class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                                </div>
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="otherFundsOwed" class="form-label">OTHER FUNDS OWED</label>
-                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
-                                <input type="text" name="otherFundsOwed" id="otherFundsOwed" class="form-control input-sm"  disabled
-                                    ng-model="ctrl.transactionSvc.exercise.transaction.otherFundsOwed" format-numbers/>
-                                    <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency" class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
-                                    </div>
+                                <div
+                                    ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                                    <input type="text" name="otherFundsOwed" id="otherFundsOwed"
+                                        class="form-control input-sm" disabled
+                                        ng-model="ctrl.transactionSvc.exercise.transaction.otherFundsOwed"
+                                        format-numbers />
+                                    <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency"
+                                        class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -193,22 +239,25 @@
                 <uib-accordion-group class="card card-default" is-open="ctrl.distributedMethod.open">
                     <uib-accordion-heading>
                         <span class="card-heading  no-border no-border">Distribution Method</span>
-                        <i class="pull-right glyphicon" 
-                           ng-class="{'glyphicon-chevron-down': ctrl.distributedMethod.open, 'glyphicon-chevron-right': !ctrl.distributedMethod.open}"></i>
+                        <i class="pull-right glyphicon"
+                            ng-class="{'glyphicon-chevron-down': ctrl.distributedMethod.open, 'glyphicon-chevron-right': !ctrl.distributedMethod.open}"></i>
                     </uib-accordion-heading>
                     <div class="card-body">
                         <div class="row">
                             <div class="form-group col-sm-6">
                                 <label for="distributionMethodCash" class="form-label">CASH</label>
-                                <input type="text" name="distributionMethodCash" id="distributionMethodCash" class="form-control input-sm" 
-                                       ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'" 
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.cashDistributed" />
+                                <input type="text" name="distributionMethodCash" id="distributionMethodCash"
+                                    class="form-control input-sm"
+                                    ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'"
+                                    ng-model="ctrl.transactionSvc.exercise.transaction.cashDistributed" />
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="distributionMethodShares" class="form-label">SHARES</label>
-                                <input type="text" name="distributionMethodShares" id="distributionMethodShares" class="form-control input-sm" 
-                                       ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'" 
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.sharesDistributed" valuetype="shares" format-numbers/>
+                                <input type="text" name="distributionMethodShares" id="distributionMethodShares"
+                                    class="form-control input-sm"
+                                    ng-disabled="ctrl.transactionSvc.exercise.transaction.exerciseStatus !== 'Transacted'"
+                                    ng-model="ctrl.transactionSvc.exercise.transaction.sharesDistributed"
+                                    valuetype="shares" format-numbers />
                             </div>
                         </div>
                     </div>
@@ -216,29 +265,32 @@
                 <uib-accordion-group class="card card-default" is-open="ctrl.generalInformation.open">
                     <uib-accordion-heading>
                         <span class="card-heading  no-border no-border">General Information</span>
-                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.generalInformation.open, 'glyphicon-chevron-right': !ctrl.generalInformation.open}"></i>
+                        <i class="pull-right glyphicon"
+                            ng-class="{'glyphicon-chevron-down': ctrl.generalInformation.open, 'glyphicon-chevron-right': !ctrl.generalInformation.open}"></i>
                     </uib-accordion-heading>
                     <div class="card-body">
                         <div class="row">
                             <div class="form-group col-sm-6">
                                 <label for="accountNumber" class="form-label">ACCOUNT NUMBER</label>
-                                <input type="text" name="accountNumber" id="accountNumber" class="form-control input-sm"  disabled
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.destinationAccountNumber"/>
+                                <input type="text" name="accountNumber" id="accountNumber" class="form-control input-sm"
+                                    disabled
+                                    ng-model="ctrl.transactionSvc.exercise.transaction.destinationAccountNumber" />
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="stocksTickerSymbol" class="form-label">STOCK'S TICKER SYMBOL</label>
-                                <input type="text" name="stocksTickerSymbol" id="stocksTickerSymbol" class="form-control input-sm"  disabled
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.ticker"/>
+                                <input type="text" name="stocksTickerSymbol" id="stocksTickerSymbol"
+                                    class="form-control input-sm" disabled
+                                    ng-model="ctrl.transactionSvc.exercise.transaction.ticker" />
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="brokerageFirm" class="form-label">BROKERAGE FIRM</label>
-                                <input type="text" name="brokerageFirm" id="brokerageFirm" class="form-control input-sm"  disabled
-                                       ng-model="ctrl.transactionSvc.exercise.grant.broker.brokerName" />
+                                <input type="text" name="brokerageFirm" id="brokerageFirm" class="form-control input-sm"
+                                    disabled ng-model="ctrl.transactionSvc.exercise.grant.broker.brokerName" />
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="branchId" class="form-label">BRANCH ID</label>
-                                <input type="text" name="branchId" id="branchId" class="form-control input-sm"  disabled
-                                       ng-model="ctrl.transactionSvc.exercise.grant.broker.branchNumber" />
+                                <input type="text" name="branchId" id="branchId" class="form-control input-sm" disabled
+                                    ng-model="ctrl.transactionSvc.exercise.grant.broker.branchNumber" />
                             </div>
                         </div>
                     </div>
@@ -246,98 +298,121 @@
                 <uib-accordion-group class="card card-default" is-open="ctrl.otherInformation.open">
                     <uib-accordion-heading>
                         <span class="card-heading  no-border no-border">Other Information</span>
-                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.otherInformation.open, 'glyphicon-chevron-right': !ctrl.otherInformation.open}"></i>
+                        <i class="pull-right glyphicon"
+                            ng-class="{'glyphicon-chevron-down': ctrl.otherInformation.open, 'glyphicon-chevron-right': !ctrl.otherInformation.open}"></i>
                     </uib-accordion-heading>
                     <div class="card-body">
                         <div class="row">
                             <div class="form-group col-sm-6">
                                 <label for="orderSequenceNumber" class="form-label">ORDER SEQUENCE NUMBER</label>
-                                <input type="text" name="orderSequenceNumber" id="orderSequenceNumber" class="form-control input-sm"  disabled
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.order.orderSequenceNumber" />
+                                <input type="text" name="orderSequenceNumber" id="orderSequenceNumber"
+                                    class="form-control input-sm" disabled
+                                    ng-model="ctrl.transactionSvc.exercise.transaction.order.orderSequenceNumber" />
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="brokersOrderNumber" class="form-label">BROKER'S ORDER NUMBER</label>
-                                <input type="text" name="brokersOrderNumber" id="brokersOrderNumber" class="form-control input-sm"  disabled
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.order.brokerOrderId" />
+                                <input type="text" name="brokersOrderNumber" id="brokersOrderNumber"
+                                    class="form-control input-sm" disabled
+                                    ng-model="ctrl.transactionSvc.exercise.transaction.order.brokerOrderId" />
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="orderType" class="form-label">ORDER TYPE</label>
-                                <input type="text" name="orderType" id="orderType" class="form-control input-sm"  disabled 
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.order.orderActionType" />
+                                <input type="text" name="orderType" id="orderType" class="form-control input-sm"
+                                    disabled
+                                    ng-model="ctrl.transactionSvc.exercise.transaction.order.orderActionType" />
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="orderStatus" class="form-label">ORDER STATUS</label>
-                                <input type="text" name="orderStatus" id="orderStatus" class="form-control input-sm"  disabled
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.order.orderStatus" />
+                                <input type="text" name="orderStatus" id="orderStatus" class="form-control input-sm"
+                                    disabled ng-model="ctrl.transactionSvc.exercise.transaction.order.orderStatus" />
                             </div>
                         </div>
                         <div class="row">
                             <div class="form-group col-sm-3">
                                 <label for="sharesInOrder" class="form-label">SHARES IN ORDER</label>
-                                <input type="text" name="sharesInOrder" id="sharesInOrder" class="form-control input-sm"  disabled
-                                       ng-if="ctrl.transactionSvc.exercise.transaction.order.orderStatus === 'Cancelled'"
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.order.requestedShares" valuetype="shares" format-numbers/>
-                                <input type="text" name="sharesInOrder" id="sharesInOrder" class="form-control input-sm" disabled
-                                       ng-if="ctrl.transactionSvc.exercise.transaction.order.orderStatus !== 'Cancelled'"
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.order.filledQuantity" valuetype="shares" format-numbers/>
+                                <input type="text" name="sharesInOrder" id="sharesInOrder" class="form-control input-sm"
+                                    disabled
+                                    ng-if="ctrl.transactionSvc.exercise.transaction.order.orderStatus === 'Cancelled'"
+                                    ng-model="ctrl.transactionSvc.exercise.transaction.order.requestedShares"
+                                    valuetype="shares" format-numbers />
+                                <input type="text" name="sharesInOrder" id="sharesInOrder" class="form-control input-sm"
+                                    disabled
+                                    ng-if="ctrl.transactionSvc.exercise.transaction.order.orderStatus !== 'Cancelled'"
+                                    ng-model="ctrl.transactionSvc.exercise.transaction.order.filledQuantity"
+                                    valuetype="shares" format-numbers />
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="bustedTradeDate" class="form-label">BUSTED TRADE DATE</label>
-                                <date-picker-input input-id="bustedTradeDate" input-name="bustedTradeDate" date-model="ctrl.transactionSvc.exercise.transaction.order.bustedTradeDate" is-readonly="true"></date-picker-input>
+                                <date-picker-input input-id="bustedTradeDate" input-name="bustedTradeDate"
+                                    date-model="ctrl.transactionSvc.exercise.transaction.order.bustedTradeDate"
+                                    is-readonly="true"></date-picker-input>
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="form144filed" class="form-label">FORM 144 FILED</label>
-                                <input type="text" name="form144filed" id="form144filed" class="form-control input-sm"  disabled
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.order.form144Filed" />
+                                <input type="text" name="form144filed" id="form144filed" class="form-control input-sm"
+                                    disabled ng-model="ctrl.transactionSvc.exercise.transaction.order.form144Filed" />
                             </div>
                         </div>
                         <div class="row">
                             <div class="form-group col-sm-3">
                                 <label for="10b51transaction" class="form-label">10b5-1 TRANSACTION</label>
                                 <div class="checkbox checkbox-primary">
-                                    <input type="checkbox" name="105b1transaction" id="10b51transaction" class="form-control input-sm"  disabled
-                                           ng-model="ctrl.transactionSvc.exercise.transaction.order.form10B51Filed"/>
+                                    <input type="checkbox" name="105b1transaction" id="10b51transaction"
+                                        class="form-control input-sm" disabled
+                                        ng-model="ctrl.transactionSvc.exercise.transaction.order.form10B51Filed" />
                                     <label for="10b51transaction"></label>
                                 </div>
 
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="limitOrderType" class="form-label">LIMIT ORDER TYPE</label>
-                                <input type="text" name="limitOrderType" id="limitOrderType" class="form-control input-sm"  disabled
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.order.orderActionType" />
+                                <input type="text" name="limitOrderType" id="limitOrderType"
+                                    class="form-control input-sm" disabled
+                                    ng-model="ctrl.transactionSvc.exercise.transaction.order.orderActionType" />
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="limitPriceRequested" class="form-label">LIMIT PRICE REQUESTED</label>
-                                <input type="text" name="limitPriceRequested" id="limitPriceRequested" class="form-control input-sm"  disabled
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.requestedLimitPrice" />
+                                <input type="text" name="limitPriceRequested" id="limitPriceRequested"
+                                    class="form-control input-sm" disabled
+                                    ng-model="ctrl.transactionSvc.exercise.transaction.requestedLimitPrice" />
                             </div>
                             <div class="form-group col-sm-3">
-                                <label for="limitOrderExpirationDate" class="form-label">LIMIT ORDER EXPIRATION DATE</label>
-                                <date-picker-input input-id="limitOrderExpirationDate" input-name="limitOrderExpirationDate" 
-                                     date-model="ctrl.transactionSvc.exercise.transaction.order.limitOrderExpiration" is-readonly="true"></date-picker-input>
+                                <label for="limitOrderExpirationDate" class="form-label">LIMIT ORDER EXPIRATION
+                                    DATE</label>
+                                <date-picker-input input-id="limitOrderExpirationDate"
+                                    input-name="limitOrderExpirationDate"
+                                    date-model="ctrl.transactionSvc.exercise.transaction.order.limitOrderExpiration"
+                                    is-readonly="true"></date-picker-input>
                             </div>
                         </div>
                         <div class="row">
                             <div class="form-group col-sm-3">
-                                <label for="orderCancellationReason" class="form-label">ORDER CANCELLATION REASON</label>
-                                <input type="text" name="orderCancellationReason" id="orderCancellationReason" class="form-control input-sm"  disabled
-                                       ng-model="ctrl.transactionSvc.exercise.orderCancellationReason" />
+                                <label for="orderCancellationReason" class="form-label">ORDER CANCELLATION
+                                    REASON</label>
+                                <input type="text" name="orderCancellationReason" id="orderCancellationReason"
+                                    class="form-control input-sm" disabled
+                                    ng-model="ctrl.transactionSvc.exercise.orderCancellationReason" />
                             </div>
                             <div class="form-group col-sm-3">
                                 <label for="orderCancellationDate" class="form-label">ORDER CANCELLATION DATE</label>
-                                <date-picker-input input-id="orderCancellationDate" input-name="orderCancellationDate" 
-                                                   date-model="ctrl.transactionSvc.exercise.transaction.order.orderCancellationDate" is-readonly="true"></date-picker-input>
+                                <date-picker-input input-id="orderCancellationDate" input-name="orderCancellationDate"
+                                    date-model="ctrl.transactionSvc.exercise.transaction.order.orderCancellationDate"
+                                    is-readonly="true"></date-picker-input>
                             </div>
                             <div class="form-group col-sm-3">
-                                <label for="exerciseCancellationReason" class="form-label">EXERCISE CANCELLATION REASON</label>
-                                <input type="text" name="exerciseCancellationReason" id="exerciseCancellationReason" class="form-control input-sm"  disabled
-                                       ng-model="ctrl.transactionSvc.exercise.transaction.cancellationReason" />
+                                <label for="exerciseCancellationReason" class="form-label">EXERCISE CANCELLATION
+                                    REASON</label>
+                                <input type="text" name="exerciseCancellationReason" id="exerciseCancellationReason"
+                                    class="form-control input-sm" disabled
+                                    ng-model="ctrl.transactionSvc.exercise.transaction.cancellationReason" />
                             </div>
                             <div class="form-group col-sm-3">
-                                <label for="exerciseCancellationDate" class="form-label">EXERCISE CANCELLATION DATE</label>
-                                <date-picker-input input-id="exerciseCancellationDate" input-name="exerciseCancellationDate" 
-                                                   date-model="ctrl.transactionSvc.exercise.transaction.order" is-readonly="true">
-                                    
+                                <label for="exerciseCancellationDate" class="form-label">EXERCISE CANCELLATION
+                                    DATE</label>
+                                <date-picker-input input-id="exerciseCancellationDate"
+                                    input-name="exerciseCancellationDate"
+                                    date-model="ctrl.transactionSvc.exercise.transaction.order" is-readonly="true">
+
                                 </date-picker-input>
                             </div>
                         </div>

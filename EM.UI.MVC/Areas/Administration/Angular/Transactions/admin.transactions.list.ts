@@ -126,7 +126,7 @@
             { field: "awardPaymentMethod", displayName: "GRANT PRICE PAYMENT METHOD", filter: { type: 'select' }, visible: false },
             { field: "taxPaymentMethod", displayName: "TAX PAYMENT METHOD", filter: { type: 'select' }, visible: false }
         ];
-        
+
         // to remove grantPriceInput.value, grantPriceInput.currency, and stockExchangeCurrency columns from columnDefs if allowMultiCurrency is off
         const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
         function removeMulticurrencyFields(field: string) {
@@ -135,13 +135,13 @@
                 columnDefs.splice(idx, 1)
             }
         }
-        
+
         if (!$localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency) {
             removeMulticurrencyFields('grantPriceInput.value');
             removeMulticurrencyFields('grantPriceInput.currency');
             removeMulticurrencyFields('stockExchangeCurrency');
         }
-        
+
         vm.isLongSharesEnabled = function () {
             return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
                 $localStorage.userProfileLocal.enableLongShares;
