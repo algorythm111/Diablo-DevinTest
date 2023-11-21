@@ -407,7 +407,6 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.settingsPerfSettings.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.svc.accountingGateway.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.apf.js
-/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.profile.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.types.js
 
 # Document Management stuff that's in TypeScript
@@ -428,6 +427,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/Lookups/settings.util.svc.lookupService.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/uicomponents.types.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.header.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.profile.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.header.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.route.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/PerformanceTrueUpEvents/admin.transactions.svc.performanceTrueUpService.js
