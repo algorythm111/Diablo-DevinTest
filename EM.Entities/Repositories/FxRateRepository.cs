@@ -59,10 +59,8 @@ namespace EM.Entities.Repositories
             //hard coding to the company id qa-lego team 1
             //company id = 0 is for baseline data
             predicate = predicate.And(x => x.COMPANYID == companyId || x.COMPANYID == 0);
-            predicate = predicate.And(x =>
-                currenciesList.Contains(x.CURRENCYCODE) || currenciesList.Contains(x.TARGETCURRENCYCODE));
 
-            var filterPredicate = BuildFilterPredicate(filters);
+            var filterPredicate = BuildFilterPredicate(filters, currenciesList);
             predicate = predicate.And(filterPredicate);
             var rates = context.VEmsFxRates
                 .AsExpandable()
@@ -84,8 +82,9 @@ namespace EM.Entities.Repositories
                 });
 
             //Default sorting.
-            if (sortColumn.Equals(nameof(FxRateViewResult.AsOfDate), StringComparison.OrdinalIgnoreCase)
-                && sortDescending)
+            if (sortColumn is null ||
+                (sortColumn.Equals(nameof(FxRateViewResult.AsOfDate), StringComparison.OrdinalIgnoreCase)
+                && sortDescending))
             {
                 rates = rates
                     .OrderByDescending(o => o.AsOfDate)
@@ -251,11 +250,9 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private static Expression<Func<V_EMS_FX_RATE, bool>> BuildFilterPredicate(IReadOnlyDictionary<string, List<string>> filters)
+        private static Expression<Func<V_EMS_FX_RATE, bool>> BuildFilterPredicate(IReadOnlyDictionary<string, List<string>> filters, IEnumerable<string> currenciesList)
         {
             var predicate = PredicateBuilder.True<V_EMS_FX_RATE>();
-            if (filters.Count == 0)
-                return predicate;
 
             if (filters.ContainsKey("asOfDate") && filters["asOfDate"].Count == 2)
             {
@@ -299,13 +296,28 @@ namespace EM.Entities.Repositories
             if (filters.ContainsKey("currencyCode") && filters["currencyCode"].Count > 0)
             {
                 var currencyCode = filters["currencyCode"].FirstOrDefault();
-                predicate = predicate.And(x => x.CURRENCYCODE == currencyCode.ToUpper());
+                predicate = predicate.And(x =>
+                    x.CURRENCYCODE == currencyCode.ToUpper());
+            }
+            else
+            {
+                predicate = predicate.And(x =>
+                    currenciesList.Contains(x.CURRENCYCODE));
+
             }
             if (filters.ContainsKey("targetCurrencyCode") && filters["targetCurrencyCode"].Count > 0)
             {
                 var targetCurrencyCode = filters["targetCurrencyCode"].FirstOrDefault();
-                predicate = predicate.And(x => x.TARGETCURRENCYCODE == targetCurrencyCode.ToUpper());
+                predicate = predicate.And(x =>
+                    x.TARGETCURRENCYCODE == targetCurrencyCode.ToUpper());
             }
+            else
+            {
+                predicate = predicate.And(x =>
+                    currenciesList.Contains(x.TARGETCURRENCYCODE));
+
+            }
+
             return predicate;
         }
 

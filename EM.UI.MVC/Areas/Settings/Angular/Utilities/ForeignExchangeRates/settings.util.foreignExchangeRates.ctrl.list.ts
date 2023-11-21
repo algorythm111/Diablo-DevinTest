@@ -315,8 +315,7 @@ namespace settings.utils {
                 });
 
                 gridApi.core.on.sortChanged(this.$scope, (grid, sort) => {
-                    this.sortChanged(grid, sort);
-                    gridApi.core.notifyDataChange(this.uiGridConstant.dataChange.COLUMN);
+                    this.loadServerData(grid.columns, sort, true);
                 });
 
                 gridApi.core.on.filterChanged(this.$scope, () => {
@@ -406,13 +405,6 @@ namespace settings.utils {
                 });
             }
 
-            private sortChanged(grid, sortColumns) {
-                this.loadServerData(grid.gridCols, sortColumns, true);
-                this.fxRateColumnDefs.forEach((col) => {
-                    //col.headerCellClass = this.applySortStyles;
-                });
-            }
-
             private loadServerData(gridCols, sortCols, initialMode) {
                 if (gridCols) {
                     this.filters = {};
@@ -454,19 +446,12 @@ namespace settings.utils {
                 promise.then((result) => {
                     this.fxRateData = result;
                     this.loadGridData();
-                    
+
                 });
                 promise.finally(() => {
                     this.mainUtilityService.isInitialized.intialized = true;
                 });
             }
-
-            //private applySortStyles(grid, row, col, rowRenderIndex, colRenderIndex) {
-            //    if (col.sort.direction === this.uiGridConstant.ASC || col.sort.direction === this.uiGridConstant.DESC) {
-            //        return 'certent-underline';
-            //    }
-            //    return '';
-            //}
 
             private validateEdit($scope) {
                 return this.canWrite && $scope.row.entity.isOverrideRate;
