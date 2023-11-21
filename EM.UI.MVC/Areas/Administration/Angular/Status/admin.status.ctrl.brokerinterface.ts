@@ -21,6 +21,7 @@
         me.isApproved = false;
         me.connectorCompanyId = 0;
         me.connectorInterfaceType = "BDBI";
+        me.hideEnableDisableExportsModal = true;
 
         // Start BAML & Schwab fields
         me.connectorCompanyName = "";
@@ -104,6 +105,7 @@
                 }
 
                 me.hideESPP = me.brokerProfile.enableESPP == false;
+                me.hideEnableDisableExportsModal = me.brokerProfile.showEnableDisableExportsModal === false;
                 me.hasAutomaticApproval = me.brokerProfile.automaticApproval === true;
                 me.brokerProfileLoading = false;
                 me.oneTimeApproval = me.brokerProfile.oneTimeApproval;
@@ -220,6 +222,7 @@
         var configureTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.configureinterface.html";
         var esppFilesTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.deliveresppfiles.html";
         var udbiApprovalTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.updateapproval.html";
+        var enableDisableTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.enabledisablefiletransfer.html";
 
         // the grid will use this function to fire on-click
         me.onclickfunc = function (row) {
@@ -401,7 +404,41 @@
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert(err);
             });
-        }
+        };
+
+        me.enableDisableFileTransfer = function () {
+            uiAlertsService.clearAlerts();
+            var modalInstance = $uibModal.open({
+                templateUrl: enableDisableTemplate,
+                controller: 'statusEnableDisableFileModalController',
+                controllerAs: 'ctrl',
+                size: 'sm',
+                scope: $scope,
+                // feed these into the controller
+                resolve: {
+                    profile: function () {
+                        return me.brokerProfile;
+                    },
+                    transferTypeCode: () => "P"
+                }
+            });
+            modalInstance.result.then(function (result) {
+                uiAlertsService.info("Updating company file status...");
+
+                var connectorId = result.connectorId;
+                var enabledFileIds = result.selectedFileIds;
+                var enableDisableFilePromise = me.gateway.enableDisableFiles(connectorId, enabledFileIds);
+
+                enableDisableFilePromise.then(function () {
+                    $window.location.reload();
+                })
+                    .catch(function (err) {
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.createErrorAlert(err);
+                    });
+                return;
+            });
+        };
 
         me.actionList = [
             {
@@ -431,6 +468,11 @@
                 action: me.setapproval,
                 hide: me.hideApproval,
                 safeForReadOnly: false
+            },
+            {
+                displayName: 'Enable/Disable File Transfer',
+                action: me.enableDisableFileTransfer,
+                hide: me.hideEnableDisableExportsModal
             }
         ];
 
@@ -512,6 +554,13 @@
         },
             function () {
                 me.actionList[2].hide = me.hideESPP || $localStorage.userProfileLocal.securityLevel < 2;
+            });
+
+        $scope.$watch(function () {
+            return me.hideEnableDisableExportsModal;
+        },
+            function () {
+                me.actionList[5].hide = me.hideEnableDisableExportsModal;
             });
 
         $scope.$watch(function () {
