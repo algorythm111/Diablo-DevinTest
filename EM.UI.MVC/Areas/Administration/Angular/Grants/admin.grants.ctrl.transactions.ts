@@ -1,38 +1,41 @@
-﻿(function() {
-    angular.module('admin.grants').controller('adminGrantsTransactionsController', ctrlFn);
-
-    ctrlFn.$inject = ["grantService"];
-    function ctrlFn(grantService) {
-        var me = this;
-        me.grantService = grantService;
+﻿(() => {
+    class AdminGrantsTransactionsController {
 
         // accordion controls
-        me.exerciseSection = { open: true };
-        me.taxEventSection = { open: true };
-        me.securitySection = { open: true };
-        me.dividendSection = { open: true };
-        me.piuRepurchaseSection = { open: true };
-        me.isoddSection = { open: true };
-        me.toggleAllText = "Collapse All";
+        exerciseSection = { open: true };
+        taxEventSection = { open: true };
+        securitySection = { open: true };
+        dividendSection = { open: true };
+        piuRepurchaseSection = { open: true };
+        isoddSection = { open: true };
+        toggleAllText = "Collapse All";
 
-        me.toggleAll = function() {
-            if (me.toggleAllText === "Collapse All") {
-                me.exerciseSection.open = false;
-                me.taxEventSection.open = false;
-                me.securitySection.open = false;
-                me.dividendSection.open = false;
-                me.piuRepurchaseSection.open = false;
-                me.isoddSection = false;
-                me.toggleAllText = "Expand All";
+        static readonly $inject = ["grantService"];
+
+        constructor(public readonly grantService: GrantService) {
+        }
+
+        toggleAll() {
+            if (this.toggleAllText === "Collapse All") {
+                this.exerciseSection.open = false;
+                this.taxEventSection.open = false;
+                this.securitySection.open = false;
+                this.dividendSection.open = false;
+                this.piuRepurchaseSection.open = false;
+                this.isoddSection.open = false;
+                this.toggleAllText = "Expand All";
             } else {
-                me.exerciseSection.open = true;
-                me.taxEventSection.open = true;
-                me.securitySection.open = true;
-                me.dividendSection.open = true;
-                me.piuRepurchaseSection.open = true;
-                me.isoddSection = true;
-                me.toggleAllText = "Collapse All";
+                this.exerciseSection.open = true;
+                this.taxEventSection.open = true;
+                this.securitySection.open = true;
+                this.dividendSection.open = true;
+                this.piuRepurchaseSection.open = true;
+                this.isoddSection.open = true;
+                this.toggleAllText = "Collapse All";
             }
-        };
+        }
     }
+
+    angular.module('admin.grants').controller('adminGrantsTransactionsController', AdminGrantsTransactionsController);
+
 })();

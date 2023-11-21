@@ -249,7 +249,7 @@
         public updateGrantPrice() {
             this.grantService.changeGrantPriceInput(this.grantService.grant)
                 .then(() => this.setNoExchangeRateValidity(true))
-                .catch((response: ng.IHttpResponse<ISaveResult>) => {
+                .catch((response: ng.IHttpResponse<never>) => {
                     if (response.status === 400) this.setNoExchangeRateValidity(false);
                 });
         }

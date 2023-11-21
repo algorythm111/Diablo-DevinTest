@@ -115,6 +115,7 @@
         "gatewaySvc",
         "$q",
         "$localStorage",
+        "$filter",
     ];
 
     constructor(
@@ -122,6 +123,7 @@
         private readonly gatewaySvc: GatewayService,
         private readonly $q: ng.IQService,
         private readonly $localStorage: LocalStorageService,
+        private readonly $filter: IAppFilterService,
     ) {
         if (this.showPIU) {
             this.awardOptions.grantTypes.push("PIU");
@@ -647,12 +649,14 @@
         }
     }
 
+    /**
+     * @deprecated Use 'companyShare' filter, see @type{IFilterCompanyShare}
+     */
     public formatShareNumber() {
         return 'formatNumberLocale:' + this.sharePrecision;
     }
 
     public get priceCellFilter() {
-        // TODO won't set if grant is still loading 
         return this.grant.stockExchangeCurrency
             ? `customCurrency | suffix:'${this.grant.stockExchangeCurrency}'`
             : 'customCurrency';
@@ -1545,30 +1549,24 @@
 
         if (!(fromCurrency && toCurrency && date)) return;
 
-        if (fromCurrency === toCurrency) {
-            grant.grantPrice = price;
-            return this.$q.resolve();
-        }
-
         // TODO cache the exchange rate so that it is not requested on every keystroke 
 
         grant.grantPrice = null;
         return this.getExchangeRate(fromCurrency, toCurrency, date, id)
             .then(rate => {
-                grant.grantPrice = this.roundToTwo(price * rate); // TODO handle rounding once requirements are defined!
+                grant.grantPrice = +(price * rate).toFixed(4); // TODO handle rounding once requirements are defined!
             });
     }
 
-    private roundToTwo(num: number | string) {
-        return +(Math.round(+(num + "e+2")) + "e-2");
-    }
-
-    // TODO use rxjs?
     private _getRateResources: { [key: number | string]: ng.resource.IResourceArray<Primitive<number>> } = {};
     public getExchangeRate(from: string, to: string, date: Date, key = 0): IPromise<number> {
         if (this._getRateResources[key]) {
             this._getRateResources[key].$cancelRequest();
             delete this._getRateResources[key];
+        }
+
+        if (from === to) {
+            return this.$q.resolve(1);
         }
 
         const res = this.grantGateway.getCurrencyExchangeRateResourse(from, to, date);

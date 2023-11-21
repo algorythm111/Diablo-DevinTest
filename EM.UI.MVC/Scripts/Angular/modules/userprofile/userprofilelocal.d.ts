@@ -51,7 +51,6 @@ interface UserProfileDTO {
     companyCount: number;
     /** how many roles the user has access to */
     roleCount: number;
-    rootDirectory: string;
     version: string;
     securityLevel: number;
     accessibleMenus: string[];
