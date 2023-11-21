@@ -32,7 +32,7 @@ namespace settings.utils {
             pagesLoaded: number;
             totalResults: number;
             filters: any = {};
-            sort: any = {
+            sort: ISortModel = {
                 sortColumn: "asOfDate",
                 sortDescending: true
             };
@@ -212,10 +212,10 @@ namespace settings.utils {
                 };
 
                 this.$scope.$on("setFormPristine", (event, data) => {
-                    this.validationService.setFormPristine(this.fxRateFormModel);
+                    this.validationService.setFormPristine(this.$scope.fxRateForm);
                 });
                 this.$scope.$on("fxRateModelValidation", (event, data) => {
-                    this.validationService.setFormDirty(this.fxRateFormModel);
+                    this.validationService.setFormDirty(this.$scope.fxRateForm);
                 });
 
                 if (this.foreignExchangeRateEnabled && this.allowMultiCurrency) {
@@ -223,14 +223,14 @@ namespace settings.utils {
                 }
             }
 
-            targetCurrencyChange(newCurrency, oldCurrency) {
+            targetCurrencyChange(newCurrency: string, oldCurrency: string) {
                 this.fxRateFormModel.toCurrency = newCurrency;
                 this.companyCurrencies = this.currencies
                     .filter(f => f.isoSymbol !== newCurrency)
                     .map(s => s.isoSymbol);
             }
 
-            sourceCurrencyChange(newCurrency, oldCurrency) {
+            sourceCurrencyChange(newCurrency: string, oldCurrency: string) {
                 this.fxRateFormModel.fromCurrency = newCurrency;
                 this.targetCurrencies = this.currencies
                     .filter(f => f.isoSymbol !== newCurrency)
@@ -245,7 +245,7 @@ namespace settings.utils {
             }
 
             addNewExchangeRate() {
-                let isValid = this.fxRateFormModel.$valid;
+                let isValid = this.$scope.fxRateForm.$valid;
                 const alert = {} as IAlert;
                 if (isValid) {
                     let createPromise = this.fxRateService.createExchangeRate(this.fxRateFormModel);
@@ -261,7 +261,7 @@ namespace settings.utils {
                     });
                     createPromise.finally(() => {
                         this.getExchangeRate();
-                        //this.fxRateFormModel = {};
+                        this.fxRateFormModel = <IFxRateForm>{};
                         this.$scope.$broadcast("setFormPristine", true);
                     });
                 } else {
@@ -332,11 +332,12 @@ namespace settings.utils {
                     this.fxRateGridApis.selection.clearSelectedRows();
                     this.fxRateGridApis.infiniteScroll.resetScroll(false, false);
 
-                    //this.$timeout(500).then(() => {
-                    this.loadServerData(gridCols, null, true);
-                    //});
+                    this.$timeout(500).then(() => {
+                        this.loadServerData(gridCols, null, true);
+                    });
                 });
             }
+
             private update(rowEntity: IFxRateForm, oldValue: number, colDef: uiGrid.IColumnDef) {
                 this.$timeout(0).then(() => {
                     this.$confirm({ text: "Any change in exchange rate will not apply historic converted amount, updated rates will be consider for future computation.  Continue?" }, { size: "sm" })
@@ -412,7 +413,7 @@ namespace settings.utils {
             private sortChanged(grid, sortColumns) {
                 this.loadServerData(grid.gridCols, sortColumns, true);
                 this.fxRateColumnDefs.forEach((col) => {
-                    col.headerCellClass = this.applySortStyles;
+                    //col.headerCellClass = this.applySortStyles;
                 });
             }
 
@@ -440,13 +441,28 @@ namespace settings.utils {
 
                 // set sorts
                 if (sortCols) {
-                    this.sort = {};
+                    this.sort = <ISortModel>{};
                     sortCols.forEach((col) => {
-                        this.sort.sortColumn = col.field;
-                        if (col.field === ExchangeRateBasis.Default) {
-                            this.sort.sortColumn = ExchangeRateBasis[this.exchangeRateBasis];
+                        //this.sort.push({ sortColumn: col.field });
+                        this.sort = {
+                            sortColumn: col.field === ExchangeRateBasis.Default ?
+                                ExchangeRateBasis[this.exchangeRateBasis] :
+                                col.field,
+                            sortDescending: col.sort.direction !== 'asc'
                         }
-                        this.sort.sortDescending = col.sort.direction !== 'asc';
+                        //this.sort.push(sort);
+                        //if (col.field === ExchangeRateBasis.Default) {
+                        //    this.sort.push({
+                        //        sortColumn: ExchangeRateBasis[this.exchangeRateBasis],
+                        //        sortDescending: col.sort.direction !== 'asc'
+                        //    });
+                        //} else {
+                        //    this.sort.push({
+                        //        sortColumn: col.field,
+                        //        sortDescending: col.sort.direction !== 'asc'
+                        //    });
+                        //}
+                        //this.sort.sortDescending = col.sort.direction !== 'asc';
                     });
                 }
 
@@ -472,12 +488,12 @@ namespace settings.utils {
                 });
             }
 
-            private applySortStyles(grid, row, col, rowRenderIndex, colRenderIndex) {
-                if (col.sort.direction === this.uiGridConstant.ASC || col.sort.direction === this.uiGridConstant.DESC) {
-                    return 'certent-underline';
-                }
-                return '';
-            }
+            //private applySortStyles(grid, row, col, rowRenderIndex, colRenderIndex) {
+            //    if (col.sort.direction === this.uiGridConstant.ASC || col.sort.direction === this.uiGridConstant.DESC) {
+            //        return 'certent-underline';
+            //    }
+            //    return '';
+            //}
 
             private validateEdit($scope) {
                 return $scope.row.entity.isOverrideRate;
@@ -517,6 +533,17 @@ namespace settings.utils {
             }
         }
 
+        interface IFxRateControllerScope extends ng.IScope {
+            localStorage: any,
+            accessibleMenus: any,
+            fxRateForm: IFxRateForm,
+            update
+        }
+
+        interface ISortModel {
+            sortColumn: string,
+            sortDescending: boolean
+        }
         enum ExchangeRateBasis {
             Open = 'openRate',
             Close = 'closeRate',
@@ -525,14 +552,6 @@ namespace settings.utils {
             Low = 'lowRate',
             Special = 'specialeRate',
             Default = 'defaultRate'
-        }
-
-        interface IFxRateControllerScope extends ng.IScope {
-            localStorage: any,
-            accessibleMenus: any,
-            //fxRateGridApis: uiGrid.IGridApi,
-            //fxRateForm: IFxRateForm,
-            update,
         }
 
         interface IFxRateForm extends IFormController {

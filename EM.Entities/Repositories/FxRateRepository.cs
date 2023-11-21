@@ -65,32 +65,33 @@ namespace EM.Entities.Repositories
             var filterPredicate = BuildFilterPredicate(filters);
             predicate = predicate.And(filterPredicate);
             var rates = context.VEmsFxRates
-                                                        .AsExpandable()
-                                                        .Where(predicate)
-                                                        .Select(rate => new FxRateViewResult
-                                                        {
-                                                            Id = rate.FXRATEID,
-                                                            CompanyId = rate.COMPANYID,
-                                                            AsOfDate = rate.ASOFDATE,
-                                                            CurrencyCode = rate.CURRENCYCODE,
-                                                            TargetCurrencyCode = rate.TARGETCURRENCYCODE,
-                                                            OpenRate = rate.OPENRATE,
-                                                            CloseRate = rate.CLOSERATE,
-                                                            HighRate = rate.HIGHRATE,
-                                                            LowRate = rate.LOWRATE,
-                                                            AverageRate = rate.AVERAGERATE,
-                                                            SpecialRate = rate.SPECIALRATE,
-                                                            IsOverrideRate = rate.ISOVERRIDERATE.Equals("Y", StringComparison.OrdinalIgnoreCase)
-                                                        })
-                                                        .Sort(GetPriceSort(sortColumn), sortDescending);
+                .AsExpandable()
+                .Where(predicate)
+                .Select(rate => new FxRateViewResult
+                {
+                    Id = rate.FXRATEID,
+                    CompanyId = rate.COMPANYID,
+                    AsOfDate = rate.ASOFDATE,
+                    CurrencyCode = rate.CURRENCYCODE,
+                    TargetCurrencyCode = rate.TARGETCURRENCYCODE,
+                    OpenRate = rate.OPENRATE,
+                    CloseRate = rate.CLOSERATE,
+                    HighRate = rate.HIGHRATE,
+                    LowRate = rate.LOWRATE,
+                    AverageRate = rate.AVERAGERATE,
+                    SpecialRate = rate.SPECIALRATE,
+                    IsOverrideRate = rate.ISOVERRIDERATE.Equals("Y", StringComparison.OrdinalIgnoreCase)
+                })
+                .Sort(GetPriceSort(sortColumn), sortDescending);
 
-            if (!sortColumn.Equals("CurrencyCode", StringComparison.OrdinalIgnoreCase) ||
-                !sortColumn.Equals("TargetCurrencyCode", StringComparison.OrdinalIgnoreCase))
-            {
-                rates = rates
-                .OrderBy(o => o.CurrencyCode)
-                .ThenBy(o => o.TargetCurrencyCode);
-            }
+            //if (!sortColumn.Equals("CurrencyCode", StringComparison.OrdinalIgnoreCase) ||
+            //    !sortColumn.Equals("TargetCurrencyCode", StringComparison.OrdinalIgnoreCase))
+            //{
+            //    rates = rates
+            //        .OrderBy(p => p)
+            //        .ThenBy(o => o.CurrencyCode)
+            //        .ThenBy(o => o.TargetCurrencyCode);
+            //}
             var materializedRates = await rates.Skip(pageSize * (page - 1)).Take(pageSize).ToListAsync();
 
             return (materializedRates, rates.Count());
