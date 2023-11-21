@@ -412,7 +412,7 @@
                 templateUrl: enableDisableTemplate,
                 controller: 'statusEnableDisableFileModalController',
                 controllerAs: 'ctrl',
-                size: 'sm',
+                size: 'multiselect',
                 scope: $scope,
                 // feed these into the controller
                 resolve: {
