@@ -200,10 +200,10 @@ namespace EM.Entities.Repositories
                 };
 
                 transaction.StockExchangeCurrency = multicurrencyEnabled ? entity.StockExchangeCurrency : null;
-                                exercisesAndEvents.Add(transaction);
-                            }
-                            return exercisesAndEvents;
-                        }
+                exercisesAndEvents.Add(transaction);
+            }
+            return exercisesAndEvents;
+        }
 
         [Trace]
         private IQueryable<ExerciseAndEvent> QueryRSEventsEntities(int companyId, Dictionary<string, List<string>> filters)
@@ -255,11 +255,11 @@ namespace EM.Entities.Repositories
                         AwardPaymentMethod = null,
                         TaxPaymentMethod = taxPaymentMethodTranslator.Invoke(e.TAXPAYMENTMETHOD),
                         GrantPriceInput = new CurrencyInput
-                            {
-                                Currency = null,
-                                Value = 0m
-                            },
-                            StockExchangeCurrency = null
+                        {
+                            Currency = null,
+                            Value = 0m
+                        },
+                        StockExchangeCurrency = null
                     });
             return entities;
         }
@@ -317,11 +317,11 @@ namespace EM.Entities.Repositories
                         AwardPaymentMethod = awardPaymentMethodTranslator.Invoke(e.GRANTPRICEPAYMENTMETHOD),
                         TaxPaymentMethod = taxPaymentMethodTranslator.Invoke(e.TAXPAYMENTMETHOD),
                         GrantPriceInput = new CurrencyInput
-                            {
-                                Currency = grantPriceInputCurrencySelector.Invoke(e.BS__EMS_OPTION_GRANT),
-                                Value = grantPriceInputSelector.Invoke(e.BS__EMS_OPTION_GRANT) ?? 0m
-                            },
-                            StockExchangeCurrency = e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
+                        {
+                            Currency = grantPriceInputCurrencySelector.Invoke(e.BS__EMS_OPTION_GRANT),
+                            Value = grantPriceInputSelector.Invoke(e.BS__EMS_OPTION_GRANT) ?? 0m
+                        },
+                        StockExchangeCurrency = e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
                     });
 
             return entities;
@@ -369,11 +369,11 @@ namespace EM.Entities.Repositories
                 AwardPaymentMethod = null,
                 TaxPaymentMethod = null,
                 GrantPriceInput = new CurrencyInput
-                            {
-                                Currency = null,
-                                Value = 0m
-                            },
-                            StockExchangeCurrency = null
+                {
+                    Currency = null,
+                    Value = 0m
+                },
+                StockExchangeCurrency = null
             });
             return entities;
         }
@@ -1815,7 +1815,7 @@ namespace EM.Entities.Repositories
             }
 
             if (filters.ContainsKey("grantPriceInput.value") && filters["grantPriceInput.value"].Count > 0)
-                        {
+            {
                 predicate = PredicateBuilder.False<EMS_RS_TAXABLE_EVENT>();
             }
 
@@ -2024,11 +2024,11 @@ namespace EM.Entities.Repositories
                 predicate = predicate.And(x => codes.Contains(x.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE));
             }
             if (filters.ContainsKey("grantPriceInput.value") && filters["grantPriceInput.value"].Count > 0)
-                        {
-            
-            predicate = PredicateBuilder.False<EMS_STOCK_REPURCHASE>();
+            {
+
+                predicate = PredicateBuilder.False<EMS_STOCK_REPURCHASE>();
             }
-    
+
             if (filters.ContainsKey("grantDate") && filters["grantDate"].Count == 2)
             {
                 var startDate = filters["grantDate"][0].ToDateTime();
