@@ -580,6 +580,13 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public string GetCompanyClientId(int companyId)
+        {
+            return context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
+                    .Select(x => x.CLIENTCOMPANYID)
+                    .FirstOrDefault();
+        }
+        [Transaction]
         public Address GetCompanyAddress(int companyId)
         {
             var entity = context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId);

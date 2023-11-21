@@ -27,7 +27,6 @@ namespace EM.DTO.Users
         public string ConfigCompanyName { get; set; }
         public int CompanyCount { get; set; } // how many companies the user has access to
         public int RoleCount { get; set; } // how many roles the user has access to
-        public string RootDirectory { get; set; }
         public string Version { get; set; }
         public int SecurityLevel { get; set; }
         public List<string> AccessibleMenus { get; set; }

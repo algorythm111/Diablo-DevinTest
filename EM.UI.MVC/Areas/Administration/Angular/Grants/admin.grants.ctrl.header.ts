@@ -7,7 +7,7 @@
         "customModalTemplateProvider"
     ];
     function ctrlFn(grantValidationService: GrantValidationService, grantService: GrantService, uiAlertsService, $confirm, $scope, $state, $q,
-        validationService, $uibModal, $rootScope, grantGateway, $sessionStorage, $localStorage, $timeout, customModalTemplateProvider: util.interfaces.ICustomModalTemplateProvider) {
+        validationService, $uibModal, $rootScope, grantGateway: GrantGateway, $sessionStorage, $localStorage, $timeout, customModalTemplateProvider: util.interfaces.ICustomModalTemplateProvider) {
         uiAlertsService.clearAlerts();
 
         var me = this;

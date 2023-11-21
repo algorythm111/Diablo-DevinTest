@@ -170,6 +170,7 @@
         earnedCash: number;
     }
 
+    //TODO rename to IAward? 
     export interface IGrant {
         accountingCreateDate: string | Date,
         awardComment: string;
@@ -263,16 +264,13 @@
         suspenseReleaseDate: string | Date,
         systemEntryDate: string | Date,
         targetSharesGranted: number,
-        taxableEvents: any;
+        taxableEvents: Array<any>;
         treatmentOfUnvestedSharesOnTerm: any;
         validationMessage: string;
         vestingScheduleId: number,
         vestingSchedules: Array<any>;
         vestingStartDate: string | Date,
         vestingTemplateId: number | "",
-
-        /** @deprecated Does not belong to grant. */
-        addNewServicePeriodForm: any, // set in adminGrantsOverridesController
     }
 
     export interface CurrencyInput {

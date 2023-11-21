@@ -115,15 +115,15 @@
         "gatewaySvc",
         "$q",
         "$localStorage",
-        "$timeout",
+        "$filter",
     ];
 
     constructor(
-        private readonly grantGateway,
+        private readonly grantGateway: GrantGateway,
         private readonly gatewaySvc: GatewayService,
         private readonly $q: ng.IQService,
         private readonly $localStorage: LocalStorageService,
-        private readonly $timeout: ng.ITimeoutService
+        private readonly $filter: IAppFilterService,
     ) {
         if (this.showPIU) {
             this.awardOptions.grantTypes.push("PIU");
@@ -134,8 +134,8 @@
     }
 
     public get useMulticurrencyLayout() {
-        // Per requirements: Above changes applicable for ISO/NQSO/PNQ.
-        // https://insightsoftware.atlassian.net/browse/CEM-20963
+        // Per requirements, the multicurrency layout is applicable for ISO/NQSO/PNQ, 
+        // that is to StockOptions excluding SSAR and CSAR.
         return ["ISO", "NQSO", "PNQ"].indexOf(this.grant.awardType) >= 0
             && this.grant.stockExchangeCurrency // security currency
             && this.isMultiCurrencyEnabled;
@@ -649,12 +649,14 @@
         }
     }
 
+    /**
+     * @deprecated Use 'companyShare' filter, see @type{IFilterCompanyShare}
+     */
     public formatShareNumber() {
         return 'formatNumberLocale:' + this.sharePrecision;
     }
 
     public get priceCellFilter() {
-        // TODO won't set if grant is still loading 
         return this.grant.stockExchangeCurrency
             ? `customCurrency | suffix:'${this.grant.stockExchangeCurrency}'`
             : 'customCurrency';
@@ -669,12 +671,6 @@
 
     public getResidenceAddressHistory(equityHolderId) {
         const getPromise = this.grantGateway.getResidenceAddressHistory(equityHolderId);
-        return getPromise;
-    }
-
-    // get performance cycle list 
-    public getPerfcycleParameters() {
-        const getPromise = this.grantGateway.getPerfcycleParameters();
         return getPromise;
     }
 
@@ -1419,7 +1415,7 @@
     }
 
     public getDEVestingSegments(divEquivId, asOfDate, deVestingSegments) {
-        const getPromise = this.grantGateway.getDEVestingSegments(divEquivId, asOfDate, deVestingSegments);
+        const getPromise = this.grantGateway.getDEVestingSegments(divEquivId, asOfDate);
         return getPromise;
     }
 
@@ -1543,42 +1539,39 @@
         }
     }
 
-    public selectGrantInputCurrency(isoSymbol: string) {
-        this.grant.grantPriceInput.currency = isoSymbol;
-        this.changeGrantPriceInput(this.grant);
-    }
-
     /** On grantPriceInput change */
     public changeGrantPriceInput(grant: admin.grants.IGrant) {
         const id = grant.equityHolder.id;
         const price = grant.grantPriceInput.value;
-        const sourceCurrency = grant.grantPriceInput.currency;
-        const targetCurrency = grant.stockExchangeCurrency;
+        const fromCurrency = grant.grantPriceInput.currency?.toUpperCase();
+        const toCurrency = grant.stockExchangeCurrency?.toUpperCase();
         const date = grant.grantDate as Date;
 
-        if (!(price && sourceCurrency && targetCurrency && date)) return;
+        if (!(fromCurrency && toCurrency && date)) return;
+
+        // TODO cache the exchange rate so that it is not requested on every keystroke 
 
         grant.grantPrice = null;
-        return this.getExchangeRate(sourceCurrency, targetCurrency, date, id)
-            .then(rate => grant.grantPrice = rate * price)
-            .catch(() => grant.grantPrice = null);
+        return this.getExchangeRate(fromCurrency, toCurrency, date, id)
+            .then(rate => {
+                grant.grantPrice = +(price * rate).toFixed(4); // TODO handle rounding once requirements are defined!
+            });
     }
 
-    // TO BE REMOVED!
-    // simulate getting the rate from HTTP
-    private _timeoutPromise: { [key: number | string]: IPromise<any> } = {};
-    public getExchangeRate(sourceCurrency: string, targetCurrency: string, date: Date, key = 0) {
-        if (this._timeoutPromise[key]) {
-            this.$timeout.cancel(this._timeoutPromise[key]);
-            delete this._timeoutPromise[key];
+    private _getRateResources: { [key: number | string]: ng.resource.IResourceArray<Primitive<number>> } = {};
+    public getExchangeRate(from: string, to: string, date: Date, key = 0): IPromise<number> {
+        if (this._getRateResources[key]) {
+            this._getRateResources[key].$cancelRequest();
+            delete this._getRateResources[key];
         }
-        const TSH = s => { for (var i = 0, h = 9; i < s.length;)h = Math.imul(h ^ s.charCodeAt(i++), 9 ** 9); return h ^ h >>> 9 }
-        const hash = (c: string) => TSH(c) + 10000000 / TSH(date.getTime().toString());
-        const roundToTwo = (num: number | string) => +(Math.round(+(num + "e+2")) + "e-2");
-        this._timeoutPromise[key] = this.$timeout(() => void 0, 200 + Math.random() * 1000);
-        return this._timeoutPromise[key].then(() => {
-            return roundToTwo(Math.abs(hash(sourceCurrency) / hash(targetCurrency)));
-        });
+
+        if (from === to) {
+            return this.$q.resolve(1);
+        }
+
+        const res = this.grantGateway.getCurrencyExchangeRateResourse(from, to, date);
+        this._getRateResources[key] = res;
+        return res.$promise.then((x: any) => x.value);
     }
 }
 
