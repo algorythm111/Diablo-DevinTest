@@ -19,12 +19,6 @@ namespace EM.Services.Mappings.ToDTO.Awards
                     Value = arg.Value,
                     Currency = arg.Currency
                 });
-                // arg => arg.Value.HasValue ? new CurrencyInputDTO()
-                // {
-                //     Value = arg.Value.Value,
-                //     Currency = arg.Currency,
-                // } : null);
-
         }
     }
 }
