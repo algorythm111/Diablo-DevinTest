@@ -555,7 +555,7 @@
                                     <tbody>
                                         <tr>
                                             <td>Shares Exercised</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.grossProceeds | customCurrency}} {{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
+                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.grossProceeds | customCurrency | suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
                                             <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.sharesExercised | number: ctrl.transactionSvc.sharePrecision}}</td>
                                         </tr>
                                         <tr>
