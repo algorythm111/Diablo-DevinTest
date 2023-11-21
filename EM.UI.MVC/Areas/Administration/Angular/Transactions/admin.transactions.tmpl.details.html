@@ -560,38 +560,38 @@
                                         </tr>
                                         <tr>
                                             <td>Ordinary Income</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.ordinaryIncome | customCurrency}} {{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
+                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.ordinaryIncome | customCurrency | suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
                                             <td class="text-right"></td>
                                         </tr>
                                         <tr>
                                             <td>Total Grant Price</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.totalGrantPrice | customCurrency}} {{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
+                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.totalGrantPrice | customCurrency | suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
                                             <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.sharesWithheldOrSwapGrantPriceSharesPayment | number: ctrl.transactionSvc.sharePrecision}}</td>
                                         </tr>
                                         <tr>
                                             <td>Total Taxes Due</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.totalTaxesDue | customCurrency}} {{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
+                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.totalTaxesDue | customCurrency | suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
                                             <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.sharesWithheldOrSwapTaxSharesPayment | number: ctrl.transactionSvc.sharePrecision}}</td>
                                         </tr>
                                         <tr>
                                             <td>Total Exercise Cost</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.totalExerciseCost | customCurrency}} {{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
+                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.totalExerciseCost | customCurrency | suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
                                             <td class="text-right"></td>
                                         </tr>
                                         <tr>
                                             <td>Fees and Commissions</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.feesAndCommissions | customCurrency}} {{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
+                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.feesAndCommissions | customCurrency | suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
                                             <td class="text-right"></td>
                                         </tr>
                                         <tr>
                                             <td>Total Transaction Cost</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.transactionCost | customCurrency}} {{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
+                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.transactionCost | customCurrency | suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
                                             <td class="text-right"></td>
                                         </tr>
                                         <tr>
                                             <td>Shares Sold</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency | customCurrency}}</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.exercisedSharesSold | number: ctrl.transactionSvc.sharePrecision}}</td>
+                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.exercisedSharesSold | customCurrency | suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
+                                            <td class="text-right"></td>
                                         </tr>
                                         <tr>
                                             <td>Shares Withheld/Swapped</td>
@@ -600,7 +600,7 @@
                                         </tr>
                                         <tr>
                                             <td>Residual</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.residualy | customCurrency}} {{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
+                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.residualy | customCurrency | suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
                                             <td class="text-right"></td>
                                         </tr>
                                         <tr>
@@ -610,7 +610,7 @@
                                         </tr>
                                         <tr>
                                             <td>{{ctrl.transactionSvc.exercise.transaction.netProceeds < 0 ? 'Net due from Participant' : 'Net to Participant'}}</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.netProceeds | customCurrency}}  {{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
+                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.netProceeds | customCurrency | suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
                                             <td class="text-right"></td>
                                         </tr>
                                     </tbody>
