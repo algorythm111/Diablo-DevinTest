@@ -257,7 +257,7 @@ namespace EM.Entities.Repositories
                         GrantPriceInput = new CurrencyInput
                             {
                                 Currency = null,
-                                Value = null
+                                Value = 0m
                             },
                             StockExchangeCurrency = null
                     });
@@ -319,7 +319,7 @@ namespace EM.Entities.Repositories
                         GrantPriceInput = new CurrencyInput
                             {
                                 Currency = grantPriceInputCurrencySelector.Invoke(e.BS__EMS_OPTION_GRANT),
-                                Value = grantPriceInputSelector.Invoke(e.BS__EMS_OPTION_GRANT) ?? null
+                                Value = grantPriceInputSelector.Invoke(e.BS__EMS_OPTION_GRANT) ?? 0m
                             },
                             StockExchangeCurrency = e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
                     });
@@ -371,7 +371,7 @@ namespace EM.Entities.Repositories
                 GrantPriceInput = new CurrencyInput
                             {
                                 Currency = null,
-                                Value = null
+                                Value = 0m
                             },
                             StockExchangeCurrency = null
             });
