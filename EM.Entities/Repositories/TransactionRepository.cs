@@ -11,6 +11,7 @@ using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes.Enums;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.Documents.Enums;
@@ -24,6 +25,7 @@ using EM.Entities.Securities;
 using EM.Entities.Taxes;
 using EM.Entities.Workflow;
 using EM.Utilities.Extensions;
+using static EM.Entities.DataAccess.GrantDal;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
@@ -145,6 +147,7 @@ namespace EM.Entities.Repositories
             var transactionTranslator = new TransactionEnumTranslator();
             var exerciseTranslator = new ExerciseEnumTranslator();
             var awardTranslator = new AwardEnumTranslator();
+            var multicurrencyEnabled = IsMulticurrencyEnabled(companyId);
             foreach (var entity in materializedEntities)
             {
                 var transaction = new ExerciseAndEvent();
@@ -190,7 +193,11 @@ namespace EM.Entities.Repositories
                 {
                     transaction.TransactionType = TransactionType.OptionExercise;
                 }
-
+                if (multicurrencyEnabled)
+                {
+                    transaction.GrantPriceInput = entity.GrantPriceInput;
+                    transaction.StockExchangeCurrency = entity.StockExchangeCurrency;
+                }
                 exercisesAndEvents.Add(transaction);
             }
             return exercisesAndEvents;
@@ -244,7 +251,13 @@ namespace EM.Entities.Repositories
                         HasCreatedLongSharesLots = l != null && l.HasCreatedLongSharesLots,
                         IsPiuPerformance = e.EMS_RS_AWARD.PIUVESTINGTYPE == "P",
                         AwardPaymentMethod = null,
-                        TaxPaymentMethod = taxPaymentMethodTranslator.Invoke(e.TAXPAYMENTMETHOD)
+                        TaxPaymentMethod = taxPaymentMethodTranslator.Invoke(e.TAXPAYMENTMETHOD),
+                        GrantPriceInput = new CurrencyInput
+                        {
+                            Currency = null,
+                            Value = 0m
+                        },
+                        StockExchangeCurrency = null
                     });
             return entities;
         }
@@ -255,6 +268,8 @@ namespace EM.Entities.Repositories
             var awardPaymentMethodTranslator = AwardEnumTranslator.GetAwardPaymentMethodTranslator();
             var taxPaymentMethodTranslator = TaxEnumTranslator.GetTaxPaymentMethodTranslator();
             var predicate = PredicateBuilder.True<BS__EMS_STOCK_OPTION_EXERCISE>();
+            var grantPriceInputSelector = GrantPriceInputSelector();
+            var grantPriceInputCurrencySelector = GrantPriceInputCurrencySelector();
             predicate = predicate.And(x => x.BS__EMS_OPTION_GRANT.COMPANYID == companyId);
             if (filters != null)
             {
@@ -299,6 +314,12 @@ namespace EM.Entities.Repositories
                         IsPiuPerformance = false,
                         AwardPaymentMethod = awardPaymentMethodTranslator.Invoke(e.GRANTPRICEPAYMENTMETHOD),
                         TaxPaymentMethod = taxPaymentMethodTranslator.Invoke(e.TAXPAYMENTMETHOD),
+                        GrantPriceInput = new CurrencyInput
+                        {
+                            Currency = grantPriceInputCurrencySelector.Invoke(e.BS__EMS_OPTION_GRANT),
+                            Value = grantPriceInputSelector.Invoke(e.BS__EMS_OPTION_GRANT) ?? 0m
+                        },
+                        StockExchangeCurrency = e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
                     });
 
             return entities;
@@ -345,6 +366,12 @@ namespace EM.Entities.Repositories
                 IsPiuPerformance = e.EMS_RS_AWARD.PIUVESTINGTYPE == "P",
                 AwardPaymentMethod = null,
                 TaxPaymentMethod = null,
+                GrantPriceInput = new CurrencyInput
+                {
+                    Currency = null,
+                    Value = 0m
+                },
+                StockExchangeCurrency = null
             });
             return entities;
         }
@@ -362,6 +389,7 @@ namespace EM.Entities.Repositories
             if (sortCol == "awardType") return x => new { x.AwardTypeString };
             if (sortCol == "grantDate") return x => new { x.GrantDate };
             if (sortCol == "grantPrice") return x => new { x.GrantPrice };
+            if (sortCol == "grantPriceInput.value") return x => new { x.GrantPriceInput.Value };
             if (sortCol == "sharesGranted") return x => new { x.SharesGranted };
             if (sortCol == "transactionType") return x => new { x.TransactionTypeString };
             if (sortCol == "exerciseStatus") return x => new { x.ExerciseStatusString };
@@ -451,6 +479,8 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<BS__EMS_STOCK_OPTION_EXERCISE>();
             var awardTrans = new AwardEnumTranslator();
             var transTrans = new TransactionEnumTranslator();
+            var grantPriceInputSelector = GrantPriceInputSelector();
+            var grantPriceInputCurrencySelector = GrantPriceInputCurrencySelector();
 
             if (filters.ContainsKey("isNotApproved"))
             {
@@ -507,6 +537,29 @@ namespace EM.Entities.Repositories
                 var searchItem = filters["equityHolder.equityHolderCode"].FirstOrDefault()?.ToLower();
                 predicate = predicate.And(x => x.BS__EMS_OPTION_GRANT.EMS_EQUITYHOLDER.EQUITYHOLDERCODE.ToLower().Contains(searchItem));
             }
+
+            if (filters.ContainsKey("grantPriceInput.value") && filters["grantPriceInput.value"].Count > 0)
+            {
+                var searchItem = filters["grantPriceInput.value"].FirstOrDefault();
+
+                // Filter by price
+                string number = searchItem.WithoutLetters();
+                if (!string.IsNullOrEmpty(number))
+                {
+                    var searchNumber = number.ToDecimal();
+                    predicate = predicate.And(x => grantPriceInputSelector.Invoke(x.BS__EMS_OPTION_GRANT) == searchNumber
+                                           || (int)grantPriceInputSelector.Invoke(x.BS__EMS_OPTION_GRANT) == searchNumber);
+                }
+
+                // Filter by currency code
+                string letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
+                if (!string.IsNullOrEmpty(letters))
+                {
+                    predicate = predicate.And(x => grantPriceInputCurrencySelector.Invoke(x.BS__EMS_OPTION_GRANT).StartsWith(letters));
+                }
+            }
+
+
             //grant/award number is modified with prefix and suffix
             if (filters.ContainsKey("grantNumber") && filters["grantNumber"].Count > 0)
             {
@@ -533,8 +586,25 @@ namespace EM.Entities.Repositories
             }
             if (filters.ContainsKey("grantPrice") && filters["grantPrice"].Count > 0)
             {
-                var searchItem = filters["grantPrice"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x => x.BS__EMS_OPTION_GRANT.GRANTPRICE == searchItem);
+                var searchItem = filters["grantPrice"].FirstOrDefault();
+
+                // Filter by price
+                string number = searchItem.WithoutLetters();
+                if (!string.IsNullOrEmpty(number))
+                {
+                    var searchNumber = number.ToDecimal();
+                    predicate = predicate.And(x => x.BS__EMS_OPTION_GRANT.MARKETPRICEATAWARD == searchNumber
+                                                || (int)x.BS__EMS_OPTION_GRANT.MARKETPRICEATAWARD == searchNumber
+                                                || x.BS__EMS_OPTION_GRANT.GRANTPRICE == searchNumber
+                                                || (int)x.BS__EMS_OPTION_GRANT.GRANTPRICE == searchNumber);
+                }
+
+                // Filter by currency code
+                string letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
+                if (!string.IsNullOrEmpty(letters))
+                {
+                    predicate = predicate.And(x => x.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.StartsWith(letters));
+                }
             }
             if (filters.ContainsKey("sharesGranted") && filters["sharesGranted"].Count > 0)
             {
@@ -1741,6 +1811,12 @@ namespace EM.Entities.Repositories
                 var searchItem = filters["grantPrice"].FirstOrDefault().ToDecimal();
                 predicate = predicate.And(x => x.EMS_RS_AWARD.MARKETPRICEATAWARD == searchItem);
             }
+
+            if (filters.ContainsKey("grantPriceInput.value") && filters["grantPriceInput.value"].Count > 0)
+            {
+                predicate = PredicateBuilder.False<EMS_RS_TAXABLE_EVENT>();
+            }
+
             if (filters.ContainsKey("eventShares") && filters["eventShares"].Count > 0)
             {
                 var searchItem = filters["eventShares"].FirstOrDefault().ToDecimal();
@@ -1945,6 +2021,11 @@ namespace EM.Entities.Repositories
                 }
                 predicate = predicate.And(x => codes.Contains(x.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE));
             }
+            if (filters.ContainsKey("grantPriceInput.value") && filters["grantPriceInput.value"].Count > 0)
+            {
+                predicate = PredicateBuilder.False<EMS_STOCK_REPURCHASE>();
+            }
+
             if (filters.ContainsKey("grantDate") && filters["grantDate"].Count == 2)
             {
                 var startDate = filters["grantDate"][0].ToDateTime();
@@ -5050,6 +5131,19 @@ namespace EM.Entities.Repositories
                 predicate: predicate);
 
             return repurchaseEvents;
+        }
+
+        private bool IsMulticurrencyEnabled(int companyId)
+        {
+            string featureCode = new FeatureCodeEnumTranslator()
+                .TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate).ToUpper();
+            return context.BS__EMS_COMPANIES.Any(
+                c => c.COMPANYID == companyId
+                  && c.ALLOWMULTICURRENCY == "Y"
+                  && c.EMS_COMPANY_CURRENCIES.Any()
+                  && c.EMS_FEATURE_COMPANY.Any(
+                      f => f.EMS_FEATURE.FEATURECODE.ToUpper() == featureCode
+                        && f.ENABLED.ToUpper() == "Y"));
         }
     }
 }
