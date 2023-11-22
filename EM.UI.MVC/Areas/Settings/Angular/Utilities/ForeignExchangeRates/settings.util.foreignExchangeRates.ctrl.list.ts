@@ -28,7 +28,7 @@ namespace settings.utils {
 
             // server side filtering models
             nextPage: number = 1;
-            pageSize: number = 500;
+            pageSize: number = 10;
             pagesLoaded: number;
             totalResults: number;
             filters: any = {};
@@ -47,8 +47,8 @@ namespace settings.utils {
             fxRateFormModel: IFxRateForm;
 
             //gridApi;
-            public fxRateGridApis: uiGrid.IGridApi;
-            public fxRateColumnDefs: uiGrid.IColumnDef[] = [
+            private fxRateGridApis: uiGrid.IGridApi;
+            private fxRateColumnDefs: uiGrid.IColumnDef[] = [
                 {
                     field: "id",
                     visible: false
@@ -97,8 +97,21 @@ namespace settings.utils {
                     displayName: "High Rate",
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
-                    cellClass: "grid-align-number-right",
-                    cellEditableCondition: this.$scope.validateEdit,
+                    cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => {
+                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
+                        return col.field === rateBasis ?
+                            'grid-align-number-right-bold' : 'grid-align-number-right';
+                    },
+                    cellEditableCondition: ($scope) => {
+                        return this.canWrite && $scope.row.entity.isOverrideRate;
+                    },
+                    headerTooltip: (col) => {
+                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
+                        if (col.field === rateBasis) {
+                            return 'Default Rate';
+                        }
+                        return col.displayName;
+                    },
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
                 {
@@ -106,8 +119,21 @@ namespace settings.utils {
                     displayName: "Low Rate",
                     enableColumnMenu: false,
                     cellFilter: "currency : '' : '5'",
-                    cellClass: "grid-align-number-right",
-                    cellEditableCondition: this.$scope.validateEdit,
+                    cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => {
+                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
+                        return col.field === rateBasis ?
+                            'grid-align-number-right-bold' : 'grid-align-number-right';
+                    },
+                    cellEditableCondition: ($scope) => {
+                        return this.canWrite && $scope.row.entity.isOverrideRate;
+                    },
+                    headerTooltip: (col) => {
+                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
+                        if (col.field === rateBasis) {
+                            return 'Default Rate';
+                        }
+                        return col.displayName;
+                    },
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
                 {
@@ -115,8 +141,28 @@ namespace settings.utils {
                     displayName: "Average Rate",
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
-                    cellClass: "grid-align-number-right",
-                    cellEditableCondition: this.$scope.validateEdit,
+                    cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => {
+                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
+                        return col.field === rateBasis ?
+                            'grid-align-number-right-bold' : 'grid-align-number-right';
+                    },
+                    headerTooltip: (col) => {
+                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
+                        if (col.field === rateBasis) {
+                            return 'Default Rate';
+                        }
+                        return col.displayName;
+                    },
+                    headerCellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => {
+                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
+                        if (col.field === rateBasis) {
+                            return 'grid-header-with-asterisk';
+                        }
+                        return '';
+                    },
+                    cellEditableCondition: ($scope) => {
+                        return this.canWrite && $scope.row.entity.isOverrideRate;
+                    },
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
                 {
@@ -124,9 +170,22 @@ namespace settings.utils {
                     displayName: "Opening Rate",
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
-                    cellClass: "grid-align-number-right",
+                    cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => {
+                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
+                        return col.field === rateBasis ?
+                            'grid-align-number-right-bold' : 'grid-align-number-right';
+                    },
                     enableCellEdit: true,
-                    cellEditableCondition: this.$scope.validateEdit,
+                    cellEditableCondition: ($scope) => {
+                        return this.canWrite && $scope.row.entity.isOverrideRate;
+                    },
+                    headerTooltip: (col) => {
+                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
+                        if (col.field === rateBasis) {
+                            return 'Default Rate';
+                        }
+                        return col.displayName;
+                    },
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
                 {
@@ -134,8 +193,21 @@ namespace settings.utils {
                     displayName: "Closing Price",
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
-                    cellClass: "grid-align-number-right",
-                    cellEditableCondition: this.$scope.validateEdit,
+                    cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => {
+                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
+                        return col.field === rateBasis ?
+                            'grid-align-number-right-bold' : 'grid-align-number-right';
+                    },
+                    cellEditableCondition: ($scope) => {
+                        return this.canWrite && $scope.row.entity.isOverrideRate;
+                    },
+                    headerTooltip: (col) => {
+                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
+                        if (col.field === rateBasis) {
+                            return 'Default Rate';
+                        }
+                        return col.displayName;
+                    },
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
                 {
@@ -143,19 +215,23 @@ namespace settings.utils {
                     displayName: "Special Rate",
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
-                    cellClass: "grid-align-number-right",
-                    cellEditableCondition: this.$scope.validateEdit,
+                    cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => {
+                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
+                        return col.field === rateBasis ?
+                            'grid-align-number-right-bold' : 'grid-align-number-right';
+                    },
+                    cellEditableCondition: ($scope) => {
+                        return this.canWrite && $scope.row.entity.isOverrideRate;
+                    },
+                    headerTooltip: (col) => {
+                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
+                        if (col.field === rateBasis) {
+                            return 'Default Rate';
+                        }
+                        return col.displayName;
+                    },
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
-                },
-                {
-                    field: "defaultRate",
-                    displayName: "Default Rate",
-                    cellClass: "grid-align-number-right-read-only",
-                    enableCellEdit: false,
-                    enableColumnMenu: false,
-                    cellFilter: "currency :'' : '5'",
-                    sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
-                },
+                }
             ];
 
             constructor(
@@ -178,8 +254,7 @@ namespace settings.utils {
                 this.$scope.localStorage = $localStorage["userProfileLocal"];
                 this.$scope.accessibleMenus = this.$scope.localStorage["accessibleMenus"];
                 this.canWrite = this.$scope.localStorage?.roleId === this.roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === this.roleEnum.Stock_Option_Admin;
-                this.$scope.update = this.update.bind(this);
-                this.$scope.validateEdit = this.validateEdit.bind(this);
+                //this.$scope.update = this.update.bind(this);
 
                 this.foreignExchangeRateEnabled = this.$scope.localStorage?.foreignExchangeRateEnabled;
                 this.allowMultiCurrency = this.$scope.localStorage?.companyCurrencySettings?.allowMultiCurrency;
@@ -242,7 +317,6 @@ namespace settings.utils {
 
             addNewExchangeRate() {
                 let isValid = this.$scope.fxRateForm.$valid;
-                const alert = {} as IAlert;
                 if (isValid) {
                     let createPromise = this.fxRateService.createExchangeRate(this.fxRateFormModel);
                     createPromise.then((result) => {
@@ -274,11 +348,7 @@ namespace settings.utils {
                     deletePromise.then((result) => {
                         if (result.successful) {
                             this.uiAlertsService.clearAlerts();
-                            let alert: IAlert = {
-                                type: "success",
-                                message: "Selected exchange rate(s) deleted."
-                            };
-                            this.uiAlertsService.addNewAlert(alert);
+                            this.uiAlertsService.success("Selected exchange rate(s) deleted.");
                         }
                     });
                     deletePromise.catch((err) => {
@@ -294,7 +364,7 @@ namespace settings.utils {
 
             private GridEvent(gridApi: uiGrid.IGridApi) {
                 gridApi.edit.on.afterCellEdit(this.$scope, (rowEntity, colDef, newValue, oldValue) => {
-                    this.$scope.update(rowEntity, oldValue, colDef);
+                    this.update(rowEntity, oldValue, colDef);
                 });
                 gridApi.infiniteScroll.on.needLoadMoreData(this.$scope, () => {
                     this.nextPage = this.pagesLoaded + 1;
@@ -370,15 +440,9 @@ namespace settings.utils {
                 });
             }
 
-            private getDefaultRate(fxRate: IFxRateForm) {
-                let key = ExchangeRateBasis[this.exchangeRateBasis]
-                return fxRate[key]
-            }
-
             private loadGridData(lazyLoading: boolean = false) {
                 this.fxRateData.data.forEach((fxRate) => {
                     fxRate.asOfDate = new Date(fxRate.asOfDate);
-                    fxRate.defaultRate = this.getDefaultRate(fxRate);
                 });
                 if (lazyLoading) {
                     this.vm.fxRateGridOptions.data = [...<Array<IFxRateForm>>this.vm.fxRateGridOptions.data, ...this.fxRateData.data];
@@ -390,12 +454,11 @@ namespace settings.utils {
 
                 let keepLoading = this.totalResults - (this.pagesLoaded * this.pageSize) > 0;
 
-                this.mainUtilityService.isInitialized.intialized = true;
-
                 this.fxRateGridApis.infiniteScroll.dataLoaded(false, keepLoading);
             }
 
             private getExchangeRate() {
+                this.mainUtilityService.isInitialized.intialized = false;
                 let dataPromise = this.fxRateService.getExchangeRate(this.nextPage, this.pageSize, JSON.stringify(this.filters), JSON.stringify(this.sort));
                 dataPromise.then(result => {
                     this.fxRateData = result;
@@ -404,6 +467,9 @@ namespace settings.utils {
                 dataPromise.catch((resp) => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(resp);
+                });
+                dataPromise.finally(() => {
+                    this.mainUtilityService.isInitialized.intialized = true;
                 });
             }
 
@@ -419,10 +485,7 @@ namespace settings.utils {
                                 let startDate = col.filters[0].term;
                                 let endDate = col.filters[1].term;
                                 this.filters[defName] = [startDate, endDate];
-                            } else if (col.field === ExchangeRateBasis.Default) {
-                                this.filters[ExchangeRateBasis[this.exchangeRateBasis]] = [term];
-                            }
-                            else {
+                            } else {
                                 this.filters[defName] = [term];
                             }
                         }
@@ -434,16 +497,14 @@ namespace settings.utils {
                     this.sort = <ISortModel>{};
                     sortCols.forEach((col) => {
                         this.sort = {
-                            sortColumn: col.field === ExchangeRateBasis.Default ?
-                                ExchangeRateBasis[this.exchangeRateBasis] :
-                                col.field,
+                            sortColumn: col.field,
                             sortDescending: col.sort.direction !== 'asc'
                         }
                     });
                 }
 
                 let promise = this.fxRateService.getExchangeRate(this.nextPage, this.pageSize, this.filters, this.sort);
-                this.mainUtilityService.isInitialized.intialized = false;
+                //this.mainUtilityService.isInitialized.intialized = false;
 
                 promise.then((result) => {
                     this.fxRateData = result;
@@ -453,10 +514,6 @@ namespace settings.utils {
                 promise.finally(() => {
                     this.mainUtilityService.isInitialized.intialized = true;
                 });
-            }
-
-            private validateEdit($scope) {
-                return this.canWrite && $scope.row.entity.isOverrideRate;
             }
 
             private validateDelete() {
@@ -496,46 +553,40 @@ namespace settings.utils {
         interface IFxRateControllerScope extends ng.IScope {
             localStorage: any,
             accessibleMenus: any,
-            fxRateForm: IFxRateForm,
-            update,
-            validateEdit
+            fxRateForm: IFxRateForm
         }
 
         interface ISortModel {
             sortColumn: string,
             sortDescending: boolean
         }
+
         enum ExchangeRateBasis {
             Open = 'openRate',
             Close = 'closeRate',
             Average = 'averageRate',
             High = 'highRate',
             Low = 'lowRate',
-            Special = 'specialeRate',
-            Default = 'defaultRate'
+            Special = 'specialeRate'
         }
 
-        interface IFxRateForm extends IFormController {
+        interface IFxRateForm extends IFormController, IFxRateBase {
             asOfDate: Date,
             fromCurrency: string,
-            toCurrency: string,
-            highRate: number,
-            lowRate: number,
-            averageRate: number,
-            openingRate: number,
-            closingRate: number,
-            specialRate: number,
-            defaultRate: number
+            toCurrency: string
         }
 
-        interface IFxRateUpdateForm {
-            id: number,
+        interface IFxRateUpdateForm extends IFxRateBase {
+            id: number
+        }
+
+        interface IFxRateBase {
             highRate: number,
             lowRate: number,
             averageRate: number,
             openingRate: number,
             closingRate: number,
-            specialRate: number,
+            specialRate: number
         }
 
         interface IFxRate {
