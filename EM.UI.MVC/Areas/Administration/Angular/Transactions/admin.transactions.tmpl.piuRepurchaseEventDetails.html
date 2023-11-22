@@ -87,14 +87,12 @@
                         </div>
                         <div class="form-group col-sm-3">
                             <label for="grantPrice" class="form-label">GRANT PRICE</label>
-                            <div
-                                ng-class="{'input-group': $ctrl.transactionSvc.piuRepurchaseEvent.restrictedAward.stockExchangeCurrency}">
+                            <div ng-class="{'input-group': $ctrl.transactionSvc.piuRepurchaseEvent.restrictedAward.stockExchangeCurrency}">
                                 <input type="text" name="grantPrice" id="grantPrice"
                                     class="form-control input-sm text-right" readonly
                                     ng-model="$ctrl.transactionSvc.piuRepurchaseEvent.restrictedAward.grantPrice"
                                     format-numbers />
-                                <span
-                                    ng-if="$ctrl.transactionSvc.piuRepurchaseEvent.restrictedAward.stockExchangeCurrency"
+                                <span ng-if="$ctrl.transactionSvc.piuRepurchaseEvent.restrictedAward.stockExchangeCurrency"
                                     class="input-group-addon">{{$ctrl.transactionSvc.piuRepurchaseEvent.restrictedAward.stockExchangeCurrency}}</span>
                             </div>
                         </div>
