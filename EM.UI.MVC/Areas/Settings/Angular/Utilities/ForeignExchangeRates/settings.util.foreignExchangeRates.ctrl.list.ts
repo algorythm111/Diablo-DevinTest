@@ -28,7 +28,7 @@ namespace settings.utils {
 
             // server side filtering models
             nextPage: number = 1;
-            pageSize: number = 10;
+            pageSize: number = 500;
             pagesLoaded: number;
             totalResults: number;
             filters: any = {};
@@ -47,8 +47,8 @@ namespace settings.utils {
             fxRateFormModel: IFxRateForm;
 
             //gridApi;
-            private fxRateGridApis: uiGrid.IGridApi;
-            private fxRateColumnDefs: uiGrid.IColumnDef[] = [
+            public fxRateGridApis: uiGrid.IGridApi;
+            public fxRateColumnDefs: uiGrid.IColumnDef[] = [
                 {
                     field: "id",
                     visible: false
@@ -108,6 +108,9 @@ namespace settings.utils {
                     headerTooltip: (col) => {
                         let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
                         if (col.field === rateBasis) {
+                            if (!col.displayName.includes(' *')) {
+                                col.displayName += ' *';
+                            }
                             return 'Default Rate';
                         }
                         return col.displayName;
@@ -130,6 +133,9 @@ namespace settings.utils {
                     headerTooltip: (col) => {
                         let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
                         if (col.field === rateBasis) {
+                            if (!col.displayName.includes(' *')) {
+                                col.displayName += ' *';
+                            }
                             return 'Default Rate';
                         }
                         return col.displayName;
@@ -149,6 +155,9 @@ namespace settings.utils {
                     headerTooltip: (col) => {
                         let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
                         if (col.field === rateBasis) {
+                            if (!col.displayName.includes(' *')) {
+                                col.displayName += ' *';
+                            }
                             return 'Default Rate';
                         }
                         return col.displayName;
@@ -182,6 +191,9 @@ namespace settings.utils {
                     headerTooltip: (col) => {
                         let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
                         if (col.field === rateBasis) {
+                            if (!col.displayName.includes(' *')) {
+                                col.displayName += ' *';
+                            }
                             return 'Default Rate';
                         }
                         return col.displayName;
@@ -204,6 +216,9 @@ namespace settings.utils {
                     headerTooltip: (col) => {
                         let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
                         if (col.field === rateBasis) {
+                            if (!col.displayName.includes(' *')) {
+                                col.displayName += ' *';
+                            }
                             return 'Default Rate';
                         }
                         return col.displayName;
@@ -226,6 +241,9 @@ namespace settings.utils {
                     headerTooltip: (col) => {
                         let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
                         if (col.field === rateBasis) {
+                            if (!col.displayName.includes(' *')) {
+                                col.displayName += ' *';
+                            }
                             return 'Default Rate';
                         }
                         return col.displayName;

@@ -3,7 +3,7 @@ namespace settings.utils {
     export class FxRateGatewayService {
 
         static readonly $inject = ["gatewaySvc"];
-        private fxRateUrl: string = '/em/api/fxrate';
+        private fxRateUrl: string = '/em/api/currency/fxrate';
 
         constructor(private gatewaySvc: GatewayService) { }
 
