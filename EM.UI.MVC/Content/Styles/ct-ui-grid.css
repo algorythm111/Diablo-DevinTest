@@ -1785,6 +1785,11 @@ select.ui-grid-filter-select.ng-not-empty {
   text-align: right;
   padding-right: 28px;
 }
+.grid-align-number-right-bold {
+    text-align: right;
+    padding-right: 28px;
+    font-weight: bold;
+}
 .grid-align-number-right-read-only {
   text-align: right;
   padding-right: 28px;

@@ -47,8 +47,8 @@ namespace settings.utils {
             fxRateFormModel: IFxRateForm;
 
             //gridApi;
-            public fxRateGridApis: uiGrid.IGridApi;
-            public fxRateColumnDefs: uiGrid.IColumnDef[] = [
+            private fxRateGridApis: uiGrid.IGridApi;
+            private fxRateColumnDefs: uiGrid.IColumnDef[] = [
                 {
                     field: "id",
                     visible: false
