@@ -32,7 +32,6 @@ namespace EM.Tests.MappingTests
             iso.AwardNumber = "somenum";
             iso.TaxAsNQSO = true;
             iso.GrantDate = DateTime.Now;
-            iso.GrantPriceInput = new CurrencyInput { Currency = "USD", Value = 1.5m};
 
             var option = Mapper.Map<ISODTO>(iso);
 
