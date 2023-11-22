@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EM.BusinessLogic.FxRates.Enums;
+using System;
 
 namespace EM.Entities.FxRates
 {
@@ -7,12 +8,12 @@ namespace EM.Entities.FxRates
         public decimal FXRATEID { get; set; }
 
         public DateTimeOffset CREATEDATE { get; set; }
-        
+
         public DateTime ASOFDATE { get; set; }
 
-        public DateTime? STARTDATE { get; set; }
+        public DateTimeOffset STARTDATE { get; set; }
 
-        public DateTime? ENDDATE { get; set; }
+        public DateTimeOffset ENDDATE { get; set; }
 
         public string CURRENCYCODE { get; set; }
 
@@ -28,6 +29,6 @@ namespace EM.Entities.FxRates
 
         public decimal AVERAGERATE { get; set; }
 
-        public decimal PROVIDER { get; set; }
+        public FxRateProvider PROVIDER { get; set; }
     }
 }

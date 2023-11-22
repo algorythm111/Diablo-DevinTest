@@ -1,4 +1,5 @@
-﻿using System.Data.Entity.ModelConfiguration;
+﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.Data.Entity.ModelConfiguration;
 
 namespace EM.Entities.FxRates.Configurations
 {
@@ -13,9 +14,9 @@ namespace EM.Entities.FxRates.Configurations
         {
             //Property mapping - table and key
             ToTable(tableName).HasKey(k => k.FXRATEID);
-            
+
             //Property Mappings - Mandatory
-            Property(e => e.FXRATEID).HasPrecision(38, 0).IsRequired();
+            Property(e => e.FXRATEID).HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity).HasPrecision(38, 0).IsRequired();
             Property(e => e.CREATEDATE).IsRequired();
             Property(e => e.ASOFDATE).IsRequired();
             Property(e => e.CURRENCYCODE).IsUnicode(false).HasMaxLength(3).IsFixedLength().IsRequired();
