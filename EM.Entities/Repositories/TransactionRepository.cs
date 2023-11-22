@@ -193,13 +193,11 @@ namespace EM.Entities.Repositories
                 {
                     transaction.TransactionType = TransactionType.OptionExercise;
                 }
-                transaction.GrantPriceInput = new CurrencyInput
+                if (multicurrencyEnabled)
                 {
-                    Currency = entity.GrantPriceInput.Currency,
-                    Value = entity.GrantPriceInput.Value
-                };
-
-                transaction.StockExchangeCurrency = multicurrencyEnabled ? entity.StockExchangeCurrency : null;
+                    transaction.GrantPriceInput = entity.GrantPriceInput;
+                    transaction.StockExchangeCurrency = entity.StockExchangeCurrency;
+                }
                 exercisesAndEvents.Add(transaction);
             }
             return exercisesAndEvents;
