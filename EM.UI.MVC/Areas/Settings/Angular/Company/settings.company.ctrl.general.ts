@@ -16,6 +16,7 @@
 
             public ftpDisabled = true;
             public toggleAllText = "Collapse All";
+            public maxLength = 25;
 
             public currencySelection: { [key: string]: boolean; } = {};
 
@@ -26,6 +27,7 @@
                 "companySvc",
                 "roleEnum",
                 "validationService",
+                "uiAlertsService",
             ];
 
             constructor(
@@ -35,6 +37,7 @@
                 private readonly companySvc: CompanySvc,
                 private readonly roleEnum: RoleEnum,
                 private readonly validationService: ValidationService,
+                private uiAlertsService: uic.UiAlertsService,
             ) {
                 const esppRoles = [
                     this.roleEnum.ESPP_Plan_Admin,
@@ -48,7 +51,7 @@
                     this.$state.go("ESPPGeneral");
                     return;
                 }
-
+                uiAlertsService.clearAlerts();
                 this.companySvc.validationContext.activeForm = "General";
 
                 //setting currentcontext as below,  otherwise "SETTINGS.ACCOUNTING" context is always getting set.
@@ -82,10 +85,10 @@
             }
 
             public isCurrencyInUse(isoSymbol: string) {
-                if (!isoSymbol || !this.companySvc.options?.currencySymbolsInUse?.length)
+                if (!isoSymbol)
                     return false;
 
-                return this.companySvc.options.currencySymbolsInUse.includes(isoSymbol.toUpperCase())
+                return this.companySvc.options?.currencySymbolsInUse?.some(x => x.isoSymbol == isoSymbol.toUpperCase())
                     || this.isBaselineCurrency(isoSymbol);
             }
 
@@ -94,6 +97,20 @@
                     && !this.companySvc.company.currencySettings.currencies?.length) {
                     this.changeBaselineCurrency(null);
                 }
+                if (this.companySvc.options?.currencySymbolsInUse?.length > 0 && this.companySvc.company.currencySettings.allowMultiCurrency == false) {
+                    this.companySvc.company.currencySettings.allowMultiCurrency = true;
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert("Currency cannot be removed as there is " + this.companySvc.options?.currencySymbolsInUse[0].type + "(" + this.nameFilter(this.companySvc.options?.currencySymbolsInUse[0].name) + ") with currency(" + this.companySvc.options?.currencySymbolsInUse[0].isoSymbol + ")");
+                }
+            }
+
+            private nameFilter(name: string) {
+                if (name.length > this.maxLength) {
+                    let res = name.substring(0, this.maxLength);
+                    res += "...";
+                    return res;
+                }
+                return name;
             }
 
             public changeBaselineCurrency(previousCountryCode: string) {
@@ -109,7 +126,7 @@
                         // remove the previous baseline currency
                         const previousBaselineCurrencySymbol = this.getCurrencySymbolByCountryCode(previousCountryCode);
                         if (previousBaselineCurrencySymbol !== baselineCurrencySymbol
-                            && !this.companySvc.options.currencySymbolsInUse.includes(previousBaselineCurrencySymbol)) {
+                            && !this.companySvc.options.currencySymbolsInUse.some(x => x.isoSymbol == previousBaselineCurrencySymbol)) {
                             const i = currencies.findIndex(x => x.isoSymbol == previousBaselineCurrencySymbol);
                             if (i >= 0) {
                                 currencies.splice(i, 1);

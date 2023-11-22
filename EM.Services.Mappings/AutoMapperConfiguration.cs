@@ -231,6 +231,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToCompanyContactDTOProfile());
                 config.AddProfile(new ToCurrencyInfoDTOProfile());
                 config.AddProfile(new ToCurrencySettingsDTOProfile());
+                config.AddProfile(new ToCurrencySymbolInUseDTOProfile());
 
                 //capcontrols
                 config.AddProfile(new ToOutcomeScenarioReportResultDTOProfile());
@@ -752,6 +753,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromCompanyContactDTOProfile());
                 config.AddProfile(new FromCurrencySettingsDTOProfile());
                 config.AddProfile(new FromCurrencyInfoDTOProfile());
+                config.AddProfile(new FromCurrencySymbolInUseDTOProfile());
 
                 // dividends
                 config.AddProfile(new FromDividendDTOProfile());

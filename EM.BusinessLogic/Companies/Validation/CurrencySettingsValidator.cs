@@ -23,7 +23,7 @@ namespace EM.BusinessLogic.Companies.Validation
                     {
                         var symbols = currencies.Select(x => x.IsoSymbol);
                         var symbolsInUse = repo.GetCurrencySymbolsInUse(company.Id);
-                        return !symbolsInUse.Except(symbols).Any();
+                        return !symbolsInUse.Select(x=>x.IsoSymbol).Except(symbols).Any();
                     })
                     .WithMessage("Currency used in security, plan or grant cannot be removed.");
             });

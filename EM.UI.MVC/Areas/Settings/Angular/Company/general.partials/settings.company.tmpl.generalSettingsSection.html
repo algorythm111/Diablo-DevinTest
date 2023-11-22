@@ -181,7 +181,7 @@
                             type="button"
                             class="btn btn-destructive form-control"
                             ng-click="ctrl.deleteSelectedExchangeCurrencies()">
-                        DELETE SELECTED
+                        REMOVE SELECTED
                     </button>
                 </div>
             </div>
@@ -203,11 +203,11 @@
                                 <div class="checkbox checkbox-primary checkbox-inline">
                                     <input type="checkbox"
                                            id="select-{{x.isoSymbol}}"
-                                           name="select-{{x.isoSymbol}}"
-                                           ng-disabled="ctrl.isCurrencyInUse(x.isoSymbol)"
-                                           ng-model="ctrl.currencySelection[x.isoSymbol]" />
-                                    <label class="control-label" for="select-{{x.isoSymbol}}"></label>
-                                </div>
+        name="select-{{x.isoSymbol}}"
+        ng-disabled="ctrl.isCurrencyInUse(x.isoSymbol)"
+        ng-model="ctrl.currencySelection[x.isoSymbol]" />
+        <label class="control-label" for="select-{{x.isoSymbol}}"></label>
+    </div>
                             </td>
                             <td>{{x.isoSymbol}}<span class="label label-info" style="margin-left:1rem" ng-if="ctrl.isBaselineCurrency(x.isoSymbol)">BASELINE</span></td>
                             <td>{{x.englishName}}</td>

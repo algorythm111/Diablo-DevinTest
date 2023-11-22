@@ -35,7 +35,7 @@ namespace EM.BusinessLogic.Companies
         public Dictionary<string, string> CountriesOfIncorporation { get; set; }
         public Dictionary<string, string> Currencies { get; set; }
         public IDictionary<string, string> CurrencySymbols { get; set; } = new Dictionary<string, string>();
-        public ISet<string> CurrencySymbolsInUse { get; set; } = new HashSet<string>();
+        public ISet<InUseCurrencySymbol> CurrencySymbolsInUse { get; set; } = new HashSet<InUseCurrencySymbol>();
         public IList<CurrencyInfo> ExchangeCurrencies { get; set; } = new List<CurrencyInfo>();
         
         //executivecompdisclosureinfo
