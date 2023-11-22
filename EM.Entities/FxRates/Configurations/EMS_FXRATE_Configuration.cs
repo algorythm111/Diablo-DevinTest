@@ -24,8 +24,8 @@ namespace EM.Entities.FxRates.Configurations
             Property(e => e.OPENRATE).HasPrecision(38, 0).IsRequired();
             Property(e => e.CLOSERATE).HasPrecision(38, 0).IsRequired();
             Property(e => e.HIGHRATE).IsRequired();
-            Property(e => e.LOWRATE).HasPrecision(38, 0).HasPrecision(38, 0).IsRequired();
-            Property(e => e.PROVIDER).HasColumnName("PROVIDER").HasPrecision(38, 0).IsRequired();
+            Property(e => e.LOWRATE).HasPrecision(38, 0).IsRequired();
+            Property(e => e.PROVIDER).IsRequired().HasColumnName("PROVIDER");
 
             //Property Mappings - Mandatory
             Property(e => e.STARTDATE);
