@@ -2644,32 +2644,6 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public void LogInformationFromDict(string message, Dictionary<string, string> logsDict = null)
-        {
-            if (logsDict == null)
-            {
-                log.Information(message);
-                return;
-            }
-
-            StringBuilder builder = new StringBuilder();
-            foreach (KeyValuePair<string, string> item in logsDict)
-            {
-                builder.Append("{").Append(item.Key).Append("}, ");
-            }
-
-            if (builder.Length > 2)
-            {
-                builder.Remove(builder.Length - 2, 2);
-            }
-
-            string formatString = $"{message} - {builder}";
-            object[] values = logsDict.Values.ToArray();
-            log.Debug(formatString, values);
-        }
-
-
-        [Transaction]
         public void LogSsoUpdate(
                        int ID,
                        String Provider = "",
