@@ -9,7 +9,6 @@
             "grantService",
             "$scope",
             "$uibModal",
-            "$localStorage",
             "uiAlertsService"
         ];
 
@@ -17,7 +16,6 @@
             private readonly grantService: GrantService,
             private readonly $scope,
             private readonly $uibModal: ng.ui.bootstrap.IModalService,
-            private readonly $localStorage: LocalStorageService,
             private readonly uiAlertsService: uic.UiAlertsService,
         ) {
             this.setupDataForDividend();
@@ -129,7 +127,7 @@
             ];
         }
 
-        public showDEUScheduleModal(rowEntity) {
+        public showDEUScheduleModal = (rowEntity) => {
             this.uiAlertsService.clearAlerts();
             const uibModalInsance = this.$uibModal.open({
                 templateUrl: "/em/Areas/Administration/Angular/Grants/admin.grants.modal.deuVestingSchedule.html",
