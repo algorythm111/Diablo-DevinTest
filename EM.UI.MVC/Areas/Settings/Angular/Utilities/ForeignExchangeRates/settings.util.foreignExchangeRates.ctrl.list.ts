@@ -38,7 +38,7 @@ namespace settings.utils {
             };
 
             vm: {
-                fxRateGridOptions: uiGrid.IGridOptionsOf<any>
+                fxRateGridOptions: uiGrid.IGridOptionsOf<IFxRateForm>
             }
 
 
@@ -191,7 +191,7 @@ namespace settings.utils {
                 this.vm = {
                     fxRateGridOptions: {
                         columnDefs: this.fxRateColumnDefs,
-                        data: null,
+                        data: <Array<IFxRateForm>>[],
                         enableFiltering: true,
                         selectionRowHeaderWidth: 80,
                         rowHeight: 40,
@@ -298,7 +298,7 @@ namespace settings.utils {
                 });
                 gridApi.infiniteScroll.on.needLoadMoreData(this.$scope, () => {
                     this.nextPage = this.pagesLoaded + 1;
-                    this.loadServerData(null, null, this.nextPage == 1 ? true : false);
+                    this.loadServerData(null, null, this.nextPage !== 1);
                 });
 
                 gridApi.selection.on.rowSelectionChanged(this.$scope, () => {
@@ -313,7 +313,7 @@ namespace settings.utils {
                 });
 
                 gridApi.core.on.sortChanged(this.$scope, (grid, sort) => {
-                    this.loadServerData(grid.columns, sort, true);
+                    this.loadServerData(grid.columns, sort);
                 });
 
                 gridApi.core.on.filterChanged(this.$scope, () => {
@@ -326,7 +326,7 @@ namespace settings.utils {
                     this.fxRateGridApis.infiniteScroll.resetScroll(false, false);
 
                     this.$timeout(500).then(() => {
-                        this.loadServerData(gridCols, null, true);
+                        this.loadServerData(gridCols, null);
                     });
                 });
             }
@@ -375,12 +375,16 @@ namespace settings.utils {
                 return fxRate[key]
             }
 
-            private loadGridData() {
+            private loadGridData(lazyLoading: boolean = false) {
                 this.fxRateData.data.forEach((fxRate) => {
                     fxRate.asOfDate = new Date(fxRate.asOfDate);
                     fxRate.defaultRate = this.getDefaultRate(fxRate);
                 });
-                this.vm.fxRateGridOptions.data = this.fxRateData.data;
+                if (lazyLoading) {
+                    this.vm.fxRateGridOptions.data = [...<Array<IFxRateForm>>this.vm.fxRateGridOptions.data, ...this.fxRateData.data];
+                } else {
+                    this.vm.fxRateGridOptions.data = this.fxRateData.data;
+                }
                 this.totalResults = this.fxRateData.totalResults;
                 this.pagesLoaded = 1;
 
@@ -403,7 +407,7 @@ namespace settings.utils {
                 });
             }
 
-            private loadServerData(gridCols, sortCols, initialMode) {
+            private loadServerData(gridCols, sortCols, lazyLoading: boolean = false) {
                 if (gridCols) {
                     this.filters = {};
                     gridCols.forEach((col) => {
@@ -443,7 +447,7 @@ namespace settings.utils {
 
                 promise.then((result) => {
                     this.fxRateData = result;
-                    this.loadGridData();
+                    this.loadGridData(lazyLoading);
 
                 });
                 promise.finally(() => {
@@ -535,7 +539,7 @@ namespace settings.utils {
         }
 
         interface IFxRate {
-            data: IFxRateForm[],
+            data: Array<IFxRateForm>,
             page: number,
             pageSize: number,
             returnedResults: number,
