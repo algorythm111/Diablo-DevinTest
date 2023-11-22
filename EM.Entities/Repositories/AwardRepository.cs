@@ -4104,7 +4104,6 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             using (var trans = context.Database.BeginTransaction())
             {
-                var isMulticurrencyEnabled = IsMulticurrencyEnabled(companyId);
                 BS__EMS_OPTION_GRANT entity;
                 if (createNew)
                 {
@@ -4176,7 +4175,7 @@ namespace EM.Entities.Repositories
                 }
                 entity.GRANTPRICE = model.GrantPrice;
 
-                if (isMulticurrencyEnabled)
+                if (model.AwardType != AwardType.CSAR && model.AwardType != AwardType.SSAR && IsMulticurrencyEnabled(companyId))
                 {
                     entity.GRANTPRICEINPUT = model.GrantPriceInput?.Value;
                     entity.GRANTPRICEINPUTCURRENCY = model.GrantPriceInput?.Currency;
@@ -9911,7 +9910,7 @@ namespace EM.Entities.Repositories
         /// and at least one exchange currency is added to company settings, False otherwise.</returns>
         private bool IsMulticurrencyEnabled(int companyId)
         {
-            // TODO same method in companyRepository.IsMulticurrencyEnabled
+            // TODO same methods in CompanyRepository.IsMulticurrencyEnabled and TransactionRepository.IsMulticurrencyEnabled
             string featureCode = new FeatureCodeEnumTranslator()
                 .TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate).ToUpper();
 
