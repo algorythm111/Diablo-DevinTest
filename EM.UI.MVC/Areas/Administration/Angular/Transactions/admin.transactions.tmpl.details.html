@@ -64,8 +64,7 @@
             <uib-accordion-group class="card card-default" is-open="ctrl.grantDetail.open">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Grant Detail</span>
-                    <i class="pull-right glyphicon"
-                        ng-class="{'glyphicon-chevron-down': ctrl.grantDetail.open, 'glyphicon-chevron-right': !ctrl.grantDetail.open}"></i>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.grantDetail.open, 'glyphicon-chevron-right': !ctrl.grantDetail.open}"></i>
                 </uib-accordion-heading>
                 <div class="card-body">
                     <div class="row">
@@ -100,19 +99,17 @@
                     </div>
                     <div class="row">
                         <div class="form form-group col-sm-3">
-                            <div
-                                ng-if="ctrl.transactionSvc.exercise.grant.awardType === 'PNQ' || ctrl.transactionSvc.exercise.grant.awardType === 'ISO' || ctrl.transactionSvc.exercise.grant.awardType === 'NQSO' || ctrl.transactionSvc.exercise.grant.awardType === 'SSAR' || ctrl.transactionSvc.exercise.grant.awardType === 'CSAR'">
-                            </div>
+                            <div ng-if="ctrl.transactionSvc.exercise.grant.awardType === 'PNQ' || ctrl.transactionSvc.exercise.grant.awardType === 'ISO' || ctrl.transactionSvc.exercise.grant.awardType === 'NQSO' || ctrl.transactionSvc.exercise.grant.awardType === 'SSAR' || ctrl.transactionSvc.exercise.grant.awardType === 'CSAR'"></div>
                             <label for="grantPrice" class="form-label">GRANT PRICE</label>
-                            <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
-                                <input type="text" name="grantPrice" id="grantPrice"
-                                    class="form-control input-sm text-right" disabled
-                                    ng-model="ctrl.transactionSvc.exercise.grant.grantPrice" format-numbers
-                                    valuetype="price" element-modifier="inputValModifier" precision="25" />
-                                <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
-                                    class="input-group-addon"
-                                    style="border-left: none">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
-                            </div>
+                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                                    <input type="text" name="grantPrice" id="grantPrice"
+                                        class="form-control input-sm text-right" disabled
+                                        ng-model="ctrl.transactionSvc.exercise.grant.grantPrice" format-numbers
+                                        valuetype="price" element-modifier="inputValModifier" precision="25" />
+                                    <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
+                                        class="input-group-addon"
+                                        style="border-left: none">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                                </div>
                         </div>
                         <div class="form-group col-sm-3">
                             <label for="sharesGranted" class="form-label">SHARES GRANTED</label>
@@ -463,8 +460,7 @@
             <uib-accordion-group class="card card-default" is-open="ctrl.taxes.open">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Taxes</span>
-                    <i class="pull-right glyphicon"
-                        ng-class="{'glyphicon-chevron-down': ctrl.taxes.open, 'glyphicon-chevron-right': !ctrl.taxes.open}"></i>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.taxes.open, 'glyphicon-chevron-right': !ctrl.taxes.open}"></i>
                 </uib-accordion-heading>
                 <div class="card-body" ng-form="optionDetailForm.taxItemDetailForm">
                     <div class="row" ng-if="ctrl.safeForReadOnly">
@@ -478,8 +474,6 @@
                                     element-modifier="inputValModifier" focus-On="focusTextInputAfterAdd"></select>
                             </div>
                         </div>
-
-
                         <div class="col-sm-2">
                             <div class="form-group">
                                 <label class="form-label">TYPE</label>
