@@ -25,11 +25,11 @@
         public newServicePeriod = this.getNewServicePeriod();
         public newFairValueForRS = this.getNewFairValueForRS();
 
-        public expenseGridOptions = { columnDefs: this.getExpenseGridColumnDefs(), data: [] };
-        public forfeitureGridOptions = { columnDefs: this.getForfeitureGridColumnDefs(), data: [] };
-        public optionFVOGridOptions = { columnDefs: this.getOptionFVOGridColumnDefs(), data: [] };
-        public servicePeriodOptions = { columnDefs: this.getServicePeriodColumnDefs(), data: [] };
-        public RSFairValueGridOptions = { columnDefs: this.getRSFairValueGridColumnDefs(), data: [] };
+        public expenseGridOptions = { columnDefs: [], data: [] };
+        public forfeitureGridOptions = { columnDefs: [], data: [] };
+        public optionFVOGridOptions = { columnDefs: [], data: [] };
+        public servicePeriodOptions = { columnDefs: [], data: [] };
+        public RSFairValueGridOptions = { columnDefs: [], data: [] };
 
         static readonly $inject = [
             "grantService",
