@@ -15,7 +15,7 @@ namespace EM.Services.Mappings.ToDTO.Awards
         protected override void Configure()
         {
             Mapper.CreateMap<CurrencyInput, CurrencyInputDTO>().ConvertUsing(
-                arg => string.IsNullOrEmpty(arg.Currency) ? null : new CurrencyInputDTO()
+                arg => string.IsNullOrEmpty(arg?.Currency) ? null : new CurrencyInputDTO()
                 {
                     Value = arg.Value,
                     Currency = arg.Currency
