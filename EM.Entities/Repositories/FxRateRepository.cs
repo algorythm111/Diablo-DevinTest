@@ -58,6 +58,8 @@ namespace EM.Entities.Repositories
 
             //company id = 0 is for baseline data
             predicate = predicate.And(x => x.COMPANYID == companyId || x.COMPANYID == 0);
+            predicate = predicate.And(x =>
+                currenciesList.Contains(x.CURRENCYCODE) || currenciesList.Contains(x.TARGETCURRENCYCODE));
 
             var baseQuery = context.VEmsFxRates
                 .AsNoTracking()
@@ -90,11 +92,11 @@ namespace EM.Entities.Repositories
                     .Where(x => x.TargetCurrencyCode, x => x.TargetCurrencyCode, filters)
                     .Where(x => x.AsOfDate, x => x.AsOfDate, filters);
 
-            var sortQuery = string.IsNullOrWhiteSpace(sort?.SortColumn)
-                ? filterQuery.OrderByDescending(x => x.AsOfDate) // default sorting
-                    .ThenBy(x => x.CurrencyCode)
-                    .ThenBy(o => o.TargetCurrencyCode)
-                : filterQuery.OrderBy(x => 0)
+            var sortQuery = string.IsNullOrWhiteSpace(sort?.SortColumn) ?
+                filterQuery.OrderByDescending(x => x.AsOfDate) // default sorting
+                            .ThenBy(x => x.CurrencyCode)
+                            .ThenBy(o => o.TargetCurrencyCode) :
+                filterQuery.OrderBy(x => 0)
                     .Sort(x => x.AsOfDate, x => x.AsOfDate, sort)
                     .Sort(x => x.CurrencyCode, x => x.CurrencyCode.ToUpper(), sort)
                     .Sort(x => x.TargetCurrencyCode, x => x.TargetCurrencyCode.ToUpper(), sort)
