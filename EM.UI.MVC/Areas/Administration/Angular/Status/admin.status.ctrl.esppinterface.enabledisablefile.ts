@@ -2,8 +2,8 @@
     'use strict';
     angular.module("admin.status").controller("statusEnableDisableFileModalController", modalCtrl);
 
-    modalCtrl.$inject = ["statusGateway", "$q", "$scope", "$uibModalInstance", "gatewaySvc", "profile"];
-    function modalCtrl(statusGateway, $q, $scope, $uibModalInstance, gatewaySvc, profile) {
+    modalCtrl.$inject = ["statusGateway", "$q", "$scope", "$uibModalInstance", "gatewaySvc", "profile", "transferTypeCode"];
+    function modalCtrl(statusGateway, $q, $scope, $uibModalInstance, gatewaySvc, profile, transferTypeCode) {
         var me = this;
         me.initialized = false;
         me.statusGateway = statusGateway;
@@ -12,13 +12,14 @@
         me.selectedFiles = true;
         me.selectedFileIds = [];
         me.connectorCompanyFiles = [];
+        me.transferTypeCode = transferTypeCode ?? "ALL";
 
-        var companyFilesPromise = me.statusGateway.getConnectorFiles(me.profile.connectorId, "ALL");
+        var companyFilesPromise = me.statusGateway.getConnectorFiles(me.profile.connectorId, me.transferTypeCode);
         companyFilesPromise.then(function (result) {            
             result.data.forEach(function (item) {
                 me.connectorCompanyFiles.push({
                     id: item.connectorCompanyFileId,
-                    label: item.fileName
+                    label: me.transferTypeCode === "P" ? item.name : item.fileName
                 });
                 if (item.included === "Y") {
                     me.selectedFileIds.push({ id: item.connectorCompanyFileId });
@@ -35,14 +36,15 @@
         }
 
         me.ok = function () {
-            var returnObj = {
-                connectorId: me.profile.connectorId,
-                selectedFileIds: fileIds
-            };
             var fileIds = [];
             me.selectedFileIds.forEach(function (item) {
                 fileIds.push(item.id);
             });
+        
+            var returnObj = {
+                connectorId: me.profile.connectorId,
+                selectedFileIds: fileIds
+            };
             $uibModalInstance.close(returnObj);
         }
 
