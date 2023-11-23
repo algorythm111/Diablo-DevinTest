@@ -171,8 +171,6 @@ namespace settings.utils {
                 this.$scope.localStorage = $localStorage["userProfileLocal"];
                 this.$scope.accessibleMenus = this.$scope.localStorage["accessibleMenus"];
                 this.canWrite = this.$scope.localStorage?.roleId === this.roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === this.roleEnum.Stock_Option_Admin;
-                //this.$scope.update = this.update.bind(this);
-
                 this.foreignExchangeRateEnabled = this.$scope.localStorage?.foreignExchangeRateEnabled;
                 this.allowMultiCurrency = this.$scope.localStorage?.companyCurrencySettings?.allowMultiCurrency;
                 this.currencies = this.$scope.localStorage?.companyCurrencySettings?.currencies;
@@ -235,6 +233,7 @@ namespace settings.utils {
             addNewExchangeRate() {
                 let isValid = this.$scope.fxRateForm.$valid;
                 if (isValid) {
+                    this.mainUtilityService.isInitialized.intialized = false;
                     let createPromise = this.fxRateService.createExchangeRate(this.fxRateFormModel);
                     createPromise.then((result) => {
                         if (result.successful) {
@@ -260,6 +259,7 @@ namespace settings.utils {
 
             deleteSelected() {
                 this.$confirm({ text: 'Deleting exchange rate cannot be reversed. Continue?' }, { size: 'sm' }).then(() => {
+                    this.mainUtilityService.isInitialized.intialized = false;
                     let rateIds = this.selectedRows.map(m => m.id);
                     let deletePromise = this.fxRateService.deleteExchangeRate(rateIds);
                     deletePromise.then((result) => {
@@ -360,7 +360,7 @@ namespace settings.utils {
             private updateExchangeRate(fxRate: IFxRateUpdateForm) {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createSavingAlert();
-
+                this.mainUtilityService.isInitialized.intialized = false;
                 let updatePromise = this.fxRateService.updateExchangeRate(fxRate);
                 updatePromise.then((result) => {
                     if (result.successful) {
@@ -441,7 +441,6 @@ namespace settings.utils {
                 }
 
                 let promise = this.fxRateService.getExchangeRate(this.nextPage, this.pageSize, this.filters, this.sort);
-                //this.mainUtilityService.isInitialized.intialized = false;
 
                 promise.then((result) => {
                     this.fxRateData = result;
