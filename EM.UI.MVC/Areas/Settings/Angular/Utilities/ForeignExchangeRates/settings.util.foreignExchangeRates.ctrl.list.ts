@@ -239,6 +239,7 @@ namespace settings.utils {
                         if (result.successful) {
                             this.uiAlertsService.clearAlerts();
                             this.uiAlertsService.createSavedAlert();
+                            this.fxRateFormModel = <IFxRateForm>{};
                         }
                     });
                     createPromise.catch((resp) => {
@@ -247,7 +248,7 @@ namespace settings.utils {
                     });
                     createPromise.finally(() => {
                         this.getExchangeRate();
-                        this.fxRateFormModel = <IFxRateForm>{};
+
                         this.$scope.$broadcast("setFormPristine", true);
                     });
                 } else {
@@ -284,7 +285,7 @@ namespace settings.utils {
             }
 
             private validateEdit($scope, canWrite: boolean) {
-                return this.canWrite && $scope.row.entity.isOverrideRate;
+                return this.canWrite;
             }
 
             private defaultRateTooltip(col: uiGrid.IGridColumnOf<any>, rateBasis: string) {
@@ -304,6 +305,7 @@ namespace settings.utils {
                     }
                 });
                 gridApi.infiniteScroll.on.needLoadMoreData(this.$scope, () => {
+                    this.mainUtilityService.isInitialized.intialized = false;
                     this.nextPage = this.pagesLoaded + 1;
                     this.loadServerData(null, null, this.nextPage !== 1);
                 });
@@ -343,7 +345,10 @@ namespace settings.utils {
                     this.$confirm({ text: "Any change in exchange rate will not apply historic converted amount, updated rates will be consider for future computation.  Continue?" }, { size: "sm" })
                         .then(() => {
                             let price: IFxRateUpdateForm = {
-                                id: rowEntity.id,
+                                id: rowEntity.id === -999 ? 0 : rowEntity.id,
+                                asOfDate: rowEntity.asOfDate,
+                                fromCurrency: rowEntity.currencyCode,
+                                toCurrency: rowEntity.targetCurrencyCode,
                                 highRate: rowEntity.highRate,
                                 lowRate: rowEntity.lowRate,
                                 averageRate: rowEntity.averageRate,
@@ -458,7 +463,7 @@ namespace settings.utils {
             }
 
             private validateExport() {
-                this.canExport = this.canWrite && this.selectedRows.length > 0;
+                this.canExport = this.selectedRows.length > 0;
             }
 
             private checkStart(term, value, row, column) {
@@ -507,9 +512,6 @@ namespace settings.utils {
         }
 
         interface IFxRateForm extends IFormController, IFxRateBase {
-            asOfDate: Date,
-            fromCurrency: string,
-            toCurrency: string
         }
 
         interface IFxRateUpdateForm extends IFxRateBase {
@@ -517,6 +519,9 @@ namespace settings.utils {
         }
 
         interface IFxRateBase {
+            asOfDate: Date,
+            fromCurrency: string,
+            toCurrency: string,
             highRate: number,
             lowRate: number,
             averageRate: number,

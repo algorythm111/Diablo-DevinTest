@@ -1,7 +1,12 @@
-﻿namespace EM.BusinessLogic.FxRates
+﻿using System;
+
+namespace EM.BusinessLogic.FxRates
 {
     public class FxRateBase
     {
+        public DateTime AsOfDate { get; set; }
+        public string FromCurrency { get; set; }
+        public string ToCurrency { get; set; }
         public decimal HighRate { get; set; }
         public decimal LowRate { get; set; }
         public decimal AverageRate { get; set; }

@@ -11,12 +11,6 @@ namespace EM.BusinessLogic.FxRates
 {
     public class FxRateToCreate : FxRateBase
     {
-        public DateTime AsOfDate { get; set; }
-
-        public string FromCurrency { get; set; }
-
-        public string ToCurrency { get; set; }
-
         public async Task<ISaveResult> SaveAsync(IFxRateRepository repo, int companyId, int userId, int roleId)
         {
             var validationResult = Validate();

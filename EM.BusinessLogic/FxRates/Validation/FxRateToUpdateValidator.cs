@@ -6,9 +6,6 @@ namespace EM.BusinessLogic.FxRates.Validation
     {
         public FxRateToUpdateValidator()
         {
-            RuleFor(x => x.Id)
-                .GreaterThan(0);
-
             Include(x => new FxRateValidator());
         }
     }

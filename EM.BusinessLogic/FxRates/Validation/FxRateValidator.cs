@@ -23,7 +23,7 @@ namespace EM.BusinessLogic.FxRates.Validation
             RuleFor(x => x.LowRate)
                 .LessThanOrEqualTo(x => x.ClosingRate);
             RuleFor(x => x.LowRate)
-                .GreaterThanOrEqualTo(x => x.AverageRate);
+                .LessThanOrEqualTo(x => x.AverageRate);
             RuleFor(x => x.SpecialRate.Value)
                 .GreaterThanOrEqualTo(x => x.LowRate)
                 .When(x => x.SpecialRate.HasValue);

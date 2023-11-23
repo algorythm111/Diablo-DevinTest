@@ -168,10 +168,20 @@ namespace EM.Entities.Repositories
             try
             {
                 var overrideRates = await GetOverrideRates(companyId, new decimal[] { updatedCurrencyRate.Id });
-                if (!overrideRates.Any())
+                if (!overrideRates.Any()) //Create override rate for xEgnite rate for this company.
                 {
-                    result.Errors.Add("Could not find the Fx override rate(s) to delete.");
-                    return result;
+                    return await CreateOverrideRateAsync(userId, roleId, companyId, new FxRateToCreate
+                    {
+                        AsOfDate = updatedCurrencyRate.AsOfDate,
+                        FromCurrency = updatedCurrencyRate.FromCurrency,
+                        ToCurrency = updatedCurrencyRate.ToCurrency,
+                        HighRate = updatedCurrencyRate.HighRate,
+                        LowRate = updatedCurrencyRate.LowRate,
+                        AverageRate = updatedCurrencyRate.AverageRate,
+                        OpeningRate = updatedCurrencyRate.OpeningRate,
+                        ClosingRate = updatedCurrencyRate.ClosingRate,
+                        SpecialRate = updatedCurrencyRate.SpecialRate
+                    });
                 }
                 var updateRate = overrideRates.First();
                 updateRate.HIGHRATE = updatedCurrencyRate.HighRate;
