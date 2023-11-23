@@ -248,7 +248,7 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(x => x.CURRENCYCODE == fxRate.FromCurrency);
             predicate = predicate.And(x => x.TARGETCURRENCYCODE == fxRate.ToCurrency);
             predicate = predicate.And(x => x.ASOFDATE == fxRate.AsOfDate);
-            var overrideRate = await context.EMS_FXRATE_OVERRIDES.AsExpandable().FirstOrDefaultAsync(predicate);
+            var overrideRate = await context.EMS_FXRATE_OVERRIDES.AsNoTracking().AsExpandable().FirstOrDefaultAsync(predicate);
             return overrideRate;
         }
 

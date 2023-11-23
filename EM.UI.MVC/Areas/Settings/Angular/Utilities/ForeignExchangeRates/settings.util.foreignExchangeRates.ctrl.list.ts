@@ -28,7 +28,7 @@ namespace settings.utils {
 
             // server side filtering models
             nextPage: number = 1;
-            pageSize: number = 10;
+            pageSize: number = 500;
             pagesLoaded: number;
             totalResults: number;
             filters: any = {};
