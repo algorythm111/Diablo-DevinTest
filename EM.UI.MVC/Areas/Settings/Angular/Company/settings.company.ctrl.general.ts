@@ -16,7 +16,7 @@
 
             public ftpDisabled = true;
             public toggleAllText = "Collapse All";
-            public maxLength = 25;
+            public maxLength = 20;
 
             public currencySelection: { [key: string]: boolean; } = {};
 
@@ -99,8 +99,10 @@
                 }
                 if (this.companySvc.options?.currencySymbolsInUse?.length > 0 && this.companySvc.company.currencySettings.allowMultiCurrency == false) {
                     this.companySvc.company.currencySettings.allowMultiCurrency = true;
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createErrorAlert("Currency cannot be removed as there is " + this.companySvc.options?.currencySymbolsInUse[0].type + "(" + this.nameFilter(this.companySvc.options?.currencySymbolsInUse[0].name) + ") with currency(" + this.companySvc.options?.currencySymbolsInUse[0].isoSymbol + ")");
+                    this.uiAlertsService.danger(`Currency cannot be removed as there is ${this.companySvc.options.currencySymbolsInUse[0].type}(${this.nameFilter(this.companySvc.options.currencySymbolsInUse[0].name)}) with currency(${this.companySvc.options.currencySymbolsInUse[0].isoSymbol})`);
+                }
+                if (!this.companySvc.company.currency && this.companySvc.company.currencySettings.allowMultiCurrency == true) {
+                    this.uiAlertsService.danger("Please select baseline currency before adding multicurrency");
                 }
             }
 
