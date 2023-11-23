@@ -97,24 +97,9 @@ namespace settings.utils {
                     displayName: "High Rate",
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
-                    cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => {
-                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
-                        return col.field === rateBasis ?
-                            'grid-align-number-right-bold' : 'grid-align-number-right';
-                    },
-                    cellEditableCondition: ($scope) => {
-                        return this.canWrite && $scope.row.entity.isOverrideRate;
-                    },
-                    headerTooltip: (col) => {
-                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
-                        if (col.field === rateBasis) {
-                            if (!col.displayName.includes(' *')) {
-                                col.displayName += ' *';
-                            }
-                            return 'Default Rate';
-                        }
-                        return col.displayName;
-                    },
+                    cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => this.defaultRateClass(col, ExchangeRateBasis[this.exchangeRateBasis]),
+                    headerTooltip: (col) => this.defaultRateTooltip(col, ExchangeRateBasis[this.exchangeRateBasis]),
+                    cellEditableCondition: ($scope) => this.validateEdit($scope, this.canWrite),
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
                 {
@@ -122,24 +107,9 @@ namespace settings.utils {
                     displayName: "Low Rate",
                     enableColumnMenu: false,
                     cellFilter: "currency : '' : '5'",
-                    cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => {
-                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
-                        return col.field === rateBasis ?
-                            'grid-align-number-right-bold' : 'grid-align-number-right';
-                    },
-                    cellEditableCondition: ($scope) => {
-                        return this.canWrite && $scope.row.entity.isOverrideRate;
-                    },
-                    headerTooltip: (col) => {
-                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
-                        if (col.field === rateBasis) {
-                            if (!col.displayName.includes(' *')) {
-                                col.displayName += ' *';
-                            }
-                            return 'Default Rate';
-                        }
-                        return col.displayName;
-                    },
+                    cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => this.defaultRateClass(col, ExchangeRateBasis[this.exchangeRateBasis]),
+                    headerTooltip: (col) => this.defaultRateTooltip(col, ExchangeRateBasis[this.exchangeRateBasis]),
+                    cellEditableCondition: ($scope) => this.validateEdit($scope, this.canWrite),
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
                 {
@@ -147,31 +117,9 @@ namespace settings.utils {
                     displayName: "Average Rate",
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
-                    cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => {
-                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
-                        return col.field === rateBasis ?
-                            'grid-align-number-right-bold' : 'grid-align-number-right';
-                    },
-                    headerTooltip: (col) => {
-                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
-                        if (col.field === rateBasis) {
-                            if (!col.displayName.includes(' *')) {
-                                col.displayName += ' *';
-                            }
-                            return 'Default Rate';
-                        }
-                        return col.displayName;
-                    },
-                    headerCellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => {
-                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
-                        if (col.field === rateBasis) {
-                            return 'grid-header-with-asterisk';
-                        }
-                        return '';
-                    },
-                    cellEditableCondition: ($scope) => {
-                        return this.canWrite && $scope.row.entity.isOverrideRate;
-                    },
+                    cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => this.defaultRateClass(col, ExchangeRateBasis[this.exchangeRateBasis]),
+                    headerTooltip: (col) => this.defaultRateTooltip(col, ExchangeRateBasis[this.exchangeRateBasis]),
+                    cellEditableCondition: ($scope) => this.validateEdit($scope, this.canWrite),
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
                 {
@@ -179,25 +127,9 @@ namespace settings.utils {
                     displayName: "Opening Rate",
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
-                    cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => {
-                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
-                        return col.field === rateBasis ?
-                            'grid-align-number-right-bold' : 'grid-align-number-right';
-                    },
-                    enableCellEdit: true,
-                    cellEditableCondition: ($scope) => {
-                        return this.canWrite && $scope.row.entity.isOverrideRate;
-                    },
-                    headerTooltip: (col) => {
-                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
-                        if (col.field === rateBasis) {
-                            if (!col.displayName.includes(' *')) {
-                                col.displayName += ' *';
-                            }
-                            return 'Default Rate';
-                        }
-                        return col.displayName;
-                    },
+                    cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => this.defaultRateClass(col, ExchangeRateBasis[this.exchangeRateBasis]),
+                    headerTooltip: (col) => this.defaultRateTooltip(col, ExchangeRateBasis[this.exchangeRateBasis]),
+                    cellEditableCondition: ($scope) => this.validateEdit($scope, this.canWrite),
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
                 {
@@ -205,24 +137,9 @@ namespace settings.utils {
                     displayName: "Closing Price",
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
-                    cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => {
-                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
-                        return col.field === rateBasis ?
-                            'grid-align-number-right-bold' : 'grid-align-number-right';
-                    },
-                    cellEditableCondition: ($scope) => {
-                        return this.canWrite && $scope.row.entity.isOverrideRate;
-                    },
-                    headerTooltip: (col) => {
-                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
-                        if (col.field === rateBasis) {
-                            if (!col.displayName.includes(' *')) {
-                                col.displayName += ' *';
-                            }
-                            return 'Default Rate';
-                        }
-                        return col.displayName;
-                    },
+                    cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => this.defaultRateClass(col, ExchangeRateBasis[this.exchangeRateBasis]),
+                    headerTooltip: (col) => this.defaultRateTooltip(col, ExchangeRateBasis[this.exchangeRateBasis]),
+                    cellEditableCondition: ($scope) => this.validateEdit($scope, this.canWrite),
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 },
                 {
@@ -230,24 +147,9 @@ namespace settings.utils {
                     displayName: "Special Rate",
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
-                    cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => {
-                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
-                        return col.field === rateBasis ?
-                            'grid-align-number-right-bold' : 'grid-align-number-right';
-                    },
-                    cellEditableCondition: ($scope) => {
-                        return this.canWrite && $scope.row.entity.isOverrideRate;
-                    },
-                    headerTooltip: (col) => {
-                        let rateBasis = ExchangeRateBasis[this.exchangeRateBasis];
-                        if (col.field === rateBasis) {
-                            if (!col.displayName.includes(' *')) {
-                                col.displayName += ' *';
-                            }
-                            return 'Default Rate';
-                        }
-                        return col.displayName;
-                    },
+                    cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => this.defaultRateClass(col, ExchangeRateBasis[this.exchangeRateBasis]),
+                    headerTooltip: (col) => this.defaultRateTooltip(col, ExchangeRateBasis[this.exchangeRateBasis]),
+                    cellEditableCondition: ($scope) => this.validateEdit($scope, this.canWrite),
                     sortDirectionCycle: [null, this.uiGridConstant.DESC, this.uiGridConstant.ASC]
                 }
             ];
@@ -378,6 +280,24 @@ namespace settings.utils {
                         this.getExchangeRate();
                     });
                 });
+            }
+
+            private defaultRateClass(col: uiGrid.IGridColumnOf<any>, rateBasis: string) {
+                return col.field === rateBasis ? 'grid-align-number-right-bold' : 'grid-align-number-right';
+            }
+
+            private validateEdit($scope, canWrite: boolean) {
+                return this.canWrite && $scope.row.entity.isOverrideRate;
+            }
+
+            private defaultRateTooltip(col: uiGrid.IGridColumnOf<any>, rateBasis: string) {
+                if (col.field === rateBasis) {
+                    if (!col.displayName.includes(' *')) {
+                        col.displayName += ' *';
+                    }
+                    return 'Default Rate';
+                }
+                return col.displayName;
             }
 
             private GridEvent(gridApi: uiGrid.IGridApi) {
