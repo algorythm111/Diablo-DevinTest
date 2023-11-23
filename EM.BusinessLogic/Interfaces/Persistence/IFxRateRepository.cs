@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.FxRates;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.Common;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -20,12 +21,11 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="pageSize"></param>
         /// <param name="page"></param>
         /// <param name="filters"></param>
-        /// <param name="sortColumn"></param>
-        /// <param name="sortDescending"></param>
+        /// <param name="sort"></param>
         /// <returns></returns>
         Task<(IList<FxRateViewResult>, int)> GetExchangeRates(int companyId, IEnumerable<string> currencies,
              int pageSize, int page,
-            Dictionary<string, List<string>> filters, string sortColumn, bool sortDescending);
+            Dictionary<string, List<string>> filters, SortDTO sort);
 
         /// <summary>
         /// Create a new Fx override rate

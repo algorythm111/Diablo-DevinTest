@@ -28,14 +28,11 @@ namespace settings.utils {
 
             // server side filtering models
             nextPage: number = 1;
-            pageSize: number = 500;
+            pageSize: number = 10;
             pagesLoaded: number;
             totalResults: number;
             filters: any = {};
-            sort: ISortModel = {
-                sortColumn: "asOfDate",
-                sortDescending: true
-            };
+            sort: ISortModel = <ISortModel>{};
 
             vm: {
                 fxRateGridOptions: uiGrid.IGridOptionsOf<IFxRateForm>
@@ -302,7 +299,9 @@ namespace settings.utils {
 
             private GridEvent(gridApi: uiGrid.IGridApi) {
                 gridApi.edit.on.afterCellEdit(this.$scope, (rowEntity, colDef, newValue, oldValue) => {
-                    this.update(rowEntity, oldValue, colDef);
+                    if (oldValue !== newValue) {
+                        this.update(rowEntity, oldValue, colDef);
+                    }
                 });
                 gridApi.infiniteScroll.on.needLoadMoreData(this.$scope, () => {
                     this.nextPage = this.pagesLoaded + 1;

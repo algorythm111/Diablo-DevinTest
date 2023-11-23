@@ -86,7 +86,7 @@ namespace EM.Services.Controllers
 
             var availableCurrencies = currencySettings.Currencies.Select(s => s.IsoSymbol);
 
-            var (rates, totalResults) = await _fxRateRepository.GetExchangeRates(companyId, availableCurrencies, pageSize, page, deserializedFilters, sortDto.SortColumn, sortDto.SortDescending);
+            var (rates, totalResults) = await _fxRateRepository.GetExchangeRates(companyId, availableCurrencies, pageSize, page, deserializedFilters, sortDto);
             var exchangeRates = Mapper.Map<IList<FxRateViewResultDTO>>(rates);
 
             return Request.CreateResponseMessage(exchangeRates, totalResults);
