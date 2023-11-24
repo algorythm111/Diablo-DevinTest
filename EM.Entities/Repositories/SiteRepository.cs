@@ -76,9 +76,6 @@ namespace EM.Entities.Repositories
                 paths.Remove(itemToRemove);
             }
 
-            //This code is already checking the fx rate feature flag.
-            //So just checking the company's multi-currency flag.
-            var companyData = _companyRepo.GetBasicCompanyById(companyId);
             if (!_featureRepository.IsMultiCurrencyEnabled(companyId))
             {
                 var itemToRemove = paths.SingleOrDefault(p => p == "SETTINGS.UTILITIES.FOREIGNEXCHANGERATES");
