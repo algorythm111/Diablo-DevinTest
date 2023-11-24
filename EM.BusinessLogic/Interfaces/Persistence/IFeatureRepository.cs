@@ -13,5 +13,14 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IList<IsFeatureEnabledResult> GetEnabledFeatures(int companyId);
         void EnableFeatureForCompany(FeatureCode featureCode, decimal companyId);
         bool IsNotificationAutomationEnabled(decimal entityCompanyId);
+
+        /// <summary>
+        /// Checks if Multi-currency is enabled for a company, respecting the feature flag and company setting.
+        /// </summary>
+        /// <param name="companyId">An ID of a company whose settings to test.</param>
+        /// <returns>True when the <see cref="FeatureCode.EnableForeignExchangeRate"/> flag is on, 
+        /// and the multi-currency company setting is on, and at least one currency is added to 
+        /// company settings, False otherwise.</returns>
+        bool IsMultiCurrencyEnabled(int companyId);
     }
 }

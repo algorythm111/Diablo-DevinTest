@@ -109,7 +109,7 @@ namespace EM.Entities.Repositories
 
             var materializedRates = await sortQuery.Skip(pageSize * (page - 1)).Take(pageSize).ToListAsync();
 
-            return (materializedRates, filterQuery.Count());
+            return (materializedRates, await filterQuery.CountAsync());
         }
 
         /// <summary>
