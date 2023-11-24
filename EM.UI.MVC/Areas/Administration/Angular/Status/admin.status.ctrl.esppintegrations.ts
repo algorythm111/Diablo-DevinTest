@@ -347,7 +347,8 @@
                 resolve: {
                     profile: function () {
                         return vm.esppProfile;
-                    }
+                    },
+                    transferTypeCode: () => "ALL"
                 }
             });
             modalInstance.result.then(function (result) {
