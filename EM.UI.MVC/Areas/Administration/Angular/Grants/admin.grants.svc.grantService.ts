@@ -1547,7 +1547,7 @@
         const toCurrency = grant.stockExchangeCurrency?.toUpperCase();
         const date = grant.grantDate as Date;
 
-        if (!(fromCurrency && toCurrency && date)) return;
+        if (!(fromCurrency && toCurrency && date)) return this.$q.reject();
 
         // TODO cache the exchange rate so that it is not requested on every keystroke 
 

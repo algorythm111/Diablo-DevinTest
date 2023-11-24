@@ -113,7 +113,10 @@
             { field: 'awardType', displayName: 'GRANT TYPE', filter: { type: 'select' }, visible: true },
             { field: "clientSequenceNumber", displayName: "CLIENT EXERCISE ID", visible: false },
             { field: 'grantDate', displayName: 'GRANT DATE', type: 'date', cellFilter: 'date:"MM/dd/yyyy"', filterCellFiltered: true, visible: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'grantPrice', displayName: 'GRANT PRICE', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', visible: true },
+            { field: 'grantPriceInput.value', displayName: 'GRANT PRICE INPUT', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:row.entity.grantPriceInput.currency' },
+            { field: 'grantPriceInput.currency', displayName: 'GRANT PRICE INPUT CURRENCY', visible: false, }, // for export
+            { field: 'grantPrice', displayName: 'GRANT PRICE', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:row.entity.stockExchangeCurrency' },
+            { field: 'stockExchangeCurrency', displayName: 'GRANT PRICE CURRENCY', visible: false, }, // for export
             { field: 'sharesGranted', displayName: 'SHARES GRANTED', cellFilter: vm.transactionSvc.formatShareNumber(), cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true },
             { field: 'transactionType', minWidth: 200, displayName: 'EVENT TYPE', filter: { type: 'select' }, visible: true },
             { field: 'exerciseStatus', displayName: 'STATUS', filter: { type: 'select' }, visible: true },
@@ -123,6 +126,21 @@
             { field: "awardPaymentMethod", displayName: "GRANT PRICE PAYMENT METHOD", filter: { type: 'select' }, visible: false },
             { field: "taxPaymentMethod", displayName: "TAX PAYMENT METHOD", filter: { type: 'select' }, visible: false }
         ];
+
+        // to remove grantPriceInput.value, grantPriceInput.currency, and stockExchangeCurrency columns from columnDefs if allowMultiCurrency is off
+        const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
+        function removeMulticurrencyFields(field: string) {
+            const idx = columnDefs.findIndex(x => x.field === field)
+            if (idx !== -1) {
+                columnDefs.splice(idx, 1)
+            }
+        }
+
+        if (!$localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency) {
+            removeMulticurrencyFields('grantPriceInput.value');
+            removeMulticurrencyFields('grantPriceInput.currency');
+            removeMulticurrencyFields('stockExchangeCurrency');
+        }
 
         vm.isLongSharesEnabled = function () {
             return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&

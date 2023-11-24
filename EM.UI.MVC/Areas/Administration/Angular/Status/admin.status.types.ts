@@ -42,6 +42,7 @@ interface ConnectorCompanyBrokerProfile extends ConnectorCompanyProfileBase {
     bofALEPNumber: string;
     brokerImportFileName: string;
     processInboundReleases: boolean;
+    showEnableDisableExportsModal: boolean;
 }
 
 interface ExportFileDefinition {

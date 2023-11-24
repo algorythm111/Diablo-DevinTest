@@ -13,6 +13,8 @@ namespace EM.DTO.Transactions
         public string AwardType { get; set; }
         public string AwardTypeString { get; set; }
         public decimal? GrantPrice { get; set; }
+        public Awards.CurrencyInputDTO GrantPriceInput { get; set; }
+        public string StockExchangeCurrency { get; set; }
         public decimal? SharesGranted { get; set; }
         public decimal? SharesDistributed { get; set; }
         public string TransactionType { get; set; } // To get the string value from DB 
