@@ -88,7 +88,7 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error(ex, $"SSO Log ID: {ssoLogId}, IP Address: {ipAddress}. Cannot parse SAML XML into SAMLResponse");
+                log.Error(ex, "SSO Log ID: {ssoLogId}. Cannot parse SAML XML into SAMLResponse", ssoLogId);
                 return SSOSignInResult.SAML_NOT_ABLE_TO_BE_CONVERTED_TO_OBJECT;
             }
 
@@ -134,7 +134,7 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, $"SSO Log ID: {ssoLogId}. No public key available for the response");
+                    log.Error(ex, "SSO Log ID: {ssoLogId}. No public key available for the response", ssoLogId);
                     return SSOSignInResult.UNABLE_TO_IMPORT_PROVIDERS_PUBLIC_KEY_FOR_RESPONSE;
                 }
 
@@ -152,7 +152,7 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, $"SSO Log ID: {ssoLogId}, IP Address: {ipAddress}, Certificate Response: {Provider.CertificateString}. Cannot verify response signature");
+                    log.Error(ex, "SSO Log ID: {ssoLogId}, Certificate Response: {Provider.CertificateString}. Cannot verify response signature", ssoLogId, Provider.CertificateString);
                     return SSOSignInResult.RESPONSE_SIGNATURE_FAILED;
                 }
 
@@ -235,7 +235,7 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, $"SSO Log ID: {ssoLogId}, SSO Company ID: {ssoCompanyId}, Certificate Response: {Provider.CertificateString}. No public key available for the response");
+                    log.Error(ex, "SSO Log ID: {ssoLogId}, SSO Company ID: {ssoCompanyId}, Certificate Response: {Provider.CertificateString}. No public key available for the response", ssoLogId, ssoCompanyId, Provider.CertificateString);
                     return SSOSignInResult.UNABLE_TO_IMPORT_PROVIDERS_PUBLIC_KEY_FOR_ASSERTION;
                 }
 
@@ -249,7 +249,7 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, $"SSO Log ID: {ssoLogId}, Certificate Assertion: {Provider.CertificateString}. Cannot verify assertion signature");
+                    log.Error(ex, "SSO Log ID: {ssoLogId}, Certificate Assertion: {Provider.CertificateString}. Cannot verify assertion signature", ssoLogId, Provider.CertificateString);
                     return SSOSignInResult.ASSERTION_SIGNATURE_FAILED;
                 }
                 signingPresent = true;
@@ -274,7 +274,7 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, $"SSO Log ID: {ssoLogId}, SSO Company ID: {ssoCompanyId}, Timestamp Information: Assertion Issuer: {samlAssertionIssuer}, Assertion Issued Instant: {samlAssertionIssuerInstant}, Response Issuer Instant: {samlResponseIssuerInstant}. Bad timestamp");
+                    log.Error(ex, "SSO Log ID: {ssoLogId}, SSO Company ID: {ssoCompanyId}, Timestamp Information: Assertion Issuer: {samlAssertionIssuer}, Assertion Issued Instant: {samlAssertionIssuerInstant}, Response Issuer Instant: {samlResponseIssuerInstant}. Bad timestamp", ssoLogId, ssoCompanyId, samlAssertionIssuer, samlAssertionIssuerInstant, samlResponseIssuerInstant);
                     return SSOSignInResult.INVALID_TIMESTAMP;
                 }
                 // verify we're still in our time window
@@ -320,7 +320,7 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error(ex, $"SSO Log ID: {ssoLogId}, User Location Type: {Provider.UserLocation}. Unable to map to federated user");
+                log.Error(ex, "SSO Log ID: {ssoLogId}, User Location Type: {Provider.UserLocation}. Unable to map to federated user", ssoLogId, Provider.UserLocation);
                 switch (Provider.UserLocation)
                 {
                     case SSOLocationType.SAMLAttribute:
@@ -354,7 +354,7 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error(ex, $"SSO Log ID: {ssoLogId}, Company Location Type: {Provider.CompanyLocation}. Unable to map to company");
+                log.Error(ex, "SSO Log ID: {ssoLogId}, Company Location Type: {Provider.CompanyLocation}. Unable to map to company", ssoLogId, Provider.CompanyLocation);
                 return SSOSignInResult.COMPANY_ELEMENT_NOT_IN_SSO_PROVIDER_SPECIFIED_LOCATION;
             }
 
@@ -390,7 +390,7 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, $"SSO Log ID: {ssoLogId}, Login ID: {LoginId}, Federation User: {federationUser}, SAML Issuer: {samlResponse.Issuer.NameIdentifier}. Unable to lookup federated user");
+                    log.Error(ex, "SSO Log ID: {ssoLogId}, Login ID: {LoginId}, Federation User: {federationUser}, SAML Issuer: {samlResponse.Issuer.NameIdentifier}. Unable to lookup federated user", ssoLogId, LoginId, federationUser, samlResponse.Issuer.NameIdentifier);
                     return SSOSignInResult.FEDERATED_USER_LOOKUP_ERROR;
                 }
 
@@ -512,9 +512,7 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error(ex, $"IP Address: {ipAddress}, Hashed Query String: {hashedQueryString}. Unable to decipher hashed query string");
-                log.WithPii().Error(ex, "Unable to decipher {HashedQueryString}", hashedQueryString);
-               
+                log.WithPii().Error(ex, "Unable to decipher {HashedQueryString}", hashedQueryString);   
                 return SSOSignInResult.DECRYPTION_FAILED;
             }
 
