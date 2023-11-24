@@ -25,11 +25,11 @@
         public newServicePeriod = this.getNewServicePeriod();
         public newFairValueForRS = this.getNewFairValueForRS();
 
-        public expenseGridOptions = { columnDefs: this.getExpenseGridColumnDefs(), data: [] };
-        public forfeitureGridOptions = { columnDefs: this.getForfeitureGridColumnDefs(), data: [] };
-        public optionFVOGridOptions = { columnDefs: this.getOptionFVOGridColumnDefs(), data: [] };
-        public servicePeriodOptions = { columnDefs: this.getServicePeriodColumnDefs(), data: [] };
-        public RSFairValueGridOptions = { columnDefs: this.getRSFairValueGridColumnDefs(), data: [] };
+        public expenseGridOptions = { columnDefs: [], data: [] };
+        public forfeitureGridOptions = { columnDefs: [], data: [] };
+        public optionFVOGridOptions = { columnDefs: [], data: [] };
+        public servicePeriodOptions = { columnDefs: [], data: [] };
+        public RSFairValueGridOptions = { columnDefs: [], data: [] };
 
         static readonly $inject = [
             "grantService",
@@ -48,20 +48,9 @@
             private readonly uiGridConstants: uiGrid.IUiGridConstants,
             private readonly $localStorage: LocalStorageService
         ) {
+            this.setupDataForOverrides();
             // when refresh the page on Overrides tab, need this to listen on when the data is ready.
-            this.$scope.$on('grantDataReady', () => {
-                this.expenseGridOptions.columnDefs = this.getExpenseGridColumnDefs();
-                this.optionFVOGridOptions.columnDefs = this.getOptionFVOGridColumnDefs();
-                this.forfeitureGridOptions.columnDefs = this.getForfeitureGridColumnDefs();
-                this.servicePeriodOptions.columnDefs = this.getServicePeriodColumnDefs();
-                this.RSFairValueGridOptions.columnDefs = this.getRSFairValueGridColumnDefs();
-
-                this.expenseGridOptions.data = grantService.grant.expenseOverrides;
-                this.optionFVOGridOptions.data = grantService.grant.fairValueOverrides;
-                this.forfeitureGridOptions.data = grantService.grant.forfeitureRateOverrides;
-                this.servicePeriodOptions.data = grantService.grant.servicePeriodOverrides;
-                this.RSFairValueGridOptions.data = grantService.grant.fairValueOverrides;
-            });
+            this.$scope.$on('grantDataReady', () => this.setupDataForOverrides());
         }
 
         public toggleAll() {
@@ -257,6 +246,20 @@
             });
             this.grantService.grant.servicePeriodOverrides = this.servicePeriodOptions.data;
             this.selectedServicePeriods = [];
+        }
+
+        private setupDataForOverrides() {
+            this.expenseGridOptions.columnDefs = this.getExpenseGridColumnDefs();
+            this.optionFVOGridOptions.columnDefs = this.getOptionFVOGridColumnDefs();
+            this.forfeitureGridOptions.columnDefs = this.getForfeitureGridColumnDefs();
+            this.servicePeriodOptions.columnDefs = this.getServicePeriodColumnDefs();
+            this.RSFairValueGridOptions.columnDefs = this.getRSFairValueGridColumnDefs();
+
+            this.expenseGridOptions.data = this.grantService.grant.expenseOverrides;
+            this.optionFVOGridOptions.data = this.grantService.grant.fairValueOverrides;
+            this.forfeitureGridOptions.data = this.grantService.grant.forfeitureRateOverrides;
+            this.servicePeriodOptions.data = this.grantService.grant.servicePeriodOverrides;
+            this.RSFairValueGridOptions.data = this.grantService.grant.fairValueOverrides;
         }
 
         private setInactive(activeForm: IFormController) {

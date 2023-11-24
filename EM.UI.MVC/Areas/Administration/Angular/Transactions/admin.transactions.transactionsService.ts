@@ -36,6 +36,18 @@
             return participantListPromise;
         };
 
+        vm.useMulticurrencyLayout = (): boolean => {
+            return ["ISO", "NQSO", "PNQ"].indexOf(vm.exercise.grant.awardType) >= 0
+                && vm.grant.stockExchangeCurrency // security currency
+                && vm.isMultiCurrencyEnabled;
+        };
+
+        vm.isMultiCurrencyEnabled = (): boolean => {
+            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
+                && $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
+                && $localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
+        };
+
         vm.getParticipant = function (equityHolderId, asOfDate) {
             var getParticipantPromise = vm.transactionsGateway.getParticipant(equityHolderId, asOfDate);
             return getParticipantPromise;
@@ -56,7 +68,7 @@
             return getPaymentOptions;
         };
 
-        vm.getExercisesAndEvents = function(pageSize, pageNum, filters, sort) {
+        vm.getExercisesAndEvents = function (pageSize, pageNum, filters, sort) {
             var exercisesAndEventsPromise = vm.transactionsGateway.getExercisesAndEvents(pageSize, pageNum, filters, sort);
             return exercisesAndEventsPromise;
         };
@@ -221,7 +233,7 @@
             return marketPricePromise;
         };
 
-        vm.getTaxItemOptions = function() {
+        vm.getTaxItemOptions = function () {
             var taxItemsPromise = vm.transactionsGateway.getTaxItems();
             return taxItemsPromise;
         };
@@ -320,7 +332,7 @@
                 }
 
 
-                $q.all(promises).then(function(results) {
+                $q.all(promises).then(function (results) {
                     //vm.isInitialized.initialized = true;
                     vm.exercise.equityholder = results[0];
                     vm.exercise.grant = results[1];
@@ -479,7 +491,7 @@
             return (Math.round(number * pow) / pow).toFixed(places);
         };
 
-        vm.getTaxItemCostWithPrecision = function(rsEventTaxItems, taxItemsOptionList) {
+        vm.getTaxItemCostWithPrecision = function (rsEventTaxItems, taxItemsOptionList) {
             var highestPrecision = 0;
             rsEventTaxItems.forEach(function (taxItem) {
                 // get taxItemOptions for the taxItem, so we can extract the precision
@@ -511,7 +523,7 @@
                 this.piuRepurchaseEvent.repurchaseDate = new Date(this.piuRepurchaseEvent.repurchaseDate);
                 this.piuRepurchaseEvent.processedEventDate = new Date(this.piuRepurchaseEvent.processedEventDate);
                 this.piuRepurchaseEvent.scheduledDate = new Date(this.piuRepurchaseEvent.scheduledDate);
-                
+
 
                 const grantDetailsPromise = this.isPerformancePiu
                     ? this.getRSAward(result.awardId)
@@ -573,7 +585,7 @@
                         vm.rsEvent.equityHolder = results[2];
 
                         vm.rsEvent.netSharesIssued = vm.rsEvent.grossShares -
-                        (!vm.rsEvent.sharesWithheldForTaxes ? 0 : vm.rsEvent.sharesWithheldForTaxes);
+                            (!vm.rsEvent.sharesWithheldForTaxes ? 0 : vm.rsEvent.sharesWithheldForTaxes);
 
                         if (vm.transactionType === 'Performance Event' || (vm.transactionType === 'PIU Event' && vm.isPerformancePiu)) {
                             if (results[0].performanceAwardType === 'Banking') {
@@ -581,7 +593,7 @@
                                 var cycleCancelled = 0;
                                 var totalEvent = 0;
                                 if (!angular.isUndefined(results[0].performanceCycleSegments)) {
-                                    results[0].performanceCycleSegments.forEach(function(item) {
+                                    results[0].performanceCycleSegments.forEach(function (item) {
                                         cycleIncremental += item.cycleIncrementalShares;
                                         cycleCancelled += item.cycleSharesCancelled;
                                     });
@@ -621,7 +633,7 @@
                                     // If just single event then grab first one
                                     vm.rsEvent.actualPerformanceFactor =
                                         results[0].performanceCycleSegments[0].performanceMetricSegments[0]
-                                        .actualPerformanceFactor;
+                                            .actualPerformanceFactor;
                                     vm.rsEvent.restrictedAward.eventIncrementalShares =
                                         results[0].performanceCycleSegments[0].cycleIncrementalShares;
                                     vm.rsEvent.restrictedAward.eventSharesCancelledDueToPerformance =
@@ -652,7 +664,7 @@
             return deletePromise;
         };
 
-        vm.deletePiuRepurchase = function(eventId) {
+        vm.deletePiuRepurchase = function (eventId) {
             var deletePromise = transactionsGatewaySvc.deletePiuRepurchase(eventId);
             return deletePromise;
         };
@@ -713,5 +725,6 @@
 
         this.createManualLsTransaction = function (request) {
             return vm.transactionsGateway.createManualLsTransactionPromise(request);
-        };    }
+        };
+    }
 })();
