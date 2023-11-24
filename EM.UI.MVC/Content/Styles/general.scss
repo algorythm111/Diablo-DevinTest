@@ -24,7 +24,8 @@
     padding-top: 0 !important;
 }
 
-.borderless td, .borderless th {
+.borderless td,
+.borderless th {
     border: none !important;
 }
 
@@ -375,11 +376,11 @@ div.form.vertical-align-checkbox {
 }
 
 .hyperlink-text {
-    color: #FF7934;
+    color: $link-color;
 
     &:hover {
         text-decoration: underline;
-        color: #F37130;
+        color: $link-hover-color
     }
 }
 
@@ -466,10 +467,14 @@ input[type="number"]::-webkit-inner-spin-button {
 }
 
 .flash {
-    -webkit-animation: flash 1s; /* Safari 4+ */
-    -moz-animation: flash 1s; /* Fx 5+ */
-    -o-animation: flash 1s; /* Opera 12+ */
-    animation: flash 1s; /* IE 10+ */
+    -webkit-animation: flash 1s;
+    /* Safari 4+ */
+    -moz-animation: flash 1s;
+    /* Fx 5+ */
+    -o-animation: flash 1s;
+    /* Opera 12+ */
+    animation: flash 1s;
+    /* IE 10+ */
 }
 
 
@@ -527,14 +532,14 @@ body {
     -ms-overflow-style: scrollbar;
 }
 
-.ui-grid-row:hover > [ui-grid-row] > .ui-grid-cell:hover .ui-grid-cell,
+.ui-grid-row:hover>[ui-grid-row]>.ui-grid-cell:hover .ui-grid-cell,
 .ui-grid-row:nth-child(odd):hover .ui-grid-cell,
 .ui-grid-row:nth-child(even):hover .ui-grid-cell,
-.ui-grid-row.ui-grid-row-selected > [ui-grid-row] > .ui-grid-cell {
+.ui-grid-row.ui-grid-row-selected>[ui-grid-row]>.ui-grid-cell {
     background-color: $isw-background-light-gray;
 }
 
-.ui-grid-row.ui-grid-row-selected > [ui-grid-row] > .ui-grid-cell {
+.ui-grid-row.ui-grid-row-selected>[ui-grid-row]>.ui-grid-cell {
     background-color: $isw-state-blue-lighter;
 }
 
@@ -550,7 +555,7 @@ div[id="reports.audit"] {
         margin-top: 110px;
     }
 
-    .nav-tabs > li {
+    .nav-tabs>li {
         a:hover {
             cursor: pointer;
         }
@@ -576,7 +581,7 @@ div[id="reports.audit"] {
     }
 
     #auditRecordTabs {
-        &.nav-tabs > li a {
+        &.nav-tabs>li a {
             background-color: #eeeeee;
             border: 1px solid #cccccc;
             color: $certent-text-light;
@@ -601,7 +606,8 @@ div[id="reports.audit"] {
             }
         }
 
-        &.nav > li > a:hover, &.nav > li > a:focus {
+        &.nav>li>a:hover,
+        &.nav>li>a:focus {
             text-decoration: none;
             background-color: #eeeeee;
         }
@@ -619,7 +625,8 @@ div[id="reports.audit"] {
         }
     }
 
-    .tabbedList.doubleTabbedList .ui-grid, .tabbedList.doubleTabbedList .ui-grid-viewport {
+    .tabbedList.doubleTabbedList .ui-grid,
+    .tabbedList.doubleTabbedList .ui-grid-viewport {
         height: calc(100vh - 450px) !important;
         min-height: 300px !important;
     }
@@ -639,7 +646,8 @@ div[id="reports.audit"] {
         margin-top: 25px;
     }
 
-    .form-control[readonly], fieldset[disabled] .form-control {
+    .form-control[readonly],
+    fieldset[disabled] .form-control {
         background-color: #ffffff;
     }
 
@@ -656,7 +664,9 @@ div[id="reports.audit"] {
     }
 
     .audit-compare {
-        .form-control[readonly], fieldset[disabled] .form-control {
+
+        .form-control[readonly],
+        fieldset[disabled] .form-control {
             background-color: rgba($certent-primary, .15);
         }
 
@@ -776,12 +786,15 @@ div[id="reports.audit"] {
         li {
             text-transform: capitalize;
 
-            &:active, &:focus, &:hover {
+            &:active,
+            &:focus,
+            &:hover {
                 border-color: $isw-primary-blue;
                 color: $isw-primary-blue;
             }
 
-            &:active, &:focus {
+            &:active,
+            &:focus {
                 background-color: $isw-state-blue-light;
             }
 
@@ -794,7 +807,8 @@ div[id="reports.audit"] {
             z-index: 0 !important;
 
             &.active,
-            &:focus, &:hover {
+            &:focus,
+            &:hover {
                 background-color: $isw-state-blue-lighter;
                 border-color: $isw-primary-blue;
                 color: $isw-primary-blue;
@@ -802,7 +816,9 @@ div[id="reports.audit"] {
             }
 
             &.active {
-                &:focus, &:hover {
+
+                &:focus,
+                &:hover {
                     background-color: $isw-state-blue-light;
                 }
             }
@@ -875,52 +891,60 @@ div[id="reports.audit"] {
 .modal-footer {
     background-color: #ffffff;
     border-radius: 0px 0px 7px 7px;
+
     .btn-default {
         border-color: $isw-border-gray;
         background-color: #ffffff;
         color: $isw-secondary;
+
         &:hover {
             border-color: $isw-primary-blue;
             background-color: $isw-state-blue-lighter;
             color: $isw-primary-blue !important;
         }
+
         &:active {
             border-color: $isw-primary-blue;
             background-color: $isw-state-blue-light;
             color: $isw-primary-blue !important;
         }
+
         &:disabled {
-            background-color:  #f4f6f8;
-            border-color:  #f4f6f8;
+            background-color: #f4f6f8;
+            border-color: #f4f6f8;
             color: #546176;
         }
     }
 
-.modal-footer {
-    background-color: #ffffff;
-    border-radius: 0px 0px 7px 7px;
-    .btn-default {
-        border-color: $isw-border-gray;
+    .modal-footer {
         background-color: #ffffff;
-        color: $isw-secondary;
-        &:hover {
-            border-color: $isw-primary-blue;
-            background-color: $isw-state-blue-lighter;
-            color: $isw-primary-blue !important;
-        }
-        &:active {
-            border-color: $isw-primary-blue;
-            background-color: $isw-state-blue-light;
-            color: $isw-primary-blue !important;
-        }
-        &:disabled {
-            background-color:  #f4f6f8;
-            border-color:  #f4f6f8;
-            color: #546176;
-        }
-    }
+        border-radius: 0px 0px 7px 7px;
 
-}
+        .btn-default {
+            border-color: $isw-border-gray;
+            background-color: #ffffff;
+            color: $isw-secondary;
+
+            &:hover {
+                border-color: $isw-primary-blue;
+                background-color: $isw-state-blue-lighter;
+                color: $isw-primary-blue !important;
+            }
+
+            &:active {
+                border-color: $isw-primary-blue;
+                background-color: $isw-state-blue-light;
+                color: $isw-primary-blue !important;
+            }
+
+            &:disabled {
+                background-color: #f4f6f8;
+                border-color: #f4f6f8;
+                color: #546176;
+            }
+        }
+
+    }
 }
 
 .list-group {
