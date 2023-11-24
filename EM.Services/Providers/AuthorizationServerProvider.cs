@@ -347,7 +347,7 @@ namespace EM.Services.Providers
                                 new EquityHolderValidationRepository(oracleContext),
                                 new BrokerRepository(oracleContext), new FeatureRepository(oracleContext), new UserManagementRepository(oracleContext), new LongSharesQueryFactory(oracleContext, new LongSharesEnumTranslator())),
                             new LegacyRepository(oracleContext), new WorkflowRepository(oracleContext));
-                        using (var siteRepo = new SiteRepository(oracleContext, userRepository, new FeatureRepository(oracleContext), companyRepository))
+                        using (var siteRepo = new SiteRepository(oracleContext, userRepository, new FeatureRepository(oracleContext)))
                         {
                             if (!siteRepo.IsNameReserved(vanityUrl))
                             {

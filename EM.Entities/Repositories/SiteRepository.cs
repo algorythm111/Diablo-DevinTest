@@ -28,7 +28,6 @@ namespace EM.Entities.Repositories
     {
         private readonly IUserRepository _userRepository;
         private readonly IFeatureRepository _featureRepository;
-        private readonly ICompanyRepository _companyRepo;
 
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<SiteRepository>();
 
@@ -49,12 +48,11 @@ namespace EM.Entities.Repositories
         public SiteRepository(
             IOracleContext databaseContext,
             IUserRepository userRepository,
-            IFeatureRepository featureRepository, ICompanyRepository companyRepo)
+            IFeatureRepository featureRepository)
             : base(databaseContext)
         {
             _userRepository = userRepository;
             _featureRepository = featureRepository;
-            _companyRepo = companyRepo;
         }
 
         [Transaction]
