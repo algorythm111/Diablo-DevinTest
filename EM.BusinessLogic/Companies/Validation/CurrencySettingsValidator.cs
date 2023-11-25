@@ -27,6 +27,17 @@ namespace EM.BusinessLogic.Companies.Validation
                     })
                     .WithMessage("Currency used in security, plan or grant cannot be removed.");
             });
+
+            When(x => !x.AllowMultiCurrency, () =>
+            {
+                RuleFor(x => x.AllowMultiCurrency == false)
+                  .Must((currencySettings, currencies, context) =>
+                  {
+                      var symbolsInUse = repo.GetCurrencySymbolsInUse(company.Id);
+                      return !symbolsInUse.Any();
+                  })
+                  .WithMessage("Currency used in security, plan or grant cannot be removed.");           
+            });
         }
     }
 }

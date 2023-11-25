@@ -100,7 +100,12 @@
                 if (this.companySvc.options?.currencySymbolsInUse?.length > 0 && this.companySvc.company.currencySettings.allowMultiCurrency == false) {
                     this.companySvc.company.currencySettings.allowMultiCurrency = true;
                     const item = this.companySvc.options.currencySymbolsInUse[0];
-                    this.uiAlertsService.danger(`Currency cannot be removed as there is ${item.type} (${item.name}) with currency (${item.isoSymbol}).`);
+                    if (item.type == "Grant") {
+                        this.uiAlertsService.danger(`Currency cannot be removed as there is ${item.type} with Grant Number (${item.name}) and Plan (${item.grantPlanName}) with currency (${item.isoSymbol}).`);
+                    } else {
+                        this.uiAlertsService.danger(`Currency cannot be removed as there is ${item.type} (${item.name}) with currency (${item.isoSymbol}).`);
+                    }
+                    
                 }
                 if (!this.companySvc.company.currency && this.companySvc.company.currencySettings.allowMultiCurrency == true) {
                     this.uiAlertsService.danger("Please select company currency before adding multicurrency");
@@ -173,6 +178,7 @@
             }
 
             public updateUrl() {
+                debugger
                 var value = this.companySvc.company.webAddress;
                 if (!~value.indexOf("http")) {
                     value = "http://" + value;

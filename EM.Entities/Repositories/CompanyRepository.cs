@@ -1827,17 +1827,17 @@ namespace EM.Entities.Repositories
             var companyQuery = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId);
             var securitiesQuery = companyQuery.SelectMany(x => x.BS__EMS_SECURITIES);
 
-            var securityCurrencyQuery = securitiesQuery.Select(x => new InUseCurrencySymbol { IsoSymbol = x.STOCKEXCHANGECURRENCY, Name= x.SECURITYNAME, Type = "Security"});
+            var securityCurrencyQuery = securitiesQuery.Select(x => new InUseCurrencySymbol { IsoSymbol = x.STOCKEXCHANGECURRENCY, Name= x.SECURITYNAME ?? x.TICKERSYMBOL, Type = "Security"});
             var planCurrencyQuery = securitiesQuery.SelectMany(x => x.BS__EMS_STOCK_OPTION_PLAN).Select(x => new InUseCurrencySymbol { IsoSymbol = x.PLANCURRENCY, Name = x.STOCKOPTIONPLANNAME, Type = "Plan"});
-            var grantCurrenciesQuery = companyQuery.SelectMany(x => x.BS__EMS_OPTION_GRANT.Select(g => new InUseCurrencySymbol { IsoSymbol = g.GRANTPRICEINPUTCURRENCY, Name = g.GRANTNUMBER, Type = "Grant" }));
+            var grantCurrenciesQuery = companyQuery.SelectMany(x => x.BS__EMS_OPTION_GRANT.Select(g => new InUseCurrencySymbol { IsoSymbol = g.GRANTPRICEINPUTCURRENCY, Name = g.GRANTNUMBER, GrantPlanName = g.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME, Type = "Grant" })).Where(y=>y.IsoSymbol != null).ToList();
 
             var currencyQuery = securityCurrencyQuery
                 .Union(planCurrencyQuery)
-                .Union(grantCurrenciesQuery)
                 .Where(x => x.IsoSymbol != null)
                 .Distinct();
 
             var result = new HashSet<InUseCurrencySymbol>(currencyQuery);
+            result.AddRange(grantCurrenciesQuery);
 
             return result;
         }
