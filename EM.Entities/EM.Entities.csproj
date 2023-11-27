@@ -1272,7 +1272,6 @@
     <Compile Include="Repositories\InvestorFirmsRepository.cs" />
     <Compile Include="Repositories\NotificationEventRepository.cs" />
     <Compile Include="Repositories\PreclearanceRepository.cs" />
-    <Compile Include="Repositories\FxRateRepository.cs" />
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Repositories\Validation\ConnectorValidationRepository.cs" />
     <Compile Include="Repositories\Validation\UserValidationRepository.cs" />
