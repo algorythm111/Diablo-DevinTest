@@ -83,7 +83,7 @@
                             <!-- GRANT DATE -->
                             <div class="form-group col-sm-4 col-md-4 col-lg-2 decreased-padding grant-datepicker">
                                 <label class="form-label">GRANT DATE</label>
-                                <date-picker-input input-name="grantDate-{{::$index}}" date-model="grant.grantDate" is-required="true"></date-picker-input>
+                                <date-picker-input input-name="grantDate-{{::$index}}" date-change="ctrl.grantDateChange(grant, $index)" date-model="grant.grantDate" is-required="true"></date-picker-input>
                             </div>
 
                             <!-- VESTING START DATE -->
@@ -100,25 +100,42 @@
                             </div>
 
                             <!-- GRANT PRICE INPUT -->
-                            <div ng-if="0 && ctrl.grantService.useMulticurrencyLayout"
-                                 class="form-group col-sm-4 col-md-4 col-lg-1 decreased-padding">
+                            <div ng-if="ctrl.grantService.useMulticurrencyLayout"
+                                 class="form-group col-sm-4 col-md-4 col-lg-2 decreased-padding">
                                 <label class="form-label">GRANT PRICE INPUT</label>
                                 <div ng-class="{'input-group': grant.grantPriceInput.currency}">
                                     <input type="text" name="grantPriceInput-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.grantPriceInput.value" required
-                                           ng-change="ctrl.grantService.changeGrantPriceInput(grant)"
+                                           ng-change="ctrl.updateGrantPrice(grant, $index)"
                                            element-modifier="inputValModifier" format-numbers precision="6" valuetype="price" />
-                                    <span ng-if="grant.grantPriceInput.currency" class="input-group-addon" style="border-left: none">{{grant.grantPriceInput.currency}}</span>
+                                    <span role="button"
+                                          class="input-group-addon input-group-addon-dropdown"
+                                          tabindex="0"
+                                          ng-if="grant.grantPriceInput.currency"
+                                          data-toggle="dropdown"
+                                          aria-haspopup="true"
+                                          aria-expanded="false">
+                                        {{grant.grantPriceInput.currency}} <span class="caret"></span>
+                                    </span>
+                                    <ul class="dropdown-menu dropdown-menu-right dropdown-menu-short">
+                                        <li ng-repeat="x in ctrl.grantService.$localStorage.userProfileLocal.companyCurrencySettings.currencies">
+                                            <a role="button"
+                                               href=""
+                                               ng-class="{'dropdown-item-checked': x.isoSymbol === grant.grantPriceInput.currency}"
+                                               ng-click="ctrl.changeGrantPriceInputCurrency(grant, x.isoSymbol, $index)">{{x.isoSymbol}}</a>
+                                        </li>
+                                    </ul>
+                                    <!--<span ng-if="grant.grantPriceInput.currency" class="input-group-addon" style="border-left: none">{{grant.grantPriceInput.currency}}</span>-->
                                 </div>
                             </div>
 
                             <!-- GRANT PRICE -->
-                            <div class="form-group col-sm-4 col-md-4 col-lg-1 decreased-padding">
+                            <div class="form-group col-sm-4 col-md-4 col-lg-2 decreased-padding">
                                 <label class="form-label">GRANT PRICE</label>
                                 <div ng-class="{'input-group': grant.stockExchangeCurrency}">
                                     <input type="text" name="grantPrice-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.grantPrice" required element-modifier="inputValModifier"
-                                           ng-disabled="0 && ctrl.grantService.useMulticurrencyLayout"
+                                           ng-disabled="ctrl.grantService.useMulticurrencyLayout"
                                            format-numbers precision="6" valuetype="price" />
-                                    <span ng-if="0 && grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{grant.stockExchangeCurrency}}</span>
+                                    <span ng-if="grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{grant.stockExchangeCurrency}}</span>
                                 </div>
                             </div>
 
