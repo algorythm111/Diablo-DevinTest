@@ -40,12 +40,14 @@ namespace EM.Entities.Repositories
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<AwardRepository>();
         private readonly IEquityHolderRepository _equityHolderRepository;
+        private readonly IFeatureRepository _featureRepository;
         private readonly AwardEnumTranslator _awardEnumTranslator;
         private static readonly string truths = "Y|N|true|false";
 
-        public AwardRepository(IOracleContext databaseContext, IEquityHolderRepository equityHolderRepository, AwardEnumTranslator awardEnumTranslator) : base(databaseContext)
+        public AwardRepository(IOracleContext databaseContext, IEquityHolderRepository equityHolderRepository, IFeatureRepository featureRepository, AwardEnumTranslator awardEnumTranslator) : base(databaseContext)
         {
             _equityHolderRepository = equityHolderRepository;
+            _featureRepository = featureRepository;
             _awardEnumTranslator = awardEnumTranslator;
         }
 
@@ -4175,7 +4177,7 @@ namespace EM.Entities.Repositories
                 }
                 entity.GRANTPRICE = model.GrantPrice;
 
-                if (model.AwardType != AwardType.CSAR && model.AwardType != AwardType.SSAR && IsMulticurrencyEnabled(companyId))
+                if (model.AwardType != AwardType.CSAR && model.AwardType != AwardType.SSAR && _featureRepository.IsMulticurrencyEnabled(companyId))
                 {
                     entity.GRANTPRICEINPUT = model.GrantPriceInput?.Value;
                     entity.GRANTPRICEINPUTCURRENCY = model.GrantPriceInput?.Currency;
@@ -4971,7 +4973,7 @@ namespace EM.Entities.Repositories
             var asOfDate = DateTime.Now.Date;
             var badExerCodes = new[] { "M", "P", "C" };
 
-            var isMulticurrencyEnabled = IsMulticurrencyEnabled(companyId);
+            var isMulticurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
 
             var entities = context.BS__EMS_OPTION_GRANTS.AsExpandable().Where(predicate).Select(x => new
             {
@@ -6093,7 +6095,7 @@ namespace EM.Entities.Repositories
                 Expression<Func<EMS_RS_AWARD, bool>> predicate, int? awardId = null, string sortColumn = "Id", bool sortDescending = false, DateTime? cancellationDate = null) where T : IRestrictedAward
         {
             var asOfDate = DateTime.Now.Date;
-            var isMulticurrencyEnabled = IsMulticurrencyEnabled(companyId);
+            var isMulticurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
 
             var entities = context.EMS_RS_AWARDS.AsExpandable().Where(predicate).Select(x => new
             {
@@ -6773,7 +6775,7 @@ namespace EM.Entities.Repositories
             var planTranslator = new PlanEnumTranslator();
             var awardOptionFactory = new AwardOptionFactory();
             var longSharesEnabled = IsLongSharesEnabled(companyId);
-            var multicurrencyEnabled = IsMulticurrencyEnabled(companyId);
+            var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
 
             foreach (var entity in combinedEntities)
             {
@@ -9898,29 +9900,6 @@ namespace EM.Entities.Repositories
                                      "Y".Equals(f.IssuerEnabled, StringComparison.OrdinalIgnoreCase) &&
                                      "Y".Equals(f.PPT_PRT_SHOWLONGSHARES, StringComparison.OrdinalIgnoreCase) &&
                                      f.FEATURECODE.Equals("longshares", StringComparison.OrdinalIgnoreCase));
-        }
-
-        /// <summary>
-        /// Checks if Multicurrency is enabled for the given company.
-        /// </summary>
-        /// <param name="companyId"></param>
-        /// <returns>True when all of the following conditions are True: 
-        /// the ForeignExchangeRate feature flag is on,
-        /// the multi-currency company setting is on 
-        /// and at least one exchange currency is added to company settings, False otherwise.</returns>
-        private bool IsMulticurrencyEnabled(int companyId)
-        {
-            // TODO same methods in CompanyRepository.IsMulticurrencyEnabled and TransactionRepository.IsMulticurrencyEnabled
-            string featureCode = new FeatureCodeEnumTranslator()
-                .TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate).ToUpper();
-
-            return context.BS__EMS_COMPANIES.Any(
-                c => c.COMPANYID == companyId
-                  && c.ALLOWMULTICURRENCY == "Y"
-                  && c.EMS_COMPANY_CURRENCIES.Any()
-                  && c.EMS_FEATURE_COMPANY.Any(
-                      f => f.EMS_FEATURE.FEATURECODE.ToUpper() == featureCode
-                        && f.ENABLED.ToUpper() == "Y"));
         }
     }
 }

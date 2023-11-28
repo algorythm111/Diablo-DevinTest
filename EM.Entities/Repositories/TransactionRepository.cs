@@ -46,6 +46,7 @@ namespace EM.Entities.Repositories
         private readonly ITaxRepository _taxRepo;
         private readonly IAwardRepository _awardRepo;
         private readonly IEquityHolderRepository _equityHolderRepo;
+        private readonly IFeatureRepository _featureRepository;
         private readonly ISecuritiesRepository _securityRepo;
         private readonly IBrokerRepository _brokerRepo;
         private readonly ISeedCapitalRepository _seedCapRepo;
@@ -59,6 +60,7 @@ namespace EM.Entities.Repositories
             IAwardRepository awardRepo,
             ITaxRepository taxRepo,
             IEquityHolderRepository equityHolderRepo,
+            IFeatureRepository featureRepository,
             ISecuritiesRepository securityRepo,
             IBrokerRepository brokerRepo,
             ISeedCapitalRepository seedCapRepo,
@@ -71,6 +73,7 @@ namespace EM.Entities.Repositories
             _awardRepo = awardRepo;
             _taxRepo = taxRepo;
             _equityHolderRepo = equityHolderRepo;
+            _featureRepository = featureRepository;
             _securityRepo = securityRepo;
             _brokerRepo = brokerRepo;
             _seedCapRepo = seedCapRepo;
@@ -147,7 +150,7 @@ namespace EM.Entities.Repositories
             var transactionTranslator = new TransactionEnumTranslator();
             var exerciseTranslator = new ExerciseEnumTranslator();
             var awardTranslator = new AwardEnumTranslator();
-            var multicurrencyEnabled = IsMulticurrencyEnabled(companyId);
+            var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
             foreach (var entity in materializedEntities)
             {
                 var transaction = new ExerciseAndEvent();
@@ -5131,19 +5134,6 @@ namespace EM.Entities.Repositories
                 predicate: predicate);
 
             return repurchaseEvents;
-        }
-
-        private bool IsMulticurrencyEnabled(int companyId)
-        {
-            string featureCode = new FeatureCodeEnumTranslator()
-                .TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate).ToUpper();
-            return context.BS__EMS_COMPANIES.Any(
-                c => c.COMPANYID == companyId
-                  && c.ALLOWMULTICURRENCY == "Y"
-                  && c.EMS_COMPANY_CURRENCIES.Any()
-                  && c.EMS_FEATURE_COMPANY.Any(
-                      f => f.EMS_FEATURE.FEATURECODE.ToUpper() == featureCode
-                        && f.ENABLED.ToUpper() == "Y"));
         }
     }
 }
