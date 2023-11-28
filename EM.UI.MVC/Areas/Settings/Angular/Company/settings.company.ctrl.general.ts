@@ -178,7 +178,6 @@
             }
 
             public updateUrl() {
-                debugger
                 var value = this.companySvc.company.webAddress;
                 if (!~value.indexOf("http")) {
                     value = "http://" + value;
