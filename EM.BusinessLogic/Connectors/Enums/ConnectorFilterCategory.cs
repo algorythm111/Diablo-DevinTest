@@ -21,6 +21,7 @@
         StockOptionPlan,
         GrantAwardType,
         GrantAwardLabel,
-        GrantDateRange
+        GrantDateRange,
+        GrantStatus
     }
 }
