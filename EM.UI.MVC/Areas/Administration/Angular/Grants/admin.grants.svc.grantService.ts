@@ -115,7 +115,6 @@
         "gatewaySvc",
         "$q",
         "$localStorage",
-        "$filter",
     ];
 
     constructor(
@@ -123,7 +122,6 @@
         private readonly gatewaySvc: GatewayService,
         private readonly $q: ng.IQService,
         private readonly $localStorage: LocalStorageService,
-        private readonly $filter: IAppFilterService,
     ) {
         if (this.showPIU) {
             this.awardOptions.grantTypes.push("PIU");
@@ -135,7 +133,7 @@
 
     public get useMulticurrencyLayout() {
         // Per requirements, the multicurrency layout is applicable for ISO/NQSO/PNQ, 
-        // that is to StockOptions excluding SSAR and CSAR.
+        // that is StockOptions excluding SSAR and CSAR.
         return ["ISO", "NQSO", "PNQ"].indexOf(this.grant.awardType) >= 0
             && this.grant.stockExchangeCurrency // security currency
             && this.isMultiCurrencyEnabled;

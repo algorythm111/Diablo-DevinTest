@@ -221,7 +221,7 @@
                     <div class="col-sm-4">
                         <div class="form form-group">
                             <label class="control-label" for="grantPrice">GRANT PRICE</label>
-                            <div class="grants-input" ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency || !ctrl.grantService.grant.grantPriceInput}">
+                            <div class="grants-input" ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency || !ctrl.grantService.useMulticurrencyLayout}">
                                 <input type="number"
                                        step="any"
                                        class="form-control input-sm text-right"
@@ -233,7 +233,7 @@
                                        required />
                                 <span ng-if="ctrl.grantService.grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{ctrl.grantService.grant.stockExchangeCurrency}}</span>
                                 <span class="input-group-addon grants-input-btn"
-                                      ng-if="!ctrl.grantService.grant.grantPriceInput"
+                                      ng-if="!ctrl.grantService.useMulticurrencyLayout"
                                       ng-click="ctrl.loadMarketPrice()">
                                     <span class="glyphicon"
                                           ng-class="ctrl.loadingMarketPrice ? 'glyphicon-refresh glyphicon-refresh-animate' : 'glyphicon-import'"
