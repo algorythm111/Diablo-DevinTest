@@ -836,8 +836,8 @@
                             {{::transaction.issueDate | date: "MM/dd/yyyy"}}
                         </div>
                         <div class="col-sm-1">
-                            {{::transaction.sharePrice | customCurrency |
-                            suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}
+                            {{::transaction.sharePrice | customCurrency
+                                | suffix: transaction.security.stockExchangeCurrency}}
                         </div>
                         <div class="col-sm-1">
                             {{::transaction.issueStatus}}
