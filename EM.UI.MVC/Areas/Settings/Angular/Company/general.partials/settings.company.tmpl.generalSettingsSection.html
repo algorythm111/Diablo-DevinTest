@@ -12,7 +12,7 @@
         </div>
         <div class="col-sm-3">
             <div class="form form-group">
-                <label class="control-label" for="currency">BASELINE CURRENCY</label>
+                <label class="control-label" for="currency">COMPANY CURRENCY</label>
                 <select name="currency" id="currency" class="input-sm form-control" element-modifier="inputValModifier"
                         ng-disabled="headerCtrl.isNewAdvisorRole()"
                         ng-model="ctrl.companySvc.company.currency"
@@ -209,7 +209,7 @@
                                     <label class="control-label" for="select-{{x.isoSymbol}}"></label>
                                 </div>
                             </td>
-                            <td>{{x.isoSymbol}}<span class="label label-info" style="margin-left:1rem" ng-if="ctrl.isBaselineCurrency(x.isoSymbol)">BASELINE</span></td>
+                            <td>{{x.isoSymbol}}<span class="label label-info" style="margin-left:1rem" ng-if="ctrl.isBaselineCurrency(x.isoSymbol)">COMPANY CURRENCY</span></td>
                             <td>{{x.englishName}}</td>
                             <td>{{x.symbol}}</td>
                         </tr>
