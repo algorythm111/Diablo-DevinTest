@@ -257,7 +257,7 @@ namespace EM.Entities.Repositories
                             Currency = null,
                             Value = 0m
                         },
-                        StockExchangeCurrency = null
+                        StockExchangeCurrency = e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                     });
             return entities;
         }
@@ -371,7 +371,7 @@ namespace EM.Entities.Repositories
                     Currency = null,
                     Value = 0m
                 },
-                StockExchangeCurrency = null
+                StockExchangeCurrency = e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
             });
             return entities;
         }
@@ -3302,7 +3302,8 @@ namespace EM.Entities.Repositories
                         SecuritySeries = x.BS__EMS_SECURITIES.SERIES,
                         Ticker = x.BS__EMS_SECURITIES.TICKERSYMBOL,
                         NextCertNum = x.BS__EMS_SECURITIES.NEXTCERTIFICATENUMBER,
-                        CertificatePrefix = x.BS__EMS_SECURITIES.CERTIFICATEPREFIX
+                        CertificatePrefix = x.BS__EMS_SECURITIES.CERTIFICATEPREFIX,
+                        StockExchangeCurrency = x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                     },
                     minSecurityIssueId = (from si in context.BS__EMS_SECURITY_ISSUES
                                           from r in context.EMS_RS_AWARDS
@@ -3349,7 +3350,8 @@ namespace EM.Entities.Repositories
                     TickerSymbol = entity.Security.Ticker,
                     SecurityName = entity.Security.SecurityName,
                     Series = entity.Security.SecuritySeries,
-                    CertificatePrefix = entity.Security.CertificatePrefix
+                    CertificatePrefix = entity.Security.CertificatePrefix,
+                    StockExchangeCurrency = entity.Security.StockExchangeCurrency
                 };
                 issue.SharePrice = entity.SHAREPRICE ?? 0;
                 issue.SharesFromTreasury = entity.TREASURYSHARES ?? 0;
