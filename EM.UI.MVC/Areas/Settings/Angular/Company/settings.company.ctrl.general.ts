@@ -101,7 +101,7 @@
                     this.companySvc.company.currencySettings.allowMultiCurrency = true;
                     const item = this.companySvc.options.currencySymbolsInUse[0];
                     if (item.type == "Grant") {
-                        this.uiAlertsService.danger(`Currency cannot be removed as there is ${item.type} with Grant Number (${item.name}) and Plan (${item.grantPlanName}) with currency (${item.isoSymbol}).`);
+                        this.uiAlertsService.danger(`Currency cannot be removed as there is ${item.type} with Grant Number (${this.nameFilter(item.name)}) and Plan (${this.nameFilter(item.grantPlanName)}) with currency (${item.isoSymbol}).`);
                     } else {
                         this.uiAlertsService.danger(`Currency cannot be removed as there is ${item.type} (${item.name}) with currency (${item.isoSymbol}).`);
                     }
