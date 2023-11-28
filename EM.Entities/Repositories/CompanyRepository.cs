@@ -1822,21 +1822,21 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISet<InUseCurrencySymbol> GetCurrencySymbolsInUse(int companyId)
+        public IList<InUseCurrencySymbol> GetCurrencySymbolsInUse(int companyId)
         {
             var companyQuery = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId);
             var securitiesQuery = companyQuery.SelectMany(x => x.BS__EMS_SECURITIES);
 
-            var securityCurrencyQuery = securitiesQuery.Select(x => new InUseCurrencySymbol { IsoSymbol = x.STOCKEXCHANGECURRENCY, Name= x.SECURITYNAME ?? x.TICKERSYMBOL, Type = "Security"});
-            var planCurrencyQuery = securitiesQuery.SelectMany(x => x.BS__EMS_STOCK_OPTION_PLAN).Select(x => new InUseCurrencySymbol { IsoSymbol = x.PLANCURRENCY, Name = x.STOCKOPTIONPLANNAME, Type = "Plan"});
-            var grantCurrenciesQuery = companyQuery.SelectMany(x => x.BS__EMS_OPTION_GRANT.Select(g => new InUseCurrencySymbol { IsoSymbol = g.GRANTPRICEINPUTCURRENCY, Name = g.GRANTNUMBER, GrantPlanName = g.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME, Type = "Grant" })).Where(y=>y.IsoSymbol != null).ToList();
+            var securityCurrencyQuery = securitiesQuery.Select(x => new InUseCurrencySymbol { IsoSymbol = x.STOCKEXCHANGECURRENCY, Name= x.SECURITYNAME ?? x.TICKERSYMBOL, OtherName = x.SERIES ,Type = "Security"});
+            var planCurrencyQuery = securitiesQuery.SelectMany(x => x.BS__EMS_STOCK_OPTION_PLAN).Select(x => new InUseCurrencySymbol { IsoSymbol = x.PLANCURRENCY, Name = x.STOCKOPTIONPLANNAME, OtherName="", Type = "Plan"});
+            var grantCurrenciesQuery = companyQuery.SelectMany(x => x.BS__EMS_OPTION_GRANT.Select(g => new InUseCurrencySymbol { IsoSymbol = g.GRANTPRICEINPUTCURRENCY, Name = g.GRANTNUMBER, OtherName = g.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME, Type = "Grant" })).Where(y=>y.IsoSymbol != null).ToList();
 
             var currencyQuery = securityCurrencyQuery
                 .Union(planCurrencyQuery)
                 .Where(x => x.IsoSymbol != null)
                 .Distinct();
 
-            var result = new HashSet<InUseCurrencySymbol>(currencyQuery);
+            var result = new List<InUseCurrencySymbol>(currencyQuery);
             result.AddRange(grantCurrenciesQuery);
 
             return result;

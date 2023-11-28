@@ -8,7 +8,7 @@ namespace EM.DTO.Companies
     {
         public string IsoSymbol { get; set; }
         public string Name { get; set; }
-        public string GrantPlanName { get; set; }
+        public string OtherName { get; set; }
         public string Type { get; set; }
     }
 }

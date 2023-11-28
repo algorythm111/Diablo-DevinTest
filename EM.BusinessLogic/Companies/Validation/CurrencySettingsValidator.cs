@@ -23,16 +23,15 @@ namespace EM.BusinessLogic.Companies.Validation
                     {
                         var symbols = currencies.Select(x => x.IsoSymbol);
                         var symbolsInUse = repo.GetCurrencySymbolsInUse(company.Id);
-                        return !symbolsInUse.Select(x=>x.IsoSymbol).Except(symbols).Any();
+                        return !symbolsInUse.Select(x => x.IsoSymbol).Except(symbols).Any();
                     })
                     .WithMessage("Currency used in security, plan or grant cannot be removed.");
-            });
-            When(x => !x.AllowMultiCurrency, () =>
+            }).Otherwise(() =>
             {
                 RuleFor(x => x.AllowMultiCurrency)
-                .Equal(true)
-                .When(_ => repo.GetCurrencySymbolsInUse(company.Id).Any())
-                  .WithMessage("Currency used in security, plan or grant cannot be removed.");           
+                    .Equal(true)
+                    .When(_ => repo.GetCurrencySymbolsInUse(company.Id).Any())
+                    .WithMessage("Currency used in security, plan or grant cannot be removed.");
             });
         }
     }

@@ -100,8 +100,14 @@
                 if (this.companySvc.options?.currencySymbolsInUse?.length > 0 && this.companySvc.company.currencySettings.allowMultiCurrency == false) {
                     this.companySvc.company.currencySettings.allowMultiCurrency = true;
                     const item = this.companySvc.options.currencySymbolsInUse[0];
-                    if (item.type == "Grant") {
-                        this.uiAlertsService.danger(`Currency cannot be removed as there is ${item.type} with Grant Number (${this.nameFilter(item.name)}) and Plan (${this.nameFilter(item.grantPlanName)}) with currency (${item.isoSymbol}).`);
+                    
+                    if (item.type == "Security") {
+                        item.otherName = item.otherName ? " - " + item.otherName : "";
+                        this.uiAlertsService.danger(`Currency cannot be removed as there is ${item.type} (${item.name}${item.otherName}) with currency(${item.isoSymbol}).`);
+
+                    }
+                    else if (item.type == "Grant") {
+                        this.uiAlertsService.danger(`Currency cannot be removed as there is ${item.type} with Grant Number (${item.name}) and Plan (${item.otherName}) with currency (${item.isoSymbol}).`);
                     } else {
                         this.uiAlertsService.danger(`Currency cannot be removed as there is ${item.type} (${item.name}) with currency (${item.isoSymbol}).`);
                     }
@@ -110,15 +116,6 @@
                 if (!this.companySvc.company.currency && this.companySvc.company.currencySettings.allowMultiCurrency == true) {
                     this.uiAlertsService.danger("Please select company currency before adding multicurrency");
                 }
-            }
-
-            private nameFilter(name: string) {
-                if (name.length > this.maxLength) {
-                    let res = name.substring(0, this.maxLength);
-                    res += "...";
-                    return res;
-                }
-                return name;
             }
 
             public changeBaselineCurrency(previousCountryCode: string) {

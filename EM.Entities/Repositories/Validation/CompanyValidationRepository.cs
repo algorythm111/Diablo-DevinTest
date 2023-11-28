@@ -43,7 +43,7 @@ namespace EM.Entities.Repositories.Validation
         }
 
         [Transaction]
-        public ISet<InUseCurrencySymbol> GetCurrencySymbolsInUse(int companyId)
+        public IList<InUseCurrencySymbol> GetCurrencySymbolsInUse(int companyId)
         {
             return _companyRepository.GetCurrencySymbolsInUse(companyId);
         }
