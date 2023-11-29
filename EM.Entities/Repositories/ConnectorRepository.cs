@@ -1725,6 +1725,9 @@ namespace EM.Entities.Repositories
                 case ConnectorFilterCategory.StockOptionPlan:
                     entity.PLANS = parsedValues;
                     break;
+                case ConnectorFilterCategory.GrantStatus:
+                    entity.GRANTSTATUSES = parsedValues;
+                    break;
             }
         }
 
@@ -1804,6 +1807,9 @@ namespace EM.Entities.Repositories
                         break;
                     case ConnectorFilterCategory.ParticipantUserCode10:
                         filter.SelectedValues = ParseFilterValues(entity.USERCODE10);
+                        break;
+                    case ConnectorFilterCategory.GrantStatus:
+                        filter.SelectedValues = ParseFilterValues(entity.GRANTSTATUSES);
                         break;
                 }
 

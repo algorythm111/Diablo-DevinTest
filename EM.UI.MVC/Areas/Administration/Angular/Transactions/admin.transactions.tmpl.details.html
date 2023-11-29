@@ -565,8 +565,13 @@
                         </div>
                         <div class="col-sm-2" ng-if="!taxItem.isRate">
                             <div class="form-group">
-                                <input type="text" class="form-control input-sm text-right" value="{{::taxItem.rate}}"
+                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                                <input type="text" class="form-control input-sm text-right" 
+                                        value="{{::taxItem.rate}}"
                                     disabled="disabled" />
+                                    <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
+                                        class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                                </div>
                             </div>
                         </div>
                         <div class="col-sm-2">
@@ -831,8 +836,8 @@
                             {{::transaction.issueDate | date: "MM/dd/yyyy"}}
                         </div>
                         <div class="col-sm-1">
-                            {{::transaction.sharePrice | customCurrency |
-                            suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}
+                            {{::transaction.sharePrice | customCurrency
+                                | suffix: transaction.security.stockExchangeCurrency}}
                         </div>
                         <div class="col-sm-1">
                             {{::transaction.issueStatus}}
