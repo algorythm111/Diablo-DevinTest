@@ -253,7 +253,6 @@
 
         /** On grant price change */
         public updateGrantPrice(grant: any, index: number) {
-            console.log(grant.sharesGranted, grant.grantPriceInput, grant.grantPriceInput.currency, grant.stockExchangeCurrency, grant.grantPrice);
             this.grantService.changeGrantPriceInput(grant)
                 .then(() => this.setNoExchangeRateValidity(true, index))
                 .catch((response: ng.IHttpResponse<never>) => {
