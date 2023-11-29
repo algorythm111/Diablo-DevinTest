@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using EM.BusinessLogic.Companies;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Interfaces.Validation
 {
@@ -9,5 +10,6 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool IsExerciseAgreementTypeChanged(int companyId, string v);
         string GetBaselineCurrencySymbol(int companyId, string countryCode);
         ISet<string> GetCurrencySymbolsInUse(int companyId);
+        string CanDeselectMultiCurrency(int companyId, string isoSymbol = "");
     }
 }

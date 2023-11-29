@@ -31,6 +31,7 @@ interface CompanyOptionsDTO {
     currencies: { [key: string]: string };
     currencySymbols: { [key: string]: string };
     currencySymbolsInUse: Array<string>;
+    multiCurrencyMessage: string;
     exchangeCurrencies: any[];
     fmvBasis: { [key: string]: string };
     priceDays: { [key: string]: string };
@@ -54,6 +55,7 @@ interface CompanyOptions {
     currencies: { id: string, value: string }[];
     currencySymbols: { [key: string]: string };
     currencySymbolsInUse: Array<string>;
+    multiCurrencyMessage: string;
     exchangeCurrencies: CurrencyInfo[];
     fmvbasis: { id: number, value: string }[];
     pricedays: { id: number, value: string }[];
