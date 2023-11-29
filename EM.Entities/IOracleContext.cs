@@ -501,7 +501,7 @@ namespace EM.Entities
         DbSet<AH_AUDIT_TYPE> AH_AUDIT_TYPE { get; set; }
         DbSet<AH_AUDIT_TYPE_NODE> AH_AUDIT_TYPE_NODE { get; set; }
         DbSet<AH_AUDIT_JOIN_INFO> AH_AUDIT_JOIN_INFO { get; set; }
-        
+
         // Seed Capital related DbSet properties
         DbSet<EmsSeedCapital> SeedCapital { get; set; }
         DbSet<EMS_PROPOSED_SEEDCAPITAL> EMS_PROPOSED_SEEDCAPITALS { get; set; }
@@ -510,6 +510,19 @@ namespace EM.Entities
         DbSet<EMS_INTEREST_RATE_SCHEDULE> InterestRateSchedules { get; set; }
         DbSet<EMS_SEEDCAPITAL_PAYMENT> SeedCapitalPayments { get; set; }
         DbSet<EMS_SEEDCAPITAL_SECURITY_ISSUE> EMS_SEEDCAPITAL_SEC_ISSUE { get; set; }
+
+        //Foreign Currency Exchange Rates
+        #region FxRates 
+        DbSet<EMS_CURRENCY> EMS_CURRENCIES { get; set; }
+        DbSet<EMS_FXRATE> EMS_FXRATES { get; set; }
+        DbSet<EMS_FXRATE_OVERRIDE> EMS_FXRATE_OVERRIDES { get; set; }
+
+        #region FxRates Views
+
+        DbSet<V_EMS_FX_RATE> VEmsFxRates { get; set; }
+
+        #endregion
+        #endregion
 
         //Document Management
         DbSet<DOCUMENT_ENVELOPE> DOCUMENT_ENVELOPES { get; set; }
@@ -527,10 +540,6 @@ namespace EM.Entities
 
         #endregion
         
-        DbSet<EMS_CURRENCY> EMS_CURRENCIES { get; set; }
-        DbSet<EMS_FXRATE> EMS_FXRATES { get; set; }
-        DbSet<EMS_FXRATE_OVERRIDE> EMS_FXRATE_OVERRIDES { get; set; }
-
         // Company Contact related properties
         #region Company Contact related properties
         DbSet<COMPANY_CONTACT> COMPANY_CONTACT { get; set; }

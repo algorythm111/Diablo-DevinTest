@@ -11,6 +11,7 @@ using EM.Services.Mappings.FromDTO.Dividend;
 using EM.Services.Mappings.FromDTO.Equityholders;
 using EM.Services.Mappings.FromDTO.ESPP;
 using EM.Services.Mappings.FromDTO.ESPPProvider;
+using EM.Services.Mappings.FromDTO.FxRates;
 using EM.Services.Mappings.FromDTO.Home;
 using EM.Services.Mappings.FromDTO.LongShares;
 using EM.Services.Mappings.FromDTO.Lookup;
@@ -46,6 +47,7 @@ using EM.Services.Mappings.ToDTO.Equityholders.Enums;
 using EM.Services.Mappings.ToDTO.ESPP;
 using EM.Services.Mappings.ToDTO.ESPP.Enums;
 using EM.Services.Mappings.ToDTO.ESPPProvider;
+using EM.Services.Mappings.ToDTO.FxRates;
 using EM.Services.Mappings.ToDTO.Home;
 using EM.Services.Mappings.ToDTO.Home.Enum;
 using EM.Services.Mappings.ToDTO.Integrations;
@@ -96,6 +98,9 @@ namespace EM.Services.Mappings
                 // wire up BO to DTO maps
                 //
 
+                //Fx rates
+                config.AddProfile(new ToFxRateViewResultDTOProfile());
+              
                 // analytics
                 config.AddProfile(new ToCarveOutBasisDTOProfile());
                 config.AddProfile(new ToPayoutBasisDTOProfile());
@@ -666,6 +671,10 @@ namespace EM.Services.Mappings
                 //
                 // wire up DTO to BO maps
                 //
+
+                //Fx rates
+                config.AddProfile(new FromFxRateToCreateDTOProfile());
+                config.AddProfile(new FromFxRateToUpdateDTOProfile());
 
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());
