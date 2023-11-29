@@ -95,6 +95,22 @@ namespace EM.Entities.Repositories
                 .ToList();
         }
 
+        /// <inheritdoc/>
+        [Transaction]
+        public bool IsMulticurrencyEnabled(int companyId)
+        {
+            string featureCode = new FeatureCodeEnumTranslator()
+                .TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate).ToUpper();
+
+            return context.BS__EMS_COMPANIES.Any(
+                c => c.COMPANYID == companyId
+                  && c.ALLOWMULTICURRENCY == "Y"
+                  && c.EMS_COMPANY_CURRENCIES.Any()
+                  && c.EMS_FEATURE_COMPANY.Any(
+                      f => f.EMS_FEATURE.FEATURECODE.ToUpper() == featureCode
+                        && f.ENABLED.ToUpper() == "Y"));
+        }
+
         [Transaction]
         public bool IsNotificationAutomationEnabled(decimal entityCompanyId)
         {
@@ -104,21 +120,6 @@ namespace EM.Entities.Repositories
             var pleclearanceEnabled = IsFeatureEnabled(FeatureCode.EnablePreClearance, entityCompanyId).Enabled;
 
             return isOnboardingEnabled || isLongSharesEnabled || isDocumentManagementEnabled || pleclearanceEnabled;
-        }
-
-        /// <inheritdoc/>
-        [Transaction]
-        public bool IsMultiCurrencyEnabled(int companyId)
-        {
-            string featureCode = new FeatureCodeEnumTranslator()
-                .TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate).ToUpper();
-            return context.BS__EMS_COMPANIES.Any(
-                c => c.COMPANYID == companyId
-                     && c.ALLOWMULTICURRENCY == "Y"
-                     && c.EMS_COMPANY_CURRENCIES.Any()
-                     && c.EMS_FEATURE_COMPANY.Any(
-                         f => f.EMS_FEATURE.FEATURECODE.ToUpper() == featureCode
-                              && f.ENABLED.ToUpper() == "Y"));
         }
 
         [Trace]

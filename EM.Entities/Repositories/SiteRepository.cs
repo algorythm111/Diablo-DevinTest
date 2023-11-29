@@ -74,7 +74,7 @@ namespace EM.Entities.Repositories
                 paths.Remove(itemToRemove);
             }
 
-            if (!_featureRepository.IsMultiCurrencyEnabled(companyId))
+            if (!_featureRepository.IsMulticurrencyEnabled(companyId))
             {
                 var itemToRemove = paths.SingleOrDefault(p => p == "SETTINGS.UTILITIES.FOREIGNEXCHANGERATES");
                 paths.Remove(itemToRemove);

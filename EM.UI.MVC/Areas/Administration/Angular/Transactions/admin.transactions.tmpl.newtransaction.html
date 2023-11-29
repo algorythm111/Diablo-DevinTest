@@ -183,7 +183,7 @@
                                             {{grant.sharesGranted | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
-                                <div class="col-sm-1" ng-if="ctrl.transactionSvc.useMulticurrencyLayout)">
+                                <div class="col-sm-1" ng-if="ctrl.transactionSvc.useMulticurrencyLayout">
                                     <div class="form-group grid-align-number-right">
                                         <p>{{grant.grantPriceInput.value | number: 2}}
                                             {{grant.grantPriceInput.currency}}</p>
@@ -252,14 +252,14 @@
                                 </div>
                                 <div class="col-sm-1">
                                     <div class="form-group transaction-new-exercise-number-align">
-                                        <p title="{{grant.sharesGranted | number: ctrl.transactionSvc.sharePrecision}}">
-                                            {{grant.sharesGranted | number: ctrl.transactionSvc.sharePrecision}}</p>
+                                        <p title="{{ctrl.grant.sharesGranted | number: ctrl.transactionSvc.sharePrecision}}">
+                                            {{ctrl.grant.sharesGranted | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
                                 <div class="col-sm-1" ng-if="ctrl.transactionSvc.useMulticurrencyLayout">
                                     <div class="form-group grid-align-number-right">
-                                        <p>{{grant.grantPriceInput.value | number: 2}}
-                                            {{grant.grantPriceInput.currency}}</p>
+                                        <p>{{ctrl.grant.grantPriceInput.value | number: 2}}
+                                            {{ctrl.grant.grantPriceInput.currency}}</p>
                                     </div>
                                 </div>
                                 <div class="col-sm-1">
@@ -270,8 +270,8 @@
                                 </div>
                                 <div class="col-sm-1">
                                     <div class="form-group transaction-new-exercise-number-align">
-                                        <p title="{{grant.sharesVested | number: ctrl.transactionSvc.sharePrecision}}">
-                                            {{grant.sharesVested | number: ctrl.transactionSvc.sharePrecision}}</p>
+                                        <p title="{{ctrl.grant.sharesVested | number: ctrl.transactionSvc.sharePrecision}}">
+                                            {{ctrl.grant.sharesVested | number: ctrl.transactionSvc.sharePrecision}}</p>
                                     </div>
                                 </div>
                                 <div class="col-sm-1">
@@ -283,8 +283,8 @@
                                 <div class="col-sm-1">
                                     <div class="form-group transaction-new-exercise-number-align">
                                         <p
-                                            title="{{grant.exercisableShares | number: ctrl.transactionSvc.sharePrecision}}">
-                                            {{grant.exercisableShares | number: ctrl.transactionSvc.sharePrecision}}
+                                            title="{{ctrl.grant.exercisableShares | number: ctrl.transactionSvc.sharePrecision}}">
+                                            {{ctrl.grant.exercisableShares | number: ctrl.transactionSvc.sharePrecision}}
                                         </p>
                                     </div>
                                 </div>

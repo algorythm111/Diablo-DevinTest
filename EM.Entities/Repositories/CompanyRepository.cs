@@ -1056,15 +1056,7 @@ namespace EM.Entities.Repositories
         [Transaction]
         public bool IsMulticurrencyEnabled(int companyId)
         {
-            var featureTranslator = new FeatureCodeEnumTranslator();
-            string featureCode = featureTranslator.TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate);
-
-            return context.BS__EMS_COMPANIES.Any(
-                    x => x.COMPANYID == companyId && x.ALLOWMULTICURRENCY == "Y"
-                    && x.EMS_COMPANY_CURRENCIES.Count > 0
-                    && x.EMS_FEATURE_COMPANY.Any(featureCompany => featureCompany.EMS_FEATURE.FEATURECODE == featureCode
-                    && featureCompany.ENABLED == "Y")
-                    );
+            return _featureRepository.IsMulticurrencyEnabled(companyId);
         }
 
         [Trace]

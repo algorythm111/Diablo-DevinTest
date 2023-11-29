@@ -66,10 +66,13 @@
                                 </select>
                             </div>
                         </div>
-                        <div class="col-sm-2" ng-if="ctrl.securitySvc.isMulticurrencyEnabled">
+                    </div>
+
+                    <div class="row" ng-if="ctrl.securitySvc.isMulticurrencyEnabled">
+                        <div class="col-sm-3">
                             <div class="form-group">
                                 <label class="form-label">
-                                    CURRENCY
+                                    SECURITY CURRENCY
                                 </label>
                                 <select class="form-control input-sm" ng-required="ctrl.securitySvc.isMulticurrencyEnabled" element-modifier="inputValModifier"
                                         ng-model="ctrl.securitySvc.securityDetail.stockExchangeCurrency"

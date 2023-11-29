@@ -23,6 +23,7 @@ using System.Linq.Expressions;
 using NewRelic.Api.Agent;
 using System.Security.Cryptography;
 using System.Web.UI.WebControls;
+using System.Text;
 
 namespace EM.Entities.Repositories
 {
@@ -2631,21 +2632,6 @@ namespace EM.Entities.Repositories
         {
             return context.BS__EMS_USERS.Where(o => o.USERID == userId)
                 .Select(o => o.ENABLECAPTABLEANALYTICS == "Y").FirstOrDefault();
-        }
-
-        [Transaction]
-        public void LogSsoTestDiabloMessages(string message, int ssoLogId, ref int messageCount)
-        {
-            messageCount++;
-            var sql = "insert into EMS_SSO_TEST_DIABLO_LOG(logentry, message) values(:inLogEntry, :inMessage)";
-            var p1 = new OracleParameter { ParameterName = "inLogEntry", Value = DateTime.Now };
-            var p2 = new OracleParameter { ParameterName = "inMessage", Value = $"LogId - {ssoLogId} - Message - 0000{messageCount} - {message}" };
-
-            var parameters = new object[] { p1, p2 };
-
-            context.Database.ExecuteSqlCommand(sql, parameters);
-
-            log.Debug("SSO: {SsoLogId} - #{SsoMessageIndex} - {Msg}", ssoLogId, messageCount, message);
         }
 
         [Transaction]

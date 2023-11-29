@@ -71,6 +71,9 @@ namespace EM.Entities.Companies
         public string PLANS { get; set; }
 
         public string AWARDTYPES { get; set; }
+
         public string AWARDLABELS { get; set; }
+
+        public string GRANTSTATUSES { get; set; }
     }
 }

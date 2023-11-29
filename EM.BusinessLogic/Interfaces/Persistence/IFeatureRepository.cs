@@ -21,6 +21,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <returns>True when the <see cref="FeatureCode.EnableForeignExchangeRate"/> flag is on, 
         /// and the multi-currency company setting is on, and at least one currency is added to 
         /// company settings, False otherwise.</returns>
-        bool IsMultiCurrencyEnabled(int companyId);
+        bool IsMulticurrencyEnabled(int companyId);
     }
 }
