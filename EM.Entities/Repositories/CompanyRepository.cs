@@ -1851,9 +1851,9 @@ namespace EM.Entities.Repositories
             var companyQuery = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId);
             var securitiesQuery = companyQuery.SelectMany(x => x.BS__EMS_SECURITIES);
 
-            var securityCurrencyQuery = securitiesQuery.Select(x => new InUseCurrencySymbol { IsoSymbol = x.STOCKEXCHANGECURRENCY, Name = x.SECURITYNAME ?? x.TICKERSYMBOL, OtherName = x.SERIES, Type = "Security" });
-            var planCurrencyQuery = securitiesQuery.SelectMany(x => x.BS__EMS_STOCK_OPTION_PLAN).Select(x => new InUseCurrencySymbol { IsoSymbol = x.PLANCURRENCY, Name = x.STOCKOPTIONPLANNAME, OtherName = "", Type = "Plan" });
-            var grantCurrenciesQuery = companyQuery.SelectMany(x => x.BS__EMS_OPTION_GRANT.Select(g => new InUseCurrencySymbol { IsoSymbol = g.GRANTPRICEINPUTCURRENCY, Name = g.GRANTNUMBER, OtherName = g.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME, Type = "Grant" }));
+            var securityCurrencyQuery = securitiesQuery.Select(x => new { IsoSymbol = x.STOCKEXCHANGECURRENCY, Name = x.SECURITYNAME ?? x.TICKERSYMBOL, OtherName = x.SERIES, Type = "Security" });
+            var planCurrencyQuery = securitiesQuery.SelectMany(x => x.BS__EMS_STOCK_OPTION_PLAN).Select(x => new { IsoSymbol = x.PLANCURRENCY, Name = x.STOCKOPTIONPLANNAME, OtherName = "", Type = "Plan" });
+            var grantCurrenciesQuery = companyQuery.SelectMany(x => x.BS__EMS_OPTION_GRANT.Select(g => new { IsoSymbol = g.GRANTPRICEINPUTCURRENCY, Name = g.GRANTNUMBER, OtherName = g.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME, Type = "Grant" }));
             if (string.IsNullOrWhiteSpace(isoSymbol))
             {
                 var countryCode = context.BS__LOOKUP_VALUES.Where(lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == 24).Max(lv => lv.VALUE);
@@ -1869,7 +1869,7 @@ namespace EM.Entities.Repositories
                 if(item.Type == "Security")
                 {
                     var otherName = string.IsNullOrEmpty(item.OtherName) ? "" : " - " + item.OtherName;
-                    errorMessage = $"Currency cannot be removed as there is { item.Type} ({ item.Name}{ item.OtherName}) with currency({ item.IsoSymbol}).";
+                    errorMessage = $"Currency cannot be removed as there is { item.Type} ({ item.Name}{otherName}) with currency({ item.IsoSymbol}).";
                 }
                 else if(item.Type == "Grant")
                 {

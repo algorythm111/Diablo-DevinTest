@@ -16,7 +16,6 @@
 
             public ftpDisabled = true;
             public toggleAllText = "Collapse All";
-            public maxLength = 50;
 
             public currencySelection: { [key: string]: boolean; } = {};
 

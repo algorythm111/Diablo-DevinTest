@@ -29,18 +29,16 @@ namespace EM.BusinessLogic.Companies.Validation
                     .WithMessage("Currency used in security, plan or grant cannot be removed.");
             }).Otherwise(() =>
             {
-                var errorMsg = string.Empty;
                 RuleFor(x => x.Currencies)
                     .NotEmpty()
-                    .Must((currencySettings, currencies, context) => {
+                    .Custom((currencies, context) =>
+                    {
                         var baselineCurrencySymbol = repo.GetBaselineCurrencySymbol(company.Id, company.Currency);
-                        var isoCode =  baselineCurrencySymbol != null ?
-                             currencies.FirstOrDefault(c => c.IsoSymbol == baselineCurrencySymbol).IsoSymbol : string.Empty;
-                        errorMsg = repo.CanDeselectMultiCurrency(company.Id, isoCode);
-                        return string.IsNullOrWhiteSpace(errorMsg);
-                    })
-                    .WithMessage((_) => {
-                        return errorMsg;
+                        var errorMsg = repo.CanDeselectMultiCurrency(company.Id, baselineCurrencySymbol);
+                        if (!string.IsNullOrWhiteSpace(errorMsg))
+                        {
+                            context.AddFailure(errorMsg);
+                        }
                     });
             });
         }
