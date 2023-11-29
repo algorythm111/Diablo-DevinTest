@@ -99,8 +99,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool IsSalesforceSamlSSOEnabled(int userID);
         List<EquityHolder> GetAvailableProxyEquityHoldersByBroker(int companyId, int proxyCompanyId, int userId, string searchTerm, int limit);
         List<EquityHolder> GetAvailableProxyEquityHoldersByCompany(int proxyCompanyId, string searchTerm, int limit);
-
-        void LogSsoTestDiabloMessages(string message, int ssoLogId, ref int messageCount);
         void LogSsoUpdate( int ID,
                            String Provider = "",
                            int? ProviderID = null,

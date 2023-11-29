@@ -1264,6 +1264,7 @@
     <Compile Include="Repositories\DocumentManagementRepository.cs" />
     <Compile Include="Repositories\EquityHolderGroupRepository.cs" />
     <Compile Include="Repositories\FeatureFilterRepository.cs" />
+    <Compile Include="Repositories\FxRateRepository.cs" />
     <Compile Include="Repositories\Infrastructure\ConversionCalculator.cs" />
     <Compile Include="Repositories\CapitalizationSummaryRepository.cs" />
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManager.cs" />
@@ -1271,7 +1272,6 @@
     <Compile Include="Repositories\InvestorFirmsRepository.cs" />
     <Compile Include="Repositories\NotificationEventRepository.cs" />
     <Compile Include="Repositories\PreclearanceRepository.cs" />
-    <Compile Include="Repositories\FxRateRepository.cs" />
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Repositories\Validation\ConnectorValidationRepository.cs" />
     <Compile Include="Repositories\Validation\UserValidationRepository.cs" />
@@ -1378,10 +1378,12 @@
     <Compile Include="Users\EMS_VIEW_ROUTE_SECURITY.cs" />
     <Compile Include="Views\Configurations\V_EMS_ALL_AWARDS_CALC_Configuration.cs" />
     <Compile Include="Views\Configurations\V_EMS_ALL_AWARDS_Configuration.cs" />
+    <Compile Include="Views\Configurations\V_EMS_FX_RATE_Configuration.cs" />
     <Compile Include="Views\Configurations\V_EMS_ALL_STATUS_AWARDS_Configuration.cs" />
     <Compile Include="Views\Configurations\V_EMS_P_DOC_LINK_Configuration.cs" />
     <Compile Include="Views\V_EMS_ALL_AWARDS.cs" />
     <Compile Include="Views\V_EMS_ALL_AWARDS_CALCS.cs" />
+    <Compile Include="Views\V_EMS_FX_RATE.cs" />
     <Compile Include="Views\V_EMS_ALL_STATUS_AWARDS.cs" />
     <Compile Include="Views\V_EMS_P_DOC_LINK.cs" />
     <Compile Include="Workflow\Configurations\EMS_COMPANY_NOTIFICATION_Configuration.cs" />

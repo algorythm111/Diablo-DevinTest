@@ -1,20 +1,82 @@
-<div ng-if="ctrl.foreignExchangeRateEnabled">
-  <div class="tabbedList">
-    <list-page name="{{ctrl.pageName}}"
-      columndefs="ctrl.columnDefs"
-      datapager="ctrl.dataPager"
-      excludeexport="true"
-      preventrowclick="true"
-      preventRowSelection="false"
-      spinnerstatus="ctrl.spinner">
-    </list-page>
-  </div>
-  <div style="margin-top: 96px;">
-    <p>
-      * This rates are used on the participant portal to allow participants to see their values in the currency of their choice.
-    </p>
-    <p>
-      ** All transactions must be conducted in US Dollars.
-    </p>
-  </div>
+<div ng-form="fxRateForm">
+    <div ng-if="ctrl.foreignExchangeRateEnabled && ctrl.allowMultiCurrency">
+        <div class="row" ng-if="ctrl.canWrite">
+            <div class="col-sm-12">
+                <div class="form-group col-sm-2">
+                    <label class="form-label">
+                        DATE
+                    </label>
+                    <date-picker-input input-name="asOfDate" is-required="true" date-model="ctrl.fxRateFormModel.asOfDate"></date-picker-input>
+                </div>
+                <div class="form-group col-sm-1 no-padding-left">
+                    <label class="form-label">
+                        From Currency
+                    </label>
+                    <select class="form-control input-sm" ng-model="ctrl.fxRateFormModel.fromCurrency" required="required"
+                            ng-options="currency for currency in ctrl.companyCurrencies"
+                            ng-change="ctrl.sourceCurrencyChange(ctrl.fxRateFormModel.fromCurrency,'{{ctrl.fxRateFormModel.fromCurrency}}')"></select>
+                </div>
+                <div class="form-group col-sm-1 no-padding-left">
+                    <label class="form-label">
+                        To Currency
+                    </label>
+                    <select class="form-control input-sm" ng-model="ctrl.fxRateFormModel.toCurrency" required="required"
+                            ng-options="currency for currency in ctrl.targetCurrencies"
+                            ng-change="ctrl.targetCurrencyChange(ctrl.fxRateFormModel.toCurrency,'{{ctrl.fxRateFormModel.toCurrency}}')"></select>
+                </div>
+                <div class="form-group col-sm-1 no-padding-left">
+                    <label class="form-label">
+                        High Rate
+                    </label>
+                    <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.fxRateFormModel.highRate" min="{{ctrl.fxRateFormModel.lowRate || 0}}" format-numbers />
+                </div>
+                <div class="form-group col-sm-1 no-padding-left">
+                    <label class="form-label">
+                        Low Rate
+                    </label>
+                    <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.fxRateFormModel.lowRate" format-numbers />
+                </div>
+                <div class="form-group col-sm-1 no-padding-left">
+                    <label class="form-label">
+                        Average Rate
+                    </label>
+                    <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.fxRateFormModel.averageRate" format-numbers />
+                </div>
+                <div class="form-group col-sm-1 no-padding-left">
+                    <label class="form-label">
+                        Opening Rate
+                    </label>
+                    <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.fxRateFormModel.openingRate" format-numbers />
+                </div>
+                <div class="form-group col-sm-1 no-padding-left">
+                    <label class="form-label">
+                        Closing Rate
+                    </label>
+                    <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.fxRateFormModel.closingRate" format-numbers />
+                </div>
+                <div class="form-group col-sm-1 no-padding-left">
+                    <label class="form-label">
+                        Special Rate
+                    </label>
+                    <input type="text" class="form-control input-sm text-right" ng-model="ctrl.fxRateFormModel.specialRate" format-numbers />
+                </div>
+                <div class="form-group col-sm-1">
+                    <button type="button" class="form-control btn btn-primary top-buffer25" ng-click="ctrl.addNewExchangeRate()" ng-disabled="fxRateForm.$invalid">Add New</button>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-sm-2">
+                <button type="button" class="form-control btn btn-primary" ng-click="ctrl.exportSelected()" ng-disabled="!ctrl.canExport">Export Selected</button>
+            </div>
+            <div class="form-group col-sm-2" ng-if="ctrl.canWrite">
+                <button type="button" class="form-control btn btn-destructive" ng-click="ctrl.deleteSelected()" ng-disabled="!ctrl.canDelete">Delete Selected</button>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-12">
+                <div ui-grid="ctrl.vm.fxRateGridOptions" ui-grid-infinite-scroll ui-grid-selection ui-grid-edit ui-grid-validate ui-grid-exporter class="accounting-grid"></div>
+            </div>
+        </div>
+    </div>
 </div>

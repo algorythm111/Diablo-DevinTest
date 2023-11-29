@@ -1,26 +1,26 @@
-﻿using System;
+﻿using EM.BusinessLogic.Companies.Enums;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Home;
+using EM.BusinessLogic.Home.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Menus;
+using EM.BusinessLogic.Users;
+using EM.Entities.Companies;
+using EM.Entities.Helpers;
+using EM.Entities.Home;
+using EM.Entities.Results;
+using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
+using Oracle.ManagedDataAccess.Client;
+using Serilog;
+using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Text;
-using EM.BusinessLogic.Home;
-using EM.BusinessLogic.Home.Enums;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Menus;
-using EM.BusinessLogic.Users;
-using EM.Entities.Helpers;
-using EM.Utilities.Extensions;
-using Oracle.ManagedDataAccess.Client;
-using EM.BusinessLogic.Companies.Enums;
-using EM.BusinessLogic.Interfaces.Results;
-using EM.Entities.Home;
-using EM.Entities.Results;
-using EM.Entities.Companies;
-using System.Configuration;
-using EM.BusinessLogic.Features.Enums;
-using Serilog;
-using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -74,9 +74,7 @@ namespace EM.Entities.Repositories
                 paths.Remove(itemToRemove);
             }
 
-            var foreignExchangeRateFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableForeignExchangeRate, companyId);
-
-            if (!foreignExchangeRateFeature.Enabled)
+            if (!_featureRepository.IsMulticurrencyEnabled(companyId))
             {
                 var itemToRemove = paths.SingleOrDefault(p => p == "SETTINGS.UTILITIES.FOREIGNEXCHANGERATES");
                 paths.Remove(itemToRemove);

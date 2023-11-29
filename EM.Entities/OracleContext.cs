@@ -35,6 +35,7 @@ using EM.Entities.Features.Configurations;
 using EM.Entities.Functions;
 using EM.Entities.FxRates;
 using EM.Entities.FxRates.Configurations;
+using EM.Entities.FxRates;
 using EM.Entities.Home;
 using EM.Entities.Home.Configurations;
 using EM.Entities.Identity;
@@ -703,15 +704,23 @@ namespace EM.Entities
         public DbSet<V_EMS_ALL_STATUS_AWARDS> V_EMS_ALL_STATUS_AWARDS { get; set; }
         #endregion
 
-        //home
-        #region Home
-        public DbSet<EMS_HOMEPAGE_MESSAGE> EMS_HOMEPAGE_MESSAGES { get; set; }
-        #endregion
-
-        #region FxRates
+        //Fx Currency Rates
+        #region FxRates 
         public DbSet<EMS_CURRENCY> EMS_CURRENCIES { get; set; }
         public DbSet<EMS_FXRATE> EMS_FXRATES { get; set; }
         public DbSet<EMS_FXRATE_OVERRIDE> EMS_FXRATE_OVERRIDES { get; set; }
+
+        #region FxRates Views
+
+        public DbSet<V_EMS_FX_RATE> VEmsFxRates { get; set; }
+
+        #endregion  FxRates Views
+
+        #endregion FxRates
+
+        //home
+        #region Home
+        public DbSet<EMS_HOMEPAGE_MESSAGE> EMS_HOMEPAGE_MESSAGES { get; set; }
         #endregion
 
         //features
@@ -1458,6 +1467,15 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_HOMEPAGE_MESSAGE_Configuration());
             #endregion
 
+            //Fx Rates
+            #region Fx Rates
+
+            modelBuilder.Configurations.Add(new EMS_FXRATE_OVERRIDE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_FXRATE_Configuration());
+            modelBuilder.Configurations.Add(new V_EMS_FX_RATE_Configuration());
+
+            #endregion
+
             //features
             #region features
             modelBuilder.Configurations.Add(new EMS_FEATURE_COMPANY_Configuration());
@@ -1617,10 +1635,6 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new IMP_LSSALES_STAGING_Configuration());
             modelBuilder.Configurations.Add(new IMP_PPT_CONTACTS_STAGING_Configuration());
             #endregion
-
-            modelBuilder.Configurations.Add(new EMS_FXRATE_Configuration());
-            modelBuilder.Configurations.Add(new EMS_FXRATE_OVERRIDE_Configuration());
-
 
             modelBuilder.Conventions.Add(new FunctionConvention(typeof(OracleFunctions)));
         }

@@ -1,12 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Reflection;
-using System.Security.Claims;
-using System.Threading.Tasks;
-using System.Web;
-using EM.BusinessLogic.DomainServices;
+﻿using EM.BusinessLogic.DomainServices;
 using EM.Entities;
 using EM.Entities.DataAccess;
 using EM.Entities.Helpers;
@@ -23,6 +15,13 @@ using Microsoft.AspNet.Identity.Owin;
 using Microsoft.Owin.Security;
 using Microsoft.Owin.Security.OAuth;
 using NewRelic.Api.Agent;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Claims;
+using System.Threading.Tasks;
+using System.Web;
 
 namespace EM.Services.Providers
 {
