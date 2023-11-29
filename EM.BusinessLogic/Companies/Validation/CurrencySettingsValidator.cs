@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using System.Runtime.Remoting.Contexts;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
 
@@ -23,15 +24,24 @@ namespace EM.BusinessLogic.Companies.Validation
                     {
                         var symbols = currencies.Select(x => x.IsoSymbol);
                         var symbolsInUse = repo.GetCurrencySymbolsInUse(company.Id);
-                        return !symbolsInUse.Select(x => x.IsoSymbol).Except(symbols).Any();
+                        return !symbolsInUse.Except(symbols).Any();
                     })
                     .WithMessage("Currency used in security, plan or grant cannot be removed.");
             }).Otherwise(() =>
             {
-                RuleFor(x => x.AllowMultiCurrency)
-                    .Equal(true)
-                    .When(_ => repo.GetCurrencySymbolsInUse(company.Id).Any())
-                    .WithMessage("Currency used in security, plan or grant cannot be removed.");
+                var errorMsg = string.Empty;
+                RuleFor(x => x.Currencies)
+                    .NotEmpty()
+                    .Must((currencySettings, currencies, context) => {
+                        var baselineCurrencySymbol = repo.GetBaselineCurrencySymbol(company.Id, company.Currency);
+                        var isoCode =  baselineCurrencySymbol != null ?
+                             currencies.FirstOrDefault(c => c.IsoSymbol == baselineCurrencySymbol).IsoSymbol : string.Empty;
+                        errorMsg = repo.CanDeselectMultiCurrency(company.Id, isoCode);
+                        return string.IsNullOrWhiteSpace(errorMsg);
+                    })
+                    .WithMessage((_) => {
+                        return errorMsg;
+                    });
             });
         }
     }

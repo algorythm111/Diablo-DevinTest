@@ -157,7 +157,6 @@
     <Compile Include="FromDTO\Communications\FromNotificationPreferenceDTOProfile.cs" />
     <Compile Include="FromDTO\Communications\FromOgcNotificationDTOProfile.cs" />
     <Compile Include="FromDTO\Communications\FromWorkflowItemDTOProfile.cs" />
-    <Compile Include="FromDTO\Companies\FromCurrencySymbolInUseDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromBasicCompanyDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromCompanyDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromCompanyContactDTOProfile.cs" />
@@ -573,7 +572,6 @@
     <Compile Include="ToDTO\Companies\ToCompanyContactDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToCurrencySettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToCurrencyInfoDTOProfile.cs" />
-    <Compile Include="ToDTO\Companies\ToCurrencySymbolInUseDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToEquityHolderSliceDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToDecimalizationSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToEsppColumnsSettingsDTOProfile.cs" />

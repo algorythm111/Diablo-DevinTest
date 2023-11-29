@@ -62,6 +62,7 @@ using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.Design;
 using System.Data;
 using System.Data.Entity;
 using System.Linq;
@@ -765,6 +766,7 @@ namespace EM.Entities.Repositories
             options.Currencies = GetCurrencies(companyId);
             options.CurrencySymbols = GetCurrencySymbols(companyId);
             options.CurrencySymbolsInUse = GetCurrencySymbolsInUse(companyId);
+            options.MultiCurrencyMessage = CanDeselectMultiCurrency(companyId);
             options.ExchangeCurrencies = GetExchangeCurrencies();
             options.FMVBasis = GetFMVBasis();
             options.PriceDays = GetPriceDays();
@@ -1822,24 +1824,64 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public IList<InUseCurrencySymbol> GetCurrencySymbolsInUse(int companyId)
+        public ISet<string> GetCurrencySymbolsInUse(int companyId)
         {
             var companyQuery = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId);
             var securitiesQuery = companyQuery.SelectMany(x => x.BS__EMS_SECURITIES);
 
-            var securityCurrencyQuery = securitiesQuery.Select(x => new InUseCurrencySymbol { IsoSymbol = x.STOCKEXCHANGECURRENCY, Name= x.SECURITYNAME ?? x.TICKERSYMBOL, OtherName = x.SERIES ,Type = "Security"});
-            var planCurrencyQuery = securitiesQuery.SelectMany(x => x.BS__EMS_STOCK_OPTION_PLAN).Select(x => new InUseCurrencySymbol { IsoSymbol = x.PLANCURRENCY, Name = x.STOCKOPTIONPLANNAME, OtherName="", Type = "Plan"});
-            var grantCurrenciesQuery = companyQuery.SelectMany(x => x.BS__EMS_OPTION_GRANT.Select(g => new InUseCurrencySymbol { IsoSymbol = g.GRANTPRICEINPUTCURRENCY, Name = g.GRANTNUMBER, OtherName = g.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME, Type = "Grant" })).Where(y=>y.IsoSymbol != null).ToList();
+            var securityCurrencyQuery = securitiesQuery.Select(x => x.STOCKEXCHANGECURRENCY);
+            var planCurrencyQuery = securitiesQuery.SelectMany(x => x.BS__EMS_STOCK_OPTION_PLAN).Select(x => x.PLANCURRENCY);
+            var grantCurrenciesQuery = companyQuery.SelectMany(x => x.BS__EMS_OPTION_GRANT.Select(g => g.GRANTPRICEINPUTCURRENCY));
 
             var currencyQuery = securityCurrencyQuery
                 .Union(planCurrencyQuery)
-                .Where(x => x.IsoSymbol != null)
+                .Union(grantCurrenciesQuery)
+                .Where(x => x != null)
                 .Distinct();
 
-            var result = new List<InUseCurrencySymbol>(currencyQuery);
-            result.AddRange(grantCurrenciesQuery);
+            var result = new HashSet<string>(currencyQuery);
 
             return result;
+        }
+
+        [Transaction]
+        public string CanDeselectMultiCurrency(int companyId, string isoSymbol = "")
+        {
+            var errorMessage = string.Empty;
+            var companyQuery = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId);
+            var securitiesQuery = companyQuery.SelectMany(x => x.BS__EMS_SECURITIES);
+
+            var securityCurrencyQuery = securitiesQuery.Select(x => new InUseCurrencySymbol { IsoSymbol = x.STOCKEXCHANGECURRENCY, Name = x.SECURITYNAME ?? x.TICKERSYMBOL, OtherName = x.SERIES, Type = "Security" });
+            var planCurrencyQuery = securitiesQuery.SelectMany(x => x.BS__EMS_STOCK_OPTION_PLAN).Select(x => new InUseCurrencySymbol { IsoSymbol = x.PLANCURRENCY, Name = x.STOCKOPTIONPLANNAME, OtherName = "", Type = "Plan" });
+            var grantCurrenciesQuery = companyQuery.SelectMany(x => x.BS__EMS_OPTION_GRANT.Select(g => new InUseCurrencySymbol { IsoSymbol = g.GRANTPRICEINPUTCURRENCY, Name = g.GRANTNUMBER, OtherName = g.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME, Type = "Grant" }));
+            if (string.IsNullOrWhiteSpace(isoSymbol))
+            {
+                var countryCode = context.BS__LOOKUP_VALUES.Where(lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == 24).Max(lv => lv.VALUE);
+                GetCurrencySymbols(companyId).TryGetValue(countryCode.ToUpperInvariant(), out isoSymbol);
+            }
+            var currencyQuery = securityCurrencyQuery
+                .Union(planCurrencyQuery)
+                .Union(grantCurrenciesQuery)
+                .Where(x => x.IsoSymbol != null && x.IsoSymbol != isoSymbol);
+            var item = currencyQuery.FirstOrDefault();
+            if(item != null)
+            {
+                if(item.Type == "Security")
+                {
+                    var otherName = string.IsNullOrEmpty(item.OtherName) ? "" : " - " + item.OtherName;
+                    errorMessage = $"Currency cannot be removed as there is { item.Type} ({ item.Name}{ item.OtherName}) with currency({ item.IsoSymbol}).";
+                }
+                else if(item.Type == "Grant")
+                {
+                    errorMessage = $"Currency cannot be removed as there is {item.Type} with Grant Number({item.Name}) and Plan({item.OtherName}) with currency({item.IsoSymbol}).";
+                }
+                else
+                {
+                    errorMessage = $"Currency cannot be removed as there is {item.Type} ({item.Name}) with currency({item.IsoSymbol}).";
+                }
+            }
+            return errorMessage;
+
         }
 
         [Trace]

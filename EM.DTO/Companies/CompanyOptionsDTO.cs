@@ -32,7 +32,8 @@ namespace EM.DTO.Companies
         public Dictionary<string, string> CountriesOfIncorporation { get; set; }
         public Dictionary<string, string> Currencies { get; set; }
         public Dictionary<string, string> CurrencySymbols { get; set; } = new Dictionary<string, string>();
-        public IList<InUseCurrencySymbolDTO> CurrencySymbolsInUse { get; set; } = new List<InUseCurrencySymbolDTO>();
+        public ISet<string> CurrencySymbolsInUse { get; set; } = new HashSet<string>();
+        public string MultiCurrencyMessage { get; set; }
         public List<CurrencyInfoDTO> ExchangeCurrencies { get; set; } = new List<CurrencyInfoDTO>();
 
         //executivecompdisclosureinfo

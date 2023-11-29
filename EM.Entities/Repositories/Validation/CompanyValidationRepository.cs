@@ -43,9 +43,15 @@ namespace EM.Entities.Repositories.Validation
         }
 
         [Transaction]
-        public IList<InUseCurrencySymbol> GetCurrencySymbolsInUse(int companyId)
+        public ISet<string> GetCurrencySymbolsInUse(int companyId)
         {
             return _companyRepository.GetCurrencySymbolsInUse(companyId);
+        }
+
+        [Transaction]
+        public string CanDeselectMultiCurrency(int companyId, string isoSymbol = "")
+        {
+            return _companyRepository.CanDeselectMultiCurrency(companyId, isoSymbol);
         }
     }
 }

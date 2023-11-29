@@ -9,6 +9,7 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool IsPlanLinked(int companyId);
         bool IsExerciseAgreementTypeChanged(int companyId, string v);
         string GetBaselineCurrencySymbol(int companyId, string countryCode);
-        IList<InUseCurrencySymbol> GetCurrencySymbolsInUse(int companyId);
+        ISet<string> GetCurrencySymbolsInUse(int companyId);
+        string CanDeselectMultiCurrency(int companyId, string isoSymbol = "");
     }
 }

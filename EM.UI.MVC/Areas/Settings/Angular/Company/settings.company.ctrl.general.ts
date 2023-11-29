@@ -88,7 +88,7 @@
                 if (!isoSymbol)
                     return false;
 
-                return this.companySvc.options?.currencySymbolsInUse?.some(x => x.isoSymbol == isoSymbol.toUpperCase())
+                return this.companySvc.options.currencySymbolsInUse.includes(isoSymbol.toUpperCase())
                     || this.isBaselineCurrency(isoSymbol);
             }
 
@@ -97,20 +97,9 @@
                     && !this.companySvc.company.currencySettings.currencies?.length) {
                     this.changeBaselineCurrency(null);
                 }
-                if (this.companySvc.options?.currencySymbolsInUse?.length > 0 && this.companySvc.company.currencySettings.allowMultiCurrency == false) {
+                if (this.companySvc.options?.multiCurrencyMessage && this.companySvc.company.currencySettings.allowMultiCurrency == false) {
                     this.companySvc.company.currencySettings.allowMultiCurrency = true;
-                    const item = this.companySvc.options.currencySymbolsInUse[0];
-                    
-                    if (item.type == "Security") {
-                        item.otherName = item.otherName ? " - " + item.otherName : "";
-                        this.uiAlertsService.danger(`Currency cannot be removed as there is ${item.type} (${item.name}${item.otherName}) with currency(${item.isoSymbol}).`);
-
-                    }
-                    else if (item.type == "Grant") {
-                        this.uiAlertsService.danger(`Currency cannot be removed as there is ${item.type} with Grant Number (${item.name}) and Plan (${item.otherName}) with currency (${item.isoSymbol}).`);
-                    } else {
-                        this.uiAlertsService.danger(`Currency cannot be removed as there is ${item.type} (${item.name}) with currency (${item.isoSymbol}).`);
-                    }
+                    this.uiAlertsService.danger(this.companySvc.options.multiCurrencyMessage);
                     
                 }
                 if (!this.companySvc.company.currency && this.companySvc.company.currencySettings.allowMultiCurrency == true) {
@@ -131,7 +120,7 @@
                         // remove the previous baseline currency
                         const previousBaselineCurrencySymbol = this.getCurrencySymbolByCountryCode(previousCountryCode);
                         if (previousBaselineCurrencySymbol !== baselineCurrencySymbol
-                            && !this.companySvc.options.currencySymbolsInUse.some(x => x.isoSymbol == previousBaselineCurrencySymbol)) {
+                            && !this.companySvc.options.currencySymbolsInUse.includes(previousBaselineCurrencySymbol)) {
                             const i = currencies.findIndex(x => x.isoSymbol == previousBaselineCurrencySymbol);
                             if (i >= 0) {
                                 currencies.splice(i, 1);
