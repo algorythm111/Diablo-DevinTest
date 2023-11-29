@@ -139,7 +139,7 @@
                             </div>
 
                             <!-- ERROR MESSAGE -->
-                            <div ng-if="grant.validationMessage" class="form-group col-sm-4 col-md-4 col-lg-12 decreased-padding">
+                            <div ng-if="grant.validationMessage" class="form-group col-12 decreased-padding">
                                 <label class="form-label">ERROR/INFORMATION</label>
                                 <input type="text" name="errorMessage-{{::$index}}" class="form-control input-sm" ng-model="grant.validationMessage"
                                        data-toggle="tooltip" data-placement="top" title={{grant.validationMessage}} readonly />
@@ -223,10 +223,10 @@
                             </div>
 
                             <!-- MARKET PRICE -->
-                            <div class="form-group col-sm-1" ng-class="{'input-group': 0 && grant.stockExchangeCurrency}">
+                            <div class="form-group col-sm-1" ng-class="{'input-group': grant.stockExchangeCurrency}">
                                 <input type="text" name="marketPrice-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.marketPriceAtAward" required element-modifier="inputValModifier"
                                        format-numbers valuetype="price" precision="6" />
-                                <span ng-if="0 && grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{grant.stockExchangeCurrency}}</span>
+                                <span ng-if="grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{grant.stockExchangeCurrency}}</span>
                             </div>
 
                             <!-- PURCHASE PRICE -->
