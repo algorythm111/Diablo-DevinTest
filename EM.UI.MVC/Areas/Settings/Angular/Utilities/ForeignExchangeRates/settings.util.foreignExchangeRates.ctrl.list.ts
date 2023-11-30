@@ -335,12 +335,12 @@ namespace settings.utils {
                 });
 
                 gridApi.core.on.sortChanged(this.$scope, (grid, sort) => {
-                    this.mainUtilityService.isInitialized.intialized = true;
+                    this.mainUtilityService.isInitialized.intialized = false;
                     this.loadServerData(grid.columns, sort);
                 });
 
                 gridApi.core.on.filterChanged(this.$scope, () => {
-                    this.mainUtilityService.isInitialized.intialized = true;
+                    this.mainUtilityService.isInitialized.intialized = false;
                     let grid = gridApi.grid;
                     let gridCols = grid.columns;
                     this.pagesLoaded = 0;
