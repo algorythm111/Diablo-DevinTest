@@ -59,7 +59,7 @@ namespace EM.Entities.Repositories
             //company id = 0 is for baseline data
             predicate = predicate.And(x => x.COMPANYID == companyId || x.COMPANYID == 0);
             predicate = predicate.And(x =>
-                currenciesList.Contains(x.CURRENCYCODE) || currenciesList.Contains(x.TARGETCURRENCYCODE));
+                currenciesList.Contains(x.CURRENCYCODE) && currenciesList.Contains(x.TARGETCURRENCYCODE));
 
             var baseQuery = context.VEmsFxRates
                 .AsNoTracking()

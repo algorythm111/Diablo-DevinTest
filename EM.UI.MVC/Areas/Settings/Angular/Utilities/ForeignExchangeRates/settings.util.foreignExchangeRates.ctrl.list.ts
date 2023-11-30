@@ -92,6 +92,7 @@ namespace settings.utils {
                 {
                     field: "highRate",
                     displayName: "High Rate",
+                    type: "number",
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
                     cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => this.defaultRateClass(col, ExchangeRateBasis[this.exchangeRateBasis]),
@@ -102,6 +103,7 @@ namespace settings.utils {
                 {
                     field: "lowRate",
                     displayName: "Low Rate",
+                    type: "number",
                     enableColumnMenu: false,
                     cellFilter: "currency : '' : '5'",
                     cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => this.defaultRateClass(col, ExchangeRateBasis[this.exchangeRateBasis]),
@@ -112,6 +114,7 @@ namespace settings.utils {
                 {
                     field: "averageRate",
                     displayName: "Average Rate",
+                    type: "number",
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
                     cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => this.defaultRateClass(col, ExchangeRateBasis[this.exchangeRateBasis]),
@@ -122,6 +125,7 @@ namespace settings.utils {
                 {
                     field: "openRate",
                     displayName: "Opening Rate",
+                    type: "number",
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
                     cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => this.defaultRateClass(col, ExchangeRateBasis[this.exchangeRateBasis]),
@@ -131,7 +135,8 @@ namespace settings.utils {
                 },
                 {
                     field: "closeRate",
-                    displayName: "Closing Price",
+                    displayName: "Closing Rate",
+                    type: "number",
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
                     cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => this.defaultRateClass(col, ExchangeRateBasis[this.exchangeRateBasis]),
@@ -142,6 +147,7 @@ namespace settings.utils {
                 {
                     field: "specialRate",
                     displayName: "Special Rate",
+                    type: "number",
                     enableColumnMenu: false,
                     cellFilter: "currency :'' : '5'",
                     cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => this.defaultRateClass(col, ExchangeRateBasis[this.exchangeRateBasis]),
@@ -175,8 +181,6 @@ namespace settings.utils {
                 this.allowMultiCurrency = this.$scope.localStorage?.companyCurrencySettings?.allowMultiCurrency;
                 this.currencies = this.$scope.localStorage?.companyCurrencySettings?.currencies;
                 this.exchangeRateBasis = this.$scope.localStorage?.companyCurrencySettings?.exchangeRateBasis;
-                this.companyCurrencies = this.currencies.map(m => m.isoSymbol);
-                this.targetCurrencies = this.currencies.map(m => m.isoSymbol);
 
                 this.vm = {
                     fxRateGridOptions: {
@@ -205,6 +209,7 @@ namespace settings.utils {
                 });
 
                 if (this.foreignExchangeRateEnabled && this.allowMultiCurrency) {
+                    this.setCurrencyDropdown()
                     this.getExchangeRate();
                 }
             }
@@ -280,6 +285,11 @@ namespace settings.utils {
                 });
             }
 
+            private setCurrencyDropdown() {
+                this.companyCurrencies = this.currencies.map(m => m.isoSymbol);
+                this.targetCurrencies = this.currencies.map(m => m.isoSymbol);
+            }
+
             private defaultRateClass(col: uiGrid.IGridColumnOf<any>, rateBasis: string) {
                 return col.field === rateBasis ? 'grid-align-number-right-bold' : 'grid-align-number-right';
             }
@@ -299,9 +309,12 @@ namespace settings.utils {
             }
 
             private GridEvent(gridApi: uiGrid.IGridApi) {
-                gridApi.edit.on.afterCellEdit(this.$scope, (rowEntity, colDef, newValue, oldValue) => {
-                    if (oldValue !== newValue) {
+                gridApi.edit.on.afterCellEdit(this.$scope, (rowEntity, colDef, newValue: number, oldValue: number) => {
+                    if (newValue != null && Math.sign(newValue) >= 0 && oldValue !== newValue) {
                         this.update(rowEntity, oldValue, colDef);
+                    }
+                    else {
+                        rowEntity[colDef.field] = oldValue;
                     }
                 });
                 gridApi.infiniteScroll.on.needLoadMoreData(this.$scope, () => {
@@ -322,10 +335,12 @@ namespace settings.utils {
                 });
 
                 gridApi.core.on.sortChanged(this.$scope, (grid, sort) => {
+                    this.mainUtilityService.isInitialized.intialized = true;
                     this.loadServerData(grid.columns, sort);
                 });
 
                 gridApi.core.on.filterChanged(this.$scope, () => {
+                    this.mainUtilityService.isInitialized.intialized = true;
                     let grid = gridApi.grid;
                     let gridCols = grid.columns;
                     this.pagesLoaded = 0;
@@ -405,6 +420,7 @@ namespace settings.utils {
                 dataPromise.then(result => {
                     this.fxRateData = result;
                     this.loadGridData();
+                    this.setCurrencyDropdown()
                 });
                 dataPromise.catch((resp) => {
                     this.uiAlertsService.clearAlerts();
