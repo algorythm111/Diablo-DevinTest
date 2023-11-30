@@ -247,7 +247,9 @@
         /** On grant date change */
         public grantDateChange(grant: any, index: number) {
             this.$timeout(() => {
-                this.updateGrantPrice(grant, index);
+                if (this.grantService.useMulticurrencyLayout) {
+                    this.updateGrantPrice(grant, index);
+                }
             }, 0);
         }
 
