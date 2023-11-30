@@ -8,6 +8,7 @@
             "$scope",
             "grantService",
             "uiAlertsService",
+            "$timeout",
             "$state",
             "$stateParams",
             '$confirm'
@@ -17,6 +18,7 @@
             private readonly $scope,
             private readonly grantService: GrantService,
             private readonly uiAlertsService: uic.UiAlertsService,
+            private readonly $timeout: ng.ITimeoutService,
             private readonly $state,
             private readonly $stateParams: ng.ui.IStateParamsService,
             private readonly $confirm: IConfirmFactory,
@@ -234,6 +236,36 @@
                 }
             }
             this.awardLabels = labelString;
+        }
+
+        /** On grant price input currency change */
+        public changeGrantPriceInputCurrency(grant: any, isoSymbol: string, index: number) {
+            grant.grantPriceInput.currency = isoSymbol;
+            this.updateGrantPrice(grant, index);
+        }
+
+        /** On grant date change */
+        public grantDateChange(grant: any, index: number) {
+            this.$timeout(() => {
+                if (this.grantService.useMulticurrencyLayout) {
+                    this.updateGrantPrice(grant, index);
+                }
+            }, 0);
+        }
+
+        /** On grant price change */
+        public updateGrantPrice(grant: any, index: number) {
+            this.grantService.changeGrantPriceInput(grant)
+                .then(() => this.setNoExchangeRateValidity(true, index))
+                .catch((response: ng.IHttpResponse<never>) => {
+                    if (response.status === 400) this.setNoExchangeRateValidity(false, index);
+                });
+        }
+
+        private setNoExchangeRateValidity(isValid: boolean, index: number) {
+            const validationErrorKey = "noExchangeRate";
+            var grantDateControl = this.$scope.confirmBodyForm.grantConfirmDetailForm['grantDate-' + index] as ng.INgModelController;
+            grantDateControl.$setValidity(validationErrorKey, isValid);
         }
     }
 

@@ -258,7 +258,12 @@
 @media (min-width: 1200px) {
 .grant-error-information { 
     width: 32.333333%;
-    }}    
+    }}
+
+.grant-equityholder-divider {
+    margin-bottom: 15px;
+    border-bottom: 1px solid #eee;
+}
 
 /* decreased padding on confirm grants page between the input forms to allow space for all information */
 .decreased-padding {
