@@ -211,12 +211,12 @@
                 else if (this.securitySvc.capTableAnalyticsEnabled && this.securitySvc.securityDetail.conversionPrice <= 0 && this.securitySvc.securityDetail.modelingConversionPrice <= 0) {
                     message = this.errorModelingConversionPriceMustBeGreaterThanZero;
                 }
+                else {
+                    message = this.errorInvalidFields;
+                }
                 if (this.securitySvc.isMulticurrencyEnabled
                     && !this.securitySvc.securityDetail.stockExchangeCurrency) {
                     message = this.errorStockCurrecnyRequired;
-                }
-                else {
-                    message = this.errorInvalidFields;
                 }
                 this.uiAlertsService.clearAndError("Security", message);
                 this.$scope.$broadcast("manualValidation", true);

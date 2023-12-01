@@ -179,7 +179,9 @@
         }
 
         me.changeGrantDate = function () {
-            $timeout(() => me.updateGrantPrice());
+            if (grantService.useMulticurrencyLayout) {
+                $timeout(() => me.updateGrantPrice());
+            }
         }
 
         me.changeGrantPriceInputCurrency = function (isoSymbol: string) {
@@ -213,9 +215,11 @@
                 var planPromise = me.grantService.getPlan(me.grantService.grant.planId);
                 planPromise.then(function (result) {
                     var plan = result;
-                    if (plan && me.grantService.isMultiCurrencyEnabled) {
-                        me.grantService.grant.stockExchangeCurrency = plan.security.stockExchangeCurrency;
-                        me.updateGrantPrice();
+                    if (plan && grantService.isMultiCurrencyEnabled) {
+                        grantService.grant.stockExchangeCurrency = plan.security.stockExchangeCurrency;
+                        if (grantService.useMulticurrencyLayout) {
+                            me.updateGrantPrice();
+                        }
                     }
                     if (plan && plan.enablePiu) {
                         me.grantService.enablePiu = plan.enablePiu;

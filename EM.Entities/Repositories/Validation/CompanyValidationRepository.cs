@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Validation;
 using NewRelic.Api.Agent;
@@ -45,6 +46,12 @@ namespace EM.Entities.Repositories.Validation
         public ISet<string> GetCurrencySymbolsInUse(int companyId)
         {
             return _companyRepository.GetCurrencySymbolsInUse(companyId);
+        }
+
+        [Transaction]
+        public string CanDeselectMultiCurrency(int companyId, string isoSymbol = "")
+        {
+            return _companyRepository.CanDeselectMultiCurrency(companyId, isoSymbol);
         }
     }
 }

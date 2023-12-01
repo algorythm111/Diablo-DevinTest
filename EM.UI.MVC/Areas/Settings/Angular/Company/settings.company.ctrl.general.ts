@@ -26,6 +26,7 @@
                 "companySvc",
                 "roleEnum",
                 "validationService",
+                "uiAlertsService",
             ];
 
             constructor(
@@ -35,6 +36,7 @@
                 private readonly companySvc: CompanySvc,
                 private readonly roleEnum: RoleEnum,
                 private readonly validationService: ValidationService,
+                private uiAlertsService: uic.UiAlertsService,
             ) {
                 const esppRoles = [
                     this.roleEnum.ESPP_Plan_Admin,
@@ -48,7 +50,7 @@
                     this.$state.go("ESPPGeneral");
                     return;
                 }
-
+                uiAlertsService.clearAlerts();
                 this.companySvc.validationContext.activeForm = "General";
 
                 //setting currentcontext as below,  otherwise "SETTINGS.ACCOUNTING" context is always getting set.
@@ -82,7 +84,7 @@
             }
 
             public isCurrencyInUse(isoSymbol: string) {
-                if (!isoSymbol || !this.companySvc.options?.currencySymbolsInUse?.length)
+                if (!isoSymbol)
                     return false;
 
                 return this.companySvc.options.currencySymbolsInUse.includes(isoSymbol.toUpperCase())
@@ -93,6 +95,14 @@
                 if (this.companySvc.company.currencySettings.allowMultiCurrency
                     && !this.companySvc.company.currencySettings.currencies?.length) {
                     this.changeBaselineCurrency(null);
+                }
+                if (this.companySvc.options?.multiCurrencyMessage && this.companySvc.company.currencySettings.allowMultiCurrency == false) {
+                    this.companySvc.company.currencySettings.allowMultiCurrency = true;
+                    this.uiAlertsService.danger(this.companySvc.options.multiCurrencyMessage);
+                    
+                }
+                if (!this.companySvc.company.currency && this.companySvc.company.currencySettings.allowMultiCurrency == true) {
+                    this.uiAlertsService.danger("Please select company currency before adding multicurrency");
                 }
             }
 

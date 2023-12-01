@@ -101,22 +101,22 @@
                     this.grantService.awardOptions.grantTypes.push('PIU');
             }
 
-            this.$scope.newGrantDetailsForm.stockIncentivePlan.$setValidity("requireSecurityCurrency", true);
-
+            this.setNoSecurityCurrencyValidity(true);
             if (this.grantService.grant.planId) {
                 const planPromise = this.grantGateway.getPlan(this.grantService.grant.planId);
                 planPromise.then((result) => {
                     const plan = result;
                     if (plan && this.grantService.isMultiCurrencyEnabled) {
-                        this.grantService.grant.grantPriceInput.currency = plan.planCurrency
-                            || this.$localStorage.userProfileLocal.companyCurrencySettings.currencies[0].isoSymbol;
                         this.grantService.grant.stockExchangeCurrency = plan.security?.stockExchangeCurrency;
-
                         if (!this.grantService.grant.stockExchangeCurrency) {
-                            this.$scope.newGrantDetailsForm.stockIncentivePlan.$setValidity("requireSecurityCurrency", false);
+                            this.setNoSecurityCurrencyValidity(false);
                         }
 
-                        this.updateGrantPrice();
+                        if (this.grantService.useMulticurrencyLayout) {
+                            this.grantService.grant.grantPriceInput.currency = plan.planCurrency
+                                || this.$localStorage.userProfileLocal.companyCurrencySettings.currencies[0].isoSymbol;
+                            this.updateGrantPrice();
+                        }
                     }
                     if (plan && plan.amortizeExpenseAsOf) {
                         this.grantService.grant.expenseStartType = plan.amortizeExpenseAsOf;
@@ -263,6 +263,11 @@
             planListControl.$setValidity(validationErrorKey, isValid);
             grantDateControl.$setValidity(validationErrorKey, isValid);
             grantPriceInputControl.$setValidity(validationErrorKey, isValid);
+        }
+
+        private setNoSecurityCurrencyValidity(isValid: boolean) {
+            const stockIncentivePlan = this.$scope.newGrantDetailsForm.stockIncentivePlan as ng.INgModelController;
+            stockIncentivePlan.$setValidity("requireSecurityCurrency", isValid);
         }
     }
 

@@ -1,4 +1,5 @@
 ﻿using System.Linq;
+using System.Runtime.Remoting.Contexts;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
 
@@ -26,6 +27,19 @@ namespace EM.BusinessLogic.Companies.Validation
                         return !symbolsInUse.Except(symbols).Any();
                     })
                     .WithMessage("Currency used in security, plan or grant cannot be removed.");
+            }).Otherwise(() =>
+            {
+                RuleFor(x => x.Currencies)
+                    .NotEmpty()
+                    .Custom((currencies, context) =>
+                    {
+                        var baselineCurrencySymbol = repo.GetBaselineCurrencySymbol(company.Id, company.Currency);
+                        var errorMsg = repo.CanDeselectMultiCurrency(company.Id, baselineCurrencySymbol);
+                        if (!string.IsNullOrWhiteSpace(errorMsg))
+                        {
+                            context.AddFailure(errorMsg);
+                        }
+                    });
             });
         }
     }

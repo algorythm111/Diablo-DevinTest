@@ -52,5 +52,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         bool IsCompanyCurrency(int companyId, string isoCurrencySymbol);
         bool IsMulticurrencyEnabled(int companyId);
+        string CanDeselectMultiCurrency(int companyId, string isoSymbol = "");
     }
 }
