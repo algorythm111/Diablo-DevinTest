@@ -310,10 +310,17 @@ namespace settings.utils {
 
             private GridEvent(gridApi: uiGrid.IGridApi) {
                 gridApi.edit.on.afterCellEdit(this.$scope, (rowEntity, colDef, newValue: number, oldValue: number) => {
-                    if (newValue != null && Math.sign(newValue) >= 0 && oldValue !== newValue) {
-                        this.update(rowEntity, oldValue, colDef);
+                    if (newValue == null) {
+                        this.uiAlertsService.warning("Rate must be numeric.");
+                        rowEntity[colDef.field] = oldValue;
                     }
-                    else {
+                    else if (Math.sign(newValue) < 0) {
+                        this.uiAlertsService.warning("Rate cannot be less than zero.");
+                        rowEntity[colDef.field] = oldValue;
+                    }
+                    else if (oldValue !== newValue) {
+                        this.update(rowEntity, oldValue, colDef);
+                    } else {
                         rowEntity[colDef.field] = oldValue;
                     }
                 });
