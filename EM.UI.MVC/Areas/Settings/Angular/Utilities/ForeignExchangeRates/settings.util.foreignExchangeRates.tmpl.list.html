@@ -58,7 +58,7 @@
                     <label class="form-label">
                         Special Rate
                     </label>
-                    <input type="text" class="form-control input-sm text-right" ng-model="ctrl.fxRateFormModel.specialRate" min="0" format-numbers />
+                    <input type="text" class="form-control input-sm text-right" element-modifier="inputValModifier" ng-model="ctrl.fxRateFormModel.specialRate" min="0" format-numbers />
                 </div>
                 <div class="form-group col-sm-1">
                     <button type="button" class="form-control btn btn-primary top-buffer25" ng-click="ctrl.addNewExchangeRate()" ng-disabled="fxRateForm.$invalid">Add New</button>
