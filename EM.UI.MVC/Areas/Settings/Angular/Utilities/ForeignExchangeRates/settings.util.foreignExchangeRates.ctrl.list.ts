@@ -261,7 +261,7 @@ namespace settings.utils {
                 } else {
                     if (this.errorMessage.length > 0) {
                         let message = this.errorMessage.join(' ');
-                        this.uiAlertsService.warning(message);
+                        this.uiAlertsService.danger(message);
                     }
                     else {
                         this.uiAlertsService.danger("There are missing fields required for save.");
@@ -352,11 +352,11 @@ namespace settings.utils {
             private GridEvent(gridApi: uiGrid.IGridApi) {
                 gridApi.edit.on.afterCellEdit(this.$scope, (rowEntity, colDef, newValue: number, oldValue: number) => {
                     if (newValue == null) {
-                        this.uiAlertsService.warning("Rate must be numeric.");
+                        this.uiAlertsService.danger("Rate must be numeric.");
                         rowEntity[colDef.field] = oldValue;
                     }
                     else if (Math.sign(newValue) < 0) {
-                        this.uiAlertsService.warning("Rate cannot be less than zero.");
+                        this.uiAlertsService.danger("Rate cannot be less than zero.");
                         rowEntity[colDef.field] = oldValue;
                     }
                     else if (oldValue !== newValue) {
@@ -366,7 +366,7 @@ namespace settings.utils {
                         } else {
                             rowEntity[colDef.field] = oldValue;
                             let message = this.errorMessage.join(' ');
-                            this.uiAlertsService.warning(message);
+                            this.uiAlertsService.danger(message);
                         }
                     } else {
                         rowEntity[colDef.field] = oldValue;
