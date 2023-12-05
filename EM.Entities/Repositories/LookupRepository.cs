@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Enums;
+﻿using EM.BusinessLogic.Companies;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Lookup;
@@ -21,14 +22,18 @@ namespace EM.Entities.Repositories
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<LookupRepository>();
 
         private readonly IDocumentManagementRepository documentManagementRepository;
+        private readonly ICompanyRepository _companyRepo;
 
         /// <summary>
         /// constructor
         /// </summary>
         /// <param name="dbContext"></param>
-        public LookupRepository(IOracleContext dbContext, IDocumentManagementRepository documentManagementRepository) : base(dbContext)
+        /// <param name="companyRepo"></param>
+        public LookupRepository(IOracleContext dbContext, IDocumentManagementRepository documentManagementRepository,
+            ICompanyRepository companyRepo) : base(dbContext)
         {
             this.documentManagementRepository = documentManagementRepository;
+            _companyRepo = companyRepo;
         }
 
         /// <summary>
@@ -351,42 +356,52 @@ namespace EM.Entities.Repositories
                 }).First();
 
             var category = lookup == null
-                ? new LookupCategoryDomain()
-                : new LookupCategoryDomain
-                {
-                    Id = lookup.Id,
-                    Category = lookup.Category,
-                    ParentLookupCategory = lookup.ParentCategory == null
-                        ? null
-                        : new LookupCategoryDomain
-                        {
-                            Id = (int)lookup.ParentCategory.LOOKUPCATEGORYID,
-                            Category = lookup.ParentCategory.LOOKUPCATEGORY
-                        },
-                    LookupValues =
-                        lookup.LookupValues == null || !lookup.LookupValues.Any()
-                            ? new List<LookupValueDomain>()
-                            : lookup.LookupValues.Select(
-                                b =>
-                                    new LookupValueDomain
-                                    {
-                                        Id = (int)b.LOOKUPID,
-                                        Value = b.VALUE,
-                                        Description = b.DESCRIPTION,
-                                        ParentLookupValue = b.BS__LOOKUP_VALUE2 == null
-                                            ? null
-                                            : new LookupValueDomain
-                                            {
-                                                Id = (int)b.BS__LOOKUP_VALUE2.LOOKUPID,
-                                                Value = b.BS__LOOKUP_VALUE2.VALUE,
-                                                Description = b.BS__LOOKUP_VALUE2.DESCRIPTION
-                                            }
-                                    }).ToList()
-                };
+                 ? new LookupCategoryDomain()
+                 : new LookupCategoryDomain
+                 {
+                     Id = lookup.Id,
+                     Category = lookup.Category,
+                     ParentLookupCategory = lookup.ParentCategory == null
+                         ? null
+                         : new LookupCategoryDomain
+                         {
+                             Id = (int)lookup.ParentCategory.LOOKUPCATEGORYID,
+                             Category = lookup.ParentCategory.LOOKUPCATEGORY
+                         },
+                     LookupValues =
+                         lookup.LookupValues == null || !lookup.LookupValues.Any()
+                             ? new List<LookupValueDomain>()
+                             : lookup.LookupValues.Select(
+                                 b =>
+                                     new LookupValueDomain
+                                     {
+                                         Id = (int)b.LOOKUPID,
+                                         Value = b.VALUE,
+                                         Description = b.DESCRIPTION,
+                                         Currency = GetCountryCurrency(companyId, b.VALUE),
+                                         ParentLookupValue = b.BS__LOOKUP_VALUE2 == null
+                                             ? null
+                                             : new LookupValueDomain
+                                             {
+                                                 Id = (int)b.BS__LOOKUP_VALUE2.LOOKUPID,
+                                                 Value = b.BS__LOOKUP_VALUE2.VALUE,
+                                                 Description = b.BS__LOOKUP_VALUE2.DESCRIPTION
+                                             }
+                                     }).ToList()
+                 };
 
             return category;
         }
 
+        private string GetCountryCurrency(int companyId, string key)
+        {
+            _companyRepo.GetCurrencySymbols(companyId).TryGetValue(key.ToUpperInvariant(), out var isoSymbol);
+            if (string.IsNullOrWhiteSpace(isoSymbol))
+                return string.Empty;
+
+            var currencyInfo = CurrencyInfo.FromIsoCurrencySymbol(isoSymbol);
+            return $"{currencyInfo.IsoSymbol} ({currencyInfo.Symbol}) {currencyInfo.EnglishName}";
+        }
         /// <summary>
         /// get a lookup category and look up value domain for a lookup value id
         /// </summary>
@@ -1493,7 +1508,7 @@ namespace EM.Entities.Repositories
                     }
                 }
             }
-            return validationResult;        
+            return validationResult;
         }
 
         [Transaction]

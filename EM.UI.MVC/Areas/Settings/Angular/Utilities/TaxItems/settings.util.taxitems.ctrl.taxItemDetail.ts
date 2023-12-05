@@ -1,4 +1,4 @@
-﻿(function() {
+﻿(function () {
     angular.module('settings.util').controller('settingsUtilTaxItemDetailController', ctrlFn);
     ctrlFn.$inject = ["$stateParams", "utilitiesMainSvc", "taxItemsSvc", "uiAlertsService", "$state", "$q", "$scope", "$confirm", "validationService", "$localStorage"];
 
@@ -9,6 +9,7 @@
         if ($localStorage["userProfileLocal"] != null) {
             vm.showBrokerJurisdiction = $localStorage.userProfileLocal.showBrokerJurisdiction;
         }
+        vm.showTaxItemCurrency = $localStorage?.userProfileLocal?.companyCurrencySettings?.allowMultiCurrency;
         vm.taxItemId = $stateParams.id;
         vm.utilitiesMainService = utilitiesMainSvc;
         vm.utilitiesMainService.isInitialized.intialized = false;
@@ -39,22 +40,23 @@
             }
         }
 
-        vm.updateDropdownsBasedOnSelection = function() {
+        vm.updateDropdownsBasedOnSelection = function () {
             var currentCountry = vm.taxItem.country;
             var currentState = vm.taxItem.stateOrProvince;
             var possibleStates = [];
             var possibleDistricts = [];
             if (currentCountry) {
-                vm.taxItemOptions.states.forEach(function(state) {
+                vm.taxItemOptions.states.forEach(function (state) {
                     if (state.parentLookupValue && state.parentLookupValue.description === currentCountry) {
                         possibleStates.push(state);
                     }
                 });
+                vm.countryCurrency = vm.countryOptions.find(f => f.description === currentCountry).currency;
             }
 
             if (currentState) {
                 possibleDistricts.push({ description: '', value: '--None--' });
-                vm.taxItemOptions.districts.forEach(function(district) {
+                vm.taxItemOptions.districts.forEach(function (district) {
                     if (district.parentLookupValue && district.parentLookupValue.description === currentState) {
                         possibleDistricts.push(district);
                     }
@@ -89,11 +91,11 @@
         vm.taxItemRateGridOptions.onRegisterApi = function (gridApi) {
             $scope.gridApi = gridApi;
             gridApi.selection.on.rowSelectionChanged($scope,
-                function() {
+                function () {
                     vm.selectedTaxItemRates = gridApi.selection.getSelectedRows();
                 });
             gridApi.selection.on.rowSelectionChangedBatch($scope,
-                function() {
+                function () {
                     vm.selectedTaxItemRates = gridApi.selection.getSelectedRows();
                 });
         }
@@ -143,7 +145,7 @@
         vm.addTaxItemRate = function () {
             var isValid = vm.validationContext.newTaxRateForm;
             if (isValid) {
-                if (vm.taxItem.taxItemRates.some(function(rate) {
+                if (vm.taxItem.taxItemRates.some(function (rate) {
                     var date1 = new Date(rate.effectiveDate);
                     var date2 = new Date(vm.newTaxItemRate.effectiveDate);
                     return date1.getTime() == date2.getTime();
@@ -170,13 +172,13 @@
             }
         }
 
-        vm.deleteSelected = function() {
+        vm.deleteSelected = function () {
             $confirm({ text: 'Deleting the selected rates cannot be reversed. Continue?' },
                 { size: 'sm' })
-                .then(function() {
+                .then(function () {
                     vm.selectedTaxItemRates.forEach(function (rate) {
                         var i = 0;
-                        vm.taxItem.taxItemRates.forEach(function(existingRate) {
+                        vm.taxItem.taxItemRates.forEach(function (existingRate) {
                             if (rate.rate == existingRate.rate &&
                                 rate.effectiveDate == existingRate.effectiveDate &&
                                 rate.withholdingSalaryLimit == existingRate.withholdingSalaryLimit) {
@@ -207,7 +209,7 @@
                 } else {
                     savePromise = taxItemsSvc.updateTaxItem(vm.taxItem);
                 }
-                savePromise.then(function(result) {
+                savePromise.then(function (result) {
                     if (result.successful) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createSavedAlert();
@@ -217,15 +219,15 @@
                         vm.loadData();
                     }
                 });
-                savePromise.catch(function(err) {
+                savePromise.catch(function (err) {
                     uiAlertsService.clearAlerts();
                     uiAlertsService.createErrorAlert(err);
                 });
 
-                savePromise.finally(function() {
+                savePromise.finally(function () {
                     vm.utilitiesMainService.isInitialized.intialized = true;
                     if (exitAfterSaving) {
-                        $state.go("TaxItems", {}, {reload: true});
+                        $state.go("TaxItems", {}, { reload: true });
                     }
                 });
             } else {
@@ -238,19 +240,19 @@
         }
 
 
-        vm.saveChanges = function() {
+        vm.saveChanges = function () {
             vm.persistTaxItem(false);
         }
 
-        vm.saveChangesAndExit = function() {
+        vm.saveChangesAndExit = function () {
             vm.persistTaxItem(true);
         }
 
-        vm.exitWithoutSaving = function() {
-            $state.go("TaxItems", {}, {reload: true});
+        vm.exitWithoutSaving = function () {
+            $state.go("TaxItems", {}, { reload: true });
         }
 
-        vm.deleteTaxItem = function() {
+        vm.deleteTaxItem = function () {
             var confirmMessage = "Deleting the Tax Item cannot be reversed.\n* Deleting this tax item will delete this tax from\n   all existing taxable event transactions.\nContinue?";
             $confirm({ text: confirmMessage },
                 {
@@ -268,7 +270,7 @@
                         message: "Deleting Tax Item."
                     }
                     uiAlertsService.addNewAlert(alert);
-                    deleteTaxItemPromise.then(function(result) {
+                    deleteTaxItemPromise.then(function (result) {
                         if (result.successful) {
                             uiAlertsService.clearAlerts();
                             var alert = {
@@ -276,11 +278,11 @@
                                 message: "Tax Item Deleted."
                             }
                             uiAlertsService.addNewAlert(alert);
-                            $state.go("TaxItems", {}, {reload: true});
+                            $state.go("TaxItems", {}, { reload: true });
                         }
                     });
 
-                    deleteTaxItemPromise.catch(function(resp) {
+                    deleteTaxItemPromise.catch(function (resp) {
                         uiAlertsService.clearAlerts();
                         uiAlertsService.createErroAlert(resp);
                     });
@@ -322,7 +324,7 @@
             vm.valSvc.setFormDirty($scope.taxItemDetailForm);
         });
 
-        $scope.$on("newRateFormValidation", function(event, data) {
+        $scope.$on("newRateFormValidation", function (event, data) {
             vm.valSvc.setFormDirty($scope.newTaxRateForm);
         });
         if (!isNewItem(vm.taxItemId)) {
