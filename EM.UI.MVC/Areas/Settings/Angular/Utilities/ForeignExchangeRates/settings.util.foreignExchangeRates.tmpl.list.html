@@ -28,37 +28,37 @@
                     <label class="form-label">
                         High Rate
                     </label>
-                    <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.fxRateFormModel.highRate" min="{{ctrl.fxRateFormModel.lowRate || 0}}" format-numbers />
+                    <input type="number" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.fxRateFormModel.highRate" min="0" />
                 </div>
                 <div class="form-group col-sm-1 no-padding-left">
                     <label class="form-label">
                         Low Rate
                     </label>
-                    <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.fxRateFormModel.lowRate" format-numbers />
+                    <input type="number" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.fxRateFormModel.lowRate" min="0" />
                 </div>
                 <div class="form-group col-sm-1 no-padding-left">
                     <label class="form-label">
                         Average Rate
                     </label>
-                    <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.fxRateFormModel.averageRate" format-numbers />
+                    <input type="number" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.fxRateFormModel.averageRate" min="0" />
                 </div>
                 <div class="form-group col-sm-1 no-padding-left">
                     <label class="form-label">
                         Opening Rate
                     </label>
-                    <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.fxRateFormModel.openingRate" format-numbers />
+                    <input type="number" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.fxRateFormModel.openingRate" min="0" />
                 </div>
                 <div class="form-group col-sm-1 no-padding-left">
                     <label class="form-label">
                         Closing Rate
                     </label>
-                    <input type="text" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.fxRateFormModel.closingRate" format-numbers />
+                    <input type="number" class="form-control input-sm text-right" required="required" element-modifier="inputValModifier" ng-model="ctrl.fxRateFormModel.closingRate" min="0" />
                 </div>
                 <div class="form-group col-sm-1 no-padding-left">
                     <label class="form-label">
                         Special Rate
                     </label>
-                    <input type="text" class="form-control input-sm text-right" ng-model="ctrl.fxRateFormModel.specialRate" format-numbers />
+                    <input type="number" class="form-control input-sm text-right" element-modifier="inputValModifier" ng-model="ctrl.fxRateFormModel.specialRate" min="0" />
                 </div>
                 <div class="form-group col-sm-1">
                     <button type="button" class="form-control btn btn-primary top-buffer25" ng-click="ctrl.addNewExchangeRate()" ng-disabled="fxRateForm.$invalid">Add New</button>
