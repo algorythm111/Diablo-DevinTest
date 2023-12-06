@@ -317,7 +317,7 @@ namespace settings.utils {
                 }
                 if (Math.sign(fxRate.averageRate) < 0) {
                     validRate = false;
-                    this.errorMessage.push('Invalid averate rate.')
+                    this.errorMessage.push('Invalid average rate.')
                 }
                 if (fxRate.specialRate && (fxRate.specialRate > fxRate.highRate || fxRate.specialRate < fxRate.lowRate)) {
                     validRate = false;
@@ -428,7 +428,7 @@ namespace settings.utils {
 
             private update(fxRate: IFxRateUpdateForm) {
                 this.$timeout(0).then(() => {
-                    this.$confirm({ text: "Any change in exchange rate will not apply historic converted amount, updated rates will be consider for future computation.  Continue?" }, { size: "sm" })
+                    this.$confirm({ text: "Any change in exchange rate will not apply historic converted amount, updated rates will be considered for future computation.  Continue?" }, { size: "sm" })
                         .then(() => {
                             this.updateExchangeRate(fxRate);
                         });
