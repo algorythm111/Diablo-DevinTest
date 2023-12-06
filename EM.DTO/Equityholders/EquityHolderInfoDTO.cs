@@ -24,5 +24,6 @@ namespace EM.DTO.Equityholders
         public DateTime HostCountryAsOf { get; set; }
         public bool Is10b51 { get; set; }
         public DateTime Is10b51AsOf { get; set; }
+        public string CompensationCurrency { get; set; }
     }
 }
