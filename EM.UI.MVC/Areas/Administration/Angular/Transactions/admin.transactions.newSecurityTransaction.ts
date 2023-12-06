@@ -26,7 +26,7 @@
             $state.go("Transactions.SecurityTransactions.NewTransaction.SelectSecurityOwner");
         }
 
-        vm.goToCompleteDetails = function() {
+        vm.goToCompleteDetails = function () {
             vm.selectingUsers = false;
             $state.go("Transactions.SecurityTransactions.NewTransaction.CompleteDetails");
         }
@@ -34,20 +34,20 @@
             vm.goToSelectUsers();
         }
 
-        vm.save = function() {
+        vm.save = function () {
             vm.persist(false);
         }
 
-        vm.saveAndExit = function() {
+        vm.saveAndExit = function () {
             vm.persist(true);
         }
 
-        vm.exit = function() {
+        vm.exit = function () {
             $state.go("Transactions.SecurityTransactions");
         }
 
-        vm.validateSelectedUsers = function() {
-            if(vm.selectedSecurityOwners.length > 0) {                
+        vm.validateSelectedUsers = function () {
+            if (vm.selectedSecurityOwners.length > 0) {
                 uiAlertsService.clearAlerts();
                 vm.goToCompleteDetails();
             }
@@ -57,8 +57,8 @@
             }
         }
 
-        vm.persist = function(shouldExit) {
-            
+        vm.persist = function (shouldExit) {
+
             var isValid = vm.validationContext.newSecurityTransactionForm;
             var alert;
             if (isValid && vm.selectedSecurityOwners.length > 0) {
@@ -79,19 +79,19 @@
                     promises.push(savePromise);
                 });
                 $q.all(promises)
-                    .then(function() {
-                            vm.transactionSvc.isInitialized.initialized = true;
-                            uiAlertsService.clearAlerts();
-                            var alert = {
-                                type: "success",
-                                message: "Transaction Saved."
-                            }
-                            uiAlertsService.addNewAlert(alert);
-                            if (shouldExit) {
-                                vm.exit();
-                            }
-                        },
-                        function(response) {
+                    .then(function () {
+                        vm.transactionSvc.isInitialized.initialized = true;
+                        uiAlertsService.clearAlerts();
+                        var alert = {
+                            type: "success",
+                            message: "Transaction Saved."
+                        }
+                        uiAlertsService.addNewAlert(alert);
+                        if (shouldExit) {
+                            vm.exit();
+                        }
+                    },
+                        function (response) {
                             vm.transactionSvc.isInitialized.initialized = true;
                             uiAlertsService.clearAlerts();
                             uiAlertsService.createErrorAlert(response);
@@ -166,15 +166,16 @@
             return promise;
         }
 
-        vm.updateCertificateNumberFromSecurity = function() {
+        vm.updateCertificateNumberFromSecurity = function () {
             var selectedSecurity = _.findWhere(vm.securities, { id: vm.newTransaction.security.id });
             vm.newTransaction.certificateNumber = selectedSecurity.nextCertificateNumber;
             vm.certificatePrefix = selectedSecurity.certificatePrefix;
+            vm.stockExCurrency = vm.securities.find(f => f.id === vm.newTransaction.security.id)?.stockExchangeCurrency;
         }
 
-        vm.loadSecurities = function() {
+        vm.loadSecurities = function () {
             var promise = vm.transactionSvc.getSecurities();
-            promise.then(function(result) {
+            promise.then(function (result) {
                 vm.securities = result.data;
             });
         }();

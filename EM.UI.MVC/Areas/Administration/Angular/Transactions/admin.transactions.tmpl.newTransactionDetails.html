@@ -42,22 +42,26 @@
                         <div class="col-sm-3">
                             <div class="form-group">
                                 <label class="form-label" for="sharePrice">SHARE PRICE</label>
-                                <input type="text" class="form-control input-sm" id="sharePrice" ng-model="ctrl.newTransaction.sharePrice"
-                                       required="required" element-modifier="inputValModifier" format-numbers/>
+                                <div ng-class="{'input-group': ctrl.stockExCurrency}">
+                                    <input type="text" class="form-control input-sm" id="sharePrice" ng-model="ctrl.newTransaction.sharePrice"
+                                           required="required" element-modifier="inputValModifier" format-numbers />
+                                    <span ng-if="ctrl.stockExCurrency"
+                                          class="input-group-addon">{{ctrl.stockExCurrency}}</span>
+                                </div>
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form-group">
                                 <label class="form-label" for="sharesIssued">SHARES ISSUED</label>
-                                <input type="text" class="form-control input-sm" id="sharesIssued" ng-model="ctrl.newTransaction.sharesIssued" 
-                                       required="required" element-modifier="inputValModifier" format-numbers/>
+                                <input type="text" class="form-control input-sm" id="sharesIssued" ng-model="ctrl.newTransaction.sharesIssued"
+                                       required="required" element-modifier="inputValModifier" format-numbers />
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form-group">
                                 <label class="form-label" for="issueType">ISSUE TYPE</label>
                                 <input type="text" class="form-control input-sm" id="issueType" ng-model="ctrl.newTransaction.issueType"
-                                       element-modifier="inputValModifier" disabled="disabled"/>
+                                       element-modifier="inputValModifier" disabled="disabled" />
                             </div>
                         </div>
                     </div>
