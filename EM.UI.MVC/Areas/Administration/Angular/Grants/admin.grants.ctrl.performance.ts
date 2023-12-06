@@ -387,6 +387,25 @@
         $scope.$on('manualValidation', function () {
             validationService.setFormDirty($scope.detailForm.performanceForm);
         });
+
+        $scope.$watch(function () {
+            return vm.grantService.awardOptions.basePlans;
+        },
+            function () {
+                if (vm.grantService.grant && vm.grantService.grant.awardType == 'PIU') {
+                    vm.grantService.awardOptions.plans = vm.grantService.awardOptions.basePlans.filter(plan => plan.enablePiu == 'Y');
+                    vm.grantService.enablePiu = 'Y';
+                }
+            });
+        $scope.$watch(function () {
+            return vm.grantService.grant.awardType;
+        },
+            function () {
+                if (vm.grantService.awardOptions.basePlans && vm.grantService.grant.awardType == 'PIU') {
+                    vm.grantService.awardOptions.plans = vm.grantService.awardOptions.basePlans.filter(plan => plan.enablePiu == 'Y');
+                    vm.grantService.enablePiu = 'Y';
+                }
+            });
     }
 
 })();
