@@ -21,21 +21,12 @@
             { field: "certificateNumber", displayName: "CERTIFICATE NUMBER", visible: true },
             { field: "issueType", displayName: "ISSUE TYPE", filter: { type: "select" }, visible: true },
             { field: "issueDate", displayName: "ISSUE DATE", cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: true },
-            { field: "sharePrice", cellTemplate: '<div class="ui-grid-cell-contents">{{grid.appScope.SharePriceWithCurrency(row)}}</div>', displayName: "ISSUE PRICE", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', visible: true },
+            { field: "sharePrice", displayName: "ISSUE PRICE", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:row.entity.security.stockExchangeCurrency', visible: true },
             { field: "sharesIssued", displayName: "SHARES ISSUED", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: vm.transactionSvc.formatShareNumber() },
             { field: "security.displaySecurityName", displayName: "SECURITY", visible: true },
             { field: "issueStatus", displayName: "STATUS", filter: { type: "select" }, visible: true },
             { field: "certificateLocation", displayName: "CERTIFICATE LOCATION", visible: true }
         ];
-
-        vm.gridScopeObjects = {
-            SharePriceWithCurrency: function (row) {
-                if (allowMultiCurrency && row.entity.security.stockExchangeCurrency) {
-                    return row.entity.sharePrice + ' ' + row.entity.security.stockExchangeCurrency;
-                }
-                return row.entity.sharePrice;
-            }
-        };
 
         var fixedIssueTypes = ['Stock Sale', 'Option Exercise', 'Warrant Exercise', 'Option Repurchase', 'SAR Exercise', 'Restricted Stock', 'Purchase', 'Dividend', 'Transferred Shares'];
         var fixedStatuses = ["Active", "Cancelled", "Repurchased", "Transferred", "Split"];
