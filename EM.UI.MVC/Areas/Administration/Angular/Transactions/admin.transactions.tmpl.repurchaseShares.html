@@ -68,19 +68,19 @@
                                 <div class="col-sm-2">
                                     <div class="form-group">
                                         <label class="form-label"></label>
-                                        <input type="text" disabled="disabled" class="form-control input-sm" ng-value="transaction.registeredOwner.displayName"/>
+                                        <input type="text" disabled="disabled" class="form-control input-sm" ng-value="transaction.registeredOwner.displayName" />
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form-group">
                                         <label class="form-label"></label>
-                                        <input type="text" disabled="disabled" class="form-control input-sm" ng-value="transaction.registeredOwner.equityHolderCode"/>
+                                        <input type="text" disabled="disabled" class="form-control input-sm" ng-value="transaction.registeredOwner.equityHolderCode" />
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form-group">
                                         <label class="form-label"></label>
-                                        <input type="text" disabled="disabled" class="form-control input-sm" ng-value="transaction.certificateNumber"/>
+                                        <input type="text" disabled="disabled" class="form-control input-sm" ng-value="transaction.certificateNumber" />
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
@@ -94,14 +94,18 @@
                                         <label class="form-label"></label>
                                         <input type="text" class="form-control input-sm" ng-model="transaction.sharesToRepurchase" required="required"
                                                format-numbers min="{{ctrl.transactionSvc.shareMin}}" max="{{transaction.sharesIssued}}"
-                                               element-modifier="inputValModifier"/>
+                                               element-modifier="inputValModifier" />
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form-group">
                                         <label class="form-label"></label>
-                                        <input type="text" class="form-control input-sm" ng-model="transaction.repurchasePrice" 
-                                               required="required" element-modifier="inputValModifier" format-numbers/>
+                                        <div ng-class="{'input-group': ctrl.stockExCurrency}">
+                                            <input type="text" class="form-control input-sm" ng-model="transaction.repurchasePrice"
+                                                   required="required" element-modifier="inputValModifier" format-numbers />
+                                            <span ng-if="ctrl.stockExCurrency"
+                                                  class="input-group-addon">{{ctrl.stockExCurrency}}</span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

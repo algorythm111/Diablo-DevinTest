@@ -2,10 +2,12 @@
     "use strict";
     angular.module("admin.transactions").controller("adminTransactionsSecurityTransactionsListController", ctrlFn);
 
-    ctrlFn.$inject = ["deleteService", "$state", "transactionSvc", "uiAlertsService", "$confirm", "$q", "$scope", "$uibModal"];
-    function ctrlFn(deleteService, $state, transactionSvc, uiAlertsService, $confirm, $q, $scope, $uibModal) {
+    ctrlFn.$inject = ["deleteService", "$state", "transactionSvc", "uiAlertsService", "$confirm", "$q", "$scope", "$uibModal", "$localStorage"];
+    function ctrlFn(deleteService, $state, transactionSvc, uiAlertsService, $confirm, $q, $scope, $uibModal, $localStorage: LocalStorageService) {
 
         var vm = this;
+        let userLocalProfile: UserProfileLocalStorage = $localStorage.userProfileLocal;
+        let allowMultiCurrency: boolean = userLocalProfile?.companyCurrencySettings?.allowMultiCurrency;
         vm.pageName = "Security Transactions";
         vm.transactionSvc = transactionSvc;
         vm.selectedTransactions = [];
@@ -28,7 +30,7 @@
 
         vm.gridScopeObjects = {
             SharePriceWithCurrency: function (row) {
-                if (row.entity.security.stockExchangeCurrency) {
+                if (allowMultiCurrency && row.entity.security.stockExchangeCurrency) {
                     return row.entity.sharePrice + ' ' + row.entity.security.stockExchangeCurrency;
                 }
                 return row.entity.sharePrice;

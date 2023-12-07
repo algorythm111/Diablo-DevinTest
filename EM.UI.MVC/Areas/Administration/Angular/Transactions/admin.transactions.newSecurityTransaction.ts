@@ -4,10 +4,12 @@
 
     angular.module('admin.transactions').controller('adminTransactionsSecurityTransactionsNewTransactionHeaderController', ctrlFn);
 
-    ctrlFn.$inject = ["transactionSvc", "$scope", "uiAlertsService", "$state", "validationService", "$q"];
-    function ctrlFn(transactionSvc, $scope, uiAlertsService, $state, validationService, $q) {
+    ctrlFn.$inject = ["transactionSvc", "$scope", "uiAlertsService", "$state", "validationService", "$q", "$localStorage"];
+    function ctrlFn(transactionSvc, $scope, uiAlertsService, $state, validationService, $q, $localStorage: LocalStorageService) {
 
         var vm = this;
+        let userLocalProfile: UserProfileLocalStorage = $localStorage.userProfileLocal;
+        let allowMultiCurrency: boolean = userLocalProfile?.companyCurrencySettings?.allowMultiCurrency;
         vm.newTransaction = { issueType: 'Stock Sale' };
         vm.certificatePrefix = "";
         vm.transactionSvc = transactionSvc;
@@ -170,7 +172,9 @@
             var selectedSecurity = _.findWhere(vm.securities, { id: vm.newTransaction.security.id });
             vm.newTransaction.certificateNumber = selectedSecurity.nextCertificateNumber;
             vm.certificatePrefix = selectedSecurity.certificatePrefix;
-            vm.stockExCurrency = vm.securities.find(f => f.id === vm.newTransaction.security.id)?.stockExchangeCurrency;
+            if (allowMultiCurrency) {
+                vm.stockExCurrency = vm.securities.find(f => f.id === vm.newTransaction.security.id)?.stockExchangeCurrency;
+            }
         }
 
         vm.loadSecurities = function () {
