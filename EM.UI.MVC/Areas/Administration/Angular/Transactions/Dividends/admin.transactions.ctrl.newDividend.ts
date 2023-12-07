@@ -1,9 +1,9 @@
 ﻿(function() {
     angular.module("admin.transactions").controller("adminTransactionsCreateDividend", ctrlFn);
 
-    ctrlFn.$inject = ["$state", "dividendsService", "$q", "uiAlertsService", "$scope", "validationService", "$uibModal", "divConstants"];
+    ctrlFn.$inject = ["$state", "dividendsService", "$q", "uiAlertsService", "$scope", "validationService", "$uibModal", "divConstants", "$localStorage"];
 
-    function ctrlFn($state, dividendsService, $q, uiAlertsService, $scope, validationService, $uibModal, divConstants) {
+    function ctrlFn($state, dividendsService, $q, uiAlertsService, $scope, validationService, $uibModal, divConstants, $localStorage) {
 
         uiAlertsService.clearAlerts();
 
@@ -12,6 +12,7 @@
         vm.constants = divConstants;
 
         vm.loading = true;
+        vm.securityCurrency = "";
 
         vm.validationContext = {
             newDividendForm: true
@@ -27,7 +28,26 @@
             }
         };
 
-        //
+        vm.getSecurityCurrency = function (securityId) {
+            dividendsService.getSecurityCurrency(securityId)
+                .then(result => {
+                    vm.securityCurrency = result.value;
+                });
+        }
+
+        vm.getPlanSecurityCurrency = function (planId) {
+            dividendsService.getPlanSecurityCurrency(planId)
+                .then(result => {
+                    vm.securityCurrency = result.value;
+                });
+        }
+
+        vm.isMulticurrencyEnabled = function () {
+            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
+                && $localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency
+                && $localStorage.userProfileLocal.companyCurrencySettings?.currencies?.length > 0;
+        }
+
         vm.previewDividend = function () {
             var isValid = vm.validationContext.newDividendForm;
             var alert;
@@ -123,7 +143,6 @@
 
             vm.visibility = {};
             vm.disable = {};
-
             if (vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend) {
                 vm.visibility.dividendRelated = true;
                 vm.visibility.declarationDate = true;

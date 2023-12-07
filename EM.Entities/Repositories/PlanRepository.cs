@@ -95,6 +95,16 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public string GetPlanSecurityCurrency(int planId, int companyId)
+        {
+            // Do we need to union this with proposed plans?
+
+            return context.BS__EMS_STOCK_OPTION_PLANS.AsExpandable()
+                .FirstOrDefault(x => x.BS__EMS_SECURITIES.COMPANYID == companyId 
+                    && x.STOCKOPTIONPLANID == planId)?.BS__EMS_SECURITIES?.STOCKEXCHANGECURRENCY;
+        }
+
+        [Transaction]
         public List<GrantNamingRule> GetPlanOptionGrantNamingRules(int planId, int companyId, bool isProposed)
         {
             if (isProposed)

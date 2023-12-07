@@ -28,5 +28,6 @@ namespace EM.BusinessLogic.Dividends
         public bool IsProcessed { get; set; }
         public decimal? DividendRate { get; set; }  //dividend only
         public DividendOrDividendEquivalent DividendOrDividendEquivalent { get; set; }
+        public string SecurityCurrency { get; set; }
     }
 }

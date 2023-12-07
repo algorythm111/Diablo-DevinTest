@@ -1807,7 +1807,8 @@ namespace EM.Entities.Repositories
                         SecurityTypeId = x.BS__EMS_SECURITIES.SECURITYTYPELOOKUPID,
                         payout = (Decimal?)x.EMS_DIVIDEND_TRANSACT.Sum(y => y.TOTALDIVIDENDVALUE),
                         unvestedShares = (Decimal?)x.EMS_DIVIDEND_TRANSACT.Sum(y => y.SHARESHELD),
-                        totalSharesPaid = (Decimal?)x.EMS_DIVIDEND_TRANSACT.Sum(y => y.TOTALSHARESISSUED)
+                        totalSharesPaid = (Decimal?)x.EMS_DIVIDEND_TRANSACT.Sum(y => y.TOTALSHARESISSUED),
+                        securityCurrency = x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
                     });
 
             var divs = entities.ToList();
@@ -1863,6 +1864,7 @@ namespace EM.Entities.Repositories
                 dividend.UnvestedShares = entity.unvestedShares;
                 dividend.TotalPayment = entity.payout;
                 dividend.IsProcessed = false;
+                dividend.SecurityCurrency = entity.securityCurrency;
                 dividends.Add(dividend);
             }
             return dividends;
@@ -2010,7 +2012,8 @@ namespace EM.Entities.Repositories
                         DividendOrDividendEquivalent = DividendOrDividendEquivalent.DividendEquivalent,
                         TotalPayment = x.EMS_DIV_EQUIVALENTS.Sum(y => y.DIVIDEND),
                         TotalUnvested = x.EMS_DIV_EQUIVALENTS.Sum(y => y.UNVESTEDUNITS),
-                        TotalSharesPaid = x.EMS_DIV_EQUIVALENTS.Sum(y => y.NRSHARES)
+                        TotalSharesPaid = x.EMS_DIV_EQUIVALENTS.Sum(y => y.NRSHARES),
+                        SecurityCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
                     });
 
             var divEquivs = entities.ToList();
@@ -2043,6 +2046,7 @@ namespace EM.Entities.Repositories
                         "SELECT pkg_ems_deu.F_EMS_ISDEUPayment_PROCESSED(:InDeuPaymentId) FROM DUAL", parameter)
                         .FirstOrDefault();
                 dividend.IsProcessed = isProcessed == "Y";
+                dividend.SecurityCurrency = entity.SecurityCurrency;
                 dividends.Add(dividend);
             }
             return dividends;

@@ -118,11 +118,11 @@
             { displayName: "SECURITY/GRANT TYPE", field: "awardOrSecurityType", visible: true, filter: { type: 'select' } },
             { displayName: "CASH OR STOCK", field: "paymentMethod", visible: true, filter: { type: 'select' } },
             { displayName: "PAYMENT RATE", field: "dividendRate", visible: true },
-            { displayName: "CASH PER SHARE", field: "paymentAmountPerUnit", visible: true, cellClass: 'grid-align-number-right', type: "number", cellFilter: 'number : 4' },
+            { displayName: "CASH PER SHARE", field: "paymentAmountPerUnit", visible: true, cellClass: 'grid-align-number-right', type: "number", cellFilter: 'number: 4 | suffix:(row.entity.securityCurrency)' },
             { displayName: "UNDERLYING SHARES HELD", field: "unvestedShares", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: formatNumber() },
-            { displayName: "CASH VALUE", field: "totalPayment", visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' },
-            { displayName: "RECORD DATE FMV", field: "fmvForRecordDate", visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' },
-            { displayName: "TOTAL SHARES PAID", field: "sharesPaid", visible: true, type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter:formatNumber() }
+            { displayName: "CASH VALUE", field: "totalPayment", visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency)' },
+            { displayName: "RECORD DATE FMV", field: "fmvForRecordDate", visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency)' },
+            { displayName: "TOTAL SHARES PAID", field: "sharesPaid", visible: true, type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber() },
         ];
         function formatNumber() {
             return 'formatNumberLocale:' + vm.precision;
