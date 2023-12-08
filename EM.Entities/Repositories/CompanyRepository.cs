@@ -460,7 +460,8 @@ namespace EM.Entities.Repositories
                         FxRatedEnabled = isFxRatesEnabled.Invoke(x),
                         x.ALLOWMULTICURRENCY,
                         x.EXCHANGERATEBASIS,
-                        x.EMS_COMPANY_CURRENCIES
+                        x.EMS_COMPANY_CURRENCIES,
+                        x.DISPLAYBROKERACCOUNT
                     }).ToList();
 
                 var companies = new List<Company>();
@@ -521,6 +522,7 @@ namespace EM.Entities.Repositories
                                     .Select(x => CurrencyInfo.FromIsoCurrencySymbol(x.ISOCURRENCYSYMBOL))
                                     .ToList(),
                         } : null,
+                        DisplayBrokerAccountNumberOnReports = entity.DISPLAYBROKERACCOUNT.Equals("Y")
                     };
 
                     companies.Add(c);
@@ -1133,6 +1135,7 @@ namespace EM.Entities.Repositories
                     entity.HIDEPARTICIPANTID = "N";
                     entity.BLOCKESPPFINANCIALREPORTS = "N";
                     entity.ALLOWMULTICURRENCY = "N";
+                    entity.DISPLAYBROKERACCOUNT = company.DisplayBrokerAccountNumberOnReports ? "Y" : "N";
                     context.BS__EMS_COMPANIES.Add(entity);
                 }
                 else
