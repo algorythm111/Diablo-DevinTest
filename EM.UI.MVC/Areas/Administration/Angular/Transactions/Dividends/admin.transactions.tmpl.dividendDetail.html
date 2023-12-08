@@ -30,7 +30,7 @@
                     <div class="col-sm-2">
                         <div class="form-group">
                             <label class="form-label" for="identifier">IDENTIFIER</label>
-                            <input type="text" readonly ng-value="ctrl.dividend.identifier" class="form-control input-sm" id="identifier"/>
+                            <input type="text" readonly ng-value="ctrl.dividend.identifier" class="form-control input-sm" id="identifier" />
                         </div>
                     </div>
                     <div class="col-sm-2" ng-if="ctrl.divOrDe === 'DE' || ctrl.appliesTo === 'Grant'">
@@ -42,15 +42,15 @@
                     <div class="col-sm-2">
                         <div class="form-group">
                             <label class="form-label" for="recordDate">RECORD DATE</label>
-                            <input type="text" readonly ng-value="ctrl.dividend.recordDate | date: 'MM/dd/yyyy'" class="form-control input-sm" id="recordDate"/>
+                            <input type="text" readonly ng-value="ctrl.dividend.recordDate | date: 'MM/dd/yyyy'" class="form-control input-sm" id="recordDate" />
                         </div>
                     </div>
                     <div class="col-sm-2">
                         <div class="form-group">
                             <label class="form-label" for="paymentDate">PAYMENT DATE</label>
-                            <input type="text" ng-if="ctrl.divOrDe === 'DE'" readonly ng-value="ctrl.dividend.paymentDate | date: 'MM/dd/yyyy'" class="form-control input-sm" id="paymentDate"/>
+                            <input type="text" ng-if="ctrl.divOrDe === 'DE'" readonly ng-value="ctrl.dividend.paymentDate | date: 'MM/dd/yyyy'" class="form-control input-sm" id="paymentDate" />
                             <input type="text" readonly ng-value="ctrl.dividend.paymentDate | date: 'MM/dd/yyyy'" class="form-control input-sm" id="paymentDate"
-                                   ng-if="ctrl.divOrDe !== 'DE'"/>
+                                   ng-if="ctrl.divOrDe !== 'DE'" />
                         </div>
                     </div>
                     <div class="col-sm-2" ng-if="ctrl.divOrDe !== 'DE'  && ctrl.appliesTo === 'Security'">
@@ -62,7 +62,7 @@
                     <div class="col-sm-2" ng-if="ctrl.divOrDe !== 'DE' && ctrl.appliesTo === 'Grant'">
                         <div class="form-group">
                             <label class="form-label" for="grantType">GRANT TYPE</label>
-                            <input type="text" readonly ng-value="ctrl.dividend.restrictedStockTypeCode" class="form-control input-sm" id="grantType"/>
+                            <input type="text" readonly ng-value="ctrl.dividend.restrictedStockTypeCode" class="form-control input-sm" id="grantType" />
                         </div>
                     </div>
                     <div class="col-sm-2" ng-if="ctrl.divOrDe === 'DE'">
@@ -74,20 +74,25 @@
                     <div class="col-sm-2">
                         <div class="form-group">
                             <label class="form-label" for="cashOrStock">CASH OR STOCK</label>
-                            <input type="text" readonly ng-value="ctrl.dividend.paymentMethod" class="form-control input-sm" id="cashOrStock"/>
+                            <input type="text" readonly ng-value="ctrl.dividend.paymentMethod" class="form-control input-sm" id="cashOrStock" />
                         </div>
                     </div>
                     <div ng-if="ctrl.divOrDe === 'DE'">
                         <div class="col-sm-2">
                             <div class="form-group">
                                 <label class="form-label" for="rate">RATE (%)</label>
-                                <input type="text" readonly ng-value="''" class="form-control input-sm" id="rate"/>
+                                <input type="text" readonly ng-value="''" class="form-control input-sm" id="rate" />
                             </div>
                         </div>
                         <div class="col-sm-2">
                             <div class="form-group">
                                 <label class="form-label" for="cashPerShare">CASH PER SHARE/UNIT</label>
-                                <input type="number" readonly ng-value="ctrl.dividend.paymentAmountPerUnit" class="form-control input-sm text-right" id="cashPerShare"/>
+                                <div ng-class="{ 'input-group' : ctrl.isMulticurrencyEnabled() && ctrl.dividend.securityCurrency}">
+                                    <input type="number" readonly ng-value="ctrl.dividend.paymentAmountPerUnit" class="form-control input-sm text-right" id="cashPerShare" />
+                                    <span ng-if="ctrl.isMulticurrencyEnabled() && ctrl.dividend.securityCurrency"
+                                          class="input-group-addon ng-binding ng-scope"
+                                          style="border-left: none;">{{ctrl.dividend.securityCurrency}}</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -101,14 +106,24 @@
                         <div class="col-sm-2">
                             <div class="form-group">
                                 <label class="form-label" for="cashPerShare">CASH PER SHARE/UNIT</label>
-                                <input type="number" readonly ng-value="ctrl.dividend.paymentAmountPerUnit" class="form-control input-sm text-right" id="cashPerShare"/>
+                                <div ng-class="{ 'input-group' : ctrl.isMulticurrencyEnabled() && ctrl.dividend.securityCurrency}">
+                                    <input type="number" readonly ng-value="ctrl.dividend.paymentAmountPerUnit" class="form-control input-sm text-right" id="cashPerShare" />
+                                    <span ng-if="ctrl.isMulticurrencyEnabled() && ctrl.dividend.securityCurrency"
+                                          class="input-group-addon ng-binding ng-scope"
+                                          style="border-left: none;">{{ctrl.dividend.securityCurrency}}</span>
+                                </div>
                             </div>
                         </div>
                     </div>
                     <div class="col-sm-2">
                         <div class="form-group">
                             <label class="form-label" for="calculationPrice">CALCULATION PRICE</label>
-                            <input type="text" readonly ng-value="ctrl.dividend.fmvForRecordDate | number" class="form-control input-sm text-right" id="calculationPrice"/>
+                            <div ng-class="{ 'input-group' : ctrl.isMulticurrencyEnabled() && ctrl.dividend.securityCurrency}">
+                                <input type="text" readonly ng-value="ctrl.dividend.fmvForRecordDate | number" class="form-control input-sm text-right" id="calculationPrice" />
+                                <span ng-if="ctrl.isMulticurrencyEnabled() && ctrl.dividend.securityCurrency"
+                                      class="input-group-addon ng-binding ng-scope"
+                                      style="border-left: none;">{{ctrl.dividend.securityCurrency}}</span>
+                            </div>
                         </div>
                     </div>
                 </div>

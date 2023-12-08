@@ -293,6 +293,7 @@ namespace EM.Entities.Repositories
                 declarationDate = x.DECLARATIONDATE,
                 securityId = x.SECURITYID,
                 securityTypeId = x.BS__EMS_SECURITIES.SECURITYTYPELOOKUPID,
+                securityCurrency = x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
 
             }).FirstOrDefault();
             if (div != null)
@@ -304,6 +305,7 @@ namespace EM.Entities.Repositories
                 dividend.PaymentDate = div.paymentDate?.Date;
                 dividend.PaymentMethod = awardTypeTranslator.TranslateDividendEquivalentType(div.dividendType);
                 dividend.DividendRate = div.dividendRate;
+                dividend.SecurityCurrency = div.securityCurrency;
                 // if dividendRate is null, it must be cash per share
                 if (dividend.DividendRate == null)
                 {
@@ -343,7 +345,8 @@ namespace EM.Entities.Repositories
                     dividendEquivalentId = x.DIVIDENDXACTID,
                     taxableComp = x.TAXABLECOMP,
                     sharesIssued = x.TOTALSHARESISSUED,
-                    awardId = x.AWARDID
+                    awardId = x.AWARDID,
+                    securityCurrency = x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
                 }).ToList();
                 foreach (var entity in entities)
                 {
@@ -384,6 +387,7 @@ namespace EM.Entities.Repositories
                     transaction.SharesPaid = entity.sharesIssued;
                     transaction.SequenceNumber = entity.seqNumber;
                     transaction.IsProcessed = false;
+                    transaction.SecurityCurrency = entity.securityCurrency;
                     dividend.Transactions.Add(transaction);
                 }
             }
@@ -402,6 +406,7 @@ namespace EM.Entities.Repositories
                 dividend.StockOptionPlanId = div.STOCKOPTIONPLANID.ToInt();
                 dividend.RecordDate = div.DIVDATE;
                 dividend.FmvForRecordDate = div.FMV;
+                dividend.SecurityCurrency = div.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY;
                 dividend.PaymentDate = div.PAYMENTDATE;
                 dividend.GrantType = awardTypeTranslator.TranslateAwardType(div.RESTRICTEDSTOCKTYPECODE);
                 dividend.Identifier = div.DIVEQUIVALENTIDENTIFIER;
@@ -427,7 +432,9 @@ namespace EM.Entities.Repositories
                     divEquiv = x.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV,
                     nrshares = x.NRSHARES,
                     perfAwardTypeId = x.EMS_RS_AWARD.PERFAWARDTYPEID,
-                    perfScheduleId = x.EMS_RS_AWARD.PERFSCHEDULEID
+                    perfScheduleId = x.EMS_RS_AWARD.PERFSCHEDULEID,
+                    securityCurrency = x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
+                    
                 });
                 foreach (var entity in entities)
                 {
@@ -490,7 +497,7 @@ namespace EM.Entities.Repositories
                                                           "SELECT PKG_EMS_DEU.F_EMS_DEU_CANCELLED(:divequivalentsid,sysdate) FROM DUAL",
                                                           parameters)
                                                       .FirstOrDefault();
-
+                    transaction.SecurityCurrency = entity.securityCurrency;
                     dividend.Transactions.Add(transaction);
                 }
             }
