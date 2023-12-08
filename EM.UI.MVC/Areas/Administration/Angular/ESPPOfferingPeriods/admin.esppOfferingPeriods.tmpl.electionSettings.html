@@ -452,7 +452,7 @@
                             <p>CUSTOMIZABLE INSTRUCTIONS FOR WITHDRAWAL</p>
                             <textarea rows="6" class="form-control" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.withdrawalPortalInstructions"
                                         ng-disabled="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.participantWdContribSuspendOption == 'withdrawBeforeXDays'  || ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.participantWdContribSuspendOption == 'withdrawMandatoryPurchase'"
-                                       ng-maxlength="1000"></textarea>
+                                       maxlength="1000"></textarea>
                             <p class="input-sm pull-right" ng-style="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.withdrawalPortalInstructions.length > 1000 && {'color': 'red'}">{{ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.withdrawalPortalInstructions.length}}/1000 Characters.</p>
 
                         </div>
