@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests.FilterTests
@@ -77,9 +78,12 @@ namespace EM.Tests.RepositoryTests.FilterTests
         public void FilterSharePriceWithCurrencyTest()
         {
             const int companyId = 106371; // ABCC
-            var filters = new Dictionary<string, List<string>> { { "sharePrice", new List<string> { "USD" } } };
+            const string currency = "USD";
+            var filters = new Dictionary<string, List<string>> { { "sharePrice", new List<string> { currency } } };
             var items = TransactionRepository.GetSecurityTransactions(companyId, 100, 1, filters);
+
             Assert.NotEmpty(items);
+            Assert.Equal(currency, items.First().Security.StockExchangeCurrency);
         }
 
         [Fact]
