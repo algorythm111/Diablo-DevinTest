@@ -52,6 +52,7 @@ namespace EM.DTO.Companies
         public bool IsProxyCompany { get; set; }
         public bool IsBamlOrFidelity { get; set; }
         public bool IsActive { get; set; }
+        public bool DisplayBrokerAccountNumberOnReports { get; set; }
 
     }
 }
