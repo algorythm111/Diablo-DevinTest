@@ -55,7 +55,7 @@
                 // set plan name for preview
                 var stockIncentivePlan;
                 vm.dividend.allPlanHolder = vm.plans; // holds all the plans to the preview screen, so no need to query the plans again
-
+                vm.dividend.securityCurrency = vm.securityCurrency;
                 if (vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend) {
                     if (vm.dividend.appliesTo === "Grant") {
                         stockIncentivePlan = _.find(vm.plans,

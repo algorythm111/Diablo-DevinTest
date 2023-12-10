@@ -434,7 +434,7 @@ namespace EM.Entities.Repositories
                     perfAwardTypeId = x.EMS_RS_AWARD.PERFAWARDTYPEID,
                     perfScheduleId = x.EMS_RS_AWARD.PERFSCHEDULEID,
                     securityCurrency = x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
-                    
+
                 });
                 foreach (var entity in entities)
                 {
@@ -1957,8 +1957,21 @@ namespace EM.Entities.Repositories
 
             if (filters.ContainsKey("paymentAmountPerUnit") && filters["paymentAmountPerUnit"].Count > 0)
             {
-                var searchItem = filters["paymentAmountPerUnit"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x => x.CASHPERSHARE.HasValue && x.CASHPERSHARE == searchItem);
+                var searchItem = filters["paymentAmountPerUnit"].FirstOrDefault();
+                // Filter by amount
+                string number = searchItem.WithoutLetters();
+                if (!string.IsNullOrEmpty(number))
+                {
+                    var searchNumber = number.ToDecimal();
+                    predicate = predicate.And(x => x.CASHPERSHARE.HasValue && x.CASHPERSHARE == searchNumber);
+                }
+
+                // Filter by currency code
+                string letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
+                if (!string.IsNullOrEmpty(letters))
+                {
+                    predicate = predicate.And(x => x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.StartsWith(letters));
+                }
             }
 
             if (filters.ContainsKey("unvestedShares") && filters["unvestedShares"].Count > 0)
@@ -1969,15 +1982,42 @@ namespace EM.Entities.Repositories
 
             if (filters.ContainsKey("totalPayment") && filters["totalPayment"].Count > 0)
             {
-                var searchItem = filters["totalPayment"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x =>
-                    (OracleFunctions.F_EMS_ROUND(x.EMS_DIVIDEND_TRANSACT.Sum(a => a.TOTALDIVIDENDVALUE), "", 2)) == searchItem);
+                var searchItem = filters["totalPayment"].FirstOrDefault();
+                // Filter by amount
+                string number = searchItem.WithoutLetters();
+                if (!string.IsNullOrEmpty(number))
+                {
+                    var searchNumber = number.ToDecimal();
+                    predicate = predicate.And(x =>
+                    (OracleFunctions.F_EMS_ROUND(x.EMS_DIVIDEND_TRANSACT.Sum(a => a.TOTALDIVIDENDVALUE), "", 2)) == searchNumber);
+                }
+
+                // Filter by currency code
+                string letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
+                if (!string.IsNullOrEmpty(letters))
+                {
+                    predicate = predicate.And(x => x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.StartsWith(letters));
+                }
             }
 
             if (filters.ContainsKey("fmvForRecordDate") && filters["fmvForRecordDate"].Count > 0)
             {
-                var searchItem = filters["fmvForRecordDate"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x => x.MARKETPRICE == searchItem);
+                var searchItem = filters["fmvForRecordDate"].FirstOrDefault();
+
+                // Filter by fmv
+                string number = searchItem.WithoutLetters();
+                if (!string.IsNullOrEmpty(number))
+                {
+                    var searchNumber = number.ToDecimal();
+                    predicate = predicate.And(x => x.MARKETPRICE == searchNumber);
+                }
+
+                // Filter by currency code
+                string letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
+                if (!string.IsNullOrEmpty(letters))
+                {
+                    predicate = predicate.And(x => x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.StartsWith(letters));
+                }
             }
 
             if (filters.ContainsKey("sharesPaid") && filters["sharesPaid"].Count > 0)
@@ -2133,8 +2173,21 @@ namespace EM.Entities.Repositories
 
             if (filters.ContainsKey("paymentAmountPerUnit") && filters["paymentAmountPerUnit"].Count > 0)
             {
-                var searchItem = filters["paymentAmountPerUnit"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x => x.SHAREPAYMENTRATE.HasValue && x.SHAREPAYMENTRATE == searchItem);
+                var searchItem = filters["paymentAmountPerUnit"].FirstOrDefault();
+                // Filter by amount
+                string number = searchItem.WithoutLetters();
+                if (!string.IsNullOrEmpty(number))
+                {
+                    var searchNumber = number.ToDecimal();
+                    predicate = predicate.And(x => x.SHAREPAYMENTRATE.HasValue && x.SHAREPAYMENTRATE == searchNumber);
+                }
+
+                // Filter by currency code
+                string letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
+                if (!string.IsNullOrEmpty(letters))
+                {
+                    predicate = predicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.StartsWith(letters));
+                }
             }
 
             if (filters.ContainsKey("unvestedShares") && filters["unvestedShares"].Count > 0)
@@ -2145,15 +2198,43 @@ namespace EM.Entities.Repositories
 
             if (filters.ContainsKey("totalPayment") && filters["totalPayment"].Count > 0)
             {
-                var searchItem = filters["totalPayment"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x =>
-                    (OracleFunctions.F_EMS_ROUND(x.EMS_DIV_EQUIVALENTS.Sum(a => a.DIVIDEND), "", 2)) == searchItem);
+                var searchItem = filters["totalPayment"].FirstOrDefault();
+
+                // Filter by amount
+                string number = searchItem.WithoutLetters();
+                if (!string.IsNullOrEmpty(number))
+                {
+                    var searchNumber = number.ToDecimal();
+                    predicate = predicate.And(x =>
+                    (OracleFunctions.F_EMS_ROUND(x.EMS_DIV_EQUIVALENTS.Sum(a => a.DIVIDEND), "", 2)) == searchNumber);
+                }
+
+                // Filter by currency code
+                string letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
+                if (!string.IsNullOrEmpty(letters))
+                {
+                    predicate = predicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.StartsWith(letters));
+                }
             }
 
             if (filters.ContainsKey("fmvForRecordDate") && filters["fmvForRecordDate"].Count > 0)
             {
-                var searchItem = filters["fmvForRecordDate"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x => x.FMV == searchItem);
+                var searchItem = filters["fmvForRecordDate"].FirstOrDefault();
+                
+                // Filter by fmv
+                string number = searchItem.WithoutLetters();
+                if (!string.IsNullOrEmpty(number))
+                {
+                    var searchNumber = number.ToDecimal();
+                    predicate = predicate.And(x => x.FMV == searchNumber);
+                }
+
+                // Filter by currency code
+                string letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
+                if (!string.IsNullOrEmpty(letters))
+                {
+                    predicate = predicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.StartsWith(letters));
+                }
             }
 
             if (filters.ContainsKey("sharesPaid") && filters["sharesPaid"].Count > 0)
