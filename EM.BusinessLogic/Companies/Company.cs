@@ -90,6 +90,8 @@ namespace EM.BusinessLogic.Companies
 
         public bool EnableLongShares { get; set; }
 
+        public bool DisplayBrokerAccountNumberOnReports { get; set; }
+
         #endregion
 
         [Transaction]

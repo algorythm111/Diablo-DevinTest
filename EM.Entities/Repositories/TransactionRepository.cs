@@ -260,7 +260,7 @@ namespace EM.Entities.Repositories
                             Currency = null,
                             Value = 0m
                         },
-                        StockExchangeCurrency = e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
+                        StockExchangeCurrency = null,
                     });
             return entities;
         }

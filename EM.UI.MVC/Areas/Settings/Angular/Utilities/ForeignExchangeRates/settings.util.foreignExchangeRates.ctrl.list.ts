@@ -26,6 +26,8 @@ namespace settings.utils {
             private currencies: CurrencyInfo[];
             private exchangeRateBasis: string;
 
+            private errorMessage: string[] = [];
+
             // server side filtering models
             nextPage: number = 1;
             pageSize: number = 500;
@@ -94,7 +96,7 @@ namespace settings.utils {
                     displayName: "High Rate",
                     type: "number",
                     enableColumnMenu: false,
-                    cellFilter: "currency :'' : '5'",
+                    cellFilter: "currency :'' : '6'",
                     cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => this.defaultRateClass(col, ExchangeRateBasis[this.exchangeRateBasis]),
                     headerTooltip: (col) => this.defaultRateTooltip(col, ExchangeRateBasis[this.exchangeRateBasis]),
                     cellEditableCondition: ($scope) => this.validateEdit($scope, this.canWrite),
@@ -105,7 +107,7 @@ namespace settings.utils {
                     displayName: "Low Rate",
                     type: "number",
                     enableColumnMenu: false,
-                    cellFilter: "currency : '' : '5'",
+                    cellFilter: "currency : '' : '6'",
                     cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => this.defaultRateClass(col, ExchangeRateBasis[this.exchangeRateBasis]),
                     headerTooltip: (col) => this.defaultRateTooltip(col, ExchangeRateBasis[this.exchangeRateBasis]),
                     cellEditableCondition: ($scope) => this.validateEdit($scope, this.canWrite),
@@ -116,7 +118,7 @@ namespace settings.utils {
                     displayName: "Average Rate",
                     type: "number",
                     enableColumnMenu: false,
-                    cellFilter: "currency :'' : '5'",
+                    cellFilter: "currency :'' : '6'",
                     cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => this.defaultRateClass(col, ExchangeRateBasis[this.exchangeRateBasis]),
                     headerTooltip: (col) => this.defaultRateTooltip(col, ExchangeRateBasis[this.exchangeRateBasis]),
                     cellEditableCondition: ($scope) => this.validateEdit($scope, this.canWrite),
@@ -127,7 +129,7 @@ namespace settings.utils {
                     displayName: "Opening Rate",
                     type: "number",
                     enableColumnMenu: false,
-                    cellFilter: "currency :'' : '5'",
+                    cellFilter: "currency :'' : '6'",
                     cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => this.defaultRateClass(col, ExchangeRateBasis[this.exchangeRateBasis]),
                     headerTooltip: (col) => this.defaultRateTooltip(col, ExchangeRateBasis[this.exchangeRateBasis]),
                     cellEditableCondition: ($scope) => this.validateEdit($scope, this.canWrite),
@@ -138,7 +140,7 @@ namespace settings.utils {
                     displayName: "Closing Rate",
                     type: "number",
                     enableColumnMenu: false,
-                    cellFilter: "currency :'' : '5'",
+                    cellFilter: "currency :'' : '6'",
                     cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => this.defaultRateClass(col, ExchangeRateBasis[this.exchangeRateBasis]),
                     headerTooltip: (col) => this.defaultRateTooltip(col, ExchangeRateBasis[this.exchangeRateBasis]),
                     cellEditableCondition: ($scope) => this.validateEdit($scope, this.canWrite),
@@ -149,7 +151,7 @@ namespace settings.utils {
                     displayName: "Special Rate",
                     type: "number",
                     enableColumnMenu: false,
-                    cellFilter: "currency :'' : '5'",
+                    cellFilter: "currency :'' : '6'",
                     cellClass: (grid, row, col, rowRenderIndex, colRenderIndex) => this.defaultRateClass(col, ExchangeRateBasis[this.exchangeRateBasis]),
                     headerTooltip: (col) => this.defaultRateTooltip(col, ExchangeRateBasis[this.exchangeRateBasis]),
                     cellEditableCondition: ($scope) => this.validateEdit($scope, this.canWrite),
@@ -237,7 +239,7 @@ namespace settings.utils {
 
             addNewExchangeRate() {
                 let isValid = this.$scope.fxRateForm.$valid;
-                if (isValid) {
+                if (isValid && this.validateRates(this.fxRateFormModel)) {
                     this.mainUtilityService.isInitialized.intialized = false;
                     let createPromise = this.fxRateService.createExchangeRate(this.fxRateFormModel);
                     createPromise.then((result) => {
@@ -257,8 +259,13 @@ namespace settings.utils {
                         this.$scope.$broadcast("setFormPristine", true);
                     });
                 } else {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.danger("There are missing fields required for save.");
+                    if (this.errorMessage.length > 0) {
+                        let message = this.errorMessage.join(' ');
+                        this.uiAlertsService.danger(message);
+                    }
+                    else {
+                        this.uiAlertsService.danger("There are missing fields required for save.");
+                    }
                     this.$scope.$broadcast("fxRateModelValidation", true);
                 }
             }
@@ -283,6 +290,40 @@ namespace settings.utils {
                         this.getExchangeRate();
                     });
                 });
+            }
+
+            private validateRates(fxRate: IFxRateBase): boolean {
+                let validRate: boolean = true;
+                this.errorMessage = [];
+                if (Math.sign(fxRate.highRate) < 0 || fxRate.highRate < fxRate.lowRate ||
+                    fxRate.highRate < fxRate.openingRate || fxRate.highRate < fxRate.closingRate ||
+                    fxRate.highRate < fxRate.averageRate) {
+                    validRate = false;
+                    this.errorMessage.push('Invalid high rate.')
+                }
+                if (Math.sign(fxRate.lowRate) < 0 || fxRate.lowRate > fxRate.highRate ||
+                    fxRate.lowRate > fxRate.openingRate || fxRate.lowRate > fxRate.closingRate ||
+                    fxRate.lowRate > fxRate.averageRate) {
+                    validRate = false;
+                    this.errorMessage.push('Invalid low rate.')
+                }
+                if (Math.sign(fxRate.openingRate) < 0) {
+                    validRate = false;
+                    this.errorMessage.push('Invalid opening rate.')
+                }
+                if (Math.sign(fxRate.closingRate) < 0) {
+                    validRate = false;
+                    this.errorMessage.push('Invalid closing rate.')
+                }
+                if (Math.sign(fxRate.averageRate) < 0) {
+                    validRate = false;
+                    this.errorMessage.push('Invalid average rate.')
+                }
+                if (fxRate.specialRate && (fxRate.specialRate > fxRate.highRate || fxRate.specialRate < fxRate.lowRate)) {
+                    validRate = false;
+                    this.errorMessage.push('Invalid special rate.')
+                }
+                return validRate;
             }
 
             private setCurrencyDropdown() {
@@ -311,15 +352,22 @@ namespace settings.utils {
             private GridEvent(gridApi: uiGrid.IGridApi) {
                 gridApi.edit.on.afterCellEdit(this.$scope, (rowEntity, colDef, newValue: number, oldValue: number) => {
                     if (newValue == null) {
-                        this.uiAlertsService.warning("Rate must be numeric.");
+                        this.uiAlertsService.danger("Rate must be numeric.");
                         rowEntity[colDef.field] = oldValue;
                     }
                     else if (Math.sign(newValue) < 0) {
-                        this.uiAlertsService.warning("Rate cannot be less than zero.");
+                        this.uiAlertsService.danger("Rate cannot be less than zero.");
                         rowEntity[colDef.field] = oldValue;
                     }
                     else if (oldValue !== newValue) {
-                        this.update(rowEntity, oldValue, colDef);
+                        let fxRate = this.getRowToUpdate(rowEntity);
+                        if (this.validateRates(fxRate)) {
+                            this.update(fxRate);
+                        } else {
+                            rowEntity[colDef.field] = oldValue;
+                            let message = this.errorMessage.join(' ');
+                            this.uiAlertsService.danger(message);
+                        }
                     } else {
                         rowEntity[colDef.field] = oldValue;
                     }
@@ -362,26 +410,29 @@ namespace settings.utils {
                 });
             }
 
-            private update(rowEntity: IFxRateForm, oldValue: number, colDef: uiGrid.IColumnDef) {
+            private getRowToUpdate(rowEntity): IFxRateUpdateForm {
+                let fxRate: IFxRateUpdateForm = {
+                    id: rowEntity.id === -999 ? 0 : rowEntity.id,
+                    asOfDate: rowEntity.asOfDate,
+                    fromCurrency: rowEntity.currencyCode,
+                    toCurrency: rowEntity.targetCurrencyCode,
+                    highRate: rowEntity.highRate,
+                    lowRate: rowEntity.lowRate,
+                    averageRate: rowEntity.averageRate,
+                    openingRate: rowEntity.openRate,
+                    closingRate: rowEntity.closeRate,
+                    specialRate: rowEntity.specialRate,
+                };
+                return fxRate;
+            }
+
+            private update(fxRate: IFxRateUpdateForm) {
                 this.$timeout(0).then(() => {
-                    this.$confirm({ text: "Any change in exchange rate will not apply historic converted amount, updated rates will be consider for future computation.  Continue?" }, { size: "sm" })
+                    this.$confirm({ text: "Any change in exchange rate will not apply historic converted amount, updated rates will be considered for future computation.  Continue?" }, { size: "sm" })
                         .then(() => {
-                            let price: IFxRateUpdateForm = {
-                                id: rowEntity.id === -999 ? 0 : rowEntity.id,
-                                asOfDate: rowEntity.asOfDate,
-                                fromCurrency: rowEntity.currencyCode,
-                                toCurrency: rowEntity.targetCurrencyCode,
-                                highRate: rowEntity.highRate,
-                                lowRate: rowEntity.lowRate,
-                                averageRate: rowEntity.averageRate,
-                                openingRate: rowEntity.openRate,
-                                closingRate: rowEntity.closeRate,
-                                specialRate: rowEntity.specialRate,
-                            }
-                            this.updateExchangeRate(price);
+                            this.updateExchangeRate(fxRate);
                         });
                 });
-
             }
 
             private updateExchangeRate(fxRate: IFxRateUpdateForm) {
@@ -550,7 +601,7 @@ namespace settings.utils {
             averageRate: number,
             openingRate: number,
             closingRate: number,
-            specialRate: number
+            specialRate?: number
         }
 
         interface IFxRate {
