@@ -3,8 +3,8 @@
     .controller("adminParticipantProfileController", ctrlFn);
 
   //Injection notation needed for proper minification
-  ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService", "$q", "$sessionStorage"];
-  function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q, $sessionStorage) {
+  ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService", "$q", "$sessionStorage", "$confirm"];
+  function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q, $sessionStorage, $confirm) {
     var vm = this;
     vm.valSvc = validationService;
     vm.participantGateway = participantGatewaySvc;
@@ -16,6 +16,7 @@
     vm.latestEqhCodeBuffer = "";
     vm.eqhCodeBuffer = "";
     vm.taxIdBuffer = "";
+    vm.countryCurrency = "";
     vm.particiantInfoDisabled = false; // this is to disable all the regular fields for the participant info
     uiAlertsService.clearAlerts();
 
@@ -58,6 +59,32 @@
         taxIdToReturn = "*".repeat(taxId.length - 4) + taxId.substr(Math.max(0, taxId.length - 4), 4);
       }
       return taxIdToReturn;
+    };
+
+    vm.isMulticurrencyEnabled = function () {
+        return $localStorage.userProfileLocal.foreignExchangeRateEnabled
+            && $localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency
+            && $localStorage.userProfileLocal.companyCurrencySettings?.currencies?.length > 0;
+    }
+
+    vm.updateCountryCurrency = function (newCountryName, oldCountryName) {
+      if (vm.isMulticurrencyEnabled()) {
+        if (newCountryName && oldCountryName) {
+            $confirm({ text: 'Compensation Source country will requires update in Annual Salary.' }, { size: 'sm' })
+                .then(() => {
+                    vm.participantService.getCountryCurrency(newCountryName).then(function (result) {
+                        console.log(result);
+                        // vm.countryCurrency = result.value;
+                    });
+                })
+                .cathc(() => {
+                    vm.participantService.equityHolder.equityHolderInfo.compensationSource = oldCountryName;
+                });
+        }
+      }
+      else {
+        vm.countryCurrency = "";
+      }
     };
 
     vm.viewGrants = function () {

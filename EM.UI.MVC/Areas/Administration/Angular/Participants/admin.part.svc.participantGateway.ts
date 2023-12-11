@@ -16,6 +16,11 @@
             return deferredValue.promise;
         };
 
+        me.getCountryCurrency = function (countryName) {
+            var countryCurrencyResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:countryname/countrycurrency', { countryname: countryName });
+            return countryCurrencyResource.query().$promise;
+        };
+
         me.bulkUpdate = function (dto) {
             var bulkUpdatePromise = gatewaySvc.createResource('/EM/api/equityholders');
             return bulkUpdatePromise.set(dto).$promise;

@@ -95,6 +95,11 @@
             return getOptionsPromise;
         }
 
+        me.getCountryCurrency = function (countryName) {
+            var countryCurrencyPromise = me.participantGateway.getCountryCurrency(countryName);
+            return countryCurrencyPromise;
+        }
+
         me.updateParticipant = function (participant) {
             var updatePromise = me.participantGateway.updateParticipant(participant);
             return updatePromise;
