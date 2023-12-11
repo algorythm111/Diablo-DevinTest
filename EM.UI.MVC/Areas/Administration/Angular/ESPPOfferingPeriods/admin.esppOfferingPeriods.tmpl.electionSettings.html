@@ -106,7 +106,7 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="payrollInstructions">CUSTOMIZABLE INSTRUCTIONS FOR PORTAL</label>
                                     <textarea rows="5" class="form-control input-sm" name="payrollInstructions" id="payrollInstructions" element-modifier="inputValModifier"
-                                              ng-trim="false" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.payrollDeductionsPortalInstuctions"></textarea>
+                                              ng-trim="false" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.payrollDeductionsPortalInstuctions" maxlength="1000"></textarea>
                                     <p class="input-sm pull-right" ng-style="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.payrollDeductionsPortalInstuctions.length > 1000 && {'color': 'red'}">{{ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.payrollDeductionsPortalInstuctions.length}}/1000 Characters.</p>
                                 </div>
                             </div>
@@ -317,7 +317,7 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="midcycleInstructions">CUSTOMIZABLE INSTRUCTIONS FOR PORTAL</label>
                                     <textarea rows="5" class="form-control input-sm" name="midcycleInstructions" id="midcycleInstructions" element-modifier="inputValModifier"
-                                              ng-trim="false" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.lockoutPortalInstructions"></textarea>
+                                              ng-trim="false" ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.lockoutPortalInstructions" maxlength="1000"></textarea>
                                     <p class="input-sm pull-right" ng-style="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.lockoutPortalInstructions.length > 1000 && {'color': 'red'}">{{ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.lockoutPortalInstructions.length}}/1000 Characters.</p>
                                 </div>
                             </div>
