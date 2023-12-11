@@ -378,7 +378,6 @@ namespace EM.Entities.Repositories
                                          Id = (int)b.LOOKUPID,
                                          Value = b.VALUE,
                                          Description = b.DESCRIPTION,
-                                         Currency = GetCountryCurrency(companyId, b.VALUE),
                                          ParentLookupValue = b.BS__LOOKUP_VALUE2 == null
                                              ? null
                                              : new LookupValueDomain
@@ -393,15 +392,6 @@ namespace EM.Entities.Repositories
             return category;
         }
 
-        private string GetCountryCurrency(int companyId, string key)
-        {
-            _companyRepo.GetCurrencySymbols(companyId).TryGetValue(key.ToUpperInvariant(), out var isoSymbol);
-            if (string.IsNullOrWhiteSpace(isoSymbol))
-                return string.Empty;
-
-            var currencyInfo = CurrencyInfo.FromIsoCurrencySymbol(isoSymbol);
-            return $"{currencyInfo.IsoSymbol} ({currencyInfo.Symbol}) {currencyInfo.EnglishName}";
-        }
         /// <summary>
         /// get a lookup category and look up value domain for a lookup value id
         /// </summary>
