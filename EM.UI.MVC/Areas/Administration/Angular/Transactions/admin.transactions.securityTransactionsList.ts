@@ -2,10 +2,12 @@
     "use strict";
     angular.module("admin.transactions").controller("adminTransactionsSecurityTransactionsListController", ctrlFn);
 
-    ctrlFn.$inject = ["deleteService", "$state", "transactionSvc", "uiAlertsService", "$confirm", "$q", "$scope", "$uibModal"];
-    function ctrlFn(deleteService, $state, transactionSvc, uiAlertsService, $confirm, $q, $scope, $uibModal) {
+    ctrlFn.$inject = ["deleteService", "$state", "transactionSvc", "uiAlertsService", "$confirm", "$q", "$scope", "$uibModal", "$localStorage"];
+    function ctrlFn(deleteService, $state, transactionSvc, uiAlertsService, $confirm, $q, $scope, $uibModal, $localStorage: LocalStorageService) {
 
         var vm = this;
+        let userLocalProfile: UserProfileLocalStorage = $localStorage.userProfileLocal;
+        let allowMultiCurrency: boolean = userLocalProfile?.companyCurrencySettings?.allowMultiCurrency;
         vm.pageName = "Security Transactions";
         vm.transactionSvc = transactionSvc;
         vm.selectedTransactions = [];
@@ -19,7 +21,8 @@
             { field: "certificateNumber", displayName: "CERTIFICATE NUMBER", visible: true },
             { field: "issueType", displayName: "ISSUE TYPE", filter: { type: "select" }, visible: true },
             { field: "issueDate", displayName: "ISSUE DATE", cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: true },
-            { field: "sharePrice", displayName: "ISSUE PRICE", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', visible: true },
+            { field: "sharePrice", displayName: "ISSUE PRICE", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:row.entity.security.stockExchangeCurrency', visible: true },
+            { field: 'security.stockExchangeCurrency', displayName: 'ISSUE PRICE CURRENCY', visible: false }, // for export
             { field: "sharesIssued", displayName: "SHARES ISSUED", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', visible: true, cellFilter: vm.transactionSvc.formatShareNumber() },
             { field: "security.displaySecurityName", displayName: "SECURITY", visible: true },
             { field: "issueStatus", displayName: "STATUS", filter: { type: "select" }, visible: true },
