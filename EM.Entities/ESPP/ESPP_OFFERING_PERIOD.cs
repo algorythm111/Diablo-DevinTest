@@ -106,12 +106,14 @@ namespace EM.Entities.ESPP
 
         public decimal? AMOUNT_CONTRIB_MAX { get; set; }
 
-        [StringLength(4000)]
+        [StringLength(1000, MinimumLength = 0)]
+        [MaxLength]
         public string PAYROLL_DEDUCT_ELEC_TEXT { get; set; }
 
         public decimal? LOCKOUT_PRIOR_TO_PP_DAYS { get; set; }
 
-        [StringLength(4000)]
+        [StringLength(1000, MinimumLength = 0)]
+        [MaxLength]
         public string LOCKOUT_PERIOD_TEXT { get; set; }
 
         [StringLength(1)]
