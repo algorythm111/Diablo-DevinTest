@@ -192,10 +192,7 @@
 
                 if (this.planService.isMulticurrencyEnabled && (('planCurrency' in this.planService.planDetail)
                     && !this.planService.planDetail.planCurrency) || !('planCurrency' in this.planService.planDetail)) {
-                    this.uiAlertsService.addNewAlert({
-                        type: 'danger',
-                        message: this.errorPlanCurrecnyRequired
-                    });
+                    this.uiAlertsService.addDanger(this.errorPlanCurrecnyRequired);
                 }
                 else {
                     this.uiAlertsService.addDanger(this.errorInvalidFields);
