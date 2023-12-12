@@ -198,10 +198,7 @@
                     });
                 }
                 else {
-                    this.uiAlertsService.addNewAlert({
-                        type: 'danger',
-                        message: this.errorInvalidFields
-                    });
+                    this.uiAlertsService.addDanger(this.errorInvalidFields);
                 }
                 this.$scope.$broadcast('manualValidation', true);
             }
