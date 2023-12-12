@@ -233,7 +233,7 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
-        [Route("{countryname}/countrycurrency")]
+        [Route("countrycurrency")]
         [ResponseType(typeof(PrimitiveDTO))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetCountryCurrency(string countryName)

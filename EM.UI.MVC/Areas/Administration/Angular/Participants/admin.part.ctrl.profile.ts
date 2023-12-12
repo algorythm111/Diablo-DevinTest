@@ -73,11 +73,10 @@
             $confirm({ text: 'Compensation Source country will requires update in Annual Salary.' }, { size: 'sm' })
                 .then(() => {
                     vm.participantService.getCountryCurrency(newCountryName).then(function (result) {
-                        console.log(result);
-                        // vm.countryCurrency = result.value;
+                        vm.countryCurrency = result.value;
                     });
                 })
-                .cathc(() => {
+                .catch(() => {
                     vm.participantService.equityHolder.equityHolderInfo.compensationSource = oldCountryName;
                 });
         }

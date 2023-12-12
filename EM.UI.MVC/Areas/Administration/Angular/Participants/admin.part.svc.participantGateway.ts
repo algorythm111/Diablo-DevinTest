@@ -17,7 +17,7 @@
         };
 
         me.getCountryCurrency = function (countryName) {
-            var countryCurrencyResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:countryname/countrycurrency', { countryname: countryName });
+            var countryCurrencyResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/countrycurrency', { countryName: countryName });
             return countryCurrencyResource.query().$promise;
         };
 
