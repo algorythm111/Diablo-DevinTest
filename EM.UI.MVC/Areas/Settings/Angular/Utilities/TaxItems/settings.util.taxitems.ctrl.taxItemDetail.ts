@@ -9,7 +9,7 @@
         if ($localStorage["userProfileLocal"] != null) {
             vm.showBrokerJurisdiction = $localStorage.userProfileLocal.showBrokerJurisdiction;
         }
-        vm.showTaxItemCurrency = $localStorage?.userProfileLocal?.companyCurrencySettings?.allowMultiCurrency;
+        let allowMutliCurrency: boolean = $localStorage?.userProfileLocal?.companyCurrencySettings?.allowMultiCurrency;
         vm.taxItemId = $stateParams.id;
         vm.utilitiesMainService = utilitiesMainSvc;
         vm.utilitiesMainService.isInitialized.intialized = false;
@@ -18,6 +18,7 @@
         vm.newTaxItemRate = {};
         vm.taxItemOptions = {};
         vm.countryOptions = [];
+        vm.countryCurrencyOptions = [];
         vm.stateOptions = [];
         vm.districtOptions = [];
         uiAlertsService.clearAlerts();
@@ -51,7 +52,10 @@
                         possibleStates.push(state);
                     }
                 });
-                vm.countryCurrency = vm.countryOptions.find(f => f.description === currentCountry).currency;
+                if (allowMutliCurrency) {
+                    let countryCode = vm.countryOptions.find(f => f.description === currentCountry).value;
+                    vm.countryCurrency = vm.countryCurrencyOptions.find(f => f.value === countryCode).description;
+                }
             }
 
             if (currentState) {
@@ -104,18 +108,21 @@
             var statesPromise = taxItemsSvc.getLookUpCategoryValues(1);
             var countriesPromise = taxItemsSvc.getLookUpCategoryValues(6);
             var districtsPromise = taxItemsSvc.getLookUpCategoryValues(22);
-            $q.all([statesPromise, countriesPromise, districtsPromise]).then(function (results) {
-                vm.taxItemOptions.states = _.sortBy(results[0].data.lookupValues, 'description');
-                vm.taxItemOptions.countries = _.sortBy(results[1].data.lookupValues, 'description');
-                vm.taxItemOptions.districts = _.sortBy(results[2].data.lookupValues, 'value');
-                vm.districtOptions = angular.copy(vm.taxItemOptions.districts);
-                vm.stateOptions = angular.copy(vm.taxItemOptions.states);
-                vm.countryOptions = angular.copy(vm.taxItemOptions.countries);
-                vm.utilitiesMainService.isInitialized.intialized = true;
-                vm.updateDropdownsBasedOnSelection();
-            }, function () {
-                vm.utilitiesMainService.isInitialized.intialized = true;
-            });
+            var countryCurrencyPromise = taxItemsSvc.getLookUpCategoryValues(21);//Getting the country currency data.
+            $q.all([statesPromise, countriesPromise, districtsPromise, countryCurrencyPromise])
+                .then(function (results) {
+                    vm.taxItemOptions.states = _.sortBy(results[0].data.lookupValues, 'description');
+                    vm.taxItemOptions.countries = _.sortBy(results[1].data.lookupValues, 'description');
+                    vm.taxItemOptions.districts = _.sortBy(results[2].data.lookupValues, 'value');
+                    vm.districtOptions = angular.copy(vm.taxItemOptions.districts);
+                    vm.stateOptions = angular.copy(vm.taxItemOptions.states);
+                    vm.countryOptions = angular.copy(vm.taxItemOptions.countries);
+                    vm.countryCurrencyOptions = _.sortBy(results[3].data.lookupValues, 'description');
+                    vm.utilitiesMainService.isInitialized.intialized = true;
+                    vm.updateDropdownsBasedOnSelection();
+                }, function () {
+                    vm.utilitiesMainService.isInitialized.intialized = true;
+                });
         }
 
         vm.loadData = function () {
