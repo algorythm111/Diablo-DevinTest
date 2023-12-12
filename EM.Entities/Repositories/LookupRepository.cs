@@ -1,5 +1,4 @@
-﻿using EM.BusinessLogic.Companies;
-using EM.BusinessLogic.Enums;
+﻿using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Lookup;
@@ -22,18 +21,14 @@ namespace EM.Entities.Repositories
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<LookupRepository>();
 
         private readonly IDocumentManagementRepository documentManagementRepository;
-        private readonly ICompanyRepository _companyRepo;
 
         /// <summary>
         /// constructor
         /// </summary>
         /// <param name="dbContext"></param>
-        /// <param name="companyRepo"></param>
-        public LookupRepository(IOracleContext dbContext, IDocumentManagementRepository documentManagementRepository,
-            ICompanyRepository companyRepo) : base(dbContext)
+        public LookupRepository(IOracleContext dbContext, IDocumentManagementRepository documentManagementRepository) : base(dbContext)
         {
             this.documentManagementRepository = documentManagementRepository;
-            _companyRepo = companyRepo;
         }
 
         /// <summary>
