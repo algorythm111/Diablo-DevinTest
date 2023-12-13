@@ -52,9 +52,14 @@
                         possibleStates.push(state);
                     }
                 });
+                vm.countryCurrency = '';
                 if (allowMutliCurrency) {
                     let countryCode = vm.countryOptions.find(f => f.description === currentCountry).value;
-                    vm.countryCurrency = vm.countryCurrencyOptions.find(f => f.value === countryCode).description;
+                    let countryCurrency = vm.countryCurrencyOptions.find(f => f.value === countryCode).description;
+                    if (countryCurrency) {
+                        let splittedValues = countryCurrency.split('|');
+                        vm.countryCurrency = `${splittedValues[1]} (${splittedValues[0]}) - ${splittedValues[2]}`;
+                    }
                 }
             }
 
