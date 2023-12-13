@@ -136,6 +136,5 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeleteTaxDistributions(int equityHolderId, int companyId, ICollection<decimal> distributionsIds);
         ISaveResult UpdateLongSharesData(ParticipantLongSharesData participantLongSharesData, int equityHolderId, int companyId, int userId);
         int PersistEquityHolderBeneficiary(EquityHolderBeneficiary beneficiary, int equityholderid, int userId, int companyId);
-        string GetCountryCurrency(string countryName, int companyId);
     }
 }

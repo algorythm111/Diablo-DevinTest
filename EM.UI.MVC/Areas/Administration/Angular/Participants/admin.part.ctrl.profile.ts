@@ -16,7 +16,6 @@
     vm.latestEqhCodeBuffer = "";
     vm.eqhCodeBuffer = "";
     vm.taxIdBuffer = "";
-    vm.countryCurrency = "";
     vm.particiantInfoDisabled = false; // this is to disable all the regular fields for the participant info
     uiAlertsService.clearAlerts();
 
@@ -67,14 +66,12 @@
             && $localStorage.userProfileLocal.companyCurrencySettings?.currencies?.length > 0;
     }
 
-    vm.updateCountryCurrency = function (newCountryName, oldCountryName) {
+    vm.changeCompensationCurrency = function (newCountryName, oldCountryName) {
       if (vm.isMulticurrencyEnabled()) {
         if (newCountryName && oldCountryName) {
             $confirm({ text: 'Compensation Source country will requires update in Annual Salary.' }, { size: 'sm' })
                 .then(() => {
-                    vm.participantService.getCountryCurrency(newCountryName).then(function (result) {
-                        vm.countryCurrency = result.value;
-                    });
+                    vm.participantService.setCompensationCurrency(newCountryName, vm.participantService.currencies);
                 })
                 .catch(() => {
                     vm.participantService.equityHolder.equityHolderInfo.compensationSource = oldCountryName;
@@ -82,7 +79,7 @@
         }
       }
       else {
-        vm.countryCurrency = "";
+          vm.participantService.compensationCurrency = "";
       }
     };
 

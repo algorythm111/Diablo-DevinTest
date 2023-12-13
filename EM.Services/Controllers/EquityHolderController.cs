@@ -226,27 +226,6 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Gets country currency
-        /// </summary>
-        /// <param name="countryName">Country name</param>
-        /// <returns>equityholder</returns>
-        /// <response code="200">OK</response>
-        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [HttpGet]
-        [Route("countrycurrency")]
-        [ResponseType(typeof(PrimitiveDTO))]
-        [Transaction(Web = true)]
-        public HttpResponseMessage GetCountryCurrency(string countryName)
-        {
-            if (countryName == null)
-                return Request.CreateResponse(HttpStatusCode.BadRequest, "Country name is required");
-            var currency = _equityHolderRepository.GetCountryCurrency(countryName, SessionVars.CompanyID);
-            var dto = new PrimitiveDTO() { Value = currency };
-            var response = Request.CreateResponse(dto);
-            return response;
-        }
-
-        /// <summary>
         /// Gets the equity holder ID from the equity holder code
         /// </summary>
         /// <param name="equityholderCode">Equity holder code</param>

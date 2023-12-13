@@ -134,7 +134,6 @@
         }
 
         vm.updateParticipant = function () {
-            debugger
             vm.participantService.isInitialized.initialized = false;
 
             var combinedParticipant = {} as any;

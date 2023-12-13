@@ -315,18 +315,6 @@ namespace EM.Entities.Repositories
 
         }
 
-        public string GetCountryCurrency(string countryName, int companyId)
-        {
-            string currency = "";
-            string value = ReverseGeneralLookup(countryName, LookupCategory.Country, false, companyId).Select(x => x.VALUE).FirstOrDefault();
-            string description = ReverseGeneralLookup(value, LookupCategory.CountryCurrency, true, companyId).Select(x => x.DESCRIPTION).FirstOrDefault();
-
-            var currencyData = description.Split('|');
-            currency = currencyData.Length > 1 ? currencyData[1] : null;
-
-            return currency;
-        }
-
         [Transaction]
         public EquityHolder FindByUserId(int userId, int companyId, DateTime asOfDate)
         {
@@ -595,6 +583,7 @@ namespace EM.Entities.Repositories
             options.Relationships = GetRelationships();  // add after calls
             options.AccountAssociation = GetAccountAssociationCode();
             options.AccountType = GetAccountTypeCode();
+            options.CountryCurrency = GetCountryCurrency(companyId);
             return options;
         }
 
@@ -6664,6 +6653,39 @@ namespace EM.Entities.Repositories
                                              select code.USERCODE10).Distinct().ToArray()));
 
             return result;
+        }
+
+        private Dictionary<string,string> GetCountryCurrency(int companyId)
+        {
+            var data = (from co in context.BS__LOOKUP_VALUES
+                        join curr in context.BS__LOOKUP_VALUES
+                            on new { cid = co.COMPANYID, val = co.VALUE } equals new { cid = curr.COMPANYID, val = curr.VALUE }
+                        where co.COMPANYID == companyId
+                              && curr.LOOKUPCATEGORYID == 21 // 21 = CountryCurrency
+                              && co.LOOKUPCATEGORYID == 6 // 6 = Country
+                              && curr.DESCRIPTION != null
+                              //&& co.VALUE != "USA"
+                        orderby co.DESCRIPTION
+                        select new
+                        {
+                            Value = co.VALUE,
+                            Description = co.DESCRIPTION,
+                            CurrencyDescription = curr.DESCRIPTION
+                        }).AsEnumerable().Distinct();
+
+            var currencies = data.Select(x=>
+            {
+                var parts = x.CurrencyDescription.Split('|');
+                return new
+                {
+                    Key = x.Description.ToLower(),
+                    Value = parts.Length > 1 ? parts[1] : null,
+                };
+            });
+
+            var dict = currencies.ToSafeDictionary(x => x.Key, x => x.Value, x => x.Key != null && !String.IsNullOrEmpty(x.Value));
+
+            return dict;
         }
 
         [Trace]

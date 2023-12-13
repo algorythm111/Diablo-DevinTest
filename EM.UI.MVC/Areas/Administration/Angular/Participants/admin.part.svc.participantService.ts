@@ -23,6 +23,8 @@
         me.equityHolder = {};
         initializeEmptyEquityHolder();
         me.options = {};
+        me.currencies = [];
+        me.compensationCurrency = "";
         me.taxItemOptions = [];
         clearOptions();
 
@@ -93,11 +95,6 @@
         me.getOptions = function () {
             var getOptionsPromise = me.participantGateway.getOptions();
             return getOptionsPromise;
-        }
-
-        me.getCountryCurrency = function (countryName) {
-            var countryCurrencyPromise = me.participantGateway.getCountryCurrency(countryName);
-            return countryCurrencyPromise;
         }
 
         me.updateParticipant = function (participant) {
@@ -194,6 +191,10 @@
         me.getIsFeatureEnabled = function (featureCode) {
             var getPromise = me.participantGateway.getIsFeatureEnabled(featureCode);
             return getPromise;
+        }
+
+        me.setCompensationCurrency = function (countryName, currencies) {
+            me.compensationCurrency = currencies[countryName.toLowerCase()];
         }
 
         // data initialization
@@ -395,7 +396,7 @@
                         me.equityHolder.equityHolderCompanyInfo.isDirectorAsOf = asOf;
                     });
                 });
-
+                me.setCompensationCurrency(me.equityHolder.equityHolderInfo.compensationSource, me.currencies);
 
             });
             return getEquityHolderPromise;
@@ -478,6 +479,7 @@
                 me.options.securityHolderCategories = gatewaySvc.propToArray(result.securityHolderCategories);
                 me.options.relationships = gatewaySvc.propToArray(result.relationships);
                 me.options.statuses = gatewaySvc.propToArray(result.statuses);
+                me.currencies = result.countryCurrency;
                 me.options.accountType = gatewaySvc.propToArray(result.accountType).map(function (a) {
                     if (typeof a.id === "string") {
                         a.id = a.id.toUpperCase();
@@ -508,7 +510,7 @@
                 me.options.taxEntities.unshift({ id: 0, value: "" });
                 me.options.experienceGroups.unshift({ id: 0, value: "" });
                 me.options.securityHolderCategories.unshift({ id: 0, value: "" });
-
+                me.setCompensationCurrency(me.equityHolder.equityHolderInfo.compensationSource, me.currencies);
             });
             return optionsPromise;
         }
