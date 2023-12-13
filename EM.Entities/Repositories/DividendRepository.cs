@@ -1354,11 +1354,12 @@ namespace EM.Entities.Repositories
             var dividendTranslator = new DividendEnumTranslator();
             var planTranslator = new PlanEnumTranslator();
             var cmd = new StringBuilder();
-            cmd.Append(" select NAME, rsawardid, STOCKOPTIONPLANNAME, STOCKOPTIONPLANID, RSTYPECODE, RESTRICTEDSTOCKTYPECODE, EQUITYHOLDERID, ");
+            cmd.Append(" select NAME, rsawardid, STOCKOPTIONPLANNAME, SECURITYCURRENCY, STOCKOPTIONPLANID, RSTYPECODE, RESTRICTEDSTOCKTYPECODE, EQUITYHOLDERID, ");
             cmd.Append(" AWARDNUMBER, awarddate, PAYMENTDATE, CALCPRICE, to_char(CALCPRICE, '9,990.000000') as CALCPRICEFORMATTED, SHARESHELD, UNVESTEDUNITS, vestedunits, TOTALPAYMENT, SHARESPAID from  ");
             cmd.Append(" ( select F_EMS_EQUITYHOLDER_NAME(r.equityholderid,'F') AS NAME,  ");
             cmd.Append(" r.rsawardid, ");
             cmd.Append(" pl.STOCKOPTIONPLANNAME, ");
+            cmd.Append(" se.STOCKEXCHANGECURRENCY as SECURITYCURRENCY, ");
             cmd.Append(" r.STOCKOPTIONPLANID, ");
             cmd.Append(" decode(r.restrictedstocktypecode, 'U', 'RSU', 'A', 'RSA', 'P', 'RSP', r.restrictedstocktypecode) RSTYPECODE, ");
             cmd.Append(" r.RESTRICTEDSTOCKTYPECODE, ");
@@ -1373,8 +1374,9 @@ namespace EM.Entities.Repositories
             cmd.Append(" '9,999,999,990.00') as TOTALPAYMENT, ");
             cmd.Append(" decode(:DIVEQUIV, 'C', '', 'S', PKG_EMS_DIVIDEND.F_GET_DIV_SHARES(u.UNVESTEDUNITS + u.vestedunits, ");
             cmd.Append("     :DIVEQUIV, :CALCMETHOD, :CASHPERSHARE, :RATE, decode(:CALCPRICETYPE, '2', :CALCPRICE, '1', nvl(r.purchaseprice,0)), :ROUNDING)) as SHARESPAID ");
-            cmd.Append(" from ems_rs_award r, BS__EMS_STOCK_OPTION_PLAN pl, EMS_TEMP_RS_DIVEQ_UNVESTED u ");
+            cmd.Append(" from ems_rs_award r, BS__EMS_STOCK_OPTION_PLAN pl, EMS_TEMP_RS_DIVEQ_UNVESTED u, BS__EMS_SECURITIES se ");
             cmd.Append(" WHERE r.STOCKOPTIONPLANID = pl.STOCKOPTIONPLANID ");
+            cmd.Append(" and pl.securityid = se.securityid ");
             cmd.Append(" and u.rsawardid = r.rsawardid ");
             cmd.Append(" and r.companyid = :COMPANYID");
             if (dividend.RestrictedStockTypeCode != AwardType.ALL && dividend.RestrictedStockTypeCode != null)
@@ -1579,11 +1581,12 @@ namespace EM.Entities.Repositories
         private string GetDividendEquivalentInfoCommandText(DEU dividend)
         {
             var cmd = new StringBuilder();
-            cmd.Append(" select NAME, rsawardid, STOCKOPTIONPLANNAME, STOCKOPTIONPLANID, RSTYPECODE, RESTRICTEDSTOCKTYPECODE, EQUITYHOLDERID,");
+            cmd.Append(" select NAME, rsawardid, STOCKOPTIONPLANNAME, SECURITYCURRENCY, STOCKOPTIONPLANID, RSTYPECODE, RESTRICTEDSTOCKTYPECODE, EQUITYHOLDERID,");
             cmd.Append(" AWARDNUMBER, awarddate, PAYMENTDATE, CALCPRICE, to_char(CALCPRICE, '9,990.000000') as CALCPRICEFORMATTED, SHARESHELD, UNVESTEDUNITS, vestedunits, TOTALPAYMENT, SHARESPAID from  ");
             cmd.Append(" ( select F_EMS_EQUITYHOLDER_NAME(r.equityholderid,'F') AS NAME,  ");
             cmd.Append(" r.rsawardid, ");
             cmd.Append(" pl.STOCKOPTIONPLANNAME, ");
+            cmd.Append(" se.STOCKEXCHANGECURRENCY as SECURITYCURRENCY, ");
             cmd.Append(" r.STOCKOPTIONPLANID, ");
             cmd.Append(" decode(r.restrictedstocktypecode, 'U', 'RSU', r.restrictedstocktypecode) RSTYPECODE, ");
             cmd.Append(" r.RESTRICTEDSTOCKTYPECODE, ");
@@ -1595,7 +1598,7 @@ namespace EM.Entities.Repositories
             cmd.Append(" u.UNVESTEDUNITS as SHARESHELD, ");
             cmd.Append(" to_char(u.UNVESTEDUNITS * :PAYMENTRATE, '9,999,999,990.00') as TOTALPAYMENT, ");
             cmd.Append(" decode(:DIVEQUIV, 'A', null, 'C', '', 'S', F_EMS_ROUND_VALUE(r.STOCKOPTIONPLANID, 7, (u.UNVESTEDUNITS * :PAYMENTRATE / :FMV) * (power(10, c.DEUPrecision)) ) / power(10, c.DEUPrecision) ) as SHARESPAID ");
-            cmd.Append(" from ems_rs_award r, BS__EMS_STOCK_OPTION_PLAN pl, EMS_TEMP_RS_DIVEQ_UNVESTED u, BS__EMS_COMPANY c ");
+            cmd.Append(" from ems_rs_award r, BS__EMS_STOCK_OPTION_PLAN pl, BS__EMS_SECURITIES se, EMS_TEMP_RS_DIVEQ_UNVESTED u, BS__EMS_COMPANY c ");
             cmd.Append(" where r.rsawardid not in ");
             cmd.Append("    (select E.rsawardid from EMS_DIV_EQUIVALENTS E, EMS_DIV_EQUIV_PAYMENT P ");
             cmd.Append("    where P.DIVDATE = :RECORDDATE ");
@@ -1603,6 +1606,7 @@ namespace EM.Entities.Repositories
             cmd.Append("    and E.DIVEQUIVPAYMENTID = P.DIVEQUIVPAYMENTID ");
             cmd.Append("    and P.RESTRICTEDSTOCKTYPECODE = r.RESTRICTEDSTOCKTYPECODE) ");
             cmd.Append(" and r.STOCKOPTIONPLANID = pl.STOCKOPTIONPLANID ");
+            cmd.Append(" and pl.securityid = se.securityid ");
             cmd.Append(" and u.rsawardid = r.rsawardid ");
             cmd.Append(" and r.companyid = c.companyid ");
             cmd.Append(" and r.companyid = :COMPANYID ");
@@ -1654,6 +1658,7 @@ namespace EM.Entities.Repositories
             {
                 cmd.BindByName = true;
                 cmd.Parameters.Add(":SECURITYNAME", OracleDbType.Varchar2).Value = dividend.SecurityId;
+                cmd.Parameters.Add(":SECURITYCURRENCY", OracleDbType.Varchar2).Value = dividend.SecurityCurrency;
                 cmd.Parameters.Add(":PAYMENTDATE", OracleDbType.Date).Value = dividend.PaymentDate?.Date;
                 cmd.Parameters.Add(":CALCPRICETYPE", OracleDbType.Decimal).Value = dividendTranslator.TranslateCalculationPrice(dividend.CalculationPrice).ToDecimal();
                 if (dividend.CalculationMethod == CalculationMethod.CashPerShare &&
@@ -1721,7 +1726,7 @@ namespace EM.Entities.Repositories
             transaction.PaymentDate = reader["PaymentDate"]?.ToDateTime();
             transaction.CalcPrice = reader["CalcPrice"]?.ToDecimal();
             transaction.TotalPayment = reader["TotalPayment"]?.ToDecimal();
-
+            transaction.SecurityCurrency = reader["SECURITYCURRENCY"]?.ToString();
             return transaction;
         }
 
@@ -1742,6 +1747,7 @@ namespace EM.Entities.Repositories
             }
             transaction.StockOptionPlanId = reader["StockOptionPlanId"]?.ToDecimal();
             transaction.RSTypeCode = reader["RSTypeCode"]?.ToString();
+            transaction.SecurityCurrency = reader["SECURITYCURRENCY"]?.ToString();
             transaction.AwardDate = reader["AwardDate"] != DBNull.Value ? Convert.ToDateTime(reader["AwardDate"]) : (DateTime?)null;
             transaction.PaymentDate = reader["PaymentDate"]?.ToDateTime();
             transaction.CalcPrice = reader["CalcPrice"]?.ToDecimal();
@@ -1756,12 +1762,13 @@ namespace EM.Entities.Repositories
             var cmd = new StringBuilder();
             cmd.Append("select Name, RSAwardId, StockOptionPlanName, StockOptionPlanId, RSTypeCode, RestrictedStockTypeCode, AwardId, EquityHolderId, ");
             cmd.Append("AwardDate, PaymentDate, CalcPrice, to_char(CALCPRICE, '9,990.000000') as CalcPriceFormatted, SharesHeld, UnvestedUnits, VestedUnits, TotalPayment, SharesPaid," +
-                       "null as Location from  ");
+                       "null as Location,SECURITYCURRENCY from  ");
             cmd.Append("( select F_EMS_EQUITYHOLDER_NAME(u.equityholderid,'F') AS NAME,  ");
             cmd.Append("0 as rsawardid, ");
             cmd.Append("'' as STOCKOPTIONPLANNAME, ");
             cmd.Append("0 as STOCKOPTIONPLANID, ");
             cmd.Append(":SECURITYNAME as RSTYPECODE, ");
+            cmd.Append(":SECURITYCURRENCY as SECURITYCURRENCY, ");
             cmd.Append("'' as RESTRICTEDSTOCKTYPECODE, ");
             cmd.Append("'' as AWARDID, ");
             cmd.Append("null as awarddate, u.EQUITYHOLDERID, ");
