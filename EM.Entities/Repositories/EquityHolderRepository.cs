@@ -6664,7 +6664,6 @@ namespace EM.Entities.Repositories
                               && curr.LOOKUPCATEGORYID == 21 // 21 = CountryCurrency
                               && co.LOOKUPCATEGORYID == 6 // 6 = Country
                               && curr.DESCRIPTION != null
-                              //&& co.VALUE != "USA"
                         orderby co.DESCRIPTION
                         select new
                         {
