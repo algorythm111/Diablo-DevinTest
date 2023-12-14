@@ -397,6 +397,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="APIControllerTests\CurrencyControllerTests.cs" />
     <Compile Include="APIControllerTests\AccountControllerTests.cs" />
     <Compile Include="APIControllerTests\AnalyticsControllerTests.cs" />
     <Compile Include="APIControllerTests\AwardControllerTests.cs" />
