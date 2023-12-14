@@ -86,12 +86,10 @@ namespace EM.Entities.ESPP
         [StringLength(4000)]
         public string SEL_GROUP2_TEXT { get; set; }
 
-        [StringLength(1000, MinimumLength = 0)]
-        [MaxLength]
+        [StringLength(4000)]
         public string SEL_GROUP3_SUSPEND_TEXT { get; set; }
 
-        [StringLength(1000, MinimumLength = 0)]
-        [MaxLength]
+        [StringLength(4000)]
         public string SEL_GROUP3_WITHDRAW_TEXT { get; set; }
 
         [StringLength(1)]

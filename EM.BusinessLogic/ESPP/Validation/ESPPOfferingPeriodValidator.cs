@@ -32,6 +32,7 @@ namespace EM.BusinessLogic.ESPP.Validation
                 )
                 .When(x => x.ESPPSaleRestriction != null && x.ESPPSaleRestriction.Enabled)
                 .WithMessage("Error in ESPP Sale Restriction Period");
+            RuleFor(x => x.ElectionSettings).SetValidator(new ESPPElectionSettingsValidator());
         }
 
         [Trace]
