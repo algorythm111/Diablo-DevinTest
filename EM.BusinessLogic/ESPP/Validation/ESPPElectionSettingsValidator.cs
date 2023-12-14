@@ -11,6 +11,8 @@ namespace EM.BusinessLogic.ESPP.Validation
     {
         public ESPPElectionSettingsValidator() 
         {
+            RuleFor(e => e.PayrollDeductionsPortalInstuctions).MaximumLength(1000).WithMessage("Couldn't save offering period: Maximum character count has been exceeded.");
+            RuleFor(e => e.LockoutPortalInstructions).MaximumLength(1000).WithMessage("Couldn't save offering period: Maximum character count has been exceeded.");
             RuleFor(e => e.WithdrawalPortalInstructions).MaximumLength(1000).WithMessage("Couldn't save offering period: Maximum character count has been exceeded.");
             RuleFor(e => e.SuspensionPortalInstruction).MaximumLength(1000).WithMessage("Couldn't save offering period: Maximum character count has been exceeded.");
         }
