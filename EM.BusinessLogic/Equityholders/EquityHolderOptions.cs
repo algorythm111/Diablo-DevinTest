@@ -30,6 +30,7 @@ namespace EM.BusinessLogic.Equityholders
             UserCodes = new Dictionary<int, string>();
             AccountType = new Dictionary<string, string>();
             AccountAssociation = new Dictionary<string, string>();
+            CountryCurrency = new Dictionary<string, string>();
         }
 
         public Dictionary<int, string> Citizenship { get; set; }
@@ -58,5 +59,6 @@ namespace EM.BusinessLogic.Equityholders
         public Dictionary<string,string> AccountType { get; set; }
 
         public Dictionary<string,string> AccountAssociation { get; set; }
+        public Dictionary<string, string> CountryCurrency { get; set; }
     }
 }
