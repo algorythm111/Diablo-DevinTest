@@ -1880,7 +1880,7 @@ namespace EM.Services.Controllers
             if (batchReportId != submitBatch.BatchReportId)
                 return Request.CreateErrorResponse(HttpStatusCode.BadRequest, "Report Type not supported");
 
-            var result = submitBatch.Submit(_reportRepository, SessionVars.RoleID, SessionVars.UserID, SessionVars.CompanyID);
+            var result = submitBatch.Submit(_reportRepository, _companyRepository, SessionVars.RoleID, SessionVars.UserID, SessionVars.CompanyID);
             return Request.CreateResponse(result);
         }
 
