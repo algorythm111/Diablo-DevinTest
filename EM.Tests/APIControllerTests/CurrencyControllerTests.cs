@@ -30,14 +30,12 @@ namespace EM.Tests.APIControllerTests
         private string _sort = string.Empty;
 
         private readonly ICompanyRepository _companyRepo;
-        private readonly IFxRateRepository _fxRateRepo;
         private readonly CurrencyController _sut;
 
         public CurrencyControllerTests()
         {
             AutomapperFixture.Initialize();
             _companyRepo = Substitute.For<ICompanyRepository>();
-            _fxRateRepo = Substitute.For<IFxRateRepository>();
             _sut = GenerateCurrencyController(_companyRepo);
         }
 
