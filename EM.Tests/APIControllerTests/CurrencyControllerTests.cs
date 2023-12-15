@@ -6,6 +6,7 @@ using EM.Entities.Results;
 using EM.Services.Controllers;
 using EM.Tests.Fixtures;
 using EM.Tests.Helpers;
+using FluentAssertions;
 using Newtonsoft.Json;
 using NSubstitute;
 using System;
@@ -19,6 +20,7 @@ using Xunit;
 
 namespace EM.Tests.APIControllerTests
 {
+    [Trait("TestCategory", "IntegrationTest")]
     public class CurrencyControllerTests : BaseTest
     {
         private const int COMPANY_ID = 106371; // ABCC Sample Company
@@ -40,7 +42,6 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
         public async Task CreateExchangeRateAsyncTest()
         {
             //Arrange.
@@ -55,18 +56,15 @@ namespace EM.Tests.APIControllerTests
             var response = await _sut.CreateExchangeRateAsync(rate);
 
             // Assert.
-            var successResult = Assert.IsType<HttpResponseMessage>(response);
-            Assert.Equal(HttpStatusCode.OK, successResult.StatusCode);
-            var rateCreated = Assert.IsType<SaveResult>(
-                JsonConvert.DeserializeObject<SaveResult>(
-                    await successResult.Content.ReadAsStringAsync()));
-            Assert.NotNull(rateCreated);
-            Assert.True(rateCreated.Successful);
-            Assert.Equal(1, rateCreated.RecordsChanged);
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            var rateCreated = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+            rateCreated.Should().NotBeNull();
+            rateCreated.Successful.Should().BeTrue();
+            rateCreated.RecordsChanged.Should().Be(1);
         }
 
         [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
         public async Task GetExchangeRateAsync_ReturnBadRequest_InvalidCompany_Test()
         {
             //Arrange.
@@ -80,14 +78,13 @@ namespace EM.Tests.APIControllerTests
             var response = await _sut.GetExchangeRateAsync(PAGE_SIZE, PAGE_NO, _filters, _sort);
 
             // Assert.
-            var badRequestResult = Assert.IsType<HttpResponseMessage>(response);
-            Assert.Equal(HttpStatusCode.BadRequest, badRequestResult.StatusCode);
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
             var errorMessage = JsonConvert.DeserializeObject<string>(await response.Content.ReadAsStringAsync());
-            Assert.Equal(CurrencyController.InvalidCompany, errorMessage);
+            errorMessage.Should().Be(CurrencyController.InvalidCompany);
         }
 
         [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
         public async Task GetExchangeRateAsync_ReturnBadRequest_InvalidCurrencySettings_Test()
         {
             //Arrange.
@@ -100,16 +97,13 @@ namespace EM.Tests.APIControllerTests
             var response = await _sut.GetExchangeRateAsync(PAGE_SIZE, PAGE_NO, _filters, _sort);
 
             // Assert.
-            var badRequestResult = Assert.IsType<HttpResponseMessage>(response);
-            Assert.Equal(HttpStatusCode.BadRequest, badRequestResult.StatusCode);
-            var errorMessage =
-                Assert.IsType<string>(
-                    JsonConvert.DeserializeObject<string>(await badRequestResult.Content.ReadAsStringAsync()));
-            Assert.Equal(CurrencyController.InvalidCurrencySettings, errorMessage);
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            var errorMessage = JsonConvert.DeserializeObject<string>(await response.Content.ReadAsStringAsync());
+            errorMessage.Should().Be(CurrencyController.InvalidCurrencySettings);
         }
 
         [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
         public async Task GetExchangeRateAsync_ReturnBadRequest_MultiCurrencyNotAllowed_Test()
         {
             //Arrange.
@@ -125,16 +119,13 @@ namespace EM.Tests.APIControllerTests
             var response = await _sut.GetExchangeRateAsync(PAGE_SIZE, PAGE_NO, _filters, _sort);
 
             // Assert.
-            var badRequestResult = Assert.IsType<HttpResponseMessage>(response);
-            Assert.Equal(HttpStatusCode.BadRequest, badRequestResult.StatusCode);
-            var errorMessage =
-                Assert.IsType<string>(
-                    JsonConvert.DeserializeObject<string>(await badRequestResult.Content.ReadAsStringAsync()));
-            Assert.Equal(CurrencyController.MultiCurrencyNotAllowed, errorMessage);
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            var errorMessage = JsonConvert.DeserializeObject<string>(await response.Content.ReadAsStringAsync());
+            errorMessage.Should().Be(CurrencyController.MultiCurrencyNotAllowed);
         }
 
         [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
         public async Task GetExchangeRateAsync_Test()
         {
             //Arrange.
@@ -158,17 +149,14 @@ namespace EM.Tests.APIControllerTests
             var response = await _sut.GetExchangeRateAsync(PAGE_SIZE, PAGE_NO, _filters, _sort);
 
             // Assert.
-            var successResult = Assert.IsType<HttpResponseMessage>(response);
-            Assert.Equal(HttpStatusCode.OK, successResult.StatusCode);
-            var fxRates = Assert.IsType<MetaData<IList<FxRateViewResultDTO>>>(
-                JsonConvert.DeserializeObject<MetaData<IList<FxRateViewResultDTO>>>(
-                    await successResult.Content.ReadAsStringAsync()));
-            Assert.NotNull(fxRates);
-            Assert.Equal(PAGE_SIZE, fxRates.Data.Count);
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            var fxRates = JsonConvert.DeserializeObject<MetaData<IList<FxRateViewResultDTO>>>(await response.Content.ReadAsStringAsync());
+            fxRates.Should().NotBeNull();
+            fxRates.Data.Count.Should().Be(PAGE_SIZE);
         }
 
         [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
         public async Task DeleteExchangeRateAsyncTest()
         {
             //Arrange.
@@ -179,17 +167,14 @@ namespace EM.Tests.APIControllerTests
             var response = await _sut.DeleteExchangeRateAsync(rateIds);
 
             // Assert.
-            var successResult = Assert.IsType<HttpResponseMessage>(response);
-            Assert.Equal(HttpStatusCode.OK, successResult.StatusCode);
-            var rateDeleted = Assert.IsType<SaveResult>(
-                JsonConvert.DeserializeObject<SaveResult>(
-                    await successResult.Content.ReadAsStringAsync()));
-            Assert.NotNull(rateDeleted);
-            Assert.True(rateDeleted.Successful);
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            var rateDeleted = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+            rateDeleted.Should().NotBeNull();
+            rateDeleted.Successful.Should().BeTrue();
         }
 
         [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
         public async Task UpdateExchangeRateAsyncTest()
         {
             //Arrange.
@@ -199,14 +184,12 @@ namespace EM.Tests.APIControllerTests
             var response = await _sut.UpdateExchangeRateAsync(rateToUpdate);
 
             // Assert.
-            var successResult = Assert.IsType<HttpResponseMessage>(response);
-            Assert.Equal(HttpStatusCode.OK, successResult.StatusCode);
-            var rateUpdated = Assert.IsType<SaveResult>(
-                JsonConvert.DeserializeObject<SaveResult>(
-                    await successResult.Content.ReadAsStringAsync()));
-            Assert.NotNull(rateUpdated);
-            Assert.True(rateUpdated.Successful);
-            Assert.Equal(1, rateUpdated.RecordsChanged);
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            var rateUpdated = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+            rateUpdated.Should().NotBeNull();
+            rateUpdated.Successful.Should().BeTrue();
+            rateUpdated.RecordsChanged.Should().Be(1);
         }
 
         private async Task<FxRateToUpdateDTO> GetLastFxRateOverride()
