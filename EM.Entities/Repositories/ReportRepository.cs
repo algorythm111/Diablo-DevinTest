@@ -1115,6 +1115,7 @@ namespace EM.Entities.Repositories
             }).FirstOrDefault();
 
             var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\";
+            var reportFolder = ConfigurationManager.AppSettings["Int_Report_Folder"];
 
             var ic = new ImpersonationContext();
             string[] allFiles = { };
@@ -1165,7 +1166,7 @@ namespace EM.Entities.Repositories
                 batchEntry.IncludeTSV = e.IncludeTsv == "Y";
                 batchEntry.IncludeXLSX = e.IncludeXlsx == "Y";
                 batchEntry.IncludeXXLSX = e.IncludeXXlsx == "Y";
-                batchEntry.DestinationFolder = e.DestinationFolder;
+                batchEntry.DestinationFolder = e.DestinationFolder.Replace(reportFolder, "~\\");
                 batchEntry.TotalRunTime = e.JobQueueLogDates.ToString();
 
                 try
