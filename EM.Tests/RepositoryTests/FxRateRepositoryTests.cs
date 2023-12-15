@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.FxRates;
 using EM.DTO.Common;
+using FluentAssertions;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
@@ -9,6 +10,7 @@ using Xunit;
 
 namespace EM.Tests.RepositoryTests
 {
+    [Trait("TestCategory", "UnitTest")]
     public class FxRateRepositoryTests : BaseTest
     {
         private const int COMPANY_ID = 106371; // ABCC Sample Company
@@ -25,7 +27,6 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
         public async Task GetExchangeRates_Empty_Test()
         {
             //Arrange.
@@ -35,12 +36,11 @@ namespace EM.Tests.RepositoryTests
             var (items, count) = await FxRateRepository.GetExchangeRates(COMPANY_ID, currencies, PAGE_SIZE, PAGE_NO, _filters, _sort);
 
             //Assert.
-            Assert.Empty(items);
-            Assert.Equal(0, count);
+            items.Should().BeNullOrEmpty();
+            count.Should().Be(0);
         }
 
         [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
         public async Task GetExchangeRates_Test()
         {
             //Arrange.
@@ -50,12 +50,11 @@ namespace EM.Tests.RepositoryTests
             var (items, count) = await FxRateRepository.GetExchangeRates(COMPANY_ID, currencies, PAGE_SIZE, PAGE_NO, _filters, _sort);
 
             //Assert.
-            Assert.NotEmpty(items);
-            Assert.True(count > 0);
+            items.Should().NotBeNullOrEmpty();
+            count.Should().BeGreaterThan(0);
         }
 
         [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
         public async Task CreateOverrideRateAsync_AlreadyExists_Test()
         {
             //Arrange.
@@ -71,13 +70,13 @@ namespace EM.Tests.RepositoryTests
             var result = await FxRateRepository.CreateOverrideRateAsync(_userId, ROLE_ID, COMPANY_ID, fxRateToCreate);
 
             //Assert.
-            Assert.False(result.Successful);
-            Assert.True(result.Errors.Count > 0);
-            Assert.Equal(EM.Entities.Repositories.FxRateRepository.OverrideRateExists, result.Errors.SelectMany(s => s));
+            result.Successful.Should().BeFalse();
+            result.Errors.Count.Should().BeGreaterThan(0);
+            result.Errors.SelectMany(s => s).Should()
+                .BeEquivalentTo((EM.Entities.Repositories.FxRateRepository.OverrideRateExists));
         }
 
         [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
         public async Task CreateOverrideRateAsync_Test()
         {
             //Arrange.
@@ -94,12 +93,11 @@ namespace EM.Tests.RepositoryTests
             var result = await FxRateRepository.CreateOverrideRateAsync(_userId, ROLE_ID, COMPANY_ID, fxRateToCreate);
 
             //Assert.
-            Assert.True(result.Successful);
-            Assert.True(result.RecordsChanged > 0);
+            result.Successful.Should().BeTrue();
+            result.RecordsChanged.Should().BeGreaterThan(0);
         }
 
         [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
         public async Task UpdateOverrideRateAsync_Test()
         {
             //Arrange.
@@ -110,12 +108,11 @@ namespace EM.Tests.RepositoryTests
             var result = await FxRateRepository.UpdateOverrideRateAsync(_userId, ROLE_ID, COMPANY_ID, lastOverrideRate);
 
             //Assert.
-            Assert.True(result.Successful);
-            Assert.True(result.RecordsChanged > 0);
+            result.Successful.Should().BeTrue();
+            result.RecordsChanged.Should().BeGreaterThan(0);
         }
 
         [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
         public async Task UpdateOverrideRateAsync_OverrideFlow_Test()
         {
             //Arrange.
@@ -132,12 +129,11 @@ namespace EM.Tests.RepositoryTests
             var result = await FxRateRepository.UpdateOverrideRateAsync(_userId, ROLE_ID, COMPANY_ID, ratesForOverride);
 
             //Assert.
-            Assert.True(result.Successful);
-            Assert.True(result.RecordsChanged > 0);
+            result.Successful.Should().BeTrue();
+            result.RecordsChanged.Should().BeGreaterThan(0);
         }
 
         [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
         public async Task DeleteOverrideRatesAsync_Invalid_Test()
         {
             //Arrange.
@@ -147,13 +143,13 @@ namespace EM.Tests.RepositoryTests
             var result = await FxRateRepository.DeleteOverrideRatesAsync(COMPANY_ID, idToDelete);
 
             // Assert.
-            Assert.False(result.Successful);
-            Assert.True(result.Errors.Count > 0);
-            Assert.Equal(EM.Entities.Repositories.FxRateRepository.OverrideRateNotFound, result.Errors.SelectMany(s => s));
+            result.Successful.Should().BeFalse();
+            result.Errors.Count.Should().BeGreaterThan(0);
+            result.Errors.SelectMany(s => s).Should()
+                .BeEquivalentTo((EM.Entities.Repositories.FxRateRepository.OverrideRateNotFound));
         }
 
         [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
         public async Task DeleteOverrideRatesAsync_Test()
         {
             //Arrange.
@@ -164,7 +160,7 @@ namespace EM.Tests.RepositoryTests
             var result = await FxRateRepository.DeleteOverrideRatesAsync(COMPANY_ID, idToDelete);
 
             // Assert.
-            Assert.True(result.Successful);
+            result.Successful.Should().BeTrue();
         }
 
         #region Private Method
