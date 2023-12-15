@@ -29,11 +29,13 @@ namespace EM.Entities.Repositories
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<DividendRepository>();
 
         private IAwardRepository _awardRepository;
+        private readonly IFeatureRepository _featureRepository;
 
-        public DividendRepository(IOracleContext databaseContext, IAwardRepository awardRepository)
+        public DividendRepository(IOracleContext databaseContext, IAwardRepository awardRepository, IFeatureRepository featureRepository)
             : base(databaseContext)
         {
             _awardRepository = awardRepository;
+            _featureRepository = featureRepository;
         }
 
         [Transaction]
@@ -348,6 +350,7 @@ namespace EM.Entities.Repositories
                     awardId = x.AWARDID,
                     securityCurrency = x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
                 }).ToList();
+                var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
                 foreach (var entity in entities)
                 {
                     var transaction = new DividendTransaction();
@@ -387,7 +390,10 @@ namespace EM.Entities.Repositories
                     transaction.SharesPaid = entity.sharesIssued;
                     transaction.SequenceNumber = entity.seqNumber;
                     transaction.IsProcessed = false;
-                    transaction.SecurityCurrency = entity.securityCurrency;
+                    if (multicurrencyEnabled)
+                    {
+                        transaction.SecurityCurrency = entity.securityCurrency;
+                    }
                     dividend.Transactions.Add(transaction);
                 }
             }
@@ -436,6 +442,7 @@ namespace EM.Entities.Repositories
                     securityCurrency = x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
 
                 });
+                var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
                 foreach (var entity in entities)
                 {
                     var transaction = new DividendTransaction();
@@ -497,7 +504,11 @@ namespace EM.Entities.Repositories
                                                           "SELECT PKG_EMS_DEU.F_EMS_DEU_CANCELLED(:divequivalentsid,sysdate) FROM DUAL",
                                                           parameters)
                                                       .FirstOrDefault();
-                    transaction.SecurityCurrency = entity.securityCurrency;
+                    if (multicurrencyEnabled)
+                    {
+                        transaction.SecurityCurrency = entity.securityCurrency;
+                    }
+
                     dividend.Transactions.Add(transaction);
                 }
             }
@@ -1353,6 +1364,7 @@ namespace EM.Entities.Repositories
             var awardTranslator = new AwardEnumTranslator();
             var dividendTranslator = new DividendEnumTranslator();
             var planTranslator = new PlanEnumTranslator();
+            var multiCurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
             var cmd = new StringBuilder();
             cmd.Append(" select NAME, rsawardid, STOCKOPTIONPLANNAME, SECURITYCURRENCY, STOCKOPTIONPLANID, RSTYPECODE, RESTRICTEDSTOCKTYPECODE, EQUITYHOLDERID, ");
             cmd.Append(" AWARDNUMBER, awarddate, PAYMENTDATE, CALCPRICE, to_char(CALCPRICE, '9,990.000000') as CALCPRICEFORMATTED, SHARESHELD, UNVESTEDUNITS, vestedunits, TOTALPAYMENT, SHARESPAID from  ");
@@ -1460,7 +1472,7 @@ namespace EM.Entities.Repositories
                     {
                         while (reader.Read())
                         {
-                            var trans = PopulateDividendTransactionsFromReader(reader);
+                            var trans = PopulateDividendTransactionsFromReader(reader, multiCurrencyEnabled);
                             // get equityholder code
                             var entity = context.EMS_EQUITYHOLDERS.Where(x => x.EQUITYHOLDERID == trans.EquityHolderId).Select(x => new
                             {
@@ -1497,6 +1509,7 @@ namespace EM.Entities.Repositories
             var transactions = new List<DividendTransaction>();
             var awardTypeTranslator = new AwardEnumTranslator();
             var cmdText = GetDividendEquivalentInfoCommandText(dividend);
+            var multiCurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
             using (var cmd = new OracleCommand(cmdText, conn))
             {
                 cmd.BindByName = true;
@@ -1543,13 +1556,14 @@ namespace EM.Entities.Repositories
                     cmd.Parameters.Add("AWARDLABELID", OracleDbType.Decimal).Value = dividend.AwardLabelsId;
 
                 }
+
                 using (var reader = cmd.ExecuteReader())
                 {
                     if (reader.HasRows)
                     {
                         while (reader.Read())
                         {
-                            var trans = PopulateDivEquivalentTransactionsFromReader(reader);
+                            var trans = PopulateDivEquivalentTransactionsFromReader(reader, multiCurrencyEnabled);
                             // get equityholder code
                             var entity = context.EMS_EQUITYHOLDERS.Where(x => x.EQUITYHOLDERID == trans.EquityHolderId).Select(x => new
                             {
@@ -1654,6 +1668,7 @@ namespace EM.Entities.Repositories
             var planTranslator = new PlanEnumTranslator();
             var awardTranslator = new AwardEnumTranslator();
             var transactions = new List<DividendTransaction>();
+            var multiCurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
             using (var cmd = new OracleCommand(cmdText, conn))
             {
                 cmd.BindByName = true;
@@ -1699,7 +1714,7 @@ namespace EM.Entities.Repositories
                     {
                         while (reader.Read())
                         {
-                            var trans = PopulateDividendTransactionsFromReader(reader, false);
+                            var trans = PopulateDividendTransactionsFromReader(reader, multiCurrencyEnabled, false);
                             transactions.Add(trans);
                         }
                     }
@@ -1709,7 +1724,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private DividendTransaction PopulateDivEquivalentTransactionsFromReader(IDataReader reader)
+        private DividendTransaction PopulateDivEquivalentTransactionsFromReader(IDataReader reader, bool multiCurrencyEnabled)
         {
             var transaction = new DividendTransaction();
             transaction.Name = reader["NAME"]?.ToString();
@@ -1726,12 +1741,15 @@ namespace EM.Entities.Repositories
             transaction.PaymentDate = reader["PaymentDate"]?.ToDateTime();
             transaction.CalcPrice = reader["CalcPrice"]?.ToDecimal();
             transaction.TotalPayment = reader["TotalPayment"]?.ToDecimal();
-            transaction.SecurityCurrency = reader["SECURITYCURRENCY"]?.ToString();
+            if (multiCurrencyEnabled)
+            {
+                transaction.SecurityCurrency = reader["SECURITYCURRENCY"]?.ToString();
+            }
             return transaction;
         }
 
         [Trace]
-        private DividendTransaction PopulateDividendTransactionsFromReader(IDataReader reader, bool isGrant = true)
+        private DividendTransaction PopulateDividendTransactionsFromReader(IDataReader reader, bool multiCurrencyEnabled, bool isGrant = true)
         {
             var transaction = new DividendTransaction();
             transaction.Name = reader["NAME"]?.ToString();
@@ -1747,11 +1765,14 @@ namespace EM.Entities.Repositories
             }
             transaction.StockOptionPlanId = reader["StockOptionPlanId"]?.ToDecimal();
             transaction.RSTypeCode = reader["RSTypeCode"]?.ToString();
-            transaction.SecurityCurrency = reader["SECURITYCURRENCY"]?.ToString();
             transaction.AwardDate = reader["AwardDate"] != DBNull.Value ? Convert.ToDateTime(reader["AwardDate"]) : (DateTime?)null;
             transaction.PaymentDate = reader["PaymentDate"]?.ToDateTime();
             transaction.CalcPrice = reader["CalcPrice"]?.ToDecimal();
             transaction.TotalPayment = reader["TotalPayment"]?.ToDecimal();
+            if (multiCurrencyEnabled)
+            {
+                transaction.SecurityCurrency = reader["SECURITYCURRENCY"]?.ToString();
+            }
 
             return transaction;
         }
@@ -1826,7 +1847,7 @@ namespace EM.Entities.Repositories
                     });
 
             var divs = entities.ToList();
-
+            var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
             foreach (var entity in divs)
             {
                 var dividend = new DividendAndDeu();
@@ -1878,7 +1899,10 @@ namespace EM.Entities.Repositories
                 dividend.UnvestedShares = entity.unvestedShares;
                 dividend.TotalPayment = entity.payout;
                 dividend.IsProcessed = false;
-                dividend.SecurityCurrency = entity.securityCurrency;
+                if (multicurrencyEnabled)
+                {
+                    dividend.SecurityCurrency = entity.securityCurrency;
+                }
                 dividends.Add(dividend);
             }
             return dividends;
@@ -2072,6 +2096,8 @@ namespace EM.Entities.Repositories
 
             var divEquivs = entities.ToList();
 
+            var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
+
             foreach (var entity in divEquivs)
             {
                 var dividend = new DividendAndDeu();
@@ -2100,7 +2126,10 @@ namespace EM.Entities.Repositories
                         "SELECT pkg_ems_deu.F_EMS_ISDEUPayment_PROCESSED(:InDeuPaymentId) FROM DUAL", parameter)
                         .FirstOrDefault();
                 dividend.IsProcessed = isProcessed == "Y";
-                dividend.SecurityCurrency = entity.SecurityCurrency;
+                if (multicurrencyEnabled)
+                {
+                    dividend.SecurityCurrency = entity.SecurityCurrency;
+                }
                 dividends.Add(dividend);
             }
             return dividends;
@@ -2227,7 +2256,7 @@ namespace EM.Entities.Repositories
             if (filters.ContainsKey("fmvForRecordDate") && filters["fmvForRecordDate"].Count > 0)
             {
                 var searchItem = filters["fmvForRecordDate"].FirstOrDefault();
-                
+
                 // Filter by fmv
                 string number = searchItem.WithoutLetters();
                 if (!string.IsNullOrEmpty(number))

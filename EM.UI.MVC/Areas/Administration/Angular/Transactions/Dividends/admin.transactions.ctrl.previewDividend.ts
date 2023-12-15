@@ -22,13 +22,13 @@
                 && $localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency
                 && $localStorage.userProfileLocal.companyCurrencySettings?.currencies?.length > 0;
         }
+
         vm.dividend = $stateParams.dividend;
         if (vm.dividend && angular.isDefined(vm.dividend.paymentAmountPerUnit)) {
             vm.dividend.paymentAmountPerUnitStr = vm.dividend.paymentAmountPerUnit;//.toFixed(2); // need this to get rid of angular error because paymentAmountPerUnit was assigned to type="number" in the previous state
             vm.dividend.paymentAmountPerUnit = parseFloat(vm.dividend.paymentAmountPerUnitStr);
         }
         vm.selectedTransactions = [];
-
 
         if (vm.dividend && vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend) {
             if (vm.dividend.appliesTo === vm.constants.appliesTo.grant) {
@@ -79,6 +79,18 @@
                     //{ field: "unvestedUnits", displayName: "Unvested DE Shares", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' }
                 ]
             }
+        }
+
+        // When multi-currency is off, take out related columns.
+        if (!vm.isMulticurrencyEnabled()) {
+            const columnDefs = vm.gridOptions.columnDefs as uiGrid.IColumnDef[];
+            ['securityCurrency'].forEach(c => {
+                var indices = columnDefs.map((e, i) => e.field === c ? i : -1).filter(Number)
+                for (var i = indices.length - 1; i >= 0; i--) {
+                    if (indices[i] >= 0)
+                        columnDefs.splice(indices[i], 1);
+                }
+            });
         }
 
         if (vm.dividend) {
