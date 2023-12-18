@@ -10,7 +10,6 @@
             vm.showBrokerJurisdiction = $localStorage.userProfileLocal.showBrokerJurisdiction;
         }
         let allowMutliCurrency: boolean = $localStorage?.userProfileLocal?.companyCurrencySettings?.allowMultiCurrency;
-        let currentCountry: string;
         vm.countryCurrency;
         vm.taxItemId = $stateParams.id;
         vm.utilitiesMainService = utilitiesMainSvc;
@@ -56,11 +55,14 @@
                     }
                 });
                 if (allowMutliCurrency) {
-                    let countryCode = vm.countryOptions.find(f => f.description === currentCountry).value;
-                    let countryCurrencyDetails = vm.countryCurrencyOptions.find(f => f.value === countryCode).description;
-                    if (countryCurrencyDetails && countryCurrencyDetails.includes('|')) {
-                        let splittedValues = countryCurrencyDetails.split('|');
-                        vm.countryCurrency = `${splittedValues[1]} (${splittedValues[0]}) - ${splittedValues[2]}`;
+                    if (isNewItem(vm.taxItemId)) {
+                        setCountryCurrency(currentCountry);
+                    }
+                    else {
+                        $confirm({ text: "Update in country will update existing tax item currency without any currency conversion. Continue?" }, { size: "sm" })
+                            .then(function () {
+                                setCountryCurrency(currentCountry);
+                            });
                     }
                 }
             }
@@ -142,7 +144,6 @@
                 vm.taxItemRateGridOptions.data = result.data.taxItemRates;
                 vm.getOptions();
                 updateFicaMedicare();
-                currentCountry = vm.taxItem.country;
             });
             getTaxItemDetailsPromise.finally(function () {
                 vm.utilitiesMainService.isInitialized.intialized = true;
@@ -211,15 +212,39 @@
             var isValid = vm.validationContext.isValid();
             const alert = {} as IAlert;
             if (isValid) {
-                if (!isNewItem(vm.taxItemId) && currentCountry !== vm.taxItem.country) {
-                    $confirm({ text: "Update in country will update existing tax item currency without any currency conversion. Continue?" }, { size: "sm" })
-                        .then(function () {
-                            createTaxItem(exitAfterSaving);
-                        });
-                } else {
-                    createTaxItem(exitAfterSaving);
+                vm.utilitiesMainService.isInitialized.intialized = false;
+                vm.taxItem.brokerJurisdictionId = GetBrokerJurisdictionId(vm.taxItem.brokerJurisdictionDesc);
+                uiAlertsService.createSavingAlert();
+                $scope.taxItemDetailForm.$setPristine();
+                if (vm.taxItem.district === '--None--') {
+                    vm.taxItem.district = null;
                 }
-
+                var savePromise;
+                if (isNewItem(vm.taxItemId)) {
+                    savePromise = taxItemsSvc.createTaxItem(vm.taxItem);
+                } else {
+                    savePromise = taxItemsSvc.updateTaxItem(vm.taxItem);
+                }
+                savePromise.then(function (result) {
+                    if (result.successful) {
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.createSavedAlert();
+                        if (isNewItem(vm.taxItemId)) {
+                            vm.taxItemId = result.createdIds[0];
+                        }
+                        vm.loadData();
+                    }
+                });
+                savePromise.catch(function (err) {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert(err);
+                });
+                savePromise.finally(function () {
+                    vm.utilitiesMainService.isInitialized.intialized = true;
+                    if (exitAfterSaving) {
+                        $state.go("TaxItems", {}, { reload: true });
+                    }
+                });
             } else {
                 uiAlertsService.clearAlerts();
                 alert.type = "danger";
@@ -378,40 +403,13 @@
             });
         }
 
-        function createTaxItem(exitAfterSaving: boolean) {
-            vm.utilitiesMainService.isInitialized.intialized = false;
-            vm.taxItem.brokerJurisdictionId = GetBrokerJurisdictionId(vm.taxItem.brokerJurisdictionDesc);
-            uiAlertsService.createSavingAlert();
-            $scope.taxItemDetailForm.$setPristine();
-            if (vm.taxItem.district === '--None--') {
-                vm.taxItem.district = null;
+        function setCountryCurrency(currentCountry: string) {
+            let countryCode = vm.countryOptions.find(f => f.description === currentCountry).value;
+            let countryCurrencyDetails = vm.countryCurrencyOptions.find(f => f.value === countryCode).description;
+            if (countryCurrencyDetails && countryCurrencyDetails.includes('|')) {
+                let splittedValues = countryCurrencyDetails.split('|');
+                vm.countryCurrency = `${splittedValues[1]} (${splittedValues[0]}) - ${splittedValues[2]}`;
             }
-            var savePromise;
-            if (isNewItem(vm.taxItemId)) {
-                savePromise = taxItemsSvc.createTaxItem(vm.taxItem);
-            } else {
-                savePromise = taxItemsSvc.updateTaxItem(vm.taxItem);
-            }
-            savePromise.then(function (result) {
-                if (result.successful) {
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.createSavedAlert();
-                    if (isNewItem(vm.taxItemId)) {
-                        vm.taxItemId = result.createdIds[0];
-                    }
-                    vm.loadData();
-                }
-            });
-            savePromise.catch(function (err) {
-                uiAlertsService.clearAlerts();
-                uiAlertsService.createErrorAlert(err);
-            });
-            savePromise.finally(function () {
-                vm.utilitiesMainService.isInitialized.intialized = true;
-                if (exitAfterSaving) {
-                    $state.go("TaxItems", {}, { reload: true });
-                }
-            });
         }
     }
 })();
