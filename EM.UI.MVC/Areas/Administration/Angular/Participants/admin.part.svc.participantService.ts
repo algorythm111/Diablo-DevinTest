@@ -69,8 +69,6 @@
         // termination review / closing statment button text. Default is TERMINATION PREVIEW, used for create.
         me.statusReportButtonLabel = "TERMINATION PREVIEW";
 
-        me.participantCurrencySettings = $localStorage.userProfileLocal.companyCurrencySettings;
-
         // api calls
         me.getParticipantList = function (pageSize, pageNum, asOfDate, filters, sort) {
             var participantListPromise = me.participantGateway.getParticipantListPromise(pageSize, pageNum, asOfDate, filters, sort);
@@ -191,12 +189,6 @@
         me.getIsFeatureEnabled = function (featureCode) {
             var getPromise = me.participantGateway.getIsFeatureEnabled(featureCode);
             return getPromise;
-        }
-
-        me.getIsMulticurrencyEnabled = function () {
-            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
-                && $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
-                && $localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
         }
 
         // data initialization
@@ -481,7 +473,6 @@
                 me.options.securityHolderCategories = gatewaySvc.propToArray(result.securityHolderCategories);
                 me.options.relationships = gatewaySvc.propToArray(result.relationships);
                 me.options.statuses = gatewaySvc.propToArray(result.statuses);
-                me.options.compensationSourcesCurrencies = gatewaySvc.propToArray(result.compensationSourcesCurrencies);
                 me.options.accountType = gatewaySvc.propToArray(result.accountType).map(function (a) {
                     if (typeof a.id === "string") {
                         a.id = a.id.toUpperCase();
@@ -713,10 +704,6 @@
                 const beneficiary = me.equityHolder.beneficiaries?.find(x => x.lookup?.id === Number(lookup.id));
                 return beneficiary || { lookup: { id: Number(lookup.id), value: lookup.value } };
             });
-        }
-
-        me.getDefaultCompensationCurrency = function (compensationSource) {
-            return me.options.compensationSourcesCurrencies?.find(x => x.id.toLowerCase() == compensationSource.toLowerCase())?.value;
         }
 
         function resetAsOfDates() {

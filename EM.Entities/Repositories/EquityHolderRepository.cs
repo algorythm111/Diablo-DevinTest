@@ -556,7 +556,6 @@ namespace EM.Entities.Repositories
                 Subsidiaries = RetrieveLookupAsFuture(LookupCategory.SubsidiaryCode, companyId),
                 TerminationTypes = RetrieveLookupAsFuture(LookupCategory.TerminationReason),
                 Titles = RetrieveLookupAsFuture(LookupCategory.JobTitle, companyId),
-                Currencies = RetrieveLookupAsFuture(LookupCategory.CountryCurrency, companyId)
             };
 
             var options = new EquityHolderOptions();
@@ -567,13 +566,6 @@ namespace EM.Entities.Repositories
             options.Branches = futures.Branches.ToDictionary(x => (int)x.LOOKUPID, x => x.VALUE);
             options.Citizenship = futures.Citizenship.ToDictionary(x => (int)x.LOOKUPID, x => x.DESCRIPTION);
             options.CompensationSources = options.Citizenship;
-            options.CompensationSourcesCurrencies = futures.Citizenship.ToDictionary(x => x.DESCRIPTION, x => x.VALUE)
-                .Select(kvp => // Country: kvp.Key; CurrencyCode: kvp.Value;
-                {
-                    return futures.Currencies.ToDictionary(x => x.VALUE, x => x.DESCRIPTION).TryGetValue(kvp.Value, out var currencyInfo)
-                            ? new { Country = kvp.Key, ISOSymbol = currencyInfo?.Split('|')[1].Trim() }
-                            : null;
-                }).Where(result => result != null).ToDictionary(result => result.Country, result => result.ISOSymbol);
             options.Departments = futures.Department.ToDictionary(x => (int)x.LOOKUPID, x => x.VALUE);
             options.ExerciseTaxTreatments = futures.ExerciseTaxTreatments.ToDictionary(x => (int)x.LOOKUPID, x => x.VALUE);
             options.ExpatriateTaxStatuses = futures.ExpatriateTaxStatuses.ToDictionary(x => (int)x.LOOKUPID, x => x.DESCRIPTION);

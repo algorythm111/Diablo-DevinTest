@@ -10,7 +10,6 @@ namespace EM.BusinessLogic.Equityholders
             Citizenship = new Dictionary<int, string>();
             ExpatriateTaxStatuses = new Dictionary<int, string>();
             CompensationSources = new Dictionary<int, string>();
-            CompensationSourcesCurrencies = new Dictionary<string, string>();
             ExerciseTaxTreatments = new Dictionary<int, string>();
             HomeCountries = new Dictionary<int, string>();
             HostCountries = new Dictionary<int, string>();
@@ -36,7 +35,6 @@ namespace EM.BusinessLogic.Equityholders
         public Dictionary<int, string> Citizenship { get; set; }
         public Dictionary<int, string> ExpatriateTaxStatuses { get; set; }
         public Dictionary<int, string> CompensationSources { get; set; }
-        public Dictionary<string, string> CompensationSourcesCurrencies { get; set; }
         public Dictionary<int, string> ExerciseTaxTreatments { get; set; }
         public Dictionary<int, string> HomeCountries { get; set; }
         public Dictionary<int, string> HostCountries { get; set; }
