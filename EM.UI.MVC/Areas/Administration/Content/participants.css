@@ -77,3 +77,17 @@ body .report-table table.table-condensed > thead > tr > th {
 .part-participantid-input {
     color: red !important;
 }
+
+.participant-compensation-amount-multicurrency {
+    margin-right: 0 !important;
+    padding-right: 0 !important;
+}
+
+.participant-compensation-currency-multicurrency {
+    margin-left: 0 !important;
+    padding-left: 0 !important;
+}
+
+.form-participant-compensation-currency-multicurrency {
+    margin-top: 18px !important;
+}
