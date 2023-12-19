@@ -223,7 +223,7 @@
                             </div>
 
                             <!-- MARKET PRICE -->
-                            <div class="form-group float-left col-sm-1" ng-class="{'input-group': grant.stockExchangeCurrency}">
+                            <div class="form-group pull-left col-sm-1" ng-class="{'input-group': grant.stockExchangeCurrency}">
                                 <input type="text" name="marketPrice-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.marketPriceAtAward" required element-modifier="inputValModifier"
                                        format-numbers valuetype="price" precision="6" />
                                 <span ng-if="grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{grant.stockExchangeCurrency}}</span>
