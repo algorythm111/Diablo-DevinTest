@@ -3255,9 +3255,11 @@ namespace EM.Entities.Repositories
                 UpdateEquityHolderAddress(equityHolder.BusinessAddress, equityHolderId, companyId, userId);
                 UpdateEquityHolderBrokerData(equityHolder, userId, companyId);
 
+
+                bool isMultiCurrencyEnabled = _featureRepo.IsMulticurrencyEnabled(companyId);
                 foreach (CompensationEntry comp in equityHolder.CompensationHistory)
                 {
-                    if (!(_featureRepo.IsMulticurrencyEnabled(companyId) && !string.IsNullOrWhiteSpace(comp.CompensationCurrency)))
+                    if (!(isMultiCurrencyEnabled && !string.IsNullOrWhiteSpace(comp.CompensationCurrency)))
                     {
                         result.AddError("CompensationCurrency should be populated, iff MultiCurrency is enabled");
                         continue;
