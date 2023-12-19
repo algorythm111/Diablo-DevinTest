@@ -23,6 +23,7 @@ namespace EM.BusinessLogic.Awards
         public decimal SharesGranted { get; set; }
         public decimal GrantPrice { get; set; }
         public CurrencyInput GrantPriceInput { get; set; }
+        public decimal ExchangeRate { get; set; }
         public decimal ExercisableShares { get; set; }
         public decimal SharesPendingExercise { get; set; }
         public decimal ExercisedShares { get; set; }

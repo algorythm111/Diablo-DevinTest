@@ -4175,12 +4175,20 @@ namespace EM.Entities.Repositories
                         }
                     }
                 }
+
+                if (model.AwardType == AwardType.ISO || model.AwardType == AwardType.NQSO ||
+                    model.AwardType == AwardType.PNQ)
+                {
+                    entity.EXCHANGERATE = model.ExchangeRate;
+                }
+                
                 entity.GRANTPRICE = model.GrantPrice;
 
                 if (model.AwardType != AwardType.CSAR && model.AwardType != AwardType.SSAR && _featureRepository.IsMulticurrencyEnabled(companyId))
                 {
                     entity.GRANTPRICEINPUT = model.GrantPriceInput?.Value;
                     entity.GRANTPRICEINPUTCURRENCY = model.GrantPriceInput?.Currency;
+                    
                 }
 
                 if (createNew) entity.MARKETPRICEATAWARD = null;

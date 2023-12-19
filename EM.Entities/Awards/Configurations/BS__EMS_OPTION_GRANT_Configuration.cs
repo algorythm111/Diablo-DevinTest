@@ -163,7 +163,10 @@ namespace EM.Entities.Awards.Configurations
                 Property(e => e.GRANTPRICEINPUT)
                 .HasPrecision(38, 0);
 
-                Property(e => e.GRANTNUMBER)
+                Property(e => e.EXCHANGERATE)
+                    .HasPrecision(38, 0);
+
+            Property(e => e.GRANTNUMBER)
                 .IsUnicode(false);
 
             
