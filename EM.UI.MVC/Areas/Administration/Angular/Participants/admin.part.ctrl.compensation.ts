@@ -15,6 +15,7 @@
         vm.compEntry.amount = 0;
         vm.compEntry.supplementalAmount = 0;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+        vm.compEntry.compensationCurrency = participantSvc.getDefaultCompensationCurrency(participantSvc.equityHolder.equityHolderInfo.compensationSource);
 
         // validation
         $scope.$watch('compensationForm.$valid', function (value) {
@@ -57,6 +58,7 @@
             vm.compEntry.taxYear = new Date().getFullYear();
             vm.compEntry.amount = 0;
             vm.compEntry.supplementalAmount = 0;
+            vm.compEntry.compensationCurrency = participantSvc.getDefaultCompensationCurrency(participantSvc.equityHolder.equityHolderInfo.compensationSource);
         }
 
 
