@@ -75,6 +75,12 @@
             return this.$localStorage.userProfileLocal.sharePrecision;
         }
 
+        get isMulticurrencyEnabled() {
+            return this.$localStorage.userProfileLocal.foreignExchangeRateEnabled
+                && this.$localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency
+                && this.$localStorage.userProfileLocal.companyCurrencySettings?.currencies?.length > 0;
+        }
+
         static readonly $inject = [
             'planGatewaySvc',
             '$q',

@@ -2,6 +2,9 @@
 
     class SettingsPlansHeaderController {
 
+        private readonly errorInvalidFields = 'There are missing fields required for save. See the tabs and fields indicated below.';
+        private readonly errorPlanCurrecnyRequired = 'Plan Currency is required when Multicurrency is enabled.';
+
         shouldExitAfterOperation = false;
         isNewPlan: boolean;
         isProposed: boolean;
@@ -186,10 +189,14 @@
                 }
             } else {
                 this.planService.validationContext.persistTabErrors = true;
-                this.uiAlertsService.addNewAlert({
-                    type: 'danger',
-                    message: 'There are missing fields required for save. See the tabs and fields indicated below.'
-                });
+
+                if (this.planService.isMulticurrencyEnabled && (('planCurrency' in this.planService.planDetail)
+                    && !this.planService.planDetail.planCurrency) || !('planCurrency' in this.planService.planDetail)) {
+                    this.uiAlertsService.addDanger(this.errorPlanCurrecnyRequired);
+                }
+                else {
+                    this.uiAlertsService.addDanger(this.errorInvalidFields);
+                }
                 this.$scope.$broadcast('manualValidation', true);
             }
 
