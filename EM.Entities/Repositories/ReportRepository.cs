@@ -4218,6 +4218,11 @@ namespace EM.Entities.Repositories
 
                 #endregion
 
+                var reportFields = string.Join(",",
+                    result.ColumnInformation.Select(x => x.SqlColumnName).ToArray());
+
+                reportSql = Regex.Replace(reportSql, @"\bselect \* from\b", $"select {reportFields} from", RegexOptions.IgnoreCase);
+
                 var reportErrors = "";
                 if (reportResponseFormat.Equals("csv") || reportResponseFormat.Equals("txt"))
                     result.StringData = GetStringData(emsReport.STOREDPROCNAME, companyId, result, reportSql,
