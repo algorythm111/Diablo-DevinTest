@@ -1643,7 +1643,10 @@ namespace EM.Entities.Repositories
                 entry.TaxYear = entity.TAXYEAR.ToInt();
                 entry.Amount = entity.AMOUNT ?? 0;
                 entry.SupplementalAmount = entity.SUPPLEMENTALAMOUNT;
-                entry.CompensationCurrency = entity.COMPENSATIONCURRENCY;
+                if (_featureRepo.IsMulticurrencyEnabled(companyId))
+                {
+                    entry.CompensationCurrency = entity.COMPENSATIONCURRENCY;
+                }
                 history.Add(entry);
             }
             return history;
