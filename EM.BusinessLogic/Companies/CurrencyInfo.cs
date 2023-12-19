@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.ComponentModel.Design;
 using System.Globalization;
 using System.Linq;
 
@@ -56,16 +57,6 @@ namespace EM.BusinessLogic.Companies
                 .Where(x => x != null)
                 .GroupBy(x => x.ISOCurrencySymbol)
                 .ToDictionary(x => x.Key, x => new CurrencyInfo(x.First()));
-        }
-
-        public static CurrencyInfo FromIsoCurrencySymbol(string ISOCurrencySymbol)
-        {
-            if (CurrencyInfos.TryGetValue(ISOCurrencySymbol, out CurrencyInfo currencyInfo))
-            {
-                return currencyInfo;
-            }
-
-            return new CurrencyInfo(ISOCurrencySymbol);
         }
     }
 }
