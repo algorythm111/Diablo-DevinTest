@@ -1676,8 +1676,10 @@ namespace EM.Entities.Repositories
             }
             entity.AMOUNT = compEntry.Amount;
             entity.SUPPLEMENTALAMOUNT = compEntry.SupplementalAmount;
-            entity.COMPENSATIONCURRENCY = compEntry.CompensationCurrency;
-
+            if (_featureRepo.IsMulticurrencyEnabled(companyId))
+            {
+                entity.COMPENSATIONCURRENCY = compEntry.CompensationCurrency;
+            }
             try
             {
                 result.RecordsChanged = context.SaveChanges();
