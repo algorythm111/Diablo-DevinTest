@@ -385,6 +385,13 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public string GetSecurityCurrency(int securityId, int companyId)
+        {
+            return context.BS__EMS_SECURITIES.AsExpandable()
+                .FirstOrDefault(x => x.COMPANYID == companyId && x.SECURITYID == securityId)?.STOCKEXCHANGECURRENCY;
+        }
+
+        [Transaction]
         public MarketPrice GetMarketPrice(int securityId, int companyId, DateTime asOfDate)
         {
             var entity =

@@ -85,6 +85,17 @@
             var marketPricePromise = vm.dividendsGateway.getMarketPrice(asOfDate, stockOptionPlanId, grantType);
             return marketPricePromise;
         };
+
+        vm.getSecurityCurrency = function (securityId) {
+            var securityCurrencyPromise = vm.dividendsGateway.getSecurityCurrency(securityId);
+            return securityCurrencyPromise;
+        };
+
+        vm.getPlanSecurityCurrency = function (planId) {
+            var securityCurrencyPromise = vm.dividendsGateway.getPlanSecurityCurrency(planId);
+            return securityCurrencyPromise;
+        };
+
         vm.getSecurityMarketPrice = function (asOfDate, securityId) {
             var marketPricePromise = vm.dividendsGateway.getSecurityMarketPrice(asOfDate, securityId);
             return marketPricePromise;

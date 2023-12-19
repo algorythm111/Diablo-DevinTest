@@ -201,6 +201,23 @@ namespace EM.Services.Controllers
             return response;
         }
 
+        /// <summary>
+        /// Get security currency for given plan id
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/{planId:int}/plansecuritycurrency")]
+        [ResponseType(typeof(PrimitiveDTO))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetPlanSecurityCurrency(int planId)
+        {
+            var currency = _planRepository.GetPlanSecurityCurrency(planId, SessionVars.CompanyID);
+            var dto = new PrimitiveDTO() { Value = currency };
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
 
         /// <summary>
         /// Gets the reserve share parameters associated with a plan
