@@ -4119,10 +4119,9 @@ namespace EM.Entities.Repositories
 
                 #region LoadColumnInformation
 
-                result.ColumnInformation =
-                    context.EMS_REPORT_COLUMNS.Where(
+                var allColumns = context.EMS_REPORT_COLUMNS.Where(
                         x =>
-                            x.REPORTCODE == result.Report.ReportCode && x.SHOWONREPORT == "Y").Select(x => new ReportColumnInformation()
+                            x.REPORTCODE == result.Report.ReportCode).Select(x => new ReportColumnInformation()
                             {
                                 AutoAdjustDecimalPlaces = x.AUTOADJUSTDECIMALPLACES,
                                 ColumnHeading = x.COLUMNHEADING,
@@ -4147,7 +4146,10 @@ namespace EM.Entities.Repositories
                             }).OrderBy(x => x.ColumnOrder).ToList();
 
                 var featureId = context.EMS_FEATURE_COMPANIES.Where(x => x.COMPANYID == companyId && x.ENABLED == "Y").Select(x => x.FEATUREID).ToList();
-                result.ColumnInformation = result.ColumnInformation.Where(x => x.FeatureId == null || featureId.Contains((decimal)x.FeatureId)).ToList();
+             //   result.ColumnInformation = result.ColumnInformation.Where(x => x.FeatureId == null || featureId.Contains((decimal)x.FeatureId)).ToList();
+                allColumns = allColumns.Where(x => x.FeatureId == null || featureId.Contains((decimal)x.FeatureId)).ToList();
+
+                result.ColumnInformation = allColumns.Where(x=>x.ShowOnReport).ToList();
 
                 if (new[] { "ACT_RS_DTR", "ESPP003", "RS_FUTURE_VEST" }.Contains(result.Report.ReportCode))
                 {
@@ -4218,14 +4220,13 @@ namespace EM.Entities.Repositories
 
                 #endregion
 
-                var reportFields = string.Join(",",
-                    result.ColumnInformation.Select(x => x.SqlColumnName).ToArray());
+                var reportFields = string.Join(",", allColumns.Select(x => x.SqlColumnName));
 
-                reportSql = Regex.Replace(reportSql, @"\bselect \* from\b", $"select {reportFields} from", RegexOptions.IgnoreCase);
+                var reportSqlAll = Regex.Replace(reportSql, @"\bselect \* from\b", $"select {reportFields} from", RegexOptions.IgnoreCase);
 
                 var reportErrors = "";
                 if (reportResponseFormat.Equals("csv") || reportResponseFormat.Equals("txt"))
-                    result.StringData = GetStringData(emsReport.STOREDPROCNAME, companyId, result, reportSql,
+                    result.StringData = GetStringData(emsReport.STOREDPROCNAME, companyId, result, reportSqlAll,
                         reportResponseFormat);
                 else
                     result.ReportData = GetReportDataV1(emsReport.STOREDPROCNAME, companyId, result, reportSql, roleId,
