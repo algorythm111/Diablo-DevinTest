@@ -158,9 +158,7 @@ namespace EM.Entities.Repositories
                 {
                     AllowMultiCurrency = entity.ALLOWMULTICURRENCY == "Y",
                     ExchangeRateBasis = entity.EXCHANGERATEBASIS,
-                    Currencies = entity.EMS_COMPANY_CURRENCIES.OrderBy(x => x.ISOCURRENCYSYMBOL)
-                                .Select(x => CurrencyInfo.FromIsoCurrencySymbol(x.ISOCURRENCYSYMBOL))
-                                .ToList(),
+                    Currencies = GetCurrencyInfos(companyId, entity.EMS_COMPANY_CURRENCIES.Select(x => x.ISOCURRENCYSYMBOL)).ToList()
                 } : null,
                 HideInteractive = entity.HideInteractive,
                 HideInteractiveV1 = entity.HideInteractiveV1,
@@ -518,9 +516,7 @@ namespace EM.Entities.Repositories
                         {
                             AllowMultiCurrency = entity.ALLOWMULTICURRENCY == "Y",
                             ExchangeRateBasis = entity.EXCHANGERATEBASIS,
-                            Currencies = entity.EMS_COMPANY_CURRENCIES.OrderBy(x => x.ISOCURRENCYSYMBOL)
-                                    .Select(x => CurrencyInfo.FromIsoCurrencySymbol(x.ISOCURRENCYSYMBOL))
-                                    .ToList(),
+                            Currencies = GetCurrencyInfos(companyId.Value, entity.EMS_COMPANY_CURRENCIES.Select(x => x.ISOCURRENCYSYMBOL)).ToList()
                         } : null,
                         DisplayBrokerAccountNumberOnReports = entity.DISPLAYBROKERACCOUNT.Equals("Y")
                     };
@@ -538,6 +534,7 @@ namespace EM.Entities.Repositories
 
             return new List<Company>();
         }
+
 
         [Transaction]
         public int GetCompanyIdByURL(string vanityUrl)
@@ -776,7 +773,7 @@ namespace EM.Entities.Repositories
             options.CurrencySymbols = GetCurrencySymbols(companyId);
             options.CurrencySymbolsInUse = GetCurrencySymbolsInUse(companyId);
             options.MultiCurrencyMessage = CanDeselectMultiCurrency(companyId);
-            options.ExchangeCurrencies = GetExchangeCurrencies();
+            options.ExchangeCurrencies = GetCurrencyInfos(companyId);
             options.FMVBasis = GetFMVBasis();
             options.PriceDays = GetPriceDays();
             options.ExchangeClosedRules = GetExchangeClosedRules();
@@ -1790,11 +1787,11 @@ namespace EM.Entities.Repositories
             var currencies = data.Select(x => new
             {
                 Key = x.Value,
-                Value = $"{x.Description} {x.CurrencyDescription.Substring(6)} ({x.CurrencyDescription.Substring(0, 1)})"
+                Value = $"{x.CurrencyDescription.Substring(2, 3)} ({x.CurrencyDescription.Substring(0, 1)}) - {x.Description} {x.CurrencyDescription.Substring(6)} "
             });
 
             var dict = currencies.ToSafeDictionary(x => x.Key, x => x.Value, x => x.Key != null && !String.IsNullOrEmpty(x.Value));
-            dict.Add("USA", "United States Dollar ($)");
+            dict.Add("USA", "USD ($) - United States Dollar");
 
             return dict;
         }
@@ -1866,14 +1863,14 @@ namespace EM.Entities.Repositories
                 .Union(grantCurrenciesQuery)
                 .Where(x => x.IsoSymbol != null && x.IsoSymbol != isoSymbol);
             var item = currencyQuery.FirstOrDefault();
-            if(item != null)
+            if (item != null)
             {
-                if(item.Type == "Security")
+                if (item.Type == "Security")
                 {
                     var otherName = string.IsNullOrEmpty(item.OtherName) ? "" : " - " + item.OtherName;
-                    errorMessage = $"Currency cannot be removed as there is { item.Type} ({ item.Name}{otherName}) with currency({ item.IsoSymbol}).";
+                    errorMessage = $"Currency cannot be removed as there is {item.Type} ({item.Name}{otherName}) with currency({item.IsoSymbol}).";
                 }
-                else if(item.Type == "Grant")
+                else if (item.Type == "Grant")
                 {
                     errorMessage = $"Currency cannot be removed as there is {item.Type} with Grant Number({item.Name}) and Plan({item.OtherName}) with currency({item.IsoSymbol}).";
                 }
@@ -1887,19 +1884,55 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private IList<CurrencyInfo> GetExchangeCurrencies()
+        private IList<CurrencyInfo> GetCurrencyInfos(int companyId, IEnumerable<string> isoCurrenySymbols = null)
         {
-            var list = context.EMS_CURRENCIES
-                .Where(x => x.ACTIVE.ToUpper() == "Y")
-                .OrderBy(x => x.SYMBOL)
-                .Select(x => x.SYMBOL)
-                .AsEnumerable()
-                .Select(x => CurrencyInfo.FromIsoCurrencySymbol(x))
-                .Where(x => !string.IsNullOrWhiteSpace(x.Symbol))
-                .ToList();
+            var data = (from co in context.BS__LOOKUP_VALUES
+                        join curr in context.BS__LOOKUP_VALUES
+                            on new { cid = co.COMPANYID, val = co.VALUE } equals new { cid = curr.COMPANYID, val = curr.VALUE }
+                        where co.COMPANYID == companyId
+                              && curr.LOOKUPCATEGORYID == 21 // 21 = CountryCurrency
+                              && co.LOOKUPCATEGORYID == 6 // 6 = Country
+                              && curr.DESCRIPTION != null
+                              && co.VALUE != "USA"
+                        orderby co.DESCRIPTION
+                        select new
+                        {
+                            Value = co.VALUE,
+                            Description = co.DESCRIPTION,
+                            CurrencyDescription = curr.DESCRIPTION
+                        }).AsEnumerable().Distinct();
 
-            return list;
+            if (isoCurrenySymbols != null && isoCurrenySymbols.Any())
+            {
+                data = data.Where(x => isoCurrenySymbols.Contains(x.CurrencyDescription.Split('|')[1]));
+            }
+
+            // We will eliminate Euro currency as Euro is associated with many country and it will create multiple entries. We will add it at the end.
+            var currencies = data.Where(x => x.CurrencyDescription.Split('|')[1] != "EUR").Select(x => new CurrencyInfo
+            {
+                IsoSymbol = x.CurrencyDescription.Split('|')[1],
+                Symbol = x.CurrencyDescription.Split('|')[0],
+                EnglishName = x.Description + " " + x.CurrencyDescription.Split('|')[2]
+            }).ToList();
+
+            if (data.Any(x => x.CurrencyDescription.Split('|')[1] == "EUR"))
+            {
+                currencies.Add(new CurrencyInfo
+                {
+                    IsoSymbol = "EUR",
+                    Symbol = "€",
+                    EnglishName = "Euro"
+                });
+            }
+            currencies.Add(new CurrencyInfo
+            {
+                IsoSymbol = "USD",
+                Symbol = "$",
+                EnglishName = "United States Dollar"
+            });
+            return currencies.OrderBy(x => x.IsoSymbol).ToList();
         }
+
 
         /// <summary>
         /// Returns a dictionary with all available brokers for the company
