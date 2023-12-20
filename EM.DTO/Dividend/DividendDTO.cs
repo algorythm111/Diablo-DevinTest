@@ -31,5 +31,6 @@ namespace EM.DTO.Dividend
         public List<DividendTransactionDTO> Transactions;
         public string DividendOrDividendEquivalent { get; set; } //enum
         public bool IsProcessed { get; set; }
+        public string SecurityCurrency { get; set; }
     }
 }
