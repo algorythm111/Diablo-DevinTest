@@ -1657,12 +1657,6 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
             bool isMultiCurrencyEnabled = _featureRepo.IsMulticurrencyEnabled(companyId);
-            if (!(isMultiCurrencyEnabled && !string.IsNullOrWhiteSpace(compEntry.CompensationCurrency)))
-            {
-                result.AddError("CompensationCurrency should be populated, iff MultiCurrency is enabled");
-                return result;
-            }
-
             var entity =
                 context.EMS_EQUITYHOLDER_YTD_COMP.FirstOrDefault(
                     x =>
@@ -3261,15 +3255,8 @@ namespace EM.Entities.Repositories
                 UpdateEquityHolderAddress(equityHolder.BusinessAddress, equityHolderId, companyId, userId);
                 UpdateEquityHolderBrokerData(equityHolder, userId, companyId);
 
-
-                bool isMultiCurrencyEnabled = _featureRepo.IsMulticurrencyEnabled(companyId);
                 foreach (CompensationEntry comp in equityHolder.CompensationHistory)
                 {
-                    if (!(isMultiCurrencyEnabled && !string.IsNullOrWhiteSpace(comp.CompensationCurrency)))
-                    {
-                        result.AddError("CompensationCurrency should be populated, iff MultiCurrency is enabled");
-                        continue;
-                    }
                     UpdateCompensationHistory(comp, companyId, equityHolderId);
                 }
 
