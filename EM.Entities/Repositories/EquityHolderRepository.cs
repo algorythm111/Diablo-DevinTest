@@ -1656,7 +1656,8 @@ namespace EM.Entities.Repositories
         public ISaveResult SetCompensationEntry(int companyId, CompensationEntry compEntry, int equityHolderId)
         {
             var result = new SaveResult();
-            if (!(_featureRepo.IsMulticurrencyEnabled(companyId) && !string.IsNullOrWhiteSpace(compEntry.CompensationCurrency)))
+            bool isMultiCurrencyEnabled = _featureRepo.IsMulticurrencyEnabled(companyId);
+            if (!(isMultiCurrencyEnabled && !string.IsNullOrWhiteSpace(compEntry.CompensationCurrency)))
             {
                 result.AddError("CompensationCurrency should be populated, iff MultiCurrency is enabled");
                 return result;
@@ -1676,7 +1677,7 @@ namespace EM.Entities.Repositories
             }
             entity.AMOUNT = compEntry.Amount;
             entity.SUPPLEMENTALAMOUNT = compEntry.SupplementalAmount;
-            if (_featureRepo.IsMulticurrencyEnabled(companyId))
+            if (isMultiCurrencyEnabled)
             {
                 entity.COMPENSATIONCURRENCY = compEntry.CompensationCurrency;
             }
