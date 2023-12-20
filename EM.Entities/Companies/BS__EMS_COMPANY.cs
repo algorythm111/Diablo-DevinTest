@@ -471,6 +471,10 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string OVERRIDEEXPIREFTPPASSWORD { get; set; }
+        
+        [Required]
+        [StringLength(1)]
+        public string DISPLAYBROKERACCOUNT { get; set; } 
 
         public virtual ICollection<BS__COMPANY_LOOKUP_CATEGORY> BS__COMPANY_LOOKUP_CATEGORY { get; set; }
 

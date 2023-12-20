@@ -23,6 +23,8 @@
         me.equityHolder = {};
         initializeEmptyEquityHolder();
         me.options = {};
+        me.currencies = [];
+        me.compensationCurrency = "";
         me.taxItemOptions = [];
         clearOptions();
 
@@ -68,6 +70,8 @@
 
         // termination review / closing statment button text. Default is TERMINATION PREVIEW, used for create.
         me.statusReportButtonLabel = "TERMINATION PREVIEW";
+
+        me.participantCurrencySettings = $localStorage.userProfileLocal.companyCurrencySettings;
 
         // api calls
         me.getParticipantList = function (pageSize, pageNum, asOfDate, filters, sort) {
@@ -189,6 +193,20 @@
         me.getIsFeatureEnabled = function (featureCode) {
             var getPromise = me.participantGateway.getIsFeatureEnabled(featureCode);
             return getPromise;
+        }
+
+        me.getIsMulticurrencyEnabled = function () {
+            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
+                && $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
+                && $localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
+        }
+
+        me.getDefaultCompensationCurrency = function (compensationSource) {
+            return me.currencies[compensationSource.toLowerCase()];
+        }
+
+        me.setCompensationCurrency = function (countryName, currencies) {
+            me.compensationCurrency = currencies[countryName.toLowerCase()];
         }
 
         // data initialization
@@ -390,7 +408,7 @@
                         me.equityHolder.equityHolderCompanyInfo.isDirectorAsOf = asOf;
                     });
                 });
-
+                me.setCompensationCurrency(me.equityHolder.equityHolderInfo.compensationSource, me.currencies);
 
             });
             return getEquityHolderPromise;
@@ -473,6 +491,7 @@
                 me.options.securityHolderCategories = gatewaySvc.propToArray(result.securityHolderCategories);
                 me.options.relationships = gatewaySvc.propToArray(result.relationships);
                 me.options.statuses = gatewaySvc.propToArray(result.statuses);
+                me.currencies = result.countryCurrency;
                 me.options.accountType = gatewaySvc.propToArray(result.accountType).map(function (a) {
                     if (typeof a.id === "string") {
                         a.id = a.id.toUpperCase();
@@ -503,7 +522,7 @@
                 me.options.taxEntities.unshift({ id: 0, value: "" });
                 me.options.experienceGroups.unshift({ id: 0, value: "" });
                 me.options.securityHolderCategories.unshift({ id: 0, value: "" });
-
+                me.setCompensationCurrency(me.equityHolder.equityHolderInfo.compensationSource, me.currencies);
             });
             return optionsPromise;
         }

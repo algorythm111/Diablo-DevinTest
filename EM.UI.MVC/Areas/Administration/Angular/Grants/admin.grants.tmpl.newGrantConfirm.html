@@ -164,10 +164,10 @@
                         <div class="form-group col-sm-2 no-padding-left">
                             <label class="form-label">NAME</label>
                         </div>
-                        <div class="form-group col-sm-1">
+                        <div class="form-group col-sm-2">
                             <label class="form-label">GRANT DATE</label>
                         </div>
-                        <div class="form-group col-sm-1">
+                        <div class="form-group col-sm-2">
                             <label class="form-label">VESTING START DATE</label>
                         </div>
                         <div class="form-group col-sm-1">
@@ -208,12 +208,12 @@
                             </div>
 
                             <!-- GRANT DATE -->
-                            <div class="form-group col-sm-1">
+                            <div class="form-group col-sm-2">
                                 <date-picker-input input-name="grantDate-{{::$index}}" date-model="grant.grantDate" is-required="true"></date-picker-input>
                             </div>
 
                             <!-- VESTING START DATE -->
-                            <div class="form-group col-sm-1">
+                            <div class="form-group col-sm-2">
                                 <date-picker-input input-name="vestingStartDate-{{::$index}}" date-model="grant.vestingStartDate" is-required="true"></date-picker-input>
                             </div>
 
@@ -223,7 +223,7 @@
                             </div>
 
                             <!-- MARKET PRICE -->
-                            <div class="form-group col-sm-1" ng-class="{'input-group': grant.stockExchangeCurrency}">
+                            <div class="form-group pull-left col-sm-1" ng-class="{'input-group': grant.stockExchangeCurrency}">
                                 <input type="text" name="marketPrice-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.marketPriceAtAward" required element-modifier="inputValModifier"
                                        format-numbers valuetype="price" precision="6" />
                                 <span ng-if="grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{grant.stockExchangeCurrency}}</span>

@@ -1115,6 +1115,7 @@ namespace EM.Entities.Repositories
             }).FirstOrDefault();
 
             var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\";
+            var reportFolder = ConfigurationManager.AppSettings["Int_Report_Folder"];
 
             var ic = new ImpersonationContext();
             string[] allFiles = { };
@@ -1165,7 +1166,7 @@ namespace EM.Entities.Repositories
                 batchEntry.IncludeTSV = e.IncludeTsv == "Y";
                 batchEntry.IncludeXLSX = e.IncludeXlsx == "Y";
                 batchEntry.IncludeXXLSX = e.IncludeXXlsx == "Y";
-                batchEntry.DestinationFolder = e.DestinationFolder;
+                batchEntry.DestinationFolder = e.DestinationFolder.Replace(reportFolder, "~\\");
                 batchEntry.TotalRunTime = e.JobQueueLogDates.ToString();
 
                 try
@@ -4098,7 +4099,20 @@ namespace EM.Entities.Repositories
                     context.EMS_REPORT_SQL.Where(x => x.REPORTCODE == result.Report.ReportCode)
                                             .OrderBy(x => x.SEQUENCENBR)
                                             .Select(x => x.SQLSEGMENT).ToArray());
-
+                
+                if (new[]{"ACT_RS_DTR", "ESPP003", "RS_FUTURE_VEST"}.Contains(result.Report.ReportCode))
+                {
+                    var displayBrokerAccountNumber = context.BS__EMS_COMPANIES.First(x => x.COMPANYID == companyId)
+                        .DISPLAYBROKERACCOUNT;
+                    
+                    if ( !displayBrokerAccountNumber.Equals("Y"))
+                    {
+                        var col = "accountnumber";
+                        reportSql = Regex.Replace(reportSql, $", {col}", "", RegexOptions.IgnoreCase);
+                        reportSql = Regex.Replace(reportSql, $", {col}", "", RegexOptions.IgnoreCase);
+                    }
+                }
+                
                 #endregion
 
                 // Load Column Information  Report_Page.aspx.vb    ln.260
@@ -4133,8 +4147,17 @@ namespace EM.Entities.Repositories
                             }).OrderBy(x => x.ColumnOrder).ToList();
 
                 var featureId = context.EMS_FEATURE_COMPANIES.Where(x => x.COMPANYID == companyId && x.ENABLED == "Y").Select(x => x.FEATUREID).ToList();
-
                 result.ColumnInformation = result.ColumnInformation.Where(x => x.FeatureId == null || featureId.Contains((decimal)x.FeatureId)).ToList();
+
+                if (new[] { "ACT_RS_DTR", "ESPP003", "RS_FUTURE_VEST" }.Contains(result.Report.ReportCode))
+                {
+                    var displayBrokerAccountNumber = context.BS__EMS_COMPANIES.First(x => x.COMPANYID == companyId)
+                        .DISPLAYBROKERACCOUNT;
+
+                    result.ColumnInformation.First(x =>
+                            x.SqlColumnName.Equals("accountnumber", StringComparison.InvariantCultureIgnoreCase))
+                        .ShowOnReport = displayBrokerAccountNumber == "Y";
+                }
 
                 var sqlColumn =
                     context.EMS_REPORT_COLUMNS.Where(
@@ -4194,6 +4217,11 @@ namespace EM.Entities.Repositories
                 result.Report.ExcludedColumns = excludedColumnList;
 
                 #endregion
+
+                var reportFields = string.Join(",",
+                    result.ColumnInformation.Select(x => x.SqlColumnName).ToArray());
+
+                reportSql = Regex.Replace(reportSql, @"\bselect \* from\b", $"select {reportFields} from", RegexOptions.IgnoreCase);
 
                 var reportErrors = "";
                 if (reportResponseFormat.Equals("csv") || reportResponseFormat.Equals("txt"))

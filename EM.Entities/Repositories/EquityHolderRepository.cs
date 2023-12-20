@@ -583,6 +583,7 @@ namespace EM.Entities.Repositories
             options.Relationships = GetRelationships();  // add after calls
             options.AccountAssociation = GetAccountAssociationCode();
             options.AccountType = GetAccountTypeCode();
+            options.CountryCurrency = GetCountryCurrency(companyId);
             return options;
         }
 
@@ -3147,9 +3148,9 @@ namespace EM.Entities.Repositories
                     entity = new EMS_EQUITYHOLDER();
                     var key = context.Database.SqlQuery<Int64>("SELECT SEQ_EMS_EQUITYHOLDER.NEXTVAL FROM DUAL");
                     entity.EQUITYHOLDERID = key.FirstOrDefault();
-                    
+
                     Log.Debug("Creating new equityholder with id {EquityHolderId}", entity.EQUITYHOLDERID);
-                    
+
                     // make sure no duplicate equityholder code exists
                     var existingCodeCount = context.EMS_EQUITYHOLDERS.Count(x => x.EQUITYHOLDERCODE == equityHolder.EquityHolderCode && x.COMPANYID == companyId);
                     if (existingCodeCount > 0)
@@ -3176,7 +3177,7 @@ namespace EM.Entities.Repositories
                     }
 
                     Log.Debug("Updating equityholder {EquityHolderId}", entity.EQUITYHOLDERID);
-                   
+
                     originalModel = FindById(entity.EQUITYHOLDERID.ToInt(), companyId, equityHolder.AsOfDate);
                     if (originalModel.EquityHolderCompanyInfo.HireDate.Value.Date != equityHolder.EquityHolderCompanyInfo.HireDate.Value.Date) hireDateChanges = true;
                 }
@@ -3264,7 +3265,7 @@ namespace EM.Entities.Repositories
                 {
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
-                    
+
                     Log.Debug("Saved equityholder {EquityHolderId}", entity.EQUITYHOLDERID);
 
                     // update the tax ID now that we are sure the equityholder exists in the database
@@ -3309,7 +3310,7 @@ namespace EM.Entities.Repositories
                         if (equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf != null)
                             UpdateTaxEntity(equityHolderId, equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf.Value.Date, equityHolder.EquityHolderCompanyInfo.TaxEntityID, userId);
                     }
-                    
+
                     Log.Debug("Updated tax entity for equityholder {EquityHolderId}", entity.EQUITYHOLDERID);
 
                     result.CreatedEquityHolderId = entity.EQUITYHOLDERID.ToInt();
@@ -6661,6 +6662,38 @@ namespace EM.Entities.Repositories
                                              select code.USERCODE10).Distinct().ToArray()));
 
             return result;
+        }
+
+        private Dictionary<string,string> GetCountryCurrency(int companyId)
+        {
+            var data = (from co in context.BS__LOOKUP_VALUES
+                        join curr in context.BS__LOOKUP_VALUES
+                            on new { cid = co.COMPANYID, val = co.VALUE } equals new { cid = curr.COMPANYID, val = curr.VALUE }
+                        where co.COMPANYID == companyId
+                              && curr.LOOKUPCATEGORYID == 21 // 21 = CountryCurrency
+                              && co.LOOKUPCATEGORYID == 6 // 6 = Country
+                              && curr.DESCRIPTION != null
+                        orderby co.DESCRIPTION
+                        select new
+                        {
+                            Value = co.VALUE,
+                            Description = co.DESCRIPTION,
+                            CurrencyDescription = curr.DESCRIPTION
+                        }).AsEnumerable().Distinct();
+
+            var currencies = data.Select(x=>
+            {
+                var parts = x.CurrencyDescription.Split('|');
+                return new
+                {
+                    Key = x.Description.ToLower(),
+                    Value = parts.Length > 1 ? parts[1] : null,
+                };
+            });
+
+            var dict = currencies.ToSafeDictionary(x => x.Key, x => x.Value, x => x.Key != null && !String.IsNullOrEmpty(x.Value));
+
+            return dict;
         }
 
         [Trace]

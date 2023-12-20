@@ -11,7 +11,6 @@ using EM.BusinessLogic.LongShares.Enums;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes.Enums;
-using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.DTO.Documents.Enums;
@@ -25,7 +24,6 @@ using EM.Entities.Securities;
 using EM.Entities.Taxes;
 using EM.Entities.Workflow;
 using EM.Utilities.Extensions;
-using static EM.Entities.DataAccess.GrantDal;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
@@ -36,6 +34,7 @@ using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
+using static EM.Entities.DataAccess.GrantDal;
 
 namespace EM.Entities.Repositories
 {
@@ -260,7 +259,7 @@ namespace EM.Entities.Repositories
                             Currency = null,
                             Value = 0m
                         },
-                        StockExchangeCurrency = e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
+                        StockExchangeCurrency = null,
                     });
             return entities;
         }
@@ -3643,8 +3642,23 @@ namespace EM.Entities.Repositories
 
             if (filters.ContainsKey("sharePrice") && filters["sharePrice"].Count > 0)
             {
-                var searchItem = filters["sharePrice"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x => x.SHAREPRICE == searchItem);
+                var searchItem = filters["sharePrice"].FirstOrDefault();
+
+                // Filter by sharePrice
+                var number = searchItem.WithoutLetters();
+                if (!string.IsNullOrWhiteSpace(number))
+                {
+                    var searchNumber = number.ToDecimal();
+                    predicate = predicate.And(x => x.SHAREPRICE == searchNumber);
+                }
+
+                // Filter by currency code
+                var letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
+                if (!string.IsNullOrEmpty(letters))
+                {
+                    predicate = predicate.And(x => x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.StartsWith(letters));
+                }
+
             }
 
             if (filters.ContainsKey("sharesIssued") && filters["sharesIssued"].Count > 0)

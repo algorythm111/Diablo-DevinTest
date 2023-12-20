@@ -1,25 +1,30 @@
-﻿(function() {
+﻿(function () {
     "use strict";
     angular.module("admin.transactions")
         .controller("adminTransactionsSecurityTransactionsRepurchaseSharesController", ctrlFn);
 
-    ctrlFn.$inject = ["transactionSvc", "$stateParams", "$state", "$q", "uiAlertsService", "validationService", "$scope"];
+    ctrlFn.$inject = ["transactionSvc", "$stateParams", "$state", "$q", "uiAlertsService", "validationService", "$scope", "$localStorage"];
 
-    function ctrlFn(transactionSvc, $stateParams, $state, $q, uiAlertsService, validationService, $scope) {
+    function ctrlFn(transactionSvc, $stateParams, $state, $q, uiAlertsService, validationService, $scope, $localStorage: UserProfileLocalStorage) {
         var vm = this;
         vm.transactionSvc = transactionSvc;
         uiAlertsService.clearAlerts();
         vm.valSvc = validationService;
-        
+
+        let userLocalProfile: UserProfileLocalStorage = $localStorage.userProfileLocal;
+        let allowMultiCurrency: boolean = userLocalProfile?.companyCurrencySettings?.allowMultiCurrency;
 
         vm.validationContext = {
             repurchaseSharesForm: true
         }
         vm.selectedTransactions = $stateParams.selectedTransactions;
+        if (allowMultiCurrency && vm.selectedTransactions[0].security.stockExchangeCurrency) {
+            vm.stockExCurrency = vm.selectedTransactions[0].security.stockExchangeCurrency;
+        }
         if (!vm.selectedTransactions) {
             $state.go("Transactions.SecurityTransactions");
         }
-        vm.selectedTransactions.forEach(function(transaction) {
+        vm.selectedTransactions.forEach(function (transaction) {
             transaction.repurchasePrice = transaction.sharePrice;
         });
         vm.processRepurchase = function () {
@@ -34,7 +39,7 @@
                 uiAlertsService.addNewAlert(alert);
                 vm.transactionSvc.isInitialized.initialized = false;
                 var repurchasePromises = [];
-                vm.selectedTransactions.forEach(function(transaction) {
+                vm.selectedTransactions.forEach(function (transaction) {
                     var repurchaseDetails = {
                         repurchaseDate: vm.repurchaseDate,
                         sharesToRepurchase: transaction.sharesToRepurchase,
@@ -45,7 +50,7 @@
                 });
                 $q.all(repurchasePromises)
                     .then(
-                        function(results) {
+                        function (results) {
                             vm.transactionSvc.isInitialized.initialized = true;
                             uiAlertsService.clearAlerts();
                             alert = {
@@ -54,7 +59,7 @@
                             }
                             uiAlertsService.addNewAlert(alert);
                         },
-                        function(response) {
+                        function (response) {
                             vm.transactionSvc.isInitialized.initialized = true;
                             uiAlertsService.clearAlerts();
                             uiAlertsService.createErrorAlert(response);
@@ -65,13 +70,13 @@
                 const alert = {} as IAlert;
                 alert.type = "danger";
                 alert.message = "There are missing fields required for save. See the tabs and fields indicated below.";
-                
+
                 uiAlertsService.addNewAlert(alert);
                 $scope.$broadcast("manualValidation", true);
             }
         }
 
-        vm.exit = function() {
+        vm.exit = function () {
             $state.go("Transactions.SecurityTransactions");
         }
         vm.actionList = [

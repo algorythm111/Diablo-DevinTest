@@ -4,6 +4,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Reports.Validation;
 using System.Collections.Generic;
 using NewRelic.Api.Agent;
+using System.Configuration;
 
 namespace EM.BusinessLogic.Reports
 {
@@ -19,8 +20,12 @@ namespace EM.BusinessLogic.Reports
         public List<ReportFilterItem> ReportDates { get; set; }
 
         [Transaction]
-        public ISaveResult Submit(IReportRepository reportRepository, int roleId, int userId, int companyId)
+        public ISaveResult Submit(IReportRepository reportRepository, ICompanyRepository companyRepository, int roleId, int userId, int companyId)
         {
+            var reportFolder = ConfigurationManager.AppSettings["Int_Report_Folder"];
+            var clientCompanyId = companyRepository.GetCompanyClientId(companyId);
+            this.DestinationFolder = $"{reportFolder}{clientCompanyId}";
+
             var validator = new SubmitBatchValidator();
             var validation = validator.Validate(this);
             if (validation.IsValid)
