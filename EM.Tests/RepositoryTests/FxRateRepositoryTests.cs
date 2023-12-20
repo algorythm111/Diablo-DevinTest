@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.FxRates;
 using EM.DTO.Common;
+using EM.Tests.EntityTests.Repositories;
 using FluentAssertions;
 using System;
 using System.Collections.Generic;
@@ -40,7 +41,8 @@ namespace EM.Tests.RepositoryTests
             count.Should().Be(0);
         }
 
-        [Fact]
+        [Theory]
+        [MemberData(nameof(DocumentManagementRepositoryTestData.GetEnvelopeDocumentLibraryList.Should_SelectEnvelopeData), MemberType = typeof(DocumentManagementRepositoryTestData.GetEnvelopeDocumentLibraryList))]
         public async Task GetExchangeRates_Test()
         {
             //Arrange.
@@ -183,5 +185,14 @@ namespace EM.Tests.RepositoryTests
         }
 
         #endregion
+
+        #region Test Data
+
+        static class GetEnvelopeDocumentLibraryList
+        {
+        }
+
+        #endregion
+
     }
 }
