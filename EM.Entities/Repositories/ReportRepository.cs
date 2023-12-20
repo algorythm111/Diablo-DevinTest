@@ -4146,9 +4146,8 @@ namespace EM.Entities.Repositories
                             }).OrderBy(x => x.ColumnOrder).ToList();
 
                 var featureId = context.EMS_FEATURE_COMPANIES.Where(x => x.COMPANYID == companyId && x.ENABLED == "Y").Select(x => x.FEATUREID).ToList();
-             //   result.ColumnInformation = result.ColumnInformation.Where(x => x.FeatureId == null || featureId.Contains((decimal)x.FeatureId)).ToList();
-                allColumns = allColumns.Where(x => x.FeatureId == null || featureId.Contains((decimal)x.FeatureId)).ToList();
 
+                allColumns = allColumns.Where(x => x.FeatureId == null || featureId.Contains((decimal)x.FeatureId)).ToList();
                 result.ColumnInformation = allColumns.Where(x=>x.ShowOnReport).ToList();
 
                 if (new[] { "ACT_RS_DTR", "ESPP003", "RS_FUTURE_VEST" }.Contains(result.Report.ReportCode))
