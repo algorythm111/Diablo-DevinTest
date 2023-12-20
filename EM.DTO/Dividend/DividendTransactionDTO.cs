@@ -28,5 +28,6 @@ namespace EM.DTO.Dividend
         public string AwardNumber { get; set; }
         public bool IsProcessed { get; set; }
         public decimal? CancelledShares { get; set; }
+        public string SecurityCurrency { get; set; }
     }
 }

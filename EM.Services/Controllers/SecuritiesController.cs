@@ -478,6 +478,23 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Get security currency for given id
+        /// </summary>
+        /// <param name="securityId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("detail/{securityId:int}/securitycurrency")]
+        [ResponseType(typeof(PrimitiveDTO))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetSecurityCurrency(int securityId)
+        {
+            var currency = securitiesRepository.GetSecurityCurrency(securityId, SessionVars.CompanyID);
+            var dto = new PrimitiveDTO() { Value = currency };
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
         /// Get the market price associated with a security
         /// </summary>
         /// <returns></returns>
