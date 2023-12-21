@@ -14,7 +14,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
     {
         public CompensationEntryValidator(IEquityHolderValidationRepository repo, int companyId) 
         {
-            RuleFor(x => x).Must(x => IsMultiCurrencyEnabled(repo, companyId) && !string.IsNullOrWhiteSpace(x.CompensationCurrency)).WithMessage("CompensationCurrency should be populated, iff MultiCurrency is enabled");
+            RuleFor(x => x).Must(x => IsMultiCurrencyEnabled(repo, companyId) && !string.IsNullOrWhiteSpace(x.CompensationCurrency)).WithMessage("Currency is required when Multicurrency is enabled.");
         }
 
         [Trace]
