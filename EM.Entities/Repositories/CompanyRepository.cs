@@ -1856,7 +1856,11 @@ namespace EM.Entities.Repositories
             if (string.IsNullOrWhiteSpace(isoSymbol))
             {
                 var countryCode = context.BS__LOOKUP_VALUES.Where(lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == 24).Max(lv => lv.VALUE);
-                GetCurrencySymbols(companyId).TryGetValue(countryCode.ToUpperInvariant(), out isoSymbol);
+                if (!string.IsNullOrWhiteSpace(countryCode))
+                {
+                    GetCurrencySymbols(companyId).TryGetValue(countryCode.ToUpperInvariant(), out isoSymbol);
+                }
+                
             }
             var currencyQuery = securityCurrencyQuery
                 .Union(planCurrencyQuery)
