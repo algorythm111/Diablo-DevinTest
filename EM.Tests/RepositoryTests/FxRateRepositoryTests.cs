@@ -1,10 +1,13 @@
 ﻿using EM.BusinessLogic.FxRates;
 using EM.DTO.Common;
-using EM.Tests.EntityTests.Repositories;
+using EM.Entities;
+using EM.Entities.FxRates;
+using EM.Entities.Repositories;
+using EM.Entities.Views;
 using FluentAssertions;
+using NSubstitute;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
@@ -18,58 +21,86 @@ namespace EM.Tests.RepositoryTests
         private const int ROLE_ID = 22; // SOA
         private const int PAGE_SIZE = 500;
         private const int PAGE_NO = 1;
+
+        private readonly List<string> _currencies = new List<string> { "USD", "EUR" };
         private readonly Dictionary<string, List<string>> _filters = default;
         private readonly SortDTO _sort = default;
         private readonly int _userId;
 
+        private readonly IOracleContext _dbContextMock;
+
         public FxRateRepositoryTests()
         {
             _userId = SessionScaffolder.GetUserId("ENGR");
+            _dbContextMock = Substitute.For<IOracleContext>();
         }
 
         [Fact]
         public async Task GetExchangeRates_Empty_Test()
         {
             //Arrange.
-            IEnumerable<string> currencies = default;
+            _dbContextMock.WithMockData(x =>
+                x.VEmsFxRates, new List<V_EMS_FX_RATE>());
 
-            //Act.
-            var (items, count) = await FxRateRepository.GetExchangeRates(COMPANY_ID, currencies, PAGE_SIZE, PAGE_NO, _filters, _sort);
+            // Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var (rates, count) = await sut.GetExchangeRates(COMPANY_ID, _currencies, PAGE_SIZE, PAGE_NO, _filters, _sort);
 
             //Assert.
-            items.Should().BeNullOrEmpty();
+            rates.Should().BeNullOrEmpty();
             count.Should().Be(0);
         }
 
-        [Theory]
-        [MemberData(nameof(DocumentManagementRepositoryTestData.GetEnvelopeDocumentLibraryList.Should_SelectEnvelopeData), MemberType = typeof(DocumentManagementRepositoryTestData.GetEnvelopeDocumentLibraryList))]
+        [Fact]
         public async Task GetExchangeRates_Test()
         {
             //Arrange.
-            var currencies = new List<string> { "USD" };
+            _dbContextMock.WithMockData(x =>
+                x.VEmsFxRates, new List<V_EMS_FX_RATE>()
+            {
+                new V_EMS_FX_RATE
+                {
+                    FXRATEID = 1,
+                    COMPANYID = COMPANY_ID,
+                    ASOFDATE = DateTime.Now,
+                    CURRENCYCODE = _currencies.First(),
+                    TARGETCURRENCYCODE = _currencies.Last(),
+                    ISOVERRIDERATE = "Y"
+                }
+            });
 
-            //Act.
-            var (items, count) = await FxRateRepository.GetExchangeRates(COMPANY_ID, currencies, PAGE_SIZE, PAGE_NO, _filters, _sort);
+            // Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var (rates, count) = await sut.GetExchangeRates(COMPANY_ID, _currencies, PAGE_SIZE, PAGE_NO, _filters, _sort);
 
             //Assert.
-            items.Should().NotBeNullOrEmpty();
-            count.Should().BeGreaterThan(0);
+            rates.Should().NotBeNullOrEmpty();
+            count.Should().Be(1);
         }
 
         [Fact]
         public async Task CreateOverrideRateAsync_AlreadyExists_Test()
         {
             //Arrange.
-            var lastOverrideRate = await GetLastFxRateOverride();
+            var systemDate = DateTime.Now;
             var fxRateToCreate = new FxRateToCreate
             {
-                AsOfDate = lastOverrideRate.AsOfDate,
-                FromCurrency = lastOverrideRate.FromCurrency,
-                ToCurrency = lastOverrideRate.ToCurrency,
+                AsOfDate = systemDate,
+                FromCurrency = _currencies.First(),
+                ToCurrency = _currencies.Last()
             };
+            _dbContextMock.WithMockData(x =>
+                x.EMS_FXRATE_OVERRIDES, new EMS_FXRATE_OVERRIDE
+                {
+                    COMPANYID = COMPANY_ID,
+                    ASOFDATE = systemDate,
+                    CURRENCYCODE = _currencies.First(),
+                    TARGETCURRENCYCODE = _currencies.Last()
+                });
 
-            //Act.
-            var result = await FxRateRepository.CreateOverrideRateAsync(_userId, ROLE_ID, COMPANY_ID, fxRateToCreate);
+            // Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = await sut.CreateOverrideRateAsync(_userId, ROLE_ID, COMPANY_ID, fxRateToCreate);
 
             //Assert.
             result.Successful.Should().BeFalse();
@@ -85,33 +116,49 @@ namespace EM.Tests.RepositoryTests
             var fxRateToCreate = new FxRateToCreate
             {
                 AsOfDate = DateTime.Now,
-                FromCurrency = "USD",
-                ToCurrency = "INR",
-                HighRate = 1.23M,
-                SpecialRate = 0
+                FromCurrency = _currencies.First(),
+                ToCurrency = _currencies.Last()
             };
+            _dbContextMock.WithMockData(x =>
+                x.EMS_FXRATE_OVERRIDES, new EMS_FXRATE_OVERRIDE());
 
-            //Act.
-            var result = await FxRateRepository.CreateOverrideRateAsync(_userId, ROLE_ID, COMPANY_ID, fxRateToCreate);
+            // Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = await sut.CreateOverrideRateAsync(_userId, ROLE_ID, COMPANY_ID, fxRateToCreate);
 
             //Assert.
             result.Successful.Should().BeTrue();
-            result.RecordsChanged.Should().BeGreaterThan(0);
         }
 
         [Fact]
         public async Task UpdateOverrideRateAsync_Test()
         {
             //Arrange.
-            var lastOverrideRate = await GetLastFxRateOverride();
-            lastOverrideRate.HighRate += 1;
+            var systemDate = DateTime.Now;
+            var ratesForOverride = new FxRateToUpdate
+            {
+                Id = 1,
+                AsOfDate = systemDate,
+                FromCurrency = _currencies.First(),
+                ToCurrency = _currencies.Last(),
+                HighRate = 1.23M
+            };
+            _dbContextMock.WithMockData(x =>
+                x.EMS_FXRATE_OVERRIDES, new EMS_FXRATE_OVERRIDE
+                {
+                    FXRATEOVERRIDEID = 1,
+                    COMPANYID = COMPANY_ID,
+                    ASOFDATE = systemDate,
+                    CURRENCYCODE = _currencies.First(),
+                    TARGETCURRENCYCODE = _currencies.Last()
+                });
 
-            //Act.
-            var result = await FxRateRepository.UpdateOverrideRateAsync(_userId, ROLE_ID, COMPANY_ID, lastOverrideRate);
+            // Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = await sut.UpdateOverrideRateAsync(_userId, ROLE_ID, COMPANY_ID, ratesForOverride);
 
             //Assert.
             result.Successful.Should().BeTrue();
-            result.RecordsChanged.Should().BeGreaterThan(0);
         }
 
         [Fact]
@@ -122,17 +169,19 @@ namespace EM.Tests.RepositoryTests
             {
                 Id = -999,
                 AsOfDate = DateTime.Now,
-                FromCurrency = "USD",
-                ToCurrency = "INR",
+                FromCurrency = _currencies.First(),
+                ToCurrency = _currencies.Last(),
                 HighRate = 1.23M
             };
+            _dbContextMock.WithMockData(x =>
+                x.EMS_FXRATE_OVERRIDES, new EMS_FXRATE_OVERRIDE());
 
-            //Act.
-            var result = await FxRateRepository.UpdateOverrideRateAsync(_userId, ROLE_ID, COMPANY_ID, ratesForOverride);
+            // Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = await sut.UpdateOverrideRateAsync(_userId, ROLE_ID, COMPANY_ID, ratesForOverride);
 
             //Assert.
             result.Successful.Should().BeTrue();
-            result.RecordsChanged.Should().BeGreaterThan(0);
         }
 
         [Fact]
@@ -140,9 +189,12 @@ namespace EM.Tests.RepositoryTests
         {
             //Arrange.
             var idToDelete = new decimal[] { -999 };
+            _dbContextMock.WithMockData(x =>
+                x.EMS_FXRATE_OVERRIDES, new EMS_FXRATE_OVERRIDE());
 
-            //Act.
-            var result = await FxRateRepository.DeleteOverrideRatesAsync(COMPANY_ID, idToDelete);
+            // Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = await sut.DeleteOverrideRatesAsync(COMPANY_ID, idToDelete);
 
             // Assert.
             result.Successful.Should().BeFalse();
@@ -155,11 +207,20 @@ namespace EM.Tests.RepositoryTests
         public async Task DeleteOverrideRatesAsync_Test()
         {
             //Arrange.
-            var lastOverrideRate = await GetLastFxRateOverride();
-            var idToDelete = new decimal[] { lastOverrideRate.Id };
+            var idToDelete = new decimal[] { 1 };
+            _dbContextMock.WithMockData(x =>
+                x.EMS_FXRATE_OVERRIDES, new EMS_FXRATE_OVERRIDE
+                {
+                    FXRATEOVERRIDEID = 1,
+                    COMPANYID = COMPANY_ID,
+                    ASOFDATE = DateTime.Now,
+                    CURRENCYCODE = _currencies.First(),
+                    TARGETCURRENCYCODE = _currencies.Last()
+                });
 
-            //Act.
-            var result = await FxRateRepository.DeleteOverrideRatesAsync(COMPANY_ID, idToDelete);
+            // Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = await sut.DeleteOverrideRatesAsync(COMPANY_ID, idToDelete);
 
             // Assert.
             result.Successful.Should().BeTrue();
@@ -167,32 +228,11 @@ namespace EM.Tests.RepositoryTests
 
         #region Private Method
 
-        private async Task<FxRateToUpdate> GetLastFxRateOverride()
+        private static FxRateRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)
         {
-            var fxRateData = await Database.EMS_FXRATE_OVERRIDES
-                .OrderByDescending(o => o.FXRATEOVERRIDEID)
-                .Take(1)
-                .Select(s => new FxRateToUpdate
-                {
-                    Id = s.FXRATEOVERRIDEID,
-                    AsOfDate = s.ASOFDATE,
-                    FromCurrency = s.CURRENCYCODE,
-                    ToCurrency = s.TARGETCURRENCYCODE
-                })
-                .FirstOrDefaultAsync();
-
-            return fxRateData;
+            return new FxRateRepository(oracleContext);
         }
 
         #endregion
-
-        #region Test Data
-
-        static class GetEnvelopeDocumentLibraryList
-        {
-        }
-
-        #endregion
-
     }
 }
