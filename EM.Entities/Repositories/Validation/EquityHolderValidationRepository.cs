@@ -1,6 +1,8 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Lookup;
 using EM.Entities.Enums;
@@ -135,6 +137,21 @@ namespace EM.Entities.Repositories.Validation
         {
             var ids = lookups.Select(l => l.Id).ToArray();
             return IsValidLookupIds(companyId, (int)LookupCategory.DistributionGroup, ids);
+        }
+
+        [Transaction]
+        public bool IsMultiCurrencyEnabled(int companyId)
+        {
+            string featureCode = new FeatureCodeEnumTranslator()
+               .TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate).ToUpper();
+
+            return context.BS__EMS_COMPANIES.Any(
+                c => c.COMPANYID == companyId
+                  && c.ALLOWMULTICURRENCY == "Y"
+                  && c.EMS_COMPANY_CURRENCIES.Any()
+                  && c.EMS_FEATURE_COMPANY.Any(
+                      f => f.EMS_FEATURE.FEATURECODE.ToUpper() == featureCode
+                        && f.ENABLED.ToUpper() == "Y"));
         }
 
         [Trace]
