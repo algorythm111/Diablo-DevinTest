@@ -351,38 +351,38 @@ namespace EM.Entities.Repositories
                 }).First();
 
             var category = lookup == null
-                ? new LookupCategoryDomain()
-                : new LookupCategoryDomain
-                {
-                    Id = lookup.Id,
-                    Category = lookup.Category,
-                    ParentLookupCategory = lookup.ParentCategory == null
-                        ? null
-                        : new LookupCategoryDomain
-                        {
-                            Id = (int)lookup.ParentCategory.LOOKUPCATEGORYID,
-                            Category = lookup.ParentCategory.LOOKUPCATEGORY
-                        },
-                    LookupValues =
-                        lookup.LookupValues == null || !lookup.LookupValues.Any()
-                            ? new List<LookupValueDomain>()
-                            : lookup.LookupValues.Select(
-                                b =>
-                                    new LookupValueDomain
-                                    {
-                                        Id = (int)b.LOOKUPID,
-                                        Value = b.VALUE,
-                                        Description = b.DESCRIPTION,
-                                        ParentLookupValue = b.BS__LOOKUP_VALUE2 == null
-                                            ? null
-                                            : new LookupValueDomain
-                                            {
-                                                Id = (int)b.BS__LOOKUP_VALUE2.LOOKUPID,
-                                                Value = b.BS__LOOKUP_VALUE2.VALUE,
-                                                Description = b.BS__LOOKUP_VALUE2.DESCRIPTION
-                                            }
-                                    }).ToList()
-                };
+                 ? new LookupCategoryDomain()
+                 : new LookupCategoryDomain
+                 {
+                     Id = lookup.Id,
+                     Category = lookup.Category,
+                     ParentLookupCategory = lookup.ParentCategory == null
+                         ? null
+                         : new LookupCategoryDomain
+                         {
+                             Id = (int)lookup.ParentCategory.LOOKUPCATEGORYID,
+                             Category = lookup.ParentCategory.LOOKUPCATEGORY
+                         },
+                     LookupValues =
+                         lookup.LookupValues == null || !lookup.LookupValues.Any()
+                             ? new List<LookupValueDomain>()
+                             : lookup.LookupValues.Select(
+                                 b =>
+                                     new LookupValueDomain
+                                     {
+                                         Id = (int)b.LOOKUPID,
+                                         Value = b.VALUE,
+                                         Description = b.DESCRIPTION,
+                                         ParentLookupValue = b.BS__LOOKUP_VALUE2 == null
+                                             ? null
+                                             : new LookupValueDomain
+                                             {
+                                                 Id = (int)b.BS__LOOKUP_VALUE2.LOOKUPID,
+                                                 Value = b.BS__LOOKUP_VALUE2.VALUE,
+                                                 Description = b.BS__LOOKUP_VALUE2.DESCRIPTION
+                                             }
+                                     }).ToList()
+                 };
 
             return category;
         }
@@ -1493,7 +1493,7 @@ namespace EM.Entities.Repositories
                     }
                 }
             }
-            return validationResult;        
+            return validationResult;
         }
 
         [Transaction]

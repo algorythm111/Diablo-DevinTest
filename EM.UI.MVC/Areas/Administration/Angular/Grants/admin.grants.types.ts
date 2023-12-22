@@ -278,7 +278,6 @@
         value: number;
         currency: string;
         exchangeRate: number;
-
     }
 
     interface IGrantEquityHolder {

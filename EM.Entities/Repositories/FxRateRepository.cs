@@ -27,6 +27,16 @@ namespace EM.Entities.Repositories
     /// </summary>
     public class FxRateRepository : SessionInfoRepository, IFxRateRepository
     {
+        /// <summary>
+        /// Error Message: OverrideRateExists
+        /// </summary>
+        public const string OverrideRateExists = "Override rate is already exists.";
+
+        /// <summary>
+        /// Error Message: OverrideRateNotFound
+        /// </summary>
+        public const string OverrideRateNotFound = "Could not find the Fx override rate(s) to delete.";
+
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<FxRateRepository>();
         public FxRateRepository(IOracleContext dbContext) : base(dbContext)
         {
@@ -130,7 +140,7 @@ namespace EM.Entities.Repositories
                 var overrideRate = await FetchOverrideRateAsync(companyId, newFxRate);
                 if (overrideRate != null)
                 {
-                    result.Errors.Add("Override rate is already exists.");
+                    result.Errors.Add(OverrideRateExists);
                     return result;
                 }
                 var entity = CreateNewEntity(userId, roleId, companyId, newFxRate);
@@ -220,7 +230,7 @@ namespace EM.Entities.Repositories
                 var overrideRates = await GetOverrideRates(companyId, rateIds);
                 if (!overrideRates.Any())
                 {
-                    result.Errors.Add("Could not find the Fx override rate(s) to delete.");
+                    result.Errors.Add(OverrideRateNotFound);
                     return result;
                 }
 
