@@ -508,7 +508,8 @@ namespace EM.Entities.Repositories
             var entities = context.EMS_TAX_ITEMS.AsExpandable().Where(x => x.COMPANYID == companyId).Select(x => new
             {
                 Name = x.ITEMNAME,
-                Id = x.TAXITEMID
+                Id = x.TAXITEMID,
+                Country = context.BS__LOOKUP_VALUES.Where(y => y.COMPANYID == companyId && y.LOOKUPID == x.COUNTRYLOOKUPID).Max(y => y.DESCRIPTION),
             }).OrderBy(x => x.Name);
 
             foreach (var entity in entities.ToList())
@@ -516,7 +517,8 @@ namespace EM.Entities.Repositories
                 var item = new TaxItem
                 {
                     Name = entity.Name,
-                    Id = entity.Id.ToInt()
+                    Id = entity.Id.ToInt(),
+                    Country = entity.Country
                 };
                 taxItems.Add(item);
             }
