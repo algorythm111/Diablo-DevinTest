@@ -271,11 +271,14 @@
         vestingSchedules: Array<any>;
         vestingStartDate: string | Date,
         vestingTemplateId: number | "",
+        
     }
 
     export interface CurrencyInput {
         value: number;
         currency: string;
+        exchangeRate: number;
+
     }
 
     interface IGrantEquityHolder {

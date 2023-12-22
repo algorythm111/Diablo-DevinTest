@@ -4176,11 +4176,7 @@ namespace EM.Entities.Repositories
                     }
                 }
 
-                if (model.AwardType == AwardType.ISO || model.AwardType == AwardType.NQSO ||
-                    model.AwardType == AwardType.PNQ)
-                {
-                    entity.EXCHANGERATE = model.ExchangeRate;
-                }
+                
                 
                 entity.GRANTPRICE = model.GrantPrice;
 
@@ -4188,7 +4184,13 @@ namespace EM.Entities.Repositories
                 {
                     entity.GRANTPRICEINPUT = model.GrantPriceInput?.Value;
                     entity.GRANTPRICEINPUTCURRENCY = model.GrantPriceInput?.Currency;
-                    
+
+                    if (model.AwardType == AwardType.ISO || model.AwardType == AwardType.NQSO ||
+                        model.AwardType == AwardType.PNQ)
+                    {
+                        entity.EXCHANGERATE = model.GrantPriceInput?.ExchangeRate;
+                    }
+
                 }
 
                 if (createNew) entity.MARKETPRICEATAWARD = null;
