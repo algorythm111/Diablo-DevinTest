@@ -10,7 +10,6 @@ namespace EM.DTO.Awards
         public Dictionary<int, string> GrantPackageCodes { get; set; }
         public List<PerformanceCycleParameterDTO> PerformanceSchedules { get; set; }
         public List<string> AwardLabels { get; set; }
-        public decimal? ExchangeRate { get; set; }
 
         public AwardOptionsDTO()
         {

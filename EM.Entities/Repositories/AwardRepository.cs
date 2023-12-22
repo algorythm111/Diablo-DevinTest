@@ -4184,13 +4184,7 @@ namespace EM.Entities.Repositories
                 {
                     entity.GRANTPRICEINPUT = model.GrantPriceInput?.Value;
                     entity.GRANTPRICEINPUTCURRENCY = model.GrantPriceInput?.Currency;
-
-                    if (model.AwardType == AwardType.ISO || model.AwardType == AwardType.NQSO ||
-                        model.AwardType == AwardType.PNQ)
-                    {
-                        entity.EXCHANGERATE = model.GrantPriceInput?.ExchangeRate;
-                    }
-
+                    entity.EXCHANGERATE = model.GrantPriceInput?.ExchangeRate;
                 }
 
                 if (createNew) entity.MARKETPRICEATAWARD = null;
