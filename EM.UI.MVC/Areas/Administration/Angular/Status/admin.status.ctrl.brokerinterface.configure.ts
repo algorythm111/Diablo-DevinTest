@@ -50,7 +50,6 @@
     optionsGrantStatus = [
         admin.grants.GrantStatus.Active,
         admin.grants.GrantStatus.Inactive,
-        admin.grants.GrantStatus.Pending,
         admin.grants.GrantStatus.Repriced
     ]
 
