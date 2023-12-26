@@ -15,11 +15,11 @@
         vm.taxWithholding.taxYear = new Date().getFullYear();
         vm.taxWithholding.taxItem = null;
         vm.taxWithholding.ytdAmount = 0;
-        vm.taxWithholding.ytdAmountDisplay = '0';
-        vm.taxWithholding.isoCode = '';
+        vm.taxWithholding.isoCurrencyCode = '';
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
-        vm.countryCurrencyOptions = {};
         vm.spinnerStatus = { active: false };
+        vm.isMultiCurrencyEnabled = vm.participantService.getIsMulticurrencyEnabled();
+        vm.selectedTaxWithholding = [];
 
         // validation
         $scope.$watch('taxForm.$valid', function (value) {
@@ -37,18 +37,12 @@
             vm.valSvc.setFormDirty($scope.taxForm);
         });
 
-        vm.initialize = function () {
-            //set options
-            setCountryCurrencyOptions();
-        };
-
         vm.clearFn = function () {
             vm.taxWithholding = {};
             vm.taxWithholding.taxYear = new Date().getFullYear();
             vm.taxWithholding.taxItem = null;
             vm.taxWithholding.ytdAmount = 0;
-            vm.taxWithholding.ytdAmountDisplay = null;
-            vm.taxWithholding.isoCode = null;
+            vm.taxWithholding.isoCurrencyCode = null;
         }
 
 
@@ -72,7 +66,7 @@
             },
                 { size: 'sm' }).then(
                     function () {
-                        let alert;
+                        var alert;
                         uiAlertsService.clearAlerts();
                         vm.spinnerStatus.active = true;
 
@@ -84,7 +78,8 @@
                         $q.all(promises).then(function (results) {
                             var successfulCount = 0;
                             vm.spinnerStatus.active = false;
-
+                            vm.participantService.equityHolder.taxWithholdings = vm.gridOptions.data;
+                            vm.selectedTaxWithholding = [];
                             results.forEach(function (result) {
                                 if (result.successful) successfulCount++;
                             });
@@ -98,11 +93,6 @@
                             }
                             uiAlertsService.clearAlerts();
                             uiAlertsService.addNewAlert(alert);
-
-                            vm.participantService.equityHolder.taxWithholdings = vm.gridOptions.data;
-
-                            vm.selectedTaxWithholding = [];
-
                         },
                             function (err) {
                                 uiAlertsService.clearAlerts(alert);
@@ -118,7 +108,7 @@
             var opts = [];
             var shiftedoptions = vm.participantService.taxItemOptions;
             shiftedoptions.forEach(function (item) {
-                var thing = { id: item, value: item.name, country: item.country };
+                var thing = { id: item, value: item.name, isoCurrencyCode: item.isoCurrencyCode };
                 opts.push(thing);
             });
             return opts;
@@ -127,38 +117,40 @@
 
         vm.gridOptions = {
             columnDefs: [
-                { field: 'taxYear', displayName: 'Tax Year', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, sort: { direction: uiGridConstants.DESC } },
-                { field: 'taxItem', displayName: 'Tax Item', cellTemplate: '<div class="ui-grid-cell-contents">{{row.entity.taxItem.name}}</div>', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, editableCellTemplate: 'ui-grid/dropdownEditor', editDropdownOptionsFunction: vm.getTaxFilterOptions },
                 {
-                    field: 'ytdAmount', displayName: 'YTD Amount', enableColumnMenu: false, cellClass: 'part-grid-align-number-left', headerCellClass: 'grid-align-left', enableCellEdit: vm.safeForReadOnly,
-                    editableCellTemplate: `<div class="form-group">
-              <form name="inputForm" class="ng-pristine ng-valid">
-              <input type="text" ng-class="'colt' + col.uid" ui-grid-editor="" ng-model="row.entity['ytdAmount']" class="ng-pristine ng-untouched ng-valid ng-scope ng-not-empty coltuiGrid-0006" aria-invalid="false" style="font-size: 80%">
-              </form><span style="font-size: 80%" readonly >{{row.entity.isoCode}}</span></div>`
-                    , cellTemplate: `<div>{{row.entity.ytdAmount}} <span style="font-size: 80%">{{row.entity.isoCode}}</span></div>`,
+                    field: 'taxYear',
+                    displayName: 'Tax Year',
+                    enableColumnMenu: false,
+                    enableCellEdit: vm.safeForReadOnly,
+                    sort: { direction: uiGridConstants.DESC }
+                },
+                {
+                    field: 'taxItem',
+                    displayName: 'Tax Item',
+                    cellTemplate: '<div class="ui-grid-cell-contents">{{row.entity.taxItem.name}}</div>',
+                    enableColumnMenu: false,
+                    enableCellEdit: vm.safeForReadOnly,
+                    editableCellTemplate: 'ui-grid/dropdownEditor',
+                    editDropdownOptionsFunction: vm.getTaxFilterOptions
+                },
+                {
+                    field: 'ytdAmount',
+                    displayName: 'YTD AMOUNT',
+                    cellFilter: 'customCurrency | suffix : row.entity.taxItem.isoCurrencyCode', 
+                    enableColumnMenu: false,
+                    type: 'number',
+                    cellClass: 'part-grid-align-number-right',
+                    enableCellEdit: vm.safeForReadOnly
                 }
             ]
-        }
+        };
+
 
 
 
         vm.formatDecimal = function () {
-            var isocode = '';
-
-            if (vm.countryCurrencyOptions && vm.taxWithholding.taxItem != null && vm.taxWithholding.taxItem.country) {
-                var taxItemCountry = vm.taxWithholding.taxItem.country.toLowerCase();
-                isocode = vm.countryCurrencyOptions[taxItemCountry];
-            }
-
-            if (vm.taxWithholding.ytdAmountDisplay) {
-                if (vm.taxWithholding.ytdAmountDisplay.toString().includes('|')) {
-                    vm.taxWithholding.ytdAmount = Number(vm.taxWithholding.ytdAmountDisplay.split('|')[0]).toFixed(2);
-                }
-                else {
-                    vm.taxWithholding.ytdAmount = Number(vm.taxWithholding.ytdAmountDisplay).toFixed(2);
-                }
-                vm.taxWithholding.ytdAmountDisplay = $filter('currency')(vm.taxWithholding.ytdAmount, '', 2);
-                vm.taxWithholding.ytdAmountDisplay = isocode ? vm.taxWithholding.ytdAmount + '|' + isocode : vm.taxWithholding.ytdAmount;
+            if (angular.isNumber(vm.taxWithholding.ytdAmount)) {
+                vm.taxWithholding.ytdAmount = vm.taxWithholding.ytdAmount.toFixed(2);
             }
         };
 
@@ -173,7 +165,7 @@
             //update call
             if (angular.isDefined(oldValue)) {
                 var deletePromise;
-                if (colDef.field === 'taxYear' && oldValue !== rowEntity.taxYear ) {
+                if (colDef.field === 'taxYear' && oldValue !== rowEntity.taxYear) {
                     deletePromise = vm.participantService.deleteTaxWithholding(rowEntity.taxItem.id, vm.participantService.equityHolderId, oldValue, rowEntity.ytdAmount);
                 }
                 else if (colDef.field === 'taxItem' && oldValue.id !== rowEntity.taxItem.id) {
@@ -195,13 +187,14 @@
 
                     // check for dupes, and if none add to the grid
                     var shouldAdd = true;
-                    var taxItemCountry = rowEntity.taxItem.country.toLowerCase();
-                    var isoCode = vm.countryCurrencyOptions[taxItemCountry];
-                    rowEntity.isoCode = isoCode;
-                    
+                    if (vm.isMultiCurrencyEnabled) {
+                        var isoCurrencyCode = rowEntity.taxItem.isoCurrencyCode.toUpperCase();
+                        rowEntity.isoCurrencyCode = isoCurrencyCode;
+                    }
+             
+
                     for (var i = 0; i < vm.gridOptions.data.length; i++) {
-                        if (angular.isDefined(oldValue))
-                        {
+                        if (angular.isDefined(oldValue)) {
 
                             if (colDef.field === 'taxYear') {
                                 if (vm.gridOptions.data[i].ytdAmount === rowEntity.ytdAmount &&
@@ -213,7 +206,9 @@
                             else if (colDef.field === 'taxItem') {
                                 if (vm.gridOptions.data[i].taxYear === rowEntity.taxYear &&
                                     vm.gridOptions.data[i].ytdAmount === rowEntity.ytdAmount) {
-                                    vm.gridOptions.data[i].isoCode = isoCode;
+                                    if (vm.isMultiCurrencyEnabled) {
+                                        vm.gridOptions.data[i].isoCurrencyCode = isoCurrencyCode;
+                                    }
                                     vm.gridOptions.data[i].taxItem = rowEntity.taxItem;
                                     shouldAdd = false;
                                 }
@@ -221,14 +216,15 @@
                             else if (colDef.field === 'ytdAmount') {
                                 if (vm.gridOptions.data[i].taxYear === rowEntity.taxYear &&
                                     vm.gridOptions.data[i].taxItem.id === rowEntity.taxItem.id) {
-                                    vm.gridOptions.data[i].isoCode = isoCode;
+                                    if (vm.isMultiCurrencyEnabled) {
+                                        vm.gridOptions.data[i].isoCurrencyCode = isoCurrencyCode;
+                                    }
                                     vm.gridOptions.data[i].ytdAmount = rowEntity.ytdAmount;
                                     shouldAdd = false;
                                 }
                             }
                         }
-                        else
-                        {
+                        else {
                             if (vm.gridOptions.data[i].taxYear === rowEntity.taxYear &&
                                 vm.gridOptions.data[i].taxItem.id === rowEntity.taxItem.id) {
                                 shouldAdd = false;
@@ -236,7 +232,7 @@
                             }
                         }
                     }
-                  
+
                 }
 
                 vm.clearFn();
@@ -244,9 +240,10 @@
                 if (shouldAdd) {
                     vm.gridOptions.data.push(rowEntity);
                 }
+                vm.participantService.equityHolder.taxWithholdings = vm.gridOptions.data;
             }).catch(function (err) {
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.createErrorAlert(err);
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(err);
             });
         }
 
@@ -254,47 +251,24 @@
             vm.formatDecimal();
         };
 
-        function setCountryCurrencyOptions() {
-            if (vm.countryCurrencyOptions.length == undefined) {
-
-                var isocodePromise = vm.participantService.getOptions();
-                vm.spinnerStatus.active = true;
-                isocodePromise.then(function (result) {
-                    if (result.countryCurrency) {
-                        uiAlertsService.clearAlerts();
-                        vm.countryCurrencyOptions = result.countryCurrency;
-                        // Get Data
-                        if (angular.isDefined(vm.participantService.equityHolder.taxWithholdings) && vm.participantService.equityHolder.taxWithholdings.length > 0) {
-                            vm.gridOptions.data = formatData(vm.participantService.equityHolder.taxWithholdings);
-                            vm.spinnerStatus.active = false;
-                        } else {
-                            var dataPromise = vm.participantService.getTaxWithholdingHistory(vm.participantService.equityHolderId);
-                            dataPromise.then(function (data) {
-                                vm.gridOptions.data = formatData(data.data);
-                                vm.spinnerStatus.active = false;
-                            });
-                        }
-                    }
-                    else { vm.spinnerStatus.active = false; }
-                    vm.clearFn();
-
-                })
-                    .catch(function (err) {
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.createErrorAlert(err);
-                        vm.spinnerStatus.active = false;
-                    });
-            }
+        // Get Data
+        if (angular.isDefined(vm.participantService.equityHolder.taxWithholdings) && vm.participantService.equityHolder.taxWithholdings.length > 0) {
+            vm.gridOptions.data = formatData(vm.participantService.equityHolder.taxWithholdings);
+            vm.spinnerStatus.active = false;
+        } else {
+            var dataPromise = vm.participantService.getTaxWithholdingHistory(vm.participantService.equityHolderId);
+            dataPromise.then(function (data) {
+                vm.gridOptions.data = formatData(data.data);
+                vm.spinnerStatus.active = false;
+            });
         }
 
         // Function to format data to append YTD amount with iso code
         function formatData(data) {
-
-            var countryCurrency = vm.countryCurrencyOptions;
             data.forEach(function (item) {
-                var taxItemCountry = item.taxItem.country.toLowerCase();
-                var isoCode = countryCurrency[taxItemCountry];
-                item.isoCode = isoCode;
+                if (vm.isMultiCurrencyEnabled) {
+                    item.isoCurrencyCode = item.taxItem.isoCurrencyCode.toUpperCase();
+                }
                 item.ytdAmount = item.ytdAmount.toFixed(2);
             });
 

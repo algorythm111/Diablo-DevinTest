@@ -26,8 +26,12 @@
 
                         <div class="col-sm-3">
                             <div class="form form-group">
-                                <label for="ytdAmountDisplay">YTD Amount</label>
-                                <input id="ytdAmountDisplay" ng-model="ctrl.taxWithholding.ytdAmountDisplay" class="form-control input-sm text-right" type="text" element-modifier="inputValModifier" ng-blur="ctrl.formatDecimal()" />
+                                <label class="control-label" for="ytdAmount">YTD Amount</label>
+                                <div ng-class="{'input-group': ctrl.participantService.getIsMulticurrencyEnabled() && ctrl.taxWithholding.taxItem}">
+                                    <input type="text" class="form-control input-sm text-right" id="ytdAmount" required element-modifier="inputValModifier" min="0"
+                                           ng-model="ctrl.taxWithholding.ytdAmount" format-numbers />
+                                    <span ng-if="ctrl.participantService.getIsMulticurrencyEnabled() && ctrl.taxWithholding.taxItem" class="input-group-addon" style="border-left: none">{{ctrl.taxWithholding.taxItem.isoCurrencyCode}}</span>
+                                </div>
                             </div>
                         </div>
 
@@ -52,19 +56,9 @@
                     </div>
 
                     <hr />
-                    <treasure-overlay-spinner active="ctrl.spinnerStatus.active">
-                        <!-- fair value override grid list -->
-                        <ppt-sub-list options="ctrl.gridOptions" selectionrowheaderwidth="80" enablerowselection="true"
-                                      enableselectall="true" selectedrows="ctrl.selectedTaxWithholding" onchange="ctrl.saveChangesFn()" savechanges="ctrl.saveChangesFn"></ppt-sub-list>
-
-                    </treasure-overlay-spinner>
-
-                    <!-- grid section -->
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <accounting-list options="ctrl.gridOptions" savechanges="ctrl.saveChangesFn" selected="ctrl.selectedPerformanceFlags" dirfunctionexporter="ctrl.dirFunctionExporter"></accounting-list>
-                        </div>
-                    </div>
+                    <!-- fair value override grid list -->
+                    <ppt-sub-list options="ctrl.gridOptions" selectionrowheaderwidth="80" enablerowselection="true"
+                                    enableselectall="true" selectedrows="ctrl.selectedTaxWithholding" savechanges="ctrl.saveChangesFn"></ppt-sub-list>
 
                 </div>
 

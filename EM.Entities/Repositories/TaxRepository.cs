@@ -21,11 +21,13 @@ namespace EM.Entities.Repositories
     public class TaxRepository : SessionInfoRepository, ITaxRepository
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<TaxRepository>();
+        private readonly IEquityHolderRepository equityHolderRepository;
         private readonly ILongSharesQueryFactory lsQuery;
 
-        public TaxRepository(IOracleContext dbContext, ILongSharesQueryFactory lsQuery) : base(dbContext)
+        public TaxRepository(IOracleContext dbContext, ILongSharesQueryFactory lsQuery, IEquityHolderRepository equityHolderRepository) : base(dbContext)
         {
-            this.lsQuery = lsQuery;
+           this.lsQuery = lsQuery;
+           this.equityHolderRepository = equityHolderRepository;
         }
         
         [Transaction]
@@ -337,6 +339,7 @@ namespace EM.Entities.Repositories
 
             var planTranslator = new PlanEnumTranslator();
             var withholdings = new List<TaxWithholding>();
+            var CountryCurrencies = this.equityHolderRepository.GetCountryCurrency(companyId);
             foreach (var entity in entities.ToList())
             {
                 var item = new TaxWithholding
@@ -354,8 +357,10 @@ namespace EM.Entities.Repositories
                         Name = entity.Name,
                         RoundingRule = planTranslator.TranslateRoundingRule(entity.RoundingCode),
                         StateOrProvince = entity.State,
-                        Id = entity.TaxItemId.ToInt()
-                    }
+                        Id = entity.TaxItemId.ToInt(),
+                        IsoCurrencyCode =  CountryCurrencies.TryGetValue(entity.Country.ToLower(), out string isoCurrencyCode) ? isoCurrencyCode : null
+                    },
+                    
                 };
 
 
@@ -512,13 +517,15 @@ namespace EM.Entities.Repositories
                 Country = context.BS__LOOKUP_VALUES.Where(y => y.COMPANYID == companyId && y.LOOKUPID == x.COUNTRYLOOKUPID).Max(y => y.DESCRIPTION),
             }).OrderBy(x => x.Name);
 
+            var CountryCurrencies = this.equityHolderRepository.GetCountryCurrency(companyId);
+
             foreach (var entity in entities.ToList())
             {
                 var item = new TaxItem
                 {
                     Name = entity.Name,
                     Id = entity.Id.ToInt(),
-                    Country = entity.Country
+                    IsoCurrencyCode = CountryCurrencies.TryGetValue(entity.Country.ToLower(), out string isoCurrencyCode) ? isoCurrencyCode : null
                 };
                 taxItems.Add(item);
             }
