@@ -50,6 +50,12 @@
             $state.go("Transactions.Dividends");
         }
 
+        vm.isMulticurrencyEnabled = function () {
+            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
+                && $localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency
+                && $localStorage.userProfileLocal.companyCurrencySettings?.currencies?.length > 0;
+        }
+
         vm.deleteSelectedDivs = function () {
 
             var confirmStr = " Dividend equivalent transaction(s) will be deleted. Continue?";
@@ -146,7 +152,7 @@
                     { field: "equityHolderCode", displayName: "Participant ID", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
                     { field: "grantType", displayName: "Grant Type", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
                     { field: "sharesHeld", displayName: "Shares/Units Held", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber()},
-                    { field: "totalPayment", displayName: "Cash Value", enableColumnMenu: false, cellEditableCondition: false, cellClass: 'grid-align-number-right', cellFilter: "number: 2", type: "number", minWidth: 150 },
+                    { field: "totalPayment", displayName: "Cash Value", enableColumnMenu: false, cellEditableCondition: false, cellClass: 'grid-align-number-right', cellFilter: "number: 2 | suffix:(row.entity.securityCurrency || entity.securityCurrency)", type: "number", minWidth: 150, filterCellFiltered: true },
                     { field: "sharesPaid", displayName: "Div/DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
                     { field: "vestedUnits", displayName: "Vested DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
                     { field: "unvestedUnits", displayName: "Unvested DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
@@ -164,7 +170,7 @@
                     { field: "awardDate", displayName: "Grant Date", enableColumnMenu: false, cellEditableCondition: false, cellFilter: "date: 'MM/dd/yyy'", cellClass: 'grid-align-center', filterCellFiltered: true, minWidth: 150 },
                     { field: "awardNumber", displayName: "Grant Number", enableColumnMenu: false, cellEditableCondition: false, minWidth: 150 },
                     { field: "sharesHeld", displayName: "Shares/Units Held", enableColumnMenu: false, cellEditableCondition: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', cellFilter: formatNumber()  },
-                    { field: "totalPayment", displayName: "Cash Value", enableColumnMenu: false, cellEditableCondition: false, cellClass: 'grid-align-number-right', cellFilter: "number: 2", type: "number", minWidth: 150 },
+                    { field: "totalPayment", displayName: "Cash Value", enableColumnMenu: false, cellEditableCondition: false, cellClass: 'grid-align-number-right', cellFilter: "number: 2 | suffix:(row.entity.securityCurrency)", type: "number", minWidth: 150 },
                     { field: "sharesPaid", displayName: "Div/DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
                     { field: "vestedUnits", displayName: "Vested DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },
                     { field: "unvestedUnits", displayName: "Unvested DE Shares", enableColumnMenu: false, cellEditableCondition: false, type: "number", cellClass: 'grid-align-number-right', minWidth: 150, cellFilter: formatNumber() },

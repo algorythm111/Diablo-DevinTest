@@ -29,6 +29,25 @@ namespace EM.Services.Controllers
     [RoutePrefix("currency")]
     public class CurrencyController : BaseController
     {
+        #region Const Variables
+
+        /// <summary>
+        /// Error Message: InvalidCompany
+        /// </summary>
+        public const string InvalidCompany = "Invalid company.";
+
+        /// <summary>
+        /// Error Message: InvalidCurrencySettings
+        /// </summary>
+        public const string InvalidCurrencySettings = "Currency setting is not configured for this company.";
+
+        /// <summary>
+        /// Error Message: MultiCurrencyNotAllowed
+        /// </summary>
+        public const string MultiCurrencyNotAllowed = "Multi currency is not allowed for this company.";
+
+        #endregion
+
         private readonly ICompanyRepository _companyRepo;
         private readonly ICurrencyRatesProvider _currencyRatesProvider;
         private readonly IFxRateRepository _fxRateRepository;
@@ -75,14 +94,14 @@ namespace EM.Services.Controllers
             var companyId = SessionVars.CompanyID;
             var companyData = _companyRepo.GetBasicCompanyById(companyId);
             if (companyData is null)
-                return Request.CreateResponse(HttpStatusCode.BadRequest, "Invalid company.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, InvalidCompany);
 
             var currencySettings = companyData.CurrencySettings;
             if (currencySettings is null)
-                return Request.CreateResponse(HttpStatusCode.BadRequest, "Currency setting is not configured for this company.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, InvalidCurrencySettings);
 
             if (!currencySettings.AllowMultiCurrency)
-                return Request.CreateResponse(HttpStatusCode.BadRequest, "Multi currency is not allowed for this company.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, MultiCurrencyNotAllowed);
 
             var availableCurrencies = currencySettings.Currencies.Select(s => s.IsoSymbol);
 
