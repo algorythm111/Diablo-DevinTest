@@ -118,15 +118,15 @@
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-sm-2"  ng-if="ctrl.currencySettings.allowMultiCurrency">
+                            <div class="col-sm-2" ng-if="ctrl.currencySettings.allowMultiCurrency">
                                 <div class="form form-group">
                                     <label class="control-label" for="baselineCurrency">PLAN CURRENCY</label>
-                                    <select class="form-control input-sm" id="baselineCurrency" ng-required="ctrl.planService.isMulticurrencyEnabled" element-modifier="inputValModifier" ng-model="ctrl.planService.planDetail.planCurrency" >
+                                    <select class="form-control input-sm" id="baselineCurrency" ng-required="ctrl.planService.isMulticurrencyEnabled" element-modifier="inputValModifier" ng-model="ctrl.planService.planDetail.planCurrency">
                                         <option ng-repeat="x in ctrl.currencySettings.currencies" value="{{x.isoSymbol}}">
-                                                {{x.isoSymbol}} ({{x.symbol}}) - {{x.englishName}} 
-                                            
+                                            {{x.isoSymbol}} ({{x.symbol}}) - {{x.englishName}}
+
                                         </option>
-                                       
+
                                     </select>
                                 </div>
                             </div>
@@ -224,6 +224,33 @@
                             </div>
                         </div>
 
+                    </div>
+                </uib-accordion-group>
+
+                <!-- Retirement Eligibility -->
+                <uib-accordion-group class="card card-default" is-open="ctrl.retirementEligibilitySection.open">
+                    <uib-accordion-heading>
+                        <span class="card-heading  no-border no-border">Retirement Eligibility</span>
+                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.retirementEligibilitySection.open, 'glyphicon-chevron-right': !ctrl.retirementEligibilitySection.open}"></i>
+                    </uib-accordion-heading>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <label class="control-label" for="reAge">RETIREMENT AGE(YRS)</label>
+                                    <input type="number" class="form-control input-sm" name="reAge" id="reAge" element-modifier="inputValModifier"
+                                           ng-model="ctrl.planService.planDetail.retirementEligibility.retirementAge"
+                                           maxlength="2" />
+                                </div>
+                            </div>
+                            <div class="col-sm-2">
+                                <div class="form form-group">
+                                    <label class="control-label" for="serviceYears">YEARS OF SERVICE</label>
+                                    <input type="number" class="form-control input-sm" name="serviceYears" element-modifier="inputValModifier" id="serviceYears"
+                                            ng-model="ctrl.planService.planDetail.retirementEligibility.serviceYears" maxlength="2" />
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </uib-accordion-group>
 

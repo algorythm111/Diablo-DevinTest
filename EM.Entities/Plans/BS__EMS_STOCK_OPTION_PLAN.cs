@@ -221,6 +221,10 @@ namespace EM.Entities.Plans
         [StringLength(3)]
         public string PLANCURRENCY { get; set; }
 
+        [Range(10, 99, ErrorMessage = "Service years must be positive integer less than 100 and greater than 0.")]
+        public int? RETIREMENTELIGIBILITY_SERVICEYEARS { get; set; }
+        [Range(10, 99, ErrorMessage = "Retirement Age must be positive integer less than 100 and greater than 0.")]
+        public int? RETIREMENTELIGIBILITY_RETIREMENTAGE { get; set; }
 
         public virtual ICollection<BS__EMS_OPTION_GRANT> BS__EMS_OPTION_GRANT { get; set; }
 

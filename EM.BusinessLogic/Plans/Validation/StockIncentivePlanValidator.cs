@@ -17,6 +17,7 @@ namespace EM.BusinessLogic.Plans.Validation
         private const string MissingLookbackYears = "Volatility is set to be computed dynamically, but the lookback period is missing";
         private const string BlankPiuDistributionMethod = "Distribution method under the Profit Interest tab can not be blank";
         private const string InvalidEnablePiu = "Please delete PIU’s associated with this plan before unchecking the Enable PIU flag.";
+        private const string InvalidRetirementEligibility = "{0} must be +ve integer between 10 to 99.";
 
         public StockIncentivePlanValidator(IPlanValidationRepository repo)
         {
@@ -37,7 +38,10 @@ namespace EM.BusinessLogic.Plans.Validation
             RuleFor(x => x.AssumedVestingTemplate).NotEmpty().When(x => x.IsProposed);
             RuleFor(x => x).Must(x => repo.ValidatePiuDistributionMethod(x)).WithMessage(BlankPiuDistributionMethod);
             RuleFor(x => x).Must(x => repo.ValidateEnablePiuFlag(x.Id, x.EnablePiu)).WithMessage(InvalidEnablePiu);
-
+            RuleFor(x => x.RetirementEligibility.ServiceYears).Must(x => x == null || (x >= 10 && x <= 99))
+                .Must(x => x == null || BeNonDecimal(x)).WithMessage(string.Format(InvalidRetirementEligibility, "Service Years"));
+            RuleFor(x => x.RetirementEligibility.RetirementAge).Must(x => x == null || (x >= 10 && x <= 99))
+                .Must(x => x == null || BeNonDecimal(x)).WithMessage(string.Format(InvalidRetirementEligibility,"Retirement Age"));
             RuleFor(x => x.ReleaseTerm).SetValidator(new ReleaseTermValidator());
 
             RuleForEach(x => x.ReserveSharesParameters).SetValidator(new ReserveSharesParameterValidator());
@@ -56,6 +60,11 @@ namespace EM.BusinessLogic.Plans.Validation
             var rspComparer = new ReserveShareParameterComparer();
             RuleForEach(x => x.ReserveShares).Must((model, submodel) => model.ReserveShares.Count(xsub => rsComparer.Equals(xsub, submodel)) == 1);
             RuleForEach(x => x.ReserveSharesParameters).Must((model, submodel) => model.ReserveSharesParameters.Count(xsub => rspComparer.Equals(xsub, submodel)) == 1);
+        }
+
+        private bool BeNonDecimal(int? value)
+        {
+            return value.HasValue && value.Value % 1 == 0;
         }
     }
 

@@ -12,6 +12,7 @@ using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Validation;
 using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes;
+using EM.DTO.Plans;
 using FluentValidation.Results;
 using NewRelic.Api.Agent;
 
@@ -110,6 +111,7 @@ namespace EM.BusinessLogic.Plans
         public decimal? AccelerationPercent { get; set; }
         public decimal? AssumedGrantPrice { get; set; }
         public bool EnablePiu { get; set; }
+        public RetirementEligibility RetirementEligibility { get; set; }
 
         // sub components of a plan that need to be retrieved as needed
         public List<ReserveShares> ReserveShares { get; set; }
@@ -132,6 +134,7 @@ namespace EM.BusinessLogic.Plans
         public StockIncentivePlan()
         {
             ReleaseTerm = new ReleaseTerm();
+            RetirementEligibility = new RetirementEligibility();
             TaxElectionText = new TaxElectionText();
             LinkedAwardTypes = new List<AwardType>();
             ReserveShares = new List<ReserveShares>();
