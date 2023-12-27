@@ -16,7 +16,8 @@
         vm.compEntry.supplementalAmount = 0;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
         vm.compEntry.compensationCurrency = participantSvc.getDefaultCompensationCurrency(participantSvc.equityHolder.equityHolderInfo.compensationSource);
-
+        vm.compensationCurrencyDataSource = participantSvc.participantCurrencySettings.currencies.map(x => ({ id: x.isoSymbol, value: (x.isoSymbol + ' (' + x.symbol + ') - ' + x.englishName) }));
+        vm.isMultiCurrencyEnabled = participantSvc.getIsMulticurrencyEnabled();
         // validation
         $scope.$watch('compensationForm.$valid', function (value) {
             if (!angular.isUndefined(value)) {
@@ -65,8 +66,18 @@
         vm.gridOptions = {
             columnDefs: [
                 { field: 'taxYear', displayName: 'Tax Year', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly },
-                { field: 'amount', displayName: 'YTD Amount', enableColumnMenu: false, cellFilter: 'customCurrency', type: 'number', cellClass: 'part-grid-align-number-right', enableCellEdit: vm.safeForReadOnly },
-                { field: 'supplementalAmount', displayName: 'YTD Supplemental Amount', enableColumnMenu: false, cellFilter: 'customCurrency', type: 'number', cellClass: 'part-grid-align-number-right', headerCellClass: 'grid-align-left', enableCellEdit: vm.safeForReadOnly }
+                {
+                    field: 'amount',
+                    headerCellTemplate: '<div style="text-align: right;padding-top:20px;height:100%;padding-right:4px;">YTD </div>',
+                    enableColumnMenu: false,
+                    cellFilter: 'customCurrency',
+                    enableCellEdit: vm.safeForReadOnly,
+                    cellTemplate: `<div style = "text-align:right;padding-right:2px;">{{row.entity.amount}}</div>`,
+                },
+                {
+                    field: 'compensationCurrency', headerCellTemplate: '<div style="text-align: left;padding-top:20px;height:100%;">Amount</div>', enableColumnMenu: false, cellFilter: 'customCurrency', type: 'text', editableCellTemplate: `ui-grid/dropdownEditor`, editDropdownOptionsArray: vm.compensationCurrencyDataSource, cellClass: 'part-grid-align-text-left', enableCellEdit: vm.safeForReadOnly && vm.isMultiCurrencyEnabled, filter: { type: 'select' }, cellTemplate: `<div ng-if="row.entity.compensationCurrency">{{row.entity.compensationCurrency}}</div>`, minWidth: 10
+                },
+                { field: 'supplementalAmount', displayName: 'YTD Supplemental Amount', enableColumnMenu: false, cellFilter: 'customCurrency', type: 'number', cellClass: 'part-grid-align-number-right', headerCellClass: 'grid-align-left', enableCellEdit: vm.safeForReadOnly, cellTemplate: `<div>{{row.entity.supplementalAmount}} <span ng-if="row.entity.compensationCurrency">{{row.entity.compensationCurrency}}</span></div>` }
             ]
         }
 
