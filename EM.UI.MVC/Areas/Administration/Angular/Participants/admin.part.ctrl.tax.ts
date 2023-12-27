@@ -129,7 +129,7 @@
                 },
                 {
                     field: 'ytdAmount',
-                    displayName: 'YTD AMOUNT',
+                    displayName: 'YTD Amount',
                     cellFilter: 'customCurrency | suffix : row.entity.taxItem.isoCurrencyCode',
                     enableColumnMenu: false,
                     type: 'number',
@@ -236,7 +236,6 @@
             var dataPromise = vm.participantService.getTaxWithholdingHistory(vm.participantService.equityHolderId);
             dataPromise.then(function (data) {
                 vm.gridOptions.data = formatData(data.data);
-                vm.spinnerStatus.active = false;
             });
             dataPromise.finally(function () {
                 vm.spinnerStatus.active = false;
