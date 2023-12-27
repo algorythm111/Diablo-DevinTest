@@ -26,6 +26,9 @@ namespace EM.Entities.Equityholders
 
         public decimal? AMOUNT { get; set; }
 
+        [StringLength(3)]
+        public string COMPENSATIONCURRENCY { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }

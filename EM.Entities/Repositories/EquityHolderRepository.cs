@@ -1637,12 +1637,17 @@ namespace EM.Entities.Repositories
                     x => x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId).OrderByDescending(x => x.TAXYEAR);
 
             var history = new List<CompensationEntry>();
+            bool isMultiCurrencyEnabled = _featureRepo.IsMulticurrencyEnabled(companyId);
             foreach (var entity in entities.ToList())
             {
                 var entry = new CompensationEntry();
                 entry.TaxYear = entity.TAXYEAR.ToInt();
                 entry.Amount = entity.AMOUNT ?? 0;
                 entry.SupplementalAmount = entity.SUPPLEMENTALAMOUNT;
+                if (isMultiCurrencyEnabled)
+                {
+                    entry.CompensationCurrency = entity.COMPENSATIONCURRENCY;
+                }
                 history.Add(entry);
             }
             return history;
@@ -1665,6 +1670,10 @@ namespace EM.Entities.Repositories
             }
             entity.AMOUNT = compEntry.Amount;
             entity.SUPPLEMENTALAMOUNT = compEntry.SupplementalAmount;
+            if (_featureRepo.IsMulticurrencyEnabled(companyId))
+            {
+                entity.COMPENSATIONCURRENCY = compEntry.CompensationCurrency;
+            }
 
             var result = new SaveResult();
             try
@@ -3351,6 +3360,7 @@ namespace EM.Entities.Repositories
                 entity.TAXYEAR = compEntry.TaxYear;
                 entity.AMOUNT = compEntry.Amount;
                 entity.SUPPLEMENTALAMOUNT = compEntry.SupplementalAmount;
+                entity.COMPENSATIONCURRENCY = compEntry.CompensationCurrency;
                 context.EMS_EQUITYHOLDER_YTD_COMP.Add(entity);
 
                 try
