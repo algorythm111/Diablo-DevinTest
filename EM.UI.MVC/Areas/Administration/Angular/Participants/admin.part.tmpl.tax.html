@@ -26,10 +26,10 @@
 
                         <div class="col-sm-3">
                             <div class="form form-group">
-                                <label class="control-label" for="ytdAmount">YTD Amount</label>
+                                <label class="control-label" for="ytdamount">YTD Amount</label>
                                 <div ng-class="{'input-group': ctrl.participantService.getIsMulticurrencyEnabled() && ctrl.taxWithholding.taxItem}">
-                                    <input type="text" class="form-control input-sm text-right" id="ytdAmount" required element-modifier="inputValModifier" min="0"
-                                           ng-model="ctrl.taxWithholding.ytdAmount" format-numbers />
+                                    <input type="text" class="form-control input-sm text-right" id="ytdamount" required element-modifier="inputValModifier" min="0"
+                                           ng-model="ctrl.taxWithholding.ytdAmount" />
                                     <span ng-if="ctrl.participantService.getIsMulticurrencyEnabled() && ctrl.taxWithholding.taxItem" class="input-group-addon" style="border-left: none">{{ctrl.taxWithholding.taxItem.isoCurrencyCode}}</span>
                                 </div>
                             </div>

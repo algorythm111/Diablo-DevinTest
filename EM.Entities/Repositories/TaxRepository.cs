@@ -318,9 +318,11 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<TaxWithholding> GetTaxWithholdings(int equityHolderId, int companyId)
         {
+            bool isMulticurrencyEnabled = featureRepository.IsMulticurrencyEnabled(companyId);
             var entities =
-                context.EMS_TAX_ITEM_WITHHOLDINGS.Where(
-                    x => x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId).Select(x => new
+                context.EMS_TAX_ITEM_WITHHOLDINGS
+                    .Where(x => x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId)
+                    .Select(x => new
                     {
                         x.TAXYEAR,
                         x.AMOUNT,
@@ -328,65 +330,56 @@ namespace EM.Entities.Repositories
                         CountryLookupId = x.EMS_TAX_ITEM.COUNTRYLOOKUPID,
                         City = x.EMS_TAX_ITEM.CITY,
                         Code = x.EMS_TAX_ITEM.ITEMCODE,
-                        Country = context.BS__LOOKUP_VALUES.Where(y => y.COMPANYID == companyId && y.LOOKUPID == x.EMS_TAX_ITEM.COUNTRYLOOKUPID).Max(y => y.DESCRIPTION),
-                        State = context.BS__LOOKUP_VALUES.Where(y => y.COMPANYID == companyId && y.LOOKUPID == x.EMS_TAX_ITEM.STATEORPROVINCELOOKUPID).Max(y => y.DESCRIPTION),
-                        District = context.BS__LOOKUP_VALUES.Where(y => y.COMPANYID == companyId && y.LOOKUPID == x.EMS_TAX_ITEM.DISTRICTORREGIONLOOKUPID).Max(y => y.DESCRIPTION),
+                        Country = context.BS__LOOKUP_VALUES
+                            .Where(y => y.COMPANYID == companyId && y.LOOKUPID == x.EMS_TAX_ITEM.COUNTRYLOOKUPID)
+                            .Max(y => y.DESCRIPTION),
+                        State = context.BS__LOOKUP_VALUES
+                            .Where(y => y.COMPANYID == companyId && y.LOOKUPID == x.EMS_TAX_ITEM.STATEORPROVINCELOOKUPID)
+                            .Max(y => y.DESCRIPTION),
+                        District = context.BS__LOOKUP_VALUES
+                            .Where(y => y.COMPANYID == companyId && y.LOOKUPID == x.EMS_TAX_ITEM.DISTRICTORREGIONLOOKUPID)
+                            .Max(y => y.DESCRIPTION),
                         FicaFlag = x.EMS_TAX_ITEM.FICAMEDICAREFLAG,
                         Name = x.EMS_TAX_ITEM.ITEMNAME,
                         RoundingCode = x.EMS_TAX_ITEM.ROUNDING,
-                        DefaultCode = x.EMS_TAX_ITEM.DEFAULTTAXITEMFLAG
+                        DefaultCode = x.EMS_TAX_ITEM.DEFAULTTAXITEMFLAG,
+                        IsoCurrencyCode = isMulticurrencyEnabled ? context.BS__LOOKUP_VALUES
+                            .Where(co => co.COMPANYID == companyId && co.LOOKUPCATEGORYID == 6 && co.LOOKUPID == x.EMS_TAX_ITEM.COUNTRYLOOKUPID)
+                            .Join(
+                                context.BS__LOOKUP_VALUES
+                                    .Where(curr => curr.COMPANYID == companyId && curr.LOOKUPCATEGORYID == 21),
+                                co => new { co.COMPANYID, Value = co.VALUE },
+                                curr => new { curr.COMPANYID, Value = curr.VALUE },
+                                (co, curr) => curr.DESCRIPTION != null ? curr.DESCRIPTION : null
+                            )
+                            .FirstOrDefault() : null
                     });
 
             var planTranslator = new PlanEnumTranslator();
-            var withholdings = new List<TaxWithholding>();
-
-            Dictionary<string, string> countryCurrencies = null;
-            if (featureRepository.IsMulticurrencyEnabled(companyId))
-            {
-
-                countryCurrencies = context.BS__LOOKUP_VALUES
-               .Where(co => co.COMPANYID == companyId && co.LOOKUPCATEGORYID == 6) // 6 = Country
-               .Join(
-                   context.BS__LOOKUP_VALUES
-                       .Where(curr => curr.COMPANYID == companyId && curr.LOOKUPCATEGORYID == 21), // 21 = CountryCurrency
-                   co => new { co.COMPANYID, Value = co.VALUE },
-                   curr => new { curr.COMPANYID, Value = curr.VALUE },
-                   (co, curr) => new
-                   {
-                       Country = co.DESCRIPTION,
-                       IsoCurrencyCode = curr.DESCRIPTION != null ? curr.DESCRIPTION.Split('|').LastOrDefault() : null
-                   }
-               )
-               .Distinct()
-               .ToDictionary(x => x.Country.ToLower(), x => x.IsoCurrencyCode, StringComparer.OrdinalIgnoreCase);
-            }
-            foreach (var entity in entities.ToList())
-            {
-                var item = new TaxWithholding
+            var withholdings = entities.ToList()
+                .Select(entity => new TaxWithholding
                 {
                     TaxYear = entity.TAXYEAR.ToInt(),
                     YTDAmount = entity.AMOUNT,
                     TaxItem =
                     {
-                        City = entity.City,
-                        Code = entity.Code,
-                        Country = entity.Country,
-                        DefaultTaxItem = entity.DefaultCode == "Y",
-                        District = entity.District,
-                        IsFICAMedicare = entity.FicaFlag == "Y",
-                        Name = entity.Name,
-                        RoundingRule = planTranslator.TranslateRoundingRule(entity.RoundingCode),
-                        StateOrProvince = entity.State,
-                        Id = entity.TaxItemId.ToInt(),
-                        IsoCurrencyCode = (countryCurrencies != null && countryCurrencies.ContainsKey(entity.CountryLookupId.ToString())) ? countryCurrencies[entity.CountryLookupId.ToString()] : null
+                City = entity.City,
+                Code = entity.Code,
+                Country = entity.Country,
+                DefaultTaxItem = entity.DefaultCode == "Y",
+                District = entity.District,
+                IsFICAMedicare = entity.FicaFlag == "Y",
+                Name = entity.Name,
+                RoundingRule = planTranslator.TranslateRoundingRule(entity.RoundingCode),
+                StateOrProvince = entity.State,
+                Id = entity.TaxItemId.ToInt(),
+                IsoCurrencyCode = entity.IsoCurrencyCode != null && entity.IsoCurrencyCode.Split('|').Length > 1 ? entity.IsoCurrencyCode.Split('|')[1].ToUpper() : null,
                     },
+                })
+                .OrderByDescending(x => x.TaxYear)
+                .ToList();
 
-                };
-
-
-                withholdings.Add(item);
-            }
-            return withholdings.OrderByDescending(x=>x.TaxYear).ToList();
+            return withholdings;
         }
 
         [Transaction]
@@ -528,48 +521,36 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<TaxItem> GetSimpleTaxItems(int companyId)
         {
-            var taxItems = context.EMS_TAX_ITEMS
-            .Where(x => x.COMPANYID == companyId)
-            .Select(x => new
+            var taxItems = new List<TaxItem>();
+            bool isMulticurrencyEnabled = featureRepository.IsMulticurrencyEnabled(companyId);
+            var entities = context.EMS_TAX_ITEMS.AsExpandable().Where(x => x.COMPANYID == companyId).Select(x => new
             {
                 Name = x.ITEMNAME,
                 Id = x.TAXITEMID,
-                CountryLookupId = x.COUNTRYLOOKUPID
-            })
-            .OrderBy(x => x.Name);
+                IsoCurrencyCode = isMulticurrencyEnabled ? context.BS__LOOKUP_VALUES
+                            .Where(co => co.COMPANYID == companyId && co.LOOKUPCATEGORYID == 6 && co.LOOKUPID == x.COUNTRYLOOKUPID)
+                            .Join(
+                                context.BS__LOOKUP_VALUES
+                                    .Where(curr => curr.COMPANYID == companyId && curr.LOOKUPCATEGORYID == 21),
+                                co => new { co.COMPANYID, Value = co.VALUE },
+                                curr => new { curr.COMPANYID, Value = curr.VALUE },
+                                (co, curr) => curr.DESCRIPTION != null ? curr.DESCRIPTION : null
+                            )
+                .FirstOrDefault() : null
+            }).OrderBy(x => x.Name);
 
-            Dictionary<string,string> countryCurrencies = null;
-            if(featureRepository.IsMulticurrencyEnabled(companyId))
+            foreach (var entity in entities.ToList())
             {
-                 countryCurrencies = context.BS__LOOKUP_VALUES
-                .Where(co => co.COMPANYID == companyId && co.LOOKUPCATEGORYID == 6) // 6 = Country
-                .Join(
-                    context.BS__LOOKUP_VALUES
-                        .Where(curr => curr.COMPANYID == companyId && curr.LOOKUPCATEGORYID == 21), // 21 = CountryCurrency
-                    co => new { co.COMPANYID, Value = co.VALUE },
-                    curr => new { curr.COMPANYID, Value = curr.VALUE },
-                    (co, curr) => new
-                    {
-                        Country = co.DESCRIPTION,
-                        IsoCurrencyCode = curr.DESCRIPTION != null ? curr.DESCRIPTION.Split('|').LastOrDefault() : null
-                    }
-                )
-                .Distinct()
-                .ToDictionary(x => x.Country.ToLower(), x => x.IsoCurrencyCode, StringComparer.OrdinalIgnoreCase);
-            }
-
-            var result = taxItems
-                .Select(entity => new TaxItem
+                var item = new TaxItem
                 {
                     Name = entity.Name,
                     Id = entity.Id.ToInt(),
-                    IsoCurrencyCode = (countryCurrencies != null && countryCurrencies.ContainsKey(entity.CountryLookupId.ToString())) ? countryCurrencies[entity.CountryLookupId.ToString()] : null
-                })
-                .ToList();
+                    IsoCurrencyCode = entity.IsoCurrencyCode != null && entity.IsoCurrencyCode.Split('|').Length > 1 ? entity.IsoCurrencyCode.Split('|')[1].ToUpper() : null,
+                };
+                taxItems.Add(item);
+            }
 
-            return result;
-
-
+            return taxItems;
         }
 
         [Trace]

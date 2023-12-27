@@ -99,13 +99,7 @@
         }
 
         vm.getTaxFilterOptions = function () {
-            var opts = [];
-            var shiftedoptions = vm.participantService.taxItemOptions;
-            shiftedoptions.forEach(function (item) {
-                var thing = { id: item, value: item.name, isoCurrencyCode: item.isoCurrencyCode };
-                opts.push(thing);
-            });
-            return opts;
+            return vm.participantService.taxItemOptions.map(item => { return { id: item, value: item.name, isoCurrencyCode: item.isoCurrencyCode }; });
         }
 
 
@@ -130,7 +124,7 @@
                 {
                     field: 'ytdAmount',
                     displayName: 'YTD Amount',
-                    cellFilter: 'customCurrency | suffix : row.entity.taxItem.isoCurrencyCode',
+                    cellFilter: 'customCurrency:2 | suffix : row.entity.taxItem.isoCurrencyCode',
                     enableColumnMenu: false,
                     type: 'number',
                     headerCellClass: 'part-grid-align-number-right',
@@ -138,15 +132,6 @@
                     enableCellEdit: vm.safeForReadOnly
                 }
             ]
-        };
-
-
-
-
-        vm.formatDecimal = function () {
-            if (angular.isNumber(vm.taxWithholding.ytdAmount)) {
-                vm.taxWithholding.ytdAmount = $filter('currency')(vm.taxWithholding.ytdAmount, '', 2);
-            }
         };
 
 
@@ -230,28 +215,16 @@
 
         // Get Data
         if (angular.isDefined(vm.participantService.equityHolder.taxWithholdings) && vm.participantService.equityHolder.taxWithholdings.length > 0) {
-            vm.gridOptions.data = formatData(vm.participantService.equityHolder.taxWithholdings);
+            vm.gridOptions.data = vm.participantService.equityHolder.taxWithholdings;
             vm.spinnerStatus.active = false;
         } else {
             var dataPromise = vm.participantService.getTaxWithholdingHistory(vm.participantService.equityHolderId);
             dataPromise.then(function (data) {
-                vm.gridOptions.data = formatData(data.data);
+                vm.gridOptions.data = data.data;
             });
             dataPromise.finally(function () {
                 vm.spinnerStatus.active = false;
             });
-        }
-
-        // Function to format data to append YTD amount with iso code
-        function formatData(data) {
-            data.forEach(function (item) {
-                if (item.taxItem.isoCurrencyCode) {
-                    item.taxItem.isoCurrencyCode = item.taxItem.isoCurrencyCode.toUpperCase();
-                }
-                item.ytdAmount = $filter('currency')(item.ytdAmount, '', 2);
-            });
-
-            return data;
         }
     };
 })();
