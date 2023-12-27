@@ -9,7 +9,7 @@
         uiAlertsService.alerts = [];
         vm.valSvc = validationService;
         vm.participantGateway = participantGatewaySvc;
-        vm.participantService = participantSvc;
+        vm.participantService = participantSvc; 
         vm.participantService.validationContext.activeForm = 'Tax';
         vm.taxWithholding = {};
         vm.taxWithholding.taxYear = new Date().getFullYear();
@@ -89,7 +89,7 @@
                             }
                         },
                             function (err) {
-                                uiAlertsService.clearAlerts(alert);
+                                uiAlertsService.clearAlerts();
                                 uiAlertsService.createErrorAlert(err);
                                 vm.spinnerStatus.active = false;
 
@@ -145,7 +145,7 @@
 
         vm.formatDecimal = function () {
             if (angular.isNumber(vm.taxWithholding.ytdAmount)) {
-                vm.taxWithholding.ytdAmount = vm.taxWithholding.ytdAmount.toFixed(2);
+                vm.taxWithholding.ytdAmount = $filter('currency')(vm.taxWithholding.ytdAmount, '', 2);
             }
         };
 
@@ -238,7 +238,7 @@
                 vm.gridOptions.data = formatData(data.data);
                 vm.spinnerStatus.active = false;
             });
-            dataPromise.catch(function () {
+            dataPromise.finally(function () {
                 vm.spinnerStatus.active = false;
             });
         }
@@ -249,7 +249,7 @@
                 if (item.taxItem.isoCurrencyCode) {
                     item.taxItem.isoCurrencyCode = item.taxItem.isoCurrencyCode.toUpperCase();
                 }
-                item.ytdAmount = item.ytdAmount.toFixed(2);
+                item.ytdAmount = $filter('currency')(item.ytdAmount, '', 2);
             });
 
             return data;
