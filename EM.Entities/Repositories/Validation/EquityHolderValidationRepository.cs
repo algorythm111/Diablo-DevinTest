@@ -1,8 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Lookup;
+using EM.BusinessLogic.Users;
 using EM.Entities.Enums;
 using EM.Entities.Helpers;
 using NewRelic.Api.Agent;
@@ -135,6 +138,43 @@ namespace EM.Entities.Repositories.Validation
         {
             var ids = lookups.Select(l => l.Id).ToArray();
             return IsValidLookupIds(companyId, (int)LookupCategory.DistributionGroup, ids);
+        }
+
+        [Transaction]
+        public bool IsMultiCurrencyEnabled(int companyId)
+        {
+            string featureCode = new FeatureCodeEnumTranslator()
+               .TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate).ToUpper();
+
+            return context.BS__EMS_COMPANIES.Any(
+                c => c.COMPANYID == companyId
+                  && c.ALLOWMULTICURRENCY == "Y"
+                  && c.EMS_COMPANY_CURRENCIES.Any()
+                  && c.EMS_FEATURE_COMPANY.Any(
+                      f => f.EMS_FEATURE.FEATURECODE.ToUpper() == featureCode
+                        && f.ENABLED.ToUpper() == "Y"));
+        }
+
+        [Transaction]
+        public bool IsValidCompensationCurrencies(int companyId, List<CompensationEntry> compensationEntries)
+        {
+            var currencies = compensationEntries.Select(c => c.CompensationCurrency).ToArray();
+            var companyCurrencies = context.BS__LOOKUP_VALUES
+                .Where(x => x.COMPANYID == companyId
+                         && x.LOOKUPCATEGORYID == (int)LookupCategory.CountryCurrency
+                         && !string.IsNullOrEmpty(x.DESCRIPTION))
+                .Select(c => c.DESCRIPTION)
+                .ToList();
+
+            return currencies.All(c => !string.IsNullOrWhiteSpace(c) && companyCurrencies.Any(x => ExtractCurrency(x).Equals(c)));
+        }
+
+        [Trace]
+        private string ExtractCurrency(string description)
+        {
+            var parts = description.Split('|');
+            if(parts.Length > 1 ) return parts[1].Trim();
+            return string.Empty;
         }
 
         [Trace]
