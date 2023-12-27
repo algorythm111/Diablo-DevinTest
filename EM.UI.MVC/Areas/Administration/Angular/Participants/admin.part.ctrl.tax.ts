@@ -15,11 +15,10 @@
         vm.taxWithholding.taxYear = new Date().getFullYear();
         vm.taxWithholding.taxItem = null;
         vm.taxWithholding.ytdAmount = 0;
-        vm.taxWithholding.isoCurrencyCode = '';
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
         vm.spinnerStatus = { active: false };
-        vm.isMultiCurrencyEnabled = vm.participantService.getIsMulticurrencyEnabled();
         vm.selectedTaxWithholding = [];
+
 
         // validation
         $scope.$watch('taxForm.$valid', function (value) {
@@ -42,7 +41,6 @@
             vm.taxWithholding.taxYear = new Date().getFullYear();
             vm.taxWithholding.taxItem = null;
             vm.taxWithholding.ytdAmount = 0;
-            vm.taxWithholding.isoCurrencyCode = null;
         }
 
 
@@ -66,7 +64,6 @@
             },
                 { size: 'sm' }).then(
                     function () {
-                        var alert;
                         uiAlertsService.clearAlerts();
                         vm.spinnerStatus.active = true;
 
@@ -84,15 +81,12 @@
                                 if (result.successful) successfulCount++;
                             });
 
-                            if (successfulCount === vm.selectedTaxWithholding.length) {
-                                alert.type = 'success';
-                                alert.message = 'Deleted ' + successfulCount + ' tax withholding(s).';
-                            } else {
-                                alert.type = 'warning';
-                                alert.message = 'Unable to delete all tax withholding(s).';
-                            }
                             uiAlertsService.clearAlerts();
-                            uiAlertsService.addNewAlert(alert);
+                            if (successfulCount === vm.selectedTaxWithholding.length) {
+                                uiAlertsService.success('Deleted ' + successfulCount + ' tax withholding(s).');
+                            } else {
+                                uiAlertsService.warning('Unable to delete all tax withholding(s).');
+                            }
                         },
                             function (err) {
                                 uiAlertsService.clearAlerts(alert);
@@ -136,9 +130,10 @@
                 {
                     field: 'ytdAmount',
                     displayName: 'YTD AMOUNT',
-                    cellFilter: 'customCurrency | suffix : row.entity.taxItem.isoCurrencyCode', 
+                    cellFilter: 'customCurrency | suffix : row.entity.taxItem.isoCurrencyCode',
                     enableColumnMenu: false,
                     type: 'number',
+                    headerCellClass: 'part-grid-align-number-right',
                     cellClass: 'part-grid-align-number-right',
                     enableCellEdit: vm.safeForReadOnly
                 }
@@ -162,23 +157,6 @@
             var savingItem = rowEntity;
             delete savingItem.$$hashKey;
             delete savingItem.taxItem.$$hashKey;
-            //update call
-            if (angular.isDefined(oldValue)) {
-                var deletePromise;
-                if (colDef.field === 'taxYear' && oldValue !== rowEntity.taxYear) {
-                    deletePromise = vm.participantService.deleteTaxWithholding(rowEntity.taxItem.id, vm.participantService.equityHolderId, oldValue, rowEntity.ytdAmount);
-                }
-                else if (colDef.field === 'taxItem' && oldValue.id !== rowEntity.taxItem.id) {
-                    deletePromise = vm.participantService.deleteTaxWithholding(oldValue.id, vm.participantService.equityHolderId, rowEntity.taxYear, rowEntity.ytdAmount);
-                }
-                else if (colDef.field === 'ytdAmount' && oldValue !== rowEntity.ytdAmount) {
-                    deletePromise = vm.participantService.deleteTaxWithholding(rowEntity.taxItem.id, vm.participantService.equityHolderId, rowEntity.taxYear, oldValue);
-                }
-
-                if (deletePromise) {
-                    deletePromise.then(function () { });
-                }
-            }
             var savePromise = vm.participantService.saveTaxWithholding(savingItem);
             savePromise.then(function (result) {
                 if (result.successful) {
@@ -187,11 +165,10 @@
 
                     // check for dupes, and if none add to the grid
                     var shouldAdd = true;
-                    if (vm.isMultiCurrencyEnabled) {
-                        var isoCurrencyCode = rowEntity.taxItem.isoCurrencyCode.toUpperCase();
-                        rowEntity.isoCurrencyCode = isoCurrencyCode;
+                    if (rowEntity.taxItem.isoCurrencyCode) {
+                        rowEntity.taxItem.isoCurrencyCode = rowEntity.taxItem.isoCurrencyCode.toUpperCase();
                     }
-             
+
 
                     for (var i = 0; i < vm.gridOptions.data.length; i++) {
                         if (angular.isDefined(oldValue)) {
@@ -206,8 +183,8 @@
                             else if (colDef.field === 'taxItem') {
                                 if (vm.gridOptions.data[i].taxYear === rowEntity.taxYear &&
                                     vm.gridOptions.data[i].ytdAmount === rowEntity.ytdAmount) {
-                                    if (vm.isMultiCurrencyEnabled) {
-                                        vm.gridOptions.data[i].isoCurrencyCode = isoCurrencyCode;
+                                    if (rowEntity.taxItem.isoCurrencyCode) {
+                                        vm.gridOptions.data[i].isoCurrencyCode = rowEntity.taxItem.isoCurrencyCode;
                                     }
                                     vm.gridOptions.data[i].taxItem = rowEntity.taxItem;
                                     shouldAdd = false;
@@ -216,8 +193,8 @@
                             else if (colDef.field === 'ytdAmount') {
                                 if (vm.gridOptions.data[i].taxYear === rowEntity.taxYear &&
                                     vm.gridOptions.data[i].taxItem.id === rowEntity.taxItem.id) {
-                                    if (vm.isMultiCurrencyEnabled) {
-                                        vm.gridOptions.data[i].isoCurrencyCode = isoCurrencyCode;
+                                    if (rowEntity.taxItem.isoCurrencyCode) {
+                                        vm.gridOptions.data[i].isoCurrencyCode = rowEntity.taxItem.isoCurrencyCode;
                                     }
                                     vm.gridOptions.data[i].ytdAmount = rowEntity.ytdAmount;
                                     shouldAdd = false;
@@ -261,13 +238,16 @@
                 vm.gridOptions.data = formatData(data.data);
                 vm.spinnerStatus.active = false;
             });
+            dataPromise.catch(function () {
+                vm.spinnerStatus.active = false;
+            });
         }
 
         // Function to format data to append YTD amount with iso code
         function formatData(data) {
             data.forEach(function (item) {
-                if (vm.isMultiCurrencyEnabled) {
-                    item.isoCurrencyCode = item.taxItem.isoCurrencyCode.toUpperCase();
+                if (item.taxItem.isoCurrencyCode) {
+                    item.taxItem.isoCurrencyCode = item.taxItem.isoCurrencyCode.toUpperCase();
                 }
                 item.ytdAmount = item.ytdAmount.toFixed(2);
             });

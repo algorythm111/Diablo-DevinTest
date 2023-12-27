@@ -6664,7 +6664,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public Dictionary<string,string> GetCountryCurrency(int companyId)
+        private Dictionary<string,string> GetCountryCurrency(int companyId)
         {
             var data = (from co in context.BS__LOOKUP_VALUES
                         join curr in context.BS__LOOKUP_VALUES
