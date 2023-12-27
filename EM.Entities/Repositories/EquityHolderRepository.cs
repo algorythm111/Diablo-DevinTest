@@ -583,6 +583,7 @@ namespace EM.Entities.Repositories
             options.Relationships = GetRelationships();  // add after calls
             options.AccountAssociation = GetAccountAssociationCode();
             options.AccountType = GetAccountTypeCode();
+            options.CountryCurrency = GetCountryCurrency(companyId);
             return options;
         }
 
@@ -6662,6 +6663,38 @@ namespace EM.Entities.Repositories
                                              select code.USERCODE10).Distinct().ToArray()));
 
             return result;
+        }
+
+        private Dictionary<string, string> GetCountryCurrency(int companyId)
+        {
+            var data = (from co in context.BS__LOOKUP_VALUES
+                        join curr in context.BS__LOOKUP_VALUES
+                            on new { cid = co.COMPANYID, val = co.VALUE } equals new { cid = curr.COMPANYID, val = curr.VALUE }
+                        where co.COMPANYID == companyId
+                              && curr.LOOKUPCATEGORYID == 21 // 21 = CountryCurrency
+                              && co.LOOKUPCATEGORYID == 6 // 6 = Country
+                              && curr.DESCRIPTION != null
+                        orderby co.DESCRIPTION
+                        select new
+                        {
+                            Value = co.VALUE,
+                            Description = co.DESCRIPTION,
+                            CurrencyDescription = curr.DESCRIPTION
+                        }).AsEnumerable().Distinct();
+
+            var currencies = data.Select(x =>
+            {
+                var parts = x.CurrencyDescription.Split('|');
+                return new
+                {
+                    Key = x.Description.ToLower(),
+                    Value = parts.Length > 1 ? parts[1] : null,
+                };
+            });
+
+            var dict = currencies.ToSafeDictionary(x => x.Key, x => x.Value, x => x.Key != null && !String.IsNullOrEmpty(x.Value));
+
+            return dict;
         }
 
         [Trace]
