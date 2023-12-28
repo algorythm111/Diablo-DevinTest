@@ -103,6 +103,7 @@
                 }
                 if (!this.companySvc.company.currency && this.companySvc.company.currencySettings.allowMultiCurrency == true) {
                     this.uiAlertsService.danger("Please select company currency before adding multicurrency");
+                    this.companySvc.company.currencySettings.allowMultiCurrency = false;
                 }
             }
 
