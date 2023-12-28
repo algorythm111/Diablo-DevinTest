@@ -150,8 +150,8 @@
             return getTaxWithholdingHistoryPromise;
         }
 
-        me.saveTaxWithholding = function (withholding) {
-            var savePromise = me.participantGateway.saveTaxWithholding(me.equityHolderId, withholding);
+        me.saveTaxWithholding = function (withholding,columnField ,oldValue) {
+            var savePromise = me.participantGateway.saveTaxWithholding(me.equityHolderId, withholding, columnField, oldValue);
             return savePromise;
         }
 

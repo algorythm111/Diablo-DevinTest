@@ -465,6 +465,8 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <param name="id">EquityholderID</param>
         /// <param name="withholding"></param>
+        /// <param name="columnField"></param>
+        /// <param name="oldValue"></param>
         /// <returns>equityholder</returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
@@ -472,10 +474,10 @@ namespace EM.Services.Controllers
         [Route("{id}/taxwithholding")]
         [ResponseType(typeof(SaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage SetTaxWithholdingHistory(int id, TaxWithholdingDTO withholding)
+        public HttpResponseMessage SetTaxWithholdingHistory(int id, TaxWithholdingDTO withholding, string columnField, string oldValue)
         {
             var bo = Mapper.Map<TaxWithholding>(withholding);
-            var result = _taxRepository.SetTaxWithholding(SessionVars.CompanyID, bo, id, SessionVars.UserID);
+            var result = _taxRepository.SetTaxWithholding(SessionVars.CompanyID, bo, id, SessionVars.UserID, columnField, oldValue);
             if (result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.OK, result);

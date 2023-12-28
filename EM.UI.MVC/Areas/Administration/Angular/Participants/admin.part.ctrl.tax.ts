@@ -142,7 +142,20 @@
             var savingItem = rowEntity;
             delete savingItem.$$hashKey;
             delete savingItem.taxItem.$$hashKey;
-            var savePromise = vm.participantService.saveTaxWithholding(savingItem);
+            var savePromise;
+
+            if (angular.isDefined(oldValue) && colDef.field != 'ytdAmount') {
+
+                if (colDef.field === 'taxYear' && oldValue !== rowEntity.taxYear) {
+                    savePromise = vm.participantService.saveTaxWithholding(savingItem, colDef.field, oldValue);
+                }
+                else if (colDef.field === 'taxItem' && oldValue.id !== rowEntity.taxItem.id) {
+                    savePromise = vm.participantService.saveTaxWithholding(savingItem, colDef.field, oldValue.id);
+                }
+            }
+            else {
+                savePromise = vm.participantService.saveTaxWithholding(savingItem, null, null);
+            }
             savePromise.then(function (result) {
                 if (result.successful) {
                     uiAlertsService.clearAlerts();

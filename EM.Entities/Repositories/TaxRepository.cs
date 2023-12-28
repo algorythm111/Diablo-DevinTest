@@ -1,6 +1,8 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
+using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares.Enums;
@@ -383,24 +385,50 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult SetTaxWithholding(int companyId, TaxWithholding taxWithholding, int equityHolderId, int userId)
+        public ISaveResult SetTaxWithholding(int companyId, TaxWithholding taxWithholding, int equityHolderId, int userId, string columnField, string oldValue)
         {
+            int taxyear = 0 ; int taxItemId = 0;
+            //To handle update to existing entity
+            if(columnField == null && oldValue == null)
+            {
+                taxyear = taxWithholding.TaxYear;
+                taxItemId = taxWithholding.TaxItem.Id;
+            }
+            else if (columnField != null && oldValue != null)
+            {
+                if (columnField.ToLower() == "taxyear")
+                {
+                    taxyear = Convert.ToInt32(oldValue);
+                    taxItemId = taxWithholding.TaxItem.Id;
+                }
+                if (columnField.ToLower() == "taxitem")
+                {
+                    taxyear = taxWithholding.TaxYear;
+                    taxItemId = Convert.ToInt32(oldValue);
+                }
+            }
+
             var entity = context.EMS_TAX_ITEM_WITHHOLDINGS.FirstOrDefault(
                 x =>
-                    x.COMPANYID == companyId && x.TAXYEAR == taxWithholding.TaxYear &&
-                    x.TAXITEMID == taxWithholding.TaxItem.Id && x.EQUITYHOLDERID == equityHolderId);
-            if (entity == null)
+                    x.COMPANYID == companyId && x.TAXYEAR == taxyear &&
+                    x.TAXITEMID == taxItemId && x.EQUITYHOLDERID == equityHolderId);
+            if (entity != null)
+            {
+                context.EMS_TAX_ITEM_WITHHOLDINGS.Remove(entity);
+            }
+            else
             {
                 entity = new EMS_TAX_ITEM_WITHHOLDING();
                 entity.COMPANYID = companyId;
+                entity.EQUITYHOLDERID = equityHolderId;
                 entity.TAXYEAR = taxWithholding.TaxYear;
                 entity.TAXITEMID = taxWithholding.TaxItem.Id;
-                entity.EQUITYHOLDERID = equityHolderId;
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
+                entity.AMOUNT = Math.Round(taxWithholding.YTDAmount, 2).ToDecimal();
                 context.EMS_TAX_ITEM_WITHHOLDINGS.Add(entity);
             }
-            entity.AMOUNT = Math.Round(taxWithholding.YTDAmount, 2).ToDecimal();
+
 
             var result = new SaveResult();
             try
