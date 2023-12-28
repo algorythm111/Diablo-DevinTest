@@ -1,23 +1,24 @@
 ﻿(function () {
     angular.module("admin.participants")
-    .controller("adminParticipantTaxController", ctrlFn);
+        .controller("adminParticipantTaxController", ctrlFn);
 
     //Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "uiAlertsService", "uiGridConstants", "$localStorage", "$confirm", "$q"];
-    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, uiAlertsService, uiGridConstants, $localStorage, $confirm, $q) {
+    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "uiAlertsService", "uiGridConstants", "$localStorage", "$confirm", "$q", "$filter"];
+    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, uiAlertsService, uiGridConstants, $localStorage, $confirm, $q, $filter) {
         var vm = this;
         uiAlertsService.alerts = [];
         vm.valSvc = validationService;
         vm.participantGateway = participantGatewaySvc;
-        vm.participantService = participantSvc;
+        vm.participantService = participantSvc; 
         vm.participantService.validationContext.activeForm = 'Tax';
         vm.taxWithholding = {};
         vm.taxWithholding.taxYear = new Date().getFullYear();
         vm.taxWithholding.taxItem = null;
         vm.taxWithholding.ytdAmount = 0;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
-
         vm.spinnerStatus = { active: false };
+        vm.selectedTaxWithholding = [];
+
 
         // validation
         $scope.$watch('taxForm.$valid', function (value) {
@@ -58,81 +59,84 @@
             var promises = [];
 
             $confirm({
-                    text:
-                        'Deleting a Tax Withhholding is permanent and cannot be undone. The Tax Withholding will be permanently deleted. Do you want to proceed?'
-                },
+                text:
+                    'Deleting a Tax Withhholding is permanent and cannot be undone. The Tax Withholding will be permanently deleted. Do you want to proceed?'
+            },
                 { size: 'sm' }).then(
-                function() {
-                    let alert;
-                    uiAlertsService.clearAlerts();
-                    vm.spinnerStatus.active = true;
+                    function () {
+                        uiAlertsService.clearAlerts();
+                        vm.spinnerStatus.active = true;
 
-                    vm.selectedTaxWithholding.forEach(function(taxWithholdings) {
-                        promises.push(vm.participantService.deleteTaxWithholding(taxWithholdings.taxItem.id, vm.participantService.equityHolderId, taxWithholdings.taxYear, taxWithholdings.ytdAmount));
-                        vm.gridOptions.data.splice(vm.gridOptions.data.indexOf(taxWithholdings), 1);
-                    });
+                        vm.selectedTaxWithholding.forEach(function (taxWithholdings) {
+                            promises.push(vm.participantService.deleteTaxWithholding(taxWithholdings.taxItem.id, vm.participantService.equityHolderId, taxWithholdings.taxYear, taxWithholdings.ytdAmount));
+                            vm.gridOptions.data.splice(vm.gridOptions.data.indexOf(taxWithholdings), 1);
+                        });
 
-                    $q.all(promises).then(function(results) {
+                        $q.all(promises).then(function (results) {
                             var successfulCount = 0;
-
-                            results.forEach(function(result) {
+                            vm.spinnerStatus.active = false;
+                            vm.participantService.equityHolder.taxWithholdings = vm.gridOptions.data;
+                            vm.selectedTaxWithholding = [];
+                            results.forEach(function (result) {
                                 if (result.successful) successfulCount++;
                             });
 
-                            if (successfulCount === vm.selectedTaxWithholding.length) {
-                                alert.type = 'success';
-                                alert.message = 'Deleted ' + successfulCount + ' tax withholding(s).';
-                            } else {
-                                alert.type = 'warning';
-                                alert.message = 'Unable to delete all tax withholding(s).';
-                            }
                             uiAlertsService.clearAlerts();
-                            uiAlertsService.addNewAlert(alert);
-
-                            vm.participantService.equityHolder.taxWithholdings = vm.gridOptions.data;
-
-                            vm.selectedTaxWithholding = [];
-
-                            vm.spinnerStatus.active = false;
-
+                            if (successfulCount === vm.selectedTaxWithholding.length) {
+                                uiAlertsService.success('Deleted ' + successfulCount + ' tax withholding(s).');
+                            } else {
+                                uiAlertsService.warning('Unable to delete all tax withholding(s).');
+                            }
                         },
-                        function(err) {
-                            uiAlertsService.clearAlerts(alert);
-                            uiAlertsService.createErrorAlert(err);
-                            vm.spinnerStatus.active = false;
+                            function (err) {
+                                uiAlertsService.clearAlerts();
+                                uiAlertsService.createErrorAlert(err);
+                                vm.spinnerStatus.active = false;
 
-                        });
-                });
+                            });
+                    });
 
         }
 
         vm.getTaxFilterOptions = function () {
-            var opts = [];
-            vm.participantService.taxItemOptions.forEach(function (item) {
-                var thing = { id: item, value: item.name };
-                opts.push(thing);
-            });
-            return opts;
+            return vm.participantService.taxItemOptions.map(item => { return { id: item, value: item.name, isoCurrencyCode: item.isoCurrencyCode }; });
         }
 
 
         vm.gridOptions = {
             columnDefs: [
-                { field: 'taxYear', displayName: 'Tax Year', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, sort: { direction: uiGridConstants.DESC } },
-                { field: 'taxItem', displayName: 'Tax Item', cellTemplate: '<div class="ui-grid-cell-contents">{{row.entity.taxItem.name}}</div>', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly, editableCellTemplate: 'ui-grid/dropdownEditor', editDropdownOptionsFunction: vm.getTaxFilterOptions },
-                { field: 'ytdAmount', displayName: 'YTD Amount', enableColumnMenu: false, cellFilter: 'customCurrency : 2', type: 'number', cellClass: 'part-grid-align-number-right', headerCellClass: 'grid-align-left', enableCellEdit: vm.safeForReadOnly }
+                {
+                    field: 'taxYear',
+                    displayName: 'Tax Year',
+                    enableColumnMenu: false,
+                    enableCellEdit: vm.safeForReadOnly,
+                    sort: { direction: uiGridConstants.DESC }
+                },
+                {
+                    field: 'taxItem',
+                    displayName: 'Tax Item',
+                    cellTemplate: '<div class="ui-grid-cell-contents">{{row.entity.taxItem.name}}</div>',
+                    enableColumnMenu: false,
+                    enableCellEdit: vm.safeForReadOnly,
+                    editableCellTemplate: 'ui-grid/dropdownEditor',
+                    editDropdownOptionsFunction: vm.getTaxFilterOptions
+                },
+                {
+                    field: 'ytdAmount',
+                    displayName: 'YTD Amount',
+                    cellFilter: 'customCurrency:2 | suffix : row.entity.taxItem.isoCurrencyCode',
+                    enableColumnMenu: false,
+                    type: 'number',
+                    headerCellClass: 'part-grid-align-number-right',
+                    cellClass: 'part-grid-align-number-right',
+                    enableCellEdit: vm.safeForReadOnly
+                }
             ]
-        }
-
-        vm.formatDecimal = function() {
-            if (angular.isNumber(vm.taxWithholding.ytdAmount)) {
-                vm.taxWithholding.ytdAmount = vm.taxWithholding.ytdAmount.toFixed(2);
-            }
-        }
+        };
 
 
         // Save changes to a withholding
-        vm.saveChangesFn = function (rowEntity, oldValue) {
+        vm.saveChangesFn = function (rowEntity, oldValue, colDef) {
             uiAlertsService.createSavingAlert();
 
             var savingItem = rowEntity;
@@ -146,45 +150,81 @@
 
                     // check for dupes, and if none add to the grid
                     var shouldAdd = true;
+                    if (rowEntity.taxItem.isoCurrencyCode) {
+                        rowEntity.taxItem.isoCurrencyCode = rowEntity.taxItem.isoCurrencyCode.toUpperCase();
+                    }
+
 
                     for (var i = 0; i < vm.gridOptions.data.length; i++) {
-                        if (vm.gridOptions.data[i].taxYear === rowEntity.taxYear &&
-                            vm.gridOptions.data[i].taxItem.id === rowEntity.taxItem.id) {
-                            if (angular.isDefined(oldValue)) {
-                                if (oldValue.id !== rowEntity.taxItem.id) {
+                        if (angular.isDefined(oldValue)) {
+
+                            if (colDef.field === 'taxYear') {
+                                if (vm.gridOptions.data[i].ytdAmount === rowEntity.ytdAmount &&
+                                    vm.gridOptions.data[i].taxItem.id === rowEntity.taxItem.id) {
+                                    vm.gridOptions.data[i].taxYear = rowEntity.taxYear;
                                     shouldAdd = false;
-                                    continue;
                                 }
-                            } else {
+                            }
+                            else if (colDef.field === 'taxItem') {
+                                if (vm.gridOptions.data[i].taxYear === rowEntity.taxYear &&
+                                    vm.gridOptions.data[i].ytdAmount === rowEntity.ytdAmount) {
+                                    if (rowEntity.taxItem.isoCurrencyCode) {
+                                        vm.gridOptions.data[i].isoCurrencyCode = rowEntity.taxItem.isoCurrencyCode;
+                                    }
+                                    vm.gridOptions.data[i].taxItem = rowEntity.taxItem;
+                                    shouldAdd = false;
+                                }
+                            }
+                            else if (colDef.field === 'ytdAmount') {
+                                if (vm.gridOptions.data[i].taxYear === rowEntity.taxYear &&
+                                    vm.gridOptions.data[i].taxItem.id === rowEntity.taxItem.id) {
+                                    if (rowEntity.taxItem.isoCurrencyCode) {
+                                        vm.gridOptions.data[i].isoCurrencyCode = rowEntity.taxItem.isoCurrencyCode;
+                                    }
+                                    vm.gridOptions.data[i].ytdAmount = rowEntity.ytdAmount;
+                                    shouldAdd = false;
+                                }
+                            }
+                        }
+                        else {
+                            if (vm.gridOptions.data[i].taxYear === rowEntity.taxYear &&
+                                vm.gridOptions.data[i].taxItem.id === rowEntity.taxItem.id) {
                                 shouldAdd = false;
                                 vm.gridOptions.data[i].ytdAmount = rowEntity.ytdAmount;
                             }
-                        }   
+                        }
                     }
-                    vm.clearFn();
 
-                    if (shouldAdd) {
-                        vm.gridOptions.data.push(rowEntity);
-                    }
                 }
-            });
-            savePromise.catch(function (err) {
+
+                vm.clearFn();
+
+                if (shouldAdd) {
+                    vm.gridOptions.data.push(rowEntity);
+                }
+                vm.participantService.equityHolder.taxWithholdings = vm.gridOptions.data;
+            }).catch(function (err) {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert(err);
             });
         }
 
+        vm.onTaxItemUpdate = function () {
+            vm.formatDecimal();
+        };
+
         // Get Data
         if (angular.isDefined(vm.participantService.equityHolder.taxWithholdings) && vm.participantService.equityHolder.taxWithholdings.length > 0) {
             vm.gridOptions.data = vm.participantService.equityHolder.taxWithholdings;
+            vm.spinnerStatus.active = false;
         } else {
             var dataPromise = vm.participantService.getTaxWithholdingHistory(vm.participantService.equityHolderId);
             dataPromise.then(function (data) {
                 vm.gridOptions.data = data.data;
             });
+            dataPromise.finally(function () {
+                vm.spinnerStatus.active = false;
+            });
         }
-
-
-
     };
 })();
