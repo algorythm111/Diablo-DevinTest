@@ -205,6 +205,13 @@
             return me.currencies[compensationSource.toLowerCase()];
         }
 
+        me.getCompensationSource = function () {
+            if (me.equityHolder?.equityHolderInfo) {
+                return me.equityHolder.equityHolderInfo.compensationSource;
+            }
+            return '';
+        }
+
         me.setCompensationCurrency = function (countryName, currencies) {
             me.compensationCurrency = currencies[countryName.toLowerCase()];
         }
