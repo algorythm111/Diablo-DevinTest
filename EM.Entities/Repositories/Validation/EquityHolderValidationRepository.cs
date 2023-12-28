@@ -5,6 +5,7 @@ using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Lookup;
+using EM.BusinessLogic.Users;
 using EM.Entities.Enums;
 using EM.Entities.Helpers;
 using NewRelic.Api.Agent;
@@ -152,6 +153,18 @@ namespace EM.Entities.Repositories.Validation
                   && c.EMS_FEATURE_COMPANY.Any(
                       f => f.EMS_FEATURE.FEATURECODE.ToUpper() == featureCode
                         && f.ENABLED.ToUpper() == "Y"));
+        }
+
+        [Transaction]
+        public bool IsValidCompensationCurrencies(int companyId, List<CompensationEntry> compensationEntries)
+        {
+            var currencies = compensationEntries.Select(c => c.CompensationCurrency).ToArray();
+            var companyCurrencies = context.EMS_COMPANY_CURRENCIES
+                .Where(x => x.COMPANYID == companyId)
+                .Select(c => c.ISOCURRENCYSYMBOL)
+                .ToList();
+
+            return currencies.All(c => !string.IsNullOrWhiteSpace(c) && companyCurrencies.Contains(c));
         }
 
         [Trace]

@@ -1638,13 +1638,14 @@ namespace EM.Entities.Repositories
                     x => x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId).OrderByDescending(x => x.TAXYEAR);
 
             var history = new List<CompensationEntry>();
+            bool isMultiCurrencyEnabled = _featureRepo.IsMulticurrencyEnabled(companyId);
             foreach (var entity in entities.ToList())
             {
                 var entry = new CompensationEntry();
                 entry.TaxYear = entity.TAXYEAR.ToInt();
                 entry.Amount = entity.AMOUNT ?? 0;
                 entry.SupplementalAmount = entity.SUPPLEMENTALAMOUNT;
-                if (_featureRepo.IsMulticurrencyEnabled(companyId))
+                if (isMultiCurrencyEnabled)
                 {
                     entry.CompensationCurrency = entity.COMPENSATIONCURRENCY;
                 }
@@ -1656,8 +1657,6 @@ namespace EM.Entities.Repositories
         [Transaction]
         public ISaveResult SetCompensationEntry(int companyId, CompensationEntry compEntry, int equityHolderId)
         {
-            var result = new SaveResult();
-            bool isMultiCurrencyEnabled = _featureRepo.IsMulticurrencyEnabled(companyId);
             var entity =
                 context.EMS_EQUITYHOLDER_YTD_COMP.FirstOrDefault(
                     x =>
@@ -1672,10 +1671,12 @@ namespace EM.Entities.Repositories
             }
             entity.AMOUNT = compEntry.Amount;
             entity.SUPPLEMENTALAMOUNT = compEntry.SupplementalAmount;
-            if (isMultiCurrencyEnabled)
+            if (_featureRepo.IsMulticurrencyEnabled(companyId))
             {
                 entity.COMPENSATIONCURRENCY = compEntry.CompensationCurrency;
             }
+
+            var result = new SaveResult();
             try
             {
                 result.RecordsChanged = context.SaveChanges();
@@ -3148,9 +3149,9 @@ namespace EM.Entities.Repositories
                     entity = new EMS_EQUITYHOLDER();
                     var key = context.Database.SqlQuery<Int64>("SELECT SEQ_EMS_EQUITYHOLDER.NEXTVAL FROM DUAL");
                     entity.EQUITYHOLDERID = key.FirstOrDefault();
-
+                    
                     Log.Debug("Creating new equityholder with id {EquityHolderId}", entity.EQUITYHOLDERID);
-
+                    
                     // make sure no duplicate equityholder code exists
                     var existingCodeCount = context.EMS_EQUITYHOLDERS.Count(x => x.EQUITYHOLDERCODE == equityHolder.EquityHolderCode && x.COMPANYID == companyId);
                     if (existingCodeCount > 0)
@@ -3177,7 +3178,7 @@ namespace EM.Entities.Repositories
                     }
 
                     Log.Debug("Updating equityholder {EquityHolderId}", entity.EQUITYHOLDERID);
-
+                   
                     originalModel = FindById(entity.EQUITYHOLDERID.ToInt(), companyId, equityHolder.AsOfDate);
                     if (originalModel.EquityHolderCompanyInfo.HireDate.Value.Date != equityHolder.EquityHolderCompanyInfo.HireDate.Value.Date) hireDateChanges = true;
                 }
@@ -3265,7 +3266,7 @@ namespace EM.Entities.Repositories
                 {
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
-
+                    
                     Log.Debug("Saved equityholder {EquityHolderId}", entity.EQUITYHOLDERID);
 
                     // update the tax ID now that we are sure the equityholder exists in the database
@@ -3310,7 +3311,7 @@ namespace EM.Entities.Repositories
                         if (equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf != null)
                             UpdateTaxEntity(equityHolderId, equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf.Value.Date, equityHolder.EquityHolderCompanyInfo.TaxEntityID, userId);
                     }
-
+                    
                     Log.Debug("Updated tax entity for equityholder {EquityHolderId}", entity.EQUITYHOLDERID);
 
                     result.CreatedEquityHolderId = entity.EQUITYHOLDERID.ToInt();
@@ -3377,7 +3378,7 @@ namespace EM.Entities.Repositories
             {
                 //Tax Year info Already exists
                 //Log.Error(ex, "Compensation for the Tax year already exists");
-                //result.AddError("Compensation for the Tax year already exists"); 
+                //result.AddError("Compensation for the Tax year already exists");
             }
 
             return result;
@@ -6664,7 +6665,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private Dictionary<string,string> GetCountryCurrency(int companyId)
+        private Dictionary<string, string> GetCountryCurrency(int companyId)
         {
             var data = (from co in context.BS__LOOKUP_VALUES
                         join curr in context.BS__LOOKUP_VALUES
@@ -6681,7 +6682,7 @@ namespace EM.Entities.Repositories
                             CurrencyDescription = curr.DESCRIPTION
                         }).AsEnumerable().Distinct();
 
-            var currencies = data.Select(x=>
+            var currencies = data.Select(x =>
             {
                 var parts = x.CurrencyDescription.Split('|');
                 return new
