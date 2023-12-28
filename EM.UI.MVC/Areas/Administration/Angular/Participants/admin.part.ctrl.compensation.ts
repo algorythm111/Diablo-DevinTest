@@ -66,17 +66,8 @@
         vm.gridOptions = {
             columnDefs: [
                 { field: 'taxYear', displayName: 'Tax Year', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly },
-                {
-                    field: 'amount',
-                    headerCellTemplate: '<div style="text-align: right;padding-top:20px;height:100%;padding-right:4px;">YTD </div>',
-                    enableColumnMenu: false,
-                    cellFilter: 'customCurrency',
-                    enableCellEdit: vm.safeForReadOnly,
-                    cellTemplate: `<div style = "text-align:right;padding-right:2px;">{{row.entity.amount}}</div>`,
-                },
-                {
-                    field: 'compensationCurrency', headerCellTemplate: '<div style="text-align: left;padding-top:20px;height:100%;">Amount</div>', enableColumnMenu: false, cellFilter: 'customCurrency', type: 'text', editableCellTemplate: `ui-grid/dropdownEditor`, editDropdownOptionsArray: vm.compensationCurrencyDataSource, cellClass: 'part-grid-align-text-left', enableCellEdit: vm.safeForReadOnly && vm.isMultiCurrencyEnabled, filter: { type: 'select' }, cellTemplate: `<div ng-if="row.entity.compensationCurrency">{{row.entity.compensationCurrency}}</div>`, minWidth: 10
-                },
+                { field: 'amount', displayName: 'YTD Amount', headerCellClass: vm.isMultiCurrencyEnabled ? 'part-grid-header-right-align' : ``, enableColumnMenu: false, cellFilter: 'customCurrency', enableCellEdit: vm.safeForReadOnly, cellClass: vm.isMultiCurrencyEnabled ? `part-grid-cell-right-align` : `` },
+                { field: 'compensationCurrency', displayName: '', visible: vm.isMultiCurrencyEnabled, enableColumnMenu: false, editableCellTemplate: `ui-grid/dropdownEditor`, editDropdownOptionsArray: vm.compensationCurrencyDataSource, cellClass: 'part-grid-align-text-left', enableCellEdit: vm.safeForReadOnly, filter: { type: 'select' }, minWidth: 10 },
                 { field: 'supplementalAmount', displayName: 'YTD Supplemental Amount', enableColumnMenu: false, cellFilter: 'customCurrency', type: 'number', cellClass: 'part-grid-align-number-right', headerCellClass: 'grid-align-left', enableCellEdit: vm.safeForReadOnly, cellTemplate: `<div>{{row.entity.supplementalAmount}} <span ng-if="row.entity.compensationCurrency">{{row.entity.compensationCurrency}}</span></div>` }
             ]
         }
