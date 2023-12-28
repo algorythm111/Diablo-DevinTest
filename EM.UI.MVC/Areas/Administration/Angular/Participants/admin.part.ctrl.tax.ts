@@ -76,7 +76,6 @@
                             var successfulCount = 0;
                             vm.spinnerStatus.active = false;
                             vm.participantService.equityHolder.taxWithholdings = vm.gridOptions.data;
-                            vm.selectedTaxWithholding = [];
                             results.forEach(function (result) {
                                 if (result.successful) successfulCount++;
                             });
@@ -87,6 +86,7 @@
                             } else {
                                 uiAlertsService.warning('Unable to delete all tax withholding(s).');
                             }
+                            vm.selectedTaxWithholding = [];
                         },
                             function (err) {
                                 uiAlertsService.clearAlerts();
@@ -152,6 +152,10 @@
                 else if (colDef.field === 'taxItem' && oldValue.id !== rowEntity.taxItem.id) {
                     savePromise = vm.participantService.saveTaxWithholding(savingItem, colDef.field, oldValue.id);
                 }
+                else {
+                    //user clicked and tabbed out on dropdown
+                    uiAlertsService.clearAlerts();
+                }
             }
             else {
                 savePromise = vm.participantService.saveTaxWithholding(savingItem, null, null);
@@ -166,7 +170,8 @@
                     if (rowEntity.taxItem.isoCurrencyCode) {
                         rowEntity.taxItem.isoCurrencyCode = rowEntity.taxItem.isoCurrencyCode.toUpperCase();
                     }
-
+                    
+                    rowEntity.ytdAmount = Number(rowEntity.ytdAmount).toFixed(2);
 
                     for (var i = 0; i < vm.gridOptions.data.length; i++) {
                         if (angular.isDefined(oldValue)) {
@@ -221,10 +226,6 @@
                 uiAlertsService.createErrorAlert(err);
             });
         }
-
-        vm.onTaxItemUpdate = function () {
-            vm.formatDecimal();
-        };
 
         // Get Data
         if (angular.isDefined(vm.participantService.equityHolder.taxWithholdings) && vm.participantService.equityHolder.taxWithholdings.length > 0) {

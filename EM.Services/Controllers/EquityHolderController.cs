@@ -474,7 +474,7 @@ namespace EM.Services.Controllers
         [Route("{id}/taxwithholding")]
         [ResponseType(typeof(SaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage SetTaxWithholdingHistory(int id, TaxWithholdingDTO withholding, string columnField, string oldValue)
+        public HttpResponseMessage SetTaxWithholdingHistory(int id, TaxWithholdingDTO withholding, string columnField = null, string oldValue = null)
         {
             var bo = Mapper.Map<TaxWithholding>(withholding);
             var result = _taxRepository.SetTaxWithholding(SessionVars.CompanyID, bo, id, SessionVars.UserID, columnField, oldValue);
