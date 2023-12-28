@@ -159,22 +159,12 @@ namespace EM.Entities.Repositories.Validation
         public bool IsValidCompensationCurrencies(int companyId, List<CompensationEntry> compensationEntries)
         {
             var currencies = compensationEntries.Select(c => c.CompensationCurrency).ToArray();
-            var companyCurrencies = context.BS__LOOKUP_VALUES
-                .Where(x => x.COMPANYID == companyId
-                         && x.LOOKUPCATEGORYID == (int)LookupCategory.CountryCurrency
-                         && !string.IsNullOrEmpty(x.DESCRIPTION))
-                .Select(c => c.DESCRIPTION)
+            var companyCurrencies = context.EMS_COMPANY_CURRENCIES
+                .Where(x => x.COMPANYID == companyId)
+                .Select(c => c.ISOCURRENCYSYMBOL)
                 .ToList();
 
-            return currencies.All(c => !string.IsNullOrWhiteSpace(c) && companyCurrencies.Any(x => ExtractCurrency(x).Equals(c)));
-        }
-
-        [Trace]
-        private string ExtractCurrency(string description)
-        {
-            var parts = description.Split('|');
-            if(parts.Length > 1 ) return parts[1].Trim();
-            return string.Empty;
+            return currencies.All(c => !string.IsNullOrWhiteSpace(c) && companyCurrencies.Contains(c));
         }
 
         [Trace]
