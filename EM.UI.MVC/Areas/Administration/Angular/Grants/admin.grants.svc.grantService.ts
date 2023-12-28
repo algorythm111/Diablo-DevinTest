@@ -1552,7 +1552,7 @@
         grant.grantPrice = null;
         return this.getExchangeRate(fromCurrency, toCurrency, date, id)
             .then(rate => {
-                grant.grantPrice = +(price * rate).toFixed(4);// TODO handle rounding once requirements are defined!
+                grant.grantPrice = +(price * rate).toFixed(4); // TODO handle rounding once requirements are defined!
                 grant.grantPriceInput.exchangeRate = rate;
             });
     }
