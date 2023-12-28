@@ -350,7 +350,7 @@ namespace EM.Entities.Repositories
                                     .Where(curr => curr.COMPANYID == companyId && curr.LOOKUPCATEGORYID == 21),
                                 co => new { co.COMPANYID, Value = co.VALUE },
                                 curr => new { curr.COMPANYID, Value = curr.VALUE },
-                                (co, curr) => curr.DESCRIPTION != null ? curr.DESCRIPTION : null
+                                (co, curr) => curr.DESCRIPTION
                             )
                             .FirstOrDefault() : null
                     });
@@ -521,35 +521,23 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<TaxItem> GetSimpleTaxItems(int companyId)
         {
-            var taxItems = new List<TaxItem>();
-            bool isMulticurrencyEnabled = featureRepository.IsMulticurrencyEnabled(companyId);
-            var entities = context.EMS_TAX_ITEMS.AsExpandable().Where(x => x.COMPANYID == companyId).Select(x => new
-            {
-                Name = x.ITEMNAME,
-                Id = x.TAXITEMID,
-                IsoCurrencyCode = isMulticurrencyEnabled ? context.BS__LOOKUP_VALUES
-                            .Where(co => co.COMPANYID == companyId && co.LOOKUPCATEGORYID == 6 && co.LOOKUPID == x.COUNTRYLOOKUPID)
-                            .Join(
-                                context.BS__LOOKUP_VALUES
-                                    .Where(curr => curr.COMPANYID == companyId && curr.LOOKUPCATEGORYID == 21),
-                                co => new { co.COMPANYID, Value = co.VALUE },
-                                curr => new { curr.COMPANYID, Value = curr.VALUE },
-                                (co, curr) => curr.DESCRIPTION != null ? curr.DESCRIPTION : null
-                            )
-                .FirstOrDefault() : null
-            }).OrderBy(x => x.Name);
+            var isMulticurrencyEnabled = featureRepository.IsMulticurrencyEnabled(companyId);
 
-            foreach (var entity in entities.ToList())
-            {
-                var item = new TaxItem
+            var currencyLookupQuery = context.BS__LOOKUP_VALUES
+                .Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == 21); // 21 = CountryCurrency
+
+            var query = context.EMS_TAX_ITEMS.Where(x => x.COMPANYID == companyId)
+                .Join(currencyLookupQuery, x => x.BS__LOOKUP_VALUE.VALUE, x => x.VALUE, (tax, currencyLookup) => new TaxItem
                 {
-                    Name = entity.Name,
-                    Id = entity.Id.ToInt(),
-                    IsoCurrencyCode = entity.IsoCurrencyCode != null && entity.IsoCurrencyCode.Split('|').Length > 1 ? entity.IsoCurrencyCode.Split('|')[1].ToUpper() : null,
-                };
-                taxItems.Add(item);
-            }
+                    Name = tax.ITEMNAME,
+                    Id = (int)tax.TAXITEMID,
+                    IsoCurrencyCode = isMulticurrencyEnabled
+                        ? currencyLookup.DESCRIPTION.Substring(2, 3).ToUpper()
+                        : null,
+                })
+                .OrderBy(x => x.Name);
 
+            var taxItems = query.ToList();
             return taxItems;
         }
 
