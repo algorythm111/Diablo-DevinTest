@@ -144,6 +144,17 @@
             delete savingItem.taxItem.$$hashKey;
             var savePromise;
 
+            //check for duplicate entry
+            for (var i = 0; i < vm.gridOptions.data.length; i++) {
+                if (vm.gridOptions.data[i].taxYear === rowEntity.taxYear &&
+                    vm.gridOptions.data[i].taxItem.id === rowEntity.taxItem.id)
+                {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert('Tax withholding with same year and same taxitem is already present in the grid');
+                    return;
+                }
+            }
+
             if (angular.isDefined(oldValue) && colDef.field != 'ytdAmount') {
 
                 if (colDef.field === 'taxYear' && oldValue !== rowEntity.taxYear) {
@@ -155,76 +166,79 @@
                 else {
                     //user clicked and tabbed out on dropdown
                     uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert('');
                 }
             }
             else {
                 savePromise = vm.participantService.saveTaxWithholding(savingItem, null, null);
             }
-            savePromise.then(function (result) {
-                if (result.successful) {
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.createSavedAlert();
+            if (savePromise) {
+                savePromise.then(function (result) {
+                    if (result.successful) {
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.createSavedAlert();
 
-                    // check for dupes, and if none add to the grid
-                    var shouldAdd = true;
-                    if (rowEntity.taxItem.isoCurrencyCode) {
-                        rowEntity.taxItem.isoCurrencyCode = rowEntity.taxItem.isoCurrencyCode.toUpperCase();
-                    }
-                    
-                    rowEntity.ytdAmount = Number(rowEntity.ytdAmount).toFixed(2);
+                        // check for dupes, and if none add to the grid
+                        var shouldAdd = true;
+                        if (rowEntity.taxItem.isoCurrencyCode) {
+                            rowEntity.taxItem.isoCurrencyCode = rowEntity.taxItem.isoCurrencyCode.toUpperCase();
+                        }
 
-                    for (var i = 0; i < vm.gridOptions.data.length; i++) {
-                        if (angular.isDefined(oldValue)) {
+                        rowEntity.ytdAmount = Number(rowEntity.ytdAmount).toFixed(2);
 
-                            if (colDef.field === 'taxYear') {
-                                if (vm.gridOptions.data[i].ytdAmount === rowEntity.ytdAmount &&
-                                    vm.gridOptions.data[i].taxItem.id === rowEntity.taxItem.id) {
-                                    vm.gridOptions.data[i].taxYear = rowEntity.taxYear;
-                                    shouldAdd = false;
+                        for (var i = 0; i < vm.gridOptions.data.length; i++) {
+                            if (angular.isDefined(oldValue)) {
+
+                                if (colDef.field === 'taxYear') {
+                                    if (vm.gridOptions.data[i].ytdAmount === rowEntity.ytdAmount &&
+                                        vm.gridOptions.data[i].taxItem.id === rowEntity.taxItem.id) {
+                                        vm.gridOptions.data[i].taxYear = rowEntity.taxYear;
+                                        shouldAdd = false;
+                                    }
+                                }
+                                else if (colDef.field === 'taxItem') {
+                                    if (vm.gridOptions.data[i].taxYear === rowEntity.taxYear &&
+                                        vm.gridOptions.data[i].ytdAmount === rowEntity.ytdAmount) {
+                                        if (rowEntity.taxItem.isoCurrencyCode) {
+                                            vm.gridOptions.data[i].isoCurrencyCode = rowEntity.taxItem.isoCurrencyCode;
+                                        }
+                                        vm.gridOptions.data[i].taxItem = rowEntity.taxItem;
+                                        shouldAdd = false;
+                                    }
+                                }
+                                else if (colDef.field === 'ytdAmount') {
+                                    if (vm.gridOptions.data[i].taxYear === rowEntity.taxYear &&
+                                        vm.gridOptions.data[i].taxItem.id === rowEntity.taxItem.id) {
+                                        if (rowEntity.taxItem.isoCurrencyCode) {
+                                            vm.gridOptions.data[i].isoCurrencyCode = rowEntity.taxItem.isoCurrencyCode;
+                                        }
+                                        vm.gridOptions.data[i].ytdAmount = rowEntity.ytdAmount;
+                                        shouldAdd = false;
+                                    }
                                 }
                             }
-                            else if (colDef.field === 'taxItem') {
-                                if (vm.gridOptions.data[i].taxYear === rowEntity.taxYear &&
-                                    vm.gridOptions.data[i].ytdAmount === rowEntity.ytdAmount) {
-                                    if (rowEntity.taxItem.isoCurrencyCode) {
-                                        vm.gridOptions.data[i].isoCurrencyCode = rowEntity.taxItem.isoCurrencyCode;
-                                    }
-                                    vm.gridOptions.data[i].taxItem = rowEntity.taxItem;
-                                    shouldAdd = false;
-                                }
-                            }
-                            else if (colDef.field === 'ytdAmount') {
+                            else {
                                 if (vm.gridOptions.data[i].taxYear === rowEntity.taxYear &&
                                     vm.gridOptions.data[i].taxItem.id === rowEntity.taxItem.id) {
-                                    if (rowEntity.taxItem.isoCurrencyCode) {
-                                        vm.gridOptions.data[i].isoCurrencyCode = rowEntity.taxItem.isoCurrencyCode;
-                                    }
+                                    shouldAdd = false;
                                     vm.gridOptions.data[i].ytdAmount = rowEntity.ytdAmount;
-                                    shouldAdd = false;
                                 }
                             }
                         }
-                        else {
-                            if (vm.gridOptions.data[i].taxYear === rowEntity.taxYear &&
-                                vm.gridOptions.data[i].taxItem.id === rowEntity.taxItem.id) {
-                                shouldAdd = false;
-                                vm.gridOptions.data[i].ytdAmount = rowEntity.ytdAmount;
-                            }
-                        }
+
                     }
 
-                }
+                    vm.clearFn();
 
-                vm.clearFn();
-
-                if (shouldAdd) {
-                    vm.gridOptions.data.push(rowEntity);
-                }
-                vm.participantService.equityHolder.taxWithholdings = vm.gridOptions.data;
-            }).catch(function (err) {
-                uiAlertsService.clearAlerts();
-                uiAlertsService.createErrorAlert(err);
-            });
+                    if (shouldAdd) {
+                        vm.gridOptions.data.push(rowEntity);
+                    }
+                    vm.participantService.equityHolder.taxWithholdings = vm.gridOptions.data;
+                }).catch(function (err) {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert(err);
+                });
+            }
         }
 
         // Get Data
