@@ -3,7 +3,6 @@ using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
 using EM.BusinessLogic.Equityholders.Enums;
 using NewRelic.Api.Agent;
-using EM.BusinessLogic.Interfaces.Persistence;
 
 namespace EM.BusinessLogic.Equityholders.Validation
 {
@@ -35,7 +34,6 @@ namespace EM.BusinessLogic.Equityholders.Validation
             RuleFor(x => x).Must(x => ValidateTerminationWithEventDate(repo, x)).WithMessage("Termination date must be on or after any taxable event date for this participant.");
 
             RuleForEach(x => x.Beneficiaries).SetValidator(new EquityHolderBeneficiaryValidator(repo));
-            RuleForEach(x => x.CompensationHistory).SetValidator(x => new CompensationEntryValidator(repo, x.CompanyId));
         }
 
 
