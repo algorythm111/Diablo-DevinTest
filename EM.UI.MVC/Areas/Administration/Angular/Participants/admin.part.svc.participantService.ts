@@ -71,8 +71,6 @@
         // termination review / closing statment button text. Default is TERMINATION PREVIEW, used for create.
         me.statusReportButtonLabel = "TERMINATION PREVIEW";
 
-        me.participantCurrencySettings = $localStorage.userProfileLocal.companyCurrencySettings;
-
         // api calls
         me.getParticipantList = function (pageSize, pageNum, asOfDate, filters, sort) {
             var participantListPromise = me.participantGateway.getParticipantListPromise(pageSize, pageNum, asOfDate, filters, sort);
@@ -193,16 +191,6 @@
         me.getIsFeatureEnabled = function (featureCode) {
             var getPromise = me.participantGateway.getIsFeatureEnabled(featureCode);
             return getPromise;
-        }
-
-        me.getIsMulticurrencyEnabled = function () {
-            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
-                && $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
-                && $localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
-        }
-
-        me.getDefaultCompensationCurrency = function (compensationSource) {
-            return me.currencies[compensationSource.toLowerCase()];
         }
 
         me.setCompensationCurrency = function (countryName, currencies) {
