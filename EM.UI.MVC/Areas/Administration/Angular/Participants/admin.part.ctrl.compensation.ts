@@ -59,7 +59,6 @@
             vm.compEntry.taxYear = new Date().getFullYear();
             vm.compEntry.amount = 0;
             vm.compEntry.supplementalAmount = 0;
-            vm.compEntry.compensationCurrency = vm.participantService.compensationCurrency;
         }
 
         vm.changeCompensationCurrency = function (isoSymbol) {

@@ -150,8 +150,8 @@
             return getTaxWithholdingHistoryPromise;
         }
 
-        me.saveTaxWithholding = function (withholding) {
-            var savePromise = me.participantGateway.saveTaxWithholding(me.equityHolderId, withholding);
+        me.saveTaxWithholding = function (withholding,columnField ,oldValue) {
+            var savePromise = me.participantGateway.saveTaxWithholding(me.equityHolderId, withholding, columnField, oldValue);
             return savePromise;
         }
 
@@ -201,16 +201,6 @@
                 && $localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
         }
 
-        me.getDefaultCompensationCurrency = function (compensationSource) {
-            return me.currencies[compensationSource.toLowerCase()];
-        }
-
-        me.getCompensationSource = function () {
-            if (me.equityHolder?.equityHolderInfo) {
-                return me.equityHolder.equityHolderInfo.compensationSource;
-            }
-            return '';
-        }
 
         me.setCompensationCurrency = function (countryName, currencies) {
             me.compensationCurrency = currencies[countryName.toLowerCase()];
