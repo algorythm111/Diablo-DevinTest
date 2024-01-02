@@ -663,6 +663,7 @@ serilog.local.json
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.svc.seedCapitalGateway.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.types.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.variableInterestRate.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.dir.isin.js
 
 # Settings - InvestorFirms
 /EM.UI.MVC/Areas/Settings/Angular/InvestorFirms/settings.investorfirms.ctrl.header.js
