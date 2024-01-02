@@ -354,7 +354,7 @@ namespace EM.Entities.Repositories
             return withholdings;
         }
 
-           [Transaction]
+        [Transaction]
         public ISaveResult SetTaxWithholding(int companyId, TaxWithholding taxWithholding, int equityHolderId, int userId, string columnField, string oldValue)
         {
             int taxyear = 0 ; int taxItemId = 0;
@@ -386,19 +386,16 @@ namespace EM.Entities.Repositories
             {
                 context.EMS_TAX_ITEM_WITHHOLDINGS.Remove(entity);
             }
-            else
-            {
-                entity = new EMS_TAX_ITEM_WITHHOLDING();
-                entity.COMPANYID = companyId;
-                entity.EQUITYHOLDERID = equityHolderId;
-                entity.TAXYEAR = taxWithholding.TaxYear;
-                entity.TAXITEMID = taxWithholding.TaxItem.Id;
-                entity.LASTMODDATETIME = DateTime.Now;
-                entity.LASTMODUSERID = userId;
-                entity.AMOUNT = Math.Round(taxWithholding.YTDAmount, 2).ToDecimal();
-                context.EMS_TAX_ITEM_WITHHOLDINGS.Add(entity);
-            }
 
+            entity = new EMS_TAX_ITEM_WITHHOLDING();
+            entity.COMPANYID = companyId;
+            entity.EQUITYHOLDERID = equityHolderId;
+            entity.TAXYEAR = taxWithholding.TaxYear;
+            entity.TAXITEMID = taxWithholding.TaxItem.Id;
+            entity.LASTMODDATETIME = DateTime.Now;
+            entity.LASTMODUSERID = userId;
+            entity.AMOUNT = Math.Round(taxWithholding.YTDAmount, 2).ToDecimal();
+            context.EMS_TAX_ITEM_WITHHOLDINGS.Add(entity);
 
             var result = new SaveResult();
             try
