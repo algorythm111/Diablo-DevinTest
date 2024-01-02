@@ -15,7 +15,6 @@
         vm.compEntry.amount = 0;
         vm.compEntry.supplementalAmount = 0;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
-        vm.compEntry.compensationCurrency = participantSvc.getDefaultCompensationCurrency(participantSvc.getCompensationSource());
         vm.compensationCurrencyDataSource = participantSvc.participantCurrencySettings.currencies.map(x => ({ id: x.isoSymbol, value: (x.isoSymbol + ' (' + x.symbol + ') - ' + x.englishName) }));
         vm.isMultiCurrencyEnabled = participantSvc.getIsMulticurrencyEnabled();
         // validation
@@ -47,6 +46,7 @@
             }
             if (shouldAdd) {
                 //vm.gridOptions.data.push(vm.compEntry);
+                vm.compEntry.compensationCurrency = vm.participantService.compensationCurrency;
                 vm.participantService.equityHolder.compensationHistory.push(vm.compEntry);
                 vm.gridOptions.data = vm.participantService.equityHolder.compensationHistory;
             } else {
@@ -59,19 +59,19 @@
             vm.compEntry.taxYear = new Date().getFullYear();
             vm.compEntry.amount = 0;
             vm.compEntry.supplementalAmount = 0;
-            vm.compEntry.compensationCurrency = participantSvc.getDefaultCompensationCurrency(participantSvc.getCompensationSource());
+            vm.compEntry.compensationCurrency = vm.participantService.compensationCurrency;
         }
 
-        vm.changeGrantPriceInputCurrency = function (isoSymbol) {
-            vm.compEntry.compensationCurrency = isoSymbol;
+        vm.changeCompensationCurrency = function (isoSymbol) {
+            vm.participantService.compensationCurrency = isoSymbol;
         }
 
         vm.gridOptions = {
             columnDefs: [
                 { field: 'taxYear', displayName: 'Tax Year', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly },
-                { field: 'amount', displayName: 'YTD Amount', headerCellClass: vm.isMultiCurrencyEnabled ? 'part-grid-header-right-align' : ``, enableColumnMenu: false, cellFilter: 'customCurrency', enableCellEdit: vm.safeForReadOnly, cellClass: vm.isMultiCurrencyEnabled ? `text-right` : `` },
-                { field: 'compensationCurrency', displayName: '', visible: vm.isMultiCurrencyEnabled, enableColumnMenu: false, editableCellTemplate: `ui-grid/dropdownEditor`, editDropdownOptionsArray: vm.compensationCurrencyDataSource, cellClass: 'part-grid-align-text-left', enableCellEdit: vm.safeForReadOnly, filter: { type: 'select' }, minWidth: 10 },
-                { field: 'supplementalAmount', displayName: 'YTD Supplemental Amount', enableColumnMenu: false, cellFilter: `customCurrency | suffix: row.entity.compensationCurrency ? row.entity.compensationCurrency :  ''`, type: 'number', cellClass: 'part-grid-align-number-right', headerCellClass: 'grid-align-left', enableCellEdit: vm.safeForReadOnly },
+                { field: 'amount', displayName: 'YTD Amount', headerCellClass: vm.isMultiCurrencyEnabled ? 'part-grid-header-right-align' : '', enableColumnMenu: false, cellFilter: 'customCurrency', enableCellEdit: vm.safeForReadOnly, cellClass: vm.isMultiCurrencyEnabled ? 'text-right' : '' },
+                { field: 'compensationCurrency', displayName: '', visible: vm.isMultiCurrencyEnabled, enableColumnMenu: false, editableCellTemplate: 'ui-grid/dropdownEditor', editDropdownOptionsArray: vm.compensationCurrencyDataSource, cellClass: 'part-grid-align-text-left', enableCellEdit: vm.safeForReadOnly, filter: { type: 'select' }, minWidth: 10 },
+                { field: 'supplementalAmount', displayName: 'YTD Supplemental Amount', enableColumnMenu: false, cellFilter: 'customCurrency | suffix: row.entity.compensationCurrency', type: 'number', cellClass: 'part-grid-align-number-right', headerCellClass: 'grid-align-left', enableCellEdit: vm.safeForReadOnly },
             ]
         }
 
