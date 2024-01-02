@@ -14,7 +14,6 @@ namespace EM.BusinessLogic.Securities.Validation
         {
             RuleFor(x => x.OriginalPrice).NotEmpty();
             RuleFor(x => x.GeneralBasis).NotNull();
-            RuleFor(x => x.ISIN).Isin();
             RuleFor(x => x)
                 .Must(x => !string.IsNullOrEmpty(x.SecurityName) || !string.IsNullOrEmpty(x.TickerSymbol))
                 .WithMessage("Ticker symbol or Security Name is required.");

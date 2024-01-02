@@ -686,7 +686,6 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.fmv.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.proratecontinuevestconfirmController.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.rounding.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.dir.isin.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.ctrl.resetPassword.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.term.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.module.ts" />

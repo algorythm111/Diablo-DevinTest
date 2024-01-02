@@ -19,7 +19,7 @@
                             <div class="form form-group">
                                 <label for="taxitemlist">Tax Item</label>
                                 <select class="form-control input-sm" ng-model="ctrl.taxWithholding.taxItem" id="taxitemlist" element-modifier="inputValModifier"
-                                        ng-options="taxItem as taxItem.name for taxItem in ctrl.participantService.taxItemOptions" ng-change="ctrl.onTaxItemUpdate()">
+                                        ng-options="taxItem as taxItem.name for taxItem in ctrl.participantService.taxItemOptions">
                                 </select>
                             </div>
                         </div>
@@ -27,10 +27,10 @@
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="control-label" for="ytdamount">YTD Amount</label>
-                                <div ng-class="{'input-group': ctrl.participantService.getIsMulticurrencyEnabled() && ctrl.taxWithholding.taxItem}">
+                                <div ng-class="{'input-group': ctrl.participantService.getIsMulticurrencyEnabled() && ctrl.taxWithholding.taxItem && ctrl.taxWithholding.taxItem.isoCurrencyCode}">
                                     <input type="text" class="form-control input-sm text-right" id="ytdamount" required element-modifier="inputValModifier" min="0"
                                            ng-model="ctrl.taxWithholding.ytdAmount" />
-                                    <span ng-if="ctrl.participantService.getIsMulticurrencyEnabled() && ctrl.taxWithholding.taxItem" class="input-group-addon" style="border-left: none">{{ctrl.taxWithholding.taxItem.isoCurrencyCode}}</span>
+                                    <span ng-if="ctrl.participantService.getIsMulticurrencyEnabled() && ctrl.taxWithholding.taxItem && ctrl.taxWithholding.taxItem.isoCurrencyCode" class="input-group-addon" style="border-left: none">{{ctrl.taxWithholding.taxItem.isoCurrencyCode}}</span>
                                 </div>
                             </div>
                         </div>

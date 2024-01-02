@@ -77,9 +77,3 @@ body .report-table table.table-condensed > thead > tr > th {
 .part-participantid-input {
     color: red !important;
 }
-
-.part-grid-header-right-align {
-    text-align: right;
-    padding-top: 20px;
-    height: 100%;
-}
