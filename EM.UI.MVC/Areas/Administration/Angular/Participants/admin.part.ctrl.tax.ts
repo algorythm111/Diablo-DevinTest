@@ -137,56 +137,10 @@
 
         // Save changes to a withholding
         vm.saveChangesFn = function (rowEntity, oldValue, colDef) {
+
             uiAlertsService.createSavingAlert();
-
-            var savingItem = rowEntity;
-            delete savingItem.$$hashKey;
-            delete savingItem.taxItem.$$hashKey;
-            var savePromise;
-            var isDuplicate = false;
-
-            //check for duplicate entry
-            if (vm.gridOptions.data.filter(item =>
-                item.taxYear === rowEntity.taxYear &&
-                item.taxItem.id === rowEntity.taxItem.id).length > 1)
-            {
-                uiAlertsService.clearAlerts();
-                uiAlertsService.createErrorAlert('Tax withholding with the same year and the same tax item is already present in the grid');
-                isDuplicate = true;
-            }
-
-            if (angular.isDefined(oldValue) && colDef.field != 'ytdAmount') {
-
-                if (colDef.field === 'taxYear')
-                {
-                    if (isDuplicate)
-                    {
-                        vm.gridOptions.data[vm.gridOptions.data.findIndex(item => item.taxYear === rowEntity.taxYear &&
-                            item.taxItem.id === rowEntity.taxItem.id && item.ytdAmount === rowEntity.ytdAmount)].taxYear = oldValue;
-                        return;
-                    }
-                    savePromise = vm.participantService.saveTaxWithholding(savingItem, colDef.field, oldValue);
-                }
-                else if (colDef.field === 'taxItem')
-                {
-                    if (isDuplicate)
-                    {
-                        vm.gridOptions.data[vm.gridOptions.data.findIndex(item => item.taxYear === rowEntity.taxYear &&
-                            item.taxItem.id === rowEntity.taxItem.id && item.ytdAmount === rowEntity.ytdAmount)].taxItem = oldValue;
-                        return;
-                    }
-                    savePromise = vm.participantService.saveTaxWithholding(savingItem, colDef.field, oldValue.id);
-                }
-                else
-                {
-                    //user clicked and tabbed out on dropdown
-                    uiAlertsService.clearAlerts();
-                    return;
-                }
-            }
-            else {
-                savePromise = vm.participantService.saveTaxWithholding(savingItem, null, null);
-            }
+            var savePromise = vm.validateAddUpdate(rowEntity, oldValue, colDef);
+            if (angular.isUndefined(savePromise)) return;
             savePromise.then(function (result) {
                 if (result.successful) {
                     uiAlertsService.clearAlerts();
@@ -252,6 +206,52 @@
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert(err);
             });
+        }
+
+        vm.validateAddUpdate = function (rowEntity, oldValue, colDef) {
+            var savingItem = rowEntity;
+            delete savingItem.$$hashKey;
+            delete savingItem.taxItem.$$hashKey;
+            let isDuplicate = false;
+
+            if (angular.isDefined(oldValue) && colDef.field != 'ytdAmount')
+            {
+                //check for duplicate entry
+                if (vm.gridOptions.data.filter(item =>
+                    item.taxYear === rowEntity.taxYear &&
+                    item.taxItem.id === rowEntity.taxItem.id).length > 1) {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert('Tax withholding with the same year and the same tax item is already present in the grid');
+                    isDuplicate = true;
+                }
+
+                if (colDef.field === 'taxYear') {
+                    if (isDuplicate) {
+                        let duplicateItem = vm.gridOptions.data.findIndex(item => item.taxYear === rowEntity.taxYear &&
+                            item.taxItem.id === rowEntity.taxItem.id && item.ytdAmount === rowEntity.ytdAmount);
+                        vm.gridOptions.data[duplicateItem].taxYear = oldValue;
+                        return;
+                    }
+                    return vm.participantService.saveTaxWithholding(savingItem, colDef.field, oldValue);
+                }
+                else if (colDef.field === 'taxItem') {
+                    if (isDuplicate) {
+                        let duplicateItem = vm.gridOptions.data.findIndex(item => item.taxYear === rowEntity.taxYear &&
+                            item.taxItem.id === rowEntity.taxItem.id && item.ytdAmount === rowEntity.ytdAmount);
+                        vm.gridOptions.data[duplicateItem].taxItem = oldValue;
+                        return;
+                    }
+                    return vm.participantService.saveTaxWithholding(savingItem, colDef.field, oldValue.id);
+                }
+                else {
+                    //user clicked and tabbed out on dropdown
+                    uiAlertsService.clearAlerts();
+                    return;
+                }
+            }
+            else {
+                return vm.participantService.saveTaxWithholding(savingItem, null, null);
+            }
         }
 
         // Get Data
