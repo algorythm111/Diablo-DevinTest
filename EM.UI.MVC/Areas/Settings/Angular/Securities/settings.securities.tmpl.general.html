@@ -44,7 +44,7 @@
                                     TICKER SYMBOL
                                 </label>
                                 <input type="text" class="form-control input-sm" ng-model="ctrl.securitySvc.securityDetail.tickerSymbol"
-                                       ng-required="!ctrl.securitySvc.securityDetail.securityName" name="tickerSymbol" element-modifier="inputValModifier" />
+                                       ng-required="!ctrl.securitySvc.securityDetail.securityName || ctrl.securitySvc.securityDetail.isin" name="tickerSymbol" element-modifier="inputValModifier" />
                             </div>
                         </div>
                         <div class="col-sm-3">
