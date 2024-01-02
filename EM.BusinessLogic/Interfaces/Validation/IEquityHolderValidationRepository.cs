@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Lookup;
 using System.Collections.Generic;
-using System.Data;
 
 namespace EM.BusinessLogic.Interfaces.Validation
 {
@@ -16,7 +15,5 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool IsEquityHolderContactExists(int companyId, int equityHolderId);
         bool IsValidDistributionGroups(int companyId, IEnumerable<LookupValueDomain> lookups);
         bool IsValidJobTitle(int companyId, LookupValueDomain lookup);
-        bool IsMultiCurrencyEnabled(int companyId);
-        bool IsValidCompensationCurrencies(int companyId, List<CompensationEntry> compensationEntries);
     }
 }
