@@ -7,7 +7,6 @@ using EM.Entities.Extensions;
 using EM.Entities.FxRates;
 using EM.Entities.Results;
 using EM.Entities.Views;
-using EM.Utilities.Extensions;
 using FluentValidation;
 using LinqKit;
 using NewRelic.Api.Agent;
@@ -68,12 +67,54 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(x =>
                 currenciesList.Contains(x.CURRENCYCODE) && currenciesList.Contains(x.TARGETCURRENCYCODE));
 
-            var baseQuery = FxRateBaseQuery(predicate);
-            var filteredQuery = FilterQuery(baseQuery, filters);
-            var sortedQuery = SortQuery(filteredQuery, sort);
-            var (data, totalCount) = await MaterializeAsync(sortedQuery, page, pageSize);
+            var baseQuery = context.VEmsFxRates
+            .AsNoTracking()
+            .AsExpandable()
+            .Where(predicate)
+            .Select(rate => new FxRateViewResult
+            {
+                Id = rate.FXRATEID,
+                CompanyId = rate.COMPANYID,
+                AsOfDate = rate.ASOFDATE,
+                CurrencyCode = rate.CURRENCYCODE,
+                TargetCurrencyCode = rate.TARGETCURRENCYCODE,
+                OpenRate = rate.OPENRATE,
+                CloseRate = rate.CLOSERATE,
+                HighRate = rate.HIGHRATE,
+                LowRate = rate.LOWRATE,
+                AverageRate = rate.AVERAGERATE,
+                SpecialRate = rate.SPECIALRATE,
+                IsOverrideRate = rate.ISOVERRIDERATE.Equals("Y", StringComparison.OrdinalIgnoreCase)
+            });
 
-            return (data, totalCount);
+            var filterQuery = baseQuery
+                    .Where(x => x.HighRate, x => x.HighRate, filters)
+                    .Where(x => x.LowRate, x => x.LowRate, filters)
+                    .Where(x => x.AverageRate, x => x.AverageRate, filters)
+                    .Where(x => x.OpenRate, x => x.OpenRate, filters)
+                    .Where(x => x.CloseRate, x => x.CloseRate, filters)
+                    .Where(x => x.SpecialRate, x => x.SpecialRate, filters)
+                    .Where(x => x.CurrencyCode, x => x.CurrencyCode, filters)
+                    .Where(x => x.TargetCurrencyCode, x => x.TargetCurrencyCode, filters)
+                    .Where(x => x.AsOfDate, x => x.AsOfDate, filters);
+
+            var sortQuery = string.IsNullOrWhiteSpace(sort?.SortColumn) ?
+                filterQuery.OrderByDescending(x => x.AsOfDate) // default sorting
+                            .ThenBy(x => x.CurrencyCode)
+                            .ThenBy(o => o.TargetCurrencyCode) :
+                filterQuery.OrderBy(x => 0)
+                    .Sort(x => x.AsOfDate, x => x.AsOfDate, sort)
+                    .Sort(x => x.CurrencyCode, x => x.CurrencyCode.ToUpper(), sort)
+                    .Sort(x => x.TargetCurrencyCode, x => x.TargetCurrencyCode.ToUpper(), sort)
+                    .Sort(x => x.HighRate, x => x.HighRate, sort)
+                    .Sort(x => x.LowRate, x => x.LowRate, sort)
+                    .Sort(x => x.AverageRate, x => x.AverageRate, sort)
+                    .Sort(x => x.OpenRate, x => x.OpenRate, sort)
+                    .Sort(x => x.CloseRate, x => x.CloseRate, sort)
+                    .Sort(x => x.SpecialRate, x => x.SpecialRate, sort);
+
+            var materializedRates = await sortQuery.Skip(pageSize * (page - 1)).Take(pageSize).ToListAsync();
+            return (materializedRates, await filterQuery.CountAsync());
         }
 
         /// <summary>
@@ -203,77 +244,6 @@ namespace EM.Entities.Repositories
         #endregion
 
         #region Private Method
-
-        [Trace]
-        private IQueryable<FxRateViewResult> FxRateBaseQuery(Expression<Func<V_EMS_FX_RATE, bool>> predicate)
-        {
-            var baseQuery = context.VEmsFxRates
-                .AsNoTracking()
-                .AsExpandable()
-                .Where(predicate)
-                .Select(rate => new FxRateViewResult
-                {
-                    Id = rate.FXRATEID,
-                    CompanyId = rate.COMPANYID,
-                    AsOfDate = rate.ASOFDATE,
-                    CurrencyCode = rate.CURRENCYCODE,
-                    TargetCurrencyCode = rate.TARGETCURRENCYCODE,
-                    OpenRate = rate.OPENRATE,
-                    CloseRate = rate.CLOSERATE,
-                    HighRate = rate.HIGHRATE,
-                    LowRate = rate.LOWRATE,
-                    AverageRate = rate.AVERAGERATE,
-                    SpecialRate = rate.SPECIALRATE,
-                    IsOverrideRate = rate.ISOVERRIDERATE.Equals("Y", StringComparison.OrdinalIgnoreCase)
-                });
-            return baseQuery;
-        }
-
-        [Trace]
-        private static IQueryable<FxRateViewResult> FilterQuery(IQueryable<FxRateViewResult> query, Dictionary<string, List<string>> filters)
-        {
-            var filterQuery = query
-                .Where(x => x.HighRate, x => x.HighRate, filters)
-                .Where(x => x.LowRate, x => x.LowRate, filters)
-                .Where(x => x.AverageRate, x => x.AverageRate, filters)
-                .Where(x => x.OpenRate, x => x.OpenRate, filters)
-                .Where(x => x.CloseRate, x => x.CloseRate, filters)
-                .Where(x => x.SpecialRate, x => x.SpecialRate, filters)
-                .Where(x => x.CurrencyCode, x => x.CurrencyCode, filters)
-                .Where(x => x.TargetCurrencyCode, x => x.TargetCurrencyCode, filters)
-                .Where(x => x.AsOfDate, x => x.AsOfDate, filters);
-
-            return filterQuery;
-        }
-
-        [Trace]
-        private static IQueryable<FxRateViewResult> SortQuery(IQueryable<FxRateViewResult> query, SortDTO sort)
-        {
-            var sortQuery = string.IsNullOrWhiteSpace(sort?.SortColumn) ?
-                query.OrderByDescending(x => x.AsOfDate) // default sorting
-                    .ThenBy(x => x.CurrencyCode)
-                    .ThenBy(o => o.TargetCurrencyCode) :
-                query.OrderBy(x => 0)
-                    .Sort(x => x.AsOfDate, x => x.AsOfDate, sort)
-                    .Sort(x => x.CurrencyCode, x => x.CurrencyCode.ToUpper(), sort)
-                    .Sort(x => x.TargetCurrencyCode, x => x.TargetCurrencyCode.ToUpper(), sort)
-                    .Sort(x => x.HighRate, x => x.HighRate, sort)
-                    .Sort(x => x.LowRate, x => x.LowRate, sort)
-                    .Sort(x => x.AverageRate, x => x.AverageRate, sort)
-                    .Sort(x => x.OpenRate, x => x.OpenRate, sort)
-                    .Sort(x => x.CloseRate, x => x.CloseRate, sort)
-                    .Sort(x => x.SpecialRate, x => x.SpecialRate, sort);
-
-            return sortQuery;
-        }
-
-        [Trace]
-        private static async Task<(IList<T> data, int totalCount)> MaterializeAsync<T>(IQueryable<T> q, int page, int pageSize)
-        {
-            var skipCount = (page - 1) * pageSize;
-            return (await q.AsExpandable().Skip(() => skipCount).Take(() => pageSize).ToListAsync(),
-               await q.AsExpandable().CountAsync());
-        }
 
         [Trace]
         private async Task<EMS_FXRATE_OVERRIDE> FetchOverrideRateAsync(decimal companyId, FxRateToCreate fxRate)
