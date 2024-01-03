@@ -3348,6 +3348,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private ISaveResult UpdateCompensationHistory(CompensationEntry compEntry, int companyId, int equityHolderId)
         {
+            bool isMultiCurrencyEnabled = _featureRepo.IsMulticurrencyEnabled(companyId);
             var result = new SaveResult();
             var entity =
                 context.EMS_EQUITYHOLDER_YTD_COMP.FirstOrDefault(
@@ -3361,7 +3362,10 @@ namespace EM.Entities.Repositories
                 entity.TAXYEAR = compEntry.TaxYear;
                 entity.AMOUNT = compEntry.Amount;
                 entity.SUPPLEMENTALAMOUNT = compEntry.SupplementalAmount;
-                entity.COMPENSATIONCURRENCY = compEntry.CompensationCurrency;
+                if (isMultiCurrencyEnabled)
+                {
+                    entity.COMPENSATIONCURRENCY = compEntry.CompensationCurrency;
+                }
                 context.EMS_EQUITYHOLDER_YTD_COMP.Add(entity);
 
                 try

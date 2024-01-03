@@ -15,6 +15,11 @@
         vm.compEntry.amount = 0;
         vm.compEntry.supplementalAmount = 0;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
+        if ($scope.partDataInitalizedPromise) {
+            $scope.partDataInitalizedPromise.then(function () {
+                vm.compEntry.compensationCurrency = vm.participantService.compensationCurrency;
+            });
+        }
         vm.compensationDropDownDataSource = $localStorage.userProfileLocal.companyCurrencySettings.currencies;
         vm.compensationCurrencyGridDataSource =  vm.compensationDropDownDataSource.map(x => ({ id: x.isoSymbol, value: (x.isoSymbol + ' (' + x.symbol + ') - ' + x.englishName) }));
         vm.isMultiCurrencyEnabled = participantSvc.getIsMulticurrencyEnabled();

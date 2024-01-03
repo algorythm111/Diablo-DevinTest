@@ -14,8 +14,10 @@ namespace EM.Entities.Repositories.Validation
 {
     public class EquityHolderValidationRepository : SessionInfoRepository, IEquityHolderValidationRepository
     {
-        public EquityHolderValidationRepository(IOracleContext dbContext) : base(dbContext)
+        private readonly IFeatureRepository _featureRepository;
+        public EquityHolderValidationRepository(IOracleContext dbContext, IFeatureRepository featureRepository) : base(dbContext)
         {
+            _featureRepository = featureRepository;
         }
 
         [Transaction]
@@ -143,16 +145,7 @@ namespace EM.Entities.Repositories.Validation
         [Transaction]
         public bool IsMultiCurrencyEnabled(int companyId)
         {
-            string featureCode = new FeatureCodeEnumTranslator()
-               .TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate).ToUpper();
-
-            return context.BS__EMS_COMPANIES.Any(
-                c => c.COMPANYID == companyId
-                  && c.ALLOWMULTICURRENCY == "Y"
-                  && c.EMS_COMPANY_CURRENCIES.Any()
-                  && c.EMS_FEATURE_COMPANY.Any(
-                      f => f.EMS_FEATURE.FEATURECODE.ToUpper() == featureCode
-                        && f.ENABLED.ToUpper() == "Y"));
+            return _featureRepository.IsMulticurrencyEnabled(companyId);
         }
 
         [Transaction]
