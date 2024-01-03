@@ -71,7 +71,6 @@
         // termination review / closing statment button text. Default is TERMINATION PREVIEW, used for create.
         me.statusReportButtonLabel = "TERMINATION PREVIEW";
 
-        me.participantCurrencySettings = $localStorage.userProfileLocal.companyCurrencySettings;
 
         // api calls
         me.getParticipantList = function (pageSize, pageNum, asOfDate, filters, sort) {

@@ -17,7 +17,7 @@
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label for="ytdamount">YTD Amount</label>
-                                <div ng-class="{'input-group': ctrl.compEntry.taxYear}">
+                                <div ng-class="{'input-group': ctrl.participantService.compensationCurrency}">
                                     <input id="ytdamount" ng-model="ctrl.compEntry.amount" class="form-control input-sm text-right" type="text" min="0"
                                            element-modifier="inputValModifier" format-numbers />
                                     <span ng-if="ctrl.participantService.getIsMulticurrencyEnabled() && ctrl.participantService.compensationCurrency" role="button"
@@ -29,7 +29,7 @@
                                         {{ctrl.participantService.compensationCurrency}} <span class="caret"></span>
                                     </span>
                                     <ul class="dropdown-menu dropdown-menu-right dropdown-menu-short">
-                                        <li ng-repeat="x in ctrl.participantService.participantCurrencySettings.currencies">
+                                        <li ng-repeat="x in ctrl.compensationDropDownDataSource">
                                             <a role="button"
                                                href=""
                                                ng-class="{'dropdown-item-checked': x.isoSymbol === ctrl.participantService.compensationCurrency}"

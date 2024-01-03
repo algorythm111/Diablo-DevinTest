@@ -15,7 +15,8 @@
         vm.compEntry.amount = 0;
         vm.compEntry.supplementalAmount = 0;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
-        vm.compensationCurrencyDataSource = participantSvc.participantCurrencySettings.currencies.map(x => ({ id: x.isoSymbol, value: (x.isoSymbol + ' (' + x.symbol + ') - ' + x.englishName) }));
+        vm.compensationDropDownDataSource = $localStorage.userProfileLocal.companyCurrencySettings.currencies;
+        vm.compensationCurrencyGridDataSource =  vm.compensationDropDownDataSource.map(x => ({ id: x.isoSymbol, value: (x.isoSymbol + ' (' + x.symbol + ') - ' + x.englishName) }));
         vm.isMultiCurrencyEnabled = participantSvc.getIsMulticurrencyEnabled();
         // validation
         $scope.$watch('compensationForm.$valid', function (value) {
@@ -69,7 +70,7 @@
             columnDefs: [
                 { field: 'taxYear', displayName: 'Tax Year', enableColumnMenu: false, enableCellEdit: vm.safeForReadOnly },
                 { field: 'amount', displayName: 'YTD Amount', headerCellClass: vm.isMultiCurrencyEnabled ? 'part-grid-header-right-align' : '', enableColumnMenu: false, cellFilter: 'customCurrency', enableCellEdit: vm.safeForReadOnly, cellClass: vm.isMultiCurrencyEnabled ? 'text-right' : '' },
-                { field: 'compensationCurrency', displayName: '', visible: vm.isMultiCurrencyEnabled, enableColumnMenu: false, editableCellTemplate: 'ui-grid/dropdownEditor', editDropdownOptionsArray: vm.compensationCurrencyDataSource, cellClass: 'part-grid-align-text-left', enableCellEdit: vm.safeForReadOnly, filter: { type: 'select' }, minWidth: 10 },
+                { field: 'compensationCurrency', displayName: '', visible: vm.isMultiCurrencyEnabled, enableColumnMenu: false, editableCellTemplate: 'ui-grid/dropdownEditor', editDropdownOptionsArray: vm.compensationCurrencyGridDataSource, cellClass: 'part-grid-align-text-left', enableCellEdit: vm.safeForReadOnly, filter: { type: 'select' }, minWidth: 10 },
                 { field: 'supplementalAmount', displayName: 'YTD Supplemental Amount', enableColumnMenu: false, cellFilter: 'customCurrency | suffix: row.entity.compensationCurrency', type: 'number', cellClass: 'part-grid-align-number-right', headerCellClass: 'grid-align-left', enableCellEdit: vm.safeForReadOnly },
             ]
         }
