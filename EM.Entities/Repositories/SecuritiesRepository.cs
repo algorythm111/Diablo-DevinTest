@@ -129,13 +129,6 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            if (!string.IsNullOrEmpty(security.ISIN) && string.IsNullOrEmpty(security.TickerSymbol))
-            {
-                result = new SaveResult();
-                result.Errors.Add("Ticker symbol is required when ISIN is present.");
-                return result;
-            }
-
             if (!string.IsNullOrEmpty(security.ISIN) && !_xignite.IsISINValid(security.ISIN, security.StockExchange.XIExchangeId, ref tickerName, ref marketName))
             {
                 result = new SaveResult();

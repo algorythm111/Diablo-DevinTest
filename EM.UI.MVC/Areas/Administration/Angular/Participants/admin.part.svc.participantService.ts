@@ -71,8 +71,6 @@
         // termination review / closing statment button text. Default is TERMINATION PREVIEW, used for create.
         me.statusReportButtonLabel = "TERMINATION PREVIEW";
 
-        me.participantCurrencySettings = $localStorage.userProfileLocal.companyCurrencySettings;
-
         // api calls
         me.getParticipantList = function (pageSize, pageNum, asOfDate, filters, sort) {
             var participantListPromise = me.participantGateway.getParticipantListPromise(pageSize, pageNum, asOfDate, filters, sort);
@@ -150,8 +148,8 @@
             return getTaxWithholdingHistoryPromise;
         }
 
-        me.saveTaxWithholding = function (withholding) {
-            var savePromise = me.participantGateway.saveTaxWithholding(me.equityHolderId, withholding);
+        me.saveTaxWithholding = function (withholding,columnField ,oldValue) {
+            var savePromise = me.participantGateway.saveTaxWithholding(me.equityHolderId, withholding, columnField, oldValue);
             return savePromise;
         }
 
@@ -193,16 +191,6 @@
         me.getIsFeatureEnabled = function (featureCode) {
             var getPromise = me.participantGateway.getIsFeatureEnabled(featureCode);
             return getPromise;
-        }
-
-        me.getIsMulticurrencyEnabled = function () {
-            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
-                && $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
-                && $localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
-        }
-
-        me.getDefaultCompensationCurrency = function (compensationSource) {
-            return me.currencies[compensationSource.toLowerCase()];
         }
 
         me.setCompensationCurrency = function (countryName, currencies) {

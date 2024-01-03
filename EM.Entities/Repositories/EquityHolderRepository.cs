@@ -1644,10 +1644,6 @@ namespace EM.Entities.Repositories
                 entry.TaxYear = entity.TAXYEAR.ToInt();
                 entry.Amount = entity.AMOUNT ?? 0;
                 entry.SupplementalAmount = entity.SUPPLEMENTALAMOUNT;
-                if (_featureRepo.IsMulticurrencyEnabled(companyId))
-                {
-                    entry.CompensationCurrency = entity.COMPENSATIONCURRENCY;
-                }
                 history.Add(entry);
             }
             return history;
@@ -1656,8 +1652,6 @@ namespace EM.Entities.Repositories
         [Transaction]
         public ISaveResult SetCompensationEntry(int companyId, CompensationEntry compEntry, int equityHolderId)
         {
-            var result = new SaveResult();
-            bool isMultiCurrencyEnabled = _featureRepo.IsMulticurrencyEnabled(companyId);
             var entity =
                 context.EMS_EQUITYHOLDER_YTD_COMP.FirstOrDefault(
                     x =>
@@ -1672,10 +1666,8 @@ namespace EM.Entities.Repositories
             }
             entity.AMOUNT = compEntry.Amount;
             entity.SUPPLEMENTALAMOUNT = compEntry.SupplementalAmount;
-            if (isMultiCurrencyEnabled)
-            {
-                entity.COMPENSATIONCURRENCY = compEntry.CompensationCurrency;
-            }
+
+            var result = new SaveResult();
             try
             {
                 result.RecordsChanged = context.SaveChanges();
@@ -3360,7 +3352,6 @@ namespace EM.Entities.Repositories
                 entity.TAXYEAR = compEntry.TaxYear;
                 entity.AMOUNT = compEntry.Amount;
                 entity.SUPPLEMENTALAMOUNT = compEntry.SupplementalAmount;
-                entity.COMPENSATIONCURRENCY = compEntry.CompensationCurrency;
                 context.EMS_EQUITYHOLDER_YTD_COMP.Add(entity);
 
                 try
@@ -3377,7 +3368,7 @@ namespace EM.Entities.Repositories
             {
                 //Tax Year info Already exists
                 //Log.Error(ex, "Compensation for the Tax year already exists");
-                //result.AddError("Compensation for the Tax year already exists"); 
+                //result.AddError("Compensation for the Tax year already exists");
             }
 
             return result;
