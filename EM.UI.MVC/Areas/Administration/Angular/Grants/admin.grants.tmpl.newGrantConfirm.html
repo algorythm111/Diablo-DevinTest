@@ -121,7 +121,7 @@
                                             <a role="button"
                                                href=""
                                                ng-class="{'dropdown-item-checked': x.isoSymbol === grant.grantPriceInput.currency}"
-                                               ng-click="ctrl.changeGrantPriceInputCurrency(grant, x.isoSymbol, $index)">{{x.isoSymbol}}</a>
+                                               ng-click="ctrl.changeGrantPriceInputCurrency(grant, x.isoSymbol, $parent.$index)">{{x.isoSymbol}}</a>
                                         </li>
                                     </ul>
                                 </div>
