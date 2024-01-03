@@ -190,8 +190,7 @@
             } else {
                 this.planService.validationContext.persistTabErrors = true;
 
-                if (this.planService.isMulticurrencyEnabled && ((('planCurrency' in this.planService.planDetail)
-                    && !this.planService.planDetail.planCurrency) || !('planCurrency' in this.planService.planDetail))) {
+                if (this.planService.isMulticurrencyEnabled && !this.planService.planDetail.planCurrency) {
                     this.uiAlertsService.addDanger(this.errorPlanCurrecnyRequired);
                 }
                 else {
