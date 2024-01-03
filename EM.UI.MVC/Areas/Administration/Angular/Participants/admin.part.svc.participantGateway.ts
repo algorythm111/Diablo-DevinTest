@@ -524,8 +524,8 @@
             return getTaxItemsResource.query().$promise;
         }
 
-        me.saveTaxWithholding = function (equityHolderId, withholding) {
-            var saveResrouce = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/taxwithholding', { id: equityHolderId }, false);
+        me.saveTaxWithholding = function (equityHolderId, withholding, columnField ,oldValue) {
+            var saveResrouce = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/taxwithholding', { id: equityHolderId, columnField: columnField, oldValue: oldValue }, false);
             return saveResrouce.set(withholding).$promise;
         }
 

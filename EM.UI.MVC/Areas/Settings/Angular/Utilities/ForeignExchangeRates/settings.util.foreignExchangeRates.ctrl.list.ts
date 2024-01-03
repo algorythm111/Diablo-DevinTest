@@ -465,7 +465,7 @@ namespace settings.utils {
                     this.vm.fxRateGridOptions.data = this.fxRateData.data;
                 }
                 this.totalResults = this.fxRateData.totalResults;
-                this.pagesLoaded = 1;
+                this.pagesLoaded = Math.ceil(this.vm.fxRateGridOptions.data.length / this.pageSize);
 
                 let keepLoading = this.totalResults - (this.pagesLoaded * this.pageSize) > 0;
 

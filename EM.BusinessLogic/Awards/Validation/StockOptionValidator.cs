@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
 using NewRelic.Api.Agent;
+using System;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
@@ -21,7 +22,11 @@ namespace EM.BusinessLogic.Awards.Validation
                 RuleFor(x => x.GrantPriceInput)
                     .NotNull()
                     .SetValidator(x => new GrantPriceInputValidator(x.CompanyId, repo));
+                RuleFor(x => x.GrantPrice)
+                   .Equal(x => Math.Round(x.GrantPriceInput.Value * x.GrantPriceInput.ExchangeRate, 4))
+                   .Unless(x => x.GrantPriceInput == null);
             });
+
         }
 
         [Trace]

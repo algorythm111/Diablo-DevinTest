@@ -57,15 +57,5 @@ namespace EM.BusinessLogic.Companies
                 .GroupBy(x => x.ISOCurrencySymbol)
                 .ToDictionary(x => x.Key, x => new CurrencyInfo(x.First()));
         }
-
-        public static CurrencyInfo FromIsoCurrencySymbol(string ISOCurrencySymbol)
-        {
-            if (CurrencyInfos.TryGetValue(ISOCurrencySymbol, out CurrencyInfo currencyInfo))
-            {
-                return currencyInfo;
-            }
-
-            return new CurrencyInfo(ISOCurrencySymbol);
-        }
     }
 }

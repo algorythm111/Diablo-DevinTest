@@ -132,7 +132,7 @@ namespace EM.Entities.Awards
 
         public decimal? GRANTPRICE { get; set; }
         public decimal? GRANTPRICEINPUT { get; set; }
-
+        public decimal? EXCHANGERATE { get; set; }
         [StringLength(3)]
         public string GRANTPRICEINPUTCURRENCY { get; set; }
 

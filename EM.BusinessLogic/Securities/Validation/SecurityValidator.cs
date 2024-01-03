@@ -23,10 +23,16 @@ namespace EM.BusinessLogic.Securities.Validation
             RuleFor(x => x.TermMonths).NotEmpty().GreaterThan(0).When(x => x.SecurityType == SecurityType.ConvertibleDebt);
             RuleForEach(x => x.AuthorizedShares).SetValidator(new AuthorizedSharesValidator());
             RuleForEach(x => x.StockSplits).SetValidator(new StockSplitValidator());
-            RuleFor(x => x.SecurityName.Length)
-                .LessThanOrEqualTo(50)
-                .Unless(x => string.IsNullOrEmpty(x.SecurityName))
-                .WithMessage("Security Name cannot be more than 50 characters long.");
+            RuleFor(x => x.SecurityName).MaximumLength(50);
+            RuleFor(x => x.Series).MaximumLength(1);
+            RuleFor(x => x.CertificatePrefix).MaximumLength(5);
+            RuleFor(x => x.TickerSymbol).MaximumLength(20);
+
+            Unless(x => string.IsNullOrEmpty(x.ISIN), () =>
+            {
+                RuleFor(x => x.ISIN).Isin();
+                RuleFor(x => x.TickerSymbol).NotEmpty();
+            });
 
             RuleFor(x => x.VotingMultiple).InclusiveBetween(0, 1000).When(x => x.VotingMultiple != null);
             RuleFor(x => x.Seniority).LessThanOrEqualTo(50);

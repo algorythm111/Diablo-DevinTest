@@ -397,6 +397,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="APIControllerTests\CurrencyControllerTests.cs" />
     <Compile Include="APIControllerTests\AccountControllerTests.cs" />
     <Compile Include="APIControllerTests\AnalyticsControllerTests.cs" />
     <Compile Include="APIControllerTests\AwardControllerTests.cs" />
@@ -419,6 +420,7 @@
     <Compile Include="BusinessLogicTests\Imports\ValidateServiceTests.cs" />
     <Compile Include="BusinessLogicTests\Merge\MergeTests.cs" />
     <Compile Include="BusinessLogicTests\Services\FileManagerServiceTests.cs" />
+    <Compile Include="BusinessObjectTests\Securities\IsinValidatorTests.cs" />
     <Compile Include="HelperTests\MathHelperTests.cs" />
     <Compile Include="BusinessLogicTests\Services\FileServiceTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\ConversionCalculatorTests.cs" />
@@ -545,6 +547,7 @@
     <Compile Include="RepositoryTests\EquityHolderGroupRepositoryIntegrationTests.cs" />
     <Compile Include="RepositoryTests\EquityHolderGroupRepositoryTests.cs" />
     <Compile Include="RepositoryTests\FeatureRepositoryUnitTests.cs" />
+    <Compile Include="RepositoryTests\FxRateRepositoryTests.cs" />
     <Compile Include="RepositoryTests\NotificationRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\PersistenceHelperTests.cs" />
     <Compile Include="RepositoryTests\EquityHolderRepositoryUnitTests.cs" />

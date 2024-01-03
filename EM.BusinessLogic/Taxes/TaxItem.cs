@@ -34,7 +34,7 @@ namespace EM.BusinessLogic.Taxes
         public DateTime? TaxItemEffectiveDate { get; set; }
         public string MostRecentRateOrAmount { get; set; }
         public decimal? BrokerJurisdictionId { get; set; }
-
+        public string IsoCurrencyCode { get; set; }
         public TaxItem()
         {
             TaxItemRates = new List<TaxItemRate>();

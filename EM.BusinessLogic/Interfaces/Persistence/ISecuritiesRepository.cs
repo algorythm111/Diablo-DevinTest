@@ -34,5 +34,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         int CountMarketPrices(int securityId, int sessionVarsCompanyId, Dictionary<string, List<string>> filters = null);
         decimal? GetCommonStockLastClosePrice(int companyId);
         IConvertSeriesResult ConvertProposedSecurity(int securityId, int companyId, int userId, int roleId, int equityHolderId);
+
+        string GetSecurityCurrency(int securityId, int companyId);
     }
 }

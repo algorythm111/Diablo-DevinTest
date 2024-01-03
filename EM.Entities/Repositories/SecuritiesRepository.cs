@@ -129,13 +129,6 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            if (!string.IsNullOrEmpty(security.ISIN) && string.IsNullOrEmpty(security.TickerSymbol))
-            {
-                result = new SaveResult();
-                result.Errors.Add("Ticker symbol is required when ISIN is present.");
-                return result;
-            }
-
             if (!string.IsNullOrEmpty(security.ISIN) && !_xignite.IsISINValid(security.ISIN, security.StockExchange.XIExchangeId, ref tickerName, ref marketName))
             {
                 result = new SaveResult();
@@ -382,6 +375,13 @@ namespace EM.Entities.Repositories
             if (sortCol == "closePrice") return "ClosePrice";
             if (sortCol == "defaultPrice") return "DefaultPrice";
             return "PriceDate";
+        }
+
+        [Transaction]
+        public string GetSecurityCurrency(int securityId, int companyId)
+        {
+            return context.BS__EMS_SECURITIES.AsExpandable()
+                .FirstOrDefault(x => x.COMPANYID == companyId && x.SECURITYID == securityId)?.STOCKEXCHANGECURRENCY;
         }
 
         [Transaction]
