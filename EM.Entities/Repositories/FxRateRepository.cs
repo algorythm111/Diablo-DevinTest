@@ -114,6 +114,7 @@ namespace EM.Entities.Repositories
                     .Sort(x => x.SpecialRate, x => x.SpecialRate, sort);
 
             var materializedRates = await sortQuery.Skip(pageSize * (page - 1)).Take(pageSize).ToListAsync();
+
             return (materializedRates, await filterQuery.CountAsync());
         }
 
