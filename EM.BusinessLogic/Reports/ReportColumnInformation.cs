@@ -42,5 +42,6 @@ namespace EM.BusinessLogic.Reports
         public int DecimalPrecision { get; set; }
         public bool IsSelected { get; set; }
         public decimal? FeatureId { get; set; }
+        public string CompanyFlag { get; set; }
     }
 }
