@@ -1540,7 +1540,7 @@
     /** On grantPriceInput change */
     public changeGrantPriceInput(grant: admin.grants.IGrant) {
         const id = grant.equityHolder.id;
-        const price = grant.grantPriceInput.value;
+        const price = +(grant.grantPriceInput.value ?? 0).toFixed(4);
         const fromCurrency = grant.grantPriceInput.currency?.toUpperCase();
         const toCurrency = grant.stockExchangeCurrency?.toUpperCase();
         const date = grant.grantDate as Date;
@@ -1553,6 +1553,7 @@
         grant.grantPriceInput.exchangeRate = null;
         return this.getExchangeRate(fromCurrency, toCurrency, date, id)
             .then(rate => {
+                rate = +(rate).toFixed(4);
                 grant.grantPrice = +(price * rate).toFixed(4); // TODO handle rounding once requirements are defined!
                 grant.grantPriceInput.exchangeRate = +(rate).toFixed(4);
             });
