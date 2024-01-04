@@ -17,6 +17,9 @@ namespace EM.Tests.RepositoryTests
     [Trait("TestCategory", "UnitTest")]
     public class FxRateRepositoryTests : BaseTest
     {
+        private const string OverrideRateExists = "Override rate is already exists.";
+        private const string OverrideRateNotFound = "Could not find the Fx override rate(s) to delete.";
+
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const int ROLE_ID = 22; // SOA
         private const int PAGE_SIZE = 500;
@@ -106,7 +109,7 @@ namespace EM.Tests.RepositoryTests
             result.Successful.Should().BeFalse();
             result.Errors.Count.Should().BeGreaterThan(0);
             result.Errors.SelectMany(s => s).Should()
-                .BeEquivalentTo((EM.Entities.Repositories.FxRateRepository.OverrideRateExists));
+                .BeEquivalentTo((OverrideRateExists));
         }
 
         [Fact]
@@ -200,7 +203,7 @@ namespace EM.Tests.RepositoryTests
             result.Successful.Should().BeFalse();
             result.Errors.Count.Should().BeGreaterThan(0);
             result.Errors.SelectMany(s => s).Should()
-                .BeEquivalentTo((EM.Entities.Repositories.FxRateRepository.OverrideRateNotFound));
+                .BeEquivalentTo(OverrideRateNotFound);
         }
 
         [Fact]

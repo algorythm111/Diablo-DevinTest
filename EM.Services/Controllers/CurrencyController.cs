@@ -29,24 +29,9 @@ namespace EM.Services.Controllers
     [RoutePrefix("currency")]
     public class CurrencyController : BaseController
     {
-        #region Const Variables
-
-        /// <summary>
-        /// Error Message: InvalidCompany
-        /// </summary>
-        public const string InvalidCompany = "Invalid company.";
-
-        /// <summary>
-        /// Error Message: InvalidCurrencySettings
-        /// </summary>
-        public const string InvalidCurrencySettings = "Currency setting is not configured for this company.";
-
-        /// <summary>
-        /// Error Message: MultiCurrencyNotAllowed
-        /// </summary>
-        public const string MultiCurrencyNotAllowed = "Multi currency is not allowed for this company.";
-
-        #endregion
+        private const string InvalidCompany = "Invalid company.";
+        private const string InvalidCurrencySettings = "Currency setting is not configured for this company.";
+        private const string MultiCurrencyNotAllowed = "Multi currency is not allowed for this company.";
 
         private readonly ICompanyRepository _companyRepo;
         private readonly ICurrencyRatesProvider _currencyRatesProvider;
