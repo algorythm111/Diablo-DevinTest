@@ -4112,12 +4112,14 @@ namespace EM.Entities.Repositories
                         reportSql = Regex.Replace(reportSql, $", {col}", "", RegexOptions.IgnoreCase);
                     }
                 }
-                
+
                 #endregion
 
                 // Load Column Information  Report_Page.aspx.vb    ln.260
 
                 #region LoadColumnInformation
+
+                var company = context.BS__EMS_COMPANIES.First(x => x.COMPANYID == companyId);
 
                 var allColumns = context.EMS_REPORT_COLUMNS.Where(
                         x =>
@@ -4142,12 +4144,15 @@ namespace EM.Entities.Repositories
                                 SqlColumnName = x.SQLCOLUMNNAME,
                                 SubTotalFlag = x.SUBTOTALFLAG,
                                 UseFractionalSharePrecision = x.USEFRACTIONALSHAREPRECISION,
-                                FeatureId = x.FEATUREID
+                                FeatureId = x.FEATUREID,
+                                CompanyFlag = string.IsNullOrEmpty(x.COMPANYFLAG)?"Y": x.COMPANYFLAG.ToUpper()
                             }).OrderBy(x => x.ColumnOrder).ToList();
 
                 var featureId = context.EMS_FEATURE_COMPANIES.Where(x => x.COMPANYID == companyId && x.ENABLED == "Y").Select(x => x.FEATUREID).ToList();
+             
+                allColumns = allColumns.Where(x =>  (x.FeatureId == null || featureId.Contains((decimal)x.FeatureId))
+                              && (x.CompanyFlag == "Y" ? true : ReflectionHelper.GetPropertyValue(company, x.CompanyFlag).ToString() == "Y")).ToList();
 
-                allColumns = allColumns.Where(x => x.FeatureId == null || featureId.Contains((decimal)x.FeatureId)).ToList();
                 result.ColumnInformation = allColumns.Where(x=>x.ShowOnReport).ToList();
 
                 if (new[] { "ACT_RS_DTR", "ESPP003", "RS_FUTURE_VEST" }.Contains(result.Report.ReportCode))
