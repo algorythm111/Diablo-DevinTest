@@ -138,10 +138,12 @@
                 </div>
 
                 <!-- Shares/Units awarded -->
-                <div class="col-sm-4" ng-if="ctrl.grantService.grant.awardType">
-                    <div class="form form-group">
-                        <label class="control-label" for="sharesGranted">SHARES GRANTED</label>
-                        <input type="text" class="form-control input-sm text-right" id="sharesGranted" name="sharesGranted" ng-model="ctrl.grantService.grant.sharesGranted" element-modifier="inputValModifier" valuetype="shares" format-numbers required />
+                <div ng-class="{ 'col-sm-12': ctrl.grantService.useMulticurrencyLayout }" ng-if="ctrl.grantService.grant.awardType">
+                    <div class="col-sm-4" ng-class="{ 'no-padding-left': ctrl.grantService.useMulticurrencyLayout }" >
+                        <div class="form form-group">
+                            <label class="control-label" for="sharesGranted">SHARES GRANTED</label>
+                            <input type="text" class="form-control input-sm text-right" id="sharesGranted" name="sharesGranted" ng-model="ctrl.grantService.grant.sharesGranted" element-modifier="inputValModifier" valuetype="shares" format-numbers required />
+                        </div>
                     </div>
                 </div>
 
@@ -187,7 +189,7 @@
                                        id="grantPriceInput"
                                        name="grantPriceInput"
                                        ng-disabled="ctrl.loadingRate || ctrl.loadingMarketPrice"
-                                       ng-change="ctrl.updateGrantPrice()"
+                                       ng-change="ctrl.calculateGrantPriceAndRate('price_input')"
                                        ng-model="ctrl.grantService.grant.grantPriceInput.value"
                                        element-modifier="inputValModifier"
                                        required />
@@ -217,6 +219,23 @@
                         </div>
                     </div>
 
+                    <!-- Currency Exchange Rate-->
+                    <div class="col-sm-4" ng-if="ctrl.grantService.useMulticurrencyLayout">
+                        <div class="form form-group">
+                            <label class="control-label" for="grantPriceInput">CURRENCY EXCHANGE RATE</label>
+                            <input type="number"
+                                   step="any"
+                                   class="form-control input-sm text-right"
+                                   id="grantPriceInput"
+                                   name="grantPriceInput"
+                                   ng-disabled="ctrl.loadingRate || ctrl.loadingMarketPrice"
+                                   ng-change="ctrl.calculateGrantPriceAndRate('rate')"
+                                   ng-model="ctrl.grantService.grant.grantPriceInput.exchangeRate"
+                                   element-modifier="inputValModifier"
+                                   required />
+                        </div>
+                    </div>
+
                     <!-- Grant Price -->
                     <div class="col-sm-4">
                         <div class="form form-group">
@@ -227,8 +246,9 @@
                                        class="form-control input-sm text-right"
                                        id="grantPrice"
                                        name="grantPrice"
-                                       ng-disabled="ctrl.grantService.useMulticurrencyLayout"
                                        ng-model="ctrl.grantService.grant.grantPrice"
+                                       ng-disabled="ctrl.loadingRate || ctrl.loadingMarketPrice"
+                                       ng-change="ctrl.calculateGrantPriceAndRate('price')"
                                        element-modifier="inputValModifier"
                                        required />
                                 <span ng-if="ctrl.grantService.grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{ctrl.grantService.grant.stockExchangeCurrency}}</span>

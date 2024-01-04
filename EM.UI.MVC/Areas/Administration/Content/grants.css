@@ -355,3 +355,7 @@ input[type="text"].grants-new-errorinfo {
     padding-right: 5px;
     float: left;
 }
+
+.no-padding-left {
+    padding-left: 0px;
+}

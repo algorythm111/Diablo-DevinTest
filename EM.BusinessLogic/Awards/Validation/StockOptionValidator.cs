@@ -23,7 +23,7 @@ namespace EM.BusinessLogic.Awards.Validation
                     .NotNull()
                     .SetValidator(x => new GrantPriceInputValidator(x.CompanyId, repo));
                 RuleFor(x => x.GrantPrice)
-                   .Equal(x => Math.Round(x.GrantPriceInput.Value * x.GrantPriceInput.ExchangeRate, 4))
+                   .Equal(x => Math.Round(x.GrantPriceInput.Value * x.GrantPriceInput.ExchangeRate, 6))
                    .Unless(x => x.GrantPriceInput == null);
             });
 
