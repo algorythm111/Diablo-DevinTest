@@ -94,6 +94,8 @@ namespace EM.Entities.Reports
         [StringLength(1)]
         public string USEFRACTIONALSHAREPRECISION { get; set; }
         public decimal? FEATUREID { get; set; }
+        [StringLength(100)]
+        public string COMPANYFLAG { get; set; }
 
         public virtual EMS_REPORT EMS_REPORT { get; set; }
     }
