@@ -3,6 +3,8 @@ using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
 using EM.BusinessLogic.Equityholders.Enums;
 using NewRelic.Api.Agent;
+using EM.BusinessLogic.Interfaces.Persistence;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Equityholders.Validation
 {
@@ -32,10 +34,12 @@ namespace EM.BusinessLogic.Equityholders.Validation
             RuleFor(x => x).Must(x => ValidateTermination(repo, x)).WithMessage("Termination date cannot be prior to any cancellation as of date.");
             RuleFor(x => x).Must(x => ValidateTerminationWithRepurchase(repo, x)).WithMessage("Termination date cannot be prior to any repurchase as of date.");
             RuleFor(x => x).Must(x => ValidateTerminationWithEventDate(repo, x)).WithMessage("Termination date must be on or after any taxable event date for this participant.");
+            RuleFor(x => x.CompensationHistory).Must((e, x) => repo.IsValidCompensationCurrencies(e.CompanyId, x))
+                                               .When(e => repo.IsMultiCurrencyEnabled(e.CompanyId))
+                                               .WithMessage("Invalid Compensation Currencies");
 
             RuleForEach(x => x.Beneficiaries).SetValidator(new EquityHolderBeneficiaryValidator(repo));
         }
-
 
         [Trace]
         private bool IsUniqueTaxId(IEquityHolderValidationRepository repo, string taxId, int companyId, int equityHolderId)

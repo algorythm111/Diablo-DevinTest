@@ -1,8 +1,11 @@
 ﻿using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Lookup;
+using EM.BusinessLogic.Users;
 using EM.Entities.Enums;
 using EM.Entities.Helpers;
 using NewRelic.Api.Agent;
@@ -11,8 +14,10 @@ namespace EM.Entities.Repositories.Validation
 {
     public class EquityHolderValidationRepository : SessionInfoRepository, IEquityHolderValidationRepository
     {
+        IFeatureRepository _featureRepository;
         public EquityHolderValidationRepository(IOracleContext dbContext) : base(dbContext)
         {
+            _featureRepository = new FeatureRepository(dbContext);
         }
 
         [Transaction]
@@ -135,6 +140,24 @@ namespace EM.Entities.Repositories.Validation
         {
             var ids = lookups.Select(l => l.Id).ToArray();
             return IsValidLookupIds(companyId, (int)LookupCategory.DistributionGroup, ids);
+        }
+
+        [Transaction]
+        public bool IsMultiCurrencyEnabled(int companyId)
+        {
+            return _featureRepository.IsMulticurrencyEnabled(companyId);
+        }
+
+        [Transaction]
+        public bool IsValidCompensationCurrencies(int companyId, List<CompensationEntry> compensationEntries)
+        {
+            var currencies = compensationEntries.Select(c => c.CompensationCurrency).ToArray();
+            var companyCurrencies = context.EMS_COMPANY_CURRENCIES
+                .Where(x => x.COMPANYID == companyId)
+                .Select(c => c.ISOCURRENCYSYMBOL)
+                .ToList();
+
+            return currencies.All(c => !string.IsNullOrWhiteSpace(c) && companyCurrencies.Contains(c));
         }
 
         [Trace]
