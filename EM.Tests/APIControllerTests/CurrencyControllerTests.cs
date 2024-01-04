@@ -23,8 +23,6 @@ namespace EM.Tests.APIControllerTests
     [Trait("TestCategory", "IntegrationTest")]
     public class CurrencyControllerTests : BaseTest
     {
-        #region Const Variables
-
         private const string InvalidCompany = "Invalid company.";
         private const string InvalidCurrencySettings = "Currency setting is not configured for this company.";
         private const string MultiCurrencyNotAllowed = "Multi currency is not allowed for this company.";
@@ -33,8 +31,6 @@ namespace EM.Tests.APIControllerTests
         private const int ROLE_ID = 22; // SOA
         private const int PAGE_SIZE = 500;
         private const int PAGE_NO = 1;
-
-        #endregion
 
         private string _filters = string.Empty;
         private string _sort = string.Empty;

@@ -26,12 +26,8 @@ namespace EM.Entities.Repositories
     /// </summary>
     public class FxRateRepository : SessionInfoRepository, IFxRateRepository
     {
-        #region Const Variables
-
         private const string OverrideRateExists = "Override rate is already exists.";
         private const string OverrideRateNotFound = "Could not find the Fx override rate(s) to delete.";
-
-        #endregion
 
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<FxRateRepository>();
         public FxRateRepository(IOracleContext dbContext) : base(dbContext)
