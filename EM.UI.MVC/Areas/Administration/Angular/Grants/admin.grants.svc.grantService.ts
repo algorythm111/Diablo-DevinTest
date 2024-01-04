@@ -1553,16 +1553,19 @@
         grant.grantPriceInput.exchangeRate = null;
         return this.getExchangeRate(fromCurrency, toCurrency, date, id)
             .then(rate => {
-                grant.grantPrice = +(price * rate).toFixed(6); // TODO handle rounding once requirements are defined!
-                grant.grantPriceInput.exchangeRate = rate;
+                grant.grantPrice = +(price * rate).toFixed(4); // TODO handle rounding once requirements are defined!
+                grant.grantPriceInput.exchangeRate = +(rate).toFixed(4);
             });
     }
 
     public calculateGrantPriceAndRate(grant: admin.grants.IGrant, setWith: string) {
+        let grantPrice = +(grant.grantPrice).toFixed(4);
+        let grantPriceInput = +(grant.grantPriceInput.value).toFixed(4);
+        let exchangeRate = +(grant.grantPriceInput.exchangeRate).toFixed(4);
         if (setWith === 'rate' || setWith === 'price_input') {
-            grant.grantPrice = +(grant.grantPriceInput.value * grant.grantPriceInput.exchangeRate).toFixed(6);
+            grant.grantPrice = +(grantPriceInput * exchangeRate).toFixed(4);
         } else if (setWith === 'price') {
-            grant.grantPriceInput.exchangeRate = +(grant.grantPrice / grant.grantPriceInput.value).toFixed(6);
+            grant.grantPriceInput.exchangeRate = +(grantPrice / grantPriceInput).toFixed(4);
         }
     }
 
