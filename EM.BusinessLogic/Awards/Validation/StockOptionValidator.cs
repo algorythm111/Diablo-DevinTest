@@ -23,10 +23,9 @@ namespace EM.BusinessLogic.Awards.Validation
                 RuleFor(x => x.GrantPriceInput)
                     .NotNull()
                     .SetValidator(x => new GrantPriceInputValidator(x.CompanyId, repo));
-                RuleFor(x => Math.Round(x.GrantPrice, 4))
-                   .Equal(x => Math.Round(x.GrantPriceInput.Value * x.GrantPriceInput.ExchangeRate, 4))
-                   .Unless(x => x.GrantPriceInput == null)
-                   .WithMessage(x => $"GrandPrice value should be {Math.Round(x.GrantPriceInput.Value * x.GrantPriceInput.ExchangeRate, 14)}, now it is {Math.Round(x.GrantPrice, 14)}");
+                RuleFor(x => x.GrantPrice)
+                   .Must((e, x) => Math.Round(x, 4) == Math.Round(e.GrantPriceInput.Value * e.GrantPriceInput.ExchangeRate, 4))
+                   .Unless(x => x.GrantPriceInput == null);
             });
 
         }
