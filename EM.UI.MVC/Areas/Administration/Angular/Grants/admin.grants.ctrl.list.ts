@@ -78,9 +78,6 @@
             var newData = [];
             origData.forEach(function (item) {
                 // modify data here
-                if (!item.grantPrice && item.awardType !== "PIU") {
-                    item.grantPrice = item.marketPriceAtAward;
-                }
                 if (!item.vestingTemplateName || item.vestingTemplateName === "") {
                     item.vestingTemplateName = "--Custom--";
                 }
