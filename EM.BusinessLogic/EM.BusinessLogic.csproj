@@ -322,7 +322,6 @@
     <Compile Include="DomainServices\XIgnite\Xignite.cs" />
     <Compile Include="DomainServices\XIgnite\XigniteClient.cs" />
     <Compile Include="DomainServices\XIgnite\XigniteConfiguration.cs" />
-    <Compile Include="Equityholders\Validation\CompensationEntryValidator.cs" />
     <Compile Include="ESPP\Validation\ESPPElectionSettingsValidator.cs" />
     <Compile Include="FxRates\FxRateViewResult.cs" />
     <Compile Include="FxRates\FxRateBase.cs" />
@@ -341,6 +340,7 @@
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
     <Compile Include="Plans\RetirementEligibility.cs" />
     <Compile Include="Plans\Validation\RetirementEligibilityValidator.cs" />
+    <Compile Include="Securities\Validation\IsinValidator.cs" />
     <Compile Include="Users\Validation\ChangePasswordDtoValidator.cs" />
     <Compile Include="Users\Validation\ResetPasswordDtoValidator.cs" />
     <Compile Include="Users\Validation\ChangePasswordBaseDtoValidator.cs" />

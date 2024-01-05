@@ -69,6 +69,7 @@
         whenToApplyDefaultRSTaxPaymentMethod: string;
         enablePiu: boolean;
         retirementEligibility: IRetirementEligibility;
+        planCurrency: string;
     }
 
     export interface IVestingTemplateSlice {

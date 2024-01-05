@@ -23,6 +23,10 @@ namespace EM.Tests.APIControllerTests
     [Trait("TestCategory", "IntegrationTest")]
     public class CurrencyControllerTests : BaseTest
     {
+        private const string InvalidCompany = "Invalid company.";
+        private const string InvalidCurrencySettings = "Currency setting is not configured for this company.";
+        private const string MultiCurrencyNotAllowed = "Multi currency is not allowed for this company.";
+
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const int ROLE_ID = 22; // SOA
         private const int PAGE_SIZE = 500;
@@ -81,7 +85,7 @@ namespace EM.Tests.APIControllerTests
             response.Should().BeAssignableTo<HttpResponseMessage>();
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
             var errorMessage = JsonConvert.DeserializeObject<string>(await response.Content.ReadAsStringAsync());
-            errorMessage.Should().Be(CurrencyController.InvalidCompany);
+            errorMessage.Should().Be(InvalidCompany);
         }
 
         [Fact]
@@ -100,7 +104,7 @@ namespace EM.Tests.APIControllerTests
             response.Should().BeAssignableTo<HttpResponseMessage>();
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
             var errorMessage = JsonConvert.DeserializeObject<string>(await response.Content.ReadAsStringAsync());
-            errorMessage.Should().Be(CurrencyController.InvalidCurrencySettings);
+            errorMessage.Should().Be(InvalidCurrencySettings);
         }
 
         [Fact]
@@ -122,7 +126,7 @@ namespace EM.Tests.APIControllerTests
             response.Should().BeAssignableTo<HttpResponseMessage>();
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
             var errorMessage = JsonConvert.DeserializeObject<string>(await response.Content.ReadAsStringAsync());
-            errorMessage.Should().Be(CurrencyController.MultiCurrencyNotAllowed);
+            errorMessage.Should().Be(MultiCurrencyNotAllowed);
         }
 
         [Fact]
