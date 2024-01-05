@@ -1540,7 +1540,7 @@
     /** On grantPriceInput change */
     public changeGrantPriceInput(grant: admin.grants.IGrant) {
         const id = grant.equityHolder.id;
-        const price = +(grant.grantPriceInput.value ?? 0).toFixed(4);
+        const price = grant.grantPriceInput.value;
         const fromCurrency = grant.grantPriceInput.currency?.toUpperCase();
         const toCurrency = grant.stockExchangeCurrency?.toUpperCase();
         const date = grant.grantDate as Date;
@@ -1553,20 +1553,17 @@
         grant.grantPriceInput.exchangeRate = null;
         return this.getExchangeRate(fromCurrency, toCurrency, date, id)
             .then(rate => {
-                rate = +(rate).toFixed(4);
-                grant.grantPrice = +(price * rate).toFixed(4); // TODO handle rounding once requirements are defined!
-                grant.grantPriceInput.exchangeRate = +(rate).toFixed(4);
+                grant.grantPrice = price * rate // TODO handle rounding once requirements are defined!
+                grant.grantPriceInput.exchangeRate = rate;
             });
     }
 
     public calculateGrantPriceAndRate(grant: admin.grants.IGrant, setWith: string) {
-        let grantPrice = +(grant.grantPrice).toFixed(4);
-        let grantPriceInput = +(grant.grantPriceInput.value).toFixed(4);
-        let exchangeRate = +(grant.grantPriceInput.exchangeRate).toFixed(4);
+        debugger;
         if (setWith === 'rate' || setWith === 'price_input') {
-            grant.grantPrice = +(grantPriceInput * exchangeRate).toFixed(4);
+            grant.grantPrice = grant.grantPriceInput.value * grant.grantPriceInput.exchangeRate;
         } else if (setWith === 'price') {
-            grant.grantPriceInput.exchangeRate = +(grantPrice / grantPriceInput).toFixed(4);
+            grant.grantPriceInput.exchangeRate = grant.grantPrice / grant.grantPriceInput.value;
         }
     }
 

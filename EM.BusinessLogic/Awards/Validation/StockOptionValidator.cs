@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.Utilities.Extensions;
 using FluentValidation;
 using NewRelic.Api.Agent;
 using System;
@@ -22,9 +23,10 @@ namespace EM.BusinessLogic.Awards.Validation
                 RuleFor(x => x.GrantPriceInput)
                     .NotNull()
                     .SetValidator(x => new GrantPriceInputValidator(x.CompanyId, repo));
-                RuleFor(x => x.GrantPrice)
+                RuleFor(x => Math.Round(x.GrantPrice, 4))
                    .Equal(x => Math.Round(x.GrantPriceInput.Value * x.GrantPriceInput.ExchangeRate, 4))
-                   .Unless(x => x.GrantPriceInput == null);
+                   .Unless(x => x.GrantPriceInput == null)
+                   .WithMessage(x => $"GrandPrice value should be {Math.Round(x.GrantPriceInput.Value * x.GrantPriceInput.ExchangeRate, 14)}, now it is {Math.Round(x.GrantPrice, 14)}");
             });
 
         }

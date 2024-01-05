@@ -256,10 +256,11 @@
             this.grantService.changeGrantPriceInput(this.grantService.grant)
                 .then(() => {
                     this.setNoExchangeRateValidity(true)
-                    this.loadingRate = false;
                 })
                 .catch((response: ng.IHttpResponse<never>) => {
                     if (response.status === 400) this.setNoExchangeRateValidity(false);
+                })
+                .finally(() => {
                     this.loadingRate = false;
                 });
         }
