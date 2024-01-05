@@ -20,6 +20,10 @@
         grantSettingsSection = {
             open: true
         };
+        retirementEligibilitySection = {
+            open: true
+        };
+        
         toggleAllText = 'Collapse All';
 
         // placeholders for adding data
@@ -100,12 +104,14 @@
             if (this.toggleAllText === 'Collapse All') {
                 this.profileSection.open = this.reserveSharesSection
                     .open = this.reserveShareParametersSection
-                        .open = this.grantNamingSection.open = this.grantSettingsSection.open = false;
+                    .open = this.grantNamingSection.open = this.grantSettingsSection
+                    .open = this.retirementEligibilitySection.open = false;
                 this.toggleAllText = 'Expand All';
             } else {
                 this.profileSection.open = this.reserveSharesSection
                     .open = this.reserveShareParametersSection
-                        .open = this.grantNamingSection.open = this.grantSettingsSection.open = true;
+                    .open = this.grantNamingSection.open = this.grantSettingsSection
+                    .open = this.retirementEligibilitySection.open = true;
                 this.toggleAllText = 'Collapse All';
             }
         }
