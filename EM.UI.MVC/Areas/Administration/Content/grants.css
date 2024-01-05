@@ -265,6 +265,10 @@
     border-bottom: 1px solid #eee;
 }
 
+.grant-datepicker, .grant-shares-granted {
+    min-width: 160px;
+}
+
 /* decreased padding on confirm grants page between the input forms to allow space for all information */
 .decreased-padding {
     padding-left: 8px;
