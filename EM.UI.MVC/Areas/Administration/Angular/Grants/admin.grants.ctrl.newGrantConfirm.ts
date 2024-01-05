@@ -265,6 +265,7 @@
         private setNoExchangeRateValidity(isValid: boolean, index: number) {
             const validationErrorKey = "noExchangeRate";
             var grantDateControl = this.$scope.confirmBodyForm.grantConfirmDetailForm['grantDate-' + index] as ng.INgModelController;
+            grantDateControl.$setDirty();
             grantDateControl.$setValidity(validationErrorKey, isValid);
         }
     }
