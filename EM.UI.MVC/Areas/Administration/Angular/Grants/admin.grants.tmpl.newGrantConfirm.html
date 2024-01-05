@@ -133,7 +133,7 @@
                                 <div ng-class="{'input-group': grant.grantPriceInput.exchangeRate}">
                                     <input type="text" name="grantPrice-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.grantPriceInput.exchangeRate" required element-modifier="inputValModifier"
                                            ng-change="ctrl.calculateGrantPriceAndRate(grant, 'rate')"
-                                           format-numbers precision="6" />
+                                           format-numbers precision="6" valuetype="price" />
                                 </div>
                             </div>
 
