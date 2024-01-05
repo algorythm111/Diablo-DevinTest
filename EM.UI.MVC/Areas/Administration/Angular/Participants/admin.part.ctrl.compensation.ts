@@ -17,7 +17,7 @@
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
         if ($scope.partDataInitalizedPromise) {
             $scope.partDataInitalizedPromise.then(function () {
-                vm.compEntry.compensationCurrency = vm.participantService.compensationCurrency;
+                vm.compEntry.compensationCurrency = vm.participantService.compensationCurrency ? vm.participantService.compensationCurrency : $localStorage.userProfileLocal.companyCurrencySettings.companyCurrency;
             });
         }
         vm.compensationDropDownDataSource = $localStorage.userProfileLocal.companyCurrencySettings.currencies;
@@ -52,7 +52,6 @@
             }
             if (shouldAdd) {
                 //vm.gridOptions.data.push(vm.compEntry);
-                vm.compEntry.compensationCurrency = vm.participantService.compensationCurrency;
                 vm.participantService.equityHolder.compensationHistory.push(vm.compEntry);
                 vm.gridOptions.data = vm.participantService.equityHolder.compensationHistory;
             } else {
@@ -65,10 +64,15 @@
             vm.compEntry.taxYear = new Date().getFullYear();
             vm.compEntry.amount = 0;
             vm.compEntry.supplementalAmount = 0;
+            if ($scope.partDataInitalizedPromise) {
+                $scope.partDataInitalizedPromise.then(function () {
+                    vm.compEntry.compensationCurrency = vm.participantService.compensationCurrency ? vm.participantService.compensationCurrency : $localStorage.userProfileLocal.companyCurrencySettings.companyCurrency;
+                });
+            }
         }
 
         vm.changeCompensationCurrency = function (isoSymbol) {
-            vm.participantService.compensationCurrency = isoSymbol;
+            vm.compEntry.compensationCurrency = isoSymbol;
         }
 
         vm.gridOptions = {

@@ -129,6 +129,19 @@ namespace EM.Entities.Repositories
                 c.EMS_COMPANY_CURRENCIES
             }).FirstOrDefault();
 
+
+            var companyCurrency = context.BS__LOOKUP_VALUES
+                .Where(lv => lv.LOOKUPCATEGORYID == 21
+                             && lv.COMPANYID == companyId
+                             && lv.VALUE == context.BS__LOOKUP_VALUES
+                                                 .Where(innerLv => innerLv.LOOKUPCATEGORYID == 24
+                                                                  && innerLv.COMPANYID == companyId)
+                                                 .Select(innerLv => innerLv.VALUE)
+                                                 .FirstOrDefault())
+                .Select(lv => lv.DESCRIPTION.Substring(2, 3))
+                .FirstOrDefault();
+
+
             var internalId = context.Database.SqlQuery<int>("SELECT nt.INTERNALID FROM NETSUITE_CUST_DATA nt, BS__EMS_COMPANY cc WHERE cc.companyid = :companyId AND trim(nt.CUSTENTITY_EASI_EMS_ID) = to_char(cc.companyid)", companyId).FirstOrDefault();
 
             return new Company()
@@ -158,7 +171,8 @@ namespace EM.Entities.Repositories
                 {
                     AllowMultiCurrency = entity.ALLOWMULTICURRENCY == "Y",
                     ExchangeRateBasis = entity.EXCHANGERATEBASIS,
-                    Currencies = GetCurrencyInfos(companyId, entity.EMS_COMPANY_CURRENCIES.Select(x => x.ISOCURRENCYSYMBOL)).ToList()
+                    Currencies = GetCurrencyInfos(companyId, entity.EMS_COMPANY_CURRENCIES.Select(x => x.ISOCURRENCYSYMBOL)).ToList(),
+                    CompanyCurrency = companyCurrency
                 } : null,
                 HideInteractive = entity.HideInteractive,
                 HideInteractiveV1 = entity.HideInteractiveV1,

@@ -17,6 +17,6 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool IsValidDistributionGroups(int companyId, IEnumerable<LookupValueDomain> lookups);
         bool IsValidJobTitle(int companyId, LookupValueDomain lookup);
         bool IsMultiCurrencyEnabled(int companyId);
-        bool IsValidCompensationCurrencies(int companyId, List<CompensationEntry> compensationEntries);
+        bool IsValidCompensationCurrencies(int equityHolderId, int companyId, List<CompensationEntry> compensationEntries);
     }
 }
