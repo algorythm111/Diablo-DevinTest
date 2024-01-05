@@ -2588,7 +2588,7 @@ namespace EM.Tests.RepositoryTests
 
             try
             {
-                var result = EquityHolderRepository.BulkUpdate(companyId, userId, roleID, dto);
+                var result = EquityHolderRepository.BulkUpdate(companyId, userId, roleID, dto, EquityHolderValidationRepository);
                 Assert.True(result.Successful);
 
                 var reloadedEqh = EquityHolderRepository.FindById(eqhId, companyId, new DateTime(2001, 1, 1));

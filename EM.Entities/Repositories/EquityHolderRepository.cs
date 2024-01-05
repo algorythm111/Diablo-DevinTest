@@ -44,21 +44,18 @@ namespace EM.Entities.Repositories
     public class EquityHolderRepository : SessionInfoRepository, IEquityHolderRepository
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<EquityHolderRepository>();
-        private readonly IEquityHolderValidationRepository _equityHolderValidationRepo;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IFeatureRepository _featureRepo;
         private readonly IUserManagementRepository _userManagementRepository;
         private readonly ILongSharesQueryFactory _longSharesQuery;
 
         public EquityHolderRepository(IOracleContext databaseContext,
-            IEquityHolderValidationRepository equityHolderValidationRepo,
             IBrokerRepository brokerRepository,
             IFeatureRepository featureRepo,
             IUserManagementRepository userManagementRepository,
             ILongSharesQueryFactory longSharesQuery)
             : base(databaseContext)
         {
-            _equityHolderValidationRepo = equityHolderValidationRepo;
             _brokerRepository = brokerRepository;
             _featureRepo = featureRepo;
             _userManagementRepository = userManagementRepository;
@@ -730,7 +727,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult BulkUpdate(int companyID, int userId, int roleID, EquityHolderBulkUpdate bo)
+        public ISaveResult BulkUpdate(int companyID, int userId, int roleID, EquityHolderBulkUpdate bo, IEquityHolderValidationRepository equityHolderValidationRepo)
         {
             var result = new SaveResult();
 
@@ -819,7 +816,7 @@ namespace EM.Entities.Repositories
                         updatedEqh.EquityHolderCompanyInfo.TerminationType = null;
                     }
 
-                    var valResult = updatedEqh.Validate(_equityHolderValidationRepo);
+                    var valResult = updatedEqh.Validate(equityHolderValidationRepo);
                     if (!valResult.IsValid)
                     {
                         Log.Error("Validation errors for {EquityHolderCode}: {ValidationErrors}", updatedEqh.EquityHolderCode, valResult.Errors);

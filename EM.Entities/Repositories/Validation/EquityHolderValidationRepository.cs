@@ -15,9 +15,9 @@ namespace EM.Entities.Repositories.Validation
     public class EquityHolderValidationRepository : SessionInfoRepository, IEquityHolderValidationRepository
     {
         IFeatureRepository _featureRepository;
-        public EquityHolderValidationRepository(IOracleContext dbContext) : base(dbContext)
+        public EquityHolderValidationRepository(IOracleContext dbContext, IFeatureRepository featureRepository) : base(dbContext)
         {
-            _featureRepository = new FeatureRepository(dbContext);
+            _featureRepository = featureRepository;
         }
 
         [Transaction]
