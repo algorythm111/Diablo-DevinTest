@@ -131,15 +131,14 @@ namespace EM.Entities.Repositories
 
 
             var companyCurrency = context.BS__LOOKUP_VALUES
-                .Where(lv => lv.LOOKUPCATEGORYID == 21
-                             && lv.COMPANYID == companyId
-                             && lv.VALUE == context.BS__LOOKUP_VALUES
-                                                 .Where(innerLv => innerLv.LOOKUPCATEGORYID == 24
-                                                                  && innerLv.COMPANYID == companyId)
-                                                 .Select(innerLv => innerLv.VALUE)
-                                                 .FirstOrDefault())
-                .Select(lv => lv.DESCRIPTION.Substring(2, 3))
-                .FirstOrDefault();
+                            .Where(lv => lv.LOOKUPCATEGORYID == 21
+                                        && lv.COMPANYID == companyId
+                                        && context.BS__LOOKUP_VALUES
+                                                                    .Any(innerLv => innerLv.LOOKUPCATEGORYID == 24
+                                        && innerLv.COMPANYID == companyId
+                                        && lv.VALUE == innerLv.VALUE))
+                            .Select(lv => lv.DESCRIPTION.Substring(2, 3))
+                            .FirstOrDefault();
 
 
             var internalId = context.Database.SqlQuery<int>("SELECT nt.INTERNALID FROM NETSUITE_CUST_DATA nt, BS__EMS_COMPANY cc WHERE cc.companyid = :companyId AND trim(nt.CUSTENTITY_EASI_EMS_ID) = to_char(cc.companyid)", companyId).FirstOrDefault();
