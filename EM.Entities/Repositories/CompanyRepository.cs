@@ -134,9 +134,9 @@ namespace EM.Entities.Repositories
                             .Where(lv => lv.LOOKUPCATEGORYID == 21
                                         && lv.COMPANYID == companyId
                                         && context.BS__LOOKUP_VALUES
-                                                                    .Any(innerLv => innerLv.LOOKUPCATEGORYID == 24
-                                        && innerLv.COMPANYID == companyId
-                                        && lv.VALUE == innerLv.VALUE))
+                                                  .Any(innerLv => innerLv.LOOKUPCATEGORYID == 24
+                                                    && innerLv.COMPANYID == companyId
+                                                    && lv.VALUE == innerLv.VALUE))
                             .Select(lv => lv.DESCRIPTION.Substring(2, 3))
                             .FirstOrDefault();
 
