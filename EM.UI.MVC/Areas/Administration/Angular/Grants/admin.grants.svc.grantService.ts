@@ -1540,11 +1540,8 @@
     /** On grantPriceInput change */
     public changeGrantPriceInput(grant: admin.grants.IGrant) {
         const id = grant.equityHolder.id;
-        var price, fromCurrency;
-        if (grant.grantPriceInput) {
-            price = grant.grantPriceInput.value;
-            fromCurrency = grant.grantPriceInput.currency?.toUpperCase();
-        }
+        const price = grant.grantPriceInput?.value;
+        const fromCurrency = grant.grantPriceInput.currency?.toUpperCase();
         const toCurrency = grant.stockExchangeCurrency?.toUpperCase();
         const date = grant.grantDate as Date;
 
