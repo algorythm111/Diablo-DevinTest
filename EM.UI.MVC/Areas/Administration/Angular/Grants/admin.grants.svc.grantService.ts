@@ -1541,7 +1541,7 @@
     public changeGrantPriceInput(grant: admin.grants.IGrant) {
         const id = grant.equityHolder.id;
         const price = grant.grantPriceInput?.value;
-        const fromCurrency = grant.grantPriceInput.currency?.toUpperCase();
+        const fromCurrency = grant.grantPriceInput?.currency?.toUpperCase();
         const toCurrency = grant.stockExchangeCurrency?.toUpperCase();
         const date = grant.grantDate as Date;
 
