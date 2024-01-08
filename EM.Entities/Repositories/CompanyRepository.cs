@@ -126,19 +126,15 @@ namespace EM.Entities.Repositories
                 FxRatesEnabled = isFxRatesEnabled.Invoke(c),
                 c.ALLOWMULTICURRENCY,
                 c.EXCHANGERATEBASIS,
-                c.EMS_COMPANY_CURRENCIES
-            }).FirstOrDefault();
-
-
-            var companyCurrency = context.BS__LOOKUP_VALUES
-                            .Where(lv => lv.LOOKUPCATEGORYID == 21    // 21 -> CountryCurrency 
-                                        && lv.COMPANYID == companyId
-                                        && context.BS__LOOKUP_VALUES
-                                                  .Any(innerLv => innerLv.LOOKUPCATEGORYID == 24    // 24 -> BaseCurrency
-                                                    && innerLv.COMPANYID == companyId
+                c.EMS_COMPANY_CURRENCIES,
+                CountryCurrency = c.BS__LOOKUP_VALUE
+                            .Where(lv => lv.LOOKUPCATEGORYID == 21    // 21 -> CountryCurrency
+                                        && c.BS__LOOKUP_VALUE
+                                            .Any(innerLv => innerLv.LOOKUPCATEGORYID == 24    // 24 -> BaseCurrency
                                                     && lv.VALUE == innerLv.VALUE))
                             .Select(lv => lv.DESCRIPTION.Substring(2, 3))
-                            .FirstOrDefault();
+                            .FirstOrDefault()
+            }).FirstOrDefault();
 
 
             var internalId = context.Database.SqlQuery<int>("SELECT nt.INTERNALID FROM NETSUITE_CUST_DATA nt, BS__EMS_COMPANY cc WHERE cc.companyid = :companyId AND trim(nt.CUSTENTITY_EASI_EMS_ID) = to_char(cc.companyid)", companyId).FirstOrDefault();
@@ -171,7 +167,7 @@ namespace EM.Entities.Repositories
                     AllowMultiCurrency = entity.ALLOWMULTICURRENCY == "Y",
                     ExchangeRateBasis = entity.EXCHANGERATEBASIS,
                     Currencies = GetCurrencyInfos(companyId, entity.EMS_COMPANY_CURRENCIES.Select(x => x.ISOCURRENCYSYMBOL)).ToList(),
-                    CompanyCurrency = companyCurrency
+                    CompanyCurrency = entity.CountryCurrency
                 } : null,
                 HideInteractive = entity.HideInteractive,
                 HideInteractiveV1 = entity.HideInteractiveV1,
