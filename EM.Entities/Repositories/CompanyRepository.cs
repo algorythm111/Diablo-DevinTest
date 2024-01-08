@@ -131,10 +131,10 @@ namespace EM.Entities.Repositories
 
 
             var companyCurrency = context.BS__LOOKUP_VALUES
-                            .Where(lv => lv.LOOKUPCATEGORYID == 21
+                            .Where(lv => lv.LOOKUPCATEGORYID == 21    // 21 -> CountryCurrency 
                                         && lv.COMPANYID == companyId
                                         && context.BS__LOOKUP_VALUES
-                                                  .Any(innerLv => innerLv.LOOKUPCATEGORYID == 24
+                                                  .Any(innerLv => innerLv.LOOKUPCATEGORYID == 24    // 24 -> BaseCurrency
                                                     && innerLv.COMPANYID == companyId
                                                     && lv.VALUE == innerLv.VALUE))
                             .Select(lv => lv.DESCRIPTION.Substring(2, 3))
