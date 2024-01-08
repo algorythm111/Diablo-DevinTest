@@ -323,6 +323,14 @@
                                 </div>
                             </div>
 
+                            <!-- Repurchased -->
+                            <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType === 'PIU'">
+                                <div class="form form-group">
+                                    <label class="control-label" for="repurchased">REPURCHASED</label>
+                                    <input type="text" class="form-control input-sm text-right" id="repurchased" name="repurchased" ng-model="ctrl.grantService.grant.sharesRepurchased" readonly valuetype="shares" format-numbers />
+                                </div>
+                            </div>
+
                             <!--DIVIDEND EQUIVALENT-->
                             <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType !== 'PIU'">
                                 <div class="form form-group">
