@@ -18,7 +18,8 @@ namespace EM.Services.Mappings.ToDTO.Awards
                 arg => string.IsNullOrEmpty(arg?.Currency) ? null : new CurrencyInputDTO()
                 {
                     Value = arg.Value,
-                    Currency = arg.Currency
+                    Currency = arg.Currency,
+                    ExchangeRate = arg.ExchangeRate
                 });
         }
     }
