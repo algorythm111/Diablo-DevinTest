@@ -246,8 +246,12 @@
             this.updateGrantPrice();
         }
 
-        public calculateGrantPriceAndRate(setWith: string) {
-            this.grantService.calculateGrantPriceAndRate(this.grantService.grant, setWith);
+        public calculateGrantPrice() {
+            this.grantService.calculateGrantPrice(this.grantService.grant);
+        }
+
+        public calculateExchangeRate() {
+            this.grantService.calculateExchangeRate(this.grantService.grant);
         }
 
         /** On grant price change */
