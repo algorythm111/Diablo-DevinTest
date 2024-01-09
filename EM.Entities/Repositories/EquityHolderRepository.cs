@@ -3229,7 +3229,9 @@ namespace EM.Entities.Repositories
 
                 // update beneficiaries
                 PersistEquityHolderBeneficiaries(entity, equityHolder, userId, companyId);
-
+                //update participant RetirementEligibilityDate date to all grants RetirementEligibilityDate
+                if (equityHolder.ApplyRetirementDatetoAllGrants)
+                    UpdateRetirementEligibilityDatetoAllGrants(equityHolderId, companyId, equityHolder.RetirementEligibilityDate);
                 // update date sensitive things
                 UpdateEquityHolderLookups(equityHolder, userId, companyId);
 
@@ -3247,6 +3249,8 @@ namespace EM.Entities.Repositories
                 UpdateEquityHolderAddress(equityHolder.ResidentialAddress, equityHolderId, companyId, userId);
                 UpdateEquityHolderAddress(equityHolder.BusinessAddress, equityHolderId, companyId, userId);
                 UpdateEquityHolderBrokerData(equityHolder, userId, companyId);
+
+
 
                 foreach (CompensationEntry comp in equityHolder.CompensationHistory)
                 {
@@ -6655,7 +6659,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private Dictionary<string,string> GetCountryCurrency(int companyId)
+        private Dictionary<string, string> GetCountryCurrency(int companyId)
         {
             var data = (from co in context.BS__LOOKUP_VALUES
                         join curr in context.BS__LOOKUP_VALUES
@@ -6672,7 +6676,7 @@ namespace EM.Entities.Repositories
                             CurrencyDescription = curr.DESCRIPTION
                         }).AsEnumerable().Distinct();
 
-            var currencies = data.Select(x=>
+            var currencies = data.Select(x =>
             {
                 var parts = x.CurrencyDescription.Split('|');
                 return new
@@ -8408,6 +8412,24 @@ namespace EM.Entities.Repositories
 #endif
             }
 
+            return saveResult;
+        }
+        [Transaction]
+        public ISaveResult UpdateRetirementEligibilityDatetoAllGrants(int equityHolderId, int companyId, DateTime? RetirementEligibilityDate)
+        {
+            var saveResult = new SaveResult();
+            try
+            {
+                var grantEntities = context.BS__EMS_OPTION_GRANTS.Where(x => x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId).ToList();
+                grantEntities.ForEach(x => x.RETELIGIBILITYDATE = RetirementEligibilityDate);
+                context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failed to update participant retirement eligibility date  as all grants retirement eligibility date for equity holder {EquityHolderId}", equityHolderId);
+                saveResult.Errors.Add("Database error during update operation.");
+                saveResult.Errors.Add(ex.Message);
+            }
             return saveResult;
         }
 

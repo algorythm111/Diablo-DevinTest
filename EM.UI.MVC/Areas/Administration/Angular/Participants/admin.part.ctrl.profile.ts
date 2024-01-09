@@ -317,18 +317,13 @@
             });
         };
         vm.onRetirementEligibilityDateChange = function () {
-
             $confirm({ text: 'Do you want to apply Retirement date to all grants of this participant.', ok: 'Yes', cancel: 'No' }, {
-                size: 'sm'
-})
+                size: 'sm'})
                 .then(() => {
-                    vm.oldRetirementDate=  vm.participantService.equityHolder.retirementEligibilityDate ;
-                })
-                .catch(() => {
-                    vm.participantService.equityHolder.retirementEligibilityDate = vm.oldRetirementDate;
-                });
-         
+                      vm.participantService.equityHolder.ApplyRetirementDatetoAllGrants = true;
+                });         
         };
+      
         vm.terminationDateHistory = function () {
             var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
@@ -865,7 +860,7 @@
                     vm.concealPassword();
                     vm.latestEqhCodeBuffer = angular.isDefined(vm.participantService.equityHolder.equityHolderCode) ? vm.participantService.equityHolder.equityHolderCode : "";
                     vm.concealEqhCode();
-                    vm.oldRetirementDate = vm.participantService.equityHolder.retirementEligibilityDate;
+                    
                 });
 
         }

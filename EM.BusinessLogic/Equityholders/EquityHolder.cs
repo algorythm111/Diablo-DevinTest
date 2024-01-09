@@ -67,7 +67,7 @@ namespace EM.BusinessLogic.Equityholders
         public List<TaxWithholding> TaxWithholdings { get; set; }
         public List<CompensationEntry> CompensationHistory { get; set; }
         public List<EquityHolderBeneficiary> Beneficiaries { get; set; }
-
+        public bool ApplyRetirementDatetoAllGrants { get; set; }
         public ParticipantAdvisor ParticipantAdvisor { get; set; }
         public DateTime AsOfDate { get; set; }
 
