@@ -2342,6 +2342,7 @@ namespace EM.Entities.Repositories
                 divididendEquivId = x.DIVEQUIVALENTSID,
                 divEquiv = x.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV,
                 nrshares = x.NRSHARES,
+                securityCurrency = x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                 vestedUnits = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && y.VESTDATE <= DateTime.Now
                                 && y.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(z => z.VESTINGSCHEDULEID == y.VESTINGSCHEDULEID && z.ASOFDATE <= DateTime.Now)
                                 .Max(z => z.ASOFDATE)).Sum(y => y.SHARESVESTED),
@@ -2400,6 +2401,7 @@ namespace EM.Entities.Repositories
                     VestedUnits = (entity.vestedUnits ?? 0) - (entity.cancelledUnitsWithCanpReason ?? 0) + (entity.sharesIncrementalUnit ?? 0),
                     UnvestedUnits = (entity.unvestedUnits ?? 0) - (entity.cancelledUnitsWithCantReason ?? 0),
                     CancelledShares = entity.cancelledUnits ?? 0,
+                    SecurityCurrency = entity.securityCurrency
                 });
             transactions = entities.ToList();
             return transactions;
