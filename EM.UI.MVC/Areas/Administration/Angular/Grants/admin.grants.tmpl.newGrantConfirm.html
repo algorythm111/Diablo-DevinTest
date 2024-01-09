@@ -106,7 +106,7 @@
                                 <div ng-class="{'input-group': grant.grantPriceInput.currency}">
                                     <input type="text" name="grantPriceInput-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.grantPriceInput.value" required
                                            ng-change="ctrl.calculateGrantPriceAndRate(grant, 'price_input')"
-                                           element-modifier="inputValModifier" format-numbers precision="20" valuetype="price" />
+                                           element-modifier="inputValModifier" format-numbers precision="6" valuetype="price" />
                                     <span role="button"
                                           class="input-group-addon input-group-addon-dropdown"
                                           tabindex="0"
@@ -133,7 +133,7 @@
                                 <div ng-class="{'input-group': grant.grantPriceInput.exchangeRate}">
                                     <input type="text" name="grantPrice-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.grantPriceInput.exchangeRate" required element-modifier="inputValModifier"
                                            ng-change="ctrl.calculateGrantPriceAndRate(grant, 'rate')"
-                                           format-numbers precision="20" valuetype="price" />
+                                           format-numbers precision="15" valuetype="price" />
                                 </div>
                             </div>
 
@@ -143,13 +143,13 @@
                                 <div ng-class="{'input-group': grant.stockExchangeCurrency}">
                                     <input type="text" name="grantPrice-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.grantPrice" required element-modifier="inputValModifier"
                                            ng-change="ctrl.calculateGrantPriceAndRate(grant, 'price')"
-                                           format-numbers precision="20" valuetype="price" />
+                                           format-numbers precision="6" valuetype="price" />
                                     <span ng-if="grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{grant.stockExchangeCurrency}}</span>
                                 </div>
                             </div>
 
                             <!-- ERROR MESSAGE -->
-                            <div ng-if="grant.validationMessage" class="form-group col-sm-6 col-md-6 col-lg-6 decreased-padding">
+                            <div ng-if="grant.validationMessage" class="form-group col-md-6 decreased-padding">
                                 <label class="form-label">ERROR/INFORMATION</label>
                                 <input type="text" name="errorMessage-{{::$index}}" class="form-control input-sm" ng-model="grant.validationMessage"
                                        data-toggle="tooltip" data-placement="top" title={{grant.validationMessage}} readonly />
