@@ -240,14 +240,15 @@
                                     <label class="control-label" for="reAge">RETIREMENT AGE (YRS)</label>
                                     <input type="number" class="form-control input-sm" name="reAge" id="reAge" element-modifier="inputValModifier"
                                            ng-model="ctrl.planService.planDetail.retirementEligibility.retirementAge"
-                                           min="10" max="99" />
+                                           ng-pattern="/^\d{1,2}$/" min="10" max="99" step="1"/>
                                 </div>
                             </div>
                             <div class="col-sm-2">
                                 <div class="form form-group">
                                     <label class="control-label" for="serviceYears">YEARS OF SERVICE</label>
                                     <input type="number" class="form-control input-sm" name="serviceYears" element-modifier="inputValModifier" id="serviceYears"
-                                            ng-model="ctrl.planService.planDetail.retirementEligibility.serviceYears" min="0" max="99" />
+                                           ng-model="ctrl.planService.planDetail.retirementEligibility.serviceYears"
+                                           min="0" max="99" ng-pattern="/^\d{1,2}$/" step="1" />
                                 </div>
                             </div>
                         </div>
