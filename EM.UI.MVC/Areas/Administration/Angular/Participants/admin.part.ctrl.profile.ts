@@ -321,7 +321,9 @@
                 size: 'sm'})
                 .then(() => {
                       vm.participantService.equityHolder.ApplyRetirementDatetoAllGrants = true;
-                });         
+                }).catch(() => {
+                    vm.participantService.equityHolder.ApplyRetirementDatetoAllGrants = false;
+                }); 
         };
       
         vm.terminationDateHistory = function () {
