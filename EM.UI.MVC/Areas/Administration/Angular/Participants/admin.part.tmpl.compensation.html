@@ -20,7 +20,7 @@
                                 <div ng-class="{'input-group': ctrl.compEntry.compensationCurrency}">
                                     <input id="ytdamount" ng-model="ctrl.compEntry.amount" class="form-control input-sm text-right" type="text" min="0"
                                            element-modifier="inputValModifier" format-numbers />
-                                    <span ng-if="ctrl.participantService.getIsMulticurrencyEnabled()" role="button"
+                                    <span ng-if="ctrl.compEntry.compensationCurrency" role="button"
                                           class="input-group-addon input-group-addon-dropdown"
                                           tabindex="0"
                                           data-toggle="dropdown"
@@ -46,7 +46,7 @@
                                 <div ng-class="{'input-group': ctrl.compEntry.compensationCurrency}">
                                     <input type="text" class="form-control input-sm text-right" id="ytdsuppamount" required element-modifier="inputValModifier" min="0"
                                            ng-model="ctrl.compEntry.supplementalAmount" format-numbers />
-                                    <span ng-if="ctrl.participantService.getIsMulticurrencyEnabled()" class="input-group-addon" style="border-left: none">{{ctrl.compEntry.compensationCurrency}}</span>
+                                    <span ng-if="ctrl.compEntry.compensationCurrency" class="input-group-addon" style="border-left: none">{{ctrl.compEntry.compensationCurrency}}</span>
                                 </div>
                             </div>
                         </div>

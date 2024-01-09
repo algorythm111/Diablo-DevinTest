@@ -15,11 +15,10 @@
         vm.compEntry.amount = 0;
         vm.compEntry.supplementalAmount = 0;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
-        if ($scope.partDataInitalizedPromise) {
-            $scope.partDataInitalizedPromise.then(function () {
-                vm.compEntry.compensationCurrency = vm.participantService.compensationCurrency ? vm.participantService.compensationCurrency : $localStorage.userProfileLocal.companyCurrencySettings.companyCurrency;
-            });
-        }
+        vm.compEntry.compensationCurrency = vm.participantService.compensationCurrency || $localStorage.userProfileLocal.companyCurrencySettings.companyCurrency;
+        $scope.$on('compensationCurrency', (event, compensationCurrency) => {
+            vm.compEntry.compensationCurrency = compensationCurrency || $localStorage.userProfileLocal.companyCurrencySettings.companyCurrency;
+        });
         vm.compensationDropDownDataSource = $localStorage.userProfileLocal.companyCurrencySettings.currencies;
         vm.compensationCurrencyGridDataSource =  vm.compensationDropDownDataSource.map(x => ({ id: x.isoSymbol, value: (x.isoSymbol + ' (' + x.symbol + ') - ' + x.englishName) }));
         vm.isMultiCurrencyEnabled = participantSvc.getIsMulticurrencyEnabled();
@@ -42,33 +41,22 @@
         vm.setCompensation = function () {
             uiAlertsService.clearAlerts();
             // check for dupes, and if none add to the grid
-            var shouldAdd = true;
             for (var i = 0; i < vm.gridOptions.data.length; i++) {
                 if (vm.gridOptions.data[i].taxYear === vm.compEntry.taxYear) {
-                    shouldAdd = false;
-                    //vm.gridOptions.data[i].amount = vm.compEntry.amount;
-                    //vm.gridOptions.data[i].supplementalAmount = vm.compEntry.supplementalAmount;
+                    uiAlertsService.danger(`${vm.compEntry.taxYear} Tax year already exists.`);
+                    return;
                 }
             }
-            if (shouldAdd) {
-                //vm.gridOptions.data.push(vm.compEntry);
-                vm.participantService.equityHolder.compensationHistory.push(vm.compEntry);
-                vm.gridOptions.data = vm.participantService.equityHolder.compensationHistory;
-            } else {
-                uiAlertsService.clearAlerts();
-                var err = vm.compEntry.taxYear + " Tax year already exists.";
-                uiAlertsService.createErrorAlert(err);
-            }
-            //vm.saveChangesFn(vm.compEntry);
+            vm.participantService.equityHolder.compensationHistory.push(vm.compEntry);
+            vm.gridOptions.data = vm.participantService.equityHolder.compensationHistory;
             vm.compEntry = {};
             vm.compEntry.taxYear = new Date().getFullYear();
             vm.compEntry.amount = 0;
             vm.compEntry.supplementalAmount = 0;
-            if ($scope.partDataInitalizedPromise) {
-                $scope.partDataInitalizedPromise.then(function () {
-                    vm.compEntry.compensationCurrency = vm.participantService.compensationCurrency ? vm.participantService.compensationCurrency : $localStorage.userProfileLocal.companyCurrencySettings.companyCurrency;
-                });
-            }
+            vm.compEntry.compensationCurrency = vm.participantService.compensationCurrency || $localStorage.userProfileLocal.companyCurrencySettings.companyCurrency;
+            $scope.$on('compensationCurrency', (event, compensationCurrency) => {
+                vm.compEntry.compensationCurrency = compensationCurrency || $localStorage.userProfileLocal.companyCurrencySettings.companyCurrency;
+            });
         }
 
         vm.changeCompensationCurrency = function (isoSymbol) {
