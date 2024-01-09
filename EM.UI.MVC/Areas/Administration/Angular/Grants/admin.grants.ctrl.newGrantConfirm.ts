@@ -140,6 +140,7 @@
                 }
 
                 this.grantService.newGrants.forEach((newGrant) => {
+                    newGrant.validationMessage = null;
                     if (newGrant.isSelectedToCreate) {
                         var message = lookupTable[newGrant.equityHolder.id];
                         if (message) {
