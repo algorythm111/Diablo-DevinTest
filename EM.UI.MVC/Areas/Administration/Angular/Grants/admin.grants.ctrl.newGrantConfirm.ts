@@ -94,6 +94,10 @@
 
                 this.uiAlertsService.clearAlerts();
 
+                this.grantService.newGrants.forEach((newGrant) => {
+                    newGrant.validationMessage = null;
+                });
+
                 if (isValidateOnly) {
                     this.grantService.isValidNewGrants = true;
                 }
