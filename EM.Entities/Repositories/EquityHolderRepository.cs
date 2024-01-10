@@ -3230,8 +3230,8 @@ namespace EM.Entities.Repositories
                 // update beneficiaries
                 PersistEquityHolderBeneficiaries(entity, equityHolder, userId, companyId);
                 //update participant RetirementEligibilityDate date to all grants RetirementEligibilityDate
-                if (equityHolder.ApplyRetirementDatetoAllGrants)
-                    UpdateRetirementEligibilityDatetoAllGrants(equityHolderId, companyId, equityHolder.RetirementEligibilityDate);
+                if (equityHolder.ApplyRetirementDatetoAllGrants && equityHolder.RetirementEligibilityDate.HasValue)
+                    UpdateRetirementEligibilityDatetoAllGrants(equityHolderId, companyId, equityHolder.RetirementEligibilityDate.Value);
                 // update date sensitive things
                 UpdateEquityHolderLookups(equityHolder, userId, companyId);
 
@@ -8414,8 +8414,8 @@ namespace EM.Entities.Repositories
 
             return saveResult;
         }
-        [Transaction]
-        public ISaveResult UpdateRetirementEligibilityDatetoAllGrants(int equityHolderId, int companyId, DateTime? RetirementEligibilityDate)
+        [Trace]
+        private ISaveResult UpdateRetirementEligibilityDatetoAllGrants(int equityHolderId, int companyId, DateTime RetirementEligibilityDate)
         {
             var saveResult = new SaveResult();
             try
