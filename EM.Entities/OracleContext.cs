@@ -1175,6 +1175,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_RS_AWARD_TX_PMNT_METHOD_Configuration());
             modelBuilder.Configurations.Add(new EMS_OPTION_TRANSFER_Configuration());
             modelBuilder.Configurations.Add(new EMS_RS_AWARD_CANCELLATION_Configuration());
+            modelBuilder.Configurations.Add(new EMS_STOCK_REPURCHASE_Configuration());
             modelBuilder.Configurations.Add(new EMS_RS_AWARD_BANKING_Configuration());
             modelBuilder.Configurations.Add(new EMS_ISO_DD_Configuration());
             modelBuilder.Configurations.Add(new EMS_LOAN_Configuration());
