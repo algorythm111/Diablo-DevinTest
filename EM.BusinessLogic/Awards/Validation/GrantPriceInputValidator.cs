@@ -9,11 +9,14 @@ namespace EM.BusinessLogic.Awards.Validation
         {
             RuleFor(x => x.Value)
                 .GreaterThan(0)
-                .WithMessage("Grant Price Input must be greater than 0.");
+                .WithName("Grant Price Input");
 
             RuleFor(x => x.Currency)
                 .Must((stockOption, currency) => repo.IsCompanyCurrency(companyId, currency))
                 .WithMessage("Invalid Grant Price Input currency code.");
+
+            RuleFor(x => x.ExchangeRate)
+                .GreaterThan(0);
         }
     }
 }

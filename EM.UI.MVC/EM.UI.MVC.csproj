@@ -429,6 +429,7 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\Grants\admin.comms.tmpl.grantsList.html" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
     <Content Include="Views\Account\ResetPassword.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.ctrl.notificationcenter.ts" />

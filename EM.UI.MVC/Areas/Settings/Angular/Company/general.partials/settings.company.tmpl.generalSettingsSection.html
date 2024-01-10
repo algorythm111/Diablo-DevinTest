@@ -67,8 +67,8 @@
         <div class="col-sm-3">
             <div class="form form-group">
                 <label class="control-label" for="taxId">TAX ID</label>
-                <input type="tel" class="form-control input-sm" name="taxId" id="taxId" element-modifier="inputValModifier" pattern="[0-9]{2}-[0-9]{7}"
-                       custom-error="Please use the following pattern ##-#######"
+                <input type="tel" class="form-control input-sm" name="taxId" id="taxId" element-modifier="inputValModifier"
+                       pattern="[0-9]{2}-[0-9]{7}" pattern-err-type="taxIdPattern"
                        ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-model="ctrl.companySvc.company.taxId" />
             </div>
@@ -112,9 +112,9 @@
         <div class="col-sm-3">
             <div class="form form-group">
                 <label class="control-label" for="cusip">DECIMAL PRECISION FOR FRACTIONAL DEs</label>
-                <input class="form-control input-sm" name="deuPrecision" id="deuPrecision" min="0" max="6" step="1"
+                <input class="form-control input-sm" name="deuPrecision" id="deuPrecision" type="number" min="0" max="6" step="1" integer
                        ng-disabled="headerCtrl.isNewAdvisorRole()"
-                       ng-model="ctrl.companySvc.company.deuPrecision" ng-pattern="/^[0-6]?$/" element-modifier="inputValModifier" custom-error="Input must be a whole number between 0 and 6" required />
+                       ng-model="ctrl.companySvc.company.deuPrecision" element-modifier="inputValModifier" required />
             </div>
         </div>
         <div class="col-sm-6">
@@ -203,11 +203,11 @@
                                 <div class="checkbox checkbox-primary checkbox-inline">
                                     <input type="checkbox"
                                            id="select-{{x.isoSymbol}}"
-        name="select-{{x.isoSymbol}}"
-        ng-disabled="ctrl.isCurrencyInUse(x.isoSymbol)"
-        ng-model="ctrl.currencySelection[x.isoSymbol]" />
-        <label class="control-label" for="select-{{x.isoSymbol}}"></label>
-    </div>
+                                           name="select-{{x.isoSymbol}}"
+                                           ng-disabled="ctrl.isCurrencyInUse(x.isoSymbol)"
+                                           ng-model="ctrl.currencySelection[x.isoSymbol]" />
+                                    <label class="control-label" for="select-{{x.isoSymbol}}"></label>
+                                </div>
                             </td>
                             <td>{{x.isoSymbol}}<span class="label label-info" style="margin-left:1rem" ng-if="ctrl.isBaselineCurrency(x.isoSymbol)">COMPANY CURRENCY</span></td>
                             <td>{{x.englishName}}</td>

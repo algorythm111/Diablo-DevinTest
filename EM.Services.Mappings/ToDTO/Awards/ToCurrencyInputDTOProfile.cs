@@ -19,7 +19,7 @@ namespace EM.Services.Mappings.ToDTO.Awards
                 {
                     Value = arg.Value,
                     Currency = arg.Currency,
-                    ExchangeRate = arg.ExchangeRate
+                    ExchangeRate = arg.ExchangeRate,
                 });
         }
     }
