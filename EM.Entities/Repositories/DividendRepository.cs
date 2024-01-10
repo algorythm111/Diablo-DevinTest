@@ -2327,6 +2327,7 @@ namespace EM.Entities.Repositories
         {
             var transactions = new List<DividendTransaction>();
             var dateInFarFuture = DateTime.Now.AddYears(4000);
+            var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
             var entities = context.EMS_DIV_EQUIVALENTS.Where(x => x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new
             {
                 equityHolderId = x.EMS_RS_AWARD.EQUITYHOLDERID,
@@ -2342,7 +2343,7 @@ namespace EM.Entities.Repositories
                 divididendEquivId = x.DIVEQUIVALENTSID,
                 divEquiv = x.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV,
                 nrshares = x.NRSHARES,
-                securityCurrency = x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
+                securityCurrency = multicurrencyEnabled ? x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY : null,
                 vestedUnits = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && y.VESTDATE <= DateTime.Now
                                 && y.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(z => z.VESTINGSCHEDULEID == y.VESTINGSCHEDULEID && z.ASOFDATE <= DateTime.Now)
                                 .Max(z => z.ASOFDATE)).Sum(y => y.SHARESVESTED),
