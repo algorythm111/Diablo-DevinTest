@@ -94,6 +94,10 @@
 
                 this.uiAlertsService.clearAlerts();
 
+                this.grantService.newGrants.forEach((newGrant) => {
+                    newGrant.validationMessage = null;
+                });
+
                 if (isValidateOnly) {
                     this.grantService.isValidNewGrants = true;
                 }
@@ -140,6 +144,7 @@
                 }
 
                 this.grantService.newGrants.forEach((newGrant) => {
+                    newGrant.validationMessage = null;
                     if (newGrant.isSelectedToCreate) {
                         var message = lookupTable[newGrant.equityHolder.id];
                         if (message) {
@@ -267,6 +272,14 @@
             var grantDateControl = this.$scope.confirmBodyForm.grantConfirmDetailForm['grantDate-' + index] as ng.INgModelController;
             grantDateControl.$setDirty();
             grantDateControl.$setValidity(validationErrorKey, isValid);
+        }
+
+        public calculateGrantPrice(grant: any) {
+            this.grantService.calculateGrantPrice(grant);
+        }
+
+        public calculateExchangeRate(grant: any) {
+            this.grantService.calculateExchangeRate(grant);
         }
     }
 

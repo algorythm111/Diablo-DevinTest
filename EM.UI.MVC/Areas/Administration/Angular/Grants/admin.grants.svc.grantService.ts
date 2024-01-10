@@ -1548,8 +1548,8 @@
     /** On grantPriceInput change */
     public changeGrantPriceInput(grant: admin.grants.IGrant) {
         const id = grant.equityHolder.id;
-        const price = grant.grantPriceInput.value;
-        const fromCurrency = grant.grantPriceInput.currency?.toUpperCase();
+        const price = grant.grantPriceInput?.value;
+        const fromCurrency = grant.grantPriceInput?.currency?.toUpperCase();
         const toCurrency = grant.stockExchangeCurrency?.toUpperCase();
         const date = grant.grantDate as Date;
 
@@ -1558,11 +1558,22 @@
         // TODO cache the exchange rate so that it is not requested on every keystroke 
 
         grant.grantPrice = null;
+        grant.grantPriceInput.exchangeRate = null;
         return this.getExchangeRate(fromCurrency, toCurrency, date, id)
             .then(rate => {
-                grant.grantPrice = +(price * rate).toFixed(4); // TODO handle rounding once requirements are defined!
+                grant.grantPrice = price * rate // TODO handle rounding once requirements are defined!
                 grant.grantPriceInput.exchangeRate = rate;
             });
+    }
+
+    public calculateGrantPrice(grant: admin.grants.IGrant) {
+        if (!this.useMulticurrencyLayout) return;
+        grant.grantPrice = grant.grantPriceInput.value * grant.grantPriceInput.exchangeRate;
+    }
+
+    public calculateExchangeRate(grant: admin.grants.IGrant) {
+        if (!this.useMulticurrencyLayout) return;
+        grant.grantPriceInput.exchangeRate = grant.grantPrice / grant.grantPriceInput.value;
     }
 
     private _getRateResources: { [key: number | string]: ng.resource.IResourceArray<Primitive<number>> } = {};

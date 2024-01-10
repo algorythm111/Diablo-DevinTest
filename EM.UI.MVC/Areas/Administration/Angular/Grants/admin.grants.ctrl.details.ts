@@ -246,12 +246,26 @@
             this.updateGrantPrice();
         }
 
+        public calculateGrantPrice() {
+            this.grantService.calculateGrantPrice(this.grantService.grant);
+        }
+
+        public calculateExchangeRate() {
+            this.grantService.calculateExchangeRate(this.grantService.grant);
+        }
+
         /** On grant price change */
         public updateGrantPrice() {
+            this.loadingRate = true;
             this.grantService.changeGrantPriceInput(this.grantService.grant)
-                .then(() => this.setNoExchangeRateValidity(true))
+                .then(() => {
+                    this.setNoExchangeRateValidity(true)
+                })
                 .catch((response: ng.IHttpResponse<never>) => {
                     if (response.status === 400) this.setNoExchangeRateValidity(false);
+                })
+                .finally(() => {
+                    this.loadingRate = false;
                 });
         }
 
