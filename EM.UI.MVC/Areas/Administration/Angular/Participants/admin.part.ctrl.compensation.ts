@@ -54,9 +54,6 @@
             vm.compEntry.amount = 0;
             vm.compEntry.supplementalAmount = 0;
             vm.compEntry.compensationCurrency = vm.participantService.compensationCurrency || $localStorage.userProfileLocal.companyCurrencySettings.companyCurrency;
-            $scope.$on('compensationCurrency', (event, compensationCurrency) => {
-                vm.compEntry.compensationCurrency = compensationCurrency || $localStorage.userProfileLocal.companyCurrencySettings.companyCurrency;
-            });
         }
 
         vm.changeCompensationCurrency = function (isoSymbol) {
