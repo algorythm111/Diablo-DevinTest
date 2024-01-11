@@ -73,7 +73,6 @@ namespace EM.Tests.Helpers
                 _companyRepo,
                 new EquityHolderRepository(
                     _oracleContext, 
-                    new EquityHolderValidationRepository(_oracleContext),
                     new BrokerRepository(_oracleContext),
                     new FeatureRepository(_oracleContext),
                     new UserManagementRepository(_oracleContext), 

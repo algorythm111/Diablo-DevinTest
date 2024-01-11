@@ -165,7 +165,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
             badEqh.LastName = "test";
             badEqh.EquityHolderCompanyInfo.HireDate = DateTime.Today;
 
-            var validator = new EquityHolderValidator(new EquityHolderValidationRepository(new OracleContext()), false);
+            var validator = new EquityHolderValidator(new EquityHolderValidationRepository(new OracleContext(), FeatureRepository), false);
             var result = validator.Validate(badEqh);
             Assert.False(result.IsValid);
             Assert.True(result.Errors.Count == 1);
@@ -181,7 +181,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
             badEqh.LastName = "test";
             badEqh.EquityHolderCompanyInfo.HireDate = DateTime.Today;
 
-            var validator = new EquityHolderValidator(new EquityHolderValidationRepository(new OracleContext()), false);
+            var validator = new EquityHolderValidator(new EquityHolderValidationRepository(new OracleContext(), FeatureRepository), false);
             var result = validator.Validate(badEqh);
             Assert.False(result.IsValid);
             Assert.True(result.Errors.Count == 1);
@@ -196,7 +196,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
             badEqh.EquityHolderCode = "test";
             badEqh.EquityHolderCompanyInfo.HireDate = DateTime.Today;
 
-            var validator = new EquityHolderValidator(new EquityHolderValidationRepository(new OracleContext()), false);
+            var validator = new EquityHolderValidator(new EquityHolderValidationRepository(new OracleContext(), FeatureRepository), false);
             var result = validator.Validate(badEqh);
             Assert.False(result.IsValid);
             Assert.True(result.Errors.Count == 2);
