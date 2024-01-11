@@ -51,8 +51,7 @@ namespace EM.DTO.Equityholders
         public string PayrollSiteId { get; set; }
         public string PayrollLocation { get; set; }
         public string AccActivationSetting { get; set; }
-        public bool ApplyRetirementDatetoAllGrants { get; set; }
-        public EquityHolderDTO()
+             public EquityHolderDTO()
         {
             ResidentialAddress = new AddressDTO { AddressType = "Residential" };
             BusinessAddress = new AddressDTO { AddressType = "Work" };

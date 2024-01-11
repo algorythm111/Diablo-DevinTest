@@ -608,13 +608,13 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveEquityHolderResult UpdateEquityHolder(EquityHolder equityHolder, int companyId, int userId)
+        public ISaveEquityHolderResult UpdateEquityHolder(EquityHolder equityHolder, int companyId, int userId,bool applyRetirementDatetoAllGrants=false)
         {
             var result = new SaveEquityHolderResult();
 
             try
             {
-                result = PersistEquityHolder(equityHolder, companyId, userId, false);
+                result = PersistEquityHolder(equityHolder, companyId, userId, false, applyRetirementDatetoAllGrants);
             }
             catch (Exception ex)
             {
@@ -3123,7 +3123,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private SaveEquityHolderResult PersistEquityHolder(EquityHolder equityHolder, int companyId, int userId, bool createNew)
+        private SaveEquityHolderResult PersistEquityHolder(EquityHolder equityHolder, int companyId, int userId, bool createNew,bool applyRetirementDatetoAllGrants=false)
         {
             var result = new SaveEquityHolderResult();
 
@@ -3230,7 +3230,7 @@ namespace EM.Entities.Repositories
                 // update beneficiaries
                 PersistEquityHolderBeneficiaries(entity, equityHolder, userId, companyId);
                 //update participant RetirementEligibilityDate date to all grants RetirementEligibilityDate
-                if (equityHolder.ApplyRetirementDatetoAllGrants && equityHolder.RetirementEligibilityDate.HasValue)
+                if (applyRetirementDatetoAllGrants && equityHolder.RetirementEligibilityDate.HasValue)
                     UpdateRetirementEligibilityDatetoAllGrants(equityHolderId, companyId, equityHolder.RetirementEligibilityDate.Value);
                 // update date sensitive things
                 UpdateEquityHolderLookups(equityHolder, userId, companyId);
@@ -8415,14 +8415,17 @@ namespace EM.Entities.Repositories
             return saveResult;
         }
         [Trace]
-        private ISaveResult UpdateRetirementEligibilityDatetoAllGrants(int equityHolderId, int companyId, DateTime RetirementEligibilityDate)
+        private void UpdateRetirementEligibilityDatetoAllGrants(int equityHolderId, int companyId, DateTime RetirementEligibilityDate)
         {
             var saveResult = new SaveResult();
             try
             {
                 var grantEntities = context.BS__EMS_OPTION_GRANTS.Where(x => x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId).ToList();
+                var awardEntities = context.EMS_RS_AWARDS.Where(x => x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId).ToList();
                 grantEntities.ForEach(x => x.RETELIGIBILITYDATE = RetirementEligibilityDate);
-                context.SaveChanges();
+                awardEntities.ForEach(x => x.RETELIGIBILITYDATE = RetirementEligibilityDate);
+                context.SaveChanges();             
+               
             }
             catch (Exception ex)
             {
@@ -8430,7 +8433,7 @@ namespace EM.Entities.Repositories
                 saveResult.Errors.Add("Database error during update operation.");
                 saveResult.Errors.Add(ex.Message);
             }
-            return saveResult;
+            
         }
 
         [Transaction]

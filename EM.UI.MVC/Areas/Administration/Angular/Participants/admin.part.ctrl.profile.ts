@@ -320,9 +320,9 @@
             $confirm({ text: 'Do you want to apply Retirement date to all grants of this participant.', ok: 'Yes', cancel: 'No' }, {
                 size: 'sm'})
                 .then(() => {
-                      vm.participantService.equityHolder.ApplyRetirementDatetoAllGrants = true;
+                      vm.participantService.applyRetirementDatetoAllGrants = true;
                 }).catch(() => {
-                    vm.participantService.equityHolder.ApplyRetirementDatetoAllGrants = false;
+                    vm.participantService.applyRetirementDatetoAllGrants = false;
                 }); 
         };
       
