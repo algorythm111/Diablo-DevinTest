@@ -3234,8 +3234,6 @@ namespace EM.Entities.Repositories
                     UpdateRetirementEligibilityDatetoAllGrants(equityHolderId, companyId, equityHolder.RetirementEligibilityDate.Value);
                 // update date sensitive things
                 UpdateEquityHolderLookups(equityHolder, userId, companyId);
-
-
                 // update the status flag via stored procedure
                 // termination status
                 SetStatusFlag(equityHolderId, equityHolder.EquityHolderCompanyInfo.StatusAsOf.Date, userId,
@@ -8426,15 +8424,12 @@ namespace EM.Entities.Repositories
                 var parameters = new object[] { p1, p2, p3 };
                 context.Database.ExecuteSqlCommand("UPDATE BS__EMS_OPTION_GRANT SET RETELIGIBILITYDATE = :retirementEligibilityDate WHERE EQUITYHOLDERID = :equityHolderId and COMPANYID=:companyId", parameters);
                 context.Database.ExecuteSqlCommand("UPDATE EMS_RS_AWARD SET RETELIGIBILITYDATE = :retirementEligibilityDate WHERE EQUITYHOLDERID = :equityHolderId and COMPANYID=:companyId", parameters);
-
             }
             catch (Exception ex)
             {
                 Log.Error(ex, "Failed to update participant retirement eligibility date  as all grants retirement eligibility date for equity holder {EquityHolderId}", equityHolderId);
-            }
-            
+            }            
         }
-
         [Transaction]
         public ISaveResult UpdateTaxDistribution(int equityHolderId, int companyId, TaxDistributionEntry updatedTaxDist, int userID)
         {
