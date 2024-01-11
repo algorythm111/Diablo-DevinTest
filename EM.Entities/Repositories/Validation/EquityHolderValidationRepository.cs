@@ -151,25 +151,20 @@ namespace EM.Entities.Repositories.Validation
         [Transaction]
         public bool IsValidCompensationCurrencies(int equityHolderId, int companyId, List<CompensationEntry> compensationEntries)
         {
-            //Removing existing currency years
-            var existingCompEntryYears = context.EMS_EQUITYHOLDER_YTD_COMP
-                .Where(x => x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId)
-                .Select(x => x.TAXYEAR)
-                .ToList();
-            var currencies = compensationEntries
-                .Where(x => !existingCompEntryYears.Contains(x.TaxYear))
-                .Select(c => c.CompensationCurrency)
-                .ToArray();
-            if(currencies.Length == 0)
-            {
-                return true;
-            }
+            if(compensationEntries.Count == 0) return true;
+            
             var companyCurrencies = context.EMS_COMPANY_CURRENCIES
                 .Where(x => x.COMPANYID == companyId)
                 .Select(c => c.ISOCURRENCYSYMBOL)
+                .Distinct()
                 .ToList();
 
-            return currencies.All(c => !string.IsNullOrWhiteSpace(c) && companyCurrencies.Contains(c));
+            return !compensationEntries
+                .Select(x => x.CompensationCurrency)
+                .Where(x => !string.IsNullOrEmpty(x))
+                .Distinct()
+                .Except(companyCurrencies)
+                .Any();
         }
 
         [Trace]
