@@ -15,8 +15,6 @@ using EM.BusinessLogic.Reports.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Documents.Enums;
-using EM.DTO.Plans;
-using EM.Entities.Awards;
 using EM.Entities.CompanyContacts;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Enums;
