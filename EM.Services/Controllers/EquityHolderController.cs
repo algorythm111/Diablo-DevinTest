@@ -192,7 +192,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage BulkUpdateEquityholders(EquityHolderBulkUpdateDTO dto)
         {
             var bo = Mapper.Map<EquityHolderBulkUpdate>(dto);
-            var result = _equityHolderRepository.BulkUpdate(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, bo);
+            var result = _equityHolderRepository.BulkUpdate(SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, bo, _eqhValidationRepository);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);

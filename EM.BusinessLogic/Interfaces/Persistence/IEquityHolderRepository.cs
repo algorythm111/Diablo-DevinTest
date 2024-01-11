@@ -5,6 +5,7 @@ using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Validation;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -30,7 +31,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveEquityHolderResult UpdateEquityHolder(EquityHolder equityHolder, int companyId, int userId);
         ISaveResult DeleteEquityHolder(int id, int companyId);
         ISaveResult[] DeleteEquityHolders(int companyId, params int[] id);
-        ISaveResult BulkUpdate(int companyID, int userId, int roleID, EquityHolderBulkUpdate bo);
+        ISaveResult BulkUpdate(int companyID, int userId, int roleID, EquityHolderBulkUpdate bo, IEquityHolderValidationRepository equityHolderValidationRepo);
         void SetStatusFlag(int equityHolderId, DateTime asOfDate, int userId, EquityHolderStatus status, string terminationType);
         List<DateSensitivePrimitive> GetCompensationSourcesHistory(int equityHolderId, int companyId);
         List<DateSensitivePrimitive> GetCitizenshipHistory(int equityHolderId, int companyId);
