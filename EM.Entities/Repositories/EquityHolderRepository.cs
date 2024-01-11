@@ -8421,6 +8421,7 @@ namespace EM.Entities.Repositories
         {            
             try
             {
+                //if one participant having more than 1000 grants/rewards, entity framework code taking more than 50 seconds.So followed another approach i.e  exeute command for bulk  retirement update.
                 var p1 = new OracleParameter("retirementEligibilityDate", retirementEligibilityDate);
                 var p2 = new OracleParameter("equityHolderId", equityHolderId);
                 var p3 = new OracleParameter("companyId", companyId);
