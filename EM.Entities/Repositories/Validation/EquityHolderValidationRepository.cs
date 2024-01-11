@@ -151,20 +151,22 @@ namespace EM.Entities.Repositories.Validation
         [Transaction]
         public bool IsValidCompensationCurrencies(int equityHolderId, int companyId, List<CompensationEntry> compensationEntries)
         {
-            if(compensationEntries.Count == 0) return true;
-            
+            if (compensationEntries is null) throw new ArgumentNullException(nameof(compensationEntries));
+
+            var compensationCurrencies = compensationEntries
+                .Select(x => x.CompensationCurrency)
+                .Where(x => !string.IsNullOrEmpty(x))
+                .Distinct();
+
+            if (!compensationCurrencies.Any()) return true;
+
             var companyCurrencies = context.EMS_COMPANY_CURRENCIES
                 .Where(x => x.COMPANYID == companyId)
                 .Select(c => c.ISOCURRENCYSYMBOL)
                 .Distinct()
                 .ToList();
 
-            return !compensationEntries
-                .Select(x => x.CompensationCurrency)
-                .Where(x => !string.IsNullOrEmpty(x))
-                .Distinct()
-                .Except(companyCurrencies)
-                .Any();
+            return !compensationCurrencies.Except(companyCurrencies).Any();
         }
 
         [Trace]
