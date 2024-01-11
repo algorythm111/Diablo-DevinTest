@@ -15,6 +15,8 @@ using EM.BusinessLogic.Reports.Enums;
 using EM.BusinessLogic.Transactions.Enums;
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Documents.Enums;
+using EM.DTO.Plans;
+using EM.Entities.Awards;
 using EM.Entities.CompanyContacts;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Enums;
@@ -8415,15 +8417,17 @@ namespace EM.Entities.Repositories
             return saveResult;
         }
         [Trace]
-        private void UpdateRetirementEligibilityDatetoAllGrants(int equityHolderId, int companyId, DateTime RetirementEligibilityDate)        
+        private void UpdateRetirementEligibilityDatetoAllGrants(int equityHolderId, int companyId, DateTime retirementEligibilityDate)        
         {            
             try
             {
-                var grantEntities = context.BS__EMS_OPTION_GRANTS.Where(x => x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId).ToList();
-                var awardEntities = context.EMS_RS_AWARDS.Where(x => x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId).ToList();
-                grantEntities.ForEach(x => x.RETELIGIBILITYDATE = RetirementEligibilityDate);
-                awardEntities.ForEach(x => x.RETELIGIBILITYDATE = RetirementEligibilityDate);
-                context.SaveChanges();                            
+                var p1 = new OracleParameter("retirementEligibilityDate", retirementEligibilityDate);
+                var p2 = new OracleParameter("equityHolderId", equityHolderId);
+                var p3 = new OracleParameter("companyId", companyId);
+                var parameters = new object[] { p1, p2, p3 };
+                context.Database.ExecuteSqlCommand("UPDATE BS__EMS_OPTION_GRANT SET RETELIGIBILITYDATE = :retirementEligibilityDate WHERE EQUITYHOLDERID = :equityHolderId and COMPANYID=:companyId", parameters);
+                context.Database.ExecuteSqlCommand("UPDATE EMS_RS_AWARD SET RETELIGIBILITYDATE = :retirementEligibilityDate WHERE EQUITYHOLDERID = :equityHolderId and COMPANYID=:companyId", parameters);
+
             }
             catch (Exception ex)
             {
