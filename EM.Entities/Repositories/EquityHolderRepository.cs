@@ -8415,23 +8415,19 @@ namespace EM.Entities.Repositories
             return saveResult;
         }
         [Trace]
-        private void UpdateRetirementEligibilityDatetoAllGrants(int equityHolderId, int companyId, DateTime RetirementEligibilityDate)
-        {
-            var saveResult = new SaveResult();
+        private void UpdateRetirementEligibilityDatetoAllGrants(int equityHolderId, int companyId, DateTime RetirementEligibilityDate)        
+        {            
             try
             {
                 var grantEntities = context.BS__EMS_OPTION_GRANTS.Where(x => x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId).ToList();
                 var awardEntities = context.EMS_RS_AWARDS.Where(x => x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId).ToList();
                 grantEntities.ForEach(x => x.RETELIGIBILITYDATE = RetirementEligibilityDate);
                 awardEntities.ForEach(x => x.RETELIGIBILITYDATE = RetirementEligibilityDate);
-                context.SaveChanges();             
-               
+                context.SaveChanges();                            
             }
             catch (Exception ex)
             {
                 Log.Error(ex, "Failed to update participant retirement eligibility date  as all grants retirement eligibility date for equity holder {EquityHolderId}", equityHolderId);
-                saveResult.Errors.Add("Database error during update operation.");
-                saveResult.Errors.Add(ex.Message);
             }
             
         }
