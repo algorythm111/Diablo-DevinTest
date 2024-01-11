@@ -3,9 +3,9 @@
         .service("participantSvc", svcFn);
 
     //Injection notation needed for proper minification
-    svcFn.$inject = ["participantGatewaySvc", "gatewaySvc", "$q", "$localStorage", "roleEnum", "$state"];
+    svcFn.$inject = ["participantGatewaySvc", "gatewaySvc", "$q", "$localStorage", "roleEnum", "$state", "$rootScope"];
 
-    function svcFn(participantGatewaySvc, gatewaySvc, $q, $localStorage, roleEnum, $state) {
+    function svcFn(participantGatewaySvc, gatewaySvc, $q, $localStorage, roleEnum, $state, $rootScope) {
         var me = this;
         me.participantGateway = participantGatewaySvc;
 
@@ -203,6 +203,7 @@
 
         me.setCompensationCurrency = function (countryName, currencies) {
             me.compensationCurrency = currencies[countryName.toLowerCase()];
+            $rootScope.$broadcast('compensationCurrency', me.compensationCurrency);
         }
 
         // data initialization
