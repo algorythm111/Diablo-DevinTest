@@ -2286,6 +2286,7 @@ namespace EM.Entities.Repositories
         private List<DividendTransaction> GetDividendTransactions(int companyId, int pageSize, int page)
         {
             var transactions = new List<DividendTransaction>();
+            var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
             var entities = context.EMS_DIVIDEND_TRANSACTS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new
             {
                 equityHolderId = x.EMS_EQUITYHOLDER.EQUITYHOLDERID,
@@ -2298,7 +2299,8 @@ namespace EM.Entities.Repositories
                 payout = x.TOTALDIVIDENDVALUE,
                 dividendEquivalentId = x.DIVIDENDXACTID,
                 taxableComp = x.TAXABLECOMP,
-                sharesIssued = x.TOTALSHARESISSUED
+                sharesIssued = x.TOTALSHARESISSUED,
+                securityCurrency = multicurrencyEnabled ? x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY : null
             }).OrderBy(x => x.equityHolderId).Skip(pageSize * (page - 1)).Take(page).ToList();
             foreach (var entity in entities)
             {
@@ -2317,6 +2319,7 @@ namespace EM.Entities.Repositories
                 transaction.AwardDate = entity.GrantDate;
                 transaction.SequenceNumber = entity.seqNumber;
                 transaction.AwardNumber = entity.AwardNumber;
+                transaction.SecurityCurrency = entity.securityCurrency;
                 transactions.Add(transaction);
             }
             return transactions;
