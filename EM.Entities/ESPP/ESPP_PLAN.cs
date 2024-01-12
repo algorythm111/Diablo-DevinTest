@@ -199,6 +199,8 @@ namespace EM.Entities.ESPP
         [StringLength(10)]
         public string STRAIGHTLINEMETHOD { get; set; }
 
+        [StringLength(1)]
+        public string EXPORTOPENENROLLMENTELECTIONS { get; set; }
 
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
 
