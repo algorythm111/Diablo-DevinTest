@@ -15,12 +15,12 @@
         vm.compEntry.amount = 0;
         vm.compEntry.supplementalAmount = 0;
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
-        vm.compEntry.compensationCurrency = vm.participantService.compensationCurrency || $localStorage.userProfileLocal.companyCurrencySettings.companyCurrency;
+        vm.compEntry.compensationCurrency = vm.participantService.compensationCurrency || $localStorage.userProfileLocal.companyCurrencySettings?.companyCurrency;
         $scope.$on('compensationCurrency', (event, compensationCurrency) => {
-            vm.compEntry.compensationCurrency = compensationCurrency || $localStorage.userProfileLocal.companyCurrencySettings.companyCurrency;
+            vm.compEntry.compensationCurrency = compensationCurrency || $localStorage.userProfileLocal.companyCurrencySettings?.companyCurrency;
         });
-        vm.compensationDropDownDataSource = $localStorage.userProfileLocal.companyCurrencySettings.currencies;
-        vm.compensationCurrencyGridDataSource =  vm.compensationDropDownDataSource.map(x => ({ id: x.isoSymbol, value: (x.isoSymbol + ' (' + x.symbol + ') - ' + x.englishName) }));
+        vm.compensationDropDownDataSource = $localStorage.userProfileLocal.companyCurrencySettings?.currencies;
+        vm.compensationCurrencyGridDataSource =  vm.compensationDropDownDataSource?.map(x => ({ id: x.isoSymbol, value: (x.isoSymbol + ' (' + x.symbol + ') - ' + x.englishName) }));
         vm.isMultiCurrencyEnabled = participantSvc.getIsMulticurrencyEnabled();
         // validation
         $scope.$watch('compensationForm.$valid', function (value) {
@@ -53,7 +53,7 @@
             vm.compEntry.taxYear = new Date().getFullYear();
             vm.compEntry.amount = 0;
             vm.compEntry.supplementalAmount = 0;
-            vm.compEntry.compensationCurrency = vm.participantService.compensationCurrency || $localStorage.userProfileLocal.companyCurrencySettings.companyCurrency;
+            vm.compEntry.compensationCurrency = vm.participantService.compensationCurrency || $localStorage.userProfileLocal.companyCurrencySettings?.companyCurrency;
         }
 
         vm.changeCompensationCurrency = function (isoSymbol) {
