@@ -548,7 +548,6 @@ namespace EM.Services.Controllers
         /// trigger a new AsOfDate entry. Ensure you persist the Id that matches up to an existing equityholder.
         /// </summary>
         /// <param name="model">Equityholder detailed data</param>
-        /// <param name="applyRetirementDatetoAllGrants">Equityholder detailed data</param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
@@ -556,12 +555,12 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SaveEquityHolderResult))]
         [Route("{equityholderId:int}")]
         [Transaction(Web = true)]
-        public HttpResponseMessage UpdateEquityholder(EquityHolderDTO model,[FromUri] bool applyRetirementDatetoAllGrants)
+        public HttpResponseMessage UpdateEquityholder(EquityHolderDTO model)
         {
             var bo = Mapper.Map<EquityHolder>(model);
             if (bo.ResidentialAddress != null) bo.ResidentialAddress.AddressType = AddressType.Residential;
             if (bo.BusinessAddress != null) bo.BusinessAddress.AddressType = AddressType.Work;
-            var result = bo.Save(_equityHolderRepository, _awardRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID, applyRetirementDatetoAllGrants);
+            var result = bo.Save(_equityHolderRepository, _awardRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID);
             var response = Request.CreateResponse(result);
             return response;
         }
