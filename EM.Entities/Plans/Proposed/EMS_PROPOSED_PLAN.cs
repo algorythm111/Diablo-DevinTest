@@ -214,10 +214,6 @@ namespace EM.Entities.Plans
 
         public decimal? VESTINGSCHEDULEID { get; set; }
 
-        public int? RETIREMENTELIGIBILITY_SERVICEYEARS { get; set; }
-
-        public int? RETIREMENTELIGIBILITY_RETIREMENTAGE { get; set; }
-
         public virtual ICollection<EMS_PROP_OPTION_GRANT_NEXT_NUM> EMS_PROP_OPTION_GRANT_NEXT_NUM { get; set; }
 
         public virtual ICollection<EMS_PROP_PLAN_RESERVE_SHARES> EMS_PROP_PLAN_RESERVE_SHARES { get; set; }

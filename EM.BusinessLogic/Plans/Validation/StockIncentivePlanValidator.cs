@@ -37,7 +37,6 @@ namespace EM.BusinessLogic.Plans.Validation
             RuleFor(x => x.AssumedVestingTemplate).NotEmpty().When(x => x.IsProposed);
             RuleFor(x => x).Must(x => repo.ValidatePiuDistributionMethod(x)).WithMessage(BlankPiuDistributionMethod);
             RuleFor(x => x).Must(x => repo.ValidateEnablePiuFlag(x.Id, x.EnablePiu)).WithMessage(InvalidEnablePiu);
-            RuleFor(x => x.RetirementEligibility).SetValidator(new RetirementEligibilityValidator());
             RuleFor(x => x.ReleaseTerm).SetValidator(new ReleaseTermValidator());
             RuleForEach(x => x.ReserveSharesParameters).SetValidator(new ReserveSharesParameterValidator());
             RuleForEach(x => x.ReserveShares).SetValidator(new ReserveSharesValidator());

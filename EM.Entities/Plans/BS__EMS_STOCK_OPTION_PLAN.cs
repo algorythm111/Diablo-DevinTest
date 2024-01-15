@@ -221,10 +221,6 @@ namespace EM.Entities.Plans
         [StringLength(3)]
         public string PLANCURRENCY { get; set; }
 
-        public int? RETIREMENTELIGIBILITY_SERVICEYEARS { get; set; }
-
-        public int? RETIREMENTELIGIBILITY_RETIREMENTAGE { get; set; }
-
         public virtual ICollection<BS__EMS_OPTION_GRANT> BS__EMS_OPTION_GRANT { get; set; }
 
         public virtual ICollection<BS__EMS_OPTION_GRANT_NEXT_NUM> BS__EMS_OPTION_GRANT_NEXT_NUM { get; set; }

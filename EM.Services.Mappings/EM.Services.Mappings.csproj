@@ -303,7 +303,6 @@
     <Compile Include="FromDTO\Plans\FromReleaseTermDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromReserveSharesDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromReserveSharesParameterDTOProfile.cs" />
-    <Compile Include="FromDTO\Plans\FromRetirementEligibilityDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromRoundingRuleDefinitionDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromStockIncentivePlanDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromTaxElectionTextDTOProfile.cs" />
@@ -779,7 +778,6 @@
     <Compile Include="ToDTO\Plans\ToReleaseTermDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\ToReserveSharesDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\ToReserveSharesParameterDTOProfile.cs" />
-    <Compile Include="ToDTO\Plans\ToRetirementEligibilityDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\ToRoundingRuleDefinitionDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\ToStockIncentivePlanDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\ToTaxElectionTextDTOProfile.cs" />

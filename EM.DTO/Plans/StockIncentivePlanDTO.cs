@@ -68,8 +68,6 @@ namespace EM.DTO.Plans
         public decimal? AccelerationPercent { get; set; }
         public decimal? AssumedGrantPrice { get; set; }
         public bool EnablePiu { get; set; }
-        public RetirementEligibilityDTO RetirementEligibility { get; set; }
-
         public List<ReserveSharesDTO> ReserveShares { get; set; }
         public List<ReserveSharesParameterDTO> ReserveSharesParameters { get; set; }
         public List<GrantNamingRuleDTO> GrantNamingRules { get; set; }
@@ -85,7 +83,6 @@ namespace EM.DTO.Plans
         {
             ReleaseTerm = new ReleaseTermDTO();
             TaxElectionText = new TaxElectionTextDTO();
-            RetirementEligibility = new RetirementEligibilityDTO();
             LinkedAwardTypes = new List<string>();
             ReserveShares = new List<ReserveSharesDTO>();
             ReserveSharesParameters = new List<ReserveSharesParameterDTO>();

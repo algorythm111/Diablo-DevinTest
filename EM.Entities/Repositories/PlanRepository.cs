@@ -1254,8 +1254,6 @@ namespace EM.Entities.Repositories
                 entity.ACCELERATIONPERCENT = plan.AccelerationPercent;
                 entity.ENABLEPIU = plan.EnablePiu ? "Y" : "N";
                 entity.PLANCURRENCY = plan.PlanCurrency;
-                entity.RETIREMENTELIGIBILITY_RETIREMENTAGE = plan.RetirementEligibility.RetirementAge;
-                entity.RETIREMENTELIGIBILITY_SERVICEYEARS = plan.RetirementEligibility.ServiceYears;
 
                 // vesting rounding rules have special handling
                 var vestingRule =
@@ -1487,8 +1485,6 @@ namespace EM.Entities.Repositories
                 entity.RELEASETERM_TYPE = translator.TranslateReleaseTermType(plan.ReleaseTerm.ReleaseTermType);
                 entity.RELEASETERM_DATE = plan.ReleaseTerm.ReleaseDate.Date;
                 entity.RELEASETERM_YEARS = plan.ReleaseTerm.ReleaseYears;
-                entity.RETIREMENTELIGIBILITY_RETIREMENTAGE = plan.RetirementEligibility.RetirementAge;
-                entity.RETIREMENTELIGIBILITY_SERVICEYEARS = plan.RetirementEligibility.ServiceYears;
                 entity.OPTUSESALEPRICESELLALLFLAG = plan.UseSalePriceToCalcTaxableCompForSellAll ? "Y" : "N";
                 entity.OPTUSESALEPRICESTCFLAG = plan.UseSalePriceToCalcTaxableCompForSellToCover ? "Y" : "N";
                 entity.ACCELERATEVESTOVERRIDE = plan.TerminationShouldAccelerateVesting ? "Y" : "N";
@@ -2232,8 +2228,6 @@ namespace EM.Entities.Repositories
                     VestingAccelerates = x.VESTINGACCELERATES,
                     AccelerationPercent = x.ACCELERATIONPERCENT,
                     EnablePiu = x.ENABLEPIU == "Y",
-                    ServiceYears = x.RETIREMENTELIGIBILITY_SERVICEYEARS,
-                    RetirementAge = x.RETIREMENTELIGIBILITY_RETIREMENTAGE
                 }).ToList();
 
             var translator = new PlanEnumTranslator();
@@ -2300,8 +2294,6 @@ namespace EM.Entities.Repositories
                 plan.VestingAccelerates = entity.VestingAccelerates.ToBoolean();
                 plan.AccelerationPercent = entity.AccelerationPercent;
                 plan.EnablePiu = entity.EnablePiu;
-                plan.RetirementEligibility.ServiceYears = entity.ServiceYears;
-                plan.RetirementEligibility.RetirementAge = entity.RetirementAge;
                 // only get Grant Naming Rules if getting a specific plan
                 if (planId.ToInt() != 0)
                 {
@@ -2870,8 +2862,6 @@ namespace EM.Entities.Repositories
                     AccelerationPercent = x.ACCELERATIONPERCENT,
                     AssumedGrantPrice = x.ASSUMEDGRANTPRICE,
                     AssumedVestingTemplateId = x.ASSUMEDVESTINGTEMPLATEID,
-                    RetirementAge = x.RETIREMENTELIGIBILITY_RETIREMENTAGE,
-                    ServiceYears = x.RETIREMENTELIGIBILITY_SERVICEYEARS
                 }).ToList();
 
             var translator = new PlanEnumTranslator();
@@ -2936,8 +2926,6 @@ namespace EM.Entities.Repositories
                 plan.AssumedVestingTemplate = entity.AssumedVestingTemplateId.HasValue
                     ? new VestingTemplate() { Id = entity.AssumedVestingTemplateId.ToInt() }
                     : default;
-                plan.RetirementEligibility.ServiceYears = entity.ServiceYears;
-                plan.RetirementEligibility.RetirementAge = entity.RetirementAge;
                 // only get Grant Naming Rules if getting a specific plan
                 if (planId.ToInt() != 0)
                 {
