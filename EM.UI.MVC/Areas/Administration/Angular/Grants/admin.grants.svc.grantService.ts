@@ -681,6 +681,14 @@
         const getPromise = this.grantGateway.getDocumentFile(documentId, viewGrantPackage, grantId, grantType);
         return getPromise;
     }
+    public calculateGrantPriceAndRate(grant: admin.grants.IGrant, setWith: string) {
+        if (!this.useMulticurrencyLayout) return;
+        if (setWith === 'rate' || setWith === 'price_input') {
+            grant.grantPrice = grant.grantPriceInput.value * grant.grantPriceInput.exchangeRate;
+        } else if (setWith === 'price') {
+            grant.grantPriceInput.exchangeRate = grant.grantPrice / grant.grantPriceInput.value;
+        }
+    }
 
     public initializeForNewGrant() {
         this.initOptionsFn(true);
