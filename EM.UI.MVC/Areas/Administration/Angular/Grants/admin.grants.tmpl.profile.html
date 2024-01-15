@@ -99,7 +99,7 @@
                                                id="grantPriceInput"
                                                required
                                                element-modifier="inputValModifier"
-                                               ng-change="ctrl.calculateGrantPrice(grant)"
+                                               ng-change="ctrl.calculateGrantPriceAndRate('price_input')"
                                                ng-model="ctrl.grantService.grant.grantPriceInput.value"
                                                min="0"
                                                format-numbers />
@@ -130,7 +130,7 @@
                                     <label class="control-label" for="currencyExchangeRate">CURRENCY EXCHANGE RATE</label>
                                         <input type="text" class="form-control input-sm text-right"
                                                name="currencyExchangeRate" id="currencyExchangeRate"
-                                               ng-change="ctrl.calculateGrantPrice(grant)"
+                                               ng-change="ctrl.calculateGrantPriceAndRate('rate')"
                                                ng-model="ctrl.grantService.grant.grantPriceInput.exchangeRate"/>
                                 </div>
                             </div>
@@ -142,7 +142,7 @@
                                     <label class="control-label" for="grantPrice">GRANT PRICE</label>
                                     <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
                                         <input type="text" class="form-control input-sm text-right" name="grantPrice" id="grantPrice" required element-modifier="inputValModifier"
-                                               ng-change="ctrl.calculateExchangeRate(grant)"
+                                               ng-change="ctrl.calculateGrantPriceAndRate('price')"
                                                ng-model="ctrl.grantService.grant.grantPrice" format-numbers />
                                         <span ng-if="ctrl.grantService.grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{ctrl.grantService.grant.stockExchangeCurrency}}</span>
                                     </div>
