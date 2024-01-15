@@ -177,9 +177,6 @@
             return true;
 
         }
-        me.calculateGrantPriceAndRate = function (setWith: string) {
-            grantService.calculateGrantPriceAndRate(grantService.grant, setWith);
-        }
 
         me.changeGrantDate = function () {
             if (grantService.useMulticurrencyLayout) {
