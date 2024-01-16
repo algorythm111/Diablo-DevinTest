@@ -1,6 +1,5 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Validation;
-using EM.Utilities.Extensions;
 using FluentValidation;
 using NewRelic.Api.Agent;
 using System;
@@ -24,9 +23,8 @@ namespace EM.BusinessLogic.Awards.Validation
                     .NotNull()
                     .SetValidator(x => new GrantPriceInputValidator(x.CompanyId, repo));
                 RuleFor(x => x.GrantPrice)
-                   .Must((e, x) => Math.Abs(x - (e.GrantPriceInput.Value * e.GrantPriceInput.ExchangeRate)) < 0.001M)
-                   .Unless(x => x.GrantPriceInput == null)
-                   .WithMessage("Grant Price should be the multiple of Grant Price Input & Exchange Rate");
+                   .Equal(x => Math.Round(x.GrantPriceInput.Value * x.GrantPriceInput.ExchangeRate, 4))
+                   .Unless(x => x.GrantPriceInput == null);
             });
 
         }

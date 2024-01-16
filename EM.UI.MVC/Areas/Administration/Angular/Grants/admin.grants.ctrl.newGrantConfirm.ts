@@ -267,14 +267,6 @@
             var grantDateControl = this.$scope.confirmBodyForm.grantConfirmDetailForm['grantDate-' + index] as ng.INgModelController;
             grantDateControl.$setValidity(validationErrorKey, isValid);
         }
-
-        public calculateGrantPrice(grant: any) {
-            this.grantService.calculateGrantPrice(grant);
-        }
-
-        public calculateExchangeRate(grant: any) {
-            this.grantService.calculateExchangeRate(grant);
-        }
     }
 
     angular.module('admin.grants').controller('adminGrantsNewGrantConfirmController', AdminGrantsNewGrantConfirmController);
