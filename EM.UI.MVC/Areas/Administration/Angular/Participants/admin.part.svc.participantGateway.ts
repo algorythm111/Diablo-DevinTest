@@ -459,8 +459,8 @@
             return getParticipantResource.query().$promise;
         }
 
-        me.updateParticipant = function (equityHolder, applyRetirementDatetoAllGrants) {
-            var updateParticipantResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id', { id: equityHolder.id, applyRetirementDatetoAllGrants: applyRetirementDatetoAllGrants }, false);
+        me.updateParticipant = function (equityHolder) {
+            var updateParticipantResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id', { id: equityHolder.id }, false);
             return updateParticipantResource.update(equityHolder).$promise;
         }
 
