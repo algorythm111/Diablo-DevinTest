@@ -1,8 +1,8 @@
-﻿using System;
-using EM.BusinessLogic.Awards.Enums;
+﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
 using NewRelic.Api.Agent;
+using System;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
@@ -13,7 +13,8 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.SharesGranted).GreaterThan(0).When(x => x.Id == 0);
             RuleFor(x => x.SharesGranted).LessThanOrEqualTo(999999999999);
             RuleFor(x => x.OptionExpirationDate).NotEmpty().When(x => x.Id == 0 && x.GrantIdModified > 0); // specific for cancel/replace
-            RuleFor(x => x.GrantPrice).GreaterThan(0).LessThanOrEqualTo(999999);
+            RuleFor(x => x.GrantPrice).NotEmpty().WithMessage("Grant price must be greater than zero");
+            RuleFor(x => x.GrantPrice).LessThanOrEqualTo(999999);
             RuleForEach(x => x.FairValueOverrides).SetValidator(new OptionFairValueOverrideValidator());
 
             When(x => HasGrantPriceInput(repo, x), () =>
@@ -21,11 +22,9 @@ namespace EM.BusinessLogic.Awards.Validation
                 RuleFor(x => x.GrantPriceInput)
                     .NotNull()
                     .SetValidator(x => new GrantPriceInputValidator(x.CompanyId, repo));
-
                 RuleFor(x => x.GrantPrice)
-                   .Must((e, x) => Math.Abs(x - (e.GrantPriceInput.Value * e.GrantPriceInput.ExchangeRate)) < 0.001M)
-                   .Unless(x => x.GrantPriceInput == null || x.GrantPriceInput.Value <= 0 || x.GrantPriceInput.ExchangeRate <= 0)
-                   .WithMessage("{PropertyName} should be the multiple of Grant Price Input & Exchange Rate.");
+                   .Equal(x => Math.Round(x.GrantPriceInput.Value * x.GrantPriceInput.ExchangeRate, 4))
+                   .Unless(x => x.GrantPriceInput == null);
             });
 
         }

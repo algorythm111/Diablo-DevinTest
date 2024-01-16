@@ -273,14 +273,6 @@
             grantDateControl.$setDirty();
             grantDateControl.$setValidity(validationErrorKey, isValid);
         }
-
-        public calculateGrantPrice(grant: any) {
-            this.grantService.calculateGrantPrice(grant);
-        }
-
-        public calculateExchangeRate(grant: any) {
-            this.grantService.calculateExchangeRate(grant);
-        }
     }
 
     angular.module('admin.grants').controller('adminGrantsNewGrantConfirmController', AdminGrantsNewGrantConfirmController);
