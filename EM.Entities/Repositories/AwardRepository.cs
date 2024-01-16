@@ -5004,7 +5004,6 @@ namespace EM.Entities.Repositories
                 StockExchangeCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                 GrantPriceInput = grantPriceInputSelector.Invoke(x),
                 GrantPriceInputCurrency = grantPriceInputCurrencySelector.Invoke(x),
-                ExchangeRate = x.EXCHANGERATE,
                 MarketPriceAtAward = x.MARKETPRICEATAWARD,
                 GrantSetupCode = x.GRANTACTIONSETUPCODE,
                 GrantActionStatusCode = x.GRANTACTIONSTATUSCODE,
@@ -5183,7 +5182,6 @@ namespace EM.Entities.Repositories
                         {
                             Currency = entity.GrantPriceInputCurrency,
                             Value = entity.GrantPriceInput.Value,
-                            ExchangeRate = entity.ExchangeRate.Value,
                         };
                     }
                 }
