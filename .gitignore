@@ -699,6 +699,7 @@ serilog.local.json
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/trustHtmlFilter.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/uiAlerts.svc.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/datePickerInput.js
+/EM.UI.MVC/Scripts/Angular/modules/uicomponents/integer.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.ctrl.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.svc.gateway.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.svc.search.js

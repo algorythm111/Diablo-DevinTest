@@ -8,5 +8,6 @@ namespace EM.BusinessLogic.Companies
         public bool AllowMultiCurrency { get; set; }
         public ExchangeRateBasis ExchangeRateBasis { get; set; }
         public List<CurrencyInfo> Currencies { get; set; } = new List<CurrencyInfo>();
+        public string CompanyCurrency { get; set; }
     }
 }

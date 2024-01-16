@@ -7,7 +7,6 @@ using EM.Entities.Extensions;
 using EM.Entities.FxRates;
 using EM.Entities.Results;
 using EM.Entities.Views;
-using EM.Utilities.Extensions;
 using FluentValidation;
 using LinqKit;
 using NewRelic.Api.Agent;
@@ -27,15 +26,8 @@ namespace EM.Entities.Repositories
     /// </summary>
     public class FxRateRepository : SessionInfoRepository, IFxRateRepository
     {
-        /// <summary>
-        /// Error Message: OverrideRateExists
-        /// </summary>
-        public const string OverrideRateExists = "Override rate is already exists.";
-
-        /// <summary>
-        /// Error Message: OverrideRateNotFound
-        /// </summary>
-        public const string OverrideRateNotFound = "Could not find the Fx override rate(s) to delete.";
+        private const string OverrideRateExists = "Override rate is already exists.";
+        private const string OverrideRateNotFound = "Could not find the Fx override rate(s) to delete.";
 
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<FxRateRepository>();
         public FxRateRepository(IOracleContext dbContext) : base(dbContext)
@@ -72,24 +64,24 @@ namespace EM.Entities.Repositories
                 currenciesList.Contains(x.CURRENCYCODE) && currenciesList.Contains(x.TARGETCURRENCYCODE));
 
             var baseQuery = context.VEmsFxRates
-                .AsNoTracking()
-                .AsExpandable()
-                .Where(predicate)
-                .Select(rate => new FxRateViewResult
-                {
-                    Id = rate.FXRATEID,
-                    CompanyId = rate.COMPANYID,
-                    AsOfDate = rate.ASOFDATE,
-                    CurrencyCode = rate.CURRENCYCODE,
-                    TargetCurrencyCode = rate.TARGETCURRENCYCODE,
-                    OpenRate = rate.OPENRATE,
-                    CloseRate = rate.CLOSERATE,
-                    HighRate = rate.HIGHRATE,
-                    LowRate = rate.LOWRATE,
-                    AverageRate = rate.AVERAGERATE,
-                    SpecialRate = rate.SPECIALRATE,
-                    IsOverrideRate = rate.ISOVERRIDERATE.Equals("Y", StringComparison.OrdinalIgnoreCase)
-                });
+            .AsNoTracking()
+            .AsExpandable()
+            .Where(predicate)
+            .Select(rate => new FxRateViewResult
+            {
+                Id = rate.FXRATEID,
+                CompanyId = rate.COMPANYID,
+                AsOfDate = rate.ASOFDATE,
+                CurrencyCode = rate.CURRENCYCODE,
+                TargetCurrencyCode = rate.TARGETCURRENCYCODE,
+                OpenRate = rate.OPENRATE,
+                CloseRate = rate.CLOSERATE,
+                HighRate = rate.HIGHRATE,
+                LowRate = rate.LOWRATE,
+                AverageRate = rate.AVERAGERATE,
+                SpecialRate = rate.SPECIALRATE,
+                IsOverrideRate = rate.ISOVERRIDERATE.Equals("Y", StringComparison.OrdinalIgnoreCase)
+            });
 
             var filterQuery = baseQuery
                     .Where(x => x.HighRate, x => x.HighRate, filters)

@@ -131,7 +131,16 @@
                     cellClass: 'part-grid-align-number-right',
                     enableCellEdit: vm.safeForReadOnly
                 }
-            ]
+            ],
+
+            onRegisterApi: function (gridApi) {
+                gridApi.edit.on.beginCellEdit(null, function (rowEntity, colDef) {
+                    if (colDef.field === 'ytdAmount') {
+                        // Set the initial value for the cell being edited
+                        gridApi.edit.raise.endCellEdit(rowEntity, colDef, rowEntity.ytdAmount);
+                    }
+                });
+            }
         };
 
 
@@ -267,6 +276,15 @@
             dataPromise.finally(function () {
                 vm.spinnerStatus.active = false;
             });
+        }
+
+        vm.formatDecimal = function () {
+            if (angular.isNumber(vm.taxWithholding.ytdAmount) && Number(vm.taxWithholding.ytdAmount) >= 0) {
+                vm.taxWithholding.ytdAmount = vm.taxWithholding.ytdAmount.toFixed(2);
+            }
+            else {
+                vm.taxWithholding.ytdAmount = null;
+            }
         }
     };
 })();

@@ -68,12 +68,18 @@
         volatilityLookbackYears?: number;
         whenToApplyDefaultRSTaxPaymentMethod: string;
         enablePiu: boolean;
+        retirementEligibility: IRetirementEligibility;
         planCurrency: string;
     }
 
     export interface IVestingTemplateSlice {
         id: number;
         scheduleName: string;
+    }
+
+    export interface IRetirementEligibility {
+        retirementAge: number;
+        serviceYears: number;
     }
 
     export interface IReleaseTerm {
