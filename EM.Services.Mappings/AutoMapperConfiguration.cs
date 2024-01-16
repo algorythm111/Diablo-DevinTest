@@ -488,7 +488,6 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToReleaseTermDTOProfile());
                 config.AddProfile(new ToRoundingRuleDefinitionDTOProfile());
                 config.AddProfile(new ToStockIncentivePlanDTOProfile());
-                config.AddProfile(new ToRetirementEligibilityDTOProfile());
                 config.AddProfile(new ToAwardTerminationConfigurationDTOProfile());
                 config.AddProfile(new ToTerminationConfigurationDTOProfile());
                 config.AddProfile(new ToReserveSharesDTOProfile());
@@ -878,7 +877,6 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromTerminationConfigurationDTOProfile());
                 config.AddProfile(new FromReserveSharesDTOProfile());
                 config.AddProfile(new FromTaxElectionTextDTOProfile());
-                config.AddProfile(new FromRetirementEligibilityDTOProfile());
 
                 // reports
                 config.AddProfile(new FromReportDTOProfile());
