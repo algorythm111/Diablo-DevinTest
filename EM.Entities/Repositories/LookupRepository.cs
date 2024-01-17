@@ -1000,7 +1000,6 @@ namespace EM.Entities.Repositories
 
 
             return entities;
-
         }
 
         [Trace]
@@ -1470,10 +1469,12 @@ namespace EM.Entities.Repositories
 
         }
 
+
         [Transaction]
         public LookupsValidationResult LookupsValidation(int[] lookupValueIds, int companyId)
         {
             var validationResult = new LookupsValidationResult();
+
             foreach (var lookupValueId in lookupValueIds)
             {
                 var entity = context.BS__LOOKUP_VALUES.FirstOrDefault(
@@ -1513,6 +1514,17 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
+                    string errorMsg = string.Empty;
+                    if (entity.LOOKUPCATEGORYID == (int)LookupCategory.CountryCurrency)
+                    {
+                        errorMsg = CheckDeleteCountryValidation(companyId, entity.DESCRIPTION, entity.VALUE, (int)LookupCategory.CountryCurrency);
+                        if (!string.IsNullOrWhiteSpace(errorMsg))
+                        {
+
+                            result.Errors.Add(errorMsg);
+                            return result;
+                        }
+                    }
                     if (entity.LOOKUPCATEGORYID == (int)LookupCategory.Country)
                     {
                         var currency =
@@ -1523,6 +1535,13 @@ namespace EM.Entities.Repositories
 
                         if (currency != null)
                         {
+                            errorMsg = CheckDeleteCountryValidation(companyId, currency.DESCRIPTION, currency.VALUE, (int)LookupCategory.Country);
+
+                            if (!string.IsNullOrWhiteSpace(errorMsg))
+                            {
+                                result.Errors.Add(errorMsg);
+                                return result;
+                            }
                             context.BS__LOOKUP_VALUES.Remove(currency);
                         }
                     }
@@ -1562,6 +1581,38 @@ namespace EM.Entities.Repositories
                 trans.Commit();
             }
             return result;
+        }
+
+        [Trace]
+        private string CheckDeleteCountryValidation(int companyId, string description, string value, int lookupCategoryId)
+        {
+            if (lookupCategoryId == (int)LookupCategory.Country)
+            {
+                // Check in Tax Item for Country in use
+                if (context.EMS_TAX_ITEMS.Any(x => x.COMPANYID == companyId && x.BS__LOOKUP_VALUE.VALUE == value))
+                {
+                    Log.Information("{value} is set for Tax Item Country[Settings>Utilities>Tax Items>Country]", value);
+                    return $"{value} is set for Tax Item Country[Settings>Utilities>Tax Items>Country]";
+                }
+
+                // Check Country is used in Company Currency at company level
+                var countryCode = context.BS__LOOKUP_VALUES.Where(lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == (int)LookupCategory.BaseCurrency).Max(lv => lv.VALUE);
+                if (!string.IsNullOrWhiteSpace(countryCode) && countryCode.Equals(value))
+                {
+                    Log.Information("{countryCode} is set for Company Country Currency[Settings>Company>General Settings>Company Currency]", countryCode);
+                    return $"{countryCode} is set for Company Country Currency[Settings>Company>General Settings>Company Currency]";
+                }
+            }
+
+            // Check Currency of the country is already in use or not
+            var currencyCode = description?.Split('|')[1];
+            var currencyInUse = context.EMS_COMPANY_CURRENCIES.Where(x => x.COMPANYID == companyId && x.ISOCURRENCYSYMBOL == currencyCode);
+            if (currencyInUse.Any())
+            {
+                Log.Information("Country Currency {value} is in Multicurrency list [Setting>Company>General Settings>Multicurrency]", value);
+                return $"Country Currency {value} is in Multicurrency list [Setting>Company>General Settings>Multicurrency]";
+            }
+            return string.Empty;
         }
 
         [Transaction]

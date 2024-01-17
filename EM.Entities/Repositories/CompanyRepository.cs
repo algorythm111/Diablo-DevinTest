@@ -126,7 +126,7 @@ namespace EM.Entities.Repositories
                 FxRatesEnabled = isFxRatesEnabled.Invoke(c),
                 c.ALLOWMULTICURRENCY,
                 c.EXCHANGERATEBASIS,
-                c.EMS_COMPANY_CURRENCIES,
+                CompanyCurrencies = c.EMS_COMPANY_CURRENCIES.Select(x => x.ISOCURRENCYSYMBOL).ToList(),
                 CountryCurrency = c.BS__LOOKUP_VALUE
                             .Where(lv => lv.LOOKUPCATEGORYID == 21    // 21 -> CountryCurrency
                                         && c.BS__LOOKUP_VALUE
@@ -166,7 +166,7 @@ namespace EM.Entities.Repositories
                 {
                     AllowMultiCurrency = entity.ALLOWMULTICURRENCY == "Y",
                     ExchangeRateBasis = entity.EXCHANGERATEBASIS,
-                    Currencies = GetCurrencyInfos(companyId, entity.EMS_COMPANY_CURRENCIES.Select(x => x.ISOCURRENCYSYMBOL)).ToList(),
+                    Currencies = entity.CompanyCurrencies.Any() ? GetCurrencyInfos(companyId, entity.CompanyCurrencies).ToList() : new List<CurrencyInfo>(),
                     CompanyCurrency = entity.CountryCurrency
                 } : null,
                 HideInteractive = entity.HideInteractive,
@@ -467,7 +467,7 @@ namespace EM.Entities.Repositories
                         FxRatedEnabled = isFxRatesEnabled.Invoke(x),
                         x.ALLOWMULTICURRENCY,
                         x.EXCHANGERATEBASIS,
-                        x.EMS_COMPANY_CURRENCIES,
+                        CompanyCurrencies = x.EMS_COMPANY_CURRENCIES.Select(c => c.ISOCURRENCYSYMBOL).ToList(),
                         x.DISPLAYBROKERACCOUNT
                     }).ToList();
 
@@ -525,7 +525,7 @@ namespace EM.Entities.Repositories
                         {
                             AllowMultiCurrency = entity.ALLOWMULTICURRENCY == "Y",
                             ExchangeRateBasis = entity.EXCHANGERATEBASIS,
-                            Currencies = GetCurrencyInfos(companyId.Value, entity.EMS_COMPANY_CURRENCIES.Select(x => x.ISOCURRENCYSYMBOL)).ToList()
+                            Currencies = entity.CompanyCurrencies.Any() ? GetCurrencyInfos(companyId.Value, entity.CompanyCurrencies).ToList() : new List<CurrencyInfo>()
                         } : null,
                         DisplayBrokerAccountNumberOnReports = entity.DISPLAYBROKERACCOUNT.Equals("Y")
                     };
@@ -1920,7 +1920,7 @@ namespace EM.Entities.Repositories
                 data = data.Where(x => isoCurrenySymbols.Contains(x.CurrencyDescription.Split('|')[1]));
             }
 
-            // We will eliminate Euro currency as Euro is associated with many country and it will create multiple entries. We will add it at the end.
+            // We will eliminate Euro currency as Euro is associated with many countries and it will create multiple entries. We will add it at the end.
             var currencies = data.Where(x => x.CurrencyDescription.Split('|')[1] != "EUR").Select(x => new CurrencyInfo
             {
                 IsoSymbol = x.CurrencyDescription.Split('|')[1],
