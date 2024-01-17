@@ -2426,6 +2426,8 @@ namespace EM.Entities.Repositories
                     IsRange2 =
                        context.EMS_REPORT_PARAMETER_GROUP2.Where(y => y.PARAMETERGROUPID == x.PARAMETERGROUPID)
                            .Max(y => y.TXTBOXISRANGE),
+                    FilterVisibleSP = context.EMS_REPORT_PARAMETER_GROUP2.Where(y => y.PARAMETERGROUPID == x.PARAMETERGROUPID)
+                        .Max(y => y.FILTERVISIBLESP),
                     FeatureID = context.EMS_REPORT_PARAMETER_GROUP2.Where(y => y.PARAMETERGROUPID == x.PARAMETERGROUPID)
                         .Max(y => y.FEATUREID),
                 });
@@ -2442,6 +2444,18 @@ namespace EM.Entities.Repositories
                         _featureRepository.IsFeatureEnabled(entity.FeatureID.ToDecimal(), companyId); // PIU Feature  -- temporary fix
 
                     if (!isFeatureEnabledResult.Enabled)
+                        continue;
+                }
+
+                if (entity.FilterVisibleSP != null)
+                {
+                    var parameters = new object[] { new OracleParameter("companyId", companyId) };
+                    
+                    var spEnabled = context.Database.SqlQuery<string>(
+                        string.Format("select {0}(:companyId) from dual", entity.FilterVisibleSP),
+                        parameters).FirstOrDefault();
+
+                    if (spEnabled != "Y")
                         continue;
                 }
 
