@@ -24,7 +24,13 @@
         me.validationContext.reserveSharesForm = true;
         me.validationContext.electionSettingsForm = true;
         me.validationContext.accountingForm = true;
-    
+
+        me.isMultiCurrencyEnabled = (): boolean => {
+            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
+                && $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
+                && $localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
+        };
+
         me.validationContext.isValid = function () {
             return me.validationContext.profileForm && me.validationContext.fmvForm && me.validationContext.reserveSharesForm && me.validationContext.electionSettingsForm && me.validationContext.accountingForm;
         }
