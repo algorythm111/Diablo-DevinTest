@@ -354,10 +354,23 @@
                     }
                     vm.setupDates();
                     vm.calculateFeeAndCommissionTotal();
-                    vm.exercise.transaction.totalTaxCost = _
-                        .reduce(vm.exercise.transaction.taxItems,
-                            (memo, currentValue: any) => memo + currentValue.cost,
-                            0);
+
+                    // Calculating the total with precision
+                    let highestPrecision = 0;
+                    vm.exercise.transaction.totalTaxCost = 0;
+                    vm.exercise.transaction.taxItems.forEach(function (taxItem) {
+                        // get taxItemOptions for the taxItem, so we can extract the precision
+                        var eventTaxItemOptions = _.chain(vm.taxItemsOptionList)
+                            .find({ name: taxItem.taxItemName })
+                            .value();
+                        var eventTaxItemOptionsPrecision = eventTaxItemOptions ? eventTaxItemOptions.precision : 2;
+                        taxItem.cost = round(taxItem.cost, eventTaxItemOptionsPrecision);
+                        vm.exercise.transaction.totalTaxCost += + taxItem.cost;
+                        // get highest precision of all tax items and set final total cost to highest precision
+                        highestPrecision = Math.max(eventTaxItemOptionsPrecision, highestPrecision);
+                    });
+                    vm.exercise.transaction.totalTaxCost = round(vm.exercise.transaction.totalTaxCost, highestPrecision);
+
                 }).finally(function () {
                     vm.isInitialized.initialized = true;
                 });

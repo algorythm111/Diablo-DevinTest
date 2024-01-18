@@ -586,8 +586,12 @@
                         </div>
                         <div ng-class="ctrl.safeForReadOnly ? 'col-sm-1' : 'col-sm-2'">
                             <div class="form-group">
-                                <input type="text" class="form-control input-sm text-right"
-                                    ng-model="taxItem.additionalTax" disabled="disabled" format-numbers />
+                                <div ng-class="{'input-group':  ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                                    <input type="text" class="form-control input-sm text-right"
+                                           ng-model="taxItem.additionalTax" disabled="disabled" format-numbers />
+                                    <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
+                                          class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                                </div>
                             </div>
                         </div>
                         <div class="col-sm-2">
@@ -595,7 +599,7 @@
                                 <div class="input-group"
                                     ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
                                     <input type="text" class="form-control input-sm text-right" ng-model="taxItem.cost"
-                                        disabled="disabled" format-numbers />
+                                        disabled="disabled" />
                                     <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
                                         class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
                                 </div>
@@ -619,7 +623,7 @@
                                     ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
                                     <input type="text" class="form-control input-sm text-right" id="totalTaxesDue"
                                         name="totalTaxesDue"
-                                        ng-model="ctrl.transactionSvc.exercise.transaction.totalTaxCost" format-numbers
+                                        ng-model="ctrl.transactionSvc.exercise.transaction.totalTaxCost"
                                         disabled="disabled" />
                                     <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
                                         class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
