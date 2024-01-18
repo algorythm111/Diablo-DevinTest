@@ -12,6 +12,8 @@
             vm.disableForm = true;
         }
         vm.isBamlEnv = $localStorage.userProfileLocal.configCompanyName?.toLowerCase() === "baml";
+        vm.isMultiCurrencyEnabled = $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency;
+        vm.planCurrencies = $localStorage.userProfileLocal.companyCurrencySettings?.currencies;
       
         vm.profileSection = {}
         vm.profileSection.open = true;

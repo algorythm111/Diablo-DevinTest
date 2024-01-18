@@ -113,6 +113,17 @@
                                 </div>
                             </div>                            
                         </div>
+                        <div class="row" ng-if="ctrl.isMultiCurrencyEnabled">
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="planCurrency">PLAN CURRENCY</label>
+                                    <select class="form-control input-sm" id="planCurrency" element-modifier="inputValModifier" required
+                                            ng-model="ctrl.esppPlanService.esppPlanDetail.planCurrency"
+                                            ng-options="c.isoSymbol as c.isoSymbol + '(' + c.symbol + ') - ' + c.englishName for c in ctrl.planCurrencies">
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
 
                     </div>
                 </uib-accordion-group>

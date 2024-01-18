@@ -2,9 +2,9 @@
 
     angular.module("settings.esppplans").service("esppPlansService", svcFn);
 
-    svcFn.$inject = ["esppPlansGateway", "$q"];
+    svcFn.$inject = ["esppPlansGateway", "$q", "$localStorage"];
 
-    function svcFn(esppPlansGateway, $q) {
+    function svcFn(esppPlansGateway, $q, $localStorage) {
 
         var me = this;
         // we track which plan ID we are on
@@ -87,6 +87,7 @@
             var promise = me.getEsppPlanDetail(me.planId);
             promise.then(function (result) {
                 me.esppPlanDetail = result;
+                me.esppPlanDetail.planCurrency = result.planCurrency ?? $localStorage.userProfileLocal.companyCurrencySettings?.companyCurrency;
                 me.esppPlanDetail.effectiveDate = new Date(result.effectiveDate);
                 me.esppPlanDetail.expirationDate = new Date(result.expirationDate);               
                 me.esppPlanDetail.amountContribMin = result.amountContribMin;
@@ -203,6 +204,7 @@
             me.esppPlanDetail.enrollmentsRollForward = "N";
             me.esppPlanDetail.allow25KforNotApprovedPlan = "N";
             me.esppPlanDetail.ExportOpenEnrollmentElections = false;
+            me.esppPlanDetail.planCurrency = $localStorage.userProfileLocal.companyCurrencySettings?.companyCurrency;
 
             me.planFMVDefinitions = [
                { fmvType: "Grant Date FMV", fmvBasis: "Close", fmvDayRule: "Transaction Day", fmvClosedMarketRule: "First Business Day Prior" },
