@@ -1194,14 +1194,12 @@ namespace EM.Entities.Repositories
                         {
                             new OracleParameter("tickersymbol", OracleDbType.Varchar2).Value = tickerSymbol,
                             new OracleParameter("xiexchangeid", OracleDbType.Varchar2).Value = xiExchangeID,
-                            new OracleParameter("tickerName", OracleDbType.Varchar2).Value = securityName,
                             new OracleParameter("peergrouptickerid", OracleDbType.Decimal).Value = peerGroupTickerID
                         };
 
                         sql = @"update ems_peer_group_tickers
                                set tickersymbol = :tickersymbol,
-                                   xiexchangeid = :xiexchangeid,
-                                   TickerName = :tickerName
+                                   xiexchangeid = :xiexchangeid
                              where peergrouptickerid = :peergrouptickerid";
 
                         context.Database.ExecuteSqlCommand(sql, parameters);
