@@ -11,7 +11,6 @@
         if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
             vm.disableForm = true;
         }
-        vm.isBamlEnv = $localStorage.userProfileLocal.configCompanyName?.toLowerCase() === "baml";
       
         vm.profileSection = {}
         vm.profileSection.open = true;
