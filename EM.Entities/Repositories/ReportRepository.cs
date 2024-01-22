@@ -34,44 +34,43 @@
 //                                                                                       ~~
 //
 #endregion
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Configuration;
-using System.Globalization;
-using System.Linq;
+using EM.BusinessLogic.Accounting.ValuationAssumptions;
+using EM.BusinessLogic.Common;
+using EM.BusinessLogic.Communications;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Reports.Enums;
+using EM.DTO.Reports;
 using EM.Entities.Enums;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Reports;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
+using EM.Utilities.Helpers;
 using LinqKit;
+using NewRelic.Api.Agent;
+using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Data.Entity;
+using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
-using EM.BusinessLogic.Common;
-using Newtonsoft.Json;
-using EM.BusinessLogic.Accounting.ValuationAssumptions;
-using EM.BusinessLogic.DomainServices;
-using EM.BusinessLogic.Communications;
-using EM.BusinessLogic.Companies.Enums;
-using EM.Utilities.Helpers;
-using EM.DTO.Reports;
-using System.Data.Entity;
-using EM.BusinessLogic.Features.Enums;
-using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
     public class ReportRepository : SessionInfoRepository, IReportRepository
     {
+        private const string Report_Code_For_Exchange_Rate = "EXCHANGE_RATE";
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ReportRepository>();
 
         private static readonly List<string> _vbReports = new List<string>
@@ -1459,7 +1458,7 @@ namespace EM.Entities.Repositories
                 new OracleParameter("incompanyid", companyId),
                 new OracleParameter("indescription", brs.ScheduleName),
                 new OracleParameter("inperiodtype", brs.PeriodType?.ToInt()),
-                new OracleParameter("inperiodcounter", brs.PeriodType >= 12 && brs.PeriodType <= 14 ? brs.PeriodCounter?.ToInt() : 0),               
+                new OracleParameter("inperiodcounter", brs.PeriodType >= 12 && brs.PeriodType <= 14 ? brs.PeriodCounter?.ToInt() : 0),
                 new OracleParameter("instartruntime", brs.Event.SRunTime),
                 new OracleParameter("infinalruntime", brs.Event.FRunTime),
                 new OracleParameter("infrequencytype", brs.Event.FrequencyType),
@@ -1862,7 +1861,7 @@ namespace EM.Entities.Repositories
                         .FirstOrDefault();
             }
             else if (fileType == 7)
-            {                
+            {
                 document.FileName =
                     context.Database.SqlQuery<string>(
                             "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'XXLSX','name') FROM DUAL",
@@ -2610,7 +2609,7 @@ namespace EM.Entities.Repositories
 
                 //Added By Shravan 20-Dec-18
                 CcsvEnabled = company.HIDEINTERACTIVE == "N" && reportCode.StartsWith("USER") && report.INTERACTIVEDATA != null,
-                XlsxEnabled = company.HIDEINTERACTIVE == "N" && (report.ENABLECSVFLAG == "Y" || report.ENABLETXTFLAG == "Y") ,
+                XlsxEnabled = company.HIDEINTERACTIVE == "N" && (report.ENABLECSVFLAG == "Y" || report.ENABLETXTFLAG == "Y"),
                 PdfEnabled = company.HIDEINTERACTIVE == "N" && (report.ENABLECSVFLAG == "Y" || report.ENABLETXTFLAG == "Y"),
                 XXlsxEnabled = company.HIDEINTERACTIVE == "N" && (report.ENABLECSVFLAG == "Y" || report.ENABLETXTFLAG == "Y")
             };
@@ -2947,6 +2946,11 @@ namespace EM.Entities.Repositories
             var goodReportCodes = context.EMS_REPORT_COMPANY.Where(x => x.ROLEID == roleId
                                                                     && (x.COMPANYID == 0 || x.COMPANYID == companyId)
                                                                     && (x.USERID == 0 /*|| x.USERID== userId)*/)).Select(x => x.REPORTCODE);
+            if (!_featureRepository.IsMulticurrencyEnabled(companyId))
+            {
+                //Filter out exchage rate report when multi currency is not enabled for given company.
+                goodReportCodes = goodReportCodes.Where(code => !code.Equals(Report_Code_For_Exchange_Rate, StringComparison.OrdinalIgnoreCase));
+            }
             var predicate = PredicateBuilder.True<EMS_REPORT>();
             predicate = predicate.And(x => x.ISDELETED == "N");
             var CompanyData = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).ToList();
@@ -3076,7 +3080,7 @@ namespace EM.Entities.Repositories
                 report.IsHideFormulasInExcel = entity.IsHideFormulasInExcel == "Y";
                 report.IsInteractive = entity.IsInteractive;
                 report.IsReportBatchable = isReportBatchable && !(entity.EnableCSVFlag == "N" && entity.EnableTXTFlag == "N");
-                report.IsCustomizable = string.IsNullOrEmpty(entity.Customizable) ? !(((entity.IsCustomBirt == "Y") && !entity.IsInteractive)  || entity.HasReportURL || (entity.EnableCSVFlag == "N" && entity.EnableTXTFlag == "N")) : entity.Customizable == "Y";
+                report.IsCustomizable = string.IsNullOrEmpty(entity.Customizable) ? !(((entity.IsCustomBirt == "Y") && !entity.IsInteractive) || entity.HasReportURL || (entity.EnableCSVFlag == "N" && entity.EnableTXTFlag == "N")) : entity.Customizable == "Y";
                 report.ReportOrigin = (entity.IsInteractive ? "Custom" : entity.IsCustomBirt == "Y" ? "Interactive" : (!isReportBatchable && entity.ReportCode.Contains("USER")) ? "Report Builder" : "Standard");
                 report.CategoryId = (int?)entity.CategoryId;
                 report.SubCategoryId = (int?)entity.SubCategoryId;
@@ -3531,7 +3535,7 @@ namespace EM.Entities.Repositories
                     new OracleParameter("in_asofdate", OracleDbType.Date).Value = DateTime.Today,
                 };
                 context.Database.ExecuteSqlCommand(filterSQL, filterParams);
-                
+
                 var selectIdSQL = @"select e.equityholderid from ems_equityholder e, ems_temp_equityholderid t 
                         where e.companyid = :companyid and e.equityholderid = t.equityholderid
                         order by F_EMS_EQUITYHOLDER_NAME(e.equityholderid, 'H'), e.equityholdercode";
@@ -4099,13 +4103,13 @@ namespace EM.Entities.Repositories
                     context.EMS_REPORT_SQL.Where(x => x.REPORTCODE == result.Report.ReportCode)
                                             .OrderBy(x => x.SEQUENCENBR)
                                             .Select(x => x.SQLSEGMENT).ToArray());
-                
-                if (new[]{"ACT_RS_DTR", "ESPP003", "RS_FUTURE_VEST"}.Contains(result.Report.ReportCode))
+
+                if (new[] { "ACT_RS_DTR", "ESPP003", "RS_FUTURE_VEST" }.Contains(result.Report.ReportCode))
                 {
                     var displayBrokerAccountNumber = context.BS__EMS_COMPANIES.First(x => x.COMPANYID == companyId)
                         .DISPLAYBROKERACCOUNT;
-                    
-                    if ( !displayBrokerAccountNumber.Equals("Y"))
+
+                    if (!displayBrokerAccountNumber.Equals("Y"))
                     {
                         var col = "accountnumber";
                         reportSql = Regex.Replace(reportSql, $", {col}", "", RegexOptions.IgnoreCase);
@@ -4145,15 +4149,15 @@ namespace EM.Entities.Repositories
                                 SubTotalFlag = x.SUBTOTALFLAG,
                                 UseFractionalSharePrecision = x.USEFRACTIONALSHAREPRECISION,
                                 FeatureId = x.FEATUREID,
-                                CompanyFlag = string.IsNullOrEmpty(x.COMPANYFLAG)?"Y": x.COMPANYFLAG.ToUpper()
+                                CompanyFlag = string.IsNullOrEmpty(x.COMPANYFLAG) ? "Y" : x.COMPANYFLAG.ToUpper()
                             }).OrderBy(x => x.ColumnOrder).ToList();
 
                 var featureId = context.EMS_FEATURE_COMPANIES.Where(x => x.COMPANYID == companyId && x.ENABLED == "Y").Select(x => x.FEATUREID).ToList();
-             
-                allColumns = allColumns.Where(x =>  (x.FeatureId == null || featureId.Contains((decimal)x.FeatureId))
+
+                allColumns = allColumns.Where(x => (x.FeatureId == null || featureId.Contains((decimal)x.FeatureId))
                               && (x.CompanyFlag == "Y" ? true : ReflectionHelper.GetPropertyValue(company, x.CompanyFlag).ToString() == "Y")).ToList();
 
-                result.ColumnInformation = allColumns.Where(x=>x.ShowOnReport).ToList();
+                result.ColumnInformation = allColumns.Where(x => x.ShowOnReport).ToList();
 
                 if (new[] { "ACT_RS_DTR", "ESPP003", "RS_FUTURE_VEST" }.Contains(result.Report.ReportCode))
                 {
@@ -4409,7 +4413,7 @@ namespace EM.Entities.Repositories
             result.Report.PrintLayout = emsReport.PRINTLAYOUT ?? "L";
             result.Report.IncludeColumnTitles = true;
             result.Report.RequiresExclusion = false;
-            result.Report.StandardReport = (emsReport.ISCUSTOMBIRT == "Y" && emsReport.ISBIRTREPORT == "Y") || (emsReport.ENABLECSVFLAG=="N" && emsReport.ENABLETXTFLAG=="N") ? false : true;
+            result.Report.StandardReport = (emsReport.ISCUSTOMBIRT == "Y" && emsReport.ISBIRTREPORT == "Y") || (emsReport.ENABLECSVFLAG == "N" && emsReport.ENABLETXTFLAG == "N") ? false : true;
 
             var dateParam = GetDateParameter();
             if (dateParam.Equals("E"))
@@ -5272,7 +5276,7 @@ namespace EM.Entities.Repositories
 
             if (value != null)
                 countries = countries.Where(x => x.Value.ToLower().Contains(value.ToLower()) || x.Id.ToLower().Contains(value.ToLower()));
-            
+
             else if (countries.Count() > 50)
                 countries = countries.Take(50);
 
