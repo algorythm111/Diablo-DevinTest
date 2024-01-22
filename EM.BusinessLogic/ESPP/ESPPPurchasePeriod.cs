@@ -30,6 +30,7 @@ namespace EM.BusinessLogic.ESPP
         public string OfferingPeriodRange { get; set; }
         public DateTime? ResetDate { get; set; }
         public string ResetToOPNumber { get; set; }
+        public string PlanSecurityCurrency { get; set; }
 
         [Transaction]
         public ISaveResult Save(IESPPOfferingPeriodsRepository repo, int companyId, int offeringPeriodId)

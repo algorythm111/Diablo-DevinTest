@@ -37,14 +37,16 @@ namespace EM.Entities.Repositories
         private readonly IAwardRepository _awardRepository;
         private readonly IESPPPlansRepository _esppPlanRepository;
         private readonly ICompanyRepository _companyRepository;
+        private readonly IFeatureRepository _featureRepository;
 
         public ESPPOfferingPeriodsRepository(IOracleContext dbContext, IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, IESPPPlansRepository esppPlansRepository,
-            ICompanyRepository companyRepository) : base(dbContext)
+            ICompanyRepository companyRepository, IFeatureRepository featureRepository) : base(dbContext)
         {
             _equityHolderRepository = equityHolderRepository;
             _awardRepository = awardRepository;
             _esppPlanRepository = esppPlansRepository;
             _companyRepository = companyRepository;
+            _featureRepository = featureRepository;
         }
 
         [Transaction]
@@ -3863,6 +3865,7 @@ namespace EM.Entities.Repositories
             {
                 return purchasePeriods;
             }
+            var isMultiCurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
             var entities =
                 context.ESPP_PURCHASE_PERIODS.AsExpandable().Where(predicate).Select(x => new
                 {
@@ -3879,8 +3882,9 @@ namespace EM.Entities.Repositories
                     PurchaseShareLimit = x.PURCHASESHARELIMIT,
                     SharesPurchased = x.ESPP_EMPLOYEE_TRANSACTION.Where(y => y.TRANSACTIONSHARES != null).Sum(y => y.TRANSACTIONSHARES),
                     PurchasePrice = x.ESPP_EMPLOYEE_TRANSACTION.Max(y => y.PURCHASEPRICE),
-                    ResetDate = x.RESETDATE
-                });
+                    ResetDate = x.RESETDATE,
+                    PlanSecurityCurrency = x.ESPP_OFFERING_PERIOD.ESPP_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
+                }); 
             foreach (var entity in entities)
             {
                 var purchasePeriod = new ESPPPurchasePeriod();
@@ -3935,6 +3939,7 @@ namespace EM.Entities.Repositories
                         purchasePeriod.PurchaseShareLimit = offeringEntity.PurchaseShareLimit;
                     }
                 }
+                purchasePeriod.PlanSecurityCurrency = isMultiCurrencyEnabled ? entity.PlanSecurityCurrency : string.Empty;
                 purchasePeriods.Add(purchasePeriod);
             }
             return purchasePeriods;
