@@ -1,6 +1,5 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Validation;
-using EM.Utilities.Extensions;
 using FluentValidation;
 using NewRelic.Api.Agent;
 using System;
