@@ -39,7 +39,7 @@ namespace EM.Entities.Repositories
         private readonly ICompanyRepository _companyRepository;
 
         public ESPPOfferingPeriodsRepository(IOracleContext dbContext, IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, IESPPPlansRepository esppPlansRepository,
-            ICompanyRepository companyRepository, IFeatureRepository featureRepository) : base(dbContext)
+            ICompanyRepository companyRepository) : base(dbContext)
         {
             _equityHolderRepository = equityHolderRepository;
             _awardRepository = awardRepository;
