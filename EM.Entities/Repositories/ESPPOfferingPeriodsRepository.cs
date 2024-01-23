@@ -37,7 +37,6 @@ namespace EM.Entities.Repositories
         private readonly IAwardRepository _awardRepository;
         private readonly IESPPPlansRepository _esppPlanRepository;
         private readonly ICompanyRepository _companyRepository;
-        private readonly IFeatureRepository _featureRepository;
 
         public ESPPOfferingPeriodsRepository(IOracleContext dbContext, IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, IESPPPlansRepository esppPlansRepository,
             ICompanyRepository companyRepository, IFeatureRepository featureRepository) : base(dbContext)
@@ -46,7 +45,6 @@ namespace EM.Entities.Repositories
             _awardRepository = awardRepository;
             _esppPlanRepository = esppPlansRepository;
             _companyRepository = companyRepository;
-            _featureRepository = featureRepository;
         }
 
         [Transaction]
@@ -3867,7 +3865,6 @@ namespace EM.Entities.Repositories
             {
                 return purchasePeriods;
             }
-            var isMultiCurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
             var entities =
                 context.ESPP_PURCHASE_PERIODS.AsExpandable().Where(predicate).Select(x => new
                 {
