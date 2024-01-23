@@ -37,14 +37,16 @@ namespace EM.Entities.Repositories
         private readonly IAwardRepository _awardRepository;
         private readonly IESPPPlansRepository _esppPlanRepository;
         private readonly ICompanyRepository _companyRepository;
+        private readonly IFeatureRepository _featureRepository;
 
         public ESPPOfferingPeriodsRepository(IOracleContext dbContext, IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, IESPPPlansRepository esppPlansRepository,
-            ICompanyRepository companyRepository) : base(dbContext)
+            ICompanyRepository companyRepository, IFeatureRepository featureRepository) : base(dbContext)
         {
-            _equityHolderRepository = equityHolderRepository;
-            _awardRepository = awardRepository;
-            _esppPlanRepository = esppPlansRepository;
-            _companyRepository = companyRepository;
+            _equityHolderRepository = equityHolderRepository ?? throw new ArgumentNullException(nameof(equityHolderRepository));
+            _awardRepository = awardRepository ?? throw new ArgumentNullException(nameof(awardRepository));
+            _esppPlanRepository = esppPlansRepository ?? throw new ArgumentNullException(nameof(esppPlansRepository));
+            _companyRepository = companyRepository ?? throw new ArgumentNullException(nameof(companyRepository));
+            _featureRepository = featureRepository ?? throw new ArgumentNullException(nameof(featureRepository));
         }
 
         [Transaction]
@@ -5622,6 +5624,14 @@ namespace EM.Entities.Repositories
                 entity.CONTRIBUTIONTYPE = translator.TranslateESPPContributionType(contribution.EsppContributionType);
                 entity.PURCHASEPERIODID = contribution.PurchasePeriodId;
                 entity.TRANSACTIONSHARES = 0;
+
+                if (_featureRepository.IsMulticurrencyEnabled(companyId))
+                {
+                    entity.CONTRIBUTIONAMOUNTINPUT = contribution.ContributionAmountInput;
+                    entity.CONTRIBUTIONCURRENCY = contribution.ContributionCurrency;
+                    entity.CURRENCYEXCHANGERATE = contribution.CurrencyExchangeRate;
+                }
+
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
                 try

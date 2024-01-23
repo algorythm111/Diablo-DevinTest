@@ -57,6 +57,12 @@ namespace EM.Entities.ESPP
         public decimal? CHILDPURCHASEID { get; set; }
         public decimal? ACTIVATIONID { get; set; }
 
+        public decimal? CONTRIBUTIONAMOUNTINPUT { get; set; }
+
+        public string CONTRIBUTIONCURRENCY { get; set; }
+
+        public decimal? CURRENCYEXCHANGERATE { get; set; }
+
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
 
         public virtual ESPP_PURCHASE_PERIOD ESPP_PURCHASE_PERIOD { get; set; }
