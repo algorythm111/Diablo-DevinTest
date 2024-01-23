@@ -32,7 +32,7 @@ namespace EM.BusinessLogic.ESPP
         public DateTime? WithdrawDate { get; set; }
         public List<ESPPElection> PayrollElections { get; set; }
         public int? EligibilityId { get; set; }
-
+        public string Currency { get; set; }
         public string EsppPlanName { get; set; }
         public string EnrollmentPeriodRange { get; set; }
         public string OfferingPeriodRange { get; set; }

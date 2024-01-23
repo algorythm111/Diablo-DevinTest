@@ -14,6 +14,7 @@ using EM.Entities.Results;
 using EM.Entities.XmlEntities;
 using EM.Utilities.Extensions;
 using LinqKit;
+using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
 using Oracle.ManagedDataAccess.Types;
 using System;
@@ -26,7 +27,6 @@ using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Serialization;
-using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -2595,7 +2595,7 @@ namespace EM.Entities.Repositories
                 context.Database.Truncate("ESPP_PURCHASE_WT");
                 tuple = Tuple.Create(count, purchases);
             }
-            
+
             Log.Information("{MethodName}: {PurchaseCount} purchases generated in purchase period {PurchasePeriodId}", nameof(PreviewPurchase), tuple.Item1, purchasePeriodId);
             return tuple;
 
@@ -3816,7 +3816,7 @@ namespace EM.Entities.Repositories
             var translator = new SecurityEnumTranslator();
             var priceTransactionType = translator.TranslateMarketPriceTransactionType(priceType);
             var marketPriceTransType = translator.TranslateMarketPriceTransactionType(priceTransactionType);
-            string[] forESPPMarketPriceTransType = {"EGRANTPRICE", "PURCHASEDATE", "BEGINOFPERIODS"};
+            string[] forESPPMarketPriceTransType = { "EGRANTPRICE", "PURCHASEDATE", "BEGINOFPERIODS" };
             var isPublicCompany = _companyRepository.IsPublicCompany(companyId);
             var isSetFMVWithDBJobEnabled = _companyRepository.IsSetFMVWithDBJobEnabled(companyId);
             var isInforNonESPP = isPublicCompany && isSetFMVWithDBJobEnabled && forESPPMarketPriceTransType.Contains(marketPriceTransType);
@@ -4236,7 +4236,8 @@ namespace EM.Entities.Repositories
                         TermContribTreatment = x.TERMCONTRIBTREATMENT == null ? x.ESPP_OFFERING_PERIOD.TERM_CONTRIB_TREATMENT : x.TERMCONTRIBTREATMENT,
                         withdrawsuspendoption = x.ESPP_OFFERING_PERIOD.CEASE_PARTICIPATE_SEL_GROUP,
                         withdrawdays = x.ESPP_OFFERING_PERIOD.SEL_GROUP4_WITHDRAW_DAYS,
-                        DateFormat = context.BS__LOOKUP_VALUES.Where(lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == 25 && lv.VALUE == "DATE").Max(lv => lv.DESCRIPTION)
+                        DateFormat = context.BS__LOOKUP_VALUES.Where(lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == 25 && lv.VALUE == "DATE").Max(lv => lv.DESCRIPTION),
+                        Currency = "USD" // TODO: Dependency on story #CEM-28103. Will override this constant once story will be completed.
                     }).ToList();
 
             var translator = new ESPPEnumTranslator();
@@ -4250,6 +4251,7 @@ namespace EM.Entities.Repositories
 
                 enrollment.EnrollmentPeriodId = entity.EnrollmentPeriodId.ToInt();
 
+                enrollment.Currency = entity.Currency;
                 enrollment.AsOfDate = entity.AsOfDate;
                 enrollment.WithdrawDate = entity.WithdrawDate;
                 enrollment.FairMarketValueAtGrant = entity.FairMarketValueAtGrant;
