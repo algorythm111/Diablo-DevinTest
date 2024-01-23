@@ -1,8 +1,12 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Lookup;
+using EM.BusinessLogic.Users;
 using EM.Entities.Enums;
 using EM.Entities.Helpers;
 using NewRelic.Api.Agent;
@@ -11,8 +15,10 @@ namespace EM.Entities.Repositories.Validation
 {
     public class EquityHolderValidationRepository : SessionInfoRepository, IEquityHolderValidationRepository
     {
-        public EquityHolderValidationRepository(IOracleContext dbContext) : base(dbContext)
+        IFeatureRepository _featureRepository;
+        public EquityHolderValidationRepository(IOracleContext dbContext, IFeatureRepository featureRepository) : base(dbContext)
         {
+            _featureRepository = featureRepository;
         }
 
         [Transaction]
@@ -135,6 +141,33 @@ namespace EM.Entities.Repositories.Validation
         {
             var ids = lookups.Select(l => l.Id).ToArray();
             return IsValidLookupIds(companyId, (int)LookupCategory.DistributionGroup, ids);
+        }
+
+        [Transaction]
+        public bool IsMultiCurrencyEnabled(int companyId)
+        {
+            return _featureRepository.IsMulticurrencyEnabled(companyId);
+        }
+
+        [Transaction]
+        public bool IsValidCompensationCurrencies(int equityHolderId, int companyId, List<CompensationEntry> compensationEntries)
+        {
+            if (compensationEntries is null) throw new ArgumentNullException(nameof(compensationEntries));
+
+            var compensationCurrencies = compensationEntries
+                .Select(x => x.CompensationCurrency)
+                .Where(x => !string.IsNullOrEmpty(x))
+                .Distinct();
+
+            if (!compensationCurrencies.Any()) return true;
+
+            var companyCurrencies = context.EMS_COMPANY_CURRENCIES
+                .Where(x => x.COMPANYID == companyId)
+                .Select(c => c.ISOCURRENCYSYMBOL)
+                .Distinct()
+                .ToList();
+
+            return !compensationCurrencies.Except(companyCurrencies).Any();
         }
 
         [Trace]

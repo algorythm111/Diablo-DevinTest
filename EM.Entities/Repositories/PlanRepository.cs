@@ -2227,7 +2227,7 @@ namespace EM.Entities.Repositories
                     VestingOccurs = x.VESTINGOCCURS,
                     VestingAccelerates = x.VESTINGACCELERATES,
                     AccelerationPercent = x.ACCELERATIONPERCENT,
-                    EnablePiu = x.ENABLEPIU == "Y"
+                    EnablePiu = x.ENABLEPIU == "Y",
                 }).ToList();
 
             var translator = new PlanEnumTranslator();
@@ -2926,7 +2926,6 @@ namespace EM.Entities.Repositories
                 plan.AssumedVestingTemplate = entity.AssumedVestingTemplateId.HasValue
                     ? new VestingTemplate() { Id = entity.AssumedVestingTemplateId.ToInt() }
                     : default;
-
                 // only get Grant Naming Rules if getting a specific plan
                 if (planId.ToInt() != 0)
                 {

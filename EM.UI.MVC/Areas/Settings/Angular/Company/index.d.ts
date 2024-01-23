@@ -13,6 +13,7 @@ interface CurrencySettings {
     allowMultiCurrency: boolean;
     exchangeRateBasis: "Close" | "Average" | "High" | "Low" | "Special";
     currencies: CurrencyInfo[];
+    companyCurrency: string;
 }
 
 interface CurrencyInfo {

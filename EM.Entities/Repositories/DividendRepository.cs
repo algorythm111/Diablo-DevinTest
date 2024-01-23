@@ -2286,6 +2286,7 @@ namespace EM.Entities.Repositories
         private List<DividendTransaction> GetDividendTransactions(int companyId, int pageSize, int page)
         {
             var transactions = new List<DividendTransaction>();
+            var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
             var entities = context.EMS_DIVIDEND_TRANSACTS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new
             {
                 equityHolderId = x.EMS_EQUITYHOLDER.EQUITYHOLDERID,
@@ -2298,7 +2299,8 @@ namespace EM.Entities.Repositories
                 payout = x.TOTALDIVIDENDVALUE,
                 dividendEquivalentId = x.DIVIDENDXACTID,
                 taxableComp = x.TAXABLECOMP,
-                sharesIssued = x.TOTALSHARESISSUED
+                sharesIssued = x.TOTALSHARESISSUED,
+                securityCurrency = multicurrencyEnabled ? x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY : null
             }).OrderBy(x => x.equityHolderId).Skip(pageSize * (page - 1)).Take(page).ToList();
             foreach (var entity in entities)
             {
@@ -2317,6 +2319,7 @@ namespace EM.Entities.Repositories
                 transaction.AwardDate = entity.GrantDate;
                 transaction.SequenceNumber = entity.seqNumber;
                 transaction.AwardNumber = entity.AwardNumber;
+                transaction.SecurityCurrency = entity.securityCurrency;
                 transactions.Add(transaction);
             }
             return transactions;
@@ -2327,6 +2330,7 @@ namespace EM.Entities.Repositories
         {
             var transactions = new List<DividendTransaction>();
             var dateInFarFuture = DateTime.Now.AddYears(4000);
+            var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
             var entities = context.EMS_DIV_EQUIVALENTS.Where(x => x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new
             {
                 equityHolderId = x.EMS_RS_AWARD.EQUITYHOLDERID,
@@ -2342,6 +2346,7 @@ namespace EM.Entities.Repositories
                 divididendEquivId = x.DIVEQUIVALENTSID,
                 divEquiv = x.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV,
                 nrshares = x.NRSHARES,
+                securityCurrency = multicurrencyEnabled ? x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY : null,
                 vestedUnits = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && y.VESTDATE <= DateTime.Now
                                 && y.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(z => z.VESTINGSCHEDULEID == y.VESTINGSCHEDULEID && z.ASOFDATE <= DateTime.Now)
                                 .Max(z => z.ASOFDATE)).Sum(y => y.SHARESVESTED),
@@ -2400,6 +2405,7 @@ namespace EM.Entities.Repositories
                     VestedUnits = (entity.vestedUnits ?? 0) - (entity.cancelledUnitsWithCanpReason ?? 0) + (entity.sharesIncrementalUnit ?? 0),
                     UnvestedUnits = (entity.unvestedUnits ?? 0) - (entity.cancelledUnitsWithCantReason ?? 0),
                     CancelledShares = entity.cancelledUnits ?? 0,
+                    SecurityCurrency = entity.securityCurrency
                 });
             transactions = entities.ToList();
             return transactions;

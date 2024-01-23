@@ -17,16 +17,37 @@
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label for="ytdamount">YTD Amount</label>
-                                <input id="ytdamount" ng-model="ctrl.compEntry.amount" class="form-control input-sm text-right" type="text" min="0"
-                                       element-modifier="inputValModifier" format-numbers/>
+                                <div ng-class="{'input-group': ctrl.compEntry.compensationCurrency}">
+                                    <input id="ytdamount" ng-model="ctrl.compEntry.amount" class="form-control input-sm text-right" type="text" min="0"
+                                           element-modifier="inputValModifier" format-numbers />
+                                    <span ng-if="ctrl.compEntry.compensationCurrency" role="button"
+                                          class="input-group-addon input-group-addon-dropdown"
+                                          tabindex="0"
+                                          data-toggle="dropdown"
+                                          aria-haspopup="true"
+                                          aria-expanded="false">
+                                        {{ctrl.compEntry.compensationCurrency}} <span class="caret"></span>
+                                    </span>
+                                    <ul class="dropdown-menu dropdown-menu-right dropdown-menu-short">
+                                        <li ng-repeat="x in ctrl.compensationDropDownDataSource">
+                                            <a role="button"
+                                               href=""
+                                               ng-class="{'dropdown-item-checked': x.isoSymbol === ctrl.compEntry.compensationCurrency}"
+                                               ng-click="ctrl.changeCompensationCurrency(x.isoSymbol)">{{x.isoSymbol}} ({{x.symbol}}) - {{x.englishName}}</a>
+                                        </li>
+                                    </ul>
+                                </div>
                             </div>
                         </div>
 
                         <div class="col-sm-3">
                             <div class="form form-group">
-                                <label for="ytdsuppamount">YTD Supplemental Amount</label>
-                                <input id="ytdsuppamount" ng-model="ctrl.compEntry.supplementalAmount" class="form-control input-sm text-right" type="text" min="0"
-                                       element-modifier="inputValModifier" format-numbers/>
+                                <label class="control-label" for="ytdsuppamount">YTD Supplemental Amount</label>
+                                <div ng-class="{'input-group': ctrl.compEntry.compensationCurrency}">
+                                    <input type="text" class="form-control input-sm text-right" id="ytdsuppamount" required element-modifier="inputValModifier" min="0"
+                                           ng-model="ctrl.compEntry.supplementalAmount" format-numbers />
+                                    <span ng-if="ctrl.compEntry.compensationCurrency" class="input-group-addon" style="border-left: none">{{ctrl.compEntry.compensationCurrency}}</span>
+                                </div>
                             </div>
                         </div>
 

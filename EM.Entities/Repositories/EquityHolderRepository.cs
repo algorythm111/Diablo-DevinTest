@@ -44,21 +44,18 @@ namespace EM.Entities.Repositories
     public class EquityHolderRepository : SessionInfoRepository, IEquityHolderRepository
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<EquityHolderRepository>();
-        private readonly IEquityHolderValidationRepository _equityHolderValidationRepo;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IFeatureRepository _featureRepo;
         private readonly IUserManagementRepository _userManagementRepository;
         private readonly ILongSharesQueryFactory _longSharesQuery;
 
         public EquityHolderRepository(IOracleContext databaseContext,
-            IEquityHolderValidationRepository equityHolderValidationRepo,
             IBrokerRepository brokerRepository,
             IFeatureRepository featureRepo,
             IUserManagementRepository userManagementRepository,
             ILongSharesQueryFactory longSharesQuery)
             : base(databaseContext)
         {
-            _equityHolderValidationRepo = equityHolderValidationRepo;
             _brokerRepository = brokerRepository;
             _featureRepo = featureRepo;
             _userManagementRepository = userManagementRepository;
@@ -730,7 +727,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult BulkUpdate(int companyID, int userId, int roleID, EquityHolderBulkUpdate bo)
+        public ISaveResult BulkUpdate(int companyID, int userId, int roleID, EquityHolderBulkUpdate bo, IEquityHolderValidationRepository equityHolderValidationRepo)
         {
             var result = new SaveResult();
 
@@ -819,7 +816,7 @@ namespace EM.Entities.Repositories
                         updatedEqh.EquityHolderCompanyInfo.TerminationType = null;
                     }
 
-                    var valResult = updatedEqh.Validate(_equityHolderValidationRepo);
+                    var valResult = updatedEqh.Validate(equityHolderValidationRepo);
                     if (!valResult.IsValid)
                     {
                         Log.Error("Validation errors for {EquityHolderCode}: {ValidationErrors}", updatedEqh.EquityHolderCode, valResult.Errors);
@@ -1638,12 +1635,17 @@ namespace EM.Entities.Repositories
                     x => x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId).OrderByDescending(x => x.TAXYEAR);
 
             var history = new List<CompensationEntry>();
+            bool isMultiCurrencyEnabled = _featureRepo.IsMulticurrencyEnabled(companyId);
             foreach (var entity in entities.ToList())
             {
                 var entry = new CompensationEntry();
                 entry.TaxYear = entity.TAXYEAR.ToInt();
                 entry.Amount = entity.AMOUNT ?? 0;
                 entry.SupplementalAmount = entity.SUPPLEMENTALAMOUNT;
+                if (isMultiCurrencyEnabled)
+                {
+                    entry.CompensationCurrency = entity.COMPENSATIONCURRENCY;
+                }
                 history.Add(entry);
             }
             return history;
@@ -1666,6 +1668,10 @@ namespace EM.Entities.Repositories
             }
             entity.AMOUNT = compEntry.Amount;
             entity.SUPPLEMENTALAMOUNT = compEntry.SupplementalAmount;
+            if (_featureRepo.IsMulticurrencyEnabled(companyId))
+            {
+                entity.COMPENSATIONCURRENCY = compEntry.CompensationCurrency;
+            }
 
             var result = new SaveResult();
             try
@@ -3140,9 +3146,9 @@ namespace EM.Entities.Repositories
                     entity = new EMS_EQUITYHOLDER();
                     var key = context.Database.SqlQuery<Int64>("SELECT SEQ_EMS_EQUITYHOLDER.NEXTVAL FROM DUAL");
                     entity.EQUITYHOLDERID = key.FirstOrDefault();
-
+                    
                     Log.Debug("Creating new equityholder with id {EquityHolderId}", entity.EQUITYHOLDERID);
-
+                    
                     // make sure no duplicate equityholder code exists
                     var existingCodeCount = context.EMS_EQUITYHOLDERS.Count(x => x.EQUITYHOLDERCODE == equityHolder.EquityHolderCode && x.COMPANYID == companyId);
                     if (existingCodeCount > 0)
@@ -3169,7 +3175,7 @@ namespace EM.Entities.Repositories
                     }
 
                     Log.Debug("Updating equityholder {EquityHolderId}", entity.EQUITYHOLDERID);
-
+                   
                     originalModel = FindById(entity.EQUITYHOLDERID.ToInt(), companyId, equityHolder.AsOfDate);
                     if (originalModel.EquityHolderCompanyInfo.HireDate.Value.Date != equityHolder.EquityHolderCompanyInfo.HireDate.Value.Date) hireDateChanges = true;
                 }
@@ -3257,7 +3263,7 @@ namespace EM.Entities.Repositories
                 {
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
-
+                    
                     Log.Debug("Saved equityholder {EquityHolderId}", entity.EQUITYHOLDERID);
 
                     // update the tax ID now that we are sure the equityholder exists in the database
@@ -3302,7 +3308,7 @@ namespace EM.Entities.Repositories
                         if (equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf != null)
                             UpdateTaxEntity(equityHolderId, equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf.Value.Date, equityHolder.EquityHolderCompanyInfo.TaxEntityID, userId);
                     }
-
+                    
                     Log.Debug("Updated tax entity for equityholder {EquityHolderId}", entity.EQUITYHOLDERID);
 
                     result.CreatedEquityHolderId = entity.EQUITYHOLDERID.ToInt();
@@ -3339,6 +3345,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private ISaveResult UpdateCompensationHistory(CompensationEntry compEntry, int companyId, int equityHolderId)
         {
+            bool isMultiCurrencyEnabled = _featureRepo.IsMulticurrencyEnabled(companyId);
             var result = new SaveResult();
             var entity =
                 context.EMS_EQUITYHOLDER_YTD_COMP.FirstOrDefault(
@@ -3352,6 +3359,10 @@ namespace EM.Entities.Repositories
                 entity.TAXYEAR = compEntry.TaxYear;
                 entity.AMOUNT = compEntry.Amount;
                 entity.SUPPLEMENTALAMOUNT = compEntry.SupplementalAmount;
+                if (isMultiCurrencyEnabled)
+                {
+                    entity.COMPENSATIONCURRENCY = compEntry.CompensationCurrency;
+                }
                 context.EMS_EQUITYHOLDER_YTD_COMP.Add(entity);
 
                 try
@@ -6655,7 +6666,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private Dictionary<string,string> GetCountryCurrency(int companyId)
+        private Dictionary<string, string> GetCountryCurrency(int companyId)
         {
             var data = (from co in context.BS__LOOKUP_VALUES
                         join curr in context.BS__LOOKUP_VALUES
@@ -6672,7 +6683,7 @@ namespace EM.Entities.Repositories
                             CurrencyDescription = curr.DESCRIPTION
                         }).AsEnumerable().Distinct();
 
-            var currencies = data.Select(x=>
+            var currencies = data.Select(x =>
             {
                 var parts = x.CurrencyDescription.Split('|');
                 return new

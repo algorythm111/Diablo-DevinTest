@@ -10,6 +10,13 @@
         vm.spinnerStatus = {
             active: true
         }
+
+        vm.isMulticurrencyEnabled = function () {
+            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
+                && $localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency
+                && $localStorage.userProfileLocal.companyCurrencySettings?.currencies?.length > 0;
+        }
+
         vm.columnDefs = [
                 { field: "name", displayName: "NAME", enableColumnMenu: false, minWidth: 150, visible: true },
                 { field: "equityHolderCode", displayName: "PARTICIPANT ID", enableColumnMenu: false, minWidth: 150 , visible: true },
@@ -17,12 +24,25 @@
                 { field: "awardNumber", displayName: "GRANT NUMBER", enableColumnMenu: false, minWidth: 150 , visible: true },
                 { field: "sequenceNumber", displayName: "SEQUENCE NUMBER", enableColumnMenu: false, minWidth: 150 , visible: true },
                 { field: "sharesHeld", displayName: "SHARES/UNITS HELD", enableColumnMenu: false, minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', type: "number", cellFilter: formatNumber(), visible: true },
-                { field: "totalPayment", displayName: "CASH VALUE", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency', minWidth: 150 , visible: true },
+                { field: "totalPayment", displayName: "CASH VALUE", enableColumnMenu: false, type: "number", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.securityCurrency || entity.securityCurrency)', minWidth: 150, visible: true, filterCellFiltered: true },
+                { displayName: "CASH VALUE CURRENCY", field: "securityCurrency", visible: false },
                 { field: "sharesPaid", displayName: "DIV/DE SHARES", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber() , visible: true },
                 { field: "vestedUnits", displayName: "VESTED DE SHARES", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber() , visible: true },
                 { field: "unvestedUnits", displayName: "UNVESTED DE SHARES", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber(), visible: true },
                 { field: "cancelledShares", displayName: "CANCELLED DE SHARES", enableColumnMenu: false, type: "number", minWidth: 150, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: formatNumber(), visible: true }
         ];
+
+        // When multi-currency is off, take out related columns.
+        if (!vm.isMulticurrencyEnabled()) {
+            const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
+            ['securityCurrency'].forEach(c => {
+                var indices = columnDefs.map((e, i) => e.field === c ? i : -1).filter(Number)
+                for (var i = indices.length - 1; i >= 0; i--) {
+                    if (indices[i] >= 0)
+                        columnDefs.splice(indices[i], 1);
+                }
+            });
+        }
         function formatNumber() {
             return 'formatNumberLocale:' +precision;
         }

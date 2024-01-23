@@ -3,9 +3,9 @@
         .service("participantSvc", svcFn);
 
     //Injection notation needed for proper minification
-    svcFn.$inject = ["participantGatewaySvc", "gatewaySvc", "$q", "$localStorage", "roleEnum", "$state"];
+    svcFn.$inject = ["participantGatewaySvc", "gatewaySvc", "$q", "$localStorage", "roleEnum", "$state", "$rootScope"];
 
-    function svcFn(participantGatewaySvc, gatewaySvc, $q, $localStorage, roleEnum, $state) {
+    function svcFn(participantGatewaySvc, gatewaySvc, $q, $localStorage, roleEnum, $state, $rootScope) {
         var me = this;
         me.participantGateway = participantGatewaySvc;
 
@@ -70,6 +70,7 @@
 
         // termination review / closing statment button text. Default is TERMINATION PREVIEW, used for create.
         me.statusReportButtonLabel = "TERMINATION PREVIEW";
+
 
         // api calls
         me.getParticipantList = function (pageSize, pageNum, asOfDate, filters, sort) {
@@ -193,8 +194,16 @@
             return getPromise;
         }
 
+        me.getIsMulticurrencyEnabled = function () {
+            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
+                && $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
+                && $localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
+        }
+
+
         me.setCompensationCurrency = function (countryName, currencies) {
             me.compensationCurrency = currencies[countryName.toLowerCase()];
+            $rootScope.$broadcast('compensationCurrency', me.compensationCurrency);
         }
 
         // data initialization
