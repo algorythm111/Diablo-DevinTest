@@ -8,6 +8,13 @@
         var vm = this;
         vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
         vm.dataSourcePromise = vm.offeringPeriodsSvc.getPurchasePeriods(vm.offeringPeriodsSvc.selectedOfferingPeriodId);
+        if (vm.offeringPeriodsSvc.getIsMulticurrencyEnabled()) {
+            vm.dataSourcePromise.then(function (data) {
+                data.data.forEach(item => {
+                    item.planSecurityCurrency = vm.offeringPeriodsSvc.planSecurityCurrency;
+                });
+            });
+        }
         vm.spinner = { active: false };
 
         vm.columnDefs = [
@@ -30,7 +37,7 @@
             { field: 'fairMarketValueAtGrant', displayName: 'GRANT DATE FMV', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix: row.entity.planSecurityCurrency' },
             { field: "resetDate", displayName: "RESET DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
             { field: "resetToOPNumber", displayName: "RESET TO OP NUMBER", visible: true, type: "number" },
-            { field: "planSecurityCurrency", displayName: "", visible: false, type: "string" }
+            { field: "planSecurityCurrency", displayName: '', visible: false, type: "string" }
         ];
 
         vm.rowOnClick = function (rowEntity) {
