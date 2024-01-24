@@ -248,6 +248,7 @@
 
         public calculateGrantPrice() {
             this.grantService.calculateGrantPrice(this.grantService.grant);
+            this.setNoExchangeRateValidity(true);
         }
 
         public calculateExchangeRate() {
