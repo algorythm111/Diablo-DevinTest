@@ -70,7 +70,6 @@ namespace EM.Entities.Repositories
 {
     public class ReportRepository : SessionInfoRepository, IReportRepository
     {
-        private const string Report_Code_For_Exchange_Rate = "EXCHANGE_RATE";
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ReportRepository>();
 
         private static readonly List<string> _vbReports = new List<string>
