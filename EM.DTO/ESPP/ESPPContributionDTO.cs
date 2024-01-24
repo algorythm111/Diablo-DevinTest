@@ -16,8 +16,8 @@ namespace EM.DTO.ESPP
         public string EquityHolderCode { get; set; }
         public string PayrollSiteId { get; set; }
         public DateTime? LastModifiedDate { get; set; }
-        public decimal? ContributionAmountInput { get; set; }
-        public decimal? CurrencyExchangeRate { get; set; }
+        public decimal ContributionAmountInput { get; set; }
+        public decimal CurrencyExchangeRate { get; set; }
         public string ContributionCurrency { get; set; }
     }
 }

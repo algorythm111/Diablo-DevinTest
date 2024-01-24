@@ -23,12 +23,12 @@ namespace EM.BusinessLogic.ESPP
         public string EquityHolderCode { get; set; }
         public string PayrollSiteId { get; set; }
         public DateTime? LastModifiedDate { get; set; }
-        public decimal? ContributionAmountInput { get; set; }
-        public decimal? CurrencyExchangeRate { get; set; }
+        public decimal ContributionAmountInput { get; set; }
+        public decimal CurrencyExchangeRate { get; set; }
         public string ContributionCurrency { get; set; }
         public ISaveResult Save(IESPPOfferingPeriodsRepository repo, IESPPValidationRepository validationRepository, int companyId, int userId)
         {
-            var validationResult = Validate(validationRepository);
+            var validationResult = Validate(validationRepository, companyId);
             if (IsValid)
             {
                 return repo.SavePurchasePeriodContribution(companyId, this, userId);
@@ -37,9 +37,9 @@ namespace EM.BusinessLogic.ESPP
             return errorFactor.GetErrorResult(validationResult);
         }
 
-        private ValidationResult Validate(IESPPValidationRepository validationRepository)
+        private ValidationResult Validate(IESPPValidationRepository validationRepository, int companyId)
         {
-            var validator = new ESPPContributionValidator(validationRepository);
+            var validator = new ESPPContributionValidator(validationRepository, companyId);
             var validationResult = validator.Validate(this);
             IsValid = validationResult.IsValid;
             return validationResult;
