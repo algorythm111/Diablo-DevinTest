@@ -4173,9 +4173,10 @@ namespace EM.Entities.Repositories
                             }).OrderBy(x => x.ColumnOrder).ToList();
 
                 var featureId = context.EMS_FEATURE_COMPANIES.Where(x => x.COMPANYID == companyId && x.ENABLED == "Y").Select(x => x.FEATUREID).ToList();
-
-                allColumns = allColumns.Where(x => (x.FeatureId == null || featureId.Contains((decimal)x.FeatureId))
+                var countFull = allColumns.Count();
+                allColumns = allColumns.Where(x =>  (x.FeatureId == null || featureId.Contains((decimal)x.FeatureId))
                               && (x.CompanyFlag == "Y" ? true : ReflectionHelper.GetPropertyValue(company, x.CompanyFlag).ToString() == "Y")).ToList();
+                var enableFeature = allColumns.Count() != countFull;
 
                 result.ColumnInformation = allColumns.Where(x => x.ShowOnReport).ToList();
 
@@ -4247,14 +4248,14 @@ namespace EM.Entities.Repositories
                 result.Report.ExcludedColumns = excludedColumnList;
 
                 #endregion
-
+                
                 var reportFields = string.Join(",", allColumns.Select(x => x.SqlColumnName));
 
                 var reportSqlAll = Regex.Replace(reportSql, @"\bselect \* from\b", $"select {reportFields} from", RegexOptions.IgnoreCase);
 
                 var reportErrors = "";
                 if (reportResponseFormat.Equals("csv") || reportResponseFormat.Equals("txt"))
-                    result.StringData = GetStringData(emsReport.STOREDPROCNAME, companyId, result, reportSqlAll,
+                    result.StringData = GetStringData(emsReport.STOREDPROCNAME, companyId, result, enableFeature?reportSqlAll:reportSql,
                         reportResponseFormat);
                 else
                     result.ReportData = GetReportDataV1(emsReport.STOREDPROCNAME, companyId, result, reportSql, roleId,
