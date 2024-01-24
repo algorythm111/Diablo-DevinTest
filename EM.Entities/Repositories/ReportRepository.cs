@@ -2449,7 +2449,7 @@ namespace EM.Entities.Repositories
                 if (entity.FilterVisibleSP != null)
                 {
                     var parameters = new object[] { new OracleParameter("companyId", companyId) };
-                    
+
                     var spEnabled = context.Database.SqlQuery<string>(
                         string.Format("select {0}(:companyId) from dual", entity.FilterVisibleSP),
                         parameters).FirstOrDefault();
@@ -2957,13 +2957,19 @@ namespace EM.Entities.Repositories
             bool filterToRecent = false, string reportCode = "", bool capAnalyticsIncluded = false)
         {
             //update the object below to include userid when userid level control is implemented for ems_report_company
-            var goodReportCodes = context.EMS_REPORT_COMPANY.Where(x => x.ROLEID == roleId
+            var companyReportQuery = context.EMS_REPORT_COMPANY.Where(x => x.ROLEID == roleId
                                                                     && (x.COMPANYID == 0 || x.COMPANYID == companyId)
-                                                                    && (x.USERID == 0 /*|| x.USERID== userId)*/)).Select(x => x.REPORTCODE);
-            if (!_featureRepository.IsMulticurrencyEnabled(companyId))
+                                                                    && (x.USERID == 0 /*|| x.USERID== userId)*/));
+
+            var goodReportCodes = companyReportQuery.Select(x => x.REPORTCODE);
+            var multiCurrencyReportCode = companyReportQuery
+                                            .Where(x => x.IsMultiCurrencyReport.Equals("Y", StringComparison.OrdinalIgnoreCase))
+                                            .Select(x => x.REPORTCODE);
+
+            if (multiCurrencyReportCode.Any() && !_featureRepository.IsMulticurrencyEnabled(companyId))
             {
                 //Filter out exchage rate report when multi currency is not enabled for given company.
-                goodReportCodes = goodReportCodes.Where(code => !code.Equals(Report_Code_For_Exchange_Rate, StringComparison.OrdinalIgnoreCase));
+                goodReportCodes = goodReportCodes.Where(code => !multiCurrencyReportCode.Contains(code));
             }
             var predicate = PredicateBuilder.True<EMS_REPORT>();
             predicate = predicate.And(x => x.ISDELETED == "N");
