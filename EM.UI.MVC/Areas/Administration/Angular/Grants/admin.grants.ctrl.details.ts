@@ -275,12 +275,10 @@
             const planListControl = this.$scope.newGrantDetailsForm.stockIncentivePlan as ng.INgModelController;
             const grantDateControl = this.$scope.newGrantDetailsForm.grantDate as ng.INgModelController;
             const grantPriceInputControl = this.$scope.newGrantDetailsForm.grantPriceInput as ng.INgModelController;
-            const exchangeRate = this.$scope.newGrantDetailsForm.exchangeRate as ng.INgModelController;
 
             planListControl.$setValidity(validationErrorKey, isValid);
             grantDateControl.$setValidity(validationErrorKey, isValid);
             grantPriceInputControl.$setValidity(validationErrorKey, isValid);
-            exchangeRate.$setValidity(validationErrorKey, isValid);
         }
 
         private setNoSecurityCurrencyValidity(isValid: boolean) {
