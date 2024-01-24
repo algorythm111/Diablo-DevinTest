@@ -1,13 +1,11 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using EM.Entities.Companies;
+using EM.Entities.Users;
+using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using EM.Entities.Users;
-using EM.Entities.Companies;
-using System.Data.Entity.Spatial;
 
 namespace EM.Entities.Reports
-{ 
+{
     [Table("EMS_REPORT_COMPANY")]
     public partial class EMS_REPORT_COMPANY
     {
@@ -29,6 +27,8 @@ namespace EM.Entities.Reports
         public DateTime LASTMODDATETIME { get; set; }
 
         public decimal LASTMODUSERID { get; set; }
+
+        public string IsMultiCurrencyReport { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
