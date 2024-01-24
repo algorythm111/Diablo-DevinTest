@@ -59,6 +59,7 @@ namespace EM.Entities.ESPP
 
         public decimal? CONTRIBUTIONAMOUNTINPUT { get; set; }
 
+        [StringLength(3)]
         public string CONTRIBUTIONCURRENCY { get; set; }
 
         public decimal? CURRENCYEXCHANGERATE { get; set; }

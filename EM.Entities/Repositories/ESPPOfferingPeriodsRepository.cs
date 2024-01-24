@@ -1710,8 +1710,10 @@ namespace EM.Entities.Repositories
                     MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
                     OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
                     LastModifiedDate = x.LASTMODDATETIME,
-                    PayrollSiteId = OracleFunctions.F_WRAP_PAYROLL_SITE_ID(x.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYID, x.EMS_EQUITYHOLDER.EQUITYHOLDERID)
-
+                    PayrollSiteId = OracleFunctions.F_WRAP_PAYROLL_SITE_ID(x.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYID, x.EMS_EQUITYHOLDER.EQUITYHOLDERID),
+                    ContributionAmountInput = x.CONTRIBUTIONAMOUNTINPUT,
+                    CurrencyExchangeRate = x.CURRENCYEXCHANGERATE,
+                    ContributionCurrency = x.CONTRIBUTIONCURRENCY
                 }).Sort(GetSort(sortColumn), sortDescending);
             var materialized = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
             foreach (var entity in materialized)
@@ -1730,6 +1732,9 @@ namespace EM.Entities.Repositories
                 contribution.EquityHolderCode = entity.EquityHolderCode;
                 contribution.PayrollSiteId = entity.PayrollSiteId;
                 contribution.LastModifiedDate = entity.LastModifiedDate;
+                contribution.ContributionAmountInput = entity.ContributionAmountInput ?? 0;
+                contribution.CurrencyExchangeRate = entity.CurrencyExchangeRate ?? 0;
+                contribution.ContributionCurrency = entity.ContributionCurrency;
 
                 contributions.Add(contribution);
             }
