@@ -26,9 +26,7 @@
         me.validationContext.accountingForm = true;
 
         me.isMultiCurrencyEnabled = (): boolean => {
-            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
-                && $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
-                && $localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
+            return $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
         };
 
         me.validationContext.isValid = function () {
