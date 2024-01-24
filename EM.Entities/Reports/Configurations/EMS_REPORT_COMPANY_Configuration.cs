@@ -21,12 +21,6 @@ namespace EM.Entities.Reports.Configurations
 
             Property(e => e.LASTMODUSERID)
                 .HasPrecision(38, 0);
-
-            Property(e => e.IsMultiCurrencyReport)
-                .HasColumnName("ISMULTICURRENCYREPORT")
-                .HasMaxLength(1)
-                .IsFixedLength()
-                .IsUnicode(false);
         }
     }
 }

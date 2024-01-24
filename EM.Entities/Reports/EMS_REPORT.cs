@@ -2,8 +2,6 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using EM.Entities.Companies;
-using EM.Entities.Lookups;
 
 namespace EM.Entities.Reports
 {
@@ -111,13 +109,13 @@ namespace EM.Entities.Reports
         [StringLength(1)]
         public string ISCUSTOMBIRT { get; set; }
         [StringLength(1)]
-        public string ISDELETED { get; set; }   
-        
+        public string ISDELETED { get; set; }
+
         //Below 1 property added by Shravan 07-Oct-2018 for getting interactive report json data 
         public string INTERACTIVEDATA { get; set; }
 
         //public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
-        
+
         [StringLength(1)]
         public string CUSTOMIZABLE { get; set; }
 
@@ -130,6 +128,8 @@ namespace EM.Entities.Reports
         public string SECTION16RELATIVEFLAG { get; set; }
         [StringLength(1)]
         public string CAPANALYTICSRELATIVEFLAG { get; set; }
+
+        public string IsMultiCurrencyReport { get; set; }
 
         public virtual ICollection<EMS_REPORT_DISPLAY_PARM_GROUP> EMS_REPORT_DISPLAY_PARM_GROUP { get; set; }
 

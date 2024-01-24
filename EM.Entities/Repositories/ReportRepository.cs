@@ -2956,22 +2956,17 @@ namespace EM.Entities.Repositories
             bool filterToRecent = false, string reportCode = "", bool capAnalyticsIncluded = false)
         {
             //update the object below to include userid when userid level control is implemented for ems_report_company
-            var companyReportQuery = context.EMS_REPORT_COMPANY.Where(x => x.ROLEID == roleId
-                                                                    && (x.COMPANYID == 0 || x.COMPANYID == companyId)
-                                                                    && (x.USERID == 0 /*|| x.USERID== userId)*/));
+            var goodReportCodes = context.EMS_REPORT_COMPANY.Where(x => x.ROLEID == roleId
+                                                                        && (x.COMPANYID == 0 || x.COMPANYID == companyId)
+                                                                        && (x.USERID == 0 /*|| x.USERID== userId)*/)).Select(x => x.REPORTCODE);
 
-            var goodReportCodes = companyReportQuery.Select(x => x.REPORTCODE);
-            var multiCurrencyReportCode = companyReportQuery
-                                            .Where(x => x.IsMultiCurrencyReport.Equals("Y", StringComparison.OrdinalIgnoreCase))
-                                            .Select(x => x.REPORTCODE);
-
-            if (multiCurrencyReportCode.Any() && !_featureRepository.IsMulticurrencyEnabled(companyId))
-            {
-                //Filter out exchage rate report when multi currency is not enabled for given company.
-                goodReportCodes = goodReportCodes.Where(code => !multiCurrencyReportCode.Contains(code));
-            }
             var predicate = PredicateBuilder.True<EMS_REPORT>();
             predicate = predicate.And(x => x.ISDELETED == "N");
+            if (!_featureRepository.IsMulticurrencyEnabled(companyId))
+            {
+                //Filter out exchage rate report when multi currency is not enabled for given company.
+                predicate = predicate.And(x => x.IsMultiCurrencyReport == "N");
+            }
             var CompanyData = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).ToList();
 
             var cBlockESPPFinancialReports = CompanyData[0].BLOCKESPPFINANCIALREPORTS;
@@ -4173,7 +4168,7 @@ namespace EM.Entities.Repositories
 
                 var featureId = context.EMS_FEATURE_COMPANIES.Where(x => x.COMPANYID == companyId && x.ENABLED == "Y").Select(x => x.FEATUREID).ToList();
                 var countFull = allColumns.Count();
-                allColumns = allColumns.Where(x =>  (x.FeatureId == null || featureId.Contains((decimal)x.FeatureId))
+                allColumns = allColumns.Where(x => (x.FeatureId == null || featureId.Contains((decimal)x.FeatureId))
                               && (x.CompanyFlag == "Y" ? true : ReflectionHelper.GetPropertyValue(company, x.CompanyFlag).ToString() == "Y")).ToList();
                 var enableFeature = allColumns.Count() != countFull;
 
@@ -4247,14 +4242,14 @@ namespace EM.Entities.Repositories
                 result.Report.ExcludedColumns = excludedColumnList;
 
                 #endregion
-                
+
                 var reportFields = string.Join(",", allColumns.Select(x => x.SqlColumnName));
 
                 var reportSqlAll = Regex.Replace(reportSql, @"\bselect \* from\b", $"select {reportFields} from", RegexOptions.IgnoreCase);
 
                 var reportErrors = "";
                 if (reportResponseFormat.Equals("csv") || reportResponseFormat.Equals("txt"))
-                    result.StringData = GetStringData(emsReport.STOREDPROCNAME, companyId, result, enableFeature?reportSqlAll:reportSql,
+                    result.StringData = GetStringData(emsReport.STOREDPROCNAME, companyId, result, enableFeature ? reportSqlAll : reportSql,
                         reportResponseFormat);
                 else
                     result.ReportData = GetReportDataV1(emsReport.STOREDPROCNAME, companyId, result, reportSql, roleId,
