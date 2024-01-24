@@ -3656,6 +3656,8 @@ namespace EM.Entities.Repositories
                 ESPPSaleRestrictionDays = x.ESPP_SALE_RESTRICTION_DAYS,
                 ESPPSaleRestrictionMonths = x.ESPP_SALE_RESTRICTION_MONTHS,
                 ESPPSaleRestrictionYears = x.ESPP_SALE_RESTRICTION_YEARS,
+                PlanSecurityCurrency = x.ESPP_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
+
             });
             var translator = new ESPPEnumTranslator();
             foreach (var entity in entities)
@@ -3789,6 +3791,7 @@ namespace EM.Entities.Repositories
                 offeringPeriod.Plan.EsppPurchasePriceBasis = plan.EsppPurchasePriceBasis;
                 offeringPeriod.Plan.FractionRefund = plan.FractionRefund;
                 offeringPeriod.Plan.OverlimitRefund = plan.OverlimitRefund;
+                offeringPeriod.PlanSecurityCurrency = entity.PlanSecurityCurrency;
 
                 if (offeringPeriod.EndDate < currentDate)
                 {
@@ -3880,8 +3883,8 @@ namespace EM.Entities.Repositories
                     PurchaseShareLimit = x.PURCHASESHARELIMIT,
                     SharesPurchased = x.ESPP_EMPLOYEE_TRANSACTION.Where(y => y.TRANSACTIONSHARES != null).Sum(y => y.TRANSACTIONSHARES),
                     PurchasePrice = x.ESPP_EMPLOYEE_TRANSACTION.Max(y => y.PURCHASEPRICE),
-                    ResetDate = x.RESETDATE
-                });
+                    ResetDate = x.RESETDATE,
+                }); 
             foreach (var entity in entities)
             {
                 var purchasePeriod = new ESPPPurchasePeriod();

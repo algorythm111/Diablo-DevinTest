@@ -40,5 +40,6 @@ namespace EM.DTO.ESPP
         //public List<ESPPPurchasePeriodDTO> PurchasePeriods { get; set; }
         //public List<ESPPEnrollmentPeriodsDTO> EnrollmentPeriods { get; set; }
         public ESPPSaleRestrictionDTO EsppSaleRestriction { get; set; }
+        public string PlanSecurityCurrency { get; set; }
     }
 }

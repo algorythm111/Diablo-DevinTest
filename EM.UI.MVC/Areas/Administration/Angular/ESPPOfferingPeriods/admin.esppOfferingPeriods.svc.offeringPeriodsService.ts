@@ -352,6 +352,11 @@
             var participantListPromise = me.gateway.getContributionsParticipantsPromise(searchTerm, offeringPeriodId, purchasePeriodId);
             return participantListPromise;
         }
+        me.getIsMulticurrencyEnabled = function () {
+            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
+                && $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
+                && $localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
+        }
 
         me.initNewOfferingPeriod = function () {
             me.initEsppOptions();
@@ -415,6 +420,7 @@
 
                     me.offeringPeriod = offeringPeriodDetail;
                     me.isLoading = false;
+                    me.planSecurityCurrency = offeringPeriodDetail.planSecurityCurrency;
 
                 }, function (err) {
                     uiAlertsService.clearAlerts();

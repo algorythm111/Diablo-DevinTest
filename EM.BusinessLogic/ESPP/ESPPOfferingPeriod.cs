@@ -45,6 +45,7 @@ namespace EM.BusinessLogic.ESPP
         public string RollForwardOn { get; set; }
         public bool AllowFractionalPenny { get; set; }
         public ESPPSaleRestriction ESPPSaleRestriction { get; set; }
+        public string PlanSecurityCurrency { get; set; }
 
         //no need to validate these as offering period does not need to contain purchase period and enorllment period
         //public List<ESPPPurchasePeriod> PurchasePeriods { get; set; }
