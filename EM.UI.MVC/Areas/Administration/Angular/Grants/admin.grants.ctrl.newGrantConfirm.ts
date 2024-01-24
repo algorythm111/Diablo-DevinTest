@@ -274,11 +274,13 @@
             grantDateControl.$setValidity(validationErrorKey, isValid);
         }
 
-        public calculateGrantPrice(grant: any) {
+        public calculateGrantPrice(grant: any, index: any) {
+            this.setNoExchangeRateValidity(true, index);
             this.grantService.calculateGrantPrice(grant);
         }
 
-        public calculateExchangeRate(grant: any) {
+        public calculateExchangeRate(grant: any, index: any) {
+            this.setNoExchangeRateValidity(true, index);
             this.grantService.calculateExchangeRate(grant);
         }
     }

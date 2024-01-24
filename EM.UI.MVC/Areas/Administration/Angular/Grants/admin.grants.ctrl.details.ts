@@ -253,6 +253,7 @@
 
         public calculateExchangeRate() {
             this.grantService.calculateExchangeRate(this.grantService.grant);
+            this.setNoExchangeRateValidity(true);
         }
 
         /** On grant price change */
