@@ -34,6 +34,7 @@ namespace EM.BusinessLogic.ESPP
         public string RollForwardEnrollments { get; set; }
         public int? GrantPackeCodeId { get; set; }
         public ESPPOfferingPeriodPurchaseContributions PurchasesAndContributions { get; set; }
+        public string OfferingPeriodCurrency { get; set; }
         public ElectionSettings ElectionSettings { get; set; }
         public string IsActivated { get; set; }
         public string CarryForwardFromOP { get; set; }
