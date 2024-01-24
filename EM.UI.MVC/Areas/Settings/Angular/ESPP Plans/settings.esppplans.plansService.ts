@@ -2,9 +2,9 @@
 
     angular.module("settings.esppplans").service("esppPlansService", svcFn);
 
-    svcFn.$inject = ["esppPlansGateway", "$q"];
+    svcFn.$inject = ["esppPlansGateway", "$q", "$localStorage"];
 
-    function svcFn(esppPlansGateway, $q) {
+    function svcFn(esppPlansGateway, $q, $localStorage) {
 
         var me = this;
         // we track which plan ID we are on
@@ -24,7 +24,13 @@
         me.validationContext.reserveSharesForm = true;
         me.validationContext.electionSettingsForm = true;
         me.validationContext.accountingForm = true;
-    
+
+        me.isMultiCurrencyEnabled = (): boolean => {
+            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
+                && $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
+                && $localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
+        };
+
         me.validationContext.isValid = function () {
             return me.validationContext.profileForm && me.validationContext.fmvForm && me.validationContext.reserveSharesForm && me.validationContext.electionSettingsForm && me.validationContext.accountingForm;
         }
@@ -87,6 +93,7 @@
             var promise = me.getEsppPlanDetail(me.planId);
             promise.then(function (result) {
                 me.esppPlanDetail = result;
+                me.esppPlanDetail.planCurrency = result.planCurrency ?? $localStorage.userProfileLocal.companyCurrencySettings?.companyCurrency;
                 me.esppPlanDetail.effectiveDate = new Date(result.effectiveDate);
                 me.esppPlanDetail.expirationDate = new Date(result.expirationDate);               
                 me.esppPlanDetail.amountContribMin = result.amountContribMin;
@@ -203,6 +210,7 @@
             me.esppPlanDetail.enrollmentsRollForward = "N";
             me.esppPlanDetail.allow25KforNotApprovedPlan = "N";
             me.esppPlanDetail.ExportOpenEnrollmentElections = false;
+            me.esppPlanDetail.planCurrency = $localStorage.userProfileLocal.companyCurrencySettings?.companyCurrency;
 
             me.planFMVDefinitions = [
                { fmvType: "Grant Date FMV", fmvBasis: "Close", fmvDayRule: "Transaction Day", fmvClosedMarketRule: "First Business Day Prior" },
