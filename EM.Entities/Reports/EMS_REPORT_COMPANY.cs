@@ -28,8 +28,6 @@ namespace EM.Entities.Reports
 
         public decimal LASTMODUSERID { get; set; }
 
-        public string IsMultiCurrencyReport { get; set; }
-
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual BS__EMS_ROLE BS__EMS_ROLE { get; set; }

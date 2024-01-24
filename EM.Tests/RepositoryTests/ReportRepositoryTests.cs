@@ -745,6 +745,7 @@ namespace EM.Tests.RepositoryTests
                     REPORTCODE = EXCHANGE_REPORT_CODE,
                     CAPANALYTICSRELATIVEFLAG = "N",
                     ISDELETED = "N",
+                    IsMultiCurrencyReport = "Y",
                     EMS_REPORT_AUDIENCE = new List<EMS_REPORT_AUDIENCE>(),
                     EMS_REPORT_FREQUENCY = new List<EMS_REPORT_FREQUENCY>()
                 },
@@ -753,6 +754,7 @@ namespace EM.Tests.RepositoryTests
                     REPORTCODE = "EXCHANGE_REPORT_CODE",
                     CAPANALYTICSRELATIVEFLAG = "N",
                     ISDELETED = "N",
+                    IsMultiCurrencyReport = "Y",
                     EMS_REPORT_AUDIENCE = new List<EMS_REPORT_AUDIENCE>(),
                     EMS_REPORT_FREQUENCY = new List<EMS_REPORT_FREQUENCY>()
                 },
@@ -761,6 +763,7 @@ namespace EM.Tests.RepositoryTests
                     REPORTCODE = DUMMY_REPORT_CODE,
                     CAPANALYTICSRELATIVEFLAG = "N",
                     ISDELETED = "N",
+                    IsMultiCurrencyReport = "N",
                     EMS_REPORT_AUDIENCE = new List<EMS_REPORT_AUDIENCE>(),
                     EMS_REPORT_FREQUENCY = new List<EMS_REPORT_FREQUENCY>()
                 }
@@ -789,24 +792,21 @@ namespace EM.Tests.RepositoryTests
                     COMPANYID = COMPANY_ID,
                     ROLEID = ROLE_ID,
                     USERID = 0,
-                    REPORTCODE = EXCHANGE_REPORT_CODE,
-                    IsMultiCurrencyReport = "Y"
+                    REPORTCODE = EXCHANGE_REPORT_CODE
                 },
                 new EMS_REPORT_COMPANY
                 {
                     COMPANYID = COMPANY_ID,
                     ROLEID = ROLE_ID,
                     USERID = 0,
-                    REPORTCODE = "EXCHANGE_REPORT_CODE",
-                    IsMultiCurrencyReport = "Y"
+                    REPORTCODE = "EXCHANGE_REPORT_CODE"
                 },
                 new EMS_REPORT_COMPANY
                 {
                     COMPANYID = COMPANY_ID,
                     ROLEID = ROLE_ID,
                     USERID = 0,
-                    REPORTCODE = DUMMY_REPORT_CODE,
-                    IsMultiCurrencyReport = "N"
+                    REPORTCODE = DUMMY_REPORT_CODE
                 }
             });
         }
