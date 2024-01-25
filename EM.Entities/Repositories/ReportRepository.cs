@@ -4122,7 +4122,7 @@ namespace EM.Entities.Repositories
                     if ( !displayBrokerAccountNumber.Equals("Y"))
                     {
                         var col = "accountnumber";
-                        reportSql = Regex.Replace(reportSql, $", {col}", "", RegexOptions.IgnoreCase);
+                        reportSql = Regex.Replace(reportSql, $", {col},", ",", RegexOptions.IgnoreCase);
                         reportSql = Regex.Replace(reportSql, $", {col}", "", RegexOptions.IgnoreCase);
                     }
                 }
