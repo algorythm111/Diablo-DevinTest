@@ -75,6 +75,7 @@ interface UserProfileDTO {
     exerciseAgreementType: string;
     utxEnabled: boolean;
     onBoardingEnabled: boolean;
+    fasOrIrsfExpenseRewrite: boolean;
     enableDocumentManagement: boolean;
     setFMVWithDBJob: boolean;
     enabledFeatures: UserProfileFeatures[];
