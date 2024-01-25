@@ -131,7 +131,7 @@
                             <div ng-if="ctrl.grantService.useMulticurrencyLayout" class="form-group col-sm-4 col-md-4 col-lg-2 decreased-padding">
                                 <label class="form-label">CURRENCY EXCHANGE RATE</label>
                                 <div>
-                                    <input type="text" name="grantPrice-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.grantPriceInput.exchangeRate" required element-modifier="inputValModifier"
+                                    <input type="text" name="exchangeRate-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.grantPriceInput.exchangeRate" required element-modifier="inputValModifier"
                                            ng-change="ctrl.calculateGrantPrice(grant, $index)"
                                            format-numbers precision="15" valuetype="price" />
                                 </div>
