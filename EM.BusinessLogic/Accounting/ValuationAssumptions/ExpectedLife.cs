@@ -17,6 +17,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public DateTime AsOfDate { get; set; }
         public decimal? ExpectedLife { get; set; }
         public decimal? DaysAfterVest { get; set; }
+        public string AccountingStandard { get; set; }
 
         [Transaction]
         public ISaveResult Save(IAccountingRepository accountingRepository, int userID)

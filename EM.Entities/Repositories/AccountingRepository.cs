@@ -460,6 +460,7 @@ namespace EM.Entities.Repositories
                 entity.EXPERIENCEGROUPID = experienceGroupId;
             }
             entity.ASOFDATE = expectedLife.AsOfDate;
+            entity.ACCOUNTINGSTANDARD = expectedLife.AccountingStandard;
             entity.LASTMODDATETIME = DateTime.Now;
             entity.LASTMODUSERID = userId;
             if (expectedLife.VestingYears == null)  // we get null if user leaves the default all selected
@@ -583,7 +584,8 @@ namespace EM.Entities.Repositories
                         DaysAfterVestFlag = x.DAYSAFTERVESTFLAG == "Y",
                         DaysAfterVest = x.DAYSAFTERVEST,
                         ExpectedLife = x.EXPECTEDLIFE,
-                        StatisticalExpectedLife = x.STATISTICALEXPECTEDLIFEFACTOR
+                        StatisticalExpectedLife = x.STATISTICALEXPECTEDLIFEFACTOR,
+                        AccountingStandard = x.ACCOUNTINGSTANDARD
                     }
                 ).ToList();
 
@@ -596,6 +598,8 @@ namespace EM.Entities.Repositories
                 expectedLife.AsOfDate = entity.AsOfDate;
                 expectedLife.DaysAfterVest = entity.DaysAfterVest;
                 expectedLife.ExpectedLife = entity.ExpectedLife;
+                expectedLife.AccountingStandard = entity.AccountingStandard;
+
                 expectedLives.Add(expectedLife);
             }
             return expectedLives.ToList();

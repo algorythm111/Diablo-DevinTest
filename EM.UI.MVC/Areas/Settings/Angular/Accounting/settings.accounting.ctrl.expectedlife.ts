@@ -16,6 +16,7 @@
         vm.expectedTerm = {};
         vm.expectedTerm.experienceGroup = null;
         vm.expectedTerm.vestingYears = null;
+        vm.expectedTerm.accountingStandard = "";
         vm.addingNew = false;
         vm.selectedLives = [];
 
@@ -97,6 +98,13 @@
                     enableColumnMenu: false,
                     enableCellEdit: vm.safeForReadOnly,
                     type: 'number'
+                },
+                {
+                    field: 'accountingStandard',
+                    displayName: 'Accounting Standard',
+                    enableColumnMenu: false,
+                    enableCellEdit: vm.safeForReadOnly,
+                    type: 'text'
                 }
             ]
         };

@@ -11,6 +11,7 @@
 
         var vm = this;
         vm.volatilityRate = {};
+        vm.volatilityRate.accountingStandard = "";
         vm.volatilityRate.expectedTerm = null;
         vm.selectedVolatilities = [];
         vm.isInitialized = false;
@@ -114,6 +115,13 @@
                     cellClass: 'grid-align-number-right',
                     headerCellClass: 'grid-align-number-right-header',
                     type: "number"
+                },
+                {
+                    field: 'accountingStandard',
+                    displayName: 'Accounting Standard',
+                    enableColumnMenu: false,
+                    enableCellEdit: vm.safeForReadOnly,
+                    type: 'text'
                 }
             ]
         };

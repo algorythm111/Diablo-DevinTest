@@ -11,6 +11,7 @@
 
         var vm = this;
         vm.dividendRate = {};
+        vm.dividendRate.accountingStandard = "";
         vm.addingNew = false;
         vm.selectedDividends = [];
         var accountingOptionsPromise = accountingGatewaySvc.getAccountingOptions();
@@ -47,7 +48,14 @@
                     , filter: { type: 'select' }
                 },
                 { field: 'rate', displayName: 'Dividend Yield', enableColumnMenu: false, enableCellEdit: true },
-                { field: 'originalSecurityId', displayName: '', visible: false }
+                { field: 'originalSecurityId', displayName: '', visible: false },
+                {
+                    field: 'accountingStandard',
+                    displayName: 'Accounting Standard',
+                    enableColumnMenu: false,
+                    enableCellEdit: true,
+                    type: 'text'
+                }
             ]
         }
 
