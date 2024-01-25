@@ -669,6 +669,7 @@ namespace EM.Entities.Repositories
                 }
                 entity.DIVIDENDDATE = dividendRate.AsOfDate;
                 entity.DIVIDENDRATE = dividendRate.Rate;
+                entity.ACCOUNTINGSTANDARD = dividendRate.AccountingStandard;
                 result.RecordsChanged = context.SaveChanges();
             }
             catch (Exception ex)
@@ -714,7 +715,8 @@ namespace EM.Entities.Repositories
                         SecurityId = x.SECURITYID,
                         AsOfDate = x.DIVIDENDDATE,
                         Rate = x.DIVIDENDRATE,
-                        SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME
+                        SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
+                        AccountingStandard = x.ACCOUNTINGSTANDARD,
                     }
                 );
 
@@ -725,6 +727,7 @@ namespace EM.Entities.Repositories
                 dividendRate.SecurityName = entity.SecurityName;
                 dividendRate.AsOfDate = entity.AsOfDate;
                 dividendRate.Rate = entity.Rate.ToDecimal();
+                dividendRate.AccountingStandard = entity.AccountingStandard;
                 dividendRates.Add(dividendRate);
             }
             return dividendRates;
