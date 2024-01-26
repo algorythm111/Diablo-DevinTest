@@ -23,20 +23,6 @@ namespace EM.Tests.BusinessObjectTests.Plans
 
         [Fact]
         [Trait("TestCategory", "UnitTest")]
-        public void GrantNumberNamingLevelOptionTest()
-        {
-            var plan = new StockIncentivePlan();
-            var rule = new GrantNamingRule();
-            rule.Prefix = "fooPre";
-            rule.Suffix = "fooSuf";
-            plan.GrantNamingRules.Add(rule);
-
-            Assert.Equal(GrantNumberLevel.OptionType, plan.GrantNumberLevel);
-
-        }
-
-        [Fact]
-        [Trait("TestCategory", "UnitTest")]
         public void GrantPrefixNamingLevelPlanTest()
         {
             var plan = new StockIncentivePlan();

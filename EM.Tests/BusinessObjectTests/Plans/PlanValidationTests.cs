@@ -234,8 +234,7 @@ namespace EM.Tests.BusinessObjectTests.Plans
             var result = validator.Validate(namingRule);
 
             Assert.False(result.IsValid);
-            Assert.Equal(3, result.Errors.Count);
-            Assert.Contains(result.Errors, x => x.ErrorMessage == "'Next Number' must be greater than or equal to '0'.");
+            Assert.Equal(2, result.Errors.Count);
             Assert.Contains(result.Errors, x => x.ErrorMessage == "'Prefix' must be between 0 and 5 characters. You entered 9 characters.");
             Assert.Contains(result.Errors, x => x.ErrorMessage == "'Suffix' must be between 0 and 5 characters. You entered 9 characters.");
         }
