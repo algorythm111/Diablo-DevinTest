@@ -30,7 +30,8 @@ namespace EM.BusinessLogic.Plans.Validation
             RuleFor(x => x.GrantNumberSuffixLevel).NotNull();
             RuleFor(x => x.PlanlevelGrantSuffix.Length).LessThanOrEqualTo(5);
             RuleFor(x => x.PlanLevelGrantPrefix.Length).LessThanOrEqualTo(5);
-            RuleFor(x => x.PlanLevelNextGrantNumber).GreaterThanOrEqualTo(0).When(x => x.GrantNumberLevel == GrantNumberLevel.Plan);
+            RuleFor(x => x.PlanLevelNextGrantNumber).GreaterThanOrEqualTo(0);
+            RuleFor(x => x).Must(x => !repo.IsDuplicateGrantNumber(x.PlanLevelNextGrantNumber.ToString(), x.Id)).WithMessage(x => $"Grant number {x.PlanLevelNextGrantNumber} is in use. Please Enter a different number."); ;
             RuleFor(x => x.Security).NotNull();
             RuleFor(x => x.PlanExpirationYears).GreaterThan(0);
             RuleFor(x => x.SharePrecision).GreaterThanOrEqualTo(0).LessThanOrEqualTo(8);

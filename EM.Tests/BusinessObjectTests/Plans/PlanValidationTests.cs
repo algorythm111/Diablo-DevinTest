@@ -225,7 +225,6 @@ namespace EM.Tests.BusinessObjectTests.Plans
 
             var namingRule = new GrantNamingRule
             {
-                NextNumber = -2,
                 AwardType = AwardType.CPSUB,
                 Prefix = "123456789",
                 Suffix = "123456789"

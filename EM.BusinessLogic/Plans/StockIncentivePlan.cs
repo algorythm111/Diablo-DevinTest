@@ -40,7 +40,6 @@ namespace EM.BusinessLogic.Plans
             get
             {
                 if (_grantNumberLevel != null) return _grantNumberLevel.Value;
-                if (GrantNamingRules.Any(x => x.NextNumber > 0)) return GrantNumberLevel.OptionType;
                 return GrantNumberLevel.Plan;
             }
             set { _grantNumberLevel = value; }
@@ -159,7 +158,6 @@ namespace EM.BusinessLogic.Plans
         [Trace]
         private void CorrectNamingLevel()
         {
-            GrantNumberLevel = GrantNamingRules.Any(x => x.NextNumber > 0) ? GrantNumberLevel.OptionType : GrantNumberLevel.Plan;
             GrantNumberPrefixLevel = GrantNamingRules.Any(x => !string.IsNullOrEmpty(x.Prefix)) ? GrantNumberLevel.OptionType : GrantNumberLevel.Plan;
             GrantNumberSuffixLevel = GrantNamingRules.Any(x => !string.IsNullOrEmpty(x.Suffix)) ? GrantNumberLevel.OptionType : GrantNumberLevel.Plan;
         }

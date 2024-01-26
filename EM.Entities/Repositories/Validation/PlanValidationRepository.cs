@@ -31,5 +31,17 @@ namespace EM.Entities.Repositories.Validation
                 return !context.BS__EMS_STOCK_OPTION_PLANS.Join(context.EMS_RS_AWARDS, sop=>sop.STOCKOPTIONPLANID, rs=>rs.STOCKOPTIONPLANID, (sop, rs) => new { sop, rs }).Any(x => x.sop.STOCKOPTIONPLANID == planId && x.rs.RESTRICTEDSTOCKTYPECODE.Equals("PIU"));
             return true;
         }
+
+        [Transaction]
+        public bool IsDuplicateGrantNumber(string grantNumber, int planId)
+        {
+            if (string.IsNullOrEmpty(grantNumber) || planId == 0)
+            {
+                return false;
+            }
+            return context.EMS_RS_AWARDS.Where(x => x.STOCKOPTIONPLANID == planId).Select(x => x.AWARDNUMBER)
+                                        .Union(context.BS__EMS_OPTION_GRANTS.Where(x => x.STOCKOPTIONPLANID == planId).Select(x => x.GRANTNUMBER))
+                                        .Any(x => x == grantNumber);
+        }
     }
 }

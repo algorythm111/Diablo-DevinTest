@@ -271,35 +271,30 @@ namespace EM.Tests.Helpers
                     new EM.BusinessLogic.Plans.GrantNamingRule
                     {
                         AwardType = AwardType.CSAR,
-                        NextNumber = 0,
                         Prefix = "",
                         Suffix = ""
                     },
                     new EM.BusinessLogic.Plans.GrantNamingRule
                     {
                         AwardType = AwardType.ISO,
-                        NextNumber = 0,
                         Prefix = "",
                         Suffix = ""
                     },
                     new EM.BusinessLogic.Plans.GrantNamingRule
                     {
                         AwardType = AwardType.NQSO,
-                        NextNumber = 0,
                         Prefix = "",
                         Suffix = ""
                     },
                     new EM.BusinessLogic.Plans.GrantNamingRule
                     {
                         AwardType = AwardType.PNQ,
-                        NextNumber = 0,
                         Prefix = "",
                         Suffix = ""
                     },
                     new EM.BusinessLogic.Plans.GrantNamingRule
                     {
                         AwardType = AwardType.SSAR,
-                        NextNumber = 0,
                         Prefix = "",
                         Suffix = ""
                     }
