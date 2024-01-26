@@ -823,6 +823,7 @@ namespace EM.Entities.Repositories
             entity.VOLATILITYRATE = volatilityRate.Rate;
             entity.ALLEXPECTEDLIVES = volatilityRate.AllExpectedTerms ? "Y" : "N";
             entity.STATISTICALVOLATILITYRATE = volatilityRate.StatisticalVolatilityRate;
+            entity.ACCOUNTINGSTANDARD = volatilityRate.AccountingStandard;
             if (createNew)
             {
                 context.EMS_VOLATILITY_RATES.Add(entity);
@@ -939,7 +940,8 @@ namespace EM.Entities.Repositories
                         ExpectedLife = x.EXPECTEDLIFE,
                         VolatilityRate = x.VOLATILITYRATE,
                         StatisticalVolatilityRate = x.STATISTICALVOLATILITYRATE,
-                        SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME
+                        SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
+                        AccountingStandard = x.ACCOUNTINGSTANDARD
                     }
                 );
 
@@ -954,6 +956,7 @@ namespace EM.Entities.Repositories
                 volatilityRate.ExpectedTerm = entity.ExpectedLife;
                 volatilityRate.Rate = entity.VolatilityRate.ToDecimal();
                 volatilityRate.StatisticalVolatilityRate = entity.StatisticalVolatilityRate;
+                volatilityRate.AccountingStandard = entity.AccountingStandard;
                 volatilityRates.Add(volatilityRate);
             }
             return volatilityRates.ToList();

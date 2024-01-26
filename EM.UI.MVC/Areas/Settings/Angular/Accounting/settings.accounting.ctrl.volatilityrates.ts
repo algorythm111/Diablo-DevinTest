@@ -55,6 +55,23 @@
             return expectedTerms;
         };
 
+        vm.getAccountingStandardGroupOptions = function () {
+            return [
+                {
+                    id: "",
+                    value: ""
+                },
+                {
+                    id: "FAS",
+                    value: "FAS"
+                },
+                {
+                    id: "IFRS",
+                    value: "IFRS"
+                }
+            ];
+        };
+
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
         vm.isInitialized = false;
@@ -121,7 +138,16 @@
                     displayName: 'Accounting Standard',
                     enableColumnMenu: false,
                     enableCellEdit: vm.safeForReadOnly,
-                    type: 'text'
+                    editableCellTemplate: "<div>" +
+                        "<form name=\"inputForm\">" +
+                        "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"MODEL_COL_FIELD\" " +
+                        "ng-options=\"field.value as field.value CUSTOM_FILTERS " +
+                        "for field in editDropdownOptionsArray\">" +
+                        "</select>" +
+                        "</form>" +
+                        "</div>",
+                    editDropdownOptionsFunction: vm.getAccountingStandardGroupOptions,
+                    filter: { type: 'select' }
                 }
             ]
         };
@@ -275,7 +301,8 @@
                 securityId: rowEntity.securityId,
                 rate: rowEntity.rate,
                 statisticalVolatilityRate: rowEntity.statisticalVolatilityRate,
-                allExpectedTerms: rowEntity.expectedTerm === "--ALL--" ? true : false
+                allExpectedTerms: rowEntity.expectedTerm === "--ALL--" ? true : false,
+                accountingStandard: rowEntity.accountingStandard
             }
 
             var savePromise = accountingSvc.updateVolatilityRatesPromise(volatilityRate);
