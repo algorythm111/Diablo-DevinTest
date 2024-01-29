@@ -248,10 +248,12 @@
 
         public calculateGrantPrice() {
             this.grantService.calculateGrantPrice(this.grantService.grant);
+            this.setNoExchangeRateValidity(true);
         }
 
         public calculateExchangeRate() {
             this.grantService.calculateExchangeRate(this.grantService.grant);
+            this.setNoExchangeRateValidity(true);
         }
 
         /** On grant price change */
