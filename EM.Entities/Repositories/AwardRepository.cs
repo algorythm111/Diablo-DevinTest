@@ -4425,7 +4425,7 @@ namespace EM.Entities.Repositories
                 //Update next grant number 
                 decimal number = decimal.Parse(model.AwardNumber);
                 var gnnEntity = context.BS__EMS_OPTION_GRANT_NEXT_NUMS.First(x => x.STOCKOPTIONPLANID == model.PlanId && x.OPTIONTYPECODE == "Plan");
-                if (number > gnnEntity.NEXTNUMBER)
+                if (number >= gnnEntity.NEXTNUMBER)
                     gnnEntity.NEXTNUMBER = number + 1;
 
                 try
@@ -4932,7 +4932,7 @@ namespace EM.Entities.Repositories
                 //Update next grant number 
                 decimal number = decimal.Parse(model.AwardNumber);
                 var gnnEntity = context.BS__EMS_OPTION_GRANT_NEXT_NUMS.First(x => x.STOCKOPTIONPLANID == model.PlanId && x.OPTIONTYPECODE == "Plan");
-                if (number > gnnEntity.NEXTNUMBER)
+                if (number >= gnnEntity.NEXTNUMBER)
                     gnnEntity.NEXTNUMBER = number + 1;
 
                 try
