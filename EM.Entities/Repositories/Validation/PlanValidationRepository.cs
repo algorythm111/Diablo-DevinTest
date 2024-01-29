@@ -11,6 +11,7 @@ namespace EM.Entities.Repositories.Validation
     public class PlanValidationRepository : SessionInfoRepository, IPlanValidationRepository
     {
         private readonly IFeatureRepository _featureRepository;
+        private decimal _maxGrantNumber;
         public PlanValidationRepository(IOracleContext dbContext, IFeatureRepository featureRepository) : base(dbContext)
         {
             _featureRepository = featureRepository;
@@ -43,5 +44,21 @@ namespace EM.Entities.Repositories.Validation
                                         .Union(context.BS__EMS_OPTION_GRANTS.Where(x => x.STOCKOPTIONPLANID == planId).Select(x => x.GRANTNUMBER))
                                         .Any(x => x == grantNumber);
         }
+
+        [Transaction]
+        public decimal GetMaxGrantNumberForPlan(int planId)
+        {
+            if(_maxGrantNumber> 0) return _maxGrantNumber;
+            _maxGrantNumber = context.Database.SqlQuery<decimal>("select max(grantnumber) from ("+
+                                                                    "select nvl(max(F_EMS_TO_NUMBER(awardnumber)), 0) " +
+                                                                    "as grantnumber " +
+                                                                    "from EMS_RS_AWARD where STOCKOPTIONPLANID = :planId " +
+                                                                    "union " +
+                                                                    "select nvl(max(F_EMS_TO_NUMBER(GRANTNUMBER)), 0) as grantnumber " +
+                                                                    "from BS__EMS_OPTION_GRANT where STOCKOPTIONPLANID =  :planId)", planId).FirstOrDefault();
+
+            return _maxGrantNumber;
+        }
+
     }
 }
