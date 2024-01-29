@@ -3654,8 +3654,7 @@ namespace EM.Entities.Repositories
                 ESPPSaleRestrictionTerminationEnabled = x.ESPP_RESTRICTION_TERM_ENABLED,
                 ESPPSaleRestrictionDays = x.ESPP_SALE_RESTRICTION_DAYS,
                 ESPPSaleRestrictionMonths = x.ESPP_SALE_RESTRICTION_MONTHS,
-                ESPPSaleRestrictionYears = x.ESPP_SALE_RESTRICTION_YEARS,
-                PlanSecurityCurrency = x.ESPP_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
+                ESPPSaleRestrictionYears = x.ESPP_SALE_RESTRICTION_YEARS
 
             });
             var translator = new ESPPEnumTranslator();
