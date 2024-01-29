@@ -102,6 +102,19 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="row" ng-if="ctrl.isBamlEnv">
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <span title="Enable this in a plan with continuous open enrollment to record election changes on the ESPP Enrollments file" tooltip-bottom>
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="exportOpenEnrollmentElections" ng-model="ctrl.esppPlanService.esppPlanDetail.exportOpenEnrollmentElections">
+                                            <label class="control-label" for="exportOpenEnrollmentElections">Continuous enrollment plan</label>
+                                        </div>
+                                    </span>
+                                </div>
+                            </div>                            
+                        </div>
 
                     </div>
                 </uib-accordion-group>
