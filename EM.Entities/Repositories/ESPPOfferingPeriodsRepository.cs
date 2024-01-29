@@ -3594,7 +3594,6 @@ namespace EM.Entities.Repositories
             {
                 Id = x.OFFERINGPERIODID,
                 OfferingPeriodNumber = x.OFFERINGPERIODNUM,
-                OfferingPeriodCurrency = x.ESPP_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                 BeginDate = x.OFFERINGBEGINDATE,
                 EndDate = x.OFFERINGENDDATE,
                 Enrolled = x.ESPP_EMPLOYEE_ENROLLMENT.Count,
@@ -3666,7 +3665,6 @@ namespace EM.Entities.Repositories
                 offeringPeriod.Id = entity.Id.ToInt();
                 offeringPeriod.OfferingPeriodID = offeringPeriod.Id;
                 offeringPeriod.OfferingPeriodNumber = entity.OfferingPeriodNumber;
-                offeringPeriod.OfferingPeriodCurrency = entity.OfferingPeriodCurrency;
                 offeringPeriod.BeginDate = entity.BeginDate;
                 offeringPeriod.EndDate = entity.EndDate;
                 offeringPeriod.ResetDate = entity.ResetDate;

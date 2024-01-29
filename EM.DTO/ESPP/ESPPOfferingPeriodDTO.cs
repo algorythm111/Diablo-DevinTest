@@ -28,7 +28,6 @@ namespace EM.DTO.ESPP
         public string RollForwardEnrollments { get; set; }
         public int? GrantPackeCodeId { get; set; }
         public ESPPOfferingPeriodPurchaseContributionsDTO PurchasesAndContributions { get; set; }
-        public string OfferingPeriodCurrency { get; set; }
         public ElectionSettingsDTO ElectionSettings { get; set; }
         public string IsActivated { get; set; }
         public string CarryForwardFromOP { get; set; }

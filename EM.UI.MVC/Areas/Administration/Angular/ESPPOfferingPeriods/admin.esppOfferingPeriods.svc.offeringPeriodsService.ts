@@ -39,12 +39,6 @@
         me.previewPurchaseInterval = 0;
         me.previewPurchaseAPICompleted = false;
 
-        me.isMultiCurrencyEnabled = (): boolean => {
-            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
-                && $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
-                && $localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
-        };
-
         me.getOfferingPeriodDetail = function(id) {
             return me.gateway.getOfferingPeriodDetail(id);
         }
@@ -541,8 +535,7 @@
                    singleCashContributionLimit: null,
                     aggregateShareLimit: null,
                     annualCashContributionLimit: null,
-                    annualSharesLimit: null,
-                
+                    annualSharesLimit: null
                 }
             }
             return model;
