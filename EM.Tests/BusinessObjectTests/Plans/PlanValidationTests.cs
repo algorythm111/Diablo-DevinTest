@@ -53,11 +53,12 @@ namespace EM.Tests.BusinessObjectTests.Plans
 
             // assert
             Assert.False(validation.IsValid);
-            Assert.Equal(4, validation.Errors.Count);
+            Assert.Equal(5, validation.Errors.Count);
             Assert.Contains(validation.Errors, x => x.ErrorMessage == "'Plan Name' must not be empty.");
             Assert.Contains(validation.Errors, x => x.ErrorMessage == "'Security' must not be empty.");
             Assert.Contains(validation.Errors, x => x.ErrorMessage == "'Plan Expiration Years' must be greater than '0'.");
             Assert.Contains(validation.Errors, x => x.ErrorMessage == "'Plan Level Next Grant Number' must be greater than or equal to '0'.");
+            Assert.Contains(validation.Errors, x => x.ErrorMessage == "Grant number -5 is less than available. Please Enter a different number more than 0.");
         }
 
         [Fact]
