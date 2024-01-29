@@ -5183,7 +5183,7 @@ namespace EM.Entities.Repositories
                         {
                             Currency = entity.GrantPriceInputCurrency,
                             Value = entity.GrantPriceInput.Value,
-                            ExchangeRate = entity.ExchangeRate.Value,
+                            ExchangeRate = entity.ExchangeRate.ToDecimal()
                         };
                     }
                 }
