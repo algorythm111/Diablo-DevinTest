@@ -1694,6 +1694,9 @@ namespace EM.Entities.Repositories
                     predicate = predicate.And(x => OracleFunctions.F_WRAP_PAYROLL_SITE_ID(x.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYID, x.EMS_EQUITYHOLDER.EQUITYHOLDERID).Contains(searchItem));
                 }
             }
+
+            bool isMultiCurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
+
             var entities =
                 context.ESPP_EMPLOYEE_TRANSACTIONS.AsExpandable().Where(predicate).Select(x => new
                 {
@@ -1711,9 +1714,9 @@ namespace EM.Entities.Repositories
                     OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
                     LastModifiedDate = x.LASTMODDATETIME,
                     PayrollSiteId = OracleFunctions.F_WRAP_PAYROLL_SITE_ID(x.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYID, x.EMS_EQUITYHOLDER.EQUITYHOLDERID),
-                    ContributionAmountInput = x.CONTRIBUTIONAMOUNTINPUT,
-                    CurrencyExchangeRate = x.CURRENCYEXCHANGERATE,
-                    ContributionCurrency = x.CONTRIBUTIONCURRENCY
+                    ContributionAmountInput = isMultiCurrencyEnabled ? x.CONTRIBUTIONAMOUNTINPUT : null,
+                    CurrencyExchangeRate = isMultiCurrencyEnabled ? x.CURRENCYEXCHANGERATE : null,
+                    ContributionCurrency = isMultiCurrencyEnabled ? x.CONTRIBUTIONCURRENCY : null
                 }).Sort(GetSort(sortColumn), sortDescending);
             var materialized = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
             foreach (var entity in materialized)

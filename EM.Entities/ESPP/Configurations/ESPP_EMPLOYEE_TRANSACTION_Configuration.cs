@@ -82,6 +82,11 @@ namespace EM.Entities.ESPP.Configurations
 
                 Property(e => e.EXCHANGERATE)
                  .HasPrecision(38, 0);
+
+                Property(e => e.CONTRIBUTIONCURRENCY)
+                .HasMaxLength(3)
+                .IsFixedLength()
+                .IsUnicode(false);
         }
     }
 }
