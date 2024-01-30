@@ -418,7 +418,6 @@ namespace EM.Entities.Repositories
                 eqh.FirstName = entity.FIRSTNAME.ConvertNullOrEmptyTo("");
                 eqh.LastName = entity.LASTNAME.ConvertNullOrEmptyTo("");
                 eqh.OwnerName = entity.OWNERNAME.ConvertNullOrEmptyTo("");
-                eqh.Comments = entity.ISOCURRENCY;
                 eqh.CompensationSourceCurrency = !string.IsNullOrWhiteSpace(entity.ISOCURRENCY) ? entity.ISOCURRENCY.Split('|')[1] : string.Empty;
                 eqhlist.Add(eqh);
             }
