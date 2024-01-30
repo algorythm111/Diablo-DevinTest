@@ -4,12 +4,13 @@
 
     function ctrlFn(settingsEsppSalariesService, $scope, validationService,uiAlertsService, $state, $sessionStorage, $q, $timeout,$localStorage) {
         var me = this;
-        me.currencies = let companyCurrencySettings=$localStorage.userProfileLocal.companyCurrencySettings;
-if(companyCurrencySettings){
-   me.currencies = companyCurrencySettings.currencies;
-}?.currencies;
-        me.allowMulticurrency = $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency;
-        me.baselineCurrency = $localStorage.userProfileLocal.companyCurrencySettings?.companyCurrency;
+        let companyCurrencySettings=$localStorage.userProfileLocal.companyCurrencySettings;
+        if(companyCurrencySettings){
+            me.currencies = companyCurrencySettings.currencies;
+            me.allowMulticurrency = companyCurrencySettings.allowMultiCurrency;
+            me.baselineCurrency = companyCurrencySettings.companyCurrency;
+        }
+        
         me.finished = false;
         me.valSvc = validationService;
         me.settingsEsppSalariesService = settingsEsppSalariesService;
