@@ -42,7 +42,8 @@
                 vm.purchase.purchaseDate = new Date(vm.purchase.purchaseDate);
             }
         }
-
+        vm.purchase.planSecurityCurrency = vm.offeringPeriodsSvc.planSecurityCurrency;
+        vm.isMultiCurrencyEnabled = vm.offeringPeriodsSvc.getIsMulticurrencyEnabled();
 
         vm.validateSettlementDate = function () {
             vm.invalidFields = false;
