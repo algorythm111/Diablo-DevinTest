@@ -9,6 +9,7 @@
     function ctrlFn(adminEsppOfferingPeriodsService, $scope, validationService) {
         var vm = this;
         vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
+        vm.isMultipleCurrencyEnabled = vm.offeringPeriodsSvc.getIsMulticurrencyEnabled() && vm.offeringPeriodsSvc.planSecurityCurrency;
         vm.pdeSection = { open: true };
         vm.midCycleSection = { open: true };
         vm.pwcsoSection = { open: true };
