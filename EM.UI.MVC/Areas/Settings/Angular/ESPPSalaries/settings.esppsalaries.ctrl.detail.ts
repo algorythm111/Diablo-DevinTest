@@ -4,7 +4,9 @@
 
     function ctrlFn(settingsEsppSalariesService, $scope, validationService,uiAlertsService, $state, $sessionStorage, $q, $timeout,$localStorage) {
         var me = this;
-
+        me.currencies = $localStorage.userProfileLocal.companyCurrencySettings?.currencies;
+        me.allowMulticurrency = $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency;
+        me.baselineCurrency = $localStorage.userProfileLocal.companyCurrencySettings?.companyCurrency;
         me.finished = false;
         me.valSvc = validationService;
         me.settingsEsppSalariesService = settingsEsppSalariesService;
@@ -49,7 +51,7 @@
             return promise;
         }
 
-        me.salaryDetail = function(id) {
+        me.salaryDetail = function (id) {
             var promise = settingsEsppSalariesService.getEsppSalary(id);
             promise.then(function(result) {
                 me.salary.payrollDataId = result.data.payrollDataId;
@@ -61,6 +63,7 @@
                 me.salary.hdnEquityholderId = me.salary.equityholderId;
                 me.salary.hdnAsOfDate = me.salary.asOfDate;
                 me.ownerName = result.data.name; //$item.firstName + " " + $item.lastName + "(" + $item.equityHolderCode + ")";
+                me.salary.annualSalaryCurrency = result.data.annualSalaryCurrency;
 
             });
             return promise;
@@ -74,6 +77,7 @@
             });
 
         }
+
         function loadDefaults(){
             me.salary.payrollDataId = 0;
             me.loadequityholders(0);
@@ -94,7 +98,9 @@
         }
 
         
-
+         me.changeAnnualCurrency = function(isocode) {
+             me.salary.annualSalaryCurrency = isocode;
+        }
         function hasNoId() {
             var currentPathArray = window.location.pathname.split('/');
             var pathId = currentPathArray.pop();
@@ -214,7 +220,6 @@
 
 
         me.pickparticipant = function ($item) {
-
             me.participant = $item;
  
 			var firstName = $item.firstName ? $item.firstName : ""; // first, last and owner name could be undefined, so convert it to ""
@@ -235,6 +240,14 @@
            
             me.salary.equityholderId = $item.id;
             me.salary.hdnEquityholderId = me.salary.equityholderId;
+
+            if (me.allowMulticurrency) {
+                if ($item.compensationSourceCurrency != "" && me.currencies.map(function (item) { return item.isoSymbol }).indexOf($item.compensationSourceCurrency) != -1) {
+                    me.changeAnnualCurrency($item.compensationSourceCurrency);
+                } else {
+                    me.changeAnnualCurrency(me.baselineCurrency);
+                }
+            }
         };
 
 
