@@ -202,7 +202,6 @@ namespace EM.Entities.ESPP
         [StringLength(1)]
         public string EXPORTOPENENROLLMENTELECTIONS { get; set; }
 
-        [StringLength(3)]
         public string PLANCURRENCY { get; set; }
 
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
