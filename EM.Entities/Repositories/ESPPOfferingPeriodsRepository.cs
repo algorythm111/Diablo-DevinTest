@@ -37,14 +37,16 @@ namespace EM.Entities.Repositories
         private readonly IAwardRepository _awardRepository;
         private readonly IESPPPlansRepository _esppPlanRepository;
         private readonly ICompanyRepository _companyRepository;
+        private readonly IFeatureRepository _featureRepository;
 
         public ESPPOfferingPeriodsRepository(IOracleContext dbContext, IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, IESPPPlansRepository esppPlansRepository,
-            ICompanyRepository companyRepository) : base(dbContext)
+            ICompanyRepository companyRepository, IFeatureRepository featureRepository) : base(dbContext)
         {
-            _equityHolderRepository = equityHolderRepository;
-            _awardRepository = awardRepository;
-            _esppPlanRepository = esppPlansRepository;
-            _companyRepository = companyRepository;
+            _equityHolderRepository = equityHolderRepository ?? throw new ArgumentNullException(nameof(equityHolderRepository));
+            _awardRepository = awardRepository ?? throw new ArgumentNullException(nameof(awardRepository));
+            _esppPlanRepository = esppPlansRepository ?? throw new ArgumentNullException(nameof(esppPlansRepository));
+            _companyRepository = companyRepository ?? throw new ArgumentNullException(nameof(companyRepository));
+            _featureRepository = featureRepository ?? throw new ArgumentNullException(nameof(featureRepository));
         }
 
         [Transaction]
@@ -1692,6 +1694,9 @@ namespace EM.Entities.Repositories
                     predicate = predicate.And(x => OracleFunctions.F_WRAP_PAYROLL_SITE_ID(x.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYID, x.EMS_EQUITYHOLDER.EQUITYHOLDERID).Contains(searchItem));
                 }
             }
+
+            bool isMultiCurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
+
             var entities =
                 context.ESPP_EMPLOYEE_TRANSACTIONS.AsExpandable().Where(predicate).Select(x => new
                 {
@@ -1708,8 +1713,10 @@ namespace EM.Entities.Repositories
                     MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
                     OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
                     LastModifiedDate = x.LASTMODDATETIME,
-                    PayrollSiteId = OracleFunctions.F_WRAP_PAYROLL_SITE_ID(x.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYID, x.EMS_EQUITYHOLDER.EQUITYHOLDERID)
-
+                    PayrollSiteId = OracleFunctions.F_WRAP_PAYROLL_SITE_ID(x.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYID, x.EMS_EQUITYHOLDER.EQUITYHOLDERID),
+                    ContributionAmountInput = isMultiCurrencyEnabled ? x.CONTRIBUTIONAMOUNTINPUT : null,
+                    CurrencyExchangeRate = isMultiCurrencyEnabled ? x.CURRENCYEXCHANGERATE : null,
+                    ContributionCurrency = isMultiCurrencyEnabled ? x.CONTRIBUTIONCURRENCY : null
                 }).Sort(GetSort(sortColumn), sortDescending);
             var materialized = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
             foreach (var entity in materialized)
@@ -1728,6 +1735,9 @@ namespace EM.Entities.Repositories
                 contribution.EquityHolderCode = entity.EquityHolderCode;
                 contribution.PayrollSiteId = entity.PayrollSiteId;
                 contribution.LastModifiedDate = entity.LastModifiedDate;
+                contribution.ContributionAmountInput = entity.ContributionAmountInput ?? 0;
+                contribution.CurrencyExchangeRate = entity.CurrencyExchangeRate ?? 0;
+                contribution.ContributionCurrency = entity.ContributionCurrency;
 
                 contributions.Add(contribution);
             }
@@ -5624,6 +5634,14 @@ namespace EM.Entities.Repositories
                 entity.CONTRIBUTIONTYPE = translator.TranslateESPPContributionType(contribution.EsppContributionType);
                 entity.PURCHASEPERIODID = contribution.PurchasePeriodId;
                 entity.TRANSACTIONSHARES = 0;
+
+                if (_featureRepository.IsMulticurrencyEnabled(companyId))
+                {
+                    entity.CONTRIBUTIONAMOUNTINPUT = contribution.ContributionAmountInput;
+                    entity.CONTRIBUTIONCURRENCY = contribution.ContributionCurrency;
+                    entity.CURRENCYEXCHANGERATE = contribution.CurrencyExchangeRate;
+                }
+
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
                 try

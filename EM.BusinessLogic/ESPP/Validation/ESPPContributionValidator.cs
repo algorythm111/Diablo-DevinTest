@@ -7,7 +7,7 @@ namespace EM.BusinessLogic.ESPP.Validation
 {
     public class ESPPContributionValidator : AbstractValidator<ESPPContribution>
     {
-        public ESPPContributionValidator(IESPPValidationRepository validationRepository)
+        public ESPPContributionValidator(IESPPValidationRepository validationRepository, int companyId)
         {
             RuleFor(x => x.Amount).NotEmpty();
             RuleFor(x => x.EquityHolder.Id).NotEmpty();
@@ -27,6 +27,10 @@ namespace EM.BusinessLogic.ESPP.Validation
                 .Must(x => !IsContributiongreaterthanSingleContributionLimit(x.Amount, x.PurchasePeriodId, validationRepository))
                 .When(x => x.PurchasePeriodId != 0 && x.Amount > 0)
                 .WithMessage("Amount Cannot be greater than Single Cash Contribution Limit set in OP/Plan");
+            RuleFor(x => x)
+                .Must((x) => Math.Abs(x.Amount - (x.ContributionAmountInput * x.CurrencyExchangeRate)) < 0.001M)
+                .When((x) => validationRepository.IsMultiCurrencyEnabled(companyId))
+                .WithMessage("Contribution Amount must be the multiple of Contribution Amount Input and Currency Exchange Rate");
         }
 
         [Trace]

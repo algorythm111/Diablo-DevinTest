@@ -76,6 +76,17 @@ namespace EM.Entities.ESPP.Configurations
                 .WithOptional(e => e.ESPP_EMPLOYEE_TRANSACTION)
                 .HasForeignKey(e => e.REFUNDTXNID)
                 .WillCascadeOnDelete();
+
+                Property(e => e.CONTRIBUTIONAMOUNTINPUT)
+                 .HasPrecision(38, 0);
+
+                Property(e => e.EXCHANGERATE)
+                 .HasPrecision(38, 0);
+
+                Property(e => e.CONTRIBUTIONCURRENCY)
+                .HasMaxLength(3)
+                .IsFixedLength()
+                .IsUnicode(false);
         }
     }
 }
