@@ -270,15 +270,20 @@
         private setNoExchangeRateValidity(isValid: boolean, index: number) {
             const validationErrorKey = "noExchangeRate";
             var grantDateControl = this.$scope.confirmBodyForm.grantConfirmDetailForm['grantDate-' + index] as ng.INgModelController;
+            var exchangeRate = this.$scope.confirmBodyForm.grantConfirmDetailForm['exchangeRate-' + index] as ng.INgModelController;
             grantDateControl.$setDirty();
+            exchangeRate.$setDirty();
             grantDateControl.$setValidity(validationErrorKey, isValid);
+            exchangeRate.$setValidity(validationErrorKey, isValid);
         }
 
-        public calculateGrantPrice(grant: any) {
+        public calculateGrantPrice(grant: any, index: any) {
+            this.setNoExchangeRateValidity(true, index);
             this.grantService.calculateGrantPrice(grant);
         }
 
-        public calculateExchangeRate(grant: any) {
+        public calculateExchangeRate(grant: any, index: any) {
+            this.setNoExchangeRateValidity(true, index);
             this.grantService.calculateExchangeRate(grant);
         }
     }
