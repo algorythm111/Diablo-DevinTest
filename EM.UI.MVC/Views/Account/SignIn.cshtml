@@ -65,7 +65,7 @@
                             <form action="" method="POST">
                                 @Html.AntiForgeryToken()
                                 <div class="form-group">
-                                    @Html.TextBoxFor(m => m.UserName, new { @class = "form-control", @placeholder = "user name", @id = "loginUserName" })
+                                    @Html.TextBoxFor(m => m.UserName, new { @class = "form-control", @placeholder = "user name", @id = "loginUserName", @autocomplete = "off" })
                                 </div>
                                 <div class="form-group">
                                     @Html.PasswordFor(m => m.Password, new { @class = "form-control", @placeholder = "password", @id = "loginPassword", @autocomplete = "off" })
