@@ -32,6 +32,7 @@ namespace EM.BusinessLogic.ESPP
         public DateTime? WithdrawDate { get; set; }
         public List<ESPPElection> PayrollElections { get; set; }
         public int? EligibilityId { get; set; }
+
         public string EsppPlanName { get; set; }
         public string EnrollmentPeriodRange { get; set; }
         public string OfferingPeriodRange { get; set; }
@@ -43,7 +44,8 @@ namespace EM.BusinessLogic.ESPP
         public TerminationContributionTreatment? TerminationContributionTreatment { get; set; }
         public int OfferingPeriodWithdrawSuspendOption { get; set; }
         public int? withdrawdays { get; set; }
-        public string InitialElection { get; set; }
+        public decimal? InitialElection { get; set; }
+        public string CurrencyCode { get; set; }
         public ESPPEnrollment()
         {
             PayrollElections = new List<ESPPElection>();

@@ -4203,7 +4203,8 @@ namespace EM.Entities.Repositories
                                  {
                                      electionamt = x.ELECTIONAMT,
                                      percentordollar = x.PERCENTORDOLLAR,
-                                     asofdate = x.ASOFDATE
+                                     asofdate = x.ASOFDATE,
+                                     currencyCode = "USD" // TODO: Pancha: Dependency on story #CEM-28103. Will override this constant once story will be completed.
                                  })
                .OrderBy(z => z.asofdate).ToList();
             var entities =
@@ -4453,18 +4454,17 @@ namespace EM.Entities.Repositories
                 }
                 enrollment.PayrollElections = payrollElections;
 
-                enrollment.InitialElection = "";
-
                 if (initialElection != null && initialElection.Any())
                 {
                     var InitElec = initialElection[0];
+                    enrollment.InitialElection = InitElec.electionamt;
                     if (InitElec.percentordollar == "%")
                     {
-                        enrollment.InitialElection = InitElec.electionamt + InitElec.percentordollar;
+                        enrollment.CurrencyCode = InitElec.percentordollar;
                     }
                     else if (InitElec.percentordollar == "$")
                     {
-                        enrollment.InitialElection = InitElec.percentordollar + InitElec.electionamt;
+                        enrollment.CurrencyCode = InitElec.currencyCode;
                     }
 
                 }
