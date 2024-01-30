@@ -22,7 +22,6 @@ namespace EM.DTO.ESPP
         public decimal ElectionAmount { get; set; }
         public DateTime WithdrawDate { get; set; }
         public List<ESPPElectionDTO> PayrollElections { get; set; }
-        public string Currency { get; set; }
         public string EsppPlanName { get; set; }
         public string EnrollmentPeriodRange { get; set; }
         public string OfferingPeriodRange { get; set; }

@@ -1,6 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using EM.BusinessLogic.DomainServices;
+﻿using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.ESPP.Validation;
@@ -10,6 +8,8 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation.Results;
 using NewRelic.Api.Agent;
+using System;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.ESPP
 {
@@ -32,7 +32,6 @@ namespace EM.BusinessLogic.ESPP
         public DateTime? WithdrawDate { get; set; }
         public List<ESPPElection> PayrollElections { get; set; }
         public int? EligibilityId { get; set; }
-        public string Currency { get; set; }
         public string EsppPlanName { get; set; }
         public string EnrollmentPeriodRange { get; set; }
         public string OfferingPeriodRange { get; set; }

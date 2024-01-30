@@ -3654,7 +3654,8 @@ namespace EM.Entities.Repositories
                 ESPPSaleRestrictionTerminationEnabled = x.ESPP_RESTRICTION_TERM_ENABLED,
                 ESPPSaleRestrictionDays = x.ESPP_SALE_RESTRICTION_DAYS,
                 ESPPSaleRestrictionMonths = x.ESPP_SALE_RESTRICTION_MONTHS,
-                ESPPSaleRestrictionYears = x.ESPP_SALE_RESTRICTION_YEARS
+                ESPPSaleRestrictionYears = x.ESPP_SALE_RESTRICTION_YEARS,
+                PlanSecurityCurrency = x.ESPP_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
 
             });
             var translator = new ESPPEnumTranslator();
@@ -3881,7 +3882,7 @@ namespace EM.Entities.Repositories
                     SharesPurchased = x.ESPP_EMPLOYEE_TRANSACTION.Where(y => y.TRANSACTIONSHARES != null).Sum(y => y.TRANSACTIONSHARES),
                     PurchasePrice = x.ESPP_EMPLOYEE_TRANSACTION.Max(y => y.PURCHASEPRICE),
                     ResetDate = x.RESETDATE,
-                }); 
+                });
             foreach (var entity in entities)
             {
                 var purchasePeriod = new ESPPPurchasePeriod();
@@ -4237,8 +4238,7 @@ namespace EM.Entities.Repositories
                         TermContribTreatment = x.TERMCONTRIBTREATMENT == null ? x.ESPP_OFFERING_PERIOD.TERM_CONTRIB_TREATMENT : x.TERMCONTRIBTREATMENT,
                         withdrawsuspendoption = x.ESPP_OFFERING_PERIOD.CEASE_PARTICIPATE_SEL_GROUP,
                         withdrawdays = x.ESPP_OFFERING_PERIOD.SEL_GROUP4_WITHDRAW_DAYS,
-                        DateFormat = context.BS__LOOKUP_VALUES.Where(lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == 25 && lv.VALUE == "DATE").Max(lv => lv.DESCRIPTION),
-                        Currency = "USD" // TODO: Dependency on story #CEM-28103. Will override this constant once story will be completed.
+                        DateFormat = context.BS__LOOKUP_VALUES.Where(lv => lv.COMPANYID == companyId && lv.LOOKUPCATEGORYID == 25 && lv.VALUE == "DATE").Max(lv => lv.DESCRIPTION)
                     }).ToList();
 
             var translator = new ESPPEnumTranslator();
@@ -4252,7 +4252,6 @@ namespace EM.Entities.Repositories
 
                 enrollment.EnrollmentPeriodId = entity.EnrollmentPeriodId.ToInt();
 
-                enrollment.Currency = entity.Currency;
                 enrollment.AsOfDate = entity.AsOfDate;
                 enrollment.WithdrawDate = entity.WithdrawDate;
                 enrollment.FairMarketValueAtGrant = entity.FairMarketValueAtGrant;
