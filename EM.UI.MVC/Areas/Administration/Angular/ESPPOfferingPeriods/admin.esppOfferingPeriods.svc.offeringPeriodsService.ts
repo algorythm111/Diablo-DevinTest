@@ -268,7 +268,9 @@
         me.getCanProceedWithPurchase = function (offeringPeriodId, purchasePeriodId) {
             return me.gateway.getCanProceedWithPurchase(offeringPeriodId, purchasePeriodId);
         }
-
+        me.getCompensationCurrency = function (equityHolderId) {
+            return me.gateway.getCompensationCurrency(equityHolderId);
+        }
         me.initEsppOptions = function() {
             var dataPromises = {
                 planOptions: me.getEsppPlans()

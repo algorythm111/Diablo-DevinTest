@@ -28,6 +28,7 @@ using System.Web.Http;
 using System.Web.Http.Description;
 using NewRelic.Api.Agent;
 
+
 namespace EM.Services.Controllers
 {
     /// <summary>
@@ -1753,7 +1754,7 @@ namespace EM.Services.Controllers
             var enrollments = tuple.Item2;
             var dtos = Mapper.Map<List<TempEnrollmentsDTO>>(enrollments);
             return Request.CreateResponseMessage(dtos, count);
-        }   
+        }
 
         /// <summary>
         /// Create a new Enrollment
@@ -2815,9 +2816,23 @@ namespace EM.Services.Controllers
             return response;
         }
 
-
-
-
+        /// <summary>
+        /// Get participant compensationcurrencycode
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("offeringperiods/{equityHolderId:int}/getcompensationcurrency")]
+        [ResponseType(typeof(PrimitiveDTO))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetCompensationCurrency(int equityHolderId)
+        {
+            var currencyCode = _esppOfferingPeriodsRepository.GetCompensationCountryCurrency(equityHolderId, SessionVars.CompanyID);
+            var dto = new PrimitiveDTO() { Value = currencyCode };
+            var response = Request.CreateResponse(HttpStatusCode.OK, dto);
+            return response;
+        }
         #region ESPP Notifications
 
         /// <summary>
@@ -3008,6 +3023,7 @@ namespace EM.Services.Controllers
             HttpResponseMessage response = Request.CreateResponse(dtos);
             return response;
         }
+
     }
 }
 

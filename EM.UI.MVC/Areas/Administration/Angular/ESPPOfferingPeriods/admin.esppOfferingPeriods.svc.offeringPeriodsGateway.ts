@@ -72,7 +72,6 @@
             return resource.query().$promise;
         }
 
-
         me.createAnOfferingPeriod = function (model) {
             var resource = gatewaySvc.createResourceWithParams("/em/api/espp/offeringperiods");
             return resource.set(model).$promise;
@@ -449,6 +448,11 @@
         me.getCanProceedWithPurchase = function (offeringPeriodId, purchasePeriodId) {
             var resource = gatewaySvc.createResourceWithParams('/em/api/espp/offeringperiods/:offeringPeriodId/purchaseperiods/:purchasePeriodId/purchases/canproceedwithpurchase',
                 { offeringPeriodId: offeringPeriodId, purchasePeriodId: purchasePeriodId }, false);
+            return resource.query().$promise;
+        };
+        me.getCompensationCurrency = function (equityHolderId) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/espp/offeringperiods/:equityHolderId/getcompensationcurrency',
+                { equityHolderId: equityHolderId}, false);
             return resource.query().$promise;
         };
 
