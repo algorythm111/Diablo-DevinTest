@@ -21,15 +21,14 @@ namespace EM.Entities.Repositories
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<LookupRepository>();
 
         private readonly IDocumentManagementRepository documentManagementRepository;
-        private readonly IFeatureRepository _featureRepository;
+
         /// <summary>
         /// constructor
         /// </summary>
         /// <param name="dbContext"></param>
-        public LookupRepository(IOracleContext dbContext, IDocumentManagementRepository documentManagementRepository, IFeatureRepository featureRepository) : base(dbContext)
+        public LookupRepository(IOracleContext dbContext, IDocumentManagementRepository documentManagementRepository) : base(dbContext)
         {
             this.documentManagementRepository = documentManagementRepository;
-            _featureRepository = featureRepository;
         }
 
         /// <summary>
@@ -1606,17 +1605,13 @@ namespace EM.Entities.Repositories
             }
 
             // Check Currency of the country is already in use or not
-            if (_featureRepository.IsMulticurrencyEnabled(companyId))
+            var currencyCode = description?.Split('|')[1];
+            var currencyInUse = context.EMS_COMPANY_CURRENCIES.Where(x => x.COMPANYID == companyId && x.ISOCURRENCYSYMBOL == currencyCode);
+            if (currencyInUse.Any())
             {
-                var currencyCode = description?.Split('|')[1];
-                var currencyInUse = context.EMS_COMPANY_CURRENCIES.Where(x => x.COMPANYID == companyId && x.ISOCURRENCYSYMBOL == currencyCode);
-                if (currencyInUse.Any())
-                {
-                    Log.Information("Country Currency {value} is in Multicurrency list [Setting>Company>General Settings>Multicurrency]", value);
-                    return $"Country Currency {value} is in Multicurrency list [Setting>Company>General Settings>Multicurrency]";
-                }
+                Log.Information("Country Currency {value} is in Multicurrency list [Setting>Company>General Settings>Multicurrency]", value);
+                return $"Country Currency {value} is in Multicurrency list [Setting>Company>General Settings>Multicurrency]";
             }
-            
             return string.Empty;
         }
 

@@ -115,17 +115,6 @@
                                 </div>
                             </div>                            
                         </div>
-                        <div class="row" ng-if="ctrl.esppPlanService.isMultiCurrencyEnabled()">
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="planCurrency">PLAN CURRENCY</label>
-                                    <select class="form-control input-sm" id="planCurrency" element-modifier="inputValModifier" required
-                                            ng-model="ctrl.esppPlanService.esppPlanDetail.planCurrency"
-                                            ng-options="c.isoSymbol as c.isoSymbol + '(' + c.symbol + ') - ' + c.englishName for c in ctrl.planCurrencies">
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
 
                     </div>
                 </uib-accordion-group>
@@ -318,30 +307,27 @@
                             <div class="form form-group">
                                 <label class="control-label" for="totalCashContribLimit">PURCHASE CONTRIBUTION LIMIT
                                 </label>
-                                <span id="totalCashContribLimit" title="Limits the total amount of contributions an employee may apply to any Single Purchase." tooltip-bottom ng-class="{'input-group': ctrl.esppPlanService.isMultiCurrencyEnabled()}">
+                                <span id="totalCashContribLimit" title="Limits the total amount of contributions an employee may apply to any Single Purchase." tooltip-bottom>
                                     <input type="number" class="form-control input-sm text-right" name="totalCashContribLimit" id="totalCashContribLimit" element-modifier="inputValModifier"
                                            ng-model="ctrl.esppPlanService.esppPlanDetail.totalCashContributionLimit" ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
-                                    <span ng-if="ctrl.esppPlanService.isMultiCurrencyEnabled()" class="input-group-addon" style="border-left: none">{{ctrl.esppPlanService.esppPlanDetail.planCurrency}}</span>
                                 </span>
                              </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="control-label" for="singleCashContribLimit">SINGLE CASH CONTRIBUTION LIMIT</label>
-                                <span id="singleCashContribLimit" title="Limits the single cash contribution amount, either from Payroll or Lumpsum." tooltip-bottom ng-class="{'input-group': ctrl.esppPlanService.isMultiCurrencyEnabled()}">
+                                <span id="singleCashContribLimit" title="Limits the single cash contribution amount, either from Payroll or Lumpsum." tooltip-bottom>
                                     <input type="number" class="form-control input-sm text-right" id="singleCashContribLimit" ng-model="ctrl.esppPlanService.esppPlanDetail.singleContributionLimit"
                                            ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
-                                    <span ng-if="ctrl.esppPlanService.isMultiCurrencyEnabled()" class="input-group-addon" style="border-left: none">{{ctrl.esppPlanService.esppPlanDetail.planCurrency}}</span>
                                 </span>
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="control-label" for="annualContribLimit">ANNUAL CONTRIBUTION LIMIT <span ng-if="ctrl.esppPlanService.esppPlanDetail.calendarFiscalYear==='C'">(per calendar year)</span><span ng-if="ctrl.esppPlanService.esppPlanDetail.calendarFiscalYear==='F'">(per fiscal year)</span></label>
-                                <span id="annualContribLimit" title="Limits the contribution amount used for purchase during a fiscal year as specified by the annual limit start date" tooltip-bottom ng-class="{'input-group': ctrl.esppPlanService.isMultiCurrencyEnabled()}">
+                                <span id="annualContribLimit" title="Limits the contribution amount used for purchase during a fiscal year as specified by the annual limit start date" tooltip-bottom>
                                     <input type="number" class="form-control input-sm text-right" id="annualContribLimit" ng-model="ctrl.esppPlanService.esppPlanDetail.annualCashContributionLimit"
                                            ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
-                                    <span ng-if="ctrl.esppPlanService.isMultiCurrencyEnabled()" class="input-group-addon" style="border-left: none">{{ctrl.esppPlanService.esppPlanDetail.planCurrency}}</span>
                                 </span>
                             </div>
                         </div>

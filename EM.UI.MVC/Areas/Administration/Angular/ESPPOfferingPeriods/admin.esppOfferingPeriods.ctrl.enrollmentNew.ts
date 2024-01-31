@@ -4,7 +4,7 @@
 
     angular.module("admin.esppOfferingPeriods").controller("adminEOPEnrollmentNewController", ctrlFn);
 
-    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "modalAlertService", "$timeout", "$uibModalInstance", "enrollment", "isCreatingNew", "$q", "$scope", "validationService", "$localStorage", "roleEnum"];
+    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "modalAlertService", "$timeout", "$uibModalInstance", "enrollment", "isCreatingNew", "$q", "$scope", "validationService","$localStorage", "roleEnum"];
 
     function ctrlFn(adminEsppOfferingPeriodsService, modalAlertService, $timeout, $uibModalInstance, enrollment, isCreatingNew, $q, $scope, validationService, $localStorage, roleEnum) {
 
@@ -12,12 +12,9 @@
         $scope.enrollmentForm = {};
         var vm = this;
         vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
-        vm.enrollmentCurrencies = $localStorage.userProfileLocal.companyCurrencySettings.currencies;
-    
+
         vm.isLoadingModal = false;
         vm.isCreatingNew = isCreatingNew;
-        vm.options = [
-            { text: 'Percentage', value: 'Percentage' }, { text: 'Dollar(Currency)', value: 'Dollar' }]
 
         if (isCreatingNew) {
             vm.enrollment = initEnrollment();
@@ -49,19 +46,7 @@
 
         // init enrollment period options
         initEnrollmentOptions();
-        vm.enrollmentTypeChanged = function () {
-            if (vm.enrollment.payrollElections[0].electionContributionMethod === 'Dollar') {
-                var compCurrency = vm.offeringPeriodsSvc.getCompensationCurrency(vm.participant.id);
-                compCurrency.then(function (result) {
-                    if (result.value!=='') {
-                        vm.enrollment.payrollElections[0].enrollmentCurrency = result.value
-                    }
-                    else {
-                        vm.enrollment.payrollElections[0].enrollmentCurrency = vm.offeringPeriodsSvc.planSecurityCurrency;
-                    }
-                });
-            }
-        }
+
         vm.startEditingParticipant = function () {
             vm.isParticipantEditable = true;
         }
@@ -75,8 +60,7 @@
             }
             return label;
         }
-        vm.isMulticurrencyEnabled = vm.offeringPeriodsSvc.getIsMulticurrencyEnabled();
-       
+
         vm.participantTypeAheadFormat = function (model) {
             if (vm.participant && vm.participant.constructor === Array) {
                 for (var i = 0; i < vm.proxyparticipant.length; i++) {
@@ -88,9 +72,7 @@
             }
             return model;
         };
-        vm.changeEnrollmentCurrency = function (isoSymbol: string) {
-            vm.enrollment.payrollElections[0].enrollmentCurrency = isoSymbol;
-        }
+        
         vm.pickparticipant = function ($item) {
             vm.isParticipantEditable = false;
             vm.participant = $item;
@@ -120,7 +102,7 @@
 
                 vm.lastSearchedName = vm.participantSearchName;
             }
-
+            
             var overlappingOPsPromise = vm.offeringPeriodsSvc.checkForOverlappingOPs(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.enrollment.enrollmentPeriodId, vm.participant.id);
             overlappingOPsPromise.then(function (result) {
 
@@ -167,7 +149,7 @@
             vm.isParticipantEditable = true;
         }
 
-
+      
         vm.resetToSuccessfulSearch = function () {
             vm.participantSearchName = vm.lastSearchedName;
             vm.isOnFocus = false;
@@ -180,7 +162,7 @@
         vm.enrollmentPeriodChanged = function () {
             vm.isParticipantEditable = true;
             var selectedEnrollmentPeriodId = vm.enrollment.enrollmentPeriodId;
-            if ((vm.participant) && (vm.participant.id)) {
+            if ((vm.participant) && (vm.participant.id)) { 
 
                 var overlappingOPsPromise = vm.offeringPeriodsSvc.checkForOverlappingOPs(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.enrollment.enrollmentPeriodId, vm.participant.id);
                 overlappingOPsPromise.then(function (result) {
@@ -233,7 +215,7 @@
                     if (cur.purchasePeriodId != undefined) {
                         var promise = vm.offeringPeriodsSvc.getPurchasePeriod(vm.offeringPeriodsSvc.selectedOfferingPeriodId, cur.purchasePeriodId);
                         promise.then(function (result) {
-                            vm.enrollment.asOfDate = new Date(result.data.beginDate);
+                            vm.enrollment.asOfDate = new Date( result.data.beginDate);
                             vm.enrollmentPeriodMinDate = new Date(result.data.beginDate);
                             vm.enrollmentPeriodMaxDate = new Date(result.data.endDate);
                         });
@@ -259,14 +241,13 @@
             var year = date.getFullYear();
 
             var month = (1 + date.getMonth()).toString();
-            month = month.length > 1 ? month : '0' + month;
+            month = month.length > 1 ? month: '0' +month;
 
             var day = date.getDate().toString();
-            day = day.length > 1 ? day : '0' + day;
+            day = day.length > 1 ? day: '0' +day;
 
-            return month + '/' + day + '/' + year;
+            return month + '/' +day + '/' +year;
         }
-
 
         vm.formValidation = function () {
             var valid = true;
@@ -279,7 +260,7 @@
                     vm.enrollment.payrollElections[0].electionAmount < vm.op.electionSettings.minimumPercentBasedContribution) {
                     var alert1 = {} as IAlert;
                     alert1.type = "danger";
-                    alert1.message = "The election amount should be between " + vm.op.electionSettings.minimumPercentBasedContribution + "% and " + vm.op.electionSettings.maximumPercentBasedContribution + "%";
+                    alert1.message = "The election amount should be between " +vm.op.electionSettings.minimumPercentBasedContribution + "% and " +vm.op.electionSettings.maximumPercentBasedContribution +"%";
                     modalAlertService.addNewAlert(alert1);
                     validationService.setFieldDirty(electionAmount);
                     vm.enrollment.payrollElections[0].electionAmount = null;
@@ -291,29 +272,31 @@
                     vm.enrollment.payrollElections[0].electionAmount < vm.op.electionSettings.minimumAmountBasedContribution) {
                     var alert2 = {} as IAlert;
                     alert2.type = "danger";
-                    alert2.message = "The election amount should be between $" + vm.op.electionSettings.minimumAmountBasedContribution + " and $" + vm.op.electionSettings.maximumAmountBasedContribution;
+                    alert2.message = "The election amount should be between $" +vm.op.electionSettings.minimumAmountBasedContribution + " and $" + vm.op.electionSettings.maximumAmountBasedContribution;
                     modalAlertService.addNewAlert(alert2);
                     validationService.setFieldDirty(electionAmount);
                     vm.enrollment.payrollElections[0].electionAmount = null;
                     valid = false;
-                }
+                   }
             }
-            if (vm.enrollment.asOfDate > vm.op.endDate || vm.enrollment.asOfDate < vm.op.beginDate) {
+            if (vm.enrollment.asOfDate > vm.op.endDate || vm.enrollment.asOfDate < vm.op.beginDate) 
+            {
                 var alert3 = {} as IAlert;
                 alert3.type = "danger";
                 alert3.message = "The Enrollment Date should be between " + vm.formatdatetime(vm.op.beginDate) + " and " + vm.formatdatetime(vm.op.endDate);
                 modalAlertService.addNewAlert(alert3);
                 validationService.setFieldDirty(enrollmentDate);
-                vm.enrollment.asOfDate = null;
+                vm.enrollment.asOfDate= null;
                 valid = false;
             }
-            if ((vm.enrollment.payrollElections[0].electionDate > vm.enrollmentEnddate) || (vm.enrollment.payrollElections[0].electionDate < vm.enrollmentBegindate)) {
+            if ((vm.enrollment.payrollElections[0].electionDate > vm.enrollmentEnddate) ||(vm.enrollment.payrollElections[0].electionDate < vm.enrollmentBegindate)) 
+            {
                 var alert4 = {} as IAlert;
                 alert4.type = "danger";
                 alert4.message = "The election date should be between " + vm.formatdatetime(vm.enrollmentBegindate) + " and " + vm.formatdatetime(vm.enrollmentEnddate);
                 modalAlertService.addNewAlert(alert4);
                 validationService.setFieldDirty(electionDate);
-                vm.enrollment.payrollElections[0].electionDate = null;
+                vm.enrollment.payrollElections[0].electionDate= null;
                 valid = false;
             }
             return valid;
@@ -333,7 +316,7 @@
             // validation
             var activeForm = $scope.enrollmentForm;
             if (activeForm.$valid) {
-                if (vm.formValidation()) {
+                if(vm.formValidation()){
                     vm.isLoadingModal = true;
 
                     // set values
@@ -389,7 +372,7 @@
             };
 
             $q.all(promises)
-                .then(function (results) {
+                .then(function(results) {
                     var enrollmentPeriods = results.enrollmentPeriodPromise.data;
                     var purchasePeriods = results.purchasePeriodPromise.data;
 
@@ -397,7 +380,7 @@
                     vm.enrollmentOptions.purchasePeriodOptions = adminEsppOfferingPeriodsService.constructPurchasePeriods(purchasePeriods);
 
                     vm.isLoadingModal = false;
-                }, function (err) {
+                }, function(err) {
                     modalAlertService.clearAlerts(alert);
                     modalAlertService.createErrorAlert(err);
                     vm.isLoadingModal = false;
@@ -450,7 +433,6 @@
                 electionDate: null,
                 esppPlanId: 0,
                 electionAmount: 0,
-                enrollmentCurrency: $localStorage.userProfileLocal.companyCurrencySettings.companyCurrency,
                 electionContributionMethod: "",
                 electionTypes: ["PayrollChange"],
                 electionSource: "UserInterface",

@@ -31,7 +31,5 @@ namespace EM.Entities.ESPP
 
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
         public decimal? PAYROLLDATAID { get; set; }
-       
-        public string ANNUALSALARYCURRENCY { get; set; }
     }
 }

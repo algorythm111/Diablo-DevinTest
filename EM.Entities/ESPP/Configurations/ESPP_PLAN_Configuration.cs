@@ -54,14 +54,14 @@ namespace EM.Entities.ESPP.Configurations
                 Property(e => e.SINGLECONTRIBUTIONLIMIT)
                 .HasPrecision(38, 0);
 
-                Property(e => e.ANNUALSHARESLIMIT)
-                    .HasPrecision(38, 0);
+            Property(e => e.ANNUALSHARESLIMIT)
+                .HasPrecision(38, 0);
                        
-                Property(e => e.ANNUALCASHCONTRIBUTIONLIMIT)
-                    .HasPrecision(38, 0);
+            Property(e => e.ANNUALCASHCONTRIBUTIONLIMIT)
+                .HasPrecision(38, 0);
 
-                Property(e => e.COMPANYLIMITPERPURCHASE)
-                    .HasPrecision(38, 0);
+        Property(e => e.COMPANYLIMITPERPURCHASE)
+                .HasPrecision(38, 0);
 
             
                 Property(e => e.QUALIFIED423PLAN)
@@ -237,12 +237,6 @@ namespace EM.Entities.ESPP.Configurations
                 HasMany(e => e.ESPP_YR_CONTRIBS)
                 .WithOptional(e => e.ESPP_PLAN)
                 .WillCascadeOnDelete();
-
-                Property(e => e.PLANCURRENCY)
-                .HasMaxLength(3)
-                .IsFixedLength()
-                .IsUnicode(false);
-
         }
     }
 }

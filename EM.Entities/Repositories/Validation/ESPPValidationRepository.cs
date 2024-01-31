@@ -14,11 +14,11 @@ namespace EM.Entities.Repositories.Validation
     public class ESPPValidationRepository : SessionInfoRepository, IESPPValidationRepository
     {
         private readonly ReverseLookup _reverseLookup;
-        private readonly IFeatureRepository _featureRepo;
-        public ESPPValidationRepository(IOracleContext dbContext, IFeatureRepository featureRepo) : base(dbContext)
+        public readonly IFeatureRepository _featureRepository;
+        public ESPPValidationRepository(IOracleContext dbContext, IFeatureRepository featureRepository) : base(dbContext)
         {
             _reverseLookup = new ReverseLookup(dbContext);
-            _featureRepo = featureRepo ?? throw new ArgumentNullException(nameof(featureRepo));
+            _featureRepository = featureRepository ?? throw new ArgumentNullException(nameof(featureRepository));
         }
 
         [Transaction]
@@ -385,18 +385,7 @@ namespace EM.Entities.Repositories.Validation
         [Transaction]
         public bool IsMultiCurrencyEnabled(int companyId)
         {
-            return _featureRepo.IsMulticurrencyEnabled(companyId);
-        }
-
-        [Transaction]
-        public bool IsValidPlanCurrency(string planCurrency, int companyId)
-        {
-            var companyCurrencies = context.EMS_COMPANY_CURRENCIES
-                .Where(x => x.COMPANYID == companyId)
-                .Select(c => c.ISOCURRENCYSYMBOL)
-                .Distinct()
-                .ToList();
-            return companyCurrencies.Contains(planCurrency);
+            return _featureRepository.IsMulticurrencyEnabled(companyId);
         }
     }
 }

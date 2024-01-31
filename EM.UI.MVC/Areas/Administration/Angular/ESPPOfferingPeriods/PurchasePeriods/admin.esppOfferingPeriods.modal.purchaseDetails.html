@@ -30,11 +30,8 @@
             <div class="col-sm-6">
                 <div class="form-group">
                     <label class="form-label" for="purchasePrice">PURCHASE PRICE</label>
-                    <div ng-class="{'input-group': ctrl.isMultiCurrencyEnabled}">
-                        <input type="text" class="form-control input-sm" id="purchasePrice" name="purchasePrice" ng-change="change()"
-                               ng-model="ctrl.purchase.purchasePrice" format-numbers />
-                        <span ng-if="ctrl.isMultiCurrencyEnabled && ctrl.purchase.planSecurityCurrency" class="input-group-addon" style="border-left: none">{{ctrl.purchase.planSecurityCurrency}}</span>
-                    </div>
+                    <input type="text" class="form-control input-sm" id="purchasePrice" name="purchasePrice"  ng-change="change()"
+                           ng-model="ctrl.purchase.purchasePrice" format-numbers/>
                 </div>
             </div>
             <div class="col-sm-6" ng-if="ctrl.availableForSaleDateVisible">
