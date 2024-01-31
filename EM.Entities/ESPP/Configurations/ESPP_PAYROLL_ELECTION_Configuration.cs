@@ -61,6 +61,11 @@ namespace EM.Entities.ESPP.Configurations
                 
                 Property(e => e.PAYROLLELECTIONID)
                     .HasPrecision(38, 0);
+
+                Property(e => e.ENROLLMENTCURRENCY)
+                    .HasMaxLength(3)
+                    .IsFixedLength()
+                    .IsUnicode(false);
         }
     }
 }
