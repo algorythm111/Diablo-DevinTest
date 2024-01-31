@@ -16,7 +16,7 @@
                             ng-options="option.id as option.periodRange for option in ctrl.enrollmentOptions.enrollmentPeriodOptions" ng-change="ctrl.enrollmentPeriodChanged();">
                         <option value="" />
                     </select>
-                    
+
                 </div>
             </div>
         </div>
@@ -27,67 +27,92 @@
                     <label class="form-label" for="appliesToPurchasePeriod">PURCHASE PERIOD NUMBER</label>
                     <select class="form-control input-sm" id="appliesToPurchasePeriod" name="appliesToPurchasePeriod" required element-modifier="inputValModifier" ng-model="ctrl.enrollment.purchasePeriodId"
                             ng-options="option.id as  '(' + option.purchasePeriodNum + ') ' + option.beginDate + ' - ' + option.endDate for option in ctrl.enrollmentOptions.purchasePeriodOptions"
-                            ng-change="ctrl.purchasePeriodChanged();">                       
+                            ng-change="ctrl.purchasePeriodChanged();">
                         <option value=""/>
                     </select>
                 </div>
             </div>
         </div>
 
-            <div class="row">
-                <div class="col-sm-6">
-                    <div class="form-group">
-                        <label for="electionDate" class="form-label">ELECTION DATE</label>
-                        <date-picker-input input-id="electionDate" input-name="electionDate" validation-max="ctrl.op.endDate" validation-min="ctrl.op.beginDate" date-model="ctrl.payrollElection.electionDate" is-required="true"></date-picker-input>
-                    </div>
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label for="electionDate" class="form-label">ELECTION DATE</label>
+                    <date-picker-input input-id="electionDate" input-name="electionDate" validation-max="ctrl.op.endDate" validation-min="ctrl.op.beginDate" date-model="ctrl.payrollElection.electionDate" is-required="true"></date-picker-input>
                 </div>
-
             </div>
-            <div class="row">
-                <div class="col-sm-6">
-                    <div class="form-group">
-                        <label for="enrollmentStatus" class="form-label">Enrollment Change</label>
-                        <select class="form-control input-sm" id="enrollmentStatus" name="enrollmentStatus" element-modifier="inputValModifier" required ng-model="ctrl.payrollElection.esppContributionStatus" ng-change="ctrl.checkSuspend()"
-                                ng-options="option as option for option in ['Election Changes', 'Withdraw from Offering Period', 'Suspend Payroll Contributions']"></select>
+
+        </div>
+        <div class="row">
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label for="enrollmentStatus" class="form-label">ENROLLMENT CHANGE</label>
+                    <select class="form-control input-sm" id="enrollmentStatus" name="enrollmentStatus" element-modifier="inputValModifier" required ng-model="ctrl.payrollElection.esppContributionStatus" ng-change="ctrl.checkSuspend()"
+                            ng-options="option as option for option in ['Election Changes', 'Withdraw from Offering Period', 'Suspend Payroll Contributions']"></select>
+                </div>
+            </div>
+
+            <div class="col-sm-6">
+                <div class="form form-group">
+                    <label></label>
+                    <div class="checkbox checkbox-primary" ng-if="ctrl.enrollment.offeringPeriodWithdrawSuspendOption!=4 && ctrl.enrollment.offeringPeriodWithdrawSuspendOption !=5">
+                        <input type="checkbox" id="refundContribution" name="refundContribution" ng-model="ctrl.payrollElection.refundContribution" ng-if="ctrl.payrollElection.esppContributionStatus=='Suspend Payroll Contributions'||ctrl.payrollElection.esppContributionStatus== 'Withdraw from Offering Period'" />
+                        <label class="control-label" for="refundContribution">REFUND CONTRIBUTION</label>
                     </div>
                 </div>
+            </div>
+        </div>
+        <div class="row" ng-if="(ctrl.enrollment.offeringPeriodWithdrawSuspendOption===4 ) &&ctrl.payrollElection.esppContributionStatus=='Withdraw from Offering Period'">
+            <div class="col-sm-12">
+                <div class="form-group">
+                    <label for="enrollmentType" class="form-label">Contribution will be refunded if the election date is {{ctrl.enrollment.withdrawdays}} days less than the purchase date</label>
+                </div>
+            </div>
+        </div>
+        <div class="row" ng-if="ctrl.payrollElection.esppContributionStatus=='Election Changes'">
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label for="enrollmentType" class="form-label">AMOUNT TYPE</label>
+                    <select class="form-control input-sm" id="enrollmentType" name="enrollmentType" element-modifier="inputValModifier" required ng-model="ctrl.payrollElection.electionContributionMethod">
+                        <option value="Percentage">Percentage</option>
+                        <option value="Dollar">Dollar (Currency)</option>
+                    </select>
+                </div>
+            </div>
 
-                <div class="col-sm-6">
-                    <div class="form form-group">
-                        <label></label>
-                        <div class="checkbox checkbox-primary" ng-if="ctrl.enrollment.offeringPeriodWithdrawSuspendOption!=4 && ctrl.enrollment.offeringPeriodWithdrawSuspendOption !=5">
-                            <input type="checkbox" id="refundContribution" name="refundContribution" ng-model="ctrl.payrollElection.refundContribution" ng-if="ctrl.payrollElection.esppContributionStatus=='Suspend Payroll Contributions'||ctrl.payrollElection.esppContributionStatus== 'Withdraw from Offering Period'" />
-                            <label class="control-label" for="refundContribution">REFUND CONTRIBUTION</label>
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label for="electionAmount" class="form-label">ELECTION AMOUNT</label>
+
+                    <div ng-if="!ctrl.allowMulticurrency">
+                        <input type="number" class="form-control input-sm" id="electionAmount" name="electionAmount" element-modifier="inputValModifier" required ng-model="ctrl.payrollElection.electionAmount" />
+                    </div>
+                    <div ng-if="ctrl.allowMulticurrency">
+                        <div ng-class="{'input-group': ctrl.payrollElection.enrollmentCurrency, 'dollar-selected': ctrl.payrollElection.electionContributionMethod === 'Dollar'}">
+                            <input type="number" class="form-control input-sm" id="electionAmount" name="electionAmount" element-modifier="inputValModifier" required ng-model="ctrl.payrollElection.electionAmount" />
+
+                            <span role="button"
+                                  class="input-group-addon input-group-addon-dropdown"
+                                  tabindex="0"
+                                  data-toggle="dropdown"
+                                  aria-haspopup="true"
+                                  aria-expanded="false"
+                                  ng-if="ctrl.payrollElection.electionContributionMethod === 'Dollar'">
+                                {{ctrl.payrollElection.enrollmentCurrency}} <span class="caret"></span>
+                            </span>
+                            <ul class="dropdown-menu dropdown-menu-right dropdown-menu-short" ng-if="ctrl.payrollElection.electionContributionMethod === 'Dollar'">
+                                <li ng-repeat="x in ctrl.enrollmentCurrencies">
+                                    <a role="button"
+                                       href=""
+                                       ng-class="{'dropdown-item-checked': x.isoSymbol === ctrl.payrollElection.enrollmentCurrency}"
+                                       ng-click="ctrl.changeEnrollmentCurrency(x.isoSymbol)">{{x.isoSymbol}} ({{x.symbol}}) - {{x.englishName}}</a>
+                                </li>
+                            </ul>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="row" ng-if="(ctrl.enrollment.offeringPeriodWithdrawSuspendOption===4 ) &&ctrl.payrollElection.esppContributionStatus=='Withdraw from Offering Period'">
-                <div class="col-sm-12">
-                    <div class="form-group">
-                        <label for="enrollmentType" class="form-label">Contribution will be refunded if the election date is {{ctrl.enrollment.withdrawdays}} days less than the purchase date</label>
-                    </div>
-                </div>
-            </div>
-            <div class="row" ng-if="ctrl.payrollElection.esppContributionStatus=='Election Changes'">
-                <div class="col-sm-6">
-                    <div class="form-group">
-                        <label for="enrollmentType" class="form-label">AMOUNT TYPE</label>
-                        <select class="form-control input-sm" id="enrollmentType" name="enrollmentType" element-modifier="inputValModifier" required ng-model="ctrl.payrollElection.electionContributionMethod"
-                                ng-options="option as option for option in ['Percentage', 'Dollar']"></select>
-                    </div>
-                </div>
-
-                <div class="col-sm-6">
-                    <div class="form-group">
-                        <label for="electionAmount" class="form-label">ELECTION AMOUNT</label>
-                        <input type="number" class="form-control input-sm" id="electionAmount" name="electionAmount" element-modifier="inputValModifier" required ng-model="ctrl.payrollElection.electionAmount" />
-                    </div>
-                </div>
-
-            </div>
-
-
+        </div>
     </treasure-overlay-spinner>
 </div>
 
