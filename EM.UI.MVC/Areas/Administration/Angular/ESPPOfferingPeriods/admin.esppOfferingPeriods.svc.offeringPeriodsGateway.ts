@@ -450,6 +450,11 @@
                 { offeringPeriodId: offeringPeriodId, purchasePeriodId: purchasePeriodId }, false);
             return resource.query().$promise;
         };
+        me.getCompensationCurrency = function (equityHolderId) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/espp/offeringperiods/:equityHolderId/getcompensationcurrency',
+                { equityHolderId: equityHolderId}, false);
+            return resource.query().$promise;
+        };
 
         me.hasActiveLots = function (equityHolderId, sourceId) {
             var resource = gatewaySvc.createResourceWithParams('/em/api/longshares/hasActiveLots',
