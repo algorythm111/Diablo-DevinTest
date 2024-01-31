@@ -32,29 +32,36 @@
             { field: "displayName", displayName: "PARTICIPANT NAME", visible: true },
             { field: "equityholderCode", displayName: "PARTICIPANT ID", visible: true },
             { field: "purchaseDate", displayName: "INITIAL ELECTION DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
-            { field: "totalContributionsCollected", displayName: "TOTAL CONTRIBUTIONS", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
+            { field: "totalContributionsCollected", displayName: "TOTAL CONTRIBUTIONS", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" },
             { field: "transactionShares", displayName: "TRANSACTION SHARES", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "number" },
-            { field: "purchasePrice", displayName: "PURCHASE PRICE", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
+            { field: "purchasePrice", displayName: "PURCHASE PRICE", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" },
             { field: "grantDate", displayName: "GRANT DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
-            { field: "grantDateFairMarketValue", displayName: "GRANT DATE FMV", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
+            { field: "grantDateFairMarketValue", displayName: "GRANT DATE FMV", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" },
             { field: "purchaseDate", displayName: "PURCHASE DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
-            { field: "purchaseDateFmv", displayName: "PURCHASE DATE FMV", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
-            { field: "purchaseTotal", displayName: "PURCHASE TOTAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
-            { field: "valueAsOfGrantDate", displayName: "VALUE AS OF GRANT DATE", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
-            { field: "limitResidual", displayName: "LIMIT RESIDUAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
-            { field: "fractionResidual", displayName: "FRACTIONAL RESIDUAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
-            { field: "carryForwardResidual", displayName: "CARRY FORWARD RESIDUAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
+            { field: "purchaseDateFmv", displayName: "PURCHASE DATE FMV", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" },
+            { field: "purchaseTotal", displayName: "PURCHASE TOTAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" },
+            { field: "valueAsOfGrantDate", displayName: "VALUE AS OF GRANT DATE", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" },
+            { field: "limitResidual", displayName: "LIMIT RESIDUAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" },
+            { field: "fractionResidual", displayName: "FRACTIONAL RESIDUAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" },
+            { field: "carryForwardResidual", displayName: "CARRY FORWARD RESIDUAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" },
             { field: "settlementDate", displayName: "SETTLEMENT DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
             { field: "masterPurchaseId", displayName: "MASTER PURCHASE ID", visible: true, headerCellClass: "grid-align-number-right-header", cellClass: "grid-align-right" },
             { field: "reason", displayName: "REASON", visible: true }
             , { field: "qualified423Plan", displayName: "QUALIFIED 423", visible: true, cellClass: "grid-align-center" }
             , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
             , { field: "payrollLocation", displayName: "PAYROLL LOCATION", visible: false }
-            , { field: "prevCarryForward", displayName: "PREVIOUS CARRY FORWARD", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" }
-            , { field: "currentContribUsed", displayName: "CURRENT CONTRIBUTIONS USED", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency" },
+            , { field: "prevCarryForward", displayName: "PREVIOUS CARRY FORWARD", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" }
+            , { field: "currentContribUsed", displayName: "CURRENT CONTRIBUTIONS USED", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" },
+            { field: "planSecurityCurrency", displayName: "PURCHASE CURRENCY", visible: false, type: "string" },
         ];
-
-        vm.showParticipantId = function () {           
+        
+        // When multi-currency is off, take out related column
+        if (!vm.offeringPeriodsSvc.getIsMulticurrencyEnabled()) {
+            const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
+            const planSecurityCurrencyDef = columnDefs.findIndex(x => x.field === 'planSecurityCurrency');
+            if (planSecurityCurrencyDef >= 0) columnDefs.splice(planSecurityCurrencyDef, 1);
+        }
+        vm.showParticipantId = function () {
             vm.selectedRows.forEach(function (item) {
                 item.equityholderCode = item.equityholderCodeActual;
                 vm.unMaskedRows[item.equityholderCode]=true;
@@ -73,7 +80,7 @@
                     hasActiveLotsPromise.then(function (result) {
                         if (result.value === true) {
                             vm.purchasesWithActiveLot.push(item.id);
-                        } 
+                        }
                     });
                 }
             });
@@ -100,9 +107,9 @@
                 if (item.approved === "Yes" && vm.hasActiveLots(item.id) === true) {
                     proceed = false;
                     break;
-                } 
+                }
             }
-            if (proceed) {                
+            if (proceed) {
                 deleteSelectedPurchases();
             }
         };
@@ -124,7 +131,7 @@
         vm.preApprovePurchase = function () {
             if (vm.isLongSharesEnabled()) {
                 $confirm({
-                    text: "Share lots will be created. Lots must be pushed to broker for allocation to participants' accounts. <br /><br /> " 
+                    text: "Share lots will be created. Lots must be pushed to broker for allocation to participants' accounts. <br /><br /> "
                         + "<em><strong>Warning:</strong> Lots that are not pushed will result in shares not being made available to the participant(s). Do you want to approve selected purchase(s)?</em>"
                 },
                     { size: "sm", template: customModalTemplateProvider.template })
@@ -181,7 +188,7 @@
                 action: vm.beforeDeleteEntirePurchase,
                 safeForReadOnly: false,
                 disabled: true
-            }, 
+            },
             {
                 displayName: "Reveal Participant ID",
                 action: vm.showParticipantId,
@@ -265,7 +272,7 @@
 
                     var containsApprovedpurchase = 0;
                     dataList.forEach(function (item) {
-                         
+                        item.planSecurityCurrency = vm.offeringPeriodsSvc.getIsMulticurrencyEnabled() ? vm.offeringPeriodsSvc.planSecurityCurrency : "";
                         if (item.approved == "Yes") {
                             containsApprovedpurchase = 1;
                         }
@@ -284,7 +291,7 @@
                             }
                         }
 
-                        
+
                     });
                     if (containsApprovedpurchase == 1)
                     {
@@ -314,7 +321,7 @@
             uiAlertsService.createSavingAlert();
             promise.then(function (result) {
                 uiAlertsService.clearAlerts();
-                var alert = {} as IAlert;                
+                var alert = {} as IAlert;
                 alert.message = result.messages[0];
                 alert.type = "success";
                 vm.offeringPeriodsSvc.previewPurchase = null;
@@ -358,7 +365,7 @@
                     promise.finally(function () {
                         vm.spinner.active = false;
                     });
-                });            
+                });
         }
 
         function goPurchaseDetails(rowEntity) {
@@ -401,7 +408,7 @@
                             if (vm.readOnlyUser == false)
                             {
                                 alert.message =  alert.message + '  Purchase date is in the future, cannot approve/process purchase.';
-                            }   
+                            }
                             vm.offeringPeriodsSvc.approvePurchase = false;
                         }
                         else {
@@ -425,12 +432,12 @@
                                 else {
                                     vm.offeringPeriodsSvc.approvePurchase = false;
                                 }
-                                
+
                             }
                         }
 
                         uiAlertsService.addNewAlert(alert);
-                       
+
                     }
                 }
                 else {
@@ -485,7 +492,7 @@
                         if (result.recordsChanged === vm.selectedRows.length) {
                             alert.type = 'success';
                             alert.message = 'Deleted ' + result.recordsChanged + ' purchase transactions.';
-                        }                        
+                        }
                         else {
                             alert.type = 'warning';
                             result.warnings.forEach(function (warning) {
@@ -502,7 +509,7 @@
                                     if (warningMsg.indexOf("RP:") >= 0) {
                                         RP = RP + warningMsg.replace("RP:", "") + " , ";
                                     }
-                                });                                
+                                });
                             });
 
                             alert.type = "danger";
@@ -531,7 +538,7 @@
                         }
                         if ((alert2.message == '') && (alert3.message == '') && (alert4.message == '')) {
                             uiAlertsService.addNewAlert(alert);
-                        }                       
+                        }
                         vm.spinner.active = false;
                         $state.reload();
 
@@ -554,108 +561,108 @@
 
             $confirm({ text: confirmMessage },
                 { size: "sm", template: customModalTemplateProvider.template })
-             .then(function () {
-                 uiAlertsService.clearAlerts();
-                 vm.spinner.active = true;
+                .then(function () {
+                    uiAlertsService.clearAlerts();
+                    vm.spinner.active = true;
 
-                 var alert = {
-                     type: 'info',
-                     message: 'Deleting ' + vm.selectedRows.length + ' purchase(s)...'
-                 };
-                 var alert2 = {
-                     type: 'danger',
-                     message: ''
-                 };
-                 uiAlertsService.addNewAlert(alert);
-                 var promises = [];
-                 var selectedDeletedRows = 0;
-                 vm.selectedRows.sort(function (a, b) { return b.id - a.id }); //sorting the selected rows by transaction id in descending order, so the most recent transaction is always picked up for deletion first
-                 vm.selectedRows.forEach(function (purchase) {
-                     if (purchase.approved == "Yes")
-                     {
-                         selectedDeletedRows++;
-                         promises.push(adminEsppOfferingPeriodsService.deletePurchase(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.offeringPeriodsSvc.selectedPurchasePeriodId, purchase.id)); 
-                     }
-                 });
+                    var alert = {
+                        type: 'info',
+                        message: 'Deleting ' + vm.selectedRows.length + ' purchase(s)...'
+                    };
+                    var alert2 = {
+                        type: 'danger',
+                        message: ''
+                    };
+                    uiAlertsService.addNewAlert(alert);
+                    var promises = [];
+                    var selectedDeletedRows = 0;
+                    vm.selectedRows.sort(function (a, b) { return b.id - a.id }); //sorting the selected rows by transaction id in descending order, so the most recent transaction is always picked up for deletion first
+                    vm.selectedRows.forEach(function (purchase) {
+                        if (purchase.approved == "Yes")
+                        {
+                            selectedDeletedRows++;
+                            promises.push(adminEsppOfferingPeriodsService.deletePurchase(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.offeringPeriodsSvc.selectedPurchasePeriodId, purchase.id));
+                        }
+                    });
 
-                 $q.all(promises)
-                     .then(function (results) {
-                         var successfulCount = 0;
-                         var SD = "";
-                         var RF = "";
-                         var RP = "";
-                         results.forEach(function (result) {
-                             if (result.warnings.length == 0) successfulCount++;
-                             else
-                             {
-                                 if(result.warnings[0].indexOf("SD:")>=0)
-                                 {
-                                     SD = SD + result.warnings[0].replace("SD:","") + " , ";
-                                 }
-                                 if (result.warnings[0].indexOf("RF:") >= 0) {
-                                     RF = RF + result.warnings[0].replace("RF:", "") + " , ";
-                                 }
-                                 if (result.warnings[0].indexOf("RP:") >= 0) {
-                                     RP = RP + result.warnings[0].replace("RP:", "") + " , ";
-                                 }
-                             }
-                         });
+                    $q.all(promises)
+                        .then(function (results) {
+                            var successfulCount = 0;
+                            var SD = "";
+                            var RF = "";
+                            var RP = "";
+                            results.forEach(function (result) {
+                                if (result.warnings.length == 0) successfulCount++;
+                                else
+                                {
+                                    if(result.warnings[0].indexOf("SD:")>=0)
+                                    {
+                                        SD = SD + result.warnings[0].replace("SD:","") + " , ";
+                                    }
+                                    if (result.warnings[0].indexOf("RF:") >= 0) {
+                                        RF = RF + result.warnings[0].replace("RF:", "") + " , ";
+                                    }
+                                    if (result.warnings[0].indexOf("RP:") >= 0) {
+                                        RP = RP + result.warnings[0].replace("RP:", "") + " , ";
+                                    }
+                                }
+                            });
 
-                         if (successfulCount === selectedDeletedRows) {
-                             alert.type = 'success';
-                             alert.message = 'Deleted ' + vm.selectedRows.length + ' purchase(s).';
-                         } else {
-                             alert.type = "danger";
-                             alert.message = "Unable to delete all the selected purchase(s).";
-                             if (SD !== "") {
-                                 alert2.message = "Unable to delete purchase(s) due to shares from this purchase being sold in a sales disposition:  " + SD.slice(0, -2) + ";";
-                             }
-                             if (RF !== "") {
-                                 alert2.message = "Unable to delete purchase(s) for these participants due to residual contributions from this purchase being rolled forward " + RF.slice(0, -2) + ";";
-                             }
-                             if (RP !== "") {
-                                 alert2.message = "Unable to delete purchases for these participants due to more recent purchases:  " + RP.slice(0, -2) + ";";
-                             }
-                         }
-                         uiAlertsService.clearAlerts();
-                         if (alert2.message !== '') {
-                             uiAlertsService.addNewAlert(alert2);
-                         }
-                         else {
-                             uiAlertsService.addNewAlert(alert);
-                         }
-                         vm.spinner.active = false;
-                         $state.reload();
-                     }, function (err) {                            
-                         uiAlertsService.clearAlerts(alert);
-                         uiAlertsService.createErrorAlert(err);
-                         vm.spinner.active = false;
-                     });
-             });
+                            if (successfulCount === selectedDeletedRows) {
+                                alert.type = 'success';
+                                alert.message = 'Deleted ' + vm.selectedRows.length + ' purchase(s).';
+                            } else {
+                                alert.type = "danger";
+                                alert.message = "Unable to delete all the selected purchase(s).";
+                                if (SD !== "") {
+                                    alert2.message = "Unable to delete purchase(s) due to shares from this purchase being sold in a sales disposition:  " + SD.slice(0, -2) + ";";
+                                }
+                                if (RF !== "") {
+                                    alert2.message = "Unable to delete purchase(s) for these participants due to residual contributions from this purchase being rolled forward " + RF.slice(0, -2) + ";";
+                                }
+                                if (RP !== "") {
+                                    alert2.message = "Unable to delete purchases for these participants due to more recent purchases:  " + RP.slice(0, -2) + ";";
+                                }
+                            }
+                            uiAlertsService.clearAlerts();
+                            if (alert2.message !== '') {
+                                uiAlertsService.addNewAlert(alert2);
+                            }
+                            else {
+                                uiAlertsService.addNewAlert(alert);
+                            }
+                            vm.spinner.active = false;
+                            $state.reload();
+                        }, function (err) {
+                            uiAlertsService.clearAlerts(alert);
+                            uiAlertsService.createErrorAlert(err);
+                            vm.spinner.active = false;
+                        });
+                });
         }
 
 
         $scope.$watch(function () {
             return vm.selectedRows;
         },
-        function (newVal, oldVal) {
-            var val = _.filter(newVal,function (item) { return item.approved === "Yes" ; });
-            vm.actionList.forEach(function (action) {
-                if (action.displayName === "DELETE SELECTED") {
-                    action.disabled = val.length === 0;
-                } else if (action.displayName === "REVEAL PARTICIPANT ID") {
-                    action.disabled = vm.selectedRows.length === 0;
-                }
-            });
-            var val = _.filter(newVal, function (item) { return item.approved === "No"; });
-
-            vm.actionList.forEach(function (action) {
-                if (action.displayName === "APPROVE SELECTED PURCHASE") {
-                    if (angular.isDefined(vm.offeringPeriodsSvc.previewPurchase) && vm.offeringPeriodsSvc.approvePurchase && (vm.readOnlyUser === false)) {
+            function (newVal, oldVal) {
+                var val = _.filter(newVal,function (item) { return item.approved === "Yes" ; });
+                vm.actionList.forEach(function (action) {
+                    if (action.displayName === "DELETE SELECTED") {
                         action.disabled = val.length === 0;
+                    } else if (action.displayName === "REVEAL PARTICIPANT ID") {
+                        action.disabled = vm.selectedRows.length === 0;
                     }
-                } 
+                });
+                var val = _.filter(newVal, function (item) { return item.approved === "No"; });
+
+                vm.actionList.forEach(function (action) {
+                    if (action.displayName === "APPROVE SELECTED PURCHASE") {
+                        if (angular.isDefined(vm.offeringPeriodsSvc.previewPurchase) && vm.offeringPeriodsSvc.approvePurchase && (vm.readOnlyUser === false)) {
+                            action.disabled = val.length === 0;
+                        }
+                    }
+                });
             });
-        });
     }
 })();
