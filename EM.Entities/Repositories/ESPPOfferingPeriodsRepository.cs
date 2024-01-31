@@ -28,6 +28,7 @@ using System.Xml.Linq;
 using System.Xml.Serialization;
 using NewRelic.Api.Agent;
 
+
 namespace EM.Entities.Repositories
 {
     public class ESPPOfferingPeriodsRepository : SessionInfoRepository, IESPPOfferingPeriodsRepository
@@ -57,6 +58,23 @@ namespace EM.Entities.Repositories
             return QueryEsppOfferingPeriods(predicate);
         }
 
+        [Transaction]
+        public string GetCompensationCountryCurrency(int equityHolderId, int companyId)
+        {
+            var compensationCurrencyCode = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId).OrderByDescending(x => x.ASOFDATE).Select(x => x.COMPENSATIONSOURCECOUNTRYCODE).FirstOrDefault();
+            var isoCurrencyCode = context.BS__LOOKUP_VALUES
+            .Where(co => co.COMPANYID == companyId && co.LOOKUPCATEGORYID == 6 && co.LOOKUPID == compensationCurrencyCode)
+            .Join(
+             context.BS__LOOKUP_VALUES
+              .Where(curr => curr.COMPANYID == companyId && curr.LOOKUPCATEGORYID == 21),
+            co => new { co.COMPANYID, Value = co.VALUE },
+            curr => new { curr.COMPANYID, Value = curr.VALUE },
+            (co, curr) => curr.DESCRIPTION
+            )
+           .FirstOrDefault();
+            isoCurrencyCode = !string.IsNullOrEmpty(isoCurrencyCode) ? isoCurrencyCode.Split('|')[1] : "";
+            return isoCurrencyCode;
+        }
         [Transaction]
         public ESPPOfferingPeriod GetEsppOfferingPeriod(int companyId, int offeringPeriodId)
         {
@@ -583,7 +601,10 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
-
+        private bool IsMulticurrencyEnabled(int companyId)
+        {
+            return _featureRepository.IsMulticurrencyEnabled(companyId);
+        }
         // create enrollment~
         [Transaction]
         public ISaveResult CreateEnrollment(int companyId, int offeringPeriodId, ESPPEnrollment enrollment, int userId, int sessionId)
@@ -593,6 +614,15 @@ namespace EM.Entities.Repositories
                 context.Database.SqlQuery<int>("SELECT SEQ_ESPP_ENROLLMENTID.NEXTVAL FROM DUAL").FirstOrDefault();
             enrollment.Id = newEnrollmentId;
             var election = enrollment.PayrollElections.First();// we should only have one election when creating enrollment
+            if (election.ElectionContributionMethod == ElectionContributionMethod.Percentage)
+                election.EnrollmentCurrency = null;
+            else
+            {
+                bool ismultiCurrencyEnabled = IsMulticurrencyEnabled(companyId);
+                if (!ismultiCurrencyEnabled)
+                    election.EnrollmentCurrency = null;
+            }
+
             election.RefundTransactionId = 0;
 
             // set grant date and FMV
@@ -780,6 +810,7 @@ namespace EM.Entities.Repositories
             var withdrawParam = new OracleParameter() { ParameterName = "InWithdraw", Value = withdraw };
             var contributionTypeParam = new OracleParameter() { ParameterName = "InPercentDollarOrLumpSum", Value = contributionMethod };
             var electionAmtParam = new OracleParameter() { ParameterName = "InElectionAmt", Value = election.ElectionAmount };
+            var enrollmentCurrencyParam = new OracleParameter() { ParameterName = "InEnrollmentCurrency", Value = election.EnrollmentCurrency };
             var sourceParam = new OracleParameter() { ParameterName = "InSysEntrySource", Value = "UI" };
             var lastModUserParam = new OracleParameter() { ParameterName = "InLastModUserID", Value = userId };
             var refundTxnParam = new OracleParameter() { ParameterName = "InRefundTxnID", Value = election.RefundTransactionId == 0 ? (object)DBNull.Value : election.RefundTransactionId };
@@ -805,7 +836,7 @@ namespace EM.Entities.Repositories
             {
                 equityholderIdParam, esppPlanIdParam, electionDateParam, modificationParam, suspendParam, refundParam, withdrawParam,
                 contributionTypeParam, electionAmtParam, sourceParam, lastModUserParam, refundTxnParam, enrollmentIdParam,
-                originalElectionDateParam, correlationIdParam, enrollmentPeriodIdParam, enrollmentcurrency
+                originalElectionDateParam, correlationIdParam, enrollmentPeriodIdParam,enrollmentCurrencyParam
             };
             try
             {
@@ -825,8 +856,8 @@ namespace EM.Entities.Repositories
                                                 "InEnrollmentID => :InEnrollmentID, " +
                                                 "InOriginalElectionDate => :InOriginalElectionDate, " +
                                                 "InCorrelationId => :InCorrelationId, " +
-                                                "InEnrollmentPeriodID => :InEnrollmentPeriodID, " +
-                                                "InEnrollmentCurrency => : InEnrollmentCurrency);" +
+                                                "InEnrollmentPeriodID => :InEnrollmentPeriodID," +
+                                                "InEnrollmentCurrency => :InEnrollmentCurrency); " +
                                                 "END;", parameters);
                 var cmd =
                     "SELECT ERROR_DESC FROM EMS_ENROLL_ERROR WHERE SESSIONID = :SESSIONID AND LASTMODUSERID = :USERID";
@@ -2599,7 +2630,7 @@ namespace EM.Entities.Repositories
                 context.Database.Truncate("ESPP_PURCHASE_WT");
                 tuple = Tuple.Create(count, purchases);
             }
-            
+
             Log.Information("{MethodName}: {PurchaseCount} purchases generated in purchase period {PurchasePeriodId}", nameof(PreviewPurchase), tuple.Item1, purchasePeriodId);
             return tuple;
 
@@ -3822,7 +3853,7 @@ namespace EM.Entities.Repositories
             var translator = new SecurityEnumTranslator();
             var priceTransactionType = translator.TranslateMarketPriceTransactionType(priceType);
             var marketPriceTransType = translator.TranslateMarketPriceTransactionType(priceTransactionType);
-            string[] forESPPMarketPriceTransType = {"EGRANTPRICE", "PURCHASEDATE", "BEGINOFPERIODS"};
+            string[] forESPPMarketPriceTransType = { "EGRANTPRICE", "PURCHASEDATE", "BEGINOFPERIODS" };
             var isPublicCompany = _companyRepository.IsPublicCompany(companyId);
             var isSetFMVWithDBJobEnabled = _companyRepository.IsSetFMVWithDBJobEnabled(companyId);
             var isInforNonESPP = isPublicCompany && isSetFMVWithDBJobEnabled && forESPPMarketPriceTransType.Contains(marketPriceTransType);
@@ -3886,7 +3917,7 @@ namespace EM.Entities.Repositories
                     SharesPurchased = x.ESPP_EMPLOYEE_TRANSACTION.Where(y => y.TRANSACTIONSHARES != null).Sum(y => y.TRANSACTIONSHARES),
                     PurchasePrice = x.ESPP_EMPLOYEE_TRANSACTION.Max(y => y.PURCHASEPRICE),
                     ResetDate = x.RESETDATE,
-                }); 
+                });
             foreach (var entity in entities)
             {
                 var purchasePeriod = new ESPPPurchasePeriod();

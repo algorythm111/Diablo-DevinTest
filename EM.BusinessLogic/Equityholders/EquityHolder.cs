@@ -75,6 +75,7 @@ namespace EM.BusinessLogic.Equityholders
         public string PayrollSiteId { get; set; }
         public string PayrollLocation { get; set; }
         public string AccActivationSetting { get; set; }
+        public string CompensationSourceCurrency { get; set; }
         public EquityHolder()
         {
             ResidentialAddress = new Address { AddressType = AddressType.Residential };
