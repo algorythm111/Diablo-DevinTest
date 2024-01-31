@@ -37,14 +37,16 @@ namespace EM.Entities.Repositories
         private readonly IAwardRepository _awardRepository;
         private readonly IESPPPlansRepository _esppPlanRepository;
         private readonly ICompanyRepository _companyRepository;
+        private readonly IFeatureRepository _featureRepository;
 
         public ESPPOfferingPeriodsRepository(IOracleContext dbContext, IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, IESPPPlansRepository esppPlansRepository,
-            ICompanyRepository companyRepository) : base(dbContext)
+            ICompanyRepository companyRepository, IFeatureRepository featureRepository) : base(dbContext)
         {
             _equityHolderRepository = equityHolderRepository;
             _awardRepository = awardRepository;
             _esppPlanRepository = esppPlansRepository;
             _companyRepository = companyRepository;
+            _featureRepository = featureRepository;
         }
 
         [Transaction]
@@ -803,7 +805,7 @@ namespace EM.Entities.Repositories
             {
                 equityholderIdParam, esppPlanIdParam, electionDateParam, modificationParam, suspendParam, refundParam, withdrawParam,
                 contributionTypeParam, electionAmtParam, sourceParam, lastModUserParam, refundTxnParam, enrollmentIdParam,
-                originalElectionDateParam, correlationIdParam, enrollmentPeriodIdParam,enrollmentcurrency
+                originalElectionDateParam, correlationIdParam, enrollmentPeriodIdParam, enrollmentcurrency
             };
             try
             {
@@ -4199,7 +4201,7 @@ namespace EM.Entities.Repositories
             {
                 predicate1 = predicate1.And(x => x.ENROLLMENTID == enrollmentId.Value);
             }
-            bool isMulticurrencyEnabled = _companyRepository.IsMulticurrencyEnabled(companyId);
+            bool isMulticurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
 
             var initialElection = context.ESPP_PAYROLL_ELECTIONS.AsExpandable().Where(predicate1)
                                  .Select(x => new
@@ -4391,7 +4393,7 @@ namespace EM.Entities.Repositories
                                         x.ASOFDATE == entity.EquityholderData.Max(y => y.ASOFDATE)).Max(x => x.STATUSCODE))
                     }
                 };
-                enrollment.CompensationCurrencyIsoCode = entity.IsoCurrencyCode != null && entity.IsoCurrencyCode.Split('|').Length > 1 ? entity.IsoCurrencyCode.Split('|')[1].ToUpper() : null;
+                enrollment.CompensationCurrencyIsoCode = !string.IsNullOrWhiteSpace(entity.IsoCurrencyCode) && entity.IsoCurrencyCode.Split('|').Length > 1 ? entity.IsoCurrencyCode.Split('|')[1].ToUpper() : null;
                 var enrollmentPeriod = new ESPPEnrollmentPeriod();
                 enrollmentPeriod = QueryEnrollmentPeriodById(companyId, entity.EnrollmentPeriodId.ToInt());
                 foreach (var electionEntity in entity.PayrollElections)

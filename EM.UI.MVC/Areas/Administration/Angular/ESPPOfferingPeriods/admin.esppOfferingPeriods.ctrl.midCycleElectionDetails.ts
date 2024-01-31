@@ -23,21 +23,23 @@
         vm.enrollment.enrollmentPeriodEndDate = new Date(vm.enrollment.enrollmentPeriodEndDate);
         vm.enrollment.purchasePeriodBeginDate = null;
         vm.enrollment.purchasePeriodEndDate = null;
-        vm.enrollmentCurrencies = $localStorage.userProfileLocal.companyCurrencySettings.currencies;
-
-        vm.allowMulticurrency = $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency;
-        if (vm.allowMulticurrency) {
-            if (vm.enrollment.compensationCurrencyIsoCode) {
-                vm.enrollment.enrollmentCurrency = vm.enrollment.compensationCurrencyIsoCode;
-            }
-            else if (vm.offeringPeriodsSvc.planSecurityCurrency) {
-                vm.enrollment.enrollmentCurrency = vm.offeringPeriodsSvc.planSecurityCurrency;
-            }
-            else {
-                vm.enrollment.enrollmentCurrency = $localStorage.userProfileLocal.companyCurrencySettings.companyCurrency;
+        vm.enrollment.enrollmentCurrency = null;
+        vm.currencySettings = $localStorage.userProfileLocal.companyCurrencySettings;
+        if (vm.currencySettings) {
+            vm.enrollmentCurrencies = vm.currencySettings.currencies;
+            vm.allowMulticurrency = vm.currencySettings.allowMultiCurrency;
+            if (vm.allowMulticurrency) {
+                if (vm.enrollment.compensationCurrencyIsoCode) {
+                    vm.enrollment.enrollmentCurrency = vm.enrollment.compensationCurrencyIsoCode;
+                }
+                else if (vm.offeringPeriodsSvc.planSecurityCurrency) {
+                    vm.enrollment.enrollmentCurrency = vm.offeringPeriodsSvc.planSecurityCurrency;
+                }
+                else {
+                    vm.enrollment.enrollmentCurrency = vm.currencySettings.companyCurrency;
+                }
             }
         }
-
 
         // options
         vm.enrollmentOptions = {};
