@@ -109,5 +109,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Tuple<int, List<ESPPEnrollmentList>> GetESPPEnrollmentList(int companyId, int pageSize, int page,
                     Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         string GetContinueWithPurchase(int purchasePeriodId);
+        string GetCompensationCountryCurrency(int equityHolderId, int companyId);
     }
 }
