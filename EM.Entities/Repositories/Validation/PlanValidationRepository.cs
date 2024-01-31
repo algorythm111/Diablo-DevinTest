@@ -5,6 +5,7 @@ using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans;
 using NewRelic.Api.Agent;
 using System.Linq;
+using EM.Entities.Functions;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -49,14 +50,9 @@ namespace EM.Entities.Repositories.Validation
         public decimal GetMaxGrantNumberForPlan(int planId)
         {
             if(_maxGrantNumber> 0) return _maxGrantNumber;
-            _maxGrantNumber = context.Database.SqlQuery<decimal>("select max(grantnumber) from ("+
-                                                                    "select nvl(max(F_EMS_TO_NUMBER(awardnumber)), 0) " +
-                                                                    "as grantnumber " +
-                                                                    "from EMS_RS_AWARD where STOCKOPTIONPLANID = :planId " +
-                                                                    "union " +
-                                                                    "select nvl(max(F_EMS_TO_NUMBER(GRANTNUMBER)), 0) as grantnumber " +
-                                                                    "from BS__EMS_OPTION_GRANT where STOCKOPTIONPLANID =  :planId)", planId).FirstOrDefault();
-
+            _maxGrantNumber = context.EMS_RS_AWARDS.Where(x => x.STOCKOPTIONPLANID == planId).Select(x => OracleFunctions.F_EMS_TO_NUMBER(x.AWARDNUMBER))
+                                        .Union(context.BS__EMS_OPTION_GRANTS.Where(x => x.STOCKOPTIONPLANID == planId).Select(x => OracleFunctions.F_EMS_TO_NUMBER(x.GRANTNUMBER)))
+                                        .Max(x => x);
             return _maxGrantNumber;
         }
 

@@ -912,5 +912,11 @@ namespace EM.Entities.Functions
         {
             throw new NotSupportedException();
         }
+
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_TO_NUMBER")]
+        public static decimal F_EMS_TO_NUMBER(string InNumber)
+        {
+            throw new NotSupportedException();
+        }
     }
 }
