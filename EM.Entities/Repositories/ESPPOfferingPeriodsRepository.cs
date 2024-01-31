@@ -58,24 +58,20 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public string GetCopmensationCountryCurrency(int equityHolderId, int companyId)
+        public string GetCompensationCountryCurrency(int equityHolderId, int companyId)
         {
             var compensationCurrencyCode = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId).OrderByDescending(x => x.ASOFDATE).Select(x => x.COMPENSATIONSOURCECOUNTRYCODE).FirstOrDefault();
             var isoCurrencyCode = context.BS__LOOKUP_VALUES
-      .Where(co => co.COMPANYID == companyId && co.LOOKUPCATEGORYID == 6 && co.LOOKUPID == compensationCurrencyCode)
-      .Join(
-          context.BS__LOOKUP_VALUES
+            .Where(co => co.COMPANYID == companyId && co.LOOKUPCATEGORYID == 6 && co.LOOKUPID == compensationCurrencyCode)
+            .Join(
+             context.BS__LOOKUP_VALUES
               .Where(curr => curr.COMPANYID == companyId && curr.LOOKUPCATEGORYID == 21),
-          co => new { co.COMPANYID, Value = co.VALUE },
-          curr => new { curr.COMPANYID, Value = curr.VALUE },
-          (co, curr) => curr.DESCRIPTION
-      )
-      .FirstOrDefault();
-            if (!string.IsNullOrEmpty(isoCurrencyCode))
-                isoCurrencyCode = isoCurrencyCode.Split('|')[1].ToString();
-            else
-                isoCurrencyCode = "";
-
+            co => new { co.COMPANYID, Value = co.VALUE },
+            curr => new { curr.COMPANYID, Value = curr.VALUE },
+            (co, curr) => curr.DESCRIPTION
+            )
+           .FirstOrDefault();
+            isoCurrencyCode = !string.IsNullOrEmpty(isoCurrencyCode) ? isoCurrencyCode.Split('|')[1] : "";
             return isoCurrencyCode;
         }
         [Transaction]
@@ -604,7 +600,10 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
-
+        private bool IsMulticurrencyEnabled(int companyId)
+        {
+            return _featureRepository.IsMulticurrencyEnabled(companyId);
+        }
         // create enrollment~
         [Transaction]
         public ISaveResult CreateEnrollment(int companyId, int offeringPeriodId, ESPPEnrollment enrollment, int userId, int sessionId)
@@ -618,11 +617,11 @@ namespace EM.Entities.Repositories
                 election.EnrollmentCurrency = null;
             else
             {
-                bool ismultiCurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
+                bool ismultiCurrencyEnabled = IsMulticurrencyEnabled(companyId);
                 if (!ismultiCurrencyEnabled)
                     election.EnrollmentCurrency = null;
             }
-                
+
             election.RefundTransactionId = 0;
 
             // set grant date and FMV
@@ -3916,7 +3915,7 @@ namespace EM.Entities.Repositories
                     SharesPurchased = x.ESPP_EMPLOYEE_TRANSACTION.Where(y => y.TRANSACTIONSHARES != null).Sum(y => y.TRANSACTIONSHARES),
                     PurchasePrice = x.ESPP_EMPLOYEE_TRANSACTION.Max(y => y.PURCHASEPRICE),
                     ResetDate = x.RESETDATE,
-                }); 
+                });
             foreach (var entity in entities)
             {
                 var purchasePeriod = new ESPPPurchasePeriod();

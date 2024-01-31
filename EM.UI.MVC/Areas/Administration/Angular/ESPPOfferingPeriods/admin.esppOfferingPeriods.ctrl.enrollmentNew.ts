@@ -13,7 +13,7 @@
         var vm = this;
         vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
         vm.enrollmentCurrencies = $localStorage.userProfileLocal.companyCurrencySettings.currencies;
-        //vm.enrollment.payrollElections[0].enrollmentCurrency = $localStorage.userProfileLocal.companyCurrencySettings.companyCurrency;
+    
         vm.isLoadingModal = false;
         vm.isCreatingNew = isCreatingNew;
         vm.options = [
@@ -75,14 +75,8 @@
             }
             return label;
         }
-        vm.isMulticurrencyEnabled = function () {
-            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
-                && $localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency
-                && $localStorage.userProfileLocal.companyCurrencySettings?.currencies?.length > 0;
-        }
-        //if (!vm.isMulticurrencyEnabled()) {
-        //    vm.enrollment.payrollElections[0].enrollmentCurrency = null;
-        //}
+        vm.isMulticurrencyEnabled = vm.offeringPeriodsSvc.getIsMulticurrencyEnabled();
+       
         vm.participantTypeAheadFormat = function (model) {
             if (vm.participant && vm.participant.constructor === Array) {
                 for (var i = 0; i < vm.proxyparticipant.length; i++) {

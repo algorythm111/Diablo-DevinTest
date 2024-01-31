@@ -2811,7 +2811,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetCompensationCurrency(int equityHolderId)
         {
-            var currencyCode = _esppOfferingPeriodsRepository.GetCopmensationCountryCurrency(equityHolderId, SessionVars.CompanyID);
+            var currencyCode = _esppOfferingPeriodsRepository.GetCompensationCountryCurrency(equityHolderId, SessionVars.CompanyID);
             var dto = new PrimitiveDTO() { Value = currencyCode };
             var response = Request.CreateResponse(HttpStatusCode.OK, dto);
             return response;
