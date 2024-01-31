@@ -27,6 +27,7 @@ namespace EM.BusinessLogic.ESPP
         public decimal? PayrollDataId { get; set; }
         public decimal HdnEquityholderId { get; set; }
         public DateTime HdnAsOfDate { get; set; }
+        public string AnnualSalaryCurrency { get; set; }
 
         public string PayFrequency { get; set; }
 

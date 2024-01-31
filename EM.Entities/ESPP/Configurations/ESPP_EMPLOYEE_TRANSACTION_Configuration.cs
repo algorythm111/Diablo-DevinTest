@@ -77,13 +77,10 @@ namespace EM.Entities.ESPP.Configurations
                 .HasForeignKey(e => e.REFUNDTXNID)
                 .WillCascadeOnDelete();
 
-                Property(e => e.CONTRIBUTIONAMOUNTINPUT)
+                Property(e => e.FOREIGNCONTRIBUTIONAMOUNT)
                  .HasPrecision(38, 0);
 
-                Property(e => e.EXCHANGERATE)
-                 .HasPrecision(38, 0);
-
-                Property(e => e.CONTRIBUTIONCURRENCY)
+                Property(e => e.FOREIGNCONTRIBUTIONCURRENCY)
                 .HasMaxLength(3)
                 .IsFixedLength()
                 .IsUnicode(false);

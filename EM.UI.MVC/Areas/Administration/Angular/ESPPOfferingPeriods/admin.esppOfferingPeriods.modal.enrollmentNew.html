@@ -95,14 +95,34 @@
                 <div class="form-group">
                     <label for="enrollmentType" class="form-label">AMOUNT TYPE</label>
                     <select class="form-control input-sm" id="enrollmentType" name="enrollmentType" element-modifier="inputValModifier" required ng-model="ctrl.enrollment.payrollElections[0].electionContributionMethod"
-                            ng-options="option as option for option in ['Percentage', 'Dollar']"></select>
+                            ng-options="option.value as option.text for option in ctrl.options" ng-change="ctrl.enrollmentTypeChanged();"></select>
                 </div>
             </div>
 
             <div class="col-sm-6">
                 <div class="form-group">
                     <label for="electionAmount" class="form-label">ELECTION AMOUNT</label>
-                    <input type="number" class="form-control input-sm" id="electionAmount" name="electionAmount" element-modifier="inputValModifier" required ng-model="ctrl.enrollment.payrollElections[0].electionAmount" max="ctrl.enrollment.payrollElections[0].electionContributionMethod=='Percentage'?100" min ="0"/>
+
+                    <div ng-class="{'input-group': ctrl.enrollment.payrollElections[0].enrollmentCurrency}">
+                        <input type="number" class="form-control input-sm" id="electionAmount" name="electionAmount" element-modifier="inputValModifier" required ng-model="ctrl.enrollment.payrollElections[0].electionAmount" max="ctrl.enrollment.payrollElections[0].electionContributionMethod=='Percentage'?100" min="0" />
+
+                        <span role="button"
+                              class="input-group-addon input-group-addon-dropdown"
+                              tabindex="0"
+                              data-toggle="dropdown"
+                              aria-haspopup="true"
+                              aria-expanded="false" ng-if="ctrl.enrollment.payrollElections[0].electionContributionMethod==='Dollar' && ctrl.isMulticurrencyEnabled">
+                            {{ctrl.enrollment.payrollElections[0].enrollmentCurrency}} <span class="caret"></span>
+                        </span>
+                        <ul class="dropdown-menu dropdown-menu-right dropdown-menu-short">
+                            <li ng-repeat="x in ctrl.enrollmentCurrencies">
+                                <a role="button"
+                                   href=""
+                                   ng-class="{'dropdown-item-checked': x.isoSymbol === ctrl.enrollment.payrollElections[0].enrollmentCurrency}"
+                                   ng-click="ctrl.changeEnrollmentCurrency(x.isoSymbol)">{{x.isoSymbol}} ({{x.symbol}}) - {{x.englishName}}</a>
+                            </li>
+                        </ul>
+                    </div>
                 </div>
             </div>
 

@@ -33,5 +33,6 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool IsAuthenticationFieldValid(int authenticationFieldNumber, int companyId, string val);
         bool isAnotherActiveEnrollmentPeriodPresent(int offeringPeriodId, DateTime enrollmentPeriodOpenDate, DateTime enrollmentPeriodCloseDate, int? enrollmentPeriodId);
         bool IsMultiCurrencyEnabled(int companyId);
+        bool IsValidPlanCurrency(string planCurrency, int companyId);
     }
 }

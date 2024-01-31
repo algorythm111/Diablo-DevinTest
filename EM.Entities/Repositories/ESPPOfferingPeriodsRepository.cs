@@ -58,6 +58,23 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public string GetCompensationCountryCurrency(int equityHolderId, int companyId)
+        {
+            var compensationCurrencyCode = context.EMS_EQUITYHOLDER_DATA.Where(x => x.EQUITYHOLDERID == equityHolderId).OrderByDescending(x => x.ASOFDATE).Select(x => x.COMPENSATIONSOURCECOUNTRYCODE).FirstOrDefault();
+            var isoCurrencyCode = context.BS__LOOKUP_VALUES
+            .Where(co => co.COMPANYID == companyId && co.LOOKUPCATEGORYID == 6 && co.LOOKUPID == compensationCurrencyCode)
+            .Join(
+             context.BS__LOOKUP_VALUES
+              .Where(curr => curr.COMPANYID == companyId && curr.LOOKUPCATEGORYID == 21),
+            co => new { co.COMPANYID, Value = co.VALUE },
+            curr => new { curr.COMPANYID, Value = curr.VALUE },
+            (co, curr) => curr.DESCRIPTION
+            )
+           .FirstOrDefault();
+            isoCurrencyCode = !string.IsNullOrEmpty(isoCurrencyCode) ? isoCurrencyCode.Split('|')[1] : "";
+            return isoCurrencyCode;
+        }
+        [Transaction]
         public ESPPOfferingPeriod GetEsppOfferingPeriod(int companyId, int offeringPeriodId)
         {
             var predicate = PredicateBuilder.True<ESPP_OFFERING_PERIOD>();
@@ -583,7 +600,10 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
-
+        private bool IsMulticurrencyEnabled(int companyId)
+        {
+            return _featureRepository.IsMulticurrencyEnabled(companyId);
+        }
         // create enrollment~
         [Transaction]
         public ISaveResult CreateEnrollment(int companyId, int offeringPeriodId, ESPPEnrollment enrollment, int userId, int sessionId)
@@ -593,6 +613,15 @@ namespace EM.Entities.Repositories
                 context.Database.SqlQuery<int>("SELECT SEQ_ESPP_ENROLLMENTID.NEXTVAL FROM DUAL").FirstOrDefault();
             enrollment.Id = newEnrollmentId;
             var election = enrollment.PayrollElections.First();// we should only have one election when creating enrollment
+            if (election.ElectionContributionMethod == ElectionContributionMethod.Percentage)
+                election.EnrollmentCurrency = null;
+            else
+            {
+                bool ismultiCurrencyEnabled = IsMulticurrencyEnabled(companyId);
+                if (!ismultiCurrencyEnabled)
+                    election.EnrollmentCurrency = null;
+            }
+            
             election.RefundTransactionId = 0;
 
             // set grant date and FMV
@@ -780,6 +809,7 @@ namespace EM.Entities.Repositories
             var withdrawParam = new OracleParameter() { ParameterName = "InWithdraw", Value = withdraw };
             var contributionTypeParam = new OracleParameter() { ParameterName = "InPercentDollarOrLumpSum", Value = contributionMethod };
             var electionAmtParam = new OracleParameter() { ParameterName = "InElectionAmt", Value = election.ElectionAmount };
+            var enrollmentCurrencyParam = new OracleParameter() { ParameterName = "InEnrollmentCurrency", Value = election.EnrollmentCurrency };
             var sourceParam = new OracleParameter() { ParameterName = "InSysEntrySource", Value = "UI" };
             var lastModUserParam = new OracleParameter() { ParameterName = "InLastModUserID", Value = userId };
             var refundTxnParam = new OracleParameter() { ParameterName = "InRefundTxnID", Value = election.RefundTransactionId == 0 ? (object)DBNull.Value : election.RefundTransactionId };
@@ -804,7 +834,7 @@ namespace EM.Entities.Repositories
             {
                 equityholderIdParam, esppPlanIdParam, electionDateParam, modificationParam, suspendParam, refundParam, withdrawParam,
                 contributionTypeParam, electionAmtParam, sourceParam, lastModUserParam, refundTxnParam, enrollmentIdParam,
-                originalElectionDateParam, correlationIdParam, enrollmentPeriodIdParam
+                originalElectionDateParam, correlationIdParam, enrollmentPeriodIdParam,enrollmentCurrencyParam
             };
             try
             {
@@ -824,7 +854,8 @@ namespace EM.Entities.Repositories
                                                 "InEnrollmentID => :InEnrollmentID, " +
                                                 "InOriginalElectionDate => :InOriginalElectionDate, " +
                                                 "InCorrelationId => :InCorrelationId, " +
-                                                "InEnrollmentPeriodID => :InEnrollmentPeriodID);" +
+                                                "InEnrollmentPeriodID => :InEnrollmentPeriodID," +
+                                                "InEnrollmentCurrency => :InEnrollmentCurrency); " +
                                                 "END;", parameters);
                 var cmd =
                     "SELECT ERROR_DESC FROM EMS_ENROLL_ERROR WHERE SESSIONID = :SESSIONID AND LASTMODUSERID = :USERID";
@@ -1714,9 +1745,9 @@ namespace EM.Entities.Repositories
                     OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
                     LastModifiedDate = x.LASTMODDATETIME,
                     PayrollSiteId = OracleFunctions.F_WRAP_PAYROLL_SITE_ID(x.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYID, x.EMS_EQUITYHOLDER.EQUITYHOLDERID),
-                    ContributionAmountInput = isMultiCurrencyEnabled ? x.CONTRIBUTIONAMOUNTINPUT : null,
-                    CurrencyExchangeRate = isMultiCurrencyEnabled ? x.CURRENCYEXCHANGERATE : null,
-                    ContributionCurrency = isMultiCurrencyEnabled ? x.CONTRIBUTIONCURRENCY : null
+                    ContributionAmountInput = isMultiCurrencyEnabled ? x.FOREIGNCONTRIBUTIONAMOUNT : null,
+                    CurrencyExchangeRate = isMultiCurrencyEnabled ? x.EXCHANGERATE : null,
+                    ContributionCurrency = isMultiCurrencyEnabled ? x.FOREIGNCONTRIBUTIONCURRENCY : null
                 }).Sort(GetSort(sortColumn), sortDescending);
             var materialized = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
             foreach (var entity in materialized)
@@ -5637,9 +5668,9 @@ namespace EM.Entities.Repositories
 
                 if (_featureRepository.IsMulticurrencyEnabled(companyId))
                 {
-                    entity.CONTRIBUTIONAMOUNTINPUT = contribution.ContributionAmountInput;
-                    entity.CONTRIBUTIONCURRENCY = contribution.ContributionCurrency;
-                    entity.CURRENCYEXCHANGERATE = contribution.CurrencyExchangeRate;
+                    entity.FOREIGNCONTRIBUTIONAMOUNT = contribution.ContributionAmountInput;
+                    entity.FOREIGNCONTRIBUTIONCURRENCY = contribution.ContributionCurrency;
+                    entity.EXCHANGERATE = contribution.CurrencyExchangeRate;
                 }
 
                 entity.LASTMODDATETIME = DateTime.Now;
@@ -5827,6 +5858,29 @@ namespace EM.Entities.Repositories
                 Log.Error(ex, "Unable to get the list of equityholders");
             }
             return equityHolders;
+        }
+
+        [Transaction]
+        public string GetEnrollmentCurrencyForEquityHolder(int companyId, int offeringPeriodId, int purchasePeriodId, int equityHolderId)
+        {
+            var ppBeginDate =
+                  context.ESPP_PURCHASE_PERIODS.Where(x => x.PURCHASEPERIODID == purchasePeriodId).Select(x => x.PERIODBEGINDATE).FirstOrDefault();
+            var result = context.ESPP_EMPLOYEE_ENROLLMENTS
+                                .AsExpandable()
+                                .Where(x => x.OFFERINGPERIODID == offeringPeriodId
+                                            && x.ENROLLMENTSTATUS != "N"
+                                            && x.EMS_EQUITYHOLDER.COMPANYID == companyId
+                                            && x.ASOFDATE <= ppBeginDate
+                                            && x.EQUITYHOLDERID == equityHolderId)
+                                .Select(x => new
+                                {
+                                    Currency = context.ESPP_PAYROLL_ELECTIONS
+                                                    .Where(pe => pe.ENROLLMENTID == x.ENROLLMENTID)
+                                                    .Select(pe => pe.ENROLLMENTCURRENCY)
+                                                    .FirstOrDefault()
+                                })
+                                .FirstOrDefault();
+            return result?.Currency ?? string.Empty;
         }
 
         [Transaction]
