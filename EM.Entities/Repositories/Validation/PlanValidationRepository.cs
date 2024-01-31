@@ -12,7 +12,7 @@ namespace EM.Entities.Repositories.Validation
     public class PlanValidationRepository : SessionInfoRepository, IPlanValidationRepository
     {
         private readonly IFeatureRepository _featureRepository;
-        private decimal _maxGrantNumber;
+        private decimal? _maxGrantNumber;
         public PlanValidationRepository(IOracleContext dbContext, IFeatureRepository featureRepository) : base(dbContext)
         {
             _featureRepository = featureRepository;
@@ -49,11 +49,11 @@ namespace EM.Entities.Repositories.Validation
         [Transaction]
         public decimal GetMaxGrantNumberForPlan(int planId)
         {
-            if(_maxGrantNumber> 0) return _maxGrantNumber;
+            if(_maxGrantNumber.HasValue && _maxGrantNumber.Value > 0) return _maxGrantNumber.Value;
             _maxGrantNumber = context.EMS_RS_AWARDS.Where(x => x.STOCKOPTIONPLANID == planId).Select(x => OracleFunctions.F_EMS_TO_NUMBER(x.AWARDNUMBER))
                                         .Union(context.BS__EMS_OPTION_GRANTS.Where(x => x.STOCKOPTIONPLANID == planId).Select(x => OracleFunctions.F_EMS_TO_NUMBER(x.GRANTNUMBER)))
                                         .Max(x => x);
-            return _maxGrantNumber;
+            return _maxGrantNumber??0;
         }
 
     }
