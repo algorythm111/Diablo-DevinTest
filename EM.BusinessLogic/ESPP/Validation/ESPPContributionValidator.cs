@@ -37,7 +37,7 @@ namespace EM.BusinessLogic.ESPP.Validation
                 .When((x) => isMultiCurrencyEnabled)
                 .WithMessage("Contribution Amount must be the multiple of Contribution Amount Input and Currency Exchange Rate");
             RuleFor(x => x.ContributionCurrency)
-                .NotEmpty()
+                .Length(3)
                 .When(x => isMultiCurrencyEnabled);
 
         }

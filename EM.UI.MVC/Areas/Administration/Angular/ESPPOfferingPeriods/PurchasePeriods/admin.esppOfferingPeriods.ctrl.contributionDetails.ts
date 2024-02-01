@@ -25,7 +25,7 @@
         }
 
         if (vm.isMultiCurrencyEnabled()) {
-            vm.companyCurrencies = $localStorage.userProfileLocal.companyCurrencySettings?.currencies;
+            vm.companyCurrencies = $localStorage.userProfileLocal.companyCurrencySettings.currencies;
             vm.planSecurityCurrency = vm.offeringPeriodsSvc.planSecurityCurrency;
             vm.loadingRate = false;
         }
