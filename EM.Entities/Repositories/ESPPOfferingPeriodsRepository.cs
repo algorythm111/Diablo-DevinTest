@@ -4240,7 +4240,7 @@ namespace EM.Entities.Repositories
                                      electionamt = x.ELECTIONAMT,
                                      percentordollar = x.PERCENTORDOLLAR,
                                      asofdate = x.ASOFDATE,
-                                     enrollmentCurrency = "USD" // TODO: Pancha: Dependency on story #CEM-28103. Will override this constant once story will be completed.
+                                     enrollmentCurrency = isMulticurrencyEnabled ? x.EnrollmentCurrency : string.Empty
                                  })
                .OrderBy(z => z.asofdate).ToList();
             var entities =
