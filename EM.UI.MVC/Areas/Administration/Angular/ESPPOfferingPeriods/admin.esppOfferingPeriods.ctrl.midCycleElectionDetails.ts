@@ -4,9 +4,9 @@
 
     angular.module("admin.esppOfferingPeriods").controller("adminEOPMidCycleElectionDetailsController", ctrlFn);
 
-    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "modalAlertService", "$timeout", "$uibModalInstance", "payrollElection", "isCreatingNew", "enrollment","type", "$q", "$scope", "validationService", "$localStorage"];
+    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "modalAlertService", "$timeout", "$uibModalInstance", "payrollElection", "isCreatingNew", "enrollment", "type", "$q", "$scope", "validationService", "$localStorage"];
 
-    function ctrlFn(adminEsppOfferingPeriodsService, modalAlertService, $timeout, $uibModalInstance, payrollElection, isCreatingNew, enrollment,type, $q, $scope, validationService, $localStorage) {
+    function ctrlFn(adminEsppOfferingPeriodsService, modalAlertService, $timeout, $uibModalInstance, payrollElection, isCreatingNew, enrollment, type, $q, $scope, validationService, $localStorage) {
 
         modalAlertService.clearAlerts();
         $scope.midCycleElectionForm = {};
@@ -23,6 +23,24 @@
         vm.enrollment.enrollmentPeriodEndDate = new Date(vm.enrollment.enrollmentPeriodEndDate);
         vm.enrollment.purchasePeriodBeginDate = null;
         vm.enrollment.purchasePeriodEndDate = null;
+        vm.enrollment.enrollmentCurrency = null;
+        vm.currencySettings = $localStorage.userProfileLocal.companyCurrencySettings;
+        if (vm.currencySettings) {
+            vm.enrollmentCurrencies = vm.currencySettings.currencies;
+            vm.allowMulticurrency = vm.currencySettings.allowMultiCurrency;
+            if (vm.allowMulticurrency) {
+                if (vm.enrollment.compensationCurrencyIsoCode) {
+                    vm.enrollment.enrollmentCurrency = vm.enrollment.compensationCurrencyIsoCode;
+                }
+                else if (vm.offeringPeriodsSvc.planSecurityCurrency) {
+                    vm.enrollment.enrollmentCurrency = vm.offeringPeriodsSvc.planSecurityCurrency;
+                }
+                else {
+                    vm.enrollment.enrollmentCurrency = vm.currencySettings.companyCurrency;
+                }
+            }
+        }
+
         // options
         vm.enrollmentOptions = {};
         // init enrollment period options
@@ -43,7 +61,6 @@
 
                     vm.enrollmentOptions.enrollmentPeriodOptions = adminEsppOfferingPeriodsService.constructEnrollmentPeriods(enrollmentPeriods);
                     vm.enrollmentOptions.purchasePeriodOptions = adminEsppOfferingPeriodsService.constructPurchasePeriods(purchasePeriods);
-
                     vm.isLoadingModal = false;
                 }, function (err) {
                     modalAlertService.clearAlerts(alert);
@@ -60,13 +77,16 @@
                 var cur = vm.enrollmentOptions.enrollmentPeriodOptions[i];
                 if (selectedEnrollmentPeriodId === cur.id) {
                     vm.enrollment.enrollmentPeriodBeginDate = new Date(cur.beginDate);
-                    vm.enrollment.enrollmentPeriodEndDate = new Date(cur.endDate); 
+                    vm.enrollment.enrollmentPeriodEndDate = new Date(cur.endDate);
                     break;
                 }
             }
         }
+        vm.changeEnrollmentCurrency = function (isoSymbol) {
 
-        vm.purchasePeriodChanged = function () {               
+            vm.payrollElection.enrollmentCurrency = isoSymbol;
+        }
+        vm.purchasePeriodChanged = function () {
             selectedPurchasePeriodId = vm.enrollment.purchasePeriodId;
             for (var i = 0; i < vm.enrollmentOptions.purchasePeriodOptions.length; i++) {
                 var cur = vm.enrollmentOptions.purchasePeriodOptions[i];
@@ -77,7 +97,7 @@
                 }
             }
 
-           for (var i = 0; i < vm.enrollmentOptions.enrollmentPeriodOptions.length; i++) {
+            for (var i = 0; i < vm.enrollmentOptions.enrollmentPeriodOptions.length; i++) {
                 var cur = vm.enrollmentOptions.enrollmentPeriodOptions[i];
                 if (cur.endDate >= vm.enrollment.purchasePeriodBeginDate && cur.beginDate <= vm.enrollment.purchasePeriodBeginDate) {
                     vm.enrollment.enrollmentPeriodEndDate = new Date(cur.endDate);
@@ -107,7 +127,7 @@
             return formattedDate;
         }
 
-        vm.formValidation = function() {
+        vm.formValidation = function () {
             var valid = true;
             var activeForm = $scope.midCycleElectionForm;
             var electionAmount = $scope.midCycleElectionForm.electionAmount;
@@ -116,9 +136,9 @@
                 vm.op.electionSettings.allowPercentBasedContributions) {
                 if (vm.payrollElection.electionAmount > vm.op.electionSettings.maximumPercentBasedContribution ||
                     vm.payrollElection.electionAmount < vm.op.electionSettings.minimumPercentBasedContribution) {
-                    var alert1 = { } as IAlert;
+                    var alert1 = {} as IAlert;
                     alert1.type = "danger";
-                    alert1.message = "The election amount should be between " +vm.op.electionSettings.minimumPercentBasedContribution + "% and " +vm.op.electionSettings.maximumPercentBasedContribution +"%";
+                    alert1.message = "The election amount should be between " + vm.op.electionSettings.minimumPercentBasedContribution + "% and " + vm.op.electionSettings.maximumPercentBasedContribution + "%";
                     modalAlertService.addNewAlert(alert1);
                     validationService.setFieldDirty(electionAmount);
                     vm.payrollElection.electionAmount = null;
@@ -127,18 +147,17 @@
             }
             if (vm.payrollElection.electionContributionMethod == "Dollar" && vm.op.electionSettings.allowAmountBasedContributions) {
                 if (vm.payrollElection.electionAmount > vm.op.electionSettings.maximumAmountBasedContribution ||
-                vm.payrollElection.electionAmount < vm.op.electionSettings.minimumAmountBasedContribution) {
-                    var alert2 = { } as IAlert;
+                    vm.payrollElection.electionAmount < vm.op.electionSettings.minimumAmountBasedContribution) {
+                    var alert2 = {} as IAlert;
                     alert2.type = "danger";
-                    alert2.message = "The election amount should be between $" +vm.op.electionSettings.minimumAmountBasedContribution + " and $" +vm.op.electionSettings.maximumAmountBasedContribution;
+                    alert2.message = "The election amount should be between $" + vm.op.electionSettings.minimumAmountBasedContribution + " and $" + vm.op.electionSettings.maximumAmountBasedContribution;
                     modalAlertService.addNewAlert(alert2);
                     validationService.setFieldDirty(electionAmount);
                     vm.payrollElection.electionAmount = null;
                     valid = false;
                 }
             }
-            if ((vm.type === "enrollment") && (vm.payrollElection.electionDate < vm.enrollment.enrollmentPeriodBeginDate || vm.payrollElection.electionDate > vm.enrollment.enrollmentPeriodEndDate))
-            {
+            if ((vm.type === "enrollment") && (vm.payrollElection.electionDate < vm.enrollment.enrollmentPeriodBeginDate || vm.payrollElection.electionDate > vm.enrollment.enrollmentPeriodEndDate)) {
                 var alert3 = {} as IAlert;
                 alert3.type = "danger";
                 alert3.message = "The election date should be between " + vm.formatdatetime(vm.enrollment.enrollmentPeriodBeginDate) + " - " + vm.formatdatetime(vm.enrollment.enrollmentPeriodEndDate);
@@ -153,8 +172,7 @@
                 midcyclestartdate = new Date(vm.enrollment.enrollmentPeriodEndDate);
                 midcyclestartdate.setDate(midcyclestartdate.getDate() + 1);
             }
-            if ((vm.type === "midcycle") && (vm.payrollElection.electionDate < midcyclestartdate || vm.payrollElection.electionDate > vm.enrollment.purchasePeriodEndDate))
-            {
+            if ((vm.type === "midcycle") && (vm.payrollElection.electionDate < midcyclestartdate || vm.payrollElection.electionDate > vm.enrollment.purchasePeriodEndDate)) {
                 var alert3 = {} as IAlert;
                 alert3.type = "danger";
                 alert3.message = "The election date should be between " + vm.formatdatetime(midcyclestartdate) + " - " + vm.formatdatetime(vm.enrollment.purchasePeriodEndDate);
@@ -183,7 +201,7 @@
                         promise = vm.offeringPeriodsSvc
                             .createMidCycleElection(vm.offeringPeriodsSvc.selectedOfferingPeriodId,
                                 vm.offeringPeriodsSvc.selectedEnrollmentId,
-                                vm.payrollElection,vm.type,
+                                vm.payrollElection, vm.type,
                                 true);
                     } else {
                         promise = vm.offeringPeriodsSvc.createMidCycleElection(
@@ -195,15 +213,15 @@
                     }
 
                     modalAlertService.createSavingAlert();
-                    promise.then(function(result) {
+                    promise.then(function (result) {
                         modalAlertService.clearAlerts();
                         $uibModalInstance.close(true);
                     });
-                    promise.catch(function(errors) {
+                    promise.catch(function (errors) {
                         modalAlertService.clearAlerts();
                         modalAlertService.createErrorAlert(errors);
                     });
-                    promise.finally(function() {
+                    promise.finally(function () {
                         vm.isLoadingModal = false;
                     });
                 } else {
@@ -226,6 +244,7 @@
             if (vm.payrollElection.esppContributionStatus != "Election Changes") {
                 vm.payrollElection.electionContributionMethod = null;
                 vm.payrollElection.electionAmount = null;
+                vm.payrollElection.enrollmentCurrency = null;
             }
         }
         function initPayrollElection() {
@@ -243,7 +262,8 @@
                 enrollmentPeriodID: 0,
                 refundTransactionId: 0,
                 electionStatus: "Election Changes",
-                refundContribution: false
+                refundContribution: false,
+                enrollmentCurrency: vm.enrollment.enrollmentCurrency
 
             }
         }
