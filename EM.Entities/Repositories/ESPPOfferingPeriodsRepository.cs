@@ -80,7 +80,7 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<ESPP_OFFERING_PERIOD>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
             predicate = predicate.And(x => x.OFFERINGPERIODID == offeringPeriodId);
-            return QueryEsppOfferingPeriods_1(predicate).FirstOrDefault();
+            return QueryEsppOfferingPeriods_1(predicate, companyId).FirstOrDefault();
         }
 
         [Transaction]
@@ -89,7 +89,7 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<ESPP_OFFERING_PERIOD>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
             predicate = predicate.And(x => x.OFFERINGPERIODNUM == offeringPeriodNumber);
-            return QueryEsppOfferingPeriods_1(predicate).FirstOrDefault();
+            return QueryEsppOfferingPeriods_1(predicate, companyId).FirstOrDefault();
         }
 
         [Transaction]
@@ -98,7 +98,7 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<ESPP_OFFERING_PERIOD>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
             predicate = predicate.And(x => x.ESPPPLANID == planId);
-            return QueryEsppOfferingPeriods_1(predicate);
+            return QueryEsppOfferingPeriods_1(predicate, companyId);
         }
 
         [Transaction]
@@ -109,7 +109,7 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<ESPP_OFFERING_PERIOD>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
             predicate = predicate.And(x => offeringPeriodIds.Contains(x.OFFERINGPERIODID));
-            return QueryEsppOfferingPeriods_1(predicate);
+            return QueryEsppOfferingPeriods_1(predicate, companyId);
         }
 
         [Transaction]
@@ -3627,10 +3627,11 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private List<ESPPOfferingPeriod> QueryEsppOfferingPeriods_1(Expression<Func<ESPP_OFFERING_PERIOD, bool>> predicate)
+        private List<ESPPOfferingPeriod> QueryEsppOfferingPeriods_1(Expression<Func<ESPP_OFFERING_PERIOD, bool>> predicate, int companyId)
         {
             var offeringPeriods = new List<ESPPOfferingPeriod>();
             var currentDate = DateTime.Now.Date;
+            bool isMultiCurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
             var entities = context.ESPP_OFFERING_PERIODS.AsExpandable().Where(predicate).Select(x => new
             {
                 Id = x.OFFERINGPERIODID,
@@ -3696,7 +3697,7 @@ namespace EM.Entities.Repositories
                 ESPPSaleRestrictionDays = x.ESPP_SALE_RESTRICTION_DAYS,
                 ESPPSaleRestrictionMonths = x.ESPP_SALE_RESTRICTION_MONTHS,
                 ESPPSaleRestrictionYears = x.ESPP_SALE_RESTRICTION_YEARS,
-                PlanSecurityCurrency = x.ESPP_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
+                PlanSecurityCurrency = isMultiCurrencyEnabled ? x.ESPP_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY : null
 
             });
             var translator = new ESPPEnumTranslator();

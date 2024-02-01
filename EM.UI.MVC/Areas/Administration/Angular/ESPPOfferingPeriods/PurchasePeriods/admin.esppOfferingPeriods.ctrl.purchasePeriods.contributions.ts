@@ -37,14 +37,16 @@
             {
                 field: "transactionType", displayName: "CONTRIBUTION TYPE", visible: true, filterCellFiltered: true, filter: { type: 'select' }
             },
-            { field: 'amount', displayName: 'AMOUNT', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' }
-
-            , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false },
+            { field: 'contributionAmountInput', displayName: 'CONTRIBUTION AMOUNT INPUT', visible: true, type: 'number', cellFilter: 'customCurrency | suffix: row.entity.contributionCurrency', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
+            { field: "contributionCurrency", displayName: 'CONTRIBUTION AMOUNT INPUT CURRENCY', visible: false, type: "string" },
+            { field: 'amount', displayName: 'AMOUNT', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix: row.entity.planSecurityCurrency' },
+            { field: "planSecurityCurrency", displayName: 'PURCHASE CURRENCY', visible: false, type: "string" },
+            { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false },
             {
                 field: "lastModifiedDate", displayName: "LAST MODIFIED DATE", visible: false, enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'",
                 filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
-            }
-           
+            },
+
         ];
 
         vm.rowOnClick = function (rowEntity) {
@@ -100,7 +102,11 @@
                             item.equityHolderCode = vm.listpageSvc.EqhBuffer;
                         });
                     }
-
+                    if (vm.offeringPeriodsSvc.getIsMulticurrencyEnabled()) {
+                        result.data.forEach(item => {
+                            item.planSecurityCurrency = vm.offeringPeriodsSvc.planSecurityCurrency;
+                        });
+                    }
                     deferredValue.resolve(result);
                 });
                 return deferredValue.promise;
