@@ -63,12 +63,12 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="percentBasedMinimum">MINIMUM(%)</label>
                                     <input type="number" min="0" max="100" class="form-control input-sm text-right"
-                                        name="percentBasedMinimum" id="percentBasedMinimum"
-                                        ng-required="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowPercentBasedContributions"
-                                        element-modifier="inputValModifier"
-                                        ng-readonly="!ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowPercentBasedContributions"
-                                        ng-change="ctrl.roundToNearestWholeNumber()"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.minimumPercentBasedContribution" />
+                                           name="percentBasedMinimum" id="percentBasedMinimum"
+                                           ng-required="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowPercentBasedContributions"
+                                           element-modifier="inputValModifier"
+                                           ng-readonly="!ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowPercentBasedContributions"
+                                           ng-change="ctrl.roundToNearestWholeNumber()"
+                                           ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.minimumPercentBasedContribution" />
                                 </div>
                             </div>
 
@@ -77,12 +77,12 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="percentBasedMaximum">MAXIMUM(%)</label>
                                     <input type="number" min="0" max="100" class="form-control input-sm text-right"
-                                        name="percentBasedMaximum" id="percentBasedMaximum"
-                                        ng-required="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowPercentBasedContributions"
-                                        element-modifier="inputValModifier"
-                                        ng-readonly="!ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowPercentBasedContributions"
-                                        ng-change="ctrl.roundToNearestWholeNumber()"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.maximumPercentBasedContribution" />
+                                           name="percentBasedMaximum" id="percentBasedMaximum"
+                                           ng-required="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowPercentBasedContributions"
+                                           element-modifier="inputValModifier"
+                                           ng-readonly="!ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowPercentBasedContributions"
+                                           ng-change="ctrl.roundToNearestWholeNumber()"
+                                           ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.maximumPercentBasedContribution" />
                                 </div>
                             </div>
                             <div class="col-sm-2">
@@ -90,28 +90,32 @@
                             <!-- Amount-based Minimum -->
                             <div class="col-sm-1">
                                 <div class="form form-group">
-                                    <label class="control-label" for="amountBasedMinimum">MINIMUM($)</label>
+                                    <label class="control-label" for="amountBasedMinimum">
+                                        {{ctrl.isMultipleCurrencyEnabled ? "MINIMUM("+ ctrl.offeringPeriodsSvc.planSecurityCurrency +")" : "MINIMUM($)" }}
+                                    </label>
                                     <input type="number" min="0" class="form-control input-sm text-right"
-                                        name="amountBasedMinimum" id="amountBasedMinimum"
-                                        element-modifier="inputValModifier"
-                                        ng-required="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowAmountBasedContributions"
-                                        ng-readonly="!ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowAmountBasedContributions"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.minimumAmountBasedContribution"
-                                        ng-change="ctrl.roundToNearestWholeNumber()" step="0.01" />
+                                           name="amountBasedMinimum" id="amountBasedMinimum"
+                                           element-modifier="inputValModifier"
+                                           ng-required="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowAmountBasedContributions"
+                                           ng-readonly="!ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowAmountBasedContributions"
+                                           ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.minimumAmountBasedContribution"
+                                           ng-change="ctrl.roundToNearestWholeNumber()" step="0.01" />
                                 </div>
                             </div>
 
                             <!-- Amount-based Maximum -->
                             <div class="col-sm-1">
                                 <div class="form form-group">
-                                    <label class="control-label" for="amountBasedMaximum">MAXIMUM($)</label>
+                                    <label class="control-label" for="amountBasedMaximum">
+                                        {{ctrl.isMultipleCurrencyEnabled ? "MAXIMUM("+ ctrl.offeringPeriodsSvc.planSecurityCurrency +")" : "MAXIMUM($)" }}
+                                    </label>
                                     <input type="number" min="0" class="form-control input-sm text-right"
-                                        name="amountBasedMaximum" id="amountBasedMaximum"
-                                        element-modifier="inputValModifier"
-                                        ng-required="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowAmountBasedContributions"
-                                        ng-readonly="!ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowAmountBasedContributions"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.maximumAmountBasedContribution"
-                                        ng-change="ctrl.roundToNearestWholeNumber()" step="0.01" />
+                                           name="amountBasedMaximum" id="amountBasedMaximum"
+                                           element-modifier="inputValModifier"
+                                           ng-required="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowAmountBasedContributions"
+                                           ng-readonly="!ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.allowAmountBasedContributions"
+                                           ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.electionSettings.maximumAmountBasedContribution"
+                                           ng-change="ctrl.roundToNearestWholeNumber()" step="0.01" />
                                 </div>
                             </div>
                         </div>

@@ -19,24 +19,27 @@ using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Reports.Enums;
 using System.Text;
 using NewRelic.Api.Agent;
+using EM.Entities.Enums;
 
 namespace EM.Entities.Repositories
 {
     public class ESPPEquityholderPayrollDataRepository : SessionInfoRepository, IESPPEquityholderPayrollDataRepository
 
     {
- 
-        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPEquityholderPayrollDataRepository>();
 
-        public ESPPEquityholderPayrollDataRepository(IOracleContext dbContext) : base(dbContext)
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPEquityholderPayrollDataRepository>();
+        private readonly IFeatureRepository _featureRepository;
+
+        public ESPPEquityholderPayrollDataRepository(IOracleContext dbContext, IFeatureRepository featureRepository) : base(dbContext)
         {
+            _featureRepository = featureRepository;
         }
 
         [Transaction]
-        public ISaveResult DeleteEsppEquityholderPayrollData( int payrollDataId)
+        public ISaveResult DeleteEsppEquityholderPayrollData(int payrollDataId)
         {
             var result = new SaveResult();
-            var payrolldata = context.ESPP_EQUITYHOLDER_PAYROLL_DATA.FirstOrDefault(x =>x.PAYROLLDATAID == payrollDataId );
+            var payrolldata = context.ESPP_EQUITYHOLDER_PAYROLL_DATA.FirstOrDefault(x => x.PAYROLLDATAID == payrollDataId);
             if (payrolldata == null)
             {
                 result.Errors.Add("Could not find the Payroll Data to delete.");
@@ -47,9 +50,9 @@ namespace EM.Entities.Repositories
                 context.ESPP_EQUITYHOLDER_PAYROLL_DATA.Remove(payrolldata);
                 context.SaveChanges();
             }
-            catch ( Exception ex)
+            catch (Exception ex)
             {
-                Log.Error(ex, "There was an error deleting ESPP Payroll Data for PayrollDataId {PayrollDataId}", payrollDataId );
+                Log.Error(ex, "There was an error deleting ESPP Payroll Data for PayrollDataId {PayrollDataId}", payrollDataId);
                 result.Errors.Add("There was an error deleting ESPP Payroll Data");
                 return result;
             }
@@ -117,9 +120,9 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult SaveEsppEquityholderPayrollData( int userId, ESPPEquityholderPayrollData payrollData)
+        public ISaveResult SaveEsppEquityholderPayrollData(int userId, ESPPEquityholderPayrollData payrollData)
         {
-            return PersistPayrollData(userId, payrollData, payrollData.PayrollDataId ==0 );
+            return PersistPayrollData(userId, payrollData, payrollData.PayrollDataId == 0);
         }
 
         [Trace]
@@ -143,7 +146,7 @@ namespace EM.Entities.Repositories
                     }
 
                 }
-                Entities.ESPP.ESPP_EQUITYHOLDER_PAYROLL_DATA entity  =new ESPP_EQUITYHOLDER_PAYROLL_DATA();
+                Entities.ESPP.ESPP_EQUITYHOLDER_PAYROLL_DATA entity = new ESPP_EQUITYHOLDER_PAYROLL_DATA();
                 context.ESPP_EQUITYHOLDER_PAYROLL_DATA.Add(entity);
                 if (createnew)
                 {
@@ -160,6 +163,7 @@ namespace EM.Entities.Repositories
                 entity.ANNUALSALARY = payrolldata.AnnualSalary;
                 entity.LASTMODUSERID = userId;
                 entity.LASTMODDATETIME = DateTime.Now;
+                entity.ANNUALSALARYCURRENCY = payrolldata.AnnualSalaryCurrency;
                 try
                 {
                     result.RecordsChanged = context.SaveChanges();
@@ -173,7 +177,7 @@ namespace EM.Entities.Repositories
                     Log.Error(ex, "There was an  error while saving ESPP Salaries");
                     return result;
                 }
-                
+
                 return result;
             }
         }
@@ -195,7 +199,8 @@ namespace EM.Entities.Repositories
                 ownername = x.EMS_EQUITYHOLDER.OWNERNAME,
                 equityholdercode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                 department = "",
-                payrolldataid = x.PAYROLLDATAID
+                payrolldataid = x.PAYROLLDATAID,
+                annualsalarycurrency = x.ANNUALSALARYCURRENCY
             });
             foreach (var entity in entities)
             {
@@ -212,6 +217,7 @@ namespace EM.Entities.Repositories
                 pd.Id = entity.payrolldataid.ToInt();
                 pd.HdnAsOfDate = pd.AsOfDate;
                 pd.HdnEquityholderId = pd.EquityholderId;
+                pd.AnnualSalaryCurrency = entity.annualsalarycurrency;
                 payrollDatas.Add(pd);
             }
 
@@ -230,11 +236,11 @@ namespace EM.Entities.Repositories
                     predicate =
                         predicate.And(x => x.EMS_EQUITYHOLDER.FIRSTNAME.ToLower().Contains(searchItem) || x.EMS_EQUITYHOLDER.LASTNAME.ToLower().Contains(searchItem));
                 }
-                
+
                 if (filters.ContainsKey("equityholderCode"))
                 {
                     var searchItem = filters["equityholderCode"].FirstOrDefault();
-                    predicate =predicate.And(x => x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE.ToLower().Contains(searchItem.ToLower()));
+                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE.ToLower().Contains(searchItem.ToLower()));
                 }
                 if (filters.ContainsKey("asOfDate") && filters["asOfDate"].Count == 2)
                 {
@@ -243,13 +249,13 @@ namespace EM.Entities.Repositories
                         var startDate = filters["asOfDate"][0].ToDateTime();
                         predicate = predicate.And(x => x.ASOFDATE >= startDate);
                     }
-                    if(filters["asOfDate"][1] != "" && filters["asOfDate"][1] != null)
-                    { 
+                    if (filters["asOfDate"][1] != "" && filters["asOfDate"][1] != null)
+                    {
                         var endDate = filters["asOfDate"][1].ToDateTime();
-                        predicate = predicate.And(x =>  x.ASOFDATE <= endDate);
+                        predicate = predicate.And(x => x.ASOFDATE <= endDate);
                     }
                 }
-                if (filters.ContainsKey("annualSalary") )
+                if (filters.ContainsKey("annualSalary"))
                 {
                     var searchItem = filters["annualSalary"].FirstOrDefault().ToDecimal();
                     predicate = predicate.And(x => x.ANNUALSALARY == searchItem);
@@ -268,7 +274,7 @@ namespace EM.Entities.Repositories
                     predicate = predicate.And(x => codes.Contains(x.PAYPERIODFREQUENCY));
 
                 }
-                
+
             }
             return predicate;
         }
@@ -280,20 +286,20 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<EMS_EQUITYHOLDER>();
 
 
-                predicate =
-                    predicate.And(
-                        x =>
-                            x.EQUITYHOLDERCODE.ToLower().Contains(searchTerm.ToLower()) ||
-                            x.FIRSTNAME.ToLower().Contains(searchTerm.ToLower()) ||
-                            x.MIDDLENAME.ToLower().Contains(searchTerm.ToLower()) ||
-                            x.LASTNAME.ToLower().Contains(searchTerm.ToLower()) ||
-                            x.OWNERNAME.ToLower().Contains(searchTerm.ToLower()));
+            predicate =
+                predicate.And(
+                    x =>
+                        x.EQUITYHOLDERCODE.ToLower().Contains(searchTerm.ToLower()) ||
+                        x.FIRSTNAME.ToLower().Contains(searchTerm.ToLower()) ||
+                        x.MIDDLENAME.ToLower().Contains(searchTerm.ToLower()) ||
+                        x.LASTNAME.ToLower().Contains(searchTerm.ToLower()) ||
+                        x.OWNERNAME.ToLower().Contains(searchTerm.ToLower()));
 
             return predicate;
         }
 
         [Transaction]
-        public int CountPayrollData( int companyId, Dictionary<string, List<string>> filters = null)
+        public int CountPayrollData(int companyId, Dictionary<string, List<string>> filters = null)
         {
             var predicate = PredicateBuilder.True<ESPP_EQUITYHOLDER_PAYROLL_DATA>();
             predicate = predicate.And(x => x.EMS_EQUITYHOLDER.COMPANYID == companyId);
@@ -339,7 +345,7 @@ namespace EM.Entities.Repositories
                     AsOfDate = x.ASOFDATE,
                     PayPeriodFrequency = x.PAYPERIODFREQUENCY,
                     FirstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
-                    LastName = x.EMS_EQUITYHOLDER.LASTNAME ,
+                    LastName = x.EMS_EQUITYHOLDER.LASTNAME,
                     EquityholderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                     PayrollDataId = x.PAYROLLDATAID
 
@@ -349,7 +355,7 @@ namespace EM.Entities.Repositories
             foreach (var entity in materialized)
             {
                 var pd = new ESPPEquityholderPayrollData();
-                pd.Name = entity.LastName +", "+entity.FirstName;
+                pd.Name = entity.LastName + ", " + entity.FirstName;
                 pd.EquityholderCode = entity.EquityholderCode;
                 pd.AsOfDate = entity.AsOfDate;
                 pd.AnnualSalary = entity.AnnualSalary;
@@ -358,7 +364,7 @@ namespace EM.Entities.Repositories
                 pd.Id = entity.PayrollDataId.ToInt();
                 payrollDatas.Add(pd);
             }
-            
+
             return payrollDatas;
         }
 
@@ -387,13 +393,20 @@ namespace EM.Entities.Repositories
                 var filterPredicate = BuildFilterPredicateForEQH(searchTerm);
                 predicate = predicate.And(filterPredicate);
             }
-
+            var allowMultiCurrency = _featureRepository.IsMulticurrencyEnabled(companyId);
             var entities = context.EMS_EQUITYHOLDERS.AsExpandable().Where(predicate).Select(x => new
             {
-                EQUITYHOLDERID = x.EQUITYHOLDERID, EQUITYHOLDERCODE = x.EQUITYHOLDERCODE,
-                FIRSTNAME= x.FIRSTNAME,
-                LASTNAME=x.LASTNAME,
-                OWNERNAME = x.OWNERNAME
+                EQUITYHOLDERID = x.EQUITYHOLDERID,
+                EQUITYHOLDERCODE = x.EQUITYHOLDERCODE,
+                FIRSTNAME = x.FIRSTNAME,
+                LASTNAME = x.LASTNAME,
+                OWNERNAME = x.OWNERNAME,
+                EQUITYHOLDERDATA = x.EMS_EQUITYHOLDER_DATA.OrderByDescending(y => y.EQUITYHOLDERID).FirstOrDefault(),
+                ISOCURRENCY = allowMultiCurrency ? context.BS__LOOKUP_VALUES.Where(y => y.COMPANYID == companyId && y.LOOKUPCATEGORYID == (int)LookupCategory.Country && y.LOOKUPID == x.EMS_EQUITYHOLDER_DATA.OrderByDescending(t => t.EQUITYHOLDERID).FirstOrDefault().COMPENSATIONSOURCECOUNTRYCODE)
+                                                       .Join(context.BS__LOOKUP_VALUES.Where(curr => curr.COMPANYID == companyId && curr.LOOKUPCATEGORYID == (int)LookupCategory.CountryCurrency),
+                                                       y => new { y.COMPANYID, Value = y.VALUE },
+                                                       curr => new { curr.COMPANYID, Value = curr.VALUE },
+                                                       (y, curr) => curr.DESCRIPTION).FirstOrDefault() : null
             });
 
             foreach (var entity in entities)
@@ -405,12 +418,13 @@ namespace EM.Entities.Repositories
                 eqh.FirstName = entity.FIRSTNAME.ConvertNullOrEmptyTo("");
                 eqh.LastName = entity.LASTNAME.ConvertNullOrEmptyTo("");
                 eqh.OwnerName = entity.OWNERNAME.ConvertNullOrEmptyTo("");
-
+                eqh.CompensationSourceCurrency = !string.IsNullOrWhiteSpace(entity.ISOCURRENCY) ? entity.ISOCURRENCY.Split('|')[1] : string.Empty;
                 eqhlist.Add(eqh);
             }
-            var result =  eqhlist.OrderBy(x=>x.LastName);
+            var result = eqhlist.OrderBy(x => x.LastName);
             return result.ToList();
         }
+
         /// <summary>
         /// build filter predicate for SP
         /// </summary>
@@ -437,7 +451,7 @@ namespace EM.Entities.Repositories
                             {
                                 FilterName = "EQUITYHOLDERCODE",
                                 FilterType = FilterType.Text,
-                                ReportFilterItems =  new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+                                ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
                             });
                             break;
                         case "name":
@@ -482,7 +496,7 @@ namespace EM.Entities.Repositories
                                 });
                             }
                             else
-                            { 
+                            {
                                 filterGraph.Filters.Add(new ReportFilter
                                 {
                                     FilterName = "ANNUALSALARY",
@@ -655,7 +669,7 @@ namespace EM.Entities.Repositories
         {
             context.Database.Truncate("EMS_REPORT_XML_Params");
         }
-        
+
         [Trace]
         private string ParseEqhSortColumn(string sortCol)
         {

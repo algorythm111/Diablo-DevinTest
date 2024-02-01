@@ -7,15 +7,18 @@ using EM.Entities.Helpers;
 using LinqKit;
 using EM.BusinessLogic.ESPP.Enums;
 using NewRelic.Api.Agent;
+using EM.BusinessLogic.Interfaces.Persistence;
 
 namespace EM.Entities.Repositories.Validation
 {
     public class ESPPValidationRepository : SessionInfoRepository, IESPPValidationRepository
     {
         private readonly ReverseLookup _reverseLookup;
-        public ESPPValidationRepository(IOracleContext dbContext) : base(dbContext)
+        private readonly IFeatureRepository _featureRepo;
+        public ESPPValidationRepository(IOracleContext dbContext, IFeatureRepository featureRepo) : base(dbContext)
         {
             _reverseLookup = new ReverseLookup(dbContext);
+            _featureRepo = featureRepo ?? throw new ArgumentNullException(nameof(featureRepo));
         }
 
         [Transaction]
@@ -377,6 +380,23 @@ namespace EM.Entities.Repositories.Validation
                 }
             }
             return result;
+        }
+
+        [Transaction]
+        public bool IsMultiCurrencyEnabled(int companyId)
+        {
+            return _featureRepo.IsMulticurrencyEnabled(companyId);
+        }
+
+        [Transaction]
+        public bool IsValidPlanCurrency(string planCurrency, int companyId)
+        {
+            var companyCurrencies = context.EMS_COMPANY_CURRENCIES
+                .Where(x => x.COMPANYID == companyId)
+                .Select(c => c.ISOCURRENCYSYMBOL)
+                .Distinct()
+                .ToList();
+            return companyCurrencies.Contains(planCurrency);
         }
     }
 }

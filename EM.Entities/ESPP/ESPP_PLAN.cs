@@ -202,6 +202,8 @@ namespace EM.Entities.ESPP
         [StringLength(1)]
         public string EXPORTOPENENROLLMENTELECTIONS { get; set; }
 
+        public string PLANCURRENCY { get; set; }
+
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
 
         public virtual ICollection<ESPP_OFFERING_PERIOD> ESPP_OFFERING_PERIOD { get; set; }

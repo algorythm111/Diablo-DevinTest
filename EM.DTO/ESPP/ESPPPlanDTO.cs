@@ -84,5 +84,6 @@ namespace EM.DTO.ESPP
         public bool AllowFractionalPenny { get; set; }
         public bool Allow25KforNotApprovedPlan { get; set; }
         public bool ExportOpenEnrollmentElections { get; set; }
+        public string PlanCurrency { get; set; }
     }
 }

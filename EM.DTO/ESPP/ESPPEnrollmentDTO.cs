@@ -33,7 +33,8 @@ namespace EM.DTO.ESPP
         public string TerminationContributionTreatment { get; set; } //enum
         public int OfferingPeriodWithdrawSuspendOption { get; set; }
         public int? withdrawdays { get; set; }
-        public decimal? InitialElection { get; set; }
-        public string CurrencyCode { get; set; }
+        public string InitialElection { get; set; }
+        public string CompensationCurrencyIsoCode { get; set; }
+
     }
 }
