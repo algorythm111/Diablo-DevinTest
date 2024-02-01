@@ -98,6 +98,11 @@
                     }
 
                     vm.enrollment.election = result.data[0].initialElection;
+                    if (vm.offeringPeriodsSvc.getIsMulticurrencyEnabled() && result.data[0].enrollmentCurrency) {
+                        vm.enrollment.enrollmentCurrency = result.data[0].enrollmentCurrency;
+                        // removing the dollar sign as we have the currency suffix with multi-currency enabled
+                        vm.enrollment.election = vm.enrollment.election.slice(1); 
+                    }
                     var elections = result.data[0].payrollElections;
                     var firstElection = elections.length > 0 ? elections[0] : null;
                     vm.enrollment.electionDate = firstElection && firstElection.electionDate ? new Date(firstElection.electionDate) : null;
