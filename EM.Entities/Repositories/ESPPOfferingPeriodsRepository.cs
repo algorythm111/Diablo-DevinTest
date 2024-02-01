@@ -1746,8 +1746,8 @@ namespace EM.Entities.Repositories
                     OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
                     LastModifiedDate = x.LASTMODDATETIME,
                     PayrollSiteId = OracleFunctions.F_WRAP_PAYROLL_SITE_ID(x.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYID, x.EMS_EQUITYHOLDER.EQUITYHOLDERID),
-                    ContributionAmountInput = isMultiCurrencyEnabled ? x.FOREIGNCONTRIBUTIONAMOUNT : null,
-                    CurrencyExchangeRate = isMultiCurrencyEnabled ? x.EXCHANGERATE : null,
+                    ContributionAmountInput = isMultiCurrencyEnabled ? (x.FOREIGNCONTRIBUTIONAMOUNT ?? 0) : 0,
+                    CurrencyExchangeRate = isMultiCurrencyEnabled ? (x.EXCHANGERATE ?? 0) : 0,
                     ContributionCurrency = isMultiCurrencyEnabled ? x.FOREIGNCONTRIBUTIONCURRENCY : null
                 }).Sort(GetSort(sortColumn), sortDescending);
             var materialized = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
@@ -1767,8 +1767,8 @@ namespace EM.Entities.Repositories
                 contribution.EquityHolderCode = entity.EquityHolderCode;
                 contribution.PayrollSiteId = entity.PayrollSiteId;
                 contribution.LastModifiedDate = entity.LastModifiedDate;
-                contribution.ContributionAmountInput = entity.ContributionAmountInput ?? 0;
-                contribution.CurrencyExchangeRate = entity.CurrencyExchangeRate ?? 0;
+                contribution.ContributionAmountInput = entity.ContributionAmountInput;
+                contribution.CurrencyExchangeRate = entity.CurrencyExchangeRate;
                 contribution.ContributionCurrency = entity.ContributionCurrency;
 
                 contributions.Add(contribution);
