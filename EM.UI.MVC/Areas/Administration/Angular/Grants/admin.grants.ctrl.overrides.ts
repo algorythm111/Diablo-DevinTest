@@ -31,6 +31,8 @@
         public servicePeriodOptions = { columnDefs: [], data: [] };
         public RSFairValueGridOptions = { columnDefs: [], data: [] };
 
+        public fasOrIrsfExpenseRewrite = false;
+
         static readonly $inject = [
             "grantService",
             "$scope",
@@ -51,6 +53,7 @@
             this.setupDataForOverrides();
             // when refresh the page on Overrides tab, need this to listen on when the data is ready.
             this.$scope.$on('grantDataReady', () => this.setupDataForOverrides());
+            this.fasOrIrsfExpenseRewrite = $localStorage.userProfileLocal.fasOrIrsfExpenseRewrite;
         }
 
         public toggleAll() {
@@ -151,6 +154,10 @@
                         this.uiAlertsService.warning("An override already exists for that date. The existing record must be deleted to add a new record for that date.");
                         return;
                     }
+                    if (this.isDateAndAccountingStandardDuplicated(i)) {
+                        this.uiAlertsService.warning("Combination 'Date - Accounting Standard' should be unique. The existing record must be deleted to add a new record for that date and Accounting Standard.");
+                        return;
+                    }
                 }
 
                 this.optionFVOGridOptions.data.push(angular.copy(this.newOptionFVO));
@@ -191,6 +198,10 @@
                         this.uiAlertsService.warning("An override already exists for that date. The existing record must be deleted to add a new record for that date.");
                         return;
                     }
+                    if (this.isDateAndAccountingStandardDuplicated(i)) {
+                        this.uiAlertsService.warning("Combination 'Date - Accounting Standard' should be unique. The existing record must be deleted to add a new record for that date and Accounting Standard.");
+                        return;
+                    }
                 }
 
                 this.RSFairValueGridOptions.data.push(angular.copy(this.newFairValueForRS));
@@ -200,6 +211,15 @@
                 this.newFairValueForRS = this.getNewFairValueForRS();
                 activeForm.$setPristine();
             }
+        }
+
+        public isDateAndAccountingStandardDuplicated(i) {
+            const newOverrideTime = this.newFairValueForRS.asOfDate.getTime();
+            if (this.fasOrIrsfExpenseRewrite && new Date(this.RSFairValueGridOptions.data[i].asOfDate).getTime() === newOverrideTime &&
+                this.RSFairValueGridOptions.data[i].accountingStandard == this.newFairValueForRS.accountingStandard) {
+                return true;
+            }
+            return false;
         }
 
         // delete FVO for RS
@@ -295,7 +315,8 @@
                 marketPriceAtGrant: null,
                 riskFreeInterestRate: null,
                 dividendRate: null,
-                trancheEndDate: null
+                trancheEndDate: null,
+                accountingStandard: null
             };
         }
 
@@ -314,7 +335,8 @@
                 fairValue: null,
                 fairMarketValue: null,
                 purchasePrice: null,
-                trancheDate: null
+                trancheDate: null,
+                accountingStandard: null
             };
         }
 
@@ -466,6 +488,23 @@
                     enableCellEdit: false,
                     type: "date",
                     minWidth: 100,
+                },
+                {
+                    field: 'accountingStandard',
+                    displayName: 'Accounting Std',
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    editableCellTemplate: "<div>" +
+                        "<form name=\"inputForm\">" +
+                        "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"MODEL_COL_FIELD\" " +
+                        "ng-options=\"field.value as field.value CUSTOM_FILTERS " +
+                        "for field in editDropdownOptionsArray\">" +
+                        "</select>" +
+                        "</form>" +
+                        "</div>",
+                    editDropdownOptionsFunction: this.getAccountingStandardGroupOptions(),
+                    filter: { type: 'select' },
+                    minWidth: 100
                 }
             ] as uiGrid.IColumnDef[];
         }
@@ -537,6 +576,23 @@
             ] as uiGrid.IColumnDef[];
         }
 
+        private getAccountingStandardGroupOptions (){
+            return [
+                {
+                    id: "",
+                    value: ""
+                },
+                {
+                    id: "FAS",
+                    value: "FAS"
+                },
+                {
+                    id: "IFRS",
+                    value: "IFRS"
+                }
+            ];
+        };
+
         // grid option for Fair Value Override for RS
         private getRSFairValueGridColumnDefs() {
             return [
@@ -591,6 +647,22 @@
                     enableCellEdit: false,
                     type: "date",
                     minWidth: 100,
+                },
+                {
+                    field: 'accountingStandard',
+                    displayName: 'Accounting Standard',
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    editableCellTemplate: "<div>" +
+                        "<form name=\"inputForm\">" +
+                        "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"MODEL_COL_FIELD\" " +
+                        "ng-options=\"field.value as field.value CUSTOM_FILTERS " +
+                        "for field in editDropdownOptionsArray\">" +
+                        "</select>" +
+                        "</form>" +
+                        "</div>",
+                    editDropdownOptionsFunction: this.getAccountingStandardGroupOptions(),
+                    filter: { type: 'select' }
                 }
             ] as uiGrid.IColumnDef[];
         }
