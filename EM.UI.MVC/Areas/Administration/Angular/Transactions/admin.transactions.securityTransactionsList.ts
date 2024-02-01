@@ -32,13 +32,8 @@
         // When multi-currency is off, take out related columns.
         if (!allowMultiCurrency) {
             const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
-            ['security.stockExchangeCurrency'].forEach(c => {
-                var indices = columnDefs.map((e, i) => e.field === c ? i : -1).filter(Number)
-                for (var i = indices.length - 1; i >= 0; i--) {
-                    if (indices[i] >= 0)
-                        columnDefs.splice(indices[i], 1);
-                }
-            });
+            const index = columnDefs.findIndex(x => x.field === 'security.stockExchangeCurrency');
+            if (index >= 0) columnDefs.splice(index, 1);
         }
 
         var fixedIssueTypes = ['Stock Sale', 'Option Exercise', 'Warrant Exercise', 'Option Repurchase', 'SAR Exercise', 'Restricted Stock', 'Purchase', 'Dividend', 'Transferred Shares'];
