@@ -1331,7 +1331,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetEnrollmentCurrencyForEquityHolder(int offeringPeriodId, int purchasePeriodId, int equityHolderId)
         {
             string currency = _esppOfferingPeriodsRepository.GetEnrollmentCurrencyForEquityHolder(SessionVars.CompanyID, offeringPeriodId, purchasePeriodId, equityHolderId);
-            var dto = new PrimitiveDTO() { Value = currency };
+            var dto = Mapper.Map<PrimitiveDTO>(currency);
             var response = Request.CreateResponse(HttpStatusCode.OK, dto);
             return response;
         }
