@@ -5,9 +5,9 @@
     angular.module("admin.esppOfferingPeriods").controller("adminEOPPurchasePeriodsPurchasesController", ctrlFn);
 
     ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$q", "$uibModal", "uiAlertsService", "$state", "$scope",
-        "$confirm", "$localStorage", "downloadFileSvc", "listpageSvc", "customModalTemplateProvider"];
+        "$confirm", "$localStorage", "downloadFileSvc", "listpageSvc", "customModalTemplateProvider", "commonSvc"];
 
-    function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm, $localStorage, downloadFileSvc, listpageSvc, customModalTemplateProvider) {
+    function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm, $localStorage, downloadFileSvc, listpageSvc, customModalTemplateProvider, commonSvc) {
 
         var vm = this;
         var profileStorage = $localStorage["userProfileLocal"];
@@ -27,34 +27,40 @@
         vm.eqhCodeVisible = vm.listpageSvc.EqhCodeVisible();
 
         vm.purchase = {};
+
+        // custom filtering logic for currency
+        vm.currencyFilter = function (searchTerm, cellValue) {
+            return commonSvc.searchCurrency(searchTerm, cellValue);
+        };
+
         vm.columnDefs = [
             { field: "approved", displayName: "APPROVED", visible: true },
             { field: "displayName", displayName: "PARTICIPANT NAME", visible: true },
             { field: "equityholderCode", displayName: "PARTICIPANT ID", visible: true },
             { field: "purchaseDate", displayName: "INITIAL ELECTION DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
-            { field: "totalContributionsCollected", displayName: "TOTAL CONTRIBUTIONS", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" },
+            { field: "totalContributionsCollected", displayName: "TOTAL CONTRIBUTIONS", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.planSecurityCurrency || entity.planSecurityCurrency)", filter: { condition: vm.currencyFilter } },
             { field: "transactionShares", displayName: "TRANSACTION SHARES", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "number" },
-            { field: "purchasePrice", displayName: "PURCHASE PRICE", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" },
+            { field: "purchasePrice", displayName: "PURCHASE PRICE", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.planSecurityCurrency || entity.planSecurityCurrency)", filter: { condition: vm.currencyFilter } },
             { field: "grantDate", displayName: "GRANT DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
-            { field: "grantDateFairMarketValue", displayName: "GRANT DATE FMV", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" },
+            { field: "grantDateFairMarketValue", displayName: "GRANT DATE FMV", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.planSecurityCurrency || entity.planSecurityCurrency)", filter: { condition: vm.currencyFilter } },
             { field: "purchaseDate", displayName: "PURCHASE DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
-            { field: "purchaseDateFmv", displayName: "PURCHASE DATE FMV", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" },
-            { field: "purchaseTotal", displayName: "PURCHASE TOTAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" },
-            { field: "valueAsOfGrantDate", displayName: "VALUE AS OF GRANT DATE", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" },
-            { field: "limitResidual", displayName: "LIMIT RESIDUAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" },
-            { field: "fractionResidual", displayName: "FRACTIONAL RESIDUAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" },
-            { field: "carryForwardResidual", displayName: "CARRY FORWARD RESIDUAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" },
+            { field: "purchaseDateFmv", displayName: "PURCHASE DATE FMV", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.planSecurityCurrency || entity.planSecurityCurrency)", filter: { condition: vm.currencyFilter } },
+            { field: "purchaseTotal", displayName: "PURCHASE TOTAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.planSecurityCurrency || entity.planSecurityCurrency)", filter: { condition: vm.currencyFilter } },
+            { field: "valueAsOfGrantDate", displayName: "VALUE AS OF GRANT DATE", visible: true, cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.planSecurityCurrency || entity.planSecurityCurrency)", filter: { condition: vm.currencyFilter } },
+            { field: "limitResidual", displayName: "LIMIT RESIDUAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.planSecurityCurrency || entity.planSecurityCurrency)", filter: { condition: vm.currencyFilter } },
+            { field: "fractionResidual", displayName: "FRACTIONAL RESIDUAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.planSecurityCurrency || entity.planSecurityCurrency)", filter: { condition: vm.currencyFilter } },
+            { field: "carryForwardResidual", displayName: "CARRY FORWARD RESIDUAL", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.planSecurityCurrency || entity.planSecurityCurrency)", filter: { condition: vm.currencyFilter } },
             { field: "settlementDate", displayName: "SETTLEMENT DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
             { field: "masterPurchaseId", displayName: "MASTER PURCHASE ID", visible: true, headerCellClass: "grid-align-number-right-header", cellClass: "grid-align-right" },
             { field: "reason", displayName: "REASON", visible: true }
             , { field: "qualified423Plan", displayName: "QUALIFIED 423", visible: true, cellClass: "grid-align-center" }
             , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
             , { field: "payrollLocation", displayName: "PAYROLL LOCATION", visible: false }
-            , { field: "prevCarryForward", displayName: "PREVIOUS CARRY FORWARD", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" }
-            , { field: "currentContribUsed", displayName: "CURRENT CONTRIBUTIONS USED", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", cellFilter: "customCurrency | suffix: row.entity.planSecurityCurrency" },
+            , { field: "prevCarryForward", displayName: "PREVIOUS CARRY FORWARD", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.planSecurityCurrency || entity.planSecurityCurrency)", filter: { condition: vm.currencyFilter } }
+            , { field: "currentContribUsed", displayName: "CURRENT CONTRIBUTIONS USED", visible: true, type: "number", cellClass: "grid-align-number-right", headerCellClass: "grid-align-number-right-header", filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.planSecurityCurrency || entity.planSecurityCurrency)", filter: { condition: vm.currencyFilter } },
             { field: "planSecurityCurrency", displayName: "PURCHASE CURRENCY", visible: false, type: "string" },
         ];
-        
+
         // When multi-currency is off, take out related column
         if (!vm.offeringPeriodsSvc.getIsMulticurrencyEnabled()) {
             const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
