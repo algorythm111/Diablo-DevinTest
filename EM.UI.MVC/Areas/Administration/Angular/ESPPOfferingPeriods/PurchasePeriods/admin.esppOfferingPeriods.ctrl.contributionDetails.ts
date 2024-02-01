@@ -233,7 +233,7 @@
             let currrencyExchangeRatePromise = vm.offeringPeriodsSvc.getCurrencyExchangeRate(vm.contribution.contributionCurrency, vm.planSecurityCurrency, vm.contribution.contributionDate as Date);
             this.loadingRate = true;
             currrencyExchangeRatePromise.then((result) => {
-                vm.contribution.currencyExchangeRate = result.value ?? null;
+                vm.contribution.currencyExchangeRate = result.value ?? 0;
             }).catch((ex) => {
                 vm.contribution.currencyExchangeRate = null;
             }).finally(() => {
