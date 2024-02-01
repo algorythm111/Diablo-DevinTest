@@ -8572,14 +8572,33 @@ namespace EM.Entities.Repositories
                         context.BS__EMS_VESTING_SCHEDULES.Remove(schedule);
                     }
 
-                    result.RecordsChanged += context.SaveChanges();
-                    trans.Commit();
-
+                    var vestingStopDate = context.BS__EMS_VESTING_SCHEDULES.Where(a => a.VESTINGSCHEDULEID == vestingScheduleId
+                        && a.ASOFDATE == (context.BS__EMS_VESTING_SCHEDULES.Where(v => v.VESTINGSCHEDULEID == vestingScheduleId && v.ASOFDATE != asOf)
+                        .Max(x => x.ASOFDATE)))
+                        .SelectMany(x => x.BS__EMS_VESTING_SCHED_SEGMENT).Max(x => x.VESTDATE);
                     if (award != null)
                     {
+                        award.VESTINGSTOPDATE = vestingStopDate;
+                        award.LASTMODUSERID = userId;
+                        award.LASTMODDATETIME = DateTime.Now;
+
                         RsAwardUnwindVestingSchedule((int)award.RSAWARDID, asOf, userId);
                         DeleteSchedulesForDEU((int)award.RSAWARDID, asOf);
                     }
+                    else
+                    {
+                        var option = context.BS__EMS_OPTION_GRANTS.FirstOrDefault(a => a.VESTINGSCHEDULEID == vestingScheduleId);
+                        if (option != null)
+                        {
+                            option.VESTINGSTOPDATE = vestingStopDate;
+                            option.LASTMODUSERID = userId;
+                            option.LASTMODDATETIME = DateTime.Now;
+                        }
+                    }
+
+
+                    result.RecordsChanged += context.SaveChanges();
+                    trans.Commit();
                 }
                 catch (Exception ex)
                 {
