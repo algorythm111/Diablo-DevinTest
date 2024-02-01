@@ -48,7 +48,13 @@
             },
 
         ];
-
+        if (!vm.offeringPeriodsSvc.getIsMulticurrencyEnabled()) {
+            const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
+            const planSecurityCurrencyDef = columnDefs.findIndex(x => x.field === 'planSecurityCurrency');
+            const contributionCurrencyDef = columnDefs.findIndex(x => x.field === 'contributionCurrency');
+            if (planSecurityCurrencyDef >= 0) columnDefs.splice(planSecurityCurrencyDef, 1);
+            if (contributionCurrencyDef >= 0) columnDefs.splice(contributionCurrencyDef, 1);
+        }
         vm.rowOnClick = function (rowEntity) {
             createNewContribution(rowEntity);
         }
