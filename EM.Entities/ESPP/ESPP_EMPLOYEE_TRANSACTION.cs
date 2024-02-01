@@ -59,7 +59,6 @@ namespace EM.Entities.ESPP
 
         public decimal? FOREIGNCONTRIBUTIONAMOUNT { get; set; }
 
-        [StringLength(3)]
         public string FOREIGNCONTRIBUTIONCURRENCY { get; set; }
 
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
