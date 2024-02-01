@@ -4240,7 +4240,7 @@ namespace EM.Entities.Repositories
                                      electionamt = x.ELECTIONAMT,
                                      percentordollar = x.PERCENTORDOLLAR,
                                      asofdate = x.ASOFDATE,
-                                     currencyCode = "USD" // TODO: Pancha: Dependency on story #CEM-28103. Will override this constant once story will be completed.
+                                     enrollmentCurrency = "USD" // TODO: Pancha: Dependency on story #CEM-28103. Will override this constant once story will be completed.
                                  })
                .OrderBy(z => z.asofdate).ToList();
             var entities =
@@ -4266,7 +4266,7 @@ namespace EM.Entities.Repositories
                         MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
                         OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
                         EquityholderData = x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA,
-                        IsoCurrencyCode = isMulticurrencyEnabled  && x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Count > 0 ? context.BS__LOOKUP_VALUES
+                        IsoCurrencyCode = isMulticurrencyEnabled && x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Count > 0 ? context.BS__LOOKUP_VALUES
                             .Where(co => co.COMPANYID == companyId && co.LOOKUPCATEGORYID == 6 && co.LOOKUPID == x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA
                             .Where(y => y.ASOFDATE == x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Max(z => z.ASOFDATE))
                             .Select(y => y.COMPENSATIONSOURCECOUNTRYCODE)
@@ -4509,11 +4509,11 @@ namespace EM.Entities.Repositories
                     enrollment.InitialElection = InitElec.electionamt;
                     if (InitElec.percentordollar == "%")
                     {
-                        enrollment.CurrencyCode = InitElec.percentordollar;
+                        enrollment.EnrollmentCurrency = InitElec.percentordollar;
                     }
                     else if (InitElec.percentordollar == "$")
                     {
-                        enrollment.CurrencyCode = InitElec.currencyCode;
+                        enrollment.EnrollmentCurrency = InitElec.enrollmentCurrency;
                     }
 
                 }
