@@ -197,7 +197,7 @@
                 transactionType: "Employee Contribution", // default
                 ...(vm.isMultiCurrencyEnabled() && {
                     contributionAmountInput: null,
-                    contributionCurrency: vm.planSecurityCurrency,
+                    contributionCurrency: ' ',
                     currencyExchangeRate: null
                 })
             };

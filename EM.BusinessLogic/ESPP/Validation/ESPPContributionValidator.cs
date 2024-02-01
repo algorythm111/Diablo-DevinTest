@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.ESPP.Validation
 
             bool isMultiCurrencyEnabled = validationRepository.IsMultiCurrencyEnabled(companyId);
 
-            RuleFor(x => x.Amount).GreaterThanOrEqualTo(0);
+            RuleFor(x => x.Amount).GreaterThan(0);
             RuleFor(x => x.EquityHolder.Id).NotEmpty();
             RuleFor(x => x.ContributionDate).NotEmpty();
             RuleFor(x => x.PurchasePeriodId).NotNull();
@@ -30,8 +30,8 @@ namespace EM.BusinessLogic.ESPP.Validation
                 .Must(x => !IsContributiongreaterthanSingleContributionLimit(x.Amount, x.PurchasePeriodId, validationRepository))
                 .When(x => x.PurchasePeriodId != 0 && x.Amount > 0)
                 .WithMessage("Amount Cannot be greater than Single Cash Contribution Limit set in OP/Plan");
-            RuleFor(x => x.ContributionAmountInput).GreaterThanOrEqualTo(0).When(x => isMultiCurrencyEnabled);
-            RuleFor(x => x.CurrencyExchangeRate).GreaterThanOrEqualTo(0).When(x => isMultiCurrencyEnabled);
+            RuleFor(x => x.ContributionAmountInput).GreaterThan(0).When(x => isMultiCurrencyEnabled);
+            RuleFor(x => x.CurrencyExchangeRate).GreaterThan(0).When(x => isMultiCurrencyEnabled);
             RuleFor(x => x)
                 .Must((x) => Math.Abs(x.Amount - (x.ContributionAmountInput * x.CurrencyExchangeRate)) < 0.01M)
                 .When((x) => isMultiCurrencyEnabled)
