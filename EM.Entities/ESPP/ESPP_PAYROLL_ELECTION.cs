@@ -57,6 +57,9 @@ namespace EM.Entities.ESPP
         public decimal PAYROLLELECTIONID { get; set; }
         public string EnrollmentCurrency { get; set; }
 
+        [StringLength(3)]
+        public string ENROLLMENTCURRENCY { get; set; }
+
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
 
         public virtual ESPP_EMPLOYEE_TRANSACTION ESPP_EMPLOYEE_TRANSACTION { get; set; }

@@ -12,7 +12,7 @@
         $scope.enrollmentForm = {};
         var vm = this;
         vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
-        vm.enrollmentCurrencies = $localStorage.userProfileLocal.companyCurrencySettings.currencies;
+        vm.enrollmentCurrencies = $localStorage.userProfileLocal.companyCurrencySettings?.currencies;
     
         vm.isLoadingModal = false;
         vm.isCreatingNew = isCreatingNew;
@@ -450,7 +450,7 @@
                 electionDate: null,
                 esppPlanId: 0,
                 electionAmount: 0,
-                enrollmentCurrency: $localStorage.userProfileLocal.companyCurrencySettings.companyCurrency,
+                enrollmentCurrency:'-',
                 electionContributionMethod: "",
                 electionTypes: ["PayrollChange"],
                 electionSource: "UserInterface",
