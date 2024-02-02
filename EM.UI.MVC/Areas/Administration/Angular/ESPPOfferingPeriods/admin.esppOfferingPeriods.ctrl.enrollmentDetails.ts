@@ -4,15 +4,11 @@
 
     angular.module("admin.esppOfferingPeriods").controller("adminEOPEnrollmentDetailsController", ctrlFn);
 
-    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$state", "$q", "$uibModal", "$confirm", "uiAlertsService", "$scope", "$anchorScroll",
-        "$localStorage"];
+    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$state", "$q", "$uibModal", "$confirm", "uiAlertsService", "$scope", "$anchorScroll"];
 
-    function ctrlFn(adminEsppOfferingPeriodsService, $state, $q, $uibModal, $confirm, uiAlertsService, $scope, $anchorScroll,
-        $localStorage: LocalStorageService) {
+    function ctrlFn(adminEsppOfferingPeriodsService, $state, $q, $uibModal, $confirm, uiAlertsService, $scope, $anchorScroll) {
 
         var vm = this;
-        let userLocalProfile: UserProfileLocalStorage = $localStorage.userProfileLocal;
-        let allowMultiCurrency: boolean = userLocalProfile?.companyCurrencySettings?.allowMultiCurrency;
         $anchorScroll(); //move the scroll to the top
         vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
         vm.offeringPeriodsSvc.selectedEnrollmentId = $state.params.id;
@@ -149,7 +145,7 @@
                         var amount = "";
                         if (election.electionAmount != null) {
                             if (election.electionContributionMethod === "Dollar") {
-                                amount = election.electionAmount + election.enrollmentCurrency;
+                                amount = election.electionAmount + " " + election.enrollmentCurrency;
                             } else if (election.electionContributionMethod === "Percentage") {
                                 amount = election.electionAmount + "%";
                             }
