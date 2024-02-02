@@ -40,7 +40,6 @@
                 }
             }
         }
-
         // options
         vm.enrollmentOptions = {};
         // init enrollment period options
@@ -245,6 +244,9 @@
                 vm.payrollElection.electionContributionMethod = null;
                 vm.payrollElection.electionAmount = null;
                 vm.payrollElection.enrollmentCurrency = null;
+            }
+            else {
+                vm.payrollElection.enrollmentCurrency = vm.enrollment.enrollmentCurrency;
             }
         }
         function initPayrollElection() {
