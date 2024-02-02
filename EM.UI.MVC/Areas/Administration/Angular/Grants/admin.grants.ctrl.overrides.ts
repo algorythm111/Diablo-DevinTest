@@ -154,7 +154,7 @@
                         this.uiAlertsService.warning("An override already exists for that date. The existing record must be deleted to add a new record for that date.");
                         return;
                     }
-                    if (this.isDateAndAccountingStandardDuplicated(i)) {
+                    if (this.isDateAndAccountingStandardDuplicated(this.newOptionFVO, this.optionFVOGridOptions.data[i])) {
                         this.uiAlertsService.warning("Combination 'Date - Accounting Standard' should be unique. The existing record must be deleted to add a new record for that date and Accounting Standard.");
                         return;
                     }
@@ -198,7 +198,7 @@
                         this.uiAlertsService.warning("An override already exists for that date. The existing record must be deleted to add a new record for that date.");
                         return;
                     }
-                    if (this.isDateAndAccountingStandardDuplicated(i)) {
+                    if (this.isDateAndAccountingStandardDuplicated(this.newFairValueForRS, this.RSFairValueGridOptions.data[i])) {
                         this.uiAlertsService.warning("Combination 'Date - Accounting Standard' should be unique. The existing record must be deleted to add a new record for that date and Accounting Standard.");
                         return;
                     }
@@ -213,10 +213,9 @@
             }
         }
 
-        public isDateAndAccountingStandardDuplicated(i) {
-            const newOverrideTime = this.newFairValueForRS.asOfDate.getTime();
-            if (this.fasOrIrsfExpenseRewrite && new Date(this.RSFairValueGridOptions.data[i].asOfDate).getTime() === newOverrideTime &&
-                this.RSFairValueGridOptions.data[i].accountingStandard == this.newFairValueForRS.accountingStandard) {
+        public isDateAndAccountingStandardDuplicated(newFairValueOverride, existingValue) {
+            if (this.fasOrIrsfExpenseRewrite && new Date(existingValue.asOfDate).getTime() === newFairValueOverride.asOfDate.getTime() &&
+                existingValue.accountingStandard == newFairValueOverride.accountingStandard) {
                 return true;
             }
             return false;
