@@ -17,7 +17,7 @@
         vm.reportDundasId = reportSvc.getDundasReport(reportCode);
 
         //vm.dundasIntegration = function () {
-        //    var dundasBIUrl = 'https://engspl5.certent.com/PocInstance/';
+        //    var dundasBIUrl = 'https://emdevfea1.certent.com/PocInstance/';
         //    document.addEventListener("DOMContentLoaded", function (event) {
         //        var embedOptions = {
         //            dundasBIUrl: dundasBIUrl,

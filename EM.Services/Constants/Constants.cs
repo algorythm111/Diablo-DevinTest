@@ -10,7 +10,7 @@ namespace EM.Services.Constants
         /// <summary>
         /// The Dundas BI server URI.
         /// </summary>
-        public static readonly Uri DundasBIServerUri = new Uri("https://engspl5.certent.com/PocInstance");
+        public static readonly Uri DundasBIServerUri = new Uri("https://emdevfea1.certent.com/PocInstance");
 
         /// <summary>
         /// The Dundas BI viewer username.
