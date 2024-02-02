@@ -44,8 +44,7 @@ namespace EM.BusinessLogic.ESPP
         public TerminationContributionTreatment? TerminationContributionTreatment { get; set; }
         public int OfferingPeriodWithdrawSuspendOption { get; set; }
         public int? withdrawdays { get; set; }
-        public decimal? InitialElection { get; set; }
-        public string EnrollmentCurrency { get; set; }
+        public string InitialElection { get; set; }
         public string CompensationCurrencyIsoCode { get; set; }
 
         public ESPPEnrollment()

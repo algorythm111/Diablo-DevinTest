@@ -103,7 +103,7 @@
                     }
 
                     vm.enrollment.election = result.data[0].initialElection;
-                    vm.enrollment.currencyCode = result.data[0].currencyCode;
+                    //vm.enrollment.currencyCode = result.data[0].currencyCode;
                     var elections = result.data[0].payrollElections;
                     var firstElection = elections.length > 0 ? elections[0] : null;
                     vm.enrollment.electionDate = firstElection && firstElection.electionDate ? new Date(firstElection.electionDate) : null;

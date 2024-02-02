@@ -4239,8 +4239,7 @@ namespace EM.Entities.Repositories
                                  {
                                      electionamt = x.ELECTIONAMT,
                                      percentordollar = x.PERCENTORDOLLAR,
-                                     asofdate = x.ASOFDATE,
-                                     enrollmentCurrency = isMulticurrencyEnabled ? x.EnrollmentCurrency : string.Empty
+                                     asofdate = x.ASOFDATE
                                  })
                .OrderBy(z => z.asofdate).ToList();
             var entities =
@@ -4499,21 +4498,22 @@ namespace EM.Entities.Repositories
                     }
                     election.EquityHolderId = electionEntity.EQUITYHOLDERID.ToInt();
                     election.ElectionId = electionEntity.PAYROLLELECTIONID.ToInt();
+                    election.EnrollmentCurrency = electionEntity.EnrollmentCurrency;
                     payrollElections.Add(election);
                 }
                 enrollment.PayrollElections = payrollElections;
 
+                enrollment.InitialElection = "";
                 if (initialElection != null && initialElection.Any())
                 {
                     var InitElec = initialElection[0];
-                    enrollment.InitialElection = InitElec.electionamt;
                     if (InitElec.percentordollar == "%")
                     {
-                        enrollment.EnrollmentCurrency = InitElec.percentordollar;
+                        enrollment.InitialElection = InitElec.electionamt + InitElec.percentordollar;
                     }
                     else if (InitElec.percentordollar == "$")
                     {
-                        enrollment.EnrollmentCurrency = InitElec.enrollmentCurrency;
+                        enrollment.InitialElection = InitElec.percentordollar + InitElec.electionamt;
                     }
 
                 }
