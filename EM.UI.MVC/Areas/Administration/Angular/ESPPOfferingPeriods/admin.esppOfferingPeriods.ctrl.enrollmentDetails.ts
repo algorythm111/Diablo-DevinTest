@@ -155,7 +155,7 @@
                             }
                         }
                         if (election.refundAmount != null) {
-                            election.refundAmount = election.refundAmount + election.enrollmentCurrency;
+                            election.refundAmount = election.refundAmount + " " + election.enrollmentCurrency;
                             election.payrollDeduction = null;
                         }
 
