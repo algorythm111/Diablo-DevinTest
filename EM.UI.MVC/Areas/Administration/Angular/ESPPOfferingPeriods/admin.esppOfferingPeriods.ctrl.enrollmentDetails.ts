@@ -107,7 +107,7 @@
                     if (vm.offeringPeriodsSvc.getIsMulticurrencyEnabled() && enrollmentCurrency) {
                         vm.enrollment.enrollmentCurrency = enrollmentCurrency;
                         // removing the dollar sign as we have the currency suffix with multi-currency enabled
-                        vm.enrollment.election = vm.enrollment.election.slice(1); 
+                        vm.enrollment.election = vm.enrollment.election.slice(1);
                     }
                     var elections = result.data[0].payrollElections;
                     var firstElection = elections.length > 0 ? elections[0] : null;
@@ -152,10 +152,10 @@
 
                         var amount = "";
                         if (election.electionAmount != null) {
-                            if (election.electionContributionMethod === "Dollar(Currency)") {
+                            if (election.electionContributionMethod === "Dollar") {
                                 let electionAmount = election.electionAmount;
                                 if (allowMultiCurrency) {
-                                    electionAmount = election.enrollmentCurrency + electionAmount
+                                    electionAmount = electionAmount + " " + election.enrollmentCurrency;
                                 }
                                 amount = electionAmount;
                             } else if (election.electionContributionMethod === "Percentage") {

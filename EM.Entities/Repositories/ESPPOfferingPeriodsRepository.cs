@@ -4498,7 +4498,7 @@ namespace EM.Entities.Repositories
                     }
                     election.EquityHolderId = electionEntity.EQUITYHOLDERID.ToInt();
                     election.ElectionId = electionEntity.PAYROLLELECTIONID.ToInt();
-                    election.EnrollmentCurrency = electionEntity.EnrollmentCurrency;
+                    election.EnrollmentCurrency = electionEntity.ENROLLMENTCURRENCY;
                     payrollElections.Add(election);
                 }
                 enrollment.PayrollElections = payrollElections;
