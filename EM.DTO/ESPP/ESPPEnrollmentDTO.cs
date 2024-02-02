@@ -4,7 +4,7 @@ using System.Collections.Generic;
 
 namespace EM.DTO.ESPP
 {
-    public class ESPPEnrollmentDTO 
+    public class ESPPEnrollmentDTO
     {
         public int Id { get; set; }
         public EquityHolderDTO Equityholder { get; set; }
