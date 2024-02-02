@@ -462,7 +462,6 @@ namespace EM.Tests.RepositoryTests
 
             var namingRule = new GrantNamingRule();
             namingRule.AwardType = AwardType.ISO;
-            namingRule.NextNumber = 5;
             namingRule.Prefix = "foo";
             plan.GrantNamingRules.Add(namingRule);
 

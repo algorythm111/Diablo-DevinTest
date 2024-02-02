@@ -4422,6 +4422,15 @@ namespace EM.Entities.Repositories
                     LinkModifiedStockOption(model.GrantIdModified, model.GrantTypeModified, model.Id, model.GrantDate);
                 }
 
+                //Update next grant number 
+                decimal number;
+                if(decimal.TryParse(model.AwardNumber, out number))
+                {
+                    var gnnEntity = context.BS__EMS_OPTION_GRANT_NEXT_NUMS.First(x => x.STOCKOPTIONPLANID == model.PlanId && x.OPTIONTYPECODE == "Plan");
+                    if (number >= gnnEntity.NEXTNUMBER)
+                        gnnEntity.NEXTNUMBER = number + 1;
+                }
+
                 try
                 {
                     result.RecordsChanged += context.SaveChanges();
@@ -4921,6 +4930,15 @@ namespace EM.Entities.Repositories
                 if (model.GrantIdModified > 0)
                 {
                     LinkModifiedRestrictedAward(model.GrantIdModified, model.GrantTypeModified, model.Id, model.GrantDate);
+                }
+
+                //Update next grant number 
+                decimal number;
+                if (decimal.TryParse(model.AwardNumber, out number))
+                {
+                    var gnnEntity = context.BS__EMS_OPTION_GRANT_NEXT_NUMS.First(x => x.STOCKOPTIONPLANID == model.PlanId && x.OPTIONTYPECODE == "Plan");
+                    if (number >= gnnEntity.NEXTNUMBER)
+                        gnnEntity.NEXTNUMBER = number + 1;
                 }
 
                 try

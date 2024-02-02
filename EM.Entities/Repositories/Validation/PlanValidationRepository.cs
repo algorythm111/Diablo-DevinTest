@@ -5,12 +5,14 @@ using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans;
 using NewRelic.Api.Agent;
 using System.Linq;
+using EM.Entities.Functions;
 
 namespace EM.Entities.Repositories.Validation
 {
     public class PlanValidationRepository : SessionInfoRepository, IPlanValidationRepository
     {
         private readonly IFeatureRepository _featureRepository;
+        private decimal? _maxGrantNumber;
         public PlanValidationRepository(IOracleContext dbContext, IFeatureRepository featureRepository) : base(dbContext)
         {
             _featureRepository = featureRepository;
@@ -31,5 +33,28 @@ namespace EM.Entities.Repositories.Validation
                 return !context.BS__EMS_STOCK_OPTION_PLANS.Join(context.EMS_RS_AWARDS, sop=>sop.STOCKOPTIONPLANID, rs=>rs.STOCKOPTIONPLANID, (sop, rs) => new { sop, rs }).Any(x => x.sop.STOCKOPTIONPLANID == planId && x.rs.RESTRICTEDSTOCKTYPECODE.Equals("PIU"));
             return true;
         }
+
+        [Transaction]
+        public bool IsDuplicateGrantNumber(string grantNumber, int planId)
+        {
+            if (string.IsNullOrEmpty(grantNumber) || planId == 0)
+            {
+                return false;
+            }
+            return context.EMS_RS_AWARDS.Where(x => x.STOCKOPTIONPLANID == planId).Select(x => x.AWARDNUMBER)
+                                        .Union(context.BS__EMS_OPTION_GRANTS.Where(x => x.STOCKOPTIONPLANID == planId).Select(x => x.GRANTNUMBER))
+                                        .Any(x => x == grantNumber);
+        }
+
+        [Transaction]
+        public decimal GetMaxGrantNumberForPlan(int planId)
+        {
+            if(_maxGrantNumber.HasValue && _maxGrantNumber.Value > 0) return _maxGrantNumber.Value;
+            _maxGrantNumber = context.EMS_RS_AWARDS.Where(x => x.STOCKOPTIONPLANID == planId).Select(x => OracleFunctions.F_EMS_TO_NUMBER(x.AWARDNUMBER))
+                                        .Union(context.BS__EMS_OPTION_GRANTS.Where(x => x.STOCKOPTIONPLANID == planId).Select(x => OracleFunctions.F_EMS_TO_NUMBER(x.GRANTNUMBER)))
+                                        .Max(x => x);
+            return _maxGrantNumber??0;
+        }
+
     }
 }
