@@ -35,6 +35,7 @@ namespace EM.DTO.ESPP
         public int? withdrawdays { get; set; }
         public string InitialElection { get; set; }
         public string CompensationCurrencyIsoCode { get; set; }
+        public string EnrollmentCurrency { get; set; }
 
     }
 }
