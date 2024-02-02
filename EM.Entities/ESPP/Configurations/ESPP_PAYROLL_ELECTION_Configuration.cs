@@ -4,7 +4,6 @@ namespace EM.Entities.ESPP.Configurations
 {
     public class ESPP_PAYROLL_ELECTION_Configuration : EntityTypeConfiguration<ESPP_PAYROLL_ELECTION>
     {
-        private const string EnrollmentCurrency = "ENROLLMENTCURRENCY";
         public ESPP_PAYROLL_ELECTION_Configuration()
         {
 

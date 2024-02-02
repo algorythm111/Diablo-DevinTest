@@ -86,29 +86,29 @@
                             </div>
                         </div>
 
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="Election">INITIAL ELECTION</label>
-                                    <div ng-class="{'input-group': ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.enrollment.enrollmentCurrency}">
-                                        <input type="text" class="form-control input-sm" name="Election" id="Election" readonly element-modifier="inputValModifier"
-                                               ng-model="ctrl.enrollment.election" />
-                                        <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.enrollment.enrollmentCurrency"
-                                              class="input-group-addon">{{ctrl.enrollment.enrollmentCurrency}}</span>
-                                    </div>
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="Election">INITIAL ELECTION</label>
+                                <div ng-class="{'input-group': ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.enrollment.enrollmentCurrency}">
+                                    <input type="text" class="form-control input-sm" name="Election" id="Election" readonly element-modifier="inputValModifier"
+                                           ng-model="ctrl.enrollment.election" />
+                                    <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.enrollment.enrollmentCurrency"
+                                          class="input-group-addon">{{ctrl.enrollment.enrollmentCurrency}}</span>
                                 </div>
                             </div>
+                        </div>
 
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="FMVGrantDate">FMV AT GRANT</label>
-                                    <div ng-class="{'input-group': ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency}">
-                                        <input type="text" class="form-control input-sm" name="FMVGrantDate" id="FMVGrantDate" readonly element-modifier="inputValModifier" \
-                                               ng-model="ctrl.enrollment.fairMarketValueAtGrant" />
-                                        <span ng-if=" ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency"
-                                              class="input-group-addon">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
-                                    </div>
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="FMVGrantDate">FMV AT GRANT</label>
+                                <div ng-class="{'input-group': ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency}">
+                                    <input type="text" class="form-control input-sm" name="FMVGrantDate" id="FMVGrantDate" readonly element-modifier="inputValModifier" \
+                                           ng-model="ctrl.enrollment.fairMarketValueAtGrant" />
+                                    <span ng-if=" ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency"
+                                          class="input-group-addon">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
                                 </div>
                             </div>
+                        </div>
 
                         <div class="col-sm-4">
                             <div class="form form-group">

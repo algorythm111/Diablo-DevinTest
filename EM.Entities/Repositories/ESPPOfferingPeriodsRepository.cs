@@ -4504,6 +4504,7 @@ namespace EM.Entities.Repositories
                 enrollment.PayrollElections = payrollElections;
 
                 enrollment.InitialElection = "";
+
                 if (initialElection != null && initialElection.Any())
                 {
                     var InitElec = initialElection[0];

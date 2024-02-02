@@ -69,7 +69,6 @@
                 field: "payrollDeduction", displayName: "PAYROLL DEDUCTION", visible: true, cellClass: "grid-align-center"
             },
             { field: "refundAmount", displayName: "REFUND AMOUNT", visible: true, cellClass: "grid-align-center" },
-            //{ field: 'enrollmentCurrency', displayName: 'ENROLLMENT CURRENCY', visible: false }, // for export
             { field: "enrollmentNumber", displayName: "ENROLLMENT PERIOD NUMBER", visible: true, cellClass: "grid-align-center" },
             { field: "purchasePeriodNumber", displayName: "PURCHASE PERIOD NUMBER", visible: true, cellClass: "grid-align-center" },
             { field: "enrollmentType", displayName: "ENROLLMENT TYPE", visible: true, cellClass: "grid-align-center" },
@@ -129,9 +128,6 @@
                     else
                         status = vm.enrollment.status;
 
-                    //if (allowMultiCurrency) {
-                    //    vm.stockExCurrency = vm.securities.find(f => f.id === vm.newTransaction.security.id)?.stockExchangeCurrency;
-                    //}
                     elections.forEach(function (election) {
                         var electiondate = new Date(election.electionDate);
                         election.electionType = "";
@@ -153,11 +149,7 @@
                         var amount = "";
                         if (election.electionAmount != null) {
                             if (election.electionContributionMethod === "Dollar") {
-                                let electionAmount = election.electionAmount;
-                                if (allowMultiCurrency) {
-                                    electionAmount = electionAmount + " " + election.enrollmentCurrency;
-                                }
-                                amount = electionAmount;
+                                amount = election.electionAmount + election.enrollmentCurrency;
                             } else if (election.electionContributionMethod === "Percentage") {
                                 amount = election.electionAmount + "%";
                             }
@@ -167,11 +159,7 @@
                             }
                         }
                         if (election.refundAmount != null) {
-                            let refundAmount = election.refundAmount;
-                            if (allowMultiCurrency) {
-                                refundAmount = election.enrollmentCurrency + refundAmount
-                            }
-                            election.refundAmount = refundAmount;
+                            election.refundAmount = election.refundAmount + election.enrollmentCurrency;
                             election.payrollDeduction = null;
                         }
 
