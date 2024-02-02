@@ -4232,14 +4232,14 @@ namespace EM.Entities.Repositories
             {
                 predicate1 = predicate1.And(x => x.ENROLLMENTID == enrollmentId.Value);
             }
-            bool isMulticurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
-
+            bool isMulticurrencyEnabled = IsMulticurrencyEnabled(companyId);
             var initialElection = context.ESPP_PAYROLL_ELECTIONS.AsExpandable().Where(predicate1)
                                  .Select(x => new
                                  {
                                      electionamt = x.ELECTIONAMT,
                                      percentordollar = x.PERCENTORDOLLAR,
-                                     asofdate = x.ASOFDATE
+                                     asofdate = x.ASOFDATE,
+                                     enrollmentCurrency = isMulticurrencyEnabled ? x.ENROLLMENTCURRENCY : null,
                                  })
                .OrderBy(z => z.asofdate).ToList();
             var entities =
@@ -4514,6 +4514,7 @@ namespace EM.Entities.Repositories
                     else if (InitElec.percentordollar == "$")
                     {
                         enrollment.InitialElection = InitElec.percentordollar + InitElec.electionamt;
+                        enrollment.EnrollmentCurrency = IsMulticurrencyEnabled(companyId) ? InitElec.enrollmentCurrency ?? string.Empty : null;
                     }
 
                 }
