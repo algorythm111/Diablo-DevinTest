@@ -674,6 +674,7 @@
     <Compile Include="Functions\F_EMS_RS_SHARES_VESTED_Convention.cs" />
     <Compile Include="Functions\F_EMS_RS_SHARE_OUTSTANDING_Convention.cs" />
     <Compile Include="Functions\F_EMS_TERM_OPTION_TYPE_Convention.cs" />
+    <Compile Include="Functions\F_EMS_TO_NUMBER_Convention.cs" />
     <Compile Include="Functions\F_EMS_TRANSACTION_TAXITEM_COST_Convention.cs" />
     <Compile Include="Functions\F_PART_BROKERAGE_ACCT_COUNT_Convention.cs" />
     <Compile Include="Functions\F_CONCAT_Convention.cs" />

@@ -12,7 +12,6 @@ namespace EM.Tests.BusinessObjectTests.Plans
         {
             var plan = new StockIncentivePlan();
             var rule = new GrantNamingRule();
-            rule.NextNumber = 0;
             rule.Prefix = "";
             rule.Suffix = "";
             plan.GrantNamingRules.Add(rule);
@@ -24,26 +23,10 @@ namespace EM.Tests.BusinessObjectTests.Plans
 
         [Fact]
         [Trait("TestCategory", "UnitTest")]
-        public void GrantNumberNamingLevelOptionTest()
-        {
-            var plan = new StockIncentivePlan();
-            var rule = new GrantNamingRule();
-            rule.NextNumber = 5;
-            rule.Prefix = "fooPre";
-            rule.Suffix = "fooSuf";
-            plan.GrantNamingRules.Add(rule);
-
-            Assert.Equal(GrantNumberLevel.OptionType, plan.GrantNumberLevel);
-
-        }
-
-        [Fact]
-        [Trait("TestCategory", "UnitTest")]
         public void GrantPrefixNamingLevelPlanTest()
         {
             var plan = new StockIncentivePlan();
             var rule = new GrantNamingRule();
-            rule.NextNumber = 0;
             rule.Prefix = "";
             rule.Suffix = "";
             plan.GrantNamingRules.Add(rule);
@@ -58,7 +41,6 @@ namespace EM.Tests.BusinessObjectTests.Plans
         {
             var plan = new StockIncentivePlan();
             var rule = new GrantNamingRule();
-            rule.NextNumber = 5;
             rule.Prefix = "fooPre";
             rule.Suffix = "fooSuf";
             plan.GrantNamingRules.Add(rule);
@@ -72,7 +54,6 @@ namespace EM.Tests.BusinessObjectTests.Plans
         {
             var plan = new StockIncentivePlan();
             var rule = new GrantNamingRule();
-            rule.NextNumber = 0;
             rule.Prefix = "";
             rule.Suffix = "";
             plan.GrantNamingRules.Add(rule);
@@ -87,7 +68,6 @@ namespace EM.Tests.BusinessObjectTests.Plans
         {
             var plan = new StockIncentivePlan();
             var rule = new GrantNamingRule();
-            rule.NextNumber = 5;
             rule.Prefix = "fooPre";
             rule.Suffix = "fooSuf";
             plan.GrantNamingRules.Add(rule);
