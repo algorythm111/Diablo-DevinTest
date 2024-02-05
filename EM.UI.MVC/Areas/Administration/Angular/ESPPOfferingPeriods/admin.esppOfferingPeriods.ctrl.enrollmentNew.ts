@@ -13,11 +13,11 @@
         var vm = this;
         vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
         vm.enrollmentCurrencies = $localStorage.userProfileLocal.companyCurrencySettings?.currencies;
-    
+        vm.isMulticurrencyEnabled = vm.offeringPeriodsSvc.getIsMulticurrencyEnabled();
         vm.isLoadingModal = false;
         vm.isCreatingNew = isCreatingNew;
         vm.options = [
-            { text: 'Percentage', value: 'Percentage' }, { text: 'Dollar(Currency)', value: 'Dollar' }]
+            { text: 'Percentage', value: 'Percentage' }, { text: 'Dollar' + (vm.isMulticurrencyEnabled ? ' (Currency)':''), value: 'Dollar' }]
 
         if (isCreatingNew) {
             vm.enrollment = initEnrollment();
@@ -75,7 +75,7 @@
             }
             return label;
         }
-        vm.isMulticurrencyEnabled = vm.offeringPeriodsSvc.getIsMulticurrencyEnabled();
+      
        
         vm.participantTypeAheadFormat = function (model) {
             if (vm.participant && vm.participant.constructor === Array) {
