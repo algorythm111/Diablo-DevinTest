@@ -4422,6 +4422,15 @@ namespace EM.Entities.Repositories
                     LinkModifiedStockOption(model.GrantIdModified, model.GrantTypeModified, model.Id, model.GrantDate);
                 }
 
+                //Update next grant number 
+                decimal number;
+                if(decimal.TryParse(model.AwardNumber, out number))
+                {
+                    var gnnEntity = context.BS__EMS_OPTION_GRANT_NEXT_NUMS.First(x => x.STOCKOPTIONPLANID == model.PlanId && x.OPTIONTYPECODE == "Plan");
+                    if (number >= gnnEntity.NEXTNUMBER)
+                        gnnEntity.NEXTNUMBER = number + 1;
+                }
+
                 try
                 {
                     result.RecordsChanged += context.SaveChanges();
@@ -4921,6 +4930,15 @@ namespace EM.Entities.Repositories
                 if (model.GrantIdModified > 0)
                 {
                     LinkModifiedRestrictedAward(model.GrantIdModified, model.GrantTypeModified, model.Id, model.GrantDate);
+                }
+
+                //Update next grant number 
+                decimal number;
+                if (decimal.TryParse(model.AwardNumber, out number))
+                {
+                    var gnnEntity = context.BS__EMS_OPTION_GRANT_NEXT_NUMS.First(x => x.STOCKOPTIONPLANID == model.PlanId && x.OPTIONTYPECODE == "Plan");
+                    if (number >= gnnEntity.NEXTNUMBER)
+                        gnnEntity.NEXTNUMBER = number + 1;
                 }
 
                 try
@@ -8572,14 +8590,33 @@ namespace EM.Entities.Repositories
                         context.BS__EMS_VESTING_SCHEDULES.Remove(schedule);
                     }
 
-                    result.RecordsChanged += context.SaveChanges();
-                    trans.Commit();
-
+                    var vestingStopDate = context.BS__EMS_VESTING_SCHEDULES.Where(a => a.VESTINGSCHEDULEID == vestingScheduleId
+                        && a.ASOFDATE == (context.BS__EMS_VESTING_SCHEDULES.Where(v => v.VESTINGSCHEDULEID == vestingScheduleId && v.ASOFDATE != asOf)
+                        .Max(x => x.ASOFDATE)))
+                        .SelectMany(x => x.BS__EMS_VESTING_SCHED_SEGMENT).Max(x => x.VESTDATE);
                     if (award != null)
                     {
+                        award.VESTINGSTOPDATE = vestingStopDate;
+                        award.LASTMODUSERID = userId;
+                        award.LASTMODDATETIME = DateTime.Now;
+
                         RsAwardUnwindVestingSchedule((int)award.RSAWARDID, asOf, userId);
                         DeleteSchedulesForDEU((int)award.RSAWARDID, asOf);
                     }
+                    else
+                    {
+                        var option = context.BS__EMS_OPTION_GRANTS.FirstOrDefault(a => a.VESTINGSCHEDULEID == vestingScheduleId);
+                        if (option != null)
+                        {
+                            option.VESTINGSTOPDATE = vestingStopDate;
+                            option.LASTMODUSERID = userId;
+                            option.LASTMODDATETIME = DateTime.Now;
+                        }
+                    }
+
+
+                    result.RecordsChanged += context.SaveChanges();
+                    trans.Commit();
                 }
                 catch (Exception ex)
                 {

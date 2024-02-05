@@ -82,36 +82,37 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="fairMarketValueAtGrant">FMV ON BEGIN DATE</label>
-                                    <div class="input-group grants-input">
-                                        <input type="text" class="form-control input-sm" name="fairMarketValueAtGrant" id="fairMarketValueAtGrant" readonly element-modifier="inputValModifier"
-                                               ng-model="ctrl.purchasePeriod.fairMarketValueAtGrant | customCurrency" />
-                                        <span ng-if="!ctrl.loadingFMVatGrant" class="input-group-addon grants-input-btn" ng-click="ctrl.loadedFMVatGrant()">
-                                            <span class="glyphicon glyphicon-import" title="Get FMV on Purchase Period Begin Date"></span>
-                                        </span>
-                                        <span ng-if="ctrl.loadingFMVatGrant" class="input-group-addon grants-input-btn">
-                                            <span class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span>
-                                        </span>
+                                        <div class="input-group grants-input">
+                                            <input type="text" class="form-control input-sm" name="fairMarketValueAtGrant" id="fairMarketValueAtGrant" readonly element-modifier="inputValModifier"
+                                                   ng-model="ctrl.purchasePeriod.fairMarketValueAtGrant | customCurrency" />
+                                            <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled()" class="input-group-addon" style="border-left: none">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
+                                            <span ng-if="!ctrl.loadingFMVatGrant" class="input-group-addon grants-input-btn" ng-click="ctrl.loadedFMVatGrant()">
+                                                <span class="glyphicon glyphicon-import" title="Get FMV on Purchase Period Begin Date"></span>
+                                            </span>
+                                            <span ng-if="ctrl.loadingFMVatGrant" class="input-group-addon grants-input-btn">
+                                                <span class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span>
+                                            </span>
                                         </div>
-                                    </div>
-                            </div>
+                                 </div>
+                             </div>
 
                             <!-- FMV On Purchase Date -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="purchaseDateFMV">FMV ON PURCHASE DATE</label>
-                                    <div class="input-group grants-input">
-                                        <input type="text" class="form-control input-sm" name="purchaseDateFMV" id="purchaseDateFMV" readonly element-modifier="inputValModifier"
-                                               ng-model="ctrl.purchasePeriod.purchaseDateFMV | customCurrency" />
-                                        <span ng-if="!ctrl.isloadingPurchaseDateFMV" class="input-group-addon grants-input-btn" ng-click="ctrl.loadingPurchaseDateFMV()">
-                                            <span class="glyphicon glyphicon-import" title="Get FMV on Purchase Date"></span>
-                                        </span>
-                                        <span ng-if="ctrl.isloadingPurchaseDateFMV" class="input-group-addon grants-input-btn">
-                                            <span class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span>
-                                        </span>
+                                        <div class="input-group grants-input">
+                                            <input type="text" class="form-control input-sm" name="purchaseDateFMV" id="purchaseDateFMV" readonly element-modifier="inputValModifier"
+                                                   ng-model="ctrl.purchasePeriod.purchaseDateFMV | customCurrency" />
+                                            <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled()" class="input-group-addon" style="border-left: none">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
+                                            <span ng-if="!ctrl.isloadingPurchaseDateFMV" class="input-group-addon grants-input-btn" ng-click="ctrl.loadingPurchaseDateFMV()">
+                                                <span class="glyphicon glyphicon-import" title="Get FMV on Purchase Date"></span>
+                                            </span>
+                                            <span ng-if="ctrl.isloadingPurchaseDateFMV" class="input-group-addon grants-input-btn">
+                                                <span class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span>
+                                            </span>
                                         </div>
-
-                                    </div>
-                            </div>
+                                </div>
+                             </div>
                         </div>
 
                         <div class="row">

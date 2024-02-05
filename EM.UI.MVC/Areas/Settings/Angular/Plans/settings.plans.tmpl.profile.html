@@ -416,33 +416,35 @@
                         <span class="card-heading  no-border">Grant Naming</span>
                         <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.grantNamingSection.open, 'glyphicon-chevron-right': !ctrl.grantNamingSection.open}"></i>
                     </uib-accordion-heading>
-                    <div class="card-body">
-                        <div class="col-sm-8">
+                        <div class="col-sm-6">
+                            <table class="table borderless">
+                                <tr>
+                                    <td class="col-sm-1"></td>
+                                    <td class="col-sm-4">
+                                        <label class="control-label" for="planLevelNextGrantNumber">Next Grant Number</label>
+                                        <input type="number" class="form-control input-sm" id="planNumber" ng-model="ctrl.planService.planDetail.planLevelNextGrantNumber" 
+                                               element-modifier="inputValModifier" name="planNumberSetting" min="0" />
+                                    </td>
+                                    <td class="col-sm-4"></td>
+                                </tr>
+                            </table>
                             <table class="table borderless">
                                 <thead>
                                     <tr>
                                         <th></th>
                                         <th><label>PREFIX</label></th>
-                                        <th><label>NUMBER</label></th>
                                         <th><label>SUFFIX</label></th>
                                     </tr>
                                 </thead>
                                 <tr>
-                                    <td><label>PLAN</label></td>
-                                    <td>
+                                    <td class="col-sm-1"><label>PLAN</label></td>
+                                    <td class="col-sm-4">
                                         <div class="form form-group">
                                             <input type="text" class="form-control input-sm" id="planPrefix" ng-disabled="ctrl.shouldDisablePlanNamingPrefix()"
                                                    ng-model="ctrl.planService.planDetail.planLevelGrantPrefix" element-modifier="inputValModifier" max-length="5" />
                                         </div>
                                     </td>
-                                    <td>
-                                        <div class="form form-group">
-                                            <input type="number" class="form-control input-sm" id="planNumber" ng-disabled="ctrl.shouldDisablePlanNamingNumber()"
-                                                   ng-model="ctrl.planService.planDetail.planLevelNextGrantNumber" ng-required="!ctrl.shouldDisablePlanNamingNumber()"
-                                                   element-modifier="inputValModifier" name="planNumberSetting" min="0" />
-                                        </div>
-                                    </td>
-                                    <td>
+                                    <td class="col-sm-4">
                                         <div class="form form-group">
                                             <input type="text" class="form-control input-sm" id="planSuffix" ng-disabled="ctrl.shouldDisablePlanNamingSuffix()"
                                                    ng-model="ctrl.planService.planDetail.planlevelGrantSuffix" element-modifier="inputValModifier" max-length="5" />
@@ -461,13 +463,6 @@
                                         <div class="form form-group">
                                             <input type="text" class="form-control input-sm" id="{{grantName.awardType}}Prefix" max-length="5" element-modifier="inputValModifier"
                                                    ng-model="ctrl.planService.planGrantNamingRules[i].prefix" ng-disabled="ctrl.planService.planDetail.planLevelGrantPrefix" />
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="form form-group">
-                                            <input type="number" class="form-control input-sm" id="{{grantName.awardType}}Number" element-modifier="inputValModifier" min="0"
-                                                   name="{{grantName.awardType}}Number" ng-required="ctrl.planService.planDetail.planLevelNextGrantNumber == null"
-                                                   ng-model="ctrl.planService.planGrantNamingRules[i].nextNumber" ng-disabled="ctrl.planService.planDetail.planLevelNextGrantNumber" />
                                         </div>
                                     </td>
                                     <td>

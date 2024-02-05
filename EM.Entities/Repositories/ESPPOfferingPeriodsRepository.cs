@@ -14,6 +14,7 @@ using EM.Entities.Results;
 using EM.Entities.XmlEntities;
 using EM.Utilities.Extensions;
 using LinqKit;
+using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
 using Oracle.ManagedDataAccess.Types;
 using System;
@@ -26,7 +27,6 @@ using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Serialization;
-using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -4240,14 +4240,14 @@ namespace EM.Entities.Repositories
             {
                 predicate1 = predicate1.And(x => x.ENROLLMENTID == enrollmentId.Value);
             }
-            bool isMulticurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
-
+            bool isMulticurrencyEnabled = IsMulticurrencyEnabled(companyId);
             var initialElection = context.ESPP_PAYROLL_ELECTIONS.AsExpandable().Where(predicate1)
                                  .Select(x => new
                                  {
                                      electionamt = x.ELECTIONAMT,
                                      percentordollar = x.PERCENTORDOLLAR,
-                                     asofdate = x.ASOFDATE
+                                     asofdate = x.ASOFDATE,
+                                     enrollmentCurrency = isMulticurrencyEnabled ? x.ENROLLMENTCURRENCY : null,
                                  })
                .OrderBy(z => z.asofdate).ToList();
             var entities =
@@ -4273,7 +4273,7 @@ namespace EM.Entities.Repositories
                         MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
                         OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
                         EquityholderData = x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA,
-                        IsoCurrencyCode = isMulticurrencyEnabled  && x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Count > 0 ? context.BS__LOOKUP_VALUES
+                        IsoCurrencyCode = isMulticurrencyEnabled && x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Count > 0 ? context.BS__LOOKUP_VALUES
                             .Where(co => co.COMPANYID == companyId && co.LOOKUPCATEGORYID == 6 && co.LOOKUPID == x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA
                             .Where(y => y.ASOFDATE == x.EMS_EQUITYHOLDER.EMS_EQUITYHOLDER_DATA.Max(z => z.ASOFDATE))
                             .Select(y => y.COMPENSATIONSOURCECOUNTRYCODE)
@@ -4506,6 +4506,7 @@ namespace EM.Entities.Repositories
                     }
                     election.EquityHolderId = electionEntity.EQUITYHOLDERID.ToInt();
                     election.ElectionId = electionEntity.PAYROLLELECTIONID.ToInt();
+                    election.EnrollmentCurrency = isMulticurrencyEnabled ? electionEntity.ENROLLMENTCURRENCY : default;
                     payrollElections.Add(election);
                 }
                 enrollment.PayrollElections = payrollElections;
@@ -4522,6 +4523,7 @@ namespace EM.Entities.Repositories
                     else if (InitElec.percentordollar == "$")
                     {
                         enrollment.InitialElection = InitElec.percentordollar + InitElec.electionamt;
+                        enrollment.EnrollmentCurrency = IsMulticurrencyEnabled(companyId) ? InitElec.enrollmentCurrency ?? string.Empty : null;
                     }
 
                 }

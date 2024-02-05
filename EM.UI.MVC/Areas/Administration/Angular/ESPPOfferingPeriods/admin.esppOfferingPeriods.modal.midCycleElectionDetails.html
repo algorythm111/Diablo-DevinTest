@@ -75,7 +75,7 @@
                     <label for="enrollmentType" class="form-label">AMOUNT TYPE</label>
                     <select class="form-control input-sm" id="enrollmentType" name="enrollmentType" element-modifier="inputValModifier" required ng-model="ctrl.payrollElection.electionContributionMethod">
                         <option value="Percentage">Percentage</option>
-                        <option value="Dollar">Dollar (Currency)</option>
+                        <option value="Dollar">{{ ctrl.allowMulticurrency ? 'Dollar (Currency)' : 'Dollar' }}</option>
                     </select>
                 </div>
             </div>

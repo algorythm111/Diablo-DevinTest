@@ -103,7 +103,7 @@
                 <div class="form-group">
                     <label for="electionAmount" class="form-label">ELECTION AMOUNT</label>
 
-                    <div ng-class="{'input-group': ctrl.enrollment.payrollElections[0].enrollmentCurrency}">
+                    <div ng-class="{'input-group': ctrl.enrollment.payrollElections[0].electionContributionMethod==='Dollar' && ctrl.isMulticurrencyEnabled}">
                         <input type="number" class="form-control input-sm" id="electionAmount" name="electionAmount" element-modifier="inputValModifier" required ng-model="ctrl.enrollment.payrollElections[0].electionAmount" max="ctrl.enrollment.payrollElections[0].electionContributionMethod=='Percentage'?100" min="0" />
 
                         <span role="button"

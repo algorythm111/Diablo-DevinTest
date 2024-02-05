@@ -73,7 +73,6 @@ namespace EM.Tests.DataGeneration
             var namingRule = new GrantNamingRule
             {
                 AwardType = AwardType.ISO,
-                NextNumber = 5,
                 Prefix = "foo"
             };
             plan.GrantNamingRules.Add(namingRule);

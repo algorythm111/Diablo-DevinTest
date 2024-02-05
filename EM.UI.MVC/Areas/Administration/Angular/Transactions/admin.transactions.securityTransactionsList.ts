@@ -29,6 +29,13 @@
             { field: "certificateLocation", displayName: "CERTIFICATE LOCATION", visible: true }
         ];
 
+        // When multi-currency is off, take out related columns.
+        if (!allowMultiCurrency) {
+            const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
+            const index = columnDefs.findIndex(x => x.field === 'security.stockExchangeCurrency');
+            if (index >= 0) columnDefs.splice(index, 1);
+        }
+
         var fixedIssueTypes = ['Stock Sale', 'Option Exercise', 'Warrant Exercise', 'Option Repurchase', 'SAR Exercise', 'Restricted Stock', 'Purchase', 'Dividend', 'Transferred Shares'];
         var fixedStatuses = ["Active", "Cancelled", "Repurchased", "Transferred", "Split"];
         var defer = $q.defer();

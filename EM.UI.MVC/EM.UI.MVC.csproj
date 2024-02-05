@@ -1959,6 +1959,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.customModalTemplateProvider.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.quickViewFileSvc.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.uiMessageProvider.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.common.ts" />
     <Content Include="Scripts\contivio.js" />
     <Content Include="Scripts\csh.js" />
     <Content Include="Areas\Settings\Angular\Accounting\settings.accounting.tmpl.statisticalVolatilityCalculation.html" />
