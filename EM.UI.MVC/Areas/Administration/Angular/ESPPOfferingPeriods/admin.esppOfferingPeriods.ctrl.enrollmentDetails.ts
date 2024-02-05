@@ -145,7 +145,10 @@
                         var amount = "";
                         if (election.electionAmount != null) {
                             if (election.electionContributionMethod === "Dollar") {
-                                amount = election.electionAmount + " " + election.enrollmentCurrency;
+                                amount = election.electionAmount;
+                                if (election.enrollmentCurrency) {
+                                    amount = election.electionAmount + " " + election.enrollmentCurrency;
+                                }
                             } else if (election.electionContributionMethod === "Percentage") {
                                 amount = election.electionAmount + "%";
                             }
@@ -155,7 +158,9 @@
                             }
                         }
                         if (election.refundAmount != null) {
-                            election.refundAmount = election.refundAmount + " " + election.enrollmentCurrency;
+                            if (election.enrollmentCurrency) {
+                                election.refundAmount = election.refundAmount + " " + election.enrollmentCurrency;
+                            }
                             election.payrollDeduction = null;
                         }
 
