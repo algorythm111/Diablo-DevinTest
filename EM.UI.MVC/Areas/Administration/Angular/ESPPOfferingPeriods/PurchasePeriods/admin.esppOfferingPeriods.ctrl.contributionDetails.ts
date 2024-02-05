@@ -210,7 +210,7 @@
 
         vm.calculateContributionAmount = () => {
             if (!vm.isMultiCurrencyEnabled()) return;
-            vm.contribution.amount = +(vm.contribution.contributionAmountInput * vm.contribution.currencyExchangeRate).toFixed(2);
+            vm.contribution.amount = vm.contribution.contributionAmountInput * vm.contribution.currencyExchangeRate;
         }
 
         vm.calculateExchangeRate = () => {

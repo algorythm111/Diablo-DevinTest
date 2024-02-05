@@ -77,9 +77,11 @@
             <div class="col-md-12 form-group">
                 <label class="form-label" for="contributionamountinput">CONTRIBUTION AMOUNT INPUT</label>
                 <div class="input-group">
-                    <input id="contributionamountinput" ng-model="ctrl.contribution.contributionAmountInput" class="form-control input-sm" min="0" value="0.00" step=".01" 
+                    <input id="contributionamountinput" ng-model="ctrl.contribution.contributionAmountInput" class="form-control input-sm"
                            ng-change="ctrl.calculateContributionAmount()"
-                           ng-pattern="/^[0-9]+(\.[0-9]{1,2})?$/" custom-error="Input can only have maximum 2 decimals" required />
+                           element-modifier="inputValModifier" 
+                           precision="6"
+                           required />
                     <span role="button"
                           class="input-group-addon input-group-addon-dropdown"
                           tabindex="0"
@@ -108,7 +110,7 @@
                        class="form-control input-sm"
                        ng-disabled="ctrl.loadingRate"
                        type="number"
-                       element-modifier="inputValModifier" required />
+                       element-modifier="inputValModifier" precision="15" required />
             </div>
         </div>
 
@@ -118,10 +120,11 @@
                 <div class="form-group">
                     <label class="form-label" for="amount">AMOUNT</label>
                     <div ng-class="{'input-group': ctrl.isMultiCurrencyEnabled()}">
-                        <input type="number" class="form-control input-sm" id="amount" required ng-model="ctrl.contribution.amount" min="0" value="0.00" step=".01"
+                        <input type="number" class="form-control input-sm" id="amount" required ng-model="ctrl.contribution.amount"
                                ng-change="ctrl.calculateExchangeRate()"
                                ng-disabled="ctrl.isMultiCurrencyEnabled() && ctrl.loadingRate"
-                               ng-pattern="/^[0-9]+(\.[0-9]{1,2})?$/" custom-error="Input can only have maximum 2 decimals" />
+                               element-modifier="inputValModifier" precision="6"
+                        />
                         <span ng-if="ctrl.isMultiCurrencyEnabled()" class="input-group-addon" style="border-left: none">{{ctrl.planSecurityCurrency}}</span>
                     </div>
                 </div>

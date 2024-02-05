@@ -33,7 +33,7 @@ namespace EM.BusinessLogic.ESPP.Validation
             RuleFor(x => x.ContributionAmountInput).GreaterThanOrEqualTo(0).When(x => isMultiCurrencyEnabled);
             RuleFor(x => x.CurrencyExchangeRate).GreaterThanOrEqualTo(0).When(x => isMultiCurrencyEnabled);
             RuleFor(x => x)
-                .Must((x) => Math.Abs(x.Amount - (x.ContributionAmountInput * x.CurrencyExchangeRate)) < 0.01M)
+                .Must((x) => Math.Abs(x.Amount - (x.ContributionAmountInput * x.CurrencyExchangeRate)) < 0.001M)
                 .When((x) => isMultiCurrencyEnabled)
                 .WithMessage("Contribution Amount must be the multiple of Contribution Amount Input and Currency Exchange Rate");
             RuleFor(x => x.ContributionCurrency)
