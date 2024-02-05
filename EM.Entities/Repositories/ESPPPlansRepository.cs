@@ -625,7 +625,8 @@ namespace EM.Entities.Repositories
                 RestrictToSingleOfferingPeriod = x.RESTRICTTOSINGLEOFFERINGPERIOD == "Y"
                 ,allowfractionalPenny = x.ALLOW_FRACTIONAL_PENNY_TRANS == "Y",
                 straightLineMethod = x.STRAIGHTLINEMETHOD,
-                PlanCurrency = x.PLANCURRENCY
+                PlanCurrency = x.PLANCURRENCY,
+                StockExchangeCurrency = x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
             }).FirstOrDefault();
             plan.Id = entity.ESPPPLANID.ToInt();
             plan.PlanId = entity.ESPPPLANID.ToInt();
@@ -657,6 +658,7 @@ namespace EM.Entities.Repositories
             plan.TerminationContribType =
                 translator.TranslateTerminationContributionTreatment(entity.TreatmentofContribTerm);
             plan.PlanCurrency = entity.PlanCurrency;
+            plan.Security.StockExchangeCurrency = entity.StockExchangeCurrency;
 
             if (entity.OfferingShareLimit != null)
             {
