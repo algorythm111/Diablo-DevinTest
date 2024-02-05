@@ -121,13 +121,13 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="fmvOnBeginDate">FMV ON BEGIN DATE</label>
-                                    <div ng-class="{'input-group': ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled()}">
+                                    <div ng-class="{'input-group': ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency}">
                                         <div class="input-group grants-input">
                                             <input class="form-control input-sm text-right" name="fmvOnBeginDate"
                                                    id="fmvOnBeginDate" required disabled="true"
                                                    element-modifier="inputValModifier"
                                                    ng-value="ctrl.offeringPeriodsSvc.offeringPeriod.fairMarketValueAtGrant |customCurrency" />
-                                            <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled()" class="input-group-addon" style="border-left: none">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
+                                            <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency" class="input-group-addon" style="border-left: none">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
                                             <span ng-if="!ctrl.loadingFMVatGrant" class="input-group-addon grants-input-btn"
                                                   ng-click="ctrl.loadedFMVatGrant()">
                                                 <span class="glyphicon glyphicon-import"
@@ -390,14 +390,14 @@
                                     <label class="control-label" for="purchaseTotalCashContribLimit">PURCHASE CONTRIBUTION LIMIT</label>
                                     <span id="purchaseTotalCashContribLimit"
                                           title="Limits the total amount of contributions an employee may apply to any Single Purchase."
-                                          ng-class="{'input-group': ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled()}"
+                                          ng-class="{'input-group': ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency}"
                                           tooltip-bottom>
                                         <input type="number" class="form-control input-sm text-right"
                                                name="purchaseTotalCashContribLimit" id="purchaseTotalCashContribLimit"
                                                element-modifier="inputValModifier"
                                                ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.purchaseTotalCashLimit"
                                                ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
-                                        <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled()" class="input-group-addon" style="border-left: none">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
+                                        <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency" class="input-group-addon" style="border-left: none">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
                                     </span>
                                 </div>
                             </div>
@@ -409,14 +409,14 @@
                                     <label class="control-label" for="singleCashContribLimit">SINGLE CASH CONTRIB.LIMIT</label>
                                     <span id="singleCashContribLimit"
                                           title="Limits the single cash contribution amount, either from Payroll or Lumpsum."
-                                          ng-class="{'input-group': ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled()}"
+                                          ng-class="{'input-group': ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency}"
                                           tooltip-bottom>
                                         <input type="number" class="form-control input-sm text-right"
                                                name="singleCashContribLimit" id="singleCashContribLimit"
                                                element-modifier="inputValModifier"
                                                ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.singleCashContributionLimit"
                                                ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
-                                        <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled()" class="input-group-addon" style="border-left: none">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
+                                        <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency" class="input-group-addon" style="border-left: none">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
                                     </span>
                                 </div>
                             </div>
@@ -436,13 +436,13 @@
                                     </label>
                                     <span id="annualContribLimit"
                                           title="Limits the contribution amount used for purchase during a fiscal year as specified by the annual limit start date"
-                                          ng-class="{'input-group': ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled()}"
+                                          ng-class="{'input-group': ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency}"
                                           tooltip-bottom>
                                         <input type="number" class="form-control input-sm text-right"
                                                id="annualContribLimit"
                                                ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.annualCashContributionLimit"
                                                ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
-                                        <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled()" class="input-group-addon" style="border-left: none">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
+                                        <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency" class="input-group-addon" style="border-left: none">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
                                     </span>
                                 </div>
                             </div>

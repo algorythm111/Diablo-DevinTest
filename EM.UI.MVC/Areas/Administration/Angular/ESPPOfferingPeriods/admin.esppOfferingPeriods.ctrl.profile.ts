@@ -106,6 +106,7 @@
             if (plan != null) {
                 //inherit plan level settings
                 vm.offeringPeriodsSvc.offeringPeriod.plan = plan;
+                vm.offeringPeriodsSvc.planSecurityCurrency = plan.security.stockExchangeCurrency;
                 vm.setPlanSettings(vm.offeringPeriodsSvc.offeringPeriod.plan);
                 vm.changeEndDate();
             }

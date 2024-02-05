@@ -334,7 +334,8 @@ namespace EM.Entities.Repositories
                 RollForwardOn = x.ROLLFORWARDON,
                 ApplyMidcycleChangeTo = x.APPLYMIDCYCLECHANGETO,
                 RestrictToSingleOfferingPeriod = x.RESTRICTTOSINGLEOFFERINGPERIOD == "Y",    
-                StraightLineMethod = x.STRAIGHTLINEMETHOD
+                StraightLineMethod = x.STRAIGHTLINEMETHOD,
+                PlanSecurityCurrency = x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
             }).ToList();
 
             var plans = new List<ESPPPlan>();
@@ -364,6 +365,7 @@ namespace EM.Entities.Repositories
                 plan.RoundingPrecision = entity.SharesPurchasePrecision.ToInt();
                 plan.OverlimitRefund = translator.TranslatePlanPostPurchaseResidualHandling(entity.OverlimitAmount);
                 plan.TerminationContribType = translator.TranslateTerminationContributionTreatment(entity.TreatmentofContribTerm);
+                plan.Security.StockExchangeCurrency = entity.PlanSecurityCurrency;
                 if (entity.OfferingShareLimit != null)
                 {
                     plan.OfferingShareLimit = entity.OfferingShareLimit.ToInt();
