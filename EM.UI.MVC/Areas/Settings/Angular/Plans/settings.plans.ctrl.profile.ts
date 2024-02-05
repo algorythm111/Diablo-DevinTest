@@ -219,24 +219,6 @@
             return false;
         }
 
-        shouldDisablePlanNamingNumber() {
-
-            if (this.planSvc.planDetail.planLevelNextGrantNumber) {
-                return false;
-            }
-            const exists = this.planSvc.planGrantNamingRules.some((rule) => {
-                if (rule.nextNumber) {
-                    return true;
-                }
-                return false;
-            });
-            if (exists) {
-                return true;
-            }
-
-            return false;
-        }
-
         shouldDisablePlanNamingSuffix() {
             if (this.planSvc.planDetail.planLevelGrantSuffix) {
                 return false;

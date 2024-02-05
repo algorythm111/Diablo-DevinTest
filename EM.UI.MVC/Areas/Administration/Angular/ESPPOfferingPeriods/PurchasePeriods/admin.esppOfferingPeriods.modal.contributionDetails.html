@@ -27,7 +27,7 @@
                            typeahead-append-to-body="false"
                            fixed-position-top="47"
                            typeahead-select-on-blur="false"
-                           typeahead-on-select="ctrl.pickparticipant($item, $model, $label, $event)"
+                           typeahead-on-select="ctrl.pickparticipant($item)"
                            typeahead-input-formatter="ctrl.participantTypeAheadFormat($model)"
                            ng-focus="ctrl.isOnFocus = true"
                            ng-blur="ctrl.resetToSuccessfulSearch()"
@@ -57,7 +57,7 @@
             <div class="col-sm-12">
                 <div class="form-group">
                     <label for="contributionDate" class="form-label">CONTRIBUTION DATE</label>
-                    <date-picker-input input-name="contributionDate" input-id="contributionDate" date-model="ctrl.contribution.contributionDate" is-required="true" date-change="ctrl.newGrantDateChanged()"></date-picker-input>
+                    <date-picker-input input-name="contributionDate" input-id="contributionDate" date-model="ctrl.contribution.contributionDate" is-required="true" date-change="ctrl.contributionDateChange()"></date-picker-input>
                 </div>
             </div>
         </div>
@@ -73,13 +73,60 @@
             </div>
         </div>
 
+        <div class="row" ng-if="ctrl.isMultiCurrencyEnabled()">
+            <div class="col-md-12 form-group">
+                <label class="form-label" for="contributionamountinput">CONTRIBUTION AMOUNT INPUT</label>
+                <div class="input-group">
+                    <input id="contributionamountinput" ng-model="ctrl.contribution.contributionAmountInput" class="form-control input-sm"
+                           ng-change="ctrl.calculateContributionAmount()"
+                           element-modifier="inputValModifier" 
+                           precision="6"
+                           required />
+                    <span role="button"
+                          class="input-group-addon input-group-addon-dropdown"
+                          tabindex="0"
+                          data-toggle="dropdown"
+                          aria-haspopup="true"
+                          aria-expanded="false">
+                        {{ctrl.contribution.contributionCurrency}} <span class="caret"></span>
+                    </span>
+                    <ul class="dropdown-menu dropdown-menu-right dropdown-menu-short">
+                        <li ng-repeat="x in ctrl.companyCurrencies">
+                            <a role="button"
+                               href=""
+                               ng-class="{'dropdown-item-checked': x.isoSymbol === ctrl.contribution.contributionCurrency}"
+                               ng-click="ctrl.changeContributionCurrency(x.isoSymbol)">{{x.isoSymbol}} ({{x.symbol}}) - {{x.englishName}}</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="row" ng-if="ctrl.isMultiCurrencyEnabled()">
+            <div class="col-md-12 form-group">
+                <label class="form-label" for="currencyexchangerate">CURRENCY EXCHANGE RATE</label>
+                <input id="currencyexchangerate" ng-model="ctrl.contribution.currencyExchangeRate" step="any"
+                       ng-change="ctrl.calculateContributionAmount()"
+                       class="form-control input-sm"
+                       ng-disabled="ctrl.loadingRate"
+                       type="number"
+                       element-modifier="inputValModifier" precision="15" required />
+            </div>
+        </div>
+
         <div class="row">
 
             <div class="col-sm-12">
                 <div class="form-group">
                     <label class="form-label" for="amount">AMOUNT</label>
-                    <input type="number" class="form-control input-sm" id="amount" required ng-model="ctrl.contribution.amount"  min="0" value="0.00" step=".01" 
-                           ng-pattern="/^[0-9]+(\.[0-9]{1,2})?$/" custom-error="Input can only have maximum 2 decimals" />
+                    <div ng-class="{'input-group': ctrl.isMultiCurrencyEnabled()}">
+                        <input type="number" class="form-control input-sm" id="amount" required ng-model="ctrl.contribution.amount"
+                               ng-change="ctrl.calculateExchangeRate()"
+                               ng-disabled="ctrl.isMultiCurrencyEnabled() && ctrl.loadingRate"
+                               element-modifier="inputValModifier" precision="6"
+                        />
+                        <span ng-if="ctrl.isMultiCurrencyEnabled()" class="input-group-addon" style="border-left: none">{{ctrl.planSecurityCurrency}}</span>
+                    </div>
                 </div>
             </div>
         </div>

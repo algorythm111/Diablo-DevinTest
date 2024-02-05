@@ -1,4 +1,5 @@
-﻿<div ng-form="$parent.detailForm.profileForm">
+﻿
+<div ng-form="$parent.detailForm.profileForm">
     <div class="row">
         <div class="bottom-buffer col-sm-1 pull-right">
             <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
@@ -13,7 +14,7 @@
                     <uib-accordion-heading>
                         <span class="card-heading  no-border no-border">Offering Period Profile</span>
                         <i class="pull-right glyphicon"
-                            ng-class="{'glyphicon-chevron-down': ctrl.profileSection.open, 'glyphicon-chevron-right': !ctrl.profileSection.open}"></i>
+                           ng-class="{'glyphicon-chevron-down': ctrl.profileSection.open, 'glyphicon-chevron-right': !ctrl.profileSection.open}"></i>
                     </uib-accordion-heading>
 
                     <div class="card-body">
@@ -24,10 +25,10 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="optionPlanList">PLAN</label>
                                     <select id="optionPlanList" name="optionPlanList" class="form-control input-sm"
-                                        element-modifier="inputValModifier" required ng-change="ctrl.setPlan()"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.plan.planId"
-                                        ng-options="item.id as item.planName for item in ctrl.offeringPeriodsSvc.options.plans | orderBy: 'planName'"
-                                        ng-disabled="!ctrl.offeringPeriodsSvc.isCreatingNewOffering">
+                                            element-modifier="inputValModifier" required ng-change="ctrl.setPlan()"
+                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.plan.planId"
+                                            ng-options="item.id as item.planName for item in ctrl.offeringPeriodsSvc.options.plans | orderBy: 'planName'"
+                                            ng-disabled="!ctrl.offeringPeriodsSvc.isCreatingNewOffering">
                                         <option value=""></option>
                                     </select>
                                 </div>
@@ -39,13 +40,15 @@
                             <!-- Offering Period Number -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="offeringPeriodNumber">OFFERING PERIOD
-                                        NUMBER</label>
+                                    <label class="control-label" for="offeringPeriodNumber">
+                                        OFFERING PERIOD
+                                        NUMBER
+                                    </label>
                                     <input type="text" class="form-control input-sm" name="offeringPeriodNumber"
-                                        id="offeringPeriodNumber"
-                                        ng-readonly="!ctrl.offeringPeriodsSvc.isCreatingNewOffering"
-                                        element-modifier="inputValModifier" required
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodNumber" />
+                                           id="offeringPeriodNumber"
+                                           ng-readonly="!ctrl.offeringPeriodsSvc.isCreatingNewOffering"
+                                           element-modifier="inputValModifier" required
+                                           ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodNumber" />
                                 </div>
                             </div>
 
@@ -54,8 +57,8 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="status">STATUS</label>
                                     <input type="text" class="form-control input-sm" name="status" id="status"
-                                        element-modifier="inputValModifier" readonly
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.status" />
+                                           element-modifier="inputValModifier" readonly
+                                           ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.status" />
                                 </div>
                             </div>
 
@@ -63,12 +66,12 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label"
-                                        ng-show="!ctrl.offeringPeriodsSvc.isCreatingNewOffering"
-                                        for="activeEnrolled">OPEN ENROLLMENT PERIOD</label>
+                                           ng-show="!ctrl.offeringPeriodsSvc.isCreatingNewOffering"
+                                           for="activeEnrolled">OPEN ENROLLMENT PERIOD</label>
                                     <input type="text" class="form-control input-sm" name="activeEnrolled"
-                                        id="activeEnrolled" element-modifier="inputValModifier" readonly
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.activeEnrollmentPeriod"
-                                        ng-show="!ctrl.offeringPeriodsSvc.isCreatingNewOffering" />
+                                           id="activeEnrolled" element-modifier="inputValModifier" readonly
+                                           ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.activeEnrollmentPeriod"
+                                           ng-show="!ctrl.offeringPeriodsSvc.isCreatingNewOffering" />
                                 </div>
                             </div>
 
@@ -81,9 +84,9 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="beginDate">BEGIN DATE</label>
                                     <date-picker-input input-id="beginDate" input-name="beginDate"
-                                        date-change="ctrl.changeEndDate()"
-                                        date-model="ctrl.offeringPeriodsSvc.offeringPeriod.beginDate" is-required="true"
-                                        is-readonly="!ctrl.offeringPeriodsSvc.isCreatingNewOffering">
+                                                       date-change="ctrl.changeEndDate()"
+                                                       date-model="ctrl.offeringPeriodsSvc.offeringPeriod.beginDate" is-required="true"
+                                                       is-readonly="!ctrl.offeringPeriodsSvc.isCreatingNewOffering">
                                     </date-picker-input>
                                 </div>
                             </div>
@@ -93,8 +96,8 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="endDate">END DATE</label>
                                     <date-picker-input input-id="endDate" input-name="endDate"
-                                        date-model="ctrl.offeringPeriodsSvc.offeringPeriod.endDate" is-required="true"
-                                        is-readonly="!ctrl.offeringPeriodsSvc.isCreatingNewOffering">
+                                                       date-model="ctrl.offeringPeriodsSvc.offeringPeriod.endDate" is-required="true"
+                                                       is-readonly="!ctrl.offeringPeriodsSvc.isCreatingNewOffering">
                                     </date-picker-input>
                                 </div>
                             </div>
@@ -103,128 +106,135 @@
                             <!--------- add month string --------->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="offeringPeriodDuration">OFFERING PERIOD DURATION
-                                        <span
-                                            ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodUnits==='M'">(Months)</span><span
-                                            ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodUnits==='D'">(Days)</span></label>
+                                    <label class="control-label" for="offeringPeriodDuration">
+                                        OFFERING PERIOD DURATION
+                                        <span ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodUnits==='M'">(Months)</span><span ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodUnits==='D'">(Days)</span>
+                                    </label>
                                     <input type="number" class="form-control input-sm text-right"
-                                        name="offeringPeriodDuration" id="offeringPeriodDuration" required
-                                        element-modifier="inputValModifier" readonly
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodDuration" />
+                                           name="offeringPeriodDuration" id="offeringPeriodDuration" required
+                                           element-modifier="inputValModifier" readonly
+                                           ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodDuration" />
                                 </div>
                             </div>
 
                             <!-- FMV On Begin Date -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="fmvOnBeginDate">FMV ON BEGIN DATE ($)</label>
-
-                                    <div class="input-group grants-input">
-                                        <input class="form-control input-sm text-right" name="fmvOnBeginDate"
-                                            id="fmvOnBeginDate" required disabled="true"
-                                            element-modifier="inputValModifier"
-                                            ng-value="ctrl.offeringPeriodsSvc.offeringPeriod.fairMarketValueAtGrant |customCurrency" />
-                                        <span ng-if="!ctrl.loadingFMVatGrant" class="input-group-addon grants-input-btn"
-                                            ng-click="ctrl.loadedFMVatGrant()">
-                                            <span class="glyphicon glyphicon-import"
-                                                title="Get FMV on Offering Period Begin Date"></span>
-                                        </span>
-                                        <span ng-if="ctrl.loadingFMVatGrant" class="input-group-addon grants-input-btn">
-                                            <span class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span>
-                                        </span>
+                                    <label class="control-label" for="fmvOnBeginDate">FMV ON BEGIN DATE</label>
+                                    <div ng-class="{'input-group': ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency}">
+                                        <div class="input-group grants-input">
+                                            <input class="form-control input-sm text-right" name="fmvOnBeginDate"
+                                                   id="fmvOnBeginDate" required disabled="true"
+                                                   element-modifier="inputValModifier"
+                                                   ng-value="ctrl.offeringPeriodsSvc.offeringPeriod.fairMarketValueAtGrant |customCurrency" />
+                                            <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency" class="input-group-addon" style="border-left: none">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
+                                            <span ng-if="!ctrl.loadingFMVatGrant" class="input-group-addon grants-input-btn"
+                                                  ng-click="ctrl.loadedFMVatGrant()">
+                                                <span class="glyphicon glyphicon-import"
+                                                      title="Get FMV on Offering Period Begin Date"></span>
+                                            </span>
+                                            <span ng-if="ctrl.loadingFMVatGrant" class="input-group-addon grants-input-btn">
+                                                <span class="glyphicon glyphicon-refresh glyphicon-refresh-animate"></span>
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <div class="row">
+                            <div class="row">
 
-                            <!-- Roll-forward Enrollments -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="rollForwardEnrollments">ENROLLMENT</label>
-                                    <select class="form-control input-sm" id="rollForwardEnrollments"
-                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.rollForwardEnrollments"
-                                            ng-options="option.value as option.label for option in ctrl.rollForwardEnrollmentOptions">
-                                    </select>
+                                <!-- Roll-forward Enrollments -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="rollForwardEnrollments">ENROLLMENT</label>
+                                        <select class="form-control input-sm" id="rollForwardEnrollments"
+                                                ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.rollForwardEnrollments"
+                                                ng-options="option.value as option.label for option in ctrl.rollForwardEnrollmentOptions">
+                                        </select>
+                                    </div>
                                 </div>
-                            </div>
 
-                            <div class="col-sm-3"
-                                ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.rollForwardEnrollments !== 'N'">
-                                <label class="control-label" for="rollForward">ROLL FORWARD</label>
-                                <div class="radio radio-primary">
-                                    <input type="radio" id="purchase" name="rollForward"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.rollForwardOn" value="P" />
+                                <div class="col-sm-3"
+                                     ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.rollForwardEnrollments !== 'N'">
+                                    <label class="control-label" for="rollForward">ROLL FORWARD</label>
+                                    <div class="radio radio-primary">
+                                        <input type="radio" id="purchase" name="rollForward"
+                                               ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.rollForwardOn" value="P" />
 
-                                    <label class="control-label" for="rollForward">Purchase Complete</label>
+                                        <label class="control-label" for="rollForward">Purchase Complete</label>
+                                    </div>
+                                    <div class="radio radio-primary">
+                                        <input type="radio" id="enrollmentPeriod" name="enrollmentPeriod"
+                                               ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.rollForwardOn" value="E" />
+
+                                        <label class="control-label" for="enrollmentPeriod">Enrollment Period</label>
+                                    </div>
                                 </div>
-                                <div class="radio radio-primary">
-                                    <input type="radio" id="enrollmentPeriod" name="enrollmentPeriod"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.rollForwardOn" value="E" />
 
-                                    <label class="control-label" for="enrollmentPeriod">Enrollment Period</label>
-                                </div>
-                            </div>
-
-                            <!-- Require eligibility record prior to enrollment -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label></label>
-                                    <div class="checkbox checkbox-primary">
-                                        <input type="checkbox" id="useCertentForEligibility"
-                                            name="useCertentForEligibility"
-                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.useCertentForEligibility" />
-                                        <label class="control-label" for="useCertentForEligibility">REQUIRE ELIGIBILITY
-                                            RECORD PRIOR TO ENROLLMENT</label>
+                                <!-- Require eligibility record prior to enrollment -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label></label>
+                                        <div class="checkbox checkbox-primary">
+                                            <input type="checkbox" id="useCertentForEligibility"
+                                                   name="useCertentForEligibility"
+                                                   ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.useCertentForEligibility" />
+                                            <label class="control-label" for="useCertentForEligibility">
+                                                REQUIRE ELIGIBILITY
+                                                RECORD PRIOR TO ENROLLMENT
+                                            </label>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <div class="row">
+                            <div class="row">
 
-                            <!-- Offering Period Code 1 -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="offeringPeriodCode1">OFFERING PERIOD CODE
-                                        1</label>
-                                    <input type="text" class="form-control input-sm" name="offeringPeriodCode1"
-                                        id="offeringPeriodCode1" ng-maxlength="15"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodUserCode1" />
+                                <!-- Offering Period Code 1 -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="offeringPeriodCode1">
+                                            OFFERING PERIOD CODE
+                                            1
+                                        </label>
+                                        <input type="text" class="form-control input-sm" name="offeringPeriodCode1"
+                                               id="offeringPeriodCode1" ng-maxlength="15"
+                                               ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodUserCode1" />
+                                    </div>
+                                </div>
+
+
+                                <!-- Offering Period Code 2 -->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="offeringPeriodCode2">
+                                            OFFERING PERIOD CODE
+                                            2
+                                        </label>
+                                        <input type="text" class="form-control input-sm" name="offeringPeriodCode2"
+                                               id="offeringPeriodCode2" ng-maxlength="15"
+                                               ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodUserCode2" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <!-- Subscription Agreement-->
+                                <div class="col-sm-3">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="subscriptionAgreement">SUBSCRIPTION AGREEMENT</label>
+                                        <select id="subscriptionAgreement" name="subscriptionAgreement"
+                                                class="form-control input-sm" element-modifier="inputValModifier"
+                                                ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.grantPackeCodeId"
+                                                ng-options="item.id as item.value for item in ctrl.offeringPeriodsSvc.esppSubsLookUp">
+                                            <option value=""></option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
 
 
-                            <!-- Offering Period Code 2 -->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="offeringPeriodCode2">OFFERING PERIOD CODE
-                                        2</label>
-                                    <input type="text" class="form-control input-sm" name="offeringPeriodCode2"
-                                        id="offeringPeriodCode2" ng-maxlength="15"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodUserCode2" />
-                                </div>
-                            </div>
                         </div>
-
-                        <div class="row">
-                            <!-- Subscription Agreement-->
-                            <div class="col-sm-3">
-                                <div class="form form-group">
-                                    <label class="control-label" for="subscriptionAgreement">SUBSCRIPTION AGREEMENT</label>
-                                    <select id="subscriptionAgreement" name="subscriptionAgreement"
-                                        class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.grantPackeCodeId"
-                                        ng-options="item.id as item.value for item in ctrl.offeringPeriodsSvc.esppSubsLookUp">
-                                        <option value=""></option>
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-
-
-                    </div>
 
                 </uib-accordion-group>
 
@@ -233,7 +243,7 @@
                     <uib-accordion-heading>
                         <span class="card-heading  no-border no-border">Purchase and Contribution Details</span>
                         <i class="pull-right glyphicon"
-                            ng-class="{'glyphicon-chevron-down': ctrl.purchaseContributionSection.open, 'glyphicon-chevron-right': !ctrl.purchaseContributionSection.open}"></i>
+                           ng-class="{'glyphicon-chevron-down': ctrl.purchaseContributionSection.open, 'glyphicon-chevron-right': !ctrl.purchaseContributionSection.open}"></i>
                     </uib-accordion-heading>
 
                     <div class="card-body">
@@ -244,10 +254,10 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="discountRate">DISCOUNT RATE</label>
                                     <input type="text" class="form-control input-sm text-right" name="discountRate"
-                                        id="discountRate" required element-modifier="inputValModifier"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.discountRate"
-                                        ng-max="{{ctrl.offeringPeriodsSvc.offeringPeriod.plan.qualified423Plan === 'Y' ? 15 : 99}}"
-                                        format-numbers />
+                                           id="discountRate" required element-modifier="inputValModifier"
+                                           ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.discountRate"
+                                           ng-max="{{ctrl.offeringPeriodsSvc.offeringPeriod.plan.qualified423Plan === 'Y' ? 15 : 99}}"
+                                           format-numbers />
                                 </div>
                             </div>
 
@@ -255,16 +265,16 @@
                             <!-- Purchase Period Duration (months)-->
                             <div class="col-sm-4">
                                 <div class="form form-group">
-                                    <label class="control-label" for="purchasePeriodDuration">PURCHASE PERIOD DURATION
-                                        <span
-                                            ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodUnits==='M'">(Months)</span><span
-                                            ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodUnits==='D'">(Days)</span></label>
+                                    <label class="control-label" for="purchasePeriodDuration">
+                                        PURCHASE PERIOD DURATION
+                                        <span ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodUnits==='M'">(Months)</span><span ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodUnits==='D'">(Days)</span>
+                                    </label>
                                     <input type="number" class="form-control input-sm text-right"
-                                        name="purchasePeriodDuration" id="purchasePeriodDuration" required
-                                        element-modifier="inputValModifier"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasePeriodDuration"
-                                        ng-max="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodDuration"
-                                        ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
+                                           name="purchasePeriodDuration" id="purchasePeriodDuration" required
+                                           element-modifier="inputValModifier"
+                                           ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasePeriodDuration"
+                                           ng-max="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodDuration"
+                                           ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
                                 </div>
                             </div>
 
@@ -275,13 +285,15 @@
                             <!-- Termination Contrib Treatment -->
                             <div class="col-sm-4">
                                 <div class="form form-group">
-                                    <label class="control-label" for="terminationContribTreatment">TERMINATION CONTRIB.
-                                        TREATMENT</label>
+                                    <label class="control-label" for="terminationContribTreatment">
+                                        TERMINATION CONTRIB.
+                                        TREATMENT
+                                    </label>
                                     <select name="terminationContribTreatment"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.terminationContributionTreatment"
-                                        class="form-control input-sm" required element-modifier="inputValModifier"
-                                        ng-options="item as item for item in ['Refund', 'Purchase']"
-                                        id="terminationContribTreatment">
+                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.terminationContributionTreatment"
+                                            class="form-control input-sm" required element-modifier="inputValModifier"
+                                            ng-options="item as item for item in ['Refund', 'Purchase']"
+                                            id="terminationContribTreatment">
                                         <option></option>
                                     </select>
                                 </div>
@@ -291,9 +303,11 @@
                                     <label></label>
                                     <div class="checkbox checkbox-primary">
                                         <input type="checkbox" id="allowFractionalPenny" name="allowFractionalPenny"
-                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.allowFractionalPenny" />
-                                        <label class="control-label" for="allowFractionalPenny">ALLOW FRACTIONAL PENNY
-                                            TRANSACTION</label>
+                                               ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.allowFractionalPenny" />
+                                        <label class="control-label" for="allowFractionalPenny">
+                                            ALLOW FRACTIONAL PENNY
+                                            TRANSACTION
+                                        </label>
                                     </div>
                                 </div>
                             </div>
@@ -305,7 +319,7 @@
                     <uib-accordion-heading>
                         <span class="card-heading  no-border no-border">Limits</span>
                         <i class="pull-right glyphicon"
-                            ng-class="{'glyphicon-chevron-down': ctrl.limitSection.open, 'glyphicon-chevron-right': !ctrl.limitSection.open}"></i>
+                           ng-class="{'glyphicon-chevron-down': ctrl.limitSection.open, 'glyphicon-chevron-right': !ctrl.limitSection.open}"></i>
                     </uib-accordion-heading>
                     <div class="card-body">
 
@@ -316,13 +330,13 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="offeringShareLimit">OFFERING SHARE LIMIT</label>
                                     <span id="offeringShareLimit"
-                                        title="Limits the total number of shares any employee can purchase during an Offering Period"
-                                        tooltip-bottom>
+                                          title="Limits the total number of shares any employee can purchase during an Offering Period"
+                                          tooltip-bottom>
                                         <input type="number" class="form-control input-sm text-right"
-                                            name="offeringShareLimit" id="offeringShareLimit"
-                                            element-modifier="inputValModifier"
-                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.offeringShareLimit"
-                                            ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
+                                               name="offeringShareLimit" id="offeringShareLimit"
+                                               element-modifier="inputValModifier"
+                                               ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.offeringShareLimit"
+                                               ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
                                     </span>
                                 </div>
                             </div>
@@ -333,13 +347,13 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="purchaseShareLimit">PURCHASE SHARE LIMIT</label>
                                     <span id="purchaseShareLimit"
-                                        title="Limits the total number of shares any employee can purchase during an Purchase Period"
-                                        tooltip-bottom>
+                                          title="Limits the total number of shares any employee can purchase during an Purchase Period"
+                                          tooltip-bottom>
                                         <input type="number" class="form-control input-sm text-right"
-                                            name="purchaseShareLimit" id="purchaseShareLimit"
-                                            element-modifier="inputValModifier"
-                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.purchaseShareLimit"
-                                            ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
+                                               name="purchaseShareLimit" id="purchaseShareLimit"
+                                               element-modifier="inputValModifier"
+                                               ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.purchaseShareLimit"
+                                               ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
                                     </span>
                                 </div>
                             </div>
@@ -347,18 +361,22 @@
                             <!--Annual share limit-->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="annualShareLimit">ANNUAL SHARE LIMIT <span
-                                            ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.calendarFiscalYear==='C'">(per
-                                            calendar year)</span><span
-                                            ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.calendarFiscalYear==='F'">(per
-                                            fiscal year)</span></label>
+                                    <label class="control-label" for="annualShareLimit">
+                                        ANNUAL SHARE LIMIT <span ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.calendarFiscalYear==='C'">
+                                            (per
+                                            calendar year)
+                                        </span><span ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.calendarFiscalYear==='F'">
+                                            (per
+                                            fiscal year)
+                                        </span>
+                                    </label>
                                     <span id="annualShareLimit"
-                                        title="Limits the number of shares any employee can purchase during a fiscal year as specified by the annual limit start date"
-                                        tooltip-bottom>
+                                          title="Limits the number of shares any employee can purchase during a fiscal year as specified by the annual limit start date"
+                                          tooltip-bottom>
                                         <input type="number" class="form-control input-sm text-right"
-                                            id="annualShareLimit"
-                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.annualSharesLimit"
-                                            ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
+                                               id="annualShareLimit"
+                                               ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.annualSharesLimit"
+                                               ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
                                     </span>
                                 </div>
                             </div>
@@ -369,16 +387,17 @@
                             <!-- Purchase Total Cash Contrib. Limit -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="purchaseTotalCashContribLimit">PURCHASE
-                                        CONTRIBUTION LIMIT</label>
+                                    <label class="control-label" for="purchaseTotalCashContribLimit">PURCHASE CONTRIBUTION LIMIT</label>
                                     <span id="purchaseTotalCashContribLimit"
-                                        title="Limits the total amount of contributions an employee may apply to any Single Purchase."
-                                        tooltip-bottom>
+                                          title="Limits the total amount of contributions an employee may apply to any Single Purchase."
+                                          ng-class="{'input-group': ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency}"
+                                          tooltip-bottom>
                                         <input type="number" class="form-control input-sm text-right"
-                                            name="purchaseTotalCashContribLimit" id="purchaseTotalCashContribLimit"
-                                            element-modifier="inputValModifier"
-                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.purchaseTotalCashLimit"
-                                            ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
+                                               name="purchaseTotalCashContribLimit" id="purchaseTotalCashContribLimit"
+                                               element-modifier="inputValModifier"
+                                               ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.purchaseTotalCashLimit"
+                                               ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
+                                        <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency" class="input-group-addon" style="border-left: none">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
                                     </span>
                                 </div>
                             </div>
@@ -387,16 +406,17 @@
                             <!-- Single Cash Contrib. Limit -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="singleCashContribLimit">SINGLE CASH CONTRIB.
-                                        LIMIT</label>
+                                    <label class="control-label" for="singleCashContribLimit">SINGLE CASH CONTRIB.LIMIT</label>
                                     <span id="singleCashContribLimit"
-                                        title="Limits the single cash contribution amount, either from Payroll or Lumpsum."
-                                        tooltip-bottom>
+                                          title="Limits the single cash contribution amount, either from Payroll or Lumpsum."
+                                          ng-class="{'input-group': ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency}"
+                                          tooltip-bottom>
                                         <input type="number" class="form-control input-sm text-right"
-                                            name="singleCashContribLimit" id="singleCashContribLimit"
-                                            element-modifier="inputValModifier"
-                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.singleCashContributionLimit"
-                                            ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
+                                               name="singleCashContribLimit" id="singleCashContribLimit"
+                                               element-modifier="inputValModifier"
+                                               ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.singleCashContributionLimit"
+                                               ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
+                                        <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency" class="input-group-addon" style="border-left: none">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
                                     </span>
                                 </div>
                             </div>
@@ -404,40 +424,48 @@
                             <!--Annual contribution limit-->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="annualContribLimit">ANNUAL CONTRIBUTION LIMIT
-                                        <span
-                                            ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.calendarFiscalYear==='C'">(per
-                                            calendar year)</span><span
-                                            ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.calendarFiscalYear==='F'">(per
-                                            fiscal year)</span></label>
+                                    <label class="control-label" for="annualContribLimit">
+                                        ANNUAL CONTRIBUTION LIMIT
+                                        <span ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.calendarFiscalYear==='C'">
+                                            (per
+                                            calendar year)
+                                        </span><span ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.calendarFiscalYear==='F'">
+                                            (per
+                                            fiscal year)
+                                        </span>
+                                    </label>
                                     <span id="annualContribLimit"
-                                        title="Limits the contribution amount used for purchase during a fiscal year as specified by the annual limit start date"
-                                        tooltip-bottom>
+                                          title="Limits the contribution amount used for purchase during a fiscal year as specified by the annual limit start date"
+                                          ng-class="{'input-group': ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency}"
+                                          tooltip-bottom>
                                         <input type="number" class="form-control input-sm text-right"
-                                            id="annualContribLimit"
-                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.annualCashContributionLimit"
-                                            ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
+                                               id="annualContribLimit"
+                                               ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.annualCashContributionLimit"
+                                               ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
+                                        <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency" class="input-group-addon" style="border-left: none">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
                                     </span>
                                 </div>
                             </div>
-
                         </div>
+
 
                         <div class="row">
 
                             <!-- Purchase Aggregate Share Limit -->
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="purchaseAggregateShareLimit">PURCHASE AGGREGATE
-                                        SHARE LIMIT</label>
+                                    <label class="control-label" for="purchaseAggregateShareLimit">
+                                        PURCHASE AGGREGATE
+                                        SHARE LIMIT
+                                    </label>
                                     <span id="purchaseAggregateShareLimit"
-                                        title="Limits the aggregate(all participants) number of shares that can be purchased for a single Purchase Period under an Offering Period."
-                                        tooltip-bottom>
+                                          title="Limits the aggregate(all participants) number of shares that can be purchased for a single Purchase Period under an Offering Period."
+                                          tooltip-bottom>
                                         <input type="number" class="form-control input-sm text-right"
-                                            name="purchaseAggregateShareLimit" id="purchaseAggregateShareLimit"
-                                            element-modifier="inputValModifier"
-                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.aggregateShareLimit"
-                                            ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
+                                               name="purchaseAggregateShareLimit" id="purchaseAggregateShareLimit"
+                                               element-modifier="inputValModifier"
+                                               ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.aggregateShareLimit"
+                                               ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
                                     </span>
                                 </div>
                             </div>
@@ -449,18 +477,18 @@
                                 <label class="control-label" for="calendarYear">APPLY ANNUAL LIMITS ON</label>
                                 <div class="radio radio-primary">
                                     <input type="radio" id="calendarYear" name="calendarYear"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.calendarFiscalYear"
-                                        value="C"
-                                        ng-required='(ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.annualCashContributionLimit>0 || ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.annualSharesLimit>0)'
-                                        element-modifier="inputValModifier" />
+                                           ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.calendarFiscalYear"
+                                           value="C"
+                                           ng-required='(ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.annualCashContributionLimit>0 || ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.annualSharesLimit>0)'
+                                           element-modifier="inputValModifier" />
                                     <label class="control-label" for="calendarYear">Calendar year</label>
                                 </div>
                                 <div class="radio radio-primary">
                                     <input type="radio" id="fiscalYear" name="fiscalYear"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.calendarFiscalYear"
-                                        value="F"
-                                        ng-required='(ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.annualCashContributionLimit>0 || ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.annualSharesLimit>0)'
-                                        element-modifier="inputValModifier" />
+                                           ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.calendarFiscalYear"
+                                           value="F"
+                                           ng-required='(ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.annualCashContributionLimit>0 || ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.annualSharesLimit>0)'
+                                           element-modifier="inputValModifier" />
                                     <label class="control-label" for="fiscalYear">Fiscal year</label>
                                 </div>
                             </div>
@@ -474,7 +502,7 @@
                     <uib-accordion-heading>
                         <span class="card-heading  no-border no-border">Post Purchase Sale Restrictions</span>
                         <i class="pull-right glyphicon"
-                            ng-class="{'glyphicon-chevron-down': ctrl.postPurchaseSaleRestrictionsSection.open, 'glyphicon-chevron-right': !ctrl.postPurchaseSaleRestrictionsSection.open}"></i>
+                           ng-class="{'glyphicon-chevron-down': ctrl.postPurchaseSaleRestrictionsSection.open, 'glyphicon-chevron-right': !ctrl.postPurchaseSaleRestrictionsSection.open}"></i>
                     </uib-accordion-heading>
                     <div class="card-body">
 
@@ -507,9 +535,9 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="esppSaleRestrictionDays">DAYS</label>
                                     <select name="esppSaleRestrictionDays"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.days"
-                                        class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-options="item for item in ctrl.esppSaleRestrictionDaysCollection" id="esppSaleRestrictionDays">
+                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.days"
+                                            class="form-control input-sm" element-modifier="inputValModifier"
+                                            ng-options="item for item in ctrl.esppSaleRestrictionDaysCollection" id="esppSaleRestrictionDays">
                                     </select>
                                 </div>
                             </div>
@@ -518,9 +546,9 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="esppSaleRestrictionMonths">MONTHS</label>
                                     <select name="esppSaleRestrictionMonths"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.months"
-                                        class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-options="item as item for item in ctrl.esppSaleRestrictionMonthsCollection" id="esppSaleRestrictionMonths">
+                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.months"
+                                            class="form-control input-sm" element-modifier="inputValModifier"
+                                            ng-options="item as item for item in ctrl.esppSaleRestrictionMonthsCollection" id="esppSaleRestrictionMonths">
                                     </select>
                                 </div>
                             </div>
@@ -529,9 +557,9 @@
                                 <div class="form form-group">
                                     <label class="control-label" for="esppSaleRestrictionYears">YEARS</label>
                                     <select name="esppSaleRestrictionYears"
-                                        ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.years"
-                                        class="form-control input-sm" element-modifier="inputValModifier"
-                                        ng-options="item as item for item in ctrl.esppSaleRestrictionYearsCollection" id="esppSaleRestrictionYear">
+                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.esppSaleRestriction.years"
+                                            class="form-control input-sm" element-modifier="inputValModifier"
+                                            ng-options="item as item for item in ctrl.esppSaleRestrictionYearsCollection" id="esppSaleRestrictionYear">
                                     </select>
                                 </div>
                             </div>
