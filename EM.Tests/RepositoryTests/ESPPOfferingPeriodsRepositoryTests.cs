@@ -1,14 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.ESPP.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.Entities;
+using EM.Entities.Equityholders;
+using EM.Entities.ESPP;
+using EM.Entities.Repositories;
 using EM.Entities.Results;
 using EM.Tests.DataGeneration;
+using NSubstitute;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
@@ -18,6 +20,22 @@ namespace EM.Tests.RepositoryTests
         private const int _companyId = 153774;
         private const int _userId = -2;
         private const int _offeringPeriodId = 40868;
+        private readonly IOracleContext _dbContextMock;
+        private readonly IEquityHolderRepository _equityHolderRepositoryMock;
+        private readonly IAwardRepository _awardRepositoryMock;
+        private readonly IESPPPlansRepository _eSPPPlansRepositoryMock;
+        private readonly ICompanyRepository _companyRepositoryMock;
+        private readonly IFeatureRepository _featureRepositoryMock;
+
+        public ESPPOfferingPeriodsRepositoryTests()
+        {
+            _dbContextMock = Substitute.For<IOracleContext>();
+            _equityHolderRepositoryMock = Substitute.For<IEquityHolderRepository>();
+            _awardRepositoryMock = Substitute.For<IAwardRepository>();
+            _eSPPPlansRepositoryMock = Substitute.For<IESPPPlansRepository>();
+            _companyRepositoryMock = Substitute.For<ICompanyRepository>();
+            _featureRepositoryMock = Substitute.For<IFeatureRepository>();
+        }
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
@@ -486,6 +504,71 @@ namespace EM.Tests.RepositoryTests
             var offeringPeriods = EsppOfferingPeriodsRepository.GetEsppOfferingPeriodsListByEquityHolderId(companyId, equityHolderId);
             Assert.NotNull(offeringPeriods);
             Assert.True(offeringPeriods.Count > 0);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void GetEnrollmentCurrencyForEquityHolderTest()
+        {
+            MockData_GetEnrollmentCurrencyForEquityHolderTest();
+            var testRepo = CreateSubjectUnderTest();
+            string currency1 = testRepo.GetEnrollmentCurrencyForEquityHolder(333, 222, 111, 444);
+            string currency2 = testRepo.GetEnrollmentCurrencyForEquityHolder(333, 222, 111, 555);
+            Assert.True(currency1.Equals("INR") && currency2.Equals("OMR"));
+        }
+
+        private void MockData_GetEnrollmentCurrencyForEquityHolderTest()
+        {
+            _dbContextMock.WithMockData(x =>
+                x.ESPP_PURCHASE_PERIODS, new List<ESPP_PURCHASE_PERIOD>
+                {
+                    new ESPP_PURCHASE_PERIOD
+                    {
+                        PURCHASEPERIODID = 111,
+                        PERIODBEGINDATE = DateTime.Now.AddDays(-1)
+                    }
+                });
+            _dbContextMock.WithMockData(x =>
+                x.ESPP_EMPLOYEE_ENROLLMENTS, new List<ESPP_EMPLOYEE_ENROLLMENT>
+                {
+                    new ESPP_EMPLOYEE_ENROLLMENT
+                    {
+                        OFFERINGPERIODID = 222,
+                        ENROLLMENTSTATUS = "Y",
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER { COMPANYID = 333 },
+                        ASOFDATE = DateTime.Now.AddDays(-3),
+                        EQUITYHOLDERID = 444,
+                        ENROLLMENTID = 1
+                    },
+                    new ESPP_EMPLOYEE_ENROLLMENT
+                    {
+                        OFFERINGPERIODID = 222,
+                        ENROLLMENTSTATUS = "Y",
+                        EMS_EQUITYHOLDER = new EMS_EQUITYHOLDER { COMPANYID = 333 },
+                        ASOFDATE = DateTime.Now.AddDays(-5),
+                        EQUITYHOLDERID = 555,
+                        ENROLLMENTID = 2
+                    }
+                });
+            _dbContextMock.WithMockData( x =>
+                x.ESPP_PAYROLL_ELECTIONS, new List<ESPP_PAYROLL_ELECTION>
+                {
+                    new ESPP_PAYROLL_ELECTION
+                    {
+                        ENROLLMENTID = 1,
+                        ENROLLMENTCURRENCY = "INR"
+                    },
+                    new ESPP_PAYROLL_ELECTION
+                    {
+                        ENROLLMENTID = 2,
+                        ENROLLMENTCURRENCY = "OMR"
+                    }
+                });
+        }
+
+        private ESPPOfferingPeriodsRepository CreateSubjectUnderTest()
+        {
+            return new ESPPOfferingPeriodsRepository(_dbContextMock, _equityHolderRepositoryMock, _awardRepositoryMock, _eSPPPlansRepositoryMock, _companyRepositoryMock, _featureRepositoryMock);
         }
     }
 }

@@ -1320,6 +1320,23 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Get Enrollment currency for the Enrolled participant 
+        /// </summary>
+        /// <param name="offeringPeriodId"></param>
+        /// <param name="purchasePeriodId"></param>
+        /// <param name="equityHolderId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("offeringperiods/{offeringPeriodId:int}/purchaseperiods/{purchasePeriodId:int}/contributions/participantslist/{equityHolderId:int}")]
+        public HttpResponseMessage GetEnrollmentCurrencyForEquityHolder(int offeringPeriodId, int purchasePeriodId, int equityHolderId)
+        {
+            string currency = _esppOfferingPeriodsRepository.GetEnrollmentCurrencyForEquityHolder(SessionVars.CompanyID, offeringPeriodId, purchasePeriodId, equityHolderId);
+            var dto = Mapper.Map<PrimitiveDTO>(currency);
+            var response = Request.CreateResponse(HttpStatusCode.OK, dto);
+            return response;
+        }
+
+        /// <summary>
         /// Get list of contributions in a purchase period.
         /// </summary>
         /// <param name="offeringPeriodId"></param>

@@ -466,5 +466,18 @@
             var getRecentReportsResource = gatewaySvc.createResource("/EM/api/reports/KeepAlive");
             return getRecentReportsResource.query().$promise;
         };
+
+        me.getCurrencyExchangeRate = function (fromCurrency: string, toCurrency: string, date: Date) {
+            var resource = gatewaySvc
+                .createResourceWithParams("/em/api/currency/rate",
+                    { from: fromCurrency, to: toCurrency, date: date });
+            return resource.query().$promise;
+        }
+
+        me.getEnrollmentCurrency = function (offeringPeriodId: number, purchasePeriodId: number, equityHolderId: number) {
+            var resource = gatewaySvc.createResourceWithParams('/em/api/espp/offeringperiods/:offeringPeriodId/purchaseperiods/:purchasePeriodId/contributions/participantslist/:equityHolderId',
+                { offeringPeriodId: offeringPeriodId, purchasePeriodId: purchasePeriodId, equityHolderId: equityHolderId }, false);
+            return resource.query().$promise;
+        }
     }
 })();

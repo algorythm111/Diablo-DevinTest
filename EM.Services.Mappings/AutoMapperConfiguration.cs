@@ -331,6 +331,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToESPPSimplePlanDTOProfile());
                 config.AddProfile(new ToESPPVolatilityRateDTOProfile());
                 config.AddProfile(new ToESPPTransactionsMoneyAmountDTOProfile());
+                config.AddProfile(new ToPrimitiveDTOProfile());
 
                 // espp provider
                 config.AddProfile(new ToESPPProviderDTOProfile());

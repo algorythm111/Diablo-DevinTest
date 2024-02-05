@@ -56,7 +56,6 @@ namespace EM.Entities.ESPP
         [Key]
         public decimal PAYROLLELECTIONID { get; set; }
 
-        [StringLength(3)]
         public string ENROLLMENTCURRENCY { get; set; }
 
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }

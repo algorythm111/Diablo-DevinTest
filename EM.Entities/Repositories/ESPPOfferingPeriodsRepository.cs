@@ -28,7 +28,6 @@ using System.Xml;
 using System.Xml.Linq;
 using System.Xml.Serialization;
 
-
 namespace EM.Entities.Repositories
 {
     public class ESPPOfferingPeriodsRepository : SessionInfoRepository, IESPPOfferingPeriodsRepository
@@ -43,11 +42,11 @@ namespace EM.Entities.Repositories
         public ESPPOfferingPeriodsRepository(IOracleContext dbContext, IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, IESPPPlansRepository esppPlansRepository,
             ICompanyRepository companyRepository, IFeatureRepository featureRepository) : base(dbContext)
         {
-            _equityHolderRepository = equityHolderRepository;
-            _awardRepository = awardRepository;
-            _esppPlanRepository = esppPlansRepository;
-            _companyRepository = companyRepository;
-            _featureRepository = featureRepository;
+            _equityHolderRepository = equityHolderRepository ?? throw new ArgumentNullException(nameof(equityHolderRepository));
+            _awardRepository = awardRepository ?? throw new ArgumentNullException(nameof(awardRepository));
+            _esppPlanRepository = esppPlansRepository ?? throw new ArgumentNullException(nameof(esppPlansRepository));
+            _companyRepository = companyRepository ?? throw new ArgumentNullException(nameof(companyRepository));
+            _featureRepository = featureRepository ?? throw new ArgumentNullException(nameof(featureRepository));
         }
 
         [Transaction]
@@ -81,7 +80,7 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<ESPP_OFFERING_PERIOD>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
             predicate = predicate.And(x => x.OFFERINGPERIODID == offeringPeriodId);
-            return QueryEsppOfferingPeriods_1(predicate).FirstOrDefault();
+            return QueryEsppOfferingPeriods_1(predicate, companyId).FirstOrDefault();
         }
 
         [Transaction]
@@ -90,7 +89,7 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<ESPP_OFFERING_PERIOD>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
             predicate = predicate.And(x => x.OFFERINGPERIODNUM == offeringPeriodNumber);
-            return QueryEsppOfferingPeriods_1(predicate).FirstOrDefault();
+            return QueryEsppOfferingPeriods_1(predicate, companyId).FirstOrDefault();
         }
 
         [Transaction]
@@ -99,7 +98,7 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<ESPP_OFFERING_PERIOD>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
             predicate = predicate.And(x => x.ESPPPLANID == planId);
-            return QueryEsppOfferingPeriods_1(predicate);
+            return QueryEsppOfferingPeriods_1(predicate, companyId);
         }
 
         [Transaction]
@@ -110,7 +109,7 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<ESPP_OFFERING_PERIOD>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
             predicate = predicate.And(x => offeringPeriodIds.Contains(x.OFFERINGPERIODID));
-            return QueryEsppOfferingPeriods_1(predicate);
+            return QueryEsppOfferingPeriods_1(predicate, companyId);
         }
 
         [Transaction]
@@ -622,7 +621,7 @@ namespace EM.Entities.Repositories
                 if (!ismultiCurrencyEnabled)
                     election.EnrollmentCurrency = null;
             }
-
+            
             election.RefundTransactionId = 0;
 
             // set grant date and FMV
@@ -1727,6 +1726,9 @@ namespace EM.Entities.Repositories
                     predicate = predicate.And(x => OracleFunctions.F_WRAP_PAYROLL_SITE_ID(x.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYID, x.EMS_EQUITYHOLDER.EQUITYHOLDERID).Contains(searchItem));
                 }
             }
+
+            bool isMultiCurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
+
             var entities =
                 context.ESPP_EMPLOYEE_TRANSACTIONS.AsExpandable().Where(predicate).Select(x => new
                 {
@@ -1743,8 +1745,10 @@ namespace EM.Entities.Repositories
                     MiddleName = x.EMS_EQUITYHOLDER.MIDDLENAME,
                     OwnerName = x.EMS_EQUITYHOLDER.OWNERNAME,
                     LastModifiedDate = x.LASTMODDATETIME,
-                    PayrollSiteId = OracleFunctions.F_WRAP_PAYROLL_SITE_ID(x.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYID, x.EMS_EQUITYHOLDER.EQUITYHOLDERID)
-
+                    PayrollSiteId = OracleFunctions.F_WRAP_PAYROLL_SITE_ID(x.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYID, x.EMS_EQUITYHOLDER.EQUITYHOLDERID),
+                    ContributionAmountInput = isMultiCurrencyEnabled ? (x.FOREIGNCONTRIBUTIONAMOUNT ?? 0) : 0,
+                    CurrencyExchangeRate = isMultiCurrencyEnabled ? (x.EXCHANGERATE ?? 0) : 0,
+                    ContributionCurrency = isMultiCurrencyEnabled ? x.FOREIGNCONTRIBUTIONCURRENCY : null
                 }).Sort(GetSort(sortColumn), sortDescending);
             var materialized = entities.Skip(pageSize * (page - 1)).Take(pageSize).ToList();
             foreach (var entity in materialized)
@@ -1763,6 +1767,9 @@ namespace EM.Entities.Repositories
                 contribution.EquityHolderCode = entity.EquityHolderCode;
                 contribution.PayrollSiteId = entity.PayrollSiteId;
                 contribution.LastModifiedDate = entity.LastModifiedDate;
+                contribution.ContributionAmountInput = entity.ContributionAmountInput;
+                contribution.CurrencyExchangeRate = entity.CurrencyExchangeRate;
+                contribution.ContributionCurrency = entity.ContributionCurrency;
 
                 contributions.Add(contribution);
             }
@@ -2630,7 +2637,7 @@ namespace EM.Entities.Repositories
                 context.Database.Truncate("ESPP_PURCHASE_WT");
                 tuple = Tuple.Create(count, purchases);
             }
-
+            
             Log.Information("{MethodName}: {PurchaseCount} purchases generated in purchase period {PurchasePeriodId}", nameof(PreviewPurchase), tuple.Item1, purchasePeriodId);
             return tuple;
 
@@ -3621,10 +3628,11 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private List<ESPPOfferingPeriod> QueryEsppOfferingPeriods_1(Expression<Func<ESPP_OFFERING_PERIOD, bool>> predicate)
+        private List<ESPPOfferingPeriod> QueryEsppOfferingPeriods_1(Expression<Func<ESPP_OFFERING_PERIOD, bool>> predicate, int companyId)
         {
             var offeringPeriods = new List<ESPPOfferingPeriod>();
             var currentDate = DateTime.Now.Date;
+            bool isMultiCurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
             var entities = context.ESPP_OFFERING_PERIODS.AsExpandable().Where(predicate).Select(x => new
             {
                 Id = x.OFFERINGPERIODID,
@@ -3690,7 +3698,7 @@ namespace EM.Entities.Repositories
                 ESPPSaleRestrictionDays = x.ESPP_SALE_RESTRICTION_DAYS,
                 ESPPSaleRestrictionMonths = x.ESPP_SALE_RESTRICTION_MONTHS,
                 ESPPSaleRestrictionYears = x.ESPP_SALE_RESTRICTION_YEARS,
-                PlanSecurityCurrency = x.ESPP_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
+                PlanSecurityCurrency = isMultiCurrencyEnabled ? x.ESPP_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY : null
 
             });
             var translator = new ESPPEnumTranslator();
@@ -3853,7 +3861,7 @@ namespace EM.Entities.Repositories
             var translator = new SecurityEnumTranslator();
             var priceTransactionType = translator.TranslateMarketPriceTransactionType(priceType);
             var marketPriceTransType = translator.TranslateMarketPriceTransactionType(priceTransactionType);
-            string[] forESPPMarketPriceTransType = { "EGRANTPRICE", "PURCHASEDATE", "BEGINOFPERIODS" };
+            string[] forESPPMarketPriceTransType = {"EGRANTPRICE", "PURCHASEDATE", "BEGINOFPERIODS"};
             var isPublicCompany = _companyRepository.IsPublicCompany(companyId);
             var isSetFMVWithDBJobEnabled = _companyRepository.IsSetFMVWithDBJobEnabled(companyId);
             var isInforNonESPP = isPublicCompany && isSetFMVWithDBJobEnabled && forESPPMarketPriceTransType.Contains(marketPriceTransType);
@@ -3917,7 +3925,7 @@ namespace EM.Entities.Repositories
                     SharesPurchased = x.ESPP_EMPLOYEE_TRANSACTION.Where(y => y.TRANSACTIONSHARES != null).Sum(y => y.TRANSACTIONSHARES),
                     PurchasePrice = x.ESPP_EMPLOYEE_TRANSACTION.Max(y => y.PURCHASEPRICE),
                     ResetDate = x.RESETDATE,
-                });
+                }); 
             foreach (var entity in entities)
             {
                 var purchasePeriod = new ESPPPurchasePeriod();
@@ -5675,6 +5683,14 @@ namespace EM.Entities.Repositories
                 entity.CONTRIBUTIONTYPE = translator.TranslateESPPContributionType(contribution.EsppContributionType);
                 entity.PURCHASEPERIODID = contribution.PurchasePeriodId;
                 entity.TRANSACTIONSHARES = 0;
+
+                if (_featureRepository.IsMulticurrencyEnabled(companyId))
+                {
+                    entity.FOREIGNCONTRIBUTIONAMOUNT = contribution.ContributionAmountInput;
+                    entity.FOREIGNCONTRIBUTIONCURRENCY = contribution.ContributionCurrency;
+                    entity.EXCHANGERATE = contribution.CurrencyExchangeRate;
+                }
+
                 entity.LASTMODDATETIME = DateTime.Now;
                 entity.LASTMODUSERID = userId;
                 try
@@ -5860,6 +5876,29 @@ namespace EM.Entities.Repositories
                 Log.Error(ex, "Unable to get the list of equityholders");
             }
             return equityHolders;
+        }
+
+        [Transaction]
+        public string GetEnrollmentCurrencyForEquityHolder(int companyId, int offeringPeriodId, int purchasePeriodId, int equityHolderId)
+        {
+            var ppBeginDate =
+                  context.ESPP_PURCHASE_PERIODS.Where(x => x.PURCHASEPERIODID == purchasePeriodId).Select(x => x.PERIODBEGINDATE).FirstOrDefault();
+            var result = context.ESPP_EMPLOYEE_ENROLLMENTS
+                                .AsExpandable()
+                                .Where(x => x.OFFERINGPERIODID == offeringPeriodId
+                                            && x.ENROLLMENTSTATUS != "N"
+                                            && x.EMS_EQUITYHOLDER.COMPANYID == companyId
+                                            && x.ASOFDATE <= ppBeginDate
+                                            && x.EQUITYHOLDERID == equityHolderId)
+                                .Select(x => new
+                                {
+                                    Currency = context.ESPP_PAYROLL_ELECTIONS
+                                                    .Where(pe => pe.ENROLLMENTID == x.ENROLLMENTID)
+                                                    .Select(pe => pe.ENROLLMENTCURRENCY)
+                                                    .FirstOrDefault()
+                                })
+                                .FirstOrDefault();
+            return result?.Currency ?? string.Empty;
         }
 
         [Transaction]
