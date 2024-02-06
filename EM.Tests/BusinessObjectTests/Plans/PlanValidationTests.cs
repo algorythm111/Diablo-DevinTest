@@ -58,8 +58,9 @@ namespace EM.Tests.BusinessObjectTests.Plans
             Assert.Contains(validation.Errors, x => x.ErrorMessage == "'Security' must not be empty.");
             Assert.Contains(validation.Errors, x => x.ErrorMessage == "'Plan Expiration Years' must be greater than '0'.");
             Assert.Contains(validation.Errors, x => x.ErrorMessage == "'Plan Level Next Grant Number' must be greater than or equal to '0'.");
-            Assert.Contains(validation.Errors, x => x.ErrorMessage == "Grant number -5 is less than available. Please Enter a different number more than 0.");
-        }
+            Assert.Contains(validation.Errors, x => x.ErrorMessage == "Grant number -5 is less than the highest exiting grant number. Please enter a grant number that is greater than 0."
+);
+        }                                                              
 
         [Fact]
         [Trait("TestCategory", "UnitTest")]
