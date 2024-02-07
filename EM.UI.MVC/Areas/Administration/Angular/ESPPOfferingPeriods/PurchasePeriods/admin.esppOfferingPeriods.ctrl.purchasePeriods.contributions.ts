@@ -11,6 +11,7 @@
         
         var vm = this;
         vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
+        vm.commonSvc = commonSvc;
         vm.listpageSvc = listpageSvc;
         vm.dataPager = getDataPager();
         vm.spinner = { active: false };
@@ -25,7 +26,7 @@
         vm.serverFilters = defer.promise;
         defer.resolve(filterOptionsObj);
         vm.currencyFilter = function (searchTerm, cellValue) {
-            return commonSvc.searchCurrency(searchTerm, cellValue);
+            return vm.commonSvc.searchCurrency(searchTerm, cellValue);
         };
 
         vm.columnDefs = [
