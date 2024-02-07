@@ -155,7 +155,7 @@
                         return;
                     }
                     if (this.isDateAndAccountingStandardDuplicated(this.newOptionFVO, this.optionFVOGridOptions.data[i])) {
-                        this.uiAlertsService.warning("Combination 'Date - Accounting Standard' should be unique. The existing record must be deleted to add a new record for that date and Accounting Standard.");
+                        this.uiAlertsService.warning("Only one Accounting standard allowed on any particular date.");
                         return;
                     }
                 }
@@ -199,7 +199,7 @@
                         return;
                     }
                     if (this.isDateAndAccountingStandardDuplicated(this.newFairValueForRS, this.RSFairValueGridOptions.data[i])) {
-                        this.uiAlertsService.warning("Combination 'Date - Accounting Standard' should be unique. The existing record must be deleted to add a new record for that date and Accounting Standard.");
+                        this.uiAlertsService.warning("Only one Accounting standard allowed on any particular date.");
                         return;
                     }
                 }
