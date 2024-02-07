@@ -102,7 +102,7 @@
                                                ng-change="ctrl.calculateGrantPrice(grant)"
                                                ng-model="ctrl.grantService.grant.grantPriceInput.value"
                                                min="0"
-                                               format-numbers />
+                                               format-numbers precision="16" valuetype="price" />
                                         <span ng-if="ctrl.grantService.grant.grantPriceInput.currency"
                                               role="button"
                                               class="input-group-addon input-group-addon-dropdown"
@@ -131,7 +131,7 @@
                                         <input type="text" class="form-control input-sm text-right"
                                                name="currencyExchangeRate" id="currencyExchangeRate"
                                                ng-change="ctrl.calculateGrantPrice(grant)"
-                                               ng-model="ctrl.grantService.grant.grantPriceInput.exchangeRate"/>
+                                               ng-model="ctrl.grantService.grant.grantPriceInput.exchangeRate" format-numbers precision="16" valuetype="price"/>
                                 </div>
                             </div>
 
@@ -143,7 +143,7 @@
                                     <div ng-class="{'input-group': ctrl.grantService.grant.stockExchangeCurrency}">
                                         <input type="text" class="form-control input-sm text-right" name="grantPrice" id="grantPrice" required element-modifier="inputValModifier"
                                                ng-change="ctrl.calculateExchangeRate(grant)"
-                                               ng-model="ctrl.grantService.grant.grantPrice" format-numbers />
+                                               ng-model="ctrl.grantService.grant.grantPrice" format-numbers precision="16" valuetype="price" />
                                         <span ng-if="ctrl.grantService.grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{ctrl.grantService.grant.stockExchangeCurrency}}</span>
                                     </div>
                                 </div>

@@ -179,10 +179,13 @@
         }
         me.calculateGrantPrice = function () {
             grantService.calculateGrantPrice(grantService.grant);
+            setNoExchangeRateValidity(true);
         }
 
         me.calculateExchangeRate = function () {
             grantService.calculateExchangeRate(grantService.grant);
+            setNoExchangeRateValidity(true);
+
         }
 
         me.changeGrantDate = function () {
