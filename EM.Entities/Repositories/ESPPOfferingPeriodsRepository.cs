@@ -4432,7 +4432,7 @@ namespace EM.Entities.Repositories
                                         x.ASOFDATE == entity.EquityholderData.Max(y => y.ASOFDATE)).Max(x => x.STATUSCODE))
                     }
                 };
-                enrollment.CompensationCurrencyIsoCode = !string.IsNullOrWhiteSpace(entity.IsoCurrencyCode) && entity.IsoCurrencyCode.Split('|').Length > 1 ? entity.IsoCurrencyCode.Split('|')[1].ToUpper() : null;
+                enrollment.CompensationCurrencyIsoCode = entity.IsoCurrencyCode;
                 var enrollmentPeriod = new ESPPEnrollmentPeriod();
                 enrollmentPeriod = QueryEnrollmentPeriodById(companyId, entity.EnrollmentPeriodId.ToInt());
                 foreach (var electionEntity in entity.PayrollElections)
