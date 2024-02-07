@@ -4,13 +4,14 @@
 
     angular.module("admin.esppOfferingPeriods").controller("adminEOPPurchasePeriodsContributionsController", ctrlFn);
 
-    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$q", "$uibModal", "uiAlertsService", "$state", "$scope", "$confirm", "listpageSvc"];
+    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$q", "$uibModal", "uiAlertsService", "$state", "$scope", "$confirm", "listpageSvc", "commonSvc"];
 
-    function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm, listpageSvc) {
+    function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm, listpageSvc, commonSvc) {
 
         
         var vm = this;
         vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
+        vm.commonSvc = commonSvc;
         vm.listpageSvc = listpageSvc;
         vm.dataPager = getDataPager();
         vm.spinner = { active: false };
@@ -24,6 +25,9 @@
         filterOptionsObj.push({ id: 'transactionType', value: ['Employee Contribution', 'Carry Forward', 'Share Fraction Residual', 'Share Limit Residual'] });
         vm.serverFilters = defer.promise;
         defer.resolve(filterOptionsObj);
+        vm.currencyFilter = function (searchTerm, cellValue) {
+            return vm.commonSvc.searchCurrency(searchTerm, cellValue);
+        };
 
         vm.columnDefs = [
             {
@@ -37,10 +41,10 @@
             {
                 field: "transactionType", displayName: "CONTRIBUTION TYPE", visible: true, filterCellFiltered: true, filter: { type: 'select' }
             },
-            { field: 'contributionAmountInput', displayName: 'CONTRIBUTION AMOUNT INPUT', visible: true, type: 'number', cellFilter: 'customCurrency | suffix: row.entity.contributionCurrency', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
-            { field: "contributionCurrency", displayName: 'CONTRIBUTION AMOUNT INPUT CURRENCY', visible: false, type: "string" },
-            { field: 'amount', displayName: 'AMOUNT', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix: row.entity.planSecurityCurrency' },
-            { field: "planSecurityCurrency", displayName: 'PURCHASE CURRENCY', visible: false, type: "string" },
+            { field: 'contributionAmountInput', displayName: 'CONTRIBUTION AMOUNT INPUT', visible: true, type: 'number', filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.contributionCurrency || entity.contributionCurrency)", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', filter: { condition: vm.currencyFilter } },
+            { field: "contributionCurrency", displayName: 'CONTRIBUTION AMOUNT INPUT CURRENCY', visible: false, type: "string", filterCellFiltered: true },
+            { field: 'amount', displayName: 'AMOUNT', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.planSecurityCurrency || entity.planSecurityCurrency)", filter: { condition: vm.currencyFilter } },
+            { field: "planSecurityCurrency", displayName: 'PURCHASE CURRENCY', visible: false, type: "string", filterCellFiltered: true },
             { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false },
             {
                 field: "lastModifiedDate", displayName: "LAST MODIFIED DATE", visible: false, enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'",
