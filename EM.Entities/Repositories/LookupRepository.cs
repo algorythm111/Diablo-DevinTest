@@ -411,7 +411,8 @@ namespace EM.Entities.Repositories
                 Value = lookup.VALUE,
                 Description = lookup.DESCRIPTION,
                 ParentLookupValueId = (int?)lookup.PARENTLOOKUPID,
-                ParentLookupValue = lookup.BS__LOOKUP_VALUE2?.VALUE
+                ParentLookupValue = lookup.BS__LOOKUP_VALUE2?.VALUE,
+                CountryDescription = (int)lookup.LOOKUPCATEGORYID == (int)LookupCategory.CountryCurrency ? context.BS__LOOKUP_VALUES.FirstOrDefault(x => x.VALUE == lookup.VALUE && x.LOOKUPCATEGORYID == (int)LookupCategory.Country && x.COMPANYID == companyId)?.DESCRIPTION : string.Empty
             };
 
             return lookValue;

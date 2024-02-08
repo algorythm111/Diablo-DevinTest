@@ -195,6 +195,14 @@
                 }
 
                 if (me.lookupDetail.categorySelection === 21) {
+                    if (me.lookupDetail.lookupValueId > 0 && me.lookupDetail.description) {
+                        me.lookupDetail.countryCurrency = {};
+                        let desc = me.lookupDetail.description.split('|');
+                        me.lookupDetail.countryCurrency.symbol = desc[0]
+                        me.lookupDetail.countryCurrency.abbreviation = desc[1];
+                        me.lookupDetail.countryCurrency.name = desc[2];
+                        me.lookupDetail.countryCurrency.countryDescription = me.lookupDetail.countryDescription;
+                    }
                     me.lookupOptions.countryCurrenyCountries.every(function (country) {
                         if (country) {
                             if (country.id === me.lookupDetail.value.toLowerCase()) {

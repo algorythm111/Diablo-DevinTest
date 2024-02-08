@@ -17,6 +17,7 @@ namespace EM.BusinessLogic.Lookup
         public string Description { get; set; }
         public int? ParentLookupValueId { get; set; }
         public string ParentLookupValue { get; set; }
+        public string CountryDescription { get; set; }
 
         [Transaction]
         public ISaveResult Save(ILookupRepository lookupRepository, ILookupValidationRepository lookupValidationRepository, int companyId, int userId, int roleId)
