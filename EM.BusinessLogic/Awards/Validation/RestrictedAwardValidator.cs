@@ -4,6 +4,7 @@ using FluentValidation;
 using NewRelic.Api.Agent;
 using System;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Features.Enums;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
@@ -21,7 +22,8 @@ namespace EM.BusinessLogic.Awards.Validation
                 .When(x => x.AwardType.IsUnitType())
                 .WithMessage("Release Date cannot be earlier than Vesting Start Date");
 
-            RuleForEach(x => x.FairValueOverrides).SetValidator(new AwardFairValueOverrideValidator());
+            RuleForEach(x => x.FairValueOverrides)
+                .SetValidator((award, fvo) => new AwardFairValueOverrideValidator(repo.IsFeatureEnabled(FeatureCode.FAS_IFRS_EXPENSE_REWRITE, award.CompanyId)));
         }
 
         [Trace]

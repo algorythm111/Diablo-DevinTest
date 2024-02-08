@@ -38,6 +38,8 @@ namespace EM.Entities.Awards
 
         public DateTime? TRANCHEENDDATE { get; set; }
 
+        public string ACCOUNTINGSTANDARD { get; set; }
+
         [Key]
         public decimal OPTFVID { get; set; }
 

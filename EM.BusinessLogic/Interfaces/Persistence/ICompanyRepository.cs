@@ -3,6 +3,7 @@ using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Interfaces.Results;
 using System.Collections.Generic;
+using EM.BusinessLogic.Features.Enums;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -53,5 +54,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool IsCompanyCurrency(int companyId, string isoCurrencySymbol);
         bool IsMulticurrencyEnabled(int companyId);
         string CanDeselectMultiCurrency(int companyId, string isoSymbol = "");
+
+        bool IsFeatureEnabled(FeatureCode featureCode, int companyId);
     }
 }

@@ -19,70 +19,88 @@
                         <div ng-form="forms.expectedTermForm">
 
                             <div class="row" ng-if="ctrl.safeForReadOnly">
-                                <div class="col-sm-2">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="experienceGroup">EXPERIENCE GROUP</label>
-                                        <select id="experienceGroup" ng-model="ctrl.expectedTerm.experienceGroup" class="form-control input-sm" name="experienceGroup"
-                                                ng-options="group.value as group.value for group in ctrl.accountingOptions.experienceGroups">
-                                            <option value="">--ALL--</option>
-                                        </select>
+                                <div class="row">
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="experienceGroup">EXPERIENCE GROUP</label>
+                                            <select id="experienceGroup" ng-model="ctrl.expectedTerm.experienceGroup" class="form-control input-sm" name="experienceGroup"
+                                                    ng-options="group.value as group.value for group in ctrl.accountingOptions.experienceGroups">
+                                                <option value="">--ALL--</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="expectedTermAsOfDate">AS OF DATE</label>
+                                            <date-picker-input input-id="expectedTermAsOfDate" input-name="asOfDate" is-required="true" date-model="ctrl.expectedTerm.asOfDate"></date-picker-input>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="vestingPeriods">VESTING PERIODS</label>
+                                            <select id="vestingPeriods" class="form-control input-sm" name="vestingPeriods" ng-model="ctrl.expectedTerm.vestingYears"
+                                                    ng-options="vestingPeriod.id as vestingPeriod.value for vestingPeriod in ctrl.accountingOptions.vestingPeriods track by vestingPeriod.id"
+                                                    ng-change="ctrl.expectedTerm.vestingYears ? ctrl.expectedTerm.daysAfterVest = '' : null">
+                                                <option value="">--ALL--</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="expectedTerm">EXPECTED TERM(YEARS)</label>
+                                            <input ng-model="ctrl.expectedTerm.expectedLife" class="form-control input-sm" id="expectedTerm" name="expectedTerm" type="number" min="0"
+                                                   ng-disabled="ctrl.expectedTerm.daysAfterVest"
+                                                   ng-required="!ctrl.expectedTerm.daysAfterVest"
+                                                   element-modifier="inputValModifier" />
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="daysAfterVest">DAYS AFTER VEST</label>
+                                            <input ng-model="ctrl.expectedTerm.daysAfterVest" class="form-control input-sm" id="daysAfterVest" name="daysAfterVest" type="number" min="0"
+                                                   ng-disabled="ctrl.expectedTerm.expectedLife || ctrl.expectedTerm.vestingYears"
+                                                   ng-required="!ctrl.expectedTerm.expectedLife"
+                                                   element-modifier="inputValModifier" />
+                                        </div>
+                                    </div>
+
+
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <label></label>
+                                            <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.createExpectedTerm()">ADD NEW</button>
+                                        </div>
                                     </div>
                                 </div>
 
-                                <div class="col-sm-2">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="expectedTermAsOfDate">AS OF DATE</label>
-                                        <date-picker-input input-id="expectedTermAsOfDate" input-name="asOfDate" is-required="true" date-model="ctrl.expectedTerm.asOfDate"></date-picker-input>
+                                <div class="row">
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="accountingStandard">ACCOUNTING STANDARD</label>
+                                            <select id="accountingStandard" ng-model="ctrl.expectedTerm.accountingStandard" class="form-control input-sm"
+                                                    name="accountingStandard">
+                                                <option value=""></option>
+                                                <option value="FAS">FAS</option>
+                                                <option value="IFRS">IFRS</option>
+                                            </select>
+                                        </div>
                                     </div>
-                                </div>
 
-                                <div class="col-sm-2">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="vestingPeriods">VESTING PERIODS</label>
-                                        <select id="vestingPeriods" class="form-control input-sm" name="vestingPeriods" ng-model="ctrl.expectedTerm.vestingYears"
-                                                ng-options="vestingPeriod.id as vestingPeriod.value for vestingPeriod in ctrl.accountingOptions.vestingPeriods track by vestingPeriod.id"
-                                                ng-change="ctrl.expectedTerm.vestingYears ? ctrl.expectedTerm.daysAfterVest = '' : null">
-                                            <option value="">--ALL--</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="col-sm-2">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="expectedTerm">EXPECTED TERM(YEARS)</label>
-                                        <input ng-model="ctrl.expectedTerm.expectedLife" class="form-control input-sm" id="expectedTerm" name="expectedTerm" type="number" min="0"
-                                               ng-disabled="ctrl.expectedTerm.daysAfterVest"
-                                               ng-required="!ctrl.expectedTerm.daysAfterVest"
-                                               element-modifier="inputValModifier" />
-                                    </div>
-                                </div>
-
-                                <div class="col-sm-2">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="daysAfterVest">DAYS AFTER VEST</label>
-                                        <input ng-model="ctrl.expectedTerm.daysAfterVest" class="form-control input-sm" id="daysAfterVest" name="daysAfterVest" type="number" min="0"
-                                               ng-disabled="ctrl.expectedTerm.expectedLife || ctrl.expectedTerm.vestingYears"
-                                               ng-required="!ctrl.expectedTerm.expectedLife"
-                                               element-modifier="inputValModifier" />
-                                    </div>
-                                </div>
-
-
-                                <div class="col-sm-2">
-                                    <div class="form form-group">
-                                        <label></label>
-                                        <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.createExpectedTerm()">ADD NEW</button>
-                                    </div>
-                                </div>
-                                <div class="col-sm-2 col-sm-offset-10">
-                                    <div class="form form-group">
-                                        <label></label>
-                                        <button type="button" class="form-control input-sm btn btn-destructive" ng-disabled="ctrl.selectedLives.length === 0" ng-click="ctrl.deleteSelected()">
-                                            DELETE SELECTED
-                                        </button>
+                                    <div class="col-sm-2 col-sm-offset-8">
+                                        <div class="form form-group">
+                                            <label></label>
+                                            <button type="button" class="form-control input-sm btn btn-destructive" ng-disabled="ctrl.selectedLives.length === 0" ng-click="ctrl.deleteSelected()">
+                                                DELETE SELECTED
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
+
                             <div class="row">
                                 <div class="col-sm-12">
                                     <accounting-list options="ctrl.gridOptions" selected="ctrl.selectedLives" savechanges="ctrl.saveChangesFn"></accounting-list>
@@ -114,7 +132,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-sm-3">
+                                    <div class="col-sm-2">
                                         <div class="form form-group">
                                             <label class="control-label" for="security">SECURITY</label>
                                             <select id="security" ng-model="ctrl.dividendRate.securityId" class="form-control input-sm" name="security"
@@ -125,10 +143,22 @@
                                     </div>
 
 
-                                    <div class="col-sm-3">
+                                    <div class="col-sm-2">
                                         <div class="form form-group">
-                                            <label class="control-label" for="dividendRate">DIVIDEND YIELD</label>
+                                            <label class="control-label" for="dividendRate">DIVIDEND YIELD2</label>
                                             <input id="dividendRate" ng-model="ctrl.dividendRate.rate" class="form-control input-sm" name="dividendRate" type="number" min="0.0000" element-modifier="inputValModifier" required />
+                                        </div>
+                                    </div>
+
+                                    <div class="col-sm-2">
+                                        <div class="form form-group">
+                                            <label class="control-label" for="dividendRateAccountingStandard">ACCOUNTING STANDARD</label>
+                                            <select id="dividendRateAccountingStandard" ng-model="ctrl.dividendRate.accountingStandard" class="form-control input-sm"
+                                                    name="dividendRateAccountingStandard">
+                                                <option value=""></option>
+                                                <option value="FAS">FAS</option>
+                                                <option value="IFRS">IFRS</option>
+                                            </select>
                                         </div>
                                     </div>
 
@@ -209,6 +239,18 @@
                                         <label class="control-label" for="securityId">SECURITY</label>
                                         <select id="securityId" class="form-control input-sm" name="security" ng-model="ctrl.volatilityRate.securityId" required element-modifier="inputValModifier"
                                                 ng-options="security.id as security.value for security in ctrl.accountingOptions.securities"></select>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="volatilityRateAccountingStandard">ACCOUNTING STANDARD</label>
+                                        <select id="volatilityRateAccountingStandard" ng-model="ctrl.volatilityRate.accountingStandard" class="form-control input-sm"
+                                                name="volatilityRateAccountingStandard">
+                                            <option value=""></option>
+                                            <option value="FAS">FAS</option>
+                                            <option value="IFRS">IFRS</option>
+                                        </select>
                                     </div>
                                 </div>
 

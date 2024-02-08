@@ -1017,7 +1017,8 @@ namespace EM.Services.Controllers
             dto.ExerciseAgreementType = _companyRepo.GetExerciseAgreementType(companyId);
             dto.UtxEnabled = _companyRepo.IsUtxEnabled(companyId);
             dto.EnabledFeatures = _featureService.GetUserProfileFeatures(companyId);
-            dto.OnBoardingEnabled = _featureRepository.IsFeatureEnabled("Onboarding", companyId).Enabled;
+            dto.OnBoardingEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.Onboarding, companyId).Enabled;
+            dto.FasOrIrsfExpenseRewrite = _featureRepository.IsFeatureEnabled(FeatureCode.FAS_IFRS_EXPENSE_REWRITE, companyId).Enabled;           
             dto.EnableDocumentManagement = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", "OFF").Equals("ON", StringComparison.InvariantCultureIgnoreCase) &&
                                     _featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId).Enabled;
             dto.SetFMVWithDBJob = _companyRepo.IsSetFMVWithDBJobEnabled(companyId);

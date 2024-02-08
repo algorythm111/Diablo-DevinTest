@@ -1775,6 +1775,7 @@ namespace EM.Entities.Repositories
             var p13 = new OracleParameter("InTrancheEndDate", DBNull.Value);
             var p14 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
             p14.Direction = ParameterDirection.Output;
+            var p15 = new OracleParameter("InAccountingStandard", optionOverride.AccountingStandard);
 
             if (optionOverride.FairValue.HasValue) p4.Value = optionOverride.FairValue;
             if (optionOverride.VolatilityRate.HasValue) p5.Value = optionOverride.VolatilityRate;
@@ -1787,9 +1788,12 @@ namespace EM.Entities.Repositories
 
             if (optionOverride.Id > 0) p1.Value = optionOverride.Id;
 
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14 };
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15 };
             context.Database.ExecuteSqlCommand(
-                "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_OPT_FV(InOptFVID => :InOptFVID,InGrantID => :InGrantID,InAsOfDate => :InAsOfDate,InFairValue => :InFairValue,InVolatilityRate => :InVolatilityRate,InPricingTerm => :InPricingTerm,InMarketPriceAtGrant => :InMarketPriceAtGrant,InRiskFreeInterestRate => :InRiskFreeInterestRate,InDividendRate => :InDividendRate,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID, InTrancheEndDate => :InTrancheEndDate, OutUpdateCnt => :OutUpdateCnt);END;",
+                "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_OPT_FV(InOptFVID => :InOptFVID,InGrantID => :InGrantID,InAsOfDate => :InAsOfDate,InFairValue => :InFairValue," +
+                "InVolatilityRate => :InVolatilityRate,InPricingTerm => :InPricingTerm,InMarketPriceAtGrant => :InMarketPriceAtGrant," +
+                "InRiskFreeInterestRate => :InRiskFreeInterestRate,InDividendRate => :InDividendRate,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID," +
+                "InUserID => :InUserID, InTrancheEndDate => :InTrancheEndDate, OutUpdateCnt => :OutUpdateCnt, InAccountingStandard => :InAccountingStandard);END;",
                 parameters);
         }
 
@@ -1924,6 +1928,7 @@ namespace EM.Entities.Repositories
             var p9 = new OracleParameter("InCompanyID", companyId);
             var p10 = new OracleParameter("InUserID", userId);
             var p11 = new OracleParameter("OutUpdateCnt", OracleDbType.Int32, 1);
+            var p12 = new OracleParameter("InAccountingStandard", awardOverride.AccountingStandard);
             p11.Direction = ParameterDirection.Output;
 
             if (awardOverride.Id > 0) p1.Value = awardOverride.Id;
@@ -1932,9 +1937,11 @@ namespace EM.Entities.Repositories
             if (awardOverride.PurchasePrice.HasValue) p6.Value = awardOverride.PurchasePrice;
             if (awardOverride.TrancheDate.HasValue) p7.Value = awardOverride.TrancheDate;
 
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11 };
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12 };
             context.Database.ExecuteSqlCommand(
-                "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_AWD_FV(InRsFVID => :InRsFVID,InAwardID => :InAwardID,InAsOfDate => :InAsOfDate,InFairValue => :InFairValue,InFairMarketValue => :InFairMarketValue,InPurchasePrice => :InPurchasePrice,InTrancheDate => :InTrancheDate,InAsFiltered => :InAsFiltered,InCompanyID => :InCompanyID,InUserID => :InUserID,OutUpdateCnt => :OutUpdateCnt);END;",
+                "BEGIN PKG_EMS_OVERRIDES.SP_SAVE_AWD_FV(InRsFVID => :InRsFVID,InAwardID => :InAwardID,InAsOfDate => :InAsOfDate,InFairValue => :InFairValue," +
+                "InFairMarketValue => :InFairMarketValue,InPurchasePrice => :InPurchasePrice,InTrancheDate => :InTrancheDate,InAsFiltered => :InAsFiltered," +
+                "InCompanyID => :InCompanyID,InUserID => :InUserID,OutUpdateCnt => :OutUpdateCnt, InAccountingStandard => :InAccountingStandard);END;",
                 parameters);
         }
 
@@ -7667,6 +7674,7 @@ namespace EM.Entities.Repositories
                 item.VolatilityRate = entity.VOLATILITYRATE;
                 item.TrancheEndDate = entity.TRANCHEENDDATE;
                 if (entity.ASOFDATE != null) item.AsOfDate = entity.ASOFDATE.Value;
+                item.AccountingStandard = entity.ACCOUNTINGSTANDARD;
                 overrides.Add(item);
             }
             return overrides;
@@ -7695,6 +7703,7 @@ namespace EM.Entities.Repositories
                 item.PurchasePrice = entity.PURCHASEPRICE?.ToDecimal();
                 item.TrancheDate = entity.TRANCHEDATE;
                 item.AsOfDate = entity.ASOFDATE;
+                item.AccountingStandard = entity.ACCOUNTINGSTANDARD;
                 overrides.Add(item);
             }
             return overrides;

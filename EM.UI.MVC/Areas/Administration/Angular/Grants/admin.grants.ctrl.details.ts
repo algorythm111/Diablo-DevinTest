@@ -272,6 +272,9 @@
         }
 
         private setNoExchangeRateValidity(isValid: boolean) {
+
+            if (!this.grantService.useMulticurrencyLayout) return;
+
             const validationErrorKey = "noExchangeRate";
             const planListControl = this.$scope.newGrantDetailsForm.stockIncentivePlan as ng.INgModelController;
             const grantDateControl = this.$scope.newGrantDetailsForm.grantDate as ng.INgModelController;
