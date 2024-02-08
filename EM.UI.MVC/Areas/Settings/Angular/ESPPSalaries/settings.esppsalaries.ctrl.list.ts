@@ -44,7 +44,7 @@
                             var strSearchteam = searchTerm.replace(new RegExp("\\\\", "gi"), "");
                             if (searchTerm.indexOf(",") == -1) {
                                 var result = str.indexOf(strSearchteam);
-                                if (result == 0) {
+                                if (result >= 0) {
                                     return true;
                                 }
                                 else {
@@ -53,7 +53,7 @@
                             }
                             else {
                                 var result = cellValue.indexOf(strSearchteam);
-                                if (result == 0) {
+                                if (result >= 0) {
                                     return true;
                                 }
                                 else {
