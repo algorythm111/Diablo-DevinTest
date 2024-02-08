@@ -1021,7 +1021,7 @@
                     alert.message = "Shares Granted must be greater than 0.";
                 } else if ((grantType === 'ISO' || grantType === 'NQSO' || grantType === 'SSAR' || grantType === 'CSAR' || grantType === 'PNQ') && grant.grantPrice <= 0) {
                     alert.message = "Grant Price must be greater than 0.";
-                } else if ((grantType === 'ISO' || grantType === 'NQSO' || grantType === 'SSAR' || grantType === 'CSAR' || grantType === 'PNQ') && grant.grantPriceInput.value <= 0) {
+                } else if ((grantType === 'ISO' || grantType === 'NQSO' || grantType === 'SSAR' || grantType === 'CSAR' || grantType === 'PNQ') && me.grantService.isMultiCurrencyEnabled && grant.grantPriceInput?.value <= 0) {
                     alert.message = "Grant Price Input must be greater than 0.";
                 } else if ((grantType !== 'ISO' && grantType !== 'NQSO' && grantType !== 'SSAR' && grantType !== 'CSAR' && grantType !== 'PNQ' && grantType !== 'PIU') && grant.marketPriceAtAward <= 0) {
                     alert.message = "Market Price at Grant must be greater than 0.";
