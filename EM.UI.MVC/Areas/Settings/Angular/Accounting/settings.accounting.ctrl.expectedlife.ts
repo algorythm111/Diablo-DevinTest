@@ -16,6 +16,7 @@
         vm.expectedTerm = {};
         vm.expectedTerm.experienceGroup = null;
         vm.expectedTerm.vestingYears = null;
+        vm.expectedTerm.accountingStandard = "";
         vm.addingNew = false;
         vm.selectedLives = [];
 
@@ -39,6 +40,23 @@
             ];
             experienceGroups = experienceGroups.concat(vm.accountingOptions.experienceGroups);
             return experienceGroups;
+        };
+
+        vm.getAccountingStandardGroupOptions = function () {
+            return [
+                {
+                    id: "",
+                    value: ""
+                },
+                {
+                    id: "FAS",
+                    value: "FAS"
+                },
+                {
+                    id: "IFRS",
+                    value: "IFRS"
+                }
+            ];
         };
 
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
@@ -97,6 +115,22 @@
                     enableColumnMenu: false,
                     enableCellEdit: vm.safeForReadOnly,
                     type: 'number'
+                },
+                {
+                    field: 'accountingStandard',
+                    displayName: 'Accounting Standard',
+                    enableColumnMenu: false,
+                    enableCellEdit: vm.safeForReadOnly,
+                    editableCellTemplate: "<div>" +
+                        "<form name=\"inputForm\">" +
+                        "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"MODEL_COL_FIELD\" " +
+                        "ng-options=\"field.value as field.value CUSTOM_FILTERS " +
+                        "for field in editDropdownOptionsArray\">" +
+                        "</select>" +
+                        "</form>" +
+                        "</div>",
+                    editDropdownOptionsFunction: vm.getAccountingStandardGroupOptions,
+                    filter: { type: 'select' }
                 }
             ]
         };
@@ -180,7 +214,8 @@
                     asOfDate: rowEntity.asOfDate,
                     vestingYears: rowEntity.vestingYears === "--ALL--" ? null : rowEntity.vestingYears,
                     expectedLife: rowEntity.expectedLife,
-                    daysAfterVest: rowEntity.daysAfterVest
+                    daysAfterVest: rowEntity.daysAfterVest,
+                    accountingStandard: rowEntity.accountingStandard
                 }
                 var savePromise = accountingSvc.updateExpectedTermPromise(expectedTerm);
                 savePromise.then(function (result) {

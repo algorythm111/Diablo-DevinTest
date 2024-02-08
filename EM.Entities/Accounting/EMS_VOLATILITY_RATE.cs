@@ -32,6 +32,8 @@ namespace EM.Entities.Accounting
 
         public decimal? STATISTICALVOLATILITYRATE { get; set; }
 
+        public string ACCOUNTINGSTANDARD { get; set; }
+
         public virtual BS__EMS_SECURITIES BS__EMS_SECURITIES { get; set; }
     }
 }

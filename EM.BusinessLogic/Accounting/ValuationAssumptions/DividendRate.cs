@@ -14,6 +14,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public int SecurityId { get; set; }
         public DateTime AsOfDate { get; set; }
         public string SecurityName { get; set; }
+        public string AccountingStandard { get; set; }
 
         /// <summary>
         /// Divident rate as a percentage. 5% would be entered as 5.0 and NOT 0.05.
