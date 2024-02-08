@@ -1,8 +1,8 @@
 ﻿(function () {
     angular.module("settings.esppSalaries").controller("settingsEsppSalariesController", ctrlFn);
-    ctrlFn.$inject = ["settingsEsppSalariesService", "$confirm", "uiAlertsService", "$scope", "$q", "profileState", "validationService", "deleteService", "$localStorage", "$state", "uiGridConstants", "listpageSvc"];
+    ctrlFn.$inject = ["settingsEsppSalariesService", "$confirm", "uiAlertsService", "$scope", "$q", "profileState", "validationService", "deleteService", "$localStorage", "$state", "uiGridConstants", "listpageSvc", "commonSvc"];
 
-    function ctrlFn(settingsEsppSalariesService, $confirm, uiAlertsService, $scope, $q, profileState, validationService, deleteService, $localStorage, $state, uiGridConstants, listpageSvc) {
+    function ctrlFn(settingsEsppSalariesService, $confirm, uiAlertsService, $scope, $q, profileState, validationService, deleteService, $localStorage, $state, uiGridConstants, listpageSvc, commonSvc) {
         var me = this;
         me.settingsEsppSalariesService = settingsEsppSalariesService;
         me.allowMulticurrency = $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency;
@@ -20,6 +20,10 @@
 
         //check to see if we should show or hide participant id for espp roles
         me.eqhCodeVisible = me.listpageSvc.EqhCodeVisible();
+        // custom filtering logic for currency
+        me.currencyFilter = function (searchTerm, cellValue) {
+            return commonSvc.searchCurrency(searchTerm, cellValue);
+        };
 
         // name of the page to be passed into the list page directive
         me.pageSource = "ESPPSalaries";
@@ -37,33 +41,7 @@
                 {
                     field: 'annualSalary', displayName: 'Annual Salary', enableColumnMenu: false, enableCellEdit: false, visible: true, type: "number",
                     filterCellFiltered: true, cellClass: 'grid-align-number-right', cellFilter: 'customCurrency | suffix:(row.entity.annualSalaryCurrency || entity.annualSalaryCurrency)',
-                    filter: {
-                        condition: function (searchTerm, cellValue) {
-                            var regex = new RegExp('\,', 'g');
-                            var str = cellValue.replace(regex, '');
-                            var strSearchteam = searchTerm.replace(new RegExp("\\\\", "gi"), "");
-                            if (searchTerm.indexOf(",") == -1) {
-                                var result = str.indexOf(strSearchteam);
-                                if (result >= 0) {
-                                    return true;
-                                }
-                                else {
-                                    return false;
-                                }
-                            }
-                            else {
-                                var result = cellValue.indexOf(strSearchteam);
-                                if (result >= 0) {
-                                    return true;
-                                }
-                                else {
-                                    return false;
-                                }
-                            }
-                            return true;
-
-                        }
-                    }
+                    filter: { condition: me.currencyFilter }
             },
             { displayName: "Annual Salary Currency", field: "annualSalaryCurrency", visible: false },
             { field: 'payFrequency', displayName: 'Pay Frequency', enableColumnMenu: false, enableCellEdit: false, visible: true, filter: { type: 'select' }  }
