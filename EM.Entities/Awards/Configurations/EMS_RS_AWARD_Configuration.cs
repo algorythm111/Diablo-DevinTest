@@ -251,8 +251,14 @@ namespace EM.Entities.Awards.Configurations
                 Property(e => e.EXITVESTTRIGGERMULTIPLE)
                 .HasPrecision(38, 6);
 
+                Property(e => e.RETIREMENTELIGIBLE)
+               .IsRequired()
+               .HasMaxLength(1)
+               .IsFixedLength()
+               .IsUnicode(false);
 
-                HasMany(e => e.BS__EMS_SECURITY_ISSUE)
+
+            HasMany(e => e.BS__EMS_SECURITY_ISSUE)
                 .WithOptional(e => e.EMS_RS_AWARD)
                 .WillCascadeOnDelete();
 

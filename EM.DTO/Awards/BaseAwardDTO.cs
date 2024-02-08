@@ -71,6 +71,7 @@ namespace EM.DTO.Awards
 
         public bool HasLongSharesLots { get; set; }
         public decimal? ISO422ID {get; set;}
+        public bool RetirementEligible { get; set; }
 
         public BaseAwardDTO()
         {            

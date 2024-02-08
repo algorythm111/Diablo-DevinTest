@@ -377,7 +377,7 @@
                 </div>
 
                 <!-- Award Labels -->
-                <div class="col-sm-4" ng-if="ctrl.grantService.grant.awardType">
+                <div class="col-sm-4">
                     <div class="form form-group grants-multiselect">
                         <label class="control-label" for="awardLabels">AWARD LABELS</label>
                         <multiselect id="awardLabels" name="awardLabels" class="multiselect" ng-model="ctrl.grantService.grant.awardLabels"
@@ -387,18 +387,29 @@
                         </multiselect>
                     </div>
                 </div>
+
                 <!-- Accounting Method -->
-                <div ng-if="ctrl.grantService.grant.awardType">
-                    <div class="col-sm-4">
-                        <div class="form form-group">
-                            <label class="control-label" for="accountingMethod">ACCOUNTING METHOD</label>
-                            <select name="accountingMethod" ng-model="ctrl.grantService.grant.employeeAwardAccountingMethod" class="form-control input-sm" required element-modifier="inputValModifier"
-                                    id="accountingMethod" ng-options="item as item for item in ctrl.employeeAwardAccountingMethods">
-                                <option></option>
-                            </select>
-                        </div>
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="accountingMethod">ACCOUNTING METHOD</label>
+                        <select name="accountingMethod" ng-model="ctrl.grantService.grant.employeeAwardAccountingMethod" class="form-control input-sm" required element-modifier="inputValModifier"
+                                id="accountingMethod" ng-options="item as item for item in ctrl.employeeAwardAccountingMethods">
+                            <option></option>
+                        </select>
                     </div>
                 </div>
+
+                <!-- Retirement Eligible -->
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label>&nbsp;</label>
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" id="retirementEligible" name="retirementEligible" ng-model="ctrl.grantService.grant.retirementEligible" />
+                            <label class="control-label" for="retirementEligible">RETIREMENT ELIGIBLE</label>
+                        </div>
+                    </div>
+                 </div>
+
             </div>
 
         </div>

@@ -246,6 +246,8 @@ namespace EM.Entities.Awards
 
         public DateTime? GRANTACTIONACCEPTBYDATE { get; set; }
 
+        public string RETIREMENTELIGIBLE { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual ICollection<EMS_OPTION_FAIR_VALUE_DETAILS> EMS_OPTION_FAIR_VALUE_DETAILS { get; set; }

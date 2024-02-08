@@ -310,6 +310,11 @@ namespace EM.Entities.Awards.Configurations
                 Property(e => e.STRAIGHTLINEMETHOD)
                 .IsUnicode(false);
 
+                Property(e => e.RETIREMENTELIGIBLE)
+                .IsRequired()
+                .HasMaxLength(1)
+                .IsFixedLength()
+                .IsUnicode(false);
             
                 HasMany(e => e.EMS_TRANCHE_ACCELERATION)
                 .WithOptional(e => e.BS__EMS_OPTION_GRANT)

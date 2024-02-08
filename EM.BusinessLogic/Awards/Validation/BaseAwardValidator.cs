@@ -30,6 +30,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x).Must(x => ValidateHireDate(repo, x)).WithMessage("Grant date cannot be before hire date");
             RuleFor(x => x).Must(x => ValidateTermDate(repo, x)).WithMessage("Grant date cannot be after termination date");
             RuleFor(x => x).Must(x => IsDuplicateGrantNumber(repo, x)).WithMessage("Grant Number already in use. Please enter a different grant number").When(x => x.Id != 0);
+            RuleFor(x => x.RetirementEligible).NotEmpty();
             RuleForEach(x => x.ForfeitureRateOverrides).SetValidator(new ForfeitureRateOverrideValidator());
             RuleForEach(x => x.ExpenseOverrides).SetValidator(new ExpenseOverrideValidator());
         }

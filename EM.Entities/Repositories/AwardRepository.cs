@@ -4140,6 +4140,7 @@ namespace EM.Entities.Repositories
                 entity.OPTIONTYPECODE = awardTranslator.TranslateAwardType(model.AwardType, "BS__EMS_OPTION_GRANT");
                 entity.COMPANYID = companyId;
                 entity.EQUITYHOLDERID = model.EquityHolder.Id;
+                entity.RETIREMENTELIGIBLE = model.RetirementEligible ? "Y" : "N";
                 if (model.VestingScheduleId > 0)
                 {
                     entity.VESTINGSCHEDULEID = model.VestingScheduleId;
@@ -4610,7 +4611,7 @@ namespace EM.Entities.Repositories
                 entity.VESTINGSTOPDATE = model.VestingStopDate?.Date;
                 entity.VESTINGTEMPLATEID = model.VestingTemplateId;
                 //entity.WITHHOLDSHARESFORTAXESFLAG = null; // not set in VB code for award creation
-
+                entity.RETIREMENTELIGIBLE = model.RetirementEligible ? "Y" : "N";
 
                 // performance specific
                 if (model is IPerformanceRestrictedAward performanceModel && model.AwardType.IsPerformance(true))
