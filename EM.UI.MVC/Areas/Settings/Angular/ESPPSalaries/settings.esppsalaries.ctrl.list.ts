@@ -20,10 +20,6 @@
 
         //check to see if we should show or hide participant id for espp roles
         me.eqhCodeVisible = me.listpageSvc.EqhCodeVisible();
-        // custom filtering logic for currency
-        me.currencyFilter = function (searchTerm, cellValue) {
-            return commonSvc.searchCurrency(searchTerm, cellValue);
-        };
 
         // name of the page to be passed into the list page directive
         me.pageSource = "ESPPSalaries";
@@ -41,7 +37,11 @@
                 {
                     field: 'annualSalary', displayName: 'Annual Salary', enableColumnMenu: false, enableCellEdit: false, visible: true, type: "number",
                     filterCellFiltered: true, cellClass: 'grid-align-number-right', cellFilter: 'customCurrency | suffix:(row.entity.annualSalaryCurrency || entity.annualSalaryCurrency)',
-                    filter: { condition: me.currencyFilter }
+                    filter: {
+                        condition: function (searchTerm, cellValue) {
+                            return commonSvc.searchCurrency(searchTerm, cellValue)
+                        }
+                    }
             },
             { displayName: "Annual Salary Currency", field: "annualSalaryCurrency", visible: false },
             { field: 'payFrequency', displayName: 'Pay Frequency', enableColumnMenu: false, enableCellEdit: false, visible: true, filter: { type: 'select' }  }
