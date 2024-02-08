@@ -297,6 +297,24 @@
                                     <date-picker-input input-id="trancheEndDate" input-name="trancheEndDate" date-model="ctrl.newOptionFVO.trancheEndDate" is-required="false"></date-picker-input>
                                 </div>
                             </div>
+
+                            <!-- ACCOUNTING STANDARD -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="newOptionFVOAccountingStandard">ACCOUNTING STANDARD</label>
+                                    <select element-modifier="inputValModifier"
+                                            ng-required="ctrl.fasOrIrsfExpenseRewrite"
+                                            class="form-control input-sm"
+                                            id="newOptionFVOAccountingStandard"
+                                            name="newOptionFVOAccountingStandard"
+                                            ng-model="ctrl.newOptionFVO.accountingStandard">
+                                        <option value=""></option>
+                                        <option value="FAS">FAS</option>
+                                        <option value="IFRS">IFRS</option>
+                                    </select>
+                                </div>
+                            </div>
+
                         </div>
 
                         <div class="row" ng-if="ctrl.safeForReadOnly">
@@ -400,6 +418,22 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="fvoAwardTrancheDate">TRANCHE DATE</label>
                                         <date-picker-input input-id="fvoAwardTrancheDate" input-name="fvoAwardTrancheDate" date-model="ctrl.newFairValueForRS.trancheDate" is-required="false"></date-picker-input>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-2">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="newFairValueForRSAccountingStandard">ACCOUNTING STANDARD</label>
+                                        <select element-modifier="inputValModifier"
+                                                ng-required="ctrl.fasOrIrsfExpenseRewrite"
+                                                class="form-control input-sm"
+                                                id="newFairValueForRSAccountingStandard"
+                                                name="newFairValueForRSAccountingStandard"
+                                                ng-model="ctrl.newFairValueForRS.accountingStandard">
+                                            <option value=""></option>
+                                            <option value="FAS">FAS</option>
+                                            <option value="IFRS">IFRS</option>
+                                        </select>
                                     </div>
                                 </div>
 

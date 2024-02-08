@@ -49,6 +49,8 @@ namespace EM.Entities.Accounting
 
         public decimal? DAYSAFTERVEST { get; set; }
 
+        public string ACCOUNTINGSTANDARD { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual BS__LOOKUP_VALUE BS__LOOKUP_VALUE { get; set; }

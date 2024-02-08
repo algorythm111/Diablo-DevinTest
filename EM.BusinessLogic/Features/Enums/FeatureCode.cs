@@ -14,6 +14,7 @@
         ParticipantUserGrouping,
         EnableCapTableAnalytics,
         InvestorFirmsEnabled,
-        FileManager
+        FileManager,
+        FAS_IFRS_EXPENSE_REWRITE
     }
 }

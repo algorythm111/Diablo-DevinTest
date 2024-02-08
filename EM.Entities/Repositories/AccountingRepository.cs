@@ -460,6 +460,7 @@ namespace EM.Entities.Repositories
                 entity.EXPERIENCEGROUPID = experienceGroupId;
             }
             entity.ASOFDATE = expectedLife.AsOfDate;
+            entity.ACCOUNTINGSTANDARD = expectedLife.AccountingStandard;
             entity.LASTMODDATETIME = DateTime.Now;
             entity.LASTMODUSERID = userId;
             if (expectedLife.VestingYears == null)  // we get null if user leaves the default all selected
@@ -583,7 +584,8 @@ namespace EM.Entities.Repositories
                         DaysAfterVestFlag = x.DAYSAFTERVESTFLAG == "Y",
                         DaysAfterVest = x.DAYSAFTERVEST,
                         ExpectedLife = x.EXPECTEDLIFE,
-                        StatisticalExpectedLife = x.STATISTICALEXPECTEDLIFEFACTOR
+                        StatisticalExpectedLife = x.STATISTICALEXPECTEDLIFEFACTOR,
+                        AccountingStandard = x.ACCOUNTINGSTANDARD
                     }
                 ).ToList();
 
@@ -596,6 +598,8 @@ namespace EM.Entities.Repositories
                 expectedLife.AsOfDate = entity.AsOfDate;
                 expectedLife.DaysAfterVest = entity.DaysAfterVest;
                 expectedLife.ExpectedLife = entity.ExpectedLife;
+                expectedLife.AccountingStandard = entity.AccountingStandard;
+
                 expectedLives.Add(expectedLife);
             }
             return expectedLives.ToList();
@@ -665,6 +669,7 @@ namespace EM.Entities.Repositories
                 }
                 entity.DIVIDENDDATE = dividendRate.AsOfDate;
                 entity.DIVIDENDRATE = dividendRate.Rate;
+                entity.ACCOUNTINGSTANDARD = dividendRate.AccountingStandard;
                 result.RecordsChanged = context.SaveChanges();
             }
             catch (Exception ex)
@@ -710,7 +715,8 @@ namespace EM.Entities.Repositories
                         SecurityId = x.SECURITYID,
                         AsOfDate = x.DIVIDENDDATE,
                         Rate = x.DIVIDENDRATE,
-                        SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME
+                        SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
+                        AccountingStandard = x.ACCOUNTINGSTANDARD,
                     }
                 );
 
@@ -721,6 +727,7 @@ namespace EM.Entities.Repositories
                 dividendRate.SecurityName = entity.SecurityName;
                 dividendRate.AsOfDate = entity.AsOfDate;
                 dividendRate.Rate = entity.Rate.ToDecimal();
+                dividendRate.AccountingStandard = entity.AccountingStandard;
                 dividendRates.Add(dividendRate);
             }
             return dividendRates;
@@ -816,6 +823,7 @@ namespace EM.Entities.Repositories
             entity.VOLATILITYRATE = volatilityRate.Rate;
             entity.ALLEXPECTEDLIVES = volatilityRate.AllExpectedTerms ? "Y" : "N";
             entity.STATISTICALVOLATILITYRATE = volatilityRate.StatisticalVolatilityRate;
+            entity.ACCOUNTINGSTANDARD = volatilityRate.AccountingStandard;
             if (createNew)
             {
                 context.EMS_VOLATILITY_RATES.Add(entity);
@@ -932,7 +940,8 @@ namespace EM.Entities.Repositories
                         ExpectedLife = x.EXPECTEDLIFE,
                         VolatilityRate = x.VOLATILITYRATE,
                         StatisticalVolatilityRate = x.STATISTICALVOLATILITYRATE,
-                        SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME
+                        SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
+                        AccountingStandard = x.ACCOUNTINGSTANDARD
                     }
                 );
 
@@ -947,6 +956,7 @@ namespace EM.Entities.Repositories
                 volatilityRate.ExpectedTerm = entity.ExpectedLife;
                 volatilityRate.Rate = entity.VolatilityRate.ToDecimal();
                 volatilityRate.StatisticalVolatilityRate = entity.StatisticalVolatilityRate;
+                volatilityRate.AccountingStandard = entity.AccountingStandard;
                 volatilityRates.Add(volatilityRate);
             }
             return volatilityRates.ToList();

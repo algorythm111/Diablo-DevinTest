@@ -51,6 +51,7 @@ namespace EM.DTO.Users
         public string ExerciseAgreementType { get; set; }
         public bool UtxEnabled { get; set; }
         public bool OnBoardingEnabled { get; set; }
+        public bool FasOrIrsfExpenseRewrite { get; set; }
         public bool EnableDocumentManagement { get; set; }
         public bool SetFMVWithDBJob { get; set; }
         [JsonProperty(ItemConverterType = typeof(StringEnumConverter))]

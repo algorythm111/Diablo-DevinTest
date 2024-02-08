@@ -1292,6 +1292,12 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
+        public bool IsFeatureEnabled(FeatureCode featureCode, int companyId)
+        {
+            return _featureRepository.IsFeatureEnabled(featureCode, companyId).Enabled;
+        }
+
         #region private custom methods
 
         [Trace]
