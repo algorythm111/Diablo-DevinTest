@@ -429,14 +429,6 @@
         private initializePlanDetail() {
             const promise = this.getPlanDetail(this.planId);
             promise.then((result) => {
-                // do not display 0 for the nextnumber values on page load
-                if (result.grantNumberLevel === 'Option Type Level') {
-                    result.planLevelNextGrantNumber = '';
-                } else {
-                    result.grantNamingRules.forEach((item) => {
-                        item.nextNumber = '';
-                    });
-                }
                 this.planDetail = result;
                 this.isProposed = result.isProposed;
                 this.planDetail.effectiveDate = new Date(result.effectiveDate);

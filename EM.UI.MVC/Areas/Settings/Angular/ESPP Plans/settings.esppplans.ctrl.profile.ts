@@ -24,6 +24,11 @@
         vm.limitSection.open = true;
         vm.toggleAllText = "Collapse All";
 
+        vm.showCurrencySuffixForLimits = () => {
+            return vm.esppPlanService.isMultiCurrencyEnabled() && vm.esppPlanService.esppPlanDetail.security.stockExchangeCurrency;
+        }
+
+
         //#region select element ng-options arrays
 
         vm.enrollmentOptions = [

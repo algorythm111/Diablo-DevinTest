@@ -30,7 +30,21 @@
             vm.allowMulticurrency = vm.currencySettings.allowMultiCurrency;
             if (vm.allowMulticurrency) {
                 if (vm.enrollment.compensationCurrencyIsoCode) {
-                    vm.enrollment.enrollmentCurrency = vm.enrollment.compensationCurrencyIsoCode;
+                    const enrollmentCurrencyParts = vm.enrollment.compensationCurrencyIsoCode.split('|');
+                    if (enrollmentCurrencyParts.length === 3) {
+                        const newCurrency = {
+                            isoSymbol: enrollmentCurrencyParts[1],
+                            englishName: enrollmentCurrencyParts[2],
+                            symbol: enrollmentCurrencyParts[0]
+                        };
+
+                        const isEnrollmentCurrencyUnique = !vm.currencySettings.currencies.some(currency => currency.isoSymbol === newCurrency.isoSymbol);
+
+                        if (isEnrollmentCurrencyUnique) {
+                            vm.currencySettings.currencies.push(newCurrency);
+                        }
+                        vm.enrollment.enrollmentCurrency = newCurrency.isoSymbol;
+                    }
                 }
                 else if (vm.offeringPeriodsSvc.planSecurityCurrency) {
                     vm.enrollment.enrollmentCurrency = vm.offeringPeriodsSvc.planSecurityCurrency;
@@ -38,6 +52,8 @@
                 else {
                     vm.enrollment.enrollmentCurrency = vm.currencySettings.companyCurrency;
                 }
+
+             
             }
         }
         // options
