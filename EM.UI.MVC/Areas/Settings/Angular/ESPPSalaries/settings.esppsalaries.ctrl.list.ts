@@ -1,8 +1,8 @@
 ﻿(function () {
     angular.module("settings.esppSalaries").controller("settingsEsppSalariesController", ctrlFn);
-    ctrlFn.$inject = ["settingsEsppSalariesService", "$confirm", "uiAlertsService", "$scope", "$q", "profileState", "validationService", "deleteService", "$localStorage", "$state", "uiGridConstants", "listpageSvc"];
+    ctrlFn.$inject = ["settingsEsppSalariesService", "$confirm", "uiAlertsService", "$scope", "$q", "profileState", "validationService", "deleteService", "$localStorage", "$state", "uiGridConstants", "listpageSvc", "commonSvc"];
 
-    function ctrlFn(settingsEsppSalariesService, $confirm, uiAlertsService, $scope, $q, profileState, validationService, deleteService, $localStorage, $state, uiGridConstants, listpageSvc) {
+    function ctrlFn(settingsEsppSalariesService, $confirm, uiAlertsService, $scope, $q, profileState, validationService, deleteService, $localStorage, $state, uiGridConstants, listpageSvc, commonSvc) {
         var me = this;
         me.settingsEsppSalariesService = settingsEsppSalariesService;
         me.allowMulticurrency = $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency;
@@ -39,29 +39,7 @@
                     filterCellFiltered: true, cellClass: 'grid-align-number-right', cellFilter: 'customCurrency | suffix:(row.entity.annualSalaryCurrency || entity.annualSalaryCurrency)',
                     filter: {
                         condition: function (searchTerm, cellValue) {
-                            var regex = new RegExp('\,', 'g');
-                            var str = cellValue.replace(regex, '');
-                            var strSearchteam = searchTerm.replace(new RegExp("\\\\", "gi"), "");
-                            if (searchTerm.indexOf(",") == -1) {
-                                var result = str.indexOf(strSearchteam);
-                                if (result == 0) {
-                                    return true;
-                                }
-                                else {
-                                    return false;
-                                }
-                            }
-                            else {
-                                var result = cellValue.indexOf(strSearchteam);
-                                if (result == 0) {
-                                    return true;
-                                }
-                                else {
-                                    return false;
-                                }
-                            }
-                            return true;
-
+                            return commonSvc.searchCurrency(searchTerm, cellValue)
                         }
                     }
             },

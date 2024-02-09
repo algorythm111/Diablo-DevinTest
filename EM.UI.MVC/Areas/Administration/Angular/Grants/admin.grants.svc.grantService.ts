@@ -1560,12 +1560,12 @@
 
     public calculateGrantPrice(grant: admin.grants.IGrant) {
         if (!this.useMulticurrencyLayout) return;
-        grant.grantPrice = grant.grantPriceInput.value * grant.grantPriceInput.exchangeRate;
+        grant.grantPrice = +(grant.grantPriceInput.value * grant.grantPriceInput.exchangeRate).toPrecision(16);
     }
 
     public calculateExchangeRate(grant: admin.grants.IGrant) {
         if (!this.useMulticurrencyLayout) return;
-        grant.grantPriceInput.exchangeRate = grant.grantPrice / grant.grantPriceInput.value;
+        grant.grantPriceInput.exchangeRate = +(grant.grantPrice / grant.grantPriceInput.value).toPrecision(16);
     }
 
     private _getRateResources: { [key: number | string]: ng.resource.IResourceArray<Primitive<number>> } = {};

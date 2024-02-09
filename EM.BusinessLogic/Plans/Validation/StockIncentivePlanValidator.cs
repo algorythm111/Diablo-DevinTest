@@ -32,7 +32,7 @@ namespace EM.BusinessLogic.Plans.Validation
             RuleFor(x => x.PlanLevelGrantPrefix.Length).LessThanOrEqualTo(5);
             RuleFor(x => x.PlanLevelNextGrantNumber).GreaterThanOrEqualTo(0);
             RuleFor(x => x.PlanLevelNextGrantNumber).Must((model, x) => !repo.IsDuplicateGrantNumber(x.ToString(), model.Id)).WithMessage(x => $"Grant number {x.PlanLevelNextGrantNumber} is in use. Please Enter a different number more than {repo.GetMaxGrantNumberForPlan(x.Id)}.");
-            RuleFor(x => x.PlanLevelNextGrantNumber).Must((model, x) => repo.GetMaxGrantNumberForPlan(model.Id) < x).When(x => !repo.IsDuplicateGrantNumber(x.PlanLevelNextGrantNumber.ToString(), x.Id)).WithMessage(x => $"Grant number {x.PlanLevelNextGrantNumber} is less than available. Please Enter a different number more than {repo.GetMaxGrantNumberForPlan(x.Id)}.");
+            RuleFor(x => x.PlanLevelNextGrantNumber).Must((model, x) => repo.GetMaxGrantNumberForPlan(model.Id) < x).When(x => !repo.IsDuplicateGrantNumber(x.PlanLevelNextGrantNumber.ToString(), x.Id)).WithMessage(x => $"Grant number {x.PlanLevelNextGrantNumber} is less than the highest exiting grant number. Please enter a grant number that is greater than {repo.GetMaxGrantNumberForPlan(x.Id)}.");
             RuleFor(x => x.Security).NotNull();
             RuleFor(x => x.PlanExpirationYears).GreaterThan(0);
             RuleFor(x => x.SharePrecision).GreaterThanOrEqualTo(0).LessThanOrEqualTo(8);

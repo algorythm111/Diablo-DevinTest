@@ -11,6 +11,7 @@
 
         var vm = this;
         vm.volatilityRate = {};
+        vm.volatilityRate.accountingStandard = "";
         vm.volatilityRate.expectedTerm = null;
         vm.selectedVolatilities = [];
         vm.isInitialized = false;
@@ -52,6 +53,23 @@
             ];
             expectedTerms = expectedTerms.concat(vm.accountingOptions.expectedTerms);
             return expectedTerms;
+        };
+
+        vm.getAccountingStandardGroupOptions = function () {
+            return [
+                {
+                    id: "",
+                    value: ""
+                },
+                {
+                    id: "FAS",
+                    value: "FAS"
+                },
+                {
+                    id: "IFRS",
+                    value: "IFRS"
+                }
+            ];
         };
 
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
@@ -114,6 +132,22 @@
                     cellClass: 'grid-align-number-right',
                     headerCellClass: 'grid-align-number-right-header',
                     type: "number"
+                },
+                {
+                    field: 'accountingStandard',
+                    displayName: 'Accounting Standard',
+                    enableColumnMenu: false,
+                    enableCellEdit: vm.safeForReadOnly,
+                    editableCellTemplate: "<div>" +
+                        "<form name=\"inputForm\">" +
+                        "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"MODEL_COL_FIELD\" " +
+                        "ng-options=\"field.value as field.value CUSTOM_FILTERS " +
+                        "for field in editDropdownOptionsArray\">" +
+                        "</select>" +
+                        "</form>" +
+                        "</div>",
+                    editDropdownOptionsFunction: vm.getAccountingStandardGroupOptions,
+                    filter: { type: 'select' }
                 }
             ]
         };
@@ -267,7 +301,8 @@
                 securityId: rowEntity.securityId,
                 rate: rowEntity.rate,
                 statisticalVolatilityRate: rowEntity.statisticalVolatilityRate,
-                allExpectedTerms: rowEntity.expectedTerm === "--ALL--" ? true : false
+                allExpectedTerms: rowEntity.expectedTerm === "--ALL--" ? true : false,
+                accountingStandard: rowEntity.accountingStandard
             }
 
             var savePromise = accountingSvc.updateVolatilityRatesPromise(volatilityRate);

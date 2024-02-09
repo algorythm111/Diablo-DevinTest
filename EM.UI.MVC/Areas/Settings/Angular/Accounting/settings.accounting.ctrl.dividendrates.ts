@@ -11,6 +11,7 @@
 
         var vm = this;
         vm.dividendRate = {};
+        vm.dividendRate.accountingStandard = "";
         vm.addingNew = false;
         vm.selectedDividends = [];
         var accountingOptionsPromise = accountingGatewaySvc.getAccountingOptions();
@@ -21,6 +22,24 @@
         vm.getSecurities = function () {
             return vm.accountingOptions.securities;
         }
+
+        vm.getAccountingStandardGroupOptions = function () {
+            return [
+                {
+                    id: "",
+                    value: ""
+                },
+                {
+                    id: "FAS",
+                    value: "FAS"
+                },
+                {
+                    id: "IFRS",
+                    value: "IFRS"
+                }
+            ];
+        };
+
         vm.safeForReadOnly = $localStorage.userProfileLocal.securityLevel >= 2;
 
         vm.isInitialized = false;
@@ -47,7 +66,23 @@
                     , filter: { type: 'select' }
                 },
                 { field: 'rate', displayName: 'Dividend Yield', enableColumnMenu: false, enableCellEdit: true },
-                { field: 'originalSecurityId', displayName: '', visible: false }
+                { field: 'originalSecurityId', displayName: '', visible: false },
+                {
+                    field: 'accountingStandard',
+                    displayName: 'Accounting Standard',
+                    enableColumnMenu: false,
+                    enableCellEdit: true,
+                    editableCellTemplate: "<div>" +
+                        "<form name=\"inputForm\">" +
+                        "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"MODEL_COL_FIELD\" " +
+                        "ng-options=\"field.value as field.value CUSTOM_FILTERS " +
+                        "for field in editDropdownOptionsArray\">" +
+                        "</select>" +
+                        "</form>" +
+                        "</div>",
+                    editDropdownOptionsFunction: vm.getAccountingStandardGroupOptions,
+                    filter: { type: 'select' }
+                }
             ]
         }
 
@@ -136,7 +171,8 @@
             var dividendRate = {
                 securityId: rowEntity.securityId,
                 asOfDate: rowEntity.asOfDate,
-                rate: rowEntity.rate
+                rate: rowEntity.rate,
+                accountingStandard: rowEntity.accountingStandard
             }
             var savePromise = accountingSvc.updateDividendRatePromise(dividendRate);
             savePromise.then(function (result) {

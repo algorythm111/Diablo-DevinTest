@@ -12,5 +12,6 @@ namespace EM.DTO.Accounting.ValuationAssumptions
         public DateTime AsOfDate { get; set; }
         public decimal? ExpectedLife { get; set; }
         public decimal? DaysAfterVest { get; set; }
+        public string AccountingStandard { get; set; }
     }
 }
