@@ -220,7 +220,7 @@
 
         vm.contributionDateChange = () => {
             if (!vm.isMultiCurrencyEnabled()) return;
-            vm.getCurrencyExchangeRate();
+            $timeout(() => vm.getCurrencyExchangeRate());
         }
 
         vm.getCurrencyExchangeRate = () => {
