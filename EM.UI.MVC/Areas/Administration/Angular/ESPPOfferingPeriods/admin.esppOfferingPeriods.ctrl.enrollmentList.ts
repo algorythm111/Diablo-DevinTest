@@ -43,12 +43,12 @@
             { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
 
         ];
-
+        
         // When multi-currency is off, take out related columns.
         if (!allowMultiCurrency) {
             const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
             ['enrollmentPayrollElectionCurrency', 'lastPayrollElectionCurrency'].forEach(c => {
-                const index = columnDefs.findIndex(x => x.field === 'enrollmentCurrency');
+                const index = columnDefs.findIndex(x => x.field === c);
                 if (index >= 0) columnDefs.splice(index, 1);
             });
         }
