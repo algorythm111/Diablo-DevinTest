@@ -485,7 +485,17 @@ namespace EM.Entities.Repositories
                             }
                             break;
                         case "annualSalary":
-                            if (Decimal.ToInt64(searchItem.ToDecimal()) == searchItem.ToDecimal())
+                            if (searchItem is string)
+                            {
+                                filterGraph.Filters.Add(new ReportFilter
+                                {
+                                    FilterName = "ANNUALSALARY",
+                                    FilterType = FilterType.Text,
+                                    ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
+
+                                });
+                            }
+                            else if (Decimal.ToInt64(searchItem.ToDecimal()) == searchItem.ToDecimal())
                             {
                                 filterGraph.Filters.Add(new ReportFilter
                                 {
