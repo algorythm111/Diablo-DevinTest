@@ -20,5 +20,7 @@ namespace EM.DTO.ESPP
         public string EquityholderCode { get; set; }
         public string ContributionStatus { get; set; }
         public string PayrollSiteId { get; set; }
+        public string EnrollmentPayrollElectionCurrency { get; set; }
+        public string LastPayrollElectionCurrency { get; set; }
     }
 }
