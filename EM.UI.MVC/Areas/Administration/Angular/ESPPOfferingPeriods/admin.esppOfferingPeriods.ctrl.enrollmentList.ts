@@ -6,7 +6,7 @@
 
     ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$q", "$uibModal", "uiAlertsService", "$state", "$scope", "$confirm", "downloadFileSvc", "listpageSvc", "$localStorage"];
 
-    function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm, downloadFileSvc, listpageSvc, $localStorage) {
+    function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm, downloadFileSvc, listpageSvc, $localStorage: LocalStorageService) {
 
         var vm = this;
         vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
