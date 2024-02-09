@@ -140,98 +140,99 @@
                                     </div>
                                 </div>
                             </div>
+                        </div>
 
-                            <div class="row">
+                        <div class="row">
 
-                                <!-- Roll-forward Enrollments -->
-                                <div class="col-sm-3">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="rollForwardEnrollments">ENROLLMENT</label>
-                                        <select class="form-control input-sm" id="rollForwardEnrollments"
-                                                ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.rollForwardEnrollments"
-                                                ng-options="option.value as option.label for option in ctrl.rollForwardEnrollmentOptions">
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div class="col-sm-3"
-                                     ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.rollForwardEnrollments !== 'N'">
-                                    <label class="control-label" for="rollForward">ROLL FORWARD</label>
-                                    <div class="radio radio-primary">
-                                        <input type="radio" id="purchase" name="rollForward"
-                                               ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.rollForwardOn" value="P" />
-
-                                        <label class="control-label" for="rollForward">Purchase Complete</label>
-                                    </div>
-                                    <div class="radio radio-primary">
-                                        <input type="radio" id="enrollmentPeriod" name="enrollmentPeriod"
-                                               ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.rollForwardOn" value="E" />
-
-                                        <label class="control-label" for="enrollmentPeriod">Enrollment Period</label>
-                                    </div>
-                                </div>
-
-                                <!-- Require eligibility record prior to enrollment -->
-                                <div class="col-sm-3">
-                                    <div class="form form-group">
-                                        <label></label>
-                                        <div class="checkbox checkbox-primary">
-                                            <input type="checkbox" id="useCertentForEligibility"
-                                                   name="useCertentForEligibility"
-                                                   ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.useCertentForEligibility" />
-                                            <label class="control-label" for="useCertentForEligibility">
-                                                REQUIRE ELIGIBILITY
-                                                RECORD PRIOR TO ENROLLMENT
-                                            </label>
-                                        </div>
-                                    </div>
+                            <!-- Roll-forward Enrollments -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="rollForwardEnrollments">ENROLLMENT</label>
+                                    <select class="form-control input-sm" id="rollForwardEnrollments"
+                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.rollForwardEnrollments"
+                                            ng-options="option.value as option.label for option in ctrl.rollForwardEnrollmentOptions">
+                                    </select>
                                 </div>
                             </div>
 
-                            <div class="row">
+                            <div class="col-sm-3"
+                                    ng-if="ctrl.offeringPeriodsSvc.offeringPeriod.rollForwardEnrollments !== 'N'">
+                                <label class="control-label" for="rollForward">ROLL FORWARD</label>
+                                <div class="radio radio-primary">
+                                    <input type="radio" id="purchase" name="rollForward"
+                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.rollForwardOn" value="P" />
 
-                                <!-- Offering Period Code 1 -->
-                                <div class="col-sm-3">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="offeringPeriodCode1">
-                                            OFFERING PERIOD CODE
-                                            1
+                                    <label class="control-label" for="rollForward">Purchase Complete</label>
+                                </div>
+                                <div class="radio radio-primary">
+                                    <input type="radio" id="enrollmentPeriod" name="enrollmentPeriod"
+                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.rollForwardOn" value="E" />
+
+                                    <label class="control-label" for="enrollmentPeriod">Enrollment Period</label>
+                                </div>
+                            </div>
+
+                            <!-- Require eligibility record prior to enrollment -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label></label>
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" id="useCertentForEligibility"
+                                                name="useCertentForEligibility"
+                                                ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.useCertentForEligibility" />
+                                        <label class="control-label" for="useCertentForEligibility">
+                                            REQUIRE ELIGIBILITY
+                                            RECORD PRIOR TO ENROLLMENT
                                         </label>
-                                        <input type="text" class="form-control input-sm" name="offeringPeriodCode1"
-                                               id="offeringPeriodCode1" ng-maxlength="15"
-                                               ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodUserCode1" />
-                                    </div>
-                                </div>
-
-
-                                <!-- Offering Period Code 2 -->
-                                <div class="col-sm-3">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="offeringPeriodCode2">
-                                            OFFERING PERIOD CODE
-                                            2
-                                        </label>
-                                        <input type="text" class="form-control input-sm" name="offeringPeriodCode2"
-                                               id="offeringPeriodCode2" ng-maxlength="15"
-                                               ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodUserCode2" />
                                     </div>
                                 </div>
                             </div>
+                        </div>
 
-                            <div class="row">
-                                <!-- Subscription Agreement-->
-                                <div class="col-sm-3">
-                                    <div class="form form-group">
-                                        <label class="control-label" for="subscriptionAgreement">SUBSCRIPTION AGREEMENT</label>
-                                        <select id="subscriptionAgreement" name="subscriptionAgreement"
-                                                class="form-control input-sm" element-modifier="inputValModifier"
-                                                ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.grantPackeCodeId"
-                                                ng-options="item.id as item.value for item in ctrl.offeringPeriodsSvc.esppSubsLookUp">
-                                            <option value=""></option>
-                                        </select>
-                                    </div>
+                        <div class="row">
+
+                            <!-- Offering Period Code 1 -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="offeringPeriodCode1">
+                                        OFFERING PERIOD CODE
+                                        1
+                                    </label>
+                                    <input type="text" class="form-control input-sm" name="offeringPeriodCode1"
+                                            id="offeringPeriodCode1" ng-maxlength="15"
+                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodUserCode1" />
                                 </div>
                             </div>
+
+
+                            <!-- Offering Period Code 2 -->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="offeringPeriodCode2">
+                                        OFFERING PERIOD CODE
+                                        2
+                                    </label>
+                                    <input type="text" class="form-control input-sm" name="offeringPeriodCode2"
+                                            id="offeringPeriodCode2" ng-maxlength="15"
+                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.offeringPeriodUserCode2" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Subscription Agreement-->
+                            <div class="col-sm-3">
+                                <div class="form form-group">
+                                    <label class="control-label" for="subscriptionAgreement">SUBSCRIPTION AGREEMENT</label>
+                                    <select id="subscriptionAgreement" name="subscriptionAgreement"
+                                            class="form-control input-sm" element-modifier="inputValModifier"
+                                            ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.grantPackeCodeId"
+                                            ng-options="item.id as item.value for item in ctrl.offeringPeriodsSvc.esppSubsLookUp">
+                                        <option value=""></option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
 
 
                         </div>

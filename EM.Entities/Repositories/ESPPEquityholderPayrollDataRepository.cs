@@ -485,26 +485,13 @@ namespace EM.Entities.Repositories
                             }
                             break;
                         case "annualSalary":
-                            if (Decimal.ToInt64(searchItem.ToDecimal()) == searchItem.ToDecimal())
+                            filterGraph.Filters.Add(new ReportFilter
                             {
-                                filterGraph.Filters.Add(new ReportFilter
-                                {
-                                    FilterName = "ANNUALSALARY",
-                                    FilterType = FilterType.Text,
-                                    ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = Decimal.ToInt64(searchItem.ToDecimal()).ToString() } }
+                                FilterName = "ANNUALSALARY",
+                                FilterType = FilterType.Text,
+                                ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem } }
 
-                                });
-                            }
-                            else
-                            {
-                                filterGraph.Filters.Add(new ReportFilter
-                                {
-                                    FilterName = "ANNUALSALARY",
-                                    FilterType = FilterType.Text,
-                                    ReportFilterItems = new List<ReportFilterItem> { new ReportFilterItem { Value = searchItem.ToDecimal().ToString() } }
-
-                                });
-                            }
+                            });
                             break;
                         case "payFrequency":
                             if (filters["payFrequency"].Count > 0)
