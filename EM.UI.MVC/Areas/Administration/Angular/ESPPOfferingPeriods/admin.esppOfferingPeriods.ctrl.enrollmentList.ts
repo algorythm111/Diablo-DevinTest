@@ -4,9 +4,9 @@
 
     angular.module("admin.esppOfferingPeriods").controller("adminEOPEnrollmentListController", ctrlFn);
 
-    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$q", "$uibModal", "uiAlertsService", "$state", "$scope", "$confirm", "downloadFileSvc", "listpageSvc"];
+    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$q", "$uibModal", "uiAlertsService", "$state", "$scope", "$confirm", "downloadFileSvc", "listpageSvc", "$localStorage"];
 
-    function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm, downloadFileSvc, listpageSvc) {
+    function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm, downloadFileSvc, listpageSvc, $localStorage: LocalStorageService) {
 
         var vm = this;
         vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
@@ -14,12 +14,15 @@
         //vm.dataPager = getDataPager();
         vm.spinner = { active: false };
         vm.selectedRows = [];
-		vm.downloadFileSvc = downloadFileSvc;
+        vm.downloadFileSvc = downloadFileSvc;
         var defer = $q.defer();
         var filterOptionsObj = [];
-        filterOptionsObj.push({id: 'status', value: ['Enrolled', 'Withdrawn', 'Rolled-Fwd', 'Purchased', 'Purchased, Rolled-Fwd']});
+        filterOptionsObj.push({ id: 'status', value: ['Enrolled', 'Withdrawn', 'Rolled-Fwd', 'Purchased', 'Purchased, Rolled-Fwd'] });
         vm.serverFilters = defer.promise;
         defer.resolve(filterOptionsObj);
+
+        const userLocalProfile: UserProfileLocalStorage = $localStorage.userProfileLocal;
+        const allowMultiCurrency: boolean = userLocalProfile?.companyCurrencySettings?.allowMultiCurrency;
 
         //check to see if we should show or hide participant id for espp roles
         vm.eqhCodeVisible = vm.listpageSvc.EqhCodeVisible();
@@ -30,14 +33,26 @@
             { field: "equityholderCode", displayName: "PARTICIPANT ID", visible: true },
             { field: "asofDate", displayName: "ENROLLMENT DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
             { field: "enrollmentElectionDate", displayName: "ENROLLMENT ELECTION DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
-            { field: "enrollmentPayrollElection", displayName: "ENROLLMENT PAYROLL ELECTION", visible: true, cellClass: "grid-align-center" },
+            { field: "enrollmentPayrollElection", displayName: "ENROLLMENT PAYROLL ELECTION", visible: true, cellClass: "grid-align-center", cellFilter: 'customCurrency | suffix:(row.entity.enrollmentPayrollElectionCurrency || entity.enrollmentPayrollElectionCurrency)', filterCellFiltered: true },
+            { field: "enrollmentPayrollElectionCurrency", displayName: "ENROLLMENT PAYROLL ELECTION CURRENCY", visible: false },// for export
             { field: "lastElectionDate", displayName: "LAST ELECTION DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
-            { field: "lastPayrollElection", displayName: "LAST PAYROLL ELECTION", visible: true, cellClass: "grid-align-center" },
+            { field: "lastPayrollElection", displayName: "LAST PAYROLL ELECTION", visible: true, cellClass: "grid-align-center", cellFilter: 'customCurrency | suffix:(row.entity.lastPayrollElectionCurrency || entity.lastPayrollElectionCurrency)', filterCellFiltered: true },
+            { field: "lastPayrollElectionCurrency", displayName: "LAST PAYROLL ELECTION CURRENCY", visible: false },// for export
             { field: "status", displayName: "ENROLLMENT STATUS", visible: true, filter: { type: 'select' } },
-            { field: "contributionStatus", displayName: "CONTRIBUTION STATUS", visible: true, filter: { type: 'select' } }
-            , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
+            { field: "contributionStatus", displayName: "CONTRIBUTION STATUS", visible: true, filter: { type: 'select' } },
+            { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
 
         ];
+        
+        // When multi-currency is off, take out related columns.
+        if (!allowMultiCurrency) {
+            const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
+            ['enrollmentPayrollElectionCurrency', 'lastPayrollElectionCurrency'].forEach(c => {
+                const index = columnDefs.findIndex(x => x.field === c);
+                if (index >= 0) columnDefs.splice(index, 1);
+            });
+        }
+
         vm.setRefreshAfterDelFn = function (directiveFn) {
             vm.refreshAfterDelDirFn = directiveFn;
         };
@@ -124,8 +139,8 @@
             });
             return deferredValue.promise;
         }
-        
-		function newEnrollment(rowEntity) {
+
+        function newEnrollment(rowEntity) {
             uiAlertsService.clearAlerts();
             var isCreatingNew = !angular.isDefined(rowEntity);
 
@@ -145,7 +160,7 @@
                     }
                 }
             });
-            
+
             uibModalInsance.result.then(function (isSaved) {
                 if (isSaved) {
                     uiAlertsService.createSavedAlert();
@@ -157,73 +172,73 @@
 
         function deleteSelected() {
             $confirm({ text: "Selected Enrollment will be deleted. This cannot be reversed." },
-             { size: "sm" })
-             .then(function () {
-                 uiAlertsService.clearAlerts();
-                 vm.spinner.active = true;
+                { size: "sm" })
+                .then(function () {
+                    uiAlertsService.clearAlerts();
+                    vm.spinner.active = true;
 
-                 var alert = {
-                     type: 'info',
-                     message: 'Deleting ' + vm.selectedRows.length + ' Enrollments...'
-                 }
-                 uiAlertsService.addNewAlert(alert);
-                 var enrollmentIds = _.pluck(vm.selectedRows, 'id');
+                    var alert = {
+                        type: 'info',
+                        message: 'Deleting ' + vm.selectedRows.length + ' Enrollments...'
+                    }
+                    uiAlertsService.addNewAlert(alert);
+                    var enrollmentIds = _.pluck(vm.selectedRows, 'id');
 
-                 var promise = adminEsppOfferingPeriodsService.deleteEnrollments(enrollmentIds);
+                    var promise = adminEsppOfferingPeriodsService.deleteEnrollments(enrollmentIds);
 
-                 promise.then(function (result) {
+                    promise.then(function (result) {
 
-                     if (result.recordsChanged === vm.selectedRows.length) {
-                         alert.type = 'success';
-                         alert.message = 'Deleted ' + result.recordsChanged + ' Enrollment(s).';
-                     } else if (result.recordsChanged === 0) {
-                         alert.type = 'danger';
-                         alert.message = 'None of the enrollments were deleted.';
-                         result.warnings.forEach(function(warning) {
-                             alert.message += '\n' + warning;
-                         });
-                     } else {
-                         alert.type = 'warning';
-                         result.warnings.forEach(function (warning) {
-                             if (alert.message.length > 0) {
-                                 alert.message += '\n' + warning;
-                             } else {
-                                 alert.message = warning;
-                             }
-                             
-                         });
+                        if (result.recordsChanged === vm.selectedRows.length) {
+                            alert.type = 'success';
+                            alert.message = 'Deleted ' + result.recordsChanged + ' Enrollment(s).';
+                        } else if (result.recordsChanged === 0) {
+                            alert.type = 'danger';
+                            alert.message = 'None of the enrollments were deleted.';
+                            result.warnings.forEach(function (warning) {
+                                alert.message += '\n' + warning;
+                            });
+                        } else {
+                            alert.type = 'warning';
+                            result.warnings.forEach(function (warning) {
+                                if (alert.message.length > 0) {
+                                    alert.message += '\n' + warning;
+                                } else {
+                                    alert.message = warning;
+                                }
 
-                     }
+                            });
 
-                     uiAlertsService.clearAlerts();
+                        }
 
-                     uiAlertsService.addNewAlert(alert);
-                     vm.refreshAfterDelDirFn();
-                     vm.spinner.active = false;
+                        uiAlertsService.clearAlerts();
 
-                     //$state.reload();
+                        uiAlertsService.addNewAlert(alert);
+                        vm.refreshAfterDelDirFn();
+                        vm.spinner.active = false;
 
-                 }, function (err) {
-                     uiAlertsService.clearAlerts(alert);
-                     uiAlertsService.createErrorAlert(err);
-                     vm.spinner.active = false;
-                 });
-             });
+                        //$state.reload();
+
+                    }, function (err) {
+                        uiAlertsService.clearAlerts(alert);
+                        uiAlertsService.createErrorAlert(err);
+                        vm.spinner.active = false;
+                    });
+                });
         };
 
 
         $scope.$watch(function () {
             return vm.selectedRows;
         },
-        function (newVal, oldVal) {
-            vm.actionList.forEach(function (action) {
-                if (action.displayName === "DELETE SELECTED") {
-                    action.disabled = newVal.length === 0;
-                } else if (action.displayName === "REVEAL PARTICIPANT ID") {
-                    action.disabled = vm.selectedRows.length === 0;
-                }
+            function (newVal, oldVal) {
+                vm.actionList.forEach(function (action) {
+                    if (action.displayName === "DELETE SELECTED") {
+                        action.disabled = newVal.length === 0;
+                    } else if (action.displayName === "REVEAL PARTICIPANT ID") {
+                        action.disabled = vm.selectedRows.length === 0;
+                    }
+                });
             });
-        });
 
     }
 })();

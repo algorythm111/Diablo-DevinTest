@@ -73,6 +73,7 @@
     public exerciseAgreementType = "";
     public utxEnabled = false;
     public onBoardingEnabled = false;
+    public fasOrIrsfExpenseRewrite = false;
     public enabledFeatures = [];
     public enableDocumentManagement = false;
     public setFMVWithDBJob = false;
@@ -171,6 +172,7 @@
         this.exerciseAgreementType = "";
         this.utxEnabled = false;
         this.onBoardingEnabled = false;
+        this.fasOrIrsfExpenseRewrite = false;
         this.enableDocumentManagement = false;
         this.setFMVWithDBJob = false;
     }
@@ -270,6 +272,7 @@
                 this.exerciseAgreementType = result.exerciseAgreementType;
                 this.utxEnabled = result.utxEnabled;
                 this.onBoardingEnabled = result.onBoardingEnabled;
+                this.fasOrIrsfExpenseRewrite = result.fasOrIrsfExpenseRewrite;
                 this.enabledFeatures = result.enabledFeatures;
                 this.enableDocumentManagement = result.enableDocumentManagement;
                 this.setFMVWithDBJob = result.setFMVWithDBJob;
@@ -348,6 +351,7 @@
         this.exerciseAgreementType = this.storage["exerciseAgreementType"];
         this.utxEnabled = this.storage["utxEnabled"];
         this.onBoardingEnabled = this.storage["onBoardingEnabled"];
+        this.fasOrIrsfExpenseRewrite = this.storage["fasOrIrsfExpenseRewrite"];
         this.enabledFeatures = this.storage["enabledFeatures"];
         this.enableDocumentManagement = this.storage["enableDocumentManagement"];
         this.setFMVWithDBJob = this.storage["setFMVWithDBJob"];
@@ -419,6 +423,7 @@
         this.storage["exerciseAgreementType"] = this.exerciseAgreementType;
         this.storage["utxEnabled"] = this.utxEnabled;
         this.storage["onBoardingEnabled"] = this.onBoardingEnabled;
+        this.storage["fasOrIrsfExpenseRewrite"] = this.fasOrIrsfExpenseRewrite;
         this.storage["enabledFeatures"] = this.enabledFeatures;
         this.storage["enableDocumentManagement"] = this.enableDocumentManagement;
         this.storage["setFMVWithDBJob"] = this.setFMVWithDBJob;

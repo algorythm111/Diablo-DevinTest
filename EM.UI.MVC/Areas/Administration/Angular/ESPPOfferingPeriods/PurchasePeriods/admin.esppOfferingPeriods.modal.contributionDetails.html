@@ -109,7 +109,7 @@
                 <input id="currencyexchangerate" ng-model="ctrl.contribution.currencyExchangeRate" step="any"
                        ng-change="ctrl.calculateContributionAmount()"
                        class="form-control input-sm"
-                       ng-disabled="ctrl.loadingRate"
+                       ng-disabled="ctrl.loadingRate || (ctrl.contribution.contributionCurrency === ctrl.planSecurityCurrency)"
                        type="number"
                        element-modifier="inputValModifier" precision="15" required />
             </div>

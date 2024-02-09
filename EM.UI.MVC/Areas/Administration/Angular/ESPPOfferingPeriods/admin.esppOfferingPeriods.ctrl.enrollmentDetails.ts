@@ -4,9 +4,9 @@
 
     angular.module("admin.esppOfferingPeriods").controller("adminEOPEnrollmentDetailsController", ctrlFn);
 
-    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$state", "$q", "$uibModal", "$confirm", "uiAlertsService", "$scope", "$anchorScroll"];
+    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$state", "$q", "$uibModal", "$confirm", "uiAlertsService", "$scope", "$anchorScroll", "$localStorage"];
 
-    function ctrlFn(adminEsppOfferingPeriodsService, $state, $q, $uibModal, $confirm, uiAlertsService, $scope, $anchorScroll) {
+    function ctrlFn(adminEsppOfferingPeriodsService, $state, $q, $uibModal, $confirm, uiAlertsService, $scope, $anchorScroll, $localStorage: LocalStorageService) {
 
         var vm = this;
         $anchorScroll(); //move the scroll to the top
@@ -17,6 +17,10 @@
         vm.profileSection = { open: true };
         vm.electionSection = { open: true };
         vm.toggleAllText = "Collapse All";
+
+        const userLocalProfile: UserProfileLocalStorage = $localStorage.userProfileLocal;
+        const allowMultiCurrency: boolean = userLocalProfile?.companyCurrencySettings?.allowMultiCurrency;
+
         vm.toggleAll = function () {
             if (vm.toggleAllText === "Collapse All") {
                 vm.profileSection.open = vm.electionSection.open = false;
@@ -62,14 +66,22 @@
                 field: "electionSource", displayName: "ELECTION SOURCE", visible: true, cellClass: "grid-align-center"
             },
             {
-                field: "payrollDeduction", displayName: "PAYROLL DEDUCTION", visible: true, cellClass: "grid-align-center"
+                field: "payrollDeduction", displayName: "PAYROLL DEDUCTION", visible: true, cellClass: "grid-align-center", cellFilter: 'customCurrency | suffix:(row.entity.enrollmentCurrency || entity.enrollmentCurrency)', filterCellFiltered: true
             },
-            { field: "refundAmount", displayName: "REFUND AMOUNT", visible: true, cellClass: "grid-align-center" },
+            { field: "refundAmount", displayName: "REFUND AMOUNT", visible: true, cellClass: "grid-align-center", cellFilter: 'customCurrency | suffix:(row.entity.enrollmentCurrency || entity.enrollmentCurrency)', filterCellFiltered: true },
+            { field: "enrollmentCurrency", displayName: "ELECTION CURRENCY", visible: false },// for export
             { field: "enrollmentNumber", displayName: "ENROLLMENT PERIOD NUMBER", visible: true, cellClass: "grid-align-center" },
             { field: "purchasePeriodNumber", displayName: "PURCHASE PERIOD NUMBER", visible: true, cellClass: "grid-align-center" },
             { field: "enrollmentType", displayName: "ENROLLMENT TYPE", visible: true, cellClass: "grid-align-center" },
             { field: "lastModDateTime", displayName: "MODIFIED DATE", visible: false, cellClass: "grid-align-center" }
         ];
+
+        // When multi-currency is off, take out related columns.
+        if (!allowMultiCurrency) {
+            const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
+            const index = columnDefs.findIndex(x => x.field === 'enrollmentCurrency');
+            if (index >= 0) columnDefs.splice(index, 1);
+        }
 
         vm.dataPager = function (pageSize, pageNum, asOfDate, filters, sort) {
             var deferredValue = $q.defer();
@@ -146,9 +158,6 @@
                         if (election.electionAmount != null) {
                             if (election.electionContributionMethod === "Dollar") {
                                 amount = election.electionAmount;
-                                if (election.enrollmentCurrency) {
-                                    amount = election.electionAmount + " " + election.enrollmentCurrency;
-                                }
                             } else if (election.electionContributionMethod === "Percentage") {
                                 amount = election.electionAmount + "%";
                             }
@@ -158,9 +167,6 @@
                             }
                         }
                         if (election.refundAmount != null) {
-                            if (election.enrollmentCurrency) {
-                                election.refundAmount = election.refundAmount + " " + election.enrollmentCurrency;
-                            }
                             election.payrollDeduction = null;
                         }
 

@@ -268,6 +268,9 @@
         }
 
         private setNoExchangeRateValidity(isValid: boolean, index: number) {
+
+            if (!this.grantService.useMulticurrencyLayout) return;
+
             const validationErrorKey = "noExchangeRate";
             var grantDateControl = this.$scope.confirmBodyForm.grantConfirmDetailForm['grantDate-' + index] as ng.INgModelController;
             var exchangeRate = this.$scope.confirmBodyForm.grantConfirmDetailForm['exchangeRate-' + index] as ng.INgModelController;
