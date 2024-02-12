@@ -28,6 +28,7 @@
         vm.currencyFilter = function (searchTerm, cellValue) {
             return vm.commonSvc.searchCurrency(searchTerm, cellValue);
         };
+        vm.isMultiCurrencyEnabled = vm.offeringPeriodsSvc.getIsMulticurrencyEnabled();
 
         vm.columnDefs = [
             {
@@ -41,7 +42,7 @@
             {
                 field: "transactionType", displayName: "CONTRIBUTION TYPE", visible: true, filterCellFiltered: true, filter: { type: 'select' }
             },
-            { field: 'contributionAmountInput', displayName: 'CONTRIBUTION AMOUNT INPUT', visible: true, type: 'number', filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.contributionCurrency || entity.contributionCurrency)", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', filter: { condition: vm.currencyFilter } },
+            { field: 'contributionAmountInput', displayName: 'CONTRIBUTION AMOUNT INPUT', visible: vm.isMultiCurrencyEnabled, type: 'number', filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.contributionCurrency || entity.contributionCurrency)", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', filter: { condition: vm.currencyFilter }, removeFromAvailable: !vm.isMultiCurrencyEnabled },
             { field: "contributionCurrency", displayName: 'CONTRIBUTION AMOUNT INPUT CURRENCY', visible: false, type: "string", filterCellFiltered: true },
             { field: 'amount', displayName: 'AMOUNT', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.planSecurityCurrency || entity.planSecurityCurrency)", filter: { condition: vm.currencyFilter } },
             { field: "planSecurityCurrency", displayName: 'PURCHASE CURRENCY', visible: false, type: "string", filterCellFiltered: true },
@@ -52,7 +53,7 @@
             },
 
         ];
-        if (!vm.offeringPeriodsSvc.getIsMulticurrencyEnabled()) {
+        if (!vm.isMultiCurrencyEnabled) {
             const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
             const planSecurityCurrencyDef = columnDefs.findIndex(x => x.field === 'planSecurityCurrency');
             const contributionCurrencyDef = columnDefs.findIndex(x => x.field === 'contributionCurrency');
@@ -112,7 +113,7 @@
                             item.equityHolderCode = vm.listpageSvc.EqhBuffer;
                         });
                     }
-                    if (vm.offeringPeriodsSvc.getIsMulticurrencyEnabled()) {
+                    if (vm.isMultiCurrencyEnabled) {
                         result.data.forEach(item => {
                             item.planSecurityCurrency = vm.offeringPeriodsSvc.planSecurityCurrency;
                         });
