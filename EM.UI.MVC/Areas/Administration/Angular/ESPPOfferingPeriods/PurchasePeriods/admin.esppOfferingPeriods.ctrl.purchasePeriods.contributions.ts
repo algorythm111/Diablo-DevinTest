@@ -42,7 +42,7 @@
             {
                 field: "transactionType", displayName: "CONTRIBUTION TYPE", visible: true, filterCellFiltered: true, filter: { type: 'select' }
             },
-            { field: 'contributionAmountInput', displayName: 'CONTRIBUTION AMOUNT INPUT', visible: vm.isMultiCurrencyEnabled, type: 'number', filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.contributionCurrency || entity.contributionCurrency)", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', filter: { condition: vm.currencyFilter } },
+            { field: 'contributionAmountInput', displayName: 'CONTRIBUTION AMOUNT INPUT', visible: vm.isMultiCurrencyEnabled, type: 'number', filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.contributionCurrency || entity.contributionCurrency)", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', filter: { condition: vm.currencyFilter }, removeFromAvailable: !vm.isMultiCurrencyEnabled },
             { field: "contributionCurrency", displayName: 'CONTRIBUTION AMOUNT INPUT CURRENCY', visible: false, type: "string", filterCellFiltered: true },
             { field: 'amount', displayName: 'AMOUNT', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.planSecurityCurrency || entity.planSecurityCurrency)", filter: { condition: vm.currencyFilter } },
             { field: "planSecurityCurrency", displayName: 'PURCHASE CURRENCY', visible: false, type: "string", filterCellFiltered: true },

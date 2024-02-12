@@ -17,6 +17,8 @@
             var cols = [];
             for (var i=0; i < columnDefs.length; i++) {
                 var col1 = columnDefs[i].displayName;
+                if (columnDefs[i].removeFromAvailable)
+                    continue;
                 var flag = true;
                 for (var j=0; j < selectedCols.length; j++) {
                     var col2 = selectedCols[j];
