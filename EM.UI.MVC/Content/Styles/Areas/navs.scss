@@ -471,13 +471,15 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
     z-index: 4;
     background-color: transparent;
     max-width: 80%;
+    
+    @media (min-width: 768px) {
+        .col-sm-6 {
+        width: 75%;
+    }
+    }
 }
 
-@media (min-width: 768px) {
-    .col-sm-6 {
-    width: 75%;
-}
-}
+
 
 
 .static-third-row-tall {
