@@ -1912,7 +1912,6 @@ namespace EM.Entities.Repositories
                               && curr.LOOKUPCATEGORYID == 21 // 21 = CountryCurrency
                               && co.LOOKUPCATEGORYID == 6 // 6 = Country
                               && curr.DESCRIPTION != null
-                              && co.VALUE != "USA"
                         orderby co.DESCRIPTION
                         select new
                         {
@@ -1926,29 +1925,32 @@ namespace EM.Entities.Repositories
                 data = data.Where(x => isoCurrenySymbols.Contains(x.CurrencyDescription.Split('|')[1]));
             }
 
-            // We will eliminate Euro currency as Euro is associated with many countries and it will create multiple entries. We will add it at the end.
-            var currencies = data.Where(x => x.CurrencyDescription.Split('|')[1] != "EUR").Select(x => new CurrencyInfo
-            {
-                IsoSymbol = x.CurrencyDescription.Split('|')[1],
-                Symbol = x.CurrencyDescription.Split('|')[0],
-                EnglishName = x.Description + " " + x.CurrencyDescription.Split('|')[2]
-            }).ToList();
+            // Getting all duplicate iso currency code. Eg: EUR
+            var duplicateISOCurrencyCodes = data.GroupBy(x => x.CurrencyDescription.Split('|')[1]).Where(x => x.Count() > 1).Distinct().Select(x => x.Key).ToArray();
 
-            if (data.Any(x => x.CurrencyDescription.Split('|')[1] == "EUR"))
-            {
-                currencies.Add(new CurrencyInfo
+            // Remove all duplicate ISO Currency code and get currency info. it will create multiple entries. We will add it at the end.
+            var currencies = data.Where(x => !duplicateISOCurrencyCodes.Contains(x.CurrencyDescription.Split('|')[1]))
+                .Select(x => new CurrencyInfo
                 {
-                    IsoSymbol = "EUR",
-                    Symbol = "€",
-                    EnglishName = "Euro"
-                });
-            }
-            currencies.Add(new CurrencyInfo
+                    IsoSymbol = x.CurrencyDescription.Split('|')[1],
+                    Symbol = x.CurrencyDescription.Split('|')[0],
+                    EnglishName = x.Description + " " + x.CurrencyDescription.Split('|')[2]
+                }).ToList();
+
+            // Adding distinct duplicate ISO currency code back.
+            foreach (var item in duplicateISOCurrencyCodes)
             {
-                IsoSymbol = "USD",
-                Symbol = "$",
-                EnglishName = "United States Dollar"
-            });
+                var desc = data.Where(x => x.CurrencyDescription.Split('|')[1] == item).Select(x => x.CurrencyDescription).FirstOrDefault();
+                if (!string.IsNullOrWhiteSpace(desc))
+                {
+                    currencies.Add(new CurrencyInfo
+                    {
+                        IsoSymbol = desc.Split('|')[1],
+                        Symbol = desc.Split('|')[0],
+                        EnglishName = desc.Split('|')[2]
+                    });
+                }
+            }
             return currencies.OrderBy(x => x.IsoSymbol).ToList();
         }
 
