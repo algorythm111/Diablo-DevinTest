@@ -68,17 +68,7 @@
                                         </div>
                                     </div>
 
-
-                                    <div class="col-sm-2">
-                                        <div class="form form-group">
-                                            <label></label>
-                                            <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.createExpectedTerm()">ADD NEW</button>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="row">
-                                    <div class="col-sm-2">
+                                    <div class="col-sm-2" ng-show="ctrl.fasOrIrsfExpenseRewrite">
                                         <div class="form form-group">
                                             <label class="control-label" for="accountingStandard">ACCOUNTING STANDARD</label>
                                             <select id="accountingStandard" ng-model="ctrl.expectedTerm.accountingStandard" class="form-control input-sm"
@@ -90,12 +80,24 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-sm-2 col-sm-offset-8">
-                                        <div class="form form-group">
-                                            <label></label>
-                                            <button type="button" class="form-control input-sm btn btn-destructive" ng-disabled="ctrl.selectedLives.length === 0" ng-click="ctrl.deleteSelected()">
-                                                DELETE SELECTED
-                                            </button>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-12 col-sm-offset-8">
+                                        <div class="col-sm-2">
+                                            <div class="form form-group">
+                                                <label></label>
+                                                <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.createExpectedTerm()">ADD NEW</button>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="col-sm-2">
+                                            <div class="form form-group">
+                                                <label></label>
+                                                <button type="button" class="form-control input-sm btn btn-destructive" ng-disabled="ctrl.selectedLives.length === 0" ng-click="ctrl.deleteSelected()">
+                                                    DELETE SELECTED
+                                                </button>
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -150,7 +152,7 @@
                                         </div>
                                     </div>
 
-                                    <div class="col-sm-2">
+                                    <div class="col-sm-2" ng-show="ctrl.fasOrIrsfExpenseRewrite">
                                         <div class="form form-group">
                                             <label class="control-label" for="dividendRateAccountingStandard">ACCOUNTING STANDARD</label>
                                             <select id="dividendRateAccountingStandard" ng-model="ctrl.dividendRate.accountingStandard" class="form-control input-sm"
@@ -242,7 +244,7 @@
                                     </div>
                                 </div>
 
-                                <div class="col-sm-2">
+                                <div class="col-sm-2" ng-show="ctrl.fasOrIrsfExpenseRewrite">
                                     <div class="form form-group">
                                         <label class="control-label" for="volatilityRateAccountingStandard">ACCOUNTING STANDARD</label>
                                         <select id="volatilityRateAccountingStandard" ng-model="ctrl.volatilityRate.accountingStandard" class="form-control input-sm"
@@ -271,19 +273,22 @@
                                     </div>
                                 </div>
 
-                                <div class="col-sm-2">
-                                    <div class="form form-group">
-                                        <label></label>
-                                        <button class="btn btn-primary form-control input-sm" type="button" ng-click="ctrl.createVolatilityRate()">ADD NEW</button>
+                                
+                                <div class="col-sm-12 col-sm-offset-8">
+                                    <div class="col-sm-2">
+                                        <div class="form form-group align-center">
+                                            <button class="btn btn-primary form-control input-sm" type="button" ng-click="ctrl.createVolatilityRate()">ADD NEW</button>
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="col-sm-2 col-sm-offset-10">
-                                    <div class="form form-group align-center">
-                                        <button type="button" class="form-control input-sm btn btn-destructive"
-                                                ng-disabled="ctrl.selectedVolatilities == 0"
-                                                ng-click="ctrl.deleteSelected()">
-                                            DELETE SELECTED
-                                        </button>
+
+                                    <div class="col-sm-2">
+                                        <div class="form form-group align-center">
+                                            <button type="button" class="form-control input-sm btn btn-destructive"
+                                                    ng-disabled="ctrl.selectedVolatilities == 0"
+                                                    ng-click="ctrl.deleteSelected()">
+                                                DELETE SELECTED
+                                            </button>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
