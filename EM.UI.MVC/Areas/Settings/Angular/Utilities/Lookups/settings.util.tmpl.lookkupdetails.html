@@ -92,12 +92,11 @@
                         <label class="control-label" for="lookupCountryCurrencyCountries">
                             COUNTRIES
                         </label>
-                        <select id="lookupCountryCurrencyCountries" name="lookupCountryCurrencyCountries" class="form-control input-sm"
-                                ng-model="ctrl.lookupService.lookupDetail.countryCurrenySelection"
-                                ng-options="type.value for type in ctrl.lookupService.lookupOptions.countryCurrenyCountries | orderBy : 'value'"
-                                ng-disabled="true"
-                                ng-change="ctrl.getCountryCurrencyLookupValue()"
-                                element-modifier="inputValModifier"></select>
+                        <input type="text" id="lookupCountries" name="lookupCountries"
+                               class="form-control input-sm"
+                               ng-model="ctrl.lookupService.lookupDetail.countryCurrency.countryDescription"
+                               disabled
+                               element-modifier="inputValModifier" required />
                     </div>
                 </div>
                 <div class="col-sm-3">
@@ -108,7 +107,7 @@
                         <input type="text" id="lookupCountryCurrencySymbol" name="lookupCountryCurrencySymbol" 
                                class="form-control input-sm"
                                ng-model="ctrl.lookupService.lookupDetail.countryCurrency.symbol" 
-                               ng-disabled="!ctrl.lookupService.lookupDetail.lookupValueId"
+                               disabled
                                element-modifier="inputValModifier" ng-minlength="1"
                                maxlength="1" required title="1 character minimum"/>
                     </div>
@@ -121,7 +120,7 @@
                         <input type="text" id="lookupCountryCurrencyAbbreviation" name="lookupCountryCurrencyAbbreviation" 
                                class="form-control input-sm"
                                ng-model="ctrl.lookupService.lookupDetail.countryCurrency.abbreviation" 
-                               ng-disabled="!ctrl.lookupService.lookupDetail.lookupValueId"
+                               disabled
                                element-modifier="inputValModifier"  ng-minlength="3"
                                maxlength="3" required title="3 characters minimum"/>
                     </div>
@@ -134,7 +133,7 @@
                         <input type="text" id="lookupCountryCurrencyName" name="lookupCountryCurrencyName" 
                                class="form-control input-sm" 
                                ng-model="ctrl.lookupService.lookupDetail.countryCurrency.name"
-                               ng-disabled="!ctrl.lookupService.lookupDetail.lookupValueId"
+                               disabled
                                element-modifier="inputValModifier" required/>
                     </div>
                 </div>
