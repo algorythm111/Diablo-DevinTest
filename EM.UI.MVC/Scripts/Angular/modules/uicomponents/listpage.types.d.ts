@@ -259,6 +259,7 @@ declare module uic {
         filter?: UiFilterOptions;
         headerCellClass?: string | ((grid: UiGrid, row: UiGridRow, column: UiGridColumn, rowRenderIndex: number, colRenderIndex: number) => string);
         onClick?: boolean;
+        removeFromAvailable?: boolean;
     }
 
     interface UiGridEditConstants {
