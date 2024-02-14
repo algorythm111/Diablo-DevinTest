@@ -777,7 +777,7 @@
 
         vm.getTaxItemCurrency = function (rsEventTaxItems, taxItemsOptionList) {
             rsEventTaxItems.forEach(function (taxItem) {
-                // get taxItemOptions for the taxItem, so we can extract the precision
+                // get taxItemOptions for the taxItem, so we can extract the ISO currency code
                 var taxItemOptions = _.chain(taxItemsOptionList)
                     .where({ name: taxItem.taxItemName })
                     .first()
