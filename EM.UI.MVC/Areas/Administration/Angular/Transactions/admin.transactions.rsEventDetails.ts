@@ -77,7 +77,7 @@
                 vm.newTaxItem.taxItemCode = vm.newTaxItem.taxItem.code ? vm.newTaxItem.taxItem.code : null;
                 vm.newTaxItem.isRate = vm.newTaxItem.type === "RATE";
                 var getFxRatePromise = null;
-                if (vm.transactionSvc.isMultiCurrencyEnabled && vm.newTaxItem.isRate !== "RATE") {
+                if (vm.transactionSvc.isMultiCurrencyEnabled && vm.newTaxItem.isRate.toUpperCase() !== "RATE") {
                     vm.newTaxItem.taxItemCost = vm.newTaxItem.rateOrAmount;
                     getFxRatePromise = vm.transactionSvc.getFxRate(vm.newTaxItem.id, vm.newTaxItem.taxItem.isoCurrencyCode).then((rate) => {
                         vm.newTaxItem.rateOrAmount = vm.newTaxItem.rateOrAmount * rate;

@@ -762,7 +762,7 @@
             return '';
         }; 
 
-        vm.getFxRate = function (taxItemId, fromCurrency) {
+        vm.getFxRate = function (fromCurrency) {
             var toCurrency = vm.rsEvent.restrictedAward.stockExchangeCurrency;
             if (fromCurrency === toCurrency) {
                 return $q.resolve(1);
