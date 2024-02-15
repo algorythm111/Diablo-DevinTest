@@ -75,9 +75,9 @@
                 vm.newTaxItem.id = vm.newTaxItem.taxItem.id;
                 vm.newTaxItem.taxItemName = vm.newTaxItem.taxItem.name;
                 vm.newTaxItem.taxItemCode = vm.newTaxItem.taxItem.code ? vm.newTaxItem.taxItem.code : null;
-                vm.newTaxItem.isRate = vm.newTaxItem.type === "RATE";
+                vm.newTaxItem.isRate = vm.newTaxItem.type.toUpperCase() === "RATE";
                 var getFxRatePromise = null;
-                if (vm.transactionSvc.isMultiCurrencyEnabled && vm.newTaxItem.isRate.toUpperCase() !== "RATE") {
+                if (vm.transactionSvc.isMultiCurrencyEnabled && !vm.newTaxItem.isRate) {
                     vm.newTaxItem.taxItemCost = vm.newTaxItem.rateOrAmount;
                     getFxRatePromise = vm.transactionSvc.getFxRate(vm.newTaxItem.id, vm.newTaxItem.taxItem.isoCurrencyCode).then((rate) => {
                         vm.newTaxItem.rateOrAmount = vm.newTaxItem.rateOrAmount * rate;
@@ -248,8 +248,6 @@
                         totalTaxesDue.$setDirty();
                     }
                 } else {
-                    vm.validTaxItemCosts.add(index);
-
                     if (vm.invalidTaxItemCosts.has(index)) {
                         vm.invalidTaxItemCosts.delete(index);
                     }
