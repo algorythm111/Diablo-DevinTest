@@ -110,7 +110,7 @@
                     }
 
                     vm.enrollment.election = result.data[0].initialElection;
-                    
+
                     var enrollmentCurrency = result.data[0].enrollmentCurrency;
                     if (vm.offeringPeriodsSvc.getIsMulticurrencyEnabled()) {
                         vm.enrollment.enrollmentCurrency = enrollmentCurrency;
@@ -162,6 +162,9 @@
                         if (election.electionAmount != null) {
                             if (election.electionContributionMethod === "Dollar") {
                                 amount = election.electionAmount;
+                                if (!allowMultiCurrency) {
+                                    amount = "$" + election.electionAmount;
+                                }
                             } else if (election.electionContributionMethod === "Percentage") {
                                 amount = election.electionAmount + "%";
                             }
@@ -171,6 +174,9 @@
                             }
                         }
                         if (election.refundAmount != null) {
+                            if (!allowMultiCurrency) {
+                                election.refundAmount = "$" + election.refundAmount;
+                            }
                             election.payrollDeduction = null;
                         }
 
