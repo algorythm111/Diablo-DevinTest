@@ -4,9 +4,9 @@
 
     angular.module("admin.esppOfferingPeriods").controller("adminEOPEnrollmentHistoryController", ctrlFn);
 
-    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$q", "$uibModal", "uiAlertsService", "$state", "$scope", "$confirm"];
+    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$q", "$uibModal", "uiAlertsService", "$state", "$scope", "$confirm", "commonSvc"];
 
-    function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm) {
+    function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm, commonSvc) {
 
         var vm = this;
         vm.pageName = "Elections History";
@@ -18,12 +18,17 @@
         
         const isMultiCurrencyEnabled: boolean = vm.offeringPeriodsSvc.getIsMulticurrencyEnabled();
 
+        // custom filtering logic for currency
+        vm.currencyFilter = function (searchTerm, cellValue) {
+            return commonSvc.searchCurrency(searchTerm, cellValue);
+        };
+
         vm.columnDefs = [
             { field: "electionDate", displayName: "ENROLLMENT DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date" },
             { field: "electionType", displayName: "ELECTION TYPE", visible: true },
             { field: "electionSource", displayName: "ELECTION SOURCE", visible: true},
-            { field: "electionAmount", displayName: "PAYROLL DEDUCTION", visible: true, cellFilter: 'customCurrency | suffix:(row.entity.enrollmentCurrency || entity.enrollmentCurrency)', filterCellFiltered: true },
-            { field: "refundAmount", displayName: "REFUND AMOUNT", visible: true, cellClass: "grid-align-center", cellFilter: 'customCurrency | suffix:(row.entity.enrollmentCurrency || entity.enrollmentCurrency)', filterCellFiltered: true },
+            { field: "electionAmount", displayName: "PAYROLL DEDUCTION", visible: true, cellFilter: 'customCurrency | suffix:(row.entity.enrollmentCurrency || entity.enrollmentCurrency)', filterCellFiltered: true, Filter: { condition: vm.currencyFilter } },
+            { field: "refundAmount", displayName: "REFUND AMOUNT", visible: true, cellClass: "grid-align-center", cellFilter: 'customCurrency | suffix:(row.entity.enrollmentCurrency || entity.enrollmentCurrency)', filterCellFiltered: true, Filter: { condition: vm.currencyFilter } },
             { field: "enrollmentNumber", displayName: "ENROLLMENT PERIOD NUMBER", visible: true, cellClass: "grid-align-center" },
             { field: "purchasePeriodNumber", displayName: "PURCHASE PERIOD NUMBER", visible: true, cellClass: "grid-align-center" },
             { field: "enrollmentType", displayName: "ENROLLMENT TYPE", visible: true, cellClass: "grid-align-center" },
