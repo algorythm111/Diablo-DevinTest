@@ -4,9 +4,9 @@
 
     angular.module("admin.esppOfferingPeriods").controller("adminEOPEnrollmentHistoryController", ctrlFn);
 
-    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$q", "$uibModal", "uiAlertsService", "$state", "$scope", "$confirm"];
+    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$q", "$uibModal", "uiAlertsService", "$state", "$scope", "$confirm", "commonSvc"];
 
-    function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm) {
+    function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm, commonSvc) {
 
         var vm = this;
         vm.pageName = "Elections History";
@@ -15,21 +15,27 @@
         vm.offeringPeriodsSvc.selectedEnrollmentId = $state.params.id;
         vm.spinner = { active: false };
         vm.selectedRows = [];
+        
+        const isMultiCurrencyEnabled: boolean = vm.offeringPeriodsSvc.getIsMulticurrencyEnabled();
+
+        // custom filtering logic for currency
+        vm.currencyFilter = function (searchTerm, cellValue) {
+            return commonSvc.searchCurrency(searchTerm, cellValue);
+        };
 
         vm.columnDefs = [
-            //{ field: "lastModDateTime", displayName: "MODIFIED DATE", visible: true, filterCellFiltered: true, type: "date" },
             { field: "electionDate", displayName: "ENROLLMENT DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date" },
             { field: "electionType", displayName: "ELECTION TYPE", visible: true },
             { field: "electionSource", displayName: "ELECTION SOURCE", visible: true},
-            { field: "electionAmount", displayName: "PAYROLL DEDUCTION", visible: true },
-            { field: "refundAmount", displayName: "REFUND AMOUNT", visible: true, cellClass: "grid-align-center" },
+            { field: "electionAmount", displayName: "PAYROLL DEDUCTION", visible: true, cellFilter: 'customCurrency | suffix:(row.entity.enrollmentCurrency || entity.enrollmentCurrency)', filterCellFiltered: true, Filter: { condition: vm.currencyFilter } },
+            { field: "refundAmount", displayName: "REFUND AMOUNT", visible: true, cellClass: "grid-align-center", cellFilter: 'customCurrency | suffix:(row.entity.enrollmentCurrency || entity.enrollmentCurrency)', filterCellFiltered: true, Filter: { condition: vm.currencyFilter } },
             { field: "enrollmentNumber", displayName: "ENROLLMENT PERIOD NUMBER", visible: true, cellClass: "grid-align-center" },
             { field: "purchasePeriodNumber", displayName: "PURCHASE PERIOD NUMBER", visible: true, cellClass: "grid-align-center" },
             { field: "enrollmentType", displayName: "ENROLLMENT TYPE", visible: true, cellClass: "grid-align-center" },
             { field: "historyDeleted", displayName: "DELETED", visible: false, cellClass: "grid-align-center" },
             { field: "lastModDateTime", displayName: "MODIFIED DATE", visible: false }
         ];
-       
+
         function getDataPager() {
             return function (pageSize, pageNum, asOfDate, filters, sort) {
                 var deferredValue = $q.defer();
@@ -47,13 +53,13 @@
                             election.historyDeleted = "No";
                         }
                         if (!angular.isUndefined(election.electionAmount)) {
-                            if (election.electionContributionMethod === "Dollar") {
+                            if (election.electionContributionMethod === "Dollar" && !isMultiCurrencyEnabled) {
                                 election.electionAmount = "$" + election.electionAmount;
                             } else if (election.electionContributionMethod === "Percentage") {
                                 election.electionAmount = election.electionAmount + "%";
                             }
 
-                            if (election.rolloverContributionMethod === "Dollar") {
+                            if (election.rolloverContributionMethod === "Dollar" && !isMultiCurrencyEnabled) {
                                 election.rolloverAmount = "$" + election.rolloverAmount;
                             } else if (election.rolloverContributionMethod === "Percentage") {
                                 election.rolloverAmount = election.rolloverAmount + "%";
@@ -77,7 +83,8 @@
                         }
 
                         if (election.refundAmount != null) {
-                            election.refundAmount = "$" + election.refundAmount;
+                            if (!isMultiCurrencyEnabled)
+                                election.refundAmount = "$" + election.refundAmount;
                             election.electionAmount = null;
                         }
                     });
