@@ -112,7 +112,7 @@
                     vm.enrollment.election = result.data[0].initialElection;
                     
                     var enrollmentCurrency = result.data[0].enrollmentCurrency;
-                    if (vm.offeringPeriodsSvc.getIsMulticurrencyEnabled() && enrollmentCurrency) {
+                    if (vm.offeringPeriodsSvc.getIsMulticurrencyEnabled()) {
                         vm.enrollment.enrollmentCurrency = enrollmentCurrency;
                         // removing the dollar sign as we have the currency suffix with multi-currency enabled
                         vm.enrollment.election = vm.enrollment.election.slice(1);

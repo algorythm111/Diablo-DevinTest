@@ -53,6 +53,7 @@ namespace EM.Entities.ESPP
         public string ENROLLMENTTYPE { get; set; }
         [StringLength(1)]
         public string ROLLOVERPERCENTORDOLLAR { get; set; }
+        public string ENROLLMENTCURRENCY { get; set; }
 
         public decimal? ROLLOVERAMT { get; set; }
         public int? ENROLLMENTPERIODID { get; set; }

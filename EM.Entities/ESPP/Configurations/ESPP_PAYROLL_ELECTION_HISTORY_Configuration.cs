@@ -62,6 +62,11 @@ namespace EM.Entities.ESPP.Configurations
             Property(e => e.ENROLLMENTTYPE)
             .IsFixedLength()
             .IsUnicode(false);
+
+            Property(e => e.ENROLLMENTCURRENCY)
+                .HasMaxLength(3)
+                .IsFixedLength()
+                .IsUnicode(false);
         }
     }
 }
