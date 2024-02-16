@@ -114,8 +114,9 @@ namespace EM.Tests.RepositoryTests
 
                 bool useRate = true;
                 decimal rateOrAmount = 0.9M;
+                decimal taxItemCost = 1.5M;
                 var taxName = "foo";
-                var taxResult = TransactionRepository.AddTaxItemToExercise(companyId, exerciseId, userId, useRate, rateOrAmount, taxName, null);
+                var taxResult = TransactionRepository.AddTaxItemToExercise(companyId, exerciseId, userId, useRate, rateOrAmount, taxName, null, taxItemCost);
                 Assert.True(taxResult.Successful);
 
                 var reload = TransactionRepository.GetExercise(companyId, exerciseId);
@@ -162,8 +163,9 @@ namespace EM.Tests.RepositoryTests
 
                 bool useRate = true;
                 decimal rateOrAmount = 0.9M;
+                decimal taxItemCost = 1.5M;
                 var taxName = "foo";
-                var taxResult = TransactionRepository.AddTaxItemToExercise(companyId, exerciseId, userId, useRate, rateOrAmount, taxName, null);
+                var taxResult = TransactionRepository.AddTaxItemToExercise(companyId, exerciseId, userId, useRate, rateOrAmount, taxName, null, taxItemCost);
                 Assert.True(taxResult.Successful);
 
                 var reload = TransactionRepository.GetExercise(companyId, exerciseId);

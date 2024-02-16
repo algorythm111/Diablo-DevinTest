@@ -422,5 +422,9 @@
             var resource = gatewaySvc.createResource("/em/api/transaction/longshares/createsale");
             return resource.set(request).$promise;
         };
+        this.getCurrencyExchangeRateResourse = function (from, to, date) {
+            const resource = gatewaySvc.createResourceWithParams("/em/api/currency/rate", { from: from, to: to, date: date });
+            return resource.query().$promise;
+        };
     }
 })();

@@ -354,10 +354,12 @@
                     }
                     vm.setupDates();
                     vm.calculateFeeAndCommissionTotal();
-
+                    if (vm.isMultiCurrencyEnabled) {
+                        vm.getTaxItemCurrency(vm.exercise.transaction.taxItems, vm.taxItemsOptionList);
+                    }
                     // Calculating the total with precision
-                    vm.getOptionsEventTaxItemCostWithPrecision(vm.exercise.transaction.taxItems, vm.taxItemsOptionList);
-
+                    vm.getOptionsEventTaxItemCostWithPrecision(vm.exercise.transaction.taxItems, vm.taxItemsOptionList); 
+                    
                 }).finally(function () {
                     vm.isInitialized.initialized = true;
                 });
@@ -500,6 +502,9 @@
                     .find({ name: taxItem.taxItemName })
                     .value();
                 var eventTaxItemOptionsPrecision = eventTaxItemOptions ? eventTaxItemOptions.precision : 2;
+                if (vm.isMultiCurrencyEnabled) {
+                    taxItem.taxItemCost = round(taxItem.taxItemCost, eventTaxItemOptionsPrecision);
+                }
                 taxItem.cost = round(taxItem.cost, eventTaxItemOptionsPrecision);
                 vm.exercise.transaction.totalTaxCost += + taxItem.cost;
                 // get highest precision of all tax items and set final total cost to highest precision
@@ -517,6 +522,9 @@
                     .first()
                     .value();
                 var rsEventTaxItemOptionsPrecision = rsEventTaxItemOptions ? rsEventTaxItemOptions.precision : 2;
+                if (vm.isMultiCurrencyEnabled) {
+                    taxItem.taxItemCost = round(taxItem.taxItemCost, rsEventTaxItemOptionsPrecision);
+                }
                 taxItem.cost = round(taxItem.cost, rsEventTaxItemOptionsPrecision);
                 vm.rsEvent.totalTaxesDue += + taxItem.cost;
                 // get highest precision of all tax items and set final total cost to highest precision
@@ -667,6 +675,9 @@
                             }
                         }
                         vm.taxItemsOptionList = results[1].data;
+                        if (vm.isMultiCurrencyEnabled) {
+                            vm.getTaxItemCurrency(vm.rsEvent.taxItems, vm.taxItemsOptionList);
+                        }
                         vm.getTaxItemCostWithPrecision(vm.rsEvent.taxItems, vm.taxItemsOptionList);
                     })
                     .finally(() => {
@@ -742,6 +753,39 @@
 
         this.createManualLsTransaction = function (request) {
             return vm.transactionsGateway.createManualLsTransactionPromise(request);
+        };      
+
+        vm.getCurrencySymbol = function (taxItemId) {
+            if (vm.isMultiCurrencyEnabled) {
+                return vm.taxItemsOptionList?.find(taxItem => taxItem.id === taxItemId)?.isoCurrencyCode || '';
+            }
+            return '';
+        }; 
+
+        vm.getFxRate = function (fromCurrency) {
+            var toCurrency = vm.rsEvent.restrictedAward.stockExchangeCurrency;
+            if (fromCurrency === toCurrency) {
+                return $q.resolve(1);
+            }
+            return transactionsGatewaySvc.getCurrencyExchangeRateResourse(fromCurrency, toCurrency, vm.rsEvent.eventDate)
+                .then(x => x.value)
+                .catch(error => {
+                    console.error('Error occurred while fetching tax item exchange rate:', error.message);
+                    return null;
+                });
+        }
+
+        vm.getTaxItemCurrency = function (rsEventTaxItems, taxItemsOptionList) {
+            rsEventTaxItems.forEach(function (taxItem) {
+                // get taxItemOptions for the taxItem, so we can extract the ISO currency code
+                var taxItemOptions = _.chain(taxItemsOptionList)
+                    .where({ name: taxItem.taxItemName })
+                    .first()
+                    .value();
+
+                taxItem.id = taxItemOptions.id;
+                taxItem.isoCurrencyCode = taxItemOptions.isoCurrencyCode;
+            })
         };
     }
 })();
