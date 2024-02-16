@@ -50,6 +50,7 @@ namespace EM.BusinessLogic.Reports
         private bool _requiresExpenseCaching;
 
         public string ReportParametersOnCsv { get; set; }
+        public bool ShowParametersOnReports { get; set; }
         public bool IncludeColumnTitles { get; set; }
         public bool RequiresExclusion { get; set; }
         public List<string> ExcludedColumns { get; set; }

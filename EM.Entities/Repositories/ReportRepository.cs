@@ -4097,6 +4097,9 @@ namespace EM.Entities.Repositories
                 result.Report.ReportParametersOnCsv =
                     context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.REPORTPARAMETERSONCSV ??
                     "None";
+                result.Report.ShowParametersOnReports =
+                    context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.SHOWPARAMETERSONREPORTS == "Y";
+                result.Report.PrintLayout = emsReport.PRINTLAYOUT ?? "L";
                 result.Report.PrintLayout = emsReport.PRINTLAYOUT ?? "L";
                 result.Report.IncludeColumnTitles = true;
                 result.Report.RequiresExclusion = false;
@@ -4425,6 +4428,8 @@ namespace EM.Entities.Repositories
             result.Report.ReportParametersOnCsv =
                 context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => x.REPORTPARAMETERSONCSV).FirstOrDefault() ??
                 "None";
+            result.Report.ShowParametersOnReports =
+                context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => x.SHOWPARAMETERSONREPORTS).FirstOrDefault() == "Y";
             result.Report.PrintLayout = emsReport.PRINTLAYOUT ?? "L";
             result.Report.IncludeColumnTitles = true;
             result.Report.RequiresExclusion = false;
