@@ -26,15 +26,18 @@ namespace EM.Entities.Repositories
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPEnrollmentRepository>();
         private readonly IOracleFunctions oracleFunctions;
         private readonly IEquityHolderQueryFactory equityHolderQueryFactory;
+        private readonly IFeatureRepository _featureRepo;
 
         public ESPPEnrollmentRepository(
             IOracleContext databaseContext,
             IOracleFunctions oracleFunctions,
-            IEquityHolderQueryFactory equityHolderQueryFactory)
+            IEquityHolderQueryFactory equityHolderQueryFactory,
+            IFeatureRepository featureRepo)
             : base(databaseContext)
         {
             this.oracleFunctions = oracleFunctions;
             this.equityHolderQueryFactory = equityHolderQueryFactory;
+            this._featureRepo = featureRepo;
         }
 
         [Transaction]
@@ -74,6 +77,7 @@ namespace EM.Entities.Repositories
         private IQueryable<ESPPEnrollmentList> GetESPPEnrollmentListQuery(int companyId, decimal? payrollLocationKeyId, decimal? payrollSiteKeyId)
         {
             var F_TO_CHAR = oracleFunctions.F_TO_CHAR;
+            bool isMultiCurrencyEnabled = _featureRepo.IsMulticurrencyEnabled(companyId);
 
             var enrollmentStatusQuery = GetEnrollmentStatusQuery();
             var enrollmentTypeQuery = GetEnrollmentTypeQuery();
@@ -104,7 +108,8 @@ namespace EM.Entities.Repositories
                     OpBeginDate = DbFunctions.TruncateTime(x.en.ESPP_OFFERING_PERIOD.OFFERINGBEGINDATE),
                     OpEndDate = DbFunctions.TruncateTime(x.en.ESPP_OFFERING_PERIOD.OFFERINGENDDATE),
                     OpName = x.en.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM,
-                    PayrollAmount = payrollAmountQuery.Invoke(x.ele.PERCENTORDOLLAR ?? x.pe.PERCENTORDOLLAR, x.ele.ELECTIONAMT ?? x.pe.ELECTIONAMT.Value),
+                    PayrollAmount = payrollAmountQuery.Invoke(x.ele.PERCENTORDOLLAR ?? x.pe.PERCENTORDOLLAR, x.ele.ELECTIONAMT ?? x.pe.ELECTIONAMT.Value, isMultiCurrencyEnabled),
+                    PayrollCurrency = x.ele.PERCENTORDOLLAR == "$" && isMultiCurrencyEnabled ? x.pe.ENROLLMENTCURRENCY : null,
                     PayrollLocation = payrollLocationQuery.Invoke(x.en.EMS_EQUITYHOLDER),
                     PayrollSiteId = payrollSiteIdQuery.Invoke(x.en.EMS_EQUITYHOLDER),
                     PlanName = x.en.ESPP_OFFERING_PERIOD.ESPP_PLAN.ESPPPLANNAME,
@@ -138,13 +143,13 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private Expression<Func<string, decimal, string>> GetPayrollAmountQuery()
+        private Expression<Func<string, decimal, bool, string>> GetPayrollAmountQuery()
         {
             var F_TO_CHAR = oracleFunctions.F_TO_CHAR;
             var F_CONCAT = oracleFunctions.F_CONCAT;
 
-            return (PERCENTORDOLLAR, ELECTIONAMT) => PERCENTORDOLLAR == "%" ? F_CONCAT.Invoke(F_TO_CHAR.Invoke(ELECTIONAMT, null), "%")
-                        : PERCENTORDOLLAR == "$" ? F_CONCAT.Invoke("$", F_TO_CHAR.Invoke(ELECTIONAMT, null))
+            return (PERCENTORDOLLAR, ELECTIONAMT, ISMULTICURRENCYENABLED) => PERCENTORDOLLAR == "%" ? F_CONCAT.Invoke(F_TO_CHAR.Invoke(ELECTIONAMT, null), "%")
+                        : PERCENTORDOLLAR == "$" ? ISMULTICURRENCYENABLED ? F_TO_CHAR.Invoke(ELECTIONAMT, null) : F_CONCAT.Invoke("$", F_TO_CHAR.Invoke(ELECTIONAMT, null))
                         : PERCENTORDOLLAR == "L" ? F_TO_CHAR.Invoke(ELECTIONAMT, null)
                         : "";
         }
