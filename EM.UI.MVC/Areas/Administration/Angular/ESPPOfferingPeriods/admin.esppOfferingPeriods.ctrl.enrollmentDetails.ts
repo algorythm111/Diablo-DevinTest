@@ -115,7 +115,7 @@
                     if (vm.offeringPeriodsSvc.getIsMulticurrencyEnabled()) {
                         vm.enrollment.enrollmentCurrency = enrollmentCurrency;
                         // removing the dollar sign as we have the currency suffix with multi-currency enabled
-                        vm.enrollment.election = vm.enrollment.election.replace(/\$/g, '');;
+                        vm.enrollment.election = vm.enrollment.election.replace(/\$/g, '');
                         if (vm.enrollment.election === '') {
                             vm.enrollment.election = 0;
                         }
