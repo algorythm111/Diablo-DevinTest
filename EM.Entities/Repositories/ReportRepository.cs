@@ -3919,7 +3919,8 @@ namespace EM.Entities.Repositories
             result.Report.XXlsxFileName = $"{result.Report.ReportCode}Detailed.xlsx";
             result.Report.TsvFileName = $"{result.Report.ReportCode}.txt";
 
-            result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters);
+            string userName = _userRepo.GetFullUserName(userId, companyId);
+            result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters, userName: userName);
 
             // create batch report ln 1148 ems_reports_launch_page
             var reportFolder = System.Configuration.ConfigurationManager.AppSettings["Int_Report_Folder"];

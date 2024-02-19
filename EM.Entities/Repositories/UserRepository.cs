@@ -1721,6 +1721,46 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
+        /// Gets name from userId. First checks equity holder table then if no record is found it checks contact info table.
+        /// </summary>
+        /// <returns></returns>
+        [Transaction]
+        public string GetFullUserName(int userId, int companyId)
+        {
+            string fullName = "";
+            var loginId = context.BS__EMS_USERS.FirstOrDefault(x => x.USERID.Equals(userId))?.LOGINID;
+            if (loginId != null)
+            {
+                var equityHolder = _equityHolderRepository.FindByUserId(userId.ToInt(), companyId, DateTime.Now);
+                if (equityHolder?.FirstName != null && equityHolder?.LastName != null)
+                {
+                    fullName = equityHolder.FirstName + " " + equityHolder.LastName;
+                }
+                else
+                {
+                    var entity = (from u in context.BS__EMS_USERS
+                                  from c in context.BS__EMS_CONTACT_INFO
+                                  where u.CONTACTINFOID == c.CONTACTINFOID
+                                        && u.USERID == userId
+                                  select new
+                                  {
+                                      c.FIRSTNAME,
+                                      c.LASTNAME
+                                  }).FirstOrDefault();
+                    if (entity != null)
+                    {
+                        fullName = entity.FIRSTNAME + " " + entity.LASTNAME;
+                    }
+                    else
+                    {
+                        fullName = userId.ToString();
+                    }
+                }
+            }
+            return fullName;
+        }
+
+        /// <summary>
         /// query user accounts
         /// </summary>
         /// <param name="pageSize"></param>

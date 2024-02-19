@@ -68,7 +68,7 @@ namespace EM.Entities.Results
         /// </summary>
         /// <param name="filterGraph"></param>
         /// <param name="companyId"></param>
-        public void BuildReportResultWithFilterGraph(ReportFilterGraph filterGraph, int companyId, bool skipSupport = false, List<string> validFilters = null)
+        public void BuildReportResultWithFilterGraph(ReportFilterGraph filterGraph, int companyId, bool skipSupport = false, List<string> validFilters = null, string userName = null)
         {
             // will be used in the Report Header (SelectedParameters)
             var selectedParameters = new StringBuilder();
@@ -76,6 +76,9 @@ namespace EM.Entities.Results
             // will be used when inserting in the LOG table
             var conditions = new StringBuilder();
             conditions.Append($"[CompanyID -{companyId}]");
+
+            if (!string.IsNullOrEmpty(userName))
+                selectedParameters.Append($"User={userName};");
 
             #region Loop Filters
             if (Report.Type == ReportingType.Online) // FilterCollection.vb ln 1623
