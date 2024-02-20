@@ -1,16 +1,72 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.Entities.Companies;
+using EM.Entities.Results;
+using LinqKit;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
     public class CompanyPlanRuleRepository : SessionInfoRepository, ICompanyPlanRuleRepository
     {
+        private const string RuleNotFound = "Could not find the rule(s) to delete.";
+
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<CompanyPlanRuleRepository>();
         public CompanyPlanRuleRepository(IOracleContext dbContext) : base(dbContext)
         {
         }
+
+        /// <summary>
+        ///  Delete Company level plan's rule.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="ruleIds"></param>
+        /// <returns></returns>
+        [Transaction]
+        public async Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, Guid[] ruleIds)
+        {
+            var result = new SaveResult();
+            try
+            {
+                var rules = await GetCompanyLevelPlanRuleAsync(companyId, ruleIds);
+                if (!rules.Any())
+                {
+                    result.Errors.Add(RuleNotFound);
+                    return result;
+                }
+
+                context.BS__EMS_Company_Rule.RemoveRange(rules);
+                await context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "There was an error deleting company level plan's rule with id {ruleIds}", string.Join(",", ruleIds));
+                result.Errors.Add("There was an error while deleting company level plan's rule(s).");
+                return result;
+            }
+            return result;
+        }
+
+        /// <summary>
+        /// Get the company level plan's rule(s).
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="ruleIds"></param>
+        /// <returns></returns>
+        [Trace]
+        private async Task<IList<BS__EMS_Company_Rule>> GetCompanyLevelPlanRuleAsync(int companyId, Guid[] ruleIds)
+        {
+            var predicate = PredicateBuilder.True<BS__EMS_Company_Rule>();
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+            predicate = predicate.And(x => ruleIds.Contains(x.RULEUID));
+            var rules = await context.BS__EMS_Company_Rule.AsExpandable().Where(predicate).ToListAsync();
+            return rules;
+        }
+
     }
 }
