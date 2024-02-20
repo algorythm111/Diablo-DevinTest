@@ -20,6 +20,9 @@ namespace EM.Entities.Awards.Configurations
             Property(e => e.REPURCHASEDATE)
                 .IsRequired();
 
+            Property(e => e.SHARESREPURCHASED)
+                .HasPrecision(38, 8);
+
             Property(e => e.LASTMODDATETIME);
 
             Property(e => e.LASTMODUSERID)

@@ -38,7 +38,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
             security.AuthorizedShares.Add(share);
 
             // test
-            var validation = security.Validate();
+            var validation = security.Validate(CompanyRepository);
 
             // assert
             Assert.True(validation.IsValid);
@@ -59,7 +59,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
             security.AuthorizedShares.Add(share);
 
             // test
-            var validation = security.Validate();
+            var validation = security.Validate(CompanyRepository);
 
             // assert
             Assert.False(validation.IsValid);
@@ -189,7 +189,7 @@ namespace EM.Tests.BusinessObjectTests.Securities
                 });
             }
 
-            var result = security.Validate();
+            var result = security.Validate(CompanyRepository);
             Assert.Equal(isValid, result.IsValid);
         }
     }

@@ -164,6 +164,9 @@ angular.module('uic').run([
                 errorMessages['notNegative'] = 'This value cannot be negative';
                 errorMessages['requireNonEmpty'] = 'Please select at least one item';
                 errorMessages['invalidFormat'] = 'Input is not in the correct format';
+                errorMessages['requireSecurityCurrency'] = 'No Security Currency available, please add Security Currency: Settings > Security > General > Stock Exchange Currency';
+                errorMessages['noExchangeRate'] = 'No exchange rate available';
+                errorMessages['taxIdPattern'] = 'Please use the following pattern ##-#######';
             });
         }
     ]);

@@ -10,6 +10,7 @@ declare type UserProfileFeatures = 'ExerciseAgreementTypeSelection' | 'PlanExerc
 interface UserProfileLocalStorage extends Storage, UserProfileDTO {
     companyCity: string;
     companyDateFormat: string;
+    companyCurrencySettings: CurrencySettings;
     companyId: number;
     companyName: string;
     companyState: string;
@@ -50,7 +51,6 @@ interface UserProfileDTO {
     companyCount: number;
     /** how many roles the user has access to */
     roleCount: number;
-    rootDirectory: string;
     version: string;
     securityLevel: number;
     accessibleMenus: string[];
@@ -75,6 +75,7 @@ interface UserProfileDTO {
     exerciseAgreementType: string;
     utxEnabled: boolean;
     onBoardingEnabled: boolean;
+    fasOrIrsfExpenseRewrite: boolean;
     enableDocumentManagement: boolean;
     setFMVWithDBJob: boolean;
     enabledFeatures: UserProfileFeatures[];
@@ -93,6 +94,7 @@ interface BasicCompanyDTO {
     showBrokerJurisdiction: boolean;
     deuPrecision: number;
     companyAddress: Address;
+    currencySettings: CurrencySettings;
     channelPartnerId: number;
     hideEquityholderCode: string;
     isCapTableAnalyticsCompany: boolean;

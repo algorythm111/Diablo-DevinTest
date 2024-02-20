@@ -80,6 +80,8 @@ namespace EM.BusinessLogic.DomainServices.XIgnite
         [Transaction]
         public bool IsISINValid(string isin, string exchangeId, ref string tickerName, ref string marketName)
         {
+            return true; // TODO although the below validation works fine as of Dec 7, 2023, we are short-circuiting it to prevent potential failures until Xignite license is upgraded.
+
             // Validate isin using GetGlobalLastClosingPrice
             var objGlobalHistoricalQuoteV3 =
                 _xigniteClient.GetGlobalHistoricalQuotes(
@@ -105,6 +107,8 @@ namespace EM.BusinessLogic.DomainServices.XIgnite
         [Transaction]
         public bool IsTickerISINComboValid(string tickerSymbol, string isin, string exchangeId, ref string tickerName, ref string marketName)
         {
+            return true; // TODO fix Ticker/ISIN validation and remove
+
             // Validate ticker using GetGlobalLastClosingPrice
             var objGlobalHistoricalQuoteV3 =
                 _xigniteClient.GetGlobalHistoricalQuotes(

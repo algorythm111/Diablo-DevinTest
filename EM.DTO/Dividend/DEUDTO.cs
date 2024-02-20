@@ -30,5 +30,6 @@ namespace EM.DTO.Dividend
         public decimal? UnvestedShares { get; set; }
         public decimal? TotalPayment { get; set; }
         public bool IsProcessed { get; set; }
+        public string SecurityCurrency { get; set; }
     }
 }

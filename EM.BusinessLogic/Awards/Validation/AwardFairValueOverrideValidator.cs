@@ -5,7 +5,7 @@ namespace EM.BusinessLogic.Awards.Validation
 {
     public class AwardFairValueOverrideValidator : AbstractValidator<AwardFairValueOverride>
     {
-        public AwardFairValueOverrideValidator()
+        public AwardFairValueOverrideValidator(bool fasOrIrsfExpenseRewrite)
         {
             Include(new BaseOverrideValidator());
 
@@ -20,6 +20,17 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.PurchasePrice)
                 .GreaterThanOrEqualTo(0)
                 .WithMessage("Purchase Price cannot be negative.");
+
+            RuleFor(x => x.AccountingStandard).Must((obj, prop) =>
+            {
+                if (fasOrIrsfExpenseRewrite && string.IsNullOrEmpty(prop))// if flag FeatureCode.FAS_IFRS_EXPENSE_REWRITE is enable
+                {
+                    return false;
+                }
+
+                return true;
+            }).WithMessage("Accounting Standard cannot be empty.");
+
         }
     }
 }

@@ -1,56 +1,56 @@
 ﻿<div class="card card-default" ng-form="confirmBodyForm">
-<treasure-overlay-spinner active="ctrl.isLoading">
-    <div class="card-body">
-        <div class="row">
+    <treasure-overlay-spinner active="ctrl.isLoading">
+        <div class="card-body">
+            <div class="row">
 
-            <!-- Stock Incentive Plan -->
-            <div class="col-sm-4">
-                <div class="form form-group">
-                    <label class="control-label" for="stockIncentivePlan">STOCK INCENTIVE PLAN</label>
-                    <input type="text" class="form-control input-sm" name="stockIncentivePlan" id="stockIncentivePlan"
-                           ng-model="ctrl.grantService.selectedPlan" readonly />
+                <!-- Stock Incentive Plan -->
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="stockIncentivePlan">STOCK INCENTIVE PLAN</label>
+                        <input type="text" class="form-control input-sm" name="stockIncentivePlan" id="stockIncentivePlan"
+                               ng-model="ctrl.grantService.selectedPlan" readonly />
+                    </div>
+                </div>
+
+                <!-- Vesting Template -->
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="vestingTemplate">VESTING TEMPLATE</label>
+                        <input type="text" class="form-control input-sm" name="vestingTemplate" id="vestingTemplate"
+                               ng-model="ctrl.grantService.selectedTemplate" readonly />
+                    </div>
+                </div>
+
+                <!-- Grant Type -->
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="grantType">GRANT TYPE</label>
+                        <input type="text" class="form-control input-sm" name="grantType" id="grantType"
+                               ng-model="ctrl.grantService.grantType" readonly />
+                    </div>
+                </div>
+
+            </div>
+            <div class="row">
+
+                <!-- Security -->
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label>SECURITY</label>
+                        <input type="text" class="form-control input-sm" name="security" id="security"
+                               ng-model="ctrl.grantService.securityName" readonly />
+                    </div>
+                </div>
+
+                <!-- Award Labels -->
+                <div class="col-sm-8">
+                    <div class="form form-group">
+                        <label>AWARD LABELS</label>
+                        <input type="text" class="form-control input-sm" name="security" id="awardLabel"
+                               ng-model="ctrl.awardLabels" readonly />
+                    </div>
                 </div>
             </div>
-
-            <!-- Vesting Template -->
-            <div class="col-sm-4">
-                <div class="form form-group">
-                    <label class="control-label" for="vestingTemplate">VESTING TEMPLATE</label>
-                    <input type="text" class="form-control input-sm" name="vestingTemplate" id="vestingTemplate"
-                           ng-model="ctrl.grantService.selectedTemplate" readonly />
-                </div>
-            </div>
-
-            <!-- Grant Type -->
-            <div class="col-sm-4">
-                <div class="form form-group">
-                    <label class="control-label" for="grantType">GRANT TYPE</label>
-                    <input type="text" class="form-control input-sm" name="grantType" id="grantType"
-                           ng-model="ctrl.grantService.grantType" readonly />
-                </div>
-            </div>
-
-        </div>
-        <div class="row">
-
-            <!-- Security -->
-            <div class="col-sm-4">
-                <div class="form form-group">
-                    <label>SECURITY</label>
-                    <input type="text" class="form-control input-sm" name="security" id="security"
-                           ng-model="ctrl.grantService.securityName" readonly />
-                </div>
-            </div>
-
-            <!-- Award Labels -->
-            <div class="col-sm-8">
-                <div class="form form-group">
-                    <label>AWARD LABELS</label>
-                    <input type="text" class="form-control input-sm" name="security" id="awardLabel"
-                           ng-model="ctrl.awardLabels" readonly />
-                </div>
-            </div>
-        </div>
 
             <hr />
 
@@ -60,30 +60,30 @@
                 <div ng-form="grantConfirmDetailForm">
 
                     <div class="row" ng-repeat="grant in ctrl.grantService.newGrants track by $index">
-                        <div class="col-sm-12">
+                        <div class="col-sm-12 grant-equityholder-divider">
 
                             <!-- SELECT -->
-                        <div class="form-group col-sm-1 col-md-1 col-lg-1 grants-new-select-title decreased-padding">
-                            <div class="form-group grants-new-select-title">
-                                <label class="form-label">SELECT</label>
-                            </div>
-                            <div class="form-group checkbox checkbox-primary grants-new-select-title grants-new-confirm-checkbox">
-                                <input type="checkbox" id="select-{{::$index}}" name="select-{{::$index}}" class="form-control input-sm" ng-model="grant.isSelectedToCreate" readonly />
-                                <label for="select-{{::$index}}"></label>
+                            <div class="form-group col-sm-1 col-md-1 col-lg-1 grants-new-select-title decreased-padding">
+                                <div class="form-group grants-new-select-title">
+                                    <label class="form-label">SELECT</label>
+                                </div>
+                                <div class="form-group checkbox checkbox-primary grants-new-select-title grants-new-confirm-checkbox">
+                                    <input type="checkbox" id="select-{{::$index}}" name="select-{{::$index}}" class="form-control input-sm" ng-model="grant.isSelectedToCreate" readonly />
+                                    <label for="select-{{::$index}}"></label>
 
+                                </div>
                             </div>
-                        </div>
 
                             <!-- NAME -->
                             <div class="form-group col-sm-3 col-md-3 col-lg-2 decreased-padding">
                                 <label class="form-label">NAME</label>
-                                <input type="text" name="name-{{::$index}}" class="form-control input-sm " ng-model="grant.equityHolder.displayName" readonly />
+                                <input type="text" name="name-{{::$index}}" class="form-control input-sm" ng-model="grant.equityHolder.displayName" data-toggle="tooltip" data-placement="top" title="{{grant.equityHolder.displayName}}" readonly />
                             </div>
 
                             <!-- GRANT DATE -->
                             <div class="form-group col-sm-4 col-md-4 col-lg-2 decreased-padding grant-datepicker">
                                 <label class="form-label">GRANT DATE</label>
-                                <date-picker-input input-name="grantDate-{{::$index}}" date-model="grant.grantDate" is-required="true"></date-picker-input>
+                                <date-picker-input input-name="grantDate-{{::$index}}" date-change="ctrl.grantDateChange(grant, $index)" date-model="grant.grantDate" is-required="true"></date-picker-input>
                             </div>
 
                             <!-- VESTING START DATE -->
@@ -95,19 +95,62 @@
                             <!-- SHARES GRANTED -->
                             <div class="form-group col-sm-4 col-md-4 col-lg-1 shares-granted-width decreased-padding">
                                 <label class="form-label">SHARES GRANTED</label>
-                                <input type="text" name="sharesGranted-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.sharesGranted" required 
+                                <input type="text" name="sharesGranted-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.sharesGranted" required
                                        element-modifier="inputValModifier" valuetype="shares" format-numbers />
                             </div>
 
+                            <!-- GRANT PRICE INPUT -->
+                            <div ng-if="ctrl.grantService.useMulticurrencyLayout"
+                                 class="form-group col-sm-4 col-md-4 col-lg-2 decreased-padding">
+                                <label class="form-label">GRANT PRICE INPUT</label>
+                                <div ng-class="{'input-group': grant.grantPriceInput.currency}">
+                                    <input type="text" name="grantPriceInput-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.grantPriceInput.value" required
+                                           ng-change="ctrl.calculateGrantPrice(grant, $index)"
+                                           element-modifier="inputValModifier" format-numbers precision="16" valuetype="price" />
+                                    <span role="button"
+                                          class="input-group-addon input-group-addon-dropdown"
+                                          tabindex="0"
+                                          ng-if="grant.grantPriceInput.currency"
+                                          data-toggle="dropdown"
+                                          aria-haspopup="true"
+                                          aria-expanded="false">
+                                        {{grant.grantPriceInput.currency}} <span class="caret"></span>
+                                    </span>
+                                    <ul class="dropdown-menu dropdown-menu-right dropdown-menu-short">
+                                        <li ng-repeat="x in ctrl.grantService.$localStorage.userProfileLocal.companyCurrencySettings.currencies">
+                                            <a role="button"
+                                               href=""
+                                               ng-class="{'dropdown-item-checked': x.isoSymbol === grant.grantPriceInput.currency}"
+                                               ng-click="ctrl.changeGrantPriceInputCurrency(grant, x.isoSymbol, $parent.$index)">{{x.isoSymbol}}</a>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+
+                            <!-- CURRENCY EXCHANGE RATE -->
+                            <div ng-if="ctrl.grantService.useMulticurrencyLayout" class="form-group col-sm-4 col-md-4 col-lg-2 decreased-padding">
+                                <label class="form-label">CURRENCY EXCHANGE RATE</label>
+                                <div>
+                                    <input type="text" name="exchangeRate-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.grantPriceInput.exchangeRate" required element-modifier="inputValModifier"
+                                           ng-change="ctrl.calculateGrantPrice(grant, $index)"
+                                           ng-disabled="grant.grantPriceInput.currency === grant.stockExchangeCurrency"
+                                           format-numbers precision="16" valuetype="price" />
+                                </div>
+                            </div>
+
                             <!-- GRANT PRICE -->
-                            <div class="form-group col-sm-4 col-md-4 col-lg-1 decreased-padding">
+                            <div class="form-group col-sm-4 col-md-4 col-lg-2 decreased-padding">
                                 <label class="form-label">GRANT PRICE</label>
-                                <input type="text" name="grantPrice-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.grantPrice" required element-modifier="inputValModifier"
-                                       format-numbers precision="6" valuetype="price"/>
+                                <div ng-class="{'input-group': grant.stockExchangeCurrency}">
+                                    <input type="text" name="grantPrice-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.grantPrice" required element-modifier="inputValModifier"
+                                           ng-change="ctrl.calculateExchangeRate(grant, $index)"
+                                           format-numbers precision="16" valuetype="price" />
+                                    <span ng-if="grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{grant.stockExchangeCurrency}}</span>
+                                </div>
                             </div>
 
                             <!-- ERROR MESSAGE -->
-                            <div class="form-group col-sm-4 col-md-4 col-lg-3 decreased-padding grant-error-information">
+                            <div ng-if="grant.validationMessage" class="form-group col-md-6 decreased-padding">
                                 <label class="form-label">ERROR/INFORMATION</label>
                                 <input type="text" name="errorMessage-{{::$index}}" class="form-control input-sm" ng-model="grant.validationMessage"
                                        data-toggle="tooltip" data-placement="top" title={{grant.validationMessage}} readonly />
@@ -121,108 +164,86 @@
             <!-- for RS and performance awards -->
             <div ng-if="ctrl.grantService.grantType !== 'ISO' && ctrl.grantService.grantType !== 'NQSO' && ctrl.grantService.grantType !== 'SSAR' && ctrl.grantService.grantType !== 'CSAR' && ctrl.grantService.grantType !== 'PNQ'">
 
-                <div class="row">
-
-                    <div class="col-sm-12">
-
-                        <!-- header area -->
-                        <div class="form-group col-sm-1 grants-new-select-title">
-                            <label class="form-label">SELECT</label>
-                        </div>
-                        <div class="form-group col-sm-2 no-padding-left">
-                            <label class="form-label">NAME</label>
-                        </div>
-                        <div class="form-group col-sm-1">
-                            <label class="form-label">GRANT DATE</label>
-                        </div>
-                        <div class="form-group col-sm-1">
-                            <label class="form-label">VESTING START DATE</label>
-                        </div>
-                        <div class="form-group col-sm-1">
-                            <label class="form-label">SHARES GRANTED</label>
-                        </div>
-                        <div class="form-group col-sm-1">
-                            <label class="form-label">MARKET PRICE</label>
-                        </div>
-                        <div class="form-group col-sm-1" ng-if="ctrl.grantService.grantType === 'RSP'">
-                            <label class="form-label">PURCHASE PRICE</label>
-                        </div>
-                        <div ng-if="ctrl.grantService.grantType === 'PSU' || ctrl.grantService.grantType === 'RSU'">
-
-                            <div class="form-group col-sm-1">
-                                <label class="form-label">DEFERRAL RELEASE DATE</label>
-                            </div>
-                            <div class="form-group col-sm-1">
-                                <label class="form-label">RELEASE AT TERMINATION</label>
-                            </div>
-                        </div>
-
-                        <div class="form-group col-sm-1">
-                            <label class="form-label">ERROR/INFORMATION</label>
-                        </div>
-
-                    </div>
-                </div>
-
                 <div ng-form="grantConfirmDetailForm">
 
                     <div class="row" ng-repeat="grant in ctrl.grantService.newGrants track by $index">
-                        <div class="col-sm-12">
+                        <div class="col-sm-12 grant-equityholder-divider">
 
                             <!-- SELECT -->
-                            <div class="form-group col-sm-1 checkbox checkbox-primary grants-new-select-title grants-new-confirm-checkbox">
-                                <input type="checkbox" id="select-{{::$index}}" name="select-{{::$index}}" class="form-control input-sm" ng-model="grant.isSelectedToCreate" readonly />
-                                <label for="select-{{::$index}}"></label>
+                            <div class="form-group col-sm-1 col-md-1 col-lg-1 grants-new-select-title decreased-padding">
+                                <div class="form-group grants-new-select-title">
+                                    <label class="form-label">SELECT</label>
+                                </div>
+                                <div class="form-group checkbox checkbox-primary grants-new-select-title grants-new-confirm-checkbox">
+                                    <input type="checkbox" id="select-{{::$index}}" name="select-{{::$index}}" class="form-control input-sm" ng-model="grant.isSelectedToCreate" readonly />
+                                    <label for="select-{{::$index}}"></label>
+                                </div>
                             </div>
 
                             <!-- NAME -->
-                            <div class="form-group col-sm-2 no-padding-left">
-                                <input type="text" name="name-{{::$index}}" class="form-control input-sm" ng-model="grant.equityHolder.displayName" readonly />
+                            <div class="form-group col-sm-3 col-md-3 col-lg-2 decreased-padding">
+                                <label class="form-label">NAME</label>
+                                <input type="text" name="name-{{::$index}}" class="form-control input-sm" ng-model="grant.equityHolder.displayName" data-toggle="tooltip" data-placement="top" title="{{grant.equityHolder.displayName}}" readonly />
                             </div>
 
                             <!-- GRANT DATE -->
-                            <div class="form-group col-sm-1">
+                            <div class="form-group col-sm-4 col-md-4 col-lg-2 grant-datepicker decreased-padding">
+                                <label class="form-label">GRANT DATE</label>
                                 <date-picker-input input-name="grantDate-{{::$index}}" date-model="grant.grantDate" is-required="true"></date-picker-input>
                             </div>
 
                             <!-- VESTING START DATE -->
-                            <div class="form-group col-sm-1">
+                            <div class="form-group col-sm-4 col-md-4 col-lg-2 grant-datepicker decreased-padding">
+                                <label class="form-label">VESTING START DATE</label>
                                 <date-picker-input input-name="vestingStartDate-{{::$index}}" date-model="grant.vestingStartDate" is-required="true"></date-picker-input>
                             </div>
 
                             <!-- SHARES GRANTEDS -->
-                            <div class="form-group col-sm-1">
+                            <div class="form-group col-sm-4 col-md-4 col-lg-1 grant-shares-granted decreased-padding">
+                                <label class="form-label">SHARES GRANTED</label>
                                 <input type="text" name="sharesGranted-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.sharesGranted" required element-modifier="inputValModifier" valuetype="shares" format-numbers />
                             </div>
 
                             <!-- MARKET PRICE -->
-                            <div class="form-group col-sm-1">
-                                <input type="text" name="marketPrice-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.marketPriceAtAward" required element-modifier="inputValModifier"
-                                       format-numbers valuetype="price" precision="6"/>
+                            <div class="form-group col-sm-4 col-md-4 col-lg-2 decreased-padding">
+                                <div class="full-width" ng-class="{'input-group': grant.stockExchangeCurrency}">
+                                    <label class="form-label">MARKET PRICE</label>
+                                    <div ng-class="{'input-group': grant.stockExchangeCurrency}">
+                                        <input type="text" name="marketPrice-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.marketPriceAtAward" required element-modifier="inputValModifier"
+                                               format-numbers valuetype="price" precision="6" />
+                                        <span ng-if="grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{grant.stockExchangeCurrency}}</span>
+                                    </div>
+                                </div>
                             </div>
 
                             <!-- PURCHASE PRICE -->
-                            <div class="form-group col-sm-1" ng-if="ctrl.grantService.grantType === 'RSP'">
+                            <div class="form-group col-sm-4 col-md-4 col-lg-2 decreased-padding" ng-if="ctrl.grantService.grantType === 'RSP'">
+                                <label class="form-label">PURCHASE PRICE</label>
                                 <input type="text" name="purchasePrice-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.purchasePrice" required element-modifier="inputValModifier"
-                                       format-numbers valuetype="price" precision="6"/>
+                                       format-numbers valuetype="price" precision="6" />
                             </div>
 
                             <div ng-if="ctrl.grantService.grantType === 'PSU' || ctrl.grantService.grantType === 'RSU'">
                                 <!-- DEFERRAL RELEASE DATE -->
-                                <div class="form-group col-sm-1 grants-new-longer-input">
+                                <div class="form-group col-sm-4 col-md-4 col-lg-2 grants-new-longer-input grant-datepicker decreased-padding">
+                                    <label class="form-label text-nowrap">DEFERRAL RELEASE DATE</label>
                                     <date-picker-input input-name="deferralReleaseDate-{{::$index}}" date-model="grant.releaseDateAfterDeferral"></date-picker-input>
                                 </div>
 
                                 <!-- RELEASE AT TERMINATION -->
-                                <div class="form-group col-sm-1 checkbox checkbox-primary grants-new-confirm-checkbox">
-                                    <input type="checkbox" id="releaseAtTermination-{{::$index}}" name="releaseAtTermination-{{::$index}}" class="form-control input-sm" ng-model="grant.releaseAtTermination" readonly />
-                                    <label for="releaseAtTermination-{{::$index}}"></label>
+                                <div class="form-group col-sm-4 col-md-4 col-lg-1 grants-new-confirm-checkbox decreased-padding">
+                                    <label class="form-label">RELEASE AT TERMINATION</label>
+                                    <div class="form-group checkbox checkbox-primary grants-new-select-title grants-new-confirm-checkbox">
+                                        <input type="checkbox" id="releaseAtTermination-{{::$index}}" name="releaseAtTermination-{{::$index}}" class="form-control input-sm" ng-model="grant.releaseAtTermination" readonly />
+                                        <label for="releaseAtTermination-{{::$index}}"></label>
+                                    </div>
                                 </div>
                             </div>
 
                             <!-- ERROR MESSAGE -->
-                            <div class="form-group col-sm-3">
-                                <input type="text" name="errorMessage-{{::$index}}" class="form-control input-sm grants-new-errorinfo" ng-model="grant.validationMessage"
+                            <div ng-if="grant.validationMessage" class="form-group col-sm-12 col-md-12 col-lg-12 decreased-padding">
+                                <label class="form-label">ERROR/INFORMATION</label>
+                                <input type="text" name="errorMessage-{{::$index}}" class="form-control input-sm" ng-model="grant.validationMessage"
                                        data-toggle="tooltip" data-placement="top" title={{grant.validationMessage}} readonly />
                             </div>
 
@@ -232,6 +253,6 @@
                 </div>
             </div>
         </div>
-</treasure-overlay-spinner>
+    </treasure-overlay-spinner>
 
 </div>

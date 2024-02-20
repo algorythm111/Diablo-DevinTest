@@ -1,5 +1,13 @@
+using System.Configuration;
+using System.Data;
+using System.Data.Common;
+using System.Data.Entity;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using EM.Entities.Accounting;
 using EM.Entities.Accounting.Configurations;
+using EM.Entities.Analytics;
+using EM.Entities.Analytics.Configurations;
 using EM.Entities.Audits;
 using EM.Entities.Audits.Configurations;
 using EM.Entities.Awards;
@@ -25,6 +33,9 @@ using EM.Entities.Exercises.Configurations;
 using EM.Entities.Features;
 using EM.Entities.Features.Configurations;
 using EM.Entities.Functions;
+using EM.Entities.FxRates;
+using EM.Entities.FxRates.Configurations;
+using EM.Entities.FxRates;
 using EM.Entities.Home;
 using EM.Entities.Home.Configurations;
 using EM.Entities.Identity;
@@ -32,6 +43,8 @@ using EM.Entities.Importer;
 using EM.Entities.Importer.Configurations;
 using EM.Entities.Integrations;
 using EM.Entities.Integrations.Configurations;
+using EM.Entities.InvestorView;
+using EM.Entities.InvestorView.Configurations;
 using EM.Entities.LongShares;
 using EM.Entities.LongShares.Configurations;
 using EM.Entities.Lookups;
@@ -42,12 +55,16 @@ using EM.Entities.Menus;
 using EM.Entities.Menus.Configurations;
 using EM.Entities.Metrics;
 using EM.Entities.Metrics.Configurations;
+using EM.Entities.Migrations;
+using EM.Entities.Migrations.Configurations;
 using EM.Entities.Notifications;
 using EM.Entities.Notifications.Configurations;
 using EM.Entities.PartnerIntegration;
 using EM.Entities.PartnerIntegration.Configurations;
 using EM.Entities.Plans;
 using EM.Entities.Plans.Configurations;
+using EM.Entities.Preclearance;
+using EM.Entities.Preclearance.Configurations;
 using EM.Entities.Reports;
 using EM.Entities.Reports.Configurations;
 using EM.Entities.SchemaProperties;
@@ -66,25 +83,10 @@ using EM.Entities.Views;
 using EM.Entities.Views.Configurations;
 using EM.Entities.Workflow;
 using EM.Entities.Workflow.Configurations;
-using Microsoft.AspNet.Identity.EntityFramework;
-using Oracle.ManagedDataAccess.Client;
-using System.Configuration;
-using System.Data.Common;
-using System.Data.Entity;
-using System.Diagnostics;
-using EM.Entities.Preclearance;
-using EM.Entities.Preclearance.Configurations;
-using System.Data;
-using EM.Entities.Analytics;
-using EM.Entities.Analytics.Configurations;
-using EM.Entities.Migrations;
-using EM.Entities.Migrations.Configurations;
-using NewRelic.Api.Agent;
-using System.Runtime.CompilerServices;
-using EM.BusinessLogic.Helpers;
-using EM.Entities.InvestorView;
-using EM.Entities.InvestorView.Configurations;
 using EntityFramework.Functions;
+using Microsoft.AspNet.Identity.EntityFramework;
+using NewRelic.Api.Agent;
+using Oracle.ManagedDataAccess.Client;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -346,6 +348,7 @@ namespace EM.Entities
         public DbSet<BS__EMS_COMPANY_ROLE> BS__EMS_COMPANY_ROLES { get; set; }
         public DbSet<BS__EMS_COMPANY_ROLE_USER> BS__EMS_COMPANY_ROLE_USERS { get; set; }
         public DbSet<BS__COMPANY_LOOKUP_CATEGORY> BS__COMPANY_LOOKUP_CATEGORIES { get; set; }
+        public DbSet<EMS_COMPANY_CURRENCY> EMS_COMPANY_CURRENCIES { get; set; }
         public DbSet<EMS_COMPANY_EXTENDED> EMS_COMPANY_EXTENDED { get; set; }
         public DbSet<EMS_COMPANY_CONTACT> EMS_COMPANY_CONTACTS { get; set; }
         public DbSet<EMS_ONLINE_TEXT_PURPOSE> EMS_ONLINE_TEXT_PURPOSES { get; set; }
@@ -701,6 +704,20 @@ namespace EM.Entities
         public DbSet<V_EMS_ALL_STATUS_AWARDS> V_EMS_ALL_STATUS_AWARDS { get; set; }
         #endregion
 
+        //Fx Currency Rates
+        #region FxRates 
+        public DbSet<EMS_CURRENCY> EMS_CURRENCIES { get; set; }
+        public DbSet<EMS_FXRATE> EMS_FXRATES { get; set; }
+        public DbSet<EMS_FXRATE_OVERRIDE> EMS_FXRATE_OVERRIDES { get; set; }
+
+        #region FxRates Views
+
+        public DbSet<V_EMS_FX_RATE> VEmsFxRates { get; set; }
+
+        #endregion  FxRates Views
+
+        #endregion FxRates
+
         //home
         #region Home
         public DbSet<EMS_HOMEPAGE_MESSAGE> EMS_HOMEPAGE_MESSAGES { get; set; }
@@ -915,6 +932,7 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_WRAP_EXER_TAX_AMOUNT_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_EXER_RESIDUAL_AMOUNT_Convention());
             modelBuilder.Conventions.Add(new F_EMS_TRANSACTION_TAXITEM_COST_Convention());
+            modelBuilder.Conventions.Add(new F_EMS_TRANSACTION_TAXITEMCOST_Convention());
             modelBuilder.Conventions.Add(new F_EMS_EQH_LOOKUP_ID_Convention());
             modelBuilder.Conventions.Add(new F_EMS_ROUND_VALUE_Convention());
             modelBuilder.Conventions.Add(new F_EMS_ROUND_Convention());
@@ -950,6 +968,7 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_WRAP_GET_MARKET_PRICE_Convention());
             modelBuilder.Conventions.Add(new F_GET_CONNECTOR_COMPANY_PROP_Convention());
             modelBuilder.Conventions.Add(new F_EMS_GET_NEXT_SCHEDULE_TIME_Convention());
+            modelBuilder.Conventions.Add(new F_EMS_TO_NUMBER_Convention());
             #endregion
 
             // Identity specific entities. Needed since we aren't using the standard ASP identity tables.
@@ -1158,6 +1177,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_RS_AWARD_TX_PMNT_METHOD_Configuration());
             modelBuilder.Configurations.Add(new EMS_OPTION_TRANSFER_Configuration());
             modelBuilder.Configurations.Add(new EMS_RS_AWARD_CANCELLATION_Configuration());
+            modelBuilder.Configurations.Add(new EMS_STOCK_REPURCHASE_Configuration());
             modelBuilder.Configurations.Add(new EMS_RS_AWARD_BANKING_Configuration());
             modelBuilder.Configurations.Add(new EMS_ISO_DD_Configuration());
             modelBuilder.Configurations.Add(new EMS_LOAN_Configuration());
@@ -1448,6 +1468,15 @@ namespace EM.Entities
             //home
             #region home
             modelBuilder.Configurations.Add(new EMS_HOMEPAGE_MESSAGE_Configuration());
+            #endregion
+
+            //Fx Rates
+            #region Fx Rates
+
+            modelBuilder.Configurations.Add(new EMS_FXRATE_OVERRIDE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_FXRATE_Configuration());
+            modelBuilder.Configurations.Add(new V_EMS_FX_RATE_Configuration());
+
             #endregion
 
             //features

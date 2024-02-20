@@ -19,6 +19,11 @@ namespace EM.BusinessLogic.ESPP.Validation
             RuleFor(x => x.DiscountRate>0);
             RuleFor(x => x.TerminationContribType != null);
             RuleFor(x => x.BlackScholesCalcType != null);
+            RuleFor(x => x.PlanCurrency)
+                .Must((x) => validationRepository.IsValidPlanCurrency(x, companyId))
+                .When((x) => validationRepository.IsMultiCurrencyEnabled(companyId))
+                .WithMessage("Plan Currency must be in Company currencies");
+
         }
 
         [Transaction]

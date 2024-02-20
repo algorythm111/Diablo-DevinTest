@@ -8,7 +8,6 @@ namespace EM.BusinessLogic.Plans.Validation
         {
             RuleFor(x => x.Prefix).Length(0, 5);
             RuleFor(x => x.Suffix).Length(0, 5);
-            RuleFor(x => x.NextNumber).GreaterThanOrEqualTo(0);
         }
     }
 }

@@ -29,11 +29,13 @@ namespace EM.Entities.Repositories
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<DividendRepository>();
 
         private IAwardRepository _awardRepository;
+        private readonly IFeatureRepository _featureRepository;
 
-        public DividendRepository(IOracleContext databaseContext, IAwardRepository awardRepository)
+        public DividendRepository(IOracleContext databaseContext, IAwardRepository awardRepository, IFeatureRepository featureRepository)
             : base(databaseContext)
         {
             _awardRepository = awardRepository;
+            _featureRepository = featureRepository;
         }
 
         [Transaction]
@@ -293,6 +295,7 @@ namespace EM.Entities.Repositories
                 declarationDate = x.DECLARATIONDATE,
                 securityId = x.SECURITYID,
                 securityTypeId = x.BS__EMS_SECURITIES.SECURITYTYPELOOKUPID,
+                securityCurrency = x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
 
             }).FirstOrDefault();
             if (div != null)
@@ -304,6 +307,7 @@ namespace EM.Entities.Repositories
                 dividend.PaymentDate = div.paymentDate?.Date;
                 dividend.PaymentMethod = awardTypeTranslator.TranslateDividendEquivalentType(div.dividendType);
                 dividend.DividendRate = div.dividendRate;
+                dividend.SecurityCurrency = div.securityCurrency;
                 // if dividendRate is null, it must be cash per share
                 if (dividend.DividendRate == null)
                 {
@@ -343,8 +347,10 @@ namespace EM.Entities.Repositories
                     dividendEquivalentId = x.DIVIDENDXACTID,
                     taxableComp = x.TAXABLECOMP,
                     sharesIssued = x.TOTALSHARESISSUED,
-                    awardId = x.AWARDID
+                    awardId = x.AWARDID,
+                    securityCurrency = x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
                 }).ToList();
+                var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
                 foreach (var entity in entities)
                 {
                     var transaction = new DividendTransaction();
@@ -384,6 +390,10 @@ namespace EM.Entities.Repositories
                     transaction.SharesPaid = entity.sharesIssued;
                     transaction.SequenceNumber = entity.seqNumber;
                     transaction.IsProcessed = false;
+                    if (multicurrencyEnabled)
+                    {
+                        transaction.SecurityCurrency = entity.securityCurrency;
+                    }
                     dividend.Transactions.Add(transaction);
                 }
             }
@@ -402,6 +412,7 @@ namespace EM.Entities.Repositories
                 dividend.StockOptionPlanId = div.STOCKOPTIONPLANID.ToInt();
                 dividend.RecordDate = div.DIVDATE;
                 dividend.FmvForRecordDate = div.FMV;
+                dividend.SecurityCurrency = div.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY;
                 dividend.PaymentDate = div.PAYMENTDATE;
                 dividend.GrantType = awardTypeTranslator.TranslateAwardType(div.RESTRICTEDSTOCKTYPECODE);
                 dividend.Identifier = div.DIVEQUIVALENTIDENTIFIER;
@@ -427,8 +438,11 @@ namespace EM.Entities.Repositories
                     divEquiv = x.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV,
                     nrshares = x.NRSHARES,
                     perfAwardTypeId = x.EMS_RS_AWARD.PERFAWARDTYPEID,
-                    perfScheduleId = x.EMS_RS_AWARD.PERFSCHEDULEID
+                    perfScheduleId = x.EMS_RS_AWARD.PERFSCHEDULEID,
+                    securityCurrency = x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
+
                 });
+                var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
                 foreach (var entity in entities)
                 {
                     var transaction = new DividendTransaction();
@@ -490,6 +504,10 @@ namespace EM.Entities.Repositories
                                                           "SELECT PKG_EMS_DEU.F_EMS_DEU_CANCELLED(:divequivalentsid,sysdate) FROM DUAL",
                                                           parameters)
                                                       .FirstOrDefault();
+                    if (multicurrencyEnabled)
+                    {
+                        transaction.SecurityCurrency = entity.securityCurrency;
+                    }
 
                     dividend.Transactions.Add(transaction);
                 }
@@ -1346,12 +1364,14 @@ namespace EM.Entities.Repositories
             var awardTranslator = new AwardEnumTranslator();
             var dividendTranslator = new DividendEnumTranslator();
             var planTranslator = new PlanEnumTranslator();
+            var multiCurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
             var cmd = new StringBuilder();
-            cmd.Append(" select NAME, rsawardid, STOCKOPTIONPLANNAME, STOCKOPTIONPLANID, RSTYPECODE, RESTRICTEDSTOCKTYPECODE, EQUITYHOLDERID, ");
+            cmd.Append(" select NAME, rsawardid, STOCKOPTIONPLANNAME, SECURITYCURRENCY, STOCKOPTIONPLANID, RSTYPECODE, RESTRICTEDSTOCKTYPECODE, EQUITYHOLDERID, ");
             cmd.Append(" AWARDNUMBER, awarddate, PAYMENTDATE, CALCPRICE, to_char(CALCPRICE, '9,990.000000') as CALCPRICEFORMATTED, SHARESHELD, UNVESTEDUNITS, vestedunits, TOTALPAYMENT, SHARESPAID from  ");
             cmd.Append(" ( select F_EMS_EQUITYHOLDER_NAME(r.equityholderid,'F') AS NAME,  ");
             cmd.Append(" r.rsawardid, ");
             cmd.Append(" pl.STOCKOPTIONPLANNAME, ");
+            cmd.Append(" se.STOCKEXCHANGECURRENCY as SECURITYCURRENCY, ");
             cmd.Append(" r.STOCKOPTIONPLANID, ");
             cmd.Append(" decode(r.restrictedstocktypecode, 'U', 'RSU', 'A', 'RSA', 'P', 'RSP', r.restrictedstocktypecode) RSTYPECODE, ");
             cmd.Append(" r.RESTRICTEDSTOCKTYPECODE, ");
@@ -1366,8 +1386,9 @@ namespace EM.Entities.Repositories
             cmd.Append(" '9,999,999,990.00') as TOTALPAYMENT, ");
             cmd.Append(" decode(:DIVEQUIV, 'C', '', 'S', PKG_EMS_DIVIDEND.F_GET_DIV_SHARES(u.UNVESTEDUNITS + u.vestedunits, ");
             cmd.Append("     :DIVEQUIV, :CALCMETHOD, :CASHPERSHARE, :RATE, decode(:CALCPRICETYPE, '2', :CALCPRICE, '1', nvl(r.purchaseprice,0)), :ROUNDING)) as SHARESPAID ");
-            cmd.Append(" from ems_rs_award r, BS__EMS_STOCK_OPTION_PLAN pl, EMS_TEMP_RS_DIVEQ_UNVESTED u ");
+            cmd.Append(" from ems_rs_award r, BS__EMS_STOCK_OPTION_PLAN pl, EMS_TEMP_RS_DIVEQ_UNVESTED u, BS__EMS_SECURITIES se ");
             cmd.Append(" WHERE r.STOCKOPTIONPLANID = pl.STOCKOPTIONPLANID ");
+            cmd.Append(" and pl.securityid = se.securityid ");
             cmd.Append(" and u.rsawardid = r.rsawardid ");
             cmd.Append(" and r.companyid = :COMPANYID");
             if (dividend.RestrictedStockTypeCode != AwardType.ALL && dividend.RestrictedStockTypeCode != null)
@@ -1451,7 +1472,7 @@ namespace EM.Entities.Repositories
                     {
                         while (reader.Read())
                         {
-                            var trans = PopulateDividendTransactionsFromReader(reader);
+                            var trans = PopulateDividendTransactionsFromReader(reader, multiCurrencyEnabled);
                             // get equityholder code
                             var entity = context.EMS_EQUITYHOLDERS.Where(x => x.EQUITYHOLDERID == trans.EquityHolderId).Select(x => new
                             {
@@ -1488,6 +1509,7 @@ namespace EM.Entities.Repositories
             var transactions = new List<DividendTransaction>();
             var awardTypeTranslator = new AwardEnumTranslator();
             var cmdText = GetDividendEquivalentInfoCommandText(dividend);
+            var multiCurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
             using (var cmd = new OracleCommand(cmdText, conn))
             {
                 cmd.BindByName = true;
@@ -1534,13 +1556,14 @@ namespace EM.Entities.Repositories
                     cmd.Parameters.Add("AWARDLABELID", OracleDbType.Decimal).Value = dividend.AwardLabelsId;
 
                 }
+
                 using (var reader = cmd.ExecuteReader())
                 {
                     if (reader.HasRows)
                     {
                         while (reader.Read())
                         {
-                            var trans = PopulateDivEquivalentTransactionsFromReader(reader);
+                            var trans = PopulateDivEquivalentTransactionsFromReader(reader, multiCurrencyEnabled);
                             // get equityholder code
                             var entity = context.EMS_EQUITYHOLDERS.Where(x => x.EQUITYHOLDERID == trans.EquityHolderId).Select(x => new
                             {
@@ -1572,11 +1595,12 @@ namespace EM.Entities.Repositories
         private string GetDividendEquivalentInfoCommandText(DEU dividend)
         {
             var cmd = new StringBuilder();
-            cmd.Append(" select NAME, rsawardid, STOCKOPTIONPLANNAME, STOCKOPTIONPLANID, RSTYPECODE, RESTRICTEDSTOCKTYPECODE, EQUITYHOLDERID,");
+            cmd.Append(" select NAME, rsawardid, STOCKOPTIONPLANNAME, SECURITYCURRENCY, STOCKOPTIONPLANID, RSTYPECODE, RESTRICTEDSTOCKTYPECODE, EQUITYHOLDERID,");
             cmd.Append(" AWARDNUMBER, awarddate, PAYMENTDATE, CALCPRICE, to_char(CALCPRICE, '9,990.000000') as CALCPRICEFORMATTED, SHARESHELD, UNVESTEDUNITS, vestedunits, TOTALPAYMENT, SHARESPAID from  ");
             cmd.Append(" ( select F_EMS_EQUITYHOLDER_NAME(r.equityholderid,'F') AS NAME,  ");
             cmd.Append(" r.rsawardid, ");
             cmd.Append(" pl.STOCKOPTIONPLANNAME, ");
+            cmd.Append(" se.STOCKEXCHANGECURRENCY as SECURITYCURRENCY, ");
             cmd.Append(" r.STOCKOPTIONPLANID, ");
             cmd.Append(" decode(r.restrictedstocktypecode, 'U', 'RSU', r.restrictedstocktypecode) RSTYPECODE, ");
             cmd.Append(" r.RESTRICTEDSTOCKTYPECODE, ");
@@ -1588,7 +1612,7 @@ namespace EM.Entities.Repositories
             cmd.Append(" u.UNVESTEDUNITS as SHARESHELD, ");
             cmd.Append(" to_char(u.UNVESTEDUNITS * :PAYMENTRATE, '9,999,999,990.00') as TOTALPAYMENT, ");
             cmd.Append(" decode(:DIVEQUIV, 'A', null, 'C', '', 'S', F_EMS_ROUND_VALUE(r.STOCKOPTIONPLANID, 7, (u.UNVESTEDUNITS * :PAYMENTRATE / :FMV) * (power(10, c.DEUPrecision)) ) / power(10, c.DEUPrecision) ) as SHARESPAID ");
-            cmd.Append(" from ems_rs_award r, BS__EMS_STOCK_OPTION_PLAN pl, EMS_TEMP_RS_DIVEQ_UNVESTED u, BS__EMS_COMPANY c ");
+            cmd.Append(" from ems_rs_award r, BS__EMS_STOCK_OPTION_PLAN pl, BS__EMS_SECURITIES se, EMS_TEMP_RS_DIVEQ_UNVESTED u, BS__EMS_COMPANY c ");
             cmd.Append(" where r.rsawardid not in ");
             cmd.Append("    (select E.rsawardid from EMS_DIV_EQUIVALENTS E, EMS_DIV_EQUIV_PAYMENT P ");
             cmd.Append("    where P.DIVDATE = :RECORDDATE ");
@@ -1596,6 +1620,7 @@ namespace EM.Entities.Repositories
             cmd.Append("    and E.DIVEQUIVPAYMENTID = P.DIVEQUIVPAYMENTID ");
             cmd.Append("    and P.RESTRICTEDSTOCKTYPECODE = r.RESTRICTEDSTOCKTYPECODE) ");
             cmd.Append(" and r.STOCKOPTIONPLANID = pl.STOCKOPTIONPLANID ");
+            cmd.Append(" and pl.securityid = se.securityid ");
             cmd.Append(" and u.rsawardid = r.rsawardid ");
             cmd.Append(" and r.companyid = c.companyid ");
             cmd.Append(" and r.companyid = :COMPANYID ");
@@ -1643,10 +1668,12 @@ namespace EM.Entities.Repositories
             var planTranslator = new PlanEnumTranslator();
             var awardTranslator = new AwardEnumTranslator();
             var transactions = new List<DividendTransaction>();
+            var multiCurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
             using (var cmd = new OracleCommand(cmdText, conn))
             {
                 cmd.BindByName = true;
                 cmd.Parameters.Add(":SECURITYNAME", OracleDbType.Varchar2).Value = dividend.SecurityId;
+                cmd.Parameters.Add(":SECURITYCURRENCY", OracleDbType.Varchar2).Value = dividend.SecurityCurrency;
                 cmd.Parameters.Add(":PAYMENTDATE", OracleDbType.Date).Value = dividend.PaymentDate?.Date;
                 cmd.Parameters.Add(":CALCPRICETYPE", OracleDbType.Decimal).Value = dividendTranslator.TranslateCalculationPrice(dividend.CalculationPrice).ToDecimal();
                 if (dividend.CalculationMethod == CalculationMethod.CashPerShare &&
@@ -1687,7 +1714,7 @@ namespace EM.Entities.Repositories
                     {
                         while (reader.Read())
                         {
-                            var trans = PopulateDividendTransactionsFromReader(reader, false);
+                            var trans = PopulateDividendTransactionsFromReader(reader, multiCurrencyEnabled, false);
                             transactions.Add(trans);
                         }
                     }
@@ -1697,7 +1724,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private DividendTransaction PopulateDivEquivalentTransactionsFromReader(IDataReader reader)
+        private DividendTransaction PopulateDivEquivalentTransactionsFromReader(IDataReader reader, bool multiCurrencyEnabled)
         {
             var transaction = new DividendTransaction();
             transaction.Name = reader["NAME"]?.ToString();
@@ -1714,12 +1741,15 @@ namespace EM.Entities.Repositories
             transaction.PaymentDate = reader["PaymentDate"]?.ToDateTime();
             transaction.CalcPrice = reader["CalcPrice"]?.ToDecimal();
             transaction.TotalPayment = reader["TotalPayment"]?.ToDecimal();
-
+            if (multiCurrencyEnabled)
+            {
+                transaction.SecurityCurrency = reader["SECURITYCURRENCY"]?.ToString();
+            }
             return transaction;
         }
 
         [Trace]
-        private DividendTransaction PopulateDividendTransactionsFromReader(IDataReader reader, bool isGrant = true)
+        private DividendTransaction PopulateDividendTransactionsFromReader(IDataReader reader, bool multiCurrencyEnabled, bool isGrant = true)
         {
             var transaction = new DividendTransaction();
             transaction.Name = reader["NAME"]?.ToString();
@@ -1739,6 +1769,10 @@ namespace EM.Entities.Repositories
             transaction.PaymentDate = reader["PaymentDate"]?.ToDateTime();
             transaction.CalcPrice = reader["CalcPrice"]?.ToDecimal();
             transaction.TotalPayment = reader["TotalPayment"]?.ToDecimal();
+            if (multiCurrencyEnabled)
+            {
+                transaction.SecurityCurrency = reader["SECURITYCURRENCY"]?.ToString();
+            }
 
             return transaction;
         }
@@ -1749,12 +1783,13 @@ namespace EM.Entities.Repositories
             var cmd = new StringBuilder();
             cmd.Append("select Name, RSAwardId, StockOptionPlanName, StockOptionPlanId, RSTypeCode, RestrictedStockTypeCode, AwardId, EquityHolderId, ");
             cmd.Append("AwardDate, PaymentDate, CalcPrice, to_char(CALCPRICE, '9,990.000000') as CalcPriceFormatted, SharesHeld, UnvestedUnits, VestedUnits, TotalPayment, SharesPaid," +
-                       "null as Location from  ");
+                       "null as Location,SECURITYCURRENCY from  ");
             cmd.Append("( select F_EMS_EQUITYHOLDER_NAME(u.equityholderid,'F') AS NAME,  ");
             cmd.Append("0 as rsawardid, ");
             cmd.Append("'' as STOCKOPTIONPLANNAME, ");
             cmd.Append("0 as STOCKOPTIONPLANID, ");
             cmd.Append(":SECURITYNAME as RSTYPECODE, ");
+            cmd.Append(":SECURITYCURRENCY as SECURITYCURRENCY, ");
             cmd.Append("'' as RESTRICTEDSTOCKTYPECODE, ");
             cmd.Append("'' as AWARDID, ");
             cmd.Append("null as awarddate, u.EQUITYHOLDERID, ");
@@ -1807,11 +1842,12 @@ namespace EM.Entities.Repositories
                         SecurityTypeId = x.BS__EMS_SECURITIES.SECURITYTYPELOOKUPID,
                         payout = (Decimal?)x.EMS_DIVIDEND_TRANSACT.Sum(y => y.TOTALDIVIDENDVALUE),
                         unvestedShares = (Decimal?)x.EMS_DIVIDEND_TRANSACT.Sum(y => y.SHARESHELD),
-                        totalSharesPaid = (Decimal?)x.EMS_DIVIDEND_TRANSACT.Sum(y => y.TOTALSHARESISSUED)
+                        totalSharesPaid = (Decimal?)x.EMS_DIVIDEND_TRANSACT.Sum(y => y.TOTALSHARESISSUED),
+                        securityCurrency = x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
                     });
 
             var divs = entities.ToList();
-
+            var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
             foreach (var entity in divs)
             {
                 var dividend = new DividendAndDeu();
@@ -1863,6 +1899,10 @@ namespace EM.Entities.Repositories
                 dividend.UnvestedShares = entity.unvestedShares;
                 dividend.TotalPayment = entity.payout;
                 dividend.IsProcessed = false;
+                if (multicurrencyEnabled)
+                {
+                    dividend.SecurityCurrency = entity.securityCurrency;
+                }
                 dividends.Add(dividend);
             }
             return dividends;
@@ -1948,8 +1988,21 @@ namespace EM.Entities.Repositories
 
             if (filters.ContainsKey("paymentAmountPerUnit") && filters["paymentAmountPerUnit"].Count > 0)
             {
-                var searchItem = filters["paymentAmountPerUnit"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x => x.CASHPERSHARE.HasValue && x.CASHPERSHARE == searchItem);
+                var searchItem = filters["paymentAmountPerUnit"].FirstOrDefault();
+                // Filter by amount
+                string number = searchItem.WithoutLetters();
+                if (!string.IsNullOrEmpty(number))
+                {
+                    var searchNumber = number.ToDecimal();
+                    predicate = predicate.And(x => x.CASHPERSHARE.HasValue && x.CASHPERSHARE == searchNumber);
+                }
+
+                // Filter by currency code
+                string letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
+                if (!string.IsNullOrEmpty(letters))
+                {
+                    predicate = predicate.And(x => x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.StartsWith(letters));
+                }
             }
 
             if (filters.ContainsKey("unvestedShares") && filters["unvestedShares"].Count > 0)
@@ -1960,15 +2013,42 @@ namespace EM.Entities.Repositories
 
             if (filters.ContainsKey("totalPayment") && filters["totalPayment"].Count > 0)
             {
-                var searchItem = filters["totalPayment"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x =>
-                    (OracleFunctions.F_EMS_ROUND(x.EMS_DIVIDEND_TRANSACT.Sum(a => a.TOTALDIVIDENDVALUE), "", 2)) == searchItem);
+                var searchItem = filters["totalPayment"].FirstOrDefault();
+                // Filter by amount
+                string number = searchItem.WithoutLetters();
+                if (!string.IsNullOrEmpty(number))
+                {
+                    var searchNumber = number.ToDecimal();
+                    predicate = predicate.And(x =>
+                    (OracleFunctions.F_EMS_ROUND(x.EMS_DIVIDEND_TRANSACT.Sum(a => a.TOTALDIVIDENDVALUE), "", 2)) == searchNumber);
+                }
+
+                // Filter by currency code
+                string letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
+                if (!string.IsNullOrEmpty(letters))
+                {
+                    predicate = predicate.And(x => x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.StartsWith(letters));
+                }
             }
 
             if (filters.ContainsKey("fmvForRecordDate") && filters["fmvForRecordDate"].Count > 0)
             {
-                var searchItem = filters["fmvForRecordDate"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x => x.MARKETPRICE == searchItem);
+                var searchItem = filters["fmvForRecordDate"].FirstOrDefault();
+
+                // Filter by fmv
+                string number = searchItem.WithoutLetters();
+                if (!string.IsNullOrEmpty(number))
+                {
+                    var searchNumber = number.ToDecimal();
+                    predicate = predicate.And(x => x.MARKETPRICE == searchNumber);
+                }
+
+                // Filter by currency code
+                string letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
+                if (!string.IsNullOrEmpty(letters))
+                {
+                    predicate = predicate.And(x => x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.StartsWith(letters));
+                }
             }
 
             if (filters.ContainsKey("sharesPaid") && filters["sharesPaid"].Count > 0)
@@ -2010,10 +2090,13 @@ namespace EM.Entities.Repositories
                         DividendOrDividendEquivalent = DividendOrDividendEquivalent.DividendEquivalent,
                         TotalPayment = x.EMS_DIV_EQUIVALENTS.Sum(y => y.DIVIDEND),
                         TotalUnvested = x.EMS_DIV_EQUIVALENTS.Sum(y => y.UNVESTEDUNITS),
-                        TotalSharesPaid = x.EMS_DIV_EQUIVALENTS.Sum(y => y.NRSHARES)
+                        TotalSharesPaid = x.EMS_DIV_EQUIVALENTS.Sum(y => y.NRSHARES),
+                        SecurityCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
                     });
 
             var divEquivs = entities.ToList();
+
+            var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
 
             foreach (var entity in divEquivs)
             {
@@ -2043,6 +2126,10 @@ namespace EM.Entities.Repositories
                         "SELECT pkg_ems_deu.F_EMS_ISDEUPayment_PROCESSED(:InDeuPaymentId) FROM DUAL", parameter)
                         .FirstOrDefault();
                 dividend.IsProcessed = isProcessed == "Y";
+                if (multicurrencyEnabled)
+                {
+                    dividend.SecurityCurrency = entity.SecurityCurrency;
+                }
                 dividends.Add(dividend);
             }
             return dividends;
@@ -2122,8 +2209,21 @@ namespace EM.Entities.Repositories
 
             if (filters.ContainsKey("paymentAmountPerUnit") && filters["paymentAmountPerUnit"].Count > 0)
             {
-                var searchItem = filters["paymentAmountPerUnit"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x => x.SHAREPAYMENTRATE.HasValue && x.SHAREPAYMENTRATE == searchItem);
+                var searchItem = filters["paymentAmountPerUnit"].FirstOrDefault();
+                // Filter by amount
+                string number = searchItem.WithoutLetters();
+                if (!string.IsNullOrEmpty(number))
+                {
+                    var searchNumber = number.ToDecimal();
+                    predicate = predicate.And(x => x.SHAREPAYMENTRATE.HasValue && x.SHAREPAYMENTRATE == searchNumber);
+                }
+
+                // Filter by currency code
+                string letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
+                if (!string.IsNullOrEmpty(letters))
+                {
+                    predicate = predicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.StartsWith(letters));
+                }
             }
 
             if (filters.ContainsKey("unvestedShares") && filters["unvestedShares"].Count > 0)
@@ -2134,15 +2234,43 @@ namespace EM.Entities.Repositories
 
             if (filters.ContainsKey("totalPayment") && filters["totalPayment"].Count > 0)
             {
-                var searchItem = filters["totalPayment"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x =>
-                    (OracleFunctions.F_EMS_ROUND(x.EMS_DIV_EQUIVALENTS.Sum(a => a.DIVIDEND), "", 2)) == searchItem);
+                var searchItem = filters["totalPayment"].FirstOrDefault();
+
+                // Filter by amount
+                string number = searchItem.WithoutLetters();
+                if (!string.IsNullOrEmpty(number))
+                {
+                    var searchNumber = number.ToDecimal();
+                    predicate = predicate.And(x =>
+                    (OracleFunctions.F_EMS_ROUND(x.EMS_DIV_EQUIVALENTS.Sum(a => a.DIVIDEND), "", 2)) == searchNumber);
+                }
+
+                // Filter by currency code
+                string letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
+                if (!string.IsNullOrEmpty(letters))
+                {
+                    predicate = predicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.StartsWith(letters));
+                }
             }
 
             if (filters.ContainsKey("fmvForRecordDate") && filters["fmvForRecordDate"].Count > 0)
             {
-                var searchItem = filters["fmvForRecordDate"].FirstOrDefault().ToDecimal();
-                predicate = predicate.And(x => x.FMV == searchItem);
+                var searchItem = filters["fmvForRecordDate"].FirstOrDefault();
+
+                // Filter by fmv
+                string number = searchItem.WithoutLetters();
+                if (!string.IsNullOrEmpty(number))
+                {
+                    var searchNumber = number.ToDecimal();
+                    predicate = predicate.And(x => x.FMV == searchNumber);
+                }
+
+                // Filter by currency code
+                string letters = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
+                if (!string.IsNullOrEmpty(letters))
+                {
+                    predicate = predicate.And(x => x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.StartsWith(letters));
+                }
             }
 
             if (filters.ContainsKey("sharesPaid") && filters["sharesPaid"].Count > 0)
@@ -2158,6 +2286,7 @@ namespace EM.Entities.Repositories
         private List<DividendTransaction> GetDividendTransactions(int companyId, int pageSize, int page)
         {
             var transactions = new List<DividendTransaction>();
+            var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
             var entities = context.EMS_DIVIDEND_TRANSACTS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new
             {
                 equityHolderId = x.EMS_EQUITYHOLDER.EQUITYHOLDERID,
@@ -2170,7 +2299,8 @@ namespace EM.Entities.Repositories
                 payout = x.TOTALDIVIDENDVALUE,
                 dividendEquivalentId = x.DIVIDENDXACTID,
                 taxableComp = x.TAXABLECOMP,
-                sharesIssued = x.TOTALSHARESISSUED
+                sharesIssued = x.TOTALSHARESISSUED,
+                securityCurrency = multicurrencyEnabled ? x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY : null
             }).OrderBy(x => x.equityHolderId).Skip(pageSize * (page - 1)).Take(page).ToList();
             foreach (var entity in entities)
             {
@@ -2189,6 +2319,7 @@ namespace EM.Entities.Repositories
                 transaction.AwardDate = entity.GrantDate;
                 transaction.SequenceNumber = entity.seqNumber;
                 transaction.AwardNumber = entity.AwardNumber;
+                transaction.SecurityCurrency = entity.securityCurrency;
                 transactions.Add(transaction);
             }
             return transactions;
@@ -2199,6 +2330,7 @@ namespace EM.Entities.Repositories
         {
             var transactions = new List<DividendTransaction>();
             var dateInFarFuture = DateTime.Now.AddYears(4000);
+            var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
             var entities = context.EMS_DIV_EQUIVALENTS.Where(x => x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId).Select(x => new
             {
                 equityHolderId = x.EMS_RS_AWARD.EQUITYHOLDERID,
@@ -2214,6 +2346,7 @@ namespace EM.Entities.Repositories
                 divididendEquivId = x.DIVEQUIVALENTSID,
                 divEquiv = x.EMS_DIV_EQUIV_PAYMENT.DIVEQUIV,
                 nrshares = x.NRSHARES,
+                securityCurrency = multicurrencyEnabled ? x.EMS_DIV_EQUIV_PAYMENT.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY : null,
                 vestedUnits = context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(y => y.VESTINGSCHEDULEID == x.VESTINGSCHEDULEID && y.VESTDATE <= DateTime.Now
                                 && y.ASOFDATE == context.BS__EMS_VESTING_SCHED_SEGMENTS.Where(z => z.VESTINGSCHEDULEID == y.VESTINGSCHEDULEID && z.ASOFDATE <= DateTime.Now)
                                 .Max(z => z.ASOFDATE)).Sum(y => y.SHARESVESTED),
@@ -2272,6 +2405,7 @@ namespace EM.Entities.Repositories
                     VestedUnits = (entity.vestedUnits ?? 0) - (entity.cancelledUnitsWithCanpReason ?? 0) + (entity.sharesIncrementalUnit ?? 0),
                     UnvestedUnits = (entity.unvestedUnits ?? 0) - (entity.cancelledUnitsWithCantReason ?? 0),
                     CancelledShares = entity.cancelledUnits ?? 0,
+                    SecurityCurrency = entity.securityCurrency
                 });
             transactions = entities.ToList();
             return transactions;

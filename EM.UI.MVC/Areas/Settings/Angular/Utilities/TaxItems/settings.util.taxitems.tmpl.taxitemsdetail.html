@@ -43,7 +43,7 @@
                 <div class="col-sm-4">
                     <div class="form-group">
                         <div class="checkbox checkbox-primary">
-                            <input type="checkbox" id="textitem.isFICAMedicare" ng-model="ctrl.taxItem.isFICAMedicare" ng-disabled="ctrl.ficaMedicareDisabled" ng-change="ctrl.updateTypeBasedOnSelection()"/>
+                            <input type="checkbox" id="textitem.isFICAMedicare" ng-model="ctrl.taxItem.isFICAMedicare" ng-disabled="ctrl.ficaMedicareDisabled" ng-change="ctrl.updateTypeBasedOnSelection()" />
                             <label for="textitem.isFICAMedicare" class="form-label">FICA Medicare</label>
                         </div>
                     </div>
@@ -90,6 +90,16 @@
                     </div>
                 </div>
             </div>
+            <div class="row" ng-if="ctrl.countryCurrency">
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="form-label">
+                            TAX ITEM CURRENCY
+                        </label>
+                        <input type="text" class="input-sm form-control" ng-readonly="ctrl.countryCurrency" ng-model="ctrl.countryCurrency" />
+                    </div>
+                </div>
+            </div>
             <div class="row" id="BrokerJurisdictionRow" ng-if="ctrl.showBrokerJurisdiction">
                 <div class="col-sm-3">
                     <div class="form form-group">
@@ -128,13 +138,13 @@
                             <div class="radio radio-primary">
                                 <input type="radio" ng-model="ctrl.taxItem.applyTo" name="taxItem.applyTo" id="Home" value="Home" required="required" element-modifier="inputValModifier" />
                                 <label for="Home">
-                                    Home
+                                    Home Country
                                 </label>
                             </div>
                             <div class="radio radio-primary">
                                 <input type="radio" ng-model="ctrl.taxItem.applyTo" name="taxItem.applyTo" id="Host" value="Host" required="required" element-modifier="inputValModifier" />
                                 <label for="Host">
-                                    Host
+                                    Host Country
                                 </label>
                             </div>
                         </div>

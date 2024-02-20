@@ -45,6 +45,9 @@ namespace EM.BusinessLogic.ESPP
         public int OfferingPeriodWithdrawSuspendOption { get; set; }
         public int? withdrawdays { get; set; }
         public string InitialElection { get; set; }
+        public string CompensationCurrencyIsoCode { get; set; }
+        public string EnrollmentCurrency { get; set; }
+
         public ESPPEnrollment()
         {
             PayrollElections = new List<ESPPElection>();

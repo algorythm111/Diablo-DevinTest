@@ -23,6 +23,7 @@ namespace EM.BusinessLogic.Plans
         public int CompanyId { get; set; }
         public bool IsProposed { get; set; }
         public string PlanName { get; set; }
+        public string PlanCurrency { get; set; }
         public int PlanExpirationYears { get; set; }
         public decimal CurrentReserveShares { get; set; }
         public DateTime EffectiveDate { get; set; }
@@ -39,7 +40,6 @@ namespace EM.BusinessLogic.Plans
             get
             {
                 if (_grantNumberLevel != null) return _grantNumberLevel.Value;
-                if (GrantNamingRules.Any(x => x.NextNumber > 0)) return GrantNumberLevel.OptionType;
                 return GrantNumberLevel.Plan;
             }
             set { _grantNumberLevel = value; }
@@ -109,7 +109,6 @@ namespace EM.BusinessLogic.Plans
         public decimal? AccelerationPercent { get; set; }
         public decimal? AssumedGrantPrice { get; set; }
         public bool EnablePiu { get; set; }
-
         // sub components of a plan that need to be retrieved as needed
         public List<ReserveShares> ReserveShares { get; set; }
         public List<ReserveSharesParameter> ReserveSharesParameters { get; set; }
@@ -159,7 +158,6 @@ namespace EM.BusinessLogic.Plans
         [Trace]
         private void CorrectNamingLevel()
         {
-            GrantNumberLevel = GrantNamingRules.Any(x => x.NextNumber > 0) ? GrantNumberLevel.OptionType : GrantNumberLevel.Plan;
             GrantNumberPrefixLevel = GrantNamingRules.Any(x => !string.IsNullOrEmpty(x.Prefix)) ? GrantNumberLevel.OptionType : GrantNumberLevel.Plan;
             GrantNumberSuffixLevel = GrantNamingRules.Any(x => !string.IsNullOrEmpty(x.Suffix)) ? GrantNumberLevel.OptionType : GrantNumberLevel.Plan;
         }

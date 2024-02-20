@@ -1,8 +1,5 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests.FilterTests
@@ -74,6 +71,19 @@ namespace EM.Tests.RepositoryTests.FilterTests
             filters.Add("sharePrice", new List<string> { "5" });
             var items = TransactionRepository.GetSecurityTransactions(companyId, 100, 1, filters);
             Assert.NotEmpty(items);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void FilterSharePriceWithCurrencyTest()
+        {
+            const int companyId = 106371; // ABCC
+            const string currency = "USD";
+            var filters = new Dictionary<string, List<string>> { { "sharePrice", new List<string> { currency } } };
+            var items = TransactionRepository.GetSecurityTransactions(companyId, 100, 1, filters);
+
+            Assert.NotEmpty(items);
+            Assert.Equal(currency, items.First().Security.StockExchangeCurrency);
         }
 
         [Fact]

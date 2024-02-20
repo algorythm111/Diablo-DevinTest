@@ -20,6 +20,7 @@
         grantSettingsSection = {
             open: true
         };
+        
         toggleAllText = 'Collapse All';
 
         // placeholders for adding data
@@ -33,7 +34,7 @@
         rshareComment: string;
         rshareShares: number;
         grantActionSetups = ['None', 'Acknowledgement', 'Acceptance Requested','Acceptance Required'];
-
+        currencySettings = {} as CurrencySettings;
         //#region ng-options
 
         rspTypeOptions = ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "PSU", "PSS", "PNQ", "CRSU", "SPSU", "DIV"];
@@ -49,16 +50,23 @@
             return this.planSvc;
         }
 
+        private getCurrencySettings() {
+            this.currencySettings.allowMultiCurrency = this.$localStorage.userProfileLocal?.companyCurrencySettings?.allowMultiCurrency;
+            this.currencySettings.currencies = this.$localStorage.userProfileLocal?.companyCurrencySettings?.currencies;
+            return this.currencySettings;
+        }
         public static readonly $inject = [
             'planSvc',
             '$scope',
-            'validationService'
+            'validationService',
+            '$localStorage',
         ];
 
         constructor(
             private planSvc: PlanService,
             private $scope,
-            private validationService: ValidationService
+            private validationService: ValidationService,
+            private readonly $localStorage: LocalStorageService,
         ) {
             this.planService.validationContext.activeForm = 'Profile';
             /*const pathArray = window.location.pathnathis.split('/');
@@ -85,6 +93,7 @@
 
             $scope.$on('manualValidation', (event, data) => this.valSvc.setFormDirty($scope.profileForm));
             this.setReserveSharesDefaults();
+            this.getCurrencySettings();
 
         }
 
@@ -92,12 +101,12 @@
             if (this.toggleAllText === 'Collapse All') {
                 this.profileSection.open = this.reserveSharesSection
                     .open = this.reserveShareParametersSection
-                        .open = this.grantNamingSection.open = this.grantSettingsSection.open = false;
+                    .open = this.grantNamingSection.open = this.grantSettingsSection.open = false;
                 this.toggleAllText = 'Expand All';
             } else {
                 this.profileSection.open = this.reserveSharesSection
                     .open = this.reserveShareParametersSection
-                        .open = this.grantNamingSection.open = this.grantSettingsSection.open = true;
+                    .open = this.grantNamingSection.open = this.grantSettingsSection.open = true;
                 this.toggleAllText = 'Collapse All';
             }
         }
@@ -207,24 +216,6 @@
             if (exists) {
                 return true;
             }
-            return false;
-        }
-
-        shouldDisablePlanNamingNumber() {
-
-            if (this.planSvc.planDetail.planLevelNextGrantNumber) {
-                return false;
-            }
-            const exists = this.planSvc.planGrantNamingRules.some((rule) => {
-                if (rule.nextNumber) {
-                    return true;
-                }
-                return false;
-            });
-            if (exists) {
-                return true;
-            }
-
             return false;
         }
 

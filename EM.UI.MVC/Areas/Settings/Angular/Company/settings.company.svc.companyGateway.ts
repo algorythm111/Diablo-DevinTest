@@ -1,55 +1,56 @@
-﻿(function() {
-    "use strict";
+﻿class CompanyGatewaySvc {
+    static readonly $inject = ["gatewaySvc"];
 
-    angular.module("settings.company").service("companyGatewaySvc", gatewaySvcFunction);
-    gatewaySvcFunction.$inject = ["$resource", "gatewaySvc", "$q"];
+    constructor(private readonly gatewaySvc: GatewayService) {
 
-    function gatewaySvcFunction($resource, gatewaySvc, $q) {
-        this.getCompanyDetail = function(companyId) {
-            var getCompanyDetails = gatewaySvc
-                .createResourceWithParams("/EM/api/company/:companyId", { companyId: companyId });
-            return getCompanyDetails.query().$promise;
-        };
-
-        this.getOptions = function(companyId) {
-            var getOptions = gatewaySvc
-                .createResourceWithParams("/em/api/company/:companyId/options", { companyId: companyId });
-            return getOptions.query().$promise;
-        };
-
-        this.getSecurities = function () {
-            var getSecurities = gatewaySvc.createResource("/em/api/securities");
-            return getSecurities.query().$promise;
-        };
-
-        this.updateCompany = function (company) {
-            var updateCompany = gatewaySvc.createResourceWithParams("/em/api/company/:companyId", { companyId: company.Id });
-            return updateCompany.update(company).$promise;
-        };
-
-        this.createCompany = function(company) {
-            var createCompany = gatewaySvc.createResourceWithParams("/em/api/company");
-            return createCompany.set(company).$promise;
-        };
-
-        this.getBrokerDetails = function (brokerId) {
-            var brokerDetails = gatewaySvc.createResourceWithParams("/em/api/broker/companybroker/:brokerId", { brokerId: brokerId });
-            return brokerDetails.query().$promise;
-        };
-
-        this.testFtpConnection = function(ftpProfile) {
-            var ftpConnection = gatewaySvc.createResourceWithParams("/em/api/company/ftptest");
-            return ftpConnection.set(ftpProfile).$promise;
-        };
-
-        this.uploadLogo = function(image, companyId) {
-            var uploadLogo = gatewaySvc.basicFilePostResource("/em/api/company/:companyId/upload", { companyId: companyId });
-            return uploadLogo.set(image).$promise;
-        };
-
-        this.deleteLogo = function (companyId) {
-            var deletePromise = gatewaySvc.createResourceWithParams("/em/api/company/:companyId/logo", { companyId: companyId });
-            return deletePromise.delete().$promise;
-        };
     }
+
+    public getCompanyDetail(companyId: number) {
+        const resource = this.gatewaySvc.createResourceWithParams("/EM/api/company/:companyId", { companyId: companyId });
+        return resource.query().$promise;
+    }
+
+    public getOptions(companyId: number) {
+        const resource = this.gatewaySvc.createResourceWithParams("/em/api/company/:companyId/options", { companyId: companyId });
+        return resource.query().$promise;
+    }
+
+    public getSecurities() {
+        const resource = this.gatewaySvc.createResource("/em/api/securities");
+        return resource.query().$promise;
+    }
+
+    public updateCompany(company) {
+        const resource = this.gatewaySvc.createResourceWithParams("/em/api/company/:companyId", { companyId: company.Id });
+        return resource.update(company).$promise;
+    }
+
+    public createCompany(company) {
+        const resource = this.gatewaySvc.createResourceWithParams("/em/api/company");
+        return resource.set(company).$promise;
+    }
+
+    public getBrokerDetails(brokerId: number) {
+        const resource = this.gatewaySvc.createResourceWithParams("/em/api/broker/companybroker/:brokerId", { brokerId: brokerId });
+        return resource.query().$promise;
+    }
+
+    public testFtpConnection(ftpProfile) {
+        const resource = this.gatewaySvc.createResourceWithParams("/em/api/company/ftptest");
+        return resource.set(ftpProfile).$promise;
+    }
+
+    public uploadLogo(image, companyId: number) {
+        const resource = this.gatewaySvc.basicFilePostResource("/em/api/company/:companyId/upload", { companyId: companyId });
+        return resource.set(image).$promise;
+    }
+
+    public deleteLogo(companyId: number) {
+        const resource = this.gatewaySvc.createResourceWithParams("/em/api/company/:companyId/logo", { companyId: companyId });
+        return resource.delete().$promise;
+    }
+}
+
+(() => {
+    angular.module("settings.company").service("companyGatewaySvc", CompanyGatewaySvc);
 })();

@@ -36,163 +36,167 @@
                         <div class="col-sm-12">
                             <uib-accordion close-others="false">
 
-                            <uib-accordion-group class="card card-default" is-open="ctrl.stockIssueDetail.open">
-                                <uib-accordion-heading>
-                                    <span class="card-heading  no-border no-border">Stock Issue Detail</span>
-                                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.stockIssueDetail.open, 'glyphicon-chevron-right': !ctrl.stockIssueDetail.open}"></i>
-                                </uib-accordion-heading>
-                                <div class="card-body">
-                                    <div class="row">
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label class="form-label">CERTIFICATE NUMBER</label>
-                                                <div class="input-group" ng-if="ctrl.securityTransaction.issueType !== 'Purchase' && ctrl.securityTransaction.security.certificatePrefix">
-                                                    <span class="input-group-addon transactions-security-prefix">{{::ctrl.securityTransaction.security.certificatePrefix}}</span>
+                                <uib-accordion-group class="card card-default" is-open="ctrl.stockIssueDetail.open">
+                                    <uib-accordion-heading>
+                                        <span class="card-heading  no-border no-border">Stock Issue Detail</span>
+                                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.stockIssueDetail.open, 'glyphicon-chevron-right': !ctrl.stockIssueDetail.open}"></i>
+                                    </uib-accordion-heading>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">CERTIFICATE NUMBER</label>
+                                                    <div class="input-group" ng-if="ctrl.securityTransaction.issueType !== 'Purchase' && ctrl.securityTransaction.security.certificatePrefix">
+                                                        <span class="input-group-addon transactions-security-prefix">{{::ctrl.securityTransaction.security.certificatePrefix}}</span>
 
-                                                    <input type="number" class="form-control input-sm z-index-default" id="certificateNumber" maxlength="20"
-                                                           ng-model="ctrl.securityTransaction.certificateNumber" element-modifier="inputValModifier" required="required"/>
-                                                </div>
-                                                <input ng-if="ctrl.securityTransaction.issueType !== 'Purchase' && !ctrl.securityTransaction.security.certificatePrefix" type="number" class="form-control input-sm z-index-default" id="certificateNumber" maxlength="20"
-                                                       ng-model="ctrl.securityTransaction.certificateNumber" element-modifier="inputValModifier" required="required"/>
+                                                        <input type="number" class="form-control input-sm z-index-default" id="certificateNumber" maxlength="20"
+                                                               ng-model="ctrl.securityTransaction.certificateNumber" element-modifier="inputValModifier" required="required" />
+                                                    </div>
+                                                    <input ng-if="ctrl.securityTransaction.issueType !== 'Purchase' && !ctrl.securityTransaction.security.certificatePrefix" type="number" class="form-control input-sm z-index-default" id="certificateNumber" maxlength="20"
+                                                           ng-model="ctrl.securityTransaction.certificateNumber" element-modifier="inputValModifier" required="required" />
 
                                                     <input ng-if="ctrl.securityTransaction.issueType === 'Purchase'" type="text" class="form-control input-sm" id="certificateNumber"
                                                            ng-value="'Treasury'" element-modifier="inputValModifier" required="required" maxlength="20"
                                                            disabled="disabled" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">SECURITY ISSUED</label>
+                                                    <input type="text" class="form-control input-sm" id="securityIssued" ng-if="ctrl.readOnlyUser || ctrl.securityTransaction.issueType !== 'Stock Sale'" disabled="disabled"
+                                                           ng-model="ctrl.securityTransaction.security.displaySecurityName" />
+                                                    <select class="form-control input-sm" ng-model="ctrl.securityTransaction.security.id" ng-if="ctrl.securityTransaction.issueType === 'Stock Sale'" ng-options="security.id as security.displaySecurityName for security in ctrl.securities"></select>
+                                                </div>
                                             </div>
                                         </div>
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label class="form-label">SECURITY ISSUED</label>
-                                                <input type="text" class="form-control input-sm" id="securityIssued" ng-if="ctrl.readOnlyUser || ctrl.securityTransaction.issueType !== 'Stock Sale'" disabled="disabled"
-                                                       ng-model="ctrl.securityTransaction.security.displaySecurityName"/>
-                                                <select class="form-control input-sm" ng-model="ctrl.securityTransaction.security.id" ng-if="ctrl.securityTransaction.issueType === 'Stock Sale'" ng-options="security.id as security.displaySecurityName for security in ctrl.securities"></select>
+                                        <div class="row">
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">STATUS</label>
+                                                    <input type="text" class="form-control input-sm" id="status" disabled="disabled"
+                                                           ng-model="ctrl.securityTransaction.issueStatus" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">ISSUE DATE</label>
+                                                    <date-picker-input input-id="issueType" input-name="issueType"
+                                                                       date-model="ctrl.securityTransaction.issueDate"
+                                                                       is-readonly="ctrl.securityTransaction.issueType !== 'Stock Sale'"
+                                                                       is-required="true">
+                                                    </date-picker-input>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">ISSUE TYPE</label>
+                                                    <input type="text" class="form-control input-sm" id="issueType" disabled="disabled"
+                                                           ng-model="ctrl.securityTransaction.issueType" />
+                                                </div>
                                             </div>
                                         </div>
+                                        <div class="row">
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">SHARES ISSUED</label>
+                                                    <input type="text" class="form-control input-sm" id="sharesIssued" ng-disabled="ctrl.securityTransaction.issueType !== 'Stock Sale'"
+                                                           ng-model="ctrl.securityTransaction.sharesIssued" valuetype="shares" format-numbers />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">SHARE PRICE</label>
+                                                    <div ng-class="{'input-group': ctrl.stockExCurrency}">
+                                                        <input type="text" class="form-control input-sm" id="sharePrice"
+                                                               ng-model="ctrl.securityTransaction.sharePrice" format-numbers />
+                                                        <span ng-if="ctrl.stockExCurrency"
+                                                              class="input-group-addon">{{ctrl.stockExCurrency}}</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">CANCELLATION DATE</label>
+                                                    <date-picker-input input-id="bustedTradeDate" input-name="bustedTradeDate" is-readonly="ctrl.securityTransaction.issueType !== 'Stock Sale'"
+                                                                       date-model="ctrl.securityTransaction.cancellationDate">
+                                                    </date-picker-input>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">SHARES FROM TREASURY</label>
+                                                    <input type="text" class="form-control input-sm" id="sharesFromTreasury" disabled="disabled"
+                                                           ng-value="ctrl.securityTransaction.sharesFromTreasury | number: ctrl.transactionSvc.sharePrecision" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">TREASURY STOCK COST BASIS</label>
+                                                    <input type="text" class="form-control input-sm" id="treasuryStockCostBasis" disabled="disabled"
+                                                           ng-value="ctrl.securityTransaction.treasuryStockCostBasis" />
+                                                </div>
+                                            </div>
+                                            <div class="col-sm-3">
+                                                <div class="form-group">
+                                                    <label class="form-label">CERTIFICATE LOCATION</label>
+                                                    <select class="form-control input-sm"
+                                                            ng-model="ctrl.securityTransaction.certificateLocationLookupId"
+                                                            ng-options="certLoc.id as certLoc.value for certLoc in ctrl.certificateLocations">
+                                                        <option></option>
+                                                    </select>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="row">
+                                            <div class="col-sm-9">
+                                                <div class="form-group">
+                                                    <label class="form-label">COMMENT</label>
+                                                    <input type="text" class="form-control input-sm" id="comment"
+                                                           ng-model="ctrl.securityTransaction.comment" />
+                                                </div>
+                                            </div>
+                                        </div>
+
                                     </div>
-                                    <div class="row">
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label class="form-label">STATUS</label>
-                                                <input type="text" class="form-control input-sm" id="status" disabled="disabled"
-                                                       ng-model="ctrl.securityTransaction.issueStatus"/>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label class="form-label">ISSUE DATE</label>
-                                                <date-picker-input input-id="issueType" input-name="issueType"
-                                                                   date-model="ctrl.securityTransaction.issueDate"
-                                                                   is-readonly="ctrl.securityTransaction.issueType !== 'Stock Sale'"
-                                                                   is-required="true">
-                                                </date-picker-input>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label class="form-label">ISSUE TYPE</label>
-                                                <input type="text" class="form-control input-sm" id="issueType" disabled="disabled"
-                                                       ng-model="ctrl.securityTransaction.issueType"/>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label class="form-label">SHARES ISSUED</label>
-                                                <input type="text" class="form-control input-sm" id="sharesIssued" ng-disabled="ctrl.securityTransaction.issueType !== 'Stock Sale'"
-                                                       ng-model="ctrl.securityTransaction.sharesIssued" valuetype="shares" format-numbers/>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label class="form-label">SHARE PRICE</label>
-                                                <input type="text" class="form-control input-sm" id="sharePrice"
-                                                       ng-model="ctrl.securityTransaction.sharePrice" format-numbers/>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label class="form-label">CANCELLATION DATE</label>
-                                                <date-picker-input input-id="bustedTradeDate" input-name="bustedTradeDate" is-readonly="ctrl.securityTransaction.issueType !== 'Stock Sale'"
-                                                                   date-model="ctrl.securityTransaction.cancellationDate">
-                                                </date-picker-input>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label class="form-label">SHARES FROM TREASURY</label>
-                                                <input type="text" class="form-control input-sm" id="sharesFromTreasury" disabled="disabled"
-                                                       ng-value="ctrl.securityTransaction.sharesFromTreasury | number: ctrl.transactionSvc.sharePrecision" />
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label class="form-label">TREASURY STOCK COST BASIS</label>
-                                                <input type="text" class="form-control input-sm" id="treasuryStockCostBasis" disabled="disabled"
-                                                       ng-value="ctrl.securityTransaction.treasuryStockCostBasis"/>
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label class="form-label">CERTIFICATE LOCATION</label>
-                                                <select class="form-control input-sm"
-                                                        ng-model="ctrl.securityTransaction.certificateLocationLookupId"
-                                                        ng-options="certLoc.id as certLoc.value for certLoc in ctrl.certificateLocations">
-                                                    <option></option>
-                                                </select>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-sm-9">
-                                            <div class="form-group">
-                                                <label class="form-label">COMMENT</label>
-                                                <input type="text" class="form-control input-sm" id="comment"
-                                                       ng-model="ctrl.securityTransaction.comment"/>
-                                            </div>
+
+                                </uib-accordion-group>
+                                <uib-accordion-group class="card card-default" is-open="ctrl.transferDetails.open" ng-if="ctrl.securityTransaction.issueStatus ==='Transferred'">
+                                    <uib-accordion-heading>
+                                        <span class="card-heading  no-border no-border">Transfer Details</span>
+                                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.transferDetails.open, 'glyphicon-chevron-right': !ctrl.transferDetails.open}"></i>
+                                    </uib-accordion-heading>
+                                    <div class="card-body">
+                                        <div class="row">
+                                            <table class="table table-hover">
+                                                <tr>
+                                                    <th>
+                                                        Transfer Date
+                                                    </th>
+                                                    <th>
+                                                        Certificate Number
+                                                    </th>
+                                                    <th>
+                                                        Registered Owner
+                                                    </th>
+                                                    <th>
+                                                        Shares
+                                                    </th>
+                                                </tr>
+                                                <tr ng-repeat="transfer in ctrl.securityTransaction.transferDetails">
+                                                    <td>{{transfer.transferDate}}</td>
+                                                    <td>
+                                                        <div class="hyperlink-text" ng-click="ctrl.certificateDetail(transfer.securityIssueId)">{{transfer.certificateNumber}}</div>
+                                                    </td>
+                                                    <td>{{transfer.equityholderName}}</td>
+                                                    <td>{{transfer.sharesTransferred | number}}</td>
+                                                </tr>
+                                            </table>
                                         </div>
                                     </div>
 
-                                </div>
-
-                            </uib-accordion-group>
-                            <uib-accordion-group class="card card-default" is-open="ctrl.transferDetails.open"  ng-if="ctrl.securityTransaction.issueStatus ==='Transferred'">
-                                <uib-accordion-heading>
-                                    <span class="card-heading  no-border no-border">Transfer Details</span>
-                                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.transferDetails.open, 'glyphicon-chevron-right': !ctrl.transferDetails.open}"></i>
-                                </uib-accordion-heading>
-                                <div class="card-body">
-                                    <div class="row">
-                                        <table class="table table-hover">
-                                            <tr>
-                                                <th>
-                                                    Transfer Date
-                                                </th>
-                                                <th>
-                                                    Certificate Number
-                                                </th>
-                                                <th>
-                                                    Registered Owner
-                                                </th>
-                                                <th>
-                                                    Shares
-                                                </th>
-                                            </tr>
-                                            <tr ng-repeat="transfer in ctrl.securityTransaction.transferDetails">
-                                                <td>{{transfer.transferDate}}</td>
-                                                <td>
-                                                    <div class="hyperlink-text" ng-click="ctrl.certificateDetail(transfer.securityIssueId)">{{transfer.certificateNumber}}</div>
-                                                </td>
-                                                <td>{{transfer.equityholderName}}</td>
-                                                <td>{{transfer.sharesTransferred | number}}</td>
-                                            </tr>
-                                        </table>
-                                    </div>
-                                </div>
-
-                            </uib-accordion-group>
+                                </uib-accordion-group>
 
                                 <uib-accordion-group class="card card-default" is-open="ctrl.securityOwner.open">
                                     <uib-accordion-heading>
@@ -204,7 +208,7 @@
                                             <div class="col-sm-3">
                                                 <div class="form-group">
                                                     <label class="form-label">REGISTERED OWNER</label>
-                                                    <input type="text" class="form-control input-sm" id="registeredOwner" disabled="disabled" 
+                                                    <input type="text" class="form-control input-sm" id="registeredOwner" disabled="disabled"
                                                            ng-value="ctrl.securityTransaction.registeredOwner.displayName" />
                                                 </div>
                                             </div>
@@ -213,7 +217,7 @@
                                             <div class="col-sm-3">
                                                 <div class="form-group">
                                                     <label class="form-label">TAX ID OR SSN</label>
-                                                    <input type="text" class="form-control input-sm" id="taxIdOrSsn" disabled="disabled" 
+                                                    <input type="text" class="form-control input-sm" id="taxIdOrSsn" disabled="disabled"
                                                            ng-value="ctrl.securityTransaction.registeredOwner.taxId" />
                                                 </div>
                                             </div>
@@ -222,7 +226,7 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label class="form-label">ADDRESS</label>
-                                                    <input type="text" class="form-control input-sm" id="address1" disabled="disabled" 
+                                                    <input type="text" class="form-control input-sm" id="address1" disabled="disabled"
                                                            ng-value="ctrl.securityTransaction.registeredOwner.residentialAddress.addressLine1" />
                                                 </div>
                                             </div>
@@ -230,7 +234,7 @@
                                         <div class="row">
                                             <div class="col-sm-6">
                                                 <div class="form-group">
-                                                    <input type="text" class="form-control input-sm" id="address2" disabled="disabled" 
+                                                    <input type="text" class="form-control input-sm" id="address2" disabled="disabled"
                                                            ng-value="ctrl.securityTransaction.registeredOwner.addressLine2" />
                                                 </div>
                                             </div>
@@ -238,7 +242,7 @@
                                         <div class="row">
                                             <div class="col-sm-6">
                                                 <div class="form-group">
-                                                    <input type="text" class="form-control input-sm" id="address3" disabled="disabled" 
+                                                    <input type="text" class="form-control input-sm" id="address3" disabled="disabled"
                                                            ng-value="ctrl.securityTransaction.registeredOwner.addressLine3" />
                                                 </div>
                                             </div>
@@ -247,7 +251,7 @@
                                             <div class="col-sm-3">
                                                 <div class="form-group">
                                                     <label class="form-label">CITY</label>
-                                                    <input type="text" class="form-control input-sm" id="city" disabled="disabled" 
+                                                    <input type="text" class="form-control input-sm" id="city" disabled="disabled"
                                                            ng-value="ctrl.securityTransaction.registeredOwner.city" />
                                                 </div>
                                             </div>
@@ -255,20 +259,20 @@
                                                 <div class="form-group">
                                                     <label class="form-label">STATE</label>
                                                     <input type="text" class="form-control input-sm" id="state" disabled="disabled"
-                                                           ng-value="ctrl.securityTransaction.registeredOwner.state"/>
+                                                           ng-value="ctrl.securityTransaction.registeredOwner.state" />
                                                 </div>
                                             </div>
                                             <div class="col-sm-3">
                                                 <div class="form-group">
                                                     <label class="form-label">ZIP CODE/POSTAL CODE</label>
-                                                    <input type="text" class="form-control input-sm" id="zipCode" disabled="disabled" 
+                                                    <input type="text" class="form-control input-sm" id="zipCode" disabled="disabled"
                                                            ng-value="ctrl.securityTransaction.registeredOwner.postalCode" />
                                                 </div>
                                             </div>
                                             <div class="col-sm-3">
                                                 <div class="form-group">
                                                     <label class="form-label">COUNTRY</label>
-                                                    <input type="text" class="form-control input-sm" id="country" disabled="disabled" 
+                                                    <input type="text" class="form-control input-sm" id="country" disabled="disabled"
                                                            ng-value="ctrl.securityTransaction.registeredOwner.country" />
                                                 </div>
                                             </div>
@@ -278,7 +282,7 @@
                                             <div class="col-sm-3">
                                                 <div class="form-group">
                                                     <label class="form-label">PHONE</label>
-                                                    <input type="text" class="form-control input-sm" id="phone" disabled="disabled" 
+                                                    <input type="text" class="form-control input-sm" id="phone" disabled="disabled"
                                                            ng-value="ctrl.securityTransaction.registeredOwner.phone" />
                                                 </div>
                                             </div>
@@ -287,14 +291,14 @@
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label class="form-label">SECURITY OWNER CATEGORY</label>
-                                                    <input type="text" class="form-control input-sm" id="ownerCategory" disabled="disabled" 
+                                                    <input type="text" class="form-control input-sm" id="ownerCategory" disabled="disabled"
                                                            ng-value="ctrl.securityTransaction.registeredOwner.equityHolderInfo.securityHolderCategory" />
                                                 </div>
                                             </div>
                                             <div class="col-sm-6">
                                                 <div class="form-group">
                                                     <label class="form-label">SECURITY OWNER GROUP</label>
-                                                    <input type="text" class="form-control input-sm" id="ownerGroup" disabled="disabled" 
+                                                    <input type="text" class="form-control input-sm" id="ownerGroup" disabled="disabled"
                                                            ng-value="ctrl.securityTransaction.registeredOwner.equityHolderInfo.securityHolderGroup" />
                                                 </div>
                                             </div>

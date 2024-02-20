@@ -20,20 +20,20 @@
         angular.module('long2know.directives', []);
         angular.module('long2know.constants', []);
         angular.module('long2know',
-        [
-            'long2know.services',
-            'long2know.controllers',
-            'long2know.directives',
-            'long2know.constants'
-        ]);
+            [
+                'long2know.services',
+                'long2know.controllers',
+                'long2know.directives',
+                'long2know.constants'
+            ]);
     }
 
-    const multiselectParser = function ($parse) {
-        //                      00000111000000000000022200000000000000003333333333333330000000000044000
-        const TYPEAHEAD_REGEXP = /^\s*([\s\S]+?)(?:\s+as\s+([\s\S]+?))?\s+for\s+(?:([\$\w][\$\w\d]*))\s+in\s+([\s\S]+?)$/;
+    const multiselectParser = function ($parse: ng.IModelParser) {
+        //                       -----1111111111-----------2222222222-------------------------33333333333-------------44444444444444444---------5555555555-------------------6666666666
+        const TYPEAHEAD_REGEXP = /^\s*([\s\S]+?)(?:\s+as\s+([\s\S]+?))?(?:\s+disable\s+when\s+([\s\S]+?))?\s+for\s+(?:([\$\w][\$\w\d]*))\s+in\s+([\s\S]+?)(?:\s+track\s+by\s+([\s\S]+?))?$/;
 
         return {
-            parse: function (input) {
+            parse: function (input: string) {
 
                 const match = input.match(TYPEAHEAD_REGEXP);
                 if (!match) {
@@ -45,10 +45,12 @@
                 }
 
                 return {
-                    itemName: match[3],
-                    source: $parse(match[4]),
+                    modelMapper: $parse(match[1]),
                     viewMapper: $parse(match[2] || match[1]),
-                    modelMapper: $parse(match[1])
+                    disableWhen: $parse(match[3]),
+                    itemName: match[4],
+                    source: $parse(match[5]),
+                    trackBy: $parse(match[6]),
                 };
             }
         };
@@ -148,17 +150,31 @@
                     },
                     parseModel = function () {
                         scope.items.length = 0;
-                        let model = parserResult.source(originalScope);
+                        const model = parserResult.source(originalScope);
                         if (!angular.isDefined(model)) return;
-                        let isArray = modelCtrl.$modelValue instanceof Array;
+                        const isArray = modelCtrl.$modelValue instanceof Array;
                         for (let i = 0; i < model.length; i++) {
-                            let local = {};
-                            local[parserResult.itemName] = model[i];
-                            let value = parserResult.modelMapper(local);
-                            let isChecked = isArray
-                                ? ((value != null && modelCtrl.$modelValue.indexOf(value.toString()) !== -1) ||
-                                    modelCtrl.$modelValue.indexOf(value) !== -1)
-                                : (!isEmpty(modelCtrl.$modelValue) && modelCtrl.$modelValue == value);
+                            const value = getModelValue(model[i]);
+                            let isChecked = false;
+                            if (isArray) {
+                                if (parserResult.trackBy !== angular.noop) {
+                                    const trackByValue = getTrackByValue(model[i]);
+                                    if (modelCtrl.$modelValue?.length) {
+                                        for (let j = 0, len = modelCtrl.$modelValue.length; j < len; j++) {
+                                            const trackByModelValue = getTrackByValue(modelCtrl.$modelValue[j]);
+                                            if (trackByModelValue === trackByValue) {
+                                                isChecked = true;
+                                                break;
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    isChecked = ((value != null && modelCtrl.$modelValue.indexOf(value.toString()) !== -1)
+                                        || modelCtrl.$modelValue.indexOf(value) !== -1);
+                                }
+                            } else {
+                                isChecked = (!isEmpty(modelCtrl.$modelValue) && modelCtrl.$modelValue == value);
+                            }
 
                             // (11/6/2017) for some reason the preselect does not work in Document library detail, using this as a temporary fix 
                             if (isArray && modelCtrl.$modelValue && modelCtrl.$modelValue.length > 0) {
@@ -171,10 +187,11 @@
                                 }
                             }
 
-                            let item = {
-                                label: parserResult.viewMapper(local),
+                            const item = {
+                                label: getViewValue(model[i]),
                                 model: model[i],
-                                checked: isChecked
+                                checked: isChecked,
+                                disabled: getDisableWhenValue(model[i]),
                             };
                             scope.items.push(item);
                         }
@@ -231,9 +248,7 @@
                                         if (isComplex) {
                                             value.push(item.model);
                                         } else {
-                                            let local = {};
-                                            local[parserResult.itemName] = item.model;
-                                            value.push(parserResult.modelMapper(local));
+                                            value.push(getModelValue(item.model));
                                         }
                                     }
                                 });
@@ -245,9 +260,7 @@
                                             value = item.model;
                                             return false;
                                         } else {
-                                            let local = {};
-                                            local[parserResult.itemName] = item.model;
-                                            value = parserResult.modelMapper(local);
+                                            value = getModelValue(item.model);
                                             return false;
                                         }
                                     }
@@ -267,8 +280,10 @@
                                 });
                         } else {
                             scope.items.forEach((item) => {
-                                let selected = newVal.find((val) => {
-                                    if (val.id != null) {
+                                const selected = newVal.find((val) => {
+                                    if (parserResult.trackBy !== angular.noop) {
+                                        return getTrackByValue(item.model) === getTrackByValue(val);
+                                    } else if (val.id != null) {
                                         return val.id === item.model.id;
                                     } else if (val.identifier != null) {
                                         return val.identifier === item.model.identifier;
@@ -310,7 +325,7 @@
                         },
                             eventDebounceTime);
                     };
-                
+
                 scope.items = [];
                 scope.header = header;
                 scope.multiple = isMultiple;
@@ -378,6 +393,15 @@
                         }
                     },
                     true);
+
+                if (isMultiple && parserResult.disableWhen !== angular.noop) {
+                    scope.$watchCollection(() => {
+                        const model = parserResult.source(originalScope);
+                        if (model && Array.isArray(model) && model.length) {
+                            return model.map(x => getDisableWhenValue(x));
+                        }
+                    }, x => x && parseModel());
+                }
 
                 ////watch model change  --> This has an issue in that it seems that all models are updated to the same value
                 scope.$watch(function () {
@@ -457,7 +481,7 @@
                                     item.checked = false;
                                 });
 
-                            for (let i = 0; i < (selectLimit - totalChecked) ; i++) {
+                            for (let i = 0; i < (selectLimit - totalChecked); i++) {
                                 items[i].checked = true;
                             }
                             scope.maxSelected = true;
@@ -468,6 +492,7 @@
 
                 scope.uncheckAll = function () {
                     let items = useFiltered ? getFilteredItems() : scope.items;
+                    items = items.filter(x => !x.disabled);
                     angular.forEach(items,
                         function (item) {
                             item.checked = false;
@@ -483,6 +508,7 @@
                 };
 
                 scope.select = function (item) {
+                    if (item.disabled) return;
                     if (isMultiple === false) {
                         selectSingle(item);
                         scope.toggleSelect();
@@ -494,6 +520,30 @@
                 scope.clearFilter = function () {
                     scope.searchText.label = '';
                 };
+
+                function getViewValue(model) {
+                    const local = {};
+                    local[parserResult.itemName] = model;
+                    return parserResult.viewMapper(local);
+                }
+
+                function getModelValue(model) {
+                    const local = {};
+                    local[parserResult.itemName] = model;
+                    return parserResult.modelMapper(local);
+                }
+
+                function getTrackByValue(model) {
+                    const local = {};
+                    local[parserResult.itemName] = model;
+                    return parserResult.trackBy(local);
+                }
+
+                function getDisableWhenValue(model) {
+                    const local = {};
+                    local[parserResult.itemName] = model;
+                    return parserResult.disableWhen(originalScope, local);
+                }
 
                 function cleanUpMenuForAll(ectionName, selectedItem) {
                     if (scope.items.some(item => item.label === allItemLabel || item.label === noneItemLabel)) {
@@ -528,25 +578,25 @@
                             }
                         }
                         else if (ectionName != null && ectionName === "uncheckAll") {
-                             if (noneItem != null) {
+                            if (noneItem != null) {
                                 noneItem.checked = true;
                                 if (allItem != null) {
                                     allItem.checked = false;
                                 }
-                             }
-                             else {
+                            }
+                            else {
                                 if (allItem != null) {
                                     allItem.checked = true;
                                 }
-                             }
+                            }
                         }
                         else {
-                             if (allItem != null) {
+                            if (allItem != null) {
                                 allItem.checked = !oneSelected;
-                             }
-                             if (noneItem != null) {
+                            }
+                            if (noneItem != null) {
                                 noneItem.checked = !oneSelected;
-                             }
+                            }
                         }
                     }
                 }
@@ -686,7 +736,7 @@
 
     angular.module("long2know")
         .run([
-            "$templateCache", function ($templateCache) {
+            "$templateCache", function ($templateCache: ng.ITemplateCacheService) {
                 $templateCache.put("template/multiselect/multiselectPopup.html",
                     "<div class=\"btn-group btn-group-adjusted\" ng-class=\"{ dropup: dropup, single: !multiple, 'multiselect-not-empty': anyChecked(items) }\">" +
                     "<button class=\"btn btn-secondary dropdown-toggle\" ng-click=\"toggleSelect()\" ng-disabled=\"disabled\" ng-class=\"{'has-error': !valid()}\">" +
@@ -707,7 +757,7 @@
                     "<li ng-show=\"maxSelected\">" +
                     "<small>Selected maximum of </small><small ng-bind=\"selectLimit\"></small>" +
                     "</li>" +
-                    "<li ng-repeat=\"i in items | filter:searchText\">" +
+                    "<li ng-repeat=\"i in items | filter:searchText\" ng-class=\"{'disabled': i.disabled}\">" +
                     //"<a ng-click=\"select(i); focus()\">" +
                     "<a ng-click=\"select(i);\">" +
                     "<i class=\"glyphicon\" ng-class=\"{'glyphicon-ok': i.checked, 'glyphicon-none': !i.checked}\"></i>" +

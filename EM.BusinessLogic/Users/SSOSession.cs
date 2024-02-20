@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
@@ -32,6 +33,7 @@ namespace EM.BusinessLogic.Users
         private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
         private int _ssoLogId;
         private int _messageCount;
+
 
         public string SUID { get; private set; }
         public Role Role { get; private set; }
@@ -77,6 +79,7 @@ namespace EM.BusinessLogic.Users
             // deserialize xml to a response object
             SAMLResponse samlResponse;
 
+
             var skipTokenAndTimestampTest = _schemaPropertiesRepository.GetSchemaPropertyValueByName("SKIP_TOKEN_AND_TIMESTAMP_CHECK") != "OFF";
 
             try
@@ -89,12 +92,10 @@ namespace EM.BusinessLogic.Users
                 return SSOSignInResult.SAML_NOT_ABLE_TO_BE_CONVERTED_TO_OBJECT;
             }
 
-            _userRepository.LogSsoTestDiabloMessages("3000 - After parsing samlresponsexml", _ssoLogId, ref _messageCount);
             // check for multiple assertions
             int assertionCount = samlResponse.GetAssertions().Count + samlResponse.GetSignedAssertions().Count + samlResponse.GetEncryptedAssertions().Count;
             if (assertionCount != 1) return SSOSignInResult.MULTIPLE_ASSERTIONS;
 
-            _userRepository.LogSsoTestDiabloMessages("3001 - After checking the assertion count", _ssoLogId, ref _messageCount);
 
             // check for missing signing/encryption
             if (!SAMLMessageSignature.IsSigned(samlResponseXml) &&
@@ -108,8 +109,6 @@ namespace EM.BusinessLogic.Users
                 _userRepository.LogSsoUpdate(ssoLogId, ResponseSigned: true);
             }
 
-            _userRepository.LogSsoTestDiabloMessages("3002 - After checking the SAMLMessageSignature.IsSigned(samlResponseXml) samlResponse.GetSignedAssertions().Count + samlResponse.GetEncryptedAssertions().Count == 0)", _ssoLogId, ref _messageCount);
-
             // verify we have a name identifier
             var samlResponseIssuer = samlResponse.Issuer.NameIdentifier;
             _userRepository.LogSsoUpdate(ssoLogId, Provider: samlResponseIssuer);
@@ -117,21 +116,15 @@ namespace EM.BusinessLogic.Users
             DateTime samlResponseIssuerInstant = samlResponse.IssueInstant;
             if (samlResponseIssuer == "") return SSOSignInResult.RESPONSE_SIGNATURE_BUT_NO_ISSUER_SUPPLIED;
 
-            _userRepository.LogSsoTestDiabloMessages("3003 - After checking DateTime samlResponseIssuerInstant = samlResponse.IssueInstant", _ssoLogId, ref _messageCount);
-
             // load the SSO provider
             int ssoCompanyId = _userRepository.GetSSOCompanyID(samlResponseIssuer);
             Provider = _userRepository.GetSSOProvider(ssoCompanyId);
             _userRepository.LogSsoUpdate(ssoLogId, CompanyID: ssoCompanyId);
 
-            _userRepository.LogSsoTestDiabloMessages("3004 - After getting ssocompanyid and provider", _ssoLogId, ref _messageCount);
-
             bool signingPresent = false;
             var x509Certificate = new X509Certificate2();
             if (SAMLMessageSignature.IsSigned(samlResponseXml))
             {
-
-                _userRepository.LogSsoTestDiabloMessages("3005 - inside if (SAMLMessageSignature.IsSigned(samlResponseXml))", _ssoLogId, ref _messageCount);
 
                 // load the certificate
                 try
@@ -144,8 +137,6 @@ namespace EM.BusinessLogic.Users
                     log.Error(ex, "No public key available for the response");
                     return SSOSignInResult.UNABLE_TO_IMPORT_PROVIDERS_PUBLIC_KEY_FOR_RESPONSE;
                 }
-
-                _userRepository.LogSsoTestDiabloMessages("3006 - after x509Certificate.Import(certBytes);", _ssoLogId, ref _messageCount);
 
                 try
                 {
@@ -161,11 +152,10 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, "Cannot verify response signature");
+                    log.Error(ex, "Certificate Response: {Provider.CertificateString}. Cannot verify response signature", Provider.CertificateString);
                     return SSOSignInResult.RESPONSE_SIGNATURE_FAILED;
                 }
 
-                _userRepository.LogSsoTestDiabloMessages("3007 - after SAMLMessageSignature.Verify(samlResponseXml, x509Certificate)", _ssoLogId, ref _messageCount);
                 signingPresent = true;
             }
 
@@ -175,14 +165,12 @@ namespace EM.BusinessLogic.Users
                 return SSOSignInResult.PROVIDER_REQUIRED_TO_USE_ENCRYPTED_ASSERTIONS_AND_NO_ENCRYPTED_ASSERTIONS_EXIST;
             }
 
-            _userRepository.LogSsoTestDiabloMessages("3008 - after if (samlResponse.GetEncryptedAssertions().Count == 0 && Provider.PrivateCertID != 0)", _ssoLogId, ref _messageCount);
 
             if (samlResponse.GetEncryptedAssertions().Count > 0 && Provider.PrivateCertID == 0)
             {
                 return SSOSignInResult.PROVIDER_USING_ENCRYPTED_ASSERTIONS_AND_NOT_ASSOCIATED_WITH_PRIVATE_CERT;
             }
 
-            _userRepository.LogSsoTestDiabloMessages("3009 - after if (samlResponse.GetEncryptedAssertions().Count > 0 && Provider.PrivateCertID == 0)", _ssoLogId, ref _messageCount);
             // retrieve the single assertion
             SAMLAssertion samlAssertion = null;
             if (samlResponse.GetEncryptedAssertions().Count == 1)
@@ -205,24 +193,20 @@ namespace EM.BusinessLogic.Users
                     new EncryptionMethod(EncryptedXml.XmlEncTripleDESUrl));
                 _userRepository.LogSsoUpdate(ssoLogId, AssertionEncrypted: true, CertificateResponse: Provider.CertificateString);
 
-                _userRepository.LogSsoTestDiabloMessages("3010 - if (samlResponse.GetEncryptedAssertions().Count == 1) & x509Certificate.Import(privateCert.PrivateKey, privateCert.PrivateKeyPassword, X509KeyStorageFlags.MachineKeySet);", _ssoLogId, ref _messageCount);
 
             }
             else if (samlResponse.GetSignedAssertions().Count == 1)
             {
                 var signedAssertionElement = samlResponse.GetSignedAssertions().First();
                 samlAssertion = new SAMLAssertion(signedAssertionElement);
-                _userRepository.LogSsoTestDiabloMessages("3011 - after else if (samlResponse.GetSignedAssertions().Count == 1) & samlAssertion = new SAMLAssertion(signedAssertionElement);", _ssoLogId, ref _messageCount);
             }
             else if (samlResponse.GetAssertions().Count == 1)
             {
                 samlAssertion = samlResponse.GetAssertions().First();
-                _userRepository.LogSsoTestDiabloMessages("3012 - after else if (samlResponse.GetAssertions().Count == 1)", _ssoLogId, ref _messageCount);
             }
 
             // check for a missing assertion
             if (samlAssertion == null) return SSOSignInResult.ASSERTION_NOT_FOUND;
-            _userRepository.LogSsoTestDiabloMessages("3013 - after if (samlAssertion == null)", _ssoLogId, ref _messageCount);
 
             // if its signed, switch over to the assertion issuer and verify it
             string samlAssertionIssuer = "";
@@ -230,7 +214,6 @@ namespace EM.BusinessLogic.Users
             if (SAMLAssertionSignature.IsSigned(samlAssertion.ToXml()))
             {
                 _userRepository.LogSsoUpdate(ssoLogId, AssertionSigned: true);
-                _userRepository.LogSsoTestDiabloMessages("3014 - inside if (SAMLAssertionSignature.IsSigned(samlAssertion.ToXml()))", _ssoLogId, ref _messageCount);
                 var signedAssertionElement = samlAssertion.ToXml();
                 samlAssertionIssuer = samlAssertion.Issuer.NameIdentifier;
                 samlAssertionIssuerInstant = samlAssertion.IssueInstant;
@@ -242,7 +225,6 @@ namespace EM.BusinessLogic.Users
                     Provider = _userRepository.GetSSOProvider(ssoCompanyId);
                     _userRepository.LogSsoUpdate(ssoLogId, CompanyID: ssoCompanyId, Provider: samlAssertionIssuer);
                 }
-                _userRepository.LogSsoTestDiabloMessages("3015 - afetr ssocompanyid and provider load", _ssoLogId, ref _messageCount);
 
                 // load the cert
                 try
@@ -253,10 +235,9 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, "No public key available for the response");
+                    log.Error(ex, "SSO Company ID: {ssoCompanyId}, Certificate Response: {Provider.CertificateString}. No public key available for the response", ssoCompanyId, Provider.CertificateString);
                     return SSOSignInResult.UNABLE_TO_IMPORT_PROVIDERS_PUBLIC_KEY_FOR_ASSERTION;
                 }
-                _userRepository.LogSsoTestDiabloMessages("3015 - after x509Certificate.Import(certBytes);", _ssoLogId, ref _messageCount);
 
                 // verify the sig of the assertion
                 try
@@ -265,11 +246,10 @@ namespace EM.BusinessLogic.Users
                     _userRepository.LogSsoUpdate(ssoLogId,
                         AssertionVerified: SAMLAssertionSignature.Verify(signedAssertionElement, x509Certificate),
                         CertificateAssertion: Provider.CertificateString);
-                    _userRepository.LogSsoTestDiabloMessages("3016 - after if (!SAMLAssertionSignature.Verify(signedAssertionElement, x509Certificate))", _ssoLogId, ref _messageCount);
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, "Cannot verify assertion signature");
+                    log.Error(ex, "Certificate Assertion: {Provider.CertificateString}. Cannot verify assertion signature", Provider.CertificateString);
                     return SSOSignInResult.ASSERTION_SIGNATURE_FAILED;
                 }
                 signingPresent = true;
@@ -279,13 +259,8 @@ namespace EM.BusinessLogic.Users
                 _userRepository.LogSsoUpdate(ssoLogId, AssertionSigned: false);
             }
 
-            _userRepository.LogSsoTestDiabloMessages("3017 - after if (SAMLMessageSignature.IsSigned(samlResponseXml))", _ssoLogId, ref _messageCount);
-
             // if neither the response or assertion is signed, that's bad
             if (!signingPresent) return SSOSignInResult.NEITHER_SAML_RESPONSE_NOR_ASSERTION_SIGNED;
-
-            _userRepository.LogSsoTestDiabloMessages("3018 - after if (!signingPresent)", _ssoLogId, ref _messageCount);
-
 
             if (!skipTokenAndTimestampTest)
             {
@@ -299,16 +274,14 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, "Bad timestamp");
+                    log.Error(ex, "SSO Company ID: {ssoCompanyId}, Timestamp Information: Assertion Issuer: {samlAssertionIssuer}, Assertion Issued Instant: {samlAssertionIssuerInstant}, Response Issuer Instant: {samlResponseIssuerInstant}. Bad timestamp", ssoCompanyId, samlAssertionIssuer, samlAssertionIssuerInstant, samlResponseIssuerInstant);
                     return SSOSignInResult.INVALID_TIMESTAMP;
                 }
-                _userRepository.LogSsoTestDiabloMessages("3019 - after secondsSinceAssertionIssued = span.TotalSeconds.ToDecimal();", _ssoLogId, ref _messageCount);
                 // verify we're still in our time window
                 if (secondsSinceAssertionIssued > Provider.SecondsUntilTokenExpiration)
                 {
                     return SSOSignInResult.TOKEN_EXPIRED;
                 }
-                _userRepository.LogSsoTestDiabloMessages("3020 - if (secondsSinceAssertionIssued > Provider.SecondsUntilTokenExpiration)", _ssoLogId, ref _messageCount);
 
                 // If provided in the assertion, add NotBefore/NotAfter check in addition to the agreed upon timeout
                 if (samlAssertion.Conditions != null)
@@ -322,8 +295,6 @@ namespace EM.BusinessLogic.Users
                         if (DateTime.UtcNow <= samlAssertion.Conditions.NotBefore) return SSOSignInResult.TOKEN_EXPIRED;
                     }
                 }
-
-                _userRepository.LogSsoTestDiabloMessages("3021 - if (samlAssertion.Conditions != null)", _ssoLogId, ref _messageCount);
 
             }
 
@@ -349,7 +320,7 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Unable to map to federeated user");
+                log.Error(ex, "User Location Type: {Provider.UserLocation}. Unable to map to federated user", Provider.UserLocation);
                 switch (Provider.UserLocation)
                 {
                     case SSOLocationType.SAMLAttribute:
@@ -360,8 +331,6 @@ namespace EM.BusinessLogic.Users
                         return SSOSignInResult.USER_SHOULD_BE_IN_ASSERTION_SUBJECT;
                 }
             }
-
-            _userRepository.LogSsoTestDiabloMessages("3022 - switch (Provider.UserLocation)", _ssoLogId, ref _messageCount);
 
             // get the company
             string federationCompany = "";
@@ -385,11 +354,9 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Unable to map to company");
+                log.Error(ex, "Company Location Type: {Provider.CompanyLocation}. Unable to map to company", Provider.CompanyLocation);
                 return SSOSignInResult.COMPANY_ELEMENT_NOT_IN_SSO_PROVIDER_SPECIFIED_LOCATION;
             }
-
-            _userRepository.LogSsoTestDiabloMessages("3023 - switch (Provider.CompanyLocation)", _ssoLogId, ref _messageCount);
 
             // get the role
             string federationRole = "";
@@ -398,7 +365,7 @@ namespace EM.BusinessLogic.Users
                 federationRole = samlAssertion.GetAttributeValue(Provider.AttributeNameContainingRole);
                 _userRepository.LogSsoUpdate(ssoLogId, AttributeRole: federationRole);
             }
-            _userRepository.LogSsoTestDiabloMessages("3024 - after if (samlAssertion.GetAttributeValue(Provider.AttributeNameContainingRole) != null)", _ssoLogId, ref _messageCount);
+
             if (!skipTokenAndTimestampTest)
             {
                 // verify tokens are only used once
@@ -409,7 +376,6 @@ namespace EM.BusinessLogic.Users
                 _userRepository.SaveSAMLToken(tokenString);
             }
 
-            _userRepository.LogSsoTestDiabloMessages("3025 - after _userRepository.SaveSAMLToken(tokenString);", _ssoLogId, ref _messageCount);
 
             // special handling for TDA
             LoginId = "";
@@ -420,21 +386,22 @@ namespace EM.BusinessLogic.Users
                 try
                 {
                     LoginId = _userRepository.LookupFederatedLoginId(federationUser, samlResponse.Issuer.NameIdentifier);
-                    _userRepository.LogSsoTestDiabloMessages("3026 - after LoginId = _userRepository.LookupFederatedLoginId(federationUser, samlResponse.Issuer.NameIdentifier);", _ssoLogId, ref _messageCount);
                     _userRepository.LogSsoUpdate(ssoLogId, LoginID: LoginId);
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, "Unable to lookup federated user");
+                    log.Error(ex, "SAML Issuer: {samlResponse.Issuer.NameIdentifier}. Unable to lookup federated user", samlResponse.Issuer.NameIdentifier);
                     return SSOSignInResult.FEDERATED_USER_LOOKUP_ERROR;
                 }
 
-                if (LoginId == "") return SSOSignInResult.FEDERATED_USER_NOT_FOUND;
-                _userRepository.LogSsoTestDiabloMessages("3027 - after if (LoginId == \"\") return SSOSignInResult.FEDERATED_USER_NOT_FOUND;", _ssoLogId, ref _messageCount);
+                if (LoginId == "")
+                {
+                    return SSOSignInResult.FEDERATED_USER_NOT_FOUND;
+                }
 
                 Issuer = Provider.Issuer;
                 var federatedLoginResult = SSOLogin(ipAddress, 0, 0, SSOLoginType.Federated);
-                _userRepository.LogSsoTestDiabloMessages("3028 - after var federatedLoginResult = SSOLogin(ipAddress,0, 0, SSOLoginType.Federated);", _ssoLogId, ref _messageCount);
+                log.Debug("Login ID: {LoginId}, Federation User: {federationUser}, SAML Issuer: {samlResponse.Issuer.NameIdentifier}. SAML 2.0 exit", LoginId, federationUser, samlResponse.Issuer.NameIdentifier);
                 return federatedLoginResult;
             }
             // end special handling for TDA
@@ -444,12 +411,10 @@ namespace EM.BusinessLogic.Users
             if (string.IsNullOrEmpty(federationCompany))
             {
                 companyId = Provider.CompanyId;
-                _userRepository.LogSsoTestDiabloMessages("3029 - after  if (string.IsNullOrEmpty(federationCompany))", _ssoLogId, ref _messageCount);
             }
             else
             {
                 companyId = _userRepository.MapFederatedCompanyId(federationCompany);
-                _userRepository.LogSsoTestDiabloMessages("3030 - after companyId = _userRepository.MapFederatedCompanyId(federationCompany);", _ssoLogId, ref _messageCount);
 
                 // test to see if it is a private provider - if so, the client companyid must equal the SSOProvider's companyid.
                 if (Provider.IsPrivateProvider && companyId != Provider.CompanyId)
@@ -459,17 +424,17 @@ namespace EM.BusinessLogic.Users
 
                 // verify that a relationship exists with the provider's SSO configuration
                 bool relationshipVerified = _userRepository.VerifySSOCompanyRelation(Provider.CompanyId, companyId);
-                _userRepository.LogSsoTestDiabloMessages("3031 - after bool relationshipVerified = _userRepository.VerifySSOCompanyRelation(Provider.CompanyId, companyId);", _ssoLogId, ref _messageCount);
-                if (!relationshipVerified) return SSOSignInResult.COMPANY_NOT_ASSOCIATED_WITH_AUTH_CREDENTIALS;
+                if (!relationshipVerified)
+                {
+                    return SSOSignInResult.COMPANY_NOT_ASSOCIATED_WITH_AUTH_CREDENTIALS;
+                }
             }
             _userRepository.LogSsoUpdate(ssoLogId, CompanyID: companyId);
 
-            _userRepository.LogSsoTestDiabloMessages("3032 - after if (!relationshipVerified) return SSOSignInResult.COMPANY_NOT_ASSOCIATED_WITH_AUTH_CREDENTIALS;", _ssoLogId, ref _messageCount);
 
             // make sure we got a company & user & role
             if (companyId == 0) return SSOSignInResult.TOKEN_INVALID_1;
             if (string.IsNullOrEmpty(federationUser) || string.IsNullOrEmpty(federationRole)) return SSOSignInResult.SAML_ASSERTION_ID_NOT_FOUND;
-            _userRepository.LogSsoTestDiabloMessages("3032 - after if (string.IsNullOrEmpty(federationUser) || string.IsNullOrEmpty(federationRole)) return SSOSignInResult.SAML_ASSERTION_ID_NOT_FOUND;", _ssoLogId, ref _messageCount);
 
             int roleId;
             switch (federationRole)
@@ -492,7 +457,8 @@ namespace EM.BusinessLogic.Users
                 default:
                     return SSOSignInResult.TOKEN_INVALID_ROLE;
             }
-            _userRepository.LogSsoTestDiabloMessages("3033 - after switch (federationRole)", _ssoLogId, ref _messageCount);
+
+
             // figure out the loginId the non-TDA way
             if (federationRole == "PARTICIPANT")
             {
@@ -519,14 +485,15 @@ namespace EM.BusinessLogic.Users
                 }
 
             }
-            _userRepository.LogSsoTestDiabloMessages("3034 - after if (federationRole == \"PARTICIPANT\")", _ssoLogId, ref _messageCount);
+
+
             _userRepository.LogSsoUpdate(ssoLogId, LoginID: LoginId);
 
             if (string.IsNullOrEmpty(LoginId)) return SSOSignInResult.TOKEN_INVALID_2;
 
             Issuer = Provider.Issuer;
             var loginResult = SSOLogin(ipAddress, roleId, companyId);
-            _userRepository.LogSsoTestDiabloMessages("3035 - var loginResult = SSOLogin(ipAddress, roleId, companyId);", _ssoLogId, ref _messageCount);
+            log.Debug("Login ID: {LoginId}, CompanyID: {companyId}, Federation User: {federationUser}, FederationMapFieldType: {Provider.FederationMapFieldType}, FederationRole: {federationRole}. SAML 1.0 exit", LoginId, companyId, federationUser, Provider.FederationMapFieldType, federationRole);
             return loginResult;
         }
 
@@ -547,9 +514,7 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Unable to decipher hashed query string");
-                log.WithPii().Error(ex, "Unable to decipher {HashedQueryString}", hashedQueryString);
-               
+                log.WithPii().Error(ex, "Unable to decipher {HashedQueryString}", hashedQueryString);   
                 return SSOSignInResult.DECRYPTION_FAILED;
             }
 
@@ -606,7 +571,6 @@ namespace EM.BusinessLogic.Users
                 if (roles.Any(x => x.Id == 1 || x.ParentRoleId == 1)) return SSOSignInResult.SYSADMIN_NOT_ALLOWED;
             }
 
-            _userRepository.LogSsoTestDiabloMessages("3036 - if (loginType == SSOLoginType.EASi || loginType == SSOLoginType.Undefined)", _ssoLogId, ref _messageCount);
 
             // federated verifications
             if (loginType == SSOLoginType.Federated)
@@ -639,7 +603,6 @@ namespace EM.BusinessLogic.Users
                 }
             }
 
-            _userRepository.LogSsoTestDiabloMessages("3037 - if (loginType == SSOLoginType.Federated)", _ssoLogId, ref _messageCount);
 
             // load role/company if supplied
             if (roleId != 0)
@@ -651,7 +614,6 @@ namespace EM.BusinessLogic.Users
                 Role = new Role(_userRepository);
             }
 
-            _userRepository.LogSsoTestDiabloMessages("3038 - if (roleId != 0) ", _ssoLogId, ref _messageCount);
 
             if (companyId != 0)
             {
@@ -662,14 +624,12 @@ namespace EM.BusinessLogic.Users
                 Company = new Company();
             }
 
-            _userRepository.LogSsoTestDiabloMessages("3039 - if (companyId != 0) ", _ssoLogId, ref _messageCount);
 
             // verification of role/company happens in the manual login sequence
             string password = _userRepository.GetPassword(LoginId);
             var userSession = new UserSession(_userRepository, _companyRepository, _legacyRepository, "");
             var success = userSession.ManualLogin(LoginId, password, Role.Id, Company.Id, ipAddress);
 
-            _userRepository.LogSsoTestDiabloMessages("3040 - var success = userSession.ManualLogin(LoginId, password,Role.Id,Company.Id,ipAddress);", _ssoLogId, ref _messageCount);
 
             if (!success) return SSOSignInResult.LOGIN_FAILED;
 
@@ -700,10 +660,8 @@ namespace EM.BusinessLogic.Users
                 _legacyRepository.RegisterSessionVar(SUID, "COMPANYCOUNT", UserCompanyRelations.CompanyCount.ToString());
             }
             _legacyRepository.RegisterSessionVar(SUID, "VALIDIPADDRESS", "Y");
-            _userRepository.LogSsoTestDiabloMessages("3041 - _legacyRepository.RegisterSessionVar", _ssoLogId, ref _messageCount);
             // update the sso session table
             int sessionId = _userRepository.RegisterSSOSession(SUID, Issuer, Company.Id);
-            _userRepository.LogSsoTestDiabloMessages("3042 - int sessionId = _userRepository.RegisterSSOSession(SUID, Issuer, Company.Id);", _ssoLogId, ref _messageCount);
             Id = sessionId;
 
             return SSOSignInResult.SUCCESS;

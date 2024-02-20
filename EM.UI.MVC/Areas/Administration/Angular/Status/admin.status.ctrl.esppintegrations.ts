@@ -341,13 +341,14 @@
                 templateUrl: enableDisableTemplate,
                 controller: 'statusEnableDisableFileModalController',
                 controllerAs: 'ctrl',
-                size: 'sm',
+                size: 'multiselect',
                 scope: $scope,
                 // feed these into the controller
                 resolve: {
                     profile: function () {
                         return vm.esppProfile;
-                    }
+                    },
+                    transferTypeCode: () => "ALL"
                 }
             });
             modalInstance.result.then(function (result) {

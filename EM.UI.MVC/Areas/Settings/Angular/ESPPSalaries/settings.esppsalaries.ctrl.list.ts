@@ -1,10 +1,11 @@
 ﻿(function () {
     angular.module("settings.esppSalaries").controller("settingsEsppSalariesController", ctrlFn);
-    ctrlFn.$inject = ["settingsEsppSalariesService", "$confirm", "uiAlertsService", "$scope", "$q", "profileState", "validationService", "deleteService", "$localStorage", "$state", "uiGridConstants", "listpageSvc"];
+    ctrlFn.$inject = ["settingsEsppSalariesService", "$confirm", "uiAlertsService", "$scope", "$q", "profileState", "validationService", "deleteService", "$localStorage", "$state", "uiGridConstants", "listpageSvc", "commonSvc"];
 
-    function ctrlFn(settingsEsppSalariesService, $confirm, uiAlertsService, $scope, $q, profileState, validationService, deleteService, $localStorage, $state, uiGridConstants, listpageSvc) {
+    function ctrlFn(settingsEsppSalariesService, $confirm, uiAlertsService, $scope, $q, profileState, validationService, deleteService, $localStorage, $state, uiGridConstants, listpageSvc, commonSvc) {
         var me = this;
         me.settingsEsppSalariesService = settingsEsppSalariesService;
+        me.allowMulticurrency = $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency;
         me.spinnerStatus = { active: true };
         me.listpageSvc = listpageSvc;
         me.refreshAfterDelDirFn = null;
@@ -35,36 +36,15 @@
                 { field: 'asOfDate', displayName: 'Date', enableColumnMenu: false, enableCellEdit: false, cellFilter: 'datetimeformat', filterCellFiltered: false, type: 'date', visible: true },
                 {
                     field: 'annualSalary', displayName: 'Annual Salary', enableColumnMenu: false, enableCellEdit: false, visible: true, type: "number",
-                    filterCellFiltered: true, cellClass: 'grid-align-number-right', cellFilter: 'customCurrency',
+                    filterCellFiltered: true, cellClass: 'grid-align-number-right', cellFilter: 'customCurrency | suffix:(row.entity.annualSalaryCurrency || entity.annualSalaryCurrency)',
                     filter: {
                         condition: function (searchTerm, cellValue) {
-                            var regex = new RegExp('\,', 'g');
-                            var str = cellValue.replace(regex, '');
-                            var strSearchteam = searchTerm.replace(new RegExp("\\\\", "gi"), "");
-                            if (searchTerm.indexOf(",") == -1) {
-                                var result = str.indexOf(strSearchteam);
-                                if (result == 0) {
-                                    return true;
-                                }
-                                else {
-                                    return false;
-                                }
-                            }
-                            else {
-                                var result = cellValue.indexOf(strSearchteam);
-                                if (result == 0) {
-                                    return true;
-                                }
-                                else {
-                                    return false;
-                                }
-                            }
-                            return true;
-
+                            return commonSvc.searchCurrency(searchTerm, cellValue)
                         }
                     }
-                },
-                { field: 'payFrequency', displayName: 'Pay Frequency', enableColumnMenu: false, enableCellEdit: false, visible: true, filter: { type: 'select' }  }
+            },
+            { displayName: "Annual Salary Currency", field: "annualSalaryCurrency", visible: false },
+            { field: 'payFrequency', displayName: 'Pay Frequency', enableColumnMenu: false, enableCellEdit: false, visible: true, filter: { type: 'select' }  }
             ];
 
         me.newEsppSalary = function () {
@@ -152,7 +132,7 @@
 
         me.dataPager = function (pageSize, pageNum, theDate, filters, sort) {
             var deferredValue = $q.defer();
-            
+            exportColumn();
             var promise = me.settingsEsppSalariesService.getEsppSalariesList(pageSize, pageNum, filters, sort);
             promise.then(function (result) {
 
@@ -167,6 +147,21 @@
                 deferredValue.resolve(result);
             });
             return deferredValue.promise;
+        }
+
+        function exportColumn() {
+            if (!me.allowMulticurrency) {
+                // When multi-currency is off, take out related columns.
+                const columnDefs = me.columnDefs as uiGrid.IColumnDef[];
+                ['annualSalaryCurrency'].forEach(c => {
+                    var indices = columnDefs.map((e, i) => e.field === c ? i : -1).filter(Number)
+                    for (var i = indices.length - 1; i >= 0; i--) {
+                        if (indices[i] >= 0)
+                            columnDefs.splice(indices[i], 1);
+                    }
+                });
+                
+            }
         }
 
         // the grid will use this url and track on the "id" property of the row entity on the end to get to a detail page

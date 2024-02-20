@@ -47,6 +47,12 @@
         'CPSU-Cash-Settled Performance Stock Units'
     ];
 
+    optionsGrantStatus = [
+        admin.grants.GrantStatus.Active,
+        admin.grants.GrantStatus.Inactive,
+        admin.grants.GrantStatus.Repriced
+    ]
+
     filterCategoryOptions = [
         { id: 'ParticipantBranch', value: 'Participant - Branch' },
         { id: 'ParticipantCompensationSource', value: 'Participant - Compensation Source' },
@@ -67,7 +73,8 @@
         { id: 'StockOptionPlan', value: 'Stock Option Plan' },
         { id: 'GrantAwardType', value: 'Grant - Award Type' },
         { id: 'GrantAwardLabel', value: 'Grant - Award Label' },
-        { id: 'GrantDateRange', value: 'Grant - Date Range' }
+        { id: 'GrantDateRange', value: 'Grant - Date Range' },
+        { id: 'GrantStatus', value: 'Grant - Status' }
     ];
 
     optionsGrantAwardLabel = [];
@@ -241,6 +248,10 @@
         }
         if (category === 'GrantAwardLabel') {
             return this.optionsGrantAwardLabel;
+        }
+
+        if (category === 'GrantStatus') {
+            return this.optionsGrantStatus;
         }
     }
 

@@ -4,13 +4,14 @@
 
     angular.module("admin.esppOfferingPeriods").controller("adminEOPPurchasePeriodsContributionsController", ctrlFn);
 
-    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$q", "$uibModal", "uiAlertsService", "$state", "$scope", "$confirm", "listpageSvc"];
+    ctrlFn.$inject = ["adminEsppOfferingPeriodsService", "$q", "$uibModal", "uiAlertsService", "$state", "$scope", "$confirm", "listpageSvc", "commonSvc"];
 
-    function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm, listpageSvc) {
+    function ctrlFn(adminEsppOfferingPeriodsService, $q, $uibModal, uiAlertsService, $state, $scope, $confirm, listpageSvc, commonSvc) {
 
         
         var vm = this;
         vm.offeringPeriodsSvc = adminEsppOfferingPeriodsService;
+        vm.commonSvc = commonSvc;
         vm.listpageSvc = listpageSvc;
         vm.dataPager = getDataPager();
         vm.spinner = { active: false };
@@ -24,6 +25,10 @@
         filterOptionsObj.push({ id: 'transactionType', value: ['Employee Contribution', 'Carry Forward', 'Share Fraction Residual', 'Share Limit Residual'] });
         vm.serverFilters = defer.promise;
         defer.resolve(filterOptionsObj);
+        vm.currencyFilter = function (searchTerm, cellValue) {
+            return vm.commonSvc.searchCurrency(searchTerm, cellValue);
+        };
+        vm.isMultiCurrencyEnabled = vm.offeringPeriodsSvc.getIsMulticurrencyEnabled();
 
         vm.columnDefs = [
             {
@@ -37,16 +42,24 @@
             {
                 field: "transactionType", displayName: "CONTRIBUTION TYPE", visible: true, filterCellFiltered: true, filter: { type: 'select' }
             },
-            { field: 'amount', displayName: 'AMOUNT', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency' }
-
-            , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false },
+            { field: 'contributionAmountInput', displayName: 'CONTRIBUTION AMOUNT INPUT', visible: vm.isMultiCurrencyEnabled, type: 'number', filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.contributionCurrency || entity.contributionCurrency)", cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', filter: { condition: vm.currencyFilter }, removeFromAvailable: !vm.isMultiCurrencyEnabled },
+            { field: "contributionCurrency", displayName: 'CONTRIBUTION AMOUNT INPUT CURRENCY', visible: false, type: "string", filterCellFiltered: true },
+            { field: 'amount', displayName: 'AMOUNT', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', filterCellFiltered: true, cellFilter: "customCurrency | suffix:(row.entity.planSecurityCurrency || entity.planSecurityCurrency)", filter: { condition: vm.currencyFilter } },
+            { field: "planSecurityCurrency", displayName: 'PURCHASE CURRENCY', visible: false, type: "string", filterCellFiltered: true },
+            { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false },
             {
                 field: "lastModifiedDate", displayName: "LAST MODIFIED DATE", visible: false, enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'",
                 filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center'
-            }
-           
-        ];
+            },
 
+        ];
+        if (!vm.isMultiCurrencyEnabled) {
+            const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
+            const planSecurityCurrencyDef = columnDefs.findIndex(x => x.field === 'planSecurityCurrency');
+            const contributionCurrencyDef = columnDefs.findIndex(x => x.field === 'contributionCurrency');
+            if (planSecurityCurrencyDef >= 0) columnDefs.splice(planSecurityCurrencyDef, 1);
+            if (contributionCurrencyDef >= 0) columnDefs.splice(contributionCurrencyDef, 1);
+        }
         vm.rowOnClick = function (rowEntity) {
             createNewContribution(rowEntity);
         }
@@ -100,7 +113,11 @@
                             item.equityHolderCode = vm.listpageSvc.EqhBuffer;
                         });
                     }
-
+                    if (vm.isMultiCurrencyEnabled) {
+                        result.data.forEach(item => {
+                            item.planSecurityCurrency = vm.offeringPeriodsSvc.planSecurityCurrency;
+                        });
+                    }
                     deferredValue.resolve(result);
                 });
                 return deferredValue.promise;

@@ -1,16 +1,20 @@
-﻿using System;
-using System.Linq;
-using AutoMapper;
-using EM.BusinessLogic.Awards.Enums;
+﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Reports;
-using EM.DTO.Reports;
+using EM.BusinessLogic.Reports.Enums;
+using EM.Entities;
+using EM.Entities.Companies;
 using EM.Entities.Enums;
 using EM.Entities.Lookups;
 using EM.Entities.Reports;
+using EM.Entities.Repositories;
 using EM.Tests.Helpers;
 using EM.Utilities.Extensions;
+using FluentAssertions;
+using NSubstitute;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Xunit;
-using EM.BusinessLogic.Reports.Enums;
 
 namespace EM.Tests.RepositoryTests
 {
@@ -282,6 +286,70 @@ namespace EM.Tests.RepositoryTests
 
         #endregion
 
+        private const int COMPANY_ID = 106371; // ABCC Sample Company
+        private const int ROLE_ID = 22; // SOA
+        private const string DUMMY_REPORT_CODE = "DUMMY_REPORT";
+        private const string EXCHANGE_REPORT_CODE = "EXCHANGE_RATE";
+
+        private readonly IOracleContext _dbContextMock;
+        private readonly IFeatureRepository _featureRepo;
+        private readonly ICompanyRepository _companyRepo;
+        private readonly IUserRepository _userRepo;
+
+        public ReportRepositoryTests()
+        {
+            _dbContextMock = Substitute.For<IOracleContext>();
+            _featureRepo = Substitute.For<IFeatureRepository>();
+            _companyRepo = Substitute.For<ICompanyRepository>();
+            _userRepo = Substitute.For<IUserRepository>();
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void GetAllReports_When_MultiCurrency_Not_Enabled_Test()
+        {
+            //Arrange.
+            MockData();
+
+            // Mock
+            _featureRepo.IsMulticurrencyEnabled(Arg.Any<int>()).Returns(false);
+            _companyRepo.IsCapTableAnalyticsEnabled(Arg.Any<int>()).Returns(false);
+            _companyRepo.IsPIUEnabled(Arg.Any<int>()).Returns(true);
+            _userRepo.IsCapTableAnalyticsEnabled(Arg.Any<int>()).Returns(false);
+
+            // Act
+            var sut = CreateSubjectUnderTest(_dbContextMock, _featureRepo, _userRepo, _companyRepo);
+            var reports = sut.GetAllAvailableReports(COMPANY_ID, ROLE_ID, 0);
+
+            //Assert.
+            reports.Should().NotBeNullOrEmpty();
+            reports.Count.Should().Be(1);
+            reports.First().ReportCode.Should().Be(DUMMY_REPORT_CODE);
+        }
+
+        [Fact]
+        [Trait("TestCategory", "UnitTest")]
+        public void GetAllReports_When_MultiCurrency_Enabled_Test()
+        {
+            //Arrange.
+            MockData();
+
+            // Mock
+            _featureRepo.IsMulticurrencyEnabled(Arg.Any<int>()).Returns(true);
+            _companyRepo.IsCapTableAnalyticsEnabled(Arg.Any<int>()).Returns(false);
+            _companyRepo.IsPIUEnabled(Arg.Any<int>()).Returns(true);
+            _userRepo.IsCapTableAnalyticsEnabled(Arg.Any<int>()).Returns(false);
+
+            // Act
+            var sut = CreateSubjectUnderTest(_dbContextMock, _featureRepo, _userRepo, _companyRepo);
+            var reports = sut.GetAllAvailableReports(COMPANY_ID, ROLE_ID, 0);
+
+            //Assert.
+            reports.Should().NotBeNullOrEmpty();
+            reports.Count.Should().Be(3);
+            reports.First().ReportCode.Should().Be(EXCHANGE_REPORT_CODE);
+        }
+
         [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "IntegrationTest")]
         public void GetBatchReportJobsTest()
@@ -433,7 +501,7 @@ namespace EM.Tests.RepositoryTests
 
             var reports = ReportRepository.GetRecentReports(companyId, roleId, userId);
             Assert.NotEmpty(reports);
-            
+
         }
 
         [Fact]
@@ -448,7 +516,7 @@ namespace EM.Tests.RepositoryTests
 
             try
             {
-                var result = ReportRepository.UpdateFavoriteReport(companyId, roleId, userId, reportCode,true);
+                var result = ReportRepository.UpdateFavoriteReport(companyId, roleId, userId, reportCode, true);
                 Assert.True(result.Successful);
             }
             finally
@@ -476,7 +544,7 @@ namespace EM.Tests.RepositoryTests
 
 
             var graph = ReportRepository.GetFilters(companyId, reportCode, roleId, userId);
-            Assert.Equal(19,graph.Filters.Count);
+            Assert.Equal(19, graph.Filters.Count);
 
         }
 
@@ -572,7 +640,7 @@ namespace EM.Tests.RepositoryTests
                 {
                     Audience = "test audience",
                     Id = Database.BS__LOOKUP_VALUES.Where(
-                        y => y.LOOKUPCATEGORYID == (int) LookupCategory.ReportAudience && y.VALUE == "test audience")
+                        y => y.LOOKUPCATEGORYID == (int)LookupCategory.ReportAudience && y.VALUE == "test audience")
                         .Select(y => y.LOOKUPID)
                         .FirstOrDefault().ToLong()
                 });
@@ -580,7 +648,7 @@ namespace EM.Tests.RepositoryTests
                 {
                     Frequency = "test frequency",
                     Id = Database.BS__LOOKUP_VALUES.Where(
-                        y => y.LOOKUPCATEGORYID == (int) LookupCategory.ReportFrequency && y.VALUE == "test frequency")
+                        y => y.LOOKUPCATEGORYID == (int)LookupCategory.ReportFrequency && y.VALUE == "test frequency")
                         .Select(y => y.LOOKUPID)
                         .FirstOrDefault().ToLong()
                 });
@@ -599,7 +667,7 @@ namespace EM.Tests.RepositoryTests
 
             var audienceEntity = new BS__LOOKUP_VALUE();
             audienceEntity.COMPANYID = companyId;
-            audienceEntity.LOOKUPCATEGORYID = (int) LookupCategory.ReportAudience;
+            audienceEntity.LOOKUPCATEGORYID = (int)LookupCategory.ReportAudience;
             audienceEntity.VALUE = "test audience";
             audienceEntity.LOOKUPID = Database.Database.SqlQuery<long>("SELECT SEQ_BS__LOOKUP_VALUE.NEXTVAL FROM DUAL").FirstOrDefault();
             Database.BS__LOOKUP_VALUES.Add(audienceEntity);
@@ -633,7 +701,7 @@ namespace EM.Tests.RepositoryTests
             var assignedAud = Database.EMS_REPORT_AUDIENCES.Where(x =>
                         x.COMPANYID == companyId && x.REPORTCODE == reportCode && x.LOOKUPID ==
                         Database.BS__LOOKUP_VALUES.Where(
-                            y => y.LOOKUPCATEGORYID == (int) LookupCategory.ReportAudience && y.VALUE == "test audience")
+                            y => y.LOOKUPCATEGORYID == (int)LookupCategory.ReportAudience && y.VALUE == "test audience")
                             .Select(y => y.LOOKUPID)
                             .FirstOrDefault());
             if (assignedAud.Any()) Database.EMS_REPORT_AUDIENCES.RemoveRange(assignedAud);
@@ -655,7 +723,93 @@ namespace EM.Tests.RepositoryTests
             Database.SaveChanges();
         }
 
+        private static ReportRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, IFeatureRepository featureRepository = null,
+            IUserRepository userRepository = null, ICompanyRepository companyRepository = null)
+        {
+            return new ReportRepository(oracleContext, null, featureRepository, userRepository, companyRepository, null);
+        }
 
+        private void MockData()
+        {
+            _dbContextMock.WithMockData(x =>
+                x.EMS_REPORT_CATEGORIES, new List<EMS_REPORT_CATEGORY>());
+            _dbContextMock.WithMockData(x =>
+                x.EMS_REPORT_SUBCATEGORIES, new List<EMS_REPORT_SUBCATEGORY>());
+            _dbContextMock.WithMockData(x =>
+                x.EMS_USER_PREFERENCES, new List<EMS_USER_PREFERENCE>());
+            _dbContextMock.WithMockData(x =>
+                x.EMS_REPORTS, new List<EMS_REPORT>()
+            {
+                new EMS_REPORT
+                {
+                    REPORTCODE = EXCHANGE_REPORT_CODE,
+                    CAPANALYTICSRELATIVEFLAG = "N",
+                    ISDELETED = "N",
+                    IsMultiCurrencyReport = "Y",
+                    EMS_REPORT_AUDIENCE = new List<EMS_REPORT_AUDIENCE>(),
+                    EMS_REPORT_FREQUENCY = new List<EMS_REPORT_FREQUENCY>()
+                },
+                new EMS_REPORT
+                {
+                    REPORTCODE = "EXCHANGE_REPORT_CODE",
+                    CAPANALYTICSRELATIVEFLAG = "N",
+                    ISDELETED = "N",
+                    IsMultiCurrencyReport = "Y",
+                    EMS_REPORT_AUDIENCE = new List<EMS_REPORT_AUDIENCE>(),
+                    EMS_REPORT_FREQUENCY = new List<EMS_REPORT_FREQUENCY>()
+                },
+                new EMS_REPORT
+                {
+                    REPORTCODE = DUMMY_REPORT_CODE,
+                    CAPANALYTICSRELATIVEFLAG = "N",
+                    ISDELETED = "N",
+                    IsMultiCurrencyReport = "N",
+                    EMS_REPORT_AUDIENCE = new List<EMS_REPORT_AUDIENCE>(),
+                    EMS_REPORT_FREQUENCY = new List<EMS_REPORT_FREQUENCY>()
+                }
+            });
+            _dbContextMock.WithMockData(x =>
+                x.BS__EMS_COMPANIES, new List<BS__EMS_COMPANY>()
+            {
+                new BS__EMS_COMPANY
+                {
+                    COMPANYID = COMPANY_ID,
+                    BLOCKESPPFINANCIALREPORTS = "N",
+                    SECTION16FILERFLAG = "Y"
+                },
+                new BS__EMS_COMPANY
+                {
+                    COMPANYID = COMPANY_ID,
+                    BLOCKESPPFINANCIALREPORTS = "N",
+                    SECTION16FILERFLAG = "Y"
+                }
+            });
+            _dbContextMock.WithMockData(x =>
+                x.EMS_REPORT_COMPANY, new List<EMS_REPORT_COMPANY>()
+            {
+                new EMS_REPORT_COMPANY
+                {
+                    COMPANYID = COMPANY_ID,
+                    ROLEID = ROLE_ID,
+                    USERID = 0,
+                    REPORTCODE = EXCHANGE_REPORT_CODE
+                },
+                new EMS_REPORT_COMPANY
+                {
+                    COMPANYID = COMPANY_ID,
+                    ROLEID = ROLE_ID,
+                    USERID = 0,
+                    REPORTCODE = "EXCHANGE_REPORT_CODE"
+                },
+                new EMS_REPORT_COMPANY
+                {
+                    COMPANYID = COMPANY_ID,
+                    ROLEID = ROLE_ID,
+                    USERID = 0,
+                    REPORTCODE = DUMMY_REPORT_CODE
+                }
+            });
+        }
 
     }
 }

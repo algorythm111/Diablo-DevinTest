@@ -14,6 +14,7 @@ using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans;
 using EM.DTO;
 using EM.DTO.Awards;
+using EM.DTO.Common;
 using EM.DTO.Plans;
 using EM.DTO.Taxes;
 using EM.Entities.Helpers;
@@ -38,14 +39,16 @@ namespace EM.Services.Controllers
 
         private int UserId
         {
-            get {
+            get
+            {
                 return SessionVars.UserID;
             }
         }
 
         private int CompanyId
         {
-            get {
+            get
+            {
                 return SessionVars.ProxyCompanyID == 0
                     ? SessionVars.ProxyCompanyID
                     : SessionVars.CompanyID;
@@ -72,7 +75,8 @@ namespace EM.Services.Controllers
 
         private bool CapTablesAnalyticsEnabled
         {
-            get {
+            get
+            {
                 return _companyRepository.IsCapTableAnalyticsEnabled(CompanyId)
                     && _userRepository.IsCapTableAnalyticsEnabled(UserId);
             }
@@ -93,7 +97,6 @@ namespace EM.Services.Controllers
             _userRepository = userRepository;
             _planValidationRepository = planValidationRepository;
         }
-
 
         /// <summary>
         /// Looks for plans that don't have a FMV and looks for missing exercise payment rounding. LEGACY SUPPORT
@@ -192,12 +195,29 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetPlan(int planId, bool isProposed = false)
         {
-            var plan = _planRepository.GetPlan(planId,SessionVars.CompanyID, isProposed);
+            var plan = _planRepository.GetPlan(planId, SessionVars.CompanyID, isProposed);
             var dto = Mapper.Map<StockIncentivePlanDTO>(plan);
             var response = Request.CreateResponse(dto);
             return response;
         }
 
+        /// <summary>
+        /// Get security currency for given plan id
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("detail/{planId:int}/plansecuritycurrency")]
+        [ResponseType(typeof(PrimitiveDTO))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetPlanSecurityCurrency(int planId)
+        {
+            var currency = _planRepository.GetPlanSecurityCurrency(planId, SessionVars.CompanyID);
+            var dto = new PrimitiveDTO() { Value = currency };
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
 
         /// <summary>
         /// Gets the reserve share parameters associated with a plan
@@ -418,7 +438,7 @@ namespace EM.Services.Controllers
                 var errResponse = Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
                 return errResponse;
             }
-            
+
             plan.CompanyId = SessionVars.CompanyID;
             var validationResult = plan.Validate(_planValidationRepository);
             if (!validationResult.IsValid)
@@ -452,7 +472,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage UpdatePlan(int planId, StockIncentivePlanDTO planDTO)
         {
-            if(SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
+            if (SessionVars.SecurityLevel == 1 && SessionVars.RoleID != (int)RoleEnum.Stock_Option_Admin)
             {
                 return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Not authorized");
             }
@@ -465,7 +485,7 @@ namespace EM.Services.Controllers
             }
             if (planId != planDTO.Id)
             {
-                var errors = new List<string> {"Plan ID mismatch"};
+                var errors = new List<string> { "Plan ID mismatch" };
                 CreateErrResponse(errors);
             }
 
@@ -479,7 +499,7 @@ namespace EM.Services.Controllers
             }
 
             var result = (SessionVars.SecurityLevel == 1 && SessionVars.RoleID == (int)RoleEnum.Stock_Option_Admin && !planDTO.IsProposed) ?
-                _planRepository.UpdatePlanRights(plan, plan.CompanyId, SessionVars.UserID):
+                _planRepository.UpdatePlanRights(plan, plan.CompanyId, SessionVars.UserID) :
                 _planRepository.UpdatePlan(plan, plan.CompanyId, SessionVars.UserID);
             if (!result.Successful)
             {

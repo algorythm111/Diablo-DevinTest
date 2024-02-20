@@ -1,4 +1,8 @@
-﻿using EM.BusinessLogic.Awards;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -17,10 +21,6 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 
 namespace EM.Entities.Repositories
 {
@@ -95,6 +95,16 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public string GetPlanSecurityCurrency(int planId, int companyId)
+        {
+            // Do we need to union this with proposed plans?
+
+            return context.BS__EMS_STOCK_OPTION_PLANS.AsExpandable()
+                .FirstOrDefault(x => x.BS__EMS_SECURITIES.COMPANYID == companyId 
+                    && x.STOCKOPTIONPLANID == planId)?.BS__EMS_SECURITIES?.STOCKEXCHANGECURRENCY;
+        }
+
+        [Transaction]
         public List<GrantNamingRule> GetPlanOptionGrantNamingRules(int planId, int companyId, bool isProposed)
         {
             if (isProposed)
@@ -112,31 +122,9 @@ namespace EM.Entities.Repositories
                     }).First();
 
 
-            var entities = from nextnums in context.BS__EMS_OPTION_GRANT_NEXT_NUMS
-                           where nextnums.STOCKOPTIONPLANID == planId
-                                 && nextnums.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId && nextnums.OPTIONTYPECODE.Trim() != "Plan"
-                           select new
-                           {
-                               NextNumber = nextnums.NEXTNUMBER,
-                               OptionCode = nextnums.OPTIONTYPECODE
-                           };
-
-
             var namingRules = new List<GrantNamingRule>();
             var translator = new AwardEnumTranslator();
             var isPIUEnabled = _companyRepo.IsPIUEnabled(companyId);
-            // get next number for options only, next number for plan stored elsewhere
-            foreach (var entity in entities.ToList())
-            {
-                var rule = new GrantNamingRule();
-                rule.NextNumber = planLevelSettings.GrantNumberLocation == "O" ? entity.NextNumber.ToInt() : (int?)null;
-                rule.AwardType = translator.TranslateAwardType(entity.OptionCode);
-
-                if (isPIUEnabled || entity.OptionCode.Trim() != "PIU")
-                {
-                    namingRules.Add(rule);
-                }
-            }
 
 
             var namingEntities = GetPlanProvisionsQuery(companyId, planId).Select(x => new
@@ -1243,6 +1231,7 @@ namespace EM.Entities.Repositories
                 entity.VESTINGACCELERATES = plan.VestingAccelerates ? "Y" : "N";
                 entity.ACCELERATIONPERCENT = plan.AccelerationPercent;
                 entity.ENABLEPIU = plan.EnablePiu ? "Y" : "N";
+                entity.PLANCURRENCY = plan.PlanCurrency;
 
                 // vesting rounding rules have special handling
                 var vestingRule =
@@ -1718,9 +1707,6 @@ namespace EM.Entities.Repositories
         {
             var translator = new AwardEnumTranslator();
             var optionCode = translator.TranslateAwardType(item.AwardType, "BS__EMS_OPTION_GRANT_NEXT_NUM");
-            BS__EMS_OPTION_GRANT_NEXT_NUM nextnumEntity =
-                context.BS__EMS_OPTION_GRANT_NEXT_NUMS.FirstOrDefault(
-                    x => x.STOCKOPTIONPLANID == planId && x.OPTIONTYPECODE.Trim() == optionCode);
             BS__EMS_STK_OPT_PLAN_PROVISION provisionEntity =
                 context.BS__EMS_STK_OPT_PLAN_PROVISIONS.FirstOrDefault(
                     x => x.STOCKOPTIONPLANID == planId && x.OPTIONTYPECODE.Trim() == optionCode);
@@ -1731,27 +1717,12 @@ namespace EM.Entities.Repositories
                 SuffixLocation = plan.GrantNumberSuffixLevel
             };
 
-            if (nextnumEntity == null && item.NextNumber.HasValue)
-            {
-                nextnumEntity = new BS__EMS_OPTION_GRANT_NEXT_NUM();
-                nextnumEntity.STOCKOPTIONPLANID = planId;
-                nextnumEntity.OPTIONTYPECODE = optionCode;
-                context.BS__EMS_OPTION_GRANT_NEXT_NUMS.Add(nextnumEntity);
-            }
-
             if (provisionEntity == null && (!String.IsNullOrEmpty(item.Prefix) || !String.IsNullOrEmpty(item.Suffix)))
             {
                 provisionEntity = new BS__EMS_STK_OPT_PLAN_PROVISION();
                 provisionEntity.STOCKOPTIONPLANID = planId;
                 provisionEntity.OPTIONTYPECODE = optionCode;
                 context.BS__EMS_STK_OPT_PLAN_PROVISIONS.Add(provisionEntity);
-            }
-
-            // set nextnumber to 0 if it has no value, this resets any previously entered values
-            if (nextnumEntity != null)
-            {
-                nextnumEntity.LASTMODDATETIME = DateTime.Now;
-                nextnumEntity.NEXTNUMBER = item.NextNumber.HasValue ? item.NextNumber.Value : 0;
             }
 
             if (provisionEntity != null && (item.Prefix != null || item.Suffix != null))
@@ -2159,6 +2130,7 @@ namespace EM.Entities.Repositories
                     Id = x.STOCKOPTIONPLANID,
                     SecurityId = x.SECURITYID ?? 0,
                     PlanName = x.STOCKOPTIONPLANNAME,
+                    PlanCurrency = x.PLANCURRENCY, // TODO Default Currency Value - Company Baseline Currency [ Setting>Company>General ]
                     CompanyPlanId = x.CLIENTOPTIONPLANID,
                     EffectiveDate = x.EFFECTIVEDATE,
                     PlanExpirationYears = x.EXPIRATIONYEARS,
@@ -2197,6 +2169,7 @@ namespace EM.Entities.Repositories
                     PortalChangeTax = x.RSPORTALCURRENTTAXELECTIONMSG,
                     PortalSubmitTax = x.RSPORTALSUBMITTAXELECTIONMSG,
                     SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
+                    SecurityStockExchangeCurrency = x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
                     ReserveShares = x.BS__EMS_PLAN_RESERVE_SHARES,
                     ExercisePackage = context.BS__LOOKUP_VALUES.Where(y => y.LOOKUPCATEGORYID == (int)LookupCategory.ExercisePackageCode && y.COMPANYID == companyId && y.LOOKUPID == x.EXERCISEPACKAGECODEID).Max(y => y.VALUE),
                     SharePrecision = x.SHAREPRECISION,
@@ -2214,7 +2187,7 @@ namespace EM.Entities.Repositories
                     VestingOccurs = x.VESTINGOCCURS,
                     VestingAccelerates = x.VESTINGACCELERATES,
                     AccelerationPercent = x.ACCELERATIONPERCENT,
-                    EnablePiu = x.ENABLEPIU == "Y"
+                    EnablePiu = x.ENABLEPIU == "Y",
                 }).ToList();
 
             var translator = new PlanEnumTranslator();
@@ -2227,8 +2200,14 @@ namespace EM.Entities.Repositories
                 plan.Id = entity.Id.ToInt();
                 plan.CompanyId = companyId;
                 plan.PlanName = entity.PlanName;
+                plan.PlanCurrency = entity.PlanCurrency;
                 plan.PlanExpirationYears = entity.PlanExpirationYears?.ToInt() ?? 0;
-                plan.Security = new Security { Id = entity.SecurityId.ToInt(), SecurityName = entity.SecurityName };
+                plan.Security = new Security
+                {
+                    Id = entity.SecurityId.ToInt(),
+                    SecurityName = entity.SecurityName,
+                    StockExchangeCurrency = entity.SecurityStockExchangeCurrency,
+                };
                 plan.EffectiveDate = entity.EffectiveDate?.Date ?? new DateTime();
                 plan.PricingModel = translator.TranslatePricingModel(entity.PricingModel);
                 plan.UseDividendsInPricing = entity.UseDividendsInPricing;
@@ -2275,7 +2254,6 @@ namespace EM.Entities.Repositories
                 plan.VestingAccelerates = entity.VestingAccelerates.ToBoolean();
                 plan.AccelerationPercent = entity.AccelerationPercent;
                 plan.EnablePiu = entity.EnablePiu;
-
                 // only get Grant Naming Rules if getting a specific plan
                 if (planId.ToInt() != 0)
                 {
@@ -2426,9 +2404,6 @@ namespace EM.Entities.Repositories
         {
             var translator = new AwardEnumTranslator();
             var optionCode = translator.TranslateAwardType(item.AwardType, "BS__EMS_OPTION_GRANT_NEXT_NUM");
-            EMS_PROP_OPTION_GRANT_NEXT_NUM nextnumEntity =
-                context.EMS_PROP_OPTION_GRANT_NEXT_NUMS.FirstOrDefault(
-                    x => x.PROPOSEDPLANID == planId && x.OPTIONTYPECODE.Trim() == optionCode);
             EMS_PROP_PLAN_PROVISION provisionEntity =
                 context.EMS_PROP_PLAN_PROVISIONS.FirstOrDefault(
                     x => x.PROPOSEDPLANID == planId && x.OPTIONTYPECODE.Trim() == optionCode);
@@ -2439,27 +2414,12 @@ namespace EM.Entities.Repositories
                 SuffixLocation = plan.GrantNumberSuffixLevel
             };
 
-            if (nextnumEntity == null && item.NextNumber.HasValue)
-            {
-                nextnumEntity = new EMS_PROP_OPTION_GRANT_NEXT_NUM();
-                nextnumEntity.PROPOSEDPLANID = planId;
-                nextnumEntity.OPTIONTYPECODE = optionCode;
-                context.EMS_PROP_OPTION_GRANT_NEXT_NUMS.Add(nextnumEntity);
-            }
-
             if (provisionEntity == null && (!String.IsNullOrEmpty(item.Prefix) || !String.IsNullOrEmpty(item.Suffix)))
             {
                 provisionEntity = new EMS_PROP_PLAN_PROVISION();
                 provisionEntity.PROPOSEDPLANID = planId;
                 provisionEntity.OPTIONTYPECODE = optionCode;
                 context.EMS_PROP_PLAN_PROVISIONS.Add(provisionEntity);
-            }
-
-            // set nextnumber to 0 if it has no value, this resets any previously entered values
-            if (nextnumEntity != null)
-            {
-                nextnumEntity.LASTMODDATETIME = DateTime.Now;
-                nextnumEntity.NEXTNUMBER = item.NextNumber.HasValue ? item.NextNumber.Value : 0;
             }
 
             if (provisionEntity != null && (item.Prefix != null || item.Suffix != null))
@@ -2908,7 +2868,6 @@ namespace EM.Entities.Repositories
                 plan.AssumedVestingTemplate = entity.AssumedVestingTemplateId.HasValue
                     ? new VestingTemplate() { Id = entity.AssumedVestingTemplateId.ToInt() }
                     : default;
-
                 // only get Grant Naming Rules if getting a specific plan
                 if (planId.ToInt() != 0)
                 {
@@ -2995,28 +2954,8 @@ namespace EM.Entities.Repositories
                 }).First();
 
 
-            var entities = from nextnums in context.EMS_PROP_OPTION_GRANT_NEXT_NUMS
-                           where nextnums.PROPOSEDPLANID == planId
-                                 && nextnums.EMS_PROPOSED_PLAN.BS__EMS_SECURITIES.COMPANYID == companyId
-                                 && nextnums.OPTIONTYPECODE.Trim() != "P"
-                           select new
-                           {
-                               NextNumber = nextnums.NEXTNUMBER,
-                               OptionCode = nextnums.OPTIONTYPECODE
-                           };
-
-
             var namingRules = new List<GrantNamingRule>();
             var translator = new AwardEnumTranslator();
-            // get next number for options only, next number for plan stored elsewhere
-            foreach (var entity in entities.ToList())
-            {
-                var rule = new GrantNamingRule();
-                rule.NextNumber = planLevelSettings.GrantNumberLocation == "O" ? entity.NextNumber.ToInt() : (int?)null;
-                rule.AwardType = translator.TranslateAwardType(entity.OptionCode);
-
-                namingRules.Add(rule);
-            }
 
 
             var namingEntities = GetProposedPlanProvisionsQuery(companyId, planId).Select(x => new

@@ -308,6 +308,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.dir.list.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.trustedHtml.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.history.js
+/EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.beneficiaries.js
 
 
 # Communication files converted to TypeScript
@@ -410,9 +411,7 @@ EM.Services/EM.Services.XML
 
 # Document Management stuff that's in TypeScript
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/*admin.documentManagement*.js
-/EM.UI.MVC/Scripts/Angular/modules/util/utils.interfaces.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/interfaces.js
-/EM.UI.MVC/Scripts/Angular/modules/util/util.interfaces.js
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/Recipients/*.js
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/DocumentPackages/*.js
 /EM.UI.MVC/Areas/Administration/Angular/DocumentManagement/DocumentLinks/*.js
@@ -427,9 +426,6 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/Lookups/settings.util.svc.lookupGateway.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/Lookups/settings.util.svc.lookupService.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/uicomponents.types.js
-/EM.UI.MVC/Scripts/Angular/modules/util/util.types.js
-/EM.UI.MVC/Scripts/Angular/modules/util/util.uiMessageProvider.js
-/EM.UI.MVC/Scripts/Angular/modules/util/util.customModalTemplateProvider.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/admin.grants.ctrl.header.js
 /EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.profile.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.header.js
@@ -506,6 +502,14 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyDate.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyDateTime.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.sanitizeHtml.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.filter.suffix.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyDeu.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyShare.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.types.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.uiMessageProvider.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.customModalTemplateProvider.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.drtv.disable-animate.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.interfaces.js
 
 
 # Multiselect area
@@ -567,11 +571,9 @@ serilog.local.json
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/ESPPForfeiturePercentage/settings.accounting.svc.esppforfeiturepercentageService.js
 
 
-# Settings - company
+# Settings - Company
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.module.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.route.js
-
-# Settings - Company
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.brokerlist.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.configpptportal.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.contactDetails.js
@@ -646,7 +648,6 @@ serilog.local.json
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.svc.securityService.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.general.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.seedcapital.js
-/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.authshares.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.blackoutperiodgroups.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.blackoutperiods.js
@@ -662,6 +663,7 @@ serilog.local.json
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.svc.seedCapitalGateway.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.types.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.variableInterestRate.js
+/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.dir.isin.js
 
 # Settings - InvestorFirms
 /EM.UI.MVC/Areas/Settings/Angular/InvestorFirms/settings.investorfirms.ctrl.header.js
@@ -697,13 +699,13 @@ serilog.local.json
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/trustHtmlFilter.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/uiAlerts.svc.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/datePickerInput.js
+/EM.UI.MVC/Scripts/Angular/modules/uicomponents/integer.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.ctrl.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.svc.gateway.js
 /EM.UI.MVC/Scripts/Angular/modules/header/nav.svc.search.js
 /EM.UI.MVC/Scripts/Angular/modules/pendo/pendo.svc.js
 /EM.UI.MVC/Scripts/Angular/modules/gateway/gateway.svc.gatewaySvc.js
 
-/EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.ctrl.rights.js
 
 # Login - Account Settings
 /EM.UI.MVC/Scripts/Angular/modules/account/account.module.js
@@ -734,7 +736,6 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.documents.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.longshares.batch.notification.js
 /EM.Tests/Files/MergeTags-merged.docx
-
 
 # Settings - Investor Firms
 /EM.UI.MVC/Areas/Settings/Angular/InvestorFirms/**/*.js
@@ -792,7 +793,6 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 
 
 **/uicomponents/validation.js
-/EM.UI.MVC/Scripts/Angular/modules/util/util.drtv.disable-animate.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/fileUpload.js
 /EM.UI.MVC/Areas/Administration/Angular/FileManager/admin.fileManager.ctrl.js
 /EM.UI.MVC/Areas/Administration/Angular/FileManager/admin.fileManager.module.js
@@ -812,7 +812,6 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Reports/Angular/ReportBuilder/reports.builder.module.js
 /EM.UI.MVC/Areas/Reports/Angular/ReportBuilder/reports.builder.editor.ctrl.js
 
-EM.UI.MVC/Areas/Administration/Angular/Participants/admin.part.ctrl.beneficiaries.js
 EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyDate.js
 EM.UI.MVC/Scripts/Angular/modules/util/util.filter.companyDateTime.js
 EM.UI.MVC/Scripts/Angular/modules/util/util.filter.sanitizeHtml.js
@@ -820,10 +819,7 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/wizard.js
 EM.UI.MVC/Scripts/Angular/modules/uicomponents/formselect.js
 EM.UI.MVC/Scripts/Angular/modules/uicomponents/formatNumbers.ts
 EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
-/EM.Tests/Files/MergeTags-merged.docx
 
-/EM.UI.MVC/Areas/Settings/Angular/DashboardEditor/settings.dashboardeditor.module.js
-/EM.UI.MVC/Areas/Settings/Angular/DashboardEditor/settings.dashboardeditor.route.js
 
 /EM.UI.MVC/Areas/Reports/Angular/reports.svc.reportService.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.modeling.js
@@ -848,4 +844,6 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 /EM.UI.MVC/Areas/Administration/Angular/ESPPProviders/*.js.map
 /EM.UI.MVC/Areas/Administration/Angular/ESPPTransactions/*.js
 /EM.UI.MVC/Areas/Administration/Angular/ESPPTransactions/*.js.map
+/EM.UI.MVC/Areas/Administration/Angular/Grants/*.js
+/EM.UI.MVC/Areas/Administration/Angular/Grants/*.js.map
 

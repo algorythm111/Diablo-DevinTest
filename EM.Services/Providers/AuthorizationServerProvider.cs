@@ -1,12 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.IO;
-using System.Linq;
-using System.Reflection;
-using System.Security.Claims;
-using System.Threading.Tasks;
-using System.Web;
-using EM.BusinessLogic.DomainServices;
+﻿using EM.BusinessLogic.DomainServices;
 using EM.Entities;
 using EM.Entities.DataAccess;
 using EM.Entities.Helpers;
@@ -23,6 +15,13 @@ using Microsoft.AspNet.Identity.Owin;
 using Microsoft.Owin.Security;
 using Microsoft.Owin.Security.OAuth;
 using NewRelic.Api.Agent;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Claims;
+using System.Threading.Tasks;
+using System.Web;
 
 namespace EM.Services.Providers
 {
@@ -193,7 +192,7 @@ namespace EM.Services.Providers
                 using (var legacyRepo = new LegacyRepository(oracleContext))
                 using (var userRepo = new UserRepository(oracleContext, new CompanyRepository(oracleContext, new BrokerRepository(oracleContext),
                     new SchemaPropertiesRepository(oracleContext), new FeatureRepository(oracleContext)),
-                    new EquityHolderRepository(oracleContext, new EquityHolderValidationRepository(oracleContext), new BrokerRepository(oracleContext), new FeatureRepository(oracleContext), new UserManagementRepository(oracleContext), new LongSharesQueryFactory(oracleContext, new LongSharesEnumTranslator())), legacyRepo, new WorkflowRepository(oracleContext)))
+                    new EquityHolderRepository(oracleContext, new BrokerRepository(oracleContext), new FeatureRepository(oracleContext), new UserManagementRepository(oracleContext), new LongSharesQueryFactory(oracleContext, new LongSharesEnumTranslator())), legacyRepo, new WorkflowRepository(oracleContext)))
                 {
                     var userSession = userRepo.FindUserSessionDetailBySUID(suid);
                     var availableRoles = userRepo.GetAvailableRolesForSignIn(userSession.UserId);
@@ -345,7 +344,6 @@ namespace EM.Services.Providers
                             new FeatureRepository(oracleContext));
                         var userRepository = new UserRepository(oracleContext, companyRepository,
                             new EquityHolderRepository(oracleContext,
-                                new EquityHolderValidationRepository(oracleContext),
                                 new BrokerRepository(oracleContext), new FeatureRepository(oracleContext), new UserManagementRepository(oracleContext), new LongSharesQueryFactory(oracleContext, new LongSharesEnumTranslator())),
                             new LegacyRepository(oracleContext), new WorkflowRepository(oracleContext));
                         using (var siteRepo = new SiteRepository(oracleContext, userRepository, new FeatureRepository(oracleContext)))

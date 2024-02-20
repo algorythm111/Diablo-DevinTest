@@ -38,8 +38,7 @@
                                 <input type="number"
                                        id="votingMultiple"
                                        class="form-control input-sm"
-                                       min="0"
-                                       max="1000"
+                                       min="0" max="1000" step="any"
                                        element-modifier="inputValModifier"
                                        ng-model="ctrl.securitySvc.securityDetail.votingMultiple" />
                             </div>
@@ -52,10 +51,7 @@
                                 <input type="number"
                                        id="seniority"
                                        class="form-control input-sm"
-                                       min="1"
-                                       max="50"
-                                       step="1"
-                                       ng-pattern="/^[0-9]+$/"
+                                       min="1" max="50" step="1" integer
                                        element-modifier="inputValModifier"
                                        ng-model="ctrl.securitySvc.securityDetail.seniority" />
                             </div>
@@ -138,13 +134,12 @@
                                                    date-model="schedule.expirationDate" />
                             </div>
                         </div>
-                        <div class="col-sm-2"  ng-if="!ctrl.isPreferenceFixedPricePerShare">
+                        <div class="col-sm-2" ng-if="!ctrl.isPreferenceFixedPricePerShare">
                             <div class="form-group">
                                 <label ng-if="$index === 0">% OF BASIS</label>
                                 <input class="form-control input-sm"
                                        ng-model="schedule.value"
-                                       min="0"
-                                       max="999"
+                                       min="0" max="999" step="any"
                                        element-modifier="inputValModifier"
                                        required
                                        type="number" />
@@ -203,12 +198,9 @@
                                        input-name="redemptionOriginalIssuePercent"
                                        type="number"
                                        class="form-control input-sm"
-                                       min="0"
-                                       max="100"
+                                       min="0" max="100" step="1" integer
                                        ng-required="ctrl.securitySvc.securityDetail.redemptionRights"
-                                       step="1"
                                        element-modifier="inputValModifier"
-                                       ng-pattern="/^[0-9]+$/"
                                        ng-disabled="!ctrl.securitySvc.securityDetail.redemptionRights"
                                        ng-model="ctrl.securitySvc.securityDetail.redemptionOriginalIssuePercent" />
                             </div>
@@ -241,8 +233,7 @@
                                 <label ng-if="$index === 0">% OF ISSUE PRICE</label>
                                 <input class="form-control input-sm"
                                        ng-model="schedule.value"
-                                       min="0"
-                                       max="999"
+                                       min="0" max="999" step="any"
                                        element-modifier="inputValModifier"
                                        required
                                        type="number" />
@@ -462,8 +453,7 @@
                                 <label ng-if="$index === 0">DIVIDEND RATE</label>
                                 <input class="form-control input-sm"
                                        ng-model="schedule.value"
-                                       min="0"
-                                       max="999"
+                                       min="0" max="999" step="any"
                                        element-modifier="inputValModifier"
                                        required
                                        type="number" />

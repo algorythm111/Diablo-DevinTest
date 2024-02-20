@@ -6,8 +6,8 @@
         "validationService", "$uibModal", "$rootScope", "grantGateway", "$sessionStorage", "$localStorage", "$timeout",
         "customModalTemplateProvider"
     ];
-    function ctrlFn(grantValidationService, grantService, uiAlertsService, $confirm, $scope, $state, $q,
-        validationService, $uibModal, $rootScope, grantGateway, $sessionStorage, $localStorage, $timeout, customModalTemplateProvider: util.interfaces.ICustomModalTemplateProvider) {
+    function ctrlFn(grantValidationService: GrantValidationService, grantService: GrantService, uiAlertsService, $confirm, $scope, $state, $q,
+        validationService, $uibModal, $rootScope, grantGateway: GrantGateway, $sessionStorage, $localStorage, $timeout, customModalTemplateProvider: util.interfaces.ICustomModalTemplateProvider) {
         uiAlertsService.clearAlerts();
 
         var me = this;
@@ -1021,6 +1021,8 @@
                     alert.message = "Shares Granted must be greater than 0.";
                 } else if ((grantType === 'ISO' || grantType === 'NQSO' || grantType === 'SSAR' || grantType === 'CSAR' || grantType === 'PNQ') && grant.grantPrice <= 0) {
                     alert.message = "Grant Price must be greater than 0.";
+                } else if ((grantType === 'ISO' || grantType === 'NQSO' || grantType === 'SSAR' || grantType === 'CSAR' || grantType === 'PNQ') && me.grantService.isMultiCurrencyEnabled && grant.grantPriceInput?.value <= 0) {
+                    alert.message = "Grant Price Input must be greater than 0.";
                 } else if ((grantType !== 'ISO' && grantType !== 'NQSO' && grantType !== 'SSAR' && grantType !== 'CSAR' && grantType !== 'PNQ' && grantType !== 'PIU') && grant.marketPriceAtAward <= 0) {
                     alert.message = "Market Price at Grant must be greater than 0.";
                 } else if (grantType === 'PIU' && (grant.marketPriceAtAward < 0 || grant.marketPriceAtAward >= 999999)) {
@@ -1058,7 +1060,7 @@
                         newGrants.push(angular.copy(newGrantDTO));
                     });
 
-                    var selectedPlan = me.grantService.awardOptions.plans.filter(plan => plan.id = newGrantDTO.planId).at(0).name;
+                    var selectedPlan = me.grantService.awardOptions.plans.filter(plan => plan.id === newGrantDTO.planId).at(0).name;
                     var selectedTemplate = _.findWhere<any>(me.grantService.awardOptions.vestingTemplates, { 'id': newGrantDTO.vestingTemplateId }).scheduleName;
 
                     if (grantType === 'ISO') {

@@ -1,9 +1,15 @@
 ﻿(function () {
     angular.module("settings.esppSalaries").controller("settingsEsppSalaryDetailController", ctrlFn);
-    ctrlFn.$inject = ["settingsEsppSalariesService", "$scope", "validationService","uiAlertsService", "$state", "$sessionStorage", "$q", "$timeout","$localStorage"];
+    ctrlFn.$inject = ["settingsEsppSalariesService", "$scope", "validationService", "uiAlertsService", "$state", "$sessionStorage", "$q", "$timeout", "$localStorage"];
 
-    function ctrlFn(settingsEsppSalariesService, $scope, validationService,uiAlertsService, $state, $sessionStorage, $q, $timeout,$localStorage) {
+    function ctrlFn(settingsEsppSalariesService, $scope, validationService, uiAlertsService, $state, $sessionStorage, $q, $timeout, $localStorage) {
         var me = this;
+        let companyCurrencySettings = $localStorage.userProfileLocal.companyCurrencySettings;
+        if (companyCurrencySettings) {
+            me.currencies = companyCurrencySettings.currencies;
+            me.allowMulticurrency = companyCurrencySettings.allowMultiCurrency;
+            me.baselineCurrency = companyCurrencySettings.companyCurrency;
+        }
 
         me.finished = false;
         me.valSvc = validationService;
@@ -19,17 +25,17 @@
         if ($localStorage.userProfileLocal.hideEqhCode === 'Y' &&
             ($localStorage.userProfileLocal.roleId === 23)) {
             me.showIcon = true;
-			me.eqhCodeVisible = false;
+            me.eqhCodeVisible = false;
         } else {
             me.showIcon = false;
-			me.eqhCodeVisible = true;
+            me.eqhCodeVisible = true;
         }
 
         $scope.eqhTypeAheadLabel = function (eq) {
             var label = "";
-			var firstName = eq.firstName ? eq.firstName : ''; // first, last and owner name could be undefined, so convert it to ""
+            var firstName = eq.firstName ? eq.firstName : ''; // first, last and owner name could be undefined, so convert it to ""
             var lastName = eq.lastName ? eq.lastName : '';
-			var ownerName = eq.ownerName ? eq.ownerName : '';
+            var ownerName = eq.ownerName ? eq.ownerName : '';
             if (!me.showIcon) {
                 label = eq.firstName + ' ' + eq.lastName + ' (' + eq.equityHolderCode + ') ' + ownerName;
             } else {
@@ -49,9 +55,9 @@
             return promise;
         }
 
-        me.salaryDetail = function(id) {
+        me.salaryDetail = function (id) {
             var promise = settingsEsppSalariesService.getEsppSalary(id);
-            promise.then(function(result) {
+            promise.then(function (result) {
                 me.salary.payrollDataId = result.data.payrollDataId;
                 me.salary.equityholder = result.data.equityHolder;
                 me.salary.equityholderId = result.data.equityholderId;
@@ -61,20 +67,22 @@
                 me.salary.hdnEquityholderId = me.salary.equityholderId;
                 me.salary.hdnAsOfDate = me.salary.asOfDate;
                 me.ownerName = result.data.name; //$item.firstName + " " + $item.lastName + "(" + $item.equityHolderCode + ")";
+                me.salary.annualSalaryCurrency = result.data.annualSalaryCurrency;
 
             });
             return promise;
         };
 
         var loadData = function (id) {
-            var promise1 = me.salaryDetail(id);            
+            var promise1 = me.salaryDetail(id);
             promise1.then(function (result) {
                 var promise2 = me.loadequityholders(me.salary.equityholderId);
                 me.finished = true;
             });
 
         }
-        function loadDefaults(){
+
+        function loadDefaults() {
             me.salary.payrollDataId = 0;
             me.loadequityholders(0);
         };
@@ -93,8 +101,10 @@
             loadData(me.payrollDataId);
         }
 
-        
 
+        me.changeAnnualCurrency = function (isocode) {
+            me.salary.annualSalaryCurrency = isocode;
+        }
         function hasNoId() {
             var currentPathArray = window.location.pathname.split('/');
             var pathId = currentPathArray.pop();
@@ -153,7 +163,7 @@
                 console.log($state);
                 if (me.shouldExitAfterOperation) {
                     me.exit();
-                } 
+                }
                 else {
                     window.location.href = '/em/Settings/EsppSalaries/Detail/' + resp.createdIds[0];
                 }
@@ -184,7 +194,7 @@
                 me.salary.hdnAsOfDate = me.salary.asOfDate;
                 if (me.shouldExitAfterOperation) {
                     me.exit();
-                }                
+                }
             });
             promise.catch(function (err) {
                 uiAlertsService.createErrorAlert(err);
@@ -214,12 +224,11 @@
 
 
         me.pickparticipant = function ($item) {
-
             me.participant = $item;
- 
-			var firstName = $item.firstName ? $item.firstName : ""; // first, last and owner name could be undefined, so convert it to ""
+
+            var firstName = $item.firstName ? $item.firstName : ""; // first, last and owner name could be undefined, so convert it to ""
             var lastName = $item.lastName ? $item.lastName : "";
-			var ownerName = $item.ownerName ? $item.ownerName : "";
+            var ownerName = $item.ownerName ? $item.ownerName : "";
 
             if (!me.eqhCodeVisible) {
                 me.participantSearchName = $item.ownerName.split("(")[0];
@@ -232,9 +241,17 @@
                 me.participantSearchName += "(" + $item.equityHolderCode + ") " + ownerName;
                 me.lastSearchedName = me.participantSearchName;
             }
-           
+
             me.salary.equityholderId = $item.id;
             me.salary.hdnEquityholderId = me.salary.equityholderId;
+
+            if (me.allowMulticurrency) {
+                if ($item.compensationSourceCurrency != "" && me.currencies.map(function (item) { return item.isoSymbol }).indexOf($item.compensationSourceCurrency) != -1) {
+                    me.changeAnnualCurrency($item.compensationSourceCurrency);
+                } else {
+                    me.changeAnnualCurrency(me.baselineCurrency);
+                }
+            }
         };
 
 
@@ -242,9 +259,9 @@
             me.participantSearchName = me.lastSearchedName;
             me.isOnFocus = false;
             $timeout(function () {
-                    me.loadingparticipant = false;
-                    me.noparticipantFound = false;
-                },
+                me.loadingparticipant = false;
+                me.noparticipantFound = false;
+            },
                 500);
         }
 

@@ -8,5 +8,6 @@ namespace EM.DTO.Accounting.ValuationAssumptions
         public DateTime AsOfDate { get; set; }
         public decimal Rate { get; set; }
         public string SecurityName { get; set; }
+        public string AccountingStandard { get; set; }
     }
 }

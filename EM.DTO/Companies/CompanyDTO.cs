@@ -34,6 +34,7 @@ namespace EM.DTO.Companies
         public ContactInfoDTO PrimaryContactInfo { get; set; }
         public ContactInfoDTO SecondaryContactInfo { get; set; }
 
+        public CurrencySettingsDTO CurrencySettings { get; set; }
         public FtpProfileDTO FtpProfile { get; set; }
         public LabelInfoDTO GrantLabelInfo { get; set; }
         public LabelInfoDTO ParticipantLabelInfo { get; set; }
@@ -51,6 +52,7 @@ namespace EM.DTO.Companies
         public bool IsProxyCompany { get; set; }
         public bool IsBamlOrFidelity { get; set; }
         public bool IsActive { get; set; }
+        public bool DisplayBrokerAccountNumberOnReports { get; set; }
 
     }
 }

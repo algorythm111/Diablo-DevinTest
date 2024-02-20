@@ -1,9 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
+using System.Linq.Expressions;
+using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.LongShares.Enums;
+using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Taxes;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.Entities.DataAccess.Interfaces;
@@ -22,12 +26,13 @@ namespace EM.Entities.Repositories
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<TaxRepository>();
         private readonly ILongSharesQueryFactory lsQuery;
-
-        public TaxRepository(IOracleContext dbContext, ILongSharesQueryFactory lsQuery) : base(dbContext)
+        private readonly IFeatureRepository featureRepository;
+        public TaxRepository(IOracleContext dbContext, ILongSharesQueryFactory lsQuery, IFeatureRepository featureRepository) : base(dbContext)
         {
             this.lsQuery = lsQuery;
+            this.featureRepository = featureRepository;
         }
-        
+
         [Transaction]
         public List<TaxItem> GetTaxItems(int companyId)
         {
@@ -176,7 +181,7 @@ namespace EM.Entities.Repositories
                 entity.MINYTDCOMP = taxItem.MinAnnualSupplementalCompensation;
                 entity.MAXYTDCOMP = taxItem.MaxAnnualSupplementalCompensation;
                 entity.BROKERJURISDICTIONID = (taxItem.BrokerJurisdictionId == 0) ? null : taxItem.BrokerJurisdictionId;
-                
+
                 try
                 {
                     result.RecordsChanged += context.SaveChanges();
@@ -194,7 +199,7 @@ namespace EM.Entities.Repositories
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, "Error saving tax item rates");   
+                    Log.Error(ex, "Error saving tax item rates");
                     result.Errors.Add("error saving tax item rates");
                     return result;
                 }
@@ -278,28 +283,30 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<ExerciseTaxItem> GetTaxItemsForExercise(int companyId, int transactionId, decimal taxableGain)
         {
+            bool isMulticurrencyEnabled = featureRepository.IsMulticurrencyEnabled(companyId);
             var entities = context.EMS_TRANSACTION_TAX_LISTS
                                   .Where(x => x.COMPANYID == companyId
                                            && x.TRANSACTIONID == transactionId)
                                   .Select(x => new
-            {
-                x.TRANSACTIONTYPECODE,
-                x.SEQUENCENUM,
-                x.TAXITEMNAME,
-                x.ANNUALSALARYLIMIT,
-                x.RATEORAMOUNT,
-                x.RATEORAMOUNTCODE,
-                ApplyTo = context.EMS_TAX_ITEMS.Where(a=>a.COMPANYID == companyId && a.ITEMNAME == x.TAXITEMNAME).Max(a=>a.APPLYTO),
-                x.ADDITIONALTAX,
-                Cost = OracleFunctions.F_EMS_TRANSACTION_TAXITEM_COST(x.TRANSACTIONID, x.TRANSACTIONTYPECODE, x.SEQUENCENUM, taxableGain)
-            });
+                                  {
+                                      x.TRANSACTIONTYPECODE,
+                                      x.SEQUENCENUM,
+                                      x.TAXITEMNAME,
+                                      x.ANNUALSALARYLIMIT,
+                                      x.RATEORAMOUNT,
+                                      x.RATEORAMOUNTCODE,
+                                      ApplyTo = context.EMS_TAX_ITEMS.Where(a=>a.COMPANYID == companyId && a.ITEMNAME == x.TAXITEMNAME).Max(a=>a.APPLYTO),
+                                      x.ADDITIONALTAX,
+                                      Cost = OracleFunctions.F_EMS_TRANSACTION_TAXITEM_COST(x.TRANSACTIONID, x.TRANSACTIONTYPECODE, x.SEQUENCENUM, taxableGain),
+                                      TaxItemCost = isMulticurrencyEnabled ? OracleFunctions.F_EMS_TRANSACTION_TAXITEMCOST(x.TRANSACTIONID, x.TRANSACTIONTYPECODE, x.SEQUENCENUM, taxableGain) : null
+                                  });
 
             var trans = new TransactionEnumTranslator();
             var taxItems = new List<ExerciseTaxItem>();
             foreach (var entity in entities.ToList())
             {
                 var tax = new ExerciseTaxItem();
-                tax.TransactionType = trans.TranslateTransactionType(entity.TRANSACTIONTYPECODE,true);
+                tax.TransactionType = trans.TranslateTransactionType(entity.TRANSACTIONTYPECODE, true);
                 tax.TaxItemName = entity.TAXITEMNAME;
                 tax.ApplyTo = entity.ApplyTo == null ? TaxAddressApplication.Work : entity.ApplyTo == "RESI" ? TaxAddressApplication.Residence : TaxAddressApplication.Work;
                 tax.AnnualSalaryLimit = entity.ANNUALSALARYLIMIT;
@@ -308,6 +315,7 @@ namespace EM.Entities.Repositories
                 tax.Cost = entity.Cost ?? 0;
                 tax.AdditionalTax = entity.ADDITIONALTAX ?? 0;
                 tax.SequenceNumber = entity.SEQUENCENUM.ToInt();
+                tax.TaxItemCost = entity.TaxItemCost ?? 0;
 
                 taxItems.Add(tax);
             }
@@ -317,72 +325,80 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<TaxWithholding> GetTaxWithholdings(int equityHolderId, int companyId)
         {
-            var entities =
-                context.EMS_TAX_ITEM_WITHHOLDINGS.Where(
-                    x => x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId).Select(x => new
+            bool isMulticurrencyEnabled = featureRepository.IsMulticurrencyEnabled(companyId);
+            var isoCurrencyCodeQuery = IsoCurrencyCodeQuery(companyId);
+            var translateRoundingRule = TranslateRoundingRule();
+
+            var entities = context.EMS_TAX_ITEM_WITHHOLDINGS.AsExpandable()
+                    .Where(x => x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId)
+                    .Select(x => new TaxWithholding
                     {
-                        x.TAXYEAR,
-                        x.AMOUNT,
-                        TaxItemId = x.TAXITEMID,
-                        City = x.EMS_TAX_ITEM.CITY,
-                        Code = x.EMS_TAX_ITEM.ITEMCODE,
-                        Country = context.BS__LOOKUP_VALUES.Where(y => y.COMPANYID == companyId && y.LOOKUPID == x.EMS_TAX_ITEM.COUNTRYLOOKUPID).Max(y=>y.DESCRIPTION),
-                        State = context.BS__LOOKUP_VALUES.Where(y => y.COMPANYID == companyId && y.LOOKUPID == x.EMS_TAX_ITEM.STATEORPROVINCELOOKUPID).Max(y => y.DESCRIPTION),
-                        District = context.BS__LOOKUP_VALUES.Where(y => y.COMPANYID == companyId && y.LOOKUPID == x.EMS_TAX_ITEM.DISTRICTORREGIONLOOKUPID).Max(y => y.DESCRIPTION),
-                        FicaFlag = x.EMS_TAX_ITEM.FICAMEDICAREFLAG,
-                        Name = x.EMS_TAX_ITEM.ITEMNAME,
-                        RoundingCode = x.EMS_TAX_ITEM.ROUNDING,
-                        DefaultCode = x.EMS_TAX_ITEM.DEFAULTTAXITEMFLAG
-                    });
+                        TaxYear = (int)x.TAXYEAR,
+                        YTDAmount = x.AMOUNT,
+                        TaxItem = new TaxItem()
+                        {
+                            City = x.EMS_TAX_ITEM.CITY,
+                            Code = x.EMS_TAX_ITEM.ITEMCODE,
+                            Country = x.EMS_TAX_ITEM.BS__LOOKUP_VALUE.DESCRIPTION,
+                            DefaultTaxItem = x.EMS_TAX_ITEM.DEFAULTTAXITEMFLAG == "Y",
+                            District = x.EMS_TAX_ITEM.BS__LOOKUP_VALUE2.DESCRIPTION,
+                            IsFICAMedicare = x.EMS_TAX_ITEM.FICAMEDICAREFLAG == "Y",
+                            Name = x.EMS_TAX_ITEM.ITEMNAME,
+                            RoundingRule = translateRoundingRule.Invoke(x.EMS_TAX_ITEM.ITEMCODE),
+                            StateOrProvince = x.EMS_TAX_ITEM.BS__LOOKUP_VALUE1.DESCRIPTION,
+                            Id = (int)x.TAXITEMID,
+                            IsoCurrencyCode = isMulticurrencyEnabled
+                                ? isoCurrencyCodeQuery.Invoke(x.EMS_TAX_ITEM)
+                                : null,
+                        }
+                    }).OrderByDescending(x => x.TaxYear);
 
-            var planTranslator = new PlanEnumTranslator();
-            var withholdings = new List<TaxWithholding>();
-            foreach (var entity in entities.ToList())
-            {
-                var item = new TaxWithholding
-                {
-                    TaxYear = entity.TAXYEAR.ToInt(),
-                    YTDAmount = entity.AMOUNT,
-                    TaxItem =
-                    {
-                        City = entity.City,
-                        Code = entity.Code,
-                        Country = entity.Country,
-                        DefaultTaxItem = entity.DefaultCode == "Y",
-                        District = entity.District,
-                        IsFICAMedicare = entity.FicaFlag == "Y",
-                        Name = entity.Name,
-                        RoundingRule = planTranslator.TranslateRoundingRule(entity.RoundingCode),
-                        StateOrProvince = entity.State,
-                        Id = entity.TaxItemId.ToInt()
-                    }
-                };
-
-
-                withholdings.Add(item);
-            }
-            return withholdings.OrderByDescending(x=>x.TaxYear).ToList();
+            var withholdings = entities.ToList();
+            return withholdings;
         }
 
         [Transaction]
-        public ISaveResult SetTaxWithholding(int companyId, TaxWithholding taxWithholding, int equityHolderId, int userId)
+        public ISaveResult SetTaxWithholding(int companyId, TaxWithholding taxWithholding, int equityHolderId, int userId, string columnField, string oldValue)
         {
+            int taxyear = 0 ; int taxItemId = 0;
+            //To handle update to existing entity
+            if(columnField == null && oldValue == null)
+            {
+                taxyear = taxWithholding.TaxYear;
+                taxItemId = taxWithholding.TaxItem.Id;
+            }
+            else if (columnField != null && oldValue != null)
+            {
+                if (columnField.ToLower() == "taxyear")
+                {
+                    taxyear = Convert.ToInt32(oldValue);
+                    taxItemId = taxWithholding.TaxItem.Id;
+                }
+                if (columnField.ToLower() == "taxitem")
+                {
+                    taxyear = taxWithholding.TaxYear;
+                    taxItemId = Convert.ToInt32(oldValue);
+                }
+            }
+
             var entity = context.EMS_TAX_ITEM_WITHHOLDINGS.FirstOrDefault(
                 x =>
-                    x.COMPANYID == companyId && x.TAXYEAR == taxWithholding.TaxYear &&
-                    x.TAXITEMID == taxWithholding.TaxItem.Id && x.EQUITYHOLDERID == equityHolderId) ;
-            if (entity == null)
+                    x.COMPANYID == companyId && x.TAXYEAR == taxyear &&
+                    x.TAXITEMID == taxItemId && x.EQUITYHOLDERID == equityHolderId);
+            if (entity != null)
             {
-                entity = new EMS_TAX_ITEM_WITHHOLDING();
-                entity.COMPANYID = companyId;
-                entity.TAXYEAR = taxWithholding.TaxYear;
-                entity.TAXITEMID = taxWithholding.TaxItem.Id;
-                entity.EQUITYHOLDERID = equityHolderId;
-                entity.LASTMODDATETIME = DateTime.Now;
-                entity.LASTMODUSERID = userId;
-                context.EMS_TAX_ITEM_WITHHOLDINGS.Add(entity);
+                context.EMS_TAX_ITEM_WITHHOLDINGS.Remove(entity);
             }
+
+            entity = new EMS_TAX_ITEM_WITHHOLDING();
+            entity.COMPANYID = companyId;
+            entity.EQUITYHOLDERID = equityHolderId;
+            entity.TAXYEAR = taxWithholding.TaxYear;
+            entity.TAXITEMID = taxWithholding.TaxItem.Id;
+            entity.LASTMODDATETIME = DateTime.Now;
+            entity.LASTMODUSERID = userId;
             entity.AMOUNT = Math.Round(taxWithholding.YTDAmount, 2).ToDecimal();
+            context.EMS_TAX_ITEM_WITHHOLDINGS.Add(entity);
 
             var result = new SaveResult();
             try
@@ -394,7 +410,7 @@ namespace EM.Entities.Repositories
                 Log.Error(ex, "Error saving tax withholding");
                 result.Errors.Add("Error saving to the database");
             }
-            
+
 
             return result;
         }
@@ -407,7 +423,7 @@ namespace EM.Entities.Repositories
             try
             {
 
-            var entity = context.EMS_TAX_ITEM_WITHHOLDINGS.First( x => x.TAXITEMID == withholdingId && x.COMPANYID == companyId && x.EQUITYHOLDERID == equityHolderId && x.TAXYEAR == taxYear && x.AMOUNT == ytdAmount);
+                var entity = context.EMS_TAX_ITEM_WITHHOLDINGS.First(x => x.TAXITEMID == withholdingId && x.COMPANYID == companyId && x.EQUITYHOLDERID == equityHolderId && x.TAXYEAR == taxYear && x.AMOUNT == ytdAmount);
 
                 context.EMS_TAX_ITEM_WITHHOLDINGS.Remove(entity);
                 result.RecordsChanged = context.SaveChanges();
@@ -467,8 +483,8 @@ namespace EM.Entities.Repositories
                         TaxPaymentCode = e.TAXPAYMENTMETHOD,
                         HasLongSharesLots = l != null && l.HasLongSharesLots,
                     })
-                .OrderBy(a=>a.ProcessDate)
-                .ThenBy(a=>a.SchedDate);
+                .OrderBy(a => a.ProcessDate)
+                .ThenBy(a => a.SchedDate);
 
             var taxTranslator = new TaxEnumTranslator();
             var taxEvents = new List<TaxableEvent>();
@@ -500,35 +516,58 @@ namespace EM.Entities.Repositories
         }
 
         // tax item options for particpant tax withholding
-        [Transaction]
         public List<TaxItem> GetSimpleTaxItems(int companyId)
         {
-            var taxItems = new List<TaxItem>();
+            var isMulticurrencyEnabled = featureRepository.IsMulticurrencyEnabled(companyId);
+            var isoCurrencyCodeQuery = IsoCurrencyCodeQuery(companyId);
 
-            var entities = context.EMS_TAX_ITEMS.AsExpandable().Where(x => x.COMPANYID == companyId).Select(x => new
-            {
-                Name = x.ITEMNAME,
-                Id = x.TAXITEMID
-            }).OrderBy(x => x.Name);
-
-            foreach (var entity in entities.ToList())
-            {
-                var item = new TaxItem
+            var query = context.EMS_TAX_ITEMS.AsExpandable()
+                .Where(x => x.COMPANYID == companyId)
+                .Select(tax => new TaxItem
                 {
-                    Name = entity.Name,
-                    Id = entity.Id.ToInt()
-                };
-                taxItems.Add(item);
-            }
+                    Name = tax.ITEMNAME,
+                    Id = (int)tax.TAXITEMID,
+                    IsoCurrencyCode = isMulticurrencyEnabled
+                        ? isoCurrencyCodeQuery.Invoke(tax)
+                        : null,
+                })
+                .OrderBy(x => x.Name);
 
+            var taxItems = query.ToList();
             return taxItems;
+        }
+
+        [Trace]
+        private Expression<Func<EMS_TAX_ITEM, string>> IsoCurrencyCodeQuery(int companyId)
+        {
+            // 21 = CountryCurrency
+            return t => context.BS__LOOKUP_VALUES
+                .Where(x => x.COMPANYID == companyId && x.LOOKUPCATEGORYID == 21 && x.VALUE == t.BS__LOOKUP_VALUE.VALUE)
+                .Select(x => x.DESCRIPTION.Substring(2, 3).ToUpper()).FirstOrDefault();
+        }
+
+        [Trace]
+        private Expression<Func<string, RoundingRule>> TranslateRoundingRule()
+        {
+            return code =>
+                code.ToUpper().Trim() == "D" ? RoundingRule.Down :
+                code.ToUpper().Trim() == "DOWN" ? RoundingRule.Down :
+                code.ToUpper().Trim() == "FLOOR" ? RoundingRule.Down :
+                code.ToUpper().Trim() == "U" ? RoundingRule.Up :
+                code.ToUpper().Trim() == "UP" ? RoundingRule.Up :
+                code.ToUpper().Trim() == "CEIL" ? RoundingRule.Up :
+                code.ToUpper().Trim() == "FIVE4" ? RoundingRule.Standard54 :
+                code.ToUpper().Trim() == "5" ? RoundingRule.Standard54 : default;
         }
 
         [Trace]
         private List<TaxItem> QueryTaxItems(int companyId, int? taxItemId)
         {
+            var isMulticurrencyEnabled = featureRepository.IsMulticurrencyEnabled(companyId);
+            var isoCurrencyCodeQuery = IsoCurrencyCodeQuery(companyId);
+
             var taxItems = new List<TaxItem>();
-                    
+
             var predicate = PredicateBuilder.True<EMS_TAX_ITEM>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
             if (taxItemId.HasValue)
@@ -553,7 +592,10 @@ namespace EM.Entities.Repositories
                 MaxAnnualSupplementalCompensation = x.MAXYTDCOMP,
                 MinAnnualSupplementalCompensation = x.MINYTDCOMP,
                 ApplyTo = x.APPLYTO,
-                EffectiveDate = (DateTime?)x.EMS_TAX_ITEM_DETAIL.Max(y => y.EFFECTIVEDATE)
+                EffectiveDate = (DateTime?)x.EMS_TAX_ITEM_DETAIL.Max(y => y.EFFECTIVEDATE),
+                IsoCurrencyCode = isMulticurrencyEnabled
+                        ? isoCurrencyCodeQuery.Invoke(x)
+                        : null,
             }).OrderBy(x => x.Name);
 
             var planTranslator = new PlanEnumTranslator();
@@ -577,6 +619,8 @@ namespace EM.Entities.Repositories
                 item.ApplyTo = string.IsNullOrEmpty(entity.ApplyTo) ? TaxAddressApplication.Residence : taxTranslator.TranslateTaxAddressApplication(entity.ApplyTo);
                 item.Id = entity.TaxItemId.ToInt();
                 item.TaxItemEffectiveDate = entity.EffectiveDate;
+                item.IsoCurrencyCode = !string.IsNullOrEmpty(entity.IsoCurrencyCode) ? entity.IsoCurrencyCode : "";
+
                 if (taxItemId.HasValue)
                 {
                     item.TaxItemRates = GetTaxItemRates(entity.TaxItemId.ToInt());

@@ -661,6 +661,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
+    <Folder Include="Views\FxRate\" />
     <Folder Include="Views\InvestorFirms\" />
   </ItemGroup>
   <ItemGroup>

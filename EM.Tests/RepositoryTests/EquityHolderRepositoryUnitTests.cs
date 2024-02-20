@@ -599,7 +599,6 @@ namespace EM.Tests.RepositoryTests
 
         protected static EquityHolderRepository CreateEquityHolderRepository(
             IOracleContext db = null,
-            IEquityHolderValidationRepository validationRepo = null,
             IBrokerRepository brokerRepo = null,
             IFeatureRepository featureRepo = null,
             IUserManagementRepository usermanagementRepo = null,
@@ -607,7 +606,6 @@ namespace EM.Tests.RepositoryTests
         {
             return new EquityHolderRepository(
                 databaseContext: db,
-                equityHolderValidationRepo: validationRepo,
                 brokerRepository: brokerRepo,
                 userManagementRepository: usermanagementRepo,
                 featureRepo: featureRepo,

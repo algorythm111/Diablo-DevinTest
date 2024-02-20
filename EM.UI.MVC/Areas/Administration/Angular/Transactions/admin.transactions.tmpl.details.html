@@ -10,47 +10,52 @@
             <uib-accordion-group class="card card-default" is-open="ctrl.participantDetail.open">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Participant Detail</span>
-                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.participantDetail.open, 'glyphicon-chevron-right': !ctrl.participantDetail.open}"></i>
+                    <i class="pull-right glyphicon"
+                        ng-class="{'glyphicon-chevron-down': ctrl.participantDetail.open, 'glyphicon-chevron-right': !ctrl.participantDetail.open}"></i>
                 </uib-accordion-heading>
                 <div class="card-body">
                     <div class="row">
                         <div class="form-group col-sm-3">
                             <label for="participantId" class="form-label">PARTICIPANT ID</label>
-                            <input type="text" name="participantId" id="participantId" class="form-control input-sm" disabled
-                                   ng-value="ctrl.transactionSvc.exercise.equityholder.equityHolderCode" />
+                            <input type="text" name="participantId" id="participantId" class="form-control input-sm"
+                                disabled ng-value="ctrl.transactionSvc.exercise.equityholder.equityHolderCode" />
                         </div>
                         <div class="form-group col-sm-3">
                             <label for="participantName" class="form-label">PARTICIPANT NAME</label>
-                            <input type="text" name="participantName" id="participantName" class="form-control input-sm" disabled
-                                   ng-value="ctrl.transactionSvc.exercise.equityholder.displayName" />
+                            <input type="text" name="participantName" id="participantName" class="form-control input-sm"
+                                disabled ng-value="ctrl.transactionSvc.exercise.equityholder.displayName" />
                         </div>
                         <div class="form-group col-sm-3">
                             <label for="participantStatus" class="form-label">STATUS </label>
-                            <input type="text" name="participantStatus" id="participantStatus" class="form-control input-sm" disabled
-                                   ng-value="ctrl.transactionSvc.exercise.equityholder.equityHolderCompanyInfo.status" />
+                            <input type="text" name="participantStatus" id="participantStatus"
+                                class="form-control input-sm" disabled
+                                ng-value="ctrl.transactionSvc.exercise.equityholder.equityHolderCompanyInfo.status" />
                         </div>
                         <div class="form-group col-sm-3">
                             <label for="terminationDate" class="form-label">TERMINATION DATE</label>
                             <date-picker-input input-id="terminationDate" input-name="terminationDate"
-                                               date-model="ctrl.transactionSvc.exercise.equityholder.equityHolderCompanyInfo.statusAsOf"
-                                               is-readonly="true"></date-picker-input>
+                                date-model="ctrl.transactionSvc.exercise.equityholder.equityHolderCompanyInfo.statusAsOf"
+                                is-readonly="true"></date-picker-input>
                         </div>
                     </div>
                     <div class="row">
                         <div class="form-group col-sm-3">
                             <label for="participantRelationship" class="form-label">PARTICIPANT RELATIONSHIP</label>
-                            <input type="text" name="participantRelationship" id="participantRelationship" class="form-control input-sm" disabled
-                                   ng-value="ctrl.transactionSvc.exercise.equityholder.equityHolderCompanyInfo.relationship" />
+                            <input type="text" name="participantRelationship" id="participantRelationship"
+                                class="form-control input-sm" disabled
+                                ng-value="ctrl.transactionSvc.exercise.equityholder.equityHolderCompanyInfo.relationship" />
                         </div>
                         <div class="form-group col-sm-3">
                             <label for="participantTaxId" class="form-label">PARTICIPANT TAX ID</label>
-                            <input type="text" name="participantTaxId" id="participantTaxId" class="form-control input-sm" disabled
-                                   ng-value="ctrl.transactionSvc.exercise.equityholder.taxID" />
+                            <input type="text" name="participantTaxId" id="participantTaxId"
+                                class="form-control input-sm" disabled
+                                ng-value="ctrl.transactionSvc.exercise.equityholder.taxID" />
                         </div>
                         <div class="form-group col-sm-3">
                             <label for="participantAccountNumber" class="form-label">PARTICIPANT ACCOUNT NUMBER</label>
-                            <input type="text" name="participantAccountNumber" id="participantAccountNumber" class="form-control input-sm" disabled
-                                   ng-value="ctrl.transactionSvc.exercise.equityholder.transferAgentAccountNumber" />
+                            <input type="text" name="participantAccountNumber" id="participantAccountNumber"
+                                class="form-control input-sm" disabled
+                                ng-value="ctrl.transactionSvc.exercise.equityholder.transferAgentAccountNumber" />
                         </div>
                     </div>
                 </div>
@@ -65,40 +70,66 @@
                     <div class="row">
                         <div class="form-group col-sm-3">
                             <label for="grantNumber" class="form-label">GRANT NUMBER</label>
-                            <input type="text" name="grantNumber" id="grantNumber" class="form-control input-sm" disabled
-                                   ng-value="ctrl.transactionSvc.exercise.grant.grantNumberWithPrefixAndSuffix" />
+                            <input type="text" name="grantNumber" id="grantNumber" class="form-control input-sm"
+                                disabled ng-value="ctrl.transactionSvc.exercise.grant.grantNumberWithPrefixAndSuffix" />
                         </div>
                         <div class="form-group col-sm-3">
                             <label for="grantDate" class="form-label">GRANT DATE</label>
-                            <date-picker-input input-id="grantDate" input-name="grantDate" date-model="ctrl.transactionSvc.exercise.grant.grantDate"
-                                               is-readonly="true"></date-picker-input>
+                            <date-picker-input input-id="grantDate" input-name="grantDate"
+                                date-model="ctrl.transactionSvc.exercise.grant.grantDate"
+                                is-readonly="true"></date-picker-input>
                         </div>
                         <div class="form-group col-sm-3">
                             <label for="grantType" class="form-label">GRANT TYPE</label>
                             <input type="text" name="grantType" id="grantType" class="form-control input-sm" disabled
-                                   ng-value="ctrl.transactionSvc.exercise.grant.awardType" />
+                                ng-value="ctrl.transactionSvc.exercise.grant.awardType" />
                         </div>
-                        <div class="form-group col-sm-3">
-                            <label for="grantPrice" class="form-label">GRANT PRICE</label>
-                            <input type="text" name="grantPrice" id="grantPrice" class="form-control input-sm text-right" disabled
-                                   ng-model="ctrl.transactionSvc.exercise.grant.grantPrice" format-numbers valuetype="price" precision="25" />
+
+                        <div class="form-group col-sm-3" ng-if="ctrl.transactionSvc.useMulticurrencyLayout">
+                            <label for="grantPriceInput" class="form-label">GRANT PRICE INPUT</label>
+                            <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                                <input type="text" name="grantPriceInput" id="grantPriceInput"
+                                    class="form-control input-sm text-right"
+                                    ng-model="ctrl.transactionSvc.exercise.grant.grantPriceInput.value" format-numbers
+                                    valuetype="price" precision="25" disabled />
+                                <span ng-if="ctrl.transactionSvc.exercise.grant.grantPriceInput.currency"
+                                    class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.grantPriceInput.currency}}</span>
+                            </div>
                         </div>
                     </div>
                     <div class="row">
+                        <div class="form form-group col-sm-3">
+                            <div ng-if="ctrl.transactionSvc.exercise.grant.awardType === 'PNQ' || ctrl.transactionSvc.exercise.grant.awardType === 'ISO' || ctrl.transactionSvc.exercise.grant.awardType === 'NQSO' || ctrl.transactionSvc.exercise.grant.awardType === 'SSAR' || ctrl.transactionSvc.exercise.grant.awardType === 'CSAR'"></div>
+                            <label for="grantPrice" class="form-label">GRANT PRICE</label>
+                                <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                                    <input type="text" name="grantPrice" id="grantPrice"
+                                        class="form-control input-sm text-right" disabled
+                                        ng-model="ctrl.transactionSvc.exercise.grant.grantPrice" format-numbers
+                                        valuetype="price" element-modifier="inputValModifier" precision="25" />
+                                    <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
+                                        class="input-group-addon"
+                                        style="border-left: none">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                                </div>
+                        </div>
                         <div class="form-group col-sm-3">
                             <label for="sharesGranted" class="form-label">SHARES GRANTED</label>
-                            <input type="text" name="sharesGranted" id="sharesGranted" class="form-control input-sm text-right" disabled
-                                   ng-model="ctrl.transactionSvc.exercise.grant.sharesGranted" valuetype="shares" format-numbers />
+                            <input type="text" name="sharesGranted" id="sharesGranted"
+                                class="form-control input-sm text-right" disabled
+                                ng-model="ctrl.transactionSvc.exercise.grant.sharesGranted" valuetype="shares"
+                                format-numbers />
                         </div>
+                    </div>
+                    <div class="row">
                         <div class="form-group col-sm-6">
                             <label for="plan" class="form-label">PLAN</label>
                             <input type="text" name="plan" id="plan" class="form-control input-sm" disabled
-                                   ng-value="ctrl.transactionSvc.exercise.grant.planName" />
+                                ng-value="ctrl.transactionSvc.exercise.grant.planName" />
                         </div>
                         <div class="form-group col-sm-3">
                             <label for="earlyExerciseEarly" class="form-label">EARLY EXERCISE ALLOWED</label>
-                            <input type="text" name="earlyExerciseEarly" id="earlyExerciseEarly" class="form-control input-sm" disabled
-                                   ng-value="ctrl.transactionSvc.exercise.transaction.isEarlyExercise | friendlyBoolFilter" />
+                            <input type="text" name="earlyExerciseEarly" id="earlyExerciseEarly"
+                                class="form-control input-sm" disabled
+                                ng-value="ctrl.transactionSvc.exercise.transaction.isEarlyExercise | friendlyBoolFilter" />
                         </div>
                     </div>
                 </div>
@@ -107,70 +138,106 @@
             <uib-accordion-group class="card card-default" is-open="ctrl.exerciseDetail.open">
                 <uib-accordion-heading>
                     <span class="card-heading  no-border no-border">Exercise Detail</span>
-                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.exerciseDetail.open, 'glyphicon-chevron-right': !ctrl.exerciseDetail.open}"></i>
+                    <i class="pull-right glyphicon"
+                        ng-class="{'glyphicon-chevron-down': ctrl.exerciseDetail.open, 'glyphicon-chevron-right': !ctrl.exerciseDetail.open}"></i>
                 </uib-accordion-heading>
                 <div class="card-body" ng-form="optionDetailForm.exerciseDetailForm">
 
                     <div class="form-group col-sm-3">
                         <label for="exerciseDate" class="form-label">EXERCISE DATE</label>
-                        <date-picker-input input-id="exerciseDate" input-name="exerciseDate" date-model="ctrl.transactionSvc.exercise.transaction.exerciseDate"
-                                           is-readonly="ctrl.transactionSvc.exercise.transaction.lockField">
+                        <date-picker-input input-id="exerciseDate" input-name="exerciseDate"
+                            date-model="ctrl.transactionSvc.exercise.transaction.exerciseDate"
+                            is-readonly="ctrl.transactionSvc.exercise.transaction.lockField">
                         </date-picker-input>
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="exerciseStatus" class="form-label">EXERCISE STATUS</label>
-                        <input type="text" name="exerciseStatus" id="exerciseStatus" class="form-control input-sm" disabled
-                               ng-value="ctrl.transactionSvc.exercise.transaction.exerciseStatus" />
+                        <input type="text" name="exerciseStatus" id="exerciseStatus" class="form-control input-sm"
+                            disabled ng-value="ctrl.transactionSvc.exercise.transaction.exerciseStatus" />
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="sharesExercised" class="form-label">SHARES EXERCISED</label>
-                        <input type="text" name="sharesExercised" id="sharesExercised" class="form-control input-sm text-right"
-                               ng-disabled="ctrl.transactionSvc.exercise.transaction.lockField"
-                               ng-model="ctrl.transactionSvc.exercise.transaction.sharesExercised" valuetype="shares" format-numbers />
+                        <input type="text" name="sharesExercised" id="sharesExercised"
+                            class="form-control input-sm text-right"
+                            ng-disabled="ctrl.transactionSvc.exercise.transaction.lockField"
+                            ng-model="ctrl.transactionSvc.exercise.transaction.sharesExercised" valuetype="shares"
+                            format-numbers />
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="sharesEarlyExercised" class="form-label">SHARES EARLY EXERCISED</label>
-                        <input type="text" name="sharesEarlyExercised" id="sharesEarlyExercised" class="form-control input-sm text-right" disabled
-                               ng-model="ctrl.transactionSvc.exercise.transaction.sharesEarlyExercised" valuetype="shares" format-numbers />
+                        <input type="text" name="sharesEarlyExercised" id="sharesEarlyExercised"
+                            class="form-control input-sm text-right" disabled
+                            ng-model="ctrl.transactionSvc.exercise.transaction.sharesEarlyExercised" valuetype="shares"
+                            format-numbers />
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="clientExerciseId" class="form-label">CLIENT EXERCISE ID</label>
                         <input type="text" name="clientExerciseId" id="clientExerciseId" class="form-control input-sm"
-                               ng-disabled="ctrl.transactionSvc.exercise.transaction.lockField"
-                               ng-model="ctrl.transactionSvc.exercise.transaction.clientExerciseId" />
+                            ng-disabled="ctrl.transactionSvc.exercise.transaction.lockField"
+                            ng-model="ctrl.transactionSvc.exercise.transaction.clientExerciseId" />
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="totalGrantPrice" class="form-label">TOTAL GRANT PRICE</label>
-                        <input type="text" name="totalGrantPrice" id="totalGrantPrice" class="form-control input-sm text-right" disabled
-                               ng-model="ctrl.transactionSvc.exercise.transaction.totalGrantPrice" format-numbers valuetype="price" precision="25" />
+                        <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                            <input type="text" name="totalGrantPrice" id="totalGrantPrice"
+                                class="form-control input-sm text-right" disabled
+                                ng-model="ctrl.transactionSvc.exercise.transaction.totalGrantPrice" format-numbers
+                                valuetype="price" precision="25" />
+                            <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
+                                class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                        </div>
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="valueOfSharesExercised" class="form-label">VALUE OF SHARES EXERCISED</label>
-                        <input type="text" name="valueOfSharesExercised" id="valueOfSharesExercised" class="form-control input-sm text-right" disabled
-                               ng-model="ctrl.transactionSvc.exercise.transaction.valueOfSharesExercised" format-numbers valuetype="price" precision="25" />
+                        <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                            <input type="text" name="valueOfSharesExercised" id="valueOfSharesExercised"
+                                class="form-control input-sm text-right" disabled
+                                ng-model="ctrl.transactionSvc.exercise.transaction.valueOfSharesExercised"
+                                format-numbers valuetype="price" precision="25" />
+                            <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
+                                class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                        </div>
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="ordinaryIncome" class="form-label">ORDINARY INCOME</label>
-                        <input type="text" name="ordinaryIncome" id="ordinaryIncome" class="form-control input-sm text-right" disabled
-                               ng-model="ctrl.transactionSvc.exercise.transaction.ordinaryIncome" format-numbers valuetype="price" precision="25" />
+                        <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                            <input type="text" name="ordinaryIncome" id="ordinaryIncome"
+                                class="form-control input-sm text-right" disabled
+                                ng-model="ctrl.transactionSvc.exercise.transaction.ordinaryIncome" format-numbers
+                                valuetype="price" precision="25" />
+                            <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
+                                class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                        </div>
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="sarAppreciationFMV" class="form-label">SAR APPRECIATION FMV</label>
-                        <input type="text" name="sarAppreciationFMV" id="sarAppreciationFMV" class="form-control input-sm  text-right"
-                               ng-disabled="ctrl.transactionSvc.exercise.transaction.lockSarField"
-                               ng-model="ctrl.transactionSvc.exercise.transaction.sarAppreciationFMV" format-numbers valuetype="price" precision="25" />
+                        <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                            <input type="text" name="sarAppreciationFMV" id="sarAppreciationFMV"
+                                class="form-control input-sm  text-right"
+                                ng-disabled="ctrl.transactionSvc.exercise.transaction.lockSarField"
+                                ng-model="ctrl.transactionSvc.exercise.transaction.sarAppreciationFMV" format-numbers
+                                valuetype="price" precision="25" />
+                            <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
+                                class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                        </div>
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="sarAppreciationValue" class="form-label">SAR APPRECIATION VALUE</label>
-                        <input type="text" name="sarAppreciationValue" id="sarAppreciationValue" class="form-control input-sm  text-right"
-                               ng-disabled="true"
-                               ng-model="ctrl.transactionSvc.exercise.transaction.sarAppreciationValue" format-numbers precision="25" />
+                        <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                            <input type="text" name="sarAppreciationValue" id="sarAppreciationValue"
+                                class="form-control input-sm  text-right" ng-disabled="true"
+                                ng-model="ctrl.transactionSvc.exercise.transaction.sarAppreciationValue" format-numbers
+                                precision="25" />
+                            <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
+                                class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                        </div>
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="sarAppreciationShares" class="form-label">SAR APPRECIATION SHARES</label>
-                        <input type="text" name="sarAppreciationShares" id="sarAppreciationShares" class="form-control input-sm  text-right"
-                               ng-disabled="true"
-                               ng-model="ctrl.transactionSvc.exercise.transaction.sarAppreciationShares" valuetype="shares" format-numbers />
+                        <input type="text" name="sarAppreciationShares" id="sarAppreciationShares"
+                            class="form-control input-sm  text-right" ng-disabled="true"
+                            ng-model="ctrl.transactionSvc.exercise.transaction.sarAppreciationShares" valuetype="shares"
+                            format-numbers />
                     </div>
                     <div class="clearfix"></div>
 
@@ -180,108 +247,120 @@
                     <div class="form-group col-sm-3">
                         <label for="dateElected" class="form-label">DATE ELECTED</label>
                         <date-picker-input input-id="dateElected" input-name="dateElected"
-                                           date-model="ctrl.transactionSvc.exercise.transaction.electedDate" is-readonly="true">
+                            date-model="ctrl.transactionSvc.exercise.transaction.electedDate" is-readonly="true">
                         </date-picker-input>
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="approvalDate" class="form-label">APPROVAL DATE</label>
                         <date-picker-input input-id="approvalDate" input-name="approvalDate"
-                                           date-model="ctrl.transactionSvc.exercise.transaction.approvalDate" is-readonly="true">
+                            date-model="ctrl.transactionSvc.exercise.transaction.approvalDate" is-readonly="true">
                         </date-picker-input>
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="settlementDate" class="form-label">SETTLEMENT DATE</label>
                         <date-picker-input input-id="settlementDate" input-name="settlementDate"
-                                           date-model="ctrl.transactionSvc.exercise.transaction.settlementDate" is-readonly="ctrl.transactionSvc.exercise.transaction.exerciseStatus == 'Settled'">
+                            date-model="ctrl.transactionSvc.exercise.transaction.settlementDate"
+                            is-readonly="ctrl.transactionSvc.exercise.transaction.exerciseStatus == 'Settled'">
                         </date-picker-input>
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="83BElectionDate" class="form-label">83(B) ELECTION DATE</label>
                         <date-picker-input input-id="83BElectionDate" input-name="83BElectionDate"
-                                           date-model="ctrl.transactionSvc.exercise.transaction.electionDate83b"
-                                           is-readonly="ctrl.transactionSvc.exercise.transaction.lockField">
+                            date-model="ctrl.transactionSvc.exercise.transaction.electionDate83b"
+                            is-readonly="ctrl.transactionSvc.exercise.transaction.lockField">
 
                         </date-picker-input>
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="grantPriceMethod" class="form-label">GRANT PRICE PAYMENT METHOD</label>
-                        <input type="text" name="grantPriceMethod" id="grantPriceMethod" class="form-control input-sm" disabled
-                               ng-value="ctrl.transactionSvc.exercise.transaction.grantPaymentMethod" />
+                        <input type="text" name="grantPriceMethod" id="grantPriceMethod" class="form-control input-sm"
+                            disabled ng-value="ctrl.transactionSvc.exercise.transaction.grantPaymentMethod" />
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="taxPaymentMethod" class="form-label">TAX PAYMENT METHOD</label>
-                        <input type="text" name="taxPaymentMethod" id="taxPaymentMethod" class="form-control input-sm" disabled
-                               ng-value="ctrl.transactionSvc.exercise.transaction.taxPayment ? ctrl.transactionSvc.exercise.transaction.taxPayment : 'Unspecified'" />
+                        <input type="text" name="taxPaymentMethod" id="taxPaymentMethod" class="form-control input-sm"
+                            disabled
+                            ng-value="ctrl.transactionSvc.exercise.transaction.taxPayment ? ctrl.transactionSvc.exercise.transaction.taxPayment : 'Unspecified'" />
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="shareElection" class="form-label">SHARE ELECTION</label>
-                        <input type="text" name="shareElection" id="shareElection" class="form-control input-sm" disabled
-                               ng-value="ctrl.transactionSvc.exercise.transaction.shareElection" />
+                        <input type="text" name="shareElection" id="shareElection" class="form-control input-sm"
+                            disabled ng-value="ctrl.transactionSvc.exercise.transaction.shareElection" />
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="taxPaymentDate" class="form-label">TAXES PAID DATE</label>
-                        <date-picker-input input-id="taxPaymentDate" input-name="taxPaymentDate" date-model="ctrl.transactionSvc.exercise.transaction.taxPaymentDate"
-                                           is-readonly="ctrl.transactionSvc.exercise.transaction.lockField">
+                        <date-picker-input input-id="taxPaymentDate" input-name="taxPaymentDate"
+                            date-model="ctrl.transactionSvc.exercise.transaction.taxPaymentDate"
+                            is-readonly="ctrl.transactionSvc.exercise.transaction.lockField">
                         </date-picker-input>
                     </div>
                     <!-- break -->
                     <div class="clearfix"></div>
                     <div class="form-group col-sm-3">
-                        <label for="grantPriceSharePMTRounding" class="form-label">GRANT PRICE SHARE PMT ROUNDING</label>
-                        <select type="text" name="grantPriceSharePMTRounding" id="grantPriceSharePMTRounding" class="form-control input-sm"
-                                ng-disabled="ctrl.transactionSvc.exercise.transaction.lockField"
-                                ng-model="ctrl.transactionSvc.exercise.transaction.grantPriceRoundingRule"
-                                ng-options="roundingRule as roundingRule for roundingRule in ['Up', 'Down']"></select>
+                        <label for="grantPriceSharePMTRounding" class="form-label">GRANT PRICE SHARE PMT
+                            ROUNDING</label>
+                        <select type="text" name="grantPriceSharePMTRounding" id="grantPriceSharePMTRounding"
+                            class="form-control input-sm"
+                            ng-disabled="ctrl.transactionSvc.exercise.transaction.lockField"
+                            ng-model="ctrl.transactionSvc.exercise.transaction.grantPriceRoundingRule"
+                            ng-options="roundingRule as roundingRule for roundingRule in ['Up', 'Down']"></select>
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="taxSharePaymentRounding" class="form-label">TAX SHARE PAYMENT ROUNDING</label>
-                        <select type="text" name="taxSharePaymentRounding" id="taxSharePaymentRounding" class="form-control input-sm"
-                                ng-disabled="ctrl.transactionSvc.exercise.transaction.lockField"
-                                ng-model="ctrl.transactionSvc.exercise.transaction.taxPaymentRoundingRule"
-                                ng-options="roundingRule for roundingRule in ['Up', 'Down']"></select>
+                        <select type="text" name="taxSharePaymentRounding" id="taxSharePaymentRounding"
+                            class="form-control input-sm"
+                            ng-disabled="ctrl.transactionSvc.exercise.transaction.lockField"
+                            ng-model="ctrl.transactionSvc.exercise.transaction.taxPaymentRoundingRule"
+                            ng-options="roundingRule for roundingRule in ['Up', 'Down']"></select>
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="handlingOfUpResidual" class="form-label">HANDLING OF UP RESIDUAL</label>
-                        <select type="text" name="handlingOfUpResidual" id="handlingOfUpResidual" class="form-control input-sm"
-                                ng-disabled="ctrl.transactionSvc.exercise.transaction.lockField"
-                                required="required"
-                                ng-model="ctrl.transactionSvc.exercise.transaction.upResidualTreatment" element-modifier="inputValModifier"
-                                ng-options="obj.value as obj.text for obj in ctrl.transactionSvc.upResidualOptions">
+                        <select type="text" name="handlingOfUpResidual" id="handlingOfUpResidual"
+                            class="form-control input-sm"
+                            ng-disabled="ctrl.transactionSvc.exercise.transaction.lockField" required="required"
+                            ng-model="ctrl.transactionSvc.exercise.transaction.upResidualTreatment"
+                            element-modifier="inputValModifier"
+                            ng-options="obj.value as obj.text for obj in ctrl.transactionSvc.upResidualOptions">
                         </select>
-</div>
+                    </div>
                     <div class="form-group col-sm-3">
                         <label for="handlingOfDownResidual" class="form-label">HANDLING OF DOWN RESIDUAL</label>
-                        <select type="text" name="handlingOfDownResidual" id="handlingOfDownResidual" class="form-control input-sm"
-                                ng-disabled="ctrl.transactionSvc.exercise.transaction.lockField"
-                                required="required"
-                                ng-model="ctrl.transactionSvc.exercise.transaction.downResidualTreatment" element-modifier="inputValModifier"
-                                ng-options="obj.value as obj.text for obj in ctrl.transactionSvc.downResidualOptions">
+                        <select type="text" name="handlingOfDownResidual" id="handlingOfDownResidual"
+                            class="form-control input-sm"
+                            ng-disabled="ctrl.transactionSvc.exercise.transaction.lockField" required="required"
+                            ng-model="ctrl.transactionSvc.exercise.transaction.downResidualTreatment"
+                            element-modifier="inputValModifier"
+                            ng-options="obj.value as obj.text for obj in ctrl.transactionSvc.downResidualOptions">
                         </select>
                     </div>
 
                     <div class="form-group col-sm-3">
                         <label for="stockSwapPaymentMethod" class="form-label">STOCK SWAP DELIVERY METHOD</label>
                         <select name="stockSwapPaymentMethod" id="stockSwapPaymentMethod" class="form-control input-sm"
-                                ng-disabled="ctrl.transactionSvc.exercise.transaction.lockSwapField"
-                                ng-model="ctrl.transactionSvc.exercise.transaction.stockSwapMethod">
+                            ng-disabled="ctrl.transactionSvc.exercise.transaction.lockSwapField"
+                            ng-model="ctrl.transactionSvc.exercise.transaction.stockSwapMethod">
                             <option value="Attestation">Attestation</option>
                             <option value="Surrender">Surrender</option>
                         </select>
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="surrenderedShares" class="form-label">NUMBER OF SHARES SURRENDERED</label>
-                        <input type="text" name="surrenderedShares" id="surrenderedShares" class="form-control input-sm text-right"
-                               ng-disabled="ctrl.transactionSvc.exercise.transaction.lockSwapField || ctrl.transactionSvc.exercise.transaction.stockSwapMethod === 'Attestation'"
-                               ng-model="ctrl.transactionSvc.exercise.transaction.surrenderedShares" valuetype="shares" format-numbers />
+                        <input type="text" name="surrenderedShares" id="surrenderedShares"
+                            class="form-control input-sm text-right"
+                            ng-disabled="ctrl.transactionSvc.exercise.transaction.lockSwapField || ctrl.transactionSvc.exercise.transaction.stockSwapMethod === 'Attestation'"
+                            ng-model="ctrl.transactionSvc.exercise.transaction.surrenderedShares" valuetype="shares"
+                            format-numbers />
                     </div>
                     <div class="clearfix"></div>
-                    
+
                     <div class="form form-group col-sm-12">
                         <label class="control-label" for="exerciseComment">EXERCISE COMMENT</label>
                         <div class="input-group transaction-exerciseComment-input-group">
-                            <input type="text" class="form-control input-sm z-index-default" name="exerciseComment" id="exerciseComment"
-                                   ng-model="ctrl.transactionSvc.exercise.transaction.comment" maxlength="250" />
-                            <span class="input-group-addon input-sm" ng-class="ctrl.transactionSvc.exercise.transaction.comment.length > 250 ? 'transactions-exerciseComment-input' : ''">{{ctrl.transactionSvc.exercise.transaction.comment.length}}/250</span>
+                            <input type="text" class="form-control input-sm z-index-default" name="exerciseComment"
+                                id="exerciseComment" ng-model="ctrl.transactionSvc.exercise.transaction.comment"
+                                maxlength="250" />
+                            <span class="input-group-addon input-sm"
+                                ng-class="ctrl.transactionSvc.exercise.transaction.comment.length > 250 ? 'transactions-exerciseComment-input' : ''">{{ctrl.transactionSvc.exercise.transaction.comment.length}}/250</span>
                         </div>
                     </div>
 
@@ -290,47 +369,90 @@
 
                     <div class="form-group col-sm-3">
                         <label for="salePrice" class="form-label">SALE PRICE</label>
-                        <input type="text" name="salePrice" id="salePrice" class="form-control input-sm text-right" ng-disabled="ctrl.transactionSvc.exercise.transaction.lockSalePrice"
-                               ng-model="ctrl.transactionSvc.exercise.transaction.salePrice" format-numbers valuetype="price" precision="25" />
+                        <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                            <input type="text" name="salePrice" id="salePrice" class="form-control input-sm text-right"
+                                ng-disabled="ctrl.transactionSvc.exercise.transaction.lockSalePrice"
+                                ng-model="ctrl.transactionSvc.exercise.transaction.salePrice" format-numbers
+                                valuetype="price" precision="25" />
+                            <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
+                                class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                        </div>
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="grossProceeds" class="form-label">GROSS PROCEEDS</label>
-                        <input type="text" name="grossProceeds" id="grossProceeds" class="form-control input-sm text-right" disabled
-                               ng-model="ctrl.transactionSvc.exercise.transaction.grossProceeds" format-numbers valuetype="price" precision="25" />
+                        <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                            <input type="text" name="grossProceeds" id="grossProceeds"
+                                class="form-control input-sm text-right" disabled
+                                ng-model="ctrl.transactionSvc.exercise.transaction.grossProceeds" format-numbers
+                                valuetype="price" precision="25" />
+                            <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
+                                class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                        </div>
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="feesAndCommissions" class="form-label">FEES AND COMMISSIONS</label>
-                        <input type="text" name="feesAndCommissions" id="feesAndCommissions" class="form-control input-sm text-right" disabled
-                               ng-model="ctrl.transactionSvc.exercise.transaction.feesAndCommissions" format-numbers valuetype="price" precision="25" />
+                        <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                            <input type="text" name="feesAndCommissions" id="feesAndCommissions"
+                                class="form-control input-sm text-right" disabled
+                                ng-model="ctrl.transactionSvc.exercise.transaction.feesAndCommissions" format-numbers
+                                valuetype="price" precision="25" />
+                            <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
+                                class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                        </div>
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="shareToDistribute" class="form-label">SHARES TO DISTRIBUTE</label>
-                        <input type="text" name="shareToDistribute" id="shareToDistribute" class="form-control input-sm text-right" disabled
-                               ng-model="ctrl.transactionSvc.exercise.transaction.sharesDistributed" valuetype="shares" format-numbers />
+                        <input type="text" name="shareToDistribute" id="shareToDistribute"
+                            class="form-control input-sm text-right" disabled
+                            ng-model="ctrl.transactionSvc.exercise.transaction.sharesDistributed" valuetype="shares"
+                            format-numbers />
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="FMVOnExerciseDate" class="form-label">FMV ON EXERCISE DATE</label>
-                        <input type="text" name="FMVOnExerciseDate" id="FMVOnExerciseDate" class="form-control input-sm  text-right"
-                               ng-disabled="ctrl.transactionSvc.exercise.transaction.lockField || ['CSAR', 'SSAR'].indexOf(ctrl.transactionSvc.exercise.grant.awardType) >= 0"
-                               ng-model="ctrl.transactionSvc.exercise.transaction.fmVonExerciseDate" format-numbers valuetype="price" precision="25" />
+                        <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                            <input type="text" name="FMVOnExerciseDate" id="FMVOnExerciseDate"
+                                class="form-control input-sm  text-right"
+                                ng-disabled="ctrl.transactionSvc.exercise.transaction.lockField || ['CSAR', 'SSAR'].indexOf(ctrl.transactionSvc.exercise.grant.awardType) >= 0"
+                                ng-model="ctrl.transactionSvc.exercise.transaction.fmVonExerciseDate" format-numbers
+                                valuetype="price" precision="25" />
+                            <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
+                                class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                        </div>
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="witholdToCoverFMV" class="form-label">WITHHOLD TO COVER FMV</label>
-                        <input type="text" name="witholdToCoverFMV" id="witholdToCoverFMV" class="form-control input-sm text-right"
-                               ng-disabled="ctrl.transactionSvc.exercise.transaction.lockWhtcField"
-                               ng-model="ctrl.transactionSvc.exercise.transaction.withholdToCoverFMV" format-numbers valuetype="price" precision="25" />
+                        <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                            <input type="text" name="witholdToCoverFMV" id="witholdToCoverFMV"
+                                class="form-control input-sm text-right"
+                                ng-disabled="ctrl.transactionSvc.exercise.transaction.lockWhtcField"
+                                ng-model="ctrl.transactionSvc.exercise.transaction.withholdToCoverFMV" format-numbers
+                                valuetype="price" precision="25" />
+                            <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
+                                class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                        </div>
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="stockSwapFMV" class="form-label">STOCK SWAP FMV</label>
-                        <input type="text" name="stockSwapFMV" id="stockSwapFMV" class="form-control input-sm text-right"
-                               ng-disabled="ctrl.transactionSvc.exercise.transaction.lockSwapField"
-                               ng-model="ctrl.transactionSvc.exercise.transaction.stockSwapFMV" format-numbers valuetype="price" precision="25" />
+                        <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                            <input type="text" name="stockSwapFMV" id="stockSwapFMV"
+                                class="form-control input-sm text-right"
+                                ng-disabled="ctrl.transactionSvc.exercise.transaction.lockSwapField"
+                                ng-model="ctrl.transactionSvc.exercise.transaction.stockSwapFMV" format-numbers
+                                valuetype="price" precision="25" />
+                            <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
+                                class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                        </div>
                     </div>
                     <div class="form-group col-sm-3">
                         <label for="sellRemainingTaxableGain" class="form-label">SELL REMAINING TAXABLE GAIN</label>
-                        <input type="text" name="sellRemainingTaxableGain" id="sellRemainingTaxableGain" class="form-control input-sm text-right"
-                               ng-disabled="true"
-                               ng-model="ctrl.transactionSvc.exercise.transaction.sellRemainingTaxableGain" format-numbers valuetype="price" precision="25" />
+                        <div ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                            <input type="text" name="sellRemainingTaxableGain" id="sellRemainingTaxableGain"
+                                class="form-control input-sm text-right" ng-disabled="true"
+                                ng-model="ctrl.transactionSvc.exercise.transaction.sellRemainingTaxableGain"
+                                format-numbers valuetype="price" precision="25" />
+                            <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
+                                class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                        </div>
                     </div>
                 </div>
             </uib-accordion-group>
@@ -346,25 +468,24 @@
                         <div class="col-sm-2">
                             <div class="form-group">
                                 <label class="form-label" for="newTaxItemName">TAX ITEM NAME</label>
-                                <select class="form-control input-sm" ng-model="ctrl.newTaxItem.taxItem" id="newTaxItemId" required
-                                        ng-options="item as item.name for item in ctrl.transactionSvc.taxItemsOptionList"
-                                        element-modifier="inputValModifier" focus-On="focusTextInputAfterAdd"></select>
+                                <select class="form-control input-sm" ng-model="ctrl.newTaxItem.taxItem"
+                                    id="newTaxItemId" required ng-change="ctrl.updateTaxItemCurrency()"
+                                    ng-options="item as item.name for item in ctrl.transactionSvc.taxItemsOptionList"
+                                    element-modifier="inputValModifier" focus-On="focusTextInputAfterAdd"></select>
                             </div>
                         </div>
-
-
                         <div class="col-sm-2">
                             <div class="form-group">
                                 <label class="form-label">TYPE</label>
                                 <div class="form-inline">
                                     <div class="radio radio-primary">
                                         <input type="radio" name="rate" id="rate" value="RATE"
-                                               ng-model="ctrl.newTaxItem.type" />
+                                            ng-model="ctrl.newTaxItem.type" />
                                         <label for="rate">Rate</label>
                                     </div>
                                     <div class="radio radio-primary">
                                         <input type="radio" name="amount" id="amount" value="AMOUNT"
-                                               ng-model="ctrl.newTaxItem.type" />
+                                            ng-model="ctrl.newTaxItem.type" />
                                         <label for="amount">Amount</label>
                                     </div>
                                 </div>
@@ -372,25 +493,36 @@
                         </div>
                         <div class="col-sm-2">
                             <div class="form-group">
-                                <label class="form-label" for="rateAmount">RATE(%)/AMOUNT</label>
-                                <input type="number" step="any" id="rateAmount" name="rateAmount" class="form-control input-sm" ng-model="ctrl.newTaxItem.rateOrAmount" required element-modifier="inputValModifier" ng-disabled="!ctrl.newTaxItem.type" />
+                                <label class="form-label"
+                                    for="rateAmount">RATE(%)/AMOUNT{{ctrl.taxItemCurrency
+                                    ? ' (' + ctrl.taxItemCurrency + ')' :
+                                    ''}}</label>
+                                <input type="number" step="any" id="rateAmount" name="rateAmount"
+                                    class="form-control input-sm" ng-model="ctrl.newTaxItem.rateOrAmount" required
+                                    element-modifier="inputValModifier" ng-disabled="!ctrl.newTaxItem.type" />
                             </div>
                         </div>
                         <div class="col-sm-2">
                             <div class="form-group">
                                 <label class="form-label"></label>
-                                <button type="button" class="btn btn-primary form-control" ng-click="ctrl.createTaxItem()" ng-disabled="ctrl.transactionSvc.exercise.transaction.lockTaxItems">Add Tax Item</button>
+                                <button type="button" class="btn btn-primary form-control"
+                                    ng-click="ctrl.createTaxItem()"
+                                    ng-disabled="ctrl.transactionSvc.exercise.transaction.lockTaxItems">Add Tax
+                                    Item</button>
                             </div>
                         </div>
                         <div class="col-sm-2">
                             <div class="form-group">
                                 <label class="form-label"></label>
-                                <button type="button" class="btn btn-primary-inverse form-control" ng-click="ctrl.reloadTaxItems()" ng-disabled="ctrl.transactionSvc.exercise.transaction.lockTaxItems">Reload Tax Items</button>
+                                <button type="button" class="btn btn-primary-inverse form-control"
+                                    ng-click="ctrl.reloadTaxItems()"
+                                    ng-disabled="ctrl.transactionSvc.exercise.transaction.lockTaxItems">Reload Tax
+                                    Items</button>
                             </div>
                         </div>
                     </div>
                     <hr ng-if="ctrl.safeForReadOnly" />
-                    <div class="row">
+                    <div class="row" ng-if="!ctrl.transactionSvc.isMultiCurrencyEnabled()">
                         <div class="col-sm-2">
                             <label class="form-label">TAX ITEM</label>
                         </div>
@@ -410,55 +542,114 @@
                             <label class="form-label">COST</label>
                         </div>
                     </div>
-                    <div class="row" ng-repeat="taxItem in ctrl.transactionSvc.exercise.transaction.taxItems | orderBy:['sequenceNumber']">
+                    <div class="row"
+                         ng-repeat="taxItem in ctrl.transactionSvc.exercise.transaction.taxItems | orderBy:['sequenceNumber']">
                         <div class="col-sm-2">
                             <div class="form-group">
-                                <input type="text" class="form-control input-sm" value="{{::taxItem.taxItemName}}" disabled="disabled" />
+                                <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">TAX ITEM</label>
+                                <input type="text" class="form-control input-sm" value="{{::taxItem.taxItemName}}"
+                                       disabled="disabled" />
                             </div>
 
                         </div>
                         <div class="col-sm-2">
                             <div class="form-group">
-                                <input type="text" class="form-control input-sm" value="{{taxItem.applyTo}}" disabled="disabled" />
+                                <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">APPLIES TO</label>
+                                <input type="text" class="form-control input-sm" value="{{taxItem.applyTo}}"
+                                       disabled="disabled" />
                             </div>
                         </div>
                         <div class="col-sm-2" ng-if="taxItem.isRate">
                             <div class="form-group">
-                                <input type="text" class="form-control input-sm text-right" value="{{::taxItem.rate}}%" disabled="disabled" />
+                                <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">RATE/AMOUNT</label>
+                                <input type="text" class="form-control input-sm text-right" value="{{::taxItem.rate}}%"
+                                       disabled="disabled" />
                             </div>
                         </div>
                         <div class="col-sm-2" ng-if="!taxItem.isRate">
                             <div class="form-group">
-                                <input type="text" class="form-control input-sm text-right" value="{{::taxItem.rate}}" disabled="disabled" />
+                                <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">RATE/AMOUNT</label>
+                                <div ng-class="{'input-group': ctrl.getTaxItemCurrency(taxItem)}">
+                                    <input type="text" class="form-control input-sm text-right"
+                                           value="{{::taxItem.rate}}"
+                                           disabled="disabled" />
+                                    <span ng-if="ctrl.getTaxItemCurrency(taxItem)"
+                                          class="input-group-addon">{{ctrl.getTaxItemCurrency(taxItem)}}</span>
+                                </div>
                             </div>
                         </div>
                         <div class="col-sm-2">
                             <div class="form-group">
-                                <input type="text" class="form-control input-sm text-right" ng-model="taxItem.annualSalaryLimit" disabled="disabled" format-numbers />
+                                <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">ANNUAL SALARY LIMIT</label>
+                                <div ng-class="{'input-group': ctrl.getTaxItemCurrency(taxItem)}">
+                                    <input type="text" class="form-control input-sm text-right"
+                                           ng-model="taxItem.annualSalaryLimit" disabled="disabled" format-numbers />
+                                    <span ng-if="ctrl.getTaxItemCurrency(taxItem)"
+                                          class="input-group-addon">{{ctrl.getTaxItemCurrency(taxItem)}}</span>
+                                </div>
                             </div>
                         </div>
-                        <div ng-class="ctrl.safeForReadOnly ? 'col-sm-1' : 'col-sm-2'">
+                        <div ng-class="ctrl.safeForReadOnly && !ctrl.transactionSvc.isMultiCurrencyEnabled() ? 'col-sm-1' : 'col-sm-2'">
                             <div class="form-group">
-                                <input type="text" class="form-control input-sm text-right" ng-model="taxItem.additionalTax" disabled="disabled" format-numbers />
+                                <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">ADDITIONAL TAX</label>
+                                <div ng-class="{'input-group':  ctrl.getTaxItemCurrency(taxItem)}">
+                                    <input type="text" class="form-control input-sm text-right"
+                                           ng-model="taxItem.additionalTax" disabled="disabled" format-numbers />
+                                    <span ng-if="ctrl.getTaxItemCurrency(taxItem)"
+                                          class="input-group-addon">{{ctrl.getTaxItemCurrency(taxItem)}}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-2" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">
+                            <label class="form-label">COST(TAX ITEM)</label>
+                            <div class="form-group">
+                                <div class="input-group"
+                                     ng-class="{'input-group': ctrl.getTaxItemCurrency(taxItem)}">
+                                    <input type="text" class="form-control input-sm text-right" ng-model="taxItem.taxItemCost"
+                                           disabled="disabled" format-numbers />
+                                    <span ng-if="ctrl.getTaxItemCurrency(taxItem)"
+                                          class="input-group-addon">{{ctrl.getTaxItemCurrency(taxItem)}}</span>
+                                </div>
                             </div>
                         </div>
                         <div class="col-sm-2">
                             <div class="form-group">
-                                <input type="text" class="form-control input-sm text-right" ng-model="taxItem.cost" disabled="disabled" format-numbers />
+                                <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">COST</label>
+                                <div class="input-group"
+                                     ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                                    <input type="text" class="form-control input-sm text-right" ng-model="taxItem.cost"
+                                            disabled="disabled" />
+                                    <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
+                                          class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                                </div>
                             </div>
                         </div>
 
-                        <div class="col-sm-1" ng-if="ctrl.safeForReadOnly">
+                        <div ng-class="!ctrl.transactionSvc.isMultiCurrencyEnabled() ? 'col-sm-1' : 'col-sm-1 transaction-rsEvent-taxItem-delete'" ng-if="ctrl.safeForReadOnly">
                             <div class="form-group">
-                                <button type="button" class="form-control btn btn-destructive transactions-delete-tax-btn" ng-click="ctrl.deleteTaxItem(taxItem.sequenceNumber)" ng-disabled="ctrl.transactionSvc.exercise.transaction.lockTaxItems">Delete</button>
+                                <button type="button"
+                                        class="form-control btn btn-destructive transactions-delete-tax-btn"
+                                        ng-click="ctrl.deleteTaxItem(taxItem.sequenceNumber)"
+                                        ng-disabled="ctrl.transactionSvc.exercise.transaction.lockTaxItems">
+                                    Delete
+                                </button>
                             </div>
                         </div>
+                        <div class="col-sm-12" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()"><hr></div>
                     </div>
                     <div class="row" ng-if="ctrl.transactionSvc.exercise.transaction.taxItems.length > 0">
                         <div ng-class="ctrl.safeForReadOnly ? 'col-sm-2 col-sm-offset-9' : 'col-sm-2 col-sm-offset-10'">
                             <div class="form-group">
                                 <label class="control-label" for="totalTaxesDue">TOTAL TAXES DUE</label>
-                                <input type="text" class="form-control input-sm text-right" id="totalTaxesDue" name="totalTaxesDue" ng-model="ctrl.transactionSvc.exercise.transaction.totalTaxCost" format-numbers disabled="disabled" />
+                                <div class="input-group"
+                                    ng-class="{'input-group': ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}">
+                                    <input type="text" class="form-control input-sm text-right" id="totalTaxesDue"
+                                        name="totalTaxesDue"
+                                        ng-model="ctrl.transactionSvc.exercise.transaction.totalTaxCost"
+                                        disabled="disabled" />
+                                    <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
+                                        class="input-group-addon">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -468,7 +659,8 @@
             <uib-accordion-group class="card card-default" is-open="ctrl.exerciseSettlementDetails.open">
                 <uib-accordion-heading>
                     <span class="card-heading no-border">Exercise Settlement Details</span>
-                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.exerciseSettlementDetails.open, 'glyphicon-chevron-right': !ctrl.exerciseSettlementDetails.open}"></i>
+                    <i class="pull-right glyphicon"
+                        ng-class="{'glyphicon-chevron-down': ctrl.exerciseSettlementDetails.open, 'glyphicon-chevron-right': !ctrl.exerciseSettlementDetails.open}"></i>
                 </uib-accordion-heading>
                 <div class="card-body">
                     <div class="row">
@@ -490,52 +682,88 @@
                                     <tbody>
                                         <tr>
                                             <td>Shares Exercised</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.grossProceeds | currency}}</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.sharesExercised | number: ctrl.transactionSvc.sharePrecision}}</td>
+                                            <td class="text-right">
+                                                {{ctrl.transactionSvc.exercise.transaction.grossProceeds |
+                                                customCurrency |
+                                                suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
+                                            <td class="text-right">
+                                                {{ctrl.transactionSvc.exercise.transaction.sharesExercised | number:
+                                                ctrl.transactionSvc.sharePrecision}}</td>
                                         </tr>
                                         <tr>
                                             <td>Ordinary Income</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.ordinaryIncome | currency}}</td>
+                                            <td class="text-right">
+                                                {{ctrl.transactionSvc.exercise.transaction.ordinaryIncome |
+                                                customCurrency |
+                                                suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
                                             <td class="text-right"></td>
                                         </tr>
                                         <tr>
                                             <td>Total Grant Price</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.totalGrantPrice | currency}}</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.sharesWithheldOrSwapGrantPriceSharesPayment | number: ctrl.transactionSvc.sharePrecision}}</td>
+                                            <td class="text-right">
+                                                {{ctrl.transactionSvc.exercise.transaction.totalGrantPrice |
+                                                customCurrency |
+                                                suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
+                                            <td class="text-right">
+                                                {{ctrl.transactionSvc.exercise.transaction.sharesWithheldOrSwapGrantPriceSharesPayment
+                                                | number: ctrl.transactionSvc.sharePrecision}}</td>
                                         </tr>
                                         <tr>
                                             <td>Total Taxes Due</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.totalTaxesDue | currency}}</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.sharesWithheldOrSwapTaxSharesPayment | number: ctrl.transactionSvc.sharePrecision}}</td>
+                                            <td class="text-right">
+                                                {{ctrl.transactionSvc.exercise.transaction.totalTaxesDue |
+                                                customCurrency |
+                                                suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
+                                            <td class="text-right">
+                                                {{ctrl.transactionSvc.exercise.transaction.sharesWithheldOrSwapTaxSharesPayment
+                                                | number: ctrl.transactionSvc.sharePrecision}}</td>
                                         </tr>
                                         <tr>
                                             <td>Total Exercise Cost</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.totalExerciseCost | currency}}</td>
+                                            <td class="text-right">
+                                                {{ctrl.transactionSvc.exercise.transaction.totalExerciseCost |
+                                                customCurrency |
+                                                suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
                                             <td class="text-right"></td>
                                         </tr>
                                         <tr>
                                             <td>Fees and Commissions</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.feesAndCommissions | currency}}</td>
+                                            <td class="text-right">
+                                                {{ctrl.transactionSvc.exercise.transaction.feesAndCommissions |
+                                                customCurrency |
+                                                suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
                                             <td class="text-right"></td>
                                         </tr>
                                         <tr>
                                             <td>Total Transaction Cost</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.transactionCost | currency}}</td>
+                                            <td class="text-right">
+                                                {{ctrl.transactionSvc.exercise.transaction.transactionCost |
+                                                customCurrency |
+                                                suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
                                             <td class="text-right"></td>
                                         </tr>
                                         <tr>
                                             <td>Shares Sold</td>
                                             <td class="text-right"></td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.exercisedSharesSold | number: ctrl.transactionSvc.sharePrecision}}</td>
+                                            <td class="text-right">
+                                                {{ctrl.transactionSvc.exercise.transaction.exercisedSharesSold | number:
+                                                ctrl.transactionSvc.sharePrecision}}</td>
                                         </tr>
                                         <tr>
                                             <td>Shares Withheld/Swapped</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.sharesWithheldOrSwapValueOfShares | currency}}</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.sharesWithheldOrSwapTotal | number: ctrl.transactionSvc.sharePrecision}}</td>
+                                            <td class="text-right">
+                                                {{ctrl.transactionSvc.exercise.transaction.sharesWithheldOrSwapValueOfShares
+                                                | customCurrency |
+                                                suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
+                                            <td class="text-right">
+                                                {{ctrl.transactionSvc.exercise.transaction.sharesWithheldOrSwapTotal |
+                                                number: ctrl.transactionSvc.sharePrecision}}</td>
                                         </tr>
                                         <tr>
                                             <td>Residual</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.residual | currency}}</td>
+                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.residualy
+                                                | customCurrency |
+                                                suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
                                             <td class="text-right"></td>
                                         </tr>
                                         <tr>
@@ -544,8 +772,11 @@
                                             <td class="text-right"></td>
                                         </tr>
                                         <tr>
-                                            <td>{{ctrl.transactionSvc.exercise.transaction.netProceeds < 0 ? 'Net due from Participant' : 'Net to Participant'}}</td>
-                                            <td class="text-right">{{ctrl.transactionSvc.exercise.transaction.netProceeds | customCurrencyFormatter}}</td>
+                                            <td>{{ctrl.transactionSvc.exercise.transaction.netProceeds < 0
+                                                    ? 'Net due from Participant' : 'Net to Participant' }}</td>
+                                            <td class="text-right">
+                                                {{ctrl.transactionSvc.exercise.transaction.netProceeds | customCurrency
+                                                | suffix:ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</td>
                                             <td class="text-right"></td>
                                         </tr>
                                     </tbody>
@@ -573,7 +804,8 @@
             <uib-accordion-group class="card card-default" is-open="ctrl.securityIssuances.open">
                 <uib-accordion-heading>
                     <span class="card-heading no-border">Security Issuances</span>
-                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.securityIssuances.open, 'glyphicon-chevron-right': !ctrl.securityIssuances.open}"></i>
+                    <i class="pull-right glyphicon"
+                        ng-class="{'glyphicon-chevron-down': ctrl.securityIssuances.open, 'glyphicon-chevron-right': !ctrl.securityIssuances.open}"></i>
                 </uib-accordion-heading>
                 <div class="card-body">
                     <div class="row">
@@ -605,12 +837,14 @@
                             <label class="form-label">Transferred Status</label>
                         </div>
                     </div>
-                    <div class="row" ng-repeat="transaction in ctrl.transactionSvc.exercise.transaction.securityTransactions">
+                    <div class="row"
+                        ng-repeat="transaction in ctrl.transactionSvc.exercise.transaction.securityTransactions">
 
                         <div class="col-sm-2" ng-if="!ctrl.isSecurityAccessible">
                             {{::transaction.security.displaySecurityName}}
                         </div>
-                        <div class="col-sm-2 hyperlink-text" ng-if="ctrl.isSecurityAccessible" ng-click="ctrl.viewSecurityDetail(ctrl.transactionSvc.exercise.transaction.securityId)">
+                        <div class="col-sm-2 hyperlink-text" ng-if="ctrl.isSecurityAccessible"
+                            ng-click="ctrl.viewSecurityDetail(ctrl.transactionSvc.exercise.transaction.securityId)">
                             {{::transaction.security.displaySecurityName}}
                         </div>
                         <div class="col-sm-2">
@@ -632,7 +866,8 @@
                             {{::transaction.issueDate | date: "MM/dd/yyyy"}}
                         </div>
                         <div class="col-sm-1">
-                            {{::transaction.sharePrice | currency}}
+                            {{::transaction.sharePrice | customCurrency
+                                | suffix: transaction.security.stockExchangeCurrency}}
                         </div>
                         <div class="col-sm-1">
                             {{::transaction.issueStatus}}

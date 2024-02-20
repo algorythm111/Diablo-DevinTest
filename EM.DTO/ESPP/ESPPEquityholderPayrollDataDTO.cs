@@ -20,6 +20,7 @@ namespace EM.DTO.ESPP
         public decimal HdnEquityholderId { get; set; }
         public DateTime HdnAsOfDate { get; set; }
         public string PayFrequency { get; set; }
+        public string AnnualSalaryCurrency { get; set; }
 
     }
 }

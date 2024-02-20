@@ -24,7 +24,7 @@
             private $localStorage: LocalStorageService,
             private $scope,
             private companySvc,
-            private profileState: any,
+            private profileState: ProfileState,
             private roleEnum: RoleEnum,
             private uiAlertsService: uic.UiAlertsService,
         ) {
@@ -92,16 +92,13 @@
                 this.updateCompany(shouldExit);
             } else {
                 this.companySvc.validationContext.persistTabErrors = true;
-                this.uiAlertsService.addNewAlert({
-                    type: "danger",
-                    message: "There are missing fields required for save. See the tabs and fields indicated below."
-                });
+                this.uiAlertsService.addDanger("There are missing fields required for save. See the tabs and fields indicated below.");
                 this.$scope.$broadcast("manualValidation", true);
             }
         }
 
         private updateCompany(shouldExit: boolean) {
-            var company = {} as any;
+            let company = {} as any;
             company = $.extend(true, {}, this.companySvc.company);
 
             //ppc labels hack as it is a string in the DB
@@ -129,8 +126,7 @@
                     if (shouldExit) {
                         window.location.href = "../../Dashboard/Index";
                     }
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.addNewAlert({ type: "success", message: "Update successful" });
+                    this.uiAlertsService.success("Update successful");
                     this.$scope.$broadcast("companySettings.save.success");
                 }).catch(err => {
                     this.uiAlertsService.clearAlerts();

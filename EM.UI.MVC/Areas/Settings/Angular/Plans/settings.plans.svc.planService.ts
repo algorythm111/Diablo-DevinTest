@@ -75,6 +75,12 @@
             return this.$localStorage.userProfileLocal.sharePrecision;
         }
 
+        get isMulticurrencyEnabled() {
+            return this.$localStorage.userProfileLocal.foreignExchangeRateEnabled
+                && this.$localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency
+                && this.$localStorage.userProfileLocal.companyCurrencySettings?.currencies?.length > 0;
+        }
+
         static readonly $inject = [
             'planGatewaySvc',
             '$q',
@@ -299,6 +305,7 @@
             this.planDetail.piuCashDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
             this.planDetail.piuStockDistAccountingType = PiuDistributionAccountingType.BlackScholesModel;
             this.planDetail.piuStockDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
+            
 
             this.planProvisions = [
                 { awardType: 'ISO', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
@@ -422,14 +429,6 @@
         private initializePlanDetail() {
             const promise = this.getPlanDetail(this.planId);
             promise.then((result) => {
-                // do not display 0 for the nextnumber values on page load
-                if (result.grantNumberLevel === 'Option Type Level') {
-                    result.planLevelNextGrantNumber = '';
-                } else {
-                    result.grantNamingRules.forEach((item) => {
-                        item.nextNumber = '';
-                    });
-                }
                 this.planDetail = result;
                 this.isProposed = result.isProposed;
                 this.planDetail.effectiveDate = new Date(result.effectiveDate);

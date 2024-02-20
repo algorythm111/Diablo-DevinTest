@@ -21,6 +21,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         public decimal? StatisticalVolatilityRate { get; set; }
         public decimal SecurityId { get; set; }
         public string SecurityName { get; set; }
+        public string AccountingStandard { get; set; }
 
         [Transaction]
         public ISaveResult Save(IAccountingRepository accountingRepository)

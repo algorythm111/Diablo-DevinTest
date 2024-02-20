@@ -1,493 +1,651 @@
-﻿    <div class="row">
-        <div class="bottom-buffer col-sm-1 pull-right">
-            <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
-        </div>
+﻿<div class="row">
+    <div class="bottom-buffer col-sm-1 pull-right">
+        <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
     </div>
-    <div class="row">
+</div>
+<div class="row">
     <div class="col-sm-12">
-            <uib-accordion close-others="false">
+        <uib-accordion close-others="false">
 
-                    <!-- Participant Detail-->
-                <uib-accordion-group class="card card-default" is-open="ctrl.participantDetail.open">
+            <!-- Participant Detail-->
+            <uib-accordion-group class="card card-default" is-open="ctrl.participantDetail.open">
 
-                    <uib-accordion-heading>
-                        <span class="card-heading  no-border no-border">Participant Detail</span>
-                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.participantDetail.open, 'glyphicon-chevron-right': !ctrl.participantDetail.open}"></i>
-                    </uib-accordion-heading>
+                <uib-accordion-heading>
+                    <span class="card-heading  no-border no-border">Participant Detail</span>
+                    <i class="pull-right glyphicon"
+                        ng-class="{'glyphicon-chevron-down': ctrl.participantDetail.open, 'glyphicon-chevron-right': !ctrl.participantDetail.open}"></i>
+                </uib-accordion-heading>
 
-                    <div class="card-body">
+                <div class="card-body">
 
-                        <div class="row">
-                            
-                            <!-- Participant Id -->
-                            <div class="form-group col-sm-3">
-                                <label for="participantId" class="form-label">PARTICIPANT ID</label>
-                                <input type="text" name="participantId" id="participantId" class="form-control input-sm" readonly
-                                       ng-value="ctrl.transactionSvc.rsEvent.equityHolder.equityHolderCode"/>
-                            </div>
+                    <div class="row">
 
-                            <!-- Participant Name -->
-                            <div class="form-group col-sm-3">
-                                <label for="participantName" class="form-label">PARTICIPANT NAME</label>
-                                <input type="text" name="participantName" id="participantName" class="form-control input-sm" readonly
-                                       ng-value="ctrl.transactionSvc.rsEvent.equityHolder.displayName"/>
-                            </div>
-
-                            <!-- Status -->
-                            <div class="form-group col-sm-3">
-                                <label for="participantStatus" class="form-label">STATUS</label>
-                                <input type="text" name="participantStatus" id="participantStatus" class="form-control input-sm" readonly
-                                       ng-value="ctrl.transactionSvc.rsEvent.equityHolder.equityHolderCompanyInfo.status"/>
-                            </div>
-
-                            <!-- Termination Date -->
-                            <div class="form-group col-sm-3">
-                                <label for="terminationDate" class="form-label">TERMINATION DATE</label>
-                                <date-picker-input input-id="terminationDate" input-name="terminationDate"
-                                                   date-model="ctrl.transactionSvc.rsEvent.equityHolder.equityHolderCompanyInfo.statusAsOf"
-                                                   is-readonly="true"></date-picker-input>
-                            </div>
+                        <!-- Participant Id -->
+                        <div class="form-group col-sm-3">
+                            <label for="participantId" class="form-label">PARTICIPANT ID</label>
+                            <input type="text" name="participantId" id="participantId" class="form-control input-sm"
+                                readonly ng-value="ctrl.transactionSvc.rsEvent.equityHolder.equityHolderCode" />
                         </div>
 
-                        <div class="row">
+                        <!-- Participant Name -->
+                        <div class="form-group col-sm-3">
+                            <label for="participantName" class="form-label">PARTICIPANT NAME</label>
+                            <input type="text" name="participantName" id="participantName" class="form-control input-sm"
+                                readonly ng-value="ctrl.transactionSvc.rsEvent.equityHolder.displayName" />
+                        </div>
 
-                            <!-- Partipant Relationship -->
-                            <div class="form-group col-sm-3">
-                                <label for="participantRelationship" class="form-label">PARTICIPANT RELATIONSHIP</label>
-                                <input type="text" name="participantRelationship" id="participantRelationship" class="form-control input-sm" readonly
-                                       ng-value="ctrl.transactionSvc.rsEvent.equityHolder.equityHolderCompanyInfo.relationship"/>
-                            </div>
+                        <!-- Status -->
+                        <div class="form-group col-sm-3">
+                            <label for="participantStatus" class="form-label">STATUS</label>
+                            <input type="text" name="participantStatus" id="participantStatus"
+                                class="form-control input-sm" readonly
+                                ng-value="ctrl.transactionSvc.rsEvent.equityHolder.equityHolderCompanyInfo.status" />
+                        </div>
 
-                            <!-- Participant Tax Id -->
-                            <div class="form-group col-sm-3">
-                                <label for="participantTaxId" class="form-label">PARTICIPANT TAX ID</label>
-                                <input type="text" name="participantTaxId" id="participantTaxId" class="form-control input-sm" readonly
-                                       ng-value="ctrl.transactionSvc.rsEvent.equityHolder.taxID"/>
-                            </div>
-
-                            <!-- Participant Account Number-->
-                            <div class="form-group col-sm-3">
-                                <label for="participantAccountNumber" class="form-label">PARTICIPANT ACCOUNT NUMBER</label>
-                                <input type="text" name="participantAccountNumber" id="participantAccountNumber" class="form-control input-sm" readonly
-                                       ng-value="ctrl.transactionSvc.rsEvent.equityHolder.transferAgentAccountNumber"/>
-                            </div>
-
-
+                        <!-- Termination Date -->
+                        <div class="form-group col-sm-3">
+                            <label for="terminationDate" class="form-label">TERMINATION DATE</label>
+                            <date-picker-input input-id="terminationDate" input-name="terminationDate"
+                                date-model="ctrl.transactionSvc.rsEvent.equityHolder.equityHolderCompanyInfo.statusAsOf"
+                                is-readonly="true"></date-picker-input>
                         </div>
                     </div>
 
-                </uib-accordion-group>
+                    <div class="row">
 
-                    <!-- Grant Detail -->
-                <uib-accordion-group class="card card-default" is-open="ctrl.grantDetail.open">
-                        <uib-accordion-heading>
-                            <span class="card-heading  no-border no-border">Grant Detail</span>
-                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.grantDetail.open, 'glyphicon-chevron-right': !ctrl.grantDetail.open}"></i>
-                        </uib-accordion-heading>
-                        <div class="card-body">
-                            <div class="row">
+                        <!-- Partipant Relationship -->
+                        <div class="form-group col-sm-3">
+                            <label for="participantRelationship" class="form-label">PARTICIPANT RELATIONSHIP</label>
+                            <input type="text" name="participantRelationship" id="participantRelationship"
+                                class="form-control input-sm" readonly
+                                ng-value="ctrl.transactionSvc.rsEvent.equityHolder.equityHolderCompanyInfo.relationship" />
+                        </div>
 
-                                <!-- Grant Number -->
-                                <div class="form-group col-sm-3">
-                                    <label for="grantNumber" class="form-label">GRANT NUMBER</label>
-                                    <input type="text" name="grantNumber" id="grantNumber" class="form-control input-sm" readonly
-                                           ng-value="ctrl.transactionSvc.rsEvent.restrictedAward.awardNumber"/>
-                                </div>
+                        <!-- Participant Tax Id -->
+                        <div class="form-group col-sm-3">
+                            <label for="participantTaxId" class="form-label">PARTICIPANT TAX ID</label>
+                            <input type="text" name="participantTaxId" id="participantTaxId"
+                                class="form-control input-sm" readonly
+                                ng-value="ctrl.transactionSvc.rsEvent.equityHolder.taxID" />
+                        </div>
 
-                                <!-- Grant Date -->
-                                <div class="form-group col-sm-3">
-                                    <label for="grantDate" class="form-label">GRANT DATE</label>
-                                    <date-picker-input input-id="grantDate" input-name="grantDate" date-model="ctrl.transactionSvc.rsEvent.restrictedAward.grantDate"
-                                                       is-readonly="true"></date-picker-input>
-                                </div>
+                        <!-- Participant Account Number-->
+                        <div class="form-group col-sm-3">
+                            <label for="participantAccountNumber" class="form-label">PARTICIPANT ACCOUNT NUMBER</label>
+                            <input type="text" name="participantAccountNumber" id="participantAccountNumber"
+                                class="form-control input-sm" readonly
+                                ng-value="ctrl.transactionSvc.rsEvent.equityHolder.transferAgentAccountNumber" />
+                        </div>
 
-                                <!-- Grant type -->
-                                <div class="form-group col-sm-3">
-                                    <label for="grantType" class="form-label">GRANT TYPE</label>
-                                    <input type="text" name="grantType" id="grantType" class="form-control input-sm" readonly
-                                           ng-value="ctrl.transactionSvc.rsEvent.restrictedAward.awardType"/>
-                                </div>
 
-                                <!-- Grant Price -->
-                                <div class="form-group col-sm-3" ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.awardType !== 'PIU'">
-                                    <label for="grantPrice" class="form-label">GRANT PRICE</label>
-                                    <input type="text" name="grantPrice" id="grantPrice" class="form-control input-sm text-right" readonly 
-                                           ng-model="ctrl.transactionSvc.rsEvent.restrictedAward.marketPriceAtAward" format-numbers/>
-                                </div>
-                                <div class="form-group col-sm-3" ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.awardType === 'PIU'">
-                                    <label for="grantPrice" class="form-label">GRANT PRICE</label>
-                                    <input type="text" name="grantPrice" id="grantPrice" class="form-control input-sm text-right" readonly 
-                                           ng-model="ctrl.transactionSvc.rsEvent.restrictedAward.grantPrice" format-numbers/>
-                                </div>
+                    </div>
+                </div>
+
+            </uib-accordion-group>
+
+            <!-- Grant Detail -->
+            <uib-accordion-group class="card card-default" is-open="ctrl.grantDetail.open">
+                <uib-accordion-heading>
+                    <span class="card-heading  no-border no-border">Grant Detail</span>
+                    <i class="pull-right glyphicon"
+                        ng-class="{'glyphicon-chevron-down': ctrl.grantDetail.open, 'glyphicon-chevron-right': !ctrl.grantDetail.open}"></i>
+                </uib-accordion-heading>
+                <div class="card-body">
+                    <div class="row">
+
+                        <!-- Grant Number -->
+                        <div class="form-group col-sm-3">
+                            <label for="grantNumber" class="form-label">GRANT NUMBER</label>
+                            <input type="text" name="grantNumber" id="grantNumber" class="form-control input-sm"
+                                readonly ng-value="ctrl.transactionSvc.rsEvent.restrictedAward.awardNumber" />
+                        </div>
+
+                        <!-- Grant Date -->
+                        <div class="form-group col-sm-3">
+                            <label for="grantDate" class="form-label">GRANT DATE</label>
+                            <date-picker-input input-id="grantDate" input-name="grantDate"
+                                date-model="ctrl.transactionSvc.rsEvent.restrictedAward.grantDate"
+                                is-readonly="true"></date-picker-input>
+                        </div>
+
+                        <!-- Grant type -->
+                        <div class="form-group col-sm-3">
+                            <label for="grantType" class="form-label">GRANT TYPE</label>
+                            <input type="text" name="grantType" id="grantType" class="form-control input-sm" readonly
+                                ng-value="ctrl.transactionSvc.rsEvent.restrictedAward.awardType" />
+                        </div>
+
+                        <!-- Grant Price -->
+                        <div class="form-group col-sm-3"
+                            ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.awardType !== 'PIU'">
+                            <label for="grantPrice" class="form-label">GRANT PRICE</label>
+                            <div
+                                ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
+                                <input type="text" name="grantPrice" id="grantPrice"
+                                    class="form-control input-sm text-right" readonly
+                                    ng-model="ctrl.transactionSvc.rsEvent.restrictedAward.marketPriceAtAward"
+                                    format-numbers />
+                                <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency"
+                                    class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
                             </div>
+                        </div>
+                        <div class="form-group col-sm-3"
+                            ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.awardType === 'PIU'">
+                            <label for="grantPrice" class="form-label">GRANT PRICE</label>
+                            <input type="text" name="grantPrice" id="grantPrice"
+                                class="form-control input-sm text-right" readonly
+                                ng-model="ctrl.transactionSvc.rsEvent.restrictedAward.grantPrice" format-numbers />
+                        </div>
+                    </div>
 
-                            <div class="row">
+                    <div class="row">
 
-                                <!-- Shares Granted -->
-                                <div class="form-group col-sm-3">
-                                    <label for="sharesGranted" class="form-label">SHARES GRANTED</label>
-                                    <input type="text" name="sharesGranted" id="sharesGranted" class="form-control input-sm text-right" readonly
-                                           ng-model="ctrl.transactionSvc.rsEvent.restrictedAward.sharesGranted" valuetype="shares" format-numbers/>
-                                </div>
+                        <!-- Shares Granted -->
+                        <div class="form-group col-sm-3">
+                            <label for="sharesGranted" class="form-label">SHARES GRANTED</label>
+                            <input type="text" name="sharesGranted" id="sharesGranted"
+                                class="form-control input-sm text-right" readonly
+                                ng-model="ctrl.transactionSvc.rsEvent.restrictedAward.sharesGranted" valuetype="shares"
+                                format-numbers />
+                        </div>
 
-                                <!-- Plan -->
-                                <div class="form-group col-sm-6">
-                                    <label for="plan" class="form-label">PLAN</label>
-                                    <input type="text" name="plan" id="plan" class="form-control input-sm" readonly
-                                           ng-value="ctrl.transactionSvc.rsEvent.restrictedAward.planName"/>
-                                </div>
+                        <!-- Plan -->
+                        <div class="form-group col-sm-6">
+                            <label for="plan" class="form-label">PLAN</label>
+                            <input type="text" name="plan" id="plan" class="form-control input-sm" readonly
+                                ng-value="ctrl.transactionSvc.rsEvent.restrictedAward.planName" />
+                        </div>
 
+                    </div>
+                </div>
+
+            </uib-accordion-group>
+
+
+            <!-- RS Transition Details -->
+            <uib-accordion-group class="card card-default" is-open="ctrl.rsEventDetailSection.open">
+                <uib-accordion-heading>
+                    <span class="card-heading no-border">Event Detail</span>
+                    <i class="pull-right glyphicon"
+                        ng-class="{'glyphicon-chevron-down': ctrl.rsEventDetailSection.open, 'glyphicon-chevron-right': !ctrl.rsEventDetailSection.open}"></i>
+                </uib-accordion-heading>
+                <div class="card-body" ng-form="rsEventDetailForm.eventDetailForm">
+
+                    <div class="row" ng-if="ctrl.transactionSvc.transactionType === 'Performance Event' || ctrl.transactionSvc.isPerformancePiu">
+                        <!-- Performance Factor -->
+                        <div class="form-group col-sm-3">
+                            <label for="performanceFactor" class="form-label">PERFORMANCE FACTOR</label>
+                            <input type="text" name="performanceFactor" id="performanceFactor"
+                                class="form-control input-sm text-right" readonly
+                                ng-model="ctrl.transactionSvc.rsEvent.actualPerformanceFactor" format-numbers />
+                        </div>
+
+                        <!-- Incremental Shares Earned -->
+                        <div class="form-group col-sm-3">
+                            <label for="incrementalShares" class="form-label">INCREMENTAL SHARES EARNED</label>
+                            <input type="text" name="incrementalShares" id="incrementalShares"
+                                class="form-control input-sm text-right" readonly
+                                ng-model="ctrl.transactionSvc.rsEvent.restrictedAward.eventIncrementalShares"
+                                valuetype="shares" format-numbers />
+                        </div>
+
+                        <!-- Performance Shares Cancelled -->
+                        <div class="form-group col-sm-3">
+                            <label for="performanceSharesCancelled" class="form-label">PERFORMANCE SHARES
+                                CANCELLED</label>
+                            <input type="text" name="performanceSharesCancelled" id="performanceSharesCancelled"
+                                class="form-control input-sm text-right" readonly
+                                ng-model="ctrl.transactionSvc.rsEvent.restrictedAward.eventSharesCancelledDueToPerformance"
+                                valuetype="shares" format-numbers />
+                        </div>
+                    </div>
+
+                    <div class="row">
+
+                        <!-- Event Date -->
+                        <div class="form-group col-sm-3">
+                            <label for="eventDate" class="form-label">EVENT DATE</label>
+                            <date-picker-input input-id="eventDate" input-name="eventDate"
+                                date-model="ctrl.transactionSvc.rsEvent.eventDate" is-required="true"
+                                is-readonly="ctrl.transactionSvc.rsEvent.processedEventDate"></date-picker-input>
+                        </div>
+
+                        <!-- Event Type -->
+                        <div class="form-group col-sm-9">
+                            <label for="eventType" class="form-label">EVENT TYPE</label>
+                            <input type="text" name="eventType" id="eventType" class="form-control input-sm" readonly
+                                ng-value="ctrl.transactionSvc.rsEvent.transactionType" />
+                        </div>
+
+                        <!-- Processed Event Date -->
+                        <div class="form-group col-sm-3">
+                            <label for="processedEventDate" class="form-label">PROCESSED EVENT DATE</label>
+                            <date-picker-input input-id="processedEventDate" input-name="processedEventDate"
+                                date-model="ctrl.transactionSvc.rsEvent.processedEventDate"
+                                is-readonly="true"></date-picker-input>
+                        </div>
+
+                        <!-- Scheduled Date -->
+                        <div class="form-group col-sm-3">
+                            <label for="scheduledDate" class="form-label">SCHEDULED DATE</label>
+                            <date-picker-input input-id="scheduledDate" input-name="scheduledDate"
+                                date-model="ctrl.transactionSvc.rsEvent.scheduledDate"
+                                is-readonly="true"></date-picker-input>
+                        </div>
+
+                        <!-- Tax Payment Method -->
+                        <div class="form-group col-sm-3">
+                            <label for="taxPaymentMethod" class="form-label">TAX PAYMENT METHOD</label>
+                            <input type="text" id="taxPaymentMethod" name="taxPaymentMethod"
+                                class="form-control input-sm" ng-value="ctrl.transactionSvc.rsEvent.taxPaymentMethod"
+                                readonly />
+                        </div>
+
+                        <!-- Share Election -->
+                        <div class="form-group col-sm-3">
+                            <label for="shareElection" class="form-label">SHARE ELECTION</label>
+                            <input type="text" name="shareElection" id="shareElection" class="form-control input-sm"
+                                readonly ng-value="ctrl.transactionSvc.rsEvent.shareElectionMethod" />
+                        </div>
+
+                        <!-- Shares withheld for taxes -->
+                        <div class="form-group col-sm-3"
+                            ng-if="ctrl.transactionSvc.transactionType !== 'Performance Event' && !ctrl.transactionSvc.isPerformancePiu">
+                            <label for="sharesWithheldforTaxes" class="form-label">SHARES WITHHELD</label>
+                            <input type="text" name="sharesWithheldforTaxes" id="sharesWithheldforTaxes"
+                                class="form-control input-sm text-right" readonly
+                                ng-model="ctrl.transactionSvc.rsEvent.sharesWithheldForTaxes" valuetype="shares"
+                                format-numbers />
+                        </div>
+
+                        <!-- Shares Withheld FMV Override -->
+                        <div class="form-group col-sm-3">
+                            <label for="sharesWithheldFmvOverride" class="form-label">SHARES WITHHELD FMV
+                                OVERRIDE</label>
+                            <div
+                                ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
+                                <input type="text" name="sharesWithheldFmvOverride" id="sharesWithheldFmvOverride"
+                                    class="form-control input-sm text-right" readonly
+                                    ng-model="ctrl.transactionSvc.rsEvent.sharesWithheldFmvOverride" format-numbers
+                                    valuetype="price" precision="25" />
+                                <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency"
+                                    class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
                             </div>
                         </div>
 
-                    </uib-accordion-group>
-                
-
-                <!-- RS Transition Details -->
-                <uib-accordion-group class="card card-default" is-open="ctrl.rsEventDetailSection.open">
-                    <uib-accordion-heading>
-                        <span class="card-heading no-border">Event Detail</span>
-                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.rsEventDetailSection.open, 'glyphicon-chevron-right': !ctrl.rsEventDetailSection.open}"></i>
-                    </uib-accordion-heading>
-                    <div class="card-body" ng-form="rsEventDetailForm.eventDetailForm">
-
-                        <div class="row" ng-if="ctrl.transactionSvc.transactionType === 'Performance Event' || ctrl.transactionSvc.isPerformancePiu">
-                            <!-- Performance Factor -->
-                            <div class="form-group col-sm-3">
-                                <label for="performanceFactor" class="form-label">PERFORMANCE FACTOR</label>
-                                <input type="text" name="performanceFactor" id="performanceFactor" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.actualPerformanceFactor" format-numbers/>
-                            </div>
-
-                            <!-- Incremental Shares Earned -->
-                            <div class="form-group col-sm-3">
-                                <label for="incrementalShares" class="form-label">INCREMENTAL SHARES EARNED</label>
-                                <input type="text" name="incrementalShares" id="incrementalShares" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.restrictedAward.eventIncrementalShares" valuetype="shares" format-numbers/>
-                            </div>
-
-                            <!-- Performance Shares Cancelled -->
-                            <div class="form-group col-sm-3">
-                                <label for="performanceSharesCancelled" class="form-label">PERFORMANCE SHARES CANCELLED</label>
-                                <input type="text" name="performanceSharesCancelled" id="performanceSharesCancelled" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.restrictedAward.eventSharesCancelledDueToPerformance" valuetype="shares" format-numbers/>
+                        <!---Sale Price -->
+                        <div class="form form-group col-sm-3"
+                            ng-if="ctrl.transactionSvc.transactionType !== 'PIU Event'">
+                            <label for="salePrice" class="form-label">SALE PRICE</label>
+                            <div
+                                ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
+                                <input type="text" name="salePrice" id="salePrice"
+                                    class="form-control input-sm text-right" required
+                                    element-modifier="inputValModifier" ng-model="ctrl.transactionSvc.rsEvent.salePrice"
+                                    format-numbers />
+                                <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency"
+                                    class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
                             </div>
                         </div>
 
-                        <div class="row">
-
-                            <!-- Event Date -->
-                            <div class="form-group col-sm-3">
-                                <label for="eventDate" class="form-label">EVENT DATE</label>
-                                <date-picker-input input-id="eventDate" input-name="eventDate" date-model="ctrl.transactionSvc.rsEvent.eventDate" is-required="true"
-                                                   is-readonly="ctrl.transactionSvc.rsEvent.processedEventDate"></date-picker-input>
-                            </div>
-
-                            <!-- Event Type -->
-                            <div class="form-group col-sm-9">
-                                <label for="eventType" class="form-label">EVENT TYPE</label>
-                                <input type="text" name="eventType" id="eventType" class="form-control input-sm" readonly
-                                       ng-value="ctrl.transactionSvc.rsEvent.transactionType" />
-                            </div>
-
-                            <!-- Processed Event Date -->
-                            <div class="form-group col-sm-3">
-                                <label for="processedEventDate" class="form-label">PROCESSED EVENT DATE</label>
-                                <date-picker-input input-id="processedEventDate" input-name="processedEventDate" date-model="ctrl.transactionSvc.rsEvent.processedEventDate"
-                                                   is-readonly="true"></date-picker-input>
-                            </div>
-
-                            <!-- Scheduled Date -->
-                            <div class="form-group col-sm-3">
-                                <label for="scheduledDate" class="form-label">SCHEDULED DATE</label>
-                                <date-picker-input input-id="scheduledDate" input-name="scheduledDate" date-model="ctrl.transactionSvc.rsEvent.scheduledDate" is-readonly="true"></date-picker-input>
-                            </div>
-
-                            <!-- Tax Payment Method -->
-                            <div class="form-group col-sm-3">
-                                <label for="taxPaymentMethod" class="form-label">TAX PAYMENT METHOD</label>
-                                <input type="text" id="taxPaymentMethod" name="taxPaymentMethod" class="form-control input-sm"
-                                       ng-value="ctrl.transactionSvc.rsEvent.taxPaymentMethod" readonly />
-                            </div>
-
-                            <!-- Share Election -->
-                            <div class="form-group col-sm-3">
-                                <label for="shareElection" class="form-label">SHARE ELECTION</label>
-                                <input type="text" name="shareElection" id="shareElection" class="form-control input-sm" readonly
-                                       ng-value="ctrl.transactionSvc.rsEvent.shareElectionMethod" />
-                            </div>
-
-                            <!-- Shares withheld for taxes -->
-                            <div class="form-group col-sm-3" ng-if="ctrl.transactionSvc.transactionType !== 'Performance Event' && !ctrl.transactionSvc.isPerformancePiu">
-                                <label for="sharesWithheldforTaxes" class="form-label">SHARES WITHHELD</label>
-                                <input type="text" name="sharesWithheldforTaxes" id="sharesWithheldforTaxes" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.sharesWithheldForTaxes" valuetype="shares" format-numbers />
-                            </div>
-
-                            <!-- Shares Withheld FMV Override -->
-                            <div class="form-group col-sm-3">
-                                <label for="sharesWithheldFmvOverride" class="form-label">SHARES WITHHELD FMV OVERRIDE</label>
-                                <input type="text" name="sharesWithheldFmvOverride" id="sharesWithheldFmvOverride" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.sharesWithheldFmvOverride" format-numbers valuetype="price" precision="25" />
-                            </div>
-
-                            <!---Sale Price -->
-                            <div class="form form-group col-sm-3" ng-if="ctrl.transactionSvc.transactionType !== 'PIU Event'">
-                                <label for="salePrice" class="form-label">SALE PRICE</label>
-                                <input type="text" name="salePrice" id="salePrice" class="form-control input-sm text-right" required element-modifier="inputValModifier"
-                                       ng-model="ctrl.transactionSvc.rsEvent.salePrice" format-numbers />
-                            </div>
-
-                            <!-- Shares Sold -->
-                            <div class="form form-group col-sm-3" ng-if="ctrl.transactionSvc.transactionType !== 'PIU Event'">
-                                <label for="sharesSold" class="form-label">SHARES SOLD</label>
-                                <input type="text" name="sharesSold" id="sharesSold" class="form-control input-sm text-right" required element-modifier="inputValModifier"
-                                       ng-model="ctrl.transactionSvc.rsEvent.sharesSold" valuetype="shares" format-numbers />
-                            </div>
-
-                            <!-- FMV on Event Date-->
-                            <div class="form-group col-sm-3">
-                                <label for="FMVOnEventDate" class="form-label">FMV ON EVENT DATE</label>
-                                <input type="text" name="FMVOnEventDate" id="FMVOnEventDate" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.fmVonEventDate" format-numbers valuetype="price" precision="25" />
-                            </div>
-
-                            <!-- Ordinary Income -->
-                            <div class="form-group col-sm-3">
-                                <label for="ordinaryIncome" class="form-label">ORDINARY INCOME</label>
-                                <input type="text" name="ordinaryIncome" id="ordinaryIncome" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.ordinaryIncome" format-numbers />
-                            </div>
-
-                            <!-- Fees and Comissions-->
-                            <div class="form form-group col-sm-3" ng-if="ctrl.transactionSvc.transactionType !== 'PIU Event'">
-                                <label for="feesAndCommissions" class="form-label">FEES AND COMISSIONS</label>
-                                <input type="text" name="feesAndCommissions" id="feesAndCommissions" class="form-control input-sm text-right" required element-modifier="inputValModifier"
-                                       ng-model="ctrl.transactionSvc.rsEvent.feesAndCommissions" format-numbers />
-                            </div>
-
-                            <!-- Cash Distributed -->
-                            <div class="form form-group col-sm-3">
-                                <label for="cashDistributed" class="form-label">CASH DISTRIBUTED</label>
-                                <input type="text" name="cashDistributed" id="cashDistributed" class="form-control input-sm text-right" required element-modifier="inputValModifier"
-                                       ng-model="ctrl.transactionSvc.rsEvent.cashDistributed" format-numbers />
-                            </div>
-
-                            <!-- Event Shares -->
-                            <div class="form-group col-sm-3">
-                                <label for="eventShares" class="form-label">EVENT SHARES</label>
-                                <input type="text" name="eventShares" id="eventShares" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.eventShares" valuetype="shares" format-numbers />
-                            </div>
-
-                            <!-- DE Shares -->
-                            <div class="form-group col-sm-3">
-                                <label for="DEShares" class="form-label">DE SHARES</label>
-                                <input type="text" name="DEShares" id="DEShares" class="form-control input-sm text-right" readonly
-                                       valuetype="deus" ng-model="ctrl.transactionSvc.rsEvent.dividendEquivalentShares" format-numbers />
-                            </div>
-
-                            <!-- CASH DEU DISTRIBUTIONS -->
-                            <div class="form-group col-sm-3">
-                                <label for="cashDEUDistributions" class="form-label">CASH DEU DISTRIBUTIONS</label>
-                                <input type="text" name="cashDEUDistributions" id="cashDEUDistributions" class="form-control input-sm text-right" readonly
-                                       ng-model="ctrl.transactionSvc.rsEvent.cashDEUDistributions" />
-                            </div>
-
+                        <!-- Shares Sold -->
+                        <div class="form form-group col-sm-3"
+                            ng-if="ctrl.transactionSvc.transactionType !== 'PIU Event'">
+                            <label for="sharesSold" class="form-label">SHARES SOLD</label>
+                            <input type="text" name="sharesSold" id="sharesSold"
+                                class="form-control input-sm text-right" required element-modifier="inputValModifier"
+                                ng-model="ctrl.transactionSvc.rsEvent.sharesSold" valuetype="shares" format-numbers />
                         </div>
-                        <div class="row" ng-if="ctrl.transactionSvc.transactionType === 'Performance Event' || ctrl.transactionSvc.isPerformancePiu">
-                            <div class="form form-group col-sm-3">
-                                <label for="grossShares" class="form-label">GROSS SHARES</label>
-                                <input type="text" name="grossShares" id="grossShares" class="form-control input-sm text-right" disabled
-                                       ng-model="ctrl.transactionSvc.rsEvent.grossShares" valuetype="shares" format-numbers />
+
+                        <!-- FMV on Event Date-->
+                        <div class="form-group col-sm-3">
+                            <label for="FMVOnEventDate" class="form-label">FMV ON EVENT DATE</label>
+                            <div
+                                ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
+                                <input type="text" name="FMVOnEventDate" id="FMVOnEventDate"
+                                    class="form-control input-sm text-right" readonly
+                                    ng-model="ctrl.transactionSvc.rsEvent.fmVonEventDate" format-numbers
+                                    valuetype="price" precision="25" />
+                                <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency"
+                                    class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
                             </div>
-                            <div class="form form-group col-sm-3" ng-if="ctrl.transactionSvc.rsEvent.taxPaymentMethod === 'Withhold to Cover'">
-                                <label for="sharesWithHeld" class="form-label">SHARES WITHHELD</label>
-                                <input type="text" name="sharesWithHeld" id="sharesWithHeld" class="form-control input-sm text-right" disabled
-                                       element-modifier="inputValModifier"
-                                       ng-model="ctrl.transactionSvc.rsEvent.sharesWithheldForTaxes" valuetype="shares" format-numbers />
+                        </div>
+
+                        <!-- Ordinary Income -->
+                        <div class="form-group col-sm-3">
+                            <label for="ordinaryIncome" class="form-label">ORDINARY INCOME</label>
+                            <div
+                                ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
+                                <input type="text" name="ordinaryIncome" id="ordinaryIncome"
+                                    class="form-control input-sm text-right" readonly
+                                    ng-model="ctrl.transactionSvc.rsEvent.ordinaryIncome" format-numbers />
+                                <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency"
+                                    class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
                             </div>
-                            <div class="form form-group col-sm-3">
-                                <label for="netSharesIssued" class="form-label">NET SHARES ISSUED</label>
-                                <input type="text" name="netSharesIssued" id="netSharesIssued" class="form-control input-sm text-right" disabled
-                                       ng-model="ctrl.transactionSvc.rsEvent.netSharesIssued" valuetype="shares" format-numbers />
+                        </div>
+
+                        <!-- Fees and Comissions-->
+                        <div class="form form-group col-sm-3"
+                            ng-if="ctrl.transactionSvc.transactionType !== 'PIU Event'">
+                            <label for="feesAndCommissions" class="form-label">FEES AND COMISSIONS</label>
+                            <div
+                                ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
+                                <input type="text" name="feesAndCommissions" id="feesAndCommissions"
+                                    class="form-control input-sm text-right" required
+                                    element-modifier="inputValModifier"
+                                    ng-model="ctrl.transactionSvc.rsEvent.feesAndCommissions" format-numbers />
+                                <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency"
+                                    class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
+                            </div>
+                        </div>
+
+                        <!-- Cash Distributed -->
+                        <div class="form form-group col-sm-3">
+                            <label for="cashDistributed" class="form-label">CASH DISTRIBUTED</label>
+                            <div
+                                ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
+                                <input type="text" name="cashDistributed" id="cashDistributed"
+                                    class="form-control input-sm text-right" required
+                                    element-modifier="inputValModifier"
+                                    ng-model="ctrl.transactionSvc.rsEvent.cashDistributed" format-numbers />
+                                <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency"
+                                    class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
+                            </div>
+                        </div>
+
+                        <!-- Event Shares -->
+                        <div class="form-group col-sm-3">
+                            <label for="eventShares" class="form-label">EVENT SHARES</label>
+                            <input type="text" name="eventShares" id="eventShares"
+                                class="form-control input-sm text-right" readonly
+                                ng-model="ctrl.transactionSvc.rsEvent.eventShares" valuetype="shares" format-numbers />
+                        </div>
+
+                        <!-- DE Shares -->
+                        <div class="form-group col-sm-3">
+                            <label for="DEShares" class="form-label">DE SHARES</label>
+                            <input type="text" name="DEShares" id="DEShares" class="form-control input-sm text-right"
+                                readonly valuetype="deus"
+                                ng-model="ctrl.transactionSvc.rsEvent.dividendEquivalentShares" format-numbers />
+                        </div>
+
+                        <!-- CASH DEU DISTRIBUTIONS -->
+                        <div class="form-group col-sm-3">
+                            <label for="cashDEUDistributions" class="form-label">CASH DEU DISTRIBUTIONS</label>
+                            <div
+                                ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
+                                <input type="text" name="cashDEUDistributions" id="cashDEUDistributions"
+                                    class="form-control input-sm text-right" readonly
+                                    ng-model="ctrl.transactionSvc.rsEvent.cashDEUDistributions" />
+                                <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency"
+                                    class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
                             </div>
                         </div>
 
                     </div>
+                    <div class="row" ng-if="ctrl.transactionSvc.transactionType === 'Performance Event' || ctrl.transactionSvc.isPerformancePiu">
+                        <div class="form form-group col-sm-3">
+                            <label for="grossShares" class="form-label">GROSS SHARES</label>
+                            <input type="text" name="grossShares" id="grossShares"
+                                class="form-control input-sm text-right" disabled
+                                ng-model="ctrl.transactionSvc.rsEvent.grossShares" valuetype="shares" format-numbers />
+                        </div>
+                        <div class="form form-group col-sm-3"
+                            ng-if="ctrl.transactionSvc.rsEvent.taxPaymentMethod === 'Withhold to Cover'">
+                            <label for="sharesWithHeld" class="form-label">SHARES WITHHELD</label>
+                            <input type="text" name="sharesWithHeld" id="sharesWithHeld"
+                                class="form-control input-sm text-right" disabled element-modifier="inputValModifier"
+                                ng-model="ctrl.transactionSvc.rsEvent.sharesWithheldForTaxes" valuetype="shares"
+                                format-numbers />
+                        </div>
+                        <div class="form form-group col-sm-3">
+                            <label for="netSharesIssued" class="form-label">NET SHARES ISSUED</label>
+                            <input type="text" name="netSharesIssued" id="netSharesIssued"
+                                class="form-control input-sm text-right" disabled
+                                ng-model="ctrl.transactionSvc.rsEvent.netSharesIssued" valuetype="shares"
+                                format-numbers />
+                        </div>
+                    </div>
 
-                </uib-accordion-group>
+                </div>
 
-                <!-- Taxes -->
-                <uib-accordion-group class="card card-default" is-open="ctrl.rsTaxes.open">
-                    <uib-accordion-heading>
-                        <span class="card-heading no-border">Taxes</span>
-                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.rsTaxes.open, 'glyphicon-chevron-right': !ctrl.rsTaxes.open}"></i>
-                    </uib-accordion-heading>
-                    <div class="card-body" ng-form="rsEventDetailForm.addTaxItemForm">
-                        <div class="row" ng-if="ctrl.safeForReadOnly">
-                            <!-- tax item -->
-                            <div class="form-group col-sm-2">
-                                <label class="form-label" for="taxItem">TAX ITEM NAME</label>
-                                <select class="form-control input-sm" ng-model="ctrl.newTaxItem.taxItem" id="newTaxItemId" required
-                                        ng-options="item as item.name for item in ctrl.transactionSvc.taxItemsOptionList"
-                                        element-modifier="inputValModifier" focus-On="focusTextInputAfterAdd"></select>
+            </uib-accordion-group>
 
-                            </div>
-                            
+            <!-- Taxes -->
+            <uib-accordion-group class="card card-default" is-open="ctrl.rsTaxes.open">
+                <uib-accordion-heading>
+                    <span class="card-heading no-border">Taxes</span>
+                    <i class="pull-right glyphicon"
+                        ng-class="{'glyphicon-chevron-down': ctrl.rsTaxes.open, 'glyphicon-chevron-right': !ctrl.rsTaxes.open}"></i>
+                </uib-accordion-heading>
+                <div class="card-body" ng-form="rsEventDetailForm.addTaxItemForm">
+                    <div class="row" ng-if="ctrl.safeForReadOnly">
+                        <!-- tax item -->
+                        <div class="form-group col-sm-2">
+                            <label class="form-label" for="taxItem">TAX ITEM NAME</label>
+                            <select class="form-control input-sm" ng-model="ctrl.newTaxItem.taxItem" id="newTaxItemId"
+                                required
+                                ng-options="item as item.name for item in ctrl.transactionSvc.taxItemsOptionList"
+                                element-modifier="inputValModifier" focus-On="focusTextInputAfterAdd" ng-change="ctrl.updateTaxItemCurrency()"></select>
 
-                            <!-- rate/amount option-->
-                            <div class="col-sm-2">
-                                <div class="form-group">
-                                    <label class="form-label">TYPE</label>
-                                    <div class="form-inline">
-                                        <div class="radio radio-primary">
-                                            <input type="radio" name="rate" id="rate" value="RATE"
-                                                   ng-model="ctrl.newTaxItem.type" />
-                                            <label for="rate">Rate</label>
-                                        </div>
-                                        <div class="radio radio-primary">
-                                            <input type="radio" name="amount" id="amount" value="AMOUNT"
-                                                   ng-model="ctrl.newTaxItem.type" />
-                                            <label for="amount">Amount</label>
-                                        </div>
+                        </div>
+
+
+                        <!-- rate/amount option-->
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label class="form-label">TYPE</label>
+                                <div class="form-inline">
+                                    <div class="radio radio-primary">
+                                        <input type="radio" name="rate" id="rate" value="RATE"
+                                            ng-model="ctrl.newTaxItem.type" />
+                                        <label for="rate">Rate</label>
+                                    </div>
+                                    <div class="radio radio-primary">
+                                        <input type="radio" name="amount" id="amount" value="AMOUNT"
+                                            ng-model="ctrl.newTaxItem.type" />
+                                        <label for="amount">Amount</label>
                                     </div>
                                 </div>
                             </div>
-
-                            <!-- rate/amount -->
-                            <div class="col-sm-2">
-                                <div class="form-group">
-                                    <label class="form-label" for="rateAmount">RATE(%)/AMOUNT</label>
-                                    <input type="number" id="rateAmount" name="rateAmount" class="form-control input-sm" ng-model="ctrl.newTaxItem.rateOrAmount" required element-modifier="inputValModifier" ng-disabled="!ctrl.newTaxItem.type" />
-                                </div>
-                            </div>
-
-                            <!-- add button -->
-                            <div class="col-sm-2">
-                                <div class="form-group">
-                                    <label class="form-label"></label>
-                                    <button type="button" class="form-control btn btn-primary" ng-click="ctrl.addNewTaxItem()">Add</button>
-                                </div>
-                            </div>
-                            
-                            <!-- reroad tax items -->
-                            <div class="col-sm-2">
-                                <div class="form-group">
-                                    <label class="form-label"></label>
-                                    <button type="button" class="btn btn-primary-inverse form-control" ng-click="ctrl.reloadTaxItems()">Reload Tax Items</button>
-                                </div>
-                            </div>
                         </div>
-                        <hr ng-if="ctrl.safeForReadOnly" />
-                        <!-- Tax item list label group -->
-                        <div class="row">
-                            <div class="col-sm-2">
-                                <label class="form-label">TAX ITEM NAME</label>
-                            </div>
-                            <div class="col-sm-2">
-                                <label class="form-label">APPLIES TO</label>
-                            </div>
-                            <div class="col-sm-2">
-                                <label class="form-label">RATE/AMOUNT</label>
-                            </div>
-                            <div class="col-sm-2">
-                                <label class="form-label">ANNUAL SALARY LIMIT</label>
-                            </div>
-                            <div ng-class="ctrl.safeForReadOnly ? 'col-sm-1' : 'col-sm-2'">
-                                <label class="form-label">ADDITIONAL TAX</label>
-                            </div>
-                            <div class="col-sm-2">
-                                <label class="form-label">COST</label>
+
+                        <!-- rate/amount -->
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label class="form-label"
+                                    for="rateAmount">RATE(%)/AMOUNT{{ctrl.taxItemCurrency
+                                    ? ' (' + ctrl.taxItemCurrency + ')' :
+                                    ''}}</label>
+                                <input type="number" id="rateAmount" name="rateAmount" class="form-control input-sm"
+                                    ng-model="ctrl.newTaxItem.rateOrAmount" required element-modifier="inputValModifier"
+                                    ng-disabled="!ctrl.newTaxItem.type" />
                             </div>
                         </div>
 
-                        <!-- Tax item list -->
-                        <div class="row" ng-repeat="taxItem in ctrl.transactionSvc.rsEvent.taxItems | orderBy:['sequenceNumber']">
-                            <div class="col-sm-2">
-                                <div class="form-group">
-                                    <input type="text" class="form-control input-sm" value="{{::taxItem.taxItemName}}" disabled="disabled"/>
-                                </div>
-                            </div>
-                            <div class="col-sm-2">
-                                <div class="form-group">
-                                    <input type="text" class="form-control input-sm" value="{{::taxItem.applyTo}}" disabled="disabled"/>
-                                </div>
-                            </div>
-                            <div class="col-sm-2" ng-if="taxItem.isRate">
-                                <div class="form-group">
-                                    <input type="text" class="form-control input-sm text-right" value="{{::taxItem.rate}}%" disabled="disabled"/>
-                                </div>
-                            </div>
-                            <div class="col-sm-2" ng-if="!taxItem.isRate">
-                                <div class="form-group">
-                                    <input type="text" class="form-control input-sm text-right" value="{{::taxItem.rate}}" disabled="disabled" />
-                                </div>
-                            </div>
-                            <div class="col-sm-2">
-                                <div class="form-group">
-                                    <input type="text" class="form-control input-sm text-right" ng-model="taxItem.annualSalaryLimit" disabled="disabled" format-numbers/>
-                                </div>
-                            </div>
-                            <div ng-class="ctrl.safeForReadOnly ? 'col-sm-1' : 'col-sm-2'">
-                                <div class="form-group">
-                                    <input type="text" class="form-control input-sm text-right" ng-model="taxItem.additionalTax" disabled="disabled" format-numbers />
-                                </div>
-                            </div>
-                            <div class="col-sm-2">
-                                <div class="form-group">
-                                    <input type="text" class="form-control input-sm text-right" ng-model="taxItem.cost" ng-change="ctrl.recaculateTotalTaxesDue()" disabled="disabled" />
-                                </div>
-                            </div>
-                            <div class="col-sm-1" ng-if="ctrl.safeForReadOnly">
-                                <div class="form-group">
-                                    <button type="button" class="form-control btn btn-destructive transactions-delete-tax-btn" ng-click="ctrl.deleteTaxItem(taxItem.sequenceNumber)">Delete</button>
-                                </div>
+                        <!-- add button -->
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label class="form-label"></label>
+                                <button type="button" class="form-control btn btn-primary"
+                                    ng-click="ctrl.addNewTaxItem()">Add</button>
                             </div>
                         </div>
 
-                        <!-- Total Taxes Due-->
-                        <div class="row" ng-if="ctrl.transactionSvc.rsEvent.taxItems.length > 0">
-                            <div ng-class="ctrl.safeForReadOnly ? 'col-sm-2 col-sm-offset-9' : 'col-sm-2 col-sm-offset-10'">
-                                <div class="form form-group">
-                                    <label class="control-label" for="totalTaxesDue">TOTAL TAXES DUE</label>
-                                    <input type="text" id="totalTaxesDue" name="totalTaxesDue" class="form-control input-sm text-right" ng-model="ctrl.transactionSvc.rsEvent.totalTaxesDue" disabled="disabled" />
+                        <!-- reroad tax items -->
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label class="form-label"></label>
+                                <button type="button" class="btn btn-primary-inverse form-control"
+                                    ng-click="ctrl.reloadTaxItems()">Reload Tax Items</button>
+                            </div>
+                        </div>
+                    </div>
+                    <hr ng-if="ctrl.safeForReadOnly" />
+                    <!-- Tax item list label group -->
+                    <div class="row" ng-if="!ctrl.transactionSvc.isMultiCurrencyEnabled()">
+                        <div class="col-sm-1">
+                            <label class="form-label">TAX ITEM NAME</label>
+                        </div>
+                        <div class="col-sm-2">
+                            <label class="form-label">APPLIES TO</label>
+                        </div>
+                        <div class="col-sm-2">
+                            <label class="form-label">RATE/AMOUNT</label>
+                        </div>
+                        <div class="col-sm-2">
+                            <label class="form-label">ANNUAL SALARY LIMIT</label>
+                        </div>
+                        <div ng-class="ctrl.safeForReadOnly ? 'col-sm-1' : 'col-sm-2'">
+                            <label class="form-label">ADDITIONAL TAX</label>
+                        </div>
+                        <div class="col-sm-2">
+                            <label class="form-label">COST</label>
+                        </div>
+                    </div>
+
+                    <!-- Tax item list -->
+                    <div class="row"
+                         ng-repeat="taxItem in ctrl.transactionSvc.rsEvent.taxItems | orderBy:['sequenceNumber']">
+                        <div ng-class="!ctrl.transactionSvc.isMultiCurrencyEnabled() ? 'col-sm-1' : 'col-sm-2'">
+                            <div class="form-group">
+                                <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">TAX ITEM NAME</label>
+                                <input type="text" class="form-control input-sm" value="{{::taxItem.taxItemName}}"
+                                       disabled="disabled" />
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">APPLIES TO</label>
+                                <input type="text" class="form-control input-sm" value="{{::taxItem.applyTo}}"
+                                       disabled="disabled" />
+                            </div>
+                        </div>
+                        <div class="col-sm-2" ng-if="taxItem.isRate">
+                            <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">RATE/AMOUNT</label>
+                            <div ng-class="{'input-group': ctrl.getTaxItemCurrency(taxItem)}">
+                                <input type="text" class="form-control input-sm text-right" value="{{::taxItem.rate}}%"
+                                       disabled="disabled" />
+                            </div>
+                        </div>
+                        <div class="col-sm-2" ng-if="!taxItem.isRate">
+                            <div class="form-group">
+                                <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">RATE/AMOUNT</label>
+                                <div ng-class="{'input-group': ctrl.getTaxItemCurrency(taxItem)}">
+                                    <input type="text" class="form-control input-sm text-right"
+                                           value="{{::taxItem.taxItemCost}}" disabled="disabled" />
+                                    <span ng-if="ctrl.getTaxItemCurrency(taxItem)"
+                                          class="input-group-addon">{{ctrl.getTaxItemCurrency(taxItem)}}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">ANNUAL SALARY LIMIT</label>
+                                <div ng-class="{'input-group': ctrl.getTaxItemCurrency(taxItem)}">
+                                    <input type="text" class="form-control input-sm text-right"
+                                           ng-model="taxItem.annualSalaryLimit" disabled="disabled" format-numbers />
+                                    <span ng-if="ctrl.getTaxItemCurrency(taxItem)"
+                                          class="input-group-addon">{{ctrl.getTaxItemCurrency(taxItem)}}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div ng-class="ctrl.safeForReadOnly && !ctrl.transactionSvc.isMultiCurrencyEnabled() ? 'col-sm-1' : 'col-sm-2'">
+                            <div class="form-group">
+                                <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">ADDITIONAL TAX</label>
+                                <div ng-class="{'input-group': ctrl.getTaxItemCurrency(taxItem)}">
+                                    <input type="text" class="form-control input-sm text-right"
+                                           ng-model="taxItem.additionalTax" disabled="disabled" format-numbers />
+                                    <span ng-if="ctrl.getTaxItemCurrency(taxItem)"
+                                          class="input-group-addon">{{ctrl.getTaxItemCurrency(taxItem)}}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-2" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">
+                            <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">COST(TAX ITEM)</label>
+                            <div class="form-group">
+                                <div ng-class="{'input-group': ctrl.getTaxItemCurrency(taxItem)}">
+                                    <input type="text" class="form-control input-sm text-right" ng-model="taxItem.taxItemCost"
+                                           ng-change="ctrl.recaculateTotalTaxesDue()" disabled="disabled" />
+                                    <span ng-if="ctrl.getTaxItemCurrency(taxItem)"
+                                          class="input-group-addon">{{ctrl.getTaxItemCurrency(taxItem)}}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()" for="taxItemCost_{{$index}}">COST</label>
+                                <div ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
+                                    <input type="text" class="form-control input-sm text-right" ng-model="taxItem.cost"
+                                           ng-change="ctrl.recaculateTotalTaxesDue()" disabled="disabled" element-modifier="inputValModifier" ng-required="ctrl.validateTaxItemCost(taxItem.cost, taxItem.taxItemCost, $index)"
+                                           name="taxItemCost_{{$index}}" />
+                                    <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency"
+                                          class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div ng-class="!ctrl.transactionSvc.isMultiCurrencyEnabled() ? 'col-sm-1' : 'col-sm-1 transaction-rsEvent-taxItem-delete'" ng-if="ctrl.safeForReadOnly">
+                            <div class="form-group">
+                                <button type="button"
+                                        class="form-control btn btn-destructive transactions-delete-tax-btn"
+                                        ng-click="ctrl.deleteTaxItem(taxItem.sequenceNumber, $index)">
+                                    Delete
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-sm-12" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()"><hr></div>
+                    </div>
+
+                    <!-- Total Taxes Due-->
+                    <div class="row" ng-if="ctrl.transactionSvc.rsEvent.taxItems.length > 0">
+                        <div ng-class="ctrl.safeForReadOnly ? 'col-sm-2 col-sm-offset-9' : 'col-sm-2 col-sm-offset-10'">
+                            <div class="form form-group">
+                                <label class="control-label" for="totalTaxesDue">TOTAL TAXES DUE</label>
+                                <div
+                                    ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
+                                    <input type="text" id="totalTaxesDue" name="totalTaxesDue"
+                                        class="form-control input-sm text-right"
+                                        ng-model="ctrl.transactionSvc.rsEvent.totalTaxesDue" disabled="disabled" />
+                                    <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency"
+                                        class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </uib-accordion-group>
+                </div>
+            </uib-accordion-group>
 
-                <!-- Event Settlement Details -->
-                <uib-accordion-group class="card card-default" is-open="ctrl.rsEventSettlement.open">
-                    <uib-accordion-heading>
-                        <span class="card-heading no-border">Event Settlement Details</span>
-                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.rsEventSettlement.open, 'glyphicon-chevron-right': !ctrl.rsEventSettlement.open}"></i>
-                    </uib-accordion-heading>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-sm-2">
-                                <label class="form-label">VALUE TYPE</label>
-                            </div>
-                            <div class="col-sm-2">
-                                <label class="form-label">CASH VALUE</label>
-                            </div>
-                            <div class="col-sm-2">
-                                <label class="form-label">SHARE VALUE</label>
-                            </div>
+            <!-- Event Settlement Details -->
+            <uib-accordion-group class="card card-default" is-open="ctrl.rsEventSettlement.open">
+                <uib-accordion-heading>
+                    <span class="card-heading no-border">Event Settlement Details</span>
+                    <i class="pull-right glyphicon"
+                        ng-class="{'glyphicon-chevron-down': ctrl.rsEventSettlement.open, 'glyphicon-chevron-right': !ctrl.rsEventSettlement.open}"></i>
+                </uib-accordion-heading>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-2">
+                            <label class="form-label">VALUE TYPE</label>
                         </div>
-                        <div class="row">
-                            <div class="col-sm-2">
-                            </div>
-                            <div class="col-sm-2">
-                            </div>
-                            <div class="col-sm-2">
-                            </div>
-
+                        <div class="col-sm-2">
+                            <label class="form-label">CASH VALUE</label>
+                        </div>
+                        <div class="col-sm-2">
+                            <label class="form-label">SHARE VALUE</label>
                         </div>
                     </div>
-                </uib-accordion-group>
+                    <div class="row">
+                        <div class="col-sm-2">
+                        </div>
+                        <div class="col-sm-2">
+                        </div>
+                        <div class="col-sm-2">
+                        </div>
 
-            </uib-accordion>
-        </div>
+                    </div>
+                </div>
+            </uib-accordion-group>
+
+        </uib-accordion>
     </div>
+</div>

@@ -1,6 +1,7 @@
 ﻿using System;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Results;
 
 namespace EM.BusinessLogic.Interfaces.Validation
@@ -24,5 +25,9 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool ValidateNewOptionExpirationDate(DateTime newExpirationDate, DateTime grantDate);
         ISaveResult Validate422ISOForNewISO(int companyId, int userId, IStockOption model);
         bool ValidateEnablePiu(int planId);
+        bool IsCompanyCurrency(int companyId, string isoCurrencySymbol);
+        bool IsMulticurrencyEnabled(int companyId);
+        bool HasSecurityCurrency(int companyId, int planId);
+        bool IsFeatureEnabled(FeatureCode featureCode, int companyId);
     }
 }

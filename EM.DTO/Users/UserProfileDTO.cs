@@ -27,7 +27,6 @@ namespace EM.DTO.Users
         public string ConfigCompanyName { get; set; }
         public int CompanyCount { get; set; } // how many companies the user has access to
         public int RoleCount { get; set; } // how many roles the user has access to
-        public string RootDirectory { get; set; }
         public string Version { get; set; }
         public int SecurityLevel { get; set; }
         public List<string> AccessibleMenus { get; set; }
@@ -52,6 +51,7 @@ namespace EM.DTO.Users
         public string ExerciseAgreementType { get; set; }
         public bool UtxEnabled { get; set; }
         public bool OnBoardingEnabled { get; set; }
+        public bool FasOrIrsfExpenseRewrite { get; set; }
         public bool EnableDocumentManagement { get; set; }
         public bool SetFMVWithDBJob { get; set; }
         [JsonProperty(ItemConverterType = typeof(StringEnumConverter))]

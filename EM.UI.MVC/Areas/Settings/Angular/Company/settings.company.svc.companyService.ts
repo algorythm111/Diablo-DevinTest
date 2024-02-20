@@ -1,316 +1,331 @@
-﻿(function() {
-    "use strict";
+﻿class CompanySvc {
+    public companyId = 0;
+    public company = {} as Company;
+    public security = {} as any;
+    public securities = [];
+    public fixLimitOrderChangesSupported = false;
+    public isInitialized = { initialized: false };
+    public selectedBroker = {} as any;
+    public removedBrokers = [];
 
-    angular.module("settings.company").service("companySvc", companySvcFunction);
-
-    companySvcFunction.$inject = ["companyGatewaySvc", "gatewaySvc", "$localStorage", "$q", "profileState", "roleEnum"];
-    function companySvcFunction(companyGatewaySvc, gatewaySvc, $localStorage, $q, profileState, roleEnum) {
-        var me = this;
-
-	    me.companyGatewaySvc = companyGatewaySvc;
-        
-	    me.companyId = 0;
-	    me.isInitialized = { initialized: false };
-	    me.options = {};
-	    me.security = {};
-        me.securities = [];
-        me.fixLimitOrderChangesSupported = false;
-        var _isNewAdvisorRole = $localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor;
-        me.exerciseAgreementTypes = {
-            "Plan": "Plan",
-            "Grant Package Code": "Grant Package Code"
+    public options = {
+        useBankingForIncremental: [
+            { id: true, value: "Banking Processing Date" },
+            { id: false, value: "Vesting Processing Date" }
+        ],
+        reportParametersOnCsv: {
+            "None": "None",
+            "Top": "Include on Top",
+            "Bottom": "Include on Bottom"
+        },
+        exchangeRateBasis: {
+            Close: "Closing Rate",
+            Average: "Average Rate",
+            High: "High Rate",
+            Low: "Low Rate",
+            Special: "Special Rate",
         }
+    } as unknown as CompanyOptions;
 
-        me.options.reportParametersOnCsv = {
-             "None" : "None" ,
-             "Top": "Include on Top" ,
-             "Bottom": "Include on Bottom"
-        };
-        me.selectedBroker = {};
-        me.removedBrokers = [];
-        me.ftp = {
-            testing: false,
-            success: false,
-            fail: false,
-            message : ""
-        };
-        me.validationContext = {};
-        me.validationContext.activeForm = "General"; //default form
-        me.validationContext.persistTabErrors = false;
-        me.validationContext.generalForm = true;
-        me.validationContext.brokerForm = true;
-        me.validationContext.configpptPortalForm = true;
+    public exerciseAgreementTypes = {
+        "Plan": "Plan",
+        "Grant Package Code": "Grant Package Code"
+    }
 
-        me.validationContext.isValid = function () {
-            return me.validationContext.generalForm && me.validationContext.brokerForm && me.validationContext.configpptPortalForm;
-        };
+    public ftp = {
+        testing: false,
+        success: false,
+        fail: false,
+        message: ""
+    };
 
-        me.getCompanyDetails = function() {
-            var getCompanyDetail = me.companyGatewaySvc.getCompanyDetail(me.companyId);
-            return getCompanyDetail;
-        };
+    public validationContext = {
+        activeForm: "General", //default form
+        persistTabErrors: false,
+        generalForm: true,
+        brokerForm: true,
+        configpptPortalForm: true,
+        isValid: () => this.validationContext.generalForm
+            && this.validationContext.brokerForm
+            && this.validationContext.configpptPortalForm,
+    };
 
-        me.getOptions = function() {
-            var getOptions = me.companyGatewaySvc.getOptions(me.companyId);
-            return getOptions;
-        };
+    private fLimitOrderChangesSupported = {} as any;
 
-        me.getSecurities = function () {
-            var getSecurities = me.companyGatewaySvc.getSecurities();
-            return getSecurities;
-        };
+    static readonly $inject = [
+        "companyGatewaySvc",
+        "gatewaySvc",
+        "$localStorage",
+        "$q",
+        "profileState",
+        "roleEnum"
+    ];
 
-        me.getBroker = function(brokerId) {
-            var getBrokerDetails = me.companyGatewaySvc.getBrokerDetails(brokerId);
-            return getBrokerDetails;
-        };
+    constructor(
+        private readonly companyGatewaySvc: CompanyGatewaySvc,
+        private readonly gatewaySvc: GatewayService,
+        private readonly $localStorage: LocalStorageService,
+        private readonly $q: ng.IQService,
+        private readonly profileState: ProfileState,
+        private readonly roleEnum: RoleEnum
+    ) {
 
-        me.updateCompany = function (company) {
-            if (me.security != undefined) {
-                company.participantPortalConfiguration.participantPortalSettings.marketPriceSecurityId = me.security.id;
+    }
+
+    public getCompanyDetails() {
+        const getCompanyDetail = this.companyGatewaySvc.getCompanyDetail(this.companyId);
+        return getCompanyDetail;
+    }
+
+    public getOptions(): IPromise<CompanyOptionsDTO> {
+        const getOptions = this.companyGatewaySvc.getOptions(this.companyId);
+        return getOptions;
+    }
+
+    public getSecurities() {
+        const getSecurities = this.companyGatewaySvc.getSecurities();
+        return getSecurities;
+    }
+
+    public getBroker(brokerId) {
+        const getBrokerDetails = this.companyGatewaySvc.getBrokerDetails(brokerId);
+        return getBrokerDetails;
+    }
+
+    public updateCompany(company: Company) {
+        if (this.security != undefined) {
+            company.participantPortalConfiguration.participantPortalSettings.marketPriceSecurityId = this.security.id;
+        }
+        if (this.isNewAdvisorRole()) {
+            if (this.fixLimitOrderChangesSupported != undefined) {
+                this.fLimitOrderChangesSupported = {} as any;
+                this.fLimitOrderChangesSupported[this.fixLimitOrderChangesSupported as any] = "Limit Price Change";
+                company.companybrokers[0].limitPriceChange = this.fLimitOrderChangesSupported;
             }
-            if (this.isNewAdvisorRole()) {
-                if (me.fixLimitOrderChangesSupported != undefined) {
-                    me.fLimitOrderChangesSupported = {} as any;
-                    me.fLimitOrderChangesSupported[me.fixLimitOrderChangesSupported] = "Limit Price Change";
-                    company.companybrokers[0].limitPriceChange = me.fLimitOrderChangesSupported;
-                }
-            }
-            var updatePromise = me.companyGatewaySvc.updateCompany(company);
-            return updatePromise;
-        };
+        }
+        const updatePromise = this.companyGatewaySvc.updateCompany(company);
+        return updatePromise;
+    }
 
-        me.testFtpConnection = function () {
-            var testFtpPromise = me.companyGatewaySvc.testFtpConnection(me.company.ftpProfile);
-            return testFtpPromise;
-        };
+    public testFtpConnection() {
+        const testFtpPromise = this.companyGatewaySvc.testFtpConnection(this.company.ftpProfile);
+        return testFtpPromise;
+    }
 
-        me.uploadLogo = function(image) {
-            var uploadImagePromise = me.companyGatewaySvc.uploadLogo(image, me.companyId);
-            return uploadImagePromise;
-        };
+    public uploadLogo(image) {
+        const uploadImagePromise = this.companyGatewaySvc.uploadLogo(image, this.companyId);
+        return uploadImagePromise;
+    }
 
-        me.deleteLogo = function () {
-            var deletePromise = me.companyGatewaySvc.deleteLogo(me.companyId);
-            return deletePromise;
-        };
+    public deleteLogo() {
+        const deletePromise = this.companyGatewaySvc.deleteLogo(this.companyId);
+        return deletePromise;
+    }
 
-        var initializeCompany = function () {
-            var getCompanyPromise = me.getCompanyDetails();
-            getCompanyPromise.then(function (result) {
-                me.company = result;
-                if (me.company.ftpProfile.expirationDate != null) {
-                    me.company.ftpProfile.expirationDate = me.company.ftpProfile.expirationDate.split(' ')[0];
-                } else {
-                    me.company.ftpProfile.expirationDate = null;
-                }
-                me.company.participantPortalConfiguration.dashboardSettings.activityStartDate = new Date(me.company.participantPortalConfiguration.dashboardSettings.activityStartDate);
-                me.company.participantPortalConfiguration.tabsSettings.transactionsStartDate = new Date(me.company.participantPortalConfiguration.tabsSettings.transactionsStartDate);
-                me.security.id = me.company.participantPortalConfiguration.participantPortalSettings.marketPriceSecurityId;
-
-                if (me.company.participantPortalConfiguration.companyLogo !== '') {
-                    me.company.participantPortalConfiguration.companyLogoName = me.companyId + ".png";
-                    me.company.participantPortalConfiguration
-                        .companyLogoImg = "data:image/png;base64," + me.company.participantPortalConfiguration.companyLogo;
-                }
-                //ppc labels hack as it comes as a string from the DB
-                if (me.company.participantPortalConfiguration.participantPortalLabels != null) {
-                    me.company.participantPortalConfiguration.participantPortalLabels = JSON.parse(me.company.participantPortalConfiguration.participantPortalLabels);
-                }
-            });
-
-            return getCompanyPromise;
-        };
-
-        var initializeOptions = function () {
-            var optionsPromise = me.getOptions();
-            optionsPromise.then(function (result) {
-                me.options.dateformats = gatewaySvc.propToArray(result.dateFormats);
-                me.options.transferagents = gatewaySvc.propToArray(result.transferAgents);
-                me.options.states = gatewaySvc.propToArray(result.states);
-                me.options.statesofincorporation = gatewaySvc.propToArray(result.statesOfIncorporation);
-                me.options.countriesofincorporation = gatewaySvc.propToArray(result.countriesOfIncorporation);
-                me.options.currencies = gatewaySvc.propToArray(result.currencies);
-                me.options.fmvbasis = gatewaySvc.propToArray(result.fmvBasis);
-                me.options.pricedays = gatewaySvc.propToArray(result.priceDays);
-                me.options.exchangeclosedrules = gatewaySvc.propToArray(result.exchangeClosedRules);
-                me.options.fixtickers = gatewaySvc.propToArray(result.fixTickers);
-                me.options.participanttaxlocations = gatewaySvc.propToArray(result.participantTaxLocations);
-                me.options.exerciserule = gatewaySvc.propToArray(result.exerciseRule);
-                me.options.possiblebrokers = gatewaySvc.propToArray(result.possibleBrokers);
-                me.options.companybrokers = result.companyBrokers;
-                me.options.hasSeedCapital = result.hasSeedCapital;
-                me.options.possibleMinPriceIncrement = gatewaySvc.propToArray(result.possibleMinPriceIncrement);
-                me.options.stcBufferAmountValues = result.stcBufferAmountValues;
-                me.options.useBankingForIncremental = [{
-                    id: true,
-                    value: "Banking  Processing Date"
-                }, {
-                    id: false,
-                    value: "Vesting Processing Date"
-                }];
-            });
-
-            return optionsPromise;
-        };
-
-        var initializeSecurities = function () {
-            var securitiesPromise = me.getSecurities();
-            securitiesPromise.then(function (result) {
-                me.securities = result.data;
-            });
-
-            return securitiesPromise;
-        };
-
-        me.getBrokerDetails = function (brokerId, brokerSettings) {
-            // check if broker information is available in me.companySvc.options.possiblebrokers, if not, getBrokerDetails
-            var brokerFromRemoved = _.find(me.removedBrokers,
-                function(obj:any) {
-                    return obj.brokerId == brokerId;
-                });
-            if (brokerFromRemoved != undefined) {
-                // reinsert in companybrokers
-                brokerFromRemoved.toDelete = false;
-                me.options.companybrokers.push(brokerFromRemoved);
-                //remove from possiblebrokers
-                me.options.possiblebrokers = _.without(me.options.possiblebrokers,
-                    _.find(me.options.possiblebrokers,
-                        function (obj: any) {
-                            return obj.id == brokerId;
-                        }));
+    private initializeCompany() {
+        const getCompanyPromise = this.getCompanyDetails();
+        getCompanyPromise.then((result) => {
+            this.company = result;
+            if (this.company.ftpProfile.expirationDate != null) {
+                this.company.ftpProfile.expirationDate = this.company.ftpProfile.expirationDate.split(' ')[0];
             } else {
-                me.isInitialized.initialized = false;
-
-                var brokerDetailPromise = me.getBroker(brokerId);
-
-                $q.all([brokerDetailPromise])
-                    .then(function (result) {
-                        var broker = result[0];
-                        me.options.companybrokers.push(broker);
-
-                        var index = _.findIndex(me.options.possiblebrokers, function (obj:any) { return obj.id === brokerId });
-                        me.options.possiblebrokers.splice(index, 1);
-                        me.isInitialized.initialized = true;
-                    });
+                this.company.ftpProfile.expirationDate = null;
             }
-        };
+            this.company.participantPortalConfiguration.dashboardSettings.activityStartDate = new Date(this.company.participantPortalConfiguration.dashboardSettings.activityStartDate);
+            this.company.participantPortalConfiguration.tabsSettings.transactionsStartDate = new Date(this.company.participantPortalConfiguration.tabsSettings.transactionsStartDate);
+            this.security.id = this.company.participantPortalConfiguration.participantPortalSettings.marketPriceSecurityId;
 
-        me.removeSelectedBrokers = function () {
-            // get brokers to remove
-            var toRemove = _.filter(me.options.companybrokers,
-                function (obj: any) {
-                    return obj.toDelete == true;
-                });
-            // add to list of removal
-            if (_.findWhere(me.removedBrokers, toRemove) == null) {
-                _.each(toRemove,
-                    function(value) {
-                        me.removedBrokers.push(value);
-                    });
+            if (this.company.participantPortalConfiguration.companyLogo !== '') {
+                this.company.participantPortalConfiguration.companyLogoName = this.companyId + ".png";
+                this.company.participantPortalConfiguration
+                    .companyLogoImg = "data:image/png;base64," + this.company.participantPortalConfiguration.companyLogo;
             }
-            // update companybrokers
-            me.options.companybrokers = _.difference(me.options.companybrokers, toRemove);
-            // add to possiblebrokers
-            _.each(toRemove,
-                function (value:any) {
-                    var newPossible = {} as any;
-                    newPossible.id = value.brokerId;
-                    newPossible.value = value.brokerName;
-                    me.options.possiblebrokers.push(newPossible);
-                });
-        };
-
-        var getData = function() {
-            var deferredValue = $q.defer();
-            var securitiesPromise = initializeSecurities();
-            var companyPromise = initializeCompany();
-            var optionsPromise = initializeOptions();
-
-            $q.all([securitiesPromise, companyPromise, optionsPromise])
-                .then(function () {
-                    me.company.brokerId = me.company.brokerId || me.options.companybrokers?.find(b => b?.brokerId)?.brokerId;
-                    me.selectedBroker = getSelectedBroker();
-                    me.isInitialized.initialized = true;
-                    deferredValue.resolve();
-                });
-            return deferredValue.promise;
-        };
-
-        me.initializeData = function() {
-            if (me.isInitialized.initialized === true)
-                return true;
-
-            me.companyId = profileState.storage.companyId;
-            return me.companyId === 0 ? true : getData();
-        };
-
-        me.testFtp = function () {
-            me.ftp.testing = true;
-
-            var testPromise = me.testFtpConnection();
-            $q.all([testPromise])
-                .then(function (response) {
-                    response = response[0];
-                    me.ftp.message = response.messages[0];
-                    me.ftp.testing = false;
-                    if (response.successful) {
-                        me.ftp.success = true;
-                        me.ftp.fail = false;
-                    } else {
-                        me.ftp.success = false;
-                        me.ftp.fail = true;
-                    }
-                });
-        };
-
-        me.changeSelectedBroker = function () {
-            me.selectedBroker = getSelectedBroker();
-            //change the object to return a bool value.
-            if (me.selectedBroker.limitPriceChange != null) {
-                if (Object.values(me.selectedBroker.limitPriceChange)[0] === "Limit Price Change") {
-                    me.fixLimitOrderChangesSupported = JSON.parse(Object.keys(me.selectedBroker.limitPriceChange)[0]);
-                }
+            //ppc labels hack as it comes as a string from the DB
+            if (this.company.participantPortalConfiguration.participantPortalLabels != null) {
+                this.company.participantPortalConfiguration.participantPortalLabels = JSON.parse(this.company.participantPortalConfiguration.participantPortalLabels);
             }
-        };
+        });
 
+        return getCompanyPromise;
+    }
 
-        function getSelectedBroker() {
-            return $.grep(me.options.companybrokers, function (e:any) { return e.brokerId == me.company.brokerId; })[0];
+    private initializeOptions() {
+        const optionsPromise = this.getOptions();
+        optionsPromise.then((result) => {
+            this.options.dateformats = this.gatewaySvc.propToArray(result.dateFormats);
+            this.options.transferagents = this.gatewaySvc.propToArray(result.transferAgents);
+            this.options.states = this.gatewaySvc.propToArray(result.states);
+            this.options.statesofincorporation = this.gatewaySvc.propToArray(result.statesOfIncorporation);
+            this.options.countriesofincorporation = this.gatewaySvc.propToArray(result.countriesOfIncorporation);
+            this.options.currencies = this.gatewaySvc.propToArray(result.currencies);
+            this.options.currencySymbols = result.currencySymbols;
+            this.options.currencySymbolsInUse = result.currencySymbolsInUse;
+            this.options.multiCurrencyMessage = result.multiCurrencyMessage;
+            this.options.fmvbasis = this.gatewaySvc.propToArray(result.fmvBasis);
+            this.options.pricedays = this.gatewaySvc.propToArray(result.priceDays);
+            this.options.exchangeclosedrules = this.gatewaySvc.propToArray(result.exchangeClosedRules);
+            this.options.fixtickers = this.gatewaySvc.propToArray(result.fixTickers);
+            this.options.participanttaxlocations = this.gatewaySvc.propToArray(result.participantTaxLocations);
+            this.options.exerciserule = this.gatewaySvc.propToArray(result.exerciseRule);
+            this.options.possiblebrokers = this.gatewaySvc.propToArray(result.possibleBrokers);
+            this.options.companybrokers = result.companyBrokers;
+            this.options.hasSeedCapital = result.hasSeedCapital;
+            this.options.possibleMinPriceIncrement = this.gatewaySvc.propToArray(result.possibleMinPriceIncrement);
+            this.options.stcBufferAmountValues = result.stcBufferAmountValues;
+            this.options.exchangeCurrencies = result.exchangeCurrencies;
+
+            this.options.exchangeCurrencies.forEach(x => x.displayName = this.getCurrencyDisplayName(x));
+        });
+
+        return optionsPromise;
+    }
+
+    private getCurrencyDisplayName(x: CurrencyInfo) {
+        let displayName = x.isoSymbol;
+        if (x.symbol) displayName += ` (${x.symbol})`;
+        if (x.englishName) displayName += ` - ${x.englishName}`;
+        return displayName;
+    }
+
+    private initializeSecurities() {
+        const securitiesPromise = this.getSecurities();
+        securitiesPromise.then((result) => {
+            this.securities = result.data;
+        });
+
+        return securitiesPromise;
+    }
+
+    public getBrokerDetails(brokerId, brokerSettings) {
+        // check if broker information is available in me.companySvc.options.possiblebrokers, if not, getBrokerDetails
+        const brokerFromRemoved = _.find(this.removedBrokers,
+            (obj: any) => {
+                return obj.brokerId == brokerId;
+            });
+        if (brokerFromRemoved != undefined) {
+            // reinsert in companybrokers
+            brokerFromRemoved.toDelete = false;
+            this.options.companybrokers.push(brokerFromRemoved);
+            //remove from possiblebrokers
+            this.options.possiblebrokers = _.without(this.options.possiblebrokers,
+                _.find(this.options.possiblebrokers,
+                    (obj: any) => {
+                        return obj.id == brokerId;
+                    }));
+        } else {
+            this.isInitialized.initialized = false;
+
+            const brokerDetailPromise = this.getBroker(brokerId);
+
+            this.$q.all([brokerDetailPromise])
+                .then((result) => {
+                    const broker = result[0];
+                    this.options.companybrokers.push(broker);
+
+                    const index = _.findIndex(this.options.possiblebrokers, (obj: any) => { return obj.id === brokerId });
+                    this.options.possiblebrokers.splice(index, 1);
+                    this.isInitialized.initialized = true;
+                });
         }
+    }
 
-        me.updateDefaultBrokerSelection = function(brokerId, value, attributeToChange) {
-            if (!value) return;
-            _.each(me.options.companybrokers,
-                function (broker: any) {
-                    if (broker.brokerId != brokerId) {
-                        broker[attributeToChange] = false;
-                    }
+    public removeSelectedBrokers() {
+        // get brokers to remove
+        const toRemove = _.filter(this.options.companybrokers,
+            (obj: any) => {
+                return obj.toDelete == true;
+            });
+        // add to list of removal
+        if (_.findWhere(this.removedBrokers, toRemove) == null) {
+            _.each(toRemove,
+                (value) => {
+                    this.removedBrokers.push(value);
                 });
-        };
+        }
+        // update companybrokers
+        this.options.companybrokers = _.difference(this.options.companybrokers, toRemove);
+        // add to possiblebrokers
+        _.each(toRemove,
+            (value: any) => {
+                const newPossible = {} as any;
+                newPossible.id = value.brokerId;
+                newPossible.value = value.brokerName;
+                this.options.possiblebrokers.push(newPossible);
+            });
+    }
 
-        this.isNewAdvisorRole = function () {
-            return _isNewAdvisorRole;
-        };
+    public getData() {
+        const deferredValue = this.$q.defer();
+        const securitiesPromise = this.initializeSecurities();
+        const companyPromise = this.initializeCompany();
+        const optionsPromise = this.initializeOptions();
 
-        function clearOptions() {
-            me.options = {
-                dateformats : [],
-                transferagents: [],
-                states : [],
-                statesofincorporation : [],
-                countriesofincorporation : [],
-                currencies : [],
-                fmvbasis : [],
-                priceDays : [],
-                exchangeclosedrules : [],
-                fixtickers : [],
-                participanttaxlocations : [],
-                companybrokers: [],
-                possiblebrokers: [],
-                reportParametersOnCsv: [],
-                possibleMinPriceIncrement: []
+        this.$q.all([securitiesPromise, companyPromise, optionsPromise])
+            .then(() => {
+                this.company.brokerId = this.company.brokerId || this.options.companybrokers?.find(b => b?.brokerId)?.brokerId;
+                this.selectedBroker = this.getSelectedBroker();
+                this.isInitialized.initialized = true;
+                deferredValue.resolve();
+            });
+        return deferredValue.promise;
+    }
+
+    public initializeData() {
+        if (this.isInitialized.initialized === true)
+            return true;
+
+        this.companyId = this.profileState.storage.companyId;
+        return this.companyId === 0 ? true : this.getData();
+    }
+
+    public testFtp() {
+        this.ftp.testing = true;
+
+        const testPromise = this.testFtpConnection();
+        this.$q.all([testPromise])
+            .then((response: any) => {
+                response = response[0];
+                this.ftp.message = response.messages[0];
+                this.ftp.testing = false;
+                if (response.successful) {
+                    this.ftp.success = true;
+                    this.ftp.fail = false;
+                } else {
+                    this.ftp.success = false;
+                    this.ftp.fail = true;
+                }
+            });
+    }
+
+    public changeSelectedBroker() {
+        this.selectedBroker = this.getSelectedBroker();
+        //change the object to return a bool value.
+        if (this.selectedBroker.limitPriceChange != null) {
+            if (Object.values(this.selectedBroker.limitPriceChange)[0] === "Limit Price Change") {
+                this.fixLimitOrderChangesSupported = JSON.parse(Object.keys(this.selectedBroker.limitPriceChange)[0]);
             }
         }
     }
+
+    private getSelectedBroker() {
+        return $.grep(this.options.companybrokers, (e: any) => { return e.brokerId == this.company.brokerId; })[0];
+    }
+
+    public updateDefaultBrokerSelection(brokerId, value, attributeToChange) {
+        if (!value) return;
+        _.each(this.options.companybrokers,
+            (broker: any) => {
+                if (broker.brokerId != brokerId) {
+                    broker[attributeToChange] = false;
+                }
+            });
+    }
+
+    public isNewAdvisorRole() {
+        return this.$localStorage.userProfileLocal.roleId === this.roleEnum.NewAdvisor;
+    }
+}
+
+(() => {
+    angular.module("settings.company").service("companySvc", CompanySvc);
 })();

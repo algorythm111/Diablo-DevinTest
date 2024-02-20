@@ -268,7 +268,9 @@
         me.getCanProceedWithPurchase = function (offeringPeriodId, purchasePeriodId) {
             return me.gateway.getCanProceedWithPurchase(offeringPeriodId, purchasePeriodId);
         }
-
+        me.getCompensationCurrency = function (equityHolderId) {
+            return me.gateway.getCompensationCurrency(equityHolderId);
+        }
         me.initEsppOptions = function() {
             var dataPromises = {
                 planOptions: me.getEsppPlans()
@@ -347,6 +349,22 @@
             return participantListPromise;
         }
 
+        me.getCurrencyExchangeRate = (fromCurrency: string, toCurrency: string, date: Date) => {
+            let currencyExchangeRatePromise = me.gateway.getCurrencyExchangeRate(fromCurrency, toCurrency, date);
+            return currencyExchangeRatePromise;
+        }
+
+        me.getEnrollmentCurrency = (offeringPeriodId: number, purchasePeriodId: number, equityHolderId: number) => {
+            let enrollmentCurrencyPromise = me.gateway.getEnrollmentCurrency(offeringPeriodId, purchasePeriodId, equityHolderId);
+            return enrollmentCurrencyPromise;
+        }
+
+        me.getIsMulticurrencyEnabled = function () {
+            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
+                && $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
+                && $localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
+        }
+
         me.initNewOfferingPeriod = function () {
             me.initEsppOptions();
             me.initEsppSubscriptionLookUp();
@@ -409,6 +427,7 @@
 
                     me.offeringPeriod = offeringPeriodDetail;
                     me.isLoading = false;
+                    me.planSecurityCurrency = offeringPeriodDetail.planSecurityCurrency;
 
                 }, function (err) {
                     uiAlertsService.clearAlerts();

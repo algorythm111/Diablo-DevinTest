@@ -1,0 +1,119 @@
+/**
+ * Extended filters are used for formatting data displayed to the user.
+ */
+interface IAppFilterService extends ng.IFilterService {
+    (name: 'companyDate'): IFilterCompanyDate;
+    (name: 'companyDateTime'): IFilterCompanyDateTime;
+    (name: 'companyDeu'): IFilterCompanyDeu;
+    (name: 'companyShare'): IFilterCompanyShare;
+    (name: 'customCurrency'): IFilterCustomCurrency;
+    (name: 'customNumberFilter'): IFilterNumber;
+    (name: 'floorNumber'): IFilterFloorNumber;
+    (name: 'formatNumberLocale'): IFilterNumberLocale;
+    (name: 'percentage'): IFilterPercentage;
+    (name: 'removeHTMLTags'): IFilterRemoveHTMLTags;
+    (name: 'sanitizeHtml'): IFilterSanitizeHtml;
+    (name: 'suffix'): IFilterSuffix;
+    (name: 'telephone'): IFilterTelephone;
+    (name: 'trustHtml'): IFilterTrustHtml;
+    (name: 'yesNo'): IFilterYesNo;
+}
+
+interface IFilterNumberLocale {
+    /**
+     * Formats number to a string with given fraction digits.
+     *
+     * @param input Number to format.
+     * @param dec Number of digits after the decimal point.
+     * @return Formatted string or the input if input is undefined.
+     */
+    (input: number, dec?: number | undefined): string;
+}
+
+interface IFilterCustomCurrency {
+    (input: number, dec?: number | undefined): string;
+}
+
+interface IFilterCompanyDate {
+    /**
+     * Formats given Date as a date string based on current company setting, 'MM/dd/yyyy' or 'dd/MM/yyyy'.
+     * @param input A date to format.
+     */
+    (input: Date | number | string): string;
+}
+
+interface IFilterCompanyDateTime {
+    /**
+    * Formats given Date as a date with time string based on current company setting, 'MM/dd/yyyy h:mm:ss a' or 'dd/MM/yyyy h:mm:ss a'.
+    * @param input A date to format.
+    */
+    (input: Date | number | string): string;
+}
+
+interface IFilterCompanyDeu {
+    /**
+    * Formats given Number based on DEU precision setting of current company.
+    * @param input A number of DEU shares to format.
+    */
+    (input: number | string): string;
+}
+
+interface IFilterCompanyShare {
+    /**
+    * Formats given Number based on the Share precision, that is a maximum plan share precision setting of the current company.
+    * @param input A number of shares to format.
+    */
+    (input: number | string): string;
+}
+
+interface IFilterNumber {
+    (input: number, dec?: number | undefined): string;
+}
+
+interface IFilterFloorNumber {
+    (input: number | string): string;
+}
+
+interface IFilterPercentage {
+    (input: number | string, precision?: number | undefined): string;
+}
+
+interface IFilterRemoveHTMLTags {
+    (input: string): string;
+}
+
+interface IFilterSanitizeHtml {
+    /**
+    * Sanitizes an HTML string by stripping scripts and forces all links to open in a new window.
+    * @param htmlString An HTML string to process.
+    */
+    (htmlString: string): string;
+}
+
+interface IFilterSuffix {
+    /**
+    * Appends the given suffix to the given string separated by a space. Usefull as cellFilter in ui-grid.
+    * @param input An input string to process.
+    * @param suffix Suffix to append to the end of the given string.
+    */
+    (input: string, suffix?: string | undefined): string;
+}
+
+interface IFilterTelephone {
+    /**
+     * Formats US phone number.
+     */
+    (tel: string | undefined): string;
+}
+
+interface IFilterYesNo {
+    (input: string, unknownVal?: any): 'Yes' | 'No' | '' | any;
+}
+
+interface IFilterTrustHtml {
+    /**
+     * see https://docs.angularjs.org/api/ng/service/$sce#trustAsHtml
+     * @param input The value to mark as trusted for $sce.HTML context.
+     */
+    (input: any): any;
+}

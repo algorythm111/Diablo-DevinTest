@@ -1,4 +1,9 @@
-﻿using EM.Entities.Accounting;
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using EM.BusinessLogic.Companies.Enums;
+using EM.Entities.Accounting;
 using EM.Entities.Analytics;
 using EM.Entities.Awards;
 using EM.Entities.Brokers;
@@ -7,6 +12,7 @@ using EM.Entities.Connectors;
 using EM.Entities.Equityholders;
 using EM.Entities.ESPP;
 using EM.Entities.Exercises;
+using EM.Entities.Features;
 using EM.Entities.Lookups;
 using EM.Entities.Management;
 using EM.Entities.Menus;
@@ -17,10 +23,6 @@ using EM.Entities.Securities;
 using EM.Entities.Taxes;
 using EM.Entities.Users;
 using EM.Entities.Workflow;
-using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.Companies
 {
@@ -391,6 +393,13 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string ALLOWONLINEAUTHENTICATION { get; set; }
 
+        [Required]
+        [StringLength(1)]
+        public string ALLOWMULTICURRENCY { get; set; }
+
+        [Required]
+        public ExchangeRateBasis EXCHANGERATEBASIS { get; set; }
+
         [StringLength(1)]
         public string INCLUDEDEU { get; set; }
 
@@ -462,6 +471,10 @@ namespace EM.Entities.Companies
 
         [StringLength(1)]
         public string OVERRIDEEXPIREFTPPASSWORD { get; set; }
+        
+        [Required]
+        [StringLength(1)]
+        public string DISPLAYBROKERACCOUNT { get; set; } 
 
         public virtual ICollection<BS__COMPANY_LOOKUP_CATEGORY> BS__COMPANY_LOOKUP_CATEGORY { get; set; }
 
@@ -674,6 +687,8 @@ namespace EM.Entities.Companies
         public virtual ESPP_NOTIFICATION_PREFERENCE ESPP_NOTIFICATION_PREFERENCE { get; set; }
         public virtual ICollection<COMPANY_CONTACT> COMPANY_CONTACTS { get; set; }
         public virtual ICollection<EMS_CARVE_OUT> EMS_CARVE_OUT { get; set; }
+        public virtual ICollection<EMS_COMPANY_CURRENCY> EMS_COMPANY_CURRENCIES { get; set; }
+        public virtual ICollection<EMS_FEATURE_COMPANY> EMS_FEATURE_COMPANY { get; set; }
 
     }
 }

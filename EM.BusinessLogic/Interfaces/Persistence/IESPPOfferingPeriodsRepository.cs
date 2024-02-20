@@ -91,6 +91,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
             int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id",
             bool sortDescending = false);
 
+        string GetEnrollmentCurrencyForEquityHolder(int companyId, int offeringPeriodId, int purchasePeriodId, int equityHolderId);
         List<EquityHolder> GetEquityholderListForContribution(int companyId, int offeringPeriodId,
             int purchasePeriodId, string searchTerm, int page, int pageSize);
 
@@ -108,5 +109,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Tuple<int, List<ESPPEnrollmentList>> GetESPPEnrollmentList(int companyId, int pageSize, int page,
                     Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         string GetContinueWithPurchase(int purchasePeriodId);
+        string GetCompensationCountryCurrency(int equityHolderId, int companyId);
     }
 }

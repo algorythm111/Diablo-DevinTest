@@ -484,6 +484,12 @@
   top: 151px;
   z-index: 4;
   background-color: transparent;
+  max-width: 80%;
+}
+@media (min-width: 768px) {
+  .static-third-row .col-sm-6 {
+    width: 75%;
+  }
 }
 
 .static-third-row-tall {

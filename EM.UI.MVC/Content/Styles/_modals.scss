@@ -84,8 +84,28 @@
     }
 }
 
-.modal-enrollment-period {
-    width:35%;
+
+@media (min-width: 768px) {
+    .modal-enrollment-period {        
+    width: 540px;
+    margin: 30px auto;
+        & .modal-content {
+            height: 80%; 
+        }
+        & .modal-body {
+            height: 540px !important;
+        }
+        & .modal-footer {
+            height: 22%;
+            margin-right: 15px;
+        }
+    }
+}
+
+    
+@media (min-width: 992px) {
+    .modal-enrollment-period {
+    width: 700px;
     & .modal-content {
         height: 80%; 
     }
@@ -94,8 +114,11 @@
     }
     & .modal-footer {
         height: 22%;
+        margin-right: 15px;
+    }
     }
 }
+
 
 .modal-contribution {
     width:25%;
@@ -119,6 +142,9 @@
     height: 100%;
 }
 
+.modal-multiselect .modal-body {
+    height: 340px;
+}
 
 @media print {
 
@@ -166,3 +192,4 @@
     visibility: hidden;
 }
 }
+

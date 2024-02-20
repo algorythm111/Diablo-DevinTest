@@ -340,7 +340,7 @@ namespace EM.Services.Controllers
             }
             security.CompanyId = SessionVars.CompanyID;
 
-            var result = security.Save(securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID);
+            var result = security.Save(securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID, companyRepository);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -380,7 +380,7 @@ namespace EM.Services.Controllers
             security.CompanyId = SessionVars.CompanyID;
 
             var isSaveSecurityRights = SessionVars.SecurityLevel == 1 && SessionVars.RoleID == (int)RoleEnum.Stock_Option_Admin && !model.IsProposed;
-            var result = isSaveSecurityRights ? security.SaveRights(securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID) : security.Save(securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID);
+            var result = isSaveSecurityRights ? security.SaveRights(securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID, companyRepository) : security.Save(securitiesRepository, SessionVars.UserID, SessionVars.RoleID, SessionVars.EquityHolderID, companyRepository);
 
             if (!result.Successful)
             {
@@ -473,6 +473,23 @@ namespace EM.Services.Controllers
         {
             var marketPrice = securitiesRepository.GetMarketPrice(securityId, SessionVars.CompanyID, asOfDate);
             var dto = Mapper.Map<MarketPriceDTO>(marketPrice);
+            var response = Request.CreateResponse(dto);
+            return response;
+        }
+
+        /// <summary>
+        /// Get security currency for given id
+        /// </summary>
+        /// <param name="securityId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("detail/{securityId:int}/securitycurrency")]
+        [ResponseType(typeof(PrimitiveDTO))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetSecurityCurrency(int securityId)
+        {
+            var currency = securitiesRepository.GetSecurityCurrency(securityId, SessionVars.CompanyID);
+            var dto = new PrimitiveDTO() { Value = currency };
             var response = Request.CreateResponse(dto);
             return response;
         }

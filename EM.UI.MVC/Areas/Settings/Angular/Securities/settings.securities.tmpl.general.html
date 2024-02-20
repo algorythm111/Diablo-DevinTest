@@ -44,7 +44,7 @@
                                     TICKER SYMBOL
                                 </label>
                                 <input type="text" class="form-control input-sm" ng-model="ctrl.securitySvc.securityDetail.tickerSymbol"
-                                       ng-required="!ctrl.securitySvc.securityDetail.securityName" name="tickerSymbol" element-modifier="inputValModifier" />
+                                       ng-required="!ctrl.securitySvc.securityDetail.securityName || ctrl.securitySvc.securityDetail.isin" name="tickerSymbol" element-modifier="inputValModifier" />
                             </div>
                         </div>
                         <div class="col-sm-3">
@@ -52,10 +52,11 @@
                                 <label class="form-label">
                                     ISIN
                                 </label>
-                                <input type="text" class="form-control input-sm" ng-model="ctrl.securitySvc.securityDetail.isin" />
+                                <input type="text" class="form-control input-sm" ng-model="ctrl.securitySvc.securityDetail.isin"
+                                       isin element-modifier="inputValModifier"/>
                             </div>
                         </div>
-                        <div class="col-sm-5">
+                        <div class="col-sm-4">
                             <div class="form-group">
                                 <label class="form-label">
                                     STOCK EXCHANGE
@@ -64,6 +65,22 @@
                                         ng-options="exchange.id.toUpperCase() as exchange.value for exchange in ctrl.securitySvc.securityOptions.stockExchanges">
                                     <option value=""></option>
                                 </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row" ng-if="ctrl.securitySvc.isMulticurrencyEnabled">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label class="form-label">
+                                    SECURITY CURRENCY
+                                </label>
+                                <select ng-model="ctrl.securitySvc.securityDetail.stockExchangeCurrency"
+                                        ng-required="ctrl.securitySvc.isMulticurrencyEnabled"
+                                        ng-change="ctrl.showConfirmation(ctrl.securitySvc.securityDetail.stockExchangeCurrency,'{{ctrl.securitySvc.securityDetail.stockExchangeCurrency}}')"
+                                        class="form-control input-sm"
+                                        element-modifier="inputValModifier"
+                                        ng-options="curr.id as curr.value for curr in ctrl.securitySvc.companyCurrencyList"></select>
                             </div>
                         </div>
                     </div>
@@ -118,7 +135,7 @@
                                        ng-model="ctrl.securitySvc.securityDetail.originalPrice" required element-modifier="inputValModifier"
                                        oninput="this.value = this.value.replace(/[^\d,.]+/g, '')"
                                        ng-disabled="['Common Stock'].indexOf(ctrl.securitySvc.securityDetail.securityType) >= 0 && ctrl.securitySvc.securityId > 0"
-                                       valuetype="price"  
+                                       valuetype="price"
                                        format-numbers precision="6"
                                        ng-change="ctrl.computeShares()" />
                             </div>
@@ -236,7 +253,7 @@
                                     PAR VALUE
                                 </label>
                                 <input class="form-control input-sm" min="0" ng-model="ctrl.securitySvc.securityDetail.parValue"
-                                       valuetype="price"  
+                                       valuetype="price"
                                        format-numbers precision="6"
                                        ng-disabled="['Convertible Debt'].indexOf(ctrl.securitySvc.securityDetail.securityType) > -1" />
                             </div>
@@ -295,12 +312,12 @@
                                        ng-required="ctrl.securitySvc.securityDetail.securityType == 'Convertible Debt'" element-modifier="inputValModifier" />
                             </div>
                         </div>
-                        
+
                         <div class="col-sm-6 col-md-4 col-sm-offset-2" ng-if="(ctrl.securitySvc.securityDetail.securityType !== 'Common Stock')">
                             <div class="form-group">
                                 <label class="control-label">PRE-MONEY VALUATION</label>
                                 <input class="form-control input-sm" name="preMoneyValuation" ng-max="Number.MAX_VALUE"
-                                       ng-min="1" ng-model="ctrl.securitySvc.securityDetail.preMoneyValuation" type="number"/>
+                                       ng-min="1" ng-model="ctrl.securitySvc.securityDetail.preMoneyValuation" type="number" />
                             </div>
                         </div>
                     </div>
@@ -317,7 +334,7 @@
                             <div class="form-group">
                                 <label class="control-label">POST-MONEY VALUATION</label>
                                 <input class="form-control input-sm" name="postMoneyValuation" ng-max="Number.MAX_VALUE"
-                                       ng-min="1" ng-model="ctrl.securitySvc.securityDetail.postMoneyValuation" type="number"/>
+                                       ng-min="1" ng-model="ctrl.securitySvc.securityDetail.postMoneyValuation" type="number" />
                             </div>
                         </div>
                     </div>
@@ -364,123 +381,123 @@
                         </div>
                     </div>
 
-                <!--Capitalization Analyics Parameters-->
-                <div ng-if="(ctrl.securitySvc.securityDetail.securityType === 'Preferred Stock - Convertible' || ctrl.securitySvc.securityDetail.securityType === 'Preferred Stock - Nonconvertible') && ctrl.isCapTableAnalyticsCompany === true">
-                    <div class="card-heading">Capitalization Analytics Parameters</div>
-                    <div class="card-body"></div>
-                    <div class="row">
-                        <div class="col-sm-3">
-                            <div class="form-group">
-                                <label class="form-label">
-                                    SERIES CLOSED DATE
-                                </label>
-                              <date-picker-input input-id="closedDate" input-name="closedDate" is-disabled="ctrl.capAnalyticsParametersDisabled()" is-required="false" 
-                                                 date-model="ctrl.securitySvc.securityDetail.closedDate" ng-model="ctrl.securitySvc.securityDetail.closedDate" 
-                                                 element-modifier="inputValModifier"></date-picker-input>
+                    <!--Capitalization Analyics Parameters-->
+                    <div ng-if="(ctrl.securitySvc.securityDetail.securityType === 'Preferred Stock - Convertible' || ctrl.securitySvc.securityDetail.securityType === 'Preferred Stock - Nonconvertible') && ctrl.isCapTableAnalyticsCompany === true">
+                        <div class="card-heading">Capitalization Analytics Parameters</div>
+                        <div class="card-body"></div>
+                        <div class="row">
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        SERIES CLOSED DATE
+                                    </label>
+                                    <date-picker-input input-id="closedDate" input-name="closedDate" is-disabled="ctrl.capAnalyticsParametersDisabled()" is-required="false"
+                                                       date-model="ctrl.securitySvc.securityDetail.closedDate" ng-model="ctrl.securitySvc.securityDetail.closedDate"
+                                                       element-modifier="inputValModifier"></date-picker-input>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 col-sm-offset-3" ng-if="ctrl.securitySvc.securityDetail.securityType === 'Preferred Stock - Convertible'">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        DIVIDENDS PAID UPON
+                                    </label>
+                                    <select class="form-control input-sm" ng-model="ctrl.securitySvc.securityDetail.dividendsPaidConvertible"
+                                            ng-init="ctrl.initDividendsPaidConvertible()" ng-change="ctrl.dividendPaidUponChanged(ctrl.securitySvc.securityDetail.dividendsPaidConvertible)"
+                                            ng-options="type.value as type.value for type in ctrl.securitySvc.securityOptions.dividendsPaidUponTypes"></select>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 col-sm-offset-3" ng-if="ctrl.securitySvc.securityDetail.securityType === 'Preferred Stock - Nonconvertible'">
+                                <div class="form-group">
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" class="form-control input-sm" ng-disabled="ctrl.capAnalyticsParametersDisabled()"
+                                               ng-model="ctrl.securitySvc.securityDetail.dividendsPaidNonConvertible"
+                                               id="ctrl.securitySvc.securityDetail.dividendsPaidNonConvertible" ng-change="ctrl.getYieldMinimum()" />
+                                        <label class="form-label" for="ctrl.securitySvc.securityDetail.dividendsPaidNonConvertible">DIVIDENDS PAID</label>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div class="col-sm-4 col-sm-offset-3" ng-if="ctrl.securitySvc.securityDetail.securityType === 'Preferred Stock - Convertible'">
-                            <div class="form-group">
-                                <label class="form-label">
-                                    DIVIDENDS PAID UPON
-                                </label>
-                                <select class="form-control input-sm" ng-model="ctrl.securitySvc.securityDetail.dividendsPaidConvertible"
-                                        ng-init="ctrl.initDividendsPaidConvertible()" ng-change="ctrl.dividendPaidUponChanged(ctrl.securitySvc.securityDetail.dividendsPaidConvertible)" 
-                                        ng-options="type.value as type.value for type in ctrl.securitySvc.securityOptions.dividendsPaidUponTypes"></select>
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        SENIORITY
+                                    </label>
+                                    <!--pattern allows 1 2 or 3 only-->
+                                    <input type="number" class="form-control input-sm text-right" input-name="seniority" placeholder="1-3 (no decimals)"
+                                           pattern="[0-9]+" disable-validation-message="" ng-disabled="ctrl.capAnalyticsParametersDisabled()"
+                                           ng-init="ctrl.initSeniority()" is-required="true" min="1" max="{{headerCtrl.tabVisibility.rights() ? 50 : 3}}" step="1" ng-model="ctrl.securitySvc.securityDetail.seniority" element-modifier="inputValModifier" />
+                                </div>
+                            </div>
+                            <div class="col-sm-4 col-sm-offset-2">
+                                <div class="form-group">
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" class="form-control input-sm" ng-disabled="ctrl.capAnalyticsParametersDisabled()" ng-model="ctrl.securitySvc.securityDetail.dividendCompounding" id="ctrl.securitySvc.securityDetail.dividendCompounding" />
+                                        <label class="form-label" for="ctrl.securitySvc.securityDetail.dividendCompounding">DIVIDENDS COMPOUNDING</label>
+                                    </div>
+                                </div>
                             </div>
                         </div>
-                        <div class="col-sm-4 col-sm-offset-3" ng-if="ctrl.securitySvc.securityDetail.securityType === 'Preferred Stock - Nonconvertible'">
-                            <div class="form-group">
-                                <div class="checkbox checkbox-primary">
-                                    <input type="checkbox" class="form-control input-sm" ng-disabled="ctrl.capAnalyticsParametersDisabled()"
-                                           ng-model="ctrl.securitySvc.securityDetail.dividendsPaidNonConvertible" 
-                                           id="ctrl.securitySvc.securityDetail.dividendsPaidNonConvertible" ng-change="ctrl.getYieldMinimum()" />
-                                    <label class="form-label" for="ctrl.securitySvc.securityDetail.dividendsPaidNonConvertible">DIVIDENDS PAID</label>
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        LIQUIDATION PREFERENCE MULTIPLE
+                                    </label>
+                                    <!--pattern allows 1 to 100 no decimals-->
+                                    <input type="number" class="form-control input-sm text-right" input-name="liquidationPrefMultiple" placeholder="1-100 (no decimals)"
+                                           pattern="^([1-9]|[1-9]\d|100)$" disable-validation-message="" value="1" is-required="true" min="1" max="100" step="1" ng-disabled="ctrl.capAnalyticsParametersDisabled()"
+                                           ng-init="ctrl.initLiquidationPrefMultiple()" ng-model="ctrl.securitySvc.securityDetail.liquidationPrefMultiple" element-modifier="inputValModifier" />
+                                </div>
+                            </div>
+                            <div class="col-sm-4 col-sm-offset-2">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        DIVIDENDS ACCRUAL FREQUENCY
+                                    </label>
+                                    <select class="form-control input-sm" ng-disabled="ctrl.capAnalyticsParametersDisabled()" ng-model="ctrl.securitySvc.securityDetail.dividendsAccrualFrequency" is-required="true"
+                                            ng-init="ctrl.initDividendsAccrualFrequency()" ng-options="type.value as type.value for type in ctrl.securitySvc.securityOptions.dividendsAccrualFrequencyTypes"></select>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" class="form-control input-sm" ng-disabled="ctrl.capAnalyticsParametersDisabled()" ng-model="ctrl.securitySvc.securityDetail.participation"
+                                               id="ctrl.securitySvc.securityDetail.participation" />
+                                        <label class="form-label" for="ctrl.securitySvc.securityDetail.participation">PARTICIPATION</label>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-sm-4 col-sm-offset-2">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        DIVIDEND YIELD PERCENTAGE (DECIMAL)
+                                    </label>
+                                    <!--pattern allows up to 5 digits before the decimal, up to 4 decimal places, including decimal without leading digit (example: .0001)-->
+                                    <input type="number" class="form-control input-sm text-right" input-name="dividendYield" placeholder="min .0001 if dividends paid, max 100"
+                                           pattern="^(?:[0-9]?[0-9]{0,2}(?:\.[0-9]{1,4})?)$" disable-validation-message="" is-required="true" ng-min="ctrl.yieldMinimum" max="100"
+                                           ng-change="ctrl.getYieldMinimum()" ng-disabled="ctrl.capAnalyticsParametersDisabled()" ng-init="ctrl.initYield()"
+                                           ng-model="ctrl.securitySvc.securityDetail.dividendYield" element-modifier="inputValModifier" />
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <div class="form-group">
+                                    <label class="form-label">
+                                        PARTICIPATION CAP MULTIPLE (DECIMAL)
+                                    </label>
+                                    <!--pattern allows 1 to 9.99-->
+                                    <input type="number" class="form-control input-sm text-right" input-name="participationCapMultiple" placeholder="1-9.99" ng-disabled="ctrl.capAnalyticsParametersDisabled()"
+                                           pattern="{{headerCtrl.tabVisibility.rights() ? '' : '^(?:[1-9][0-9]{0,0}(?:\.\d{1,2})?|9|9.99)$'}}" disable-validation-message="" is-required="true" ng-min="ctrl.partCapMultipleMinimum"
+                                           max="{{headerCtrl.tabVisibility.rights() ? (ctrl.securitySvc.securityDetail.participationCapBasis === 'Percentage of Original Price' ? 10000 : 9007199254740991) : 9.99}}"
+                                           ng-init="ctrl.initPartCapMultiple()" ng-model="ctrl.securitySvc.securityDetail.participationCapMultiple" element-modifier="inputValModifier" />
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="row">
-                        <div class="col-sm-4">
-                            <div class="form-group">
-                                <label class="form-label">
-                                    SENIORITY
-                                </label>
-                                <!--pattern allows 1 2 or 3 only-->
-                                <input type="number" class="form-control input-sm text-right" input-name="seniority" placeholder="1-3 (no decimals)" 
-                                       pattern="[0-9]+" disable-validation-message="" ng-disabled="ctrl.capAnalyticsParametersDisabled()"
-                                       ng-init="ctrl.initSeniority()" is-required="true" min="1" max="{{headerCtrl.tabVisibility.rights() ? 50 : 3}}" step="1" ng-model="ctrl.securitySvc.securityDetail.seniority" element-modifier="inputValModifier"/>
-                            </div>
-                        </div>
-                        <div class="col-sm-4 col-sm-offset-2">
-                            <div class="form-group">
-                                <div class="checkbox checkbox-primary">
-                                    <input type="checkbox" class="form-control input-sm" ng-disabled="ctrl.capAnalyticsParametersDisabled()" ng-model="ctrl.securitySvc.securityDetail.dividendCompounding" id="ctrl.securitySvc.securityDetail.dividendCompounding" />
-                                    <label class="form-label" for="ctrl.securitySvc.securityDetail.dividendCompounding">DIVIDENDS COMPOUNDING</label>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-sm-4">
-                            <div class="form-group">
-                                <label class="form-label">
-                                    LIQUIDATION PREFERENCE MULTIPLE
-                                </label>
-                                <!--pattern allows 1 to 100 no decimals-->
-                                <input type="number" class="form-control input-sm text-right" input-name="liquidationPrefMultiple" placeholder="1-100 (no decimals)" 
-                                       pattern="^([1-9]|[1-9]\d|100)$" disable-validation-message="" value="1" is-required="true" min="1" max="100" step="1" ng-disabled="ctrl.capAnalyticsParametersDisabled()"
-                                       ng-init="ctrl.initLiquidationPrefMultiple()" ng-model="ctrl.securitySvc.securityDetail.liquidationPrefMultiple" element-modifier="inputValModifier"/>
-                            </div>
-                        </div>
-                        <div class="col-sm-4 col-sm-offset-2">
-                            <div class="form-group">
-                                <label class="form-label">
-                                    DIVIDENDS ACCRUAL FREQUENCY
-                                </label>
-                                <select class="form-control input-sm" ng-disabled="ctrl.capAnalyticsParametersDisabled()" ng-model="ctrl.securitySvc.securityDetail.dividendsAccrualFrequency" is-required="true"
-                                        ng-init="ctrl.initDividendsAccrualFrequency()" ng-options="type.value as type.value for type in ctrl.securitySvc.securityOptions.dividendsAccrualFrequencyTypes"></select>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-sm-4">
-                            <div class="form-group">
-                                <div class="checkbox checkbox-primary">
-                                    <input type="checkbox" class="form-control input-sm" ng-disabled="ctrl.capAnalyticsParametersDisabled()" ng-model="ctrl.securitySvc.securityDetail.participation" 
-                                           id="ctrl.securitySvc.securityDetail.participation" />
-                                    <label class="form-label" for="ctrl.securitySvc.securityDetail.participation">PARTICIPATION</label>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-4 col-sm-offset-2">
-                            <div class="form-group">
-                                <label class="form-label">
-                                    DIVIDEND YIELD PERCENTAGE (DECIMAL)
-                                </label>
-                                <!--pattern allows up to 5 digits before the decimal, up to 4 decimal places, including decimal without leading digit (example: .0001)-->
-                                <input type="number" class="form-control input-sm text-right" input-name="dividendYield" placeholder="min .0001 if dividends paid, max 100" 
-                                       pattern="^(?:[0-9]?[0-9]{0,2}(?:\.[0-9]{1,4})?)$" disable-validation-message="" is-required="true" ng-min="ctrl.yieldMinimum" max="100" 
-                                       ng-change="ctrl.getYieldMinimum()" ng-disabled="ctrl.capAnalyticsParametersDisabled()" ng-init="ctrl.initYield()"
-                                       ng-model="ctrl.securitySvc.securityDetail.dividendYield" element-modifier="inputValModifier"/>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-sm-4">
-                            <div class="form-group">
-                                <label class="form-label">
-                                    PARTICIPATION CAP MULTIPLE (DECIMAL)
-                                </label>
-                                <!--pattern allows 1 to 9.99-->
-                                <input type="number" class="form-control input-sm text-right" input-name="participationCapMultiple" placeholder="1-9.99" ng-disabled="ctrl.capAnalyticsParametersDisabled()"
-                                       pattern="{{headerCtrl.tabVisibility.rights() ? '' : '^(?:[1-9][0-9]{0,0}(?:\.\d{1,2})?|9|9.99)$'}}" disable-validation-message="" is-required="true" ng-min="ctrl.partCapMultipleMinimum"
-                                       max="{{headerCtrl.tabVisibility.rights() ? (ctrl.securitySvc.securityDetail.participationCapBasis === 'Percentage of Original Price' ? 10000 : 9007199254740991) : 9.99}}" 
-                                       ng-init="ctrl.initPartCapMultiple()" ng-model="ctrl.securitySvc.securityDetail.participationCapMultiple" element-modifier="inputValModifier"/>
-                            </div>
-                        </div>
-                    </div>
-                </div>
                 </div>
             </div>
         </div>

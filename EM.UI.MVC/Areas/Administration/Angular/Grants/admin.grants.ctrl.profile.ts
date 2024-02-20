@@ -1,8 +1,8 @@
 ﻿(function () {
     angular.module('admin.grants').controller('adminGrantsProfileController', ctrlFn);
 
-    ctrlFn.$inject = ["grantService", "grantValidationService", "$scope", "validationService", "$window", "uiAlertsService", "$uibModal", "$localStorage"];
-    function ctrlFn(grantService, grantValidationService, $scope, validationService, $window, uiAlertsService, $uibModal, $localStorage) {
+    ctrlFn.$inject = ["grantService", "grantValidationService", "$scope", "validationService", "$timeout", "uiAlertsService", "$uibModal", "$localStorage"];
+    function ctrlFn(grantService: GrantService, grantValidationService: GrantValidationService, $scope, validationService: ValidationService, $timeout: ng.ITimeoutService, uiAlertsService: uic.UiAlertsService, $uibModal, $localStorage) {
         var me = this;
         me.grantService = grantService;
 
@@ -177,12 +177,63 @@
             return true;
 
         }
+        me.calculateGrantPrice = function () {
+            grantService.calculateGrantPrice(grantService.grant);
+            setNoExchangeRateValidity(true);
+        }
+
+        me.calculateExchangeRate = function () {
+            grantService.calculateExchangeRate(grantService.grant);
+            setNoExchangeRateValidity(true);
+
+        }
+
+        me.changeGrantDate = function () {
+            if (grantService.useMulticurrencyLayout) {
+                $timeout(() => me.updateGrantPrice());
+            }
+        }
+
+        me.changeGrantPriceInputCurrency = function (isoSymbol: string) {
+            grantService.grant.grantPriceInput.currency = isoSymbol;
+            const grantPriceInputControl = $scope.detailForm.profileForm.grantPriceInput as ng.INgModelController;
+            grantPriceInputControl.$setDirty();
+            me.updateGrantPrice();
+        }
+
+        me.updateGrantPrice = function () {
+            grantService.changeGrantPriceInput(grantService.grant)
+                .then(() => setNoExchangeRateValidity(true))
+                .catch((response: ng.IHttpResponse<never>) => {
+                    if (response.status === 400) setNoExchangeRateValidity(false);
+                });
+        }
+
+        function setNoExchangeRateValidity(isValid: boolean) {
+
+            if (!grantService.useMulticurrencyLayout) return;
+
+            const validationErrorKey = "noExchangeRate";
+            const optionPlanListControl = $scope.detailForm.profileForm.optionPlanList as ng.INgModelController;
+            const grantDateControl = $scope.detailForm.profileForm.grantDate as ng.INgModelController;
+            const grantPriceInputControl = $scope.detailForm.profileForm.grantPriceInput as ng.INgModelController;
+
+            optionPlanListControl.$setValidity(validationErrorKey, isValid);
+            grantDateControl.$setValidity(validationErrorKey, isValid);
+            grantPriceInputControl.$setValidity(validationErrorKey, isValid);
+        }
 
         me.loadDefaultGrantAction = function () {
-            if (me.grantService.grant.planId !== 0) {
+            if (me.grantService.grant.planId) {
                 var planPromise = me.grantService.getPlan(me.grantService.grant.planId);
                 planPromise.then(function (result) {
                     var plan = result;
+                    if (plan && grantService.isMultiCurrencyEnabled) {
+                        grantService.grant.stockExchangeCurrency = plan.security.stockExchangeCurrency;
+                        if (grantService.useMulticurrencyLayout) {
+                            me.updateGrantPrice();
+                        }
+                    }
                     if (plan && plan.enablePiu) {
                         me.grantService.enablePiu = plan.enablePiu;
                     } else {

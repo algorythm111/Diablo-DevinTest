@@ -65,11 +65,11 @@
                                         @Html.AntiForgeryToken()
                                         @Html.ValidationSummary(true, "", new { @class = "text-danger", @id="loginValidationSummary" })
                                         <div class="form-group">
-                                            @Html.TextBoxFor(m => m.UserName, new { @class = "form-control", @placeholder = "Username", @id="loginUserName"})
+                                            @Html.TextBoxFor(m => m.UserName, new { @class = "form-control", @placeholder = "Username", @id="loginUserName", @autocomplete = "off" })
                                             @Html.ValidationMessageFor(m => m.UserName, "Username is required", new { @class = "text-danger", @id="loginUserNameValidationMsg" })
                                         </div>
                                         <div class="form-group">
-                                            @Html.PasswordFor(m => m.Password, new { @class = "form-control", @placeholder = "Password", @id="loginPassword" })
+                                            @Html.PasswordFor(m => m.Password, new { @class = "form-control", @placeholder = "Password", @id="loginPassword", @autocomplete = "off" })
                                             @Html.ValidationMessageFor(m => m.Password, "Password is required", new { @class = "text-danger", @id="loginPasswordValidationMsg" })
                                         </div>
                                         @Html.HiddenFor(x => x.CommunityReturnURL)
