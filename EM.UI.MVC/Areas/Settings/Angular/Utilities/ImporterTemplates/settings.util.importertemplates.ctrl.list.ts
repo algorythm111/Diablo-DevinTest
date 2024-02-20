@@ -468,13 +468,28 @@
                 fileName: "s16holding.txt",
                 abstract:
                     "Used to import new Section 16 holdings - NOT USED to modify existing holdings"
+            },
+            {
+                type: "Other",
+                templateName: "Exchange Rates",
+                fileName: "exchangerates.txt",
+                abstract:
+                    "Used for adding/updating currency exchange rates."
             }
         ];
 
+        //Validate the multicurrency flag.
+        if (!userProfile.companyCurrencySettings.allowMultiCurrency) {
+            vm.data = _.filter(vm.data,
+                function (item: any) {
+                    return item.fileName !== "exchangerates.txt";
+                });
+        }
+
         //exclude templates for non baml platform
         if (userProfile.configCompanyName.toLowerCase() !== "baml") {
-            vm.data = _.filter(vm.data, 
-                function(item:any) {
+            vm.data = _.filter(vm.data,
+                function (item: any) {
                     return item.fileName !== "esppcontcur.txt";
                 });
         }
@@ -489,7 +504,7 @@
         if (userProfile.roleId === 23) {
 
             vm.esppdata = _.filter(vm.data,
-                function (item:any) {
+                function (item: any) {
                     return item.type.toLowerCase() === "espp" || item.type.toLowerCase() === "participant" || item.type.toLowerCase() === "accounting";
                 });
             vm.gridOptions.data = vm.esppdata;
