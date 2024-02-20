@@ -5,7 +5,6 @@ using EM.Tests.Fixtures;
 using EM.Tests.Helpers;
 using FluentAssertions;
 using Newtonsoft.Json;
-using NSubstitute;
 using System;
 using System.Data.Entity;
 using System.Linq;
@@ -22,13 +21,11 @@ namespace EM.Tests.APIControllerTests
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const int ROLE_ID = 22; // SOA
 
-        private readonly ICompanyPlanRuleRepository _companyPlanRuleRepo;
         private readonly CompanyPlanRuleController _sut;
         public CompanyPlanRuleControllerTests()
         {
             AutomapperFixture.Initialize();
-            _companyPlanRuleRepo = Substitute.For<ICompanyPlanRuleRepository>();
-            _sut = GenerateCompanyPlanRuleController(_companyPlanRuleRepo);
+            _sut = GenerateCompanyPlanRuleController();
         }
 
 
@@ -36,8 +33,8 @@ namespace EM.Tests.APIControllerTests
         public async Task DeleteCompanyLevelPlanRuleAsyncTest()
         {
             //Arrange.
-            var latestRuleId = await GetLatestCompanyLevelPlanRuleAsync();
-            Guid[] ruleIds = { latestRuleId };
+            var ruleId = await GetLatestCompanyLevelPlanRuleAsync();
+            Guid[] ruleIds = { ruleId };
 
             //Act.
             var response = await _sut.DeleteCompanyLevelPlanRuleAsync(ruleIds);
@@ -52,13 +49,12 @@ namespace EM.Tests.APIControllerTests
 
         private async Task<Guid> GetLatestCompanyLevelPlanRuleAsync()
         {
-            var latestRuleId = await Database.BS__EMS_Plan_Company_Rule
-                .OrderByDescending(o => o.LASTMODDATETIME)
-                .Take(1)
+            var ruleId = await Database.BS__EMS_Company_Rule
+                .Where(x => x.ISDELETED == "N")
                 .Select(s => s.RULEUID)
                 .FirstOrDefaultAsync();
 
-            return latestRuleId;
+            return ruleId;
         }
 
         private CompanyPlanRuleController GenerateCompanyPlanRuleController(ICompanyPlanRuleRepository companyPlanRuleRepository = null)
