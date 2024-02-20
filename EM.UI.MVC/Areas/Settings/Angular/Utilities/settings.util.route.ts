@@ -120,7 +120,30 @@
             onEnter: function() {
                 currentContext.set('SETTINGS.UTILITIES.TAXITEMS.TRANSACTIONS');
             }
+            });
+
+        $stateProvider.state('RetirementEligibility', {
+            url: '/RetirementEligibility',
+            templateUrl: '/EM/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.tmpl.rules.html',
+            controller: 'utilRuleListController as ctrl',
+            onEnter: function () {
+                currentContext.set('SETTINGS.UTILITIES.TAXITEMS');
+            }
         });
+
+        $stateProvider.state('RetirementEligibility.RuleDetails',
+            {
+                url: '/RuleDetails/:id',
+                views: {
+                    "main@RetirementEligibility": {
+                        templateUrl: '/EM/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.tmpl.ruledetail.html',
+                        controller: 'settingsUtilRuleDetailController as ctrl'
+                    }
+                },
+                onEnter: function () {
+                    currentContext.set('SETTINGS.UTILITIES.TAXITEMS.DETAILS');
+                }
+         });
 
         $stateProvider.state('VestingTemplates', {
             url: '/VestingSchedules',

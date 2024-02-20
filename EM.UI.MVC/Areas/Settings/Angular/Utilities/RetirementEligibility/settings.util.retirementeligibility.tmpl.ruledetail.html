@@ -1,0 +1,127 @@
+﻿<div class="card card-default">
+    <div class="card-section" ng-form="ruleDetailForm">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-sm-4 top-buffer10">
+                    <a ui-sref="RetirementEligibility" ui-sref-opts="{ reload: true }" class="disabled-gray">RETIREMENT ELIGIBILITY</a> <i class="fa fa-angle-right disabled-gray"></i>
+                    {{ctrl.isCreatingNew ? "CREATE RULE" : ctrl.rule.name}}
+                </div>
+                <div class="col-sm-8 pull-right">
+                    <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                </div>
+            </div>
+
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label">
+                            Rule Id
+                        </label>
+                        <input type="text" id="rule.id" name="rule.id" class="input-sm form-control" ng-model="ctrl.rule.id" required="required" element-modifier="inputValModifier" />
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label">
+                            Age Range
+                        </label>
+                        <date-picker-input input-id="dateCreated" input-name="dateCreated" is-required="false"></date-picker-input>
+                    </div>
+                </div>
+                <div class="form-group col-sm-3">
+                    <label class="form-label">
+                        TO
+                    </label>
+                    <date-picker-input input-id="dateCreated" input-name="dateCreated" is-required="false"></date-picker-input>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label">
+                            Year of Service (Years/Months/Days)
+                        </label>
+                        <div>
+                            <input type="number" name="rule.id" class="input-sm col-sm-2" ng-model="ctrl.rule.id" required="required" element-modifier="inputValModifier" />
+                            <input type="number" name="rule.id" class="input-sm  col-sm-2" ng-model="ctrl.rule.id" required="required" element-modifier="inputValModifier" />
+                            <input type="number" name="rule.id" class="input-sm  col-sm-2" ng-model="ctrl.rule.id" required="required" element-modifier="inputValModifier" />
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label">
+                            TO (Years/Months/Days)
+                        </label>
+                        <div>
+                            <input type="number" name="rule.id" class="input-sm col-sm-2" ng-model="ctrl.rule.id" required="required" element-modifier="inputValModifier" />
+                            <input type="number" name="rule.id" class="input-sm  col-sm-2" ng-model="ctrl.rule.id" required="required" element-modifier="inputValModifier" />
+                            <input type="number" name="rule.id" class="input-sm  col-sm-2" ng-model="ctrl.rule.id" required="required" element-modifier="inputValModifier" />
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <br />
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label">
+                            Grant Holding Period
+                        </label>
+
+                        <input type="text" id="rule.id" name="rule.id" disabled="disabled" class="input-sm form-control" ng-model="ctrl.rule.id" required="required" element-modifier="inputValModifier" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <label class="control-label" for="grantType">Applicable Grant Types</label>
+                        <select class="form-control input-sm" id="grantType" name="grantType" element-modifier="inputValModifier"
+                                ng-model="ctrl.grantType" ng-options="item for item in ctrl.grantTypes"></select>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label">
+                            Participate Attribute
+                        </label>
+                        <textarea class="form-control" id="participantAttribute" ng-model="ctrl.retirementEligibilitySvc.participantAttributes" rows="10"
+                                  disabled="disabled"></textarea>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" style=" margin: 19px -15px; padding: 12px;" ng-click="ctrl.participantAttribute()">Edit</button>
+
+            </div>
+
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" id="applyFR" ng-model="ctrl.rule.applyFR" />
+                            <label for="applyFR" class="form-label">Apply to FR RE</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" id="applyTax" ng-model="ctrl.rule.applyTax" />
+                            <label for="applyTax" class="form-label">Apply to Tax/FICA RE</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
