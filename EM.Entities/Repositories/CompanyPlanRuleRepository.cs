@@ -40,7 +40,7 @@ namespace EM.Entities.Repositories
                     return result;
                 }
 
-                context.BS__EMS_Company_Rule.RemoveRange(rules);
+                rules.ForEach(r => r.ISDELETED = "Y");
                 await context.SaveChangesAsync();
             }
             catch (Exception ex)
@@ -64,6 +64,7 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<BS__EMS_Company_Rule>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
             predicate = predicate.And(x => ruleIds.Contains(x.RULEUID));
+            predicate = predicate.And(x => x.ISDELETED == "N");
             var rules = await context.BS__EMS_Company_Rule.AsExpandable().Where(predicate).ToListAsync();
             return rules;
         }

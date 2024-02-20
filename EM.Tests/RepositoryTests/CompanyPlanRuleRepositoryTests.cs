@@ -52,7 +52,8 @@ namespace EM.Tests.RepositoryTests
                 x.BS__EMS_Company_Rule, new BS__EMS_Company_Rule
                 {
                     RULEUID = companyPlanRuleId,
-                    COMPANYID = COMPANY_ID
+                    COMPANYID = COMPANY_ID,
+                    ISDELETED = "N"
                 });
 
             // Act
