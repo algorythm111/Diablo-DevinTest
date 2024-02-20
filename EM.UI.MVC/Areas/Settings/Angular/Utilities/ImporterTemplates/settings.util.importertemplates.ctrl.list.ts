@@ -479,7 +479,7 @@
         ];
 
         //Validate the multicurrency flag.
-        if (!userProfile.companyCurrencySettings.allowMultiCurrency) {
+        if (!userProfile.companyCurrencySettings?.allowMultiCurrency) {
             vm.data = _.filter(vm.data,
                 function (item: any) {
                     return item.fileName !== "exchangerates.txt";
