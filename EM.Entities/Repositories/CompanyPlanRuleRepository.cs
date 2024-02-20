@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Companies;
+using EM.BusinessLogic.Interfaces.Persistence;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -11,6 +12,11 @@ namespace EM.Entities.Repositories
     {
         public CompanyPlanRuleRepository(IOracleContext dbContext) : base(dbContext)
         {
+        }
+
+        public List<CompanyRule> GetRules(int companyID)
+        {
+            throw new NotImplementedException();
         }
     }
 }
