@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.Results;
-using Serilog;
 using System;
 using System.Net;
 using System.Net.Http;
@@ -14,7 +13,7 @@ namespace EM.Services.Controllers
     /// <summary>
     /// All things taxes
     /// </summary>
-    [RoutePrefix("rule")]
+    [RoutePrefix("CompanyPlanRule")]
     public class CompanyPlanRuleController : BaseController
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<CompanyPlanRuleController>();
@@ -40,7 +39,6 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpDelete]
-        [Route("FxRate")]
         [ResponseType(typeof(ISaveResult))]
         public async Task<HttpResponseMessage> DeleteCompanyLevelPlanRuleAsync([FromUri] Guid[] ruleIds)
         {
