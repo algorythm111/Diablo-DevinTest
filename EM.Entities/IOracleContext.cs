@@ -575,6 +575,13 @@ namespace EM.Entities
         DbSet<EMS_PROP_PLAN_TERM_ACTION> EMS_PROP_PLAN_TERM_ACTIONS { get; set; }
         DbSet<EMS_REPORT_JSON_DATA> EMS_REPORT_JSON_DATA { get; set; }
 
+        #region Company Plan Rules
+        DbSet<BS__EMS_Company_Rule> BS__EMS_Company_Rule { get; set; }
+        DbSet<BS__EMS_Plan_Company_Rule> BS__EMS_Plan_Company_Rule { get; set; }
+        DbSet<BS__EMS_Rule_Grant_Type_Mapping> BS__EMS_Rule_Grant_Type_Mapping { get; set; }
+        #endregion
+
+
         #region Investor View
 
         DbSet<INV_FIRM_COMPANY_LINK> INV_FIRM_COMPANY_LINKS { get; set; }
