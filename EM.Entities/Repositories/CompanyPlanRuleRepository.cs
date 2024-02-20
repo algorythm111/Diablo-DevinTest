@@ -16,6 +16,7 @@ namespace EM.Entities.Repositories
     public class CompanyPlanRuleRepository : SessionInfoRepository, ICompanyPlanRuleRepository
     {
         private const string RuleNotFound = "Could not find the rule(s) to delete.";
+        private const string RuleAssociatedWithPlan = "RE rule is linked to {0} plan.";
 
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<CompanyPlanRuleRepository>();
         public CompanyPlanRuleRepository(IOracleContext dbContext) : base(dbContext)
@@ -46,7 +47,16 @@ namespace EM.Entities.Repositories
                     return result;
                 }
 
-                rules.ForEach(r => r.ISDELETED = "Y");
+                foreach (var rule in rules)
+                {
+                    if (rule.BS__EMS_Plan_Company_Rules?.Any() ?? false)
+                    {
+                        var associatedPlan = string.Join(",", rule.BS__EMS_Plan_Company_Rules.Select(s => s.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME));
+                        result.Errors.Add(string.Format(RuleAssociatedWithPlan, associatedPlan));
+                        return result;
+                    }
+                    rule.ISDELETED = "Y";
+                }
                 await context.SaveChangesAsync();
             }
             catch (Exception ex)
@@ -71,7 +81,7 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(x => x.COMPANYID == companyId);
             predicate = predicate.And(x => ruleIds.Contains(x.RULEUID));
             predicate = predicate.And(x => x.ISDELETED == "N");
-            var rules = await context.BS__EMS_Company_Rule.AsExpandable().Where(predicate).ToListAsync();
+            var rules = await context.BS__EMS_Company_Rule.AsExpandable().AsNoTracking().Where(predicate).ToListAsync();
             return rules;
         }
 
