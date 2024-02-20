@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<TaxItem> GetSimpleTaxItems(int companyId);
         List<TaxItem> GetTaxItems(int companyId);
         TaxItem GetTaxItem(int companyId, int taxItemId);
-        ISaveResult SetTaxWithholding(int companyId, TaxWithholding taxWithholding, int equityHolderId, int userId);
+        ISaveResult SetTaxWithholding(int companyId, TaxWithholding taxWithholding, int equityHolderId, int userId, string columnField, string oldValue);
         ISaveResult DeleteTaxWithholding(int withholdingId, int companyId, int equityHolderId, int taxYear, decimal ytdAmount);
         List<TaxableEvent> GetTaxEventsByAward(int companyId, int awardId);
         List<TaxItemTransaction> GetTaxItemTransactions(int companyId);

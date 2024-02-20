@@ -26,5 +26,6 @@ namespace EM.DTO.Dividend
         public bool IsProcessed { get; set; }
         public decimal? DividendRate { get; set; }  //dividend only
         public string DividendOrDividendEquivalent { get; set; } //enum
+        public string SecurityCurrency { get; set; }    
     }
 }

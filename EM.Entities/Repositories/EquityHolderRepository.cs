@@ -44,21 +44,18 @@ namespace EM.Entities.Repositories
     public class EquityHolderRepository : SessionInfoRepository, IEquityHolderRepository
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<EquityHolderRepository>();
-        private readonly IEquityHolderValidationRepository _equityHolderValidationRepo;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IFeatureRepository _featureRepo;
         private readonly IUserManagementRepository _userManagementRepository;
         private readonly ILongSharesQueryFactory _longSharesQuery;
 
         public EquityHolderRepository(IOracleContext databaseContext,
-            IEquityHolderValidationRepository equityHolderValidationRepo,
             IBrokerRepository brokerRepository,
             IFeatureRepository featureRepo,
             IUserManagementRepository userManagementRepository,
             ILongSharesQueryFactory longSharesQuery)
             : base(databaseContext)
         {
-            _equityHolderValidationRepo = equityHolderValidationRepo;
             _brokerRepository = brokerRepository;
             _featureRepo = featureRepo;
             _userManagementRepository = userManagementRepository;
@@ -583,6 +580,7 @@ namespace EM.Entities.Repositories
             options.Relationships = GetRelationships();  // add after calls
             options.AccountAssociation = GetAccountAssociationCode();
             options.AccountType = GetAccountTypeCode();
+            options.CountryCurrency = GetCountryCurrency(companyId);
             return options;
         }
 
@@ -729,7 +727,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult BulkUpdate(int companyID, int userId, int roleID, EquityHolderBulkUpdate bo)
+        public ISaveResult BulkUpdate(int companyID, int userId, int roleID, EquityHolderBulkUpdate bo, IEquityHolderValidationRepository equityHolderValidationRepo)
         {
             var result = new SaveResult();
 
@@ -818,7 +816,7 @@ namespace EM.Entities.Repositories
                         updatedEqh.EquityHolderCompanyInfo.TerminationType = null;
                     }
 
-                    var valResult = updatedEqh.Validate(_equityHolderValidationRepo);
+                    var valResult = updatedEqh.Validate(equityHolderValidationRepo);
                     if (!valResult.IsValid)
                     {
                         Log.Error("Validation errors for {EquityHolderCode}: {ValidationErrors}", updatedEqh.EquityHolderCode, valResult.Errors);
@@ -1637,12 +1635,17 @@ namespace EM.Entities.Repositories
                     x => x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId).OrderByDescending(x => x.TAXYEAR);
 
             var history = new List<CompensationEntry>();
+            bool isMultiCurrencyEnabled = _featureRepo.IsMulticurrencyEnabled(companyId);
             foreach (var entity in entities.ToList())
             {
                 var entry = new CompensationEntry();
                 entry.TaxYear = entity.TAXYEAR.ToInt();
                 entry.Amount = entity.AMOUNT ?? 0;
                 entry.SupplementalAmount = entity.SUPPLEMENTALAMOUNT;
+                if (isMultiCurrencyEnabled)
+                {
+                    entry.CompensationCurrency = entity.COMPENSATIONCURRENCY;
+                }
                 history.Add(entry);
             }
             return history;
@@ -1665,6 +1668,10 @@ namespace EM.Entities.Repositories
             }
             entity.AMOUNT = compEntry.Amount;
             entity.SUPPLEMENTALAMOUNT = compEntry.SupplementalAmount;
+            if (_featureRepo.IsMulticurrencyEnabled(companyId))
+            {
+                entity.COMPENSATIONCURRENCY = compEntry.CompensationCurrency;
+            }
 
             var result = new SaveResult();
             try
@@ -2540,7 +2547,48 @@ namespace EM.Entities.Repositories
         [Transaction]
         public ISaveResult DeleteExerciseTaxTreatmentHistory(int equityHolderId, int companyId, DateTime asOfDate)
         {
-            return DeleteDataLookup(equityHolderId, companyId, asOfDate, "EXERCISETAXTREATMENTLOOKUPID");
+            var result = new SaveResult();
+            try
+            {
+                var prevEntity =
+                    context.EMS_EQUITYHOLDER_DATA.AsNoTracking().First(x =>
+                                x.EQUITYHOLDERID == equityHolderId &&
+                                x.ASOFDATE == context.EMS_EQUITYHOLDER_DATA.Where(
+                                    y => y.ASOFDATE < asOfDate.Date && y.EQUITYHOLDERID == equityHolderId &&
+                                         y.EMS_EQUITYHOLDER.COMPANYID == companyId)
+                                    .Max(y => y.ASOFDATE) && x.EMS_EQUITYHOLDER.COMPANYID == companyId);
+
+                var sortedEntities = context.EMS_EQUITYHOLDER_DATA
+                                                .Where(x => x.EQUITYHOLDERID == equityHolderId && x.ASOFDATE >= asOfDate.Date && x.EMS_EQUITYHOLDER.COMPANYID == companyId)
+                                                .OrderBy(x => x.ASOFDATE)
+                                                .ToList();
+                decimal? prevValue = default;
+                foreach (var item in sortedEntities.Select((value, i) => new { i, value }))
+                {
+                    if (item.i == 0)
+                    {
+                        prevValue = item.value.EXERCISETAXTREATMENTLOOKUPID;
+                        item.value.EXERCISETAXTREATMENTLOOKUPID = prevEntity.EXERCISETAXTREATMENTLOOKUPID;
+                        continue;
+                    }
+                    if (item.value.EXERCISETAXTREATMENTLOOKUPID == prevValue || item.value.EXERCISETAXTREATMENTLOOKUPID == null)
+                    {
+                        item.value.EXERCISETAXTREATMENTLOOKUPID = prevEntity.EXERCISETAXTREATMENTLOOKUPID;
+                        continue;
+                    }
+
+                    break;
+                }
+
+                result.RecordsChanged = context.SaveChanges();
+                CleanDuplicateAsOfDateRecords(equityHolderId);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failure deleting Exercise Tax Treatment item");
+                result.AddError("Unable to delete Exercise Tax Treatment item");
+            }
+            return result;
         }
 
         [Transaction]
@@ -3297,6 +3345,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private ISaveResult UpdateCompensationHistory(CompensationEntry compEntry, int companyId, int equityHolderId)
         {
+            bool isMultiCurrencyEnabled = _featureRepo.IsMulticurrencyEnabled(companyId);
             var result = new SaveResult();
             var entity =
                 context.EMS_EQUITYHOLDER_YTD_COMP.FirstOrDefault(
@@ -3310,6 +3359,10 @@ namespace EM.Entities.Repositories
                 entity.TAXYEAR = compEntry.TaxYear;
                 entity.AMOUNT = compEntry.Amount;
                 entity.SUPPLEMENTALAMOUNT = compEntry.SupplementalAmount;
+                if (isMultiCurrencyEnabled)
+                {
+                    entity.COMPENSATIONCURRENCY = compEntry.CompensationCurrency;
+                }
                 context.EMS_EQUITYHOLDER_YTD_COMP.Add(entity);
 
                 try
@@ -6611,6 +6664,38 @@ namespace EM.Entities.Repositories
                                              select code.USERCODE10).Distinct().ToArray()));
 
             return result;
+        }
+
+        private Dictionary<string, string> GetCountryCurrency(int companyId)
+        {
+            var data = (from co in context.BS__LOOKUP_VALUES
+                        join curr in context.BS__LOOKUP_VALUES
+                            on new { cid = co.COMPANYID, val = co.VALUE } equals new { cid = curr.COMPANYID, val = curr.VALUE }
+                        where co.COMPANYID == companyId
+                              && curr.LOOKUPCATEGORYID == 21 // 21 = CountryCurrency
+                              && co.LOOKUPCATEGORYID == 6 // 6 = Country
+                              && curr.DESCRIPTION != null
+                        orderby co.DESCRIPTION
+                        select new
+                        {
+                            Value = co.VALUE,
+                            Description = co.DESCRIPTION,
+                            CurrencyDescription = curr.DESCRIPTION
+                        }).AsEnumerable().Distinct();
+
+            var currencies = data.Select(x =>
+            {
+                var parts = x.CurrencyDescription.Split('|');
+                return new
+                {
+                    Key = x.Description.ToLower(),
+                    Value = parts.Length > 1 ? parts[1] : null,
+                };
+            });
+
+            var dict = currencies.ToSafeDictionary(x => x.Key, x => x.Value, x => x.Key != null && !String.IsNullOrEmpty(x.Value));
+
+            return dict;
         }
 
         [Trace]

@@ -30,8 +30,8 @@
     public companyName = "";
     public configCompanyName = "";
     public companyDateFormat = ""
+    public companyCurrencySettings = null;
     public hasBoxApiKey = false;
-    public rootDirectory = ""; //<- get
     public version = "";
     public securityLevel = 0;
     public isValid = false;
@@ -73,6 +73,7 @@
     public exerciseAgreementType = "";
     public utxEnabled = false;
     public onBoardingEnabled = false;
+    public fasOrIrsfExpenseRewrite = false;
     public enabledFeatures = [];
     public enableDocumentManagement = false;
     public setFMVWithDBJob = false;
@@ -126,6 +127,7 @@
         this.companyName = "";
         this.configCompanyName = "";
         this.companyDateFormat = "";
+        this.companyCurrencySettings = null;
         this.isCapTableAnalyticsCompany = false;
         this.proxyCompanyId = 0;
         this.proxyEquityholderId = 0;
@@ -133,7 +135,6 @@
         this.companyCount = 0;
         this.roleCount = 0;
         this.participantPortalChoice = 0;
-        this.rootDirectory = "";
         this.hasBoxApiKey = null;
         this.version = "";
         this.securityLevel = 0;
@@ -171,6 +172,7 @@
         this.exerciseAgreementType = "";
         this.utxEnabled = false;
         this.onBoardingEnabled = false;
+        this.fasOrIrsfExpenseRewrite = false;
         this.enableDocumentManagement = false;
         this.setFMVWithDBJob = false;
     }
@@ -219,12 +221,12 @@
                 this.companyName = result.company.companyName;
                 this.configCompanyName = result.configCompanyName;
                 this.companyDateFormat = result.company.dateFormat;
+                this.companyCurrencySettings = result.company.currencySettings;
                 this.isCapTableAnalyticsCompany = result.company.isCapTableAnalyticsCompany;
                 this.proxyCompanyId = result.proxyCompanyId;
                 this.proxyEquityholderId = result.proxyEquityholderId;
                 this.hasBoxApiKey = result.company.hasBoxApiKey;
                 this.participantPortalChoice = result.company.participantPortalChoice;
-                this.rootDirectory = result.rootDirectory;
                 this.clientCompanyId = result.company.clientCompanyId;
                 this.companyCount = result.companyCount;
                 this.roleCount = result.roleCount;
@@ -270,6 +272,7 @@
                 this.exerciseAgreementType = result.exerciseAgreementType;
                 this.utxEnabled = result.utxEnabled;
                 this.onBoardingEnabled = result.onBoardingEnabled;
+                this.fasOrIrsfExpenseRewrite = result.fasOrIrsfExpenseRewrite;
                 this.enabledFeatures = result.enabledFeatures;
                 this.enableDocumentManagement = result.enableDocumentManagement;
                 this.setFMVWithDBJob = result.setFMVWithDBJob;
@@ -304,6 +307,7 @@
         this.companyName = this.storage["companyName"];
         this.configCompanyName = this.storage["configCompanyName"];
         this.companyDateFormat = this.storage["companyDateFormat"];
+        this.companyCurrencySettings = this.storage["companyCurrencySettings"];
         this.isCapTableAnalyticsCompany = this.storage["isCapTableAnalyticsCompany"];
         this.proxyCompanyId = this.storage["proxyCompanyId"];
         this.proxyEquityholderId = this.storage["proxyEquityholderId"];
@@ -311,7 +315,6 @@
         this.companyCount = this.storage["companyCount"];
         this.roleCount = this.storage["roleCount"];
         this.participantPortalChoice = this.storage["participantPortalChoice"];
-        this.rootDirectory = this.storage["rootDirectory"];
         this.hasBoxApiKey = this.storage["hasBoxApiKey"];
         this.version = this.storage["version"];
         this.securityLevel = this.storage["securityLevel"];
@@ -348,6 +351,7 @@
         this.exerciseAgreementType = this.storage["exerciseAgreementType"];
         this.utxEnabled = this.storage["utxEnabled"];
         this.onBoardingEnabled = this.storage["onBoardingEnabled"];
+        this.fasOrIrsfExpenseRewrite = this.storage["fasOrIrsfExpenseRewrite"];
         this.enabledFeatures = this.storage["enabledFeatures"];
         this.enableDocumentManagement = this.storage["enableDocumentManagement"];
         this.setFMVWithDBJob = this.storage["setFMVWithDBJob"];
@@ -369,6 +373,7 @@
         this.storage["companyName"] = this.companyName;
         this.storage["configCompanyName"] = this.configCompanyName;
         this.storage["companyDateFormat"] = this.companyDateFormat;
+        this.storage["companyCurrencySettings"] = this.companyCurrencySettings;
         this.storage["isCapTableAnalyticsCompany"] = this.isCapTableAnalyticsCompany;
         this.storage["proxyCompanyId"] = this.proxyCompanyId;
         this.storage["proxyEquityholderId"] = this.proxyEquityholderId;
@@ -376,7 +381,6 @@
         this.storage["companyCount"] = this.companyCount;
         this.storage["roleCount"] = this.roleCount;
         this.storage["participantPortalChoice"] = this.participantPortalChoice;
-        this.storage["rootDirectory"] = this.rootDirectory;
         this.storage["hasBoxApiKey"] = this.hasBoxApiKey;
         this.storage["version"] = this.version;
         this.storage["securityLevel"] = this.securityLevel;
@@ -419,6 +423,7 @@
         this.storage["exerciseAgreementType"] = this.exerciseAgreementType;
         this.storage["utxEnabled"] = this.utxEnabled;
         this.storage["onBoardingEnabled"] = this.onBoardingEnabled;
+        this.storage["fasOrIrsfExpenseRewrite"] = this.fasOrIrsfExpenseRewrite;
         this.storage["enabledFeatures"] = this.enabledFeatures;
         this.storage["enableDocumentManagement"] = this.enableDocumentManagement;
         this.storage["setFMVWithDBJob"] = this.setFMVWithDBJob;

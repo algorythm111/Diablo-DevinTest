@@ -83,6 +83,7 @@
     <Compile Include="FromDTO\Analytics\FromScenarioAdjustmentDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditJoinInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Audits\FromAuditParamDTOProfile.cs" />
+    <Compile Include="FromDTO\Awards\FromCurrencyInputDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromAwardFairValueOverrideDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromAwardProcessingDefaultDTOProfile.cs" />
     <Compile Include="FromDTO\Awards\FromBaseAwardDTOProfile.cs" />
@@ -161,6 +162,7 @@
     <Compile Include="FromDTO\Companies\FromCompanyContactDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromCompanyOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromCompanyTransactionFeesDTOProfile.cs" />
+    <Compile Include="FromDTO\Companies\FromCurrencyInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromDashboardSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromDecimalizationSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromEsppColumnsSettingsDTOProfile.cs" />
@@ -169,6 +171,7 @@
     <Compile Include="FromDTO\Companies\FromFixSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromLabelInfoDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromLegacyPortalOptionsDTOProfile.cs" />
+    <Compile Include="FromDTO\Companies\FromCurrencySettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromOtherSettingsDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromParticipantPortalConfigurationDTOProfile.cs" />
     <Compile Include="FromDTO\Companies\FromParticipantPortalSettingsDTOProfile.cs" />
@@ -277,6 +280,8 @@
     <Compile Include="FromDTO\ESPP\FromESPPVolatilityRateOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\ReverseESPPEnumMapping.cs" />
     <Compile Include="FromDTO\Awards\FromPerformanceProfitInterestDTOProfile.cs" />
+    <Compile Include="FromDTO\FxRates\FromFxRateToCreateDTOProfile.cs" />
+    <Compile Include="FromDTO\FxRates\FromFxRateToUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\Home\FromDashboardMessageDTOProfile.cs" />
     <Compile Include="FromDTO\Home\FromESPPMilestoneDTOProfile.cs" />
     <Compile Include="FromDTO\Home\ReverseWidgetMapping.cs" />
@@ -445,6 +450,7 @@
     <Compile Include="ToDTO\Awards\ToAwardOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToAwardPlanDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToAwardProcessingDefaultDTOProfile.cs" />
+    <Compile Include="ToDTO\Awards\ToCurrencyInputDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToBaseAwardDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToBrokerDataDTOProfile.cs" />
     <Compile Include="ToDTO\Awards\ToCancellationSegmentDTOProfile.cs" />
@@ -566,6 +572,8 @@
     <Compile Include="ToDTO\Companies\Enums\ToParticipantTaxLocationDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\Enums\ToTreasuryStockAcctMethodEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToCompanyContactDTOProfile.cs" />
+    <Compile Include="ToDTO\Companies\ToCurrencySettingsDTOProfile.cs" />
+    <Compile Include="ToDTO\Companies\ToCurrencyInfoDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToEquityHolderSliceDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToDecimalizationSettingsDTOProfile.cs" />
     <Compile Include="ToDTO\Companies\ToEsppColumnsSettingsDTOProfile.cs" />
@@ -699,6 +707,8 @@
     <Compile Include="ToDTO\ESPP\ToESPPUploadStatusDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPVolatilityRateDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPVolatilityRateOptionsDTOProfile.cs" />
+    <Compile Include="ToDTO\ESPP\ToPrimitiveDTOProfile.cs" />
+    <Compile Include="ToDTO\FxRates\ToFxRateViewResultDTOProfile.cs" />
     <Compile Include="ToDTO\Home\Enum\ToWidgetEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Home\ToDashboardMessageDTOProfile.cs" />
     <Compile Include="ToDTO\Home\ToESPPMilestoneDTOProfile.cs" />

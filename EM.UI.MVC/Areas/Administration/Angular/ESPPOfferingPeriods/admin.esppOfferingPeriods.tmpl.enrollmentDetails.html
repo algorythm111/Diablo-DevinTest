@@ -1,183 +1,191 @@
-﻿    <div class="row">
-        <div class="bottom-buffer col-sm-1 pull-right">
-            <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
-        </div>
+﻿<div class="row">
+    <div class="bottom-buffer col-sm-1 pull-right">
+        <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
     </div>
-    <div class="row">
-        <div class="col-sm-12">
+</div>
+<div class="row">
+    <div class="col-sm-12">
 
-            <uib-accordion close-others="false">
+        <uib-accordion close-others="false">
 
-                <!-- Enrollment Profile -->
-                <uib-accordion-group class="card card-default" is-open="ctrl.profileSection.open">
-                    <uib-accordion-heading>
-                        <span class="card-heading  no-border no-border">Enrollment Profile</span>
-                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.profileSection.open, 'glyphicon-chevron-right': !ctrl.profileSection.open}"></i>
-                    </uib-accordion-heading>
+            <!-- Enrollment Profile -->
+            <uib-accordion-group class="card card-default" is-open="ctrl.profileSection.open">
+                <uib-accordion-heading>
+                    <span class="card-heading  no-border no-border">Enrollment Profile</span>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.profileSection.open, 'glyphicon-chevron-right': !ctrl.profileSection.open}"></i>
+                </uib-accordion-heading>
 
-                    <div class="card-body">
-                        <div class="row">
-                            <!-- actions -->
-                            <div class="col-sm-2 pull-right text-right">
-                                <actions-dropdown action-list="ctrl.enrollmentActionList" disabled-btn-class="ctrl.enrollmentDisabledBtnClass" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- actions -->
+                        <div class="col-sm-2 pull-right text-right">
+                            <actions-dropdown action-list="ctrl.enrollmentActionList" disabled-btn-class="ctrl.enrollmentDisabledBtnClass" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                        </div>
+                    </div>
+
+                    <div class="row">
+
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="participantName">PARTICIPANT NAME</label>
+                                <input type="text" class="form-control input-sm" name="participantName" id="participantName" element-modifier="inputValModifier" readonly
+                                       ng-model="ctrl.enrollment.equityholder.displayName"/>
                             </div>
                         </div>
 
-                        <div class="row">
-
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="participantName">PARTICIPANT NAME</label>
-                                    <input type="text" class="form-control input-sm" name="participantName" id="participantName" element-modifier="inputValModifier" readonly
-                                           ng-model="ctrl.enrollment.equityholder.displayName"/>
-                                </div>
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="participantStatus">PARTICIPANT STATUS</label>
+                                <input type="text" class="form-control input-sm" name="participantStatus" id="participantStatus" readonly element-modifier="inputValModifier"
+                                       ng-model="ctrl.enrollment.equityholder.equityHolderCompanyInfo.status"/>
                             </div>
+                        </div>
 
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="participantStatus">PARTICIPANT STATUS</label>
-                                    <input type="text" class="form-control input-sm" name="participantStatus" id="participantStatus" readonly element-modifier="inputValModifier"
-                                           ng-model="ctrl.enrollment.equityholder.equityHolderCompanyInfo.status"/>
-                                </div>
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="enrollmentStatus">ENROLLMENT STATUS</label>
+                                <input type="text" class="form-control input-sm" name="enrollmentStatus" id="enrollmentStatus" readonly element-modifier="inputValModifier"
+                                       ng-model="ctrl.enrollment.status" />
                             </div>
+                        </div>
 
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="enrollmentStatus">ENROLLMENT STATUS</label>
-                                    <input type="text" class="form-control input-sm" name="enrollmentStatus" id="enrollmentStatus" readonly element-modifier="inputValModifier"
-                                           ng-model="ctrl.enrollment.status" />
-                                </div>
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="planName">PLAN NAME</label>
+                                <input type="text" class="form-control input-sm" name="planName" id="planName" readonly element-modifier="inputValModifier"
+                                       ng-model="ctrl.enrollment.esppPlanName"/>
                             </div>
+                        </div>
 
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="planName">PLAN NAME</label>
-                                    <input type="text" class="form-control input-sm" name="planName" id="planName" readonly element-modifier="inputValModifier"
-                                           ng-model="ctrl.enrollment.esppPlanName"/>
-                                </div>
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="offeringPeriod">OFFERING PERIOD</label>
+                                <input type="text" class="form-control input-sm" name="offeringPeriod" id="offeringPeriod" readonly element-modifier="inputValModifier"
+                                       ng-model="ctrl.enrollment.offeringPeriodRange"/>
                             </div>
+                        </div>
 
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="offeringPeriod">OFFERING PERIOD</label>
-                                    <input type="text" class="form-control input-sm" name="offeringPeriod" id="offeringPeriod" readonly element-modifier="inputValModifier"
-                                           ng-model="ctrl.enrollment.offeringPeriodRange"/>
-                                </div>
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="enrollmentPeriod">ENROLLMENT PERIOD</label>
+                                <input type="text" class="form-control input-sm" name="enrollmentPeriod" id="enrollmentPeriod" readonly element-modifier="inputValModifier"
+                                       ng-model="ctrl.enrollment.enrollmentPeriodRange"/>
                             </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="enrollmentDate">ENROLLMENT DATE</label>
+                                <date-picker-input input-id="enrollmentDate" input-enrollmentDate="beginDate" date-model="ctrl.enrollment.asOfDate" is-readonly="true"></date-picker-input>
+                            </div>
+                        </div>
 
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="enrollmentPeriod">ENROLLMENT PERIOD</label>
-                                    <input type="text" class="form-control input-sm" name="enrollmentPeriod" id="enrollmentPeriod" readonly element-modifier="inputValModifier"
-                                           ng-model="ctrl.enrollment.enrollmentPeriodRange"/>
-                                </div>
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="electionDate">ELECTION DATE</label>
+                                <date-picker-input input-id="electionDate" input-enrollmentDate="electionDate" date-model="ctrl.enrollment.electionDate" is-readonly="true"></date-picker-input>
                             </div>
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="enrollmentDate">ENROLLMENT DATE</label>
-                                    <date-picker-input input-id="enrollmentDate" input-enrollmentDate="beginDate" date-model="ctrl.enrollment.asOfDate" is-readonly="true"></date-picker-input>
-                                </div>
-                            </div>
+                        </div>
 
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="electionDate">ELECTION DATE</label>
-                                    <date-picker-input input-id="electionDate" input-enrollmentDate="electionDate" date-model="ctrl.enrollment.electionDate" is-readonly="true"></date-picker-input>
-                                </div>
-                            </div>
-
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="Election">INITIAL ELECTION</label>
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="Election">INITIAL ELECTION</label>
+                                <div ng-class="{'input-group': ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.enrollment.enrollmentCurrency}">
                                     <input type="text" class="form-control input-sm" name="Election" id="Election" readonly element-modifier="inputValModifier"
                                            ng-model="ctrl.enrollment.election" />
+                                    <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.enrollment.enrollmentCurrency"
+                                          class="input-group-addon">{{ctrl.enrollment.enrollmentCurrency}}</span>
                                 </div>
                             </div>
+                        </div>
 
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="FMVGrantDate">FMV AT GRANT</label>
-                                    <input type="text" class="form-control input-sm" name="FMVGrantDate" id="FMVGrantDate" readonly element-modifier="inputValModifier"\
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="FMVGrantDate">FMV AT GRANT</label>
+                                <div ng-class="{'input-group': ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency}">
+                                    <input type="text" class="form-control input-sm" name="FMVGrantDate" id="FMVGrantDate" readonly element-modifier="inputValModifier" \
                                            ng-model="ctrl.enrollment.fairMarketValueAtGrant" />
+                                    <span ng-if=" ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency"
+                                          class="input-group-addon">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
                                 </div>
                             </div>
+                        </div>
 
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="RolledFrom">ROLLED FROM</label>
-                                    <input type="text" class="form-control input-sm" name="RolledFrom" id="RolledFrom" readonly element-modifier="inputValModifier"
-                                           ng-model="ctrl.enrollment.rolledFrom" />
-                                </div>
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="RolledFrom">ROLLED FROM</label>
+                                <input type="text" class="form-control input-sm" name="RolledFrom" id="RolledFrom" readonly element-modifier="inputValModifier"
+                                       ng-model="ctrl.enrollment.rolledFrom" />
                             </div>
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="RolledTo">ROLLED TO</label>
-                                    <input type="text" class="form-control input-sm" name="RolledTo" id="RolledTo" readonly element-modifier="inputValModifier"
-                                           ng-model="ctrl.enrollment.rolledTo" />
-                                </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="RolledTo">ROLLED TO</label>
+                                <input type="text" class="form-control input-sm" name="RolledTo" id="RolledTo" readonly element-modifier="inputValModifier"
+                                       ng-model="ctrl.enrollment.rolledTo" />
                             </div>
+                        </div>
 
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="limitResidualHandling">LIMIT RESIDUAL HANDLING</label>
-                                    <select class="form-control input-sm" id="limitResidualHandling" ng-model="ctrl.enrollment.overlimitRefund">
-                                        <option value="Refund">Refund</option>
-                                        <option value="Carry-Forward to next Purchase">Carry-Forward to next Purchase</option>
-                                    </select>
-                                </div>
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="limitResidualHandling">LIMIT RESIDUAL HANDLING</label>
+                                <select class="form-control input-sm" id="limitResidualHandling" ng-model="ctrl.enrollment.overlimitRefund">
+                                    <option value="Refund">Refund</option>
+                                    <option value="Carry-Forward to next Purchase">Carry-Forward to next Purchase</option>
+                                </select>
                             </div>
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="fractionalResidualHandling">FRACTIONAL RESIDUAL HANDLING</label>
-                                    <select class="form-control input-sm" id="fractionalResidualHandling" ng-model="ctrl.enrollment.fractionRefund">
-                                        <option value="Refund">Refund</option>
-                                        <option value="Carry-Forward to next Purchase">Carry-Forward to next Purchase</option>
-                                    </select>
-                                </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="fractionalResidualHandling">FRACTIONAL RESIDUAL HANDLING</label>
+                                <select class="form-control input-sm" id="fractionalResidualHandling" ng-model="ctrl.enrollment.fractionRefund">
+                                    <option value="Refund">Refund</option>
+                                    <option value="Carry-Forward to next Purchase">Carry-Forward to next Purchase</option>
+                                </select>
                             </div>
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="TerminationContributionTreatment">TERMINATION CONTRIB. TREATMENT</label>
-                                    <select class="form-control input-sm" id="TerminationContributionTreatment" ng-model="ctrl.enrollment.terminationContributionTreatment">
-                                        <option value="Refund">Refund</option>
-                                        <option value="Purchase">Purchase</option>
-                                    </select>
-                                </div>
+                        </div>
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label class="control-label" for="TerminationContributionTreatment">TERMINATION CONTRIB. TREATMENT</label>
+                                <select class="form-control input-sm" id="TerminationContributionTreatment" ng-model="ctrl.enrollment.terminationContributionTreatment">
+                                    <option value="Refund">Refund</option>
+                                    <option value="Purchase">Purchase</option>
+                                </select>
                             </div>
-
                         </div>
 
                     </div>
 
-                </uib-accordion-group>
+                </div>
 
-                <!-- Elections -->
-                <uib-accordion-group class="card card-default" is-open="ctrl.electionSection.open">
-                    <uib-accordion-heading>
-                        <span class="card-heading  no-border no-border">Election Changes</span>
-                        <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.electionSection.open, 'glyphicon-chevron-right': !ctrl.electionSection.open}"></i>
-                    </uib-accordion-heading>
+            </uib-accordion-group>
 
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="tabbedList">
-                                <list-page name=""
-                                           datapager="ctrl.dataPager"
-                                           actionlist="ctrl.actionList"
-                                           columndefs="ctrl.columnDefs"
-                                           spinnerstatus="ctrl.spinner"
-                                           preventrowclick="true"
-                                           onclickfunc="ctrl.rowOnClick"
-                                           enablecheckboxremoved="true"
-                                           selectedrows="ctrl.selectedRows">
-                                </list-page>
-                            </div>
+            <!-- Elections -->
+            <uib-accordion-group class="card card-default" is-open="ctrl.electionSection.open">
+                <uib-accordion-heading>
+                    <span class="card-heading  no-border no-border">Election Changes</span>
+                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.electionSection.open, 'glyphicon-chevron-right': !ctrl.electionSection.open}"></i>
+                </uib-accordion-heading>
 
+                <div class="card-body">
+                    <div class="row">
+                        <div class="tabbedList">
+                            <list-page name=""
+                                       datapager="ctrl.dataPager"
+                                       actionlist="ctrl.actionList"
+                                       columndefs="ctrl.columnDefs"
+                                       spinnerstatus="ctrl.spinner"
+                                       preventrowclick="true"
+                                       onclickfunc="ctrl.rowOnClick"
+                                       enablecheckboxremoved="true"
+                                       selectedrows="ctrl.selectedRows">
+                            </list-page>
                         </div>
+
                     </div>
+                </div>
 
 
-                </uib-accordion-group>
-            </uib-accordion>
-        </div>
+            </uib-accordion-group>
+        </uib-accordion>
     </div>
+</div>

@@ -70,6 +70,11 @@ interface ISaveResultOfT<T> extends ISaveResult {
     value: T;
 }
 
+/** EM.DTO.Common.PrimitiveDTO */
+interface Primitive<T> {
+    value: T;
+}
+
 /**
  * Represents a response containing one or more data records and information on
  * pagination for use in custom list page component.

@@ -36,6 +36,18 @@
             return participantListPromise;
         };
 
+        vm.useMulticurrencyLayout = (): boolean => {
+            return ["ISO", "NQSO", "PNQ"].indexOf(vm.exercise.grant.awardType) >= 0
+                && vm.grant.stockExchangeCurrency // security currency
+                && vm.isMultiCurrencyEnabled;
+        };
+
+        vm.isMultiCurrencyEnabled = (): boolean => {
+            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
+                && $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
+                && $localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
+        };
+
         vm.getParticipant = function (equityHolderId, asOfDate) {
             var getParticipantPromise = vm.transactionsGateway.getParticipant(equityHolderId, asOfDate);
             return getParticipantPromise;
@@ -56,7 +68,7 @@
             return getPaymentOptions;
         };
 
-        vm.getExercisesAndEvents = function(pageSize, pageNum, filters, sort) {
+        vm.getExercisesAndEvents = function (pageSize, pageNum, filters, sort) {
             var exercisesAndEventsPromise = vm.transactionsGateway.getExercisesAndEvents(pageSize, pageNum, filters, sort);
             return exercisesAndEventsPromise;
         };
@@ -221,7 +233,7 @@
             return marketPricePromise;
         };
 
-        vm.getTaxItemOptions = function() {
+        vm.getTaxItemOptions = function () {
             var taxItemsPromise = vm.transactionsGateway.getTaxItems();
             return taxItemsPromise;
         };
@@ -320,7 +332,7 @@
                 }
 
 
-                $q.all(promises).then(function(results) {
+                $q.all(promises).then(function (results) {
                     //vm.isInitialized.initialized = true;
                     vm.exercise.equityholder = results[0];
                     vm.exercise.grant = results[1];
@@ -342,10 +354,12 @@
                     }
                     vm.setupDates();
                     vm.calculateFeeAndCommissionTotal();
-                    vm.exercise.transaction.totalTaxCost = _
-                        .reduce(vm.exercise.transaction.taxItems,
-                            (memo, currentValue: any) => memo + currentValue.cost,
-                            0);
+                    if (vm.isMultiCurrencyEnabled) {
+                        vm.getTaxItemCurrency(vm.exercise.transaction.taxItems, vm.taxItemsOptionList);
+                    }
+                    // Calculating the total with precision
+                    vm.getOptionsEventTaxItemCostWithPrecision(vm.exercise.transaction.taxItems, vm.taxItemsOptionList); 
+                    
                 }).finally(function () {
                     vm.isInitialized.initialized = true;
                 });
@@ -479,7 +493,27 @@
             return (Math.round(number * pow) / pow).toFixed(places);
         };
 
-        vm.getTaxItemCostWithPrecision = function(rsEventTaxItems, taxItemsOptionList) {
+        vm.getOptionsEventTaxItemCostWithPrecision = function (eventTaxItems, taxItemsOptionList) {
+            let highestPrecision = 0;
+            vm.exercise.transaction.totalTaxCost = 0;
+            eventTaxItems.forEach(function (taxItem) {
+                // get taxItemOptions for the taxItem, so we can extract the precision
+                var eventTaxItemOptions = _.chain(taxItemsOptionList)
+                    .find({ name: taxItem.taxItemName })
+                    .value();
+                var eventTaxItemOptionsPrecision = eventTaxItemOptions ? eventTaxItemOptions.precision : 2;
+                if (vm.isMultiCurrencyEnabled) {
+                    taxItem.taxItemCost = round(taxItem.taxItemCost, eventTaxItemOptionsPrecision);
+                }
+                taxItem.cost = round(taxItem.cost, eventTaxItemOptionsPrecision);
+                vm.exercise.transaction.totalTaxCost += + taxItem.cost;
+                // get highest precision of all tax items and set final total cost to highest precision
+                highestPrecision = Math.max(eventTaxItemOptionsPrecision, highestPrecision);
+            });
+            vm.exercise.transaction.totalTaxCost = round(vm.exercise.transaction.totalTaxCost, highestPrecision);
+        }
+
+        vm.getTaxItemCostWithPrecision = function (rsEventTaxItems, taxItemsOptionList) {
             var highestPrecision = 0;
             rsEventTaxItems.forEach(function (taxItem) {
                 // get taxItemOptions for the taxItem, so we can extract the precision
@@ -488,6 +522,9 @@
                     .first()
                     .value();
                 var rsEventTaxItemOptionsPrecision = rsEventTaxItemOptions ? rsEventTaxItemOptions.precision : 2;
+                if (vm.isMultiCurrencyEnabled) {
+                    taxItem.taxItemCost = round(taxItem.taxItemCost, rsEventTaxItemOptionsPrecision);
+                }
                 taxItem.cost = round(taxItem.cost, rsEventTaxItemOptionsPrecision);
                 vm.rsEvent.totalTaxesDue += + taxItem.cost;
                 // get highest precision of all tax items and set final total cost to highest precision
@@ -511,7 +548,7 @@
                 this.piuRepurchaseEvent.repurchaseDate = new Date(this.piuRepurchaseEvent.repurchaseDate);
                 this.piuRepurchaseEvent.processedEventDate = new Date(this.piuRepurchaseEvent.processedEventDate);
                 this.piuRepurchaseEvent.scheduledDate = new Date(this.piuRepurchaseEvent.scheduledDate);
-                
+
 
                 const grantDetailsPromise = this.isPerformancePiu
                     ? this.getRSAward(result.awardId)
@@ -573,7 +610,7 @@
                         vm.rsEvent.equityHolder = results[2];
 
                         vm.rsEvent.netSharesIssued = vm.rsEvent.grossShares -
-                        (!vm.rsEvent.sharesWithheldForTaxes ? 0 : vm.rsEvent.sharesWithheldForTaxes);
+                            (!vm.rsEvent.sharesWithheldForTaxes ? 0 : vm.rsEvent.sharesWithheldForTaxes);
 
                         if (vm.transactionType === 'Performance Event' || (vm.transactionType === 'PIU Event' && vm.isPerformancePiu)) {
                             if (results[0].performanceAwardType === 'Banking') {
@@ -581,7 +618,7 @@
                                 var cycleCancelled = 0;
                                 var totalEvent = 0;
                                 if (!angular.isUndefined(results[0].performanceCycleSegments)) {
-                                    results[0].performanceCycleSegments.forEach(function(item) {
+                                    results[0].performanceCycleSegments.forEach(function (item) {
                                         cycleIncremental += item.cycleIncrementalShares;
                                         cycleCancelled += item.cycleSharesCancelled;
                                     });
@@ -621,7 +658,7 @@
                                     // If just single event then grab first one
                                     vm.rsEvent.actualPerformanceFactor =
                                         results[0].performanceCycleSegments[0].performanceMetricSegments[0]
-                                        .actualPerformanceFactor;
+                                            .actualPerformanceFactor;
                                     vm.rsEvent.restrictedAward.eventIncrementalShares =
                                         results[0].performanceCycleSegments[0].cycleIncrementalShares;
                                     vm.rsEvent.restrictedAward.eventSharesCancelledDueToPerformance =
@@ -638,6 +675,9 @@
                             }
                         }
                         vm.taxItemsOptionList = results[1].data;
+                        if (vm.isMultiCurrencyEnabled) {
+                            vm.getTaxItemCurrency(vm.rsEvent.taxItems, vm.taxItemsOptionList);
+                        }
                         vm.getTaxItemCostWithPrecision(vm.rsEvent.taxItems, vm.taxItemsOptionList);
                     })
                     .finally(() => {
@@ -652,7 +692,7 @@
             return deletePromise;
         };
 
-        vm.deletePiuRepurchase = function(eventId) {
+        vm.deletePiuRepurchase = function (eventId) {
             var deletePromise = transactionsGatewaySvc.deletePiuRepurchase(eventId);
             return deletePromise;
         };
@@ -713,5 +753,39 @@
 
         this.createManualLsTransaction = function (request) {
             return vm.transactionsGateway.createManualLsTransactionPromise(request);
-        };    }
+        };      
+
+        vm.getCurrencySymbol = function (taxItemId) {
+            if (vm.isMultiCurrencyEnabled) {
+                return vm.taxItemsOptionList?.find(taxItem => taxItem.id === taxItemId)?.isoCurrencyCode || '';
+            }
+            return '';
+        }; 
+
+        vm.getFxRate = function (fromCurrency) {
+            var toCurrency = vm.rsEvent.restrictedAward.stockExchangeCurrency;
+            if (fromCurrency === toCurrency) {
+                return $q.resolve(1);
+            }
+            return transactionsGatewaySvc.getCurrencyExchangeRateResourse(fromCurrency, toCurrency, vm.rsEvent.eventDate)
+                .then(x => x.value)
+                .catch(error => {
+                    console.error('Error occurred while fetching tax item exchange rate:', error.message);
+                    return null;
+                });
+        }
+
+        vm.getTaxItemCurrency = function (rsEventTaxItems, taxItemsOptionList) {
+            rsEventTaxItems.forEach(function (taxItem) {
+                // get taxItemOptions for the taxItem, so we can extract the ISO currency code
+                var taxItemOptions = _.chain(taxItemsOptionList)
+                    .where({ name: taxItem.taxItemName })
+                    .first()
+                    .value();
+
+                taxItem.id = taxItemOptions.id;
+                taxItem.isoCurrencyCode = taxItemOptions.isoCurrencyCode;
+            })
+        };
+    }
 })();

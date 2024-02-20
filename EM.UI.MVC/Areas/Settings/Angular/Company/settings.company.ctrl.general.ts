@@ -1,91 +1,187 @@
-﻿(function() {
-    'use strict';
-
-    angular.module('settings.company').controller('settingsCompanyGeneral', ctrlFn);
-
-    ctrlFn.$inject = ["companySvc", "$scope", "validationService", "$localStorage", "roleEnum", "$state"];
-    function ctrlFn(companySvc, $scope, validationService, $localStorage, roleEnum, $state) {
-        if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin ||
-            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_REPORTS_ONLY ||
-            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ANONYMOUS ||
-            $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
-            currentContext.set("SETTINGS.COMPANY.ESPPGENERAL");
-            $state.go("ESPPGeneral");
-            return;
+﻿namespace settings.company {
+    (() => {
+        interface IScope extends ng.IScope {
+            [key: string]: any;
         }
 
-        //setting currentcontext as below,  otherwise "SETTINGS.ACCOUNTING" context is always getting set.
-        currentContext.set("SETTINGS.COMPANY.GENERAL");
-       
-        var me = this;
-        me.valSvc = validationService;
-        me.companySvc = companySvc;
+        class SettingsCompanyGeneral implements ng.IController {
 
-        me.companySvc.validationContext.activeForm = "General";
-        me.companyProfileSection = {};
-        me.companyProfileSection.open = true;
-        me.primaryContactSection = {};
-        me.primaryContactSection.open = true;
-        me.generalSettingsSection = {};
-        me.generalSettingsSection.open = true;
-        me.ftpSettingsSection = {};
-        me.ftpSettingsSection.open = true;
-        me.executiveCompSection = {};
-        me.executiveCompSection.open = true;
-        me.participantLabelsSection = {};
-        me.participantLabelsSection.open = true;
-        me.grantLablesSection = {};
-        me.grantLablesSection.open = true;
+            public companyProfileSection = { open: true };
+            public primaryContactSection = { open: true };
+            public generalSettingsSection = { open: true };
+            public ftpSettingsSection = { open: true };
+            public executiveCompSection = { open: true };
+            public participantLabelsSection = { open: true };
+            public grantLablesSection = { open: true };
 
+            public ftpDisabled = true;
+            public toggleAllText = "Collapse All";
 
-        me.ftpDisabled = true;
+            public currencySelection: { [key: string]: boolean; } = {};
 
-        me.toggleAllText = "Collapse All";
-        me.toggleAll = function () {
-            if (me.toggleAllText == "Collapse All") {
-                me.companyProfileSection.open = false;
-                me.primaryContactSection.open = false;
-                me.generalSettingsSection.open = false;
-                me.ftpSettingsSection.open = false;
-                me.executiveCompSection.open = false;
-                me.participantLabelsSection.open = false;
-                me.grantLablesSection.open = false;
-                me.toggleAllText = "Expand All";
-            } else {
-                me.companyProfileSection.open = true;
-                me.primaryContactSection.open = true;
-                me.generalSettingsSection.open = true;
-                me.ftpSettingsSection.open = true;
-                me.executiveCompSection.open = true;
-                me.participantLabelsSection.open = true;
-                me.grantLablesSection.open = true;
-                me.toggleAllText = "Collapse All";
+            static readonly $inject = [
+                "$localStorage",
+                "$scope",
+                "$state",
+                "companySvc",
+                "roleEnum",
+                "validationService",
+                "uiAlertsService",
+            ];
+
+            constructor(
+                private readonly $localStorage: LocalStorageService,
+                private readonly $scope: IScope,
+                private readonly $state: ng.ui.IStateService,
+                private readonly companySvc: CompanySvc,
+                private readonly roleEnum: RoleEnum,
+                private readonly validationService: ValidationService,
+                private uiAlertsService: uic.UiAlertsService,
+            ) {
+                const esppRoles = [
+                    this.roleEnum.ESPP_Plan_Admin,
+                    this.roleEnum.ESPP_REPORTS_ONLY,
+                    this.roleEnum.ESPP_ACCOUNTING_ANONYMOUS,
+                    this.roleEnum.ESPP_ACCOUNTING_ADMIN,
+                ];
+
+                if (esppRoles.indexOf(this.$localStorage.userProfileLocal.roleId as any) >= 0) {
+                    currentContext.set("SETTINGS.COMPANY.ESPPGENERAL");
+                    this.$state.go("ESPPGeneral");
+                    return;
+                }
+                uiAlertsService.clearAlerts();
+                this.companySvc.validationContext.activeForm = "General";
+
+                //setting currentcontext as below,  otherwise "SETTINGS.ACCOUNTING" context is always getting set.
+                currentContext.set("SETTINGS.COMPANY.GENERAL");
+
+                // validation
+                this.$scope.$watch('generalForm.$valid', (value: boolean) => {
+                    if (!angular.isUndefined(value)) {
+                        this.companySvc.validationContext.generalForm = value;
+
+                        //Force the field validation
+                        if (this.companySvc.validationContext.persistTabErrors) {
+                            this.validationService.setFormDirty(this.$scope.generalForm);
+                        }
+                    }
+                });
+
+                this.$scope.$on("manualValidation", (event, data) => {
+                    this.validationService.setFormDirty(this.$scope.generalForm);
+                });
             }
-        }
 
-        me.updateUrl = function() {
-            var value = me.companySvc.company.webAddress;
-            if (!~value.indexOf("http")) {
-                value = "http://" + value;
+            public get isDeleteSelectedExchangeCurrencyDisplayed() {
+                return Object.entries(this.currencySelection).some(
+                    ([isoSymbol, isSelected]) => isSelected
+                        && this.companySvc.company.currencySettings.currencies.some(x => x.isoSymbol === isoSymbol));
             }
-            me.companySvc.company.webAddress = value;
-        }
-        
-        // validation
-        $scope.$watch('generalForm.$valid', function (value) {
-            if (!angular.isUndefined(value)) {
-                me.companySvc.validationContext.generalForm = value;
 
-                //Force the field validation
-                if (me.companySvc.validationContext.persistTabErrors) {
-                    me.valSvc.setFormDirty($scope.generalForm);
+            public isBaselineCurrency(isoSymbol: string) {
+                return isoSymbol && this.getBaselineCurrencySymbol() === isoSymbol.toUpperCase();
+            }
+
+            public isCurrencyInUse(isoSymbol: string) {
+                if (!isoSymbol)
+                    return false;
+
+                return this.companySvc.options.currencySymbolsInUse.includes(isoSymbol.toUpperCase())
+                    || this.isBaselineCurrency(isoSymbol);
+            }
+
+            public changeAllowMultiCurrency() {
+                if (this.companySvc.company.currencySettings.allowMultiCurrency
+                    && !this.companySvc.company.currencySettings.currencies?.length) {
+                    this.changeBaselineCurrency(null);
+                }
+                if (this.companySvc.options?.multiCurrencyMessage && this.companySvc.company.currencySettings.allowMultiCurrency == false) {
+                    this.companySvc.company.currencySettings.allowMultiCurrency = true;
+                    this.uiAlertsService.danger(this.companySvc.options.multiCurrencyMessage);
+                    
+                }
+                if (!this.companySvc.company.currency && this.companySvc.company.currencySettings.allowMultiCurrency == true) {
+                    this.uiAlertsService.danger("Please select company currency before adding multicurrency");
+                    this.companySvc.company.currencySettings.allowMultiCurrency = false;
                 }
             }
-        });
-        
-        $scope.$on("manualValidation", function (event, data) {
-            me.valSvc.setFormDirty($scope.generalForm);
-        });
 
-    }
-})();
+            public changeBaselineCurrency(previousCountryCode: string) {
+                const baselineCurrencySymbol = this.getBaselineCurrencySymbol();
+                const currencies = this.companySvc.company.currencySettings.currencies;
+                let ci = currencies.find(x => x.isoSymbol === baselineCurrencySymbol);
+                if (ci) {
+                    this.currencySelection[ci.isoSymbol] = false;
+                } else {
+                    ci = this.companySvc.options.exchangeCurrencies.find(x => x.isoSymbol === baselineCurrencySymbol);
+                    if (ci) {
+                        currencies.push(ci);
+                        // remove the previous baseline currency
+                        const previousBaselineCurrencySymbol = this.getCurrencySymbolByCountryCode(previousCountryCode);
+                        if (previousBaselineCurrencySymbol !== baselineCurrencySymbol
+                            && !this.companySvc.options.currencySymbolsInUse.includes(previousBaselineCurrencySymbol)) {
+                            const i = currencies.findIndex(x => x.isoSymbol == previousBaselineCurrencySymbol);
+                            if (i >= 0) {
+                                currencies.splice(i, 1);
+                            }
+                        }
+                    }
+                }
+            }
+
+            public deleteSelectedExchangeCurrencies() {
+                const array = this.companySvc.company.currencySettings.currencies;
+                for (let i = array.length - 1; i >= 0; i--) {
+                    const item = array[i]
+                    if (this.currencySelection[item.isoSymbol]) {
+                        this.currencySelection[item.isoSymbol] = false;
+                        array.splice(i, 1);
+                    }
+                }
+            }
+
+            public toggleAll() {
+                if (this.toggleAllText == "Collapse All") {
+                    this.companyProfileSection.open = false;
+                    this.primaryContactSection.open = false;
+                    this.generalSettingsSection.open = false;
+                    this.ftpSettingsSection.open = false;
+                    this.executiveCompSection.open = false;
+                    this.participantLabelsSection.open = false;
+                    this.grantLablesSection.open = false;
+                    this.toggleAllText = "Expand All";
+                } else {
+                    this.companyProfileSection.open = true;
+                    this.primaryContactSection.open = true;
+                    this.generalSettingsSection.open = true;
+                    this.ftpSettingsSection.open = true;
+                    this.executiveCompSection.open = true;
+                    this.participantLabelsSection.open = true;
+                    this.grantLablesSection.open = true;
+                    this.toggleAllText = "Collapse All";
+                }
+            }
+
+            public updateUrl() {
+                var value = this.companySvc.company.webAddress;
+                if (!~value.indexOf("http")) {
+                    value = "http://" + value;
+                }
+                this.companySvc.company.webAddress = value;
+            }
+
+            private getBaselineCurrencySymbol() {
+                const countryCode = this.companySvc.company.currency?.toLowerCase();
+                return this.getCurrencySymbolByCountryCode(countryCode);
+            }
+
+            private getCurrencySymbolByCountryCode(countryCode: string) {
+                const currencySymbols = this.companySvc.options.currencySymbols;
+                return currencySymbols ? currencySymbols[countryCode?.toLowerCase()] : null;
+            }
+        }
+
+        angular.module('settings.company').controller('settingsCompanyGeneral', SettingsCompanyGeneral);
+    })();
+}

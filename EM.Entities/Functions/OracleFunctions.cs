@@ -561,6 +561,16 @@ namespace EM.Entities.Functions
         }
 
         /// <summary>
+        /// Gets the total tax cost for an exercise in its country currency
+        /// </summary>
+        /// <returns></returns>
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_TRANSACTION_TAXITEMCOST")]
+        public static decimal? F_EMS_TRANSACTION_TAXITEMCOST(decimal InTransactionID, string InTransactionTypeCode, decimal InSequenceNum, decimal InTaxableGain)
+        {
+            throw new NotSupportedException();
+        }
+
+        /// <summary>
         /// Gets the rounded value depending on rouding scope
         /// valid InRoundingPurposeCode for the the process
         ///   1 - Grant Price Payment Withheld
@@ -909,6 +919,12 @@ namespace EM.Entities.Functions
         /// <returns></returns>
         [DbFunction("CodeFirstDatabaseSchema", "F_EMS_GET_NEXT_SCHEDULE_TIME")]
         public static DateTime? F_EMS_GET_NEXT_SCHEDULE_TIME(decimal InScheduleID, DateTime InCurrTimestamp, string InStartEndFlag)
+        {
+            throw new NotSupportedException();
+        }
+
+        [DbFunction("CodeFirstDatabaseSchema", "F_EMS_TO_NUMBER")]
+        public static decimal? F_EMS_TO_NUMBER(string InNumber)
         {
             throw new NotSupportedException();
         }

@@ -41,6 +41,7 @@ namespace EM.BusinessLogic.ESPP
         public string historyDeleted { get; set; }
         public bool canDelete { get; set; }
         public ElectionContributionMethod RolloverContributionMethod { get; set; }
+        public string EnrollmentCurrency { get; set; }
 
 
         [Transaction]

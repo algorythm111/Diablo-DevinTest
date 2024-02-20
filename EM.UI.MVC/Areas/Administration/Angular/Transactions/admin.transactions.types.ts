@@ -11,6 +11,8 @@
         isEvent: boolean;
         sequenceNumber: number;
         grantNumber: string;
+        stockExchangeCurrency: string;
+        grantPriceInput: grants.CurrencyInput,
         awardType: string;
         clientSequenceNumber: string;
         grantDate: string;

@@ -20,6 +20,16 @@
         vm.isCreatingNew = isCreatingNew;
         vm.contribution = {};
 
+        vm.isMultiCurrencyEnabled = function() {
+            return $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency;
+        }
+
+        if (vm.isMultiCurrencyEnabled()) {
+            vm.companyCurrencies = $localStorage.userProfileLocal.companyCurrencySettings.currencies;
+            vm.planSecurityCurrency = vm.offeringPeriodsSvc.planSecurityCurrency;
+            vm.loadingRate = false;
+        }
+
         if ($localStorage.userProfileLocal.hideEqhCode === 'Y' &&
             ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin)) {
             vm.showIcon = true;
@@ -67,7 +77,7 @@
             return model;
         };
 
-        vm.pickparticipant = function ($item) {
+        vm.pickparticipant = function ($item, skipCurrencyDefaulting: boolean = false) {
             vm.isParticipantEditable = false;
             vm.participant = $item;
             if (vm.participant.equityHolderCompanyInfo.terminationDate) {
@@ -95,13 +105,28 @@
                 vm.lastSearchedName = vm.participantSearchName;
             }
             vm.contribution.equityHolder = $item;
+            if (!skipCurrencyDefaulting) vm.getEnrollmentCurrency($item.id);
         };
+
+        vm.getEnrollmentCurrency = (equityHolderId: number) => {
+            if (!vm.isMultiCurrencyEnabled()) return;
+            let enrollmentCurrencyPromise = vm.offeringPeriodsSvc.getEnrollmentCurrency(vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.offeringPeriodsSvc.selectedPurchasePeriodId, equityHolderId);
+            vm.isLoadingModal = true;
+            enrollmentCurrencyPromise.then((result) => {
+                vm.contribution.contributionCurrency = (result.value && result.value) != '' ? result.value : vm.planSecurityCurrency;
+                vm.getCurrencyExchangeRate();
+            }).catch((ex) => {
+                vm.contribution.contributionCurrency = vm.planSecurityCurrency;
+            }).finally(() => {
+                vm.isLoadingModal = false;
+            });
+        }
 
         if (!isCreatingNew) {
             var equityHolderPromise = vm.offeringPeriodsSvc.getContributionParticipantList(vm.contribution.equityHolderCode,vm.offeringPeriodsSvc.selectedOfferingPeriodId, vm.offeringPeriodsSvc.selectedPurchasePeriodId);
             equityHolderPromise.then(function(result)
                 {
-                    vm.pickparticipant(result[0]);
+                    vm.pickparticipant(result[0], true);
                 }
             );
            
@@ -169,8 +194,53 @@
                 amount: 0,
                 id: 0,
                 purchasePeriodId: 0,
-                transactionType: "Employee Contribution" // default
+                transactionType: "Employee Contribution", // default
+                ...(vm.isMultiCurrencyEnabled() && {
+                    contributionAmountInput: null,
+                    contributionCurrency: vm.planSecurityCurrency,
+                    currencyExchangeRate: null
+                })
             };
+        }
+
+        vm.changeContributionCurrency = (isoSymbol) => {
+            vm.contribution.contributionCurrency = isoSymbol;
+            vm.getCurrencyExchangeRate();
+        }
+
+        vm.calculateContributionAmount = () => {
+            if (!vm.isMultiCurrencyEnabled()) return;
+            vm.contribution.amount = vm.contribution.contributionAmountInput * vm.contribution.currencyExchangeRate;
+        }
+
+        vm.calculateExchangeRate = () => {
+            if (!vm.isMultiCurrencyEnabled()) return;
+            vm.contribution.currencyExchangeRate = vm.contribution.amount / vm.contribution.contributionAmountInput;
+        }
+
+        vm.contributionDateChange = () => {
+            if (!vm.isMultiCurrencyEnabled()) return;
+            $timeout(() => vm.getCurrencyExchangeRate());
+        }
+
+        vm.getCurrencyExchangeRate = () => {
+            if (!(vm.isMultiCurrencyEnabled() && vm.contribution.contributionDate && vm.contribution.contributionCurrency)) return;
+            if (vm.contribution.contributionCurrency === vm.planSecurityCurrency) {
+                vm.contribution.currencyExchangeRate = 1;
+                vm.calculateContributionAmount();
+                return;
+            }
+            let currrencyExchangeRatePromise = vm.offeringPeriodsSvc.getCurrencyExchangeRate(vm.contribution.contributionCurrency, vm.planSecurityCurrency, vm.contribution.contributionDate as Date);
+            this.loadingRate = true;
+            currrencyExchangeRatePromise.then((result) => {
+                vm.contribution.currencyExchangeRate = result.value ?? 0;
+            }).catch((ex) => {
+                vm.contribution.currencyExchangeRate = null;
+            }).finally(() => {
+                vm.calculateContributionAmount();
+                this.loadingRate = false;
+            });
+
         }
 
     }

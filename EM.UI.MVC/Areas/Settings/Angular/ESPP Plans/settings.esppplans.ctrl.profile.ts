@@ -11,6 +11,8 @@
         if ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
             vm.disableForm = true;
         }
+        vm.isBamlEnv = $localStorage.userProfileLocal.configCompanyName?.toLowerCase() === "baml";
+        vm.planCurrencies = $localStorage.userProfileLocal.companyCurrencySettings?.currencies;
       
         vm.profileSection = {}
         vm.profileSection.open = true;
@@ -21,6 +23,11 @@
         vm.limitSection = {};
         vm.limitSection.open = true;
         vm.toggleAllText = "Collapse All";
+
+        vm.showCurrencySuffixForLimits = () => {
+            return vm.esppPlanService.isMultiCurrencyEnabled() && vm.esppPlanService.esppPlanDetail.security.stockExchangeCurrency;
+        }
+
 
         //#region select element ng-options arrays
 

@@ -218,6 +218,9 @@ namespace EM.Entities.Plans
         [StringLength(1)]
         public string ENABLEPIU { get; set; } // Y/N
 
+        [StringLength(3)]
+        public string PLANCURRENCY { get; set; }
+
         public virtual ICollection<BS__EMS_OPTION_GRANT> BS__EMS_OPTION_GRANT { get; set; }
 
         public virtual ICollection<BS__EMS_OPTION_GRANT_NEXT_NUM> BS__EMS_OPTION_GRANT_NEXT_NUM { get; set; }

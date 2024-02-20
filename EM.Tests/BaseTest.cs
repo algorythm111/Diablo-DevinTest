@@ -10,12 +10,12 @@ using Certent.EM.Hangfire.Abstractions;
 using EM.BusinessLogic.Analytics.Validation;
 using EM.BusinessLogic.AppMonitoring;
 using EM.BusinessLogic.BackgroundJobs;
-using EM.BusinessLogic.Common.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation;
 using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Envelopes.Validation;
 using EM.BusinessLogic.Documents.Envelopes.Validation.Interfaces;
 using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.DomainServices.XIgnite;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces;
@@ -56,6 +56,7 @@ using EM.Services.Adatpers;
 using EM.Services.Background;
 using EM.Services.Controllers;
 using EM.Services.Providers;
+using EM.Services.Providers.CurrencyRates;
 using EM.Services.Services;
 using EM.Tests.Helpers;
 using EM.Utilities;
@@ -69,10 +70,8 @@ using Newtonsoft.Json.Converters;
 using Polly;
 using System;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Linq;
 using System.Net.Http;
-using EM.BusinessLogic.DomainServices.XIgnite;
 using Xunit.Abstractions;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
 
@@ -89,6 +88,8 @@ namespace EM.Tests
         public IUserValidationRepository UserValidationRepository => _scope.ServiceProvider.GetService<IUserValidationRepository>();
         public IAwardRepository AwardRepository => _scope.ServiceProvider.GetService<IAwardRepository>();
         public ICompanyRepository CompanyRepository => _scope.ServiceProvider.GetService<ICompanyRepository>();
+        public IFxRateRepository FxRateRepository => _scope.ServiceProvider.GetService<IFxRateRepository>();
+        public ICurrencyRatesProvider CurrencyRatesProvider => _scope.ServiceProvider.GetService<ICurrencyRatesProvider>();
         public ILegacyRepository LegacyRepository => _scope.ServiceProvider.GetService<ILegacyRepository>();
         public ITaxRepository TaxRepository => _scope.ServiceProvider.GetService<ITaxRepository>();
         public IBrokerRepository BrokerRepository => _scope.ServiceProvider.GetService<IBrokerRepository>();
@@ -238,10 +239,12 @@ namespace EM.Tests
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
-            collection.AddScoped<IUserRepository, UserRepository>(); 
-            collection.AddScoped<IUserValidationRepository, UserValidationRepository>(); 
+            collection.AddScoped<IUserRepository, UserRepository>();
+            collection.AddScoped<IUserValidationRepository, UserValidationRepository>();
             collection.AddScoped<IAwardRepository, AwardRepository>();
             collection.AddScoped<ICompanyRepository, CompanyRepository>();
+            collection.AddScoped<IFxRateRepository, FxRateRepository>();
+            collection.AddScoped<ICurrencyRatesProvider, CurrencyRatesProvider>();
             collection.AddScoped<ITaxRepository, TaxRepository>();
             collection.AddScoped<IBrokerRepository, BrokerRepository>();
             collection.AddScoped<IConnectorRepository, ConnectorRepository>();
@@ -426,7 +429,7 @@ namespace EM.Tests
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
             collection.AddScoped<PreclearanceEnumTranslator>();
             collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
-            
+
             // Xignite
             collection.AddScoped<IXignite, Xignite>();
             collection.AddHttpClient<IXigniteClient, XigniteClient>();

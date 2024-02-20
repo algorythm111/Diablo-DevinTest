@@ -1,4 +1,5 @@
 ﻿namespace uic {
+    //TODO move to util module
     (function () {
         angular.module('uic').filter('trustHtml', TrustHtmlFilter);
 

@@ -13,6 +13,7 @@ namespace EM.DTO.Plans
         public bool IsProposed { get; set; }
         public int CompanyId { get; set; }
         public string PlanName { get; set; }
+        public string PlanCurrency { get; set; }
         public int PlanExpirationYears { get; set; }
         public decimal CurrentReserveShares { get; set; }
         public SecurityDTO Security { get; set; }
@@ -67,7 +68,6 @@ namespace EM.DTO.Plans
         public decimal? AccelerationPercent { get; set; }
         public decimal? AssumedGrantPrice { get; set; }
         public bool EnablePiu { get; set; }
-
         public List<ReserveSharesDTO> ReserveShares { get; set; }
         public List<ReserveSharesParameterDTO> ReserveSharesParameters { get; set; }
         public List<GrantNamingRuleDTO> GrantNamingRules { get; set; }

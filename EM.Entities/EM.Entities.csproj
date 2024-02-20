@@ -428,6 +428,7 @@
     <Compile Include="Communications\Configurations\EMS_DOCUMENT_MERGE_SQL_Configuration.cs" />
     <Compile Include="Communications\EMS_DOCUMENT_MERGE_FIELDS.cs" />
     <Compile Include="Communications\EMS_DOCUMENT_MERGE_SQL.cs" />
+    <Compile Include="Companies\EMS_COMPANY_CURRENCY.cs" />
     <Compile Include="Connectors\CDI_CACHE_TABLE.cs" />
     <Compile Include="Connectors\CDI_CACHE_CONTROL.cs" />
     <Compile Include="Connectors\Configurations\CDI_CACHE_TABLE_Configuration.cs" />
@@ -639,6 +640,7 @@
     <Compile Include="Features\EMS_FEATURE_PARTNER_ISSUER.cs" />
     <Compile Include="Features\EMS_FEATURE_PARTNER.cs" />
     <Compile Include="Features\FEATURE_FILTER.cs" />
+    <Compile Include="Functions\F_EMS_TRANSACTION_TAXITEMCOST_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_NUMBER_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_PREFIX_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_SUFFIX_Convention.cs" />
@@ -673,6 +675,7 @@
     <Compile Include="Functions\F_EMS_RS_SHARES_VESTED_Convention.cs" />
     <Compile Include="Functions\F_EMS_RS_SHARE_OUTSTANDING_Convention.cs" />
     <Compile Include="Functions\F_EMS_TERM_OPTION_TYPE_Convention.cs" />
+    <Compile Include="Functions\F_EMS_TO_NUMBER_Convention.cs" />
     <Compile Include="Functions\F_EMS_TRANSACTION_TAXITEM_COST_Convention.cs" />
     <Compile Include="Functions\F_PART_BROKERAGE_ACCT_COUNT_Convention.cs" />
     <Compile Include="Functions\F_CONCAT_Convention.cs" />
@@ -706,6 +709,11 @@
     <Compile Include="Functions\F_WRAP_PKG_EXER_SHARES_ISSUED_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PPT_EXER_COST_Convention.cs" />
     <Compile Include="Functions\F_WRAP_TAX_TRANS_TYPE_CODE_Convention.cs" />
+    <Compile Include="FxRates\Configurations\EMS_FXRATE_Configuration.cs" />
+    <Compile Include="FxRates\Configurations\EMS_FXRATE_OVERRIDE_Configuration.cs" />
+    <Compile Include="FxRates\EMS_FXRATE_OVERRIDE.cs" />
+    <Compile Include="FxRates\EMS_FXRATE.cs" />
+    <Compile Include="FxRates\EMS_CURRENCY.cs" />
     <Compile Include="Helpers\AnalyticsEnumTranslator.cs" />
     <Compile Include="Helpers\BlackoutPeriodElectionTranslator.cs" />
     <Compile Include="Helpers\CompanyTypeEnumTranslator.cs" />
@@ -1258,6 +1266,7 @@
     <Compile Include="Repositories\DocumentManagementRepository.cs" />
     <Compile Include="Repositories\EquityHolderGroupRepository.cs" />
     <Compile Include="Repositories\FeatureFilterRepository.cs" />
+    <Compile Include="Repositories\FxRateRepository.cs" />
     <Compile Include="Repositories\Infrastructure\ConversionCalculator.cs" />
     <Compile Include="Repositories\CapitalizationSummaryRepository.cs" />
     <Compile Include="Repositories\Infrastructure\LongSharesLotUpdateManager.cs" />
@@ -1371,10 +1380,12 @@
     <Compile Include="Users\EMS_VIEW_ROUTE_SECURITY.cs" />
     <Compile Include="Views\Configurations\V_EMS_ALL_AWARDS_CALC_Configuration.cs" />
     <Compile Include="Views\Configurations\V_EMS_ALL_AWARDS_Configuration.cs" />
+    <Compile Include="Views\Configurations\V_EMS_FX_RATE_Configuration.cs" />
     <Compile Include="Views\Configurations\V_EMS_ALL_STATUS_AWARDS_Configuration.cs" />
     <Compile Include="Views\Configurations\V_EMS_P_DOC_LINK_Configuration.cs" />
     <Compile Include="Views\V_EMS_ALL_AWARDS.cs" />
     <Compile Include="Views\V_EMS_ALL_AWARDS_CALCS.cs" />
+    <Compile Include="Views\V_EMS_FX_RATE.cs" />
     <Compile Include="Views\V_EMS_ALL_STATUS_AWARDS.cs" />
     <Compile Include="Views\V_EMS_P_DOC_LINK.cs" />
     <Compile Include="Workflow\Configurations\EMS_COMPANY_NOTIFICATION_Configuration.cs" />

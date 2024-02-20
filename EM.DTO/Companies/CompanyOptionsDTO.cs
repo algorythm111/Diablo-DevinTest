@@ -21,9 +21,9 @@ namespace EM.DTO.Companies
             CompanyBrokers = new List<CompanyBrokerSettingsDTO>();
             PossibleBrokers = new Dictionary<int, string>();
             ExerciseRule = new Dictionary<string, string>();
-            bool HasSeedCapital = false;
             PossibleMinPriceIncrement = new Dictionary<string, string>();
         }
+
         //company
         public Dictionary<int, string> DateFormats { get; set; }
         public Dictionary<int, string> TransferAgents { get; set; }
@@ -31,13 +31,20 @@ namespace EM.DTO.Companies
         public Dictionary<int, string> StatesOfIncorporation { get; set; }
         public Dictionary<string, string> CountriesOfIncorporation { get; set; }
         public Dictionary<string, string> Currencies { get; set; }
+        public Dictionary<string, string> CurrencySymbols { get; set; } = new Dictionary<string, string>();
+        public ISet<string> CurrencySymbolsInUse { get; set; } = new HashSet<string>();
+        public string MultiCurrencyMessage { get; set; }
+        public List<CurrencyInfoDTO> ExchangeCurrencies { get; set; } = new List<CurrencyInfoDTO>();
+
         //executivecompdisclosureinfo
         public Dictionary<int, string> FMVBasis { get; set; }
         public Dictionary<int, string> PriceDays { get; set; }
         public Dictionary<int, string> ExchangeClosedRules { get; set; }
+
         //fixtickers
         public Dictionary<string, string> FixTickers { get; set; }
         public Dictionary<string, string> ParticipantTaxLocations { get; set; }
+
         //brokers
         public List<CompanyBrokerSettingsDTO> CompanyBrokers { get; set; }
         public Dictionary<int, string> PossibleBrokers { get; set; }

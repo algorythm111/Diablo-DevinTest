@@ -1,828 +1,859 @@
 (function () {
-  angular.module("admin.participants")
-    .controller("adminParticipantProfileController", ctrlFn);
+    angular.module("admin.participants")
+        .controller("adminParticipantProfileController", ctrlFn);
 
-  //Injection notation needed for proper minification
-  ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService", "$q", "$sessionStorage"];
-  function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q, $sessionStorage) {
-    var vm = this;
-    vm.valSvc = validationService;
-    vm.participantGateway = participantGatewaySvc;
-    vm.participantService = participantSvc;
-    vm.participantService.validationContext.activeForm = 'Profile';
-    vm.ctSvc = pptChangeTrackerSvc;
-    vm.taxIdVisible = false;
-    vm.latestTaxIdBuffer = "";
-    vm.latestEqhCodeBuffer = "";
-    vm.eqhCodeBuffer = "";
-    vm.taxIdBuffer = "";
-    vm.particiantInfoDisabled = false; // this is to disable all the regular fields for the participant info
-    uiAlertsService.clearAlerts();
-
-    if (!vm.participantService.isnewppt && $localStorage.userProfileLocal.hideEqhCode === 'Y' &&
-      ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN)) {
-      vm.showIcon = true;
-      vm.eqhCodeVisible = false;
-    } else {
-      vm.showIcon = false;
-      vm.eqhCodeVisible = true;
-    }
-
-    // template locator
-    var protocol = $location.protocol();
-    var host = $location.host();
-    var historyTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Participants/admin.part.modal.history.html";
-
-    // validation
-    $scope.$watch('profileForm.$valid', function (value) {
-      if (!angular.isUndefined(value)) {
-        vm.participantService.validationContext.profileForm = value;
-
-        //Force the field validation
-        if (vm.participantService.validationContext.persistTabErrors) {
-          vm.valSvc.setFormDirty($scope.profileForm);
-        }
-      }
-    });
-
-    $scope.$on("manualValidation", function (event, data) {
-      vm.valSvc.setFormDirty($scope.profileForm);
-    });
-
-    vm.taxIdViewValue = function () {
-      var taxIdToReturn = "";
-      if (vm.taxIdVisible) {
-        taxIdToReturn = vm.participantService.equityHolder.taxID;
-      } else {
-        var taxId = vm.participantService.equityHolder.taxID;
-        taxIdToReturn = "*".repeat(taxId.length - 4) + taxId.substr(Math.max(0, taxId.length - 4), 4);
-      }
-      return taxIdToReturn;
-    };
-
-    vm.viewGrants = function () {
-      console.log('not implemented');
-    };
-
-    vm.viewTransactions = function () {
-      console.log('not implemented');
-    };
-
-    vm.viewHoldings = function () {
-      console.log('not implemented');
-    };
-
-    vm.exerciseOptions = function () {
-      console.log('not implemented');
-    };
-
-    vm.updateTermDates = function () {
-      var status = vm.participantService.equityHolder.equityHolderCompanyInfo.status;
-      if (vm.participantService.latestStatus !== status) {
-        vm.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf = null;
-      } else { // changing back to the latest saved
-        vm.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf = new Date(vm.participantService.latestStatusAsOf);
-      }
-    };
-
-    vm.concealPassword = function () {
-      var buffer = "";
-      for (var i = 0; i < vm.latestTaxIdBuffer.length; i++) {
-        buffer += "*";
-      }
-      vm.taxIdBuffer = buffer;
-      if (angular.isDefined(vm.latestTaxIdBuffer)) {
-        vm.participantService.equityHolder.taxID = vm.latestTaxIdBuffer;
-      }
-      if (vm.taxIdVisible) {
-        vm.latestTaxIdBuffer = vm.taxIdBuffer;
-      }
-    };
-
-    vm.revealPassword = function () {
-      vm.latestTaxIdBuffer = vm.taxIdVisible ? vm.participantService.equityHolder.taxID : vm.taxIdBuffer;
-      vm.taxIdVisible = !vm.taxIdVisible;
-    };
-
-    vm.revealEqhCode = function () {
-      vm.latestEqhCodeBuffer = !vm.eqhCodeVisible ? vm.participantService.equityHolder.equityHolderCode : vm.eqhCodeBuffer;
-      vm.eqhCodeVisible = !vm.eqhCodeVisible;
-    };
-
-    vm.concealEqhCode = function () {
-      vm.eqhCodeBuffer = "**********";
-      if (angular.isDefined(vm.latestEqhCodeBuffer)) {
-        vm.participantService.equityHolder.equityHolderCode = vm.latestEqhCodeBuffer;
-      }
-      if (!vm.eqhCodeVisible) {
-        vm.latestEqhCodeBuffer = vm.eqhCodeBuffer;
-      }
-    };
-
-    $scope.showEmploymentChangeAlert = function (value, result1) {
-      uiAlertsService.clearAlerts();
-
-      if (result1.isoCount > 0) {
-        var uibModalObj = $uibModal.open({
-          templateUrl: "/em/Areas/Administration/Angular/Participants/admin.part.modal.employmentRelationConfirm.html",
-          controller: "employmentRelationConfirmController",
-          controllerAs: "ctrl",
-          size: "sm"
-        });
-        uibModalObj.result.then(function (result) {
-          if (result && value === "save") {
-            $uibModalInstance.close(result1);
-          }
-        });
-      }
-      return result1;
-    }
-
-    // TERMINATION PREVIEW
-    vm.runTerminationPreview = function (isClosingStatement) {
-      var now = new Date().toISOString().split('T')[0];
-      //RunModalPromise(
-      //    vm.participantGateway.getEquityholderReport(vm.participantService.equityHolder.id, now),
-      //    '/em/Areas/Administration/Angular/Participants/admin.part.modal.closingStatementView.html',
-      //    'closingStatementReportCtrl',
-      //    isClosingStatement);
-      vm.storage = $sessionStorage;
-      vm.storage["fromParticipantRecord"] = "1";
-      vm.storage["equityHolderId"] = vm.participantService.equityHolder.id;
-      vm.storage["equityHolderCode"] = vm.participantService.equityHolder.displayName + "(" + vm.participantService.equityHolder.equityHolderCode + ")";
-      window.location.href = '/EM/Reports/LaunchReport/futureClosingStatement';
-    };
-
-    function RunModalPromise(promise, templateUrl, ctrlName, resolveObj) {
-      var reportPromise = promise;
-      reportPromise.then(function (response) {
-        if (response.successful) {
-          var modalInstance = $uibModal.open({
-            templateUrl: templateUrl,
-            controller: ctrlName,
-            controllerAs: 'ctrl',
-            size: 'bulk-edit',
-            resolve: {
-              reportData: function () { return response.reportDataSet; },
-              headerInfo: function () { return response.headerInfo; },
-              columnData: function () { return response.columnInformation; },
-              isPreTermination: function () { return resolveObj; }
-            }
-          });
-        } else {
-          uiAlertsService.addNew("error", "", "Report failed to load: " + response.messages[0]);
-        }
-      }, function (fail) {
-        vm.participantService.isInitialized.initialized = true;
-        uiAlertsService.addNew("error", "", "Oops! An unexpected error has occurred... ");
-        console.log(fail.data.exceptionMessage);
-      });
-    }
-
-    vm.relationshipHistory = function () {
-      var modalInstance = $uibModal.open({
-        templateUrl: historyTemplate,
-        controller: 'historyController',
-        controllerAs: 'ctrl',
-        size: '',
-        scope: $scope,
-        // feed these into the controller
-        resolve: {
-          historicalItems: function () {
-            return vm.participantGateway.getRelationshipHistory(vm.participantService.equityHolderId);
-          },
-          availableOptions: function () {
-            return vm.participantService.options.relationships;
-          },
-          label: function () {
-            return 'RELATIONSHIP';
-          },
-          controlType: function () {
-            return 'dropdown';
-          },
-          forceReadOnly: false,
-          hireDate: function () {
-            return null;
-          }
-        }
-      });
-
-      modalInstance.result.then(function (result) {
-        var deferred = $q.defer();
-        var promises = [];
-        if (result == null) {
-          return;
-        }
-
-        // process deleted items first
-        result.deletedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.deleteRelationshipHistory(vm.participantService.equityHolderId, item.asOfDate));
-        });
-
-        // process updates in chronological order (sorted on the modal)
-        result.changedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.updateRelationshipHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
-        });
-        $q.all(promises).then(function () {
-          deferred.resolve();
-          //show iso warning if changed to non-employee and has > 0 Iso
-          if (result.isoCount > 0) {
-            var promise = $scope.showEmploymentChangeAlert("save", result);
-            promise.resolve();
-          } else {
-            vm.participantService.reloadAndReinitializeData();
-            vm.participantService.isInitialized.initialized = false;
-          }
-
-        });
-      });
-    };
-
-    vm.hireDateHistory = function () {
-      var modalInstance = $uibModal.open({
-        templateUrl: historyTemplate,
-        controller: 'historyController',
-        controllerAs: 'ctrl',
-        size: '',
-        scope: $scope,
-        // feed these into the controller
-        resolve: {
-          historicalItems: function () {
-            return vm.participantGateway.getHireDateHistory(vm.participantService.equityHolderId);
-          },
-          availableOptions: function () {
-            return undefined;
-          },
-          label: function () {
-            return 'HIRE DATE';
-          },
-          controlType: function () {
-            return 'date';
-          },
-          forceReadOnly: false,
-          hireDate: function () {
-            return null;
-          }
-        }
-      });
-
-      modalInstance.result.then(function (result) {
-        var deferred = $q.defer();
-        var promises = [];
-        if (result == null) { return; }
-        // process deleted items first
-        result.deletedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.deleteHireDateHistory(vm.participantService.equityHolderId, item.asOfDate));
-        });
-
-        // process updates in chronological order (sorted on the modal)
-        result.changedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.updateHireDateHistory(vm.participantService.equityHolderId, item.asOfDate));
-        });
-        $q.all(promises).then(function () {
-          deferred.resolve();
-          vm.participantService.reloadAndReinitializeData();
-        });
-      });
-    };
-
-    vm.terminationDateHistory = function () {
-      var modalInstance = $uibModal.open({
-        templateUrl: historyTemplate,
-        controller: 'historyController',
-        controllerAs: 'ctrl',
-        size: '',
-        scope: $scope,
-        // feed these into the controller
-        resolve: {
-          historicalItems: function () {
-            return vm.participantGateway.getTerminationDateHistory(vm.participantService.equityHolderId);
-          },
-          availableOptions: function () {
-            return undefined;
-          },
-          label: function () {
-            return 'TERMINATION DATE';
-          },
-          controlType: function () {
-            return 'date';
-          },
-          forceReadOnly: false,
-          hireDate: function () {
-            return null;
-          }
-        }
-      });
-
-      modalInstance.result.then(function (result) {
-        var deferred = $q.defer();
-        var promises = [];
-        if (result == null) { return; }
-        // process deleted items first
-        result.deletedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.deleteTerminationDateHistory(vm.participantService.equityHolderId, item.asOfDate));
-        });
-
-        // process updates in chronological order (sorted on the modal)
-        result.changedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.updateTerminationDateHistory(vm.participantService.equityHolderId, item.asOfDate));
-        });
-        $q.all(promises).then(function () {
-          deferred.resolve();
-          vm.participantService.reloadAndReinitializeData();
-        });
-      });
-    };
-
-    vm.terminationTypeHistory = function () {
-      var modalInstance = $uibModal.open({
-        templateUrl: historyTemplate,
-        controller: 'historyController',
-        controllerAs: 'ctrl',
-        size: '',
-        scope: $scope,
-        // feed these into the controller
-        resolve: {
-          historicalItems: function () {
-            return vm.participantGateway.getTerminationTypeHistory(vm.participantService.equityHolderId);
-          },
-          availableOptions: function () {
-            return vm.participantService.options.terminationTypes;
-          },
-          currentItem: function () {
-            return vm.participantService.equityHolder.equityHolderCompanyInfo.terminationType;
-          },
-          label: function () {
-            return 'TERMINATION TYPE';
-          },
-          controlType: function () {
-            return 'dropdown';
-          },
-          forceReadOnly: true,
-          hireDate: function () {
-            return null;
-          }
-        }
-      });
-
-      modalInstance.result.then(function (result) {
-        var deferred = $q.defer();
-        var promises = [];
-        if (result == null) { return; }
-        // process deleted items first
-        result.deletedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.deleteTerminationTypeHistory(vm.participantService.equityHolderId, item.asOfDate));
-        });
-
-        // process updates in chronological order (sorted on the modal)
-        result.changedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.updateTerminationTypeHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
-        });
-        $q.all(promises).then(function () {
-          deferred.resolve();
-          vm.participantService.reloadAndReinitializeData();
-          vm.participantService.isInitialized.initialized = false;
-        });
-      });
-    };
-
-    vm.statusHistory = function () {
-      var modalInstance = $uibModal.open({
-        templateUrl: historyTemplate,
-        controller: 'historyController',
-        controllerAs: 'ctrl',
-        size: '',
-        scope: $scope,
-        // feed these into the controller
-        resolve: {
-          historicalItems: function () {
-            return vm.participantGateway.getStatusHistory(vm.participantService.equityHolderId);
-          },
-          availableOptions: function () {
-            return vm.participantService.options.statuses;
-          },
-          label: function () {
-            return 'STATUS';
-          },
-          controlType: function () {
-            return 'dropdown';
-          },
-          forceReadOnly: false,
-          hireDate: function () {
-            return vm.participantService.equityHolder.equityHolderCompanyInfo.hireDate;
-          }
-        }
-      });
-      modalInstance.result.then(function (result) {
-        var deferred = $q.defer();
-        var promises = [];
+    //Injection notation needed for proper minification
+    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService", "$q", "$sessionStorage", "$confirm"];
+    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q, $sessionStorage, $confirm) {
+        var vm = this;
+        vm.valSvc = validationService;
+        vm.participantGateway = participantGatewaySvc;
+        vm.participantService = participantSvc;
+        vm.participantService.validationContext.activeForm = 'Profile';
+        vm.ctSvc = pptChangeTrackerSvc;
+        vm.taxIdVisible = false;
+        vm.latestTaxIdBuffer = "";
+        vm.latestEqhCodeBuffer = "";
+        vm.eqhCodeBuffer = "";
+        vm.taxIdBuffer = "";
+        vm.particiantInfoDisabled = false; // this is to disable all the regular fields for the participant info
         uiAlertsService.clearAlerts();
-        if (result == null) { return; }
-        // process deleted items first
-        result.deletedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.deleteStatusHistory(vm.participantService.equityHolderId, item.asOfDate));
-        });
-        // process updates in chronological order (sorted on the modal)
-        result.changedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.updateStatusHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
-        });
-        $q.all(promises).then(function (results) {
-          deferred.resolve();
-          vm.participantService.reloadAndReinitializeData();
-          vm.participantService.isInitialized.initialized = false;
-        }).catch(function (resp) {
-          var alert = {
-            type: 'danger',
-            message: resp.data.message.split("|").join("\r\n")
-          }
-          uiAlertsService.addNewAlert(alert);
-        });
-      });
-    };
 
-    vm.annualSalaryHistory = function () {
-      var modalInstance = $uibModal.open({
-        templateUrl: historyTemplate,
-        controller: 'historyController',
-        controllerAs: 'ctrl',
-        size: '',
-        scope: $scope,
-        // feed these into the controller
-        resolve: {
-          historicalItems: function () {
-            return vm.participantGateway.getAnnualSalaryHistory(vm.participantService.equityHolderId);
-          },
-          availableOptions: function () {
-            return vm.participantService.options.annualSalaries;
-          },
-          label: function () {
-            return 'ANNUAL SALARY';
-          },
-          controlType: function () {
-            return 'numberInput';
-          },
-          forceReadOnly: false,
-          hireDate: function () {
-            return null;
-          }
+        if (!vm.participantService.isnewppt && $localStorage.userProfileLocal.hideEqhCode === 'Y' &&
+            ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN)) {
+            vm.showIcon = true;
+            vm.eqhCodeVisible = false;
+        } else {
+            vm.showIcon = false;
+            vm.eqhCodeVisible = true;
         }
-      });
 
-      modalInstance.result.then(function (result) {
-        var deferred = $q.defer();
-        var promises = [];
-        // process deleted items first
-        result.deletedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.deleteAnnualSalaryHistory(vm.participantService.equityHolderId, item.asOfDate));
-        });
-        // process updates in chronological order (sorted on the modal)
-        result.changedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.updateAnnualSalaryHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
-        });
-        $q.all(promises).then(function () {
-          deferred.resolve();
-          vm.participantService.reloadAndReinitializeData();
-        });
-      });
-    };
+        // template locator
+        var protocol = $location.protocol();
+        var host = $location.host();
+        var historyTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Participants/admin.part.modal.history.html";
 
-    vm.compensationSourceHistory = function () {
-      var modalInstance = $uibModal.open({
-        templateUrl: historyTemplate,
-        controller: 'historyController',
-        controllerAs: 'ctrl',
-        size: '',
-        scope: $scope,
-        // feed these into the controller
-        resolve: {
-          historicalItems: function () {
-            return vm.participantGateway.getCompensationSourceHistory(vm.participantService.equityHolderId);
-          },
-          availableOptions: function () {
-            return vm.participantService.options.compensationSources;
-          },
-          label: function () {
-            return 'COMPENSATION SOURCE';
-          },
-          controlType: function () {
-            return 'dropdown';
-          },
-          forceReadOnly: false,
-          hireDate: function () {
-            return null;
-          }
+        // validation
+        $scope.$watch('profileForm.$valid', function (value) {
+            if (!angular.isUndefined(value)) {
+                vm.participantService.validationContext.profileForm = value;
+
+                //Force the field validation
+                if (vm.participantService.validationContext.persistTabErrors) {
+                    vm.valSvc.setFormDirty($scope.profileForm);
+                }
+            }
+        });
+
+        $scope.$on("manualValidation", function (event, data) {
+            vm.valSvc.setFormDirty($scope.profileForm);
+        });
+
+        vm.taxIdViewValue = function () {
+            var taxIdToReturn = "";
+            if (vm.taxIdVisible) {
+                taxIdToReturn = vm.participantService.equityHolder.taxID;
+            } else {
+                var taxId = vm.participantService.equityHolder.taxID;
+                taxIdToReturn = "*".repeat(taxId.length - 4) + taxId.substr(Math.max(0, taxId.length - 4), 4);
+            }
+            return taxIdToReturn;
+        };
+
+        vm.isMulticurrencyEnabled = function () {
+            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
+                && $localStorage.userProfileLocal.companyCurrencySettings.allowMultiCurrency
+                && $localStorage.userProfileLocal.companyCurrencySettings?.currencies?.length > 0;
         }
-      });
 
-      modalInstance.result.then(function (result) {
-        var deferred = $q.defer();
-        var promises = [];
-        // process deleted items first
-        result.deletedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.deleteCompensationSourceHistory(vm.participantService.equityHolderId, item.asOfDate));
-        });
-        // process updates in chronological order (sorted on the modal)
-        result.changedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.updateCompensationSourceHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
-        });
-        $q.all(promises).then(function () {
-          deferred.resolve();
-          vm.participantService.reloadAndReinitializeData();
-          vm.participantService.isInitialized.initialized = false;
-        });
-      });
-    };
+        vm.changeCompensationCurrency = function (newCountryName, oldCountryName) {
+            if (vm.isMulticurrencyEnabled()) {
+                if (newCountryName) {
+                    if (vm.participantService.isnewppt || !oldCountryName) {
+                        vm.participantService.setCompensationCurrency(newCountryName, vm.participantService.currencies);
+                    }
+                    else {
+                        $confirm({ text: 'Compensation Source country will requires update in Annual Salary.' }, { size: 'sm' })
+                            .then(() => {
+                                vm.participantService.setCompensationCurrency(newCountryName, vm.participantService.currencies);
+                            })
+                            .catch(() => {
+                                vm.participantService.equityHolder.equityHolderInfo.compensationSource = oldCountryName;
+                            });
+                    }
+                }
+                else {
+                    vm.participantService.compensationCurrency = "";
+                }
+            }
+            else {
+                vm.participantService.compensationCurrency = "";
+            }
+        };
 
-    vm.citizenshipHistory = function () {
-      var modalInstance = $uibModal.open({
-        templateUrl: historyTemplate,
-        controller: 'historyController',
-        controllerAs: 'ctrl',
-        size: '',
-        scope: $scope,
-        // feed these into the controller
-        resolve: {
-          historicalItems: function () {
-            return vm.participantGateway.getCitizenHistory(vm.participantService.equityHolderId);
-          },
-          availableOptions: function () {
-            return vm.participantService.options.citizenship;
-          },
-          label: function () {
-            return 'CITIZENSHIP';
-          },
-          controlType: function () {
-            return 'dropdown';
-          },
-          forceReadOnly: false,
-          hireDate: function () {
-            return null;
-          }
+        vm.viewGrants = function () {
+            console.log('not implemented');
+        };
+
+        vm.viewTransactions = function () {
+            console.log('not implemented');
+        };
+
+        vm.viewHoldings = function () {
+            console.log('not implemented');
+        };
+
+        vm.exerciseOptions = function () {
+            console.log('not implemented');
+        };
+
+        vm.updateTermDates = function () {
+            var status = vm.participantService.equityHolder.equityHolderCompanyInfo.status;
+            if (vm.participantService.latestStatus !== status) {
+                vm.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf = null;
+            } else { // changing back to the latest saved
+                vm.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf = new Date(vm.participantService.latestStatusAsOf);
+            }
+        };
+
+        vm.concealPassword = function () {
+            var buffer = "";
+            for (var i = 0; i < vm.latestTaxIdBuffer.length; i++) {
+                buffer += "*";
+            }
+            vm.taxIdBuffer = buffer;
+            if (angular.isDefined(vm.latestTaxIdBuffer)) {
+                vm.participantService.equityHolder.taxID = vm.latestTaxIdBuffer;
+            }
+            if (vm.taxIdVisible) {
+                vm.latestTaxIdBuffer = vm.taxIdBuffer;
+            }
+        };
+
+        vm.revealPassword = function () {
+            vm.latestTaxIdBuffer = vm.taxIdVisible ? vm.participantService.equityHolder.taxID : vm.taxIdBuffer;
+            vm.taxIdVisible = !vm.taxIdVisible;
+        };
+
+        vm.revealEqhCode = function () {
+            vm.latestEqhCodeBuffer = !vm.eqhCodeVisible ? vm.participantService.equityHolder.equityHolderCode : vm.eqhCodeBuffer;
+            vm.eqhCodeVisible = !vm.eqhCodeVisible;
+        };
+
+        vm.concealEqhCode = function () {
+            vm.eqhCodeBuffer = "**********";
+            if (angular.isDefined(vm.latestEqhCodeBuffer)) {
+                vm.participantService.equityHolder.equityHolderCode = vm.latestEqhCodeBuffer;
+            }
+            if (!vm.eqhCodeVisible) {
+                vm.latestEqhCodeBuffer = vm.eqhCodeBuffer;
+            }
+        };
+
+        $scope.showEmploymentChangeAlert = function (value, result1) {
+            uiAlertsService.clearAlerts();
+
+            if (result1.isoCount > 0) {
+                var uibModalObj = $uibModal.open({
+                    templateUrl: "/em/Areas/Administration/Angular/Participants/admin.part.modal.employmentRelationConfirm.html",
+                    controller: "employmentRelationConfirmController",
+                    controllerAs: "ctrl",
+                    size: "sm"
+                });
+                uibModalObj.result.then(function (result) {
+                    if (result && value === "save") {
+                        $uibModalInstance.close(result1);
+                    }
+                });
+            }
+            return result1;
         }
-      });
 
-      modalInstance.result.then(function (result) {
-        var deferred = $q.defer();
-        var promises = [];
-        // process deleted items first
-        result.deletedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.deleteCitizenHistory(vm.participantService.equityHolderId, item.asOfDate));
-        });
-        // process updates in chronological order (sorted on the modal)
-        result.changedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.updateCitizenHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
-        });
-        $q.all(promises).then(function () {
-          deferred.resolve();
-          vm.participantService.reloadAndReinitializeData();
-          vm.participantService.isInitialized.initialized = false;
-        });
-      });
-    };
+        // TERMINATION PREVIEW
+        vm.runTerminationPreview = function (isClosingStatement) {
+            var now = new Date().toISOString().split('T')[0];
+            //RunModalPromise(
+            //    vm.participantGateway.getEquityholderReport(vm.participantService.equityHolder.id, now),
+            //    '/em/Areas/Administration/Angular/Participants/admin.part.modal.closingStatementView.html',
+            //    'closingStatementReportCtrl',
+            //    isClosingStatement);
+            vm.storage = $sessionStorage;
+            vm.storage["fromParticipantRecord"] = "1";
+            vm.storage["equityHolderId"] = vm.participantService.equityHolder.id;
+            vm.storage["equityHolderCode"] = vm.participantService.equityHolder.displayName + "(" + vm.participantService.equityHolder.equityHolderCode + ")";
+            window.location.href = '/EM/Reports/LaunchReport/futureClosingStatement';
+        };
 
-    vm.exerciseTaxTreatmentHistory = function () {
-      var modalInstance = $uibModal.open({
-        templateUrl: historyTemplate,
-        controller: 'historyController',
-        controllerAs: 'ctrl',
-        size: '',
-        scope: $scope,
-        // feed these into the controller
-        resolve: {
-          historicalItems: function () {
-            return vm.participantGateway.getExerciseTaxTreatmentHistory(vm.participantService.equityHolderId);
-          },
-          availableOptions: function () {
-            return vm.participantService.options.exerciseTaxTreatments;
-          },
-          label: function () {
-            return 'EXERCISE TAX TREATMENT';
-          },
-          controlType: function () {
-            return 'dropdown';
-          },
-          forceReadOnly: false,
-          hireDate: function () {
-            return null;
-          }
+        function RunModalPromise(promise, templateUrl, ctrlName, resolveObj) {
+            var reportPromise = promise;
+            reportPromise.then(function (response) {
+                if (response.successful) {
+                    var modalInstance = $uibModal.open({
+                        templateUrl: templateUrl,
+                        controller: ctrlName,
+                        controllerAs: 'ctrl',
+                        size: 'bulk-edit',
+                        resolve: {
+                            reportData: function () { return response.reportDataSet; },
+                            headerInfo: function () { return response.headerInfo; },
+                            columnData: function () { return response.columnInformation; },
+                            isPreTermination: function () { return resolveObj; }
+                        }
+                    });
+                } else {
+                    uiAlertsService.addNew("error", "", "Report failed to load: " + response.messages[0]);
+                }
+            }, function (fail) {
+                vm.participantService.isInitialized.initialized = true;
+                uiAlertsService.addNew("error", "", "Oops! An unexpected error has occurred... ");
+                console.log(fail.data.exceptionMessage);
+            });
         }
-      });
 
-      modalInstance.result.then(function (result) {
-        var deferred = $q.defer();
-        var promises = [];
-        // process deleted items first
-        result.deletedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.deleteExerciseTaxTreatmentHistory(vm.participantService.equityHolderId, item.asOfDate));
-        });
-        // process updates in chronological order (sorted on the modal)
-        result.changedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.updateExerciseTaxTreatmentHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
-        });
-        $q.all(promises).then(function () {
-          deferred.resolve();
-          vm.participantService.reloadAndReinitializeData();
-          vm.participantService.isInitialized.initialized = false;
-        });
-      });
-    };
+        vm.relationshipHistory = function () {
+            var modalInstance = $uibModal.open({
+                templateUrl: historyTemplate,
+                controller: 'historyController',
+                controllerAs: 'ctrl',
+                size: '',
+                scope: $scope,
+                // feed these into the controller
+                resolve: {
+                    historicalItems: function () {
+                        return vm.participantGateway.getRelationshipHistory(vm.participantService.equityHolderId);
+                    },
+                    availableOptions: function () {
+                        return vm.participantService.options.relationships;
+                    },
+                    label: function () {
+                        return 'RELATIONSHIP';
+                    },
+                    controlType: function () {
+                        return 'dropdown';
+                    },
+                    forceReadOnly: false,
+                    hireDate: function () {
+                        return null;
+                    }
+                }
+            });
 
-    vm.homeCountryHistory = function () {
-      var modalInstance = $uibModal.open({
-        templateUrl: historyTemplate,
-        controller: 'historyController',
-        controllerAs: 'ctrl',
-        size: '',
-        scope: $scope,
-        // feed these into the controller
-        resolve: {
-          historicalItems: function () {
-            return vm.participantGateway.getHomeCountryHistory(vm.participantService.equityHolderId);
-          },
-          availableOptions: function () {
-            return vm.participantService.options.homeCountries;
-          },
-          label: function () {
-            return 'HOME COUNTRY';
-          },
-          controlType: function () {
-            return 'dropdown';
-          },
-          forceReadOnly: false,
-          hireDate: function () {
-            return null;
-          }
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
+                if (result == null) {
+                    return;
+                }
+
+                // process deleted items first
+                result.deletedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.deleteRelationshipHistory(vm.participantService.equityHolderId, item.asOfDate));
+                });
+
+                // process updates in chronological order (sorted on the modal)
+                result.changedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.updateRelationshipHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
+                });
+                $q.all(promises).then(function () {
+                    deferred.resolve();
+                    //show iso warning if changed to non-employee and has > 0 Iso
+                    if (result.isoCount > 0) {
+                        var promise = $scope.showEmploymentChangeAlert("save", result);
+                        promise.resolve();
+                    } else {
+                        vm.participantService.reloadAndReinitializeData();
+                        vm.participantService.isInitialized.initialized = false;
+                    }
+
+                });
+            });
+        };
+
+        vm.hireDateHistory = function () {
+            var modalInstance = $uibModal.open({
+                templateUrl: historyTemplate,
+                controller: 'historyController',
+                controllerAs: 'ctrl',
+                size: '',
+                scope: $scope,
+                // feed these into the controller
+                resolve: {
+                    historicalItems: function () {
+                        return vm.participantGateway.getHireDateHistory(vm.participantService.equityHolderId);
+                    },
+                    availableOptions: function () {
+                        return undefined;
+                    },
+                    label: function () {
+                        return 'HIRE DATE';
+                    },
+                    controlType: function () {
+                        return 'date';
+                    },
+                    forceReadOnly: false,
+                    hireDate: function () {
+                        return null;
+                    }
+                }
+            });
+
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
+                if (result == null) { return; }
+                // process deleted items first
+                result.deletedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.deleteHireDateHistory(vm.participantService.equityHolderId, item.asOfDate));
+                });
+
+                // process updates in chronological order (sorted on the modal)
+                result.changedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.updateHireDateHistory(vm.participantService.equityHolderId, item.asOfDate));
+                });
+                $q.all(promises).then(function () {
+                    deferred.resolve();
+                    vm.participantService.reloadAndReinitializeData();
+                });
+            });
+        };
+
+        vm.terminationDateHistory = function () {
+            var modalInstance = $uibModal.open({
+                templateUrl: historyTemplate,
+                controller: 'historyController',
+                controllerAs: 'ctrl',
+                size: '',
+                scope: $scope,
+                // feed these into the controller
+                resolve: {
+                    historicalItems: function () {
+                        return vm.participantGateway.getTerminationDateHistory(vm.participantService.equityHolderId);
+                    },
+                    availableOptions: function () {
+                        return undefined;
+                    },
+                    label: function () {
+                        return 'TERMINATION DATE';
+                    },
+                    controlType: function () {
+                        return 'date';
+                    },
+                    forceReadOnly: false,
+                    hireDate: function () {
+                        return null;
+                    }
+                }
+            });
+
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
+                if (result == null) { return; }
+                // process deleted items first
+                result.deletedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.deleteTerminationDateHistory(vm.participantService.equityHolderId, item.asOfDate));
+                });
+
+                // process updates in chronological order (sorted on the modal)
+                result.changedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.updateTerminationDateHistory(vm.participantService.equityHolderId, item.asOfDate));
+                });
+                $q.all(promises).then(function () {
+                    deferred.resolve();
+                    vm.participantService.reloadAndReinitializeData();
+                });
+            });
+        };
+
+        vm.terminationTypeHistory = function () {
+            var modalInstance = $uibModal.open({
+                templateUrl: historyTemplate,
+                controller: 'historyController',
+                controllerAs: 'ctrl',
+                size: '',
+                scope: $scope,
+                // feed these into the controller
+                resolve: {
+                    historicalItems: function () {
+                        return vm.participantGateway.getTerminationTypeHistory(vm.participantService.equityHolderId);
+                    },
+                    availableOptions: function () {
+                        return vm.participantService.options.terminationTypes;
+                    },
+                    currentItem: function () {
+                        return vm.participantService.equityHolder.equityHolderCompanyInfo.terminationType;
+                    },
+                    label: function () {
+                        return 'TERMINATION TYPE';
+                    },
+                    controlType: function () {
+                        return 'dropdown';
+                    },
+                    forceReadOnly: true,
+                    hireDate: function () {
+                        return null;
+                    }
+                }
+            });
+
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
+                if (result == null) { return; }
+                // process deleted items first
+                result.deletedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.deleteTerminationTypeHistory(vm.participantService.equityHolderId, item.asOfDate));
+                });
+
+                // process updates in chronological order (sorted on the modal)
+                result.changedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.updateTerminationTypeHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
+                });
+                $q.all(promises).then(function () {
+                    deferred.resolve();
+                    vm.participantService.reloadAndReinitializeData();
+                    vm.participantService.isInitialized.initialized = false;
+                });
+            });
+        };
+
+        vm.statusHistory = function () {
+            var modalInstance = $uibModal.open({
+                templateUrl: historyTemplate,
+                controller: 'historyController',
+                controllerAs: 'ctrl',
+                size: '',
+                scope: $scope,
+                // feed these into the controller
+                resolve: {
+                    historicalItems: function () {
+                        return vm.participantGateway.getStatusHistory(vm.participantService.equityHolderId);
+                    },
+                    availableOptions: function () {
+                        return vm.participantService.options.statuses;
+                    },
+                    label: function () {
+                        return 'STATUS';
+                    },
+                    controlType: function () {
+                        return 'dropdown';
+                    },
+                    forceReadOnly: false,
+                    hireDate: function () {
+                        return vm.participantService.equityHolder.equityHolderCompanyInfo.hireDate;
+                    }
+                }
+            });
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
+                uiAlertsService.clearAlerts();
+                if (result == null) { return; }
+                // process deleted items first
+                result.deletedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.deleteStatusHistory(vm.participantService.equityHolderId, item.asOfDate));
+                });
+                // process updates in chronological order (sorted on the modal)
+                result.changedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.updateStatusHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
+                });
+                $q.all(promises).then(function (results) {
+                    deferred.resolve();
+                    vm.participantService.reloadAndReinitializeData();
+                    vm.participantService.isInitialized.initialized = false;
+                }).catch(function (resp) {
+                    var alert = {
+                        type: 'danger',
+                        message: resp.data.message.split("|").join("\r\n")
+                    }
+                    uiAlertsService.addNewAlert(alert);
+                });
+            });
+        };
+
+        vm.annualSalaryHistory = function () {
+            var modalInstance = $uibModal.open({
+                templateUrl: historyTemplate,
+                controller: 'historyController',
+                controllerAs: 'ctrl',
+                size: '',
+                scope: $scope,
+                // feed these into the controller
+                resolve: {
+                    historicalItems: function () {
+                        return vm.participantGateway.getAnnualSalaryHistory(vm.participantService.equityHolderId);
+                    },
+                    availableOptions: function () {
+                        return vm.participantService.options.annualSalaries;
+                    },
+                    label: function () {
+                        return 'ANNUAL SALARY';
+                    },
+                    controlType: function () {
+                        return 'numberInput';
+                    },
+                    forceReadOnly: false,
+                    hireDate: function () {
+                        return null;
+                    }
+                }
+            });
+
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
+                // process deleted items first
+                result.deletedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.deleteAnnualSalaryHistory(vm.participantService.equityHolderId, item.asOfDate));
+                });
+                // process updates in chronological order (sorted on the modal)
+                result.changedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.updateAnnualSalaryHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
+                });
+                $q.all(promises).then(function () {
+                    deferred.resolve();
+                    vm.participantService.reloadAndReinitializeData();
+                });
+            });
+        };
+
+        vm.compensationSourceHistory = function () {
+            var modalInstance = $uibModal.open({
+                templateUrl: historyTemplate,
+                controller: 'historyController',
+                controllerAs: 'ctrl',
+                size: '',
+                scope: $scope,
+                // feed these into the controller
+                resolve: {
+                    historicalItems: function () {
+                        return vm.participantGateway.getCompensationSourceHistory(vm.participantService.equityHolderId);
+                    },
+                    availableOptions: function () {
+                        return vm.participantService.options.compensationSources;
+                    },
+                    label: function () {
+                        return 'COMPENSATION SOURCE';
+                    },
+                    controlType: function () {
+                        return 'dropdown';
+                    },
+                    forceReadOnly: false,
+                    hireDate: function () {
+                        return null;
+                    }
+                }
+            });
+
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
+                // process deleted items first
+                result.deletedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.deleteCompensationSourceHistory(vm.participantService.equityHolderId, item.asOfDate));
+                });
+                // process updates in chronological order (sorted on the modal)
+                result.changedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.updateCompensationSourceHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
+                });
+                $q.all(promises).then(function () {
+                    deferred.resolve();
+                    vm.participantService.reloadAndReinitializeData();
+                    vm.participantService.isInitialized.initialized = false;
+                });
+            });
+        };
+
+        vm.citizenshipHistory = function () {
+            var modalInstance = $uibModal.open({
+                templateUrl: historyTemplate,
+                controller: 'historyController',
+                controllerAs: 'ctrl',
+                size: '',
+                scope: $scope,
+                // feed these into the controller
+                resolve: {
+                    historicalItems: function () {
+                        return vm.participantGateway.getCitizenHistory(vm.participantService.equityHolderId);
+                    },
+                    availableOptions: function () {
+                        return vm.participantService.options.citizenship;
+                    },
+                    label: function () {
+                        return 'CITIZENSHIP';
+                    },
+                    controlType: function () {
+                        return 'dropdown';
+                    },
+                    forceReadOnly: false,
+                    hireDate: function () {
+                        return null;
+                    }
+                }
+            });
+
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
+                // process deleted items first
+                result.deletedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.deleteCitizenHistory(vm.participantService.equityHolderId, item.asOfDate));
+                });
+                // process updates in chronological order (sorted on the modal)
+                result.changedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.updateCitizenHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
+                });
+                $q.all(promises).then(function () {
+                    deferred.resolve();
+                    vm.participantService.reloadAndReinitializeData();
+                    vm.participantService.isInitialized.initialized = false;
+                });
+            });
+        };
+
+        vm.exerciseTaxTreatmentHistory = function () {
+            var modalInstance = $uibModal.open({
+                templateUrl: historyTemplate,
+                controller: 'historyController',
+                controllerAs: 'ctrl',
+                size: '',
+                scope: $scope,
+                // feed these into the controller
+                resolve: {
+                    historicalItems: function () {
+                        return vm.participantGateway.getExerciseTaxTreatmentHistory(vm.participantService.equityHolderId);
+                    },
+                    availableOptions: function () {
+                        return vm.participantService.options.exerciseTaxTreatments;
+                    },
+                    label: function () {
+                        return 'EXERCISE TAX TREATMENT';
+                    },
+                    controlType: function () {
+                        return 'dropdown';
+                    },
+                    forceReadOnly: false,
+                    hireDate: function () {
+                        return null;
+                    }
+                }
+            });
+
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
+                // process deleted items first
+                result.deletedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.deleteExerciseTaxTreatmentHistory(vm.participantService.equityHolderId, item.asOfDate));
+                });
+                // process updates in chronological order (sorted on the modal)
+                result.changedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.updateExerciseTaxTreatmentHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
+                });
+                $q.all(promises).then(function () {
+                    deferred.resolve();
+                    vm.participantService.reloadAndReinitializeData();
+                    vm.participantService.isInitialized.initialized = false;
+                });
+            });
+        };
+
+        vm.homeCountryHistory = function () {
+            var modalInstance = $uibModal.open({
+                templateUrl: historyTemplate,
+                controller: 'historyController',
+                controllerAs: 'ctrl',
+                size: '',
+                scope: $scope,
+                // feed these into the controller
+                resolve: {
+                    historicalItems: function () {
+                        return vm.participantGateway.getHomeCountryHistory(vm.participantService.equityHolderId);
+                    },
+                    availableOptions: function () {
+                        return vm.participantService.options.homeCountries;
+                    },
+                    label: function () {
+                        return 'HOME COUNTRY';
+                    },
+                    controlType: function () {
+                        return 'dropdown';
+                    },
+                    forceReadOnly: false,
+                    hireDate: function () {
+                        return null;
+                    }
+                }
+            });
+
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
+                // process deleted items first
+                result.deletedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.deleteHomeCountryHistory(vm.participantService.equityHolderId, item.asOfDate));
+                });
+                // process updates in chronological order (sorted on the modal)
+                result.changedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.updateHomeCountryHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
+                });
+                $q.all(promises).then(function () {
+                    deferred.resolve();
+                    vm.participantService.reloadAndReinitializeData();
+                    vm.participantService.isInitialized.initialized = false;
+                });
+            });
+        };
+
+        vm.hostCountryHistory = function () {
+            var modalInstance = $uibModal.open({
+                templateUrl: historyTemplate,
+                controller: 'historyController',
+                controllerAs: 'ctrl',
+                size: '',
+                scope: $scope,
+                // feed these into the controller
+                resolve: {
+                    historicalItems: function () {
+                        return vm.participantGateway.getHostCountryHistory(vm.participantService.equityHolderId);
+                    },
+                    availableOptions: function () {
+                        return vm.participantService.options.hostCountries;
+                    },
+                    label: function () {
+                        return 'HOST COUNTRY';
+                    },
+                    controlType: function () {
+                        return 'dropdown';
+                    },
+                    forceReadOnly: false,
+                    hireDate: function () {
+                        return null;
+                    }
+                }
+            });
+
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
+                // process deleted items first
+                result.deletedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.deleteHostCountryHistory(vm.participantService.equityHolderId, item.asOfDate));
+                });
+                // process updates in chronological order (sorted on the modal)
+                result.changedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.updateHostCountryHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
+                });
+                $q.all(promises).then(function () {
+                    deferred.resolve();
+                    vm.participantService.reloadAndReinitializeData();
+                    vm.participantService.isInitialized.initialized = false;
+                });
+            });
+        };
+
+        vm.expatriateTaxStatusHistory = function () {
+            var modalInstance = $uibModal.open({
+                templateUrl: historyTemplate,
+                controller: 'historyController',
+                controllerAs: 'ctrl',
+                size: '',
+                scope: $scope,
+                // feed these into the controller
+                resolve: {
+                    historicalItems: function () {
+                        return vm.participantGateway.getExpatriateTaxStatusHistory(vm.participantService.equityHolderId);
+                    },
+                    availableOptions: function () {
+                        return vm.participantService.options.expatriateTaxStatuses;
+                    },
+                    label: function () {
+                        return 'EXPATRIATE TAX STATUS';
+                    },
+                    controlType: function () {
+                        return 'dropdown';
+                    },
+                    forceReadOnly: false,
+                    hireDate: function () {
+                        return null;
+                    }
+                }
+            });
+
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
+                // process deleted items first
+                result.deletedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.deleteExpatriateTaxStatusHistory(vm.participantService.equityHolderId, item.asOfDate));
+                });
+                // process updates in chronological order (sorted on the modal)
+                result.changedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.updateExpatriateTaxStatusHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
+                });
+                $q.all(promises).then(function () {
+                    deferred.resolve();
+                    vm.participantService.reloadAndReinitializeData();
+                    vm.participantService.isInitialized.initialized = false;
+                });
+            });
+        };
+
+        vm.isLongSharesEnabled = function () {
+            return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
+                $localStorage.userProfileLocal.enableLongShares;
+        };
+
+        vm.isPreClearanceEnabled = function () {
+            return typeof $localStorage.userProfileLocal.preClearanceEnabled === "boolean" &&
+                $localStorage.userProfileLocal.preClearanceEnabled;
+        };
+
+        vm.isFinancialSupportEnabled = function () {
+            var showPIU = typeof $localStorage.userProfileLocal.showPIU === "boolean" &&
+                $localStorage.userProfileLocal.showPIU;
+            var capTableAnalyticsEnabled = typeof $localStorage.userProfileLocal.capTableAnalyticsEnabled === "boolean" &&
+                $localStorage.userProfileLocal.capTableAnalyticsEnabled;
+            return showPIU && capTableAnalyticsEnabled;
+        };
+
+        vm.isBrokerageInformationEnabled = function () {
+            if ($localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor) {
+                vm.particiantInfoDisabled = true;
+                return true;
+            }
+            else {
+                return false;
+            }
         }
-      });
+        vm.actionList = [
+            {
+                displayName: "View Grants",
+                action: vm.viewGrants
+            },
+            {
+                displayName: "View Transactions",
+                action: vm.Viewtransactions
+            },
+            {
+                displayName: "View Holdings",
+                action: vm.ViewHoldings
+            },
+            {
+                displayName: "Exercise Options",
+                action: vm.exerciseOptions
+            }
+        ];
 
-      modalInstance.result.then(function (result) {
-        var deferred = $q.defer();
-        var promises = [];
-        // process deleted items first
-        result.deletedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.deleteHomeCountryHistory(vm.participantService.equityHolderId, item.asOfDate));
-        });
-        // process updates in chronological order (sorted on the modal)
-        result.changedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.updateHomeCountryHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
-        });
-        $q.all(promises).then(function () {
-          deferred.resolve();
-          vm.participantService.reloadAndReinitializeData();
-          vm.participantService.isInitialized.initialized = false;
-        });
-      });
-    };
-
-    vm.hostCountryHistory = function () {
-      var modalInstance = $uibModal.open({
-        templateUrl: historyTemplate,
-        controller: 'historyController',
-        controllerAs: 'ctrl',
-        size: '',
-        scope: $scope,
-        // feed these into the controller
-        resolve: {
-          historicalItems: function () {
-            return vm.participantGateway.getHostCountryHistory(vm.participantService.equityHolderId);
-          },
-          availableOptions: function () {
-            return vm.participantService.options.hostCountries;
-          },
-          label: function () {
-            return 'HOST COUNTRY';
-          },
-          controlType: function () {
-            return 'dropdown';
-          },
-          forceReadOnly: false,
-          hireDate: function () {
-            return null;
-          }
+        if ($scope.partDataInitalizedPromise) {
+            $scope.partDataInitalizedPromise.then(
+                function () {
+                    vm.taxIdVisible = angular.isDefined(vm.participantService.equityHolder.taxID);
+                    vm.latestTaxIdBuffer = angular.isDefined(vm.participantService.equityHolder.taxID) ? vm.participantService.equityHolder.taxID : "";
+                    vm.concealPassword();
+                    vm.latestEqhCodeBuffer = angular.isDefined(vm.participantService.equityHolder.equityHolderCode) ? vm.participantService.equityHolder.equityHolderCode : "";
+                    vm.concealEqhCode();
+                });
         }
-      });
-
-      modalInstance.result.then(function (result) {
-        var deferred = $q.defer();
-        var promises = [];
-        // process deleted items first
-        result.deletedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.deleteHostCountryHistory(vm.participantService.equityHolderId, item.asOfDate));
-        });
-        // process updates in chronological order (sorted on the modal)
-        result.changedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.updateHostCountryHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
-        });
-        $q.all(promises).then(function () {
-          deferred.resolve();
-          vm.participantService.reloadAndReinitializeData();
-          vm.participantService.isInitialized.initialized = false;
-        });
-      });
-    };
-
-    vm.expatriateTaxStatusHistory = function () {
-      var modalInstance = $uibModal.open({
-        templateUrl: historyTemplate,
-        controller: 'historyController',
-        controllerAs: 'ctrl',
-        size: '',
-        scope: $scope,
-        // feed these into the controller
-        resolve: {
-          historicalItems: function () {
-            return vm.participantGateway.getExpatriateTaxStatusHistory(vm.participantService.equityHolderId);
-          },
-          availableOptions: function () {
-            return vm.participantService.options.expatriateTaxStatuses;
-          },
-          label: function () {
-            return 'EXPATRIATE TAX STATUS';
-          },
-          controlType: function () {
-            return 'dropdown';
-          },
-          forceReadOnly: false,
-          hireDate: function () {
-            return null;
-          }
-        }
-      });
-
-      modalInstance.result.then(function (result) {
-        var deferred = $q.defer();
-        var promises = [];
-        // process deleted items first
-        result.deletedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.deleteExpatriateTaxStatusHistory(vm.participantService.equityHolderId, item.asOfDate));
-        });
-        // process updates in chronological order (sorted on the modal)
-        result.changedItems.forEach(function (item) {
-          promises.push(vm.participantGateway.updateExpatriateTaxStatusHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
-        });
-        $q.all(promises).then(function () {
-          deferred.resolve();
-          vm.participantService.reloadAndReinitializeData();
-          vm.participantService.isInitialized.initialized = false;
-        });
-      });
-    };
-
-    vm.isLongSharesEnabled = function () {
-      return typeof $localStorage.userProfileLocal.enableLongShares === "boolean" &&
-        $localStorage.userProfileLocal.enableLongShares;
-    };
-
-    vm.isPreClearanceEnabled = function () {
-      return typeof $localStorage.userProfileLocal.preClearanceEnabled === "boolean" &&
-        $localStorage.userProfileLocal.preClearanceEnabled;
-    };
-
-    vm.isFinancialSupportEnabled = function () {
-      var showPIU = typeof $localStorage.userProfileLocal.showPIU === "boolean" &&
-        $localStorage.userProfileLocal.showPIU;
-      var capTableAnalyticsEnabled = typeof $localStorage.userProfileLocal.capTableAnalyticsEnabled === "boolean" &&
-        $localStorage.userProfileLocal.capTableAnalyticsEnabled;
-      return showPIU && capTableAnalyticsEnabled; 
-    };
-
-    vm.isBrokerageInformationEnabled = function () {
-      if ($localStorage.userProfileLocal.roleId === roleEnum.NewAdvisor) {
-        vm.particiantInfoDisabled = true;
-        return true;
-      }
-      else {
-        return false;
-      }
     }
-    vm.actionList = [
-      {
-        displayName: "View Grants",
-        action: vm.viewGrants
-      },
-      {
-        displayName: "View Transactions",
-        action: vm.Viewtransactions
-      },
-      {
-        displayName: "View Holdings",
-        action: vm.ViewHoldings
-      },
-      {
-        displayName: "Exercise Options",
-        action: vm.exerciseOptions
-      }
-    ];
-
-    if ($scope.partDataInitalizedPromise) {
-      $scope.partDataInitalizedPromise.then(
-        function () {
-          vm.taxIdVisible = angular.isDefined(vm.participantService.equityHolder.taxID);
-          vm.latestTaxIdBuffer = angular.isDefined(vm.participantService.equityHolder.taxID) ? vm.participantService.equityHolder.taxID : "";
-          vm.concealPassword();
-          vm.latestEqhCodeBuffer = angular.isDefined(vm.participantService.equityHolder.equityHolderCode) ? vm.participantService.equityHolder.equityHolderCode : "";
-          vm.concealEqhCode();
-        });
-    }
-  }
 })();

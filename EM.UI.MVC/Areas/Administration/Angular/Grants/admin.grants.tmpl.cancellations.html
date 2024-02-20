@@ -2,8 +2,8 @@
     <div ng-form="detailForm.cancellationsForm">
         <div class="row">
             <div class="bottom-buffer col-sm-1 col-sm-offset-10">
-                <button ng-if="ctrl.safeForReadOnly" class="btn btn-primary pull-right" 
-				        ng-hide="ctrl.grantService.grant.awardType === 'PIU'" ng-click="ctrl.createNewCancellation()">New Cancellation</button>
+                <button ng-if="ctrl.safeForReadOnly" class="btn btn-primary pull-right"
+                        ng-hide="ctrl.grantService.grant.awardType === 'PIU'" ng-click="ctrl.createNewCancellation()">New Cancellation</button>
             </div>
             <div class="bottom-buffer col-sm-1">
                 <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
@@ -87,7 +87,7 @@
                                         <input type="text" id="terminationDate" class="form-control input-sm" name="terminationDate" readonly
                                                ng-value="ctrl.grantService.grant.equityHolder.equityHolderCompanyInfo.terminationDate | date: 'MM/dd/yyyy'" />
                                         <!--<date-picker-input input-id="terminationDate" input-name="terminationDate"
-                                                           date-model="ctrl.grantService.grant.equityHolder.equityHolderCompanyInfo.terminationDate" is-readonly="true"></date-picker-input>-->
+                                        date-model="ctrl.grantService.grant.equityHolder.equityHolderCompanyInfo.terminationDate" is-readonly="true"></date-picker-input>-->
                                     </div>
                                 </div>
 
@@ -123,6 +123,15 @@
                                         <label class="control-label" for="shareBalance">OUTSTANDING</label>
                                         <input type="text" id="shareBalance" class="form-control input-sm  text-right" name="shareBalance" readonly
                                                ng-value="ctrl.grantService.grant.shareBalance | number:ctrl.grantService.sharePrecision" />
+                                    </div>
+                                </div>
+
+                                <!-- Repurchased -->
+                                <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType === 'PIU'">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="shareRepuchased">REPURCHASED</label>
+                                        <input type="text" id="shareRepuchased" class="form-control input-sm  text-right" name="shareRepuchased" readonly
+                                               ng-value="ctrl.grantService.grant.sharesRepurchased | companyShare" />
                                     </div>
                                 </div>
                             </div>

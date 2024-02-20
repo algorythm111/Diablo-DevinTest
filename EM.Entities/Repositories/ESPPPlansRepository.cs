@@ -334,7 +334,8 @@ namespace EM.Entities.Repositories
                 RollForwardOn = x.ROLLFORWARDON,
                 ApplyMidcycleChangeTo = x.APPLYMIDCYCLECHANGETO,
                 RestrictToSingleOfferingPeriod = x.RESTRICTTOSINGLEOFFERINGPERIOD == "Y",    
-                StraightLineMethod = x.STRAIGHTLINEMETHOD
+                StraightLineMethod = x.STRAIGHTLINEMETHOD,
+                PlanSecurityCurrency = x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
             }).ToList();
 
             var plans = new List<ESPPPlan>();
@@ -364,6 +365,7 @@ namespace EM.Entities.Repositories
                 plan.RoundingPrecision = entity.SharesPurchasePrecision.ToInt();
                 plan.OverlimitRefund = translator.TranslatePlanPostPurchaseResidualHandling(entity.OverlimitAmount);
                 plan.TerminationContribType = translator.TranslateTerminationContributionTreatment(entity.TreatmentofContribTerm);
+                plan.Security.StockExchangeCurrency = entity.PlanSecurityCurrency;
                 if (entity.OfferingShareLimit != null)
                 {
                     plan.OfferingShareLimit = entity.OfferingShareLimit.ToInt();
@@ -562,6 +564,7 @@ namespace EM.Entities.Repositories
                 SecurityName = x.BS__EMS_SECURITIES.SECURITYNAME,
                 Qualified423Plan = x.QUALIFIED423PLAN,
                 Allow25KLimitForNotApprovedPlan = x.ALLOW25KFORNOTAPPROVEDPLAN == "Y",
+                ExportOpenEnrollmentElections = x.EXPORTOPENENROLLMENTELECTIONS == "Y",
                 UseCertentforEligibility = x.USEEASIFORELIGIBILITY == "Y",
                 AllowReset = x.ALLOWRESET == "Y",
                 OfferingDuration = x.OFFERINGDURATION,
@@ -621,7 +624,9 @@ namespace EM.Entities.Repositories
                 ApplyMidcycleChangeTo = x.APPLYMIDCYCLECHANGETO,
                 RestrictToSingleOfferingPeriod = x.RESTRICTTOSINGLEOFFERINGPERIOD == "Y"
                 ,allowfractionalPenny = x.ALLOW_FRACTIONAL_PENNY_TRANS == "Y",
-                straightLineMethod = x.STRAIGHTLINEMETHOD
+                straightLineMethod = x.STRAIGHTLINEMETHOD,
+                PlanCurrency = x.PLANCURRENCY,
+                StockExchangeCurrency = x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
             }).FirstOrDefault();
             plan.Id = entity.ESPPPLANID.ToInt();
             plan.PlanId = entity.ESPPPLANID.ToInt();
@@ -633,6 +638,7 @@ namespace EM.Entities.Repositories
             plan.Security = new Security { Id = entity.SecurityId.ToInt(), SecurityName = entity.SecurityName };
             plan.Qualified423Plan = entity.Qualified423Plan[0];
             plan.Allow25KforNotApprovedPlan = entity.Allow25KLimitForNotApprovedPlan;
+            plan.ExportOpenEnrollmentElections = entity.ExportOpenEnrollmentElections;
             plan.UseCertentforEligibility = entity.UseCertentforEligibility;
             plan.AllowFractionalPenny = entity.allowfractionalPenny;
             plan.AllowReset = entity.AllowReset;
@@ -651,6 +657,8 @@ namespace EM.Entities.Repositories
             plan.OverlimitRefund = translator.TranslatePlanPostPurchaseResidualHandling(entity.OverlimitAmount);
             plan.TerminationContribType =
                 translator.TranslateTerminationContributionTreatment(entity.TreatmentofContribTerm);
+            plan.PlanCurrency = entity.PlanCurrency;
+            plan.Security.StockExchangeCurrency = entity.StockExchangeCurrency;
 
             if (entity.OfferingShareLimit != null)
             {
@@ -906,6 +914,7 @@ namespace EM.Entities.Repositories
                 //entity.QUALIFIED423PLAN = plan.Qualified423Plan.ToBool() ? "Y" : "N";
                 entity.QUALIFIED423PLAN = plan.Qualified423Plan.ToString();
                 entity.ALLOW25KFORNOTAPPROVEDPLAN = plan.Allow25KforNotApprovedPlan.ToBool() ? "Y" : "N";
+                entity.EXPORTOPENENROLLMENTELECTIONS = plan.ExportOpenEnrollmentElections.ToBool() ? "Y" : "N";
                 entity.USEEASIFORELIGIBILITY = plan.UseCertentforEligibility.ToBool() ? "Y" : "N";
 
                 entity.ALLOW_FRACTIONAL_PENNY_TRANS = plan.AllowFractionalPenny.ToBool() ? "Y" : "N";
@@ -937,6 +946,7 @@ namespace EM.Entities.Repositories
                 entity.CALENDARFISCALYEAR = plan.CalendarFiscalYear == null ? null : plan.CalendarFiscalYear;
                 entity.ROLLFORWARDON = plan.RollForwardOn;
                 entity.BLACKSCHOLESCALCTYPE = translator.TranslatePlanBlackScholesCalType(plan.BlackScholesCalcType);
+                entity.PLANCURRENCY = plan.PlanCurrency;
                 if (translator.TranslatePlanAccounting(plan.AccountingChoice) == "G")
                 {
                     entity.ACCOUNTINGCHOICE = translator.TranslatePlanAccounting(plan.AccountingChoice);

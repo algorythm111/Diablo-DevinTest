@@ -12,10 +12,11 @@
         </div>
         <div class="col-sm-3">
             <div class="form form-group">
-                <label class="control-label" for="currency">CURRENCY</label>
+                <label class="control-label" for="currency">COMPANY CURRENCY</label>
                 <select name="currency" id="currency" class="input-sm form-control" element-modifier="inputValModifier"
                         ng-disabled="headerCtrl.isNewAdvisorRole()"
                         ng-model="ctrl.companySvc.company.currency"
+                        ng-change="ctrl.changeBaselineCurrency('{{ctrl.companySvc.company.currency}}')"
                         ng-options="item.id.toUpperCase() as item.value for item in ctrl.companySvc.options.currencies | orderBy:'value'" required>
                 </select>
             </div>
@@ -66,8 +67,8 @@
         <div class="col-sm-3">
             <div class="form form-group">
                 <label class="control-label" for="taxId">TAX ID</label>
-                <input type="tel" class="form-control input-sm" name="taxId" id="taxId" element-modifier="inputValModifier" pattern="[0-9]{2}-[0-9]{7}"
-                       custom-error="Please use the following pattern ##-#######"
+                <input type="tel" class="form-control input-sm" name="taxId" id="taxId" element-modifier="inputValModifier"
+                       pattern="[0-9]{2}-[0-9]{7}" pattern-err-type="taxIdPattern"
                        ng-disabled="headerCtrl.isNewAdvisorRole()"
                        ng-model="ctrl.companySvc.company.taxId" />
             </div>
@@ -111,9 +112,9 @@
         <div class="col-sm-3">
             <div class="form form-group">
                 <label class="control-label" for="cusip">DECIMAL PRECISION FOR FRACTIONAL DEs</label>
-                <input class="form-control input-sm" name="deuPrecision" id="deuPrecision" min="0" max="6" step="1"
+                <input class="form-control input-sm" name="deuPrecision" id="deuPrecision" type="number" min="0" max="6" step="1" integer
                        ng-disabled="headerCtrl.isNewAdvisorRole()"
-                       ng-model="ctrl.companySvc.company.deuPrecision" ng-pattern="/^[0-6]?$/" element-modifier="inputValModifier" custom-error="Input must be a whole number between 0 and 6" required />
+                       ng-model="ctrl.companySvc.company.deuPrecision" element-modifier="inputValModifier" required />
             </div>
         </div>
         <div class="col-sm-6">
@@ -136,7 +137,100 @@
                 </div>
             </div>
         </div>
-
     </div>
+    <div class="row" ng-if="ctrl.companySvc.company.currencySettings">
+        <div class="col-sm-12">
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox"
+                           id="allowMultiCurrency"
+                           ng-disabled="headerCtrl.isNewAdvisorRole()"
+                           ng-change="ctrl.changeAllowMultiCurrency()"
+                           ng-model="ctrl.companySvc.company.currencySettings.allowMultiCurrency" />
+                    <label class="control-label" for="allowMultiCurrency">ALLOW MULTIPLE CURRENCY</label>
+                </div>
+            </div>
+        </div>
+    </div>
+    <fieldset ng-if="ctrl.companySvc.company.currencySettings && ctrl.companySvc.company.currencySettings.allowMultiCurrency"
+              ng-disabled="headerCtrl.isNewAdvisorRole()">
+        <div class="row">
+            <div class="col-sm-4 col-md-3">
+                <div class="form form-group">
+                    <!--<label class="control-label" for="exchangeCurrencies">CURRENCY</label>-->
+                    <multiselect id="exchangeCurrencies"
+                                 name="exchangeCurrencies"
+                                 class="multiselect"
+                                 ng-model="ctrl.companySvc.company.currencySettings.currencies"
+                                 options="item as item.displayName disable when ctrl.isCurrencyInUse(item.isoSymbol) for item in ctrl.companySvc.options.exchangeCurrencies | orderBy:'isoSymbol' track by item.isoSymbol"
+                                 header="-- Select Currencies --"
+                                 multiple="true"
+                                 complex-models="true"
+                                 enable-filter="true"
+                                 show-all="true"
+                                 selected-header="currencies selected"
+                                 filter-placeholder="Search currency..."
+                                 element-modifier="inputValModifier"
+                                 required></multiselect>
+                </div>
+            </div>
+            <div class="col-sm-3 col-lg-2" ng-if="ctrl.isDeleteSelectedExchangeCurrencyDisplayed">
+                <div class="form form-group">
+                    <!--<label class="control-label" for="deleteSelectedCurrencies">&nbsp;</label>-->
+                    <button id="deleteSelectedCurrencies"
+                            type="button"
+                            class="btn btn-destructive form-control"
+                            ng-click="ctrl.deleteSelectedExchangeCurrencies()">
+                        REMOVE SELECTED
+                    </button>
+                </div>
+            </div>
+        </div>
+        <div class="row" ng-if="ctrl.companySvc.company.currencySettings.currencies.length">
+            <div class="col-sm-12">
+                <table class="table table-hover table-bordered">
+                    <thead>
+                        <tr>
+                            <th style="width:0"></th>
+                            <th style="width:200px">Currency</th>
+                            <th>Currency Description</th>
+                            <th>Currency Symbol</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr ng-repeat="x in ctrl.companySvc.company.currencySettings.currencies | orderBy:'isoSymbol'">
+                            <td>
+                                <div class="checkbox checkbox-primary checkbox-inline">
+                                    <input type="checkbox"
+                                           id="select-{{x.isoSymbol}}"
+                                           name="select-{{x.isoSymbol}}"
+                                           ng-disabled="ctrl.isCurrencyInUse(x.isoSymbol)"
+                                           ng-model="ctrl.currencySelection[x.isoSymbol]" />
+                                    <label class="control-label" for="select-{{x.isoSymbol}}"></label>
+                                </div>
+                            </td>
+                            <td>{{x.isoSymbol}}<span class="label label-info" style="margin-left:1rem" ng-if="ctrl.isBaselineCurrency(x.isoSymbol)">COMPANY CURRENCY</span></td>
+                            <td>{{x.englishName}}</td>
+                            <td>{{x.symbol}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-4 col-md-3">
+                <div class="form form-group">
+                    <label class="control-label" for="exchangeRateBasis">DEFAULT EXCHANGE RATES</label>
+                    <select name="exchangeRateBasis"
+                            id="exchangeRateBasis"
+                            class="input-sm form-control"
+                            element-modifier="inputValModifier"
+                            ng-disabled="headerCtrl.isNewAdvisorRole()"
+                            ng-model="ctrl.companySvc.company.currencySettings.exchangeRateBasis"
+                            ng-options="key as value for (key, value) in ctrl.companySvc.options.exchangeRateBasis" required></select>
+                </div>
+            </div>
+        </div>
+    </fieldset>
 </div>
 <!-- end: Settings/Angular/Company/general.partials/settings.company.tmpl.generalSettingsSection.html -->

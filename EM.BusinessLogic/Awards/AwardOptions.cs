@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using EM.BusinessLogic.Companies;
 
 namespace EM.BusinessLogic.Awards
 {

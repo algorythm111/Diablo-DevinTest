@@ -1,26 +1,37 @@
-﻿using EM.Entities.Accounting;
+﻿using System.Data;
+using System.Data.Entity;
+using System.Data.Entity.Infrastructure;
+using System.Threading;
+using System.Threading.Tasks;
+using EM.Entities.Accounting;
+using EM.Entities.Analytics;
 using EM.Entities.Audits;
 using EM.Entities.Awards;
 using EM.Entities.Brokers;
 using EM.Entities.Communications;
 using EM.Entities.Companies;
+using EM.Entities.CompanyContacts;
 using EM.Entities.Connectors;
 using EM.Entities.Documents;
 using EM.Entities.Equityholders;
 using EM.Entities.ESPP;
 using EM.Entities.Exercises;
 using EM.Entities.Features;
+using EM.Entities.FxRates;
 using EM.Entities.Home;
 using EM.Entities.Importer;
 using EM.Entities.Integrations;
+using EM.Entities.InvestorView;
 using EM.Entities.LongShares;
 using EM.Entities.Lookups;
 using EM.Entities.Management;
 using EM.Entities.Menus;
 using EM.Entities.Metrics;
+using EM.Entities.Migrations;
 using EM.Entities.Notifications;
 using EM.Entities.PartnerIntegration;
 using EM.Entities.Plans;
+using EM.Entities.Preclearance;
 using EM.Entities.Reports;
 using EM.Entities.SchemaProperties;
 using EM.Entities.Section16;
@@ -30,17 +41,6 @@ using EM.Entities.TokenStore;
 using EM.Entities.Users;
 using EM.Entities.Views;
 using EM.Entities.Workflow;
-using System.Data.Entity;
-using System.Data.Entity.Infrastructure;
-using System.Threading;
-using System.Threading.Tasks;
-using EM.Entities.CompanyContacts;
-using System.Collections.Generic;
-using EM.Entities.Preclearance;
-using System.Data;
-using EM.Entities.Analytics;
-using EM.Entities.InvestorView;
-using EM.Entities.Migrations;
 
 namespace EM.Entities
 {
@@ -124,6 +124,7 @@ namespace EM.Entities
         DbSet<BS__EMS_COMPANY_ROLE> BS__EMS_COMPANY_ROLES { get; set; }
         DbSet<BS__EMS_COMPANY_ROLE_USER> BS__EMS_COMPANY_ROLE_USERS { get; set; }
         DbSet<BS__COMPANY_LOOKUP_CATEGORY> BS__COMPANY_LOOKUP_CATEGORIES { get; set; }
+        DbSet<EMS_COMPANY_CURRENCY> EMS_COMPANY_CURRENCIES { get; set; }
         DbSet<EMS_COMPANY_EXTENDED> EMS_COMPANY_EXTENDED { get; set; }
         DbSet<EMS_COMPANY_CONTACT> EMS_COMPANY_CONTACTS { get; set; }
         DbSet<EMS_ONLINE_TEXT_PURPOSE> EMS_ONLINE_TEXT_PURPOSES { get; set; }
@@ -500,7 +501,7 @@ namespace EM.Entities
         DbSet<AH_AUDIT_TYPE> AH_AUDIT_TYPE { get; set; }
         DbSet<AH_AUDIT_TYPE_NODE> AH_AUDIT_TYPE_NODE { get; set; }
         DbSet<AH_AUDIT_JOIN_INFO> AH_AUDIT_JOIN_INFO { get; set; }
-        
+
         // Seed Capital related DbSet properties
         DbSet<EmsSeedCapital> SeedCapital { get; set; }
         DbSet<EMS_PROPOSED_SEEDCAPITAL> EMS_PROPOSED_SEEDCAPITALS { get; set; }
@@ -509,6 +510,19 @@ namespace EM.Entities
         DbSet<EMS_INTEREST_RATE_SCHEDULE> InterestRateSchedules { get; set; }
         DbSet<EMS_SEEDCAPITAL_PAYMENT> SeedCapitalPayments { get; set; }
         DbSet<EMS_SEEDCAPITAL_SECURITY_ISSUE> EMS_SEEDCAPITAL_SEC_ISSUE { get; set; }
+
+        //Foreign Currency Exchange Rates
+        #region FxRates 
+        DbSet<EMS_CURRENCY> EMS_CURRENCIES { get; set; }
+        DbSet<EMS_FXRATE> EMS_FXRATES { get; set; }
+        DbSet<EMS_FXRATE_OVERRIDE> EMS_FXRATE_OVERRIDES { get; set; }
+
+        #region FxRates Views
+
+        DbSet<V_EMS_FX_RATE> VEmsFxRates { get; set; }
+
+        #endregion
+        #endregion
 
         //Document Management
         DbSet<DOCUMENT_ENVELOPE> DOCUMENT_ENVELOPES { get; set; }
@@ -525,7 +539,7 @@ namespace EM.Entities
         DbSet<DOCUMENT_ENVELOPE_RELEASE_QUEUE> DOCUMENT_ENVELOPE_RELEASE_QUEUE { get; set; }
 
         #endregion
-
+        
         // Company Contact related properties
         #region Company Contact related properties
         DbSet<COMPANY_CONTACT> COMPANY_CONTACT { get; set; }

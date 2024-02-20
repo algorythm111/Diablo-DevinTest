@@ -129,13 +129,6 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            if (!string.IsNullOrEmpty(security.ISIN) && string.IsNullOrEmpty(security.TickerSymbol))
-            {
-                result = new SaveResult();
-                result.Errors.Add("Ticker symbol is required when ISIN is present.");
-                return result;
-            }
-
             if (!string.IsNullOrEmpty(security.ISIN) && !_xignite.IsISINValid(security.ISIN, security.StockExchange.XIExchangeId, ref tickerName, ref marketName))
             {
                 result = new SaveResult();
@@ -382,6 +375,13 @@ namespace EM.Entities.Repositories
             if (sortCol == "closePrice") return "ClosePrice";
             if (sortCol == "defaultPrice") return "DefaultPrice";
             return "PriceDate";
+        }
+
+        [Transaction]
+        public string GetSecurityCurrency(int securityId, int companyId)
+        {
+            return context.BS__EMS_SECURITIES.AsExpandable()
+                .FirstOrDefault(x => x.COMPANYID == companyId && x.SECURITYID == securityId)?.STOCKEXCHANGECURRENCY;
         }
 
         [Transaction]
@@ -1029,6 +1029,7 @@ namespace EM.Entities.Repositories
                 DividendPaidUponRedemption = x.DIVIDENDPAIDUPONREDEMPTION == null ? (bool?)null : x.DIVIDENDPAIDUPONREDEMPTION == "Y",
                 DividendPaymentPriceCalc = x.DIVIDENDPAYMENTPRICECALC,
                 DividendFixedValuePerShare = x.DIVIDENDFIXEDVALUEPERSHARE,
+                StockExchangeCurrency = x.STOCKEXCHANGECURRENCY
             }).OrderBy(x => x.SequenceNumber).ToList();
 
             var securities = new List<Security>();
@@ -1106,7 +1107,7 @@ namespace EM.Entities.Repositories
                 security.DividendPaidUponRedemption = entity.DividendPaidUponRedemption;
                 security.DividendPaymentPriceCalc = securityEnumTranslator.TranslateDividendPaymentPriceCalculation(entity.DividendPaymentPriceCalc);
                 security.DividendFixedValuePerShare = entity.DividendFixedValuePerShare;
-
+                security.StockExchangeCurrency = entity.StockExchangeCurrency;
                 // Get related values if we're getting the details of a single security
                 if (securityId.HasValue)
                 {
@@ -1388,8 +1389,14 @@ namespace EM.Entities.Repositories
                     entity.DIVIDENDPAYMENTPRICECALC = securityEnumTranslator.TranslateDividendPaymentPriceCalculation(security.DividendPaymentPriceCalc);
                     entity.DIVIDENDFIXEDVALUEPERSHARE = security.DividendFixedValuePerShare;
 
+                    if (this.companyRepository.IsMulticurrencyEnabled(security.CompanyId))
+                    {
+                        entity.STOCKEXCHANGECURRENCY = security.StockExchangeCurrency;
+                    }
+
                     SetSecurityDividendPropertyValues(security, entity);
                     SetSecuritySchedules(security, entity);
+
                 }
 
                 try
@@ -1604,10 +1611,12 @@ namespace EM.Entities.Repositories
                 entity.DIVIDENDPAIDUPONREDEMPTION = security.DividendPaidUponRedemption.ToDbString();
                 entity.DIVIDENDPAYMENTPRICECALC = securityEnumTranslator.TranslateDividendPaymentPriceCalculation(security.DividendPaymentPriceCalc);
                 entity.DIVIDENDFIXEDVALUEPERSHARE = security.DividendFixedValuePerShare;
-
                 SetSecurityDividendPropertyValues(security, entity);
                 SetSecuritySchedules(security, entity);
-
+                if (this.companyRepository.IsMulticurrencyEnabled(security.CompanyId))
+                {
+                    entity.STOCKEXCHANGECURRENCY = security.StockExchangeCurrency;
+                }
                 try
                 {
                     result.RecordsChanged += context.SaveChanges();

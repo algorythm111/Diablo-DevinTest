@@ -41,6 +41,8 @@ using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Users.Validation;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
+using Certent.EM.Logging.Standard.Serilog;
+using Serilog;
 
 namespace EM.Services.Controllers
 {
@@ -104,73 +106,71 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage SSOSAMLLogin([FromBody] string xml, string clientIp, int ssoLogId)
         {
-            using (_logger.CreateContext(cb => cb.WithPii()))
+            using(_logger.CreateContext(cb => cb.WithProperty("SSoLogId", ssoLogId)))
             {
-                _logger.LogDebug("SAML SSO attempt starting with xml of {SsoRequestXml}", xml);
-            }
+                using (_logger.CreateContext(cb => cb.WithPii()))
+                {
+                    _logger.LogDebug("SAML SSO attempt starting with xml of {SsoRequestXml}", xml);
+                }
 
-            if (string.IsNullOrEmpty(xml))
-                return Request.CreateErrorResponse(HttpStatusCode.BadRequest,
-                    SSOSignInResult.NO_SAML_RESPONSE.ToString());
+                if (string.IsNullOrEmpty(xml))
+                    return Request.CreateErrorResponse(HttpStatusCode.BadRequest,
+                        SSOSignInResult.NO_SAML_RESPONSE.ToString());
 
-            var messageCount = 0;
-            _userRepo.LogSsoTestDiabloMessages("2000 - Enter Diablo", ssoLogId, ref messageCount);
+                var messageCount = 0;
 
-            XmlElement parsedXml;
-            try
-            {
-                var doc = new XmlDocument();
-                doc.PreserveWhitespace = true;
-                doc.LoadXml(xml);
-                parsedXml = doc.DocumentElement;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Unable to parse XML");
-                return Request.CreateErrorResponse(HttpStatusCode.BadRequest, SSOSignInResult.NO_SAML_RESPONSE.ToString());
-            }
+                XmlElement parsedXml;
+                try
+                {
+                    var doc = new XmlDocument();
+                    doc.PreserveWhitespace = true;
+                    doc.LoadXml(xml);
+                    parsedXml = doc.DocumentElement;
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Unable to parse XML");
+                    return Request.CreateErrorResponse(HttpStatusCode.BadRequest, SSOSignInResult.NO_SAML_RESPONSE.ToString());
+                }
 
-            _userRepo.LogSsoTestDiabloMessages("2001 - After XML Load", ssoLogId, ref messageCount);
 
-            var packagedResult = new SSOSignInResultDTO();
-            var ssoSession = new SSOSession(_userRepo, _companyRepo, _legacyRepository, _schemaPropertiesRepository);
+                var packagedResult = new SSOSignInResultDTO();
+                var ssoSession = new SSOSession(_userRepo, _companyRepo, _legacyRepository, _schemaPropertiesRepository);
 
-            ssoSession.SetSessionIdentifier(ssoLogId, messageCount);
-            var result = ssoSession.SAMLSignIn(parsedXml, clientIp, ssoLogId);
-            _userRepo.LogSsoTestDiabloMessages("2002 - After SSO Signin", ssoLogId, ref messageCount);
-            if (result != SSOSignInResult.SUCCESS)
-            {
-                _userRepo.LogSsoUpdate(ssoLogId, PostSuccess: false);
-                _userRepo.LogSsoTestDiabloMessages("2003 - Not a successful signin", ssoLogId, ref messageCount);
-                packagedResult.UnauthorizedURL = ssoSession.UnauthorizedURL;
+                ssoSession.SetSessionIdentifier(ssoLogId, messageCount);
+                var result = ssoSession.SAMLSignIn(parsedXml, clientIp, ssoLogId);
+                if (result != SSOSignInResult.SUCCESS)
+                {
+                    Log.Debug($"SSO sign-in failed. Result: {result}, Error Code: {ssoLogId}", ssoLogId);
+                    _userRepo.LogSsoUpdate(ssoLogId, PostSuccess: false);
+                    packagedResult.UnauthorizedURL = ssoSession.UnauthorizedURL;
+                    packagedResult.Message = result.ToString();
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, packagedResult);
+                }
+
+                // generate a token response + cookies
+                var tokenResponse = CreateTokens(ssoSession.SUID, ssoSession.LoginId, clientIp);
+
+                var legacySession = new LegacySession();
+                var oldCookie = legacySession.CreateEncryptedSUIDCookie(ssoSession.SUID, Request.RequestUri.Host);
+                var oldCookieHeader = new CookieHeaderValue(oldCookie.Name, oldCookie.Value)
+                {
+                    HttpOnly = true
+                };
+
+
                 packagedResult.Message = result.ToString();
-                return Request.CreateResponse(HttpStatusCode.BadRequest, packagedResult);
-            }
+                packagedResult.TokenResponse = tokenResponse;
 
-            // generate a token response + cookies
-            var tokenResponse = CreateTokens(ssoSession.SUID, ssoSession.LoginId, clientIp);
-            _userRepo.LogSsoTestDiabloMessages("2004 - After creating tokens", ssoLogId, ref messageCount);
+                var response = Request.CreateResponse(HttpStatusCode.OK, packagedResult);
 
-            var legacySession = new LegacySession();
-            var oldCookie = legacySession.CreateEncryptedSUIDCookie(ssoSession.SUID, Request.RequestUri.Host);
-            var oldCookieHeader = new CookieHeaderValue(oldCookie.Name, oldCookie.Value)
-            {
-                HttpOnly = true
-            };
+                response.Headers.AddCookies(new[] { oldCookieHeader });
 
+                _userRepo.LogSsoUpdate(ssoLogId, PostSuccess: true);
+                _logger.LogDebug("SAML attempt complete with {SsoResponseMessage}", packagedResult.Message);
 
-            packagedResult.Message = result.ToString();
-            packagedResult.TokenResponse = tokenResponse;
-
-            var response = Request.CreateResponse(HttpStatusCode.OK, packagedResult);
-
-            response.Headers.AddCookies(new[] { oldCookieHeader });
-
-            _userRepo.LogSsoTestDiabloMessages("2005 - Done", ssoLogId, ref messageCount);
-            _userRepo.LogSsoUpdate(ssoLogId, PostSuccess: true);
-            _logger.LogDebug("SAML attempt complete with {SsoResponseMessage}", packagedResult.Message);
-
-            return response;
+                return response;
+            }        
         }
 
 
@@ -982,7 +982,6 @@ namespace EM.Services.Controllers
             dto.Suid = SessionVars.SUID;
             dto.UserName = SessionVars.LoginID;
             dto.BrokerId = SessionVars.BrokerID;
-            dto.RootDirectory = ConfigurationManager.AppSettings["INT_REPORT_FOLDER"];
             dto.Company = Mapper.Map<BasicCompanyDTO>(_companyRepo.GetBasicCompanyById(companyId));
             dto.ConfigCompanyName = ConfigurationManager.AppSettings["CompanyName"];
             dto.CompanyCount = _companyRepo.GetAccessCount(SessionVars.UserID);
@@ -1018,7 +1017,8 @@ namespace EM.Services.Controllers
             dto.ExerciseAgreementType = _companyRepo.GetExerciseAgreementType(companyId);
             dto.UtxEnabled = _companyRepo.IsUtxEnabled(companyId);
             dto.EnabledFeatures = _featureService.GetUserProfileFeatures(companyId);
-            dto.OnBoardingEnabled = _featureRepository.IsFeatureEnabled("Onboarding", companyId).Enabled;
+            dto.OnBoardingEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.Onboarding, companyId).Enabled;
+            dto.FasOrIrsfExpenseRewrite = _featureRepository.IsFeatureEnabled(FeatureCode.FAS_IFRS_EXPENSE_REWRITE, companyId).Enabled;           
             dto.EnableDocumentManagement = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", "OFF").Equals("ON", StringComparison.InvariantCultureIgnoreCase) &&
                                     _featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId).Enabled;
             dto.SetFMVWithDBJob = _companyRepo.IsSetFMVWithDBJobEnabled(companyId);

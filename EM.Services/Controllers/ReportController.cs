@@ -43,15 +43,17 @@ namespace EM.Services.Controllers
         private readonly IReportRepository _reportRepository;
         // Below line added by Shravan 
         private readonly ILegacyRepository _legacyRepository;
+        private readonly ICompanyRepository _companyRepository;
 
         /// <summary>
         /// ctor for DI
         /// </summary>
         /// <param name="reportRepository"></param>
-        public ReportController(IReportRepository reportRepository, ILegacyRepository legacyRepository)
+        public ReportController(IReportRepository reportRepository, ILegacyRepository legacyRepository, ICompanyRepository companyRepository)
         {
             _reportRepository = reportRepository;
             _legacyRepository = legacyRepository;
+            _companyRepository = companyRepository;
         }
 
         /// <summary>
@@ -1575,7 +1577,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
             }
 
-            result = batchReport.Save(_reportRepository, SessionVars.CompanyID, SessionVars.RoleID);
+            result = batchReport.Save(_reportRepository, _companyRepository, SessionVars.CompanyID, SessionVars.RoleID);
             return Request.CreateResponse(result);
         }
 
@@ -1611,7 +1613,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
             }
 
-            result = batchReport.Save(_reportRepository, SessionVars.CompanyID, SessionVars.RoleID);
+            result = batchReport.Save(_reportRepository, _companyRepository, SessionVars.CompanyID, SessionVars.RoleID);
             return Request.CreateResponse(result);
         }
 
@@ -1879,7 +1881,7 @@ namespace EM.Services.Controllers
             if (batchReportId != submitBatch.BatchReportId)
                 return Request.CreateErrorResponse(HttpStatusCode.BadRequest, "Report Type not supported");
 
-            var result = submitBatch.Submit(_reportRepository, SessionVars.RoleID, SessionVars.UserID, SessionVars.CompanyID);
+            var result = submitBatch.Submit(_reportRepository, _companyRepository, SessionVars.RoleID, SessionVars.UserID, SessionVars.CompanyID);
             return Request.CreateResponse(result);
         }
 

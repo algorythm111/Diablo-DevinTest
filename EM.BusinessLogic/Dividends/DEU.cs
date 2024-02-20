@@ -38,7 +38,7 @@ namespace EM.BusinessLogic.Dividends
         public decimal? TotalPayment { get; set; }
         public List<DividendTransaction> Transactions;
         public bool IsProcessed { get; set; }
-
+        public string SecurityCurrency { get; set; }
         public DEU()
         {
             DividendOrDividendEquivalent = DividendOrDividendEquivalent.DividendEquivalent;

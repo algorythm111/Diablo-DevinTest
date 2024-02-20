@@ -11,6 +11,7 @@ using EM.DTO.Documents.Enums;
 using EM.DTO.Documents.Envelopes;
 using EM.DTO.Documents.PackageLinkDetail;
 using EM.DTO.Lookup;
+using EM.Services.Attributes;
 using EM.Services.Helpers;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
@@ -920,6 +921,7 @@ namespace EM.Services.Controllers
         /// <param name="documentIds"></param>
         /// <returns></returns>
         [HttpPost]
+        [SkipReadOnlyCheck]
         [Route("documents/file")]
         [Transaction(Web = true)]
         public HttpResponseMessage GetDocumentContents(List<int> documentIds)

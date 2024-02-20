@@ -3,9 +3,9 @@
         .service("participantSvc", svcFn);
 
     //Injection notation needed for proper minification
-    svcFn.$inject = ["participantGatewaySvc", "gatewaySvc", "$q", "$localStorage", "roleEnum", "$state"];
+    svcFn.$inject = ["participantGatewaySvc", "gatewaySvc", "$q", "$localStorage", "roleEnum", "$state", "$rootScope"];
 
-    function svcFn(participantGatewaySvc, gatewaySvc, $q, $localStorage, roleEnum, $state) {
+    function svcFn(participantGatewaySvc, gatewaySvc, $q, $localStorage, roleEnum, $state, $rootScope) {
         var me = this;
         me.participantGateway = participantGatewaySvc;
 
@@ -23,6 +23,8 @@
         me.equityHolder = {};
         initializeEmptyEquityHolder();
         me.options = {};
+        me.currencies = [];
+        me.compensationCurrency = "";
         me.taxItemOptions = [];
         clearOptions();
 
@@ -68,6 +70,7 @@
 
         // termination review / closing statment button text. Default is TERMINATION PREVIEW, used for create.
         me.statusReportButtonLabel = "TERMINATION PREVIEW";
+
 
         // api calls
         me.getParticipantList = function (pageSize, pageNum, asOfDate, filters, sort) {
@@ -146,8 +149,8 @@
             return getTaxWithholdingHistoryPromise;
         }
 
-        me.saveTaxWithholding = function (withholding) {
-            var savePromise = me.participantGateway.saveTaxWithholding(me.equityHolderId, withholding);
+        me.saveTaxWithholding = function (withholding,columnField ,oldValue) {
+            var savePromise = me.participantGateway.saveTaxWithholding(me.equityHolderId, withholding, columnField, oldValue);
             return savePromise;
         }
 
@@ -189,6 +192,18 @@
         me.getIsFeatureEnabled = function (featureCode) {
             var getPromise = me.participantGateway.getIsFeatureEnabled(featureCode);
             return getPromise;
+        }
+
+        me.getIsMulticurrencyEnabled = function () {
+            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
+                && $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
+                && $localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
+        }
+
+
+        me.setCompensationCurrency = function (countryName, currencies) {
+            me.compensationCurrency = currencies[countryName.toLowerCase()];
+            $rootScope.$broadcast('compensationCurrency', me.compensationCurrency);
         }
 
         // data initialization
@@ -390,7 +405,7 @@
                         me.equityHolder.equityHolderCompanyInfo.isDirectorAsOf = asOf;
                     });
                 });
-
+                me.setCompensationCurrency(me.equityHolder.equityHolderInfo.compensationSource, me.currencies);
 
             });
             return getEquityHolderPromise;
@@ -452,7 +467,7 @@
             return taxPromise;
         }
 
-        var initializeOptions = function () {
+        var initializeOptions = function (isBulkEdit=false) {
             var optionsPromise = me.getOptions();
             optionsPromise.then(function (result) {
                 me.options.citizenship = gatewaySvc.propToArray(result.citizenship);
@@ -473,6 +488,7 @@
                 me.options.securityHolderCategories = gatewaySvc.propToArray(result.securityHolderCategories);
                 me.options.relationships = gatewaySvc.propToArray(result.relationships);
                 me.options.statuses = gatewaySvc.propToArray(result.statuses);
+                me.currencies = result.countryCurrency;
                 me.options.accountType = gatewaySvc.propToArray(result.accountType).map(function (a) {
                     if (typeof a.id === "string") {
                         a.id = a.id.toUpperCase();
@@ -490,7 +506,8 @@
                 me.options.citizenship.unshift({ id: 0, value: "" });
                 me.options.expatriateTaxStatuses.unshift({ id: 0, value: "" });
                 me.options.compensationSources.unshift({ id: 0, value: "--None--" });
-                me.options.exerciseTaxTreatments.unshift({ id: 0, value: "" });
+                if (isBulkEdit)
+                    me.options.exerciseTaxTreatments.unshift({ id: 0, value: "" });
                 me.options.homeCountries.unshift({ id: 0, value: "" });
                 me.options.hostCountries.unshift({ id: 0, value: "" });
                 me.options.titles.unshift({ id: 0, value: "" });
@@ -502,7 +519,7 @@
                 me.options.taxEntities.unshift({ id: 0, value: "" });
                 me.options.experienceGroups.unshift({ id: 0, value: "" });
                 me.options.securityHolderCategories.unshift({ id: 0, value: "" });
-
+                me.setCompensationCurrency(me.equityHolder.equityHolderInfo.compensationSource, me.currencies);
             });
             return optionsPromise;
         }
@@ -634,7 +651,7 @@
         me.loadDefaultsBulkEdit = function () {
             var deferredValue = $q.defer();
             var promise1 = initializeTaxItemOptions();
-            var promise2 = initializeOptions();
+            var promise2 = initializeOptions(true);
             // everything in here will run after all data loads have finished
             $q.all([promise1, promise2]).then(function () {
                 me.isInitialized.initialized = true;
@@ -828,7 +845,7 @@
                     annualSalary: 0,
                     compensationSource: '',
                     citizenship: '',
-                    exerciseTaxTreatment: '',
+                    exerciseTaxTreatment: 'Pay With Exercise',
                     expatriateTaxStatus: '',
                     homeCountry: '',
                     hostCountry: '',

@@ -105,6 +105,9 @@ namespace EM.Entities.Securities
         [StringLength(20)]
         public string XIEXCHANGEID { get; set; }
 
+        [StringLength(3)]
+        public string STOCKEXCHANGECURRENCY { get; set; }
+
         [StringLength(20)]
         public string TICKERSYMBOL { get; set; }
 
@@ -188,7 +191,7 @@ namespace EM.Entities.Securities
         public string DIVIDENDRIGHTS { get; set; }
 
         public string DIVIDENDPAYOUT { get; set; }
-        
+
         public decimal? DIVIDENDRATE { get; set; }
 
         public string DIVIDENDACCURALDAYS { get; set; }

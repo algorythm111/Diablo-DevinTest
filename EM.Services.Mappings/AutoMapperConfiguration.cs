@@ -11,6 +11,7 @@ using EM.Services.Mappings.FromDTO.Dividend;
 using EM.Services.Mappings.FromDTO.Equityholders;
 using EM.Services.Mappings.FromDTO.ESPP;
 using EM.Services.Mappings.FromDTO.ESPPProvider;
+using EM.Services.Mappings.FromDTO.FxRates;
 using EM.Services.Mappings.FromDTO.Home;
 using EM.Services.Mappings.FromDTO.LongShares;
 using EM.Services.Mappings.FromDTO.Lookup;
@@ -46,6 +47,7 @@ using EM.Services.Mappings.ToDTO.Equityholders.Enums;
 using EM.Services.Mappings.ToDTO.ESPP;
 using EM.Services.Mappings.ToDTO.ESPP.Enums;
 using EM.Services.Mappings.ToDTO.ESPPProvider;
+using EM.Services.Mappings.ToDTO.FxRates;
 using EM.Services.Mappings.ToDTO.Home;
 using EM.Services.Mappings.ToDTO.Home.Enum;
 using EM.Services.Mappings.ToDTO.Integrations;
@@ -96,6 +98,9 @@ namespace EM.Services.Mappings
                 // wire up BO to DTO maps
                 //
 
+                //Fx rates
+                config.AddProfile(new ToFxRateViewResultDTOProfile());
+              
                 // analytics
                 config.AddProfile(new ToCarveOutBasisDTOProfile());
                 config.AddProfile(new ToPayoutBasisDTOProfile());
@@ -229,6 +234,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToDecimalizationSettingsDTOProfile());
                 config.AddProfile(new ToEquityHolderSliceDTOProfile());
                 config.AddProfile(new ToCompanyContactDTOProfile());
+                config.AddProfile(new ToCurrencyInfoDTOProfile());
+                config.AddProfile(new ToCurrencySettingsDTOProfile());
 
                 //capcontrols
                 config.AddProfile(new ToOutcomeScenarioReportResultDTOProfile());
@@ -324,6 +331,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToESPPSimplePlanDTOProfile());
                 config.AddProfile(new ToESPPVolatilityRateDTOProfile());
                 config.AddProfile(new ToESPPTransactionsMoneyAmountDTOProfile());
+                config.AddProfile(new ToPrimitiveDTOProfile());
 
                 // espp provider
                 config.AddProfile(new ToESPPProviderDTOProfile());
@@ -404,6 +412,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToProfitInterestDTOProfile());
                 config.AddProfile(new ToPerformanceProfitInterestDTOProfile());
                 config.AddProfile(new ToPreclearanceRequestDTO());
+                config.AddProfile(new ToCurrencyInputDTOProfile());
 
 
                 // users
@@ -664,6 +673,10 @@ namespace EM.Services.Mappings
                 // wire up DTO to BO maps
                 //
 
+                //Fx rates
+                config.AddProfile(new FromFxRateToCreateDTOProfile());
+                config.AddProfile(new FromFxRateToUpdateDTOProfile());
+
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());
                 config.AddProfile(new FromManagementCarveOutDTOProfile());
@@ -747,6 +760,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromEsppColumnsSettingsDTOProfile());
                 config.AddProfile(new FromDecimalizationSettingsDTOProfile());
                 config.AddProfile(new FromCompanyContactDTOProfile());
+                config.AddProfile(new FromCurrencySettingsDTOProfile());
+                config.AddProfile(new FromCurrencyInfoDTOProfile());
 
                 // dividends
                 config.AddProfile(new FromDividendDTOProfile());
@@ -808,6 +823,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromProfitInterestDTOProfile());
                 config.AddProfile(new FromPerformanceProfitInterestDTOProfile());
                 config.AddProfile(new FromRestrictedAwardRepurchaseDTOProfile());
+                config.AddProfile(new FromCurrencyInputDTOProfile());
 
                 //user
                 config.AddProfile(new FromUserDTOProfile());

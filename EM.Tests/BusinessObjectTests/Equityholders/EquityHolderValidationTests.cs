@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Equityholders.Validation;
@@ -14,6 +10,50 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
 {
     public class EquityHolderValidationTests : BaseTest
     {
+        [Theory]
+        [InlineData(null)]
+        [InlineData("")]
+        [InlineData("Incorrect value")]
+        [InlineData("Pay With Exercise")]
+        [InlineData("Payroll Withholding")]
+        [InlineData("Form 1099")]
+        [Trait("TestCategory", "UnitTest")]
+        public void EquityHolderInfoValidationExerciseTaxTreatmentTest(string exerciseTaxTreatment)
+        {
+            var equityHolderInfo = new EquityHolderInfo();
+            equityHolderInfo.ExerciseTaxTreatment = exerciseTaxTreatment;
+            equityHolderInfo.AnnualSalary = 11;
+            var validator = new EquityHolderInfoValidator();
+            var result = validator.Validate(equityHolderInfo);
+            if(string.IsNullOrEmpty(exerciseTaxTreatment) || exerciseTaxTreatment.Equals("Incorrect value")){
+                Assert.False(result.IsValid);
+                Assert.Contains(result.Errors, x => x.ErrorMessage == "Incorrect Exercise Tax Treatment value.");
+                return;
+            }
+            Assert.True(result.IsValid);
+        }
+
+        [Theory]
+        [InlineData(-11)]
+        [InlineData(0)]
+        [InlineData(11)]
+        [Trait("TestCategory", "UnitTest")]
+        public void EquityHolderInfoValidationAnnualSalaryTest(int annualSalary)
+        {
+            var equityHolderInfo = new EquityHolderInfo();
+            equityHolderInfo.ExerciseTaxTreatment = "Pay With Exercise";
+            equityHolderInfo.AnnualSalary = annualSalary;
+            var validator = new EquityHolderInfoValidator();
+            var result = validator.Validate(equityHolderInfo);
+            if (annualSalary<0)
+            {
+                Assert.False(result.IsValid);
+                Assert.Contains(result.Errors, x => x.ErrorMessage == "'Annual Salary' must be greater than or equal to '0'.");
+                return;
+            }
+            Assert.True(result.IsValid);
+        }
+
         [Fact]
         [Trait("TestCategory", "UnitTest")]
         public void TerminationTypeValidationTest()
@@ -125,7 +165,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
             badEqh.LastName = "test";
             badEqh.EquityHolderCompanyInfo.HireDate = DateTime.Today;
 
-            var validator = new EquityHolderValidator(new EquityHolderValidationRepository(new OracleContext()), false);
+            var validator = new EquityHolderValidator(new EquityHolderValidationRepository(new OracleContext(), FeatureRepository), false);
             var result = validator.Validate(badEqh);
             Assert.False(result.IsValid);
             Assert.True(result.Errors.Count == 1);
@@ -141,7 +181,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
             badEqh.LastName = "test";
             badEqh.EquityHolderCompanyInfo.HireDate = DateTime.Today;
 
-            var validator = new EquityHolderValidator(new EquityHolderValidationRepository(new OracleContext()), false);
+            var validator = new EquityHolderValidator(new EquityHolderValidationRepository(new OracleContext(), FeatureRepository), false);
             var result = validator.Validate(badEqh);
             Assert.False(result.IsValid);
             Assert.True(result.Errors.Count == 1);
@@ -156,7 +196,7 @@ namespace EM.Tests.BusinessObjectTests.Equityholders
             badEqh.EquityHolderCode = "test";
             badEqh.EquityHolderCompanyInfo.HireDate = DateTime.Today;
 
-            var validator = new EquityHolderValidator(new EquityHolderValidationRepository(new OracleContext()), false);
+            var validator = new EquityHolderValidator(new EquityHolderValidationRepository(new OracleContext(), FeatureRepository), false);
             var result = validator.Validate(badEqh);
             Assert.False(result.IsValid);
             Assert.True(result.Errors.Count == 2);

@@ -5,13 +5,13 @@ using EM.Entities.Features;
 using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
 using LinqKit;
+using NewRelic.Api.Agent;
 using System;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
-using NewRelic.Api.Agent;
-using System.Collections.Generic;
 
 namespace EM.Entities.Repositories
 {
@@ -93,6 +93,22 @@ namespace EM.Entities.Repositories
                 .Select(x => IsFeatureEnabled(x, companyId))
                 .Where(x => x.Enabled)
                 .ToList();
+        }
+
+        /// <inheritdoc/>
+        [Transaction]
+        public bool IsMulticurrencyEnabled(int companyId)
+        {
+            string featureCode = new FeatureCodeEnumTranslator()
+                .TranslateFeatureCode(FeatureCode.EnableForeignExchangeRate).ToUpper();
+
+            return context.BS__EMS_COMPANIES.Any(
+                c => c.COMPANYID == companyId
+                  && c.ALLOWMULTICURRENCY == "Y"
+                  && c.EMS_COMPANY_CURRENCIES.Any()
+                  && c.EMS_FEATURE_COMPANY.Any(
+                      f => f.EMS_FEATURE.FEATURECODE.ToUpper() == featureCode
+                        && f.ENABLED.ToUpper() == "Y"));
         }
 
         [Transaction]

@@ -325,6 +325,7 @@ namespace EM.Entities.Repositories
                         ShowExportEmptyFileField = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowExportEmptyFileField" && y.VALUE == "True"),
                         ShowUseBankSharesModelField = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowUseBankSharesModelField" && y.VALUE == "True"),
                         ShowExportFileNamePrefixField = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowExportFileNamePrefixField" && y.VALUE == "True"),
+                        ShowEnableDisableExportsModal = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowEnableDisableExportsModal" && y.VALUE == "True"),
                         NextAsOfDate = OracleFunctions.F_EMS_GET_NEXT_AS_OF_DATE(now),
                         BrokerImportFileName = OracleFunctions.F_GET_CONNECTOR_COMPANY_PROP(x.CONNECTORID, companyId, "ImportFileName"),
                         ProcessInboundReleases = OracleFunctions.F_GET_CONNECTOR_COMPANY_PROP(x.CONNECTORID, companyId, "ProcessInboundReleases"),
@@ -407,6 +408,7 @@ namespace EM.Entities.Repositories
             profile.UseBankedSharesModel = entity.USEBANKEDSHARESMODEL == "Y";
             profile.ShowExportEmptyFileField = entity.ShowExportEmptyFileField;
             profile.ShowExportFileNamePrefixField = entity.ShowExportFileNamePrefixField;
+            profile.ShowEnableDisableExportsModal = entity.ShowEnableDisableExportsModal;
             profile.ShowUseBankSharesModelField = entity.ShowUseBankSharesModelField;
             profile.BofALEPNumber = entity.BOFALEPNUMBER ?? "";
             profile.BrokerImportFileName = entity.BrokerImportFileName;
@@ -1144,7 +1146,9 @@ namespace EM.Entities.Repositories
                 Description = entity.EMS_CONNECTOR_FILE.DESCRIPTION,
                 TemplateFileName = entity.EMS_CONNECTOR_FILE.TEMPLATEFILENAME,
                 Optional = entity.EMS_CONNECTOR_FILE.OPTIONAL,
-                CacheTableName = string.Empty
+                CacheTableName = string.Empty,
+                Included = entity.INCLUDED,
+                ConnectorCompanyFileId = entity.CONNECTORCOMPANYFILEID.ToInt()
             }).ToList();
         }
 
@@ -1721,6 +1725,9 @@ namespace EM.Entities.Repositories
                 case ConnectorFilterCategory.StockOptionPlan:
                     entity.PLANS = parsedValues;
                     break;
+                case ConnectorFilterCategory.GrantStatus:
+                    entity.GRANTSTATUSES = parsedValues;
+                    break;
             }
         }
 
@@ -1800,6 +1807,9 @@ namespace EM.Entities.Repositories
                         break;
                     case ConnectorFilterCategory.ParticipantUserCode10:
                         filter.SelectedValues = ParseFilterValues(entity.USERCODE10);
+                        break;
+                    case ConnectorFilterCategory.GrantStatus:
+                        filter.SelectedValues = ParseFilterValues(entity.GRANTSTATUSES);
                         break;
                 }
 

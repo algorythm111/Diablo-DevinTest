@@ -24,6 +24,11 @@ namespace EM.Entities.ESPP.Configurations
 
             Property(e => e.LASTMODUSERID)
                 .HasPrecision(38, 0);
+
+            Property(e => e.ANNUALSALARYCURRENCY)
+                .HasMaxLength(3)
+                .IsFixedLength()
+                .IsUnicode(false);
         }
     }
 }

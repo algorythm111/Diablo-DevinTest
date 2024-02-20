@@ -111,6 +111,15 @@
             return apiResource.query().$promise;
         };
 
+        vm.getSecurityCurrency = function (securityId) {
+            var apiResource = gatewaySvc.createResourceWithParams('/em/api/securities/detail/:id/securitycurrency', {id: securityId }, false);
+            return apiResource.query().$promise;
+        };
+        vm.getPlanSecurityCurrency = function (planId) {
+            const apiResource = gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${planId}/plansecuritycurrency`);
+            return apiResource.query().$promise;
+        }
+
         vm.getDividendTransactions = function(pageSize, pageNum) {
             var apiResource = gatewaySvc.createResourceWithParams("/em/api/dividends/transactions", { page: pageNum, pageSize: pageSize });
             return apiResource.query().$promise;

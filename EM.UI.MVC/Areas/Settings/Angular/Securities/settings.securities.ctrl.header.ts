@@ -13,6 +13,7 @@
         private readonly errorConversionPriceMustBeGraeterThanZero = "'Conversion Price' must be greater than '0' and can only have maximum 6 decimals.";
         private readonly errorModelingConversionPriceMustBeGreaterThanZero = "'Modeling Conversion Price' must be greater than '0' and can only have maximum 6 decimals.";
 
+        private readonly errorStockCurrecnyRequired = "Security Currency is required when Multicurrency is enabled.";
         public disabledBtnClass = "";
 
         public actionList: uic.types.ICallbackAction[] = [
@@ -212,6 +213,10 @@
                 }
                 else {
                     message = this.errorInvalidFields;
+                }
+                if (this.securitySvc.isMulticurrencyEnabled
+                    && !this.securitySvc.securityDetail.stockExchangeCurrency) {
+                    message = this.errorStockCurrecnyRequired;
                 }
                 this.uiAlertsService.clearAndError("Security", message);
                 this.$scope.$broadcast("manualValidation", true);
