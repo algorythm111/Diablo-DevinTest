@@ -1,4 +1,5 @@
-﻿using System.Data.Entity.ModelConfiguration;
+﻿using System;
+using System.Data.Entity.ModelConfiguration;
 
 namespace EM.Entities.Companies.Configurations
 {
@@ -6,8 +7,10 @@ namespace EM.Entities.Companies.Configurations
     {
         public BS__EMS_Company_Rule_Configuration()
         {
-            Property(e => e.RULEUID)
-                .IsRequired();
+            Property(e => e.RULEUID) // Configure RULEUID to generate new GUID
+                 .IsRequired()
+                 .HasColumnType("RAW(16)")
+                 .HasColumnAnnotation("Default", Guid.NewGuid());
 
             Property(e => e.COMPANYID)
                 .IsRequired();

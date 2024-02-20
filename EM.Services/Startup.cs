@@ -610,6 +610,11 @@ namespace EM.Services
             collection.AddScoped<IFileManagerRepository, FileManagerRepository>();
             #endregion
 
+            #region Rules
+            collection.AddScoped<ICompanyPlanRuleRepository, CompanyPlanRuleRepository>();
+            collection.AddScoped<ICompanyPlanRuleService, CompanyPlanRuleService>();
+            #endregion
+
             return collection.BuildServiceProvider(true);
         }
     }

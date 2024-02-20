@@ -1,10 +1,12 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Services;
 using EM.Entities.Results;
 using EM.Services.Controllers;
 using EM.Tests.Fixtures;
 using EM.Tests.Helpers;
 using FluentAssertions;
 using Newtonsoft.Json;
+using NSubstitute;
 using System;
 using System.Data.Entity;
 using System.Linq;
@@ -25,7 +27,8 @@ namespace EM.Tests.APIControllerTests
         public CompanyPlanRuleControllerTests()
         {
             AutomapperFixture.Initialize();
-            _sut = GenerateCompanyPlanRuleController();
+            var companyPlanRuleService = Substitute.For<ICompanyPlanRuleService>();
+            _sut = GenerateCompanyPlanRuleController(companyPlanRuleService);
         }
 
 
@@ -57,7 +60,7 @@ namespace EM.Tests.APIControllerTests
             return ruleId;
         }
 
-        private CompanyPlanRuleController GenerateCompanyPlanRuleController(ICompanyPlanRuleRepository companyPlanRuleRepository = null)
+        private CompanyPlanRuleController GenerateCompanyPlanRuleController(ICompanyPlanRuleService companyPlanRuleService, ICompanyPlanRuleRepository companyPlanRuleRepository = null)
         {
             var sUId = SessionScaffolder.DirectSessionGeneration(DefaultUser);
             SessionScaffolder.Setup(sUId, ROLE_ID, COMPANY_ID);
@@ -66,7 +69,7 @@ namespace EM.Tests.APIControllerTests
                 controllerContextGenerator.GenerateEmptyControllerContext() :
                 controllerContextGenerator.GenerateControllerContext(sUId);
 
-            var controller = new CompanyPlanRuleController(companyPlanRuleRepository ?? CompanyPlanRuleRepository)
+            var controller = new CompanyPlanRuleController(companyPlanRuleService, companyPlanRuleRepository ?? CompanyPlanRuleRepository)
             {
                 ControllerContext = context
             };

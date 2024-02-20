@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Companies;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.Companies;
 using EM.Entities.Results;
@@ -19,6 +20,11 @@ namespace EM.Entities.Repositories
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<CompanyPlanRuleRepository>();
         public CompanyPlanRuleRepository(IOracleContext dbContext) : base(dbContext)
         {
+        }
+
+        public List<CompanyRule> GetRules(int companyID)
+        {
+            throw new NotImplementedException();
         }
 
         /// <summary>

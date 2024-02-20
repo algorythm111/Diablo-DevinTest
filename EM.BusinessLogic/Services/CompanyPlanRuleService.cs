@@ -1,5 +1,7 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Companies;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Services
 {
@@ -13,5 +15,9 @@ namespace EM.BusinessLogic.Services
             _companyPlanRuleRepository = companyPlanRuleRepository;
         }
 
+        public List<CompanyRule> GetRules(int companyID)
+        {
+            return _companyPlanRuleRepository.GetRules(companyID);
+        }
     }
 }
