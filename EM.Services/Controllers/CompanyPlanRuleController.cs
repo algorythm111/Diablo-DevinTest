@@ -1,10 +1,11 @@
-﻿using AutoMapper;
-using EM.BusinessLogic.Interfaces.Services;
+﻿using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
 using EM.DTO.Companies;
 using EM.Services.Helpers;
 using NewRelic.Api.Agent;
+using System;
 using System.Collections.Generic;
+using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
@@ -12,9 +13,9 @@ using System.Web.Http.Description;
 namespace EM.Services.Controllers
 {
     /// <summary>
-    /// All things taxes
+    /// All Rules related to retirement eligibility
     /// </summary>
-    [RoutePrefix("rule")]
+    [RoutePrefix("RERules")]
     public class CompanyPlanRuleController : BaseController
     {
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<TaxController>();
@@ -33,7 +34,70 @@ namespace EM.Services.Controllers
         #region Company Rule
 
         /// <summary>
-        /// Gets a list of tax items for the currently logged in company
+        /// Gets a list of Rules for the currently logged in company
+        /// </summary>
+        /// <returns>tax items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
+        [Route("getRule/{ruleUID:Guid}")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetRule(Guid ruleUID)
+        {
+            var rule = _companyPlanRuleService.GetRule(ruleUID);
+            var response = Request.CreateResponseMessage(rule);
+            return response;
+        }
+
+
+        /// <summary>
+        /// Create Company Rule
+        /// </summary>
+        /// <returns>tax items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
+        [Route("createRule")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage CreateRule(CompanyRuleDTO CompanyRuleDTO)
+        {
+            CompanyRuleDTO.CompanyId = SessionVars.CompanyID;
+            var result = _companyPlanRuleService.CreateRule(CompanyRuleDTO, SessionVars.UserID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// Create Company Rule
+        /// </summary>
+        /// <returns>tax items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
+        [Route("updateRule")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage UpdateRule(CompanyRuleDTO CompanyRuleDTO)
+        {
+            CompanyRuleDTO.CompanyId = SessionVars.CompanyID;
+            var result = _companyPlanRuleService.UpdateRule(CompanyRuleDTO, SessionVars.UserID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        #endregion
+
+        #region Plan Rule
+        /// <summary>
+        /// Gets a list of Rules for the currently logged in company
         /// </summary>
         /// <returns>tax items</returns>
         /// <response code="200">OK</response>
@@ -45,14 +109,9 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetRules()
         {
             var rules = _companyPlanRuleService.GetRules(SessionVars.CompanyID);
-            var dtos = Mapper.Map<List<CompanyRuleDTO>>(rules);
-
-            var response = Request.CreateResponseMessage(dtos);
+            var response = Request.CreateResponseMessage(rules);
             return response;
         }
-        #endregion
-
-        #region Plan Rule
         #endregion
 
     }

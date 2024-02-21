@@ -7,8 +7,8 @@ using EM.Entities.Plans;
 
 namespace EM.Entities.Companies
 {
-    [Table("BS__EMS_Plan_Company_Rule")]
-    public partial class BS__EMS_Plan_Company_Rule
+    [Table("BS__EMS_PLAN_COMPANY_RULE")]
+    public partial class BS__EMS_PLAN_COMPANY_RULE
     {
         [Key]
         [Column(Order = 0)]
@@ -38,7 +38,7 @@ namespace EM.Entities.Companies
         public DateTime LASTMODDATETIME { get; set; } = DateTime.Now;
 
         [ForeignKey("RULEUID")]
-        public virtual BS__EMS_Company_Rule BS__EMS_Company_Rule { get; set; }
+        public virtual BS__EMS_COMPANY_RULE BS__EMS_Company_Rule { get; set; }
 
         [ForeignKey("STOCKOPTIONPLANID")]
         public virtual BS__EMS_STOCK_OPTION_PLAN BS__EMS_STOCK_OPTION_PLAN { get; set; }

@@ -2,7 +2,7 @@
 
 namespace EM.Entities.Companies.Configurations
 {
-    public class BS__EMS_Rule_Grant_Type_Mapping_Configuration : EntityTypeConfiguration<BS__EMS_Rule_Grant_Type_Mapping>
+    public class BS__EMS_Rule_Grant_Type_Mapping_Configuration : EntityTypeConfiguration<BS__EMS_RULE_GRANT_TYPE_MAPPING>
     {
         public BS__EMS_Rule_Grant_Type_Mapping_Configuration()
         {
