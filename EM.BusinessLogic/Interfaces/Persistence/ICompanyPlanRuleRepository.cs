@@ -14,8 +14,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ///  Delete Company level plan's rule.
         /// </summary>
         /// <param name="companyId"></param>
-        /// <param name="ruleIds"></param>
+        /// <param name="ruleId"></param>
         /// <returns></returns>
-        Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, Guid[] ruleIds);
+        Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, Guid ruleId);
     }
 }

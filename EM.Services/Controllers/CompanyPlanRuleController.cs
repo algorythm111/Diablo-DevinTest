@@ -67,26 +67,26 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Delete Company level plan's rule.
         /// </summary>
-        /// <param name="ruleIds"></param>
+        /// <param name="ruleId"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
-        /// <response code="400">Errors occurred while deleting company level plan's rule(s). See validation error results.</response>
+        /// <response code="400">Errors occurred while deleting company level plan's rule. See validation error results.</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpDelete]
         [ResponseType(typeof(ISaveResult))]
-        public async Task<HttpResponseMessage> DeleteCompanyLevelPlanRuleAsync([FromUri] Guid[] ruleIds)
+        public async Task<HttpResponseMessage> DeleteCompanyLevelPlanRuleAsync([FromUri] Guid ruleId)
         {
             ISaveResult result;
             try
             {
-                result = await _companyPlanRuleRepo.DeleteCompanyLevelPlanRuleAsync(SessionVars.CompanyID, ruleIds);
+                result = await _companyPlanRuleRepo.DeleteCompanyLevelPlanRuleAsync(SessionVars.CompanyID, ruleId);
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Unexpected error while deleting company level plan's rule(s).");
+                Log.Error(ex, "Unexpected error while deleting company level plan's rule.");
                 var errResult = new SaveResult();
-                errResult.Errors.Add("Unexpected error while deleting company level plan's rule(s).");
+                errResult.Errors.Add("Unexpected error while deleting company level plan's rule.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
 

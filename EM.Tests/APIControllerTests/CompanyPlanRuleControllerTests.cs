@@ -37,10 +37,9 @@ namespace EM.Tests.APIControllerTests
         {
             //Arrange.
             var ruleId = await GetLatestCompanyLevelPlanRuleAsync();
-            Guid[] ruleIds = { ruleId };
 
             //Act.
-            var response = await _sut.DeleteCompanyLevelPlanRuleAsync(ruleIds);
+            var response = await _sut.DeleteCompanyLevelPlanRuleAsync(ruleId);
 
             // Assert.
             response.Should().BeAssignableTo<HttpResponseMessage>();

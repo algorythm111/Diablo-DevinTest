@@ -15,7 +15,7 @@ namespace EM.Tests.RepositoryTests
     [Trait("TestCategory", "UnitTest")]
     public class CompanyPlanRuleRepositoryTests : BaseTest
     {
-        private const string RuleNotFound = "Could not find the rule(s) to delete.";
+        private const string RuleNotFound = "Could not find the rule to delete.";
         private const string RuleAssociatedWithPlan = "RE rule is linked to {0} plan.";
         private const string PlanName = "MockStockOption";
 
@@ -31,7 +31,7 @@ namespace EM.Tests.RepositoryTests
         public async Task DeleteCompanyLevelPlanRuleAsync_Invalid_Test()
         {
             //Arrange.
-            var idToDelete = new Guid[] { Guid.NewGuid() };
+            var idToDelete = Guid.NewGuid();
             _dbContextMock.WithMockData(x =>
                 x.BS__EMS_Company_Rule, new BS__EMS_Company_Rule());
 
@@ -62,7 +62,6 @@ namespace EM.Tests.RepositoryTests
         {
             //Arrange.
             var companyPlanRuleId = Guid.NewGuid();
-            var idToDelete = new Guid[] { companyPlanRuleId };
             _dbContextMock.WithMockData(x =>
                 x.BS__EMS_Company_Rule, new BS__EMS_Company_Rule
                 {
@@ -83,7 +82,7 @@ namespace EM.Tests.RepositoryTests
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, idToDelete);
+            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, companyPlanRuleId);
 
             // Assert.
             result.Successful
@@ -108,7 +107,6 @@ namespace EM.Tests.RepositoryTests
         {
             //Arrange.
             var companyPlanRuleId = Guid.NewGuid();
-            var idToDelete = new Guid[] { companyPlanRuleId };
             _dbContextMock.WithMockData(x =>
                 x.BS__EMS_Company_Rule, new BS__EMS_Company_Rule
                 {
@@ -119,7 +117,7 @@ namespace EM.Tests.RepositoryTests
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, idToDelete);
+            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, companyPlanRuleId);
 
             // Assert.
             result.Successful
