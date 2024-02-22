@@ -15,7 +15,7 @@ namespace EM.Services.Controllers
     /// <summary>
     /// All Rules related to retirement eligibility
     /// </summary>
-    [RoutePrefix("RERules")]
+    [RoutePrefix("RetirementEligibility")]
     public class CompanyPlanRuleController : BaseController
     {
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<TaxController>();
@@ -41,7 +41,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
-        [Route("getRule/{ruleUID:Guid}")]
+        [Route("rules/{ruleUID:Guid}")]
         [Transaction(Web = true)]
         public HttpResponseMessage GetRule(Guid ruleUID)
         {
@@ -59,7 +59,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPost]
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
-        [Route("createRule")]
+        [Route("rules")]
         [Transaction(Web = true)]
         public HttpResponseMessage CreateRule(CompanyRuleDTO CompanyRuleDTO)
         {
@@ -73,14 +73,14 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Create Company Rule
+        /// Update Company Rule
         /// </summary>
         /// <returns>tax items</returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [HttpPost]
+        [HttpPut]
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
-        [Route("updateRule")]
+        [Route("rules")]
         [Transaction(Web = true)]
         public HttpResponseMessage UpdateRule(CompanyRuleDTO CompanyRuleDTO)
         {
