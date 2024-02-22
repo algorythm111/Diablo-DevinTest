@@ -109,7 +109,7 @@ namespace EM.Entities.Repositories
                     OpEndDate = DbFunctions.TruncateTime(x.en.ESPP_OFFERING_PERIOD.OFFERINGENDDATE),
                     OpName = x.en.ESPP_OFFERING_PERIOD.OFFERINGPERIODNUM,
                     PayrollAmount = payrollAmountQuery.Invoke(x.ele.PERCENTORDOLLAR ?? x.pe.PERCENTORDOLLAR, x.ele.ELECTIONAMT ?? x.pe.ELECTIONAMT.Value, isMultiCurrencyEnabled),
-                    PayrollCurrency = x.ele.PERCENTORDOLLAR == "$" && isMultiCurrencyEnabled ? x.pe.ENROLLMENTCURRENCY : null,
+                    PayrollCurrency = (x.ele.PERCENTORDOLLAR ?? x.pe.PERCENTORDOLLAR) == "$" && isMultiCurrencyEnabled ? x.ele.ENROLLMENTCURRENCY ?? x.pe.ENROLLMENTCURRENCY : null,
                     PayrollLocation = payrollLocationQuery.Invoke(x.en.EMS_EQUITYHOLDER),
                     PayrollSiteId = payrollSiteIdQuery.Invoke(x.en.EMS_EQUITYHOLDER),
                     PlanName = x.en.ESPP_OFFERING_PERIOD.ESPP_PLAN.ESPPPLANNAME,
