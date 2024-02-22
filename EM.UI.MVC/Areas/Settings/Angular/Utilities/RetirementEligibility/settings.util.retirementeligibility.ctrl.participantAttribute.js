@@ -1,63 +1,54 @@
 "use strict";
-(function () {
-    angular.module('settings.util').controller('settingsUtilParticpantAttributeController', ctrlFn);
-    ctrlFn.$inject = ['$uibModalInstance', "retirementEligibilitySvc", "$scope", "validationService", "modalAlertService"];
-    function ctrlFn($uibModalInstance, retirementEligibilitySvc, $scope, validationService, modalAlertService) {
-        debugger;
-        modalAlertService.clearAlerts();
-        var vm = this;
-        vm.validationContext = {};
-        vm.alerts = [];
-        vm.validationContext.participantAttributeForm = true;
-        vm.validationService = validationService;
-        vm.retirementEligibilitySvc = retirementEligibilitySvc;
-        vm.isLoading = false;
-        vm.atrributes = [{ category: 'Department', value: 'USA' }, { category: 'Alternate Email', value: 'abc@abcabc.com' }];
-        vm.retirementEligibilitySvc.participantAttributes = vm.atrributes;
-        vm.add = function () {
-            debugger;
-            var participantAtrribute = {};
-            participantAtrribute.category = '';
-            ;
-            participantAtrribute.value = '';
-            vm.atrributes.push(participantAtrribute);
-        };
-        vm.deleteRow = function (i) {
-            debugger;
-            vm.atrributes.splice(i, 1);
-        };
-        vm.saveAndClose = function () {
-            var isValid = vm.validationContext.participantAttributeForm;
-            var alert = {
-                type: "info",
-                message: "Saving changes..."
+var settings;
+(function (settings) {
+    var utilities;
+    (function (utilities) {
+        var ParticpantAttributeController = /** @class */ (function () {
+            function ParticpantAttributeController($scope, $uibModalInstance, retirementEligibilitySvc, validationService) {
+                this.$scope = $scope;
+                this.$uibModalInstance = $uibModalInstance;
+                this.retirementEligibilitySvc = retirementEligibilitySvc;
+                this.validationService = validationService;
+                this.isLoading = false;
+                this.alerts = [];
+                this.isLoading = false;
+                this.categories = this.retirementEligibilitySvc.categories;
+                this.attributes = this.retirementEligibilitySvc.participantAttributes;
+            }
+            Object.defineProperty(ParticpantAttributeController.prototype, "currentScope", {
+                get: function () {
+                    return this.$scope;
+                },
+                enumerable: false,
+                configurable: true
+            });
+            ParticpantAttributeController.prototype.add = function () {
+                var participantAttribute = {};
+                participantAttribute.categories = this.categories;
+                this.attributes.push(participantAttribute);
             };
-            if (isValid) {
-                //TODO
-            }
-            else {
-                vm.validationContext.persistTabErrors = true;
-                alert.type = "danger";
-                alert.message = "There are fields missing required for save. See the field(s) indicated below.";
-                vm.alerts.push(alert);
-                $scope.$broadcast("manualValidation", true);
-            }
-        };
-        vm.cancel = function () {
-            $uibModalInstance.dismiss('cancel');
-        };
-        $scope.$watch('participantAttributeForm.$valid', function (value) {
-            if (!angular.isUndefined(value)) {
-                vm.validationContext.participantAttributeForm = value;
-                //Force the field validation
-                if (vm.validationContext.persistTabErrors) {
-                    vm.validationService.setFormDirty($scope.participantAttributeForm);
-                }
-            }
-        });
-        $scope.$on("manualValidation", function (_event) {
-            vm.validationService.setFormDirty($scope.participantAttributeForm);
-        });
-    }
-})();
+            ;
+            ParticpantAttributeController.prototype.deleteRow = function (i) {
+                this.attributes.splice(i, 1);
+            };
+            ;
+            ParticpantAttributeController.prototype.saveAndClose = function () {
+                this.$uibModalInstance.close({ attributes: this.attributes, updatedSuccessful: true });
+            };
+            ParticpantAttributeController.prototype.cancel = function () {
+                this.$uibModalInstance.dismiss('cancel');
+            };
+            ParticpantAttributeController.$inject = [
+                "$scope",
+                "$uibModalInstance",
+                "retirementEligibilitySvc",
+                "validationService"
+            ];
+            return ParticpantAttributeController;
+        }());
+        utilities.ParticpantAttributeController = ParticpantAttributeController;
+        angular.module("settings.util")
+            .controller("settingsUtilParticpantAttributeController", ParticpantAttributeController);
+    })(utilities = settings.utilities || (settings.utilities = {}));
+})(settings || (settings = {}));
 //# sourceMappingURL=settings.util.retirementeligibility.ctrl.participantAttribute.js.map

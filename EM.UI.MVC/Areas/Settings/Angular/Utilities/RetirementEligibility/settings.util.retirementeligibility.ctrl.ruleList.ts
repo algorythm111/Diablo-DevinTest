@@ -44,8 +44,9 @@
             { field: 'employeeGroup', displayName: 'EMPLOYEEGROUP', visible: false }
         ];
 
-        vm.viewDetail = function(rowEntity) {
-            $state.go("RetirementEligibility.RuleDetails", { id: rowEntity.id });
+        vm.viewDetail = function (rowEntity) {
+            debugger;
+            $state.go("RetirementEligibility.RuleDetails", { id: rowEntity.ruleUID });
         }
 
         vm.utilitiesMainService.isInitialized.intialized = true;
