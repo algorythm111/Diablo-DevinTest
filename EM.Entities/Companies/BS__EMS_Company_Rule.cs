@@ -7,8 +7,8 @@ using EM.Entities.Plans;
 
 namespace EM.Entities.Companies
 {
-    [Table("BS__EMS_Company_Rule")]
-    public partial class BS__EMS_Company_Rule
+    [Table("BS__EMS_COMPANY_RULE")]
+    public partial class BS__EMS_COMPANY_RULE
     {
         [Key]
         public Guid RULEUID { get; set; }
@@ -65,8 +65,6 @@ namespace EM.Entities.Companies
         [ForeignKey("COMPANYID")]
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
-        public virtual ICollection<BS__EMS_Plan_Company_Rule> BS__EMS_Plan_Company_Rules { get; set; }
-
-        public virtual ICollection<BS__EMS_Rule_Grant_Type_Mapping> BS__EMS_Rule_Grant_Type_Mappings { get; set; }
+        public virtual ICollection<BS__EMS_RULE_GRANT_TYPE_MAPPING> BS__EMS_RULE_GRANT_TYPE_MAPPING { get; set; }
     }
 }

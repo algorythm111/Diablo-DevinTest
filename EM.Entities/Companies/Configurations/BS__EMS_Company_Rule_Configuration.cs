@@ -3,7 +3,7 @@ using System.Data.Entity.ModelConfiguration;
 
 namespace EM.Entities.Companies.Configurations
 {
-    public class BS__EMS_Company_Rule_Configuration : EntityTypeConfiguration<BS__EMS_Company_Rule>
+    public class BS__EMS_Company_Rule_Configuration : EntityTypeConfiguration<BS__EMS_COMPANY_RULE>
     {
         public BS__EMS_Company_Rule_Configuration()
         {
