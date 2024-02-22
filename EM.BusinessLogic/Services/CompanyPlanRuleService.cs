@@ -1,7 +1,9 @@
-﻿using EM.BusinessLogic.Companies;
+﻿using EM.BusinessLogic.Companies.Validation;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
+using EM.BusinessLogic.Interfaces.Validation;
 using EM.DTO.Companies;
 using System;
 using System.Collections.Generic;
@@ -12,15 +14,24 @@ namespace EM.BusinessLogic.Services
     {
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<FileManagerService>();
         private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
+        private readonly ICompanyRuleValidationRepository _companyRuleValidationRepository;
 
-        public CompanyPlanRuleService(ICompanyPlanRuleRepository companyPlanRuleRepository)
+        public CompanyPlanRuleService(ICompanyPlanRuleRepository companyPlanRuleRepository, ICompanyRuleValidationRepository companyRuleValidationRepository)
         {
             _companyPlanRuleRepository = companyPlanRuleRepository;
+            _companyRuleValidationRepository = companyRuleValidationRepository;
         }
 
         public ISaveResult CreateRule(CompanyRuleDTO CompanyRuleDTO, int userId)
         {
-            return _companyPlanRuleRepository.CreateRule(CompanyRuleDTO,userId);
+            CompanyRuleValidator validator = new CompanyRuleValidator(_companyRuleValidationRepository);
+            FluentValidation.Results.ValidationResult result = validator.Validate(CompanyRuleDTO);
+            if(result.IsValid)
+            {
+                return _companyPlanRuleRepository.CreateRule(CompanyRuleDTO, userId);
+            }
+            var errResult = new ResultErrorFactory();
+            return errResult.GetErrorResult(result);
         }
 
         public CompanyRuleDTO GetRule(Guid ruleUID)
@@ -39,7 +50,15 @@ namespace EM.BusinessLogic.Services
 
         public ISaveResult UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId)
         {
-            return _companyPlanRuleRepository.UpdateRule(CompanyRuleDTO, userId);
+            CompanyRuleValidator validator = new CompanyRuleValidator(_companyRuleValidationRepository);
+            FluentValidation.Results.ValidationResult result = validator.Validate(CompanyRuleDTO);
+            if (result.IsValid)
+            {
+                return _companyPlanRuleRepository.UpdateRule(CompanyRuleDTO, userId);
+
+            }
+            var errResult = new ResultErrorFactory();
+            return errResult.GetErrorResult(result);
         }
     }
 }
