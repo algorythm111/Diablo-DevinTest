@@ -31,7 +31,7 @@
             active: true
         };
         vm.columnDefs = [
-            { field: 'ruleId', displayName: 'RULE ID', visible: true, skipTransform: true},
+            { field: 'ruleId', displayName: 'RULE ID', visible: true},
             { field: 'applicableAwardTypes', displayName: 'APPLICABLE GRANT TYPES', visible: true },
             { field: 'applyToFRRE', displayName: 'APPLY TO R.E DATE', visible: true },
             { field: 'applyToTaxFicaRE', displayName: 'APPLY TO TAX/FICA R.E DATE', visible: true },
