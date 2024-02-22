@@ -31,10 +31,10 @@
             active: true
         };
         vm.columnDefs = [
-            { field: 'ruleId', displayName: 'RULEID', visible: true },
+            { field: 'ruleId', displayName: 'RULE ID', visible: true, skipTransform: true},
             { field: 'applicableAwardTypes', displayName: 'APPLICABLE GRANT TYPES', visible: true },
-            { field: 'applyToFRRE', displayName: 'APPLY TO RE DATE', visible: true },
-            { field: 'applyToTaxFicaRE', displayName: 'APPLY TO TAX/FICA RE DATE', visible: true },
+            { field: 'applyToFRRE', displayName: 'APPLY TO R.E DATE', visible: true },
+            { field: 'applyToTaxFicaRE', displayName: 'APPLY TO TAX/FICA R.E DATE', visible: true },
             { field: 'ageRangeFromDtl', displayName: 'AGE FROM', visible: false },
             { field: 'ageRangeToDtl', displayName: 'AGE TO', visible: false },
             { field: 'yearsOfServiceFromDtl', displayName: 'YEARS OF SERVICE FROM', visible: false },
