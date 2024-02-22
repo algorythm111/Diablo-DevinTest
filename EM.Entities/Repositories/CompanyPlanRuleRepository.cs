@@ -35,7 +35,22 @@ namespace EM.Entities.Repositories
                 GrantHoldingPeriodFrom = x.GRANTHOLDINGPERIODFROM,
                 GrantHoldingPeriodTo = x.GRANTHOLDINGPERIODTO,
                 ApplyToFRRE = x.APPLYTOFRRE,
-                ApplyToTaxFicaRE = x.APPLYTOTAXFICARE
+                ApplyToTaxFicaRE = x.APPLYTOTAXFICARE,
+                CompanyRuleDTOGrantTypeMappings = x.BS__EMS_RULE_GRANT_TYPE_MAPPING
+                .Join(context.EMS_AWARD_TYPES,
+                    mapping => mapping.EMSAWARDTYPEID,
+                    awardType => awardType.EMSAWARDTYPEID,
+                    (mapping, awardType) => new
+                    {
+                        mapping,
+                        awardType
+                    })
+                .Select(joinResult => new
+                {
+                    AwardTypeId = joinResult.mapping.EMSAWARDTYPEID,
+                    AwardTypeValue = joinResult.awardType.SECONDARYCODE
+                })
+                .ToList()
             }).ToList();
 
             List<CompanyRuleDTO> CompanyRuleDTOs = new List<CompanyRuleDTO>();
@@ -55,6 +70,16 @@ namespace EM.Entities.Repositories
                 CompanyRuleDTO.GrantHoldingPeriodTo = rule.GrantHoldingPeriodTo;
                 CompanyRuleDTO.ApplyToFRRE = rule.ApplyToFRRE == "Y" ? true : false;
                 CompanyRuleDTO.ApplyToTaxFicaRE = rule.ApplyToTaxFicaRE == "Y" ? true : false;
+                CompanyRuleDTO.CompanyRuleGrantTypeMappings = new List<CompanyRuleGrantTypeMappingDTO>();
+                foreach(var awardType in rule.CompanyRuleDTOGrantTypeMappings)
+                {
+                    var awd = new CompanyRuleGrantTypeMappingDTO()
+                    {
+                        EMSAwardTypeID = awardType.AwardTypeId.ToInt(),
+                        AwardTypeName = awardType.AwardTypeValue
+                    };
+                    CompanyRuleDTO.CompanyRuleGrantTypeMappings.Add(awd);
+                }
                 CompanyRuleDTOs.Add(CompanyRuleDTO);
             }
             return CompanyRuleDTOs;

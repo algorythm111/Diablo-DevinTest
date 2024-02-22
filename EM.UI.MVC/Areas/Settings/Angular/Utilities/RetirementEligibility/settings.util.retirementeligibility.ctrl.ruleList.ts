@@ -7,6 +7,22 @@
         let vm = this;
         vm.utilitiesMainService = utilitiesMainSvc;
         vm.datasourcepromise = retirementEligibilitySvc.getRules();
+
+        // Transforming data to show in grid
+        vm.datasourcepromise.then((rules) => {
+            for (let rule of rules.data) {
+                rule.applicableAwardTypes = rule.companyRuleGrantTypeMappings.map(y => y.awardTypeName).sort().join(', ');
+                rule.applyToFRRE = rule.applyToFRRE ? 'Y' : 'N';
+                rule.applyToTaxFicaRE = rule.applyToTaxFicaRE ? 'Y' : 'N';
+                if (rule.ageRangeFrom) rule.ageRangeFromDtl = rule.ageRangeFrom?.replace('|', 'years ').replace('|', 'months ') + 'days';
+                if (rule.ageRangeTo) rule.ageRangeToDtl = rule.ageRangeTo?.replace('|', 'years ').replace('|', 'months ') + 'days';
+                if (rule.yearsOfServiceFrom) rule.yearsOfServiceFromDtl = rule.yearsOfServiceFrom?.replace('|', 'Y ').replace('|', 'M ') + 'D';
+                if (rule.yearsOfServiceTo) rule.yearsOfServiceToDtl = rule.yearsOfServiceTo?.replace('|', 'Y ').replace('|', 'M ') + 'D';
+                if (rule.grantHoldingPeriodFrom) rule.grantHoldingPeriodFromDtl = rule.grantHoldingPeriodFrom?.replace('|', 'y ').replace('|', 'm ') + 'd';
+                if (rule.grantHoldingPeriodTo) rule.grantHoldingPeriodToDtl = rule.grantHoldingPeriodTo?.replace('|', 'y ').replace('|', 'm ') + 'd';
+            }
+        });
+
         uiAlertsService.clearAlerts();
         vm.selectedTaxItems = [];
         vm.pageName = "Rules";
@@ -15,7 +31,17 @@
             active: true
         };
         vm.columnDefs = [
-            { field: 'name', displayName: 'NAME', visible: true }
+            { field: 'ruleId', displayName: 'RULEID', visible: true },
+            { field: 'applicableAwardTypes', displayName: 'APPLICABLE GRANT TYPES', visible: true },
+            { field: 'applyToFRRE', displayName: 'APPLY TO RE DATE', visible: true },
+            { field: 'applyToTaxFicaRE', displayName: 'APPLY TO TAX/FICA RE DATE', visible: true },
+            { field: 'ageRangeFromDtl', displayName: 'AGE FROM', visible: false },
+            { field: 'ageRangeToDtl', displayName: 'AGE TO', visible: false },
+            { field: 'yearsOfServiceFromDtl', displayName: 'YEARS OF SERVICE FROM', visible: false },
+            { field: 'yearsOfServiceToDtl', displayName: 'YEARS OF SERVICE TO', visible: false },
+            { field: 'grantHoldingPeriodFromDtl', displayName: 'GRANT HOLDING PERIOD FROM', visible: false },
+            { field: 'grantHoldingPeriodToDtl', displayName: 'GRANT HOLDING PERIOD TO', visible: false },
+            { field: 'employeeGroup', displayName: 'EMPLOYEEGROUP', visible: false }
         ];
 
         vm.viewDetail = function(rowEntity) {

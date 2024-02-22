@@ -7,7 +7,7 @@
     function gatewaySvcFunction(gatewaySvc) {
         let me = this;
         me.getRules = function () {
-            let getRulesPromise = gatewaySvc.createResource('/EM/api/tax/items');
+            let getRulesPromise = gatewaySvc.createResource('/EM/api/retirementeligibility/rules');
             return getRulesPromise.query().$promise;
         }
         me.getRule = function (ruleId) {
