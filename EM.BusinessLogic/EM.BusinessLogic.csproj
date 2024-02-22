@@ -312,6 +312,7 @@
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
     <Compile Include="Awards\CurrencyInput.cs" />
     <Compile Include="Awards\Validation\GrantPriceInputValidator.cs" />
+    <Compile Include="Companies\Validation\CompanyRuleValidator.cs" />
     <Compile Include="DomainServices\XIgnite\Models\XigniteAdjustmentMethod.cs" />
     <Compile Include="DomainServices\XIgnite\Models\XigniteGlobalHistoricalQuote.cs" />
     <Compile Include="DomainServices\XIgnite\Models\XigniteGlobalHistoricalQuotes.cs" />
@@ -339,6 +340,7 @@
     <Compile Include="Interfaces\Persistence\ICompanyPlanRuleRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFxRateRepository.cs" />
     <Compile Include="Interfaces\Services\ICompanyPlanRuleService.cs" />
+    <Compile Include="Interfaces\Validation\ICompanyRuleValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
     <Compile Include="Securities\Validation\IsinValidator.cs" />
     <Compile Include="Services\CompanyPlanRuleService.cs" />
