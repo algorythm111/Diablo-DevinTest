@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Reports.Enums;
+using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
 
 namespace EM.BusinessLogic.Reports
@@ -16,10 +17,12 @@ namespace EM.BusinessLogic.Reports
         public string GridHeader { get; set; }
         public bool IsRange { get; set; }
         public List<ReportFilterItem> ReportFilterItems { get; set; }
+        public List<DateTime> DateSpan { get; set; }
 
         public ReportFilter()
         {
             ReportFilterItems = new List<ReportFilterItem>();
+            DateSpan = new List<DateTime>();
         }
 
         [Transaction]
@@ -84,6 +87,24 @@ namespace EM.BusinessLogic.Reports
             }
 
             ReportFilterItems = items;
+        }
+
+        [Transaction]
+        public void LoadDateRangeFilterItemsFromSQL(string sql, int companyId, IReportRepository repo, string reportCode = "")
+        {
+            var results = repo.LoadFiltersFromSQL(sql, companyId, reportCode);
+            FillReportDateRangeFilterItems(results);
+        }
+
+        [Trace]
+        private void FillReportDateRangeFilterItems(Dictionary<string, string> results)
+        {
+            var items = new List<DateTime>();
+            foreach (var kvp in results)
+            {
+                items.Add(kvp.Value.ToDateTime().Date);
+            }
+            DateSpan = items;
         }
     }
 }

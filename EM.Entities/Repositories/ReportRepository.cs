@@ -2487,6 +2487,10 @@ namespace EM.Entities.Repositories
                 {
                     filter.LoadFilterItemsFromString(hardCodedKeys, hardCodedValues);
                 }
+                else if (!string.IsNullOrEmpty(lookupSql) && filter.FilterType == FilterType.DatePicker)
+                {
+                    filter.LoadDateRangeFilterItemsFromSQL(lookupSql, companyId, this, reportCode);
+                }
                 else if (!string.IsNullOrEmpty(lookupSql) && filter.FilterType != FilterType.SearchAndAdd)
                 {
                     filter.LoadFilterItemsFromSQL(lookupSql, companyId, this, reportCode);
