@@ -102,6 +102,23 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(HttpStatusCode.OK, result);
         }
 
+        /// <summary>
+        /// Gets a list of Rules for the currently logged in company
+        /// </summary>
+        /// <returns>tax items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
+        [Route("rules/GetGrantTypes")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetGrantTypes()
+        {
+            var rules = _companyPlanRuleService.GetGrantTypes();
+            var response = Request.CreateResponseMessage(rules);
+            return response;
+        }
+
         #endregion
 
         #region Plan Rule

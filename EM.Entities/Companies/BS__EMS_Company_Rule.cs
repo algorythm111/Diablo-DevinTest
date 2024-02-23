@@ -20,23 +20,26 @@ namespace EM.Entities.Companies
         [StringLength(10)]
         public string RULEID { get; set; }
 
-        [StringLength(10)]
-        public string AGERANGEFROM { get; set; }
+        [StringLength(1)]
+        public string AGERANGETYPE { get; set; }
 
-        [StringLength(10)]
-        public string AGERANGETO { get; set; }
+        public decimal AGERANGEFROM { get; set; }
 
-        [StringLength(10)]
-        public string YEARSOFSERVICEFROM { get; set; }
+        public decimal AGERANGETO { get; set; }
 
-        [StringLength(10)]
-        public string YEARSOFSERVICETO { get; set; }
+        [StringLength(1)]
+        public string YEARSOFSERVICETYPE { get; set; }
 
-        [StringLength(10)]
-        public string GRANTHOLDINGPERIODFROM { get; set; }
+        public decimal YEARSOFSERVICEFROM { get; set; }
 
-        [StringLength(10)]
-        public string GRANTHOLDINGPERIODTO { get; set; }
+        public decimal YEARSOFSERVICETO { get; set; }
+
+        [StringLength(1)]
+        public string GRANTHOLDINGPERIODTYPE { get; set; }
+
+        public decimal GRANTHOLDINGPERIODFROM { get; set; }
+
+        public decimal GRANTHOLDINGPERIODTO { get; set; }
 
         [Required]
         [StringLength(1)]
@@ -64,6 +67,8 @@ namespace EM.Entities.Companies
 
         [ForeignKey("COMPANYID")]
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
+
+        public virtual ICollection<BS__EMS_PLAN_COMPANY_RULE> BS__EMS_PLAN_COMPANY_RULE { get; set; }
 
         public virtual ICollection<BS__EMS_RULE_GRANT_TYPE_MAPPING> BS__EMS_RULE_GRANT_TYPE_MAPPING { get; set; }
     }

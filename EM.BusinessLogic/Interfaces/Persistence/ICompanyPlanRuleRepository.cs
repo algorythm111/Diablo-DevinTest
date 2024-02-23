@@ -9,6 +9,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface ICompanyPlanRuleRepository
     {
+        List<CompanyRuleGrantTypeMappingDTO> GetGrantTypes();
         List<CompanyRuleDTO> GetRules(int companyID);
         CompanyRuleDTO GetRule(Guid ruleUID);
         ISaveResult UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId);

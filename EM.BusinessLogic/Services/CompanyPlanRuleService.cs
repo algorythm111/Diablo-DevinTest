@@ -48,6 +48,11 @@ namespace EM.BusinessLogic.Services
             return _companyPlanRuleRepository.GetRules(companyID);
         }
 
+        public List<CompanyRuleGrantTypeMappingDTO> GetGrantTypes()
+        {
+            return _companyPlanRuleRepository.GetGrantTypes();
+        }
+
         public ISaveResult UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId)
         {
             CompanyRuleValidator validator = new CompanyRuleValidator(_companyRuleValidationRepository);

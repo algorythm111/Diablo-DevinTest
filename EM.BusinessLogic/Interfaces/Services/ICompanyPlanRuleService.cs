@@ -15,5 +15,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         CompanyRuleDTO GetRule(Guid ruleUID);
         ISaveResult UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId);
         ISaveResult CreateRule(CompanyRuleDTO CompanyRuleDTO, int userId);
+        List<CompanyRuleGrantTypeMappingDTO> GetGrantTypes();
     }
 }

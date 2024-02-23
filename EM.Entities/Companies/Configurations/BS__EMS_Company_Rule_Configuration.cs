@@ -19,23 +19,26 @@ namespace EM.Entities.Companies.Configurations
                 .IsRequired()
                 .HasMaxLength(10);
 
-            Property(e => e.AGERANGEFROM)
-                .HasMaxLength(10);
+            Property(e => e.AGERANGETYPE)
+                .HasMaxLength(1);
 
-            Property(e => e.AGERANGETO)
-                .HasMaxLength(10);
+            Property(e => e.AGERANGEFROM);
 
-            Property(e => e.YEARSOFSERVICEFROM)
-                .HasMaxLength(10);
+            Property(e => e.AGERANGETO);
 
-            Property(e => e.YEARSOFSERVICETO)
-                .HasMaxLength(10);
+            Property(e => e.YEARSOFSERVICETYPE)
+                .HasMaxLength(1);
 
-            Property(e => e.GRANTHOLDINGPERIODFROM)
-                .HasMaxLength(10);
+            Property(e => e.YEARSOFSERVICEFROM);
 
-            Property(e => e.GRANTHOLDINGPERIODTO)
-                .HasMaxLength(10);
+            Property(e => e.YEARSOFSERVICETO);
+
+            Property(e => e.GRANTHOLDINGPERIODTYPE)
+                .HasMaxLength(1);
+
+            Property(e => e.GRANTHOLDINGPERIODFROM);
+
+            Property(e => e.GRANTHOLDINGPERIODTO);
 
             Property(e => e.APPLYTOTAXFICARE)
                 .IsRequired()
