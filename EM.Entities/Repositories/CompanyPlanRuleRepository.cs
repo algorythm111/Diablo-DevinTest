@@ -343,6 +343,7 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="ruleId"></param>
         /// <returns></returns>
+        [Trace]
         private IQueryable<BS__EMS_COMPANY_RULE> GetCompanyLevelPlanRuleQuery(int companyId, Guid ruleId)
         {
             var predicate = PredicateBuilder.True<BS__EMS_COMPANY_RULE>();
