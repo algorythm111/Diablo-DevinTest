@@ -2,7 +2,7 @@
 
 namespace EM.Entities.Companies.Configurations
 {
-    public class BS__EMS_Plan_Company_Rule_Configuration : EntityTypeConfiguration<BS__EMS_Plan_Company_Rule>
+    public class BS__EMS_Plan_Company_Rule_Configuration : EntityTypeConfiguration<BS__EMS_PLAN_COMPANY_RULE>
     {
         public BS__EMS_Plan_Company_Rule_Configuration()
         {

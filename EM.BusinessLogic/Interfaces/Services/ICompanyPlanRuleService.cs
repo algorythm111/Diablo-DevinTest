@@ -1,4 +1,6 @@
 ﻿using EM.BusinessLogic.Companies;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.Companies;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,6 +11,9 @@ namespace EM.BusinessLogic.Interfaces.Services
 {
     public interface ICompanyPlanRuleService
     {
-        List<CompanyRule> GetRules(int companyID);
+        List<CompanyRuleDTO> GetRules(int companyID);
+        CompanyRuleDTO GetRule(Guid ruleUID);
+        ISaveResult UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId);
+        ISaveResult CreateRule(CompanyRuleDTO CompanyRuleDTO, int userId);
     }
 }

@@ -16,7 +16,9 @@
             "jcs-autoValidate",
             "navigation",
             "userprofile",
-            "angular-confirm"
+            "angular-confirm",
+            "ui.grid.edit", "ui.grid.validate", "ui.grid.cellNav", "ui.grid.exporter"
+
         ]
     );
 
