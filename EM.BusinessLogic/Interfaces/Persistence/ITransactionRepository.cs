@@ -22,10 +22,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<Order> GetOrders(int companyId); 
         List<Order> GetOrdersForStcOrSdsByExerciseDate(int companyId, int equityHolderId, DateTime exerciseDate); 
         Order GetOrder(int companyId, int orderId);
-        ISaveResult AddTaxItemToExercise(int companyId, int exerciseId, int userId, bool isRate, decimal rateOrAmount, string taxItemName, string taxItemCode, decimal? taxItemCost);
+        ISaveResult AddTaxItemToExercise(int companyId, int exerciseId, int userId, bool isRate, decimal rateOrAmount, string taxItemName, string taxItemCode, decimal? taxItemCost, decimal? taxItemFxRate, decimal? taxItemAmount);
         ISaveResult ReloadTaxesForExercise(int companyId, int exerciseId, int userId);
         ISaveResult DeleteTaxItemFromExercise(int companyId, int exerciseId, int taxSequenceNumber, int userId);
-        ISaveResult AddTaxItemToRSEvent(int companyId, int rsEventId, int userId, bool isRate, decimal rateOrAmount, string taxItemName, decimal? annualSalaryLimit, int taxItemId, string taxItemCode, decimal? taxItemCost);
+        ISaveResult AddTaxItemToRSEvent(int companyId, int rsEventId, int userId, bool isRate, decimal rateOrAmount, string taxItemName, decimal? annualSalaryLimit, int taxItemId, string taxItemCode, decimal? taxItemCost, decimal? taxItemFxRate, decimal? taxItemAmount);
         ISaveResult ReloadTaxesForRSEvent(int companyId, int rsEventId, int userId);
         ISaveResult DeleteTaxItemFromRSEvent(int companyId, int rsEventId, int taxSequenceNumber, int userId);
         SecurityTransaction GetSecurityTransaction(int companyId, int securityTransactionId);

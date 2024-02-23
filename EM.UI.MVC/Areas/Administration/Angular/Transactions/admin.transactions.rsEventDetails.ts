@@ -26,6 +26,8 @@
             isRate: null,
             type: null,
             taxItemCost: null,
+            taxItemFxRate: null,
+            taxItemAmount: null
         };
 
         vm.taxItemCurrency = '';
@@ -79,10 +81,14 @@
                 var getFxRatePromise = null;
                 if (vm.transactionSvc.isMultiCurrencyEnabled && !vm.newTaxItem.isRate) {
                     vm.newTaxItem.taxItemCost = vm.newTaxItem.rateOrAmount;
-                    getFxRatePromise = vm.transactionSvc.getFxRate(vm.newTaxItem.id, vm.newTaxItem.taxItem.isoCurrencyCode).then((rate) => {
-                        vm.newTaxItem.rateOrAmount = vm.newTaxItem.rateOrAmount * rate;
-                        vm.addTaxItemToRSEvent(activeForm);
-                    });                          
+                    getFxRatePromise = vm.transactionSvc.getFxRate(vm.newTaxItem.taxItem.isoCurrencyCode, vm.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency, vm.transactionSvc.rsEvent.eventDate)
+                        .then((rate) => {
+                            vm.newTaxItem.taxItemFxRate = rate;
+                            vm.newTaxItem.taxItemAmount = vm.newTaxItem.rateOrAmount;
+                            vm.newTaxItem.rateOrAmount = vm.newTaxItem.rateOrAmount * rate;
+                            vm.addTaxItemToRSEvent(activeForm);
+                        });                          
+
                 }
                 else {
                     vm.addTaxItemToRSEvent(activeForm);
@@ -114,6 +120,8 @@
                     isRate: null,
                     type: null,
                     taxItemCost: null,
+                    taxItemFxRate: null,
+                    taxItemAmount: null
                 };
                 vm.taxItemCurrency = '';
                 $timeout(function () {
