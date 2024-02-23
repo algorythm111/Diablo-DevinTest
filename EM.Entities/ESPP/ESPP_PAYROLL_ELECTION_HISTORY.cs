@@ -66,7 +66,6 @@ namespace EM.Entities.ESPP
 
         [StringLength(1)]
         public string ISDELETED { get; set; }
-        public string ENROLLMENTCURRENCY { get; set; }
 
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
 
