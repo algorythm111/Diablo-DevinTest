@@ -1,6 +1,4 @@
-﻿using AutoMapper;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Results;
+﻿using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
 using EM.DTO.Companies;
@@ -25,18 +23,15 @@ namespace EM.Services.Controllers
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<CompanyPlanRuleController>();
         private readonly ICompanyPlanRuleService _companyPlanRuleService;
-        private readonly ICompanyPlanRuleRepository _companyPlanRuleRepo;
 
         /// <summary>
         /// Default ctor with DI 
         /// </summary>
         /// <param name="companyPlanRuleService"></param>
         /// <param name="companyPlanRuleRepository"></param>
-        public CompanyPlanRuleController(ICompanyPlanRuleService companyPlanRuleService, ICompanyPlanRuleRepository companyPlanRuleRepository)
+        public CompanyPlanRuleController(ICompanyPlanRuleService companyPlanRuleService)
         {
             _companyPlanRuleService = companyPlanRuleService;
-            _companyPlanRuleRepo = companyPlanRuleRepository;
-
         }
 
         #region Company Rule
@@ -51,7 +46,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
         [Route("rules/detail")]
         [Transaction(Web = true)]
-        public HttpResponseMessage Detail([FromUri]string ruleUID)
+        public HttpResponseMessage Detail([FromUri] string ruleUID)
         {
             var id = Guid.Parse(ruleUID);
             var rule = _companyPlanRuleService.GetRule(id);
@@ -157,7 +152,7 @@ namespace EM.Services.Controllers
             ISaveResult result;
             try
             {
-                result = await _companyPlanRuleRepo.DeleteCompanyLevelPlanRuleAsync(SessionVars.CompanyID, ruleId);
+                result = await _companyPlanRuleService.DeleteCompanyLevelPlanRuleAsync(SessionVars.CompanyID, ruleId);
             }
             catch (Exception ex)
             {
