@@ -19,6 +19,7 @@
         vm.expectedTerm.accountingStandard = "";
         vm.addingNew = false;
         vm.selectedLives = [];
+        vm.fasOrIrsfExpenseRewrite = $localStorage.userProfileLocal.fasOrIrsfExpenseRewrite;
 
         vm.getVestingPeriodOptions = function() {
             var vestingPeriods = [
@@ -115,26 +116,28 @@
                     enableColumnMenu: false,
                     enableCellEdit: vm.safeForReadOnly,
                     type: 'number'
-                },
-                {
-                    field: 'accountingStandard',
-                    displayName: 'Accounting Standard',
-                    enableColumnMenu: false,
-                    enableCellEdit: vm.safeForReadOnly,
-                    editableCellTemplate: "<div>" +
-                        "<form name=\"inputForm\">" +
-                        "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"MODEL_COL_FIELD\" " +
-                        "ng-options=\"field.value as field.value CUSTOM_FILTERS " +
-                        "for field in editDropdownOptionsArray\">" +
-                        "</select>" +
-                        "</form>" +
-                        "</div>",
-                    editDropdownOptionsFunction: vm.getAccountingStandardGroupOptions,
-                    filter: { type: 'select' }
                 }
             ]
         };
 
+        if (vm.fasOrIrsfExpenseRewrite) {
+            vm.gridOptions.columnDefs.push({
+                field: 'accountingStandard',
+                displayName: 'Accounting Standard',
+                enableColumnMenu: false,
+                enableCellEdit: vm.safeForReadOnly,
+                editableCellTemplate: "<div>" +
+                    "<form name=\"inputForm\">" +
+                    "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"MODEL_COL_FIELD\" " +
+                    "ng-options=\"field.value as field.value CUSTOM_FILTERS " +
+                    "for field in editDropdownOptionsArray\">" +
+                    "</select>" +
+                    "</form>" +
+                    "</div>",
+                editDropdownOptionsFunction: vm.getAccountingStandardGroupOptions,
+                filter: { type: 'select' }
+            });
+        }
 
         //Create
         vm.createExpectedTerm = function () {
