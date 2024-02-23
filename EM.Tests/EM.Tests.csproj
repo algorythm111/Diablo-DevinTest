@@ -397,6 +397,7 @@
     </Reference>
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="APIControllerTests\CompanyPlanRuleControllerTests.cs" />
     <Compile Include="APIControllerTests\CurrencyControllerTests.cs" />
     <Compile Include="APIControllerTests\AccountControllerTests.cs" />
     <Compile Include="APIControllerTests\AnalyticsControllerTests.cs" />
@@ -542,7 +543,9 @@
     <Compile Include="OracleContextTestingExtensions.cs" />
     <Compile Include="RepositoryTests\AnalyticsRepositoryTests.cs" />
     <Compile Include="RepositoryTests\AwardRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\CompanyPlanRuleRepositoryTests.cs" />
     <Compile Include="RepositoryTests\DocumentManagementRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\ESPPTransactionsMoneyAmountRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\ESPPValidationRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\FileManagerRepositoryTests.cs" />
     <Compile Include="RepositoryTests\EquityHolderGroupRepositoryIntegrationTests.cs" />

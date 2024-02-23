@@ -40,6 +40,10 @@
             return updateRulePromise;
         }
 
+        public deleteRule(ruleId) {
+            var deleteRulePromise = this.retirementEligibilityGatewaySvc.deleteRule(ruleId);
+            return deleteRulePromise;
+        }
     }
 
     angular.module('settings.util').service('retirementEligibilitySvc', RetirementEligibilityService);

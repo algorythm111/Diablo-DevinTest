@@ -10,13 +10,20 @@ using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Data.Entity;
 using System.Linq;
+using System.Threading.Tasks;
+using LinqKit;
 using Z.EntityFramework.Plus;
 
 namespace EM.Entities.Repositories
 {
     public class CompanyPlanRuleRepository : SessionInfoRepository, ICompanyPlanRuleRepository
     {
+        private const string RuleNotFound = "Could not find the rule to delete.";
+        private const string RuleAssociatedWithPlan = "RE rule is linked to {0} plan.";
+
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<CompanyPlanRuleRepository>();
         public CompanyPlanRuleRepository(IOracleContext dbContext) : base(dbContext)
         {
         }
@@ -244,6 +251,23 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        public List<CompanyRuleGrantTypeMappingDTO> GetGrantTypes()
+        {
+            var awardListEntities = context.EMS_AWARD_TYPES.Distinct(x => x.SECONDARYCODE).Select(x => new
+            {
+                AwardTypeName = x.SECONDARYCODE,
+                EMSAwardTypeID = x.EMSAWARDTYPEID
+            });
+
+            List<CompanyRuleGrantTypeMappingDTO> CompanyRuleGrantTypeMappings = new List<CompanyRuleGrantTypeMappingDTO>();
+            foreach (var award in awardListEntities)
+            {
+                CompanyRuleGrantTypeMappingDTO companyRuleGrantTypeMappingDTO = new CompanyRuleGrantTypeMappingDTO();
+                companyRuleGrantTypeMappingDTO.AwardTypeName = award.AwardTypeName;
+                companyRuleGrantTypeMappingDTO.EMSAwardTypeID = award.EMSAwardTypeID.ToInt();
+            }
+            return CompanyRuleGrantTypeMappings;
+        }
 
         private static void MapRulesToEntity(CompanyRuleDTO CompanyRuleDTO, int userId, BS__EMS_COMPANY_RULE CompanyRuleDTOdb)
         {
@@ -264,22 +288,58 @@ namespace EM.Entities.Repositories
             CompanyRuleDTOdb.LASTMODUSERID = userId;
         }
 
-        public List<CompanyRuleGrantTypeMappingDTO> GetGrantTypes()
+        /// <summary>
+        ///  Delete Company level plan's rule.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="ruleId"></param>
+        /// <returns></returns>
+        [Transaction]
+        public async Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, Guid ruleId)
         {
-            var awardListEntities = context.EMS_AWARD_TYPES.Distinct(x => x.SECONDARYCODE).Select(x => new 
+            var result = new SaveResult();
+            try
             {
-                AwardTypeName = x.SECONDARYCODE,
-                EMSAwardTypeID = x.EMSAWARDTYPEID
-            });
-
-            List<CompanyRuleGrantTypeMappingDTO> CompanyRuleGrantTypeMappings = new List<CompanyRuleGrantTypeMappingDTO>();
-            foreach (var award in awardListEntities)
-            {
-                CompanyRuleGrantTypeMappingDTO companyRuleGrantTypeMappingDTO = new CompanyRuleGrantTypeMappingDTO();
-                companyRuleGrantTypeMappingDTO.AwardTypeName = award.AwardTypeName;
-                companyRuleGrantTypeMappingDTO.EMSAwardTypeID = award.EMSAwardTypeID.ToInt();
+                var rule = await GetCompanyLevelPlanRuleAsync(companyId, ruleId);
+                if (rule == default)
+                {
+                    result.Errors.Add(RuleNotFound);
+                    return result;
+                }
+                if (rule.BS__EMS_PLAN_COMPANY_RULE?.Any() ?? false)
+                {
+                    var associatedPlan = string.Join(",", rule.BS__EMS_PLAN_COMPANY_RULE.Select(s => s.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME));
+                    result.Errors.Add(string.Format(RuleAssociatedWithPlan, associatedPlan));
+                    return result;
+                }
+                rule.ISDELETED = "Y";
+                await context.SaveChangesAsync();
             }
-            return CompanyRuleGrantTypeMappings;
+            catch (Exception ex)
+            {
+                Log.Error(ex, "There was an error deleting company level plan's rule with id {ruleIds}", string.Join(",", ruleId));
+                result.Errors.Add("There was an error while deleting company level plan's rule(s).");
+                return result;
+            }
+            return result;
         }
+
+        /// <summary>
+        /// Get the company level plan's rule(s).
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="ruleId"></param>
+        /// <returns></returns>
+        [Trace]
+        private async Task<BS__EMS_COMPANY_RULE> GetCompanyLevelPlanRuleAsync(int companyId, Guid ruleId)
+        {
+            var predicate = PredicateBuilder.True<BS__EMS_COMPANY_RULE>();
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+            predicate = predicate.And(x => x.RULEUID == ruleId);
+            predicate = predicate.And(x => x.ISDELETED == "N");
+            var rule = await context.BS__EMS_Company_Rule.AsExpandable().AsNoTracking().Where(predicate).FirstOrDefaultAsync();
+            return rule;
+        }
+
     }
 }

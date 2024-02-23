@@ -76,6 +76,11 @@
                 {
                     displayName: "Exit Without Saving",
                     action: this.exitWithoutSaving
+                },
+                {
+                    displayName: "Delete",
+                    action: this.deleteRule,
+                    safeForReadOnly: false
                 }
             ];
             //  this.setScopeWatchers();
@@ -170,6 +175,24 @@
         }
         public saveChanges() {
             this.persistRule(false);
+        }
+
+        public deleteRule() {
+            let deletePromise = this.retirementEligibilitySvc.deleteRule(this.ruleId);
+            deletePromise.then(function (result) {
+                if (result.successful) {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createSavedAlert();
+                }
+            });
+            deletePromise.catch(function (err) {
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert(err);
+            });
+            deletePromise.finally(function () {
+                this.utilitiesMainService.isInitialized.intialized = true;
+                this.loadData();
+            });
         }
 
         public saveChangesAndExit() {
