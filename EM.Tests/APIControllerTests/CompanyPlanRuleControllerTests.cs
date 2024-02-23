@@ -143,12 +143,11 @@ namespace EM.Tests.APIControllerTests
         {
             var data = await Database.BS__EMS_Company_Rule
                 .Where(x => x.ISDELETED == "N" && x.BS__EMS_PLAN_COMPANY_RULE.Any())
-                .Select(s => new { ruleId = s.RULEUID, PlanName = s.BS__EMS_PLAN_COMPANY_RULE.First().BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME })
+                .Select(s => new { ruleId = s.RULEUID, PlanName = s.BS__EMS_PLAN_COMPANY_RULE.FirstOrDefault().BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME })
                 .FirstOrDefaultAsync();
 
             return data == default ? (Guid.Empty, string.Empty) : (data.ruleId, data.PlanName);
         }
-
 
         private CompanyPlanRuleController GenerateCompanyPlanRuleController(ICompanyPlanRuleService companyPlanRuleService, ICompanyPlanRuleRepository companyPlanRuleRepository = null)
         {
@@ -159,7 +158,7 @@ namespace EM.Tests.APIControllerTests
                 controllerContextGenerator.GenerateEmptyControllerContext() :
                 controllerContextGenerator.GenerateControllerContext(sUId);
 
-            var controller = new CompanyPlanRuleController(companyPlanRuleService, companyPlanRuleRepository ?? CompanyPlanRuleRepository)
+            var controller = new CompanyPlanRuleController(companyPlanRuleService)
             {
                 ControllerContext = context
             };

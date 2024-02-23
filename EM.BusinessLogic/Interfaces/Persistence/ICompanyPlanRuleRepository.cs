@@ -1,5 +1,4 @@
-﻿using EM.BusinessLogic.Companies;
-using EM.BusinessLogic.Interfaces.Results;
+﻿using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Companies;
 using System;
 using System.Collections.Generic;
@@ -22,5 +21,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="ruleId"></param>
         /// <returns></returns>
         Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, Guid ruleId);
+
+        /// <summary>
+        /// Get the company level plan's rule(s).
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="ruleId"></param>
+        /// <returns></returns>
+        Task<(Guid, string)> GetCompanyLevelPlanRuleAsync(int companyId, Guid ruleId);
     }
 }

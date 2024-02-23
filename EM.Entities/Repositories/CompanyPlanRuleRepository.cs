@@ -5,15 +5,14 @@ using EM.Entities.Companies;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
+using LinqKit;
 using NewRelic.Api.Agent;
-using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
-using LinqKit;
 using Z.EntityFramework.Plus;
 
 namespace EM.Entities.Repositories
@@ -21,7 +20,6 @@ namespace EM.Entities.Repositories
     public class CompanyPlanRuleRepository : SessionInfoRepository, ICompanyPlanRuleRepository
     {
         private const string RuleNotFound = "Could not find the rule to delete.";
-        private const string RuleAssociatedWithPlan = "RE rule is linked to {0} plan.";
 
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<CompanyPlanRuleRepository>();
         public CompanyPlanRuleRepository(IOracleContext dbContext) : base(dbContext)
@@ -71,14 +69,14 @@ namespace EM.Entities.Repositories
                 CompanyRuleDTO.RuleId = rule.RuleId;
                 CompanyRuleDTO.AgeRangeFrom = rule.AgeRangeFrom.ToInt();
                 CompanyRuleDTO.AgeRangeTo = rule.AgeRangeTo.ToInt();
-                CompanyRuleDTO.YearsOfServiceFrom = rule.YearsOfServiceFrom.ToInt(); 
+                CompanyRuleDTO.YearsOfServiceFrom = rule.YearsOfServiceFrom.ToInt();
                 CompanyRuleDTO.YearsOfServiceTo = rule.YearsOfServiceTo.ToInt();
                 CompanyRuleDTO.GrantHoldingPeriodFrom = rule.GrantHoldingPeriodFrom.ToInt();
                 CompanyRuleDTO.GrantHoldingPeriodTo = rule.GrantHoldingPeriodTo.ToInt();
                 CompanyRuleDTO.ApplyToFRRE = rule.ApplyToFRRE == "Y" ? true : false;
                 CompanyRuleDTO.ApplyToTaxFicaRE = rule.ApplyToTaxFicaRE == "Y" ? true : false;
                 CompanyRuleDTO.CompanyRuleGrantTypeMappings = new List<CompanyRuleGrantTypeMappingDTO>();
-                foreach(var awardType in rule.CompanyRuleDTOGrantTypeMappings)
+                foreach (var awardType in rule.CompanyRuleDTOGrantTypeMappings)
                 {
                     var awd = new CompanyRuleGrantTypeMappingDTO()
                     {
@@ -119,7 +117,7 @@ namespace EM.Entities.Repositories
                         mapping,
                         awardType
                     })
-                .Select(joinResult => new 
+                .Select(joinResult => new
                 {
                     AwardTypeId = joinResult.mapping.EMSAWARDTYPEID,
                     AwardTypeValue = joinResult.awardType.SECONDARYCODE
@@ -129,7 +127,7 @@ namespace EM.Entities.Repositories
             }).ToList().FirstOrDefault();
 
             CompanyRuleDTO companyRuleDTO = new CompanyRuleDTO();
-            if(rule != null)
+            if (rule != null)
             {
                 companyRuleDTO.RuleUID = rule.RuleUID;
                 companyRuleDTO.CompanyId = rule.CompanyId.ToInt();
@@ -156,7 +154,7 @@ namespace EM.Entities.Repositories
                 }
                 companyRuleDTO.CompanyRuleGrantTypeMappings = companytypemapping;
             }
-           
+
             return companyRuleDTO;
         }
 
@@ -203,7 +201,7 @@ namespace EM.Entities.Repositories
         public ISaveResult UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId)
         {
             var result = new SaveResult();
-            if(CompanyRuleDTO != null && CompanyRuleDTO.RuleUID != null)
+            if (CompanyRuleDTO != null && CompanyRuleDTO.RuleUID != null)
             {
                 using (var trans = context.Database.BeginTransaction())
                 {
@@ -300,19 +298,14 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
-                var rule = await GetCompanyLevelPlanRuleAsync(companyId, ruleId);
+                var rule = await GetCompanyLevelPlanRuleQuery(companyId, ruleId).FirstOrDefaultAsync();
                 if (rule == default)
                 {
                     result.Errors.Add(RuleNotFound);
                     return result;
                 }
-                if (rule.BS__EMS_PLAN_COMPANY_RULE?.Any() ?? false)
-                {
-                    var associatedPlan = string.Join(",", rule.BS__EMS_PLAN_COMPANY_RULE.Select(s => s.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME));
-                    result.Errors.Add(string.Format(RuleAssociatedWithPlan, associatedPlan));
-                    return result;
-                }
                 rule.ISDELETED = "Y";
+
                 await context.SaveChangesAsync();
             }
             catch (Exception ex)
@@ -330,16 +323,34 @@ namespace EM.Entities.Repositories
         /// <param name="companyId"></param>
         /// <param name="ruleId"></param>
         /// <returns></returns>
-        [Trace]
-        private async Task<BS__EMS_COMPANY_RULE> GetCompanyLevelPlanRuleAsync(int companyId, Guid ruleId)
+        [Transaction]
+        public async Task<(Guid, string)> GetCompanyLevelPlanRuleAsync(int companyId, Guid ruleId)
+        {
+            var rule = await GetCompanyLevelPlanRuleQuery(companyId, ruleId).AsNoTracking()
+                .Select(s => new
+                {
+                    ruleId = s.RULEUID,
+                    planNames = s.BS__EMS_PLAN_COMPANY_RULE.Select(x => x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME)
+                })
+                .FirstOrDefaultAsync();
+
+            return rule == default ? (Guid.Empty, string.Empty) : (rule.ruleId, string.Join(",", rule.planNames));
+        }
+
+        /// <summary>
+        /// Query the company level plan's rule(s).
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="ruleId"></param>
+        /// <returns></returns>
+        private IQueryable<BS__EMS_COMPANY_RULE> GetCompanyLevelPlanRuleQuery(int companyId, Guid ruleId)
         {
             var predicate = PredicateBuilder.True<BS__EMS_COMPANY_RULE>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
             predicate = predicate.And(x => x.RULEUID == ruleId);
             predicate = predicate.And(x => x.ISDELETED == "N");
-            var rule = await context.BS__EMS_Company_Rule.AsExpandable().AsNoTracking().Where(predicate).FirstOrDefaultAsync();
-            return rule;
+            return context.BS__EMS_Company_Rule.AsExpandable()
+                 .Where(predicate);
         }
-
     }
 }

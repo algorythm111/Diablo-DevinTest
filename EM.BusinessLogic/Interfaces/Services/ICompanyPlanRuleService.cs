@@ -1,10 +1,7 @@
-﻿using EM.BusinessLogic.Companies;
-using EM.BusinessLogic.Interfaces.Results;
+﻿using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Companies;
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Services
@@ -16,5 +13,13 @@ namespace EM.BusinessLogic.Interfaces.Services
         ISaveResult UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId);
         ISaveResult CreateRule(CompanyRuleDTO CompanyRuleDTO, int userId);
         List<CompanyRuleGrantTypeMappingDTO> GetGrantTypes();
+
+        /// <summary>
+        ///  Delete Company level plan's rule.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="ruleId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, Guid ruleId);
     }
 }
