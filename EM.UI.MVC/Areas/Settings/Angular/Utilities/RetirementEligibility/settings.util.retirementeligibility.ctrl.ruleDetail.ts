@@ -208,6 +208,30 @@
             public exitWithoutSaving() {
                 this.$state.go("RetirementEligibility", {}, { reload: true });
             }
+        public deleteRule() {
+            let deletePromise = this.retirementEligibilitySvc.deleteRule(this.ruleId);
+            deletePromise.then(function (result) {
+                if (result.successful) {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createSavedAlert();
+                }
+            });
+            deletePromise.catch(function (err) {
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert(err);
+            });
+            deletePromise.finally(function () {
+                this.utilitiesMainService.isInitialized.intialized = true;
+                this.loadData();
+            });
+        }
+
+        public saveChangesAndExit() {
+            this.persistRule(true);
+        }
+        public exitWithoutSaving() {
+            this.$state.go("RetirementEligibility", {}, { reload: true });
+        }
 
             private isNewItem(id) {
                 this.utilitiesMainService.isInitialized.intialized = true;

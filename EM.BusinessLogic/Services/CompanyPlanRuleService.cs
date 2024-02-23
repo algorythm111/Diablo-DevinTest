@@ -5,13 +5,18 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.DTO.Companies;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services
 {
     public class CompanyPlanRuleService : ICompanyPlanRuleService
     {
+        private const string RuleNotFound = "Could not find the rule to delete.";
+        private const string RuleAssociatedWithPlan = "RE rule is linked to {0} plan.";
+
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<FileManagerService>();
         private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
         private readonly ICompanyRuleValidationRepository _companyRuleValidationRepository;
@@ -26,7 +31,7 @@ namespace EM.BusinessLogic.Services
         {
             CompanyRuleValidator validator = new CompanyRuleValidator(_companyRuleValidationRepository);
             FluentValidation.Results.ValidationResult result = validator.Validate(CompanyRuleDTO);
-            if(result.IsValid)
+            if (result.IsValid)
             {
                 return _companyPlanRuleRepository.CreateRule(CompanyRuleDTO, userId);
             }
@@ -36,9 +41,9 @@ namespace EM.BusinessLogic.Services
 
         public CompanyRuleDTO GetRule(Guid ruleUID)
         {
-            if(ruleUID != null) 
-            { 
-                return _companyPlanRuleRepository.GetRule(ruleUID); 
+            if (ruleUID != null)
+            {
+                return _companyPlanRuleRepository.GetRule(ruleUID);
             }
             return null;
         }
@@ -65,5 +70,29 @@ namespace EM.BusinessLogic.Services
             var errResult = new ResultErrorFactory();
             return errResult.GetErrorResult(result);
         }
+
+        /// <summary>
+        ///  Delete Company level plan's rule.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="ruleId"></param>
+        /// <returns></returns>
+        [Transaction]
+        public async Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, Guid ruleId)
+        {
+            var errResult = new ResultErrorFactory();
+            var (id, planName) = await _companyPlanRuleRepository.GetCompanyLevelPlanRuleAsync(companyId, ruleId);
+            if (id == Guid.Empty)
+            {
+                return errResult.GetErrorResult(new[] { RuleNotFound });
+            }
+            if (!string.IsNullOrWhiteSpace(planName))
+            {
+                return errResult.GetErrorResult(new[] { string.Format(RuleAssociatedWithPlan, planName) });
+            }
+
+            return await _companyPlanRuleRepository.DeleteCompanyLevelPlanRuleAsync(companyId, ruleId);
+        }
+
     }
 }

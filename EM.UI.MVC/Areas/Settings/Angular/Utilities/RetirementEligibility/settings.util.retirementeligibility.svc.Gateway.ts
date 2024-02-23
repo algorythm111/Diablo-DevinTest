@@ -31,6 +31,11 @@
             return updateRulePromise.update(rule).$promise;
         }
 
+        deleteRule = function (ruleId) {
+            let deleteRulePromise = this.gatewaySvc.createResourceWithParams('/EM/api/RetirementEligibility/rule', { ruleId: ruleId });
+            return deleteRulePromise.delete().$promise;
+        }
+
     }
     angular.module('settings.util')
         .service('retirementEligibilityGatewaySvc', RetirementEligibilityGatewayService);

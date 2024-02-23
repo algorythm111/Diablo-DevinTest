@@ -1,12 +1,15 @@
-﻿using EM.BusinessLogic.Interfaces.Services;
+﻿using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
 using EM.DTO.Companies;
+using EM.Entities.Results;
 using EM.Services.Helpers;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
+using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 
@@ -18,17 +21,17 @@ namespace EM.Services.Controllers
     [RoutePrefix("RetirementEligibility")]
     public class CompanyPlanRuleController : BaseController
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<TaxController>();
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<CompanyPlanRuleController>();
         private readonly ICompanyPlanRuleService _companyPlanRuleService;
 
         /// <summary>
         /// Default ctor with DI 
         /// </summary>
         /// <param name="companyPlanRuleService"></param>
+        /// <param name="companyPlanRuleRepository"></param>
         public CompanyPlanRuleController(ICompanyPlanRuleService companyPlanRuleService)
         {
             _companyPlanRuleService = companyPlanRuleService;
-
         }
 
         #region Company Rule
@@ -43,7 +46,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
         [Route("rules/detail")]
         [Transaction(Web = true)]
-        public HttpResponseMessage Detail([FromUri]string ruleUID)
+        public HttpResponseMessage Detail([FromUri] string ruleUID)
         {
             var id = Guid.Parse(ruleUID);
             var rule = _companyPlanRuleService.GetRule(id);
@@ -132,5 +135,34 @@ namespace EM.Services.Controllers
         }
         #endregion
 
+        /// <summary>
+        /// Delete Company level plan's rule.
+        /// </summary>
+        /// <param name="ruleId"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Errors occurred while deleting company level plan's rule. See validation error results.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpDelete]
+        [Route("rule")]
+        [ResponseType(typeof(ISaveResult))]
+        public async Task<HttpResponseMessage> DeleteCompanyLevelPlanRuleAsync([FromUri] Guid ruleId)
+        {
+            ISaveResult result;
+            try
+            {
+                result = await _companyPlanRuleService.DeleteCompanyLevelPlanRuleAsync(SessionVars.CompanyID, ruleId);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Unexpected error while deleting company level plan's rule.");
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Unexpected error while deleting company level plan's rule.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            return CreateResponseFromResult(result);
+        }
     }
 }

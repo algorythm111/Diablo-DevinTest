@@ -27,5 +27,6 @@ namespace EM.DTO.ESPP
         public decimal? PurchasePrice { get; set; }
         public String EventTypeDesc { get; set; }
         public string PayrollSiteId { get; set; }
+        public string PlanSecurityCurrency { get; set; }
     }
 }
