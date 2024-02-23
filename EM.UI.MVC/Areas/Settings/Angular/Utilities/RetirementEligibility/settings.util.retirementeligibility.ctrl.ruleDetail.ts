@@ -1,146 +1,210 @@
-﻿(function () {
-    angular.module('settings.util').controller('settingsUtilRuleDetailController', ctrlFn);
-    ctrlFn.$inject = ["$stateParams", "utilitiesMainSvc", "retirementEligibilitySvc", "uiAlertsService", "$state", "$scope", "validationService", "$uibModal"];
+﻿namespace settings.utilities {
+    class RuleDetailController {
+        grantTypes: string[] = ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "CRSU", "PSS", "PSU", "CPSU", "PNQ"];
+        rule: IRule;
+        grantType: string = "";
+        years = [];
+        months = [];
+        days = [];
+        ruleId: string;
+        isCreatingNew: boolean;
+        attributes: IParticipantAttributes[];
+        attributesText: string;
+        validationContext: any = {
+            persistTabErrors: false,
+        };
+        actionList: Readonly<uic.types.ICallbackAction[]> = [
+            {
+                displayName: "Save",
+                action: this.saveChanges,
+                safeForReadOnly: false
+            },
+            {
+                displayName: "Save & Exit",
+                action: this.saveChangesAndExit,
+                safeForReadOnly: false
+            },
+            {
+                displayName: "Exit Without Saving",
+                action: this.exitWithoutSaving
+            }
+        ];
+        get currentScope() {
+            return this.$scope as any;
+        }
+        public static readonly $inject = [
+            "$scope",
+            "utilitiesMainSvc",
+            "retirementEligibilitySvc",
+            "validationService",
+            "$stateParams",
+            "uiAlertsService",
+            "$uibModal",
+            "$state"
+        ];
+        constructor(
+            private $scope: ng.IScope,
+            private utilitiesMainService: utilities.MainUtilitiesService,
+            private retirementEligibilitySvc: utilities.RetirementEligibilityService,
+            private validationService: ValidationService,
+            private stateParams: IStateParams,
+            private uiAlertsService,
+            private $uibModal: ng.ui.bootstrap.IModalService,
+            private $state: ng.ui.IStateService,
+        ) {
+            this.ruleId = stateParams?.id;
+            utilitiesMainService.isInitialized.intialized = false;
+            uiAlertsService.clearAlerts();
+            this.isCreatingNew = this.isNewItem(this.ruleId);
+            this.attributes = this.retirementEligibilitySvc.participantAttributes;
+            this.attributesText = this.convertAttributeToText(this.attributes);
+            this.validationContext.persistTabErrors = false;
+            if (!this.isNewItem(this.ruleId)) {
+                this.loadData(this.ruleId);
+            }
+            this.actionList = [
+                {
+                    displayName: "Save",
+                    action: this.saveChanges,
+                    safeForReadOnly: false
+                },
+                {
+                    displayName: "Save & Exit",
+                    action: this.saveChangesAndExit,
+                    safeForReadOnly: false
+                },
+                {
+                    displayName: "Exit Without Saving",
+                    action: this.exitWithoutSaving
+                }
+            ];
+            //  this.setScopeWatchers();
 
-    function ctrlFn($stateParams, utilitiesMainSvc, retirementEligibilitySvc, uiAlertsService, $state, $scope, validationService, $uibModal) {
-        let vm = this;
-        debugger;
-        $scope.stopNavigationOnUnsavedChanges = true;
-        vm.grantTypes = ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "CRSU", "PSS", "PSU", "CPSU", "PNQ"];
-        vm.ruleId = $stateParams.id;
-        vm.utilitiesMainService = utilitiesMainSvc;
-        vm.utilitiesMainService.isInitialized.intialized = false;
-        vm.rule = {};
-        vm.grantType = "";
-        uiAlertsService.clearAlerts();
-        vm.valSvc = validationService;
-        vm.isCreatingNew = isNewItem(vm.ruleId);
+        }
+        private setScopeWatchers() {
+            this.currentScope.$watch('ruleDetailForm.$valid', value => {
+                if (!angular.isUndefined(value)) {
+                    this.validationContext.ruleDetailForm = value;
+                }
+            });
+            this.currentScope.$on("manualValidation", () => {
+                this.validationService.setFormDirty(this.currentScope.ruleDetailForm);
+            });
 
-        vm.validationContext = {};
-        vm.validationContext.persistTabErrors = false; // should the tabs stay an ugly red due to errors?
-        vm.participantAttribute = function () {
-            let modalInstance = $uibModal.open({
+        }
+        private participantAttribute() {
+            debugger;
+            let modalInstance = this.$uibModal.open({
                 templateUrl: "/EM/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.tmpl.participantAttribute.html",
                 controller: "settingsUtilParticpantAttributeController",
                 controllerAs: 'ctrl',
                 size: 'lg',
             });
-            modalInstance.result.then(function (result) {
+            modalInstance.result.then(result => {
                 debugger;
-                if (result.updateSuccessful) {
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.createSavedAlert();
+                if (result.updatedSuccessful) {
+                    this.attributes = result.attributes;
+                    this.attributesText = this.convertAttributeToText(this.attributes);
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createSavedAlert();
                 }
             });
         }
-        vm.loadData = function () {
+        private loadData(ruleId) {
             debugger;
-            vm.utilitiesMainService.isInitialized.intialized = false;
-            let getRetirementEligibilityPromise = retirementEligibilitySvc.getRuleDetails(vm.ruleId);
+            this.utilitiesMainService.isInitialized.intialized = false;
+            let getRetirementEligibilityPromise = this.retirementEligibilitySvc.getRuleDetails(ruleId);
 
-            getRetirementEligibilityPromise.then(function (result) {
+            getRetirementEligibilityPromise.then(result => {
                 debugger;
-                vm.rule = result.data;
+                this.rule = result.data;
             });
-            getRetirementEligibilityPromise.finally(function () {
-                vm.utilitiesMainService.isInitialized.intialized = true;
+            getRetirementEligibilityPromise.finally(() => {
+                this.utilitiesMainService.isInitialized.intialized = true;
             });
         }
-
-        if (!isNewItem(vm.ruleId)) {
-            debugger;
-            vm.loadData();
-        }
-
-        vm.persistRule = function (exitAfterSaving) {
-            let isValid = vm.validationContext.isValid();
+        private isValid() {
+            return this.validationContext.ruleDetailForm
+        };
+        private persistRule(exitAfterSaving) {
+            let isValid = this.validationContext.isValid();
             const alert = {} as IAlert;
             if (isValid) {
-                vm.utilitiesMainService.isInitialized.intialized = false;
-                uiAlertsService.createSavingAlert();
-                $scope.ruleDetailForm.$setPristine();
-               
+                this.utilitiesMainService.isInitialized.intialized = false;
+                this.uiAlertsService.createSavingAlert();
+                this.currentScope.ruleDetailForm.$setPristine();
+
                 let savePromise;
-                if (isNewItem(vm.ruleId)) {
-                    savePromise = retirementEligibilitySvc.createRule(vm.rule);
+                if (this.isNewItem(this.ruleId)) {
+                    savePromise = this.retirementEligibilitySvc.createRule(this.rule);
                 } else {
-                    savePromise = retirementEligibilitySvc.updateRule(vm.rule);
+                    savePromise = this.retirementEligibilitySvc.updateRule(this.rule);
                 }
                 savePromise.then(function (result) {
                     if (result.successful) {
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.createSavedAlert();
-                        if (isNewItem(vm.ruleId)) {
-                            vm.ruleId = result.createdIds[0];
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createSavedAlert();
+                        if (this.isNewItem(this.ruleId)) {
+                            this.ruleId = result.createdIds[0];
                         }
-                        vm.loadData();
+                        this.loadData();
                     }
                 });
                 savePromise.catch(function (err) {
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.createErrorAlert(err);
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
                 });
                 savePromise.finally(function () {
-                    vm.utilitiesMainService.isInitialized.intialized = true;
+                    this.utilitiesMainService.isInitialized.intialized = true;
                     if (exitAfterSaving) {
-                        $state.go("RetirementEligibility", {}, { reload: true });
+                        this.$state.go("RetirementEligibility", {}, { reload: true });
                     }
                 });
             } else {
-                uiAlertsService.clearAlerts();
+                this.uiAlertsService.clearAlerts();
                 alert.type = "danger";
                 alert.message = "There are fields missing required for save. See the field(s) indicated below.";
-                uiAlertsService.addNewAlert(alert);
-                $scope.$broadcast("manualValidation", true);
+                this.uiAlertsService.addNewAlert(alert);
+                this.$scope.$broadcast("manualValidation", true);
             }
         }
-
-
-        vm.saveChanges = function () {
-            vm.persistRule(false);
+        public saveChanges() {
+            this.persistRule(false);
         }
 
-        vm.saveChangesAndExit = function () {
-            vm.persistRule(true);
+        public saveChangesAndExit() {
+            this.persistRule(true);
+        }
+        public exitWithoutSaving() {
+            this.$state.go("RetirementEligibility", {}, { reload: true });
         }
 
-        vm.exitWithoutSaving = function () {
-            $state.go("RetirementEligibility", {}, { reload: true });
+        private isNewItem(id) {
+            this.utilitiesMainService.isInitialized.intialized = true;
+            return !id;
         }
-
-        vm.actionList = [
-            {
-                displayName: "Save",
-                action: vm.saveChanges,
-                safeForReadOnly: false
-            },
-            {
-                displayName: "Save & Exit",
-                action: vm.saveChangesAndExit,
-                safeForReadOnly: false
-            },
-            {
-                displayName: "Exit Without Saving",
-                action: vm.exitWithoutSaving
+        private generateArray(arrLength) {
+            const step = 1;
+            const arr = [];
+            for (let i = 0; i <= arrLength; i += step) {
+                arr.push(i);
             }
-        ];
-
-
-        // validation
-        $scope.$watch('ruleDetailForm.$valid', function (value) {
-            if (!angular.isUndefined(value)) {
-                vm.validationContext.ruleDetailForm = value;
-            }
-        });
-
-        $scope.$on("manualValidation", function (_event) {
-            vm.valSvc.setFormDirty($scope.ruleDetailForm);
-        });
-
-        function isNewItem(id) {
-            vm.utilitiesMainService.isInitialized.intialized = true;
-            return Number(id) <= 0;
+            return arr;
         }
+        private convertAttributeToText(attributes: any): string {
+            let result = "";
+            attributes.forEach(function (arrayItem) {
+
+                result += arrayItem.category + " - " + arrayItem.values.toString() + '\r\n';
+            });
+            return result;
+        }
+
 
     }
-})();
+    interface IStateParams extends ng.ui.IStateService {
+        id: string;
+    }
+    angular.module("settings.util")
+        .controller("settingsUtilRuleDetailController", RuleDetailController);
+}

@@ -127,7 +127,7 @@
             templateUrl: '/EM/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.tmpl.rules.html',
             controller: 'utilRuleListController as ctrl',
             onEnter: function () {
-                currentContext.set('SETTINGS.UTILITIES.TAXITEMS');
+                currentContext.set('SETTINGS.UTILITIES.RETIREMENTELIGIBILITY');
             }
         });
 
@@ -141,7 +141,7 @@
                     }
                 },
                 onEnter: function () {
-                    currentContext.set('SETTINGS.UTILITIES.TAXITEMS.DETAILS');
+                    currentContext.set('SETTINGS.UTILITIES.RETIREMENTELIGIBILITY');
                 }
          });
 

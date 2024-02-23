@@ -41,11 +41,12 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
-        [Route("rules/{ruleUID:Guid}")]
+        [Route("rules/detail")]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetRule(Guid ruleUID)
+        public HttpResponseMessage Detail([FromUri]string ruleUID)
         {
-            var rule = _companyPlanRuleService.GetRule(ruleUID);
+            var id = Guid.Parse(ruleUID);
+            var rule = _companyPlanRuleService.GetRule(id);
             var response = Request.CreateResponseMessage(rule);
             return response;
         }

@@ -1,67 +1,46 @@
-﻿(function () {
-    angular.module('settings.util').controller('settingsUtilParticpantAttributeController', ctrlFn);
+﻿namespace settings.utilities {
+    export class ParticpantAttributeController implements ng.IController {
 
-    ctrlFn.$inject = ['$uibModalInstance', "retirementEligibilitySvc", "$scope", "validationService", "modalAlertService"];
-
-    function ctrlFn($uibModalInstance, retirementEligibilitySvc, $scope, validationService, modalAlertService) {
-        debugger;
-        modalAlertService.clearAlerts();
-
-        let vm = this;
-        vm.validationContext = {}
-        vm.alerts = [];
-        vm.validationContext.participantAttributeForm = true;
-        vm.validationService = validationService;
-        vm.retirementEligibilitySvc = retirementEligibilitySvc;
-        vm.isLoading = false;
-        vm.atrributes = [{ category: 'Department', value: 'USA' }, { category: 'Alternate Email', value: 'abc@abcabc.com' }];
-        vm.retirementEligibilitySvc.participantAttributes = vm.atrributes;
-        vm.add = function () {
-            debugger;
-            let participantAtrribute: any = {};
-            participantAtrribute.category = '';;
-            participantAtrribute.value = '';
-            vm.atrributes.push(participantAtrribute);
+        public static readonly $inject = [
+            "$scope",
+            "$uibModalInstance",
+            "retirementEligibilitySvc",
+            "validationService"
+        ];
+        categories: string[];
+        values: string[];
+        isLoading: boolean = false;
+        attributes: IParticipantAttributes[];
+        alerts = [];
+        get currentScope() {
+            return this.$scope as any;
+        }
+        constructor(
+            private $scope: ng.IScope,
+            private $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
+            private retirementEligibilitySvc: utilities.RetirementEligibilityService,
+            private validationService: ValidationService,
+        ) {
+            this.isLoading = false;
+            this.categories = this.retirementEligibilitySvc.categories;
+            this.attributes = this.retirementEligibilitySvc.participantAttributes;
+        }
+        private add() {
+            let participantAttribute: any = {};
+            participantAttribute.categories = this.categories;
+            this.attributes.push(participantAttribute);
         };
-        vm.deleteRow = function (i) {
-            debugger;
-            vm.atrributes.splice(i, 1);
+        private deleteRow(i) {
+            this.attributes.splice(i, 1);
         };
-        vm.saveAndClose = function () {
-            let isValid = vm.validationContext.participantAttributeForm;
-            let alert = {
-                type: "info",
-                message: "Saving changes..."
-            }
-            if (isValid) {
-               
-                //TODO
-
-            } else {
-                vm.validationContext.persistTabErrors = true;
-                alert.type = "danger";
-                alert.message = "There are fields missing required for save. See the field(s) indicated below.";
-                vm.alerts.push(alert);
-                $scope.$broadcast("manualValidation", true);
-            }
+        private saveAndClose() {
+            this.$uibModalInstance.close({ attributes: this.attributes, updatedSuccessful: true });
         }
 
-        vm.cancel = function () {
-            $uibModalInstance.dismiss('cancel');
+        private cancel() {
+            this.$uibModalInstance.dismiss('cancel');
         }
-        $scope.$watch('participantAttributeForm.$valid', function (value) {
-            if (!angular.isUndefined(value)) {
-                vm.validationContext.participantAttributeForm = value;
-
-                //Force the field validation
-                if (vm.validationContext.persistTabErrors) {
-                    vm.validationService.setFormDirty($scope.participantAttributeForm);
-                }
-            }
-        });
-
-        $scope.$on("manualValidation", function (_event) {
-            vm.validationService.setFormDirty($scope.participantAttributeForm);
-        });
     }
-})();
+    angular.module("settings.util")
+        .controller("settingsUtilParticpantAttributeController", ParticpantAttributeController);
+}
