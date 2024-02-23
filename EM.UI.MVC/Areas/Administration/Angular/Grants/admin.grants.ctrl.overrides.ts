@@ -50,10 +50,10 @@
             private readonly uiGridConstants: uiGrid.IUiGridConstants,
             private readonly $localStorage: LocalStorageService
         ) {
+            this.fasOrIrsfExpenseRewrite = $localStorage.userProfileLocal.fasOrIrsfExpenseRewrite;
             this.setupDataForOverrides();
             // when refresh the page on Overrides tab, need this to listen on when the data is ready.
             this.$scope.$on('grantDataReady', () => this.setupDataForOverrides());
-            this.fasOrIrsfExpenseRewrite = $localStorage.userProfileLocal.fasOrIrsfExpenseRewrite;
         }
 
         public toggleAll() {
@@ -413,7 +413,7 @@
 
         // fair value override grid option for options (FVO)
         private getOptionFVOGridColumnDefs() {
-            return [
+            let options = [
                 {
                     field: "asOfDate",
                     displayName: "As of Date",
@@ -506,6 +506,12 @@
                     minWidth: 100
                 }
             ] as uiGrid.IColumnDef[];
+            
+            if (this.fasOrIrsfExpenseRewrite == false) {
+                options.pop();
+            }
+
+            return options;
         }
 
         // service period grid options
@@ -594,7 +600,7 @@
 
         // grid option for Fair Value Override for RS
         private getRSFairValueGridColumnDefs() {
-            return [
+            let options = [
                 {
                     field: "asOfDate",
                     displayName: "As of Date",
@@ -664,6 +670,12 @@
                     filter: { type: 'select' }
                 }
             ] as uiGrid.IColumnDef[];
+
+            if (this.fasOrIrsfExpenseRewrite == false) {
+                options.pop();
+            }
+
+            return options;
         }
     }
 

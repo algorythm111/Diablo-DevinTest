@@ -640,6 +640,7 @@
     <Compile Include="Features\EMS_FEATURE_PARTNER_ISSUER.cs" />
     <Compile Include="Features\EMS_FEATURE_PARTNER.cs" />
     <Compile Include="Features\FEATURE_FILTER.cs" />
+    <Compile Include="Functions\F_EMS_TRANSACTION_TAXITEMCOST_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_NUMBER_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_PREFIX_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_SUFFIX_Convention.cs" />

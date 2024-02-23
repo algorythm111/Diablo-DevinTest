@@ -8,5 +8,6 @@
         public string TaxItemName { get; set; }
         public string TaxItemCode { get; set; }
         public decimal? AnnualSalaryLimit { get; set; }
+        public decimal? TaxItemCost { get; set; }
     }
 }

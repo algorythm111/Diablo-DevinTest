@@ -26,7 +26,7 @@ namespace EM.Tests.RepositoryTests
         private readonly IESPPPlansRepository _eSPPPlansRepositoryMock;
         private readonly ICompanyRepository _companyRepositoryMock;
         private readonly IFeatureRepository _featureRepositoryMock;
-
+      
         public ESPPOfferingPeriodsRepositoryTests()
         {
             _dbContextMock = Substitute.For<IOracleContext>();
@@ -35,7 +35,7 @@ namespace EM.Tests.RepositoryTests
             _eSPPPlansRepositoryMock = Substitute.For<IESPPPlansRepository>();
             _companyRepositoryMock = Substitute.For<ICompanyRepository>();
             _featureRepositoryMock = Substitute.For<IFeatureRepository>();
-        }
+          }
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
@@ -317,6 +317,17 @@ namespace EM.Tests.RepositoryTests
             Assert.Contains(enrollments, x => x.WithdrawDate == null);
         }
 
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetOfferingPeriodEnrollmentHistoryTest()
+        {
+            const string enrollmentCurrency = "USD";
+            MockOfferingPeriodEnrollmentHistory(enrollmentCurrency);
+            var offeringPeriodsRepository = CreateSubjectUnderTest();
+            var enrollmentElections = offeringPeriodsRepository.GetOfferingPeriodEnrollmentHistory(_companyId, _offeringPeriodId, 1, 1, 0);
+            Assert.True(enrollmentElections.Count != 0);
+            Assert.Contains(enrollmentElections, x => x.EnrollmentCurrency == enrollmentCurrency);
+        }
 
         [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "IntegrationTest")]
@@ -569,6 +580,33 @@ namespace EM.Tests.RepositoryTests
         private ESPPOfferingPeriodsRepository CreateSubjectUnderTest()
         {
             return new ESPPOfferingPeriodsRepository(_dbContextMock, _equityHolderRepositoryMock, _awardRepositoryMock, _eSPPPlansRepositoryMock, _companyRepositoryMock, _featureRepositoryMock);
+        }
+
+        private void MockOfferingPeriodEnrollmentHistory(string enrollmentCurrency)
+        {
+            _dbContextMock.WithMockData(x =>
+                x.ESPP_PAYROLL_ELECTION_HISTORY, new List<ESPP_PAYROLL_ELECTION_HISTORY>
+            {
+                new ESPP_PAYROLL_ELECTION_HISTORY
+                {
+                    PERCENTORDOLLAR = "$",
+                    ENROLLMENTID = 1,
+                    EQUITYHOLDERID = 2,
+                    ASOFDATE = DateTime.Now.AddDays(-3),
+                    LASTMODDATETIME = DateTime.Now.AddDays(-1),
+                    ENROLLMENTCURRENCY = enrollmentCurrency
+                }
+            });
+            _dbContextMock.WithMockData(x =>
+                x.ESPP_PURCHASE_PERIODS, new List<ESPP_PURCHASE_PERIOD>
+            {
+                new ESPP_PURCHASE_PERIOD
+                {
+                    PURCHASEPERIODID = 1,
+                    PERIODBEGINDATE = DateTime.Now.AddDays(-1)
+                }
+            });
+
         }
     }
 }
