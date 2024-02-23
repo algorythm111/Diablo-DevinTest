@@ -251,6 +251,23 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        public List<CompanyRuleGrantTypeMappingDTO> GetGrantTypes()
+        {
+            var awardListEntities = context.EMS_AWARD_TYPES.Distinct(x => x.SECONDARYCODE).Select(x => new
+            {
+                AwardTypeName = x.SECONDARYCODE,
+                EMSAwardTypeID = x.EMSAWARDTYPEID
+            });
+
+            List<CompanyRuleGrantTypeMappingDTO> CompanyRuleGrantTypeMappings = new List<CompanyRuleGrantTypeMappingDTO>();
+            foreach (var award in awardListEntities)
+            {
+                CompanyRuleGrantTypeMappingDTO companyRuleGrantTypeMappingDTO = new CompanyRuleGrantTypeMappingDTO();
+                companyRuleGrantTypeMappingDTO.AwardTypeName = award.AwardTypeName;
+                companyRuleGrantTypeMappingDTO.EMSAwardTypeID = award.EMSAwardTypeID.ToInt();
+            }
+            return CompanyRuleGrantTypeMappings;
+        }
 
         private static void MapRulesToEntity(CompanyRuleDTO CompanyRuleDTO, int userId, BS__EMS_COMPANY_RULE CompanyRuleDTOdb)
         {
@@ -289,9 +306,9 @@ namespace EM.Entities.Repositories
                     result.Errors.Add(RuleNotFound);
                     return result;
                 }
-                if (rule.BS__EMS_Plan_Company_Rules?.Any() ?? false)
+                if (rule.BS__EMS_PLAN_COMPANY_RULE?.Any() ?? false)
                 {
-                    var associatedPlan = string.Join(",", rule.BS__EMS_Plan_Company_Rules.Select(s => s.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME));
+                    var associatedPlan = string.Join(",", rule.BS__EMS_PLAN_COMPANY_RULE.Select(s => s.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME));
                     result.Errors.Add(string.Format(RuleAssociatedWithPlan, associatedPlan));
                     return result;
                 }

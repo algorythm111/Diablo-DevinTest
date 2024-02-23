@@ -33,7 +33,7 @@ namespace EM.Tests.RepositoryTests
             //Arrange.
             var idToDelete = Guid.NewGuid();
             _dbContextMock.WithMockData(x =>
-                x.BS__EMS_Company_Rule, new BS__EMS_Company_Rule());
+                x.BS__EMS_Company_Rule, new BS__EMS_COMPANY_RULE());
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
@@ -63,14 +63,14 @@ namespace EM.Tests.RepositoryTests
             //Arrange.
             var companyPlanRuleId = Guid.NewGuid();
             _dbContextMock.WithMockData(x =>
-                x.BS__EMS_Company_Rule, new BS__EMS_Company_Rule
+                x.BS__EMS_Company_Rule, new BS__EMS_COMPANY_RULE
                 {
                     RULEUID = companyPlanRuleId,
                     COMPANYID = COMPANY_ID,
                     ISDELETED = "N",
-                    BS__EMS_Plan_Company_Rules = new List<BS__EMS_Plan_Company_Rule>
+                    BS__EMS_PLAN_COMPANY_RULE = new List<BS__EMS_PLAN_COMPANY_RULE>
                 {
-                    new BS__EMS_Plan_Company_Rule
+                    new BS__EMS_PLAN_COMPANY_RULE
                     {
                         BS__EMS_STOCK_OPTION_PLAN=new BS__EMS_STOCK_OPTION_PLAN
                         {
@@ -108,7 +108,7 @@ namespace EM.Tests.RepositoryTests
             //Arrange.
             var companyPlanRuleId = Guid.NewGuid();
             _dbContextMock.WithMockData(x =>
-                x.BS__EMS_Company_Rule, new BS__EMS_Company_Rule
+                x.BS__EMS_Company_Rule, new BS__EMS_COMPANY_RULE
                 {
                     RULEUID = companyPlanRuleId,
                     COMPANYID = COMPANY_ID,
