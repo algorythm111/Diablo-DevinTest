@@ -41,6 +41,7 @@
             this.$uibModalInstance.dismiss('cancel');
         }
     }
+
     angular.module("settings.util")
         .controller("settingsUtilParticpantAttributeController", ParticpantAttributeController);
 }

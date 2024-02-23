@@ -45,7 +45,6 @@
         ];
 
         vm.viewDetail = function (rowEntity) {
-            debugger;
             $state.go("RetirementEligibility.RuleDetails", { id: rowEntity.ruleUID });
         }
 
