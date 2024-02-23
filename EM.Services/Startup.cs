@@ -339,7 +339,6 @@ namespace EM.Services
             collection.AddScoped<IESPPProviderRepository, ESPPProviderRepository>();
             collection.AddScoped<IESPPPlansRepository, ESPPPlansRepository>();
             collection.AddScoped<IFxRateRepository, FxRateRepository>();
-            collection.AddScoped<ICompanyPlanRuleRepository, CompanyPlanRuleRepository>();
             collection.AddScoped<IESPPOfferingPeriodsRepository, ESPPOfferingPeriodsRepository>();
             collection.AddScoped<IESPPValidationRepository, ESPPValidationRepository>();
             collection.AddScoped<IMetricsRepository, MetricsRepository>();

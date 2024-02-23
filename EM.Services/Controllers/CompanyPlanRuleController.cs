@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Interfaces.Results;
+﻿using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
 using EM.DTO.Companies;
@@ -21,6 +22,8 @@ namespace EM.Services.Controllers
     [RoutePrefix("RetirementEligibility")]
     public class CompanyPlanRuleController : BaseController
     {
+        private const string InValidRule = "Invalid Rule.";
+
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<CompanyPlanRuleController>();
         private readonly ICompanyPlanRuleService _companyPlanRuleService;
 
@@ -147,12 +150,17 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("rule")]
         [ResponseType(typeof(ISaveResult))]
-        public async Task<HttpResponseMessage> DeleteCompanyLevelPlanRuleAsync([FromUri] Guid ruleId)
+        public async Task<HttpResponseMessage> DeleteCompanyLevelPlanRuleAsync([FromUri] string ruleId)
         {
             ISaveResult result;
             try
             {
-                result = await _companyPlanRuleService.DeleteCompanyLevelPlanRuleAsync(SessionVars.CompanyID, ruleId);
+                var errResult = new ResultErrorFactory();
+                if (!Guid.TryParse(ruleId, out var id))
+                {
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, errResult.GetErrorResult(new[] { InValidRule }));
+                }
+                result = await _companyPlanRuleService.DeleteCompanyLevelPlanRuleAsync(SessionVars.CompanyID, id);
             }
             catch (Exception ex)
             {
