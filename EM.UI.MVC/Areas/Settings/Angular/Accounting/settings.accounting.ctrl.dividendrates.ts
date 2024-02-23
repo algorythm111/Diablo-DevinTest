@@ -14,6 +14,8 @@
         vm.dividendRate.accountingStandard = "";
         vm.addingNew = false;
         vm.selectedDividends = [];
+        vm.fasOrIrsfExpenseRewrite = $localStorage.userProfileLocal.fasOrIrsfExpenseRewrite;
+
         var accountingOptionsPromise = accountingGatewaySvc.getAccountingOptions();
         accountingOptionsPromise.then(function (data) {
             vm.accountingOptions = accountingSvc.massageOptionsData(data);
@@ -66,24 +68,27 @@
                     , filter: { type: 'select' }
                 },
                 { field: 'rate', displayName: 'Dividend Yield', enableColumnMenu: false, enableCellEdit: true },
-                { field: 'originalSecurityId', displayName: '', visible: false },
-                {
-                    field: 'accountingStandard',
-                    displayName: 'Accounting Standard',
-                    enableColumnMenu: false,
-                    enableCellEdit: true,
-                    editableCellTemplate: "<div>" +
-                        "<form name=\"inputForm\">" +
-                        "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"MODEL_COL_FIELD\" " +
-                        "ng-options=\"field.value as field.value CUSTOM_FILTERS " +
-                        "for field in editDropdownOptionsArray\">" +
-                        "</select>" +
-                        "</form>" +
-                        "</div>",
-                    editDropdownOptionsFunction: vm.getAccountingStandardGroupOptions,
-                    filter: { type: 'select' }
-                }
+                { field: 'originalSecurityId', displayName: '', visible: false }
             ]
+        }
+
+        if (vm.fasOrIrsfExpenseRewrite) {
+            vm.gridOptions.columnDefs.push({
+                field: 'accountingStandard',
+                displayName: 'Accounting Standard',
+                enableColumnMenu: false,
+                enableCellEdit: true,
+                editableCellTemplate: "<div>" +
+                    "<form name=\"inputForm\">" +
+                    "<select ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown ng-model=\"MODEL_COL_FIELD\" " +
+                    "ng-options=\"field.value as field.value CUSTOM_FILTERS " +
+                    "for field in editDropdownOptionsArray\">" +
+                    "</select>" +
+                    "</form>" +
+                    "</div>",
+                editDropdownOptionsFunction: vm.getAccountingStandardGroupOptions,
+                filter: { type: 'select' }
+            });
         }
 
         vm.reloadData = function () {

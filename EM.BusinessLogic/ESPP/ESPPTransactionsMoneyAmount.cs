@@ -30,5 +30,6 @@ namespace EM.BusinessLogic.ESPP
         public decimal? PurchasePrice { get; set; }
         public  ESPPEmployeeTransactionType EventTypeDesc { get; set; }
         public string PayrollSiteId { get; set; }
+        public string PlanSecurityCurrency { get; set; }
     }
 }
