@@ -18,6 +18,10 @@ var settings;
                 else
                     return ['xyz@test.com', 'abc@test.com', 'test@test.com'];
             };
+            RetirementEligibilityService.prototype.getGrantTypes = function () {
+                var getGrantTypesPromise = this.retirementEligibilityGatewaySvc.getGrantTypes();
+                return getGrantTypesPromise;
+            };
             RetirementEligibilityService.prototype.getRules = function () {
                 var getRulesPromise = this.retirementEligibilityGatewaySvc.getRules();
                 return getRulesPromise;
@@ -43,39 +47,4 @@ var settings;
         angular.module('settings.util').service('retirementEligibilitySvc', RetirementEligibilityService);
     })(utilities = settings.utilities || (settings.utilities = {}));
 })(settings || (settings = {}));
-//(function () {
-//    'use strict';
-//    angular.module('settings.util').service('retirementEligibilitySvc', retirementEligibilitySvcFunction);
-//    retirementEligibilitySvcFunction.$inject = ["retirementEligibilityGatewaySvc"];
-//    function retirementEligibilitySvcFunction(retirementEligibilityGatewaySvc) {
-//        let me = this;
-//        me.isInitialized = { intialized: false };
-//        //TODO: Dummy Data only to test GUI will replace once API ready
-//        me.categories = ['Department', 'Alternate Email'];
-//        me.participantAttributes = [{ category: 'Department', values: ['USA', 'UK'] },
-//        { category: 'Alternate Email', values: ['abc@test.com'] }];
-//        me.getCategoryValues = function (category) {
-//            if (category === "Department")
-//                return ['USA', 'UK', "INDIA"];
-//            else
-//                return ['xyz@test.com', 'abc@test.com', 'test@test.com']
-//        }
-//        me.getRules = function () {
-//            let getRulesPromise = retirementEligibilityGatewaySvc.getRules();
-//            return getRulesPromise;
-//        }
-//        me.getRuleDetails = function (ruleId) {
-//            let getRuleDetailsPromise = retirementEligibilityGatewaySvc.getRule(ruleId);
-//            return getRuleDetailsPromise;
-//        }
-//        me.createRule = function (rule) {
-//            let createRuleGatewaySvcPromise = retirementEligibilityGatewaySvc.createRule(rule);
-//            return createRuleGatewaySvcPromise;
-//        }
-//        me.updateRule = function (rule) {
-//            let updateRulePromise = retirementEligibilityGatewaySvc.updateRule(rule);
-//            return updateRulePromise;
-//        }
-//    }
-//})();
 //# sourceMappingURL=settings.util.retirementeligibility.svc.Service.js.map

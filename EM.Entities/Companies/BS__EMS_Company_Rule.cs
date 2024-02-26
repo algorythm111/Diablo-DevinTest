@@ -14,7 +14,7 @@ namespace EM.Entities.Companies
         public Guid RULEUID { get; set; }
 
         [Required]
-        public decimal COMPANYID { get; set; }
+        public decimal? COMPANYID { get; set; }
 
         [Required]
         [StringLength(10)]
@@ -23,23 +23,23 @@ namespace EM.Entities.Companies
         [StringLength(1)]
         public string AGERANGETYPE { get; set; }
 
-        public decimal AGERANGEFROM { get; set; }
+        public decimal? AGERANGEFROM { get; set; }
 
-        public decimal AGERANGETO { get; set; }
+        public decimal? AGERANGETO { get; set; }
 
         [StringLength(1)]
         public string YEARSOFSERVICETYPE { get; set; }
 
-        public decimal YEARSOFSERVICEFROM { get; set; }
+        public decimal? YEARSOFSERVICEFROM { get; set; }
 
-        public decimal YEARSOFSERVICETO { get; set; }
+        public decimal? YEARSOFSERVICETO { get; set; }
 
         [StringLength(1)]
         public string GRANTHOLDINGPERIODTYPE { get; set; }
 
-        public decimal GRANTHOLDINGPERIODFROM { get; set; }
+        public decimal? GRANTHOLDINGPERIODFROM { get; set; }
 
-        public decimal GRANTHOLDINGPERIODTO { get; set; }
+        public decimal? GRANTHOLDINGPERIODTO { get; set; }
 
         [Required]
         [StringLength(1)]
@@ -57,10 +57,10 @@ namespace EM.Entities.Companies
         public DateTime CREATIONDATE { get; set; } = DateTime.Now;
 
         [Required]
-        public decimal CREATEDBYUSERID { get; set; }
+        public decimal? CREATEDBYUSERID { get; set; }
 
         [Required]
-        public decimal LASTMODUSERID { get; set; }
+        public decimal? LASTMODUSERID { get; set; }
 
         [Required]
         public DateTime LASTMODDATETIME { get; set; } = DateTime.Now;

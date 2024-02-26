@@ -5,6 +5,7 @@ var settings;
     (function (utilities) {
         var RuleDetailController = /** @class */ (function () {
             function RuleDetailController($scope, utilitiesMainService, retirementEligibilitySvc, validationService, stateParams, uiAlertsService, $uibModal, $state) {
+                var _this = this;
                 this.$scope = $scope;
                 this.utilitiesMainService = utilitiesMainService;
                 this.retirementEligibilitySvc = retirementEligibilitySvc;
@@ -13,40 +14,71 @@ var settings;
                 this.uiAlertsService = uiAlertsService;
                 this.$uibModal = $uibModal;
                 this.$state = $state;
-                this.grantTypes = ["ISO", "NQSO", "CSAR", "SSAR", "RSA", "RSP", "RSU", "CRSU", "PSS", "PSU", "CPSU", "PNQ"];
-                this.grantType = "";
+                this.yearMonthDays = ["YEAR", "MONTH", "DAY"];
+                this.selctedGrantTypes = [];
                 this.years = [];
                 this.months = [];
                 this.days = [];
                 this.validationContext = {
                     persistTabErrors: false,
                 };
-                this.actionList = [
-                    {
-                        displayName: "Save",
-                        action: this.saveChanges,
-                        safeForReadOnly: false
-                    },
-                    {
-                        displayName: "Save & Exit",
-                        action: this.saveChangesAndExit,
-                        safeForReadOnly: false
-                    },
-                    {
-                        displayName: "Exit Without Saving",
-                        action: this.exitWithoutSaving
+                this.saveChanges = function () {
+                    //  this.persistRule(false);
+                    // debugger;
+                    // let isValid = this.validationContext.isValid();
+                    var alert = {};
+                    //  if (isValid) {
+                    _this.utilitiesMainService.isInitialized.intialized = false;
+                    _this.uiAlertsService.createSavingAlert();
+                    _this.currentScope.ruleDetailForm.$setPristine();
+                    var savePromise;
+                    _this.rule.companyRuleGrantTypeMappings = _this.selctedGrantTypes;
+                    if (_this.isCreatingNew) {
+                        savePromise = _this.retirementEligibilitySvc.createRule(_this.rule);
                     }
-                ];
-                this.ruleId = stateParams === null || stateParams === void 0 ? void 0 : stateParams.id;
+                    else {
+                        savePromise = _this.retirementEligibilitySvc.updateRule(_this.rule);
+                    }
+                    savePromise.then(function (result) {
+                        if (result.successful) {
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.createSavedAlert();
+                            if (this.isNewItem(this.ruleUId)) {
+                                this.ruleUId = result.createdIds[0];
+                            }
+                            this.loadData();
+                        }
+                    });
+                    savePromise.catch(function (err) {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createErrorAlert(err);
+                    });
+                    savePromise.finally(function () {
+                        this.utilitiesMainService.isInitialized.intialized = true;
+                    });
+                    //} else {
+                    //  this.uiAlertsService.clearAlerts();
+                    //  alert.type = "danger";
+                    //  alert.message = "There are fields missing required for save. See the field(s) indicated below.";
+                    //  this.uiAlertsService.addNewAlert(alert);
+                    //    this.$scope.$broadcast("manualValidation", true);
+                    // }
+                };
+                this.ruleUId = stateParams === null || stateParams === void 0 ? void 0 : stateParams.id;
                 utilitiesMainService.isInitialized.intialized = false;
                 uiAlertsService.clearAlerts();
-                this.isCreatingNew = this.isNewItem(this.ruleId);
+                this.isCreatingNew = this.isNewItem(this.ruleUId);
                 this.attributes = this.retirementEligibilitySvc.participantAttributes;
                 this.attributesText = this.convertAttributeToText(this.attributes);
                 this.validationContext.persistTabErrors = false;
-                if (!this.isNewItem(this.ruleId)) {
-                    this.loadData(this.ruleId);
+                var grantTypePromise = this.retirementEligibilitySvc.getGrantTypes();
+                grantTypePromise.then(function (result) {
+                    _this.grantTypes = result.data;
+                });
+                if (!this.isNewItem(this.ruleUId)) {
+                    this.loadData(this.ruleUId);
                 }
+                this.setScopeWatchers();
                 this.actionList = [
                     {
                         displayName: "Save",
@@ -63,7 +95,6 @@ var settings;
                         action: this.exitWithoutSaving
                     }
                 ];
-                //  this.setScopeWatchers();
             }
             Object.defineProperty(RuleDetailController.prototype, "currentScope", {
                 get: function () {
@@ -85,7 +116,6 @@ var settings;
             };
             RuleDetailController.prototype.participantAttribute = function () {
                 var _this = this;
-                debugger;
                 var modalInstance = this.$uibModal.open({
                     templateUrl: "/EM/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.tmpl.participantAttribute.html",
                     controller: "settingsUtilParticpantAttributeController",
@@ -93,7 +123,6 @@ var settings;
                     size: 'lg',
                 });
                 modalInstance.result.then(function (result) {
-                    debugger;
                     if (result.updatedSuccessful) {
                         _this.attributes = result.attributes;
                         _this.attributesText = _this.convertAttributeToText(_this.attributes);
@@ -102,24 +131,26 @@ var settings;
                     }
                 });
             };
-            RuleDetailController.prototype.loadData = function (ruleId) {
+            RuleDetailController.prototype.loadData = function (ruleUId) {
                 var _this = this;
-                debugger;
                 this.utilitiesMainService.isInitialized.intialized = false;
-                var getRetirementEligibilityPromise = this.retirementEligibilitySvc.getRuleDetails(ruleId);
+                var getRetirementEligibilityPromise = this.retirementEligibilitySvc.getRuleDetails(ruleUId);
                 getRetirementEligibilityPromise.then(function (result) {
-                    debugger;
                     _this.rule = result.data;
                 });
                 getRetirementEligibilityPromise.finally(function () {
                     _this.utilitiesMainService.isInitialized.intialized = true;
                 });
             };
+            RuleDetailController.prototype.saveChangesAndExit = function () {
+                this.persistRule(true);
+            };
             RuleDetailController.prototype.isValid = function () {
                 return this.validationContext.ruleDetailForm;
             };
             ;
             RuleDetailController.prototype.persistRule = function (exitAfterSaving) {
+                debugger;
                 var isValid = this.validationContext.isValid();
                 var alert = {};
                 if (isValid) {
@@ -127,7 +158,7 @@ var settings;
                     this.uiAlertsService.createSavingAlert();
                     this.currentScope.ruleDetailForm.$setPristine();
                     var savePromise = void 0;
-                    if (this.isNewItem(this.ruleId)) {
+                    if (this.isNewItem(this.ruleUId)) {
                         savePromise = this.retirementEligibilitySvc.createRule(this.rule);
                     }
                     else {
@@ -137,8 +168,8 @@ var settings;
                         if (result.successful) {
                             this.uiAlertsService.clearAlerts();
                             this.uiAlertsService.createSavedAlert();
-                            if (this.isNewItem(this.ruleId)) {
-                                this.ruleId = result.createdIds[0];
+                            if (this.isNewItem(this.ruleUId)) {
+                                this.ruleUId = result.createdIds[0];
                             }
                             this.loadData();
                         }
@@ -162,26 +193,12 @@ var settings;
                     this.$scope.$broadcast("manualValidation", true);
                 }
             };
-            RuleDetailController.prototype.saveChanges = function () {
-                this.persistRule(false);
-            };
-            RuleDetailController.prototype.saveChangesAndExit = function () {
-                this.persistRule(true);
-            };
             RuleDetailController.prototype.exitWithoutSaving = function () {
                 this.$state.go("RetirementEligibility", {}, { reload: true });
             };
             RuleDetailController.prototype.isNewItem = function (id) {
                 this.utilitiesMainService.isInitialized.intialized = true;
                 return !id;
-            };
-            RuleDetailController.prototype.generateArray = function (arrLength) {
-                var step = 1;
-                var arr = [];
-                for (var i = 0; i <= arrLength; i += step) {
-                    arr.push(i);
-                }
-                return arr;
             };
             RuleDetailController.prototype.convertAttributeToText = function (attributes) {
                 var result = "";
