@@ -35,7 +35,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Theory]
-        [MemberData(nameof(InvalidRule))]
+        [MemberData(nameof(InvalidRules))]
         public async Task DeleteCompanyLevelPlanRuleAsync_Invalid_Test(string ruleId)
         {
             //Arrange.
@@ -69,104 +69,71 @@ namespace EM.Tests.APIControllerTests
                 .BeEquivalentTo(errorMessage);
         }
 
-        //[Fact]
-        //public async Task DeleteCompanyLevelPlanRuleAsync_Invalid_Rule_Test()
-        //{
-        //    //Arrange.
-        //    var ruleId = Guid.Empty;
+        [Fact]
+        public async Task DeleteCompanyLevelPlanRuleAsync_AssociatedWithPlan_Test()
+        {
+            //Arrange.
+            var (ruleId, planName) = await GetCompanyLevelPlanRuleWithPlanAsync();
 
-        //    //Act.
-        //    var response = await _sut.DeleteCompanyLevelPlanRuleAsync(ruleId);
+            //Act.
+            var response = await _sut.DeleteCompanyLevelPlanRuleAsync(ruleId.ToString());
 
-        //    // Assert.
-        //    response
-        //        .Should()
-        //        .BeAssignableTo<HttpResponseMessage>();
+            // Assert.
+            response
+                .Should()
+                .BeAssignableTo<HttpResponseMessage>();
 
-        //    response.StatusCode
-        //        .Should()
-        //        .Be(HttpStatusCode.BadRequest);
+            response.StatusCode
+                .Should()
+                .Be(HttpStatusCode.BadRequest);
 
-        //    var ruleDeleted = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
-        //    ruleDeleted
-        //        .Should()
-        //        .NotBeNull();
+            var ruleDeleted = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+            ruleDeleted
+                .Should()
+                .NotBeNull();
 
-        //    ruleDeleted
-        //        .Successful
-        //        .Should()
-        //        .BeFalse();
+            ruleDeleted
+                .Successful
+                .Should()
+                .BeFalse();
 
-        //    ruleDeleted.Errors.SelectMany(s => s)
-        //        .Should()
-        //        .BeEquivalentTo(RuleNotFound);
-        //}
+            ruleDeleted.Errors.SelectMany(s => s)
+                .Should()
+                .BeEquivalentTo(string.Format(RuleAssociatedWithPlan, planName));
+        }
 
-        //[Fact]
-        //public async Task DeleteCompanyLevelPlanRuleAsync_AssociatedWithPlan_Test()
-        //{
-        //    //Arrange.
-        //    var (ruleId, planName) = await GetCompanyLevelPlanRuleWithPlanAsync();
+        [Fact]
+        public async Task DeleteCompanyLevelPlanRuleAsyncTest()
+        {
+            //Arrange.
+            var ruleId = await GetCompanyLevelPlanRuleAsync();
 
-        //    //Act.
-        //    var response = await _sut.DeleteCompanyLevelPlanRuleAsync(ruleId);
+            //Act.
+            var response = await _sut.DeleteCompanyLevelPlanRuleAsync(ruleId.ToString());
 
-        //    // Assert.
-        //    response
-        //        .Should()
-        //        .BeAssignableTo<HttpResponseMessage>();
+            // Assert.
+            response
+                .Should()
+                .BeAssignableTo<HttpResponseMessage>();
 
-        //    response.StatusCode
-        //        .Should()
-        //        .Be(HttpStatusCode.BadRequest);
+            response.StatusCode
+                .Should()
+                .Be(HttpStatusCode.OK);
 
-        //    var ruleDeleted = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
-        //    ruleDeleted
-        //        .Should()
-        //        .NotBeNull();
+            var ruleDeleted = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+            ruleDeleted
+                .Should()
+                .NotBeNull();
 
-        //    ruleDeleted
-        //        .Successful
-        //        .Should()
-        //        .BeFalse();
-
-        //    ruleDeleted.Errors.SelectMany(s => s)
-        //        .Should()
-        //        .BeEquivalentTo(string.Format(RuleAssociatedWithPlan, planName));
-        //}
-
-        //[Fact]
-        //public async Task DeleteCompanyLevelPlanRuleAsyncTest()
-        //{
-        //    //Arrange.
-        //    var ruleId = await GetCompanyLevelPlanRuleAsync();
-
-        //    //Act.
-        //    var response = await _sut.DeleteCompanyLevelPlanRuleAsync(ruleId);
-
-        //    // Assert.
-        //    response
-        //        .Should()
-        //        .BeAssignableTo<HttpResponseMessage>();
-
-        //    response.StatusCode
-        //        .Should()
-        //        .Be(HttpStatusCode.OK);
-
-        //    var ruleDeleted = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
-        //    ruleDeleted
-        //        .Should()
-        //        .NotBeNull();
-
-        //    ruleDeleted.Successful
-        //        .Should()
-        //        .BeTrue();
-        //}
+            ruleDeleted.Successful
+                .Should()
+                .BeTrue();
+        }
 
         private async Task<Guid> GetCompanyLevelPlanRuleAsync()
         {
             var ruleId = await Database.BS__EMS_Company_Rule
-                .Where(x => x.ISDELETED == "N" && !x.BS__EMS_PLAN_COMPANY_RULE.Any())
+                .Where(x => x.COMPANYID == COMPANY_ID && x.ISDELETED == "N" && !x.BS__EMS_PLAN_COMPANY_RULE.Any())
                 .Select(s => s.RULEUID)
                 .FirstOrDefaultAsync();
 
@@ -176,7 +143,7 @@ namespace EM.Tests.APIControllerTests
         private async Task<(Guid, string)> GetCompanyLevelPlanRuleWithPlanAsync()
         {
             var data = await Database.BS__EMS_Company_Rule
-                .Where(x => x.ISDELETED == "N" && x.BS__EMS_PLAN_COMPANY_RULE.Any())
+                .Where(x => x.COMPANYID == COMPANY_ID && x.ISDELETED == "N" && x.BS__EMS_PLAN_COMPANY_RULE.Any())
                 .Select(s => new { ruleId = s.RULEUID, PlanName = s.BS__EMS_PLAN_COMPANY_RULE.FirstOrDefault().BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME })
                 .FirstOrDefaultAsync();
 
@@ -200,16 +167,22 @@ namespace EM.Tests.APIControllerTests
             return controller;
         }
 
-        public static IEnumerable<object[]> InvalidRule()
+        public static IEnumerable<object[]> InvalidRules()
         {
             return Data().Select(d => new object[] { d });
             IEnumerable<string> Data()
             {
-                // Invalid recipient link type
+                // RuleId as string.
                 yield return "RuleIdAsString";
 
-                // Package not set
+                // RuleId as GUID String
                 yield return Guid.Empty.ToString();
+
+                // RuleId as empty String
+                yield return string.Empty;
+
+                // RuleId as null
+                yield return default;
             }
         }
     }

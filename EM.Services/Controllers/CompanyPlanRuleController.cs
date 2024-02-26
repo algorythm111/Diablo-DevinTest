@@ -148,7 +148,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpDelete]
-        [Route("rule")]
+        [Route("rules")]
         [ResponseType(typeof(ISaveResult))]
         public async Task<HttpResponseMessage> DeleteCompanyLevelPlanRuleAsync([FromUri] string ruleId)
         {

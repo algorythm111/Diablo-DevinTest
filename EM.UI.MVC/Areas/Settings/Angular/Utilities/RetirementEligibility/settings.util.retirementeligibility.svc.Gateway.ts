@@ -1,6 +1,8 @@
 ﻿namespace settings.utilities {
     export class RetirementEligibilityGatewayService {
 
+        private reRuleUrl: string = '/em/api/retirementeligibility/rules';
+
         public static readonly $inject = ['gatewaySvc'];
 
         constructor(private gatewaySvc: GatewayService) {
@@ -29,7 +31,7 @@
         }
 
         deleteRule = function (ruleId) {
-            let deleteRulePromise = this.gatewaySvc.createResourceWithParams('/EM/api/RetirementEligibility/rule', { ruleId: ruleId });
+            let deleteRulePromise = this.gatewaySvc.createResourceWithParams(this.reRuleUrl, { ruleId: ruleId });
             return deleteRulePromise.delete().$promise;
         }
 
