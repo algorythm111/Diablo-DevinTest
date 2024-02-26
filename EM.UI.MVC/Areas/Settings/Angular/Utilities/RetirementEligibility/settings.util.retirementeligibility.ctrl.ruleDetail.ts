@@ -3,6 +3,9 @@
         grantTypes: ICompanyRuleGrantTypeMappings;
         yearMonthDays: string[] = ["YEAR", "MONTH", "DAY"];
         rule: IRule;
+        selectedAgeRangeType: string = "YEAR";
+        selectedGrantHoldingPeriodType: string = "YEAR";
+        selectedYearsOfServiceType: string = "YEAR";
         ruleYearMonthDay: IRuleYearMonthDay;
         selctedGrantTypes: ICompanyRuleGrantTypeMappings[] = [];
         years = [];
@@ -50,6 +53,7 @@
             grantTypePromise.then(result => {
                 this.grantTypes = result.data;
             });
+
             if (!this.isNewItem(this.ruleUId)) {
                 this.loadData(this.ruleUId);
             }
@@ -107,6 +111,11 @@
 
             getRetirementEligibilityPromise.then(result => {
                 this.rule = result.data;
+                this.selectedAgeRangeType = this.rule.ageRangeType;
+                this.selectedYearsOfServiceType = this.rule.yearsOfServiceType;
+                this.selectedGrantHoldingPeriodType = this.rule.grantHoldingPeriodType;
+                this.selctedGrantTypes = this.rule.companyRuleGrantTypeMappings;
+
             });
             getRetirementEligibilityPromise.finally(() => {
                 this.utilitiesMainService.isInitialized.intialized = true;
@@ -114,7 +123,7 @@
         }
         saveChanges = () => {
             //  this.persistRule(false);
-            // debugger;
+             debugger;
             // let isValid = this.validationContext.isValid();
             const alert = {} as IAlert;
             //  if (isValid) {
@@ -124,26 +133,32 @@
 
             let savePromise;
             this.rule.companyRuleGrantTypeMappings = this.selctedGrantTypes;
+            this.rule.ageRangeType = this.selectedAgeRangeType;
+            this.rule.yearsOfServiceType = this.selectedYearsOfServiceType;
+            this.rule.grantHoldingPeriodType = this.selectedGrantHoldingPeriodType;
+
             if (this.isCreatingNew) {
                 savePromise = this.retirementEligibilitySvc.createRule(this.rule);
             } else {
                 savePromise = this.retirementEligibilitySvc.updateRule(this.rule);
             }
-            savePromise.then(function (result) {
+            savePromise.then((result) => {
                 if (result.successful) {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createSavedAlert();
                     if (this.isNewItem(this.ruleUId)) {
                         this.ruleUId = result.createdIds[0];
                     }
-                    this.loadData();
+                    this.loadData(this.ruleUId);
+                    this.utilitiesMainService.isInitialized.intialized = true;
                 }
             });
-            savePromise.catch(function (err) {
+            savePromise.catch((err) => {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createErrorAlert(err);
             });
-            savePromise.finally(function () {
+            savePromise.finally(() => {
+                debugger;
                 this.utilitiesMainService.isInitialized.intialized = true;
             });
             //} else {
@@ -155,7 +170,7 @@
             // }
         }
 
-        public saveChangesAndExit() {
+        saveChangesAndExit = () => {
             this.persistRule(true);
         }
         private isValid() {
@@ -163,51 +178,48 @@
         };
         private persistRule(exitAfterSaving) {
             debugger;
-            let isValid = this.validationContext.isValid();
+            //let isValid = this.validationContext.isValid();
             const alert = {} as IAlert;
-            if (isValid) {
-                this.utilitiesMainService.isInitialized.intialized = false;
-                this.uiAlertsService.createSavingAlert();
-                this.currentScope.ruleDetailForm.$setPristine();
+            // if (isValid) {
+            this.utilitiesMainService.isInitialized.intialized = false;
+            this.uiAlertsService.createSavingAlert();
+            this.currentScope.ruleDetailForm.$setPristine();
 
-                let savePromise;
-                if (this.isNewItem(this.ruleUId)) {
-                    savePromise = this.retirementEligibilitySvc.createRule(this.rule);
-                } else {
-                    savePromise = this.retirementEligibilitySvc.updateRule(this.rule);
-                }
-                savePromise.then(function (result) {
-                    if (result.successful) {
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.createSavedAlert();
-                        if (this.isNewItem(this.ruleUId)) {
-                            this.ruleUId = result.createdIds[0];
-                        }
-                        this.loadData();
-                    }
-                });
-                savePromise.catch(function (err) {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createErrorAlert(err);
-                });
-                savePromise.finally(function () {
-                    this.utilitiesMainService.isInitialized.intialized = true;
-                    if (exitAfterSaving) {
-                        this.$state.go("RetirementEligibility", {}, { reload: true });
-                    }
-                });
+            let savePromise;
+            if (this.isCreatingNew) {
+                savePromise = this.retirementEligibilitySvc.createRule(this.rule);
             } else {
-                this.uiAlertsService.clearAlerts();
-                alert.type = "danger";
-                alert.message = "There are fields missing required for save. See the field(s) indicated below.";
-                this.uiAlertsService.addNewAlert(alert);
-                this.$scope.$broadcast("manualValidation", true);
+                savePromise = this.retirementEligibilitySvc.updateRule(this.rule);
             }
-        }
+            savePromise.then((result) => {
+                if (result.successful) {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createSavedAlert();
+                    if (this.isCreatingNew) {
+                        this.ruleUId = result.createdIds[0];
+                    }
+                    this.loadData(this.ruleUId);
+                }
+            });
+            savePromise.catch((err) => {
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert(err);
+            });
+            savePromise.finally(() => {
+                this.utilitiesMainService.isInitialized.intialized = true;
+                if (exitAfterSaving) {
+                    this.$state.go("RetirementEligibility", {}, { reload: true });
+                }
+            });
+            // } else {
+            //   this.uiAlertsService.clearAlerts();
+            //  alert.type = "danger";
+            //  alert.message = "There are fields missing required for save. See the field(s) indicated below.";
+            //  this.uiAlertsService.addNewAlert(alert);
+            //  this.$scope.$broadcast("manualValidation", true);
+        };
 
-        public exitWithoutSaving() {
-            this.$state.go("RetirementEligibility", {}, { reload: true });
-        }
+
         public deleteRule() {
             let deletePromise = this.retirementEligibilitySvc.deleteRule(this.ruleUId);
             deletePromise.then(function (result) {
@@ -226,10 +238,8 @@
             });
         }
 
-        public saveChangesAndExit() {
-            this.persistRule(true);
-        }
-        public exitWithoutSaving() {
+
+        public exitWithoutSaving = () => {
             this.$state.go("RetirementEligibility", {}, { reload: true });
         }
 
