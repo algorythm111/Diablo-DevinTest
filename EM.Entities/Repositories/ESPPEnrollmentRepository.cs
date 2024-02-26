@@ -201,7 +201,7 @@ namespace EM.Entities.Repositories
 
                 // Filter by currency code
                 var letters = value.TakeLetters().Truncate(3).ToUpperInvariant();
-                if (!string.IsNullOrEmpty(letters))
+                if (!string.IsNullOrWhiteSpace(letters))
                 {
                     query = query.Where(x => x.PayrollCurrency.Contains(letters));
                 }
