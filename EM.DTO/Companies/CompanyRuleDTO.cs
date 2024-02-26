@@ -20,6 +20,12 @@ namespace EM.DTO.Companies
         public bool ApplyToFRRE {  get; set; }
         public bool ApplyToTaxFicaRE { get; set; }
         public List<CompanyRuleGrantTypeMappingDTO> CompanyRuleGrantTypeMappings { get; set; }
+        public int AgeRangeDerivation { get; set; }
+        public string AgeRangeTypeDerivation { get; set; }
+        public int YearsOfServiceDerivation { get; set; }
+        public string YearsOfServiceTypeDerivation { get; set; }
+        public int GrantHoldingPeriodDerivation { get; set; }
+        public string GrantHoldingPeriodTypeDerivation { get; set; }
 
     }
 }
