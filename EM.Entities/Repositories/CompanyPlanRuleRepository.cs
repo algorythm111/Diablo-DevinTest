@@ -33,10 +33,13 @@ namespace EM.Entities.Repositories
                 RuleUID = x.RULEUID,
                 CompanyId = x.COMPANYID,
                 RuleId = x.RULEID,
+                AgeRangeType = x.AGERANGETYPE,
                 AgeRangeFrom = x.AGERANGEFROM,
                 AgeRangeTo = x.AGERANGETO,
+                YearsOfServiceType = x.YEARSOFSERVICETYPE,
                 YearsOfServiceFrom = x.YEARSOFSERVICEFROM,
                 YearsOfServiceTo = x.YEARSOFSERVICETO,
+                GrantHoldingPeriodType = x.GRANTHOLDINGPERIODTYPE,
                 GrantHoldingPeriodFrom = x.GRANTHOLDINGPERIODFROM,
                 GrantHoldingPeriodTo = x.GRANTHOLDINGPERIODTO,
                 ApplyToFRRE = x.APPLYTOFRRE,
@@ -58,24 +61,27 @@ namespace EM.Entities.Repositories
                 .ToList()
             }).ToList();
 
-            List<CompanyRuleDTO> CompanyRuleDTOs = new List<CompanyRuleDTO>();
+            List<CompanyRuleDTO> companyRuleDTOs = new List<CompanyRuleDTO>();
 
             foreach (var rule in rules)
             {
 
-                CompanyRuleDTO CompanyRuleDTO = new CompanyRuleDTO();
-                CompanyRuleDTO.RuleUID = rule.RuleUID;
-                CompanyRuleDTO.CompanyId = rule.CompanyId.ToInt();
-                CompanyRuleDTO.RuleId = rule.RuleId;
-                CompanyRuleDTO.AgeRangeFrom = rule.AgeRangeFrom.ToInt();
-                CompanyRuleDTO.AgeRangeTo = rule.AgeRangeTo.ToInt();
-                CompanyRuleDTO.YearsOfServiceFrom = rule.YearsOfServiceFrom.ToInt();
-                CompanyRuleDTO.YearsOfServiceTo = rule.YearsOfServiceTo.ToInt();
-                CompanyRuleDTO.GrantHoldingPeriodFrom = rule.GrantHoldingPeriodFrom.ToInt();
-                CompanyRuleDTO.GrantHoldingPeriodTo = rule.GrantHoldingPeriodTo.ToInt();
-                CompanyRuleDTO.ApplyToFRRE = rule.ApplyToFRRE == "Y" ? true : false;
-                CompanyRuleDTO.ApplyToTaxFicaRE = rule.ApplyToTaxFicaRE == "Y" ? true : false;
-                CompanyRuleDTO.CompanyRuleGrantTypeMappings = new List<CompanyRuleGrantTypeMappingDTO>();
+                CompanyRuleDTO companyRuleDTO = new CompanyRuleDTO();
+                companyRuleDTO.RuleUID = rule.RuleUID;
+                companyRuleDTO.CompanyId = rule.CompanyId.ToInt();
+                companyRuleDTO.RuleId = rule.RuleId;
+                companyRuleDTO.AgeRangeType = rule.AgeRangeType;
+                companyRuleDTO.AgeRangeFrom = rule.AgeRangeFrom.ToInt();
+                companyRuleDTO.AgeRangeTo = rule.AgeRangeTo.ToInt();
+                companyRuleDTO.YearsOfServiceType = rule.YearsOfServiceType;
+                companyRuleDTO.YearsOfServiceFrom = rule.YearsOfServiceFrom.ToInt();
+                companyRuleDTO.YearsOfServiceTo = rule.YearsOfServiceTo.ToInt();
+                companyRuleDTO.GrantHoldingPeriodType = rule.GrantHoldingPeriodType;
+                companyRuleDTO.GrantHoldingPeriodFrom = rule.GrantHoldingPeriodFrom.ToInt();
+                companyRuleDTO.GrantHoldingPeriodTo = rule.GrantHoldingPeriodTo.ToInt();
+                companyRuleDTO.ApplyToFRRE = rule.ApplyToFRRE == "Y" ? true : false;
+                companyRuleDTO.ApplyToTaxFicaRE = rule.ApplyToTaxFicaRE == "Y" ? true : false;
+                companyRuleDTO.CompanyRuleGrantTypeMappings = new List<CompanyRuleGrantTypeMappingDTO>();
                 foreach (var awardType in rule.CompanyRuleDTOGrantTypeMappings)
                 {
                     var awd = new CompanyRuleGrantTypeMappingDTO()
@@ -83,11 +89,11 @@ namespace EM.Entities.Repositories
                         EMSAwardTypeID = awardType.AwardTypeId.ToInt(),
                         AwardTypeName = awardType.AwardTypeValue
                     };
-                    CompanyRuleDTO.CompanyRuleGrantTypeMappings.Add(awd);
+                    companyRuleDTO.CompanyRuleGrantTypeMappings.Add(awd);
                 }
-                CompanyRuleDTOs.Add(CompanyRuleDTO);
+                companyRuleDTOs.Add(companyRuleDTO);
             }
-            return CompanyRuleDTOs;
+            return companyRuleDTOs;
         }
         public CompanyRuleDTO GetRule(Guid ruleUID)
         {
