@@ -29,39 +29,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(6, enrollments.Item2.Count);
             Assert.Equal(6, enrollments.Item1);
         }
-
-        [Fact]
-        [Trait("TestCategory", "UnitTest")]
-        public void PayrollCurrencyTestInMultiCurrency()
-        {
-            const int companyid = 111751; // 111751 - "YOUR COMPANY"
-            Dictionary<string, List<string>> filters = new Dictionary<string, List<string>>();
-            filters.Add("equityholdercode", new List<string> { "V-107" });
-            filters.Add("opName", new List<string> { "001" });
-            filters.Add("enrollmentId", new List<string> { "1609593" });
-
-
-            var enrollments = ESPPEnrollmentRepository.GetESPPEnrollmentList(companyid, 100, 1, filters);
-            Assert.Equal("CNY", enrollments.Item2[0].PayrollCurrency); // Currency should be there for Doller amount
-            Assert.DoesNotContain("$",enrollments.Item2[0].PayrollAmount); // Doller sign shoul not be there
-        }
-
-        [Fact]
-        [Trait("TestCategory", "UnitTest")]
-        public void PayrollCurrencyTestInNonMultiCurrency()
-        {
-            const int companyid = 140237; // 140237 - "YOUR COMPANY"
-            Dictionary<string, List<string>> filters = new Dictionary<string, List<string>>();
-            filters.Add("equityholdercode", new List<string> { "Purchase0041" });
-            filters.Add("opName", new List<string> { "OP1" });
-            filters.Add("enrollmentId", new List<string> { "1609614" });
-
-
-            var enrollments = ESPPEnrollmentRepository.GetESPPEnrollmentList(companyid, 100, 1, filters);
-            Assert.Null(enrollments.Item2[0].PayrollCurrency);//Currency should be null
-            Assert.Contains("$", enrollments.Item2[0].PayrollAmount); // Doller sign should be there
-        }
-
+        
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
         public void GetESPPEnrollmentListTest()

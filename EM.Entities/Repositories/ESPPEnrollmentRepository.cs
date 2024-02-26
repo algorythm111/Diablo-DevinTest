@@ -196,7 +196,7 @@ namespace EM.Entities.Repositories
                 var number = value.WithoutLetters();
                 if (!string.IsNullOrWhiteSpace(number))
                 {
-                    query = query.Where(x => x.PayrollAmount.Contains(number));
+                    query = query.Where(x => x.PayrollAmount == number);
                 }
 
                 // Filter by currency code
