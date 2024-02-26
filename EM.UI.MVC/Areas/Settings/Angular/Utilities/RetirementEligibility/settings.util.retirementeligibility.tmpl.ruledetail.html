@@ -1,0 +1,174 @@
+﻿<div class="card card-default">
+    <div class="card-section" ng-form="ruleDetailForm">
+        <div class="card-header">
+            <div class="row">
+                <div class="col-sm-4 top-buffer10">
+                    <a ui-sref="RetirementEligibility" ui-sref-opts="{ reload: true }" class="disabled-gray">RETIREMENT ELIGIBILITY</a> <i class="fa fa-angle-right disabled-gray"></i>
+                    {{ctrl.isCreatingNew ? "CREATE RULE" : ctrl.rule.name}}
+                </div>
+                <div class="col-sm-8 pull-right">
+                    <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+                </div>
+            </div>
+
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group col-sm-10">
+                        <label class="form-label text-uppercase">
+                            Rule Id
+                        </label>
+                        <input type="text" id="rule.ruleId" ng-minlength="10" ng-maxlength="10" name="rule.id" class="input-sm form-control" ng-model="ctrl.rule.ruleId" required="required" element-modifier="inputValModifier" />
+                    </div>
+                </div>
+
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="control-label"> Age Range:</label>
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <select id="ageRangeType" class="input-sm form-control" name="ageRangeType" element-modifier="inputValModifier"
+                                        ng-model="rule.ageRangeType">
+                                    <option disabled="disabled" value="" selected="selected">Type</option>
+                                    <option ng-repeat="item in ctrl.yearMonthDays" value="{{item}}">
+                                        {{item}}
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-sm-1">From:</div>
+                            <div class="col-sm-3">
+                                <input title="FROM" type="number" ng-disabled="!rule.ageRangeType || rule.ageRangeType.length == 0" id="rule.ageRangeFrom" name="rule.ageRangeFrom" ng-model="rule.ageRangeFrom" class="input-sm form-control" placeholder="{{rule.ageRangeType ? rule.ageRangeType : ''}}" />
+                            </div>
+                            <div class="col-sm-1">To:</div>
+                            <div class="col-sm-3 pull-left">
+                                <input title="TO" type="number" ng-disabled="!rule.ageRangeFrom ||rule.ageRangeFrom.length == 0" id="rule.ageRangeTo" name="rule.ageRangeTo" ng-model="rule.ageRangeTo" class="input-sm form-control" placeholder="{{rule.ageRangeType ? rule.ageRangeType : '' }}" min="{{rule.ageRangeFrom}}" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="row">
+                <div class="col-sm-4">
+                    <div class="form-group col-sm-10">
+                        <label class="control-label text-uppercase" for="grantType">Applicable Grant Types</label>
+                        <multiselect id="grantType"
+                                     name="grantType"
+                                     class="multiselect"
+                                     ng-model="ctrl.selctedGrantTypes"
+                                     options="item.awardTypeName for item in ctrl.grantTypes"
+                                     header="-- Select Grant Types --"
+                                     multiple="true"
+                                     complex-models="true"
+                                     enable-filter="true"
+                                     show-all="true"
+                                     selected-header="grant type selected"
+                                     filter-placeholder="Search grant type..."
+                                     element-modifier="inputValModifier"
+                                     required></multiselect>
+                    </div>
+                </div>
+
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label text-uppercase">
+                            Year of Service
+                        </label>
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <select id="yearsOfServiceType" class="input-sm form-control" name="yearsOfServiceType" element-modifier="inputValModifier"
+                                        ng-model="rule.yearsOfServiceType">
+                                    <option disabled="disabled" value="" selected="selected">Type</option>
+                                    <option ng-repeat="item in ctrl.yearMonthDays" value="{{item}}">
+                                        {{item}}
+                                    </option>
+                                </select>
+                            </div>
+                            <div class="col-sm-1">From:</div>
+                            <div class="col-sm-3">
+                                <input title="FROM" type="number" ng-disabled="!rule.yearsOfServiceType || rule.yearsOfServiceType.length == 0" id="rule.yearsOfServiceFrom" name="rule.yearsOfServiceFrom" ng-model="rule.yearsOfServiceFrom" class="input-sm form-control" placeholder="{{rule.yearsOfServiceType ? rule.yearsOfServiceType : ''}}" />
+                            </div>
+                            <div class="col-sm-1">To:</div>
+                            <div class="col-sm-3 pull-left">
+                                <input title="TO" type="number" ng-disabled="!rule.yearsOfServiceFrom ||rule.yearsOfServiceFrom.length == 0" id="rule.yearsOfServiceTo" name="rule.yearsOfServiceTo" ng-model="rule.yearsOfServiceTo" class="input-sm form-control" placeholder="{{rule.yearsOfServiceType ? rule.yearsOfServiceType : ''}}" min="{{rule.yearsOfServiceFrom}}" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <div class="row">
+
+                <div class="col-sm-2">
+                    <div class="form-group col-sm-10">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" id="applyToFRRE" ng-model="ctrl.rule.applyToFRRE" />
+                            <label for="applyToFRRE" class="form-label text-uppercase">Apply to FR</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form-group  col-sm-10">
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" id="applyToTaxFicaRE" ng-model="ctrl.rule.applyToTaxFicaRE" />
+                            <label for="applyToTaxFicaRE" class="form-label text-uppercase">Apply to Tax/FICA</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label text-uppercase">
+                            Grant Holding Period
+                        </label>
+                        <div class="row">
+                            <div class="col-sm-4">
+                                <select id="grantHoldingPeriodType" class="input-sm form-control" name="grantHoldingPeriodType" element-modifier="inputValModifier"
+                                        ng-model="rule.grantHoldingPeriodType">
+                                    <option disabled="disabled" value="" selected="selected">Type</option>
+                                    <option ng-repeat="item in ctrl.yearMonthDays" value="{{item}}">
+                                        {{item}}
+                                    </option>
+                                </select>
+
+                            </div>
+                            <div class="col-sm-1">From:</div>
+                            <div class="col-sm-3">
+                                <input title="FROM" type="number" ng-disabled="!rule.grantHoldingPeriodType || rule.grantHoldingPeriodType.length == 0" id="rule.grantHoldingPeriodFrom" name="rule.grantHoldingPeriodFrom" ng-model="rule.grantHoldingPeriodFrom" class="input-sm form-control" placeholder="{{rule.grantHoldingPeriodType ? rule.grantHoldingPeriodType : ''}}" />
+                            </div>
+                            <div class="col-sm-1">To:</div>
+                            <div class="col-sm-3 pull-left">
+                                <input title="TO" type="number" ng-disabled="!rule.grantHoldingPeriodFrom ||rule.grantHoldingPeriodFrom.length == 0" id="rule.grantHoldingPeriodTo" name="rule.grantHoldingPeriodTo" ng-model="rule.grantHoldingPeriodTo" class="input-sm form-control" placeholder="{{rule.grantHoldingPeriodType ? rule.grantHoldingPeriodType : ''}}" min="{{rule.grantHoldingPeriodFrom}}" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="row">
+                <div class="col-sm-9">
+                    <div class="form-group">
+                        <label class="form-label text-uppercase">
+                            Participate Attribute
+                        </label>
+                        <div class="input-group">
+                            <textarea class="form-control" id="participantAttribute" ng-model="ctrl.attributesText" rows="5"
+                                      disabled="disabled">{{ctrl.attributesText}}</textarea>
+
+                            <div class="input-group-addon background-color-white no-border" ng-click="ctrl.participantAttribute()">
+                                <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+        </div>
+    </div>
+
+</div>

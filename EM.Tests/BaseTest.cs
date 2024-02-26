@@ -88,6 +88,8 @@ namespace EM.Tests
         public IUserValidationRepository UserValidationRepository => _scope.ServiceProvider.GetService<IUserValidationRepository>();
         public IAwardRepository AwardRepository => _scope.ServiceProvider.GetService<IAwardRepository>();
         public ICompanyRepository CompanyRepository => _scope.ServiceProvider.GetService<ICompanyRepository>();
+        public ICompanyPlanRuleRepository CompanyPlanRuleRepository => _scope.ServiceProvider.GetService<ICompanyPlanRuleRepository>();
+        public ICompanyPlanRuleService CompanyPlanRuleService => _scope.ServiceProvider.GetService<ICompanyPlanRuleService>();
         public IFxRateRepository FxRateRepository => _scope.ServiceProvider.GetService<IFxRateRepository>();
         public ICurrencyRatesProvider CurrencyRatesProvider => _scope.ServiceProvider.GetService<ICurrencyRatesProvider>();
         public ILegacyRepository LegacyRepository => _scope.ServiceProvider.GetService<ILegacyRepository>();
@@ -244,6 +246,9 @@ namespace EM.Tests
             collection.AddScoped<IAwardRepository, AwardRepository>();
             collection.AddScoped<ICompanyRepository, CompanyRepository>();
             collection.AddScoped<IFxRateRepository, FxRateRepository>();
+            collection.AddScoped<ICompanyPlanRuleRepository, CompanyPlanRuleRepository>();
+            collection.AddScoped<ICompanyRuleValidationRepository, CompanyRuleValidationRepository>();
+            collection.AddScoped<ICompanyPlanRuleService, CompanyPlanRuleService>();
             collection.AddScoped<ICurrencyRatesProvider, CurrencyRatesProvider>();
             collection.AddScoped<ITaxRepository, TaxRepository>();
             collection.AddScoped<IBrokerRepository, BrokerRepository>();

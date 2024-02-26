@@ -1,0 +1,33 @@
+﻿using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.Companies;
+using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace EM.BusinessLogic.Interfaces.Persistence
+{
+    public interface ICompanyPlanRuleRepository
+    {
+        List<CompanyRuleGrantTypeMappingDTO> GetGrantTypes();
+        List<CompanyRuleDTO> GetRules(int companyID);
+        CompanyRuleDTO GetRule(Guid ruleUID);
+        ISaveResult UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId);
+        ISaveResult CreateRule(CompanyRuleDTO CompanyRuleDTO, int userId);
+
+        /// <summary>
+        ///  Delete Company level plan's rule.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="ruleId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, Guid ruleId);
+
+        /// <summary>
+        /// Get the company level plan's rule(s).
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="ruleId"></param>
+        /// <returns></returns>
+        Task<(Guid, string)> GetCompanyLevelPlanRuleAsync(int companyId, Guid ruleId);
+    }
+}

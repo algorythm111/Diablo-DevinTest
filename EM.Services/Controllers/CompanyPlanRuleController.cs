@@ -1,0 +1,176 @@
+﻿using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Services;
+using EM.DTO;
+using EM.DTO.Companies;
+using EM.Entities.Results;
+using EM.Services.Helpers;
+using NewRelic.Api.Agent;
+using System;
+using System.Collections.Generic;
+using System.Net;
+using System.Net.Http;
+using System.Threading.Tasks;
+using System.Web.Http;
+using System.Web.Http.Description;
+
+namespace EM.Services.Controllers
+{
+    /// <summary>
+    /// All Rules related to retirement eligibility
+    /// </summary>
+    [RoutePrefix("RetirementEligibility")]
+    public class CompanyPlanRuleController : BaseController
+    {
+        private const string InValidRule = "Invalid Rule.";
+
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<CompanyPlanRuleController>();
+        private readonly ICompanyPlanRuleService _companyPlanRuleService;
+
+        /// <summary>
+        /// Default ctor with DI 
+        /// </summary>
+        /// <param name="companyPlanRuleService"></param>
+        /// <param name="companyPlanRuleRepository"></param>
+        public CompanyPlanRuleController(ICompanyPlanRuleService companyPlanRuleService)
+        {
+            _companyPlanRuleService = companyPlanRuleService;
+        }
+
+        #region Company Rule
+
+        /// <summary>
+        /// Gets a list of Rules for the currently logged in company
+        /// </summary>
+        /// <returns>tax items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
+        [Route("rules/detail")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage Detail([FromUri] string ruleUID)
+        {
+            var id = Guid.Parse(ruleUID);
+            var rule = _companyPlanRuleService.GetRule(id);
+            var response = Request.CreateResponseMessage(rule);
+            return response;
+        }
+
+
+        /// <summary>
+        /// Create Company Rule
+        /// </summary>
+        /// <returns>tax items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
+        [Route("rules")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage CreateRule(CompanyRuleDTO CompanyRuleDTO)
+        {
+            CompanyRuleDTO.CompanyId = SessionVars.CompanyID;
+            var result = _companyPlanRuleService.CreateRule(CompanyRuleDTO, SessionVars.UserID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// Update Company Rule
+        /// </summary>
+        /// <returns>tax items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
+        [Route("rules")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage UpdateRule(CompanyRuleDTO CompanyRuleDTO)
+        {
+            CompanyRuleDTO.CompanyId = SessionVars.CompanyID;
+            var result = _companyPlanRuleService.UpdateRule(CompanyRuleDTO, SessionVars.UserID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// Gets a list of Rules for the currently logged in company
+        /// </summary>
+        /// <returns>tax items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
+        [Route("rules/GetGrantTypes")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetGrantTypes()
+        {
+            var rules = _companyPlanRuleService.GetGrantTypes();
+            var response = Request.CreateResponseMessage(rules);
+            return response;
+        }
+
+        #endregion
+
+        #region Plan Rule
+        /// <summary>
+        /// Gets a list of Rules for the currently logged in company
+        /// </summary>
+        /// <returns>tax items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
+        [Route("rules")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetRules()
+        {
+            var rules = _companyPlanRuleService.GetRules(SessionVars.CompanyID);
+            var response = Request.CreateResponseMessage(rules);
+            return response;
+        }
+        #endregion
+
+        /// <summary>
+        /// Delete Company level plan's rule.
+        /// </summary>
+        /// <param name="ruleId"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Errors occurred while deleting company level plan's rule. See validation error results.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpDelete]
+        [Route("rules")]
+        [ResponseType(typeof(ISaveResult))]
+        public async Task<HttpResponseMessage> DeleteCompanyLevelPlanRuleAsync([FromUri] string ruleId)
+        {
+            ISaveResult result;
+            try
+            {
+                var errResult = new ResultErrorFactory();
+                if (!Guid.TryParse(ruleId, out var id))
+                {
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, errResult.GetErrorResult(new[] { InValidRule }));
+                }
+                result = await _companyPlanRuleService.DeleteCompanyLevelPlanRuleAsync(SessionVars.CompanyID, id);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Unexpected error while deleting company level plan's rule.");
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Unexpected error while deleting company level plan's rule.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            return CreateResponseFromResult(result);
+        }
+    }
+}

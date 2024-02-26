@@ -428,6 +428,12 @@
     <Compile Include="Communications\Configurations\EMS_DOCUMENT_MERGE_SQL_Configuration.cs" />
     <Compile Include="Communications\EMS_DOCUMENT_MERGE_FIELDS.cs" />
     <Compile Include="Communications\EMS_DOCUMENT_MERGE_SQL.cs" />
+    <Compile Include="Companies\BS__EMS_COMPANY_RULE.cs" />
+    <Compile Include="Companies\BS__EMS_PLAN_COMPANY_RULE.cs" />
+    <Compile Include="Companies\BS__EMS_RULE_GRANT_TYPE_MAPPING.cs" />
+    <Compile Include="Companies\Configurations\BS__EMS_Company_Rule_Configuration.cs" />
+    <Compile Include="Companies\Configurations\BS__EMS_Plan_Company_Rule_Configuration.cs" />
+    <Compile Include="Companies\Configurations\BS__EMS_Rule_Grant_Type_Mapping_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_CURRENCY.cs" />
     <Compile Include="Connectors\CDI_CACHE_TABLE.cs" />
     <Compile Include="Connectors\CDI_CACHE_CONTROL.cs" />
@@ -1258,6 +1264,7 @@
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
     <Compile Include="Repositories\AnalyticsRepository.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
+    <Compile Include="Repositories\CompanyPlanRuleRepository.cs" />
     <Compile Include="Repositories\FileManagerRepository.cs" />
     <Compile Include="Repositories\CompanyContactRepository.cs" />
     <Compile Include="Repositories\ContactInfoRepository.cs" />
@@ -1276,6 +1283,7 @@
     <Compile Include="Repositories\PreclearanceRepository.cs" />
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Repositories\Validation\ConnectorValidationRepository.cs" />
+    <Compile Include="Repositories\Validation\CompanyRuleValidationRepository.cs" />
     <Compile Include="Repositories\Validation\UserValidationRepository.cs" />
     <Compile Include="Results\GetPreclearanceSharesForSaleResult.cs" />
     <Compile Include="Results\GetPreclearanceStockOptionsForSaleResult.cs" />
