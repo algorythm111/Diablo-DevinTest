@@ -762,12 +762,11 @@
             return '';
         }; 
 
-        vm.getFxRate = function (fromCurrency) {
-            var toCurrency = vm.rsEvent.restrictedAward.stockExchangeCurrency;
+        vm.getFxRate = function (fromCurrency, toCurrency, date) {
             if (fromCurrency === toCurrency) {
                 return $q.resolve(1);
             }
-            return transactionsGatewaySvc.getCurrencyExchangeRateResourse(fromCurrency, toCurrency, vm.rsEvent.eventDate)
+            return transactionsGatewaySvc.getCurrencyExchangeRateResourse(fromCurrency, toCurrency, date)
                 .then(x => x.value)
                 .catch(error => {
                     console.error('Error occurred while fetching tax item exchange rate:', error.message);
