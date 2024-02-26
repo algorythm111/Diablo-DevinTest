@@ -1,13 +1,12 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Services;
+﻿using EM.BusinessLogic.Interfaces.Services;
 using EM.Entities.Results;
 using EM.Services.Controllers;
 using EM.Tests.Fixtures;
 using EM.Tests.Helpers;
 using FluentAssertions;
 using Newtonsoft.Json;
-using NSubstitute;
 using System;
+using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Net;
@@ -20,6 +19,7 @@ namespace EM.Tests.APIControllerTests
     [Trait("TestCategory", "IntegrationTest")]
     public class CompanyPlanRuleControllerTests : BaseTest
     {
+        private const string InValidRule = "Invalid Rule.";
         private const string RuleNotFound = "Could not find the rule to delete.";
         private const string RuleAssociatedWithPlan = "RE rule is linked to {0} plan.";
 
@@ -30,16 +30,17 @@ namespace EM.Tests.APIControllerTests
         public CompanyPlanRuleControllerTests()
         {
             AutomapperFixture.Initialize();
-            var companyPlanRuleService = Substitute.For<ICompanyPlanRuleService>();
-            _sut = GenerateCompanyPlanRuleController(companyPlanRuleService);
+            //var companyPlanRuleService = Substitute.For<ICompanyPlanRuleService>();
+            _sut = GenerateCompanyPlanRuleController();
         }
 
-
-        [Fact]
-        public async Task DeleteCompanyLevelPlanRuleAsync_Invalid_Test()
+        [Theory]
+        [MemberData(nameof(InvalidRules))]
+        public async Task DeleteCompanyLevelPlanRuleAsync_Invalid_Test(string ruleId)
         {
             //Arrange.
-            var ruleId = Guid.Empty;
+            var errorMessage = InValidRule;
+            if (Guid.TryParse(ruleId, out var id)) errorMessage = RuleNotFound;
 
             //Act.
             var response = await _sut.DeleteCompanyLevelPlanRuleAsync(ruleId);
@@ -65,7 +66,7 @@ namespace EM.Tests.APIControllerTests
 
             ruleDeleted.Errors.SelectMany(s => s)
                 .Should()
-                .BeEquivalentTo(RuleNotFound);
+                .BeEquivalentTo(errorMessage);
         }
 
         [Fact]
@@ -75,7 +76,7 @@ namespace EM.Tests.APIControllerTests
             var (ruleId, planName) = await GetCompanyLevelPlanRuleWithPlanAsync();
 
             //Act.
-            var response = await _sut.DeleteCompanyLevelPlanRuleAsync(ruleId);
+            var response = await _sut.DeleteCompanyLevelPlanRuleAsync(ruleId.ToString());
 
             // Assert.
             response
@@ -108,7 +109,7 @@ namespace EM.Tests.APIControllerTests
             var ruleId = await GetCompanyLevelPlanRuleAsync();
 
             //Act.
-            var response = await _sut.DeleteCompanyLevelPlanRuleAsync(ruleId);
+            var response = await _sut.DeleteCompanyLevelPlanRuleAsync(ruleId.ToString());
 
             // Assert.
             response
@@ -132,7 +133,7 @@ namespace EM.Tests.APIControllerTests
         private async Task<Guid> GetCompanyLevelPlanRuleAsync()
         {
             var ruleId = await Database.BS__EMS_Company_Rule
-                .Where(x => x.ISDELETED == "N" && !x.BS__EMS_PLAN_COMPANY_RULE.Any())
+                .Where(x => x.COMPANYID == COMPANY_ID && x.ISDELETED == "N" && !x.BS__EMS_PLAN_COMPANY_RULE.Any())
                 .Select(s => s.RULEUID)
                 .FirstOrDefaultAsync();
 
@@ -142,14 +143,14 @@ namespace EM.Tests.APIControllerTests
         private async Task<(Guid, string)> GetCompanyLevelPlanRuleWithPlanAsync()
         {
             var data = await Database.BS__EMS_Company_Rule
-                .Where(x => x.ISDELETED == "N" && x.BS__EMS_PLAN_COMPANY_RULE.Any())
+                .Where(x => x.COMPANYID == COMPANY_ID && x.ISDELETED == "N" && x.BS__EMS_PLAN_COMPANY_RULE.Any())
                 .Select(s => new { ruleId = s.RULEUID, PlanName = s.BS__EMS_PLAN_COMPANY_RULE.FirstOrDefault().BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME })
                 .FirstOrDefaultAsync();
 
             return data == default ? (Guid.Empty, string.Empty) : (data.ruleId, data.PlanName);
         }
 
-        private CompanyPlanRuleController GenerateCompanyPlanRuleController(ICompanyPlanRuleService companyPlanRuleService, ICompanyPlanRuleRepository companyPlanRuleRepository = null)
+        private CompanyPlanRuleController GenerateCompanyPlanRuleController(ICompanyPlanRuleService companyPlanRuleService = null)
         {
             var sUId = SessionScaffolder.DirectSessionGeneration(DefaultUser);
             SessionScaffolder.Setup(sUId, ROLE_ID, COMPANY_ID);
@@ -158,12 +159,31 @@ namespace EM.Tests.APIControllerTests
                 controllerContextGenerator.GenerateEmptyControllerContext() :
                 controllerContextGenerator.GenerateControllerContext(sUId);
 
-            var controller = new CompanyPlanRuleController(companyPlanRuleService)
+            var controller = new CompanyPlanRuleController(companyPlanRuleService ?? CompanyPlanRuleService)
             {
                 ControllerContext = context
             };
 
             return controller;
+        }
+
+        public static IEnumerable<object[]> InvalidRules()
+        {
+            return Data().Select(d => new object[] { d });
+            IEnumerable<string> Data()
+            {
+                // RuleId as string.
+                yield return "RuleIdAsString";
+
+                // RuleId as GUID String
+                yield return Guid.Empty.ToString();
+
+                // RuleId as empty String
+                yield return string.Empty;
+
+                // RuleId as null
+                yield return default;
+            }
         }
     }
 }
