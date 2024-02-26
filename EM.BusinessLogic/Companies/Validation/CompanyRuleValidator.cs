@@ -18,13 +18,13 @@ namespace EM.BusinessLogic.Companies.Validation
         {
             RuleFor(x => x.RuleId).NotEmpty();
             RuleFor(x => x.CompanyId).NotEmpty();
-            RuleFor(x => x).Must(x => IsNameUnique(repo, x.RuleId, x.CompanyId)).WithMessage("Please add unique name to Rule, this name is already in use");
+            RuleFor(x => x).Must(x => IsNameUnique(repo, x.RuleId, x.CompanyId, x.RuleUID)).WithMessage("Please add unique name to Rule, this name is already in use");
         }
 
         [Transaction]
-        public bool IsNameUnique(ICompanyRuleValidationRepository repo, string name, int companyId)
+        public bool IsNameUnique(ICompanyRuleValidationRepository repo, string name, int companyId, Guid ruleUId)
         {
-            return !repo.IsDuplicateName(name, companyId);
+            return !repo.IsDuplicateName(name, companyId, ruleUId);
         }
     }
 }

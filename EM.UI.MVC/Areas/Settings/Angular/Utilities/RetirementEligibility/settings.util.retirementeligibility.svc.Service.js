@@ -38,6 +38,10 @@ var settings;
                 var updateRulePromise = this.retirementEligibilityGatewaySvc.updateRule(rule);
                 return updateRulePromise;
             };
+            RetirementEligibilityService.prototype.deleteRule = function (ruleId) {
+                var deleteRulePromise = this.retirementEligibilityGatewaySvc.deleteRule(ruleId);
+                return deleteRulePromise;
+            };
             RetirementEligibilityService.$inject = [
                 "retirementEligibilityGatewaySvc"
             ];

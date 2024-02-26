@@ -66,7 +66,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPost]
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
-        [Route("rules")]
+        [Route("rules/create")]
         [Transaction(Web = true)]
         public HttpResponseMessage CreateRule(CompanyRuleDTO CompanyRuleDTO)
         {
@@ -87,7 +87,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPut]
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
-        [Route("rules")]
+        [Route("rules/update")]
         [Transaction(Web = true)]
         public HttpResponseMessage UpdateRule(CompanyRuleDTO CompanyRuleDTO)
         {

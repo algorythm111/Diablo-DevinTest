@@ -14,6 +14,10 @@ var settings;
                     var updateRulePromise = this.gatewaySvc.createResourceWithParams('/EM/api/RetirementEligibility/rules/update');
                     return updateRulePromise.update(rule).$promise;
                 };
+                this.deleteRule = function (ruleId) {
+                    var deleteRulePromise = this.gatewaySvc.createResourceWithParams('/EM/api/RetirementEligibility/rule', { ruleId: ruleId });
+                    return deleteRulePromise.delete().$promise;
+                };
             }
             //Methods: Public
             RetirementEligibilityGatewayService.prototype.getGrantTypes = function () {

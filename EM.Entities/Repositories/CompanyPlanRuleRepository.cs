@@ -261,16 +261,17 @@ namespace EM.Entities.Repositories
             {
                 AwardTypeName = x.SECONDARYCODE,
                 EMSAwardTypeID = x.EMSAWARDTYPEID
-            });
+            }).ToList();
 
-            List<CompanyRuleGrantTypeMappingDTO> CompanyRuleGrantTypeMappings = new List<CompanyRuleGrantTypeMappingDTO>();
+            List<CompanyRuleGrantTypeMappingDTO> companyRuleGrantTypeMappings = new List<CompanyRuleGrantTypeMappingDTO>();
             foreach (var award in awardListEntities)
             {
                 CompanyRuleGrantTypeMappingDTO companyRuleGrantTypeMappingDTO = new CompanyRuleGrantTypeMappingDTO();
                 companyRuleGrantTypeMappingDTO.AwardTypeName = award.AwardTypeName;
                 companyRuleGrantTypeMappingDTO.EMSAwardTypeID = award.EMSAwardTypeID.ToInt();
+                companyRuleGrantTypeMappings.Add(companyRuleGrantTypeMappingDTO);
             }
-            return CompanyRuleGrantTypeMappings;
+            return companyRuleGrantTypeMappings;
         }
 
         private static void MapRulesToEntity(CompanyRuleDTO CompanyRuleDTO, int userId, BS__EMS_COMPANY_RULE CompanyRuleDTOdb)
