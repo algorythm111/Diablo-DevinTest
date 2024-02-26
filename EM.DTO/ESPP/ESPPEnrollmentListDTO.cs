@@ -25,5 +25,6 @@ namespace EM.DTO.ESPP
         public int EnrollmentId { get; set; }
         public string PayrollSiteId { get; set; }
         public string PayrollLocation { get; set; }
+        public string PayrollCurrency { get; set; }
     }
 }
