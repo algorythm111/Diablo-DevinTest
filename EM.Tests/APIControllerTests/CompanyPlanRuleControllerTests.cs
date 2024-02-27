@@ -137,7 +137,7 @@ namespace EM.Tests.APIControllerTests
                 .BeEquivalentTo(string.Format(RuleAssociatedWithPlan, planName));
         }
 
-        //[Fact(Skip = "Create RE rule integration test is missing.")]
+        [Fact(Skip = "Create RE rule integration test is missing.")]
         public async Task DeleteCompanyLevelPlanRuleAsyncTest()
         {
             //Arrange.
