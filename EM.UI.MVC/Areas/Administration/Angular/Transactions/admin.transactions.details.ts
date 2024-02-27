@@ -78,9 +78,12 @@
                 var getFxRatePromise = null;
                 if (vm.transactionSvc.isMultiCurrencyEnabled && !vm.newTaxItem.isRate) {
                     vm.newTaxItem.taxItemCost = vm.newTaxItem.rateOrAmount;
-                    getFxRatePromise = vm.transactionSvc.getFxRate(vm.newTaxItem.id, vm.newTaxItem.taxItem.isoCurrencyCode).then((rate) => {
-                        vm.newTaxItem.rateOrAmount = vm.newTaxItem.rateOrAmount * rate;
-                        vm.addTaxItem(activeForm);
+                    getFxRatePromise = vm.transactionSvc.getFxRate(vm.newTaxItem.taxItem.isoCurrencyCode, vm.transactionSvc.exercise.grant.stockExchangeCurrency, vm.transactionSvc.exercise.transaction.exerciseDate)
+                        .then((rate) => {
+                            vm.newTaxItem.taxItemFxRate = rate;
+                            vm.newTaxItem.taxItemAmount = vm.newTaxItem.rateOrAmount;
+                            vm.newTaxItem.rateOrAmount = vm.newTaxItem.rateOrAmount * rate;
+                            vm.addTaxItem(activeForm);
                     });
                 }
                 else{
