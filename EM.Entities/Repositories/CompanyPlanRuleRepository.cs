@@ -293,14 +293,9 @@ namespace EM.Entities.Repositories
             CompanyRuleDTOdb.LASTMODUSERID = userId;
         }
 
-        /// <summary>
-        ///  Delete Company level plan's rule.
-        /// </summary>
-        /// <param name="companyId"></param>
-        /// <param name="ruleId"></param>
-        /// <returns></returns>
+        /// <inheritdoc cref="ICompanyPlanRuleRepository.DeleteCompanyLevelPlanRuleAsync"/>
         [Transaction]
-        public async Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, Guid ruleId)
+        public async Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, int userId, Guid ruleId)
         {
             var result = new SaveResult();
             try
@@ -312,6 +307,8 @@ namespace EM.Entities.Repositories
                     return result;
                 }
                 rule.ISDELETED = "Y";
+                rule.LASTMODUSERID = userId;
+                rule.LASTMODDATETIME = DateTime.Now;
 
                 await context.SaveChangesAsync();
             }
@@ -324,12 +321,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        /// <summary>
-        /// Get the company level plan's rule(s).
-        /// </summary>
-        /// <param name="companyId"></param>
-        /// <param name="ruleId"></param>
-        /// <returns></returns>
+        /// <inheritdoc cref="ICompanyPlanRuleRepository.GetCompanyLevelPlanRuleAsync"/>
         [Transaction]
         public async Task<(Guid, string)> GetCompanyLevelPlanRuleAsync(int companyId, Guid ruleId)
         {

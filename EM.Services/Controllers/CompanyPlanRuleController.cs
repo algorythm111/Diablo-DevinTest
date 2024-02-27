@@ -160,7 +160,7 @@ namespace EM.Services.Controllers
                 {
                     return Request.CreateResponse(HttpStatusCode.BadRequest, errResult.GetErrorResult(new[] { InValidRule }));
                 }
-                result = await _companyPlanRuleService.DeleteCompanyLevelPlanRuleAsync(SessionVars.CompanyID, id);
+                result = await _companyPlanRuleService.DeleteCompanyLevelPlanRuleAsync(SessionVars.CompanyID, SessionVars.UserID, id);
             }
             catch (Exception ex)
             {
