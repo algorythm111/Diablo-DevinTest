@@ -44,6 +44,12 @@ namespace EM.Entities.Repositories
                 GrantHoldingPeriodTo = x.GRANTHOLDINGPERIODTO,
                 ApplyToFRRE = x.APPLYTOFRRE,
                 ApplyToTaxFicaRE = x.APPLYTOTAXFICARE,
+                AgeRangeDerivation = x.AGERANGEDERIVATION,
+                AgeRangeTypeDerivation = x.AGERANGETYPEDERIVATION,
+                YearsOfServiceDerivation = x.YEARSOFSERVICEDERIVATION,
+                YearsOfServiceTypeDerivation = x.YEARSOFSERVICETYPEDERIVATION,
+                GrantHoldingPeriodDerivation = x.GRANTHOLDINGPERIODDERIVATION,
+                GrantHoldingPeriodTypeDerivation = x.GRANTHOLDINGPERIODTYPEDERIVATION,
                 CompanyRuleDTOGrantTypeMappings = x.BS__EMS_RULE_GRANT_TYPE_MAPPING
                 .Join(context.EMS_AWARD_TYPES,
                     mapping => mapping.EMSAWARDTYPEID,
@@ -79,6 +85,12 @@ namespace EM.Entities.Repositories
                 companyRuleDTO.GrantHoldingPeriodType = rule.GrantHoldingPeriodType;
                 companyRuleDTO.GrantHoldingPeriodFrom = rule.GrantHoldingPeriodFrom.ToInt();
                 companyRuleDTO.GrantHoldingPeriodTo = rule.GrantHoldingPeriodTo.ToInt();
+                companyRuleDTO.AgeRangeDerivation = rule.AgeRangeDerivation.ToInt();
+                companyRuleDTO.AgeRangeTypeDerivation = rule.AgeRangeTypeDerivation;
+                companyRuleDTO.YearsOfServiceDerivation = rule.YearsOfServiceDerivation.ToInt();
+                companyRuleDTO.YearsOfServiceTypeDerivation = rule.YearsOfServiceTypeDerivation;
+                companyRuleDTO.GrantHoldingPeriodDerivation = rule.GrantHoldingPeriodDerivation.ToInt();
+                companyRuleDTO.GrantHoldingPeriodTypeDerivation = rule.GrantHoldingPeriodTypeDerivation;
                 companyRuleDTO.ApplyToFRRE = rule.ApplyToFRRE == "Y" ? true : false;
                 companyRuleDTO.ApplyToTaxFicaRE = rule.ApplyToTaxFicaRE == "Y" ? true : false;
                 companyRuleDTO.CompanyRuleGrantTypeMappings = new List<CompanyRuleGrantTypeMappingDTO>();
@@ -113,6 +125,12 @@ namespace EM.Entities.Repositories
                 GrantHoldingPeriodTo = x.GRANTHOLDINGPERIODTO,
                 ApplyToFRRE = x.APPLYTOFRRE,
                 ApplyToTaxFicaRE = x.APPLYTOTAXFICARE,
+                AgeRangeDerivation = x.AGERANGEDERIVATION,
+                AgeRangeTypeDerivation = x.AGERANGETYPEDERIVATION,
+                YearsOfServiceDerivation = x.YEARSOFSERVICEDERIVATION,
+                YearsOfServiceTypeDerivation = x.YEARSOFSERVICETYPEDERIVATION,
+                GrantHoldingPeriodDerivation = x.GRANTHOLDINGPERIODDERIVATION,
+                GrantHoldingPeriodTypeDerivation = x.GRANTHOLDINGPERIODTYPEDERIVATION,
                 CompanyRuleDTOGrantTypeMappings = context.BS__EMS_Rule_Grant_Type_Mapping
                 .Where(y => y.RULEUID == ruleUID)
                 .Join(context.EMS_AWARD_TYPES,
@@ -147,6 +165,12 @@ namespace EM.Entities.Repositories
                 companyRuleDTO.GrantHoldingPeriodType = rule.GrantHoldingPeriodType;
                 companyRuleDTO.GrantHoldingPeriodFrom = rule.GrantHoldingPeriodFrom.ToInt();
                 companyRuleDTO.GrantHoldingPeriodTo = rule.GrantHoldingPeriodTo.ToInt();
+                companyRuleDTO.AgeRangeDerivation = rule.AgeRangeDerivation.ToInt();
+                companyRuleDTO.AgeRangeTypeDerivation = rule.AgeRangeTypeDerivation;
+                companyRuleDTO.YearsOfServiceDerivation = rule.YearsOfServiceDerivation.ToInt();
+                companyRuleDTO.YearsOfServiceTypeDerivation = rule.YearsOfServiceTypeDerivation;
+                companyRuleDTO.GrantHoldingPeriodDerivation = rule.GrantHoldingPeriodDerivation.ToInt();
+                companyRuleDTO.GrantHoldingPeriodTypeDerivation = rule.GrantHoldingPeriodTypeDerivation;
                 companyRuleDTO.ApplyToFRRE = rule.ApplyToFRRE == "Y" ? true : false;
                 companyRuleDTO.ApplyToTaxFicaRE = rule.ApplyToTaxFicaRE == "Y" ? true : false;
                 var companytypemapping = new List<CompanyRuleGrantTypeMappingDTO>();
@@ -287,6 +311,12 @@ namespace EM.Entities.Repositories
             CompanyRuleDTOdb.GRANTHOLDINGPERIODTYPE = CompanyRuleDTO.GrantHoldingPeriodType;
             CompanyRuleDTOdb.GRANTHOLDINGPERIODFROM = CompanyRuleDTO.GrantHoldingPeriodFrom;
             CompanyRuleDTOdb.GRANTHOLDINGPERIODTO = CompanyRuleDTO.GrantHoldingPeriodTo;
+            CompanyRuleDTOdb.AGERANGEDERIVATION = CompanyRuleDTO.AgeRangeDerivation;
+            CompanyRuleDTOdb.AGERANGETYPEDERIVATION = CompanyRuleDTO.AgeRangeTypeDerivation;
+            CompanyRuleDTOdb.YEARSOFSERVICEDERIVATION = CompanyRuleDTO.YearsOfServiceDerivation;
+            CompanyRuleDTOdb.YEARSOFSERVICETYPEDERIVATION = CompanyRuleDTO.YearsOfServiceTypeDerivation;
+            CompanyRuleDTOdb.GRANTHOLDINGPERIODDERIVATION = CompanyRuleDTO.GrantHoldingPeriodDerivation;
+            CompanyRuleDTOdb.GRANTHOLDINGPERIODTYPEDERIVATION = CompanyRuleDTO.GrantHoldingPeriodTypeDerivation;
             CompanyRuleDTOdb.APPLYTOFRRE = CompanyRuleDTO.ApplyToFRRE ? "Y" : "N";
             CompanyRuleDTOdb.APPLYTOTAXFICARE = CompanyRuleDTO.ApplyToTaxFicaRE ? "Y" : "N";
             CompanyRuleDTOdb.CREATEDBYUSERID = userId;

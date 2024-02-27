@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.Companies.Validation
     {
         public CompanyRuleValidator(ICompanyRuleValidationRepository repo)
         {
-            RuleFor(x => x.RuleId).NotEmpty();
+            RuleFor(x => x.RuleId).NotEmpty().MaximumLength(10);
             RuleFor(x => x.CompanyId).NotEmpty();
             RuleFor(x => x).Must(x => IsNameUnique(repo, x.RuleId, x.CompanyId, x.RuleUID)).WithMessage("Please add unique name to Rule, this name is already in use");
         }

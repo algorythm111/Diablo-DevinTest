@@ -65,6 +65,21 @@ namespace EM.Entities.Companies
         [Required]
         public DateTime LASTMODDATETIME { get; set; } = DateTime.Now;
 
+        public decimal? AGERANGEDERIVATION { get; set; }
+
+        [StringLength(1)]
+        public string AGERANGETYPEDERIVATION { get; set; }
+
+        public decimal? YEARSOFSERVICEDERIVATION { get; set; }
+
+        [StringLength(1)]
+        public string YEARSOFSERVICETYPEDERIVATION { get; set; }
+
+        public decimal? GRANTHOLDINGPERIODDERIVATION { get; set; }
+
+        [StringLength(1)]
+        public string GRANTHOLDINGPERIODTYPEDERIVATION { get; set; }
+
         [ForeignKey("COMPANYID")]
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 

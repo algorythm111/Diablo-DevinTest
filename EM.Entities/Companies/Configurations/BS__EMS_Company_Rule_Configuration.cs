@@ -25,6 +25,10 @@ namespace EM.Entities.Companies.Configurations
             Property(e => e.AGERANGEFROM);
 
             Property(e => e.AGERANGETO);
+            Property(e => e.AGERANGEDERIVATION);
+
+            Property(e => e.AGERANGETYPEDERIVATION)
+                .HasMaxLength(1);
 
             Property(e => e.YEARSOFSERVICETYPE)
                 .HasMaxLength(1);
@@ -32,6 +36,10 @@ namespace EM.Entities.Companies.Configurations
             Property(e => e.YEARSOFSERVICEFROM);
 
             Property(e => e.YEARSOFSERVICETO);
+            Property(e => e.YEARSOFSERVICEDERIVATION);
+
+            Property(e => e.YEARSOFSERVICETYPEDERIVATION)
+                .HasMaxLength(1);
 
             Property(e => e.GRANTHOLDINGPERIODTYPE)
                 .HasMaxLength(1);
@@ -39,6 +47,10 @@ namespace EM.Entities.Companies.Configurations
             Property(e => e.GRANTHOLDINGPERIODFROM);
 
             Property(e => e.GRANTHOLDINGPERIODTO);
+            Property(e => e.GRANTHOLDINGPERIODDERIVATION);
+
+            Property(e => e.GRANTHOLDINGPERIODTYPEDERIVATION)
+                .HasMaxLength(1);
 
             Property(e => e.APPLYTOTAXFICARE)
                 .IsRequired()
