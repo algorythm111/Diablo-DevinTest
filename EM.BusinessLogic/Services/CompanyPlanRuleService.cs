@@ -75,14 +75,9 @@ namespace EM.BusinessLogic.Services
             return errResult.GetErrorResult(result);
         }
 
-        /// <summary>
-        ///  Delete Company level plan's rule.
-        /// </summary>
-        /// <param name="companyId"></param>
-        /// <param name="ruleId"></param>
-        /// <returns></returns>
+        /// <inheritdoc cref="ICompanyPlanRuleService.DeleteCompanyLevelPlanRuleAsync"/>
         [Transaction]
-        public async Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, Guid ruleId)
+        public async Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, int userId, Guid ruleId)
         {
             var errResult = new ResultErrorFactory();
             var (id, planName) = await _companyPlanRuleRepository.GetCompanyLevelPlanRuleAsync(companyId, ruleId);
@@ -95,7 +90,7 @@ namespace EM.BusinessLogic.Services
                 return errResult.GetErrorResult(new[] { string.Format(RuleAssociatedWithPlan, planName) });
             }
 
-            return await _companyPlanRuleRepository.DeleteCompanyLevelPlanRuleAsync(companyId, ruleId);
+            return await _companyPlanRuleRepository.DeleteCompanyLevelPlanRuleAsync(companyId, userId, ruleId);
         }
 
         public List<PlanRuleDTO> GetPlanRules(int planId)

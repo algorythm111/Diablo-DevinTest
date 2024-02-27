@@ -19,12 +19,13 @@ namespace EM.BusinessLogic.Interfaces.Services
         ///  Delete Company level plan's rule.
         /// </summary>
         /// <param name="companyId"></param>
+        /// <param name="userId"></param>
         /// <param name="ruleId"></param>
         /// <returns></returns>
-        Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, Guid ruleId);
         List<PlanRuleDTO> GetPlanRules(int planId);
         ISaveResult AddRule(PlanRuleDTO planRuleDTO, int userID);
         ISaveResult UpdatePriority(PlanRuleDTO planRuleDTO, int userID);
         ISaveResult RemoveRule(PlanRuleDTO planRuleDTO, int userID);
+        Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, int userId, Guid ruleId);
     }
 }
