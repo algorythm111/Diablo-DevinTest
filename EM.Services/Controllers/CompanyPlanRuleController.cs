@@ -200,7 +200,7 @@ namespace EM.Services.Controllers
         /// <returns>Rule</returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [HttpPut]
+        [HttpDelete]
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
         [Route("rules/Plan/RemoveRule")]
         [Transaction(Web = true)]

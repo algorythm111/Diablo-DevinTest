@@ -394,7 +394,7 @@ namespace EM.Entities.Repositories
 
         public List<PlanRuleDTO> GetPlanRules(int planId)
         {
-            var rules = context.BS__EMS_Plan_Company_Rule.Where(a => a.ISDELETED != "Y").OrderBy(x => x.CREATIONDATE).Select(x => new
+            var rules = context.BS__EMS_Plan_Company_Rule.Where(a => a.ISDELETED != "Y" && a.STOCKOPTIONPLANID == planId).OrderBy(x => x.CREATIONDATE).Select(x => new
             {
                 RuleUID = x.RULEUID,
                 StockOptionPlanId = x.STOCKOPTIONPLANID,
