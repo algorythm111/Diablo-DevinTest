@@ -1,172 +1,43 @@
-﻿<div class="card card-default">
-    <div class="card-section" ng-form="ruleDetailForm">
-        <div class="card-header">
-            <div class="row">
-                <div class="col-sm-4 top-buffer10">
-                    <a ui-sref="RetirementEligibility" ui-sref-opts="{ reload: true }" class="disabled-gray">RETIREMENT ELIGIBILITY</a> <i class="fa fa-angle-right disabled-gray"></i>
-                    {{ctrl.isCreatingNew ? "CREATE RULE" : ctrl.rule.name}}
-                </div>
-                <div class="col-sm-8 pull-right">
-                    <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
-                </div>
+﻿<div ng-form="ruleDetailForm">
+    <div class="card-header">
+        <div class="row">
+            <div class="col-sm-4 top-buffer10">
+                <a ui-sref="RetirementEligibility" ui-sref-opts="{ reload: true }" class="disabled-gray">RETIREMENT ELIGIBILITY</a> <i class="fa fa-angle-right disabled-gray"></i>
+                {{ctrl.isCreatingNew ? "CREATE RULE" : ctrl.rule.ruleId}}
             </div>
-
+            <div class="col-sm-8 pull-right">
+                <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+            </div>
         </div>
-        <div class="card-body">
-            <div class="row">
-                <div class="col-sm-4">
-                    <div class="form-group col-sm-10">
-                        <label class="form-label text-uppercase">
-                            Rule Id
-                        </label>
-                        <input type="text" id="rule.ruleId" ng-minlength="10" ng-maxlength="10" name="rule.id" class="input-sm form-control" ng-model="ctrl.rule.ruleId" required="required" element-modifier="inputValModifier" />
-                    </div>
-                </div>
 
-                <div class="col-sm-4">
-                    <div class="form-group">
-                        <label class="control-label"> Age Range:</label>
-                        <div class="row">
-
-                            <div class="col-sm-1">From:</div>
-                            <div class="col-sm-3">
-                                <input title="FROM" type="number" ng-disabled="!ctrl.selectedAgeRangeType || ctrl.selectedAgeRangeType.length == 0" id="rule.ageRangeFrom" name="rule.ageRangeFrom" ng-model="ctrl.rule.ageRangeFrom" class="input-sm form-control" placeholder="{{ctrl.selectedAgeRangeType ? ctrl.selectedAgeRangeType : ''}}" />
-                            </div>
-                            <div class="col-sm-1">To:</div>
-                            <div class="col-sm-3 pull-left">
-                                <input title="TO" type="number" ng-disabled="!ctrl.rule.ageRangeFrom ||ctrl.rule.ageRangeFrom.length == 0" id="rule.ageRangeTo" name="rule.ageRangeTo" ng-model="ctrl.rule.ageRangeTo" class="input-sm form-control" placeholder="{{ctrl.selectedAgeRangeType ? ctrl.selectedAgeRangeType : '' }}" min="{{ctrl.rule.ageRangeFrom}}" />
-                            </div>
-                            <div class="col-sm-4">
-                                <div class="col-sm-11">
-                                    <select id="ageRangeType" class="input-sm form-control" name="ageRangeType" element-modifier="inputValModifier"
-                                            ng-model="ctrl.selectedAgeRangeType" ng-options="item for item in ctrl.yearMonthDays">
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-
-
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="bottom-buffer col-sm-1 pull-right">
+                <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
             </div>
+        </div>
 
-            <div class="row">
-                <div class="col-sm-4">
-                    <div class="form-group col-sm-10">
-                        <label class="control-label text-uppercase" for="grantType">Applicable Grant Types</label>
-                        <multiselect id="grantType"
-                                     name="grantType"
-                                     class="multiselect"
-                                     ng-model="ctrl.selctedGrantTypes"
-                                     options="item.awardTypeName for item in ctrl.grantTypes"
-                                     header="-- Select Grant Types --"
-                                     multiple="true"
-                                     complex-models="true"
-                                     enable-filter="true"
-                                     show-all="true"
-                                     selected-header="grant type selected"
-                                     filter-placeholder="Search grant type..."
-                                     element-modifier="inputValModifier"
-                                     required></multiselect>
-                    </div>
-                </div>
+        <div class="row">
+            <div class="col-sm-12">
+                <uib-accordion close-others="false">
+                    <uib-accordion-group class="card card-default card-section" is-open="ctrl.qualificationSection.open">
+                        <uib-accordion-heading>
+                            <span class="card-heading no-border">Qualification</span>
+                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.qualificationSection.open, 'glyphicon-chevron-right': !ctrl.qualificationSection.open}"></i>
+                        </uib-accordion-heading>
+                        <ng-include src="'../../Areas/Settings/Angular/Utilities/RetirementEligibility/ruledetails.partials/settings.util.retirementeligibility.tmpl.qualification.html'"></ng-include>
+                    </uib-accordion-group>
 
-                <div class="col-sm-4">
-                    <div class="form-group">
-                        <label class="form-label text-uppercase">
-                            Year of Service
-                        </label>
-                        <div class="row">
-
-                            <div class="col-sm-1">From:</div>
-                            <div class="col-sm-3">
-                                <input title="FROM" type="number" ng-disabled="!ctrl.selectedYearsOfServiceType || ctrl.selectedYearsOfServiceType.length == 0" id="rule.yearsOfServiceFrom" name="rule.yearsOfServiceFrom" ng-model="ctrl.rule.yearsOfServiceFrom" class="input-sm form-control" placeholder="{{ctrl.selectedYearsOfServiceType ? ctrl.selectedYearsOfServiceType : ''}}" />
-                            </div>
-                            <div class="col-sm-1">To:</div>
-                            <div class="col-sm-3 pull-left">
-                                <input title="TO" type="number" ng-disabled="!ctrl.rule.yearsOfServiceFrom ||ctrl.rule.yearsOfServiceFrom.length == 0" id="rule.yearsOfServiceTo" name="rule.yearsOfServiceTo" ng-model="ctrl.rule.yearsOfServiceTo" class="input-sm form-control" placeholder="{{ctrl.selectedYearsOfServiceType ? ctrl.selectedYearsOfServiceType : ''}}" min="{{ctrl.rule.yearsOfServiceFrom}}" />
-                            </div>
-                            <div class="col-sm-4">
-                                <div class="col-sm-11">
-                                    <select id="yearsOfServiceType" class="input-sm form-control" name="yearsOfServiceType" element-modifier="inputValModifier"
-                                            ng-model="ctrl.selectedYearsOfServiceType" ng-options="item for item in ctrl.yearMonthDays">
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                    <uib-accordion-group class="card card-default card-section" is-open="ctrl.derivationSection.open">
+                        <uib-accordion-heading>
+                            <span class="card-heading no-border">Derivation</span>
+                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.derivationSection.open, 'glyphicon-chevron-right': !ctrl.derivationSection.open}"></i>
+                        </uib-accordion-heading>
+                        <ng-include src="'../../Areas/Settings/Angular/Utilities/RetirementEligibility/ruledetails.partials/settings.util.retirementeligibility.tmpl.derivation.html'"></ng-include>
+                    </uib-accordion-group>
+                </uib-accordion>
             </div>
-
-
-
-            <div class="row">
-
-                <div class="col-sm-2">
-                    <div class="form-group col-sm-10">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" id="applyToFRRE" ng-model="ctrl.rule.applyToFRRE" />
-                            <label for="applyToFRRE" class="form-label text-uppercase">Apply to FR</label>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-sm-2">
-                    <div class="form-group  col-sm-10">
-                        <div class="checkbox checkbox-primary">
-                            <input type="checkbox" id="applyToTaxFicaRE" ng-model="ctrl.rule.applyToTaxFicaRE" />
-                            <label for="applyToTaxFicaRE" class="form-label text-uppercase">Apply to Tax/FICA</label>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-sm-4">
-                    <div class="form-group">
-                        <label class="form-label text-uppercase">
-                            Grant Holding Period
-                        </label>
-                        <div class="row">
-
-                            <div class="col-sm-1">From:</div>
-                            <div class="col-sm-3">
-                                <input title="FROM" type="number" ng-disabled="!ctrl.selectedGrantHoldingPeriodType || ctrl.selectedGrantHoldingPeriodType.length == 0" id="rule.grantHoldingPeriodFrom" name="rule.grantHoldingPeriodFrom" ng-model="ctrl.rule.grantHoldingPeriodFrom" class="input-sm form-control" placeholder="{{ctrl.selectedGrantHoldingPeriodType ? ctrl.selectedGrantHoldingPeriodType : ''}}" />
-                            </div>
-                            <div class="col-sm-1">To:</div>
-                            <div class="col-sm-3 pull-left">
-                                <input title="TO" type="number" ng-disabled="!ctrl.rule.grantHoldingPeriodFrom ||ctrl.rule.grantHoldingPeriodFrom.length == 0" id="rule.grantHoldingPeriodTo" name="rule.grantHoldingPeriodTo" ng-model="ctrl.rule.grantHoldingPeriodTo" class="input-sm form-control" placeholder="{{ctrl.selectedGrantHoldingPeriodType ? ctrl.selectedGrantHoldingPeriodType : ''}}" min="{{rule.grantHoldingPeriodFrom}}" />
-                            </div>
-                            <div class="col-sm-4">
-                                <div class="col-sm-11">
-                                    <select id="grantHoldingPeriodType" class="input-sm form-control" name="grantHoldingPeriodType" element-modifier="inputValModifier"
-                                            ng-model="ctrl.selectedGrantHoldingPeriodType" ng-options="item for item in ctrl.yearMonthDays">
-                                    </select>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-            <div class="row">
-                <div class="col-sm-9">
-                    <div class="form-group">
-                        <label class="form-label text-uppercase">
-                            Participate Attribute
-                        </label>
-                        <div class="input-group">
-                            <textarea class="form-control" id="participantAttribute" ng-model="ctrl.attributesText" rows="5"
-                                      disabled="disabled">{{ctrl.attributesText}}</textarea>
-
-                            <div class="input-group-addon background-color-white no-border" ng-click="ctrl.participantAttribute()">
-                                <span class="glyphicon glyphicon-pencil" aria-hidden="true"></span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-
         </div>
     </div>
-
 </div>

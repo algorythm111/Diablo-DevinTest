@@ -4,6 +4,7 @@
         values: string[]
     }
     export interface IRule {
+        //Qualification
         ruleUID: string,
         companyId: string,
         ruleId: string,
@@ -16,33 +17,25 @@
         yearsOfServiceFrom: number,
         yearsOfServiceTo: number,
         grantHoldingPeriodType: string,
-        grantHoldingPeriodFrom: string,
-        grantHoldingPeriodTo: string,
-        companyRuleGrantTypeMappings: ICompanyRuleGrantTypeMappings[]
-    }
-    export interface IRuleYearMonthDay {
-        ageRangeFromYear: number,
-        ageRangeFromMonth: number,
-        ageRangeFromDay: number,
-        ageRangeToYear: number,
-        ageRangeToMonth: number,
-        ageRangeToDay: number,
-        yearsOfServiceFromYear: number,
-        yearsOfServiceFromMonth: number,
-        yearsOfServiceFromDay: number,
-        yearsOfServiceToYear: number,
-        yearsOfServiceToMonth: number,
-        yearsOfServiceToDay: number,
-        grantHoldingPeriodFromYear: number,
-        grantHoldingPeriodFromMonth: number,
-        grantHoldingPeriodFromDay: number,
-        grantHoldingPeriodToYear: number,
-        grantHoldingPeriodToMonth: number,
-        grantHoldingPeriodToDay: number
-    }
+        grantHoldingPeriodFrom: number,
+        grantHoldingPeriodTo: number,
+        companyRuleGrantTypeMappings: ICompanyRuleGrantTypeMappings[],
+
+        //Derivation
+        ageRangeTypeDerivation: string,
+        ageRangeDerivation: number,
+        yearsOfServiceDerivation: number,
+        yearsOfServiceTypeDerivation: string,
+        grantHoldingPeriodTypeDerivation: string,
+        grantHoldingPeriodDerivation: number
+      }
     export interface ICompanyRuleGrantTypeMappings {
         emsAwardTypeID: number,
         awardTypeName: string,
         ruleUID: string
+    }
+    export interface IYearMonthDay {
+        key: string,
+        value: string
     }
 }
