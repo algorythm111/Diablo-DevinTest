@@ -21,15 +21,15 @@
                     rule.applicableAwardTypes = rule.companyRuleGrantTypeMappings.map(y => y.awardTypeName).sort().join(', ');
                     rule.applyToFRRE = rule.applyToFRRE ? 'Y' : 'N';
                     rule.applyToTaxFicaRE = rule.applyToTaxFicaRE ? 'Y' : 'N';
-                    if (rule.ageRangeFrom) rule.ageRangeFromDtl = rule.ageRangeFrom + (rule.ageRangeType == 'Y' ? ' year(s)' : (rule.ageRangeType == 'M' ? ' month(s)' : ' day(s)'));
-                    if (rule.ageRangeTo) rule.ageRangeToDtl = rule.ageRangeTo + (rule.ageRangeType == 'Y' ? ' year(s)' : (rule.ageRangeType == 'M' ? ' month(s)' : ' day(s)'));
-                    if (rule.yearsOfServiceFrom) rule.yearsOfServiceFromDtl = rule.yearsOfServiceFrom + (rule.yearsOfServiceType == 'Y' ? ' year(s)' : (rule.yearsOfServiceType == 'M' ? ' month(s)' : ' day(s)'));
-                    if (rule.yearsOfServiceTo) rule.yearsOfServiceToDtl = rule.yearsOfServiceTo + (rule.yearsOfServiceType == 'Y' ? ' year(s)' : (rule.yearsOfServiceType == 'M' ? ' month(s)' : ' day(s)'));
-                    if (rule.grantHoldingPeriodFrom) rule.grantHoldingPeriodFromDtl = rule.grantHoldingPeriodFrom + (rule.grantHoldingPeriodType == 'Y' ? ' year(s)' : (rule.grantHoldingPeriodType == 'M' ? ' month(s)' : ' day(s)'));
-                    if (rule.grantHoldingPeriodTo) rule.grantHoldingPeriodToDtl = rule.grantHoldingPeriodTo + (rule.grantHoldingPeriodType == 'Y' ? ' year(s)' : (rule.grantHoldingPeriodType == 'M' ? ' month(s)' : ' day(s)'));
-                    if (rule.ageRangeDerivation) rule.ageRangeDerivationDtl = rule.ageRangeDerivation + (rule.ageRangeDerivationType == 'Y' ? ' year(s)' : (rule.ageRangeDerivationType == 'M' ? ' month(s)' : ' day(s)'));
-                    if (rule.yearsOfServiceDerivation) rule.yearsOfServiceDerivationDtl = rule.yearsOfServiceDerivation + (rule.yearsOfServiceDerivationType == 'Y' ? ' year(s)' : (rule.yearsOfServiceDerivationType == 'M' ? ' month(s)' : ' day(s)'));
-                    if (rule.grantHoldingPeriodDerivation) rule.grantHoldingPeriodDerivationDtl = rule.grantHoldingPeriodDerivation + (rule.grantHoldingPeriodDerivationType == 'Y' ? ' year(s)' : (rule.grantHoldingPeriodDerivationType == 'M' ? ' month(s)' : ' day(s)'));
+                    if (rule.ageRangeFrom) rule.ageRangeFromDtl = rule.ageRangeFrom + (rule.ageRangeType == 'Y' ? ' years' : (rule.ageRangeType == 'M' ? ' months' : ' days'));
+                    if (rule.ageRangeTo) rule.ageRangeToDtl = rule.ageRangeTo + (rule.ageRangeType == 'Y' ? ' years' : (rule.ageRangeType == 'M' ? ' months' : ' days'));
+                    if (rule.yearsOfServiceFrom) rule.yearsOfServiceFromDtl = rule.yearsOfServiceFrom + (rule.yearsOfServiceType == 'Y' ? ' years' : (rule.yearsOfServiceType == 'M' ? ' months' : ' days'));
+                    if (rule.yearsOfServiceTo) rule.yearsOfServiceToDtl = rule.yearsOfServiceTo + (rule.yearsOfServiceType == 'Y' ? ' years' : (rule.yearsOfServiceType == 'M' ? ' months' : ' days'));
+                    if (rule.grantHoldingPeriodFrom) rule.grantHoldingPeriodFromDtl = rule.grantHoldingPeriodFrom + (rule.grantHoldingPeriodType == 'Y' ? ' years' : (rule.grantHoldingPeriodType == 'M' ? ' months' : ' days'));
+                    if (rule.grantHoldingPeriodTo) rule.grantHoldingPeriodToDtl = rule.grantHoldingPeriodTo + (rule.grantHoldingPeriodType == 'Y' ? ' years' : (rule.grantHoldingPeriodType == 'M' ? ' months' : ' days'));
+                    if (rule.ageRangeDerivation) rule.ageRangeDerivationDtl = rule.ageRangeDerivation + (rule.ageRangeDerivationType == 'Y' ? ' years' : (rule.ageRangeDerivationType == 'M' ? ' months' : ' days'));
+                    if (rule.yearsOfServiceDerivation) rule.yearsOfServiceDerivationDtl = rule.yearsOfServiceDerivation + (rule.yearsOfServiceDerivationType == 'Y' ? ' years' : (rule.yearsOfServiceDerivationType == 'M' ? ' months' : ' days'));
+                    if (rule.grantHoldingPeriodDerivation) rule.grantHoldingPeriodDerivationDtl = rule.grantHoldingPeriodDerivation + (rule.grantHoldingPeriodDerivationType == 'Y' ? ' years' : (rule.grantHoldingPeriodDerivationType == 'M' ? ' months' : ' days'));
                 }
             });
 
