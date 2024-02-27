@@ -49,6 +49,9 @@ namespace EM.Entities.Results
 
         public FormReport FormReport { get; set; }
 
+        //Max length to Param Value
+        private static readonly int MaxLengthParamValue = 2000;
+
         public ReportResult()
         {
             Errors = new List<string>();
@@ -219,11 +222,22 @@ namespace EM.Entities.Results
                         var headerCode = GetHeaderCode(filter.FilterCode);
                         // if we want to print, for example, the COUNTRY and not the abbreviation or code of the country, we need to get the code and make a query into the lookup tables.
                         // this behavior is done in Report_Support.vb line 1111 method GetFilterDisplay()
-                        selectedParameters.Append(!isMultiSelect
-                            ? filter.ReportFilterItems.First().Value != "-- All --"
+                        if (isMultiSelect)
+                        {
+                            string itens = headerCode + "=";
+                            foreach (ReportFilterItem item in filter.ReportFilterItems)
+                            {
+                                itens += filter.ReportFilterItems.LastOrDefault().Value != item.Value ? item.Value + "," : item.Value + ";";
+                            }
+
+                            selectedParameters.Append(itens);
+                        }
+                        else
+                        {
+                            selectedParameters.Append(filter.ReportFilterItems.First().Value != "-- All --"
                                 ? $" {headerCode}={filter.ReportFilterItems.First().Value};"
-                                : ""
-                            : $" {headerCode}=Multiple;");
+                                : "");
+                        }
                     }
 
                     // filter where the value is not -- All --, this do not need to be inserted into the temp tables.
@@ -289,7 +303,7 @@ namespace EM.Entities.Results
             if (selectedParameters.Length > 0)
             {
                 ReportParameters.Add(new ReportParameter("headerText",
-                    selectedParameters.ToString().Substring(0, selectedParameters.Length - 1), paramName: ""));
+                    selectedParameters.ToString().Substring(0, selectedParameters.Length < MaxLengthParamValue ? selectedParameters.Length  -1 : MaxLengthParamValue - 1), paramName: ""));
             }
 
             ReportParameters = ReportParameters;
@@ -449,11 +463,22 @@ namespace EM.Entities.Results
                         var headerCode = GetHeaderCode(filter.FilterCode);
                         // if we want to print, for example, the COUNTRY and not the abbreviation or code of the country, we need to get the code and make a query into the lookup tables.
                         // this behavior is done in Report_Support.vb line 1111 method GetFilterDisplay()
-                        selectedParameters.Append(!isMultiSelect
-                            ? filter.ReportFilterItems.First().Value != "-- All --"
+                        if (isMultiSelect)
+                        {
+                            string itens = headerCode + "=";
+                            foreach (ReportFilterItem item in filter.ReportFilterItems)
+                            {
+                                itens += filter.ReportFilterItems.LastOrDefault().Value != item.Value ? item.Value + "," : item.Value + ";";
+                            }
+
+                            selectedParameters.Append(itens);
+                        }
+                        else
+                        {
+                            selectedParameters.Append(filter.ReportFilterItems.First().Value != "-- All --"
                                 ? $" {headerCode}={filter.ReportFilterItems.First().Value};"
-                                : ""
-                            : $" {headerCode}=Multiple;");
+                                : "");
+                        }
                     }
 
                     // filter where the value is not -- All --, this do not need to be inserted into the temp tables.
@@ -514,7 +539,7 @@ namespace EM.Entities.Results
             if (selectedParameters.Length > 0)
             {
                 ReportParameters.Add(new ReportParameter("headerText",
-                    selectedParameters.ToString().Substring(0, selectedParameters.Length - 1), paramName: ""));
+                    selectedParameters.ToString().Substring(0, selectedParameters.Length < MaxLengthParamValue ? selectedParameters.Length - 1 : MaxLengthParamValue - 1), paramName: ""));
             }
 
             ReportParameters = ReportParameters;

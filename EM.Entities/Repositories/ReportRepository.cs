@@ -168,6 +168,9 @@ namespace EM.Entities.Repositories
         private readonly ICompanyRepository _companyRepo;
         private readonly ICapControlsRepository _capControlsRepository;
 
+        //Max length to Param Value
+        private static readonly int MaxLengthParamValue = 2000;
+
         public ReportRepository(
             IOracleContext databaseContext,
             ICommunicationRepository communicationRepository,
@@ -5151,7 +5154,7 @@ namespace EM.Entities.Repositories
                 REPORTCODE = reportCode,
                 SESSIONID = sessionId,
                 PARAMCODE = "FilterStringForRptHeader",
-                PARAMVALUE = parameters
+                PARAMVALUE = parameters.Length < MaxLengthParamValue ? parameters : parameters.Substring(0, MaxLengthParamValue - 1)
             };
             context.EMS_REPORT_FILTERS.Add(entity);
             context.SaveChanges();
