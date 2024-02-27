@@ -82,7 +82,13 @@
                 {
                     displayName: "Exit Without Saving",
                     action: this.exitWithoutSaving
+                },
+                {
+                    displayName: "Delete",
+                    action: this.deleteRule,
+                    safeForReadOnly: false
                 }
+
             ];
 
         }
@@ -207,7 +213,7 @@
             };
         }
 
-        public deleteRule() {
+        deleteRule = () => {
             let deletePromise = this.retirementEligibilitySvc.deleteRule(this.ruleUId);
             deletePromise.then(function (result) {
                 if (result.successful) {

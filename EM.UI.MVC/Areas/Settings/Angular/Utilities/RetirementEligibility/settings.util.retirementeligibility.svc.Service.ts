@@ -45,7 +45,7 @@
         }
 
         public deleteRule(ruleId) {
-            var deleteRulePromise = this.retirementEligibilityGatewaySvc.deleteRule(ruleId);
+            let deleteRulePromise = this.retirementEligibilityGatewaySvc.deleteRule(ruleId);
             return deleteRulePromise;
         }
     }
