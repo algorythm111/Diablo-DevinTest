@@ -125,7 +125,7 @@
                                             ng-required="ctrl.planService.isMulticurrencyEnabled"
                                             class="form-control input-sm"
                                             element-modifier="inputValModifier"
-                                            ng-options="curr.isoSymbol as (curr.isoSymbol + '(' + curr.symbol + ')' + ' - ' + curr.englishName) for curr in ctrl.currencySettings.currencies"
+                                            ng-options="curr.isoSymbol as (curr.isoSymbol + ' (' + curr.symbol + ')' + ' - ' + curr.englishName) for curr in ctrl.currencySettings.currencies"
                                             id="baselineCurrency"></select>
                                 </div>
                             </div>
