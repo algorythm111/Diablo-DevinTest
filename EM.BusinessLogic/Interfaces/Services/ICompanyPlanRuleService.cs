@@ -18,8 +18,9 @@ namespace EM.BusinessLogic.Interfaces.Services
         ///  Delete Company level plan's rule.
         /// </summary>
         /// <param name="companyId"></param>
+        /// <param name="userId"></param>
         /// <param name="ruleId"></param>
         /// <returns></returns>
-        Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, Guid ruleId);
+        Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, int userId, Guid ruleId);
     }
 }
