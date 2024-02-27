@@ -3,6 +3,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
 using EM.DTO.Companies;
+using EM.DTO.Plans;
 using EM.Entities.Results;
 using EM.Services.Helpers;
 using NewRelic.Api.Agent;
@@ -31,7 +32,6 @@ namespace EM.Services.Controllers
         /// Default ctor with DI 
         /// </summary>
         /// <param name="companyPlanRuleService"></param>
-        /// <param name="companyPlanRuleRepository"></param>
         public CompanyPlanRuleController(ICompanyPlanRuleService companyPlanRuleService)
         {
             _companyPlanRuleService = companyPlanRuleService;
@@ -42,7 +42,7 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Gets a list of Rules for the currently logged in company
         /// </summary>
-        /// <returns>tax items</returns>
+        /// <returns>Company Rule Mapping</returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
@@ -61,7 +61,7 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Create Company Rule
         /// </summary>
-        /// <returns>tax items</returns>
+        /// <returns>Rule</returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPost]
@@ -82,7 +82,7 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Update Company Rule
         /// </summary>
-        /// <returns>tax items</returns>
+        /// <returns>Rule</returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPut]
@@ -136,6 +136,84 @@ namespace EM.Services.Controllers
             var response = Request.CreateResponseMessage(rules);
             return response;
         }
+
+        /// <summary>
+        /// Gets a list of Rules for the currently logged in company
+        /// </summary>
+        /// <returns>tax items</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [ResponseType(typeof(MetaData<List<PlanRuleDTO>>))]
+        [Route("rules/Plan/GetPlanRules")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetPlanRules(int planId)
+        {
+            var rules = _companyPlanRuleService.GetPlanRules(planId);
+            var response = Request.CreateResponseMessage(rules);
+            return response;
+        }
+
+        /// <summary>
+        /// Create Company Rule
+        /// </summary>
+        /// <returns>Rule</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
+        [Route("rules/Plan/AddRule")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage AddRule(PlanRuleDTO planRuleDTO)
+        {
+            var result = _companyPlanRuleService.AddRule(planRuleDTO, SessionVars.UserID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// Update Company Rule
+        /// </summary>
+        /// <returns>Rule</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
+        [Route("rules/Plan/UpdatePriority")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage UpdatePriority(PlanRuleDTO planRuleDTO)
+        {
+            var result = _companyPlanRuleService.UpdatePriority(planRuleDTO, SessionVars.UserID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+        /// <summary>
+        /// Update Company Rule
+        /// </summary>
+        /// <returns>Rule</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPut]
+        [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
+        [Route("rules/Plan/RemoveRule")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage RemoveRule(PlanRuleDTO planRuleDTO)
+        {
+            var result = _companyPlanRuleService.RemoveRule(planRuleDTO, SessionVars.UserID);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
         #endregion
 
         /// <summary>

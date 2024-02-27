@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Companies;
+using EM.DTO.Plans;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -29,5 +30,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="ruleId"></param>
         /// <returns></returns>
         Task<(Guid, string)> GetCompanyLevelPlanRuleAsync(int companyId, Guid ruleId);
+        List<PlanRuleDTO> GetPlanRules(int planId);
+        ISaveResult AddRule(PlanRuleDTO planRuleDTO, int userId);
+        ISaveResult UpdatePriority(PlanRuleDTO planRuleDTO, int userId);
+        ISaveResult RemoveRule(PlanRuleDTO planRuleDTO, int userId);
     }
 }

@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Companies;
+using EM.DTO.Plans;
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -21,5 +22,9 @@ namespace EM.BusinessLogic.Interfaces.Services
         /// <param name="ruleId"></param>
         /// <returns></returns>
         Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, Guid ruleId);
+        List<PlanRuleDTO> GetPlanRules(int planId);
+        ISaveResult AddRule(PlanRuleDTO planRuleDTO, int userID);
+        ISaveResult UpdatePriority(PlanRuleDTO planRuleDTO, int userID);
+        ISaveResult RemoveRule(PlanRuleDTO planRuleDTO, int userID);
     }
 }
