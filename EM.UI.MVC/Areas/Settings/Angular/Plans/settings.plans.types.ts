@@ -265,6 +265,24 @@
         displayName: string;
     }
 
+    export interface IRule {
+        ruleUId: string,
+        ruleId: string,
+        ageRange?: string,
+        yearsOfService?: string,
+        grantHoldPeriod?: string,
+        applicableGrantTypes?: string,
+        applyToRE?: boolean,
+        applyToTaxFicaRE?: boolean,
+        ageDerivation?: string,
+        yearsOfServiceDerivation?: string,
+        grantHoldingPeriodDerivation?: string,
+    }
+
+    export interface IPlanRule extends IRule {
+        priority: number
+    }
+
     export enum PiuDistributionMethod {
         Unspecified = "",
         Cash = "Cash",

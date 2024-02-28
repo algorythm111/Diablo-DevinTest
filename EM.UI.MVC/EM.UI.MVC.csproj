@@ -429,6 +429,7 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\Grants\admin.comms.tmpl.grantsList.html" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.retirementEligibility.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.participantAttribute.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.ruleDetail.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ts" />
@@ -436,6 +437,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.ruleList.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
+    <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.retirementEligibility.html" />
     <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.tmpl.participantAttribute.html" />
     <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.tmpl.rules.html" />
     <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.tmpl.ruledetail.html" />

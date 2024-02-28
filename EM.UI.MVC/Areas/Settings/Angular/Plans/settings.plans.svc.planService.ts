@@ -50,6 +50,7 @@
             persistTabErrors: false, // should the tabs stay an ugly red due to errors?
             profileForm: true,
             fmvForm: true,
+            reForm: true,
             roundingForm: true,
             transactionsForm: true,
             accountingForm: true,
@@ -66,6 +67,11 @@
                     && this.validationContext.rightsForm;
             }
         }
+
+
+        // RE Rules
+        rules: IRule[];
+        planRules: IPlanRule[];
 
         get showPIU() {
             return this.$localStorage.userProfileLocal.showPIU;
@@ -91,7 +97,39 @@
             private planGatewaySvc: PlanGetawayService,
             private $q: ng.IQService,
             private $localStorage: LocalStorageService
-        ) { }
+        )
+        {
+            this.planRules = [
+                {
+                    ruleUId: '1',
+                    ruleId: 'Rule004',
+                    ageRange: '18-65',
+                    yearsOfService: '5-20',
+                    grantHoldPeriod: '1-10',
+                    applicableGrantTypes: 'ISO, NQSO',
+                    applyToRE: true,
+                    applyToTaxFicaRE: false,
+                    ageDerivation: 'Derived from age calculation',
+                    yearsOfServiceDerivation: 'Derived from years of service calculation',
+                    grantHoldingPeriodDerivation: 'Derived from grant holding period calculation',
+                    priority: 1
+                },
+                {
+                    ruleUId: '2',
+                    ruleId: 'Rule002',
+                    ageRange: '21-60',
+                    yearsOfService: '3-15',
+                    grantHoldPeriod: '2-8',
+                    applicableGrantTypes: 'RSU, SAR',
+                    applyToRE: false,
+                    applyToTaxFicaRE: true,
+                    ageDerivation: 'Derived from age calculation',
+                    yearsOfServiceDerivation: 'Derived from years of service calculation',
+                    grantHoldingPeriodDerivation: 'Derived from grant holding period calculation',
+                    priority: 2
+                }
+            ];
+        }
 
         formatShareNumber() {
             return 'formatNumberLocale:' + this.sharePrecision;
