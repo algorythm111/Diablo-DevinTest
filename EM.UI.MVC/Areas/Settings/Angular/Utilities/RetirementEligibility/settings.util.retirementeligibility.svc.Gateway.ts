@@ -34,7 +34,7 @@
         }
 
         deleteRule = function (ruleId) {
-            let deleteRulePromise = this.gatewaySvc.createResourceWithParams(this.reRuleUrl, { ruleId: ruleId });
+            let deleteRulePromise = this.gatewaySvc.createResourceWithParams(this.reRuleUrl, { ruleId: ruleId.toUpperCase() });
             return deleteRulePromise.delete().$promise;
         }
 

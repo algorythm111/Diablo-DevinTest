@@ -46,7 +46,6 @@ var settings;
             ];
             return ParticpantAttributeController;
         }());
-        utilities.ParticpantAttributeController = ParticpantAttributeController;
         angular.module("settings.util")
             .controller("settingsUtilParticpantAttributeController", ParticpantAttributeController);
     })(utilities = settings.utilities || (settings.utilities = {}));

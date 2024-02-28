@@ -9,9 +9,8 @@
         spinner: any;
         columnDefs: any;
         viewDetail: any;
-        addNew: any;
-        actionList: any;
-
+        actionList: Readonly<uic.types.ICallbackAction[]>;
+        $state: any;
         constructor(utilitiesMainSvc, retirementEligibilitySvc, $state, uiAlertsService) {
             this.datasourcepromise = retirementEligibilitySvc.getRules();
 
@@ -36,7 +35,14 @@
             uiAlertsService.clearAlerts();
             this.selectedTaxItems = [];
             this.pageName = "Rules";
-
+            this.$state = $state;
+            this.actionList = [
+                {
+                    displayName: "Create New",
+                    action: this.addNew,
+                    safeForReadOnly: false
+                }
+            ];
             this.spinner = {
                 active: true
             };
@@ -59,22 +65,15 @@
 
             utilitiesMainSvc.isInitialized.intialized = true;
 
-            this.actionList = [
-                {
-                    displayName: "Create New",
-                    action: this.addNew,
-                    safeForReadOnly: false
-                }
-            ];
-
             this.viewDetail = function (rowEntity) {
                 $state.go("RetirementEligibility.RuleDetails", { id: rowEntity.ruleUID });
             }
-
-            this.addNew = function () {
-                $state.go("RetirementEligibility.RuleDetails");
-            }
         }
+
+        addNew = () => {
+            this.$state.go("RetirementEligibility.RuleDetails");
+        }
+
     }
 
     angular.module("settings.util")

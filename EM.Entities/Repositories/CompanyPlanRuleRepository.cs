@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Companies;
+using EM.DTO.Plans;
 using EM.Entities.Companies;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
@@ -77,19 +78,19 @@ namespace EM.Entities.Repositories
                 companyRuleDTO.CompanyId = rule.CompanyId.ToInt();
                 companyRuleDTO.RuleId = rule.RuleId;
                 companyRuleDTO.AgeRangeType = rule.AgeRangeType;
-                companyRuleDTO.AgeRangeFrom = rule.AgeRangeFrom.ToInt();
-                companyRuleDTO.AgeRangeTo = rule.AgeRangeTo.ToInt();
+                companyRuleDTO.AgeRangeFrom = rule.AgeRangeFrom?.ToInt();
+                companyRuleDTO.AgeRangeTo = rule.AgeRangeTo?.ToInt();
                 companyRuleDTO.YearsOfServiceType = rule.YearsOfServiceType;
-                companyRuleDTO.YearsOfServiceFrom = rule.YearsOfServiceFrom.ToInt();
-                companyRuleDTO.YearsOfServiceTo = rule.YearsOfServiceTo.ToInt();
+                companyRuleDTO.YearsOfServiceFrom = rule.YearsOfServiceFrom?.ToInt();
+                companyRuleDTO.YearsOfServiceTo = rule.YearsOfServiceTo?.ToInt();
                 companyRuleDTO.GrantHoldingPeriodType = rule.GrantHoldingPeriodType;
-                companyRuleDTO.GrantHoldingPeriodFrom = rule.GrantHoldingPeriodFrom.ToInt();
-                companyRuleDTO.GrantHoldingPeriodTo = rule.GrantHoldingPeriodTo.ToInt();
-                companyRuleDTO.AgeRangeDerivation = rule.AgeRangeDerivation.ToInt();
+                companyRuleDTO.GrantHoldingPeriodFrom = rule.GrantHoldingPeriodFrom?.ToInt();
+                companyRuleDTO.GrantHoldingPeriodTo = rule.GrantHoldingPeriodTo?.ToInt();
+                companyRuleDTO.AgeRangeDerivation = rule.AgeRangeDerivation?.ToInt();
                 companyRuleDTO.AgeRangeTypeDerivation = rule.AgeRangeTypeDerivation;
-                companyRuleDTO.YearsOfServiceDerivation = rule.YearsOfServiceDerivation.ToInt();
+                companyRuleDTO.YearsOfServiceDerivation = rule.YearsOfServiceDerivation?.ToInt();
                 companyRuleDTO.YearsOfServiceTypeDerivation = rule.YearsOfServiceTypeDerivation;
-                companyRuleDTO.GrantHoldingPeriodDerivation = rule.GrantHoldingPeriodDerivation.ToInt();
+                companyRuleDTO.GrantHoldingPeriodDerivation = rule.GrantHoldingPeriodDerivation?.ToInt();
                 companyRuleDTO.GrantHoldingPeriodTypeDerivation = rule.GrantHoldingPeriodTypeDerivation;
                 companyRuleDTO.ApplyToFRRE = rule.ApplyToFRRE == "Y" ? true : false;
                 companyRuleDTO.ApplyToTaxFicaRE = rule.ApplyToTaxFicaRE == "Y" ? true : false;
@@ -157,19 +158,19 @@ namespace EM.Entities.Repositories
                 companyRuleDTO.CompanyId = rule.CompanyId.ToInt();
                 companyRuleDTO.RuleId = rule.RuleId;
                 companyRuleDTO.AgeRangeType = rule.AgeRangeType;
-                companyRuleDTO.AgeRangeFrom = rule.AgeRangeFrom.ToInt();
-                companyRuleDTO.AgeRangeTo = rule.AgeRangeTo.ToInt();
+                companyRuleDTO.AgeRangeFrom = rule.AgeRangeFrom?.ToInt();
+                companyRuleDTO.AgeRangeTo = rule.AgeRangeTo?.ToInt();
                 companyRuleDTO.YearsOfServiceType = rule.YearsOfServiceType;
-                companyRuleDTO.YearsOfServiceFrom = rule.YearsOfServiceFrom.ToInt();
-                companyRuleDTO.YearsOfServiceTo = rule.YearsOfServiceTo.ToInt();
+                companyRuleDTO.YearsOfServiceFrom = rule.YearsOfServiceFrom?.ToInt();
+                companyRuleDTO.YearsOfServiceTo = rule.YearsOfServiceTo?.ToInt();
                 companyRuleDTO.GrantHoldingPeriodType = rule.GrantHoldingPeriodType;
-                companyRuleDTO.GrantHoldingPeriodFrom = rule.GrantHoldingPeriodFrom.ToInt();
-                companyRuleDTO.GrantHoldingPeriodTo = rule.GrantHoldingPeriodTo.ToInt();
-                companyRuleDTO.AgeRangeDerivation = rule.AgeRangeDerivation.ToInt();
+                companyRuleDTO.GrantHoldingPeriodFrom = rule.GrantHoldingPeriodFrom?.ToInt();
+                companyRuleDTO.GrantHoldingPeriodTo = rule.GrantHoldingPeriodTo?.ToInt();
+                companyRuleDTO.AgeRangeDerivation = rule.AgeRangeDerivation?.ToInt();
                 companyRuleDTO.AgeRangeTypeDerivation = rule.AgeRangeTypeDerivation;
-                companyRuleDTO.YearsOfServiceDerivation = rule.YearsOfServiceDerivation.ToInt();
+                companyRuleDTO.YearsOfServiceDerivation = rule.YearsOfServiceDerivation?.ToInt();
                 companyRuleDTO.YearsOfServiceTypeDerivation = rule.YearsOfServiceTypeDerivation;
-                companyRuleDTO.GrantHoldingPeriodDerivation = rule.GrantHoldingPeriodDerivation.ToInt();
+                companyRuleDTO.GrantHoldingPeriodDerivation = rule.GrantHoldingPeriodDerivation?.ToInt();
                 companyRuleDTO.GrantHoldingPeriodTypeDerivation = rule.GrantHoldingPeriodTypeDerivation;
                 companyRuleDTO.ApplyToFRRE = rule.ApplyToFRRE == "Y" ? true : false;
                 companyRuleDTO.ApplyToTaxFicaRE = rule.ApplyToTaxFicaRE == "Y" ? true : false;
@@ -381,6 +382,196 @@ namespace EM.Entities.Repositories
             predicate = predicate.And(x => x.ISDELETED == "N");
             return context.BS__EMS_Company_Rule.AsExpandable()
                  .Where(predicate);
+        }
+
+        public List<PlanRuleDTO> GetPlanRules(int planId)
+        {
+            var rules = context.BS__EMS_Plan_Company_Rule.Where(a => a.ISDELETED != "Y" && a.STOCKOPTIONPLANID == planId).OrderBy(x => x.CREATIONDATE).Select(x => new
+            {
+                RuleUID = x.RULEUID,
+                StockOptionPlanId = x.STOCKOPTIONPLANID,
+                Priority = x.PRIORITYOFRULE,
+                RuleId = x.BS__EMS_Company_Rule.RULEID,
+                CompanyId = x.BS__EMS_Company_Rule.COMPANYID,
+                AgeRangeType = x.BS__EMS_Company_Rule.AGERANGETYPE,
+                AgeRangeFrom = x.BS__EMS_Company_Rule.AGERANGEFROM,
+                AgeRangeTo = x.BS__EMS_Company_Rule.AGERANGETO,
+                YearsOfServiceType = x.BS__EMS_Company_Rule.YEARSOFSERVICETYPE,
+                YearsOfServiceFrom = x.BS__EMS_Company_Rule.YEARSOFSERVICEFROM,
+                YearsOfServiceTo = x.BS__EMS_Company_Rule.YEARSOFSERVICETO,
+                GrantHoldingPeriodType = x.BS__EMS_Company_Rule.GRANTHOLDINGPERIODTYPE,
+                GrantHoldingPeriodFrom = x.BS__EMS_Company_Rule.GRANTHOLDINGPERIODFROM,
+                GrantHoldingPeriodTo = x.BS__EMS_Company_Rule.GRANTHOLDINGPERIODTO,
+                ApplyToFRRE = x.BS__EMS_Company_Rule.APPLYTOFRRE,
+                ApplyToTaxFicaRE = x.BS__EMS_Company_Rule.APPLYTOTAXFICARE,
+                AgeRangeDerivation = x.BS__EMS_Company_Rule.AGERANGEDERIVATION,
+                AgeRangeTypeDerivation = x.BS__EMS_Company_Rule.AGERANGETYPEDERIVATION,
+                YearsOfServiceDerivation = x.BS__EMS_Company_Rule.YEARSOFSERVICEDERIVATION,
+                YearsOfServiceTypeDerivation = x.BS__EMS_Company_Rule.YEARSOFSERVICETYPEDERIVATION,
+                GrantHoldingPeriodDerivation = x.BS__EMS_Company_Rule.GRANTHOLDINGPERIODDERIVATION,
+                GrantHoldingPeriodTypeDerivation = x.BS__EMS_Company_Rule.GRANTHOLDINGPERIODTYPEDERIVATION,
+                CompanyRuleDTOGrantTypeMappings = x.BS__EMS_Company_Rule.BS__EMS_RULE_GRANT_TYPE_MAPPING
+                .Join(context.EMS_AWARD_TYPES,
+                    mapping => mapping.EMSAWARDTYPEID,
+                    awardType => awardType.EMSAWARDTYPEID,
+                    (mapping, awardType) => new
+                    {
+                        mapping,
+                        awardType
+                    })
+                .Select(joinResult => new
+                {
+                    AwardTypeId = joinResult.mapping.EMSAWARDTYPEID,
+                    AwardTypeValue = joinResult.awardType.SECONDARYCODE
+                })
+                .ToList()
+            }).ToList();
+
+            List<PlanRuleDTO> planRuleDTOs = new List<PlanRuleDTO>();
+
+            foreach (var rule in rules)
+            {
+
+                CompanyRuleDTO companyRuleDTO = new CompanyRuleDTO();
+                companyRuleDTO.RuleUID = rule.RuleUID;
+                companyRuleDTO.CompanyId = rule.CompanyId.ToInt();
+                companyRuleDTO.RuleId = rule.RuleId;
+                companyRuleDTO.AgeRangeType = rule.AgeRangeType;
+                companyRuleDTO.AgeRangeFrom = rule.AgeRangeFrom.ToInt();
+                companyRuleDTO.AgeRangeTo = rule.AgeRangeTo.ToInt();
+                companyRuleDTO.YearsOfServiceType = rule.YearsOfServiceType;
+                companyRuleDTO.YearsOfServiceFrom = rule.YearsOfServiceFrom.ToInt();
+                companyRuleDTO.YearsOfServiceTo = rule.YearsOfServiceTo.ToInt();
+                companyRuleDTO.GrantHoldingPeriodType = rule.GrantHoldingPeriodType;
+                companyRuleDTO.GrantHoldingPeriodFrom = rule.GrantHoldingPeriodFrom.ToInt();
+                companyRuleDTO.GrantHoldingPeriodTo = rule.GrantHoldingPeriodTo.ToInt();
+                companyRuleDTO.AgeRangeDerivation = rule.AgeRangeDerivation.ToInt();
+                companyRuleDTO.AgeRangeTypeDerivation = rule.AgeRangeTypeDerivation;
+                companyRuleDTO.YearsOfServiceDerivation = rule.YearsOfServiceDerivation.ToInt();
+                companyRuleDTO.YearsOfServiceTypeDerivation = rule.YearsOfServiceTypeDerivation;
+                companyRuleDTO.GrantHoldingPeriodDerivation = rule.GrantHoldingPeriodDerivation.ToInt();
+                companyRuleDTO.GrantHoldingPeriodTypeDerivation = rule.GrantHoldingPeriodTypeDerivation;
+                companyRuleDTO.ApplyToFRRE = rule.ApplyToFRRE == "Y" ? true : false;
+                companyRuleDTO.ApplyToTaxFicaRE = rule.ApplyToTaxFicaRE == "Y" ? true : false;
+                companyRuleDTO.CompanyRuleGrantTypeMappings = new List<CompanyRuleGrantTypeMappingDTO>();
+                foreach (var awardType in rule.CompanyRuleDTOGrantTypeMappings)
+                {
+                    var awd = new CompanyRuleGrantTypeMappingDTO()
+                    {
+                        EMSAwardTypeID = awardType.AwardTypeId.ToInt(),
+                        AwardTypeName = awardType.AwardTypeValue
+                    };
+                    companyRuleDTO.CompanyRuleGrantTypeMappings.Add(awd);
+                }
+                PlanRuleDTO planRuleDTO = new PlanRuleDTO();
+                planRuleDTO.CompanyRuleDTO = companyRuleDTO;
+                planRuleDTO.Priority = rule.Priority.ToInt();
+                planRuleDTO.RuleUId = rule.RuleUID; 
+                planRuleDTO.StockOptionPlanId = rule.StockOptionPlanId.ToInt();
+                planRuleDTOs.Add(planRuleDTO);
+            }
+            return planRuleDTOs;
+        }
+
+        public ISaveResult AddRule(PlanRuleDTO planRuleDTO, int userId)
+        {
+            var result = new SaveResult();
+            using (var trans = context.Database.BeginTransaction())
+            {
+                try
+                {
+                    var planRuleDb = new BS__EMS_PLAN_COMPANY_RULE();
+                    planRuleDb.RULEUID = planRuleDTO.RuleUId;
+                    planRuleDb.STOCKOPTIONPLANID = planRuleDTO.StockOptionPlanId;
+                    planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
+                    planRuleDb.ISDELETED = "N";
+                    planRuleDb.CREATEDBYUSERID = userId;
+                    planRuleDb.LASTMODUSERID = userId;
+                    context.BS__EMS_Plan_Company_Rule.Add(planRuleDb);
+                    result.RecordsChanged = context.SaveChanges();
+
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Error creating plan rule");
+                    result.Errors.Add("Error creating plan rule");
+                    trans.Rollback();
+                    return result;
+                }
+
+                result.RecordsChanged += context.SaveChanges();
+                trans.Commit();
+            }
+            return result;
+        }
+
+        public ISaveResult UpdatePriority(PlanRuleDTO planRuleDTO, int userId)
+        {
+            var result = new SaveResult();
+            using (var trans = context.Database.BeginTransaction())
+            {
+                try
+                {
+                    var planRuleDb =
+                        context.BS__EMS_Plan_Company_Rule.FirstOrDefault(
+                         x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId && x.ISDELETED == "N");
+                    if (planRuleDb == null)
+                    {
+                        result.AddError("Cannot find plan rule");
+                        return result;
+                    }
+                    planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
+                    planRuleDb.ISDELETED = "N";
+                    planRuleDb.LASTMODUSERID = userId;
+                    result.RecordsChanged = context.SaveChanges();
+
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Error creating plan rule");
+                    result.Errors.Add("Error creating plan rule");
+                    trans.Rollback();
+                    return result;
+                }
+
+                result.RecordsChanged += context.SaveChanges();
+                trans.Commit();
+            }
+            return result;
+        }
+
+        public ISaveResult RemoveRule(PlanRuleDTO planRuleDTO, int userId)
+        {
+            var result = new SaveResult();
+            using (var trans = context.Database.BeginTransaction())
+            {
+                try
+                {
+                    var planRuleDb =
+                        context.BS__EMS_Plan_Company_Rule.FirstOrDefault(
+                         x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId && x.ISDELETED == "N");
+                    if (planRuleDb == null)
+                    {
+                        result.AddError("Cannot find plan rule to remove.");
+                        return result;
+                    }
+                    planRuleDb.ISDELETED = "Y";
+                    planRuleDb.LASTMODUSERID = userId;
+                    result.RecordsChanged = context.SaveChanges();
+
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Error removing plan rule");
+                    result.Errors.Add("Error removing plan rule");
+                    trans.Rollback();
+                    return result;
+                }
+
+                result.RecordsChanged += context.SaveChanges();
+                trans.Commit();
+            }
+            return result;
         }
     }
 }
