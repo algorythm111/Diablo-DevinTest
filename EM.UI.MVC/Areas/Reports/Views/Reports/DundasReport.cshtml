@@ -60,13 +60,12 @@
                 fileSystemId: dundasReportId,
                 logonTokenId: dundasLogonToken,
                 viewOptions: dundas.embed.ViewOptions.VIEW_ONLY,
-                parameterValues: parmaters
-                    //[
-                    //new dundas.embed.ParameterValue("SessionId", sessionId),
-                    //new dundas.embed.ParameterValue("CompanyId", companyId),
-                    //new dundas.embed.ParameterValue("BeginDate", beginDate),
-                    //new dundas.embed.ParameterValue("EndDate", endDate),
-                    //]
+                parameterValues: [
+                    new dundas.embed.ParameterValue("SessionId", sessionId),
+                    new dundas.embed.ParameterValue("CompanyId", companyId),
+                    new dundas.embed.ParameterValue("BeginDate", beginDate),
+                    new dundas.embed.ParameterValue("EndDate", endDate),
+                ]
             };
 
             document.getElementById("title").innerHTML = "Dundas Report" + " - " + reportName;

@@ -2077,33 +2077,21 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetDundasReport(string reportCode, ReportFilterGraphDTO filterGraph)
         {
             DundasReportDTO response = new DundasReportDTO();
+            response.ReportCode = reportCode;
+            response.SessionId = SessionVars.SUID;
+            response.CompanyId = SessionVars.CompanyID;
+            response.LogonToken = GetDundasLogonToken();
+
             if (filterGraph.Filters.Count == 0)
             {
-                if (!string.IsNullOrEmpty(reportCode))
-                {
-                    switch (reportCode)
-                    {
-                        case "ADMIN006":
-                            response.DundasReportId = "ccf2f1dd-110a-4c3a-aab5-00acc27e35d3";
-                            break;
-                        case "ACT_OPT_GRANTED":
-                            response.DundasReportId = "a63379ca-06bf-4a96-ab4c-306f7ee8ed3c";
-                            break;
-                        case "SA_Vesting_Detail":
-                            response.DundasReportId = "adfeb9b5-8c4b-44f9-bfa1-c2fa0d0ba68f";
-                            break;
-                        default:
-                            response.DundasReportId = null;
-                            break;
-                    }
-                    response.LogonToken = GetDundasLogonToken();
-                    response.ReportCode = reportCode;
-                    response.SessionId = SessionVars.SUID;
-                    response.CompanyId = SessionVars.CompanyID;
-                }
+                response.DundasReportId = GetDundasReportId(reportCode);
             }
             else
             {
+                response.DundasReportId = GetDundasReportId(reportCode);
+                response.ReportBeginDate = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportDateRange").ReportFilterItems[0].Value ?? null;
+                response.ReportEndDate = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportDateRange").ReportFilterItems[1].Value ?? null;
+
                 var bo = Mapper.Map<ReportFilterGraph>(filterGraph);
                 var reportResponseFormat = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportType")?.ReportFilterItems.First().Id ?? "html";
 
@@ -2119,7 +2107,6 @@ namespace EM.Services.Controllers
         /// This function calls Dundas API with credential to get Logon Token Id so that Dundas Report can be loaded directly.
         /// </summary>
         /// <returns></returns>
-        /// <exception cref="Exception"></exception>
         private string GetDundasLogonToken()
         {
             var logOnTokenOptions =
@@ -2181,6 +2168,30 @@ namespace EM.Services.Controllers
             return logOnToken.ToString();
         }
 
+        private string GetDundasReportId(string reportCode)
+        {
+            string dundasReportId = null;
+            if (!string.IsNullOrEmpty(reportCode))
+            {
+                switch (reportCode)
+                {
+                    case "ADMIN006":
+                        dundasReportId = "ccf2f1dd-110a-4c3a-aab5-00acc27e35d3";
+                        break;
+                    case "ACT_OPT_GRANTED":
+                        dundasReportId = "a63379ca-06bf-4a96-ab4c-306f7ee8ed3c";
+                        break;
+                    case "SA_Vesting_Detail":
+                        dundasReportId = "adfeb9b5-8c4b-44f9-bfa1-c2fa0d0ba68f";
+                        break;
+                    default:
+                        dundasReportId = null;
+                        break;
+                }
+                return dundasReportId;
+            }
+            return dundasReportId;
+        }
         #endregion
     }
 }
