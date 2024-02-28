@@ -19,7 +19,7 @@ namespace EM.Entities.Reports
 
         public decimal? PARAMID { get; set; }
 
-        [StringLength(3000)]
+        [StringLength(2000)]
         public string PARAMVALUE { get; set; }
 
         public DateTime? PARAMFROMDATE { get; set; }
