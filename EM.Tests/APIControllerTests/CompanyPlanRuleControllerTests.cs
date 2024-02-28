@@ -17,12 +17,12 @@ using Xunit;
 
 namespace EM.Tests.APIControllerTests
 {
-    [Trait("TestCategory", "IntegrationTest")]
+
     public class CompanyPlanRuleControllerTests : BaseTest
     {
         private const string InValidRule = "Invalid Rule.";
         private const string RuleNotFound = "Could not find the rule to delete.";
-        private const string RuleAssociatedWithPlan = "RE rule is linked to {0} plan.";
+        private const string RuleAssociatedWithPlan = "RE rule is linked to: {0}.";
 
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const int ROLE_ID = 22; // SOA
@@ -69,6 +69,7 @@ namespace EM.Tests.APIControllerTests
                 .BeTrue();
         }
 
+        [Trait("TestCategory", "IntegrationTest")]
         [Theory]
         [MemberData(nameof(InvalidRules))]
         public async Task DeleteCompanyLevelPlanRuleAsync_Invalid_Test(string ruleId)
@@ -104,6 +105,7 @@ namespace EM.Tests.APIControllerTests
                 .BeEquivalentTo(errorMessage);
         }
 
+        [Trait("TestCategory", "IntegrationTest")]
         [Fact(Skip = "Create RE rule integration test is missing.")]
         public async Task DeleteCompanyLevelPlanRuleAsync_AssociatedWithPlan_Test()
         {
@@ -137,6 +139,7 @@ namespace EM.Tests.APIControllerTests
                 .BeEquivalentTo(string.Format(RuleAssociatedWithPlan, planName));
         }
 
+        [Trait("TestCategory", "IntegrationTest")]
         [Fact(Skip = "Create RE rule integration test is missing.")]
         public async Task DeleteCompanyLevelPlanRuleAsyncTest()
         {

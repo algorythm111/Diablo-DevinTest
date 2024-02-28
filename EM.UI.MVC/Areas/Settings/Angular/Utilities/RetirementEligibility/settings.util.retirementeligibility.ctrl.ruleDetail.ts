@@ -222,8 +222,7 @@
                     this.uiAlertsService.createSavedAlert();
                     this.$state.go("RetirementEligibility", {}, { reload: true });
                 }
-            });
-            deletePromise.catch((err) => {
+            }).catch((err) => {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createErrorAlert(err);
             });
