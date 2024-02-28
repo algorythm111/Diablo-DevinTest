@@ -1,10 +1,11 @@
 ﻿(function() {
     angular.module("admin.esppTransactions").controller("adminEsppTransactionsController", ctrlFn);
-    ctrlFn.$inject = ["adminEsppTransactionsService", "$confirm", "uiAlertsService", "$scope", "$q", "profileState", "downloadFileSvc", "listpageSvc"];
+    ctrlFn.$inject = ["adminEsppTransactionsService", "$confirm", "uiAlertsService", "$scope", "$q", "profileState", "downloadFileSvc", "listpageSvc", "commonSvc"];
 
-    function ctrlFn(adminEsppTransactionsService, $confirm, uiAlertsService, $scope, $q, profileState, downloadFileSvc, listpageSvc) {
+    function ctrlFn(adminEsppTransactionsService, $confirm, uiAlertsService, $scope, $q, profileState, downloadFileSvc, listpageSvc, commonSvc) {
         var me = this;
         me.esppTransactionsService = adminEsppTransactionsService;
+        me.commonSvc = commonSvc;
         me.spinnerStatus = { active: true };
         me.downloadFileSvc = downloadFileSvc;
         me.listpageSvc = listpageSvc;
@@ -40,7 +41,9 @@
                 disabled: true
             }
         ];
-
+        me.searchCurrency = function (searchTerm, cellValue) {
+            return me.commonSvc.searchCurrency(searchTerm, cellValue);
+        };
         // name of the page to be passed into the list page directive
         me.pageName = "Participant Transactions";
 
@@ -56,16 +59,20 @@
             { field: 'purchasePeriodEndDate', displayName: 'PP END DATE', visible: true, type: 'date', cellFilter: 'datetimeformat', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'eventDate', displayName: 'EVENT DATE', visible: true, type: 'date', cellFilter: 'datetimeformat', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'eventTypeDesc', displayName: 'EVENT TYPE', visible: true, filter: { type: 'select' }, minWidth: 200 },
-            { field: 'amount', displayName: 'AMOUNT', visible: true, cellFilter: 'customCurrency', filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
+            { field: 'amount', displayName: 'AMOUNT', visible: true, type: 'number', cellFilter: 'customCurrency | suffix: (row.entity.planSecurityCurrency || entity.planSecurityCurrency)', filterCellFiltered: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', filter: { condition: me.searchCurrency } },
             { field: 'shares', displayName: 'SHARES', visible: false, cellFilter: 'number', filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
-            { field: 'offeringPeriodBeginFmv', displayName: 'BEGIN OP FMV', visible: false, cellFilter: 'number', filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' }, 
-            { field: 'purchasePeriodBeginFmv', displayName: 'BEGIN PP FMV', visible: false, cellFilter: 'number', filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
-            { field: 'purchaseDateFmv', displayName: 'PURCHASE DATE FMV', visible: false, cellFilter: 'number', filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
-            { field: 'purchasePrice', displayName: 'PURCHASE PRICE', visible: false, cellFilter: 'number', filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' }
-            , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false }
+            { field: 'offeringPeriodBeginFmv', displayName: 'BEGIN OP FMV', visible: false, type: 'number', cellFilter: 'customCurrency | suffix: (row.entity.planSecurityCurrency || entity.planSecurityCurrency)', filterCellFiltered: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', filter: { condition: me.searchCurrency } }, 
+            { field: 'purchasePeriodBeginFmv', displayName: 'BEGIN PP FMV', visible: false, type: 'number', cellFilter: 'customCurrency | suffix: (row.entity.planSecurityCurrency || entity.planSecurityCurrency)', filterCellFiltered: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', filter: { condition: me.searchCurrency } },
+            { field: 'purchaseDateFmv', displayName: 'PURCHASE DATE FMV', visible: false, type: 'number', cellFilter: 'customCurrency | suffix: (row.entity.planSecurityCurrency || entity.planSecurityCurrency)', filterCellFiltered: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', filter: { condition: me.searchCurrency } },
+            { field: 'purchasePrice', displayName: 'PURCHASE PRICE', visible: false, type: 'number', cellFilter: 'customCurrency | suffix: (row.entity.planSecurityCurrency || entity.planSecurityCurrency)', filterCellFiltered: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', filter: { condition: me.searchCurrency } }
+            , { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false },
+            { field: "planSecurityCurrency", displayName: 'TRANSACTION CURRENCY', visible: false, type: "string", filterCellFiltered: true }
         ];
-
-
+        if (!me.esppTransactionsService.getIsMulticurrencyEnabled()) {
+            const columnDefs = me.columnDefs as uiGrid.IColumnDef[];
+            const planSecurityCurrencyDef = columnDefs.findIndex(x => x.field === 'planSecurityCurrency');
+            if (planSecurityCurrencyDef >= 0) columnDefs.splice(planSecurityCurrencyDef, 1);
+        }
         me.dataPager = function (pageSize, pageNum, theDate, filters, sort) {
             var deferredValue = $q.defer();
 

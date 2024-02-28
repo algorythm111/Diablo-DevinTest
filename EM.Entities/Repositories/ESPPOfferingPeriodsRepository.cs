@@ -4157,6 +4157,8 @@ namespace EM.Entities.Repositories
                     asOfDate = x.ASOFDATE
                     ,
                     refundTXNId = x.REFUNDTXNID
+                    ,
+                    enrollmentCurrency = x.ENROLLMENTCURRENCY
                 }
 
                 ).OrderBy(x => x.asOfDate).ThenBy(x => x.lastmoddatetime);
@@ -4178,6 +4180,7 @@ namespace EM.Entities.Repositories
                 election.LastModDateTime = electionEntity.lastmoddatetime;
                 election.EnrollmentPeriodId = electionEntity.enrollmentPeriodId;
                 election.historyDeleted = electionEntity.deleted;
+                election.EnrollmentCurrency = electionEntity.enrollmentCurrency;
                 if (electionEntity.refundTXNId != null && electionEntity.deleted == "Y")
                 {
                     election.ElectionAmount = null;

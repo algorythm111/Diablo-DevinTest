@@ -234,6 +234,10 @@ namespace admin.analytics {
                 this.useLegacyReport = response.useLegacyReport;
                 this.reportFilterObj = response;
 
+                this.reportFilterObj.filters.forEach(filter => {
+                    filter.dateSpan = filter.dateSpan.map(dateStr => new Date(dateStr));
+                });
+
                 _.each(this.reportFilterObj.filters,
                     (filter: any) => {
                         const selectedFilterItems = [];

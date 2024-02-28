@@ -4,6 +4,7 @@ using System.Linq;
 using AutoMapper.Internal;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.com.netsuite.webservices;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -114,8 +115,11 @@ namespace EM.Tests.RepositoryTests
 
                 bool useRate = true;
                 decimal rateOrAmount = 0.9M;
+                decimal taxItemCost = 1.5M;
+                decimal taxItemFxRate = 0.1M;
+                decimal taxItemAmount = 0.9M;
                 var taxName = "foo";
-                var taxResult = TransactionRepository.AddTaxItemToExercise(companyId, exerciseId, userId, useRate, rateOrAmount, taxName, null);
+                var taxResult = TransactionRepository.AddTaxItemToExercise(companyId, exerciseId, userId, useRate, rateOrAmount, taxName, null, taxItemCost, taxItemFxRate, taxItemAmount);
                 Assert.True(taxResult.Successful);
 
                 var reload = TransactionRepository.GetExercise(companyId, exerciseId);
@@ -162,8 +166,11 @@ namespace EM.Tests.RepositoryTests
 
                 bool useRate = true;
                 decimal rateOrAmount = 0.9M;
+                decimal taxItemCost = 1.5M;
+                decimal taxItemFxRate = 0.1M;
+                decimal taxItemAmount = 0.9M;
                 var taxName = "foo";
-                var taxResult = TransactionRepository.AddTaxItemToExercise(companyId, exerciseId, userId, useRate, rateOrAmount, taxName, null);
+                var taxResult = TransactionRepository.AddTaxItemToExercise(companyId, exerciseId, userId, useRate, rateOrAmount, taxName, null, taxItemCost, taxItemFxRate, taxItemAmount);
                 Assert.True(taxResult.Successful);
 
                 var reload = TransactionRepository.GetExercise(companyId, exerciseId);

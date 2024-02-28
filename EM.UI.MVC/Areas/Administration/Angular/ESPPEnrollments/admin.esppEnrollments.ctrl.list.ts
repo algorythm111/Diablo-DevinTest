@@ -1,14 +1,17 @@
 ﻿(function () {
     angular.module("admin.esppEnrollments").controller("adminEsppEnrollmentsController", ctrlFn);
-    ctrlFn.$inject = ["adminEsppEnrollmentsService", "$confirm", "uiAlertsService", "$scope", "$q", "profileState", "downloadFileSvc", "listpageSvc"];
+    ctrlFn.$inject = ["adminEsppEnrollmentsService", "$confirm", "uiAlertsService", "$scope", "$q", "profileState", "downloadFileSvc", "listpageSvc", "$localStorage"];
 
-    function ctrlFn(adminEsppEnrollmentsService, $confirm, uiAlertsService, $scope, $q, profileState, downloadFileSvc, listpageSvc) {
+    function ctrlFn(adminEsppEnrollmentsService, $confirm, uiAlertsService, $scope, $q, profileState, downloadFileSvc, listpageSvc, $localStorage: LocalStorageService) {
         var me = this;
         me.esppEnrollmentsService = adminEsppEnrollmentsService;
         me.spinnerStatus = { active: true };
         me.downloadFileSvc = downloadFileSvc;
         me.listpageSvc = listpageSvc;
         $scope.selectedEsppTransaction = [];
+
+        const userLocalProfile: UserProfileLocalStorage = $localStorage.userProfileLocal;
+        const allowMultiCurrency: boolean = userLocalProfile?.companyCurrencySettings?.allowMultiCurrency;
 
         currentContext.set("ADMINISTRATION.ESPPENROLLMENTS");
 
@@ -21,7 +24,7 @@
         filterOptionsObj.push(
             { id: 'electionType', value: ['Percent', 'Dollar', 'LumpSum', 'Withdrawn', 'Suspend', 'Refund'] },
             { id: 'enrollmentType', value: ['Enrollment Period Change', 'Change Payroll', 'Change LumpSum', 'Withdrawn', 'Suspend', 'Refund'] }
-            );
+        );
         defer.resolve(filterOptionsObj);
 
         me.showParticipantId = function () {
@@ -56,12 +59,20 @@
             { field: 'terminationDate', displayName: 'TERMINATION DATE', visible: true, type: 'date', cellFilter: 'datetimeformat', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'enrollmentStatus', displayName: 'ENROLLMENT STATUS', visible: true },
             { field: 'electionDate', displayName: 'ELECTION DATE', visible: true, type: 'date', cellFilter: 'datetimeformat', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'payrollAmount', displayName: 'AMT OR PCT', visible: true, filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
+            { field: 'payrollAmount', displayName: 'AMT OR PCT', visible: true, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix:(row.entity.payrollCurrency || entity.payrollCurrency)', filterCellFiltered: true },
+            { field: 'payrollCurrency', displayName: 'AMT CURRENCY', visible: false },
             { field: 'enrollmentType', displayName: 'ENROLLMENT TYPE', visible: true, filter: { type: 'select' } },
             { field: 'lastModDateTime', displayName: 'LAST MOD DATE', visible: true, type: 'date' },
             { field: "payrollSiteId", displayName: "PAYROLL SITE ID", visible: false },
             { field: "payrollLocation", displayName: "PAYROLL LOCATION", visible: false }
         ];
+
+        // When multi-currency is off, take out related columns.
+        if (!allowMultiCurrency) {
+            const columnDefs = me.columnDefs as uiGrid.IColumnDef[];
+            const index = columnDefs.findIndex(x => x.field === 'payrollCurrency');
+            if (index >= 0) columnDefs.splice(index, 1);
+        }
 
         me.detailRelativeUrl = '/em/Administration/ESPPOfferingPeriods/Detail/';
         me.pageSource = 'ESPPEnrollments';

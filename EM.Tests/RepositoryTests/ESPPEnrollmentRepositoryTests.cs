@@ -29,7 +29,7 @@ namespace EM.Tests.RepositoryTests
             Assert.Equal(6, enrollments.Item2.Count);
             Assert.Equal(6, enrollments.Item1);
         }
-
+        
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
         public void GetESPPEnrollmentListTest()

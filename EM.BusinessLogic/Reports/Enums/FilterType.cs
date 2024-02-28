@@ -17,6 +17,8 @@ namespace EM.BusinessLogic.Reports.Enums
         [Description("RadioList")]
         RadioList,
         [Description("SearchAndAdd")]
-        SearchAndAdd
+        SearchAndAdd,
+        [Description("DatePicker")]
+        DatePicker
     }
 }

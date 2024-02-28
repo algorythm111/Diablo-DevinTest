@@ -24,8 +24,14 @@
             taxItemName: null,
             rateOrAmount: null,
             isRate: null,
-            type: null
+            type: null,
+            taxItemCost: null,
+            taxItemFxRate: null,
+            taxItemAmount: null
         };
+
+        vm.taxItemCurrency = '';
+        vm.invalidTaxItemCosts = new Set();
 
         // accordion controls
         vm.participantDetail = { open: true };
@@ -71,38 +77,60 @@
                 vm.newTaxItem.id = vm.newTaxItem.taxItem.id;
                 vm.newTaxItem.taxItemName = vm.newTaxItem.taxItem.name;
                 vm.newTaxItem.taxItemCode = vm.newTaxItem.taxItem.code ? vm.newTaxItem.taxItem.code : null;
-                vm.newTaxItem.isRate = vm.newTaxItem.type === "RATE";
+                vm.newTaxItem.isRate = vm.newTaxItem.type.toUpperCase() === "RATE";
+                var getFxRatePromise = null;
+                if (vm.transactionSvc.isMultiCurrencyEnabled && !vm.newTaxItem.isRate) {
+                    vm.newTaxItem.taxItemCost = vm.newTaxItem.rateOrAmount;
+                    getFxRatePromise = vm.transactionSvc.getFxRate(vm.newTaxItem.taxItem.isoCurrencyCode, vm.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency, vm.transactionSvc.rsEvent.eventDate)
+                        .then((rate) => {
+                            vm.newTaxItem.taxItemFxRate = rate;
+                            vm.newTaxItem.taxItemAmount = vm.newTaxItem.rateOrAmount;
+                            vm.newTaxItem.rateOrAmount = vm.newTaxItem.rateOrAmount * rate;
+                            vm.addTaxItemToRSEvent(activeForm);
+                        });                          
 
-                var createTaxItemPromise = vm.transactionSvc.addTaxItemToRSEvent(vm.transactionSvc.rsEvent.id, vm.newTaxItem);
-                createTaxItemPromise.then(function (result) {
-                    if (result.successful) {
-                        uiAlertsService.clearAlerts();
-                        uiAlertsService.createSavedAlert();
-                    }
-                });
-
-                createTaxItemPromise.catch(function (response) {
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.createErrorAlert(response);
-                });
-
-                createTaxItemPromise.finally(function () {
-                    vm.transactionSvc.initializeRSEventDetail();
-
-                    vm.newTaxItem = {
-                        taxItemName: null,
-                        rateOrAmount: null,
-                        isRate: null,
-                        type: null
-                    };
-                    $timeout(function () {
-                        $scope.$broadcast("focusTextInputAfterAdd");
-                    });
-                    vm.recalculateTotalTaxesDue();
-                    activeForm.$setPristine();
-
-                });
+                }
+                else {
+                    vm.addTaxItemToRSEvent(activeForm);
+                }
             }
+        }
+
+        vm.addTaxItemToRSEvent = function (activeForm){
+            var createTaxItemPromise = vm.transactionSvc.addTaxItemToRSEvent(vm.transactionSvc.rsEvent.id, vm.newTaxItem);
+
+            createTaxItemPromise.then(function (result) {
+                if (result.successful) {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createSavedAlert();
+                }
+            });
+
+            createTaxItemPromise.catch(function (response) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(response);
+            });
+
+            createTaxItemPromise.finally(function () {
+                vm.transactionSvc.initializeRSEventDetail();
+
+                vm.newTaxItem = {
+                    taxItemName: null,
+                    rateOrAmount: null,
+                    isRate: null,
+                    type: null,
+                    taxItemCost: null,
+                    taxItemFxRate: null,
+                    taxItemAmount: null
+                };
+                vm.taxItemCurrency = '';
+                $timeout(function () {
+                    $scope.$broadcast("focusTextInputAfterAdd");
+                });
+                vm.recalculateTotalTaxesDue();
+                activeForm.$setPristine();
+
+            });
         }
 
         $scope.$on('manualValidation', function (value) {
@@ -118,7 +146,7 @@
         });
 
 
-        vm.deleteTaxItem = function (taxItemSeqNo) {
+        vm.deleteTaxItem = function (taxItemSeqNo, taxItemIndex) {
             uiAlertsService.clearAlerts();
             var alert = {
                 type: 'info',
@@ -147,6 +175,8 @@
             });
             deletePromise.finally(function () {
                 vm.transactionSvc.initializeRSEventDetail();
+                vm.clearTotalTaxesDueExchangeRateError(taxItemIndex);
+                vm.isDeleted = true;
                 $timeout(function () {
                     $scope.$broadcast("focusTextInputAfterAdd");
                 });
@@ -182,7 +212,108 @@
             taxItemsPromise.finally(function () {
                 uiAlertsService.clearAlerts();
                 vm.transactionSvc.isInitialized.initialized = true;
+                vm.clearTotalTaxesDueExchangeRateError();
             });
+        }
+
+        vm.updateTaxItemCurrency = function () {
+            if (vm.transactionSvc.isMultiCurrencyEnabled) {
+                vm.taxItemCurrency = vm.transactionSvc.getCurrencySymbol(vm.newTaxItem.taxItem.id);
+            }
+            else {
+                vm.taxItemCurrency = vm.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency;
+            }
+        }
+
+        vm.getTaxItemCurrency = function (taxItem) {
+            return vm.transactionSvc.getCurrencySymbol(taxItem.id);
+        }
+
+        vm.validateTaxItemCost = function (cost, taxItemAmount, index) {
+            if (!vm.transactionSvc.isMultiCurrencyEnabled || !vm.transactionSvc.isInitialized.initialized) {
+                return;
+            }
+            const validationErrorKey = "noExchangeRate";
+            const taxItemCost = $scope.rsEventDetailForm.addTaxItemForm['taxItemCost_' + index];
+            const totalTaxesDue = $scope.rsEventDetailForm.addTaxItemForm['totalTaxesDue'];
+            if (vm.transactionSvc.isMultiCurrencyEnabled) {
+                if (Math.floor(cost) === 0 && Math.floor(taxItemAmount) !== 0 && taxItemCost) {
+                    vm.invalidTaxItemCosts.add(index);
+
+                    if (taxItemCost.$valid) {
+                        taxItemCost.$setValidity(validationErrorKey, false);
+                    }
+
+                    if (!taxItemCost.$dirty) {
+                        taxItemCost.$setDirty();
+                    }
+
+                    if (totalTaxesDue && totalTaxesDue.$valid) {
+                        totalTaxesDue.$setValidity(validationErrorKey, false);
+                    }
+
+                    if (totalTaxesDue && !totalTaxesDue.$dirty) {
+                        totalTaxesDue.$setDirty();
+                    }
+                } else {
+                    if (vm.invalidTaxItemCosts.has(index)) {
+                        vm.invalidTaxItemCosts.delete(index);
+                    }
+
+                    if (taxItemCost && !taxItemCost.$valid) {
+                        taxItemCost.$setValidity(validationErrorKey, true);
+                    }
+
+                    if (taxItemCost && taxItemCost.$dirty) {
+                        taxItemCost.$setPristine();
+                    }
+                }
+
+                if (vm.invalidTaxItemCosts.size === 0 && totalTaxesDue) {
+                    if (!totalTaxesDue.$valid) {
+                        totalTaxesDue.$setValidity(validationErrorKey, true);
+                    }
+
+                    if (totalTaxesDue.$dirty) {
+                        totalTaxesDue.$setPristine();
+                    }
+                }
+            }
+        };
+
+        vm.clearTotalTaxesDueExchangeRateError = function () {
+            if (!vm.transactionSvc.isMultiCurrencyEnabled || !vm.transactionSvc.isInitialized.initialized) {
+                return;
+            }
+            const validationErrorKey = "noExchangeRate";
+            const totalTaxesDue = $scope.rsEventDetailForm.addTaxItemForm['totalTaxesDue'];
+            if (!totalTaxesDue.$valid) {
+                totalTaxesDue.$setValidity(validationErrorKey, true);
+            }
+
+            if (totalTaxesDue.$dirty) {
+                totalTaxesDue.$setPristine();
+            }
+        }
+
+        vm.clearTotalTaxesDueExchangeRateError = function (taxItemIndex) {
+            if (!vm.transactionSvc.isMultiCurrencyEnabled) {
+                return;
+            }
+            if (vm.invalidTaxItemCosts.has(taxItemIndex)) {
+                vm.invalidTaxItemCosts.delete(taxItemIndex);
+            }
+            const validationErrorKey = "noExchangeRate";
+            const totalTaxesDue = $scope.rsEventDetailForm.addTaxItemForm['totalTaxesDue'];
+            if (vm.invalidTaxItemCosts.size === 0 && totalTaxesDue) {
+                if (!totalTaxesDue.$valid) {
+                    totalTaxesDue.$setValidity(validationErrorKey, true);
+                }
+
+                if (totalTaxesDue.$dirty) {
+                    totalTaxesDue.$setPristine();
+                }
+            }
         }
     }
 })();

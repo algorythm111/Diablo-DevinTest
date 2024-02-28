@@ -1613,8 +1613,8 @@ namespace EM.Entities.Repositories
                 var currencyInUse = context.EMS_COMPANY_CURRENCIES.Where(x => x.COMPANYID == companyId && x.ISOCURRENCYSYMBOL == currencyCode);
                 if (currencyInUse.Any())
                 {
-                    Log.Information("Country Currency {value} is in Multicurrency list [Setting>Company>General Settings>Multicurrency]", value);
-                    return $"Country Currency {value} is in Multicurrency list [Setting>Company>General Settings>Multicurrency]";
+                    Log.Information("Currency {value} is in Multicurrency list [Setting>Company>General Settings>Multicurrency]", value);
+                    return $"Currency {value} is in Multicurrency list [Setting>Company>General Settings>Multicurrency]";
                 }
             }
             
