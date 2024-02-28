@@ -22,7 +22,7 @@ namespace EM.Tests.APIControllerTests
     {
         private const string InValidRule = "Invalid Rule.";
         private const string RuleNotFound = "Could not find the rule to delete.";
-        private const string RuleAssociatedWithPlan = "RE rule is linked to {0} plan.";
+        private const string RuleAssociatedWithPlan = "RE rule is linked to: {0}.";
 
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const int ROLE_ID = 22; // SOA
