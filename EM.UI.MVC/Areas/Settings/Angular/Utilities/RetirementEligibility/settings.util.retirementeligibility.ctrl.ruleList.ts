@@ -21,12 +21,15 @@
                     rule.applicableAwardTypes = rule.companyRuleGrantTypeMappings.map(y => y.awardTypeName).sort().join(', ');
                     rule.applyToFRRE = rule.applyToFRRE ? 'Y' : 'N';
                     rule.applyToTaxFicaRE = rule.applyToTaxFicaRE ? 'Y' : 'N';
-                    if (rule.ageRangeFrom) rule.ageRangeFromDtl = rule.ageRangeFrom + (rule.ageRangeType == 'Y' ? ' year(s)' : (rule.ageRangeType == 'M' ? ' month(s)' : ' day(s)'));
-                    if (rule.ageRangeTo) rule.ageRangeToDtl = rule.ageRangeTo + (rule.ageRangeType == 'Y' ? ' year(s)' : (rule.ageRangeType == 'M' ? ' month(s)' : ' day(s)'));
-                    if (rule.yearsOfServiceFrom) rule.yearsOfServiceFromDtl = rule.yearsOfServiceFrom + (rule.yearsOfServiceType == 'Y' ? ' year(s)' : (rule.yearsOfServiceType == 'M' ? ' month(s)' : ' day(s)'));
-                    if (rule.yearsOfServiceTo) rule.yearsOfServiceToDtl = rule.yearsOfServiceTo + (rule.yearsOfServiceType == 'Y' ? ' year(s)' : (rule.yearsOfServiceType == 'M' ? ' month(s)' : ' day(s)'));
-                    if (rule.grantHoldingPeriodFrom) rule.grantHoldingPeriodFromDtl = rule.grantHoldingPeriodFrom + (rule.grantHoldingPeriodType == 'Y' ? ' year(s)' : (rule.grantHoldingPeriodType == 'M' ? ' month(s)' : ' day(s)'));
-                    if (rule.grantHoldingPeriodTo) rule.grantHoldingPeriodToDtl = rule.grantHoldingPeriodTo + (rule.grantHoldingPeriodType == 'Y' ? ' year(s)' : (rule.grantHoldingPeriodType == 'M' ? ' month(s)' : ' day(s)'));
+                    if (rule.ageRangeFrom) rule.ageRangeFromDtl = rule.ageRangeFrom + (rule.ageRangeType == 'Y' ? ' years' : (rule.ageRangeType == 'M' ? ' months' : ' days'));
+                    if (rule.ageRangeTo) rule.ageRangeToDtl = rule.ageRangeTo + (rule.ageRangeType == 'Y' ? ' years' : (rule.ageRangeType == 'M' ? ' months' : ' days'));
+                    if (rule.yearsOfServiceFrom) rule.yearsOfServiceFromDtl = rule.yearsOfServiceFrom + (rule.yearsOfServiceType == 'Y' ? ' years' : (rule.yearsOfServiceType == 'M' ? ' months' : ' days'));
+                    if (rule.yearsOfServiceTo) rule.yearsOfServiceToDtl = rule.yearsOfServiceTo + (rule.yearsOfServiceType == 'Y' ? ' years' : (rule.yearsOfServiceType == 'M' ? ' months' : ' days'));
+                    if (rule.grantHoldingPeriodFrom) rule.grantHoldingPeriodFromDtl = rule.grantHoldingPeriodFrom + (rule.grantHoldingPeriodType == 'Y' ? ' years' : (rule.grantHoldingPeriodType == 'M' ? ' months' : ' days'));
+                    if (rule.grantHoldingPeriodTo) rule.grantHoldingPeriodToDtl = rule.grantHoldingPeriodTo + (rule.grantHoldingPeriodType == 'Y' ? ' years' : (rule.grantHoldingPeriodType == 'M' ? ' months' : ' days'));
+                    if (rule.ageRangeDerivation) rule.ageRangeDerivationDtl = rule.ageRangeDerivation + (rule.ageRangeTypeDerivation == 'Y' ? ' years' : (rule.ageRangeTypeDerivation == 'M' ? ' months' : ' days'));
+                    if (rule.yearsOfServiceDerivation) rule.yearsOfServiceDerivationDtl = rule.yearsOfServiceDerivation + (rule.yearsOfServiceTypeDerivation == 'Y' ? ' years' : (rule.yearsOfServiceTypeDerivation == 'M' ? ' months' : ' days'));
+                    if (rule.grantHoldingPeriodDerivation) rule.grantHoldingPeriodDerivationDtl = rule.grantHoldingPeriodDerivation + (rule.grantHoldingPeriodTypeDerivation == 'Y' ? ' years' : (rule.grantHoldingPeriodTypeDerivation == 'M' ? ' months' : ' days'));
                 }
             });
 
@@ -48,7 +51,10 @@
                 { field: 'yearsOfServiceToDtl', displayName: 'YEARS OF SERVICE TO', visible: false },
                 { field: 'grantHoldingPeriodFromDtl', displayName: 'GRANT HOLDING PERIOD FROM', visible: false },
                 { field: 'grantHoldingPeriodToDtl', displayName: 'GRANT HOLDING PERIOD TO', visible: false },
-                { field: 'employeeGroup', displayName: 'EMPLOYEEGROUP', visible: false }
+                { field: 'employeeGroup', displayName: 'EMPLOYEEGROUP', visible: false },
+                { field: 'ageRangeDerivationDtl', displayName: 'AGE DERIVATION', visible: true },
+                { field: 'yearsOfServiceDerivationDtl', displayName: 'YEARS OF SERVICE DERIVATION', visible: true },
+                { field: 'grantHoldingPeriodDerivationDtl', displayName: 'GRANT HOLDING PERIOD DERIVATION', visible: true }
             ];
 
             utilitiesMainSvc.isInitialized.intialized = true;
