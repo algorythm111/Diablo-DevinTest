@@ -20,9 +20,12 @@ namespace EM.Tests.BusinessLogicTests.Services
         private const int COMPANY_ID = 106371; // ABCC Sample Company
 
         private readonly ICompanyPlanRuleRepository _companyPlanRuleRepo;
+        private readonly int _userId;
+
         public CompanyPlanRuleServiceTests()
         {
             _companyPlanRuleRepo = Substitute.For<ICompanyPlanRuleRepository>();
+            _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
         [Fact]
@@ -36,7 +39,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             _companyPlanRuleRepo.GetCompanyLevelPlanRuleAsync(Arg.Any<int>(), Arg.Any<Guid>()).Returns((Guid.Empty, string.Empty));
 
             // Act
-            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, idToDelete);
+            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, _userId, idToDelete);
 
             // Assert.
             result.Successful
@@ -63,7 +66,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             _companyPlanRuleRepo.GetCompanyLevelPlanRuleAsync(Arg.Any<int>(), Arg.Any<Guid>()).Returns((idToDelete, PlanName));
 
             // Act
-            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, idToDelete);
+            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, _userId, idToDelete);
 
             // Assert.
             result.Successful
@@ -89,11 +92,11 @@ namespace EM.Tests.BusinessLogicTests.Services
             // Mock
             _companyPlanRuleRepo.GetCompanyLevelPlanRuleAsync(Arg.Any<int>(), Arg.Any<Guid>())
                 .Returns((idToDelete, string.Empty));
-            _companyPlanRuleRepo.DeleteCompanyLevelPlanRuleAsync(Arg.Any<int>(), Arg.Any<Guid>())
+            _companyPlanRuleRepo.DeleteCompanyLevelPlanRuleAsync(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<Guid>())
                 .Returns(new SaveResult());
 
             // Act
-            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, idToDelete);
+            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, _userId, idToDelete);
 
             // Assert.
             result.Successful
@@ -105,9 +108,9 @@ namespace EM.Tests.BusinessLogicTests.Services
                 .Be(0);
         }
 
-        private static CompanyPlanRuleService CreateSubjectUnderTest(ICompanyPlanRuleRepository companyPlanRuleRepo = null, ICompanyRuleValidationRepository companyRuleValidationRepo = null)
+        private static CompanyPlanRuleService CreateSubjectUnderTest(ICompanyPlanRuleRepository companyPlanRuleRepo = null, ICompanyRuleValidationRepository companyRuleValidationRepo = null, IPlanRuleValidationRepository planRuleValidationRepository = null)
         {
-            return new CompanyPlanRuleService(companyPlanRuleRepo, companyRuleValidationRepo);
+            return new CompanyPlanRuleService(companyPlanRuleRepo, companyRuleValidationRepo, planRuleValidationRepository);
         }
     }
 }

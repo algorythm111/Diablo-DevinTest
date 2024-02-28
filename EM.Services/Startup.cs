@@ -613,6 +613,7 @@ namespace EM.Services
             collection.AddScoped<ICompanyPlanRuleRepository, CompanyPlanRuleRepository>();
             collection.AddScoped<ICompanyPlanRuleService, CompanyPlanRuleService>();
             collection.AddScoped<ICompanyRuleValidationRepository, CompanyRuleValidationRepository>();
+            collection.AddScoped<IPlanRuleValidationRepository, PlanRuleValidationRepository>();
             #endregion
 
             return collection.BuildServiceProvider(true);

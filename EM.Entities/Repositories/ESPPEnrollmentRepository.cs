@@ -187,6 +187,27 @@ namespace EM.Entities.Repositories
         [Trace]
         private IQueryable<ESPPEnrollmentList> GetESPPEnrollmentListFilterQuery(IQueryable<ESPPEnrollmentList> query, Dictionary<string, List<string>> filters)
         {
+            // Filter by payrollAmount
+
+            var searchItem = filters.FirstOrDefault(b => b.Key == "payrollAmount");
+            if (searchItem.Value?.Count > 0)
+            {
+                var value = searchItem.Value[0];
+                var number = value.WithoutLetters();
+                if (!string.IsNullOrWhiteSpace(number))
+                {
+                    query = query.Where(x => x.PayrollAmount == number);
+                }
+
+                // Filter by currency code
+                var letters = value.TakeLetters().Truncate(3).ToUpperInvariant();
+                if (!string.IsNullOrWhiteSpace(letters))
+                {
+                    query = query.Where(x => x.PayrollCurrency.Contains(letters));
+                }
+            }
+
+
             return query
                 .Where(x => x.LastModDateTime, x => x.LastModDateTime, filters)
                 .Where(x => x.ElectionDate, x => x.ElectionDate, filters)
@@ -199,7 +220,7 @@ namespace EM.Entities.Repositories
                 .Where(x => x.OpBeginDate, x => x.OpBeginDate, filters)
                 .Where(x => x.OpEndDate, x => x.OpEndDate, filters)
                 .Where(x => x.OpName, x => x.OpName, filters)
-                .Where(x => x.PayrollAmount, x => x.PayrollAmount, filters)
+                //.Where(x => x.PayrollAmount, x => x.PayrollAmount, filters)
                 .Where(x => x.PayrollLocation, x => x.PayrollLocation, filters)
                 .Where(x => x.PayrollSiteId, x => x.PayrollSiteId, filters)
                 .Where(x => x.PlanName, x => x.PlanName, filters)

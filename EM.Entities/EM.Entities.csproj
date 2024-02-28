@@ -1282,6 +1282,7 @@
     <Compile Include="Repositories\NotificationEventRepository.cs" />
     <Compile Include="Repositories\PreclearanceRepository.cs" />
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
+    <Compile Include="Repositories\Validation\PlanRuleValidationRepository.cs" />
     <Compile Include="Repositories\Validation\ConnectorValidationRepository.cs" />
     <Compile Include="Repositories\Validation\CompanyRuleValidationRepository.cs" />
     <Compile Include="Repositories\Validation\UserValidationRepository.cs" />

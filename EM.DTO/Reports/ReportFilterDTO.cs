@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace EM.DTO.Reports
 {
@@ -12,10 +13,12 @@ namespace EM.DTO.Reports
         public bool IsRange { get; set; }
         public string GridHeader { get; set; }
         public List<ReportFilterItemDTO> ReportFilterItems { get; set; }
+        public List<DateTime> DateSpan { get; set; }
 
         public ReportFilterDTO()
         {
             ReportFilterItems = new List<ReportFilterItemDTO>();
+            DateSpan = new List<DateTime>();
         }
     }
 }

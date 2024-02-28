@@ -17,9 +17,12 @@ namespace EM.Tests.RepositoryTests
         private const int COMPANY_ID = 106371; // ABCC Sample Company
 
         private readonly IOracleContext _dbContextMock;
+        private readonly int _userId;
+
         public CompanyPlanRuleRepositoryTests()
         {
             _dbContextMock = Substitute.For<IOracleContext>();
+            _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
         [Fact]
@@ -32,7 +35,7 @@ namespace EM.Tests.RepositoryTests
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, idToDelete);
+            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, _userId, idToDelete);
 
             // Assert.
             result.Successful
@@ -67,7 +70,7 @@ namespace EM.Tests.RepositoryTests
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, companyPlanRuleId);
+            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, _userId, companyPlanRuleId);
 
             // Assert.
             result.Successful
@@ -77,6 +80,14 @@ namespace EM.Tests.RepositoryTests
             _dbContextMock.BS__EMS_Company_Rule.First().ISDELETED
                 .Should()
                 .BeEquivalentTo("Y");
+
+            _dbContextMock.BS__EMS_Company_Rule.First().LASTMODUSERID
+                .Should()
+                .NotBeNull();
+
+            _dbContextMock.BS__EMS_Company_Rule.First().LASTMODUSERID
+                .Should()
+                .Be(_userId);
         }
 
         private static CompanyPlanRuleRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)
