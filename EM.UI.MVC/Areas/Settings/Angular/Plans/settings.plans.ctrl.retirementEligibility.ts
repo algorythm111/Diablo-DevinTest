@@ -15,7 +15,9 @@ namespace settings.plans {
         }
 
         get unassignedRules() {
-            return this.planService.rules;
+            return this.planService.rules.filter(r => {
+                return !this.planService.planRules.map(rule => rule.ruleUId).includes(r.ruleUId);
+            });
         }
 
         constructor(
