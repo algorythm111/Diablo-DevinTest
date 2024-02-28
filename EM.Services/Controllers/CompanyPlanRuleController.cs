@@ -161,7 +161,7 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPost]
-        [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
+        [ResponseType(typeof(MetaData<List<PlanRuleDTO>>))]
         [Route("rules/Plan/AddRule")]
         [Transaction(Web = true)]
         public HttpResponseMessage AddRule(PlanRuleDTO planRuleDTO)
@@ -181,7 +181,7 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPut]
-        [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
+        [ResponseType(typeof(MetaData<List<PlanRuleDTO>>))]
         [Route("rules/Plan/UpdatePriority")]
         [Transaction(Web = true)]
         public HttpResponseMessage UpdatePriority(PlanRuleDTO planRuleDTO)
@@ -201,7 +201,7 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpDelete]
-        [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
+        [ResponseType(typeof(MetaData<List<PlanRuleDTO>>))]
         [Route("rules/Plan/RemoveRule")]
         [Transaction(Web = true)]
         public HttpResponseMessage RemoveRule(PlanRuleDTO planRuleDTO)

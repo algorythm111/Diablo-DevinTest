@@ -129,6 +129,26 @@
             const deletePlanResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${planId}`, { isProposed }, false);
             return deletePlanResource.delete().$promise;
         }
+
+        getCompanyRules() {
+            const resource = this.gatewaySvc.createResource(`/EM/api/RetirementEligibility/rules`);
+            const deferredValue = this.$q.defer();
+            const actualPromise = resource.query().$promise;
+            actualPromise.then((result) => {
+                deferredValue.resolve(result.data);
+            });
+            return deferredValue.promise;
+        }
+
+        getPlanRules(planId: number) {
+            const resource = this.gatewaySvc.createResourceWithParams(`/EM/api/RetirementEligibility/rules/Plan/GetPlanRules`, { planId: planId });
+            const deferredValue = this.$q.defer();
+            const actualPromise = resource.query().$promise;
+            actualPromise.then((result) => {
+                deferredValue.resolve(result.data);
+            });
+            return deferredValue.promise;
+        }
     }
 
     (function () {

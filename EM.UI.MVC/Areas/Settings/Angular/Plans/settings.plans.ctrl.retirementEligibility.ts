@@ -2,57 +2,57 @@ namespace settings.plans {
 
     class SettingsPlansReController {
 
-        test = 'hello121' as any;
         newRule: IRule;
         newRulePriority: number;
 
         public static readonly $inject = [
-            'planSvc'
+            'planSvc',
+            'uiAlertsService'
         ];
 
         get planService() {
             return this.planSvc;
         }
 
+        constructor(
+            private planSvc: PlanService,
+            private uiAlertsService: uic.UiAlertsService
+        ) {
+            this.planService.validationContext.activeForm = 'RetirementEligibility';
+        }
+
         get unassignedRules() {
-            return this.planService.rules.filter(r => {
-                return !this.planService.planRules.map(rule => rule.ruleUId).includes(r.ruleUId);
+            return this.planService.rules?.filter(r => {
+                return !this.planService.planRules?.map(rule => rule.ruleUID).includes(r.ruleUID);
             });
         }
 
-        constructor(
-            private planSvc: PlanService
-        ) {
-            this.planService.validationContext.activeForm = 'RetirementEligibility';
-            this.planService.rules = [
-                {
-                    ruleUId: '1',
-                    ruleId: 'Rule004',
-                    ageRange: '18-65',
-                    yearsOfService: '5-20',
-                    grantHoldPeriod: '1-10',
-                    applicableGrantTypes: 'ISO, NQSO',
-                    applyToRE: true,
-                    applyToTaxFicaRE: false,
-                    ageDerivation: 'Derived from age calculation',
-                    yearsOfServiceDerivation: 'Derived from years of service calculation',
-                    grantHoldingPeriodDerivation: 'Derived from grant holding period calculation'
-                },
-                {
-                    ruleUId: '2',
-                    ruleId: 'Rule002',
-                    ageRange: '21-60',
-                    yearsOfService: '3-15',
-                    grantHoldPeriod: '2-8',
-                    applicableGrantTypes: 'RSU, SAR',
-                    applyToRE: false,
-                    applyToTaxFicaRE: true,
-                    ageDerivation: 'Derived from age calculation',
-                    yearsOfServiceDerivation: 'Derived from years of service calculation',
-                    grantHoldingPeriodDerivation: 'Derived from grant holding period calculation'
-                }
-            ];
-            
+        addRule = () => {
+            if (!this.newRule) {
+                this.uiAlertsService.addDanger("No Rule is selected");
+                return;
+            }
+            if (!this.newRulePriority) {
+                this.uiAlertsService.addDanger("Priority should be assigned");
+                return;
+            }
+            let priorityExists = this.planService.planRules.find(r => r.priority == this.newRulePriority );
+            if (priorityExists) {
+                this.uiAlertsService.addDanger("Priority " + this.newRulePriority + " is already being used");
+                return;
+            }
+            this.planService.planRules.push({
+                ...this.newRule,
+                priority: this.newRulePriority
+            });
+            this.newRule = null;
+            this.newRulePriority = null;
+        }
+
+        removeRule = (ruleUID) => {
+            this.planService.planRules = this.planService.planRules.filter(r => {
+                return r.ruleUID != ruleUID;
+            });
         }
     }
     (function () {

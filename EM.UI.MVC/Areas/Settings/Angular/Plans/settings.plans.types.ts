@@ -266,7 +266,7 @@
     }
 
     export interface IRule {
-        ruleUId: string,
+        ruleUID: string,
         ruleId: string,
         ageRange?: string,
         yearsOfService?: string,
