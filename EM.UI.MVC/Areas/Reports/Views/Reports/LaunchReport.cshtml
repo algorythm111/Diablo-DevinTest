@@ -162,16 +162,16 @@
                                         <div ng-if="filter.filterType === 'DateRange' && filter.filterCode === 'ReportDateRange'">
                                             <div class="col-sm-offset-4 col-sm-8">
                                                 <div class="row">
-                                                    <div class="col-sm-6">
-                                                        <div class="form form-group">
-                                                            <label class="control-label" for="{{filter.filterName}}">{{filter.filterName | uppercase}}</label>
-                                                            <date-range from-id="{{filter.filterType}}From-{{filter.filterCode}}" from-name="{{filter.filterType}}From-{{filter.filterCode}}" from-date="filter.reportFilterItems[0].value" is-required="filter.filterName === 'Report Date Range:'"
-                                                                        to-id="{{filter.filterType}}To-{{filter.filterCode}}" to-name="{{filter.filterType}}To-{{filter.filterCode}}" to-date="filter.reportFilterItems[1].value">
-                                                            </date-range>
+                                                <div class="col-sm-6">
+                                                    <div class="form form-group">
+                                                        <label class="control-label" for="{{filter.filterName}}">{{filter.filterName | uppercase}}</label>
+                                                        <date-range from-id="{{filter.filterType}}From-{{filter.filterCode}}" from-name="{{filter.filterType}}From-{{filter.filterCode}}" from-date="filter.reportFilterItems[0].value" is-required="filter.filterName === 'Report Date Range:'"
+                                                                    to-id="{{filter.filterType}}To-{{filter.filterCode}}" to-name="{{filter.filterType}}To-{{filter.filterCode}}" to-date="filter.reportFilterItems[1].value">
+                                                        </date-range>
 
-                                                        </div>
                                                     </div>
                                                 </div>
+                                                 </div>
                                             </div>
                                         </div>
 
@@ -210,6 +210,18 @@
                                                 </div>
                                             </div>
                                         </div>
+                                        <div ng-if="filter.filterType === 'DatePicker'">
+                                            <div class="col-sm-4">
+                                                <div class="form form-group">
+                                                    <label class="control-label" for="{{filter.filterName}}">{{filter.filterName | uppercase}}</label>
+                                                    <date-picker-input input-id="{{filter.filterName}}"
+                                                                       input-name="{{filter.filterName}}"
+                                                                       max-date="filter.dateSpan[1]"
+                                                                       min-date="filter.dateSpan[0]"
+                                                                       date-model="filter.dateSpan[1]"></date-picker-input>
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
 
                                 </div>
@@ -228,7 +240,7 @@
                                 </div>
                             </div>
                         </div>
-                        
+
                         <!-- Save Report Parameters -->
                         <div class="card card-default">
                             <div class="card-heading">Save Report Parameters</div>

@@ -247,6 +247,7 @@ namespace EM.Tests
             collection.AddScoped<ICompanyRepository, CompanyRepository>();
             collection.AddScoped<IFxRateRepository, FxRateRepository>();
             collection.AddScoped<ICompanyPlanRuleRepository, CompanyPlanRuleRepository>();
+            collection.AddScoped<IPlanRuleValidationRepository, PlanRuleValidationRepository>();
             collection.AddScoped<ICompanyRuleValidationRepository, CompanyRuleValidationRepository>();
             collection.AddScoped<ICompanyPlanRuleService, CompanyPlanRuleService>();
             collection.AddScoped<ICurrencyRatesProvider, CurrencyRatesProvider>();

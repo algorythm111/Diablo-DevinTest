@@ -1,5 +1,5 @@
 ﻿namespace settings.utilities {
-    export class ParticpantAttributeController implements ng.IController {
+    class ParticpantAttributeController implements ng.IController {
 
         public static readonly $inject = [
             "$scope",
@@ -7,6 +7,7 @@
             "retirementEligibilitySvc",
             "validationService"
         ];
+
         categories: string[];
         values: string[];
         isLoading: boolean = false;
@@ -25,14 +26,17 @@
             this.categories = this.retirementEligibilitySvc.categories;
             this.attributes = this.retirementEligibilitySvc.participantAttributes;
         }
+
         private add() {
             let participantAttribute: any = {};
             participantAttribute.categories = this.categories;
             this.attributes.push(participantAttribute);
         };
+
         private deleteRow(i) {
             this.attributes.splice(i, 1);
         };
+
         private saveAndClose() {
             this.$uibModalInstance.close({ attributes: this.attributes, updatedSuccessful: true });
         }

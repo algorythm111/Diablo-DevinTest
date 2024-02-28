@@ -7,13 +7,13 @@
         participantAttributes: IParticipantAttributes[];
 
         constructor(private retirementEligibilityGatewaySvc: RetirementEligibilityGatewayService) {
-            //TODO: Dummy Data only to test GUI will replace once API ready
+            //TODO: Employee Group - Dummy Data only to test GUI will replace once API ready
             this.categories = ['Department', 'Alternate Email'];
             this.participantAttributes = [{ category: 'Department', values: ['USA', 'UK'] },
             { category: 'Alternate Email', values: ['abc@test.com'] }];
         }
 
-        //TODO: Dummy Data only to test GUI will replace once API ready
+        //TODO: Employee Group -  Dummy Data only to test GUI will replace once API ready
         public getCategoryValues(category) {
             if (category === "Department")
                 return ['USA', 'UK', "INDIA"];
@@ -45,7 +45,7 @@
         }
 
         public deleteRule(ruleId) {
-            var deleteRulePromise = this.retirementEligibilityGatewaySvc.deleteRule(ruleId);
+            let deleteRulePromise = this.retirementEligibilityGatewaySvc.deleteRule(ruleId);
             return deleteRulePromise;
         }
     }

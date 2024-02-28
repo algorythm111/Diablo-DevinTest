@@ -436,6 +436,8 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.ruleList.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
+    <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\ruledetails.partials\settings.util.retirementeligibility.tmpl.qualification.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\ruledetails.partials\settings.util.retirementeligibility.tmpl.derivation.html" />
     <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.tmpl.participantAttribute.html" />
     <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.tmpl.rules.html" />
     <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.tmpl.ruledetail.html" />
