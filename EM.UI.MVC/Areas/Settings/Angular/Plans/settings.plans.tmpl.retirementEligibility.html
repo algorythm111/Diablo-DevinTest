@@ -50,40 +50,26 @@
                                                 <button type="button" class="form-control btn btn-primary top-buffer25"><b>Rule Preview</b></button>
                                             </div>
                                         </div><br />
+                                        <h2>Qualification</h2>
+                                        <hr />
                                         <div class="row">
-                                            <div class="col-sm-6">
+                                            <div class="col-sm-4">
                                                 <label class="control-label" for="ageRange-{{rule.ruleUID}}">Age Range</label>
                                                 <input class="form-control input-sm" id="ageRange-{{rule.ruleUID}}" ng-model="rule.ageRange" disabled />
                                             </div>
-                                            <div class="col-sm-6">
+                                            <div class="col-sm-4">
                                                 <label class="control-label" for="yearsOfService-{{rule.ruleUID}}">Years of Service</label>
                                                 <input class="form-control input-sm" id="yearsOfService-{{rule.ruleUID}}" ng-model="rule.yearsOfService" disabled />
                                             </div>
-                                        </div><br />
-                                        <div class="row">
-                                            <div class="col-sm-6">
+                                            <div class="col-sm-4">
                                                 <label class="control-label" for="grantHoldPeriod-{{rule.ruleUID}}">Grant Holding Period</label>
                                                 <input class="form-control input-sm" id="grantHoldPeriod-{{rule.ruleUID}}" ng-model="rule.grantHoldPeriod" disabled />
                                             </div>
+                                        </div><br />
+                                        <div class="row">
                                             <div class="col-sm-6">
                                                 <label class="control-label" for="applicableGrantTypes-{{rule.ruleUID}}">Applicable Grant</label>
                                                 <input class="form-control input-sm" id="applicableGrantTypes-{{rule.ruleUID}}" ng-model="rule.applicableGrantTypes" disabled />
-                                            </div>
-                                        </div><br />
-                                        <div class="row">
-                                            <div class="col-sm-6">
-                                                <label class="control-label" for="ageDerivation-{{rule.ruleUID}}">Age Derivation</label>
-                                                <input class="form-control input-sm" id="ageDerivation-{{rule.ruleUID}}" ng-model="rule.ageDerivation" disabled />
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <label class="control-label" for="yearsOfServiceDerivation-{{rule.ruleUID}}">Years of Service Derivation</label>
-                                                <input class="form-control input-sm" id="yearsOfServiceDerivation-{{rule.ruleUID}}" ng-model="rule.yearsOfServiceDerivation" disabled />
-                                            </div><br />
-                                        </div><br />
-                                        <div class="row">
-                                            <div class="col-sm-6">
-                                                <label class="control-label" for="grantHoldingPeriodDerivation-{{rule.ruleUID}}">Grant Holding Period Derivation</label>
-                                                <input class="form-control input-sm" id="grantHoldingPeriodDerivation-{{rule.ruleUID}}" ng-model="rule.grantHoldingPeriodDerivation" disabled />
                                             </div>
                                             <div class="col-sm-3">
                                                 <div class="form form-group">
@@ -106,6 +92,28 @@
                                                         </label>
                                                     </div>
                                                 </div>
+                                            </div>
+                                        </div><br />
+                                        <div class="row">
+                                            <div class="col-sm-12">
+                                                <label class="control-label" for="employeeGroup-{{rule.ruleUID}}">Participant Attribute</label>
+                                                <textarea class="form-control input-sm" id="applicableGrantTypes-{{rule.ruleUID}}" ng-model="" rows="4" style="resize: none;" disabled></textarea>
+                                            </div>
+                                        </div><br />
+                                        <h2>Derivation</h2>
+                                        <hr />
+                                        <div class="row">
+                                            <div class="col-sm-4">
+                                                <label class="control-label" for="ageDerivation-{{rule.ruleUID}}">Age Derivation</label>
+                                                <input class="form-control input-sm" id="ageDerivation-{{rule.ruleUID}}" ng-model="rule.ageDerivation" disabled />
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <label class="control-label" for="yearsOfServiceDerivation-{{rule.ruleUID}}">Years of Service Derivation</label>
+                                                <input class="form-control input-sm" id="yearsOfServiceDerivation-{{rule.ruleUID}}" ng-model="rule.yearsOfServiceDerivation" disabled />
+                                            </div>
+                                            <div class="col-sm-4">
+                                                <label class="control-label" for="grantHoldingPeriodDerivation-{{rule.ruleUID}}">Grant Holding Period Derivation</label>
+                                                <input class="form-control input-sm" id="grantHoldingPeriodDerivation-{{rule.ruleUID}}" ng-model="rule.grantHoldingPeriodDerivation" disabled />
                                             </div>
                                         </div>
                                     </div>
