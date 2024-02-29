@@ -17,7 +17,7 @@ namespace EM.BusinessLogic.Services
     public class CompanyPlanRuleService : ICompanyPlanRuleService
     {
         private const string RuleNotFound = "Could not find the rule to delete.";
-        private const string RuleAssociatedWithPlan = "RE rule is linked to {0} plan.";
+        private const string RuleAssociatedWithPlan = "RE rule is linked to: {0}.";
 
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<FileManagerService>();
         private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;

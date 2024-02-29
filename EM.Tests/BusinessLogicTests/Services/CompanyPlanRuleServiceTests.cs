@@ -15,7 +15,7 @@ namespace EM.Tests.BusinessLogicTests.Services
     public class CompanyPlanRuleServiceTests : BaseTest
     {
         private const string RuleNotFound = "Could not find the rule to delete.";
-        private const string RuleAssociatedWithPlan = "RE rule is linked to {0} plan.";
+        private const string RuleAssociatedWithPlan = "RE rule is linked to: {0}.";
         private const string PlanName = "MockStockOption";
         private const int COMPANY_ID = 106371; // ABCC Sample Company
 

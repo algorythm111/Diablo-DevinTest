@@ -364,7 +364,7 @@ namespace EM.Entities.Repositories
                 })
                 .FirstOrDefaultAsync();
 
-            return rule == default ? (Guid.Empty, string.Empty) : (rule.ruleId, string.Join(",", rule.planNames));
+            return rule == default ? (Guid.Empty, string.Empty) : (rule.ruleId, string.Join(", ", rule.planNames));
         }
 
         /// <summary>

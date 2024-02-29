@@ -218,20 +218,17 @@
         }
 
         deleteRule = () => {
+            this.uiAlertsService.createSavingAlert();
             let deletePromise = this.retirementEligibilitySvc.deleteRule(this.ruleUId);
-            deletePromise.then(function (result) {
+            deletePromise.then((result) => {
                 if (result.successful) {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createSavedAlert();
+                    this.$state.go("RetirementEligibility", {}, { reload: true });
                 }
-            });
-            deletePromise.catch(function (err) {
+            }).catch((err) => {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createErrorAlert(err);
-            });
-            deletePromise.finally(function () {
-                this.utilitiesMainService.isInitialized.intialized = true;
-                this.loadData();
             });
         }
 
