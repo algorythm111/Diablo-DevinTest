@@ -36,6 +36,7 @@
     }
     export interface IYearMonthDay {
         key: string,
-        value: string
+        value: string,
+        placeholder: string
     }
 }

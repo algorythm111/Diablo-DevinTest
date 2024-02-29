@@ -5,12 +5,12 @@
                 <label class="control-label text-uppercase"> Age Range:</label>
                 <div class="row">
 
-                    <div class="col-sm-3">
-                        <input title="Age Range" type="number" ng-disabled="!ctrl.selectedAgeRangeTypeDerivation.value || ctrl.selectedAgeRangeTypeDerivation.value.length == 0" id="rule.ageRangeDerivation" name="rule.ageRangeDerivation" ng-model="ctrl.rule.ageRangeDerivation" class="input-sm form-control" placeholder="{{ctrl.selectedAgeRangeTypeDerivation.value ? ctrl.selectedAgeRangeTypeDerivation.value : ''}}" />
-                    </div>
                     <div class="col-sm-4">
-                        <div class="col-sm-11">
-                            <select id="ageRangeTypeDerivation" class="input-sm form-control" name="ageRangeTypeDerivation" element-modifier="inputValModifier"
+                        <input title="Age Range" type="number" ng-disabled="!ctrl.selectedAgeRangeTypeDerivation.value || ctrl.selectedAgeRangeTypeDerivation.value.length == 0" id="rule.ageRangeDerivation" name="rule.ageRangeDerivation" ng-model="ctrl.rule.ageRangeDerivation" class="input-sm form-control font-size-12" placeholder="{{ctrl.selectedAgeRangeTypeDerivation.placeholder ? ctrl.selectedAgeRangeTypeDerivation.placeholder : ''}}" />
+                    </div>
+                    <div class="col-sm-5">
+                        <div class="col-sm-12">
+                            <select id="ageRangeTypeDerivation" class="input-sm form-control font-size-12" name="ageRangeTypeDerivation" element-modifier="inputValModifier"
                                     ng-model="ctrl.selectedAgeRangeTypeDerivation" ng-options=" type.value for type in ctrl.yearMonthDays track by type.key">
                             </select>
                         </div>
@@ -26,12 +26,12 @@
                 </label>
                 <div class="row">
 
-                    <div class="col-sm-3">
-                        <input title="Year OF Service" type="number" ng-disabled="!ctrl.selectedYearsOfServiceTypeDerivation || ctrl.selectedYearsOfServiceTypeDerivation.length == 0" id="rule.yearsOfServiceFromDerivation" name="rule.yearsOfServiceFromDerivation" ng-model="ctrl.rule.yearsOfServiceDerivation" class="input-sm form-control" placeholder="{{ctrl.selectedYearsOfServiceTypeDerivation.value ? ctrl.selectedYearsOfServiceTypeDerivation.value : ''}}" />
-                    </div>
                     <div class="col-sm-4">
+                        <input title="Year OF Service" type="number" ng-disabled="!ctrl.selectedYearsOfServiceTypeDerivation || ctrl.selectedYearsOfServiceTypeDerivation.length == 0" id="rule.yearsOfServiceFromDerivation" name="rule.yearsOfServiceFromDerivation" ng-model="ctrl.rule.yearsOfServiceDerivation" class="input-sm form-control font-size-12" placeholder="{{ctrl.selectedYearsOfServiceTypeDerivation.placeholder ? ctrl.selectedYearsOfServiceTypeDerivation.placeholder : ''}}" />
+                    </div>
+                    <div class="col-sm-5">
                         <div class="col-sm-12">
-                            <select id="yearsOfServiceTypeDerivation" class="input-sm form-control" name="yearsOfServiceTypeDerivation" element-modifier="inputValModifier"
+                            <select id="yearsOfServiceTypeDerivation" class="input-sm form-control font-size-12" name="yearsOfServiceTypeDerivation" element-modifier="inputValModifier"
                                     ng-model="ctrl.selectedYearsOfServiceTypeDerivation" ng-options=" type.value for type in ctrl.yearMonthDays track by type.key">
                             </select>
                         </div>
@@ -47,12 +47,12 @@
                 </label>
                 <div class="row">
 
-                    <div class="col-sm-3">
-                        <input title="Grant Holding Period" type="number" ng-disabled="!ctrl.selectedGrantHoldingPeriodTypeDerivation || ctrl.selectedGrantHoldingPeriodTypeDerivation.length == 0" id="rule.grantHoldingPeriodDerivation" name="rule.grantHoldingPeriodDerivation" ng-model="ctrl.rule.grantHoldingPeriodDerivation" class="input-sm form-control" placeholder="{{ctrl.selectedGrantHoldingPeriodTypeDerivation.value ? ctrl.selectedGrantHoldingPeriodTypeDerivation.value : ''}}" />
-                    </div>
                     <div class="col-sm-4">
+                        <input title="Grant Holding Period" type="number" ng-disabled="!ctrl.selectedGrantHoldingPeriodTypeDerivation || ctrl.selectedGrantHoldingPeriodTypeDerivation.length == 0" id="rule.grantHoldingPeriodDerivation" name="rule.grantHoldingPeriodDerivation" ng-model="ctrl.rule.grantHoldingPeriodDerivation" class="input-sm form-control font-size-12" placeholder="{{ctrl.selectedGrantHoldingPeriodTypeDerivation.placeholder ? ctrl.selectedGrantHoldingPeriodTypeDerivation.placeholder : ''}}" />
+                    </div>
+                    <div class="col-sm-5">
                         <div class="col-sm-12">
-                            <select id="grantHoldingPeriodTypeDerivation" class="input-sm form-control" name="grantHoldingPeriodTypeDerivation" element-modifier="inputValModifier"
+                            <select id="grantHoldingPeriodTypeDerivation" class="input-sm form-control font-size-12" name="grantHoldingPeriodTypeDerivation" element-modifier="inputValModifier"
                                     ng-model="ctrl.selectedGrantHoldingPeriodTypeDerivation" ng-options=" type.value for type in ctrl.yearMonthDays track by type.key">
                             </select>
                         </div>
@@ -64,5 +64,3 @@
     </div>
 
 </div>
-
-

@@ -1,22 +1,39 @@
 ﻿.ftp-button {
     margin: 13px 0 0 0;
 }
-.vertical-align-middle{
-    vertical-align:middle;
+
+.vertical-align-middle {
+    vertical-align: middle;
 }
-img.loading{
-    height:30px;
-    width:30px;
+
+img.loading {
+    height: 30px;
+    width: 30px;
 }
-.ftp-button label.control-label{
-    line-height:14px;
+
+.ftp-button label.control-label {
+    line-height: 14px;
 }
-.glyphicon{
-    font-size:16px;
+
+.glyphicon {
+    font-size: 16px;
 }
-.glyphicon.success{
+
+.glyphicon.success {
     color: green;
 }
-.glyphicon.fail{
-    color:red;
+
+.glyphicon.fail {
+    color: red;
+}
+
+.inside-form-inline {
+    line-height: 30px;
+    font-size: 11px;
+    padding-top: 5px;
+    left: -10px;
+}
+
+.font-size-12 {
+    font-size: 12px;
 }
