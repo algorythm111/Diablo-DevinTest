@@ -215,7 +215,7 @@
             } else {
                 this.uiAlertsService.clearAlerts();
                 alert.type = "danger";
-                alert.message = "RULE ID is required and TO should be greater or equal than FROM. See the field(s) indicated below.";
+                alert.message = "There are fields missing required for save. See the field(s) indicated below."
                 this.uiAlertsService.addNewAlert(alert);
                 this.$scope.$broadcast("manualValidation", true);
             };
