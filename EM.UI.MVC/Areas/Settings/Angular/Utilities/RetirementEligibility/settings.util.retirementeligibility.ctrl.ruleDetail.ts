@@ -6,6 +6,8 @@
         grantTypes: ICompanyRuleGrantTypeMappings;
         yearMonthDays: IYearMonthDay[] = this.getYearMonthDays("");
         rule: IRule;
+        applyToFR: boolean = true;
+        applyToTaxFica: boolean = true;
         selectedAgeRangeType: IYearMonthDay = this.getYearMonthDays("Y")[0];
         selectedGrantHoldingPeriodType: IYearMonthDay = this.getYearMonthDays("Y")[0];
         selectedYearsOfServiceType: IYearMonthDay = this.getYearMonthDays("Y")[0];
@@ -21,8 +23,8 @@
         actionList: Readonly<uic.types.ICallbackAction[]>;
 
         getYearMonthDays(key): IYearMonthDay[] {
-            let yearMonthDays = [{ key: "Y", value: "YEARS" }, { key: "M", value: "MONTHS" },
-            { key: "D", value: "DAYS" }];
+            let yearMonthDays = [{ key: "Y", value: "YEARS", placeholder: "Years" }, { key: "M", value: "MONTHS", placeholder: "Months" },
+            { key: "D", value: "DAYS", placeholder: "Days" }];
             if (key) {
                 return yearMonthDays.filter(function (val) {
                     return val.key === key;
@@ -145,7 +147,8 @@
                 this.selectedAgeRangeTypeDerivation = this.getYearMonthDays(this.rule.ageRangeTypeDerivation)[0];;
                 this.selectedYearsOfServiceTypeDerivation = this.getYearMonthDays(this.rule.yearsOfServiceTypeDerivation)[0];
                 this.selectedGrantHoldingPeriodTypeDerivation = this.getYearMonthDays(this.rule.grantHoldingPeriodTypeDerivation)[0];
-
+                this.applyToFR = this.rule.applyToFRRE;
+                this.applyToTaxFica = this.rule.applyToTaxFicaRE;
                 this.selctedGrantTypes = this.rule.companyRuleGrantTypeMappings;
 
             });
@@ -178,7 +181,8 @@
                 this.rule.ageRangeTypeDerivation = this.selectedAgeRangeTypeDerivation.key;
                 this.rule.yearsOfServiceTypeDerivation = this.selectedYearsOfServiceTypeDerivation.key;
                 this.rule.grantHoldingPeriodTypeDerivation = this.selectedGrantHoldingPeriodTypeDerivation.key;
-
+                this.rule.applyToFRRE = this.applyToFR;
+                this.rule.applyToTaxFicaRE = this.applyToTaxFica;
                 if (this.isCreatingNew) {
                     savePromise = this.retirementEligibilitySvc.createRule(this.rule);
                 } else {
@@ -207,7 +211,7 @@
             } else {
                 this.uiAlertsService.clearAlerts();
                 alert.type = "danger";
-                alert.message = "There are fields missing required for save. See the field(s) indicated below.";
+                alert.message = "RULE ID is required and TO should be greater or equal than FROM. See the field(s) indicated below.";
                 this.uiAlertsService.addNewAlert(alert);
                 this.$scope.$broadcast("manualValidation", true);
             };

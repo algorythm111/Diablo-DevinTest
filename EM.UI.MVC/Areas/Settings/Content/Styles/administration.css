@@ -26,3 +26,14 @@ img.loading {
 .glyphicon.fail {
   color: red;
 }
+
+.inside-form-inline {
+  line-height: 30px;
+  font-size: 11px;
+  padding-top: 5px;
+  left: -10px;
+}
+
+.font-size-12 {
+  font-size: 12px;
+}
