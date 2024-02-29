@@ -93,6 +93,10 @@
 
             ];
 
+            ///Removing the Delete action button from create flow.
+            if (this.isCreatingNew) {
+                this.actionList = this.actionList.filter(f => f.displayName !== "Delete");
+            }
         }
 
         private setScopeWatchers() {
@@ -220,10 +224,10 @@
         deleteRule = () => {
             this.uiAlertsService.createSavingAlert();
             let deletePromise = this.retirementEligibilitySvc.deleteRule(this.ruleUId);
+            const ruleId = this.rule.ruleId;
             deletePromise.then((result) => {
                 if (result.successful) {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createSavedAlert();
+                    this.uiAlertsService.success(`RE rule deleted: ${ruleId}`);
                     this.$state.go("RetirementEligibility", {}, { reload: true });
                 }
             }).catch((err) => {
