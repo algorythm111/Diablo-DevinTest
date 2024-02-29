@@ -69,6 +69,7 @@
         whenToApplyDefaultRSTaxPaymentMethod: string;
         enablePiu: boolean;
         planCurrency: string;
+        planRules: IPlanRule[];
     }
 
     export interface IVestingTemplateSlice {

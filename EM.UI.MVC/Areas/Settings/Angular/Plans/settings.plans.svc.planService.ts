@@ -71,7 +71,6 @@
 
         // RE Rules
         rules: IRule[];
-        planRules: IPlanRule[];
 
         get showPIU() {
             return this.$localStorage.userProfileLocal.showPIU;
@@ -283,6 +282,7 @@
             }
             this.initializeSecurityList();
             this.initializeVestingTemplateList();
+            this.initializeCompanyRules();
 
             this.planId = -1;
             this.securityList = [];
@@ -324,6 +324,7 @@
             this.planDetail.piuCashDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
             this.planDetail.piuStockDistAccountingType = PiuDistributionAccountingType.BlackScholesModel;
             this.planDetail.piuStockDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
+            this.planDetail.planRules = [];
             
 
             this.planProvisions = [
@@ -713,7 +714,7 @@
                         grantHoldingPeriodDerivation: (!rule.ageRangeFrom) ? '' : rule.grantHoldingPeriodDerivation + (rule.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days'))
                     });
                 }
-                this.planRules = res;
+                this.planDetail.planRules = res;
             });
             return promise;
         }

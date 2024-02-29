@@ -75,9 +75,7 @@
         }
 
         get reTabVisible() {
-            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.RETIREMENTELIGIBILITY') > -1
-                && !this.isProposed
-                && !this.planService.isProposed;
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.RETIREMENTELIGIBILITY') > -1;
         }
 
         get roundingTabVisible() {
