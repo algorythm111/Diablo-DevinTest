@@ -69,6 +69,7 @@
         whenToApplyDefaultRSTaxPaymentMethod: string;
         enablePiu: boolean;
         planCurrency: string;
+        planRules: IPlanRule[];
     }
 
     export interface IVestingTemplateSlice {
@@ -263,6 +264,24 @@
         roundingCategory: RoundingCategory;
         roundingResidualTreatment: RoundingResidualTreatment;
         displayName: string;
+    }
+
+    export interface IRule {
+        ruleUID: string,
+        ruleId: string,
+        ageRange?: string,
+        yearsOfService?: string,
+        grantHoldPeriod?: string,
+        applicableGrantTypes?: string,
+        applyToRE?: boolean,
+        applyToTaxFicaRE?: boolean,
+        ageDerivation?: string,
+        yearsOfServiceDerivation?: string,
+        grantHoldingPeriodDerivation?: string,
+    }
+
+    export interface IPlanRule extends IRule {
+        priority: number
     }
 
     export enum PiuDistributionMethod {

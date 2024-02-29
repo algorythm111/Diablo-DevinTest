@@ -74,6 +74,10 @@
                 && !this.planService.isProposed;
         }
 
+        get reTabVisible() {
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.RETIREMENTELIGIBILITY') > -1;
+        }
+
         get roundingTabVisible() {
             return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.ROUNDING') > -1
                 && !this.isProposed

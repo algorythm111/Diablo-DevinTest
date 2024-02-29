@@ -50,6 +50,7 @@
             persistTabErrors: false, // should the tabs stay an ugly red due to errors?
             profileForm: true,
             fmvForm: true,
+            reForm: true,
             roundingForm: true,
             transactionsForm: true,
             accountingForm: true,
@@ -66,6 +67,10 @@
                     && this.validationContext.rightsForm;
             }
         }
+
+
+        // RE Rules
+        rules: IRule[];
 
         get showPIU() {
             return this.$localStorage.userProfileLocal.showPIU;
@@ -91,7 +96,10 @@
             private planGatewaySvc: PlanGetawayService,
             private $q: ng.IQService,
             private $localStorage: LocalStorageService
-        ) { }
+        )
+        {
+            
+        }
 
         formatShareNumber() {
             return 'formatNumberLocale:' + this.sharePrecision;
@@ -186,6 +194,16 @@
             return getPlanExercisePackageListPromise;
         }
 
+        getCompanyPlans() {
+            const getCompanyRulesPromise = this.planGatewaySvc.getCompanyRules();
+            return getCompanyRulesPromise;
+        }
+
+        getPlanRules() {
+            const getPlanRulesPromise = this.planGatewaySvc.getPlanRules(this.planId);
+            return getPlanRulesPromise;
+        }
+
         updatePlan(plan) {
             const updatePromise = this.planGatewaySvc.updatePlan(plan);
             return updatePromise;
@@ -264,6 +282,7 @@
             }
             this.initializeSecurityList();
             this.initializeVestingTemplateList();
+            this.initializeCompanyRules();
 
             this.planId = -1;
             this.securityList = [];
@@ -305,6 +324,7 @@
             this.planDetail.piuCashDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
             this.planDetail.piuStockDistAccountingType = PiuDistributionAccountingType.BlackScholesModel;
             this.planDetail.piuStockDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
+            this.planDetail.planRules = [];
             
 
             this.planProvisions = [
@@ -650,6 +670,55 @@
             return promise;
         }
 
+        private initializeCompanyRules() {
+            const promise = this.getCompanyPlans();
+            promise.then((result: any[]) => {
+                let res = [];
+                for (let rule of result) {
+                    res.push({
+                        ruleUID: rule.ruleUID,
+                        ruleId: rule.ruleId,
+                        applyToRE: rule.applyToFRRE,
+                        applyToTaxFicaRE: rule.applyToTaxFicaRE,
+                        ageRange: (!rule.ageRangeFrom) ? '' : rule.ageRangeFrom + ' - ' + rule.ageRangeTo + (rule.ageRangeType == 'Y' ? ' Years' : (rule.ageRangeType == 'M' ? ' Months' : ' Days')),
+                        yearsOfService: (!rule.yearsOfServiceFrom) ? '' : rule.yearsOfServiceFrom + ' - ' + rule.yearsOfServiceTo + (rule.yearsOfServiceType == 'Y' ? ' Years' : (rule.yearsOfServiceType == 'M' ? ' Months' : ' Days')),
+                        grantHoldPeriod: (!rule.grantHoldingPeriodFrom) ? '' : rule.grantHoldingPeriodFrom + ' - ' + rule.grantHoldingPeriodTo + (rule.grantHoldingPeriodType == 'Y' ? ' Years' : (rule.grantHoldingPeriodType == 'M' ? ' Months' : ' Days')),
+                        applicableGrantTypes: (!rule.companyRuleGrantTypeMappings) ? '' : rule.companyRuleGrantTypeMappings.map(y => y.awardTypeName).sort().join(', '),
+                        ageDerivation: (!rule.ageRangeDerivation) ? '' : rule.ageRangeDerivation + (rule.ageRangeTypeDerivation == 'Y' ? ' Years' : (rule.ageRangeTypeDerivation == 'M' ? ' Months' : ' Days')),
+                        yearsOfServiceDerivation: (!rule.yearsOfServiceDerivation) ? '' : rule.yearsOfServiceDerivation + (rule.yearsOfServiceTypeDerivation == 'Y' ? ' Years' : (rule.yearsOfServiceTypeDerivation == 'M' ? ' Months' : ' Days')),
+                        grantHoldingPeriodDerivation: (!rule.ageRangeFrom) ? '' : rule.grantHoldingPeriodDerivation + (rule.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days'))
+                    });
+                }
+                this.rules = res;
+            });
+            return promise;
+        }
+
+        private initializePlanRules() {
+            const promise = this.getPlanRules();
+            promise.then((result: any[]) => {
+                let res = [];
+                for (let rule of result) {
+                    res.push({
+                        ruleUID: rule.ruleUID,
+                        ruleId: rule.ruleId,
+                        priority: rule.priority,
+                        applyToRE: rule.applyToFRRE,
+                        applyToTaxFicaRE: rule.applyToTaxFicaRE,
+                        ageRange: (!rule.ageRangeFrom) ? '' : rule.ageRangeFrom + ' - ' + rule.ageRangeTo + (rule.ageRangeType == 'Y' ? ' Years' : (rule.ageRangeType == 'M' ? ' Months' : ' Days')),
+                        yearsOfService: (!rule.yearsOfServiceFrom) ? '' : rule.yearsOfServiceFrom + ' - ' + rule.yearsOfServiceTo + (rule.yearsOfServiceType == 'Y' ? ' Years' : (rule.yearsOfServiceType == 'M' ? ' Months' : ' Days')),
+                        grantHoldPeriod: (!rule.grantHoldingPeriodFrom) ? '' : rule.grantHoldingPeriodFrom + ' - ' + rule.grantHoldingPeriodTo + (rule.grantHoldingPeriodType == 'Y' ? ' Years' : (rule.grantHoldingPeriodType == 'M' ? ' Months' : ' Days')),
+                        applicableGrantTypes: (!rule.companyRuleGrantTypeMappings) ? '' : rule.companyRuleGrantTypeMappings.map(y => y.awardTypeName).sort().join(', '),
+                        ageDerivation: (!rule.ageRangeDerivation) ? '' : rule.ageRangeDerivation + (rule.ageRangeTypeDerivation == 'Y' ? ' Years' : (rule.ageRangeTypeDerivation == 'M' ? ' Months' : ' Days')),
+                        yearsOfServiceDerivation: (!rule.yearsOfServiceDerivation) ? '' : rule.yearsOfServiceDerivation + (rule.yearsOfServiceTypeDerivation == 'Y' ? ' Years' : (rule.yearsOfServiceTypeDerivation == 'M' ? ' Months' : ' Days')),
+                        grantHoldingPeriodDerivation: (!rule.ageRangeFrom) ? '' : rule.grantHoldingPeriodDerivation + (rule.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days'))
+                    });
+                }
+                this.planDetail.planRules = res;
+            });
+            return promise;
+        }
+
         private initializePlanExercisePackages() {
             const promise = this.getPlanExercisePackageList();
             promise.then((result: any[]) => {
@@ -693,6 +762,8 @@
             promises.push(this.initializeSecurityList());
             promises.push(this.initializePlanReserveShares());
             promises.push(this.initializePlanExercisePackages());
+            promises.push(this.initializeCompanyRules());
+            promises.push(this.initializePlanRules());
 
             // everything in here will run after all data loads have finished
             this.$q.all(promises).then(() => {
