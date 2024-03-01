@@ -686,7 +686,7 @@
                         applicableGrantTypes: (!rule.companyRuleGrantTypeMappings) ? '' : rule.companyRuleGrantTypeMappings.map(y => y.awardTypeName).sort().join(', '),
                         ageDerivation: (!rule.ageRangeDerivation) ? '' : rule.ageRangeDerivation + (rule.ageRangeTypeDerivation == 'Y' ? ' Years' : (rule.ageRangeTypeDerivation == 'M' ? ' Months' : ' Days')),
                         yearsOfServiceDerivation: (!rule.yearsOfServiceDerivation) ? '' : rule.yearsOfServiceDerivation + (rule.yearsOfServiceTypeDerivation == 'Y' ? ' Years' : (rule.yearsOfServiceTypeDerivation == 'M' ? ' Months' : ' Days')),
-                        grantHoldingPeriodDerivation: (!rule.ageRangeFrom) ? '' : rule.grantHoldingPeriodDerivation + (rule.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days'))
+                        grantHoldingPeriodDerivation: (!rule.grantHoldingPeriodDerivation) ? '' : rule.grantHoldingPeriodDerivation + (rule.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days'))
                     });
                 }
                 this.rules = res;

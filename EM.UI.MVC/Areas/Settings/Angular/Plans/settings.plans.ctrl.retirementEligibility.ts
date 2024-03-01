@@ -37,7 +37,7 @@ namespace settings.plans {
                 this.uiAlertsService.addDanger("Priority should be assigned");
                 return;
             }
-            let priorityExists = this.planService.planDetail.planRules.find(r => r.priority == this.newRulePriority);
+            let priorityExists = this.planService.planDetail.planRules?.find(r => r.priority == this.newRulePriority);
             if (priorityExists) {
                 this.uiAlertsService.addDanger("Priority " + this.newRulePriority + " is already being used");
                 return;
