@@ -28,6 +28,7 @@ namespace settings.plans {
         }
 
         addRule = () => {
+            this.uiAlertsService.clearAlerts();
             if (!this.newRule) {
                 this.uiAlertsService.addDanger("No Rule is selected");
                 return;
