@@ -695,7 +695,7 @@ namespace EM.Entities.Repositories
 
             // loop through filters and build up params list so we can later save into EMS_REPORT_BATCH_REPORT_PARAM
             var reportResult = new ReportResult { Report = new Report { Type = ReportingType.BRS } };
-            reportResult.BuildReportResultWithFilterGraph(bre.Filters, companyId, true, validFilters: validFilters, userId: userId.ToString());
+            reportResult.BuildReportResultWithFilterGraph(bre.Filters, companyId, true, validFilters: validFilters, userName: _userRepo.GetFullUserName(userId, companyId));
             var paramsSaveResult = SaveBatchReportParams(bre, reportResult.ReportParameters, companyId, userId);
 
             return !paramsSaveResult.Successful ? paramsSaveResult : result;
@@ -3925,8 +3925,8 @@ namespace EM.Entities.Repositories
             result.Report.XlsxFileName = $"{result.Report.ReportCode}.xlsx";
             result.Report.XXlsxFileName = $"{result.Report.ReportCode}Detailed.xlsx";
             result.Report.TsvFileName = $"{result.Report.ReportCode}.txt";
-                        
-            result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters, userId: userId.ToString());
+            
+            result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters, userName: _userRepo.GetFullUserName(userId, companyId));
 
             // create batch report ln 1148 ems_reports_launch_page
             var reportFolder = System.Configuration.ConfigurationManager.AppSettings["Int_Report_Folder"];
@@ -4389,7 +4389,7 @@ namespace EM.Entities.Repositories
                 }
             };
 
-            result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters, userId: userId.ToString());
+            result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters, userName: _userRepo.GetFullUserName(userId, companyId));
 
 
 
@@ -4713,7 +4713,7 @@ namespace EM.Entities.Repositories
                 }
             };
 
-            result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters, userId: userId.ToString());
+            result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters, userName: _userRepo.GetFullUserName(userId, companyId));
 
 
             using (var ctx = context.Database.Connection)
@@ -4801,7 +4801,7 @@ namespace EM.Entities.Repositories
             result.Report.HtmlFileName = $"{result.Report.ReportCode}.html";
             result.Report.XlsxFileName = $"{result.Report.ReportCode}.xlsx";
             result.Report.TsvFileName = $"{result.Report.ReportCode}.txt";
-            result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters, userId: userId.ToString());
+            result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters, userName: _userRepo.GetFullUserName(userId, companyId));
 
             // create batch report ln 1148 ems_reports_launch_page
             var reportFolder = System.Configuration.ConfigurationManager.AppSettings["Int_Report_Folder"];

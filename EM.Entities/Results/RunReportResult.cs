@@ -71,7 +71,7 @@ namespace EM.Entities.Results
         /// </summary>
         /// <param name="filterGraph"></param>
         /// <param name="companyId"></param>
-        public void BuildReportResultWithFilterGraph(ReportFilterGraph filterGraph, int companyId, bool skipSupport = false, List<string> validFilters = null, string userId = null)
+        public void BuildReportResultWithFilterGraph(ReportFilterGraph filterGraph, int companyId, bool skipSupport = false, List<string> validFilters = null, string userName = null)
         {
             // will be used in the Report Header (SelectedParameters)
             var selectedParameters = new StringBuilder();
@@ -80,8 +80,8 @@ namespace EM.Entities.Results
             var conditions = new StringBuilder();
             conditions.Append($"[CompanyID -{companyId}]");
 
-            if (!string.IsNullOrEmpty(userId))
-                selectedParameters.Append($"User={userId};");
+            if (!string.IsNullOrEmpty(userName))
+                selectedParameters.Append($"User={userName};");
 
             #region Loop Filters
             if (Report.Type == ReportingType.Online) // FilterCollection.vb ln 1623
@@ -208,7 +208,7 @@ namespace EM.Entities.Results
                             $"{Report.ReportFromDate}-{Report.ReportToDate}", paramFromDate: fromDate,
                             paramToDate: toDate));
 
-                        selectedParameters.Append($" {filter.FilterName} {Report.ReportFromDate}-{Report.ReportToDate};");
+                        selectedParameters.Append($" {filter.FilterName.Replace(':', '=')} {Report.ReportFromDate}-{Report.ReportToDate};");
                     }
                 }
                 else
@@ -449,7 +449,7 @@ namespace EM.Entities.Results
                             $"{Report.ReportFromDate}-{Report.ReportToDate}", paramFromDate: fromDate,
                             paramToDate: toDate));
 
-                        selectedParameters.Append($" {filter.FilterName} {Report.ReportFromDate}-{Report.ReportToDate};");
+                        selectedParameters.Append($" {filter.FilterName.Replace(':', '=')} {Report.ReportFromDate}-{Report.ReportToDate};");
                     }
                 }
                 else
