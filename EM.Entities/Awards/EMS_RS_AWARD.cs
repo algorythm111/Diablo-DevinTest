@@ -199,6 +199,7 @@ namespace EM.Entities.Awards
         public string POSTADOPTEXPALLOC { get; set; }
 
         public DateTime? RETELIGIBILITYDATE { get; set; }
+        public DateTime? TAXATIONREDATE { get; set; }
 
         public decimal PERCENTTODEFER { get; set; }
 

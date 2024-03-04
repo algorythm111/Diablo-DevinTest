@@ -265,6 +265,7 @@
         systemEntryDate: string | Date,
         targetSharesGranted: number,
         taxableEvents: Array<any>;
+        taxationREDate: string | Date,
         treatmentOfUnvestedSharesOnTerm: any;
         validationMessage: string;
         vestingScheduleId: number,

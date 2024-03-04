@@ -39,6 +39,7 @@ namespace EM.BusinessLogic.Awards
         DateTime AccountingCreateDate { get; set; }
 
         DateTime? RetirementEligibilityDate { get; set; }
+        DateTime? TaxationREDate { get; set; }
         DateTime SystemEntryDate { get; set; }
         List<string> AwardLabels { get; set; }
         GrantActionSetup GrantActionSetup { get; set; }

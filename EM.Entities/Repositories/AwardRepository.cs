@@ -4591,6 +4591,7 @@ namespace EM.Entities.Repositories
 
                 entity.RESTRICTEDSTOCKTYPECODE = awardCode;
                 entity.RETELIGIBILITYDATE = model.RetirementEligibilityDate?.Date;
+                entity.TAXATIONREDATE = model.TaxationREDate?.Date;
                 entity.ROUNDINGRULETODEFER = planTranslator.TranslateRoundingRule(model.DeferralRoundingRule,
                     "EMS_RS_AWARD");
                 entity.SELLSHARESUPONVESTING = "N"; // not updated in vb code. using default value.
@@ -6172,6 +6173,7 @@ namespace EM.Entities.Repositories
                 ExpenseStartDateFlag = x.EXPENSINGSTARTDATEFLAG,
                 Comment = x.AWARDCOMMENT,
                 RetireEligDate = x.RETELIGIBILITYDATE,
+                TaxationREDate = x.TAXATIONREDATE,
                 SuspensionTypeFlag = x.SUSPENDVESTPROCESS,
                 SuspendEffectiveDate = x.SUSPENDEFFECTDATE,
                 SuspendReleaseDate = x.SUSPENDRELEASEDATE,
@@ -6363,6 +6365,7 @@ namespace EM.Entities.Repositories
                 award.EquityHolder.DateOfBirth = entity.EquityHolder.DATEOFBIRTH?.Date;
                 award.EquityHolder.RetirementEligibilityDate = entity.EquityHolder.RETELIGIBILITYDATE?.Date;
                 award.RetirementEligibilityDate = entity.RetireEligDate != null ? entity.RetireEligDate.Value.Date : award.EquityHolder.RetirementEligibilityDate;
+                award.TaxationREDate = entity.TaxationREDate?.Date;
                 award.EquityHolder.TransferAgentAccountNumber = entity.EquityHolder.TRANSFERAGENTACCOUNTNUMBER ?? "";
                 award.EquityHolder.Comments = entity.EquityHolder.PARTICIPANTCOMMENT ?? "";
                 award.EquityHolder.UserId = entity.EquityHolder.USERID.HasValue
