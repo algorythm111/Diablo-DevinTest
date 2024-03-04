@@ -36,7 +36,7 @@ namespace EM.Entities.ParticipantAttribute.Configurations
             Property(v => v.AttributeName).HasColumnName(AttributeName).HasMaxLength(50).IsFixedLength().IsUnicode(false).IsRequired();
             Property(v => v.Description).HasColumnName(Description).HasMaxLength(100).IsFixedLength().IsUnicode(false);
             Property(v => v.IsTracked).HasColumnName(IsTracked).HasMaxLength(1).IsFixedLength().IsUnicode(false);
-            Property(v => v.DisplayOrder).HasColumnName(DisplayOrder).HasPrecision(3, 0).IsRequired();
+            Property(v => v.DisplayOrder).HasColumnName(DisplayOrder).HasPrecision(38, 0).IsRequired();
             Property(v => v.SecurityMatrixEnabled).HasColumnName(SecurityMatrixEnabled).HasMaxLength(1).IsFixedLength().IsUnicode(false);
             Property(v => v.LastModDateTime).HasColumnName(LastModDateTime).IsRequired();
             Property(v => v.LastModUserId).HasColumnName(LastModUserId).HasPrecision(38, 0).IsRequired();
