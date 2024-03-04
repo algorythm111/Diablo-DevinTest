@@ -59,6 +59,8 @@ using EM.Entities.Migrations;
 using EM.Entities.Migrations.Configurations;
 using EM.Entities.Notifications;
 using EM.Entities.Notifications.Configurations;
+using EM.Entities.ParticipantAttribute;
+using EM.Entities.ParticipantAttribute.Configurations;
 using EM.Entities.PartnerIntegration;
 using EM.Entities.PartnerIntegration.Configurations;
 using EM.Entities.Plans;
@@ -212,6 +214,7 @@ namespace EM.Entities
             _ipAddress = ipAddress;
         }
 
+        public DbSet<EmsParticipantAttribute> EMS_PARTICIPANT_ATTRIBUTES { get; set; }
         public DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
         public DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
         public DbSet<BS__EMS_VOLATILITY> BS__EMS_VOLATILITY { get; set; }
@@ -877,6 +880,8 @@ namespace EM.Entities
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
             modelBuilder.HasDefaultSchema(DefaultSchema);
+
+            modelBuilder.Configurations.Add(new EmsParticipantAttributeConfiguration());
 
             // Wrapper functions
             #region Wrapper functions
