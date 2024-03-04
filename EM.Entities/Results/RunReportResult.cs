@@ -208,7 +208,7 @@ namespace EM.Entities.Results
                             $"{Report.ReportFromDate}-{Report.ReportToDate}", paramFromDate: fromDate,
                             paramToDate: toDate));
 
-                        selectedParameters.Append($" {filter.FilterName.Replace(':', '=')} {Report.ReportFromDate}-{Report.ReportToDate};");
+                        selectedParameters.Append($"{filter.FilterName.Replace(':', '=')} {Report.ReportFromDate}-{Report.ReportToDate};");
                     }
                 }
                 else
@@ -292,7 +292,7 @@ namespace EM.Entities.Results
                                 ReportParameters.Add(new ReportParameter(paramCode: dateHelper.ToKey, paramValue: $"{toDate:d}", paramId: null, paramFromDate: null, paramToDate: toDate, paramName: filter.FilterName));
                                 ReportParameters.Add(new ReportParameter(paramCode: !string.IsNullOrEmpty(dateHelper.AllKey) ? dateHelper.AllKey : filter.FilterCode, paramValue: $"{fromDate:d}-{toDate:d}", paramId: null, paramFromDate: fromDate, paramToDate: toDate, paramName: filter.FilterName));
 
-                                selectedParameters.Append($" {filter.FilterName} {fromDate:d}-{toDate:d};");
+                                selectedParameters.Append($"{filter.FilterName} {fromDate:d}-{toDate:d};");
                             }
                             break;
                     }
@@ -449,7 +449,7 @@ namespace EM.Entities.Results
                             $"{Report.ReportFromDate}-{Report.ReportToDate}", paramFromDate: fromDate,
                             paramToDate: toDate));
 
-                        selectedParameters.Append($" {filter.FilterName.Replace(':', '=')} {Report.ReportFromDate}-{Report.ReportToDate};");
+                        selectedParameters.Append($"{filter.FilterName.Replace(':', '=')} {Report.ReportFromDate}-{Report.ReportToDate};");
                     }
                 }
                 else
@@ -528,7 +528,7 @@ namespace EM.Entities.Results
                                 ReportParameters.Add(new ReportParameter(paramCode: dateHelper.ToKey, paramValue: $"{toDate:d}", paramId: null, paramFromDate: null, paramToDate: toDate, paramName: filter.FilterName));
                                 ReportParameters.Add(new ReportParameter(paramCode: !string.IsNullOrEmpty(dateHelper.AllKey) ? dateHelper.AllKey : filter.FilterCode, paramValue: $"{fromDate:d}-{toDate:d}", paramId: null, paramFromDate: fromDate, paramToDate: toDate, paramName: filter.FilterName));
 
-                                selectedParameters.Append($" {filter.FilterName} {fromDate:d}-{toDate:d};");
+                                selectedParameters.Append($"{filter.FilterName} {fromDate:d}-{toDate:d};");
                             }
                             break;
                     }
