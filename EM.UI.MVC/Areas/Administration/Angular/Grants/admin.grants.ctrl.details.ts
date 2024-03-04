@@ -271,6 +271,10 @@
                 });
         }
 
+        public isTaxationDateApplicable() {
+            return ["ISO", "NQSO", "PNQ", "CSAR", "SSAR", "PIU"].indexOf(this.grantService.grant.awardType) < 0;
+        }
+
         private setNoExchangeRateValidity(isValid: boolean) {
 
             if (!this.grantService.useMulticurrencyLayout) return;

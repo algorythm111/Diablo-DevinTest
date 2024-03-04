@@ -251,7 +251,7 @@ namespace EM.Entities.Awards.Configurations
                 Property(e => e.EXITVESTTRIGGERMULTIPLE)
                 .HasPrecision(38, 6);
 
-                Property(e => e.RETIREMENTELIGIBLE)
+                Property(e => e.TAXATIONRETIREMENTELIGIBLE)
                .IsRequired()
                .HasMaxLength(1)
                .IsFixedLength()

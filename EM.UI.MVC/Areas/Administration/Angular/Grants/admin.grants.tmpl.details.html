@@ -400,12 +400,12 @@
                 </div>
 
                 <!-- Retirement Eligible -->
-                <div class="col-sm-4">
+                <div class="col-sm-4" ng-if="ctrl.isTaxationDateApplicable()">
                     <div class="form form-group">
                         <label>&nbsp;</label>
                         <div class="checkbox checkbox-primary">
-                            <input type="checkbox" id="retirementEligible" name="retirementEligible" ng-model="ctrl.grantService.grant.retirementEligible" />
-                            <label class="control-label" for="retirementEligible">RETIREMENT ELIGIBLE</label>
+                            <input type="checkbox" id="taxationRetirementEligible" name="taxationRetirementEligible" ng-model="ctrl.grantService.grant.taxationRetirementEligible" />
+                            <label class="control-label" for="taxationRetirementEligible">TAXATION RETIREMENT ELIGIBLE</label>
                         </div>
                     </div>
                  </div>

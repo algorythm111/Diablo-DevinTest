@@ -80,7 +80,7 @@ namespace EM.BusinessLogic.Awards
         List<GeneralCodes> GrantCodes { get; set; }
         List<GeneralCodes> ConnectorKeyValues { get; set; }
         bool HasLongSharesLots { get; set; }
-        bool RetirementEligible { get; set; }
+        bool TaxationRetirementEligible { get; set; }
 
         void Forfeit();
         void Transfer();
