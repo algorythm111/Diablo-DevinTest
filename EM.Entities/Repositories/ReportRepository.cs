@@ -1805,8 +1805,10 @@ namespace EM.Entities.Repositories
                 fileName = batchReport.Path.First().Replace(internalpath, deploymentInfo.KeyValue + "\\") + "\\";
             }
 
+            bool ShowParametersOnReports = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => x.SHOWPARAMETERSONREPORTS).FirstOrDefault() == "Y";
+
 #if DEBUG
-            //      fileName = "C:\\Temp\\LocalBRSOutput\\";
+            //fileName = "C:\\Temp\\LocalBRSOutput\\";
 #endif
 
             if (fileType == 1)
@@ -1825,6 +1827,9 @@ namespace EM.Entities.Repositories
                             "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CSV','name') FROM DUAL",
                             parameters)
                         .FirstOrDefault();
+
+                if (ShowParametersOnReports)
+                    document.FileName = document.FileName.Replace(".csv", "_csv.zip");
             }
             else if (fileType == 3)
             {
@@ -1852,6 +1857,9 @@ namespace EM.Entities.Repositories
                             "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'TSV','name') FROM DUAL",
                             parameters)
                         .FirstOrDefault();
+
+                if (ShowParametersOnReports)
+                    document.FileName = document.FileName.Replace(".txt", "_txt.zip");
             }
             else if (fileType == 6)
             {
@@ -1878,7 +1886,6 @@ namespace EM.Entities.Repositories
                             parameters)
                         .FirstOrDefault();
             }
-
 
             fileName += document.FileName;
 
