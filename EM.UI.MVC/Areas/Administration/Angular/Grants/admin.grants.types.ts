@@ -271,7 +271,7 @@
         vestingSchedules: Array<any>;
         vestingStartDate: string | Date,
         vestingTemplateId: number | "",
-        
+        taxationRetirementEligible: boolean;
     }
 
     export interface CurrencyInput {
