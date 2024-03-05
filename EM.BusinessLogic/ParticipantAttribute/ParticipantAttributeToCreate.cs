@@ -1,6 +1,35 @@
-﻿namespace EM.BusinessLogic.ParticipantAttribute
+﻿using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.ParticipantAttribute.Validation;
+using FluentValidation.Results;
+using NewRelic.Api.Agent;
+using System.Threading.Tasks;
+
+namespace EM.BusinessLogic.ParticipantAttribute
 {
-    public class ParticipantAttributeToCreate
+    public class ParticipantAttributeToCreate : ParticipantAttributeBase
     {
+        public string Code { get; set; }
+        public decimal DisplayOrder { get; set; }
+
+        [Transaction]
+        public async Task<ISaveResult> SaveAsync(IEmsParticipantAttributeRepository repo, int companyId, int userId)
+        {
+            var validationResult = Validate();
+            if (validationResult.IsValid)
+            {
+                return await repo.CreateParticipantAttributeAsync(userId, companyId, this);
+            }
+            var errorFactor = new ResultErrorFactory();
+            return errorFactor.GetErrorResult(validationResult);
+        }
+
+        [Trace]
+        private ValidationResult Validate()
+        {
+            var validator = new ParticipantAttributeCreateValidator();
+            return validator.Validate(this);
+        }
     }
 }

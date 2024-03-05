@@ -340,7 +340,9 @@
     <Compile Include="Interfaces\Persistence\IFxRateRepository.cs" />
     <Compile Include="Interfaces\Services\IEmsParticipantAttributeService.cs" />
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
+    <Compile Include="ParticipantAttribute\ParticipantAttributeBase.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeToCreate.cs" />
+    <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeValidator.cs" />
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeCreateValidator.cs" />
     <Compile Include="Securities\Validation\IsinValidator.cs" />
     <Compile Include="Services\EmsParticipantAttributeService.cs" />

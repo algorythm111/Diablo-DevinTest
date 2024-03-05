@@ -1,4 +1,17 @@
-﻿using System.Web.Mvc;
+﻿using AutoMapper;
+using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Services;
+using EM.BusinessLogic.ParticipantAttribute;
+using EM.DTO.ParticipantAttribute;
+using NewRelic.Api.Agent;
+using Serilog;
+using System;
+using System.Net;
+using System.Net.Http;
+using System.Threading.Tasks;
+using System.Web.Http.Description;
+using System.Web.Mvc;
 
 namespace EM.Services.Controllers
 {
@@ -8,12 +21,48 @@ namespace EM.Services.Controllers
     [RoutePrefix("ParticipantAttribute")]
     public class ParticipantAttributeController : BaseController
     {
+        private const string ErrorWhileSaving = "There was an error while saving participant attribute.";
+
+        private readonly IEmsParticipantAttributeService _participantAttributeService;
+
         /// <summary>
         /// Injecting end-point dependency.
         /// </summary>
-        public ParticipantAttributeController()
+        public ParticipantAttributeController(IEmsParticipantAttributeService participantAttributeService)
         {
-
+            _participantAttributeService = participantAttributeService;
         }
+
+        /// <summary>
+        /// Create a new participant attribute.
+        /// </summary>
+        /// <param name="createDto"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Error(s) while creating the participant attribute. See validation results.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPost]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> CreateExchangeRateAsync(ParticipantAttributeCreateDTO createDto)
+        {
+            try
+            {
+                var participantAttributeToCreate = Mapper.Map<ParticipantAttributeToCreate>(createDto);
+                var result = await _participantAttributeService.CreateParticipantAttributeAsync(participantAttributeToCreate, SessionVars.CompanyID,
+                     SessionVars.UserID);
+
+                return CreateResponseFromResult(result);
+            }
+            catch (Exception ex)
+            {
+                var errResult = new ResultErrorFactory();
+                Log.Error(ex, ErrorWhileSaving);
+                errResult.GetErrorResult(new[] { ErrorWhileSaving });
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
     }
 }
