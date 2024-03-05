@@ -3200,6 +3200,7 @@ namespace EM.Entities.Repositories
                 entity.HOLDERTYPE = null;
                 entity.DATEOFBIRTH = equityHolder.DateOfBirth?.Date;
                 entity.RETELIGIBILITYDATE = equityHolder.RetirementEligibilityDate?.Date;
+                entity.TAXATIONREDATE = equityHolder.TaxationREDate?.Date;
                 entity.SUSPENDVESTUPONTERM = equityHolder.EquityHolderCompanyInfo.SuspendAwardVestUponTerm.ToBool() ? "Y" : "N";
                 entity.PARTICIPANTCOMMENT = equityHolder.Comments;
                 entity.PRECLEARANCEREQD = equityHolder.PreClearanceRequired ? "Y" : "N";
@@ -5672,6 +5673,7 @@ namespace EM.Entities.Repositories
                                 RefField = e.REFERENCEFIELD,
                                 DateOfBirth = e.DATEOFBIRTH,
                                 RetirementEligibilityDate = e.RETELIGIBILITYDATE,
+                                TaxRetirementEligibilityDate = e.TAXATIONREDATE,
                                 TransferAgentAcctNbr = e.TRANSFERAGENTACCOUNTNUMBER,
                                 Comments = e.PARTICIPANTCOMMENT,
                                 UserId = e.USERID,
@@ -5808,6 +5810,7 @@ namespace EM.Entities.Repositories
                 eqh.ReferenceField = entity.RefField ?? "";
                 eqh.DateOfBirth = entity.DateOfBirth?.Date;
                 eqh.RetirementEligibilityDate = entity.RetirementEligibilityDate?.Date;
+                eqh.TaxationREDate = entity.TaxRetirementEligibilityDate?.Date;
                 eqh.TransferAgentAccountNumber = entity.TransferAgentAcctNbr ?? "";
                 eqh.Comments = entity.Comments ?? "";
                 eqh.UserId = entity.UserId.HasValue ? entity.UserId.Value.ToInt() : 0;
@@ -5933,6 +5936,10 @@ namespace EM.Entities.Repositories
                 if (eqh.RetirementEligibilityDate?.Year < 1910)
                 {
                     eqh.RetirementEligibilityDate = null;
+                }
+                if (eqh.TaxationREDate?.Year < 1910)
+                {
+                    eqh.TaxationREDate = null;
                 }
 
                 if (eqh.EquityHolderCompanyInfo.HireDate == null && pageSize == 1)
