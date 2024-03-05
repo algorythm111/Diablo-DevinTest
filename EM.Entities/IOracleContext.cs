@@ -53,7 +53,7 @@ namespace EM.Entities
 
         void SetSession(int sessionId, int companyId, int userId, int roleId, string ipAddress);
 
-        DbSet<EmsParticipantAttribute> EMS_PARTICIPANT_ATTRIBUTES { get; set; }
+        DbSet<EmsParticipantAttribute> EMS_PARTICIPANT_ATTRIBUTE { get; set; }
 
         #region Common
         DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }

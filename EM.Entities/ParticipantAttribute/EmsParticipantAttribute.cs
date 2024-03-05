@@ -1,4 +1,6 @@
-﻿using System;
+﻿using EM.Entities.Companies;
+using EM.Entities.Users;
+using System;
 
 namespace EM.Entities.ParticipantAttribute
 {
@@ -17,5 +19,8 @@ namespace EM.Entities.ParticipantAttribute
         public string SecurityMatrixEnabled { get; set; }
         public DateTime LastModDateTime { get; set; }
         public decimal LastModUserId { get; set; }
+
+        public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
+        public virtual BS__EMS_USER BS__EMS_USER { get; set; }
     }
 }

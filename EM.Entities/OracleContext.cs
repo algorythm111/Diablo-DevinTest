@@ -1,9 +1,3 @@
-using System.Configuration;
-using System.Data;
-using System.Data.Common;
-using System.Data.Entity;
-using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using EM.Entities.Accounting;
 using EM.Entities.Accounting.Configurations;
 using EM.Entities.Analytics;
@@ -35,7 +29,6 @@ using EM.Entities.Features.Configurations;
 using EM.Entities.Functions;
 using EM.Entities.FxRates;
 using EM.Entities.FxRates.Configurations;
-using EM.Entities.FxRates;
 using EM.Entities.Home;
 using EM.Entities.Home.Configurations;
 using EM.Entities.Identity;
@@ -89,6 +82,12 @@ using EntityFramework.Functions;
 using Microsoft.AspNet.Identity.EntityFramework;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
+using System.Configuration;
+using System.Data;
+using System.Data.Common;
+using System.Data.Entity;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -214,7 +213,7 @@ namespace EM.Entities
             _ipAddress = ipAddress;
         }
 
-        public DbSet<EmsParticipantAttribute> EMS_PARTICIPANT_ATTRIBUTES { get; set; }
+        public DbSet<EmsParticipantAttribute> EMS_PARTICIPANT_ATTRIBUTE { get; set; }
         public DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
         public DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
         public DbSet<BS__EMS_VOLATILITY> BS__EMS_VOLATILITY { get; set; }

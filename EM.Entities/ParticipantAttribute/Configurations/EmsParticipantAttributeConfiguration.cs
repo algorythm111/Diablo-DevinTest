@@ -30,16 +30,71 @@ namespace EM.Entities.ParticipantAttribute.Configurations
                 .HasIndex(u => new { u.CompanyId, u.Code }).IsUnique().HasName(UniqueConstraintName);
 
             //Property Mappings
-            Property(v => v.Id).HasColumnName(Id).HasPrecision(38, 0).IsRequired();
-            Property(v => v.CompanyId).HasColumnName(CompanyId).HasPrecision(38, 0).IsRequired();
-            Property(v => v.Code).HasColumnName(Code).HasMaxLength(10).IsFixedLength().IsUnicode(false).IsRequired();
-            Property(v => v.AttributeName).HasColumnName(AttributeName).HasMaxLength(50).IsFixedLength().IsUnicode(false).IsRequired();
-            Property(v => v.Description).HasColumnName(Description).HasMaxLength(100).IsFixedLength().IsUnicode(false);
-            Property(v => v.IsTracked).HasColumnName(IsTracked).HasMaxLength(1).IsFixedLength().IsUnicode(false);
-            Property(v => v.DisplayOrder).HasColumnName(DisplayOrder).HasPrecision(38, 0).IsRequired();
-            Property(v => v.SecurityMatrixEnabled).HasColumnName(SecurityMatrixEnabled).HasMaxLength(1).IsFixedLength().IsUnicode(false);
-            Property(v => v.LastModDateTime).HasColumnName(LastModDateTime).IsRequired();
-            Property(v => v.LastModUserId).HasColumnName(LastModUserId).HasPrecision(38, 0).IsRequired();
+            Property(v => v.Id)
+                .HasColumnName(Id)
+                .HasPrecision(38, 0)
+                .IsRequired();
+
+            Property(v => v.CompanyId)
+                .HasColumnName(CompanyId)
+                .HasPrecision(38, 0)
+                .IsRequired();
+
+            Property(v => v.Code)
+                .HasColumnName(Code)
+                .HasMaxLength(10)
+                .IsFixedLength()
+                .IsUnicode(false)
+                .IsRequired();
+
+            Property(v => v.AttributeName)
+                .HasColumnName(AttributeName)
+                .HasMaxLength(50)
+                .IsFixedLength()
+                .IsUnicode(false)
+                .IsRequired();
+
+            Property(v => v.Description)
+                .HasColumnName(Description)
+                .HasMaxLength(100)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(v => v.IsTracked)
+                .HasColumnName(IsTracked)
+                .HasMaxLength(1)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(v => v.DisplayOrder)
+                .HasColumnName(DisplayOrder)
+                .HasPrecision(38, 0)
+                .IsRequired();
+
+            Property(v => v.SecurityMatrixEnabled)
+                .HasColumnName(SecurityMatrixEnabled)
+                .HasMaxLength(1)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(v => v.LastModDateTime)
+                .HasColumnName(LastModDateTime)
+                .IsRequired();
+
+            Property(v => v.LastModUserId)
+                .HasColumnName(LastModUserId)
+                .HasPrecision(38, 0)
+                .IsRequired();
+
+            HasRequired(e => e.BS__EMS_COMPANY)
+                .WithMany()
+                .HasForeignKey(e => e.CompanyId)
+                .WillCascadeOnDelete(true);
+
+            HasRequired(e => e.BS__EMS_USER)
+                .WithMany()
+                .HasForeignKey(e => e.LastModUserId)
+                .WillCascadeOnDelete(true);
         }
     }
 }
