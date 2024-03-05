@@ -20,7 +20,7 @@ namespace EM.Entities.ParticipantAttribute.Configurations
         private const string LastModDateTime = "LASTMODDATETIME";
         private const string LastModUserId = "LASTMODUSERID";
 
-        private const string UniqueConstraintName = "EMS_PARTICIPANT_ATTRIBUTE_UK1";
+        private const string UniqueConstraintName = "EMS_PARTICIPANT_ATTRIBUTE_COMPANY_CODE_UK";
 
         public EmsParticipantAttributeConfiguration(string tableName = DefaultTableName)
         {
