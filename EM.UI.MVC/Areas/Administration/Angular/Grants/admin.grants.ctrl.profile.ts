@@ -22,6 +22,7 @@
         me.expenseTypes = ['Grant Date', 'Vesting Start Date'];
         me.terminationExercisePeriodTypes = ['Days', 'Months'];
         me.terminationActionTypes = ['Forfeit', 'Accelerate', 'Continue Vest'];
+        me.oldTaxationREDate = null;
         if (['PSU', 'PSUM', 'PSUB'].includes(me.grantService.grant.awardType)) {
             me.terminationActionTypes.push('Prorate with Continue Vest');
         }
@@ -215,8 +216,11 @@
         // Controller logic
         me.handleTaxationRetirementEligibleChange = function () {
             if (!me.grantService.grant.taxationRetirementEligible) {
-                // Clear Taxation RE date fields
+                // Clear Taxation RE date fields and store in variable
+                me.oldTaxationREDate = me.grantService.grant.taxationREDate;
                 me.grantService.grant.taxationREDate = null;
+            } else if (me.oldTaxationREDate) {
+                me.grantService.grant.taxationREDate = me.oldTaxationREDate;
             }
         };
 
