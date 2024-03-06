@@ -43,7 +43,8 @@
             "$stateParams",
             "uiAlertsService",
             "$uibModal",
-            "$state"
+            "$state",
+            "$confirm"
         ];
         constructor(
             private $scope: ng.IScope,
@@ -54,6 +55,7 @@
             private uiAlertsService: uic.UiAlertsService,
             private $uibModal: ng.ui.bootstrap.IModalService,
             private $state: ng.ui.IStateService,
+            private $confirm: IConfirmFactory
         ) {
             this.ruleUId = stateParams?.id;
             utilitiesMainService.isInitialized.intialized = false;
@@ -222,17 +224,19 @@
         }
 
         deleteRule = () => {
-            this.uiAlertsService.createSavingAlert();
-            let deletePromise = this.retirementEligibilitySvc.deleteRule(this.ruleUId);
-            const ruleId = this.rule.ruleId;
-            deletePromise.then((result) => {
-                if (result.successful) {
-                    this.uiAlertsService.success(`RE rule deleted: ${ruleId}`);
-                    this.$state.go("RetirementEligibility", {}, { reload: true });
-                }
-            }).catch((err) => {
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.createErrorAlert(err);
+            this.$confirm({ text: 'Deleting RE rule cannot be reversed. Continue?' }, { size: 'sm' }).then(() => {
+                this.uiAlertsService.createSavingAlert();
+                let deletePromise = this.retirementEligibilitySvc.deleteRule(this.ruleUId);
+                const ruleId = this.rule.ruleId;
+                deletePromise.then((result) => {
+                    if (result.successful) {
+                        this.uiAlertsService.success(`RE rule deleted: ${ruleId}`);
+                        this.$state.go("RetirementEligibility", {}, { reload: true });
+                    }
+                }).catch((err) => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
+                });
             });
         }
 
