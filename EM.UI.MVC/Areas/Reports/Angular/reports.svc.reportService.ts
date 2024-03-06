@@ -73,6 +73,10 @@
                 me.useLegacyReport = response.useLegacyReport;
                 me.reportFilterObj = response;
 
+                me.reportFilterObj.filters.forEach(filter => {
+                    filter.dateSpan = filter.dateSpan.map(dateStr => new Date(dateStr));
+                });
+
                 _.each(me.reportFilterObj.filters,
                     function (filter: any) {
                         var selectedFilterItems = [];
@@ -932,6 +936,7 @@
             preCheckFilter("DropDown", "TwoClass");
             preCheckFilter("RadioList", "TaxRateAsOf");
             preCheckFilter("RadioList", "UseEffectiveDateForCert");
+            preCheckFilter("DropDown", "DisplayCurrency");
         }
 
         function cleanForUrl(inputStr) {

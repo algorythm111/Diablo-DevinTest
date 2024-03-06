@@ -48,6 +48,7 @@ namespace EM.Entities.Helpers
             if (code.ToUpper().Trim() == "DATERANGEFILTER") return FilterType.DateRange;
             if (code.ToUpper().Trim() == "DATERANGEWITHCALENDERFILTER") return FilterType.DateRange;
             if (code.ToUpper().Trim() == "SEARCHANDADDLISTBOXFILTER") return FilterType.SearchAndAdd;
+            if (code.ToUpper().Trim() == "DATEPICKERFILTER") return FilterType.DatePicker;
             throw new ArgumentException("Cannot translate " + code + " to a FilterType enum");
         }
     }

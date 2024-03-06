@@ -37,8 +37,13 @@
             { field: 'fairMarketValueAtGrant', displayName: 'GRANT DATE FMV', visible: true, type: 'number', cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header', cellFilter: 'customCurrency | suffix: row.entity.planSecurityCurrency' },
             { field: "resetDate", displayName: "RESET DATE", visible: true, cellFilter: 'datetimeformat', filterCellFiltered: true, type: "date", cellClass: "grid-align-center" },
             { field: "resetToOPNumber", displayName: "RESET TO OP NUMBER", visible: true, type: "number" },
-            { field: "planSecurityCurrency", displayName: '', visible: false, type: "string" }
+            { field: "planSecurityCurrency", displayName: 'PURCHASE CURRENCY', visible: false, type: "string" }
         ];
+        if (!vm.offeringPeriodsSvc.getIsMulticurrencyEnabled()) {
+            const columnDefs = vm.columnDefs as uiGrid.IColumnDef[];
+            const planSecurityCurrencyDef = columnDefs.findIndex(x => x.field === 'planSecurityCurrency');
+            if (planSecurityCurrencyDef >= 0) columnDefs.splice(planSecurityCurrencyDef, 1);
+        }
 
         vm.rowOnClick = function (rowEntity) {
             vm.offeringPeriodsSvc.selectedPurchasePeriodId = rowEntity.id;

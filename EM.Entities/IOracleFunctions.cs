@@ -16,6 +16,6 @@ namespace EM.Entities
         Expression<Func<decimal, string, DateTime, DateTime?>> F_EMS_EQH_MOST_RECENT_STAT_CHG { get; }
         Expression<Func<decimal, DateTime, DateTime?>> F_WRAP_PKG_EQH_TERM_DATE { get; }
         Expression<Func<string, string, decimal?>> F_REGEXP_INSTR { get; }
-
+        Expression<Func<decimal, decimal, string>> F_WRAP_PAYROLL_SITE_ID { get; }
     }
 }

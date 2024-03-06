@@ -21,5 +21,12 @@ namespace EM.Entities
                 return (source_string, search_pattern) => OracleFunctions.F_REGEXP_INSTR(source_string, search_pattern);
             }
         }
+        public Expression<Func<decimal, decimal, string>> F_WRAP_PAYROLL_SITE_ID
+        {
+            get
+            {
+                return (inCompanyId, inEquityHolderId) => OracleFunctions.F_WRAP_PAYROLL_SITE_ID(inCompanyId, inEquityHolderId);
+            }
+        }
     }
 }
