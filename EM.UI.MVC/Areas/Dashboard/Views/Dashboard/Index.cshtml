@@ -2,6 +2,36 @@
     Layout = "~/Areas/Dashboard/Views/Shared/_DashboardLayout.cshtml";
 }
 
+<!DOCTYPE html>
+<html style="height: 100%; width: 100%; overflow: hidden;">
+
+<head>
+    <script src="https://www.dundas.com/files/dbi/dundas.embed.js/4.0.0.1000/dundas.embed.min.js" type="text/javascript"></script>
+</head>
+
+<body style="height: 100%; width: 100%; overflow: hidden;">
+
+<div 
+    class="dundas-bi-embed" 
+    data-dundas-bi-url="https://emdevfea1.certent.com/PocInstance/" 
+    data-controller-type="Dashboard"
+    data-file-system-id="95b4a8bd-74b8-4c4c-8eed-68f20bbda725"
+    style="height: 726px; width: 100%;"
+></div>
+
+</body>
+</html>
+
+
+
+
+
+
+
+@* @{
+    Layout = "~/Areas/Dashboard/Views/Shared/_DashboardLayout.cshtml";
+}
+
 
 <div id="dashboad">
     <div ng-controller="dashboardHeaderController as headerCtrl">
@@ -43,7 +73,7 @@
                         @*Disabling the upload status widget in R17.9 (since clicking on the row from here doesn't take to the details)
             <div class="col-sm-6" ng-if="(headerCtrl.state.roleId === 23 || headerCtrl.state.roleId === 550794) && headerCtrl.uploadStatusDataExists">
             <widget-espp-upload-status datasourcepromise="headerCtrl.esppUploadStatusData"></widget-espp-upload-status>
-        </div>*@
+        </div>
                         <div class="col-sm-6" ng-if="headerCtrl.dashboardMessages.alerts.length > 0">
                             <widget-text header="Alerts" template-name="alerts" icon-class="ri-alert-line ri-lg" messages="headerCtrl.dashboardMessages.alerts"></widget-text>
                         </div>
@@ -53,5 +83,4 @@
         </div>
 
     </div>
-</div>
-
+</div>*@
