@@ -17,7 +17,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<TransferJob> GetTransferJobs(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page);
         List<TransferJob> GetTransferJobsByRole(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int pageSize, int page, int role);
         int GetTransferJobCount(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType);
-        ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null);
+        ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false);
         ISaveResult ExportDataByFileIds(List<int> fileIds, int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null);
         ConnectorCompanyProfile GetConnectorCompanyProfile(int companyId, ConnectorType connectorType);
         ConnectorCompanyProfile GetConnectorCompanyProfile(int companyId, ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType);
