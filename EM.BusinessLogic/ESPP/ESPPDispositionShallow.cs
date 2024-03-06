@@ -27,8 +27,6 @@ namespace EM.BusinessLogic.ESPP
         public decimal? SecFee { get; set; }
         public decimal? Commission { get; set; }
         public string FeesPaid { get; set; }
-#nullable enable
-        public string? DispositionCurrency { get; set; }
-#nullable disable
+        public string DispositionCurrency { get; set; }
     }
 }
