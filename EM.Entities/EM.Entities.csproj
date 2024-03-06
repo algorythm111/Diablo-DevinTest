@@ -1289,6 +1289,7 @@
     <Compile Include="Results\GetPreclearanceSharesForSaleResult.cs" />
     <Compile Include="Results\GetPreclearanceStockOptionsForSaleResult.cs" />
     <Compile Include="Results\ConvertSeriesResult.cs" />
+    <Compile Include="Results\SaveResultGeneric.cs" />
     <Compile Include="Securities\Configurations\EMS_INTEREST_RATE_SCHEDULE_Configuration.cs" />
     <Compile Include="Securities\Configurations\EMS_PROPOSED_SECURITY_SCHEDULE_Configuration.cs" />
     <Compile Include="Securities\EMS_INTEREST_RATE_SCHEDULE.cs" />

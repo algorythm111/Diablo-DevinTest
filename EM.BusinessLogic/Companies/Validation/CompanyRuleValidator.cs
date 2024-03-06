@@ -14,11 +14,12 @@ namespace EM.BusinessLogic.Companies.Validation
 {
     public class CompanyRuleValidator :  AbstractValidator<CompanyRuleDTO>
     {
+        public const string uniqueRule = "Please add unique name to Rule, this name is already in use";
         public CompanyRuleValidator(ICompanyRuleValidationRepository repo)
         {
             RuleFor(x => x.RuleId).NotEmpty().MaximumLength(10);
             RuleFor(x => x.CompanyId).NotEmpty();
-            RuleFor(x => x).Must(x => IsNameUnique(repo, x.RuleId, x.CompanyId, x.RuleUID)).WithMessage("Please add unique name to Rule, this name is already in use");
+            RuleFor(x => x).Must(x => IsNameUnique(repo, x.RuleId, x.CompanyId, x.RuleUID)).WithMessage(uniqueRule);
         }
 
         [Transaction]

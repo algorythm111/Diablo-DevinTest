@@ -31,7 +31,7 @@ namespace EM.BusinessLogic.Services
             _planRuleValidationRepository = planRuleValidationRepository;
         }
 
-        public ISaveResult CreateRule(CompanyRuleDTO companyRuleDTO, int userId)
+        public ISaveResult<Guid> CreateRule(CompanyRuleDTO companyRuleDTO, int userId)
         {
             CompanyRuleValidator validator = new CompanyRuleValidator(_companyRuleValidationRepository);
             FluentValidation.Results.ValidationResult result = validator.Validate(companyRuleDTO);
@@ -40,7 +40,7 @@ namespace EM.BusinessLogic.Services
                 return _companyPlanRuleRepository.CreateRule(companyRuleDTO, userId);
             }
             var errResult = new ResultErrorFactory();
-            return errResult.GetErrorResult(result);
+            return errResult.GetErrorResultGeneric(result);
         }
 
         public CompanyRuleDTO GetRule(Guid ruleUID)

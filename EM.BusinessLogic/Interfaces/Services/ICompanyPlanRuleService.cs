@@ -12,9 +12,12 @@ namespace EM.BusinessLogic.Interfaces.Services
         List<CompanyRuleDTO> GetRules(int companyID);
         CompanyRuleDTO GetRule(Guid ruleUID);
         ISaveResult UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId);
-        ISaveResult CreateRule(CompanyRuleDTO CompanyRuleDTO, int userId);
+        ISaveResult<Guid> CreateRule(CompanyRuleDTO CompanyRuleDTO, int userId);
         List<CompanyRuleGrantTypeMappingDTO> GetGrantTypes();
-
+        List<PlanRuleDTO> GetPlanRules(int planId);
+        ISaveResult AddRule(PlanRuleDTO planRuleDTO, int userID);
+        ISaveResult UpdatePriority(PlanRuleDTO planRuleDTO, int userID);
+        ISaveResult RemoveRule(PlanRuleDTO planRuleDTO, int userID);
         /// <summary>
         ///  Delete Company level plan's rule.
         /// </summary>
@@ -22,10 +25,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         /// <param name="userId"></param>
         /// <param name="ruleId"></param>
         /// <returns></returns>
-        List<PlanRuleDTO> GetPlanRules(int planId);
-        ISaveResult AddRule(PlanRuleDTO planRuleDTO, int userID);
-        ISaveResult UpdatePriority(PlanRuleDTO planRuleDTO, int userID);
-        ISaveResult RemoveRule(PlanRuleDTO planRuleDTO, int userID);
         Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, int userId, Guid ruleId);
     }
 }

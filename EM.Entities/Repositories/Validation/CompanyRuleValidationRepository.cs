@@ -15,7 +15,7 @@ namespace EM.Entities.Repositories.Validation
         [Transaction]
         public bool IsDuplicateName(string ruleId, int companyId, Guid ruleUId)
         {
-            return context.BS__EMS_Company_Rule.FirstOrDefault(x => x.COMPANYID == companyId && x.RULEID == ruleId.Trim() && (x.RULEUID == Guid.Empty || x.RULEUID != ruleUId) && x.ISDELETED != "Y") != null;
+            return context.BS__EMS_Company_Rule.Any(x => x.COMPANYID == companyId && x.RULEID == ruleId.Trim() && (x.RULEUID == Guid.Empty || x.RULEUID != ruleUId) && x.ISDELETED != "Y");
         }
     }
 }

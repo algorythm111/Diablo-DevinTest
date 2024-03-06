@@ -195,7 +195,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Update Company Rule
+        /// Remove Company Rule
         /// </summary>
         /// <returns>Rule</returns>
         /// <response code="200">OK</response>
