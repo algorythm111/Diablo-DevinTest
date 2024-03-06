@@ -408,7 +408,7 @@
                             <div class="col-sm-3" ng-if="ctrl.isTaxationDateApplicable()">
                                 <div class="form form-group">
                                     <label class="control-label" for="taxationREDate">TAXATION RETIREMENT ELIGIBILITY DATE</label>
-                                    <date-picker-input input-id="taxationREDate" input-name="taxationREDate" date-model="ctrl.grantService.grant.taxationREDate"></date-picker-input>
+                                    <date-picker-input input-id="taxationREDate" input-name="taxationREDate" date-model="ctrl.grantService.grant.taxationREDate" is-disabled="!ctrl.grantService.grant.taxationRetirementEligible"></date-picker-input>
                                 </div>
                             </div>
 
@@ -487,6 +487,17 @@
                                     <label class="control-label" for="linkedReGrant">LINKED GAAP-MODIFIED REGRANT</label>
                                     <input type="text" class="form-control input-sm" name="linkedReGrant" id="linkedReGrant" readonly
                                            ng-value="ctrl.htmlToPlaintext(ctrl.grantService.grant.linkedRegrant)" />
+                                </div>
+                            </div>
+
+                            <!-- Retirement Eligible -->
+                            <div class="col-sm-4" ng-if="ctrl.isTaxationDateApplicable()">
+                                <div class="form form-group">
+                                    <label>&nbsp;</label>
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" id="taxationRetirementEligible" name="taxationRetirementEligible" ng-model="ctrl.grantService.grant.taxationRetirementEligible" ng-change="ctrl.handleTaxationRetirementEligibleChange()" />
+                                        <label class="control-label" for="taxationRetirementEligible">TAXATION RETIREMENT ELIGIBLE</label>
+                                    </div>
                                 </div>
                             </div>
 

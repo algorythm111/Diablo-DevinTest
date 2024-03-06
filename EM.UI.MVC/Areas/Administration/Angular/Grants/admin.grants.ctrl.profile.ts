@@ -209,6 +209,18 @@
                 });
         }
 
+         me.isTaxationDateApplicable = function () {
+            return ["ISO", "NQSO", "PNQ", "CSAR", "SSAR", "PIU"].indexOf(this.grantService.grant.awardType) < 0;
+        }
+        // Controller logic
+        me.handleTaxationRetirementEligibleChange = function () {
+            if (!me.grantService.grant.taxationRetirementEligible) {
+                // Clear Taxation RE date fields
+                me.grantService.grant.taxationREDate = null;
+            }
+        };
+
+
         function setNoExchangeRateValidity(isValid: boolean) {
 
             if (!grantService.useMulticurrencyLayout) return;
