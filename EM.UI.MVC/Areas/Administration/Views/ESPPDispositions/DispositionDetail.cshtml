@@ -195,7 +195,6 @@
                             <label class="form-label">DISPOSITION CURRENCY</label>
                             <select ng-model="ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
                                     ng-required="ctrl.esppDispositionService.isMultiCurrencyEnabled"
-                                    ng-disabled="!ctrl.isNewDisposition"
                                     class="form-control input-sm"
                                     element-modifier="inputValModifier"
                                     ng-options="curr.id as curr.value for curr in ctrl.esppDispositionService.securityCurrencyList"></select>
