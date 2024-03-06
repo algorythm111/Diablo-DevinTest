@@ -41,9 +41,14 @@ namespace EM.Entities.Companies
 
         public decimal? GRANTHOLDINGPERIODTO { get; set; }
 
+        public DateTime? GRANTDATE { get; set; }
+
+        [StringLength(1)]
+        public string GRANTDATESELECTIONTYPE { get; set; }
+
         [Required]
         [StringLength(1)]
-        public string APPLYTOTAXFICARE { get; set; }
+        public string APPLYTOTAXATIONRE { get; set; }
 
         [Required]
         [StringLength(1)]

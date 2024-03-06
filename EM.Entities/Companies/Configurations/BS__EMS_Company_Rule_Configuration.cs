@@ -52,7 +52,11 @@ namespace EM.Entities.Companies.Configurations
             Property(e => e.GRANTHOLDINGPERIODTYPEDERIVATION)
                 .HasMaxLength(1);
 
-            Property(e => e.APPLYTOTAXFICARE)
+            Property(e => e.GRANTDATE);
+            Property(e => e.GRANTDATESELECTIONTYPE)
+                .HasMaxLength(1);
+
+            Property(e => e.APPLYTOTAXATIONRE)
                 .IsRequired()
                 .HasMaxLength(1);
 
