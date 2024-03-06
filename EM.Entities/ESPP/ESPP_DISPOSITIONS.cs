@@ -60,7 +60,8 @@ namespace EM.Entities.ESPP
 
         [StringLength(1)]
         public string FEESPAID { get; set; }
-        
+
+        public string DISPOSITIONCURRENCY { get; set; }
 
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
 

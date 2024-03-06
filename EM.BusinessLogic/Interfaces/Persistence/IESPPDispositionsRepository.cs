@@ -20,5 +20,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult PersistEmployeeTransaction(int userId, ESPPDispositionPurchaseLot dispPurchLot, bool createNew);
         List<ESPPDisposition> GetEsppDispositionsWithPaging(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "Id", bool sortDescending = false);
         int CountEsppDispositions(int companyId, Dictionary<string, List<string>> filters = null);
+        bool IsMultiCurrencyEnabled(int companyId);
     }
 }

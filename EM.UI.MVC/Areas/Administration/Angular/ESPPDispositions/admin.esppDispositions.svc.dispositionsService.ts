@@ -1,9 +1,9 @@
 ﻿(function () {
     angular.module("admin.esppDispositions").service("adminEsppDispositionsService", svcFn);
 
-    svcFn.$inject = ["adminEsppDispositionsGateway", "$q"];
+    svcFn.$inject = ["adminEsppDispositionsGateway", "$q", "$localStorage"];
 
-    function svcFn(adminEsppDispositionsGateway, $q) {
+    function svcFn(adminEsppDispositionsGateway, $q, $localStorage) {
         var me = this;
         me.gateway = adminEsppDispositionsGateway;
         me.esppDispositionDetail = {};
@@ -12,6 +12,8 @@
         me.isLoading = true; // spinner
         me.eqhCodeVisible = true;
         me.responseAsByteArray = true;
+        me.securityCurrencyList = []; 
+        me.esppDispositionDetail.dispositionCurrency = '';
         
         me.validationContext.isValid = function () {
             return me.validationContext.dispositionDetailForm;
@@ -35,6 +37,7 @@
                 searchTerm = "";
             }
             var participantListPromise = me.gateway.getparticipantsPromise(searchTerm);
+            me.securityCurrencyList = me.getSecurityCurencyFromCache();
             return participantListPromise;
         }
 
@@ -65,8 +68,8 @@
 
             $q.all(promises)
                 .then(function (results) {
-                    
                     me.esppDispositionDetail = results.dispositionDetail.data;
+                    me.securityCurrencyList = me.getSecurityCurencyFromCache();
                     me.esppDispositionDetail.dispositionPurchaseLots.forEach(function (lot) {
                         lot.isSharesSoldDisabled = lot.sharesAvailableToSell === 0 && !lot.lotShares;
                     });
@@ -120,6 +123,24 @@
             me.esppDispositionDetail.totalLotShares = Number(sumLotShares);
             me.esppDispositionDetail.totalOrdinaryIncome = sumOI;
             me.esppDispositionDetail.totalCapitalGain = sumCG;
+        }
+
+        me.isMultiCurrencyEnabled = function () {
+            return $localStorage.userProfileLocal.foreignExchangeRateEnabled
+                && $localStorage.userProfileLocal.companyCurrencySettings?.allowMultiCurrency
+                && $localStorage.userProfileLocal.companyCurrencySettings.currencies?.length > 0;
+        }
+
+        me.getSecurityCurencyFromCache = function () {
+            let securityCurencies = [];
+            if ($localStorage.userProfileLocal.companyCurrencySettings?.currencies?.length > 0) {
+                securityCurencies = $localStorage.userProfileLocal.companyCurrencySettings.currencies
+                    .map(curr => ({
+                        id: curr.isoSymbol,
+                        value: `${curr.isoSymbol} (${curr.symbol}) - ${curr.englishName}`
+                    }));
+            }
+            return securityCurencies;
         }
     }
 })();
