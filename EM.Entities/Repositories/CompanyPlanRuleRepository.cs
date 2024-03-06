@@ -199,9 +199,9 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult CreateRule(CompanyRuleDTO CompanyRuleDTO, int userId)
+        public ISaveResult<Guid> CreateRule(CompanyRuleDTO CompanyRuleDTO, int userId)
         {
-            var result = new SaveResult();
+            var result = new SaveResult<Guid>();
             using (var trans = context.Database.BeginTransaction())
             {
                 try
@@ -212,6 +212,7 @@ namespace EM.Entities.Repositories
                     MapRulesToEntity(CompanyRuleDTO, userId, CompanyRuleDTOdb);
                     context.BS__EMS_Company_Rule.Add(CompanyRuleDTOdb);
                     result.RecordsChanged = context.SaveChanges();
+                    result.CreatedIds = new List<Guid> { CompanyRuleDTOdb.RULEUID };
 
                     foreach (var ruleGrantTypeMapping in CompanyRuleDTO.CompanyRuleGrantTypeMappings)
                     {
