@@ -304,5 +304,9 @@
         me.htmlToPlaintext = function (text) {
             return text && text !== "null" ? String(text).replace(/<[^>]+>/gm, '') : '';
         }
+
+        me.isTaxationDateApplicable = () => {
+            return ["ISO", "NQSO", "PNQ", "CSAR", "SSAR", "PIU"].indexOf(me.grantService.grant.awardType) < 0;
+        }
     }
 })();

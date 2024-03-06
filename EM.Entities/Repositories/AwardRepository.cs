@@ -4592,6 +4592,7 @@ namespace EM.Entities.Repositories
                 entity.RESTRICTEDSTOCKTYPECODE = awardCode;
                 entity.TAXATIONRETIREMENTELIGIBLE = model.TaxationRetirementEligible ? "Y" : "N";
                 entity.RETELIGIBILITYDATE = model.RetirementEligibilityDate?.Date;
+                entity.TAXATIONREDATE = model.TaxationREDate?.Date;
                 entity.ROUNDINGRULETODEFER = planTranslator.TranslateRoundingRule(model.DeferralRoundingRule,
                     "EMS_RS_AWARD");
                 entity.SELLSHARESUPONVESTING = "N"; // not updated in vb code. using default value.
@@ -6172,6 +6173,7 @@ namespace EM.Entities.Repositories
                 ExpenseStartDateFlag = x.EXPENSINGSTARTDATEFLAG,
                 Comment = x.AWARDCOMMENT,
                 RetireEligDate = x.RETELIGIBILITYDATE,
+                TaxationREDate = x.TAXATIONREDATE,
                 SuspensionTypeFlag = x.SUSPENDVESTPROCESS,
                 SuspendEffectiveDate = x.SUSPENDEFFECTDATE,
                 SuspendReleaseDate = x.SUSPENDRELEASEDATE,
@@ -6202,6 +6204,7 @@ namespace EM.Entities.Repositories
                     x.EMS_EQUITYHOLDER.EMAILADDRESS,
                     x.EMS_EQUITYHOLDER.REFERENCEFIELD,
                     x.EMS_EQUITYHOLDER.RETELIGIBILITYDATE,
+                    x.EMS_EQUITYHOLDER.TAXATIONREDATE,
                     x.EMS_EQUITYHOLDER.DATEOFBIRTH,
                     x.EMS_EQUITYHOLDER.TRANSFERAGENTACCOUNTNUMBER,
                     x.EMS_EQUITYHOLDER.PARTICIPANTCOMMENT,
@@ -6362,7 +6365,9 @@ namespace EM.Entities.Repositories
                 award.EquityHolder.ReferenceField = entity.EquityHolder.REFERENCEFIELD ?? "";
                 award.EquityHolder.DateOfBirth = entity.EquityHolder.DATEOFBIRTH?.Date;
                 award.EquityHolder.RetirementEligibilityDate = entity.EquityHolder.RETELIGIBILITYDATE?.Date;
+                award.EquityHolder.TaxationREDate = entity.EquityHolder.TAXATIONREDATE?.Date;
                 award.RetirementEligibilityDate = entity.RetireEligDate != null ? entity.RetireEligDate.Value.Date : award.EquityHolder.RetirementEligibilityDate;
+                award.TaxationREDate = entity.TaxationREDate != null ? entity.TaxationREDate.Value.Date : award.EquityHolder.TaxationREDate?.Date;
                 award.EquityHolder.TransferAgentAccountNumber = entity.EquityHolder.TRANSFERAGENTACCOUNTNUMBER ?? "";
                 award.EquityHolder.Comments = entity.EquityHolder.PARTICIPANTCOMMENT ?? "";
                 award.EquityHolder.UserId = entity.EquityHolder.USERID.HasValue

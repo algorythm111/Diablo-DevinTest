@@ -404,6 +404,14 @@
                                 </div>
                             </div>
 
+                            <!--TAXATION RE DATE-->
+                            <div class="col-sm-3" ng-if="ctrl.isTaxationDateApplicable()">
+                                <div class="form form-group">
+                                    <label class="control-label" for="taxationREDate">TAXATION RETIREMENT ELIGIBILITY DATE</label>
+                                    <date-picker-input input-id="taxationREDate" input-name="taxationREDate" date-model="ctrl.grantService.grant.taxationREDate"></date-picker-input>
+                                </div>
+                            </div>
+
                             <div ng-if="ctrl.grantService.grant.awardType === 'ISO' || ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR' || ctrl.grantService.grant.awardType === 'PNQ'">
                                 <!--OPTION EXPIRATION DATE-->
                                 <div class="col-sm-3">

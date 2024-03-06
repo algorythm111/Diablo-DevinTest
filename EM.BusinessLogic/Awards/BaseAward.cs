@@ -35,6 +35,7 @@ namespace EM.BusinessLogic.Awards
         public EmployeeAwardAccountingMethod EmployeeAwardAccountingMethod { get; set; }
         public DateTime AccountingCreateDate { get; set; } 
         public DateTime? RetirementEligibilityDate { get; set; }
+        public DateTime? TaxationREDate { get; set; }
         public DateTime SystemEntryDate { get; set; }
         public List<string> AwardLabels { get; set; }
         public GrantActionSetup GrantActionSetup { get; set; }

@@ -24,6 +24,7 @@ namespace EM.DTO.Awards
         public string EmployeeAwardAccountingMethod { get; set; } // enum
         public DateTime AccountingCreateDate { get; set; }
         public DateTime? RetirementEligibilityDate { get; set; }
+        public DateTime? TaxationREDate { get; set; }
         public DateTime SystemEntryDate { get; set; }
         public List<string> AwardLabels { get; set; }
         public string GrantActionSetup { get; set; } // enum
