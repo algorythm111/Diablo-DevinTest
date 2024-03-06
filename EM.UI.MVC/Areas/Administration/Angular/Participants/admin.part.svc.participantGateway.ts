@@ -475,7 +475,7 @@
         }
 
         me.deleteParticipants = function (equityHolderIds) {
-            return gatewaySvc.createDeleteWithBody(`/EM/api/equityholder`, equityHolderIds);
+            return gatewaySvc.createDeleteWithBody(`/EM/api/equityholder`, { equityHolderIds : equityHolderIds });
         }
 
         me.getCompensationHistory = function (equityHolderId) {

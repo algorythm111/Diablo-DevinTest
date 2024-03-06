@@ -617,9 +617,9 @@
         return activatePromise.update().$promise;
     }
 
-    public activateRsAwards(grantIds: number[]) {
-        const activatePromise = this.gatewaySvc.createResourceWithParams('/em/api/award/rs/activate', null, true);
-        return activatePromise.update(grantIds).$promise;
+    public activateRsAwards(grantIds) {
+        const activatePromise = this.gatewaySvc.createResourceWithParams('/em/api/award/rs/activate');
+        return activatePromise.update({ awardIds : grantIds}).$promise;
     }
 
     public activateOption(grantId) {
