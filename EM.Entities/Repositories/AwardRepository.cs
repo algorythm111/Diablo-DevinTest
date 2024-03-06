@@ -6204,6 +6204,7 @@ namespace EM.Entities.Repositories
                     x.EMS_EQUITYHOLDER.EMAILADDRESS,
                     x.EMS_EQUITYHOLDER.REFERENCEFIELD,
                     x.EMS_EQUITYHOLDER.RETELIGIBILITYDATE,
+                    x.EMS_EQUITYHOLDER.TAXATIONREDATE,
                     x.EMS_EQUITYHOLDER.DATEOFBIRTH,
                     x.EMS_EQUITYHOLDER.TRANSFERAGENTACCOUNTNUMBER,
                     x.EMS_EQUITYHOLDER.PARTICIPANTCOMMENT,
@@ -6364,8 +6365,9 @@ namespace EM.Entities.Repositories
                 award.EquityHolder.ReferenceField = entity.EquityHolder.REFERENCEFIELD ?? "";
                 award.EquityHolder.DateOfBirth = entity.EquityHolder.DATEOFBIRTH?.Date;
                 award.EquityHolder.RetirementEligibilityDate = entity.EquityHolder.RETELIGIBILITYDATE?.Date;
+                award.EquityHolder.TaxationREDate = entity.EquityHolder.TAXATIONREDATE?.Date;
                 award.RetirementEligibilityDate = entity.RetireEligDate != null ? entity.RetireEligDate.Value.Date : award.EquityHolder.RetirementEligibilityDate;
-                award.TaxationREDate = entity.TaxationREDate?.Date;
+                award.TaxationREDate = entity.TaxationREDate != null ? entity.TaxationREDate.Value.Date : award.EquityHolder.TaxationREDate?.Date;
                 award.EquityHolder.TransferAgentAccountNumber = entity.EquityHolder.TRANSFERAGENTACCOUNTNUMBER ?? "";
                 award.EquityHolder.Comments = entity.EquityHolder.PARTICIPANTCOMMENT ?? "";
                 award.EquityHolder.UserId = entity.EquityHolder.USERID.HasValue
