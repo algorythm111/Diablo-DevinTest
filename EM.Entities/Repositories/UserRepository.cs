@@ -1727,33 +1727,30 @@ namespace EM.Entities.Repositories
         [Transaction]
         public string GetFullUserName(int userId, int companyId)
         {
-            string fullName = "";
             var equityHolder = _equityHolderRepository.FindByUserId(userId.ToInt(), companyId, DateTime.Now);
             if (equityHolder?.FirstName != null && equityHolder?.LastName != null)
-            {
-                fullName = equityHolder.FirstName + " " + equityHolder.LastName;
-            }
-            else
-            {
-                var entity = (from u in context.BS__EMS_USERS
-                    from c in context.BS__EMS_CONTACT_INFO
-                    where u.CONTACTINFOID == c.CONTACTINFOID
-                          && u.USERID == userId
-                    select new
-                    {
-                        c.FIRSTNAME,
-                        c.LASTNAME
-                    }).FirstOrDefault();
-                if (entity != null)
+                return equityHolder.FirstName + " " + equityHolder.LastName;
+
+            var entity = (from u in context.BS__EMS_USERS
+                from c in context.BS__EMS_CONTACT_INFO
+                where u.CONTACTINFOID == c.CONTACTINFOID
+                      && u.USERID == userId
+                select new
                 {
-                    fullName = entity.FIRSTNAME + " " + entity.LASTNAME;
-                }
-                else
+                    c.FIRSTNAME,
+                    c.LASTNAME
+                }).FirstOrDefault();
+            if (entity != null)
+                return entity.FIRSTNAME + " " + entity.LASTNAME;
+            
+            var entityUser = (from u in context.BS__EMS_USERS
+                where u.USERID == userId
+                select new
                 {
-                    fullName = userId.ToString();
-                }
-            }
-            return fullName;
+                    u.LOGINID
+                }).FirstOrDefault();
+
+            return entityUser != null ? entityUser.LOGINID : userId.ToString();
         }
 
         /// <summary>
