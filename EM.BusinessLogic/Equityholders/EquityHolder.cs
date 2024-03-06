@@ -46,6 +46,7 @@ namespace EM.BusinessLogic.Equityholders
         public bool HasLongShareLot { get; set; }
         public DateTime? DateOfBirth { get; set; }
         public DateTime? RetirementEligibilityDate { get; set; }
+        public DateTime? TaxationREDate { get; set; }
         public string TransferAgentAccountNumber { get; set; }
         public string Comments { get; set; }
         public int UserId { get; set; }

@@ -251,6 +251,9 @@
                 if (angular.isDefined(result.retirementEligibilityDate) && result.retirementEligibilityDate !== null) {
                     me.equityHolder.retirementEligibilityDate = new Date(result.retirementEligibilityDate);
                 }
+                if (angular.isDefined(result.taxationREDate) && result.taxationREDate !== null) {
+                    me.equityHolder.taxationREDate = new Date(result.taxationREDate);
+                }
                 if (angular.isDefined(result.asOfDate) && result.asOfDate !== null) {
                     me.equityHolder.asOfDate = new Date(result.asOfDate);
                 }
@@ -801,6 +804,7 @@
                 referenceField: '',
                 dateOfBirth: null,
                 retirementEligibilityDate: null,
+                taxationREDate: null,
                 transferAgentAccountNumber: '',
                 comments: '',
                 userId: '',
