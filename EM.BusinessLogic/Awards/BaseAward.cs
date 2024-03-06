@@ -77,7 +77,7 @@ namespace EM.BusinessLogic.Awards
         public BrokerData BrokerData { get; set; }
         public List<GeneralCodes> GrantCodes { get; set; }
         public List<GeneralCodes> ConnectorKeyValues { get; set; }
-
+        public bool TaxationRetirementEligible { get; set; }
         public bool HasLongSharesLots { get; set; }
         public abstract void Forfeit();
         public abstract void Transfer();

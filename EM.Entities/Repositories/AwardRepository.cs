@@ -4590,6 +4590,7 @@ namespace EM.Entities.Repositories
                 entity.RELEASEDATE = model.ReleaseDateAfterDeferral;
 
                 entity.RESTRICTEDSTOCKTYPECODE = awardCode;
+                entity.TAXATIONRETIREMENTELIGIBLE = model.TaxationRetirementEligible ? "Y" : "N";
                 entity.RETELIGIBILITYDATE = model.RetirementEligibilityDate?.Date;
                 entity.TAXATIONREDATE = model.TaxationREDate?.Date;
                 entity.ROUNDINGRULETODEFER = planTranslator.TranslateRoundingRule(model.DeferralRoundingRule,
@@ -4618,7 +4619,6 @@ namespace EM.Entities.Repositories
                 entity.VESTINGSTOPDATE = model.VestingStopDate?.Date;
                 entity.VESTINGTEMPLATEID = model.VestingTemplateId;
                 //entity.WITHHOLDSHARESFORTAXESFLAG = null; // not set in VB code for award creation
-
 
                 // performance specific
                 if (model is IPerformanceRestrictedAward performanceModel && model.AwardType.IsPerformance(true))

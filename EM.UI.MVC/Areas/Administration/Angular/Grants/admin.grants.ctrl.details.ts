@@ -235,6 +235,7 @@
             this.grantService.grant.performanceScheduleId = null;
             this.grantService.grant.vestingTemplateId = null;
             this.grantService.grant.employeeAwardAccountingMethod = "Fixed";
+            this.grantService.grant.taxationRetirementEligible = true;
             this.loadDefaultGrantAction();
         }
 
@@ -269,6 +270,10 @@
                 .finally(() => {
                     this.loadingRate = false;
                 });
+        }
+
+        public isTaxationDateApplicable() {
+            return ["ISO", "NQSO", "PNQ", "CSAR", "SSAR", "PIU"].indexOf(this.grantService.grant.awardType) < 0;
         }
 
         private setNoExchangeRateValidity(isValid: boolean) {
