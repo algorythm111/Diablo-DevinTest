@@ -19,7 +19,7 @@ namespace EM.BusinessLogic.Services
             _participantAttributeRepo = participantAttributeRepo;
         }
 
-        /// <inheritdoc cref="IEmsParticipantAttributeRepository.CreateParticipantAttributeAsync"/>
+        /// <inheritdoc cref="IEmsParticipantAttributeService.CreateParticipantAttributeAsync"/>
         [Transaction]
         public async Task<ISaveResult> CreateParticipantAttributeAsync(ParticipantAttributeToCreate newParticipantAttribute, int companyId, int userId)
         {
