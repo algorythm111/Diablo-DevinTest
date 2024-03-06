@@ -18,5 +18,6 @@ namespace EM.BusinessLogic.ESPP
         public decimal SEQUENCENR { get; set; }
         public decimal? SHIPPINGANDHANDLING { get; set; }
         public decimal? TRANSACTIONFEES { get; set; }
+        public string DISPOSITIONCURRENCY { get; set; }
     }
 }

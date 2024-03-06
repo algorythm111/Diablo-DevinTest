@@ -18,5 +18,6 @@ namespace EM.DTO.ESPP
         public decimal? SecFee { get; set; }
         public decimal? Commission { get; set; }
         public string FeesPaid { get; set; }
+        public string DispositionCurrency { get; set; }
     }
 }

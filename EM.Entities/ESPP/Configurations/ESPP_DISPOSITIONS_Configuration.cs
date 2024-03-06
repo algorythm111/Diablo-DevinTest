@@ -80,9 +80,14 @@ namespace EM.Entities.ESPP.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            HasMany(e => e.ESPP_SALE_DISP_PURCH_LOT)
-                .WithOptional(e => e.ESPP_DISPOSITIONS)
-                .WillCascadeOnDelete();
+                Property(e => e.DISPOSITIONCURRENCY)
+                        .HasMaxLength(3)
+                        .IsFixedLength()
+                        .IsUnicode(false);
+
+                HasMany(e => e.ESPP_SALE_DISP_PURCH_LOT)
+                    .WithOptional(e => e.ESPP_DISPOSITIONS)
+                    .WillCascadeOnDelete();
         }
     }
 }
