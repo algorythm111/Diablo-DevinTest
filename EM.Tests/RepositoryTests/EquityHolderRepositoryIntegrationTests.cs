@@ -2436,7 +2436,7 @@ namespace EM.Tests.RepositoryTests
                 var creationResult = EquityHolderRepository.CreateEquityHolder(originalModel, companyId, 0);
                 Assert.True(creationResult.Successful);
                 newModel.Id = creationResult.CreatedEquityHolderId;
-                var result = EquityHolderRepository.UpdateEquityHolder(newModel, companyId, 0);
+                var result = EquityHolderRepository.UpdateEquityHolder(newModel, companyId, 0, false, false);
                 equityHolderId = result.CreatedEquityHolderId;
                 Assert.True(result.Successful);
 
@@ -2499,7 +2499,7 @@ namespace EM.Tests.RepositoryTests
             var gen = new EquityholderDataGenerator();
             var model = gen.GenerateEquityHolder("I won't work",asOf);
             model.Id = Int32.MaxValue - 10;
-            var creationResult = EquityHolderRepository.UpdateEquityHolder(model, companyId, 0);
+            var creationResult = EquityHolderRepository.UpdateEquityHolder(model, companyId, 0, false, false);
             Assert.False(creationResult.Successful);
         }
 
@@ -2512,7 +2512,7 @@ namespace EM.Tests.RepositoryTests
             var asOf = new DateTime(2020, 1, 1);
             var gen = new EquityholderDataGenerator();
             var model = gen.GenerateEquityHolder("I won't work",asOf);
-            var creationResult = EquityHolderRepository.UpdateEquityHolder(model, badCompanyId, 0);
+            var creationResult = EquityHolderRepository.UpdateEquityHolder(model, badCompanyId, 0, false, false);
             Assert.False(creationResult.Successful);
         }
 
@@ -2535,7 +2535,7 @@ namespace EM.Tests.RepositoryTests
                 Assert.True(creationResult.Successful);
                 newModel.Id = creationResult.CreatedEquityHolderId;
                 equityHolderId = creationResult.CreatedEquityHolderId;
-                var result = EquityHolderRepository.UpdateEquityHolder(newModel, crossCompanyId, 0);
+                var result = EquityHolderRepository.UpdateEquityHolder(newModel, crossCompanyId, 0,false,false);
                 Assert.False(result.Successful);
 
             }
@@ -2676,7 +2676,7 @@ namespace EM.Tests.RepositoryTests
 
             // add business address
 
-            var result = EquityHolderRepository.UpdateEquityHolder(equityHolder, companyId, 0);
+            var result = EquityHolderRepository.UpdateEquityHolder(equityHolder, companyId, 0,false,false);
 
         }
         

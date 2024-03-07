@@ -17,7 +17,8 @@
 
         // keeps track of loaded value for Totango 
         me.participantLoadedStatus = "";
-
+        me.applyRetirementDatetoAllGrants = false;
+        me.applyTaxRetirementDatetoAllGrants = false;
         // data structures of the whole participant
         me.isInitialized = { initialized: false };
         me.equityHolder = {};
@@ -99,9 +100,10 @@
         }
 
         me.updateParticipant = function (participant) {
-            var updatePromise = me.participantGateway.updateParticipant(participant);
+            var updatePromise = me.participantGateway.updateParticipant(participant, me.applyRetirementDatetoAllGrants, me.applyTaxRetirementDatetoAllGrants);
             return updatePromise;
         }
+
 
         me.createParticipant = function (participant) {
             var createPromise = me.participantGateway.createParticipant(participant);
