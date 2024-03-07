@@ -83,14 +83,14 @@
                             <div class="form form-group">
                                 <label class="control-label" for="retirementDate">RETIREMENT ELIGIBILITY DATE</label>
                                 <date-picker-input input-id="retirementDate" input-name="retirementDate" is-required="false" is-disabled="ctrl.particiantInfoDisabled"
-                                                   date-model="ctrl.participantService.equityHolder.retirementEligibilityDate"></date-picker-input>
+                                                date-change="ctrl.onRetirementEligibilityDateChange('RetirementDate')"   date-model="ctrl.participantService.equityHolder.retirementEligibilityDate"></date-picker-input>
                             </div>
                         </div>
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="control-label" for="taxationREDate">TAXATION RETIREMENT ELIGIBILITY DATE</label>
                                 <date-picker-input input-id="taxationREDate" input-name="taxationREDate" is-required="false" is-disabled="ctrl.particiantInfoDisabled"
-                                                   date-model="ctrl.participantService.equityHolder.taxationREDate"></date-picker-input>
+                                            date-change="ctrl.onRetirementEligibilityDateChange('TaxRetirementDate')"       date-model="ctrl.participantService.equityHolder.taxationREDate"></date-picker-input>
                             </div>
                         </div>
                         <div class="col-sm-3">

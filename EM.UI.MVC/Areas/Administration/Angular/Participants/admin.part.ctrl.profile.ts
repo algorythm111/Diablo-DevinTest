@@ -12,6 +12,8 @@
         vm.participantService.validationContext.activeForm = 'Profile';
         vm.ctSvc = pptChangeTrackerSvc;
         vm.taxIdVisible = false;
+        vm.applyRetirementDatetoAllGrants = false;
+        vm.applyTaxRetirementDatetoAllGrants = false;
         vm.latestTaxIdBuffer = "";
         vm.latestEqhCodeBuffer = "";
         vm.eqhCodeBuffer = "";
@@ -316,7 +318,28 @@
                 });
             });
         };
-
+        vm.onRetirementEligibilityDateChange = function (itemType) {
+            $confirm({
+                text: 'Do you want to apply ' + itemType + ' to all grants of this participant.', ok: 'Yes', cancel: 'No'
+            }, {
+                size: 'sm'
+            })
+                .then(() => {
+                    if (itemType === 'RetirementDate') {
+                        vm.participantService.applyRetirementDatetoAllGrants = true;
+                    }
+                    else {
+                        vm.participantService.applyTaxRetirementDatetoAllGrants = true;
+                    }
+                }).catch(() => {
+                    if (itemType === 'RetirementDate') {
+                        vm.participantService.applyRetirementDatetoAllGrants = false;
+                    }
+                    else {
+                        vm.participantService.applyTaxRetirementDatetoAllGrants = false;
+                    }
+                });
+        };
         vm.terminationDateHistory = function () {
             var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
