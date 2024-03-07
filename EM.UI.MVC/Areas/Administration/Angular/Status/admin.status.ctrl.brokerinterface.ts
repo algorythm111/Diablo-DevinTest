@@ -269,8 +269,9 @@
                 var startDate = result.exportStart;
                 var endDate = result.exportEnd;
                 var includePrevious = result.includePrevious;
+                var isDelta = result.isDelta;
 
-                var exportPromise = me.gateway.brokerExport(connectorId, me.profileState.brokerId, exportType, asOfDate, includePrevious, startDate, endDate);
+                var exportPromise = me.gateway.brokerExport(connectorId, me.profileState.brokerId, exportType, asOfDate, includePrevious, startDate, endDate, isDelta);
                 exportPromise.then(function () {
                     $window.location.reload();
                 })

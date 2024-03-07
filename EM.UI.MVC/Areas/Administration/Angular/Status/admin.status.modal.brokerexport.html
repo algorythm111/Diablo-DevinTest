@@ -31,6 +31,14 @@
                     <input type="checkbox" id="includePrevious" ng-model="ctrl.includePrevious">
                     <label class="control-label" for="includePrevious">Include previously sent records</label>
                 </div>
+                <div class="radio radio-primary" ng-if="ctrl.enableDeltaExport">
+                    <input type="radio" id="FullFile" name="FullFile" ng-model="ctrl.isDelta" value="false">
+                    <label class="control-label" for="FullFile">Produce Full File</label>
+                </div>
+                <div class="radio radio-primary" ng-if="ctrl.enableDeltaExport">
+                    <input type="radio" id="DeltaFile" name="DeltaFile" ng-model="ctrl.isDelta" value="true">
+                    <label class="control-label" for="DeltaFile">Produce Delta File</label>
+                </div>
             </div>
         </div>
 

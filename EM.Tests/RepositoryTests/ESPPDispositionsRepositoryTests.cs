@@ -37,6 +37,28 @@ namespace EM.Tests.RepositoryTests
             Assert.True(esppDisposition.Shares == 100);
         }
 
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void IsMultiCurrencyEnabled()
+        {
+            int companyId = 111751;
+            var isMultiCurrencyEnabled = EsppDispositionsRepository.IsMultiCurrencyEnabled(companyId);
+
+            Assert.True(isMultiCurrencyEnabled);
+        }
+
+        [Fact(Skip = "Ignore")]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void GetEsppDispositionWithMultiCurrencyEnabled()
+        {
+            int companyId = 111751;
+            int dispositionId = 1177410;
+            string dispostionCurrency = "USD";
+            var esppDisposition = EsppDispositionsRepository.GetEsppDisposition(companyId, dispositionId);
+
+            Assert.True(esppDisposition.DispositionCurrency == dispostionCurrency);
+        }
+
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
         public void GetPurchaseLots1()
@@ -83,6 +105,26 @@ namespace EM.Tests.RepositoryTests
 
             var result = EsppDispositionsRepository.SaveEsppDisposition(userId, esppDisposition);
 
+        }
+
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public void SaveDispositionWithMultiCurrencyEnabled()
+        {
+            int companyId = 111751;
+            int dispositionId = 1177410;
+            int userId = 6694219;
+            var esppDisposition = EsppDispositionsRepository.GetEsppDisposition(companyId, dispositionId);
+
+            esppDisposition.Shares = 100;
+
+            foreach (var lot in esppDisposition.DispositionPurchaseLots)
+            {
+                lot.LotShares = 50;
+            }
+
+            var result = EsppDispositionsRepository.SaveEsppDisposition(userId, esppDisposition);
+            Assert.True(result.Successful);
         }
 
         [Fact(Skip = "Ignore")]

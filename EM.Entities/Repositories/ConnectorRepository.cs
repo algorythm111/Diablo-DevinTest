@@ -153,7 +153,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null)
+        public ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false)
         {
             const int exportRestrictTime = 30;
             var now = DateTime.Now;
@@ -204,16 +204,17 @@ namespace EM.Entities.Repositories
                 var p6 = new OracleParameter("in_begindate", startDate);
                 var p7 = new OracleParameter("in_enddate", endDate);
                 var p8 = new OracleParameter("in_exportsentitems", (includePrevious) ? "Y" : "N");
-                var p9 = new OracleParameter("out_runid", OracleDbType.Int32);
-                p9.Direction = ParameterDirection.Output;
-                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9 };
+                var p9 = new OracleParameter("in_isdelta", isDelta ? "Y" : "N");
+                var p10 = new OracleParameter("out_runid", OracleDbType.Int32);
+                p10.Direction = ParameterDirection.Output;
+                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10 };
 
                 context.Database.ExecuteSqlCommand(
-                    "BEGIN pkg_ems_connector_interface.sp_export_now(in_connectorid => :in_connectorid,in_companyid => :in_companyid,in_destinationcode => :in_destinationcode,in_userid => :in_userid,in_asofdate => :in_asofdate,in_begindate => :in_begindate,in_enddate => :in_enddate, in_exportsentitems => :in_exportsentitems, out_runid => :out_runid); END;",
+                    "BEGIN pkg_ems_connector_interface.sp_export_now(in_connectorid => :in_connectorid,in_companyid => :in_companyid,in_destinationcode => :in_destinationcode,in_userid => :in_userid,in_asofdate => :in_asofdate,in_begindate => :in_begindate,in_enddate => :in_enddate, in_exportsentitems => :in_exportsentitems, in_isdelta => :in_isdelta, out_runid => :out_runid); END;",
                     parameters);
-                if (p9.Value != null)
+                if (p10.Value != null)
                 {
-                    result.CreatedIds.Add(p9.Value.ToInt());
+                    result.CreatedIds.Add(p10.Value.ToInt());
                     if (result.CreatedIds.First() == 0) result.AddError("Import/Export Operations Currently Pending");
                 }
                 result.RecordsChanged++;

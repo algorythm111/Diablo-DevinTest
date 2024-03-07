@@ -12,6 +12,8 @@
         me.enableLookahead = profile.enableRsReleaseLookbackAheadExport;
         me.enableBamlExports = (profile.connectorCompanyName.substr(0, 4) === "BAML");
         me.exportType = "K";
+        me.enableDeltaExport = profile.connectorCompanyId === 164114; // Enable Delta export only to companies that has NextGen111111 as Broker
+        me.isDelta = 'false';
         me.useDates = "defaultDates";
         me.includePrevious = false;
 
@@ -34,8 +36,8 @@
                 asOfDate: me.asOfDate,
                 exportStart: me.defaultStart,
                 exportEnd: me.defaultEnd,
-                includePrevious: me.includePrevious
-                
+                includePrevious: me.includePrevious,
+                isDelta: me.isDelta
             };
 
             if (me.useDates !== 'defaultDates') {

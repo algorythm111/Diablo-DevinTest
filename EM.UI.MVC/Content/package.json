@@ -14,7 +14,6 @@
     "angular-confirm": "1.2.5",
     "angular-cookies": "npm:@xlts.dev/angular-cookies@1.9.3",
     "angular-input-masks": "4.4.1",
-    "angularjs-datepicker": "2.1.6",
     "angular-local-storage": "0.2.7",
     "angular-material": "1.1.10",
     "angular-material-time-picker": "1.0.8",
@@ -27,6 +26,7 @@
     "angular-ui-bootstrap": "1.1.2",
     "angular-ui-grid": "4.12.2",
     "angular-ui-sortable": "0.13.4",
+    "angularjs-datepicker": "2.1.6",
     "awesome-bootstrap-checkbox": "0.3.7",
     "bluebird": "^3.7.2",
     "bootstrap": "3.4.1",
@@ -45,7 +45,7 @@
     "ngstorage": "0.3.11",
     "nvd3": "1.8.2",
     "remixicon": "^2.5.0",
-    "tinymce": "^5.10.7",
+    "tinymce": "^5.10.9",
     "underscore": "1.13.2"
   },
   "devDependencies": {
@@ -54,7 +54,7 @@
     "@types/angular-cookies": "1.8.1",
     "@types/angular-local-storage": "0.7.0",
     "@types/angular-material": "1.1.73",
-    "@types/angular-mocks": "1.7.1", 
+    "@types/angular-mocks": "1.7.1",
     "@types/angular-resource": "1.5.17",
     "@types/angular-sanitize": "1.8.1",
     "@types/angular-ui-bootstrap": "1.0.1",
