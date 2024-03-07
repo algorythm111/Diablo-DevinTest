@@ -12,7 +12,6 @@ namespace EM.BusinessLogic.ParticipantAttribute.Validation
                 .NotNull()
                 .NotEmpty()
                 .Length(6)
-                .WithMessage(InvalidCode)
                 .Custom((code, context) =>
                 {
                     if (!code.StartsWith("PA_"))
@@ -21,7 +20,7 @@ namespace EM.BusinessLogic.ParticipantAttribute.Validation
                         return;
                     }
                     var codes = code.Split('_');
-                    if (int.TryParse(codes[1], out var codeNumber) && !Enumerable.Range(1, 150).Contains(codeNumber))
+                    if (!int.TryParse(codes[1], out var codeNumber) || !Enumerable.Range(1, 150).Contains(codeNumber))
                     {
                         context.AddFailure(InvalidCode);
                     }

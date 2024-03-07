@@ -23,7 +23,7 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public async Task<ISaveResult> CreateParticipantAttributeAsync(ParticipantAttributeToCreate newParticipantAttribute, int companyId, int userId)
         {
-            var participantAttributeCount = await _participantAttributeRepo.ParticipantAttributeCountAsync(companyId);
+            var participantAttributeCount = await _participantAttributeRepo.GetParticipantAttributeCountAsync(companyId);
             newParticipantAttribute.DisplayOrder = participantAttributeCount + 1;
 
             return await newParticipantAttribute.SaveAsync(_participantAttributeRepo, companyId, userId);

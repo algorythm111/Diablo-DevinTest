@@ -24,6 +24,14 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        Task<int> ParticipantAttributeCountAsync(int companyId);
+        Task<int> GetParticipantAttributeCountAsync(int companyId);
+
+        /// <summary>
+        /// Fetch & return the participant attribute of specified company & code.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="code"></param>
+        /// <returns></returns>
+        Task<ParticipantAttributeResult> GetParticipantAttributeByCodeAsync(int companyId, string code);
     }
 }

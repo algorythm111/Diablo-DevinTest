@@ -420,7 +420,7 @@
     <Compile Include="BusinessLogicTests\Imports\UploadDocumentsTests.cs" />
     <Compile Include="BusinessLogicTests\Imports\ValidateServiceTests.cs" />
     <Compile Include="BusinessLogicTests\Merge\MergeTests.cs" />
-    <Compile Include="BusinessLogicTests\Services\EmsParticipantAttributeServiceTest.cs" />
+    <Compile Include="BusinessLogicTests\Services\ParticipantAttributeServiceTest.cs" />
     <Compile Include="BusinessLogicTests\Services\FileManagerServiceTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\IsinValidatorTests.cs" />
     <Compile Include="HelperTests\MathHelperTests.cs" />
@@ -545,7 +545,7 @@
     <Compile Include="RepositoryTests\AnalyticsRepositoryTests.cs" />
     <Compile Include="RepositoryTests\AwardRepositoryTests.cs" />
     <Compile Include="RepositoryTests\DocumentManagementRepositoryTests.cs" />
-    <Compile Include="RepositoryTests\EmsParticipantAttributeRepositoryTest.cs" />
+    <Compile Include="RepositoryTests\ParticipantAttributeRepositoryTest.cs" />
     <Compile Include="RepositoryTests\ESPPTransactionsMoneyAmountRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\ESPPValidationRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\FileManagerRepositoryTests.cs" />

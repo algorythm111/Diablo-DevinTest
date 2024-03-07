@@ -54,9 +54,9 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        /// <inheritdoc cref="IParticipantAttributeRepository.ParticipantAttributeCountAsync"/>
+        /// <inheritdoc cref="IParticipantAttributeRepository.GetParticipantAttributeCountAsync"/>
         [Transaction]
-        public async Task<int> ParticipantAttributeCountAsync(int companyId)
+        public async Task<int> GetParticipantAttributeCountAsync(int companyId)
         {
             var participantAttributeCount = await context.EMS_PARTICIPANT_ATTRIBUTE
                 .AsNoTracking()
@@ -65,6 +65,30 @@ namespace EM.Entities.Repositories
                 .CountAsync();
 
             return participantAttributeCount;
+        }
+
+        /// <inheritdoc cref="IParticipantAttributeRepository.GetParticipantAttributeByCodeAsync"/>
+        [Transaction]
+        public async Task<ParticipantAttributeResult> GetParticipantAttributeByCodeAsync(int companyId, string code)
+        {
+            var participantAttribute = await context.EMS_PARTICIPANT_ATTRIBUTE
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(c => c.CompanyId == companyId && c.Code.Equals(code))
+                .Select(pa => new ParticipantAttributeResult
+                {
+                    Id = pa.Id,
+                    CompanyId = pa.CompanyId,
+                    Code = pa.Code,
+                    IsTracked = pa.IsTracked,
+                    Description = pa.Description,
+                    DisplayOrder = pa.DisplayOrder,
+                    SecurityMatrixEnabled = pa.SecurityMatrixEnabled,
+                    Name = pa.AttributeName
+                })
+                .FirstOrDefaultAsync();
+
+            return participantAttribute;
         }
 
         [Trace]
