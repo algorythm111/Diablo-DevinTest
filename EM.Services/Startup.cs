@@ -299,7 +299,7 @@ namespace EM.Services
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
-            collection.AddScoped<IEmsParticipantAttributeRepository, EmsParticipantAttributeRepository>();
+            collection.AddScoped<IParticipantAttributeRepository, ParticipantAttributeRepository>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<IUserValidationRepository, UserValidationRepository>();
@@ -433,7 +433,7 @@ namespace EM.Services
             collection.AddScoped<IFileService, FileService>();
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
             collection.AddScoped<IMergeService, MergeService>();
-            collection.AddScoped<IEmsParticipantAttributeService, EmsParticipantAttributeService>();
+            collection.AddScoped<IParticipantAttributeService, ParticipantAttributeService>();
 
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();

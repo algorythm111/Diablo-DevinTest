@@ -14,7 +14,7 @@ namespace EM.BusinessLogic.ParticipantAttribute
         public decimal DisplayOrder { get; set; }
 
         [Transaction]
-        public async Task<ISaveResult> SaveAsync(IEmsParticipantAttributeRepository repo, int companyId, int userId)
+        public async Task<ISaveResult> SaveAsync(IParticipantAttributeRepository repo, int companyId, int userId)
         {
             var validationResult = Validate();
             if (validationResult.IsValid)

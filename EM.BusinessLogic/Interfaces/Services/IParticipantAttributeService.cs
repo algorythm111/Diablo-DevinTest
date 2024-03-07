@@ -7,7 +7,7 @@ namespace EM.BusinessLogic.Interfaces.Services
     /// <summary>
     /// Expose the contract for working with participant attribute business operation.
     /// </summary>
-    public interface IEmsParticipantAttributeService
+    public interface IParticipantAttributeService
     {
 
         /// <summary>

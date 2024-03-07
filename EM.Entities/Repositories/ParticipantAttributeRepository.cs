@@ -4,8 +4,11 @@ using EM.BusinessLogic.ParticipantAttribute;
 using EM.Entities.ParticipantAttribute;
 using EM.Entities.Results;
 using FluentValidation;
+using LinqKit;
 using NewRelic.Api.Agent;
 using System;
+using System.Data.Entity;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
@@ -13,18 +16,18 @@ namespace EM.Entities.Repositories
     /// <summary>
     /// Defining the contract for working with participant attribute database operation.
     /// </summary>
-    public class EmsParticipantAttributeRepository : SessionInfoRepository, IEmsParticipantAttributeRepository
+    public class ParticipantAttributeRepository : SessionInfoRepository, IParticipantAttributeRepository
     {
         private const string ErrorWhileSaving = "There was an error while saving participant attribute.";
 
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<FxRateRepository>();
 
-        public EmsParticipantAttributeRepository(IOracleContext dbContext) : base(dbContext)
+        public ParticipantAttributeRepository(IOracleContext dbContext) : base(dbContext)
         {
 
         }
 
-        /// <inheritdoc cref="IEmsParticipantAttributeRepository.CreateParticipantAttributeAsync"/>
+        /// <inheritdoc cref="IParticipantAttributeRepository.CreateParticipantAttributeAsync"/>
         [Transaction]
         public async Task<ISaveResult> CreateParticipantAttributeAsync(int userId, int companyId,
             ParticipantAttributeToCreate newParticipantAttribute)
@@ -51,6 +54,18 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        /// <inheritdoc cref="IParticipantAttributeRepository.ParticipantAttributeCountAsync"/>
+        [Transaction]
+        public async Task<int> ParticipantAttributeCountAsync(int companyId)
+        {
+            var participantAttributeCount = await context.EMS_PARTICIPANT_ATTRIBUTE
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(c => c.CompanyId == companyId)
+                .CountAsync();
+
+            return participantAttributeCount;
+        }
 
         [Trace]
         private static EmsParticipantAttribute CreateNewEntity(int userId, int companyId,

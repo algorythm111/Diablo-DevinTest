@@ -5,6 +5,9 @@ namespace EM.BusinessLogic.ParticipantAttribute.Validation
 {
     internal class ParticipantAttributeValidator : AbstractValidator<ParticipantAttributeBase>
     {
+        private const string InvalidTracked = "Tracked value must be either Y or N.";
+        private const string InvalidSecurityMatrix = "Security Matrix value must be either Y or N.";
+
         private readonly string[] _booleanData = new[] { "Y", "N" };
 
         public ParticipantAttributeValidator()
@@ -27,7 +30,7 @@ namespace EM.BusinessLogic.ParticipantAttribute.Validation
                 {
                     if (!_booleanData.Contains(isTracked))
                     {
-                        context.AddFailure("Tracked must be either Y or N ");
+                        context.AddFailure(InvalidTracked);
                     }
                 });
 
@@ -39,7 +42,7 @@ namespace EM.BusinessLogic.ParticipantAttribute.Validation
                 {
                     if (!_booleanData.Contains(securityMatrix))
                     {
-                        context.AddFailure("Security Matrix must be either Y or N ");
+                        context.AddFailure(InvalidSecurityMatrix);
                     }
                 });
         }

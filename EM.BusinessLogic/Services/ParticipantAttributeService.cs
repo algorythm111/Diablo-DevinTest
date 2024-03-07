@@ -10,21 +10,23 @@ namespace EM.BusinessLogic.Services
     /// <summary>
     /// Defining the contract for working with participant attribute business operation.
     /// </summary>
-    public class EmsParticipantAttributeService : IEmsParticipantAttributeService
+    public class ParticipantAttributeService : IParticipantAttributeService
     {
-        private readonly IEmsParticipantAttributeRepository _participantAttributeRepo;
+        private readonly IParticipantAttributeRepository _participantAttributeRepo;
 
-        public EmsParticipantAttributeService(IEmsParticipantAttributeRepository participantAttributeRepo)
+        public ParticipantAttributeService(IParticipantAttributeRepository participantAttributeRepo)
         {
             _participantAttributeRepo = participantAttributeRepo;
         }
 
-        /// <inheritdoc cref="IEmsParticipantAttributeService.CreateParticipantAttributeAsync"/>
+        /// <inheritdoc cref="IParticipantAttributeService.CreateParticipantAttributeAsync"/>
         [Transaction]
         public async Task<ISaveResult> CreateParticipantAttributeAsync(ParticipantAttributeToCreate newParticipantAttribute, int companyId, int userId)
         {
-            var result = await newParticipantAttribute.SaveAsync(_participantAttributeRepo, companyId, userId);
-            return result;
+            var participantAttributeCount = await _participantAttributeRepo.ParticipantAttributeCountAsync(companyId);
+            newParticipantAttribute.DisplayOrder = participantAttributeCount + 1;
+
+            return await newParticipantAttribute.SaveAsync(_participantAttributeRepo, companyId, userId);
         }
     }
 }

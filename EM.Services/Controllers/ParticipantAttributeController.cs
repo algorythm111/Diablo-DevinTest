@@ -23,12 +23,12 @@ namespace EM.Services.Controllers
     {
         private const string ErrorWhileSaving = "There was an error while saving participant attribute.";
 
-        private readonly IEmsParticipantAttributeService _participantAttributeService;
+        private readonly IParticipantAttributeService _participantAttributeService;
 
         /// <summary>
         /// Injecting end-point dependency.
         /// </summary>
-        public ParticipantAttributeController(IEmsParticipantAttributeService participantAttributeService)
+        public ParticipantAttributeController(IParticipantAttributeService participantAttributeService)
         {
             _participantAttributeService = participantAttributeService;
         }
