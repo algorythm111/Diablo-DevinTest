@@ -97,7 +97,7 @@ namespace EM.Entities.Repositories
         {
             return new EmsParticipantAttribute
             {
-
+                CompanyId = companyId,
                 AttributeName = newParticipantAttribute.Name,
                 Code = newParticipantAttribute.Code,
                 Description = newParticipantAttribute.Description,
@@ -105,7 +105,7 @@ namespace EM.Entities.Repositories
                 IsTracked = newParticipantAttribute.IsTracked,
                 SecurityMatrixEnabled = newParticipantAttribute.SecurityMatrixEnabled,
                 LastModUserId = userId,
-                CompanyId = companyId
+                LastModDateTime = DateTime.Now
             };
         }
     }

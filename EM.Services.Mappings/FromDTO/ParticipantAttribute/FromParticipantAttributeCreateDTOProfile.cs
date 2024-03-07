@@ -9,7 +9,7 @@ namespace EM.Services.Mappings.FromDTO.ParticipantAttribute
     /// <summary>
     /// This will map participant attribute create dto to participant attribute business object.
     /// </summary>
-    public class ParticipantAttributeCreateDTOProfile : Profile
+    public class FromParticipantAttributeCreateDTOProfile : Profile
     {
         [Trace]
         protected override void Configure()

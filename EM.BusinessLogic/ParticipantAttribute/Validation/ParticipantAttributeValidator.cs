@@ -15,12 +15,12 @@ namespace EM.BusinessLogic.ParticipantAttribute.Validation
             RuleFor(x => x.Name)
                     .NotNull()
                     .NotEmpty()
-                    .Length(50);
+                    .MaximumLength(50);
 
             RuleFor(x => x.Description)
                 .NotNull()
                 .NotEmpty()
-                .Length(100);
+                .MaximumLength(100);
 
             RuleFor(x => x.IsTracked)
                 .NotNull()

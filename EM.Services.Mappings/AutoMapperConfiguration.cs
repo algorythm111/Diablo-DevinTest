@@ -16,6 +16,7 @@ using EM.Services.Mappings.FromDTO.Home;
 using EM.Services.Mappings.FromDTO.LongShares;
 using EM.Services.Mappings.FromDTO.Lookup;
 using EM.Services.Mappings.FromDTO.Notifications;
+using EM.Services.Mappings.FromDTO.ParticipantAttribute;
 using EM.Services.Mappings.FromDTO.Plans;
 using EM.Services.Mappings.FromDTO.Reports;
 using EM.Services.Mappings.FromDTO.Securities;
@@ -100,7 +101,7 @@ namespace EM.Services.Mappings
 
                 //Fx rates
                 config.AddProfile(new ToFxRateViewResultDTOProfile());
-              
+
                 // analytics
                 config.AddProfile(new ToCarveOutBasisDTOProfile());
                 config.AddProfile(new ToPayoutBasisDTOProfile());
@@ -676,6 +677,8 @@ namespace EM.Services.Mappings
                 //Fx rates
                 config.AddProfile(new FromFxRateToCreateDTOProfile());
                 config.AddProfile(new FromFxRateToUpdateDTOProfile());
+
+                config.AddProfile(new FromParticipantAttributeCreateDTOProfile());
 
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());

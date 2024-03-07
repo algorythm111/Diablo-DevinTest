@@ -1,4 +1,5 @@
-﻿using System.Data.Entity.ModelConfiguration;
+﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.Data.Entity.ModelConfiguration;
 
 namespace EM.Entities.ParticipantAttribute.Configurations
 {
@@ -30,8 +31,9 @@ namespace EM.Entities.ParticipantAttribute.Configurations
                 .HasIndex(u => new { u.CompanyId, u.Code }).IsUnique().HasName(UniqueConstraintName);
 
             //Property Mappings
-            Property(v => v.Id)
+            Property(e => e.Id)
                 .HasColumnName(Id)
+                .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity)
                 .HasPrecision(38, 0)
                 .IsRequired();
 

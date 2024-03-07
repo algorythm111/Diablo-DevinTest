@@ -33,6 +33,7 @@ namespace EM.BusinessLogic.ParticipantAttribute
         {
             var validator = new ParticipantAttributeCreateValidator();
             var boValidated = await validator.ValidateAsync(this);
+            if (!boValidated.IsValid) return boValidated;
 
             //Validating if already participant attribute is created.
             var participantAttribute = await repo.GetParticipantAttributeByCodeAsync(companyId, Code);
