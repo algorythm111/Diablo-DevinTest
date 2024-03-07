@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.ParticipantAttribute
     public class ParticipantAttributeToCreate : ParticipantAttributeBase
     {
         private const string ParticipantAttributeExists = "Participant attribute is already exists.";
-        private const string ParticipantAttributeLimitReach = "Only 150 participant attributes can be defined.";
+        private const string ParticipantAttributeLimitReached = "Only 150 participant attributes can be defined.";
 
         public string Code { get; set; }
         public decimal DisplayOrder { get; set; }
@@ -41,11 +41,11 @@ namespace EM.BusinessLogic.ParticipantAttribute
                 boValidated.Errors.Add(new ValidationFailure(nameof(Code), ParticipantAttributeExists));
             }
 
-            //Validating if already participant attribute is created.
+            //Validating if participant attribute limit reached.
             var participantAttributeCount = await repo.GetParticipantAttributeCountAsync(companyId);
             if (participantAttributeCount == 150)
             {
-                boValidated.Errors.Add(new ValidationFailure(nameof(Name), ParticipantAttributeLimitReach));
+                boValidated.Errors.Add(new ValidationFailure(nameof(Name), ParticipantAttributeLimitReached));
             }
             return boValidated;
         }
