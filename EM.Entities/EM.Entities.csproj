@@ -1260,7 +1260,7 @@
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
     <Compile Include="Repositories\AnalyticsRepository.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
-    <Compile Include="Repositories\EmsParticipantAttributeRepository.cs" />
+    <Compile Include="Repositories\ParticipantAttributeRepository.cs" />
     <Compile Include="Repositories\FileManagerRepository.cs" />
     <Compile Include="Repositories\CompanyContactRepository.cs" />
     <Compile Include="Repositories\ContactInfoRepository.cs" />

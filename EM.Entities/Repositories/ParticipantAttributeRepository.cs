@@ -1,0 +1,112 @@
+﻿using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.ParticipantAttribute;
+using EM.Entities.ParticipantAttribute;
+using EM.Entities.Results;
+using FluentValidation;
+using LinqKit;
+using NewRelic.Api.Agent;
+using System;
+using System.Data.Entity;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace EM.Entities.Repositories
+{
+    /// <summary>
+    /// Defining the contract for working with participant attribute database operation.
+    /// </summary>
+    public class ParticipantAttributeRepository : SessionInfoRepository, IParticipantAttributeRepository
+    {
+        private const string ErrorWhileSaving = "There was an error while saving participant attribute.";
+
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<FxRateRepository>();
+
+        public ParticipantAttributeRepository(IOracleContext dbContext) : base(dbContext)
+        {
+
+        }
+
+        /// <inheritdoc cref="IParticipantAttributeRepository.CreateParticipantAttributeAsync"/>
+        [Transaction]
+        public async Task<ISaveResult> CreateParticipantAttributeAsync(int userId, int companyId,
+            ParticipantAttributeToCreate newParticipantAttribute)
+        {
+            var result = new SaveResult();
+            try
+            {
+                var entity = CreateNewEntity(userId, companyId, newParticipantAttribute);
+                context.EMS_PARTICIPANT_ATTRIBUTE.Add(entity);
+                result.RecordsChanged += await context.SaveChangesAsync();
+            }
+            catch (ValidationException validationException)
+            {
+                result.Errors.Add(validationException.Message);
+                Log.Error(validationException, ErrorWhileSaving);
+                return result;
+            }
+            catch (Exception ex)
+            {
+                result.Errors.Add(ErrorWhileSaving);
+                Log.Error(ex, ErrorWhileSaving);
+                return result;
+            }
+            return result;
+        }
+
+        /// <inheritdoc cref="IParticipantAttributeRepository.GetParticipantAttributeCountAsync"/>
+        [Transaction]
+        public async Task<int> GetParticipantAttributeCountAsync(int companyId)
+        {
+            var participantAttributeCount = await context.EMS_PARTICIPANT_ATTRIBUTE
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(c => c.CompanyId == companyId)
+                .CountAsync();
+
+            return participantAttributeCount;
+        }
+
+        /// <inheritdoc cref="IParticipantAttributeRepository.GetParticipantAttributeByCodeAsync"/>
+        [Transaction]
+        public async Task<ParticipantAttributeResult> GetParticipantAttributeByCodeAsync(int companyId, string code)
+        {
+            var participantAttribute = await context.EMS_PARTICIPANT_ATTRIBUTE
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(c => c.CompanyId == companyId && c.Code.Equals(code))
+                .Select(pa => new ParticipantAttributeResult
+                {
+                    Id = pa.Id,
+                    CompanyId = pa.CompanyId,
+                    Code = pa.Code,
+                    IsTracked = pa.IsTracked,
+                    Description = pa.Description,
+                    DisplayOrder = pa.DisplayOrder,
+                    SecurityMatrixEnabled = pa.SecurityMatrixEnabled,
+                    Name = pa.AttributeName
+                })
+                .FirstOrDefaultAsync();
+
+            return participantAttribute;
+        }
+
+        [Trace]
+        private static EmsParticipantAttribute CreateNewEntity(int userId, int companyId,
+            ParticipantAttributeToCreate newParticipantAttribute)
+        {
+            return new EmsParticipantAttribute
+            {
+                CompanyId = companyId,
+                AttributeName = newParticipantAttribute.Name,
+                Code = newParticipantAttribute.Code,
+                Description = newParticipantAttribute.Description,
+                DisplayOrder = newParticipantAttribute.DisplayOrder,
+                IsTracked = newParticipantAttribute.IsTracked,
+                SecurityMatrixEnabled = newParticipantAttribute.SecurityMatrixEnabled,
+                LastModUserId = userId,
+                LastModDateTime = DateTime.Now
+            };
+        }
+    }
+}
