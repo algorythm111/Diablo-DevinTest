@@ -9,7 +9,7 @@
         companyId: string,
         ruleId: string,
         applyToFRRE: boolean,
-        applyToTaxFicaRE: boolean,
+        applyToTaxationRE: boolean,
         ageRangeType: string,
         ageRangeFrom: number,
         ageRangeTo: number,
@@ -20,7 +20,8 @@
         grantHoldingPeriodFrom: number,
         grantHoldingPeriodTo: number,
         companyRuleGrantTypeMappings: ICompanyRuleGrantTypeMappings[],
-
+        grantDateSelectionType: string,
+        grantDate: Date,
         //Derivation
         ageRangeTypeDerivation: string,
         ageRangeDerivation: number,
@@ -34,7 +35,7 @@
         awardTypeName: string,
         ruleUID: string
     }
-    export interface IYearMonthDay {
+    export interface IType {
         key: string,
         value: string,
         placeholder: string
