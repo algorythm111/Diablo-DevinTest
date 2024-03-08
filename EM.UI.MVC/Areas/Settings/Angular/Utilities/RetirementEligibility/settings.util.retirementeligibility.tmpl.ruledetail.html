@@ -1,4 +1,4 @@
-﻿<div ng-form="ruleDetailForm">
+﻿<div class="card card-section" ng-form="ruleDetailForm">
     <div class="card-header">
         <div class="row">
             <div class="col-sm-4 top-buffer10">
@@ -13,30 +13,13 @@
     </div>
     <div class="card-body">
         <div class="row">
-            <div class="bottom-buffer col-sm-1 pull-right">
-                <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
-            </div>
-        </div>
-
-        <div class="row">
             <div class="col-sm-12">
-                <uib-accordion close-others="false">
-                    <uib-accordion-group class="card card-default card-section" is-open="ctrl.qualificationSection.open">
-                        <uib-accordion-heading>
-                            <span class="card-heading no-border">Qualification</span>
-                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.qualificationSection.open, 'glyphicon-chevron-right': !ctrl.qualificationSection.open}"></i>
-                        </uib-accordion-heading>
-                        <ng-include src="'../../Areas/Settings/Angular/Utilities/RetirementEligibility/ruledetails.partials/settings.util.retirementeligibility.tmpl.qualification.html'"></ng-include>
-                    </uib-accordion-group>
-
-                    <uib-accordion-group class="card card-default card-section" is-open="ctrl.derivationSection.open">
-                        <uib-accordion-heading>
-                            <span class="card-heading no-border">Derivation</span>
-                            <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.derivationSection.open, 'glyphicon-chevron-right': !ctrl.derivationSection.open}"></i>
-                        </uib-accordion-heading>
-                        <ng-include src="'../../Areas/Settings/Angular/Utilities/RetirementEligibility/ruledetails.partials/settings.util.retirementeligibility.tmpl.derivation.html'"></ng-include>
-                    </uib-accordion-group>
-                </uib-accordion>
+                <h2>Qualification</h2>
+                <hr />
+                <ng-include src="'../../Areas/Settings/Angular/Utilities/RetirementEligibility/ruledetails.partials/settings.util.retirementeligibility.tmpl.qualification.html'"></ng-include>
+                <h2>Derivation</h2>
+                <hr />
+                <ng-include src="'../../Areas/Settings/Angular/Utilities/RetirementEligibility/ruledetails.partials/settings.util.retirementeligibility.tmpl.derivation.html'"></ng-include>
             </div>
         </div>
     </div>

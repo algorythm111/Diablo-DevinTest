@@ -33,6 +33,7 @@ namespace EM.BusinessLogic.ESPP
         public decimal? TotalLotShares { get; set; }
         public decimal? TotalOrdinaryIncome { get; set; }
         public decimal? TotalCapitalGains { get; set; }
+        public string DispositionCurrency { get; set; }
         public List<ESPPDispositionPurchaseLot> DispositionPurchaseLots { get; set; }
 
         public ESPPDisposition()
