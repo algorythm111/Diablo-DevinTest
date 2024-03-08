@@ -103,6 +103,8 @@
                         uiAlertsService.addInfo("Saving...");
 
                         vm.updateParticipant();
+                        vm.participantService.applyRetirementDatetoAllGrants = false;
+                        vm.participantService.applyTaxRetirementDatetoAllGrants = false;
                     } else {
 
                         vm.participantService.validationContext.persistTabErrors = true;

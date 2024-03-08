@@ -6187,6 +6187,7 @@ namespace EM.Entities.Repositories
                 AccelFlag = x.ACCELERATEVESTOVERRIDE,
                 AccelYears = x.ACCELERATEVESTADDITIONALYEARS,
                 ParticipateInEarnings = x.PARTICIPATEINEARNINGS,
+                TaxationRetirementEligible = x.TAXATIONRETIREMENTELIGIBLE,
                 DeferRounding = x.ROUNDINGRULETODEFER,
                 DeferPercent = x.PERCENTTODEFER,
                 OriginalSharesAwarded = x.ORIGINALSHARESAWARDED,
@@ -6364,8 +6365,9 @@ namespace EM.Entities.Repositories
                 award.EquityHolder.EmailAddress = entity.EquityHolder.EMAILADDRESS ?? "";
                 award.EquityHolder.ReferenceField = entity.EquityHolder.REFERENCEFIELD ?? "";
                 award.EquityHolder.DateOfBirth = entity.EquityHolder.DATEOFBIRTH?.Date;
+                award.TaxationRetirementEligible = entity.TaxationRetirementEligible == "Y";
                 award.EquityHolder.RetirementEligibilityDate = entity.EquityHolder.RETELIGIBILITYDATE?.Date;
-                award.EquityHolder.TaxationREDate = entity.EquityHolder.TAXATIONREDATE?.Date;
+                award.EquityHolder.TaxationREDate = !award.TaxationRetirementEligible ? null : entity.EquityHolder.TAXATIONREDATE?.Date;
                 award.RetirementEligibilityDate = entity.RetireEligDate != null ? entity.RetireEligDate.Value.Date : award.EquityHolder.RetirementEligibilityDate;
                 award.TaxationREDate = entity.TaxationREDate != null ? entity.TaxationREDate.Value.Date : award.EquityHolder.TaxationREDate?.Date;
                 award.EquityHolder.TransferAgentAccountNumber = entity.EquityHolder.TRANSFERAGENTACCOUNTNUMBER ?? "";
