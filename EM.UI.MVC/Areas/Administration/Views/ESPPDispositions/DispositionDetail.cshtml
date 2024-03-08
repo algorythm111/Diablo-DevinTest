@@ -180,22 +180,21 @@
 
                         <div class="form-group col-sm-3">
                             <label for="participantAccountNumber" class="form-label">DISPOSITION PRICE 
-                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled">($)</span></label>
-                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled}">
+                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">($)</span></label>
+                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
                                 <input type="text" name="dispositionPrice" id="dispositionPrice" class="form-control input-sm text-right" required ng-disabled="!ctrl.isNewDisposition"
                                        ng-model="ctrl.esppDispositionService.esppDispositionDetail.dispositionPrice" ng-change="ctrl.calculateOICGandTotals()" element-modifier="inputValModifier" />
-                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
+                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled() && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
                                       class="input-group-addon">{{ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency}}</span>
                             </div>
                         </div>
                     </div>
 
-                    <div class="row" ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled">
+                    <div class="row" ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled()">
                         <div class="form-group col-sm-3">
                             <label class="form-label">DISPOSITION CURRENCY</label>
                             <select ng-model="ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
-                                    ng-required="ctrl.esppDispositionService.isMultiCurrencyEnabled"
-                                    ng-disabled="!ctrl.isNewDisposition"
+                                    ng-required="ctrl.esppDispositionService.isMultiCurrencyEnabled()"
                                     class="form-control input-sm"
                                     element-modifier="inputValModifier"
                                     ng-options="curr.id as curr.value for curr in ctrl.esppDispositionService.securityCurrencyList"></select>
@@ -221,11 +220,11 @@
 
                         <div class="form-group col-sm-3">
                             <label for="brokerFee" class="form-label">BROKER FEE 
-                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled">($)</span></label>
-                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled}">
+                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">($)</span></label>
+                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
                                 <input type="text" name="brokerFee" id="brokerFee" class="form-control input-sm text-right"
                                        ng-model="ctrl.esppDispositionService.esppDispositionDetail.brokerFees" ng-change="ctrl.updateTotalFees()" format-numbers />
-                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
+                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled() && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
                                       class="input-group-addon">{{ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency}}</span>
                             </div>
                         </div>
@@ -233,11 +232,11 @@
 
                         <div class="form-group col-sm-3">
                             <label for="commission" class="form-label">COMMISSION 
-                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled">($)</span></label>
-                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled}">
+                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">($)</span></label>
+                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
                                 <input type="text" ng-change="ctrl.updateTotalFees()" name="commission" id="commission" class="form-control input-sm text-right"
                                        ng-model="ctrl.esppDispositionService.esppDispositionDetail.commission" format-numbers />
-                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
+                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled() && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
                                       class="input-group-addon">{{ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency}}</span>
                             </div>
                         </div>
@@ -245,11 +244,11 @@
                         <!-- Status -->
                         <div class="form-group col-sm-3">
                             <label for="secFee" class="form-label">SEC FEE 
-                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled">($)</span></label>
-                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled}">
+                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">($)</span></label>
+                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
                                 <input type="text" name="secFee" id="secFee" class="form-control input-sm text-right"
                                        ng-model="ctrl.esppDispositionService.esppDispositionDetail.secFee" ng-change="ctrl.updateTotalFees()" format-numbers />
-                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
+                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled() && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
                                       class="input-group-addon">{{ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency}}</span>
                             </div>
                         </div>
@@ -260,22 +259,22 @@
                     <div class="row">
                         <div class="form-group col-sm-3">
                             <label for="shippingFee" class="form-label">SHIPPING & HANDLING FEE 
-                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled">($)</span></label>
-                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled}">
+                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">($)</span></label>
+                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
                                 <input type="text" name="shippingFee" id="shippingFee" class="form-control input-sm text-right"
                                        ng-model="ctrl.esppDispositionService.esppDispositionDetail.shippingAndHandling" ng-change="ctrl.updateTotalFees()" format-numbers />
-                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
+                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled() && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
                                       class="input-group-addon">{{ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency}}</span>
                             </div>
                         </div>
 
                         <div class="form-group col-sm-3">
                             <label for="transactionFee" class="form-label">TRANSACTION FEE 
-                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled">($)</span></label>
-                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled}">
+                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">($)</span></label>
+                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
                                 <input type="text" name="transactionFee" id="transactionFee" class="form-control input-sm text-right"
                                        ng-model="ctrl.esppDispositionService.esppDispositionDetail.transactionFees" ng-change="ctrl.updateTotalFees()" format-numbers />
-                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
+                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled() && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
                                       class="input-group-addon">{{ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency}}</span>
                             </div>
                         </div>
@@ -283,11 +282,11 @@
 
                         <div class="form-group col-sm-3">
                             <label for="totalFees" class="form-label">TOTAL FEES 
-                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled">($)</span></label>
-                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled}">
+                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">($)</span></label>
+                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
                                 <input type="text" name="totalFees" id="totalFees" class="form-control input-sm text-right" readonly
                                        ng-model="ctrl.esppDispositionService.esppDispositionDetail.totalFees" format-numbers />
-                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
+                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled() && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
                                       class="input-group-addon">{{ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency}}</span>
                             </div>
                         </div>
