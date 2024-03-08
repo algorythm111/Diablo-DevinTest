@@ -32,8 +32,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <returns></returns>
         Task<(Guid, string)> GetCompanyLevelPlanRuleAsync(int companyId, Guid ruleId);
         List<PlanRuleDTO> GetPlanRules(int planId);
-        ISaveResult AddRule(PlanRuleDTO planRuleDTO, int userId);
-        ISaveResult UpdatePriority(PlanRuleDTO planRuleDTO, int userId);
-        ISaveResult RemoveRule(PlanRuleDTO planRuleDTO, int userId);
+        Task<ISaveResult> AddRule(List<PlanRuleDTO> newRules, int userId);
+        Task<ISaveResult> UpdateGrantRule(List<PlanRuleDTO> plandtos, int companyId, int userId, bool isupdate = false);
+        Task<ISaveResult> InitiateRuleEngine(int planId, int companyId, int userId);
     }
 }
