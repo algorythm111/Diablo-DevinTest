@@ -564,9 +564,9 @@ namespace EM.Entities.Repositories
                             var p1 = new OracleParameter("ruleid", rule.RULEUID);
                             var p2 = new OracleParameter("companyId", companyId);
                             var parameters = new object[] { p1, p2 };
-                            await context.Database.ExecuteSqlCommandAsync("UPDATE BS__EMS_OPTION_GRANT SET RETELIGIBILITYDATE = null WHERE RULEUID = :ruleid and COMPANYID=:companyId", parameters);
-                            await context.Database.ExecuteSqlCommandAsync("UPDATE EMS_RS_AWARD SET RETELIGIBILITYDATE = null WHERE RULEUID = :ruleid and COMPANYID=:companyId", parameters);
-                            await context.Database.ExecuteSqlCommandAsync("UPDATE EMS_RS_AWARD SET TAXATIONREDATE = null WHERE TAXATIONRULEUID = :ruleid and COMPANYID=:companyId", parameters);
+                            await context.Database.ExecuteSqlCommandAsync("UPDATE BS__EMS_OPTION_GRANT SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleid and COMPANYID=:companyId", parameters);
+                            await context.Database.ExecuteSqlCommandAsync("UPDATE EMS_RS_AWARD SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleid and COMPANYID=:companyId", parameters);
+                            await context.Database.ExecuteSqlCommandAsync("UPDATE EMS_RS_AWARD SET TAXATIONREDATE = NULL, TAXATIONRULEUID = NULL  WHERE TAXATIONRULEUID = :ruleid and COMPANYID=:companyId", parameters);
                         }
                         trans.Commit();
                     }
@@ -652,25 +652,39 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public async Task<ISaveResult> InitiateRuleEngine(int planId, int companyId, int userId)
+        public async Task<ISaveResult> InitiateRuleEngine(int planId, int companyId, int userId, bool isTriggerReport)
         {
             var result = new SaveResult();
             var parameters = new[]
             {
-                    new OracleParameter("InCompanyId", OracleDbType.Int32).Value = planId,
-                    new OracleParameter("InPlanId", OracleDbType.Int32).Value = companyId,
-                    new OracleParameter("InUserId", OracleDbType.Int32).Value = userId
+            new OracleParameter("InCompanyId", OracleDbType.Int32).Value = planId,
+            new OracleParameter("InPlanId", OracleDbType.Int32).Value = companyId,
+            new OracleParameter("InUserId", OracleDbType.Int32).Value = userId,
+            new OracleParameter("InTriggerReport", OracleDbType.Int32).Value = isTriggerReport,
             };
             try
             {
-                await context.Database.ExecuteSqlCommandAsync("BEGIN " +
-                                                   "RETIREMENT_ELIGIBILITY_RULEENGINE.CALCULATE_RETIREMENT_ELIGIBILITY_WITH_PLANRULES(" +
-                                                   "InCompanyId => :InCompanyId," +
-                                                   "InPlanId => :InPlanId," +
-                                                   "InUserId => :InUserId);" +
-                                                   "END;", parameters);
-                return result;
+                //for awards
+                var task1 = context.Database.ExecuteSqlCommandAsync("BEGIN " +
+                    "RETIREMENT_ELIGIBILITY_RULEENGINE.CALCULATE_RETIREMENT_ELIGIBILITY_WITH_PLANRULES(" +
+                    "InCompanyId => :InCompanyId," +
+                    "InPlanId => :InPlanId," +
+                    "InUserId => :InUserId," +
+                    "InTriggerReport => :InTriggerReport);" +
+                    "END;", parameters);
 
+                //for options
+                var task2 = context.Database.ExecuteSqlCommandAsync("BEGIN " +
+                    "RETIREMENT_ELIGIBILITY_RULEENGINE.CALCULATE_RETIREMENT_ELIGIBILITY_WITH_PLANRULES_GRANTS(" +
+                    "InCompanyId => :InCompanyId," +
+                    "InPlanId => :InPlanId," +
+                    "InUserId => :InUserId," +
+                    "InTriggerReport => :InTriggerReport);" +
+                    "END;", parameters);
+
+                await Task.WhenAll(task1, task2);
+
+                return result;
             }
             catch (Exception ex)
             {

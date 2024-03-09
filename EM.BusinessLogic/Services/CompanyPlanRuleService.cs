@@ -157,7 +157,7 @@ namespace EM.BusinessLogic.Services
             }
             if(planId != 0 && isSuccess)
             {
-                return await _companyPlanRuleRepository.InitiateRuleEngine(planId, companyId, userId);
+                return await _companyPlanRuleRepository.InitiateRuleEngine(planId, companyId, userId, savePlanRuleDTO.IsTriggerReport);
             }
             else
             {

@@ -34,6 +34,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<PlanRuleDTO> GetPlanRules(int planId);
         Task<ISaveResult> AddRule(List<PlanRuleDTO> newRules, int userId);
         Task<ISaveResult> UpdateGrantRule(List<PlanRuleDTO> plandtos, int companyId, int userId, bool isupdate = false);
-        Task<ISaveResult> InitiateRuleEngine(int planId, int companyId, int userId);
+        Task<ISaveResult> InitiateRuleEngine(int planId, int companyId, int userId, bool isTriggerReport);
     }
 }
