@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.ParticipantAttribute;
 using EM.BusinessLogic.Services;
-using EM.DTO.ParticipantAttribute;
 using EM.Entities.Results;
 using EM.Tests.Fixtures;
 using EM.Tests.Helpers;
@@ -30,19 +29,11 @@ namespace EM.Tests.BusinessLogicTests.Services
             _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
-        [Fact(Skip = "Refactoring is required")]
+        [Fact]
         public async Task CreateParticipantAttributeAsync_Test()
         {
             //Arrange.
             var sut = CreateSubjectUnderTest(_participantAttributeRepo);
-            var entityToCreate = new ParticipantAttributeCreateDTO
-            {
-                Name = "Participant Attribute",
-                Description = "Participant Attribute Description",
-                IsTracked = "Y",
-                SecurityMatrixEnabled = "Y",
-                Disable = "N"
-            };
 
             // Mock
             _participantAttributeRepo.GetParticipantAttributeByCodeAsync(Arg.Any<int>(), Arg.Any<string>())
@@ -55,7 +46,7 @@ namespace EM.Tests.BusinessLogicTests.Services
                 .Returns(new SaveResult());
 
             // Act
-            var result = await sut.CreateParticipantAttributeAsync(entityToCreate, COMPANY_ID, _userId);
+            var result = await sut.CreateParticipantAttributeAsync(_paToCreate, COMPANY_ID, _userId);
 
             // Assert.
             result.Successful
@@ -65,6 +56,11 @@ namespace EM.Tests.BusinessLogicTests.Services
             result.Errors.Count
                 .Should()
                 .Be(0);
+
+            result.Messages[0]
+                .Should()
+                .StartWith("PA_");
+
         }
 
         private static ParticipantAttributeService CreateSubjectUnderTest(IParticipantAttributeRepository participantAttributeRepo = null)

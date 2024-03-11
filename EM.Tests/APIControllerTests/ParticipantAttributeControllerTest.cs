@@ -56,21 +56,29 @@ namespace EM.Tests.APIControllerTests
                 .Should()
                 .NotBeNull();
 
+            paCreated.Successful
+                .Should()
+                .BeTrue();
+
+            paCreated.Errors.Count
+                .Should()
+                .Be(0);
+
             paCreated.RecordsChanged
                 .Should()
                 .Be(1);
 
-            paCreated.Successful
+            paCreated.CreatedIds.Count
                 .Should()
-                .BeTrue();
+                .Be(1);
 
             paCreated.Messages.Count
                 .Should()
                 .Be(1);
 
-            paCreated.Errors.Count
+            paCreated.Messages[0]
                 .Should()
-                .Be(0);
+                .StartWith("PA_");
         }
 
         private ParticipantAttributeController GenerateParticipantAttributeController(IParticipantAttributeService participantAttributeService = null)

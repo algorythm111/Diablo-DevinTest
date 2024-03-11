@@ -1,6 +1,8 @@
-﻿using EM.BusinessLogic.DomainServices;
+﻿using AutoMapper;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
+using EM.BusinessLogic.ParticipantAttribute;
 using EM.DTO.ParticipantAttribute;
 using NewRelic.Api.Agent;
 using Serilog;
@@ -47,7 +49,8 @@ namespace EM.Services.Controllers
         {
             try
             {
-                var result = await _participantAttributeService.CreateParticipantAttributeAsync(createDto, SessionVars.CompanyID,
+                var newParticipantAttribute = Mapper.Map<ParticipantAttributeToCreate>(createDto);
+                var result = await _participantAttributeService.CreateParticipantAttributeAsync(newParticipantAttribute, SessionVars.CompanyID,
                      SessionVars.UserID);
 
                 return CreateResponseFromResult(result);

@@ -38,6 +38,7 @@ namespace EM.Entities.Repositories
                 var entity = CreateNewEntity(userId, companyId, newParticipantAttribute);
                 context.EMS_PARTICIPANT_ATTRIBUTE.Add(entity);
                 result.RecordsChanged += await context.SaveChangesAsync();
+                result.CreatedIds.Add((int)entity.Id);
             }
             catch (ValidationException validationException)
             {

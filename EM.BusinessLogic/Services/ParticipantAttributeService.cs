@@ -1,10 +1,8 @@
-﻿using AutoMapper;
-using EM.BusinessLogic.DomainServices;
+﻿using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ParticipantAttribute;
-using EM.DTO.ParticipantAttribute;
 using FluentValidation;
 using NewRelic.Api.Agent;
 using System.Text;
@@ -30,11 +28,10 @@ namespace EM.BusinessLogic.Services
 
         /// <inheritdoc cref="IParticipantAttributeService.CreateParticipantAttributeAsync"/>
         [Transaction]
-        public async Task<ISaveResult> CreateParticipantAttributeAsync(ParticipantAttributeCreateDTO createDto, int companyId, int userId)
+        public async Task<ISaveResult> CreateParticipantAttributeAsync(ParticipantAttributeToCreate newParticipantAttribute, int companyId, int userId)
         {
             try
             {
-                var newParticipantAttribute = Mapper.Map<ParticipantAttributeToCreate>(createDto);
                 await SetCodeAndDisplayOrderAsync(companyId, newParticipantAttribute);
 
                 var result = await newParticipantAttribute.SaveAsync(_participantAttributeRepo, companyId, userId);

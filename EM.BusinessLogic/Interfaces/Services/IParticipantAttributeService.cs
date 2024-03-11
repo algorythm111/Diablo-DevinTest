@@ -1,5 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
-using EM.DTO.ParticipantAttribute;
+using EM.BusinessLogic.ParticipantAttribute;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Services
@@ -15,8 +15,8 @@ namespace EM.BusinessLogic.Interfaces.Services
         /// </summary>
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
-        /// <param name="createDto"></param>
+        /// <param name="newParticipantAttribute"></param>
         /// <returns></returns>
-        Task<ISaveResult> CreateParticipantAttributeAsync(ParticipantAttributeCreateDTO createDto, int companyId, int userId);
+        Task<ISaveResult> CreateParticipantAttributeAsync(ParticipantAttributeToCreate newParticipantAttribute, int companyId, int userId);
     }
 }
