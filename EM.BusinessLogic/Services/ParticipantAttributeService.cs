@@ -1,9 +1,14 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using AutoMapper;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ParticipantAttribute;
 using NewRelic.Api.Agent;
+using System.Collections.Generic;
+using System;
 using System.Threading.Tasks;
+using EM.DTO.ParticipantAttribute;
+using Microsoft.Extensions.Logging;
 
 namespace EM.BusinessLogic.Services
 {
@@ -27,6 +32,15 @@ namespace EM.BusinessLogic.Services
             newParticipantAttribute.DisplayOrder = participantAttributeCount + 1;
 
             return await newParticipantAttribute.SaveAsync(_participantAttributeRepo, companyId, userId);
+        }
+        /// <inheritdoc cref="IParticipantAttributeService.GetParticipantAttributes"/>
+        [Transaction]
+        public IList<ParticipantAttributeGetDto> GetParticipantAttributes(int companyID)
+        {
+            IList<ParticipantAttributeResult> attributes = null;
+            attributes = _participantAttributeRepo.GetAllParticipantAttributes(companyID);
+            var participantAttributes = Mapper.Map<IList<ParticipantAttributeGetDto>>(attributes);
+            return participantAttributes;
         }
     }
 }

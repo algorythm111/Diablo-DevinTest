@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ParticipantAttribute;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
@@ -33,5 +34,11 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="code"></param>
         /// <returns></returns>
         Task<ParticipantAttributeResult> GetParticipantAttributeByCodeAsync(int companyId, string code);
+        /// <summary>
+        /// Returns all the participant attributes of a specified company.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        IList<ParticipantAttributeResult> GetAllParticipantAttributes(int companyID);
     }
 }

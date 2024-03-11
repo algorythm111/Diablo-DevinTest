@@ -7,6 +7,7 @@ using FluentValidation;
 using LinqKit;
 using NewRelic.Api.Agent;
 using System;
+using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
@@ -107,6 +108,29 @@ namespace EM.Entities.Repositories
                 LastModUserId = userId,
                 LastModDateTime = DateTime.Now
             };
+        }
+        /// <inheritdoc cref="IParticipantAttributeRepository.GetAllParticipantAttributes"/>
+        [Transaction]
+        public IList<ParticipantAttributeResult> GetAllParticipantAttributes(int companyID)
+        {
+            var attributes = context.EMS_PARTICIPANT_ATTRIBUTE
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(a => a.CompanyId == companyID)
+                .Select(x => new ParticipantAttributeResult
+                {
+                Id = x.Id,
+                CompanyId = x.CompanyId,
+                Code = x.Code,
+                Name = x.AttributeName,
+                Description = x.Description,
+                IsTracked = x.IsTracked,
+                DisplayOrder = x.DisplayOrder,
+                SecurityMatrixEnabled = x.SecurityMatrixEnabled,
+            })
+                .OrderBy(x => x.Code)
+                .ToList();
+            return attributes;
         }
     }
 }
