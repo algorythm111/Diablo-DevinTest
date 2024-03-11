@@ -1,0 +1,40 @@
+﻿@{
+    ViewBag.Title = "Modernize Report Builder";
+    Layout = "~/Areas/Reports/Views/Shared/_ReportLayout.cshtml";
+}
+
+<div id="reports.builder">
+    <div ng-controller="modernizeReportBuilderController as ctrl">
+        <div class="container-fluid title-bar-container">
+            <div class="row title-bar static-first-row">
+                <div class="col-sm-10">
+                    <h1>@ViewBag.Title</h1>
+                </div>
+                <div class="col-sm-2 pull-right">
+                    <actions-dropdown action-list="ctrl.actionList" 
+                                      action-menu-name="ACTIONS" 
+                                      btn-sz-class="btn-lg"></actions-dropdown>
+                </div>
+            </div>
+            @*<div class="row static-second-row-tall">
+                <div class="col-sm-6 col-sm-offset-3">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>*@
+        </div>
+        <div class="container static-tabless-header-view-container">
+            <div class="row">
+                <div class="col-sm-12">
+                    <treasure-overlay-spinner active="ctrl.isLoading">
+                        <wizard step-changed="ctrl.stepChanged(wizardStepIndex, wizardStep)"
+                                steps="ctrl.wizardSteps"
+                                title="Create New Report">
+                            <div ng-if="ctrl.wizardActiveStep" ng-include="ctrl.wizardActiveStep.template"></div>
+                        </wizard>
+                    </treasure-overlay-spinner>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+

@@ -130,10 +130,10 @@
             return deleteReport.query().$promise;
         };
 
-        me.getDundasReport = function (reportCode, filterGraph) {
+        me.getDundasReport = function (reportCode, isCustomNewReport, filterGraph) {
             var getDundasReport = gatewaySvc
                 .createResourceWithParams("/EM/api/reports/DundasReport/ReportId/:code", { code: reportCode }, null, false);
-            return getDundasReport.set(filterGraph).$promise;
+            return getDundasReport.set(isCustomNewReport, filterGraph).$promise;
         };
 
     }

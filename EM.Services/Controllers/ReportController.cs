@@ -2074,7 +2074,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(string))]
         [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo       
         [Transaction(Web = true)]
-        public HttpResponseMessage GetDundasReport(string reportCode, ReportFilterGraphDTO filterGraph)
+        public HttpResponseMessage GetDundasReport(string reportCode, bool isCustomNewReport, ReportFilterGraphDTO filterGraph)
         {
             DundasReportDTO response = new DundasReportDTO();
             response.ReportCode = reportCode;
@@ -2082,23 +2082,30 @@ namespace EM.Services.Controllers
             response.CompanyId = SessionVars.CompanyID;
             response.LogonToken = GetDundasLogonToken();
 
-            if (filterGraph.Filters.Count == 0)
+            if (isCustomNewReport)
             {
-                response.DundasReportId = GetDundasReportId(reportCode);
+                response.DundasReportId = null;
             }
             else
             {
-                response.DundasReportId = GetDundasReportId(reportCode);
-                response.ReportBeginDate = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportDateRange").ReportFilterItems[0].Value ?? null;
-                response.ReportEndDate = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportDateRange").ReportFilterItems[1].Value ?? null;
+                if (filterGraph.Filters.Count == 0)
+                {
+                    response.DundasReportId = GetDundasReportId(reportCode);
+                }
+                else
+                {
+                    response.DundasReportId = GetDundasReportId(reportCode);
+                    response.ReportBeginDate = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportDateRange").ReportFilterItems[0].Value ?? null;
+                    response.ReportEndDate = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportDateRange").ReportFilterItems[1].Value ?? null;
 
-                var bo = Mapper.Map<ReportFilterGraph>(filterGraph);
-                var reportResponseFormat = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportType")?.ReportFilterItems.First().Id ?? "html";
+                    var bo = Mapper.Map<ReportFilterGraph>(filterGraph);
+                    var reportResponseFormat = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportType")?.ReportFilterItems.First().Id ?? "html";
 
-                var runReport =
-                    _reportRepository.RunDundasReport(SessionVars.SUID, SessionVars.RoleID, SessionVars.UserID,
-                        SessionVars.CompanyID, ReportType.Standard, bo, reportResponseFormat) as ReportResult;
-                var dtoReport = Mapper.Map<ReportResultDTO>(runReport);
+                    var runReport =
+                        _reportRepository.RunDundasReport(SessionVars.SUID, SessionVars.RoleID, SessionVars.UserID,
+                            SessionVars.CompanyID, ReportType.Standard, bo, reportResponseFormat) as ReportResult;
+                    var dtoReport = Mapper.Map<ReportResultDTO>(runReport);
+                }
             }
             return Request.CreateResponse(response);
         }

@@ -990,11 +990,11 @@
             };
         }
 
-        me.getDundasReport = function (reportCode: any) {
+        me.getDundasReport = function (reportCode: any, isCustomNewReport: any) {
             var filterObj: any = null;
             filterObj = getCleanFilters();
 
-            var getDundasReportPromise = me.gateway.getDundasReport(reportCode, filterObj);
+            var getDundasReportPromise = me.gateway.getDundasReport(reportCode, isCustomNewReport, filterObj);
             getDundasReportPromise.then(function (response) {
                 console.log(response);
             });

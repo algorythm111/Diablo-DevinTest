@@ -579,6 +579,17 @@ namespace EM.UI.MVC.Controllers
                 Action = "Index",
                 ElementId = "auditLogsNavLink"
             };
+
+            var reportModernize = new NavigationLinkViewModel()
+            {
+                Caption = "MODERNIZE REPORT BUILDER",
+                SortOrder = 5,
+                IsVisible = whiteList.Contains("REPORTS.MODERNIZEREPORT"),
+                Area = "Reports",
+                Controller = "Reports",
+                Action = "ModernizeReportBuilder",
+                ElementId = "modernizeReportBuilderNavLink"
+            };
             //var batchReportConsole = new NavigationLinkViewModel()
             //{
             //    Caption = "BATCH REPORTING CONSOLE",
@@ -594,6 +605,7 @@ namespace EM.UI.MVC.Controllers
             //reports.SubLinks.Add(batchReportConsole);
             reports.SubLinks.Add(reportBuilder);
             reports.SubLinks.Add(auditHistory);
+            reports.SubLinks.Add(reportModernize);
 
             // Settings
             var settings = new NavigationLinkViewModel
