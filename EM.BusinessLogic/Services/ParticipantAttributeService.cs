@@ -81,7 +81,7 @@ namespace EM.BusinessLogic.Services
         [Trace]
         private static string GenerateParticipantAttributeCode(int paCount)
         {
-            StringBuilder sb = new(2);
+            var sb = new StringBuilder(2);
             sb.Append("PA_");
             sb.Append(paCount.ToString("D3"));
 
