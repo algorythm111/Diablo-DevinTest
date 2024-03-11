@@ -39,6 +39,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        IList<ParticipantAttributeResult> GetAllParticipantAttributes(int companyID);
+        Task<IList<ParticipantAttributeResult>> GetAllParticipantAttributesAsync(int companyId);
     }
 }

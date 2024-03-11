@@ -33,12 +33,11 @@ namespace EM.BusinessLogic.Services
 
             return await newParticipantAttribute.SaveAsync(_participantAttributeRepo, companyId, userId);
         }
-        /// <inheritdoc cref="IParticipantAttributeService.GetParticipantAttributes"/>
+        /// <inheritdoc cref="IParticipantAttributeService.GetParticipantAttributesAsync"/>
         [Transaction]
-        public IList<ParticipantAttributeGetDto> GetParticipantAttributes(int companyID)
+        public async Task<IList<ParticipantAttributeGetDto>> GetParticipantAttributesAsync(int companyId)
         {
-            IList<ParticipantAttributeResult> attributes = null;
-            attributes = _participantAttributeRepo.GetAllParticipantAttributes(companyID);
+            var attributes = await _participantAttributeRepo.GetAllParticipantAttributesAsync(companyId);
             var participantAttributes = Mapper.Map<IList<ParticipantAttributeGetDto>>(attributes);
             return participantAttributes;
         }

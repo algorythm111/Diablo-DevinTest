@@ -23,7 +23,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         /// <summary>
         /// Returns all the participant attributes of a specified company.
         /// </summary>
-        /// <param name="companyID"></param>
-        IList<ParticipantAttributeGetDto> GetParticipantAttributes(int companyID);
+        /// <param name="companyId"></param>
+        Task<IList<ParticipantAttributeGetDto>> GetParticipantAttributesAsync(int companyId);
     }
 }

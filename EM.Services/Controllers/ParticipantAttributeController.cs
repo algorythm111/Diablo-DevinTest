@@ -73,14 +73,15 @@ namespace EM.Services.Controllers
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
         [HttpGet]
         [ResponseType(typeof(IList<ParticipantAttributeGetDto>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetParticipantAttributes()
+        public async Task<HttpResponseMessage> GetParticipantAttributesAsync()
         {
             try
             {
-                var attributes = _participantAttributeService.GetParticipantAttributes(SessionVars.CompanyID);
+                var attributes = await _participantAttributeService.GetParticipantAttributesAsync(SessionVars.CompanyID);
                 return Request.CreateResponseMessage(attributes);
             }
             catch(Exception ex)
