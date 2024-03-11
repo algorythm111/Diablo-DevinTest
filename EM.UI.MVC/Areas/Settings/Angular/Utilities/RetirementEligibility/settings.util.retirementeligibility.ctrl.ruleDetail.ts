@@ -223,11 +223,13 @@
             };
         }
 
-        deleteRule = () => {
-            this.$confirm({ text: 'Deleting RE rule cannot be reversed. Continue?' }, { size: 'sm' }).then(() => {
+        private delete() {
+            const ruleId = this.rule.ruleId;
+
+            this.$confirm({ text: `Delete rule : ${ruleId} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
+                this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createSavingAlert();
                 let deletePromise = this.retirementEligibilitySvc.deleteRule(this.ruleUId);
-                const ruleId = this.rule.ruleId;
                 deletePromise.then((result) => {
                     if (result.successful) {
                         this.uiAlertsService.success(`RE rule deleted: ${ruleId}`);
@@ -238,6 +240,10 @@
                     this.uiAlertsService.createErrorAlert(err);
                 });
             });
+        }
+
+        deleteRule = () => {
+            this.delete();
         }
 
 
