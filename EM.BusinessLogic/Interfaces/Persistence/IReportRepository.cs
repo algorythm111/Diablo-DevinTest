@@ -26,7 +26,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<BatchReport> GetAllBatchReports(int companyId, int roleId);
         BatchReport GetBatchReportById(int companyId, int batchReportId);
         ISaveResult PersistBatchReport(BatchReport batchReport);
-        ISaveResult SaveBatchReportTypes(int batchReportId, BatchReportTypesDTO batchReportTypes);
+        ISaveResult SaveBatchReportTypes(int batchReportId, BatchReportTypesDTO batchReportTypes, int companyId);
         ISaveResult DeleteBatchReport(int batchReportId, int userId);
         ISaveResult CopyBatchReport(int batchReportId, int companyId, int userId);
         List<Report> QueryReportsSimple(int companyId, int roleId, int userId);

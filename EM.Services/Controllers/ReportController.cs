@@ -1629,7 +1629,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage SaveBatchReportsTypes(int batchReportId, [FromBody]BatchReportTypesDTO dto)
         {
-            ISaveResult result = _reportRepository.SaveBatchReportTypes(batchReportId, dto);
+            ISaveResult result = _reportRepository.SaveBatchReportTypes(batchReportId, dto, SessionVars.CompanyID);
 
             if (!result.Successful)
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
