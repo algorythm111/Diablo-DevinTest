@@ -15,7 +15,8 @@ namespace EM.Tests.BusinessLogicTests.Services
     public class CompanyPlanRuleServiceTests : BaseTest
     {
         private const string RuleNotFound = "Could not find the rule to delete.";
-        private const string RuleAssociatedWithPlan = "RE rule is linked to: {0}.";
+        private const string RuleCanNotBeDeleted = "Rule cannot be deleted.";
+        private const string RuleAssociatedWithPlan = "Rule is linked to plan : {0} ";
         private const string PlanName = "MockStockOption";
         private const int COMPANY_ID = 106371; // ABCC Sample Company
 
@@ -75,9 +76,13 @@ namespace EM.Tests.BusinessLogicTests.Services
 
             result.Errors.Count
                 .Should()
-                .BeGreaterThan(0);
+                .Be(2);
 
-            result.Errors.SelectMany(s => s)
+            result.Errors[0]
+                .Should()
+                .BeEquivalentTo(RuleCanNotBeDeleted);
+
+            result.Errors[1]
                 .Should()
                 .BeEquivalentTo(string.Format(RuleAssociatedWithPlan, PlanName));
         }
