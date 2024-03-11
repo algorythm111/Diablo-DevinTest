@@ -17,6 +17,8 @@ namespace EM.Entities.ParticipantAttribute
         public string IsTracked { get; set; }
         public decimal DisplayOrder { get; set; }
         public string SecurityMatrixEnabled { get; set; }
+        public string Disable { get; set; }
+
         public DateTime LastModDateTime { get; set; }
         public decimal LastModUserId { get; set; }
 

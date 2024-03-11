@@ -26,20 +26,20 @@ namespace EM.Tests.APIControllerTests
             _sut = GenerateParticipantAttributeController();
         }
         [Fact(Skip = "Used for testing api only.")]
-        public async Task DeleteCompanyLevelPlanRuleAsyncTest()
+        public async Task CreateParticipantAttributeAsyncTest()
         {
             //Arrange.
             var entityToCreate = new ParticipantAttributeCreateDTO
             {
-                Code = "PA_002",
                 Name = "Participant Attribute",
                 Description = "Participant Attribute Description",
                 IsTracked = "Y",
-                SecurityMatrixEnabled = "Y"
+                SecurityMatrixEnabled = "Y",
+                Disable = "Y"
             };
 
             //Act.
-            var response = await _sut.CreateExchangeRateAsync(entityToCreate);
+            var response = await _sut.CreateParticipantAttributeAsync(entityToCreate);
 
             // Assert.
             response
@@ -63,6 +63,10 @@ namespace EM.Tests.APIControllerTests
             paCreated.Successful
                 .Should()
                 .BeTrue();
+
+            paCreated.Messages.Count
+                .Should()
+                .Be(1);
 
             paCreated.Errors.Count
                 .Should()
