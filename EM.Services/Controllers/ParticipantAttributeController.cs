@@ -4,9 +4,11 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ParticipantAttribute;
 using EM.DTO.ParticipantAttribute;
+using EM.Services.Helpers;
 using NewRelic.Api.Agent;
 using Serilog;
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -22,6 +24,7 @@ namespace EM.Services.Controllers
     public class ParticipantAttributeController : BaseController
     {
         private const string ErrorWhileSaving = "There was an error while saving participant attribute.";
+        private const string ErrorWhileFetching = "There was an error while fetching participant attributes.";
 
         private readonly IParticipantAttributeService _participantAttributeService;
 
@@ -63,6 +66,33 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
         }
+        #region Get Participant Attribute 
+        /// <summary>
+        /// Gets a list of participant attributes
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpGet]
+        [ResponseType(typeof(IList<ParticipantAttributeGetDto>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetParticipantAttributesAsync()
+        {
+            try
+            {
+                var attributes = await _participantAttributeService.GetParticipantAttributesAsync(SessionVars.CompanyID);
+                return Request.CreateResponseMessage(attributes);
+            }
+            catch(Exception ex)
+            {
+                var errResult = new ResultErrorFactory();
+                Log.Error(ex, ErrorWhileFetching);
+                errResult.GetErrorResult(new[] { ErrorWhileFetching });
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+        #endregion
 
     }
 }

@@ -43,5 +43,11 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="companyId"></param>
         /// <returns></returns>
         Task<IList<CodeAndDisplayOrder>> GetAllCodeAndDisplayOrderAsync(int companyId);
+        /// <summary>
+        /// Returns all the participant attributes of a specified company.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<IList<ParticipantAttributeResult>> GetAllParticipantAttributesAsync(int companyId);
     }
 }

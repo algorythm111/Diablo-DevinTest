@@ -132,5 +132,28 @@ namespace EM.Entities.Repositories
                 LastModDateTime = DateTime.Now
             };
         }
+        /// <inheritdoc cref="IParticipantAttributeRepository.GetAllParticipantAttributesAsync"/>
+        [Transaction]
+        public async Task<IList<ParticipantAttributeResult>> GetAllParticipantAttributesAsync(int companyId)
+        {
+            var attributes = await context.EMS_PARTICIPANT_ATTRIBUTE
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(a => a.CompanyId == companyId)
+                .Select(x => new ParticipantAttributeResult
+                {
+                    Id = x.Id,
+                    CompanyId = x.CompanyId,
+                    Code = x.Code,
+                    Name = x.AttributeName,
+                    Description = x.Description,
+                    IsTracked = x.IsTracked,
+                    DisplayOrder = x.DisplayOrder,
+                    SecurityMatrixEnabled = x.SecurityMatrixEnabled,
+                })
+                .OrderBy(x => x.DisplayOrder)
+                .ToListAsync();
+            return attributes;
+        }
     }
 }
