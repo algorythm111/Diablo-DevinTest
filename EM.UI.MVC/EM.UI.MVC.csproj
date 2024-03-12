@@ -2799,7 +2799,6 @@
     <Folder Include="Areas\StyleGuide\Models\" />
     <Folder Include="Areas\StyleGuide\Views\Shared\" />
     <Folder Include="bin\" />
-    <Folder Include="Content\Angular\" />
     <Folder Include="Content\Styles\Areas\Dashboard\" />
     <Folder Include="Mappings\FromDTO\" />
     <Folder Include="Mappings\ToDTO\" />
