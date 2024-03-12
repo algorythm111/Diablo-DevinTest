@@ -679,6 +679,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromFxRateToUpdateDTOProfile());
 
                 config.AddProfile(new FromParticipantAttributeCreateDTOProfile());
+                config.AddProfile(new FromParticipantAttributeGetDTOProfile());
 
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());

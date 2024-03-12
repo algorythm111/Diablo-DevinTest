@@ -101,6 +101,16 @@ namespace EM.Tests.BusinessLogicTests.Services
                 .StartWith("PA_");
 
         }
+        [Fact]
+        public async Task GetParticipantAttributesAsync_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo);
+            //Act
+            var result = await sut.GetParticipantAttributesAsync(COMPANY_ID);
+            //Assert
+            result.Should().NotBeNull();
+        }
 
         public static IEnumerable<object[]> ParticipantAttributeData()
         {

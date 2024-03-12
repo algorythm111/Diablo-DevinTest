@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Services;
+using EM.DTO;
 using EM.DTO.ParticipantAttribute;
 using EM.Entities.Results;
 using EM.Services.Controllers;
@@ -6,6 +7,7 @@ using EM.Tests.Fixtures;
 using EM.Tests.Helpers;
 using FluentAssertions;
 using Newtonsoft.Json;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -79,6 +81,20 @@ namespace EM.Tests.APIControllerTests
             paCreated.Messages[0]
                 .Should()
                 .StartWith("PA_");
+        }
+        [Fact]
+        public async Task GetParticipantAttributes_Test()
+        {
+            //Act
+            var response = await _sut.GetParticipantAttributesAsync();
+
+            //Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var fetchedPa = JsonConvert.DeserializeObject<MetaData<List<ParticipantAttributeGetDto>>>(await response.Content.ReadAsStringAsync());
+
+            fetchedPa.Should().NotBeNull();
         }
 
         private ParticipantAttributeController GenerateParticipantAttributeController(IParticipantAttributeService participantAttributeService = null)
