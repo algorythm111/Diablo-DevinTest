@@ -1,6 +1,9 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ParticipantAttribute;
+using System.Collections.Generic;
 using System.Threading.Tasks;
+
+using CodeAndDisplayOrder = EM.BusinessLogic.ParticipantAttribute.ParticipantAttributeCodeDisplayOrderResult;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -33,5 +36,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="code"></param>
         /// <returns></returns>
         Task<ParticipantAttributeResult> GetParticipantAttributeByCodeAsync(int companyId, string code);
+
+        /// <summary>
+        /// Fetch & return all the participant attribute's Codes & DisplayOrder of specified company.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<IList<CodeAndDisplayOrder>> GetAllCodeAndDisplayOrderAsync(int companyId);
     }
 }

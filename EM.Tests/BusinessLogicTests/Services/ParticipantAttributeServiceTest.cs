@@ -6,6 +6,8 @@ using EM.Tests.Fixtures;
 using EM.Tests.Helpers;
 using FluentAssertions;
 using NSubstitute;
+using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -14,7 +16,7 @@ namespace EM.Tests.BusinessLogicTests.Services
     [Trait("TestCategory", "UnitTest")]
     public class ParticipantAttributeServiceTest : BaseTest
     {
-        //private const string ParticipantAttributeExists = "Participant attribute is already exists.";
+        private const string ParticipantAttributeLimitReachedMessage = "Only 150 participant attributes can be defined.";
         private const int COMPANY_ID = 106371; // ABCC Sample Company
 
         private readonly IParticipantAttributeRepository _participantAttributeRepo;
@@ -29,19 +31,56 @@ namespace EM.Tests.BusinessLogicTests.Services
             _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
-        [Fact]
-        public async Task CreateParticipantAttributeAsync_Test()
+        [Theory]
+        [InlineData(150)]
+        [InlineData(151)]
+        public async Task CreateParticipantAttributeAsync_LimitReached_Test(int limitReached)
         {
             //Arrange.
             var sut = CreateSubjectUnderTest(_participantAttributeRepo);
 
             // Mock
-            _participantAttributeRepo.GetParticipantAttributeByCodeAsync(Arg.Any<int>(), Arg.Any<string>())
-                .Returns(new ParticipantAttributeResult());
             _participantAttributeRepo.GetParticipantAttributeCountAsync(Arg.Any<int>())
-                .Returns(0);
-            _participantAttributeRepo.GetParticipantAttributeByCodeAsync(Arg.Any<int>(), Arg.Any<string>())
-                .Returns(default(ParticipantAttributeResult));
+                .Returns(limitReached);
+
+            // Act
+            var result = await sut.CreateParticipantAttributeAsync(_paToCreate, COMPANY_ID, _userId);
+
+            // Assert.
+            result.Successful
+                .Should()
+                .BeFalse();
+
+            result.Errors.Count
+                .Should()
+                .Be(1);
+
+            result.Errors[0]
+                .Should()
+                .Be(ParticipantAttributeLimitReachedMessage);
+
+        }
+
+
+        [Theory]
+        [MemberData(nameof(ParticipantAttributeData))]
+        public async Task CreateParticipantAttributeAsync_Test((string code, int displayOrder, int paCount) paData)
+        {
+            //Arrange.
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo);
+
+            // Mock
+            _participantAttributeRepo.GetParticipantAttributeCountAsync(Arg.Any<int>())
+                .Returns(paData.paCount);
+            _participantAttributeRepo.GetAllCodeAndDisplayOrderAsync(Arg.Any<int>())
+                .Returns(new List<ParticipantAttributeCodeDisplayOrderResult>
+                {
+                    new ParticipantAttributeCodeDisplayOrderResult
+                    {
+                        Code = paData.code,
+                        DisplayOrder = paData.displayOrder
+                    }
+                });
             _paToCreate.SaveAsync(_participantAttributeRepo, Arg.Any<int>(), Arg.Any<int>())
                 .Returns(new SaveResult());
 
@@ -61,6 +100,18 @@ namespace EM.Tests.BusinessLogicTests.Services
                 .Should()
                 .StartWith("PA_");
 
+        }
+
+        public static IEnumerable<object[]> ParticipantAttributeData()
+        {
+            return Data().Select(d => new object[] { d });
+            IEnumerable<(string, int, int)> Data()
+            {
+                yield return (default, default, default);
+                yield return ("PA_001", 1, 1);
+                yield return ("PA_002", 2, 1);
+                yield return ("PA_150", 150, 149);
+            }
         }
 
         private static ParticipantAttributeService CreateSubjectUnderTest(IParticipantAttributeRepository participantAttributeRepo = null)

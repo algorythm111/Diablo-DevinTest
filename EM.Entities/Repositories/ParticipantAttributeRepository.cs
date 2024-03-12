@@ -7,9 +7,12 @@ using FluentValidation;
 using LinqKit;
 using NewRelic.Api.Agent;
 using System;
+using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
+
+using CodeAndDisplayOrder = EM.BusinessLogic.ParticipantAttribute.ParticipantAttributeCodeDisplayOrderResult;
 
 namespace EM.Entities.Repositories
 {
@@ -91,6 +94,24 @@ namespace EM.Entities.Repositories
                 .FirstOrDefaultAsync();
 
             return participantAttribute;
+        }
+
+        /// <inheritdoc cref="IParticipantAttributeRepository.GetAllCodeAndDisplayOrderAsync"/>
+        [Transaction]
+        public async Task<IList<CodeAndDisplayOrder>> GetAllCodeAndDisplayOrderAsync(int companyId)
+        {
+            var results = await context.EMS_PARTICIPANT_ATTRIBUTE
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(c => c.CompanyId == companyId)
+                .Select(pa => new CodeAndDisplayOrder
+                {
+                    Code = pa.Code,
+                    DisplayOrder = pa.DisplayOrder
+                })
+                .ToListAsync();
+
+            return results;
         }
 
         [Trace]
