@@ -67,7 +67,6 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
         }
-        #region Get Participant Attribute 
         /// <summary>
         /// Gets a list of participant attributes
         /// </summary>
@@ -93,7 +92,6 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
         }
-        #endregion
 
     }
 }
