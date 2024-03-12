@@ -3,11 +3,10 @@ import { environment } from "src/environments/environment";
 import { BrandingModel } from "../models/branding/branding.model";
 
 export class BrandHelper {
-    // TODO: use brand agnostic names
     private static readonly classMapping = {
-        [StyleEnum.scheme1]: 'certent',
-        [StyleEnum.scheme2]: 'baml',
-        [StyleEnum.scheme3]: 'tda',
+        [StyleEnum.scheme1]: 'scheme-1',
+        [StyleEnum.scheme2]: 'scheme-2',
+        [StyleEnum.scheme3]: 'scheme-3',
     };
 
     public static getBrandingModel(): BrandingModel {
@@ -19,10 +18,6 @@ export class BrandHelper {
     public static getBrandClass(): string {
         return BrandHelper.classMapping[environment.style];
     }
-
-    // public static getBrandClass(): string {
-    //     return StyleEnum[environment.style];
-    // }
 
     public static getColorScheme(): string {
         return environment.isProduction ? 'prod' : 'non-prod';
