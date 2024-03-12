@@ -12,8 +12,8 @@ using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
+using System.Web.Http;
 using System.Web.Http.Description;
-using System.Web.Mvc;
 
 namespace EM.Services.Controllers
 {
@@ -46,6 +46,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpPost]
+        [Route("")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> CreateParticipantAttributeAsync(ParticipantAttributeCreateDTO createDto)
@@ -84,7 +85,7 @@ namespace EM.Services.Controllers
                 var attributes = await _participantAttributeService.GetParticipantAttributesAsync(SessionVars.CompanyID);
                 return Request.CreateResponseMessage(attributes);
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 var errResult = new ResultErrorFactory();
                 Log.Error(ex, ErrorWhileFetching);
