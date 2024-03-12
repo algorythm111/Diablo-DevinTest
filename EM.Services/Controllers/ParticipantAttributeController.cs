@@ -83,8 +83,7 @@ namespace EM.Services.Controllers
             try
             {
                 var attributes = await _participantAttributeService.GetParticipantAttributesAsync(SessionVars.CompanyID);
-                var participantAttributes = Mapper.Map<IList<ParticipantAttributeGetDto>>(attributes);
-                return Request.CreateResponseMessage(participantAttributes);
+                return Request.CreateResponseMessage(attributes);
             }
             catch (Exception ex)
             {
