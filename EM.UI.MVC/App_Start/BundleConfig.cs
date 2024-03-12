@@ -1,6 +1,4 @@
-﻿using EM.UI.MVC.Helpers;
-using NewRelic.Api.Agent;
-using System.Configuration;
+﻿using NewRelic.Api.Agent;
 using System.Web.Optimization;
 
 namespace EM.UI.MVC
@@ -8,22 +6,20 @@ namespace EM.UI.MVC
     public class BundleConfig
     {
         [Transaction]
-        public static void RegisterBundles(BundleCollection bundles)
+        public static void RegisterBundles(BundleCollection bundles, string companyName)
         {
             bundles.IgnoreList.Ignore("*.spec.js");
 
-            var companyName = ConfigurationManager.AppSettings["CompanyName"];
-
             bundles.Add(new Bundle("~/bundles/AngularApp")
               .Include(
-                $"~/Content/AngularApp/dist/{companyName}/runtime.js",
-                $"~/Content/AngularApp/dist/{companyName}/polyfills.js",
-                $"~/Content/AngularApp/dist/{companyName}/scripts.js",
-                $"~/Content/AngularApp/dist/{companyName}/vendor.js",
-                $"~/Content/AngularApp/dist/{companyName}/main.js"));
+                $"~/Content/Angular/dist/{companyName}/runtime.js",
+                $"~/Content/Angular/dist/{companyName}/polyfills.js",
+                $"~/Content/Angular/dist/{companyName}/scripts.js",
+                $"~/Content/Angular/dist/{companyName}/vendor.js",
+                $"~/Content/Angular/dist/{companyName}/main.js"));
 
             bundles.Add(new StyleBundle("~/Content/AngularApp")
-              .Include($"~/Content/AngularApp/dist/{companyName}/styles.css"));
+              .Include($"~/Content/Angular/dist/{companyName}/styles.css"));
 
             bundles.Add(new ScriptBundle("~/bundles/jquery").Include(
                 "~/Scripts/jquery-{version}.js",

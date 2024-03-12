@@ -93,6 +93,8 @@
                 "src/assets/images/type-1"
               ],
               "styles": [
+                "src/styles.scss",
+                "src/styles.less",
                 "src/styles/type-1/style.scss",
                 "src/styles/type-1/variables.scss"
               ]
@@ -121,6 +123,8 @@
                 "src/assets/images/type-2"
               ],
               "styles": [
+                "src/styles.scss",
+                "src/styles.less",
                 "src/styles/type-2/style.scss",
                 "src/styles/type-2/variables.scss"
               ]
