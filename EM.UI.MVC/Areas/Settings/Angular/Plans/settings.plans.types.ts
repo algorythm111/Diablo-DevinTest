@@ -266,6 +266,10 @@
         displayName: string;
     }
 
+    export interface IPlanRuleMetaData {
+        isAccordianOpen?: boolean;
+    }
+
     export interface IRule {
         ruleUID: string,
         ruleId: string,
@@ -280,8 +284,25 @@
         grantHoldingPeriodDerivation?: string,
     }
 
-    export interface IPlanRule extends IRule {
-        priority: number
+    export interface IRemovedRule {
+        ruleUID: string;
+        stockOptionPlanId: number;
+    }
+
+    export interface INewRule {
+        ruleUID: string;
+        priority: number;
+        stockOptionPlanId: number;
+    }
+
+    export interface IUpdatedRule {
+        ruleUID: string;
+        priority: number;
+        stockOptionPlanId: number;
+    }
+
+    export interface IPlanRule extends IRule, IPlanRuleMetaData {
+        priority: number;
     }
 
     export enum PiuDistributionMethod {

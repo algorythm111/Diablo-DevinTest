@@ -21,6 +21,10 @@
                 safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin
             },
             {
+                displayName: 'Save & Trigger',
+                action: () => this.savePlanAndTrigger()
+            },
+            {
                 displayName: 'Exit without Saving',
                 action: () => this.exit()
             }
@@ -151,7 +155,53 @@
             this.uiAlertsService.closeAlert(index);
         };
 
-        persistPlan(shouldExit) {
+        persistPlanRules(triggerReport) {
+            this.planService.planDetail.planRules = this.planService.planDetail.planRules.map((rule, index) => ({
+                ...rule,
+                priority: index + 1,
+            }));
+
+            this.planService.newRules = this.planService.planDetail.planRules
+                .filter(r => {
+                    return this.planService.planRulesCopy.findIndex(rc => r.ruleUID == rc.ruleUID) < 0;
+                })
+                .map(r => ({
+                    ruleUID: r.ruleUID,
+                    priority: r.priority,
+                    stockOptionPlanId: this.planService.planId
+                }));
+
+            this.planService.removedRules = this.planService.planRulesCopy
+                .filter(rc => {
+                    return this.planService.planDetail.planRules.findIndex(r => r.ruleUID == rc.ruleUID) < 0;
+                })
+                .map(r => ({
+                    ruleUID: r.ruleUID,
+                    stockOptionPlanId: this.planService.planId
+                }));
+
+            this.planService.updatedRules = this.planService.planDetail.planRules
+                .filter(r => {
+                    return this.planService.planRulesCopy.findIndex(rc => r.ruleUID == rc.ruleUID && r.priority != rc.priority) > -1;
+                })
+                .map(r => ({
+                    ruleUID: r.ruleUID,
+                    priority: r.priority,
+                    stockOptionPlanId: this.planService.planId
+                }));
+
+            const promise = this.planSvc.savePlanRules(triggerReport);
+            promise.then(() => {
+                this.planService.newRules = [];
+                this.planService.updatedRules = [];
+                this.planService.removedRules = [];
+            });
+            promise.catch((err) => {
+                this.uiAlertsService.createErrorAlert(err);
+            });
+        }
+
+        persistPlan(shouldExit, triggerReport) {
             this.uiAlertsService.clearAlerts();
 
             // check validation
@@ -191,6 +241,9 @@
                 } else {
                     this.updatePlan();
                 }
+
+                this.persistPlanRules(triggerReport);
+
             } else {
                 this.planService.validationContext.persistTabErrors = true;
 
@@ -329,11 +382,15 @@
         }
 
         savePlan() {
-            this.persistPlan(false);
+            this.persistPlan(false, false);
         }
 
         savePlanAndExit() {
-            this.persistPlan(true);
+            this.persistPlan(true, false);
+        }
+
+        savePlanAndTrigger() {
+            this.persistPlan(false, true);
         }
 
         exit() {

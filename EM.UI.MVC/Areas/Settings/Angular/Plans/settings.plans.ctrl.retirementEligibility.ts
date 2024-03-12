@@ -3,7 +3,9 @@ namespace settings.plans {
     class SettingsPlansReController {
 
         newRule: IRule;
-        newRulePriority: number;
+        toggleAllText: string;
+
+        dummy = '' as string;
 
         public static readonly $inject = [
             'planSvc',
@@ -19,6 +21,11 @@ namespace settings.plans {
             private uiAlertsService: uic.UiAlertsService
         ) {
             this.planService.validationContext.activeForm = 'RetirementEligibility';
+            this.toggleAllText = 'Expand All';
+        }
+
+        get showToggleAll() {
+            return this.planService.planDetail.planRules?.length > 1; 
         }
 
         get unassignedRules() {
@@ -27,27 +34,27 @@ namespace settings.plans {
             });
         }
 
+        toggleAll = () => {
+            if (this.toggleAllText === 'Expand All') {
+                this.toggleAllText = 'Collapse All';
+                this.planService.planDetail.planRules.forEach(r => r.isAccordianOpen = true);
+            } else {
+                this.toggleAllText = 'Expand All';
+                this.planService.planDetail.planRules.forEach(r => r.isAccordianOpen = false);
+            }
+        }
+
         addRule = () => {
             this.uiAlertsService.clearAlerts();
             if (!this.newRule) {
                 this.uiAlertsService.addDanger("No Rule is selected");
                 return;
             }
-            if (!this.newRulePriority) {
-                this.uiAlertsService.addDanger("Priority should be assigned");
-                return;
-            }
-            let priorityExists = this.planService.planDetail.planRules?.find(r => r.priority == this.newRulePriority);
-            if (priorityExists) {
-                this.uiAlertsService.addDanger("Priority " + this.newRulePriority + " is already being used");
-                return;
-            }
             this.planService.planDetail.planRules.push({
                 ...this.newRule,
-                priority: this.newRulePriority
+                priority: -1
             });
             this.newRule = null;
-            this.newRulePriority = null;
         }
 
         removeRule = (ruleUID) => {
@@ -55,6 +62,7 @@ namespace settings.plans {
                 return r.ruleUID != ruleUID;
             });
         }
+        
     }
     (function () {
         angular.module('settings.plans')

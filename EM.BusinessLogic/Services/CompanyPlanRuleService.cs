@@ -137,19 +137,19 @@ namespace EM.BusinessLogic.Services
         {
             int planId = 0;
             var isSuccess = true;
-            if (savePlanRuleDTO.UpdatedRules != null)
+            if (savePlanRuleDTO.UpdatedRules != null && savePlanRuleDTO.UpdatedRules.Count > 0)
             {
                 planId = savePlanRuleDTO.UpdatedRules.FirstOrDefault().StockOptionPlanId;
                 var result = await _companyPlanRuleRepository.UpdateGrantRule(savePlanRuleDTO.UpdatedRules, companyId, userId, true);
                 isSuccess = isSuccess && result.Errors.Count == 0;
             }
-            if (savePlanRuleDTO.RemovedRules != null)
+            if (savePlanRuleDTO.RemovedRules != null && savePlanRuleDTO.RemovedRules.Count > 0)
             {
                 planId = savePlanRuleDTO.RemovedRules.FirstOrDefault().StockOptionPlanId;
-                var result = await _companyPlanRuleRepository.UpdateGrantRule(savePlanRuleDTO.UpdatedRules, companyId, userId, false);
+                var result = await _companyPlanRuleRepository.UpdateGrantRule(savePlanRuleDTO.RemovedRules, companyId, userId, false);
                 isSuccess = isSuccess && result.Errors.Count == 0;
             }
-            if (savePlanRuleDTO.NewRules != null)
+            if (savePlanRuleDTO.NewRules != null && savePlanRuleDTO.NewRules.Count > 0)
             {
                 planId = savePlanRuleDTO.NewRules.FirstOrDefault().StockOptionPlanId;
                 var result = await _companyPlanRuleRepository.AddRule(savePlanRuleDTO.NewRules, userId);
