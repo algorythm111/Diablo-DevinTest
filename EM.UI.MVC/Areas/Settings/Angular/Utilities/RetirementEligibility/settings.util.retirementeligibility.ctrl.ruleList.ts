@@ -64,7 +64,8 @@
                 { field: 'yearsOfServiceTypeDerivation', displayName: 'YEARS OF SERVICE DERIVATION UNIT', visible: true },
                 { field: 'grantHoldingPeriodDerivation', displayName: 'GRANT HOLDING PERIOD DERIVATION', visible: true },
                 { field: 'grantHoldingPeriodTypeDerivation', displayName: 'GRANT HOLDING PERIOD DERIVATION UNIT', visible: true },
-                { field: 'grantdate', displayName: 'GRANT DATE', visible: true }
+                { field: 'grantdate', displayName: 'GRANT DATE', visible: true },
+                { field: 'GrantDateSelectionType', displayName: 'GRANT DATE SELECTION TYPE', visible: true }
             ];
 
             utilitiesMainSvc.isInitialized.intialized = true;
