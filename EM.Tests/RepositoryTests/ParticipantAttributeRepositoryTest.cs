@@ -4,10 +4,8 @@ using EM.Entities.ParticipantAttribute;
 using EM.Entities.Repositories;
 using EM.Tests.Helpers;
 using FluentAssertions;
-using FluentAssertions.Equivalency;
 using NSubstitute;
 using System.Threading.Tasks;
-using System.Web.Http.Results;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
