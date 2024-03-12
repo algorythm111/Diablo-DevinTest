@@ -10,8 +10,6 @@ namespace EM.BusinessLogic.ParticipantAttribute
 {
     public class ParticipantAttributeToCreate : ParticipantAttributeBase
     {
-        private const string ParticipantAttributeExists = "Participant attribute is already exists.";
-        private const string ParticipantAttributeLimitReached = "Only 150 participant attributes can be defined.";
 
         public string Code { get; set; }
         public decimal DisplayOrder { get; set; }
@@ -19,7 +17,7 @@ namespace EM.BusinessLogic.ParticipantAttribute
         [Transaction]
         public virtual async Task<ISaveResult> SaveAsync(IParticipantAttributeRepository repo, int companyId, int userId)
         {
-            var validationResult = await Validate(repo, companyId);
+            var validationResult = Validate();
             if (validationResult.IsValid)
             {
                 return await repo.CreateParticipantAttributeAsync(userId, companyId, this);
@@ -29,26 +27,10 @@ namespace EM.BusinessLogic.ParticipantAttribute
         }
 
         [Trace]
-        private async Task<ValidationResult> Validate(IParticipantAttributeRepository repo, int companyId)
+        private ValidationResult Validate()
         {
             var validator = new ParticipantAttributeCreateValidator();
-            var boValidated = await validator.ValidateAsync(this);
-            if (!boValidated.IsValid) return boValidated;
-
-            //Validating if already participant attribute is created.
-            var participantAttribute = await repo.GetParticipantAttributeByCodeAsync(companyId, Code);
-            if (participantAttribute != null)
-            {
-                boValidated.Errors.Add(new ValidationFailure(nameof(Code), ParticipantAttributeExists));
-            }
-
-            //Validating if participant attribute limit reached.
-            var participantAttributeCount = await repo.GetParticipantAttributeCountAsync(companyId);
-            if (participantAttributeCount == 150)
-            {
-                boValidated.Errors.Add(new ValidationFailure(nameof(Name), ParticipantAttributeLimitReached));
-            }
-            return boValidated;
+            return validator.Validate(this);
         }
     }
 }
