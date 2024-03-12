@@ -18,6 +18,7 @@ namespace EM.Entities.ParticipantAttribute.Configurations
         private const string IsTracked = "ISTRACKED";
         private const string DisplayOrder = "DISPLAYORDER";
         private const string SecurityMatrixEnabled = "SECURITYMATRIXENABLED";
+        private const string Disable = "DISABLE";
         private const string LastModDateTime = "LASTMODDATETIME";
         private const string LastModUserId = "LASTMODUSERID";
 
@@ -75,6 +76,12 @@ namespace EM.Entities.ParticipantAttribute.Configurations
 
             Property(v => v.SecurityMatrixEnabled)
                 .HasColumnName(SecurityMatrixEnabled)
+                .HasMaxLength(1)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(v => v.Disable)
+                .HasColumnName(Disable)
                 .HasMaxLength(1)
                 .IsFixedLength()
                 .IsUnicode(false);

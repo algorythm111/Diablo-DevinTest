@@ -39,6 +39,7 @@ namespace EM.Entities.Repositories
                 var entity = CreateNewEntity(userId, companyId, newParticipantAttribute);
                 context.EMS_PARTICIPANT_ATTRIBUTE.Add(entity);
                 result.RecordsChanged += await context.SaveChangesAsync();
+                result.CreatedIds.Add((int)entity.Id);
             }
             catch (ValidationException validationException)
             {
@@ -81,11 +82,12 @@ namespace EM.Entities.Repositories
                     Id = pa.Id,
                     CompanyId = pa.CompanyId,
                     Code = pa.Code,
-                    IsTracked = pa.IsTracked,
+                    Name = pa.AttributeName,
                     Description = pa.Description,
                     DisplayOrder = pa.DisplayOrder,
+                    IsTracked = pa.IsTracked,
                     SecurityMatrixEnabled = pa.SecurityMatrixEnabled,
-                    Name = pa.AttributeName
+                    Disable = pa.Disable
                 })
                 .FirstOrDefaultAsync();
 
@@ -105,6 +107,7 @@ namespace EM.Entities.Repositories
                 DisplayOrder = newParticipantAttribute.DisplayOrder,
                 IsTracked = newParticipantAttribute.IsTracked,
                 SecurityMatrixEnabled = newParticipantAttribute.SecurityMatrixEnabled,
+                Disable = newParticipantAttribute.Disable,
                 LastModUserId = userId,
                 LastModDateTime = DateTime.Now
             };

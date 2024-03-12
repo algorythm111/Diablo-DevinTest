@@ -48,12 +48,12 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> CreateExchangeRateAsync(ParticipantAttributeCreateDTO createDto)
+        public async Task<HttpResponseMessage> CreateParticipantAttributeAsync(ParticipantAttributeCreateDTO createDto)
         {
             try
             {
-                var participantAttributeToCreate = Mapper.Map<ParticipantAttributeToCreate>(createDto);
-                var result = await _participantAttributeService.CreateParticipantAttributeAsync(participantAttributeToCreate, SessionVars.CompanyID,
+                var newParticipantAttribute = Mapper.Map<ParticipantAttributeToCreate>(createDto);
+                var result = await _participantAttributeService.CreateParticipantAttributeAsync(newParticipantAttribute, SessionVars.CompanyID,
                      SessionVars.UserID);
 
                 return CreateResponseFromResult(result);
