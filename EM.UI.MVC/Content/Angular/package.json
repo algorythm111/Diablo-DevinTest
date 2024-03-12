@@ -4,7 +4,12 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
-    "watch": "ng build --watch --configuration development",
+    "watch": "npm run watch-certent",
+    "watch-certent": "ng build --watch --configuration certent",
+    "watch-baml": "ng build --watch --configuration baml",
+    "build-certent": "ng build --configuration certent",
+    "build-baml": "ng build  --configuration baml",
+    "build-all": "npm run build-certent & npm run build-baml",
     "test": "ng test"
   },
   "private": true,

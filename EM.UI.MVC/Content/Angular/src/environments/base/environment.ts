@@ -6,11 +6,11 @@ export interface Environment {
 }
 
 export enum StyleEnum {
-    scheme1 = 1,
-    scheme2 = 2,
-    scheme3 = 3
+    type1 = 1,
+    type2 = 2,
+    type3 = 3
 }
 
 export const BaseEnvironment = {
-    style: StyleEnum.scheme1
+    style: StyleEnum.type1
 } as Environment;

@@ -70,38 +70,48 @@
               ],
               "outputHashing": "all"
             },
-            "development": {
+            "certent": {
               "buildOptimizer": false,
               "optimization": false,
               "vendorChunk": true,
               "extractLicenses": false,
               "sourceMap": true,
               "namedChunks": true,
-              "outputPath": "dist/output",
+              "outputPath": "dist/certent",
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
-                  "with": "src/environments/environment.ts"
+                  "with": "src/environments/environment.certent.ts"
                 }
-              ]
+              ],
+              "stylePreprocessorOptions": {
+                "includePaths": [
+                  "src/styles/type-2/variables.scss"
+                ]
+              }
             },
-            "development.baml": {
+            "baml": {
               "buildOptimizer": false,
               "optimization": false,
               "vendorChunk": true,
               "extractLicenses": false,
               "sourceMap": true,
               "namedChunks": true,
-              "outputPath": "dist/output",
+              "outputPath": "dist/baml",
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
-                  "with": "src/environments/environment.ts"
+                  "with": "src/environments/environment.baml.ts"
                 }
-              ]
+              ],
+              "stylePreprocessorOptions": {
+                "includePaths": [
+                  "src/styles/type-2/variables.scss"
+                ]
+              }
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "certent"
         },
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",

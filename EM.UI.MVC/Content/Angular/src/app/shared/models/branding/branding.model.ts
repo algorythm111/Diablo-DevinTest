@@ -5,16 +5,16 @@ export class BrandingModel {
     public brandClass: string;
     public styleEnum: StyleEnum;
 
-    public get isScheme1() {
-        return this.styleEnum === StyleEnum.scheme1;
+    public get isType1() {
+        return this.styleEnum === StyleEnum.type1;
     }
 
-    public get isScheme2() {
-        return this.styleEnum === StyleEnum.scheme2;
+    public get isType2() {
+        return this.styleEnum === StyleEnum.type2;
     }
 
-    public get isScheme3() {
-        return this.styleEnum === StyleEnum.scheme3;
+    public get isType3() {
+        return this.styleEnum === StyleEnum.type3;
     }
 
     constructor(

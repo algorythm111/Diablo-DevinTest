@@ -4,9 +4,9 @@ import { BrandingModel } from "../models/branding/branding.model";
 
 export class BrandHelper {
     private static readonly classMapping = {
-        [StyleEnum.scheme1]: 'scheme-1',
-        [StyleEnum.scheme2]: 'scheme-2',
-        [StyleEnum.scheme3]: 'scheme-3',
+        [StyleEnum.type1]: 'type-1',
+        [StyleEnum.type2]: 'type-2',
+        [StyleEnum.type3]: 'type-3',
     };
 
     public static getBrandingModel(): BrandingModel {
