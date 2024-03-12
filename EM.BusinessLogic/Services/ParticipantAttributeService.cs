@@ -1,10 +1,13 @@
-﻿using EM.BusinessLogic.DomainServices;
+﻿using AutoMapper;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ParticipantAttribute;
+using EM.DTO.ParticipantAttribute;
 using FluentValidation;
 using NewRelic.Api.Agent;
+using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -47,6 +50,14 @@ namespace EM.BusinessLogic.Services
                 return errResult.GetErrorResult(new[] { ex.Message });
             }
 
+        }
+        /// <inheritdoc cref="IParticipantAttributeService.GetParticipantAttributesAsync"/>
+        [Transaction]
+        public async Task<IList<ParticipantAttributeGetDto>> GetParticipantAttributesAsync(int companyId)
+        {
+            var attributes = await _participantAttributeRepo.GetAllParticipantAttributesAsync(companyId);
+            var participantAttributes = Mapper.Map<IList<ParticipantAttributeGetDto>>(attributes);
+            return participantAttributes;
         }
 
         [Trace]
