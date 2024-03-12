@@ -130,10 +130,16 @@
             return deleteReport.query().$promise;
         };
 
-        me.getDundasReport = function (reportCode, isCustomNewReport, filterGraph) {
+        me.getDundasReport = function (reportCode, filterGraph) {
             var getDundasReport = gatewaySvc
-                .createResourceWithParams("/EM/api/reports/DundasReport/ReportId/:code", { code: reportCode }, null, false);
-            return getDundasReport.set(isCustomNewReport, filterGraph).$promise;
+                .createResourceWithParams("/EM/api/reports/dundas/reportId/:code", { code: reportCode }, null, false);
+            return getDundasReport.set(filterGraph).$promise;
+        };
+
+        me.getCustomizeDundasReport = function () {
+            var getDundasReport = gatewaySvc
+                .createResourceWithParams("/EM/api/reports/dundas/customize", null, false);
+            return getDundasReport.set().$promise;
         };
 
     }

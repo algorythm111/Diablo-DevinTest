@@ -132,3 +132,9 @@ input.form-control.input-sm.inline-input{
     height: 38px;
     border-radius: 3px;
 }
+.height-500 {
+    height: 500px;
+}
+.margin-top-15{
+    margin-top: 15px;
+}

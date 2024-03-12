@@ -31261,6 +31261,10 @@ ul.dropdown-menu-custom > li > a > .icon {
   content: "\eeb9";
 }
 
+.navbar-nav > li > ul > li.ri-modernize > a:before {
+    content: "\f21a";
+}
+
 /* Settings */
 .navbar-nav > li > ul > li.ri-company > a:before {
   content: "\ee3a";

@@ -990,13 +990,21 @@
             };
         }
 
-        me.getDundasReport = function (reportCode: any, isCustomNewReport: any) {
+        me.getDundasReport = function (reportCode: any) {
             var filterObj: any = null;
             filterObj = getCleanFilters();
 
-            var getDundasReportPromise = me.gateway.getDundasReport(reportCode, isCustomNewReport, filterObj);
+            var getDundasReportPromise = me.gateway.getDundasReport(reportCode, filterObj);
             getDundasReportPromise.then(function (response) {
-                console.log(response);
+                console.log(response); //To Be Deleted when final check-in
+            });
+            return getDundasReportPromise;
+        };
+
+        me.getCustomizeDundasReport = function () {
+            var getDundasReportPromise = me.gateway.getCustomizeDundasReport();
+            getDundasReportPromise.then(function (response) {
+                console.log(response); //To Be Deleted when final check-in
             });
             return getDundasReportPromise;
         };
