@@ -10,6 +10,17 @@ namespace EM.UI.MVC
         {
             bundles.IgnoreList.Ignore("*.spec.js");
 
+            bundles.Add(new Bundle("~/bundles/AngularApp")
+              .Include(
+                "~/Content/AngularApp/dist/output/runtime.js",
+                "~/Content/AngularApp/dist/output/polyfills.js",
+                "~/Content/AngularApp/dist/output/scripts.js",
+                "~/Content/AngularApp/dist/output/vendor.js",
+                "~/Content/AngularApp/dist/output/main.js"));
+
+            bundles.Add(new StyleBundle("~/Content/AngularApp")
+              .Include("~/Content/AngularApp/dist/output/styles.css"));
+
             bundles.Add(new ScriptBundle("~/bundles/jquery").Include(
                 "~/Scripts/jquery-{version}.js",
                 "~/Scripts/jquery.unobtrusive-ajax.js")
