@@ -1,0 +1,44 @@
+<div class="container-fluid title-bar-container">
+    <div class="row title-bar">
+        <div class="col-sm-5 pull-left">
+            <h1>
+                <a class="compan-name"
+                    [routerLink]="[RouterConst.Portal, RouterConst.Dashboard.Root, RouterConst.Dashboard.Index]"
+                    class="ng-binding">
+                    Dashboard {{ profile?.companyName ? '-' : '' }} {{ profile?.companyName }}
+                </a>
+            </h1>
+        </div>
+    </div>
+</div>
+
+
+<div class="row-spacer"></div>
+<div class="container">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="col-sm-6" *ngIf="announcements?.length > 0">
+                <app-dashboard-announcements [messages]="announcements"></app-dashboard-announcements>
+            </div>
+            <div class="col-sm-6"
+                *ngIf="RoleEnum[profile?.roleId.toString()] === RoleEnum.ESPP_Plan_Admin || RoleEnum[profile?.roleId.toString()] === RoleEnum.ESPP_ACCOUNTING_ADMIN">
+                <!-- <widget-espp-milestones datasourcepromise="esppMilestonesData"></widget-espp-milestones> -->
+            </div>
+            <div class="col-sm-6" *ngIf="showShareBalance">
+                <app-dashboard-share-balance-widget></app-dashboard-share-balance-widget>
+            </div>
+            <div class="col-sm-6" *ngIf="news?.length > 0">
+                <app-dashboard-text-widget iconClass="ri-newspaper-line ri-lg" headerText="Resources">
+                    <app-dashboard-news-widget [messages]="news">
+                    </app-dashboard-news-widget>
+                </app-dashboard-text-widget>
+            </div>
+            <div class="col-sm-6" *ngIf="alerts?.length > 0">
+                <app-dashboard-text-widget iconClass="ri-alert-line ri-lg" headerText="Alerts">
+                    <app-dashboard-news-widget [messages]="alerts">
+                    </app-dashboard-news-widget>
+                </app-dashboard-text-widget>
+            </div>
+        </div>
+    </div>
+</div>

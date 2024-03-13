@@ -12,9 +12,7 @@ export class ApiInterceptor implements HttpInterceptor {
     constructor() { }
 
     intercept(req: HttpRequest<any>, next: HttpHandler) {
-        console.log('ApiInterceptor');
-
-        const dupReq = req.clone({ url: AppConst.webApiEndpoint });
+        const dupReq = req.clone({ url: AppConst.webApiEndpoint + req.url });
         return next.handle(dupReq);
     }
 }

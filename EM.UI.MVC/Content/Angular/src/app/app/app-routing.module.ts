@@ -1,27 +1,24 @@
 import { NgModule } from '@angular/core';
-import { RouterModule, Routes, UrlHandlingStrategy, UrlSegment } from '@angular/router';
+import { RouterModule, Routes } from '@angular/router';
 import { EmptyComponent } from './empty/empty.component';
-
-const angularJsRoutes = [
-  'Dashboard'
-];
+import { RouterConst } from '../shared/consts/router.const';
 
 const routes: Routes = [
   {
     path: '',
-    redirectTo: 'em',
+    redirectTo: RouterConst.Portal,
     pathMatch: 'full',
   },
   {
-    path: 'em',
+    path: RouterConst.Portal,
     children: [
       {
         path: '',
         pathMatch: 'full',
-        redirectTo: 'Dashboard/Index'
+        redirectTo: `${RouterConst.Dashboard.Root}/${RouterConst.Dashboard.Index}`
       },
       {
-        path: 'Dashboard',
+        path: RouterConst.Dashboard.Root,
         loadChildren: () => import('../modules/angular/dashboard/dashboard.module')
           .then(m => m.DashboardModule)
       },
@@ -36,17 +33,6 @@ const routes: Routes = [
     component: EmptyComponent,
   },
 ];
-
-export function isAngularJSUrl(url: UrlSegment[]) {
-  return url.length === 0 ||
-    angularJsRoutes.some(x => url[0].path.startsWith(x)) ? ({ consumed: url }) : null;
-}
-
-export class CustomHandlingStrategy implements UrlHandlingStrategy {
-  shouldProcessUrl(url: any) { return url.toString().startsWith("/angular") || url.toString() === "/"; }
-  extract(url: any) { return url; }
-  merge(url: any, whole: any) { return url; }
-}
 
 @NgModule({
   imports: [RouterModule.forRoot(routes)],

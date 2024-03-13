@@ -153,7 +153,7 @@ namespace EM.UI.MVC.Areas.Home.Controllers
                 };
                 var logLogin = await api.PostDataAsync<SaveResult>("account/log", postValues: request, cancelToken: sourceToken.Token).ConfigureAwait(false);
                 
-                return Redirect("/Dashboard/Index");
+                return Redirect("/em/Dashboard/Index");
             }
 
             // if we have RETURNURL in SessionVars, redirect to Socious

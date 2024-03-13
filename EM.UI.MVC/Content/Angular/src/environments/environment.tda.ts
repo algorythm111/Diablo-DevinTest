@@ -2,6 +2,6 @@ import { BaseEnvironment, Environment, StyleEnum } from "./base/environment";
 
 export const environment = {
     ...BaseEnvironment,
-    webApiEndpoint: 'http://localhost/',
+    webApiEndpoint: 'http://localhost/em/api',
     style: StyleEnum.type3
 } as Environment;

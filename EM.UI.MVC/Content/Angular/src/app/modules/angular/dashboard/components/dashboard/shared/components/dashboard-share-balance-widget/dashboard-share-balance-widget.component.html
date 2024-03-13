@@ -1,0 +1,38 @@
+<div>
+    <div class="card card-default">
+        <mat-spinner *ngIf="!data; else content">
+        </mat-spinner>
+
+        <ng-template #content>
+            <div class="card-heading widget-heading">
+                <i class="ri-bar-chart-grouped-line ri-lg"></i>
+                Shares Allocated
+            </div>
+            <div class="card-body widget-card">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Plan</th>
+                            <th class="text-right">Approved Shares</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of data">
+                            <td>
+                                <a
+                                    [routerLink]="[RouterConst.Portal, RouterConst.Settings.Root, RouterConst.Settings.Plan.Root, RouterConst.Settings.Plan.Detail, item.id]">
+                                    {{item.planName}}
+                                </a>
+                            </td>
+                            <td class="text-right">
+                                sharePrecision: {{ sharePrecision}}
+                                <!-- | number : sharePrecision  -->
+                                {{item.currentReserveShares }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </ng-template>
+    </div>
+</div>

@@ -1,0 +1,10 @@
+import { UserProfileModel } from "src/app/shared/models/user/user-profile.model";
+import { LocalStorageHelper } from "../local-storage.helper";
+
+export class UserProfileStorageHelper {
+    private static readonly key = "ngStorage-userProfileLocal";
+
+    public static get(): UserProfileModel {
+        return LocalStorageHelper.get<UserProfileModel>(UserProfileStorageHelper.key);
+    }
+}

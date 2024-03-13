@@ -1,15 +1,16 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { DashboardComponent } from './components/dashboard/dashboard.component';
+import { RouterConst } from 'src/app/shared/consts/router.const';
 
 const routes: Routes = [
   {
     path: '',
-    redirectTo: 'Index',
+    redirectTo: RouterConst.Dashboard.Index,
     pathMatch: 'full',
   },
   {
-    path: 'Index',
+    path: RouterConst.Dashboard.Index,
     component: DashboardComponent,
   }
 ];

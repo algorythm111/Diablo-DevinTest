@@ -12,6 +12,7 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthInterceptor } from '../shared/interceptors/auth.interceptor';
 import { AngularJsLazyLoadModule } from '../modules/upgrade/angular-js-upgrade/angular-js-lazy-load/angular-js-lazy-load.module';
 import { APP_BASE_HREF } from '@angular/common';
+import { HttpClientModule } from '@angular/common/http';
 
 @NgModule({
   declarations: [
@@ -26,6 +27,7 @@ import { APP_BASE_HREF } from '@angular/common';
     AppRoutingModule,
     UiModule,
     UpgradeModule,
+    HttpClientModule,
     LocationUpgradeModule.config({
       useHash: false,
       hashPrefix: ''

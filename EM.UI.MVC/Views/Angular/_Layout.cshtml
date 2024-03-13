@@ -1,11 +1,16 @@
 ﻿@using System.Web.Optimization
-@{ 
+@{
     Layout = "~/Views/Shared/_MainBodyLayout.cshtml";
 }
 
 @section AddHeadScripts {
     @Styles.Render("~/Settings/css")
     @RenderSection("AddHeadScripts", required: false)
+
+    @Styles.Render("~/Dashboard/css")
+    @RenderSection("AddStyles", required: false)
 }
+
+
 
 @RenderBody()
