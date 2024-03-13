@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Services;
+using EM.BusinessLogic.ParticipantAttribute;
 using EM.DTO.ParticipantAttribute;
 using EM.Entities.Results;
 using EM.Services.Controllers;
@@ -6,6 +7,9 @@ using EM.Tests.Fixtures;
 using EM.Tests.Helpers;
 using FluentAssertions;
 using Newtonsoft.Json;
+using NSubstitute;
+using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -13,33 +17,29 @@ using Xunit;
 
 namespace EM.Tests.APIControllerTests
 {
-    [Trait("TestCategory", "IntegrationTest")]
     public class ParticipantAttributeControllerTest : BaseTest
     {
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const int ROLE_ID = 22; // SOA
 
-        private readonly ParticipantAttributeController _sut;
+        private readonly IParticipantAttributeService _participantAttributeService;
+
         public ParticipantAttributeControllerTest()
         {
             AutomapperFixture.Initialize();
-            _sut = GenerateParticipantAttributeController();
+            _participantAttributeService = Substitute.For<IParticipantAttributeService>();
         }
-        [Fact(Skip = "Used for testing api only.")]
-        public async Task CreateParticipantAttributeAsyncTest()
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Theory(Skip = "Used for testing api only.")]
+        [MemberData(nameof(ParticipantAttributeData))]
+        public async Task CreateParticipantAttributeAsync_Test(ParticipantAttributeCreateDTO createDto)
         {
             //Arrange.
-            var entityToCreate = new ParticipantAttributeCreateDTO
-            {
-                Name = "Participant Attribute",
-                Description = "Participant Attribute Description",
-                IsTracked = "Y",
-                SecurityMatrixEnabled = "Y",
-                Disable = "Y"
-            };
+            var sut = GenerateParticipantAttributeController();
 
             //Act.
-            var response = await _sut.CreateParticipantAttributeAsync(entityToCreate);
+            var response = await sut.CreateParticipantAttributeAsync(createDto);
 
             // Assert.
             response
@@ -81,19 +81,86 @@ namespace EM.Tests.APIControllerTests
                 .StartWith("PA_");
         }
 
-        private ParticipantAttributeController GenerateParticipantAttributeController(IParticipantAttributeService participantAttributeService = null)
+        [Trait("TestCategory", "UnitTest")]
+        [Theory]
+        [MemberData(nameof(ParticipantAttributeData))]
+        public async Task CreateParticipantAttributeAsync_WithMock_Test(ParticipantAttributeCreateDTO createDto)
+        {
+            // Arrange.
+            var sut = GenerateParticipantAttributeController(_participantAttributeService);
+
+            // Mock
+            _participantAttributeService.CreateParticipantAttributeAsync(Arg.Any<ParticipantAttributeToCreate>(),
+                    Arg.Any<int>(), Arg.Any<int>())
+                .Returns(new SaveResult());
+
+            //Act.
+            var response = await sut.CreateParticipantAttributeAsync(createDto);
+
+            // Assert.
+            response
+                .Should()
+                .BeAssignableTo<HttpResponseMessage>();
+
+            response.StatusCode
+                .Should()
+                .Be(HttpStatusCode.OK);
+
+            var paCreated = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            paCreated
+                .Should()
+                .NotBeNull();
+
+            paCreated.Successful
+                .Should()
+                .BeTrue();
+
+            paCreated.Errors.Count
+                .Should()
+                .Be(0);
+        }
+
+        public static IEnumerable<object[]> ParticipantAttributeData()
+        {
+            return Data().Select(d => new object[] { d });
+
+            IEnumerable<ParticipantAttributeCreateDTO> Data()
+            {
+                yield return new ParticipantAttributeCreateDTO
+                {
+                    Name = "Participant Attribute",
+                    Description = "Participant Attribute Description",
+                    IsTracked = "Y",
+                    SecurityMatrixEnabled = "Y",
+                    Disable = "Y"
+                };
+                yield return new ParticipantAttributeCreateDTO
+                {
+                    Name = "<script>alert();</script>",
+                    Description = "<script>alert('XSS);</script>",
+                    IsTracked = "N",
+                    SecurityMatrixEnabled = "N",
+                    Disable = "N"
+                };
+            }
+        }
+
+        private ParticipantAttributeController GenerateParticipantAttributeController(
+            IParticipantAttributeService participantAttributeService = null)
         {
             var sUId = SessionScaffolder.DirectSessionGeneration(DefaultUser);
             SessionScaffolder.Setup(sUId, ROLE_ID, COMPANY_ID);
             var controllerContextGenerator = new ContextGenerator();
-            var context = string.IsNullOrEmpty(sUId) ?
-                controllerContextGenerator.GenerateEmptyControllerContext() :
-                controllerContextGenerator.GenerateControllerContext(sUId);
+            var context = string.IsNullOrEmpty(sUId)
+                ? controllerContextGenerator.GenerateEmptyControllerContext()
+                : controllerContextGenerator.GenerateControllerContext(sUId);
 
-            var controller = new ParticipantAttributeController(participantAttributeService ?? ParticipantAttributeService)
-            {
-                ControllerContext = context
-            };
+            var controller =
+                new ParticipantAttributeController(participantAttributeService ?? ParticipantAttributeService)
+                {
+                    ControllerContext = context
+                };
 
             return controller;
         }

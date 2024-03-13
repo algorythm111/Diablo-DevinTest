@@ -13,6 +13,7 @@ namespace EM.BusinessLogic.ParticipantAttribute
 
         public string Code { get; set; }
         public decimal DisplayOrder { get; set; }
+        public string IsTracked { get; set; }
 
         [Transaction]
         public virtual async Task<ISaveResult> SaveAsync(IParticipantAttributeRepository repo, int companyId, int userId)

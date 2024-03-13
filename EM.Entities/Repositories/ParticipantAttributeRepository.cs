@@ -22,6 +22,7 @@ namespace EM.Entities.Repositories
     public class ParticipantAttributeRepository : SessionInfoRepository, IParticipantAttributeRepository
     {
         private const string ErrorWhileSaving = "There was an error while saving participant attribute.";
+        private const string InvalidParticipantAttributeDefinition = "Invalid participant attribute definition.";
 
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<FxRateRepository>();
 
@@ -38,6 +39,9 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
+                if (newParticipantAttribute is null)
+                    throw new ValidationException(InvalidParticipantAttributeDefinition);
+
                 var entity = CreateNewEntity(userId, companyId, newParticipantAttribute);
                 context.EMS_PARTICIPANT_ATTRIBUTE.Add(entity);
                 result.RecordsChanged += await context.SaveChangesAsync();
