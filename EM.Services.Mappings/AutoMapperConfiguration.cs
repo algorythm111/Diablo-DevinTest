@@ -59,6 +59,7 @@ using EM.Services.Mappings.ToDTO.Lookup;
 using EM.Services.Mappings.ToDTO.Menu;
 using EM.Services.Mappings.ToDTO.Merge.Enums;
 using EM.Services.Mappings.ToDTO.Notifications;
+using EM.Services.Mappings.ToDTO.ParticipantAttribute;
 using EM.Services.Mappings.ToDTO.PartnerIntegration;
 using EM.Services.Mappings.ToDTO.Plans;
 using EM.Services.Mappings.ToDTO.Plans.Enums;
@@ -678,8 +679,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromFxRateToCreateDTOProfile());
                 config.AddProfile(new FromFxRateToUpdateDTOProfile());
 
+				// Participant Attribute
                 config.AddProfile(new FromParticipantAttributeCreateDTOProfile());
-                config.AddProfile(new FromParticipantAttributeGetDTOProfile());
 
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());
@@ -1031,6 +1032,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromNotificationTemplateDTOProfile());
                 config.AddProfile(new ToNotificationTokenAttemptResultDTOProfile());
                 config.AddProfile(new ToNotificationGroupCodeEnumProfile());
+
+                //Participant Attribute
+                config.AddProfile(new ToParticipantAttributeGetDTOProfile());
 
                 // Merge
                 config.AddProfile(new ToTagGroupEnumDTOProfile());
