@@ -1,5 +1,4 @@
-﻿using System;
-
+﻿
 namespace EM.BusinessLogic.ParticipantAttribute
 {
     public class ParticipantAttributeBase
@@ -9,6 +8,5 @@ namespace EM.BusinessLogic.ParticipantAttribute
         public string IsTracked { get; set; }
         public string SecurityMatrixEnabled { get; set; }
         public string Disable { get; set; }
-        public DateTime LastModDateTime { get; set; }
     }
 }
