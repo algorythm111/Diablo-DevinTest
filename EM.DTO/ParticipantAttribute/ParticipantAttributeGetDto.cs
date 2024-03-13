@@ -10,5 +10,6 @@ namespace EM.DTO.ParticipantAttribute
         public decimal CompanyId { get; set; }
         public string Code { get; set; }
         public decimal DisplayOrder { get; set; }
+        public DateTime LastModDateTime { get; set; }
     }
 }
