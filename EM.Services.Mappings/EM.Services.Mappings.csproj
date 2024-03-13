@@ -748,6 +748,7 @@
     <Compile Include="ToDTO\Merge\Enums\ToTagGroupEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Notifications\Enums\ToNotificationGroupCodeEnumProfile.cs" />
     <Compile Include="ToDTO\Notifications\ToNotificationTokenAttemptResultDTOProfile.cs" />
+    <Compile Include="ToDTO\ParticipantAttribute\ToParticipantAttributeGetDTOProfile.cs" />
     <Compile Include="ToDTO\PartnerIntegration\ToPartnerDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToExchangeClosedRuleEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToExpenseAllocationEnumDTOProfile.cs" />

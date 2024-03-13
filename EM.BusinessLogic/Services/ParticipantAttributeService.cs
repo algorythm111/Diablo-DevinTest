@@ -53,11 +53,10 @@ namespace EM.BusinessLogic.Services
         }
         /// <inheritdoc cref="IParticipantAttributeService.GetParticipantAttributesAsync"/>
         [Transaction]
-        public async Task<IList<ParticipantAttributeGetDto>> GetParticipantAttributesAsync(int companyId)
+        public async Task<IList<ParticipantAttributeResult>> GetParticipantAttributesAsync(int companyId)
         {
             var attributes = await _participantAttributeRepo.GetAllParticipantAttributesAsync(companyId);
-            var participantAttributes = Mapper.Map<IList<ParticipantAttributeGetDto>>(attributes);
-            return participantAttributes;
+            return attributes;
         }
 
         [Trace]
