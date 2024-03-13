@@ -1,4 +1,5 @@
-﻿namespace EM.BusinessLogic.ParticipantAttribute
+﻿
+namespace EM.BusinessLogic.ParticipantAttribute
 {
     public class ParticipantAttributeBase
     {
