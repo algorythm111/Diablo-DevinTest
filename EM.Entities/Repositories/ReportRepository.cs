@@ -1145,6 +1145,11 @@ namespace EM.Entities.Repositories
             }).FirstOrDefault();
 
             var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\";
+
+#if DEBUG
+            //fileName = "C:\\Temp\\LocalBRSOutput\\";
+#endif
+
             var reportFolder = ConfigurationManager.AppSettings["Int_Report_Folder"];
 
             var ic = new ImpersonationContext();
@@ -1259,7 +1264,7 @@ namespace EM.Entities.Repositories
                                 .FirstOrDefault();
                         csvZipFileName =
                             context.Database.SqlQuery<string>(
-                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CSC.ZIP','name') FROM DUAL",
+                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CSV.ZIP','name') FROM DUAL",
                                     parameters)
                                 .FirstOrDefault();
                         txtZipFileName =
@@ -1268,7 +1273,7 @@ namespace EM.Entities.Repositories
                                     parameters)
                                 .FirstOrDefault();
 
-                        fileStart = pdfFileName + csvFileName + txtFileName + xlsxFileName + xxlsxFileName + htmlFileName + ccsvFileName;
+                        fileStart = pdfFileName + csvFileName + txtFileName + xlsxFileName + xxlsxFileName + htmlFileName + ccsvFileName + csvZipFileName + txtZipFileName;
 
                         if (fileStart != "")
                         {
