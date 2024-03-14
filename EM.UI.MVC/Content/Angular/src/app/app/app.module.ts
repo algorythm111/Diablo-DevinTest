@@ -17,7 +17,7 @@ import { HttpClientModule } from '@angular/common/http';
 @NgModule({
   declarations: [
     AppComponent,
-    EmptyComponent,
+    EmptyComponent
   ],
   imports: [
     // uncomment in case of ngUpgradeUsage; and store upgraded modules there;

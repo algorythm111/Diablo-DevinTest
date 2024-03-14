@@ -1,6 +1,5 @@
 import { Component, OnDestroy } from '@angular/core';
 import { RouterConst } from 'src/app/shared/consts/router.const';
-import { UserProfileStorageHelper } from 'src/app/shared/helper/storage/components/user-profile-storage.helper';
 import { DashboardService } from './shared/dashboard.service';
 import { DashboardMessageModel } from './shared/models/dashboard-message.model';
 import { DashboardWidgetEnum } from './shared/dashboard-widget.enum';
@@ -8,7 +7,8 @@ import { ProfileStateService } from 'src/app/shared/service/profile-state.servic
 import { Subject, takeUntil } from 'rxjs';
 import { UserProfileModel } from 'src/app/shared/models/user/user-profile.model';
 import { RoleEnum } from 'src/app/shared/enums/role.enum';
-
+import { title } from 'process';
+import { Title } from "@angular/platform-browser";
 @Component({
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
@@ -17,7 +17,7 @@ import { RoleEnum } from 'src/app/shared/enums/role.enum';
 export class DashboardComponent implements OnDestroy {
   public profile: UserProfileModel;
 
-  public dashboardMessages: DashboardMessageModel[] = [];
+  public dashboardMessages: DashboardMessageModel[];
   public announcements: DashboardMessageModel[] = [];
   public news: DashboardMessageModel[] = [];
   public alerts: DashboardMessageModel[] = [];
@@ -34,8 +34,11 @@ export class DashboardComponent implements OnDestroy {
 
   constructor(
     private dashboardService: DashboardService,
-    private profileStateService: ProfileStateService
+    private profileStateService: ProfileStateService,
+    private titleService: Title
   ) {
+    this.titleService.setTitle('Dashboard');
+
     this.dashboardService.getMessages()
       .subscribe(result => {
         this.dashboardMessages = result.data;

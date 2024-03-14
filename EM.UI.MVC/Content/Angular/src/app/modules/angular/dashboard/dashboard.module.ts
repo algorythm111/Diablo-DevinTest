@@ -8,6 +8,9 @@ import { DashboardNewsWidgetComponent } from './components/dashboard/shared/comp
 import { DashboardShareBalanceWidgetComponent } from './components/dashboard/shared/components/dashboard-share-balance-widget/dashboard-share-balance-widget.component';
 import { DashboardEsppMilestonesWidgetComponent } from './components/dashboard/shared/components/dashboard-espp-milestones-widget/dashboard-espp-milestones-widget.component';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { DecimalNumberPipe } from 'src/app/shared/pipes/decimal-number.pipe';
+import {DecimalPipe} from '@angular/common';
+import { UiModule } from '../ui-module/ui.module';
 
 @NgModule({
   declarations: [
@@ -16,14 +19,18 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
     DashboardTextWidgetComponent,
     DashboardNewsWidgetComponent,
     DashboardShareBalanceWidgetComponent,
-    DashboardEsppMilestonesWidgetComponent
+    DashboardEsppMilestonesWidgetComponent,
+    DecimalNumberPipe
   ],
   imports: [
     CommonModule,
     DashboardRoutingModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    UiModule
   ],
   providers: [
+    DecimalPipe,
+    DecimalNumberPipe
   ]
 })
 export class DashboardModule { }

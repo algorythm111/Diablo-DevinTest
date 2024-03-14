@@ -47,11 +47,7 @@
               "src/styles.scss",
               "src/styles.less"
             ],
-            "scripts": [
-              "node_modules/jquery/dist/jquery.min.js",
-              "node_modules/jquery-ui/dist/jquery-ui.js",
-              "node_modules/bootstrap/dist/js/bootstrap.js"
-            ]
+            "scripts": []
           },
           "configurations": {
             "production": {
@@ -85,7 +81,7 @@
               ],
               "stylePreprocessorOptions": {
                 "includePaths": [
-                  "src/styles/type-2/variables.scss"
+                  "src/styles/type-1/include"
                 ]
               },
               "assets": [
@@ -95,8 +91,7 @@
               "styles": [
                 "src/styles.scss",
                 "src/styles.less",
-                "src/styles/type-1/style.scss",
-                "src/styles/type-1/variables.scss"
+                "src/styles/type-1/style.scss"
               ]
             },
             "baml": {
@@ -115,7 +110,7 @@
               ],
               "stylePreprocessorOptions": {
                 "includePaths": [
-                  "src/styles/type-2/variables.scss"
+                  "src/styles/type-2/include"
                 ]
               },
               "assets": [
@@ -125,8 +120,94 @@
               "styles": [
                 "src/styles.scss",
                 "src/styles.less",
-                "src/styles/type-2/style.scss",
-                "src/styles/type-2/variables.scss"
+                "src/styles/type-2/style.scss"
+              ]
+            },
+            "tda": {
+              "buildOptimizer": false,
+              "optimization": false,
+              "vendorChunk": true,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "outputPath": "dist/tda",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.tda.ts"
+                }
+              ],
+              "stylePreprocessorOptions": {
+                "includePaths": [
+                  "src/styles/type-3/include"
+                ]
+              },
+              "assets": [
+                "src/favicon.ico",
+                "src/assets/images/type-3"
+              ],
+              "styles": [
+                "src/styles.scss",
+                "src/styles.less",
+                "src/styles/type-3/style.scss"
+              ]
+            },
+            "easi": {
+              "buildOptimizer": false,
+              "optimization": false,
+              "vendorChunk": true,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "outputPath": "dist/easi",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.easi.ts"
+                }
+              ],
+              "stylePreprocessorOptions": {
+                "includePaths": [
+                  "src/styles/type-4/include"
+                ]
+              },
+              "assets": [
+                "src/favicon.ico",
+                "src/assets/images/type-4"
+              ],
+              "styles": [
+                "src/styles.scss",
+                "src/styles.less",
+                "src/styles/type-4/style.scss"
+              ]
+            },
+            "siebert": {
+              "buildOptimizer": false,
+              "optimization": false,
+              "vendorChunk": true,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "outputPath": "dist/siebert",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.siebert.ts"
+                }
+              ],
+              "stylePreprocessorOptions": {
+                "includePaths": [
+                  "src/styles/type-5/include"
+                ]
+              },
+              "assets": [
+                "src/favicon.ico",
+                "src/assets/images/type-5"
+              ],
+              "styles": [
+                "src/styles.scss",
+                "src/styles.less",
+                "src/styles/type-5/style.scss"
               ]
             }
           },
@@ -182,11 +263,7 @@
               "src/styles.scss",
               "src/styles.less"
             ],
-            "scripts": [
-              "node_modules/jquery/dist/jquery.min.js",
-              "node_modules/jquery-ui/dist/jquery-ui.js",
-              "node_modules/bootstrap/dist/js/bootstrap.js"
-            ]
+            "scripts": []
           }
         }
       }

@@ -1,9 +1,6 @@
 <div>
     <div class="card card-default">
-        <mat-spinner *ngIf="!data; else content">
-        </mat-spinner>
-
-        <ng-template #content>
+        <app-loader [loaded]="!!data">
             <div class="card-heading widget-heading">
                 <i class="ri-bar-chart-grouped-line ri-lg"></i>
                 Shares Allocated
@@ -20,19 +17,17 @@
                         <tr *ngFor="let item of data">
                             <td>
                                 <a
-                                    [routerLink]="[RouterConst.Portal, RouterConst.Settings.Root, RouterConst.Settings.Plan.Root, RouterConst.Settings.Plan.Detail, item.id]">
+                                    [routerLink]="['/', RouterConst.Portal, RouterConst.Settings.Root, RouterConst.Settings.Plan.Root, RouterConst.Settings.Plan.Detail, item.id]">
                                     {{item.planName}}
                                 </a>
                             </td>
                             <td class="text-right">
-                                sharePrecision: {{ sharePrecision}}
-                                <!-- | number : sharePrecision  -->
-                                {{item.currentReserveShares }}
+                                {{item.currentReserveShares | decimalNumber }}
                             </td>
                         </tr>
                     </tbody>
                 </table>
             </div>
-        </ng-template>
+        </app-loader>
     </div>
 </div>
