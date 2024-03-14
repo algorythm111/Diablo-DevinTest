@@ -1,4 +1,6 @@
-﻿namespace EM.BusinessLogic.ParticipantAttribute
+﻿using System;
+
+namespace EM.BusinessLogic.ParticipantAttribute
 {
     public class ParticipantAttributeResult : ParticipantAttributeBase
     {
@@ -7,5 +9,7 @@
         public string Code { get; set; }
         public string IsTracked { get; set; }
         public decimal DisplayOrder { get; set; }
+        public DateTime LastModDateTime { get; set; }
+
     }
 }

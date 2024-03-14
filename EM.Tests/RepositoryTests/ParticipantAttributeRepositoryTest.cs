@@ -169,6 +169,24 @@ namespace EM.Tests.RepositoryTests
                 .Should()
                 .Be(code);
         }
+        [Fact]
+        public async Task GetAllParticipantAttributesAsync_Test()
+        {
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EmsParticipantAttribute
+            {
+                CompanyId = COMPANY_ID
+            });
+            //Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = await sut.GetAllParticipantAttributesAsync(COMPANY_ID);
+
+            //Assert.
+            result.Should().NotBeNull();
+            result.Should().HaveCountGreaterThan(0);
+            result.Should().ContainSingle(x => x.CompanyId == COMPANY_ID);
+
+        }
 
 
         public static IEnumerable<object[]> GetCodeAndDisplayOrder()

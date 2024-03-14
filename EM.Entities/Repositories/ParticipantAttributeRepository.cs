@@ -153,7 +153,9 @@ namespace EM.Entities.Repositories
                     Description = x.Description,
                     IsTracked = x.IsTracked,
                     DisplayOrder = x.DisplayOrder,
+                    Disable = x.Disable,
                     SecurityMatrixEnabled = x.SecurityMatrixEnabled,
+                    LastModDateTime = x.LastModDateTime
                 })
                 .OrderBy(x => x.DisplayOrder)
                 .ToListAsync();

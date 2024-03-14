@@ -41,22 +41,10 @@
         }
 
         vm.onSharesChange = function (index) {
-            var total = _.initial(vm.data.schedule.vestingSegments).reduce(function (a, b) { return a + (parseFloat as any)(b.shares, 10); }, 0);
-            function digitsAfterDecimal(num) {
-                if (Number.isInteger(num)) {
-                    return 0;
-                }
-
-                var arr = num.toString().split('.');
-
-                return arr[1].length;
-            }
-
-            var totalLength = digitsAfterDecimal(total);
-            var sharesLength = digitsAfterDecimal(vm.data.schedule.shares);
-            vm.remainingShares = parseFloat((vm.data.schedule.shares - total).toFixed( sharesLength > totalLength ? sharesLength : totalLength));
+            const total = _.initial(vm.data.schedule.vestingSegments).reduce((a, b) => add(a, b.shares), 0);
+            vm.remainingShares = sub(vm.data.schedule.shares, total);
             if (vm.remainingShares < 0) {
-                vm.data.schedule.vestingSegments[index].shares += vm.remainingShares;
+                vm.data.schedule.vestingSegments[index].shares = add(vm.data.schedule.vestingSegments[index].shares, vm.remainingShares);
                 vm.remainingShares = 0;
                 vm.onSharesChange(index);
                 return;
@@ -64,7 +52,7 @@
                 vm.data.schedule.vestingSegments[vm.data.schedule.vestingSegments.length - 1]
                     .shares = vm.remainingShares;
             }
-            vm.totalShares = total + vm.remainingShares;
+            vm.totalShares = add(total, vm.remainingShares);
         };
 
         vm.onSharesChange();
@@ -183,5 +171,22 @@
         });
 
     };
+
+    // TODO For financial operations, consider using libs like big.js, decimal.js, bignumber.js, etc.
+
+    function add(a, b) {
+        return Number((Number(a) + Number(b)).toFixed(Math.max(decimalPlaces(a), decimalPlaces(b))));
+    }
+
+    function sub(a, b) {
+        return Number((Number(a) - Number(b)).toFixed(Math.max(decimalPlaces(a), decimalPlaces(b))));
+    }
+
+    function decimalPlaces(n) {
+        const s = "" + (+n);
+        const match = /(?:\.(\d+))?(?:[eE]([+\-]?\d+))?$/.exec(s);
+        if (!match) { return 0; }
+        return Math.max(0, (match[1] == '0' ? 0 : (match[1] || '').length) - (Number(match[2]) || 0));
+    }
 
 })();

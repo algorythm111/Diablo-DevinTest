@@ -22,8 +22,10 @@ namespace EM.Entities.Repositories
     public class ESPPDispositionsRepository : SessionInfoRepository, IESPPDispositionsRepository
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPDispositionsRepository>();
-        public ESPPDispositionsRepository(IOracleContext dbContext) : base(dbContext)
-        {
+        private readonly IFeatureRepository featureRepository;
+        public ESPPDispositionsRepository(IOracleContext dbContext, IFeatureRepository featureRepository) : base(dbContext)
+        {         
+            this.featureRepository = featureRepository;
         }
 
         [Transaction]
@@ -82,7 +84,7 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<ESPP_DISPOSITIONS>();
             predicate = predicate.And(x => x.EMS_EQUITYHOLDER.COMPANYID == companyId);
             predicate = predicate.And(x => x.DISPOSITIONID == dispositionId);
-            return QueryEsppDispositions_1(predicate).FirstOrDefault();
+            return QueryEsppDispositions_1(predicate, IsMultiCurrencyEnabled(companyId)).FirstOrDefault();
         }
 
         [Transaction]
@@ -90,7 +92,7 @@ namespace EM.Entities.Repositories
         {
             var predicate = PredicateBuilder.True<ESPP_DISPOSITIONS>();
             predicate = predicate.And(x => x.EMS_EQUITYHOLDER.COMPANYID == companyId);
-            return QueryEsppDispositions(predicate);
+            return QueryEsppDispositions(predicate, IsMultiCurrencyEnabled(companyId));
         }
 
         [Transaction]
@@ -99,7 +101,7 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<ESPP_DISPOSITIONS>();
             predicate = predicate.And(x => x.EMS_EQUITYHOLDER.COMPANYID == companyId);
             predicate = predicate.And(x => x.EMS_EQUITYHOLDER.EQUITYHOLDERID == equityHolderId);
-            return QueryEsppDispositions_1(predicate);
+            return QueryEsppDispositions_1(predicate, IsMultiCurrencyEnabled(companyId));
         }
 
         [Transaction]
@@ -120,13 +122,13 @@ namespace EM.Entities.Repositories
                     new OracleParameter("COMPANYID", companyId),
                     new OracleParameter("EQUITYHOLDERID", equityHolderId),
                     new OracleParameter("RECORDSET", OracleDbType.RefCursor, ParameterDirection.Output) }).ToList();
-            var dispositions = MapRawToBusinessObject(dispositionsRaw);
+            var dispositions = MapRawToBusinessObject(dispositionsRaw, IsMultiCurrencyEnabled(companyId));
             Log.Debug("Method: {MethodName}, Execution Time: {TotalMilliseconds} Milliseconds, Record Count: {DispositionCount}", System.Reflection.MethodBase.GetCurrentMethod().Name, (DateTime.Now - begin).TotalMilliseconds, dispositions.Count);
             return dispositions;
         }
 
         [Trace]
-        private List<ESPPDispositionShallow> MapRawToBusinessObject(List<ESPPDispositionRaw> raw)
+        private List<ESPPDispositionShallow> MapRawToBusinessObject(List<ESPPDispositionRaw> raw, bool isMulticurrencyEnabled = false)
         {
             var dispositions = new List<ESPPDispositionShallow>();
             var translator = new ESPPEnumTranslator();
@@ -148,6 +150,7 @@ namespace EM.Entities.Repositories
                 disposition.Shares = record.NRSHARES;
                 disposition.ShippingAndHandling = record.SHIPPINGANDHANDLING;
                 disposition.TransactionFees = record.TRANSACTIONFEES;
+                disposition.DispositionCurrency = isMulticurrencyEnabled ? record.DISPOSITIONCURRENCY??string.Empty: null;
                 dispositions.Add(disposition);
             }
             return dispositions;
@@ -282,7 +285,8 @@ namespace EM.Entities.Repositories
                     firstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
                     lastName = x.EMS_EQUITYHOLDER.LASTNAME,
                     equityholderId = x.EQUITYHOLDERID,
-                    ownerName = x.EMS_EQUITYHOLDER.OWNERNAME
+                    ownerName = x.EMS_EQUITYHOLDER.OWNERNAME,
+                    dispositionCurrency = x.DISPOSITIONCURRENCY
 
                 }).Sort(GetSort(sortColumn), sortDescending);
 
@@ -307,6 +311,9 @@ namespace EM.Entities.Repositories
                     LastName = entity.lastName,
                     OwnerName = entity.ownerName
                 };
+
+                disposition.DispositionCurrency = IsMultiCurrencyEnabled(companyId) ? entity.dispositionCurrency??string.Empty:null;
+
                 dispositions.Add(disposition);
             }
 
@@ -328,7 +335,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private List<ESPPDisposition> QueryEsppDispositions(Expression<Func<ESPP_DISPOSITIONS, bool>> predicate)
+        private List<ESPPDisposition> QueryEsppDispositions(Expression<Func<ESPP_DISPOSITIONS, bool>> predicate, bool isMultiCurrencyEnabled = false)
         {
             var dispositions = new List<ESPPDisposition>();
 
@@ -344,7 +351,8 @@ namespace EM.Entities.Repositories
                 equityHolderCode = x.EMS_EQUITYHOLDER.EQUITYHOLDERCODE,
                 firstName = x.EMS_EQUITYHOLDER.FIRSTNAME,
                 lastName = x.EMS_EQUITYHOLDER.LASTNAME,
-                equityholderId = x.EQUITYHOLDERID
+                equityholderId = x.EQUITYHOLDERID,
+                dispositionCurrency = x.DISPOSITIONCURRENCY
             }).ToList();
 
 
@@ -361,6 +369,7 @@ namespace EM.Entities.Repositories
                 disposition.Shares = entity.shares;
                 disposition.DispositionPrice = entity.dispositionPrice;
                 disposition.DispositionType = translator.TranslateEsppDispositionType(entity.esppDispositionType);
+                disposition.DispositionCurrency = isMultiCurrencyEnabled ? entity.dispositionCurrency??string.Empty : null;
 
                 disposition.EquityHolder = new EquityHolder
                 {
@@ -376,7 +385,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private List<ESPPDisposition> QueryEsppDispositions_1(Expression<Func<ESPP_DISPOSITIONS, bool>> predicate)
+        private List<ESPPDisposition> QueryEsppDispositions_1(Expression<Func<ESPP_DISPOSITIONS, bool>> predicate, bool isMulticurrencyEnabled = false)
         {
             var dispositions = new List<ESPPDisposition>();
 
@@ -400,7 +409,8 @@ namespace EM.Entities.Repositories
                 commission = x.COMMISSION,
                 secFee = x.SECFEE,
                 feesPaid = x.FEESPAID,
-                equityholderId = x.EQUITYHOLDERID
+                equityholderId = x.EQUITYHOLDERID,
+                dispositionCurrency = x.DISPOSITIONCURRENCY
             }).ToList();
 
             var translator = new ESPPEnumTranslator();
@@ -434,6 +444,7 @@ namespace EM.Entities.Repositories
                 {
                     disposition.DispositionPurchaseLots = GetPurchaseLots((int)entity.companyId.Value, disposition.EquityHolder.Id, disposition.DispositionDate, disposition.DispositionId);
                 }
+                disposition.DispositionCurrency = isMulticurrencyEnabled ? entity.dispositionCurrency: null;
                 dispositions.Add(disposition);
             }
 
@@ -508,6 +519,7 @@ namespace EM.Entities.Repositories
             entity.FEESPAID = disp.FeesPaid;
             entity.COMMISSION = disp.Commission;
             entity.EQUITYHOLDERID = disp.EquityHolder.Id;
+            entity.DISPOSITIONCURRENCY = disp.DispositionCurrency;
 
             if (createNew)
             {
@@ -757,6 +769,11 @@ namespace EM.Entities.Repositories
             }
 
             return dispositionLots;
+        }
+
+        public bool IsMultiCurrencyEnabled(int companyId)
+        {
+            return featureRepository.IsMulticurrencyEnabled(companyId);
         }
     }
 }
