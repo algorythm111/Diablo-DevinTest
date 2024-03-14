@@ -1,6 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Services;
-using EM.DTO;
 using EM.BusinessLogic.ParticipantAttribute;
+using EM.DTO;
 using EM.DTO.ParticipantAttribute;
 using EM.Entities.Results;
 using EM.Services.Controllers;
@@ -84,8 +84,11 @@ namespace EM.Tests.APIControllerTests
         [Fact]
         public async Task GetParticipantAttributes_Test()
         {
+            //Arrange.
+            var sut = GenerateParticipantAttributeController();
+
             //Act
-            var response = await _sut.GetParticipantAttributesAsync();
+            var response = await sut.GetParticipantAttributesAsync();
 
             //Assert
             response.Should().BeAssignableTo<HttpResponseMessage>();
@@ -145,6 +148,14 @@ namespace EM.Tests.APIControllerTests
                 yield return new ParticipantAttributeCreateDTO
                 {
                     Name = "Participant Attribute",
+                    Description = default,
+                    IsTracked = "Y",
+                    SecurityMatrixEnabled = "N",
+                    Disable = "Y"
+                };
+                yield return new ParticipantAttributeCreateDTO
+                {
+                    Name = "Participant Attribute",
                     Description = "Participant Attribute Description",
                     IsTracked = "Y",
                     SecurityMatrixEnabled = "Y",
@@ -152,8 +163,8 @@ namespace EM.Tests.APIControllerTests
                 };
                 yield return new ParticipantAttributeCreateDTO
                 {
-                    Name = "<script>alert();</script>",
-                    Description = "<script>alert('XSS);</script>",
+                    Name = "Participant Attribute",
+                    Description = " ",
                     IsTracked = "N",
                     SecurityMatrixEnabled = "N",
                     Disable = "N"
