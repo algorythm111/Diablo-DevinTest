@@ -207,6 +207,7 @@
               "styles": [
                 "src/styles.scss",
                 "src/styles.less",
+                
                 "src/styles/type-5/style.scss"
               ]
             }
