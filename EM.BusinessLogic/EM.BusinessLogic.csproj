@@ -341,7 +341,6 @@
     <Compile Include="Interfaces\Services\IParticipantAttributeService.cs" />
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeBase.cs" />
-    <Compile Include="ParticipantAttribute\ParticipantAttributeCodeDisplayOrderResult.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeResult.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeToCreate.cs" />
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeValidator.cs" />
