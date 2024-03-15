@@ -16,6 +16,7 @@ namespace EM.Tests.BusinessLogicTests.Services
     [Trait("TestCategory", "UnitTest")]
     public class ParticipantAttributeServiceTest : BaseTest
     {
+        private const string NameAlreadyExists = "Participant attribute name already exists.";
         private const string ParticipantAttributeLimitReachedMessage = "Only 150 participant attributes can be defined.";
         private const int COMPANY_ID = 106371; // ABCC Sample Company
 
@@ -38,10 +39,19 @@ namespace EM.Tests.BusinessLogicTests.Services
         {
             //Arrange.
             var sut = CreateSubjectUnderTest(_participantAttributeRepo);
+            var participants = new List<ParticipantAttributeResult>();
+            for (var i = 1; i <= limitReached; i++)
+            {
+                participants.Add(new ParticipantAttributeResult
+                {
+                    Name = $"PA_{i}",
+                    DisplayOrder = i
+                });
+            }
 
             // Mock
-            _participantAttributeRepo.GetParticipantAttributeCountAsync(Arg.Any<int>())
-                .Returns(limitReached);
+            _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
+                .Returns(participants);
 
             // Act
             var result = await sut.CreateParticipantAttributeAsync(_paToCreate, COMPANY_ID, _userId);
@@ -58,31 +68,63 @@ namespace EM.Tests.BusinessLogicTests.Services
             result.Errors[0]
                 .Should()
                 .Be(ParticipantAttributeLimitReachedMessage);
-
         }
 
+        [Fact]
+        public async Task CreateParticipantAttributeAsync_NameExists_Test()
+        {
+            //Arrange.
+            const string participantName = "AlreadyExists";
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo);
+            _paToCreate.Name = participantName;
+
+            // Mock
+            _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
+                .Returns(new List<ParticipantAttributeResult>
+                {
+                    new ParticipantAttributeResult
+                    {
+                        Name = participantName,
+                        DisplayOrder = 1
+                    }
+                });
+
+            // Act
+            var result = await sut.CreateParticipantAttributeAsync(_paToCreate, COMPANY_ID, _userId);
+
+            // Assert.
+            result.Successful
+                .Should()
+                .BeFalse();
+
+            result.Errors.Count
+                .Should()
+                .Be(1);
+
+            result.Errors[0]
+                .Should()
+                .Be(NameAlreadyExists);
+        }
 
         [Theory]
         [MemberData(nameof(ParticipantAttributeData))]
-        public async Task CreateParticipantAttributeAsync_Test((string code, int displayOrder, int paCount) paData)
+        public async Task CreateParticipantAttributeAsync_Test((string name, int displayOrder) paData)
         {
             //Arrange.
             var sut = CreateSubjectUnderTest(_participantAttributeRepo);
 
             // Mock
-            _participantAttributeRepo.GetParticipantAttributeCountAsync(Arg.Any<int>())
-                .Returns(paData.paCount);
-            _participantAttributeRepo.GetAllCodeAndDisplayOrderAsync(Arg.Any<int>())
-                .Returns(new List<ParticipantAttributeCodeDisplayOrderResult>
-                {
-                    new ParticipantAttributeCodeDisplayOrderResult
+            _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
+                .Returns(new List<ParticipantAttributeResult>
                     {
-                        Code = paData.code,
-                        DisplayOrder = paData.displayOrder
-                    }
-                });
+                        new ParticipantAttributeResult
+                        {
+                            Name = paData.name,
+                            DisplayOrder = paData.displayOrder
+                        }
+                    });
             _paToCreate.SaveAsync(_participantAttributeRepo, Arg.Any<int>(), Arg.Any<int>())
-                .Returns(new SaveResult());
+                 .Returns(new SaveResult());
 
             // Act
             var result = await sut.CreateParticipantAttributeAsync(_paToCreate, COMPANY_ID, _userId);
@@ -95,12 +137,8 @@ namespace EM.Tests.BusinessLogicTests.Services
             result.Errors.Count
                 .Should()
                 .Be(0);
-
-            result.Messages[0]
-                .Should()
-                .StartWith("PA_");
-
         }
+
         [Fact]
         public async Task GetParticipantAttributesAsync_Test()
         {
@@ -115,12 +153,11 @@ namespace EM.Tests.BusinessLogicTests.Services
         public static IEnumerable<object[]> ParticipantAttributeData()
         {
             return Data().Select(d => new object[] { d });
-            IEnumerable<(string, int, int)> Data()
+            IEnumerable<(string, int)> Data()
             {
-                yield return (default, default, default);
-                yield return ("PA_001", 1, 1);
-                yield return ("PA_002", 2, 1);
-                yield return ("PA_150", 150, 149);
+                yield return ("PA", 1);
+                yield return ("Participant Attribute", 2);
+                yield return ("Participant Attribute With Empty Description", 150);
             }
         }
 

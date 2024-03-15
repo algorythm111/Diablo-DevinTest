@@ -22,8 +22,6 @@ namespace EM.BusinessLogic.ParticipantAttribute.Validation
                     .MaximumLength(NameMaxLength);
 
             RuleFor(x => x.Description)
-                .NotNull()
-                .NotEmpty()
                 .MaximumLength(DescriptionMaxLength);
 
             RuleFor(x => x.IsTracked)

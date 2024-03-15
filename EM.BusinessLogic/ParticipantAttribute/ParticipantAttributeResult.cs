@@ -6,7 +6,6 @@ namespace EM.BusinessLogic.ParticipantAttribute
     {
         public decimal Id { get; set; }
         public decimal CompanyId { get; set; }
-        public string Code { get; set; }
         public decimal DisplayOrder { get; set; }
         public DateTime LastModDateTime { get; set; }
 

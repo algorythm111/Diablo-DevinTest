@@ -20,6 +20,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         /// <param name="newParticipantAttribute"></param>
         /// <returns></returns>
         Task<ISaveResult> CreateParticipantAttributeAsync(ParticipantAttributeToCreate newParticipantAttribute, int companyId, int userId);
+
         /// <summary>
         /// Returns all the participant attributes of a specified company.
         /// </summary>
