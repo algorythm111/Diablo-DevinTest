@@ -11,8 +11,8 @@ namespace EM.BusinessLogic.ParticipantAttribute
     public class ParticipantAttributeToCreate : ParticipantAttributeBase
     {
 
-        public string Code { get; set; }
         public decimal DisplayOrder { get; set; }
+        public string Source { get; set; }
 
         [Transaction]
         public virtual async Task<ISaveResult> SaveAsync(IParticipantAttributeRepository repo, int companyId, int userId)

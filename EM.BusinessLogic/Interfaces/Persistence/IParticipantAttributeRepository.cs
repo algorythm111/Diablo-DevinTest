@@ -3,8 +3,6 @@ using EM.BusinessLogic.ParticipantAttribute;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-using CodeAndDisplayOrder = EM.BusinessLogic.ParticipantAttribute.ParticipantAttributeCodeDisplayOrderResult;
-
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
     /// <summary>
@@ -12,7 +10,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     /// </summary>
     public interface IParticipantAttributeRepository
     {
-
         /// <summary>
         /// Create a new participant attribute.
         /// </summary>
@@ -22,27 +19,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <returns></returns>
         Task<ISaveResult> CreateParticipantAttributeAsync(int userId, int companyId, ParticipantAttributeToCreate newParticipantAttribute);
 
-        /// <summary>
-        /// Fetch & return the participant attribute count of specified company.
-        /// </summary>
-        /// <param name="companyId"></param>
-        /// <returns></returns>
-        Task<int> GetParticipantAttributeCountAsync(int companyId);
-
-        /// <summary>
-        /// Fetch & return the participant attribute of specified company & code.
-        /// </summary>
-        /// <param name="companyId"></param>
-        /// <param name="code"></param>
-        /// <returns></returns>
-        Task<ParticipantAttributeResult> GetParticipantAttributeByCodeAsync(int companyId, string code);
-
-        /// <summary>
-        /// Fetch & return all the participant attribute's Codes & DisplayOrder of specified company.
-        /// </summary>
-        /// <param name="companyId"></param>
-        /// <returns></returns>
-        Task<IList<CodeAndDisplayOrder>> GetAllCodeAndDisplayOrderAsync(int companyId);
         /// <summary>
         /// Returns all the participant attributes of a specified company.
         /// </summary>
