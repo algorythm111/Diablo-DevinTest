@@ -46,7 +46,6 @@ namespace EM.BusinessLogic.Services
 
                 var displayOrder = allParticipants.Select(s => s.DisplayOrder).ToList();
                 newParticipantAttribute.DisplayOrder = displayOrder.Any() ? displayOrder.Max() + 1 : 1;
-                newParticipantAttribute.Source = DefaultSource;
 
                 var result = await newParticipantAttribute.SaveAsync(_participantAttributeRepo, companyId, userId);
 
