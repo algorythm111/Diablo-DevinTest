@@ -1239,8 +1239,12 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage ActivatePendingRsAwards([FromBody] int[] ids)
         {
+            if (ids == null || !ids.All(id => int.TryParse(id.ToString(), out _)))
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.BadRequest, "Invalid award ids.");
+            }
             var result = _awardRepository.ActivatePendingRsAwards(ids, SessionVars.CompanyID, SessionVars.UserID);
-            return Request.CreateResponse(result);
+            return Request.CreateResponse(HttpStatusCode.OK, result);
         }
 
         /// <summary>
