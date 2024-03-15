@@ -612,8 +612,12 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage DeleteEquityholders([FromBody] int[] equityHolderIds)
         {
+            if (equityHolderIds == null || !equityHolderIds.All(id => int.TryParse(id.ToString(), out _)))
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.BadRequest, "Invalid award ids.");
+            }
             var results = _equityHolderRepository.DeleteEquityHolders(SessionVars.CompanyID, equityHolderIds);
-            if (results.All(x => x.Successful)) return Request.CreateResponse(results);
+            if (results.All(x => x.Successful)) return Request.CreateResponse(HttpStatusCode.OK , results);
             return Request.CreateResponse(HttpStatusCode.BadRequest, results);
         }
 
