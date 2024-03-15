@@ -6,7 +6,7 @@ import { RouterConst } from 'src/app/shared/consts/router.const';
 @Component({
   selector: 'app-dashboard-espp-milestones-widget',
   templateUrl: './dashboard-espp-milestones-widget.component.html',
-  styleUrls: ['./dashboard-espp-milestones-widget.component.scss']
+  styleUrls: ['./dashboard-espp-milestones-widget.component.scss', '../../dashboard-base.scss']
 })
 export class DashboardEsppMilestonesWidgetComponent {
 

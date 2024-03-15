@@ -7,12 +7,11 @@ import { ProfileStateService } from 'src/app/shared/service/profile-state.servic
 import { Subject, takeUntil } from 'rxjs';
 import { UserProfileModel } from 'src/app/shared/models/user/user-profile.model';
 import { RoleEnum } from 'src/app/shared/enums/role.enum';
-import { title } from 'process';
 import { Title } from "@angular/platform-browser";
 @Component({
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
-  styleUrls: ['./dashboard.component.scss']
+  styleUrls: ['./dashboard.component.scss', './shared/dashboard-base.scss']
 })
 export class DashboardComponent implements OnDestroy {
   public profile: UserProfileModel;

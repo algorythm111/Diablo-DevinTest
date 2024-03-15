@@ -8,7 +8,7 @@ import { ProfileStateService } from 'src/app/shared/service/profile-state.servic
 @Component({
   selector: 'app-dashboard-share-balance-widget',
   templateUrl: './dashboard-share-balance-widget.component.html',
-  styleUrls: ['./dashboard-share-balance-widget.component.scss']
+  styleUrls: ['./dashboard-share-balance-widget.component.scss', '../../dashboard-base.scss']
 })
 export class DashboardShareBalanceWidgetComponent implements OnDestroy {
 
