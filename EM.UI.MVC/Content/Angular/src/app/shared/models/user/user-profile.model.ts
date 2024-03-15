@@ -4,4 +4,5 @@ export class UserProfileModel {
     public roleName: string;
     public companyId: number;
     public sharePrecision: number;
+    public lastload: Date;
 }

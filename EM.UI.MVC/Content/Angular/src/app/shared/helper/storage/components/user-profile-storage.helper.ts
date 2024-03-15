@@ -7,4 +7,8 @@ export class UserProfileStorageHelper {
     public static get(): UserProfileModel {
         return LocalStorageHelper.get<UserProfileModel>(UserProfileStorageHelper.key);
     }
+
+    public static set(value: UserProfileModel): void {
+        LocalStorageHelper.set<UserProfileModel>(UserProfileStorageHelper.key, value);
+    }
 }

@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { RouterConst } from 'src/app/shared/consts/router.const';
 import { DashboardService } from './shared/dashboard.service';
 import { DashboardMessageModel } from './shared/models/dashboard-message.model';
@@ -37,6 +37,7 @@ export class DashboardComponent implements OnDestroy {
     private titleService: Title
   ) {
     this.titleService.setTitle('Dashboard');
+    this.profileStateService.reloadProfile();
 
     this.dashboardService.getMessages()
       .subscribe(result => {
@@ -49,7 +50,9 @@ export class DashboardComponent implements OnDestroy {
 
     this.profileStateService.userProfile
       .pipe(takeUntil(this.destroyed$))
-      .subscribe(result => this.profile = result);
+      .subscribe(result => {
+        this.profile = result;
+      });
   }
 
   private filterMessagesByType(models: DashboardMessageModel[], type: DashboardWidgetEnum): DashboardMessageModel[] {

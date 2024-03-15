@@ -20,6 +20,10 @@ export class StorageHelper {
         return localValue;
     }
 
+    public static set<T>(storage: Storage, key: string, value: T) {
+        storage.setItem(key, JSON.stringify(value));
+    }
+
     public static setString(storage: Storage, key: string, value: string) {
         storage.setItem(key, value);
     }

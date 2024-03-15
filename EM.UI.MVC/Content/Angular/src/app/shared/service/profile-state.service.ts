@@ -2,8 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 import { UserProfileModel } from '../models/user/user-profile.model';
 import { UserProfileStorageHelper } from '../helper/storage/components/user-profile-storage.helper';
-import { UserSessionStorageHelper } from '../helper/storage/components/user-session-storate.helper';
-import { UserSession } from '../models/user/user-session.model';
+import { AccountService } from './http-service/account.service';
 
 @Injectable({
   providedIn: 'root'
@@ -11,51 +10,40 @@ import { UserSession } from '../models/user/user-session.model';
 export class ProfileStateService {
 
   public userProfile: BehaviorSubject<UserProfileModel>;
-  public userSession: BehaviorSubject<UserSession>;
 
-  constructor() {
-    const storedProfile = UserProfileStorageHelper.get();
-    this.userProfile = new BehaviorSubject<UserProfileModel>(storedProfile);
+  constructor(private accountService: AccountService) {
+    this.userProfile = new BehaviorSubject<UserProfileModel>(null);
 
-    const storedSession = UserSessionStorageHelper.get();
-    this.userSession = new BehaviorSubject<UserSession>(storedSession);
-  }
-
-  public loadFromCache() {
-    const storedProfile = UserProfileStorageHelper.get();
-    this.userProfile.next(storedProfile);
-
-    const storedSession = UserSessionStorageHelper.get();
-    this.userSession.next(storedSession);
+    this.reload();
   }
 
   public reload(forceReload: boolean = false) {
     this.reloadProfile(forceReload);
-    this.reloadSession(forceReload);
   }
 
   public reloadProfile(forceReload: boolean = false) {
+    const cacheProfile = UserProfileStorageHelper.get();
+    const reloadRequired = forceReload || !cacheProfile || this.isCacheExpired(new Date(cacheProfile.lastload));
 
+    if (!this.userProfile.value && !reloadRequired) {
+      this.userProfile.next(cacheProfile);
+      return;
+    }
+
+    if (!reloadRequired)
+      return;
+
+    this.accountService.getProfile()
+      .subscribe(result => {
+        UserProfileStorageHelper.set(result);
+        this.userProfile.next(result)
+      });
   }
 
-  public reloadSession(forceReload: boolean = false) {
-
+  private isCacheExpired(lastLoad: Date): boolean {
+    const lastLoadMs = lastLoad.getTime(); // gets time in milliseconds since 1/1/1970
+    const nowDate = new Date();
+    const nowDateMs = nowDate.getTime();
+    return (lastLoadMs + 7200000 < nowDateMs);
   }
-
-  public setStateAccessToken(token: string) {
-
-  }
-
-  // private encodeUserSession(userSession: UserSession) {
-  //   const json = JSON.stringify(userSession);
-  //   this.$sessionStorage[ProfileState.userSession] = window.btoa(unescape(encodeURIComponent(json)));
-  // }
-
-  // private decodeUserSession() {
-  //   const json = this.$sessionStorage[ProfileState.userSession];
-  //   if (json) {
-  //     return JSON.parse(decodeURIComponent(escape(window.atob(json)))) as UserSession
-  //   }
-  //   return null;
-  // }
 }
