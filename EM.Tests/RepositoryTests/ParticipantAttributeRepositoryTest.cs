@@ -28,39 +28,6 @@ namespace EM.Tests.RepositoryTests
             _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
-        [Theory]
-        [MemberData(nameof(GetCodeAndDisplayOrder))]
-        public async Task GetAllCodeAndDisplayOrderAsync_Test((string code, int displayOrder) data)
-        {
-            //Arrange.
-
-            //Mock.
-            _dbContextMock.WithMockData(x =>
-                x.EMS_PARTICIPANT_ATTRIBUTE, new EmsParticipantAttribute
-                {
-                    CompanyId = COMPANY_ID,
-                    Code = data.code,
-                    DisplayOrder = data.displayOrder
-                });
-
-            // Act
-            var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.GetAllCodeAndDisplayOrderAsync(COMPANY_ID);
-
-            //Assert.
-            result
-                .Should()
-                .HaveCount(1);
-
-            result[0].Code
-                .Should()
-                .Be(data.code);
-
-            result[0].DisplayOrder
-                .Should()
-                .Be(data.displayOrder);
-        }
-
         [Fact]
         public async Task CreateParticipantAttributeAsync_Fail_Test()
         {
@@ -90,7 +57,6 @@ namespace EM.Tests.RepositoryTests
             //Arrange.
             var entityToCreate = new ParticipantAttributeToCreate
             {
-                Code = "PA_001",
                 Name = "Participant Attribute",
                 Description = "Participant Attribute Description",
                 DisplayOrder = 1,
@@ -117,59 +83,6 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
-        public async Task GetParticipantAttributeCountAsync_Test()
-        {
-            //Arrange.
-
-            //Mock.
-            _dbContextMock.WithMockData(x =>
-                x.EMS_PARTICIPANT_ATTRIBUTE, new EmsParticipantAttribute
-                {
-                    CompanyId = COMPANY_ID
-                });
-
-            // Act
-            var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.GetParticipantAttributeCountAsync(COMPANY_ID);
-
-            //Assert.
-            result
-                .Should()
-                .Be(1);
-        }
-
-        [Fact]
-        public async Task GetParticipantAttributeByCodeAsync_Test()
-        {
-            //Arrange.
-            const string code = "PA_001";
-
-            //Mock.
-            _dbContextMock.WithMockData(x =>
-                x.EMS_PARTICIPANT_ATTRIBUTE, new EmsParticipantAttribute
-                {
-                    Code = code,
-                    CompanyId = COMPANY_ID
-                });
-
-            // Act
-            var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.GetParticipantAttributeByCodeAsync(COMPANY_ID, code);
-
-            //Assert.
-            result
-                .Should()
-                .NotBeNull();
-
-            result.CompanyId
-                .Should()
-                .Be(COMPANY_ID);
-
-            result.Code
-                .Should()
-                .Be(code);
-        }
-        [Fact]
         public async Task GetAllParticipantAttributesAsync_Test()
         {
             //Mock
@@ -188,7 +101,6 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-
         public static IEnumerable<object[]> GetCodeAndDisplayOrder()
         {
             return Data().Select(d => new object[] { d });
@@ -198,7 +110,6 @@ namespace EM.Tests.RepositoryTests
                 yield return ("PA_001", 1);
             }
         }
-
 
         private static ParticipantAttributeRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)
         {

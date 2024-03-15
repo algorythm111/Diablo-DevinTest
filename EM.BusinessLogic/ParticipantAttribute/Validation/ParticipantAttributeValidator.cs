@@ -5,6 +5,7 @@ namespace EM.BusinessLogic.ParticipantAttribute.Validation
 {
     internal class ParticipantAttributeValidator : AbstractValidator<ParticipantAttributeBase>
     {
+        private const string InvalidTracked = "Tracked value must be either Y or N.";
         private const string InvalidSecurityMatrix = "Security Matrix value must be either Y or N.";
         private const string InvalidDisable = "Disable value must be either Y or N.";
 
@@ -22,6 +23,18 @@ namespace EM.BusinessLogic.ParticipantAttribute.Validation
 
             RuleFor(x => x.Description)
                 .MaximumLength(DescriptionMaxLength);
+
+            RuleFor(x => x.IsTracked)
+                .NotNull()
+                .NotEmpty()
+                .Length(1)
+                .Custom((isTracked, context) =>
+                {
+                    if (!_booleanData.Contains(isTracked))
+                    {
+                        context.AddFailure(InvalidTracked);
+                    }
+                });
 
             RuleFor(x => x.SecurityMatrixEnabled)
                 .NotNull()

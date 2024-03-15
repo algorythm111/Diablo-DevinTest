@@ -72,16 +72,10 @@ namespace EM.Tests.APIControllerTests
             paCreated.CreatedIds.Count
                 .Should()
                 .Be(1);
-
-            paCreated.Messages.Count
-                .Should()
-                .Be(1);
-
-            paCreated.Messages[0]
-                .Should()
-                .StartWith("PA_");
         }
-        [Fact]
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact(Skip = "Used for testing api only.")]
         public async Task GetParticipantAttributes_Test()
         {
             //Arrange.
@@ -147,7 +141,7 @@ namespace EM.Tests.APIControllerTests
             {
                 yield return new ParticipantAttributeCreateDTO
                 {
-                    Name = "Participant Attribute",
+                    Name = "PA",
                     Description = default,
                     IsTracked = "Y",
                     SecurityMatrixEnabled = "N",
@@ -163,7 +157,7 @@ namespace EM.Tests.APIControllerTests
                 };
                 yield return new ParticipantAttributeCreateDTO
                 {
-                    Name = "Participant Attribute",
+                    Name = "Participant Attribute With Empty Description",
                     Description = " ",
                     IsTracked = "N",
                     SecurityMatrixEnabled = "N",

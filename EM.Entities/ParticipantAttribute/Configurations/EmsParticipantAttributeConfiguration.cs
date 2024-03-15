@@ -12,24 +12,24 @@ namespace EM.Entities.ParticipantAttribute.Configurations
         private const string DefaultTableName = "EMS_PARTICIPANT_ATTRIBUTE";
         private const string Id = "ID";
         private const string CompanyId = "COMPANYID";
-        private const string Code = "CODE";
         private const string AttributeName = "ATTRIBUTENAME";
         private const string Description = "DESCRIPTION";
         private const string IsTracked = "ISTRACKED";
         private const string DisplayOrder = "DISPLAYORDER";
         private const string SecurityMatrixEnabled = "SECURITYMATRIXENABLED";
         private const string Disable = "DISABLE";
+        private const string Source = "SOURCE";
         private const string LastModDateTime = "LASTMODDATETIME";
         private const string LastModUserId = "LASTMODUSERID";
 
-        private const string UniqueConstraintName = "EMS_PARTICIPANT_ATTRIBUTE_COMPANY_CODE_UK";
+        private const string UniqueConstraintName = "EMS_PARTICIPANT_ATTRIBUTE_COMPANY_ATTRIBUTENAME_UK";
 
         public EmsParticipantAttributeConfiguration(string tableName = DefaultTableName)
         {
             // Table and key mappings
             ToTable(tableName)
                 .HasKey(k => k.Id)
-                .HasIndex(u => new { u.CompanyId, u.Code }).IsUnique().HasName(UniqueConstraintName);
+                .HasIndex(u => new { u.CompanyId, u.AttributeName }).IsUnique().HasName(UniqueConstraintName);
 
             //Property Mappings
             Property(e => e.Id)
@@ -41,13 +41,6 @@ namespace EM.Entities.ParticipantAttribute.Configurations
             Property(v => v.CompanyId)
                 .HasColumnName(CompanyId)
                 .HasPrecision(38, 0)
-                .IsRequired();
-
-            Property(v => v.Code)
-                .HasColumnName(Code)
-                .HasMaxLength(10)
-                .IsFixedLength()
-                .IsUnicode(false)
                 .IsRequired();
 
             Property(v => v.AttributeName)
@@ -83,6 +76,12 @@ namespace EM.Entities.ParticipantAttribute.Configurations
             Property(v => v.Disable)
                 .HasColumnName(Disable)
                 .HasMaxLength(1)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(v => v.Source)
+                .HasColumnName(Source)
+                .HasMaxLength(10)
                 .IsFixedLength()
                 .IsUnicode(false);
 
