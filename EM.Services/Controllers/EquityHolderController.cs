@@ -614,7 +614,7 @@ namespace EM.Services.Controllers
         {
             if (equityHolderIds == null || !equityHolderIds.All(id => int.TryParse(id.ToString(), out _)))
             {
-                return Request.CreateErrorResponse(HttpStatusCode.BadRequest, "Invalid award ids.");
+                return Request.CreateErrorResponse(HttpStatusCode.BadRequest, "Invalid equity holder ids.");
             }
             var results = _equityHolderRepository.DeleteEquityHolders(SessionVars.CompanyID, equityHolderIds);
             if (results.All(x => x.Successful)) return Request.CreateResponse(HttpStatusCode.OK , results);
