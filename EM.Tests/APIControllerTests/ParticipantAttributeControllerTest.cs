@@ -20,6 +20,7 @@ namespace EM.Tests.APIControllerTests
 {
     public class ParticipantAttributeControllerTest : BaseTest
     {
+        private const string NameAlreadyExists = "Participant attribute name already exists.";
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const int ROLE_ID = 22; // SOA
 
@@ -72,6 +73,45 @@ namespace EM.Tests.APIControllerTests
             paCreated.CreatedIds.Count
                 .Should()
                 .Be(1);
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Theory(Skip = "Used for testing api only.")]
+        [MemberData(nameof(ParticipantAttributeData))]
+        public async Task CreateParticipantAttributeAsync_NameExists_Test(ParticipantAttributeCreateDTO createDto)
+        {
+            //Arrange.
+            var sut = GenerateParticipantAttributeController();
+
+            //Act.
+            var response = await sut.CreateParticipantAttributeAsync(createDto);
+
+            // Assert.
+            response
+                .Should()
+                .BeAssignableTo<HttpResponseMessage>();
+
+            response.StatusCode
+                .Should()
+                .Be(HttpStatusCode.BadRequest);
+
+            var paCreated = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            paCreated
+                .Should()
+                .NotBeNull();
+
+            paCreated.Successful
+                .Should()
+                .BeFalse();
+
+            paCreated.Errors.Count
+                .Should()
+                .Be(1);
+
+            paCreated.Errors[0]
+                .Should()
+                .Be(NameAlreadyExists);
         }
 
         [Trait("TestCategory", "IntegrationTest")]
