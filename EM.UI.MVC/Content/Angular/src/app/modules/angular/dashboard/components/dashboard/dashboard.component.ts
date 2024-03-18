@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy } from '@angular/core';
 import { RouterConst } from 'src/app/shared/consts/router.const';
 import { DashboardService } from './shared/dashboard.service';
 import { DashboardMessageModel } from './shared/models/dashboard-message.model';

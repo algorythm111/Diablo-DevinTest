@@ -1,5 +1,4 @@
 import { Injectable } from '@angular/core';
-import { ProfileStateService } from './profile-state.service';
 import { TokenStorageHelper } from '../helper/storage/components/token-storage.helper';
 
 @Injectable({

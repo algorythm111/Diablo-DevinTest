@@ -15,5 +15,5 @@ export class PlanModel {
     public currentReserveShares: number;
 
     // frontend fields;
-    public url: string = "";
+    public url = "";
 }

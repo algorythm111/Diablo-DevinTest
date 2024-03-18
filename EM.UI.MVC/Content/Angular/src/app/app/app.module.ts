@@ -3,7 +3,6 @@ import { BrowserModule } from '@angular/platform-browser';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app-component/app.component';
-import { UpgradeModule } from '@angular/upgrade/static';
 import { LocationUpgradeModule } from '@angular/common/upgrade';
 import { EmptyComponent } from './empty/empty.component';
 import { UiModule } from '../modules/angular/ui-module/ui.module';
@@ -26,7 +25,7 @@ import { HttpClientModule } from '@angular/common/http';
     BrowserModule,
     AppRoutingModule,
     UiModule,
-    UpgradeModule,
+    // UpgradeModule,
     HttpClientModule,
     LocationUpgradeModule.config({
       useHash: false,

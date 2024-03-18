@@ -6,6 +6,6 @@ import { Component, Input } from '@angular/core';
   styleUrls: ['./dashboard-text-widget.component.scss']
 })
 export class DashboardTextWidgetComponent {
-  @Input() iconClass: string = '';
-  @Input() headerText: string= '';
+  @Input() iconClass = '';
+  @Input() headerText = '';
 }

@@ -11,6 +11,7 @@ export class AuthInterceptor implements HttpInterceptor {
 
     constructor(private tokenStorageService: TokenStorageService) { }
 
+    /* eslint-disable  @typescript-eslint/no-explicit-any */
     intercept(req: HttpRequest<any>, next: HttpHandler) {
         const authToken = this.tokenStorageService.get();
 

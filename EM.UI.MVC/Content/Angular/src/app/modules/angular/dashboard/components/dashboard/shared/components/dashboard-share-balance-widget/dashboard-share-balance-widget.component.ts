@@ -1,9 +1,8 @@
 import { Component, OnDestroy } from '@angular/core';
-import { Subject, takeUntil } from 'rxjs';
+import { Subject } from 'rxjs';
 import { RouterConst } from 'src/app/shared/consts/router.const';
 import { PlanModel } from 'src/app/shared/models/plan/plan.model';
 import { PlanService } from 'src/app/shared/service/http-service/plan.service';
-import { ProfileStateService } from 'src/app/shared/service/profile-state.service';
 
 @Component({
   selector: 'app-dashboard-share-balance-widget',

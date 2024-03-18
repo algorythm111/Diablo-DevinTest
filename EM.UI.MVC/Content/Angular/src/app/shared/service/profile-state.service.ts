@@ -17,11 +17,11 @@ export class ProfileStateService {
     this.reload();
   }
 
-  public reload(forceReload: boolean = false) {
+  public reload(forceReload = false) {
     this.reloadProfile(forceReload);
   }
 
-  public reloadProfile(forceReload: boolean = false) {
+  public reloadProfile(forceReload = false) {
     const cacheProfile = UserProfileStorageHelper.get();
     const reloadRequired = forceReload || !cacheProfile || this.isCacheExpired(new Date(cacheProfile.lastload));
 
