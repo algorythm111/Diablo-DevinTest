@@ -19,7 +19,8 @@ namespace EM.BusinessLogic.Services
     public class CompanyPlanRuleService : ICompanyPlanRuleService
     {
         private const string RuleNotFound = "Could not find the rule to delete.";
-        private const string RuleAssociatedWithPlan = "RE rule is linked to: {0}.";
+        private const string RuleCanNotBeDeleted = "Rule cannot be deleted.";
+        private const string RuleAssociatedWithPlan = "Rule is linked to plan : {0} ";
         private const string NoRulesToUpdate = "Could not find any rule to plan.";
 
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<FileManagerService>();
@@ -90,7 +91,7 @@ namespace EM.BusinessLogic.Services
             }
             if (!string.IsNullOrWhiteSpace(planName))
             {
-                return errResult.GetErrorResult(new[] { string.Format(RuleAssociatedWithPlan, planName) });
+                return errResult.GetErrorResult(new[] { RuleCanNotBeDeleted, string.Format(RuleAssociatedWithPlan, planName) });
             }
 
             return await _companyPlanRuleRepository.DeleteCompanyLevelPlanRuleAsync(companyId, userId, ruleId);

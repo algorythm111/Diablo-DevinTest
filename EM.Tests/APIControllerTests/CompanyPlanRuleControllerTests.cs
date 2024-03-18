@@ -8,6 +8,7 @@ using Newtonsoft.Json;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Net;
@@ -22,7 +23,8 @@ namespace EM.Tests.APIControllerTests
     {
         private const string InValidRule = "Invalid Rule.";
         private const string RuleNotFound = "Could not find the rule to delete.";
-        private const string RuleAssociatedWithPlan = "RE rule is linked to: {0}.";
+        private const string RuleCanNotBeDeleted = "Rule cannot be deleted.";
+        private const string RuleAssociatedWithPlan = "Rule is linked to plan : {0} ";
 
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const int ROLE_ID = 22; // SOA
@@ -132,9 +134,17 @@ namespace EM.Tests.APIControllerTests
             ruleDeleted
                 .Successful
                 .Should()
-                .BeFalse();
+            .BeFalse();
 
-            ruleDeleted.Errors.SelectMany(s => s)
+            ruleDeleted.Errors.Count
+                .Should()
+                .Be(2);
+
+            ruleDeleted.Errors[0]
+                .Should()
+                .BeEquivalentTo(RuleCanNotBeDeleted);
+
+            ruleDeleted.Errors[1]
                 .Should()
                 .BeEquivalentTo(string.Format(RuleAssociatedWithPlan, planName));
         }
@@ -182,10 +192,10 @@ namespace EM.Tests.APIControllerTests
         {
             var data = await Database.BS__EMS_Company_Rule
                 .Where(x => x.COMPANYID == COMPANY_ID && x.ISDELETED == "N" && x.BS__EMS_PLAN_COMPANY_RULE.Any())
-                .Select(s => new { ruleId = s.RULEUID, PlanName = s.BS__EMS_PLAN_COMPANY_RULE.FirstOrDefault().BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME })
+                .Select(s => new { ruleId = s.RULEUID, planNames = s.BS__EMS_PLAN_COMPANY_RULE.Select(x => x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME) })
                 .FirstOrDefaultAsync();
 
-            return data == default ? (Guid.Empty, string.Empty) : (data.ruleId, data.PlanName);
+            return data == default ? (Guid.Empty, string.Empty) : (data.ruleId, string.Join(", ", data.planNames));
         }
 
         private CompanyPlanRuleController GenerateCompanyPlanRuleController(ICompanyPlanRuleService companyPlanRuleService = null)

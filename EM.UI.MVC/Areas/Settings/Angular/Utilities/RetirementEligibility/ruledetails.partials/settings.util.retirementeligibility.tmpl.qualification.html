@@ -1,50 +1,39 @@
 ﻿<div class="card-body">
     <div class="row">
-        <div class="col-sm-4">
-            <div class="form-group col-sm-10">
+        <div class="col-sm-5">
+            <div class="form-group col-sm-8">
                 <label class="form-label text-uppercase">
                     Rule Id
                 </label>
-                <input type="text" id="rule.ruleId" ng-maxlength="10" name="rule.id" class="input-sm form-control" ng-model="ctrl.rule.ruleId" onKeyPress="if(this.value.length==10) return false;" required="required" />
+                <input type="text" id="rule.ruleId" ng-maxlength="10" name="rule.id" class="input-sm form-control" ng-model="ctrl.rule.ruleId" ng-KeyPress="ctrl.limitTo($event, 10)" required="required" element-modifier="inputValModifier" />
             </div>
         </div>
 
         <div class="col-sm-5">
             <div class="form-group">
-                <label class="control-label text-uppercase"> Age Range:</label>
+                <label class="form-label text-uppercase"> Age Range:</label>
                 <div class="row">
-
-                    <div class="col-sm-1">
+                    <div class="form-inline inside-margin-left">
                         <label class="inside-form-inline"> From:</label>
-                    </div>
-                    <div class="col-sm-3">
-                        <input title="FROM" type="number" ng-disabled="!ctrl.selectedAgeRangeType.value || ctrl.selectedAgeRangeType.value.length == 0" id="rule.ageRangeFrom" name="rule.ageRangeFrom" ng-model="ctrl.rule.ageRangeFrom" class="input-sm form-control inside-form-inline" placeholder="{{ctrl.selectedAgeRangeType.placeholder ? ctrl.selectedAgeRangeType.placeholder : ''}}" />
-                    </div>
-                    <div class="col-sm-1">
-                        <div class="col-sm-10">
-                            <label class="inside-form-inline"> To:</label>
-                        </div>
-                    </div>
-                    <div class="col-sm-3">
-                        <input title="TO" type="number" ng-disabled="!ctrl.rule.ageRangeFrom ||ctrl.rule.ageRangeFrom.length == 0" id="rule.ageRangeTo" name="rule.ageRangeTo" ng-model="ctrl.rule.ageRangeTo" class="input-sm form-control inside-form-inline text-capitalize" placeholder="{{ctrl.selectedAgeRangeType.placeholder ? ctrl.selectedAgeRangeType.placeholder : '' }}" min="{{ctrl.rule.ageRangeFrom}}" />
-                    </div>
-                    <div class="col-sm-3">
-                        <select id="ageRangeType" class="input-sm form-control inside-form-inline" name="ageRangeType" element-modifier="inputValModifier"
+                        <input title="FROM" type="number" ng-required="!(ctrl.rule.ageRangeFrom || ctrl.rule.grantHoldingPeriodFrom || ctrl.rule.yearsOfServiceFrom)" ng-KeyPress="ctrl.limitTo($event, 3)" ng-disabled="!ctrl.selectedAgeRangeType.value || ctrl.selectedAgeRangeType.value.length == 0" id="rule.ageRangeFrom" name="rule.ageRangeFrom" ng-model="ctrl.rule.ageRangeFrom" class="input-sm form-control inside-form-inline inside-input-width" placeholder="{{ctrl.selectedAgeRangeType.placeholder ? ctrl.selectedAgeRangeType.placeholder : ''}}" element-modifier="inputValModifier" />
+                        <label class="inside-form-inline inside-margin-left"> To:</label>
+                        <input title="TO" type="number" ng-KeyPress="ctrl.limitTo($event, 3)" ng-required="ctrl.rule.ageRangeFrom" ng-disabled="!ctrl.rule.ageRangeFrom ||ctrl.rule.ageRangeFrom.length == 0" id="rule.ageRangeTo" name="rule.ageRangeTo" ng-model="ctrl.rule.ageRangeTo" class="input-sm form-control inside-form-inline inside-input-width" placeholder="{{ctrl.selectedAgeRangeType.placeholder ? ctrl.selectedAgeRangeType.placeholder : '' }}" min="{{ctrl.rule.ageRangeFrom}}" element-modifier="inputValModifier" />
+                        <select id="ageRangeType" class="input-sm form-control inside-margin-left inside-form-inline" name="ageRangeType" element-modifier="inputValModifier"
                                 ng-model="ctrl.selectedAgeRangeType" ng-options=" type.value for type in ctrl.yearMonthDays track by type.key">
                         </select>
+
                     </div>
+
                 </div>
             </div>
         </div>
 
-
-
     </div>
 
     <div class="row">
-        <div class="col-sm-4">
-            <div class="form-group col-sm-10">
-                <label class="control-label text-uppercase" for="grantType">Applicable Grant Types</label>
+        <div class="col-sm-5">
+            <div class="form-group col-sm-8">
+                <label class="form-label text-uppercase" for="grantType">Applicable Grant Types</label>
                 <multiselect id="grantType"
                              name="grantType"
                              class="multiselect grantType"
@@ -64,28 +53,16 @@
         <div class="col-sm-5">
             <div class="form-group">
                 <label class="form-label text-uppercase">
-                    Year of Service
+                    Service Period
                 </label>
                 <div class="row">
-
-                    <div class="col-sm-1">
+                    <div class="form-inline inside-margin-left">
                         <label class="inside-form-inline"> From:</label>
-                    </div>
-                    <div class="col-sm-3">
-                        <input title="FROM" type="number" ng-disabled="!ctrl.selectedYearsOfServiceType || ctrl.selectedYearsOfServiceType.length == 0" id="rule.yearsOfServiceFrom" name="rule.yearsOfServiceFrom" ng-model="ctrl.rule.yearsOfServiceFrom" class="input-sm form-control inside-form-inline" placeholder="{{ctrl.selectedYearsOfServiceType.placeholder ? ctrl.selectedYearsOfServiceType.placeholder : ''}}" />
-                    </div>
-                    <div class="col-sm-1">
-                        <div class="col-sm-10">
-                            <label class="inside-form-inline"> To:</label>
-                        </div>
-                    </div>
-                    <div class="col-sm-3">
-                        <input title="TO" type="number" ng-disabled="!ctrl.rule.yearsOfServiceFrom ||ctrl.rule.yearsOfServiceFrom.length == 0" id="rule.yearsOfServiceTo" name="rule.yearsOfServiceTo" ng-model="ctrl.rule.yearsOfServiceTo" class="input-sm form-control inside-form-inline" placeholder="{{ctrl.selectedYearsOfServiceType.placeholder ? ctrl.selectedYearsOfServiceType.placeholder : ''}}" min="{{ctrl.rule.yearsOfServiceFrom}}" />
-                    </div>
-                    <div class="col-sm-3">
-
-                        <select id="yearsOfServiceType" class="input-sm form-control inside-form-inline" name="yearsOfServiceType" element-modifier="inputValModifier"
-                                ng-model="ctrl.selectedYearsOfServiceType" ng-options=" type.value for type in ctrl.yearMonthDays track by type.key">
+                        <input title="FROM" type="number" ng-KeyPress="ctrl.limitTo($event, 3)" ng-required="!(ctrl.rule.ageRangeFrom || ctrl.rule.grantHoldingPeriodFrom || ctrl.rule.yearsOfServiceFrom)" ng-disabled="!ctrl.selectedServicePeriodType || ctrl.selectedServicePeriodType.length == 0" id="rule.servicePeriodFrom" name="rule.servicePeriodFrom" ng-model="ctrl.rule.yearsOfServiceFrom" class="input-sm form-control inside-form-inline inside-input-width" placeholder="{{ctrl.selectedServicePeriodType.placeholder ? ctrl.selectedServicePeriodType.placeholder : ''}}" element-modifier="inputValModifier" />
+                        <label class="inside-form-inline inside-margin-left"> To:</label>
+                        <input title="TO" type="number" ng-KeyPress="ctrl.limitTo($event, 3)" ng-required="ctrl.rule.yearsOfServiceFrom" ng-disabled="!ctrl.rule.yearsOfServiceFrom ||ctrl.rule.servicePeriodFrom.length == 0" id="rule.servicePeriodTo" name="rule.servicePeriodTo" ng-model="ctrl.rule.yearsOfServiceTo" class="input-sm form-control inside-form-inline inside-input-width" placeholder="{{ctrl.selectedServicePeriodType.placeholder ? ctrl.selectedServicePeriodType.placeholder : ''}}" min="{{ctrl.rule.yearsOfServiceFrom}}" element-modifier="inputValModifier" />
+                        <select id="servicePeriodType" class="input-sm form-control inside-margin-left inside-form-inline" name="servicePeriodType" element-modifier="inputValModifier"
+                                ng-model="ctrl.selectedServicePeriodType" ng-options=" type.value for type in ctrl.yearMonthDays track by type.key">
                         </select>
                     </div>
                 </div>
@@ -93,26 +70,27 @@
         </div>
     </div>
 
-
-
     <div class="row">
+        <div class="col-sm-5">
+            <div class="form-group col-sm-8">
+                <label class="form-label text-uppercase">
+                    Grand Date
+                </label>
+                <div class="row">
+                    <div class="col-sm-6">
+                        <select id="grantDateType" class="input-sm form-control inside-margin-left inside-form-inline" name="grantDateType" element-modifier="inputValModifier"
+                                ng-model="ctrl.selectedGrantDateType" ng-options=" type.value for type in ctrl.grantDateTypes track by type.key">
+                        </select>
+                    </div>
+                    <div class="col-sm-6">
+                        <date-picker-input custom-class="font-size-12" input-id="grantDate" input-name="grantDate"
+                                           date-model="ctrl.grantDate"></date-picker-input>
+                    </div>
 
-        <div class="col-sm-4">
-            <div class="form-group col-sm-4">
-                <div class="checkbox checkbox-primary">
-                    <input type="checkbox" id="applyToFRRE" ng-model="ctrl.applyToFR" />
-                    <label for="applyToFRRE" class="form-label text-uppercase">Apply to FR</label>
                 </div>
-            </div>
 
-            <div class="form-group  col-sm-6">
-                <div class="checkbox checkbox-primary">
-                    <input type="checkbox" id="applyToTaxFicaRE" ng-model="ctrl.applyToTaxFica" />
-                    <label for="applyToTaxFicaRE" class="form-label text-uppercase">Apply to Tax/FICA</label>
-                </div>
             </div>
         </div>
-
 
         <div class="col-sm-5">
             <div class="form-group">
@@ -120,26 +98,16 @@
                     Grant Holding Period
                 </label>
                 <div class="row">
-
-                    <div class="col-sm-1">
+                    <div class="form-inline inside-margin-left">
                         <label class="inside-form-inline"> From:</label>
-                    </div>
-                    <div class="col-sm-3">
-                        <input title="FROM" type="number" ng-disabled="!ctrl.selectedGrantHoldingPeriodType || ctrl.selectedGrantHoldingPeriodType.length == 0" id="rule.grantHoldingPeriodFrom" name="rule.grantHoldingPeriodFrom" ng-model="ctrl.rule.grantHoldingPeriodFrom" class="input-sm form-control inside-form-inline" placeholder="{{ctrl.selectedGrantHoldingPeriodType.placeholder ? ctrl.selectedGrantHoldingPeriodType.placeholder : ''}}" />
-                    </div>
 
-                    <div class="col-sm-1">
-                        <div class="col-sm-10">
-                            <label class="inside-form-inline"> To:</label>
-                        </div>
-                    </div>
-                    <div class="col-sm-3">
-                        <input title="TO" type="number" ng-disabled="!ctrl.rule.grantHoldingPeriodFrom ||ctrl.rule.grantHoldingPeriodFrom.length == 0" id="rule.grantHoldingPeriodTo" name="rule.grantHoldingPeriodTo" ng-model="ctrl.rule.grantHoldingPeriodTo" class="input-sm form-control inside-form-inline" placeholder="{{ctrl.selectedGrantHoldingPeriodType.placeholder ? ctrl.selectedGrantHoldingPeriodType.placeholder : ''}}" min="{{ctrl.rule.grantHoldingPeriodFrom}}" />
-                    </div>
+                        <input title="FROM" type="number" ng-KeyPress="ctrl.limitTo($event, 3)" ng-required="!(ctrl.rule.ageRangeFrom || ctrl.rule.grantHoldingPeriodFrom || ctrl.rule.yearsOfServiceFrom)" ng-disabled="!ctrl.selectedGrantHoldingPeriodType || ctrl.selectedGrantHoldingPeriodType.length == 0" id="rule.grantHoldingPeriodFrom" name="rule.grantHoldingPeriodFrom" ng-model="ctrl.rule.grantHoldingPeriodFrom" class="input-sm form-control inside-form-inline inside-input-width" placeholder="{{ctrl.selectedGrantHoldingPeriodType.placeholder ? ctrl.selectedGrantHoldingPeriodType.placeholder : ''}}" element-modifier="inputValModifier" />
 
+                        <label class="inside-form-inline inside-margin-left"> To:</label>
 
-                    <div class="col-sm-3">
-                        <select id="grantHoldingPeriodType" class="input-sm form-control inside-form-inline" name="grantHoldingPeriodType" element-modifier="inputValModifier"
+                        <input title="TO" type="number" ng-KeyPress="ctrl.limitTo($event, 3)" ng-required="ctrl.rule.grantHoldingPeriodFrom" ng-disabled="!ctrl.rule.grantHoldingPeriodFrom ||ctrl.rule.grantHoldingPeriodFrom.length == 0" id="rule.grantHoldingPeriodTo" name="rule.grantHoldingPeriodTo" ng-model="ctrl.rule.grantHoldingPeriodTo" class="input-sm form-control inside-form-inline inside-input-width" placeholder="{{ctrl.selectedGrantHoldingPeriodType.placeholder ? ctrl.selectedGrantHoldingPeriodType.placeholder : ''}}" min="{{ctrl.rule.grantHoldingPeriodFrom}}" element-modifier="inputValModifier" />
+
+                        <select id="grantHoldingPeriodType" class="input-sm form-control inside-margin-left inside-form-inline" name="grantHoldingPeriodType" element-modifier="inputValModifier"
                                 ng-model="ctrl.selectedGrantHoldingPeriodType" ng-options=" type.value for type in ctrl.yearMonthDays track by type.key">
                         </select>
                     </div>
@@ -147,6 +115,25 @@
             </div>
         </div>
 
+    </div>
+    <div class="row">
+        <div class="col-sm-5">
+            <div class="form-group col-sm-4">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" class="form-control" id="applyToFRRE" ng-required="!(ctrl.applyToTaxation || ctrl.applyToFR)" 
+                           ng-model="ctrl.applyToFR" element-modifier="inputValModifier"/>
+                    <label for="applyToFRRE" class="form-label text-uppercase">Apply to FR</label>
+                </div>
+            </div>
+
+            <div class="form-group  col-sm-5">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="applyToTaxationRE"
+                           class ="form-control" ng-required="!(ctrl.applyToTaxation || ctrl.applyToFR)" ng-model="ctrl.applyToTaxation" element-modifier="inputValModifier" />
+                    <label for="applyToTaxationRE" class="form-label text-uppercase">Apply to Taxation</label>
+                </div>
+            </div>
+        </div>
     </div>
     <div class="row">
         <div class="col-sm-9">
@@ -165,6 +152,4 @@
             </div>
         </div>
     </div>
-
-
 </div>

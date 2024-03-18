@@ -319,10 +319,23 @@
             });
         };
         vm.onRetirementEligibilityDateChange = function (itemType) {
+            
+            var msg = '';
+            if (itemType === 'RetirementDate') {
+            
+                msg = `Do you want to apply RETIREMENT  ELIGIBILITY DATE to  participant's grant without RE date ?.`;
+
+            }
+            else {
+
+               
+                msg = `Do you  want to apply TAXATION RETIREMENT ELIGIBILITY DATE to participant's grant without RE date?.`;
+            }
             $confirm({
-                text: 'Do you want to apply ' + itemType + ' to all grants of this participant.', ok: 'Yes', cancel: 'No'
-            }, {
-                size: 'sm'
+                text: msg, ok: 'Yes', cancel: 'No'
+            },
+                {
+                    size: 'sm'
             })
                 .then(() => {
                     if (itemType === 'RetirementDate') {
