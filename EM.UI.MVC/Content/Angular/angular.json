@@ -207,7 +207,6 @@
               "styles": [
                 "src/styles.scss",
                 "src/styles.less",
-                
                 "src/styles/type-5/style.scss"
               ]
             }
@@ -266,8 +265,22 @@
             ],
             "scripts": []
           }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "src/**/*.ts",
+              "src/**/*.html"
+            ]
+          }
         }
       }
     }
+  },
+  "cli": {
+    "schematicCollections": [
+      "@angular-eslint/schematics"
+    ]
   }
 }
