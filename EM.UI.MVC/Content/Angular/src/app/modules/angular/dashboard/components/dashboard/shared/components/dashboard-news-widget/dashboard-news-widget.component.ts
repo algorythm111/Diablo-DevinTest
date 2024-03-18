@@ -7,5 +7,5 @@ import { DashboardMessageModel } from '../../models/dashboard-message.model';
   styleUrls: ['./dashboard-news-widget.component.scss']
 })
 export class DashboardNewsWidgetComponent {
-  @Input() messages: DashboardMessageModel[];
+  @Input() messages: DashboardMessageModel[] = [];
 }

@@ -7,7 +7,7 @@ import { TokenStorageHelper } from '../helper/storage/components/token-storage.h
 })
 export class TokenStorageService {
 
-  public get(): string {
+  public get(): string | undefined {
     const tokens = document.cookie.split(";");
     const key = "Access=AccessToken=";
     let token = tokens.find(i => i.startsWith(key));

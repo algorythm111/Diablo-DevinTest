@@ -16,17 +16,17 @@
 <div class="container">
     <div class="row">
         <div class="col-sm-12" [hidden]="!dashboardMessages">
-            <div class="col-sm-6" *ngIf="announcements?.length > 0">
+            <div class="col-sm-6" *ngIf="announcements && announcements.length > 0">
                 <app-dashboard-announcements [messages]="announcements"></app-dashboard-announcements>
             </div>
             <div class="col-sm-6"
-                *ngIf="RoleEnum[profile?.roleId.toString()] === RoleEnum.ESPP_Plan_Admin || RoleEnum[profile?.roleId.toString()] === RoleEnum.ESPP_ACCOUNTING_ADMIN">
+                *ngIf="showMilestones">
                 <app-dashboard-espp-milestones-widget></app-dashboard-espp-milestones-widget>
             </div>
             <div class="col-sm-6" *ngIf="showShareBalance">
                 <app-dashboard-share-balance-widget></app-dashboard-share-balance-widget>
             </div>
-            <div class="col-sm-6" *ngIf="news?.length > 0">
+            <div class="col-sm-6" *ngIf="news && news.length > 0">
                 <app-dashboard-text-widget iconClass="ri-newspaper-line ri-lg" headerText="Resources">
                     <div class="card-body widget-card">
                         <app-dashboard-news-widget [messages]="news">
@@ -34,7 +34,7 @@
                     </div>
                 </app-dashboard-text-widget>
             </div>
-            <div class="col-sm-6" *ngIf="alerts?.length > 0">
+            <div class="col-sm-6" *ngIf="alerts && alerts.length > 0">
                 <app-dashboard-text-widget iconClass="ri-alert-line ri-lg" headerText="Alerts">
                     <div class="card-body widget-card">
                         <app-dashboard-news-widget [messages]="alerts">

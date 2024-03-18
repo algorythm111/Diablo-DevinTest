@@ -9,10 +9,10 @@ import { AccountService } from './http-service/account.service';
 })
 export class ProfileStateService {
 
-  public userProfile: BehaviorSubject<UserProfileModel>;
+  public userProfile: BehaviorSubject<UserProfileModel | null>;
 
   constructor(private accountService: AccountService) {
-    this.userProfile = new BehaviorSubject<UserProfileModel>(null);
+    this.userProfile = new BehaviorSubject<UserProfileModel | null>(null);
 
     this.reload();
   }

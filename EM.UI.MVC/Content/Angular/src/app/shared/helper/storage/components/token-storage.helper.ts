@@ -3,7 +3,7 @@ import { SessionStorageHelper } from "../session-storage.helper";
 export class TokenStorageHelper {
     private static readonly key = "ngStorage-accessToken";
 
-    public static get(): string {
+    public static get(): string | null {
         return SessionStorageHelper.getString(TokenStorageHelper.key);
     }
 

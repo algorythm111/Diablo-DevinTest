@@ -1,7 +1,7 @@
 import { StorageHelper } from "./storage.helper";
 
 export class LocalStorageHelper {
-    public static get<T>(key: string): T {
+    public static get<T>(key: string): T | null {
         return StorageHelper.get(localStorage, key);
     }
 
@@ -9,7 +9,7 @@ export class LocalStorageHelper {
         StorageHelper.set(localStorage, key, value);
     }
 
-    public static getString(key: string): string {
+    public static getString(key: string): string | null {
         return StorageHelper.getString(localStorage, key);
     }
 

@@ -1,5 +1,5 @@
 export class StorageHelper {
-    public static get<T>(storage: Storage, key: string): T {
+    public static get<T>(storage: Storage, key: string): T | null {
         const localValue = storage.getItem(key);
 
         if (!localValue)
@@ -11,7 +11,7 @@ export class StorageHelper {
         return localValue as T;
     }
 
-    public static getString(storage: Storage, key: string): string {
+    public static getString(storage: Storage, key: string): string | null {
         const localValue = storage.getItem(key);
 
         if (!localValue)

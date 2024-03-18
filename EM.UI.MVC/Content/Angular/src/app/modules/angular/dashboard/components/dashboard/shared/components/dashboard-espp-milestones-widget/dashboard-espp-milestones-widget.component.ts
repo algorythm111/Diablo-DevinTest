@@ -10,7 +10,7 @@ import { RouterConst } from 'src/app/shared/consts/router.const';
 })
 export class DashboardEsppMilestonesWidgetComponent {
 
-  public data: EsppMilestoneModel[];
+  public data: EsppMilestoneModel[] = [];
   public RouterConst = RouterConst;
 
   public constructor(private dashboardService: DashboardService) {

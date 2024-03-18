@@ -14,12 +14,12 @@ import { Title } from "@angular/platform-browser";
   styleUrls: ['./dashboard.component.scss', './shared/dashboard-base.scss']
 })
 export class DashboardComponent implements OnDestroy {
-  public profile: UserProfileModel;
+  public profile: UserProfileModel | null = null;
 
-  public dashboardMessages: DashboardMessageModel[];
-  public announcements: DashboardMessageModel[] = [];
-  public news: DashboardMessageModel[] = [];
-  public alerts: DashboardMessageModel[] = [];
+  public dashboardMessages: DashboardMessageModel[] | null = null;
+  public announcements: DashboardMessageModel[] | null = null;
+  public news: DashboardMessageModel[] | null = null;
+  public alerts: DashboardMessageModel[] | null = null;
 
   public RouterConst = RouterConst;
   public RoleEnum = RoleEnum;
@@ -29,6 +29,18 @@ export class DashboardComponent implements OnDestroy {
 
   public get showShareBalance(): boolean {
     return this.showShareBalanceRoleIds.some(i => i === this.profile?.roleId);
+  }
+
+  public get showMilestones(): boolean {
+    const roleId = this.profile?.roleId;
+
+    if (!roleId)
+      return false;
+
+    return (
+      RoleEnum[roleId] === RoleEnum[RoleEnum.ESPP_Plan_Admin] ||
+      RoleEnum[roleId] === RoleEnum[RoleEnum.ESPP_ACCOUNTING_ADMIN]
+    );
   }
 
   constructor(
@@ -56,7 +68,7 @@ export class DashboardComponent implements OnDestroy {
   }
 
   private filterMessagesByType(models: DashboardMessageModel[], type: DashboardWidgetEnum): DashboardMessageModel[] {
-    return models.filter(i => DashboardWidgetEnum[i.widget] === type);
+    return models.filter(i => i.widget === DashboardWidgetEnum[type]);
   }
 
   ngOnDestroy(): void {

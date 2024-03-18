@@ -4,7 +4,7 @@ import { LocalStorageHelper } from "../local-storage.helper";
 export class UserProfileStorageHelper {
     private static readonly key = "ngStorage-userProfileLocal";
 
-    public static get(): UserProfileModel {
+    public static get(): UserProfileModel | null {
         return LocalStorageHelper.get<UserProfileModel>(UserProfileStorageHelper.key);
     }
 

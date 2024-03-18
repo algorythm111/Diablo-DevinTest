@@ -12,23 +12,17 @@ import { ProfileStateService } from 'src/app/shared/service/profile-state.servic
 })
 export class DashboardShareBalanceWidgetComponent implements OnDestroy {
 
-  public data: PlanModel[];
+  public data: PlanModel[] | null = null;
   public RouterConst = RouterConst;
-  public sharePrecision: number;
 
   private destroyed$: Subject<void> = new Subject<void>();
 
   constructor(
-    private planService: PlanService,
-    private profileStateService: ProfileStateService
+    private planService: PlanService
   ) {
 
     this.planService.getPlans()
       .subscribe(result => this.data = result.data);
-
-    this.profileStateService.userProfile
-      .pipe(takeUntil(this.destroyed$))
-      .subscribe(result => this.sharePrecision = result.sharePrecision);
   }
 
   ngOnDestroy(): void {
