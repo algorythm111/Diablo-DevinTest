@@ -4017,11 +4017,11 @@ namespace EM.Entities.Repositories
             if (filterReportType != null)
             {
                 result.Report.IsHtml = filterReportType.ReportFilterItems.Any(t => t.Id == "html");
-                result.Report.IsCsv = filterReportType.ReportFilterItems.Any(t => t.Id == "csv");
+                result.Report.IsCsv = filterReportType.ReportFilterItems.Any(t => t.Id == "csv") && !showParametersOnReports;
                 result.Report.IsCcsv = filterReportType.ReportFilterItems.Any(t => t.Id == "ccsv");
                 result.Report.IsXlsx = filterReportType.ReportFilterItems.Any(t => t.Id == "xlsx");
                 result.Report.IsXXlsx = filterReportType.ReportFilterItems.Any(t => t.Id == "xxlsx");
-                result.Report.IsTsv = filterReportType.ReportFilterItems.Any(t => t.Id == "txt");
+                result.Report.IsTsv = filterReportType.ReportFilterItems.Any(t => t.Id == "txt") && !showParametersOnReports;
                 result.Report.IsPdf = filterReportType.ReportFilterItems.Any(t => t.Id == "pdf");
                 result.Report.IsCsvZip = filterReportType.ReportFilterItems.Any(t => t.Id == "csv") && showParametersOnReports;
                 result.Report.IsTsvZip = filterReportType.ReportFilterItems.Any(t => t.Id == "txt") && showParametersOnReports;
@@ -4037,7 +4037,9 @@ namespace EM.Entities.Repositories
             result.Report.XlsxFileName = $"{result.Report.ReportCode}.xlsx";
             result.Report.XXlsxFileName = $"{result.Report.ReportCode}Detailed.xlsx";
             result.Report.TsvFileName = $"{result.Report.ReportCode}.txt";
-            
+            result.Report.CsvZipFileName = $"{result.Report.ReportCode}_csv.zip";
+            result.Report.TsvZipFileName = $"{result.Report.ReportCode}_txt.zip";
+
             result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters, userName: _userRepo.GetFullUserName(userId, companyId));
 
             // create batch report ln 1148 ems_reports_launch_page
@@ -9346,6 +9348,17 @@ namespace EM.Entities.Repositories
         {
             var seqNumber = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_CAPANALYTICS_REPORT.NEXTVAL FROM DUAL").FirstOrDefault();
             return reportCode + "_" + seqNumber.ToString();
+        }
+
+        /// <summary>
+        /// Get parametersOnReport from company
+        /// </summary>
+        /// <param name="companyId"></param>
+        [Transaction]
+        public bool GetParametersOnReport(int companyId)
+        {
+            return context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)
+                 ?.SHOWPARAMETERSONREPORTS == "Y";
         }
     }
 }
