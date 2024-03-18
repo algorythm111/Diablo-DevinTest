@@ -13,7 +13,7 @@ import { Title } from "@angular/platform-browser";
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss', './shared/dashboard-base.scss']
 })
-export class DashboardComponent implements OnDestroy {
+export class DashboardComponent implements OnDestroy, OnInit {
   public profile: UserProfileModel;
 
   public dashboardMessages: DashboardMessageModel[];
@@ -35,7 +35,18 @@ export class DashboardComponent implements OnDestroy {
     private dashboardService: DashboardService,
     private profileStateService: ProfileStateService,
     private titleService: Title
-  ) {
+  ) { }
+
+  private filterMessagesByType(models: DashboardMessageModel[], type: DashboardWidgetEnum): DashboardMessageModel[] {
+    return models.filter(i => DashboardWidgetEnum[i.widget] === type);
+  }
+
+  ngOnDestroy(): void {
+    this.destroyed$.next();
+    this.destroyed$.complete();
+  }
+
+  ngOnInit(): void {
     this.titleService.setTitle('Dashboard');
     this.profileStateService.reloadProfile();
 
@@ -53,14 +64,5 @@ export class DashboardComponent implements OnDestroy {
       .subscribe(result => {
         this.profile = result;
       });
-  }
-
-  private filterMessagesByType(models: DashboardMessageModel[], type: DashboardWidgetEnum): DashboardMessageModel[] {
-    return models.filter(i => DashboardWidgetEnum[i.widget] === type);
-  }
-
-  ngOnDestroy(): void {
-    this.destroyed$.next();
-    this.destroyed$.complete();
   }
 }
