@@ -198,6 +198,9 @@
             });
             promise.catch((err) => {
                 this.uiAlertsService.createErrorAlert(err);
+                this.planService.newRules = [];
+                this.planService.updatedRules = [];
+                this.planService.removedRules = [];
             });
         }
 
