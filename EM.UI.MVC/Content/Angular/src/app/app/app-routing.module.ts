@@ -21,11 +21,7 @@ const routes: Routes = [
         path: RouterConst.Dashboard.Root,
         loadChildren: () => import('../modules/angular/dashboard/dashboard.module')
           .then(m => m.DashboardModule)
-      },
-      {
-        path: '**',
-        component: EmptyComponent,
-      },
+      }
     ],
   },
   {

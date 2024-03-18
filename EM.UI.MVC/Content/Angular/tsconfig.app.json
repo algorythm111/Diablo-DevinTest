@@ -3,78 +3,12 @@
   "extends": "./tsconfig.json",
   "compilerOptions": {
     "outDir": "./out-tsc/app",
-    "types": [
-      "node",
-      "jquery",
-      "jqueryui",
-      "jquery-migrate",
-      "ui-grid",
-      "angular-ui-router"
-    ],
-    "noImplicitAny": false,
-    "noImplicitReturns": false,
-    "allowSyntheticDefaultImports": true,
-    "noPropertyAccessFromIndexSignature": false,
-    "skipLibCheck": true,
-    "noImplicitThis": false,
-    "paths": {
-      "router": [
-        "./node_modules/@uirouter/angularjs/release/angular-ui-router.js",
-      ],
-      "bootstrap": [
-        "./node_modules/angular-ui-bootstrap/dist/ui-bootstrap-tpls.js",
-        "./node_modules/bootstrap/dist/js/bootstrap.js"
-      ],
-      "d3": [
-        "./node_modules/angular-nvd3/dist/angular-nvd3.js",
-        "./node_modules/d3/d3.js",
-        "./node_modules/nvd3/build/nv.d3.js",
-        "./node_modules/np/dist/js/d3-mitch-tree.js"
-      ],
-      "jcs-autovalidate": [
-        "./node_modules/angular-auto-validate/dist/jcs-auto-validate.js"
-      ],
-      "jqueryui": [
-        "./node_modules/jquery-ui/dist/jquery-ui.js"
-      ],
-      "pendo": [
-        "./src/app/modules/angular-js/Scripts/pendo.io.js",
-        "./src/app/modules/angular-js/Scripts/Angular/modules/pendo/index.ts"
-      ],
-      "treasure-overlay-spinner": [
-        "./node_modules/angular-treasure-overlay-spinner/src/treasure-overlay-spinner.js"
-      ],
-      "uiGrid": [
-        "./src/app/modules/angular-js/Scripts/Angular/modules/uicomponents/ui-grid-customizations/ui-grid.custom.js",
-        "./src/app/modules/angular-js/Scripts/Angular/modules/uicomponents/ui-grid-customizations/ui-grid-loader.ts",
-        "./src/app/modules/angular-js/Scripts/Angular/modules/uicomponents/ui-grid-customizations/ui-grid.core.custom.js",
-        "./src/app/modules/angular-js/Scripts/Angular/modules/uicomponents/ui-grid-customizations/ui-grid.exporter.custom.ts",
-        "./node_modules/angular-ui-grid/ui-grid.cellnav.js",
-      ],
-      "tinymce": [
-        "./node_modules/tinymce/tinymce.js",
-      ],
-      "md-time-picker": [
-        "./node_modules/angular-material-time-picker/dist/md-time-picker.js",
-      ],
-      "ej": [
-        "./src/app/modules/angular-js/Scripts/FileManager/ej2.js"
-      ],
-      "csh": [
-        "./node_modules/jquery/dist/jquery.min.js",
-        "./node_modules/jquery-migrate/dist/jquery-migrate.min.js",
-        "./src/app/modules/angular-js/Scripts/csh.js",
-      ]
-    },
+    "types": []
   },
   "files": [
     "src/main.ts"
   ],
   "include": [
-    "src/**/*.d.ts",
-    "./src/app/modules/angular-js/Scripts/Angular/modules/uicomponents/ui-grid-customizations/*.ts",
-    "./src/app/modules/angular-js/Scripts/Angular/modules/uicomponents/ui-grid-customizations/*.js",
-    "./src/app/modules/angular-js/Scripts/pendo/pendo.module.ts",
-    "./src/app/modules/angular-js/Scripts/userProfile.ts"
+    "src/**/*.d.ts"
   ]
 }
