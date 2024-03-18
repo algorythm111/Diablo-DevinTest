@@ -93,5 +93,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         ReportDetails GetReportDetails(int companyId, int roleId, string reportCode);
         string GenerateCapAnalyticsReportCode(string reportCode);
+        bool GetParametersOnReport(int companyId);
     }
 }

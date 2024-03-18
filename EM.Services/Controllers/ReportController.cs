@@ -577,6 +577,8 @@ namespace EM.Services.Controllers
             var batchJob = _reportRepository.GetBatchReportJobByBatchId(SessionVars.CompanyID, filter.BatchId);
             var dto = new ReportPoolingResultDTO();
 
+            bool showParametersOnReports = _reportRepository.GetParametersOnReport(SessionVars.CompanyID);
+
             dto.RunTime = starttime;
             if (batchJob != null)
             {
@@ -636,13 +638,23 @@ namespace EM.Services.Controllers
                     if (reportType.ToLower() == "pdf")
                         reportFormat = 1;
                     else if (reportType.ToLower() == "csv")
-                        reportFormat = 2;
+                    {
+                        if (showParametersOnReports)
+                            reportFormat = 8;
+                        else
+                            reportFormat = 2;
+                    }
                     else if (reportType.ToLower() == "html")
                         reportFormat = 3;
                     else if (reportType.ToLower() == "xlsx")
                         reportFormat = 4;
                     else if (reportType.ToLower() == "tsv" || reportType.ToLower() == "txt")
-                        reportFormat = 5;
+                    {
+                        if (showParametersOnReports)
+                            reportFormat = 9;
+                        else
+                            reportFormat = 5;
+                    }
                     else if (reportType.ToLower() == "ccsv")
                         reportFormat = 6;
                     else if (reportType.ToLower() == "xxlsx")
