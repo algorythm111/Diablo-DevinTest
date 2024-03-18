@@ -80,7 +80,7 @@
         private isValid = () => {
             return this.validationContext.participantAttributeDetailForm
         };
-      
+
         private persistRule(exitAfterSaving) {
             let isValid = this.isValid();
             const alert = {} as IAlert;
@@ -128,21 +128,9 @@
         }
         savePromise = () => {
             let savePromise;
-            if (this.isTracked)
-                this.participantAttribute.isTracked = 'Y';
-            else
-                this.participantAttribute.isTracked = 'N';
-
-            if (this.securityMatrixEnabled)
-                this.participantAttribute.securityMatrixEnabled = 'Y';
-            else
-                this.participantAttribute.securityMatrixEnabled = 'N';
-
-            if (this.disable)
-                this.participantAttribute.disable = 'Y';
-            else
-                this.participantAttribute.disable = 'N';
-
+            this.participantAttribute.isTracked = this.participantAttributeSvc.getCheckboxValue(this.isTracked);
+            this.participantAttribute.securityMatrixEnabled = this.participantAttributeSvc.getCheckboxValue(this.securityMatrixEnabled);;
+            this.participantAttribute.disable = this.participantAttributeSvc.getCheckboxValue(this.disable);
             if (this.isCreatingNew) {
                 savePromise = this.participantAttributeSvc.createParticipantAttribute(this.participantAttribute);
             }

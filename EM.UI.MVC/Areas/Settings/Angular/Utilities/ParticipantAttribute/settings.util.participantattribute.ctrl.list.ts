@@ -43,7 +43,7 @@
                 { field: 'isTracked', displayName: 'TRACKED', visible: true },
                 { field: 'securityMatrixEnabled', displayName: 'SECURITY MATRIX', visible: true },
                 { field: 'disable', displayName: 'DISABLE', visible: true },
-                { field: 'lastModDateTime', displayName: 'Last Modified', cellFilter: "date:'MM/dd/yyyy'", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: false }
+                { field: 'lastModDateTime', displayName: 'Last Modified', cellFilter: "companyDate", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: false }
             ];
 
             utilitiesMainSvc.isInitialized.intialized = true;
