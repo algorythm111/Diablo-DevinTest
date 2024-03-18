@@ -18,7 +18,6 @@ namespace EM.Entities.ParticipantAttribute.Configurations
         private const string DisplayOrder = "DISPLAYORDER";
         private const string SecurityMatrixEnabled = "SECURITYMATRIXENABLED";
         private const string Disable = "DISABLE";
-        private const string Source = "SOURCE";
         private const string LastModDateTime = "LASTMODDATETIME";
         private const string LastModUserId = "LASTMODUSERID";
 
@@ -79,11 +78,7 @@ namespace EM.Entities.ParticipantAttribute.Configurations
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            Property(v => v.Source)
-                .HasColumnName(Source)
-                .HasMaxLength(10)
-                .IsFixedLength()
-                .IsUnicode(false);
+            Ignore(i => i.Source);
 
             Property(v => v.LastModDateTime)
                 .HasColumnName(LastModDateTime)

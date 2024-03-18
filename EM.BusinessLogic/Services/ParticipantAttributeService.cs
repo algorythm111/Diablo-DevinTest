@@ -18,7 +18,6 @@ namespace EM.BusinessLogic.Services
     {
         private const string LimitReachedMessage = "Only 150 participant attributes can be defined.";
         private const string NameAlreadyExists = "Participant attribute name already exists.";
-        private const string DefaultSource = "USER";
         private const int LimitReached = 150;
 
         private readonly IParticipantAttributeRepository _participantAttributeRepo;
@@ -46,9 +45,8 @@ namespace EM.BusinessLogic.Services
 
                 var displayOrder = allParticipants.Select(s => s.DisplayOrder).ToList();
                 newParticipantAttribute.DisplayOrder = displayOrder.Any() ? displayOrder.Max() + 1 : 1;
-                newParticipantAttribute.Source = DefaultSource;
 
-                var result = await newParticipantAttribute.SaveAsync(_participantAttributeRepo, companyId, userId);
+                var result = await _participantAttributeRepo.CreateParticipantAttributeAsync(userId, companyId, newParticipantAttribute);
 
                 return result;
             }

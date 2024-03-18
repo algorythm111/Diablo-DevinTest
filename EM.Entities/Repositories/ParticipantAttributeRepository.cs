@@ -96,7 +96,6 @@ namespace EM.Entities.Repositories
                 AttributeName = newParticipantAttribute.Name,
                 Description = newParticipantAttribute.Description,
                 DisplayOrder = newParticipantAttribute.DisplayOrder,
-                Source = newParticipantAttribute.Source,
                 IsTracked = newParticipantAttribute.IsTracked,
                 SecurityMatrixEnabled = newParticipantAttribute.SecurityMatrixEnabled,
                 Disable = newParticipantAttribute.Disable,
