@@ -3,7 +3,6 @@ using EM.BusinessLogic.ParticipantAttribute;
 using EM.BusinessLogic.Services;
 using EM.Entities.Results;
 using EM.Tests.Fixtures;
-using EM.Tests.Helpers;
 using FluentAssertions;
 using NSubstitute;
 using System.Collections.Generic;
@@ -11,7 +10,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
 
-namespace EM.Tests.BusinessLogicTests.Services
+namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
 {
     [Trait("TestCategory", "UnitTest")]
     public class ParticipantAttributeServiceTest : BaseTest

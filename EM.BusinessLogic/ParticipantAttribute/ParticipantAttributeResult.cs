@@ -8,6 +8,5 @@ namespace EM.BusinessLogic.ParticipantAttribute
         public decimal CompanyId { get; set; }
         public decimal DisplayOrder { get; set; }
         public DateTime LastModDateTime { get; set; }
-
     }
 }

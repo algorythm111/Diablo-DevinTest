@@ -9,6 +9,7 @@ using EM.Tests.Helpers;
 using FluentAssertions;
 using Newtonsoft.Json;
 using NSubstitute;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
@@ -76,12 +77,17 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Trait("TestCategory", "IntegrationTest")]
-        [Theory(Skip = "Used for testing api only.")]
-        [MemberData(nameof(ParticipantAttributeData))]
-        public async Task CreateParticipantAttributeAsync_NameExists_Test(ParticipantAttributeCreateDTO createDto)
+        [Fact(Skip = "Used for testing api only.")]
+        public async Task CreateParticipantAttributeAsync_NameExists_Test()
         {
             //Arrange.
             var sut = GenerateParticipantAttributeController();
+            var participantAttributes = await ParticipantAttributeService.GetParticipantAttributesAsync(COMPANY_ID);
+            var participantAttribute = participantAttributes[0];
+            var createDto = new ParticipantAttributeCreateDTO
+            {
+                Name = participantAttribute.Name
+            };
 
             //Act.
             var response = await sut.CreateParticipantAttributeAsync(createDto);
@@ -175,30 +181,17 @@ namespace EM.Tests.APIControllerTests
 
         public static IEnumerable<object[]> ParticipantAttributeData()
         {
-            return Data().Select(d => new object[] { d });
+            var randomNumber = new Random().Next(0, 150);
+            var paName = $"PA_{randomNumber}";
+            return Data(paName).Select(d => new object[] { d });
 
-            IEnumerable<ParticipantAttributeCreateDTO> Data()
+            IEnumerable<ParticipantAttributeCreateDTO> Data(string name)
             {
+
                 yield return new ParticipantAttributeCreateDTO
                 {
-                    Name = "PA",
+                    Name = name,
                     Description = default,
-                    IsTracked = "Y",
-                    SecurityMatrixEnabled = "N",
-                    Disable = "Y"
-                };
-                yield return new ParticipantAttributeCreateDTO
-                {
-                    Name = "Participant Attribute",
-                    Description = "Participant Attribute Description",
-                    IsTracked = "Y",
-                    SecurityMatrixEnabled = "Y",
-                    Disable = "Y"
-                };
-                yield return new ParticipantAttributeCreateDTO
-                {
-                    Name = "Participant Attribute With Empty Description",
-                    Description = " ",
                     IsTracked = "N",
                     SecurityMatrixEnabled = "N",
                     Disable = "N"
