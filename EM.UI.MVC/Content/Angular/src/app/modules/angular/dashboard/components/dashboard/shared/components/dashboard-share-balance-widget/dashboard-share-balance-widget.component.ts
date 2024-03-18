@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject, takeUntil } from 'rxjs';
 import { RouterConst } from 'src/app/shared/consts/router.const';
 import { PlanModel } from 'src/app/shared/models/plan/plan.model';
@@ -10,7 +10,7 @@ import { ProfileStateService } from 'src/app/shared/service/profile-state.servic
   templateUrl: './dashboard-share-balance-widget.component.html',
   styleUrls: ['./dashboard-share-balance-widget.component.scss', '../../dashboard-base.scss']
 })
-export class DashboardShareBalanceWidgetComponent implements OnDestroy {
+export class DashboardShareBalanceWidgetComponent implements OnDestroy, OnInit {
 
   public data: PlanModel[];
   public RouterConst = RouterConst;
@@ -21,18 +21,19 @@ export class DashboardShareBalanceWidgetComponent implements OnDestroy {
   constructor(
     private planService: PlanService,
     private profileStateService: ProfileStateService
-  ) {
+  ) { }
 
+  ngOnDestroy(): void {
+    this.destroyed$.next();
+    this.destroyed$.complete();
+  }
+
+  ngOnInit(): void {
     this.planService.getPlans()
       .subscribe(result => this.data = result.data);
 
     this.profileStateService.userProfile
       .pipe(takeUntil(this.destroyed$))
       .subscribe(result => this.sharePrecision = result.sharePrecision);
-  }
-
-  ngOnDestroy(): void {
-    this.destroyed$.next();
-    this.destroyed$.complete();
   }
 }
