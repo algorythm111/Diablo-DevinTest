@@ -847,3 +847,11 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 /EM.UI.MVC/Areas/Administration/Angular/Grants/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/*.js.map
 
+#Participant Attribute
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/ParticipantAttribute/settings.util.participantAttribute.ctrl.detail.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/ParticipantAttribute/settings.util.participantAttribute.ctrl.list.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/ParticipantAttribute/settings.util.participantAttribute.svc.Gateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/ParticipantAttribute/settings.util.participantAttribute.svc.Service.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/ParticipantAttribute/settings.util.participantAttribute.js
+
+

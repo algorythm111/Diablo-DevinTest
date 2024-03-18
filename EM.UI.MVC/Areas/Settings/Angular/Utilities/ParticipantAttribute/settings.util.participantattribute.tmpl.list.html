@@ -1,0 +1,12 @@
+﻿<div class="tabbedList">
+    <div ui-view="main">
+        <list-page name="{{ctrl.pageName}}"
+                   datasourcepromise="ctrl.datasourcepromise"
+                   actionlist="ctrl.actionList"
+                   columndefs="ctrl.columnDefs"
+                   selectedrows="ctrl.selectedParticipantAttributes"
+                   onclickfunc="ctrl.viewDetail"
+                   refreshafterdelfn="ctrl.setRefreshAfterDelFn(theDirFn)">
+        </list-page>
+    </div>
+</div>
