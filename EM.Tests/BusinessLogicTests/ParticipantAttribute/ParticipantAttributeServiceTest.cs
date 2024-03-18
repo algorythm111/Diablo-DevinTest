@@ -122,7 +122,8 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                             DisplayOrder = paData.displayOrder
                         }
                     });
-            _paToCreate.SaveAsync(_participantAttributeRepo, Arg.Any<int>(), Arg.Any<int>())
+
+            _participantAttributeRepo.CreateParticipantAttributeAsync(Arg.Any<int>(), Arg.Any<int>(), _paToCreate)
                  .Returns(new SaveResult());
 
             // Act

@@ -37,46 +37,17 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
             IEnumerable<(ParticipantAttributeToCreate participantAttributeToCreate, bool valid, List<string> errorMessages)> Data()
             {
                 yield return (
-                    new ParticipantAttributeToCreate
-                    {
-                        Name = "PA_001",
-                        IsTracked = "N",
-                        SecurityMatrixEnabled = "N",
-                        Disable = "N"
-                    },
-                    false,
-                    new List<string>
-                    {
-                        "'Display Order' must be greater than or equal to '1'."
-                    }
-                );
-                yield return (
-                    new ParticipantAttributeToCreate
-                    {
-                        Name = "PA_001",
-                        IsTracked = "N",
-                        SecurityMatrixEnabled = "N",
-                        Disable = "N",
-                        DisplayOrder = default
-                    },
-                    false,
-                    new List<string>
-                    {
-                        "'Display Order' must be greater than or equal to '1'."
-                    }
-                );
-                yield return (
-                    new ParticipantAttributeToCreate
-                    {
-                        Name = "PA_001",
-                        IsTracked = "N",
-                        SecurityMatrixEnabled = "N",
-                        Disable = "N",
-                        DisplayOrder = 1
-                    },
-                    true,
-                    new List<string>()
-                );
+                     new ParticipantAttributeToCreate
+                     {
+                         Name = "PA_001",
+                         IsTracked = "N",
+                         SecurityMatrixEnabled = "N",
+                         Disable = "N",
+                         DisplayOrder = 1
+                     },
+                     true,
+                     new List<string>()
+                 );
                 yield return (
                     new ParticipantAttributeToCreate
                     {

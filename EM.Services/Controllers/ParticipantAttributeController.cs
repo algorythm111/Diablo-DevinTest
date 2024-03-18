@@ -5,6 +5,7 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ParticipantAttribute;
 using EM.DTO.ParticipantAttribute;
 using EM.Services.Helpers;
+using FluentValidation;
 using NewRelic.Api.Agent;
 using Serilog;
 using System;
@@ -25,6 +26,7 @@ namespace EM.Services.Controllers
     {
         private const string ErrorWhileSaving = "There was an error while saving participant attribute.";
         private const string ErrorWhileFetching = "There was an error while fetching participant attributes.";
+        private const string InvalidCreateParam = "Invalid request.";
 
         private readonly IParticipantAttributeService _participantAttributeService;
 
@@ -53,18 +55,28 @@ namespace EM.Services.Controllers
         {
             try
             {
+                if (createDto is null)
+                    throw new ValidationException(InvalidCreateParam);
+
                 var newParticipantAttribute = Mapper.Map<ParticipantAttributeToCreate>(createDto);
-                var result = await _participantAttributeService.CreateParticipantAttributeAsync(newParticipantAttribute, SessionVars.CompanyID,
+                var result = await newParticipantAttribute.SaveAsync(_participantAttributeService, SessionVars.CompanyID,
                      SessionVars.UserID);
 
                 return CreateResponseFromResult(result);
             }
+            catch (ValidationException ex)
+            {
+                var errResult = new ResultErrorFactory();
+                var result = errResult.GetErrorResult(new[] { ex.Message });
+                return CreateResponseFromResult(result);
+            }
+
             catch (Exception ex)
             {
                 var errResult = new ResultErrorFactory();
                 Log.Error(ex, ErrorWhileSaving);
-                errResult.GetErrorResult(new[] { ErrorWhileSaving });
-                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+                var result = errResult.GetErrorResult(new[] { ErrorWhileSaving });
+                return CreateResponseFromResult(result);
             }
         }
         /// <summary>
