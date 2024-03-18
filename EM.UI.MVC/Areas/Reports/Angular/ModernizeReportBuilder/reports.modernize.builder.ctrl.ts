@@ -36,7 +36,8 @@
                 parameterValues: [
                     new dundas.embed.ParameterValue("SessionId", sessionId),
                     new dundas.embed.ParameterValue("CompanyId", companyId),
-                ]
+                ],
+                otherUrlParameterOptions: [new dundas.embed.UrlParameterOption("e", "true")],
             };
 
             var dundasApp = dundas.embed.create(document.getElementById('DundasBIReport'), embedOptions);
