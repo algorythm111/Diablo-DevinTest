@@ -1,11 +1,16 @@
 ﻿namespace settings.utilities {
-    export interface IParticipantAttribute {
+    export interface IParticipantAttributeCreate {
         name: string,
-        id: string,
         description: string,
-        code: string,
         isTracked: string,
         securityMatrixEnabled: string,
-        disabled: string
+        disable: string
+    }
+    export interface IParticipantAttributeGet extends IParticipantAttributeCreate {
+        id: number,
+        companyId: number,
+        displayOrder: number,
+        lastModDateTime: Date,
+        lasModUserId: number
     }
 }

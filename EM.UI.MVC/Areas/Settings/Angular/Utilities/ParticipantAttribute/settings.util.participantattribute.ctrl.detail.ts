@@ -1,12 +1,11 @@
 ﻿namespace settings.utilities {
     class ParticipantAttributeDetailController {
 
-        participantAttribute: IParticipantAttribute;
-        code: string;
-        isTracked: boolean = true;
-        securityMatrixEnabled: boolean = true;
-        disabled: boolean = true;
-        participantAttributeId: string;
+        participantAttribute: IParticipantAttributeCreate;
+        isTracked: boolean = false;
+        securityMatrixEnabled: boolean = false;
+        disable: boolean = false;
+        participantAttributeId: number;
         isCreatingNew: boolean;
         validationContext: any = {};
         actionList: Readonly<uic.types.ICallbackAction[]>;
@@ -37,7 +36,7 @@
             utilitiesMainService.isInitialized.intialized = false;
             uiAlertsService.clearAlerts();
             this.isCreatingNew = this.isNewItem(this.participantAttributeId);
-          
+
             this.setScopeWatchers();
             this.actionList = [
                 {
@@ -79,41 +78,46 @@
             this.persistRule(true);
         }
         private isValid = () => {
-            return this.validationContext.partipantAttributeDetailForm
+            return this.validationContext.participantAttributeDetailForm
         };
-        private limitTo = (event, maxLength) => {
-            if (event.target.value.length == maxLength)
-                event.preventDefault();
-        };
+      
         private persistRule(exitAfterSaving) {
             let isValid = this.isValid();
             const alert = {} as IAlert;
             if (isValid) {
                 this.utilitiesMainService.isInitialized.intialized = false;
                 this.uiAlertsService.createSavingAlert();
-                this.currentScope.ruleDetailForm.$setPristine();
+                this.currentScope.participantAttributeDetailForm.$setPristine();
                 let savePromise = this.savePromise();
-                savePromise.then((result) => {
-                    if (result.successful) {
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.createSavedAlert();
-                        if (this.isCreatingNew) {
-                            this.participantAttributeId = result.createdIds[0];
-                            this.participantAttribute.id = this.participantAttributeId;
-                            this.isCreatingNew = false;
+                if (savePromise) {
+                    savePromise.then((result) => {
+                        if (result.successful) {
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.createSavedAlert();
+                            if (this.isCreatingNew) {
+                                this.participantAttributeId = result.createdIds[0];
+                                this.isCreatingNew = false;
+                            }
                         }
-                    }
-                });
-                savePromise.catch((err) => {
+                    });
+                    savePromise.catch((err) => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createErrorAlert(err);
+                    });
+                    savePromise.finally(() => {
+                        this.utilitiesMainService.isInitialized.intialized = true;
+                        if (exitAfterSaving) {
+                            this.$state.go("ParticipantAttribute", {}, { reload: true });
+                        }
+                    });
+                }
+                else {//TODO:Will remove when update api available
                     this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createErrorAlert(err);
-                });
-                savePromise.finally(() => {
+                    alert.type = "warning";
+                    alert.message = "Update will be available soon."
                     this.utilitiesMainService.isInitialized.intialized = true;
-                    if (exitAfterSaving) {
-                        this.$state.go("ParticipantAttribute", {}, { reload: true });
-                    }
-                });
+                    this.uiAlertsService.addNewAlert(alert);
+                }
             } else {
                 this.uiAlertsService.clearAlerts();
                 alert.type = "danger";
@@ -134,14 +138,14 @@
             else
                 this.participantAttribute.securityMatrixEnabled = 'N';
 
-            if (this.disabled)
-                this.participantAttribute.disabled = 'Y';
+            if (this.disable)
+                this.participantAttribute.disable = 'Y';
             else
-                this.participantAttribute.disabled = 'N';
+                this.participantAttribute.disable = 'N';
 
             if (this.isCreatingNew) {
                 savePromise = this.participantAttributeSvc.createParticipantAttribute(this.participantAttribute);
-            } 
+            }
             return savePromise;
         }
 
@@ -156,7 +160,7 @@
 
     }
     interface IStateParams extends ng.ui.IStateService {
-        id: string;
+        id: number;
     }
     angular.module("settings.util")
         .controller("settingsUtilParticipantAttributeDetailController", ParticipantAttributeDetailController);

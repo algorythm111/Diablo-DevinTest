@@ -3,7 +3,7 @@
         <div class="row">
             <div class="col-sm-5 top-buffer10">
                 <a ui-sref="ParticipantAttribute" ui-sref-opts="{ reload: true }" class="disabled-gray">PARTICIPANT ATTRIBUTE</a> <i class="fa fa-angle-right disabled-gray"></i>
-                {{ctrl.isCreatingNew ? "CREATE PARTICIPANT ATTRIBUTE" : ctrl.participantAttribute.code}}
+                {{ctrl.isCreatingNew ? "CREATE PARTICIPANT ATTRIBUTE" : ctrl.participantAttribute.name}}
             </div>
             <div class="col-sm-7 pull-right">
                 <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
@@ -14,58 +14,49 @@
 
     <div class="card-body">
         <div class="row">
-            <div class="col-sm-4">
-                <div class="form-group">
-                    <label class="form-label text-uppercase">
-                        Code
-                    </label>
-                    <input type="text"  id="participantAttribute.code" ng-maxlength="6" name="participantAttribute.code" class="input-sm form-control" ng-model="ctrl.participantAttribute.code" ng-KeyPress="ctrl.limitTo($event, 6)" required="required" element-modifier="inputValModifier" />
-                </div>
-            </div>
 
             <div class="col-sm-4">
                 <div class="form-group">
                     <label class="form-label text-uppercase">
                         Name
                     </label>
-                    <input type="text" id="participantAttribute.name" ng-maxlength="6" name="participantAttribute.name" class="input-sm form-control" ng-model="ctrl.participantAttribute.name" required="required" element-modifier="inputValModifier" />
+                    <input type="text" id="participantAttribute.name" name="participantAttribute.name" class="input-sm form-control" ng-model="ctrl.participantAttribute.name" required="required" title="{{ctrl.participantAttribute.name}}" element-modifier="inputValModifier" />
                 </div>
             </div>
-
         </div>
-
         <div class="row">
             <div class="col-sm-4">
                 <div class="form-group">
                     <label class="form-label text-uppercase">
                         Description
                     </label>
-                    <textarea class="form-control" id="participantAttribute.description" ng-model="ctrl.participantAttribute.description" rows="5"></textarea>
+                    <input type="text" id="participantAttribute.description" name="participantAttribute.description" class="input-sm form-control" ng-model="ctrl.participantAttribute.description" title="{{ctrl.participantAttribute.description}}" element-modifier="inputValModifier" />
                 </div>
             </div>
         </div>
 
 
         <div class="row">
-            <div class="form-group col-sm-2">
-                <div class="checkbox checkbox-primary">
-                    <input type="checkbox" id="isTracked" ng-model="ctrl.isTracked" />
-                    <label for="isTracked" class="form-label text-uppercase">Tracked</label>
+            <div class="col-sm-5">
+                <div class="form-group col-sm-3">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="isTracked" ng-model="ctrl.isTracked" />
+                        <label for="isTracked" class="form-label text-uppercase">Tracked</label>
+                    </div>
+                </div>
+                <div class="form-group col-sm-4">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="securityMatrixEnabled" ng-model="ctrl.securityMatrixEnabled" />
+                        <label for="securityMatrixEnabled" class="form-label text-uppercase">Security Matrix</label>
+                    </div>
+                </div>
+                <div class="form-group col-sm-3">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="disable" ng-model="ctrl.disable" />
+                        <label for="disable" class="form-label text-uppercase">Disable</label>
+                    </div>
                 </div>
             </div>
-            <div class="form-group col-sm-2">
-                <div class="checkbox checkbox-primary">
-                    <input type="checkbox" id="securityMatrixEnabled" ng-model="ctrl.securityMatrixEnabled" />
-                    <label for="securityMatrixEnabled" class="form-label text-uppercase">Security Matrix</label>
-                </div>
-            </div>
-            <div class="form-group col-sm-2">
-                <div class="checkbox checkbox-primary">
-                    <input type="checkbox" id="disabled" ng-model="ctrl.disabled" />
-                    <label for="disabled" class="form-label text-uppercase">Disabled</label>
-                </div>
-            </div>
-
         </div>
     </div>
 

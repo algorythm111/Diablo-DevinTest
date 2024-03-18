@@ -11,8 +11,7 @@
 
         //Methods: Public
         getParticipantAttributes() {
-            debugger;
-            let getParticipantAttributesPromise = this.gatewaySvc.createResource('/EM/api/tax/items');//this.participantAttributeUrl
+            let getParticipantAttributesPromise = this.gatewaySvc.createResource(this.participantAttributeUrl);
             return getParticipantAttributesPromise.query().$promise;
         }
         createParticipantAttribute = function (participantAttribute) {

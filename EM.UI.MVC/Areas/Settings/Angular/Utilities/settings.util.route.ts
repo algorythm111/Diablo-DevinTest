@@ -270,7 +270,7 @@
             templateUrl: '/EM/Areas/Settings/Angular/Utilities/ParticipantAttribute/settings.util.participantattribute.tmpl.list.html',
             controller: 'utilParticipantAttributeListController as ctrl',
             onEnter: function () {
-                currentContext.set('SETTINGS.UTILITIES.RETIREMENTELIGIBILITY');
+                currentContext.set('SETTINGS.UTILITIES.PARTICIPANTATTRIBUTE');
             }
         });
 
@@ -284,7 +284,7 @@
                     }
                 },
                 onEnter: function () {
-                    currentContext.set('SETTINGS.UTILITIES.RETIREMENTELIGIBILITY');
+                    currentContext.set('SETTINGS.UTILITIES.PARTICIPANTATTRIBUTE');
                 }
             });
 
