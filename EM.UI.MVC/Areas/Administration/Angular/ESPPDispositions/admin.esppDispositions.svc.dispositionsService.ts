@@ -71,7 +71,7 @@
                     me.esppDispositionDetail = results.dispositionDetail.data;
                     me.securityCurrencyList = me.getSecurityCurencyFromCache();
                     me.esppDispositionDetail.dispositionPurchaseLots.forEach(function (lot) {
-                        lot.isSharesSoldDisabled = lot.sharesAvailableToSell === 0 && !lot.lotShares;
+                        lot.isSharesSoldDisabled = lot.sharesAvailableToSell === 0 && !lot.lotShares || lot.planSecurityCurrency !== me.esppDispositionDetail.dispositionCurrency;
                     });
                     me.esppDispositionDetail.dispositionDate = new Date(me.esppDispositionDetail.dispositionDate);
                     me.esppDispositionDetail.totalFees = me.esppDispositionDetail.brokerFees +
@@ -114,11 +114,17 @@
                     me.esppDispositionDetail.dispositionPurchaseLots[i].lotShares = lot.lotShares;
                     dec2 = lot.sharePrecision;
                     if (dec2 > dec1) dec1 = dec2;
-                    sumLotShares += lot.lotShares;
+                    if (!me.isMultiCurrencyEnabled() || lot.planSecurityCurrency === me.esppDispositionDetail.dispositionCurrency) {
+                        sumLotShares += lot.lotShares;
+                    }
                     sumLotShares = Number(Number(sumLotShares).toFixed(dec1));
                 }
-                if (!isNaN(lot.ordinaryIncome)) { sumOI += lot.ordinaryIncome; }
-                if (!isNaN(lot.capitalGain)) { sumCG += lot.capitalGain; }
+                if (!isNaN(lot.ordinaryIncome) && (!me.isMultiCurrencyEnabled() || lot.planSecurityCurrency === me.esppDispositionDetail.dispositionCurrency)) {
+                    sumOI += lot.ordinaryIncome;
+                }
+                if (!isNaN(lot.capitalGain) && (!me.isMultiCurrencyEnabled() || lot.planSecurityCurrency === me.esppDispositionDetail.dispositionCurrency)) {
+                    sumCG += lot.capitalGain;
+                }
             }
             me.esppDispositionDetail.totalLotShares = Number(sumLotShares);
             me.esppDispositionDetail.totalOrdinaryIncome = sumOI;
