@@ -21,7 +21,7 @@ namespace EM.BusinessLogic.Services
         private const string RuleNotFound = "Could not find the rule to delete.";
         private const string RuleCanNotBeDeleted = "Rule cannot be deleted.";
         private const string RuleAssociatedWithPlan = "Rule is linked to plan : {0} ";
-        private const string NoRulesToUpdate = "Could not find any rule to plan.";
+        private const string NoRulesToUpdate = "No Change in rules and priorities detected to save.";
 
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<FileManagerService>();
         private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
