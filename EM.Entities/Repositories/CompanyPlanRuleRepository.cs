@@ -536,15 +536,27 @@ namespace EM.Entities.Repositories
                 {
                     foreach (var planRuleDTO in planRuleDTOs)
                     {
-                        var planRuleDb = new BS__EMS_PLAN_COMPANY_RULE();
-                        planRuleDb.RULEUID = planRuleDTO.RuleUId;
-                        planRuleDb.STOCKOPTIONPLANID = planRuleDTO.StockOptionPlanId;
-                        planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
-                        planRuleDb.ISDELETED = "N";
-                        planRuleDb.CREATEDBYUSERID = userId;
-                        planRuleDb.LASTMODUSERID = userId;
-                        context.BS__EMS_Plan_Company_Rule.Add(planRuleDb);
-                        context.SaveChanges();
+                        var planRuleDb = context.BS__EMS_Plan_Company_Rule.FirstOrDefault(
+                        x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId && x.ISDELETED == "Y");
+                        if (planRuleDb == null)
+                        {
+                            planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
+                            planRuleDb.ISDELETED = "N";
+                            planRuleDb.LASTMODUSERID = userId;
+                            context.SaveChanges();
+                        }
+                        else
+                        {
+                            planRuleDb = new BS__EMS_PLAN_COMPANY_RULE();
+                            planRuleDb.RULEUID = planRuleDTO.RuleUId;
+                            planRuleDb.STOCKOPTIONPLANID = planRuleDTO.StockOptionPlanId;
+                            planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
+                            planRuleDb.ISDELETED = "N";
+                            planRuleDb.CREATEDBYUSERID = userId;
+                            planRuleDb.LASTMODUSERID = userId;
+                            context.BS__EMS_Plan_Company_Rule.Add(planRuleDb);
+                            context.SaveChanges();
+                        }
                     }
                 }
                 catch (Exception ex)
@@ -599,7 +611,7 @@ namespace EM.Entities.Repositories
                                 trans.Rollback();
                                 return result;
                             }
-                            var p1 = new OracleParameter("ruleid", rule.RuleUId);
+                            var p1 = new OracleParameter("ruleid", OracleDbType.Raw, rule.RuleUId, ParameterDirection.Input);
                             var p2 = new OracleParameter("companyId", companyId);
                             var parameters = new object[] { p1, p2 };
                             await context.Database.ExecuteSqlCommandAsync("UPDATE BS__EMS_OPTION_GRANT SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleid and COMPANYID=:companyId", parameters);
@@ -688,13 +700,13 @@ namespace EM.Entities.Repositories
             new OracleParameter("InCompanyId", OracleDbType.Int32).Value = planId,
             new OracleParameter("InPlanId", OracleDbType.Int32).Value = companyId,
             new OracleParameter("InUserId", OracleDbType.Int32).Value = userId,
-            new OracleParameter("InTriggerReport", OracleDbType.Int32).Value = isTriggerReport,
+            new OracleParameter("InTriggerReport", OracleDbType.Boolean).Value = isTriggerReport,
             };
             try
             {
                 //for awards
                 var task1 = context.Database.ExecuteSqlCommandAsync("BEGIN " +
-                    "RETIREMENT_ELIGIBILITY_RULEENGINE.CALCULATE_RETIREMENT_ELIGIBILITY_WITH_PLANRULES(" +
+                    "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE.CALCULATE_RETIREMENT_ELIGIBILITY_WITH_PLANRULES(" +
                     "InCompanyId => :InCompanyId," +
                     "InPlanId => :InPlanId," +
                     "InUserId => :InUserId," +
@@ -703,7 +715,7 @@ namespace EM.Entities.Repositories
 
                 //for options
                 var task2 = context.Database.ExecuteSqlCommandAsync("BEGIN " +
-                    "RETIREMENT_ELIGIBILITY_RULEENGINE.CALCULATE_RETIREMENT_ELIGIBILITY_WITH_PLANRULES_GRANTS(" +
+                    "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE.CALCULATE_RETIREMENT_ELIGIBILITY_WITH_PLANRULES_GRANTS(" +
                     "InCompanyId => :InCompanyId," +
                     "InPlanId => :InPlanId," +
                     "InUserId => :InUserId," +
