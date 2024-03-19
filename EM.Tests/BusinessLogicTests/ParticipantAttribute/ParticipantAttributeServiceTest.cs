@@ -125,6 +125,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
 
             _participantAttributeRepo.CreateParticipantAttributeAsync(Arg.Any<int>(), Arg.Any<int>(), _paToCreate)
                  .Returns(new SaveResult());
+            _paToCreate.Name = $"{paData.name}_Mock";
 
             // Act
             var result = await sut.CreateParticipantAttributeAsync(_paToCreate, COMPANY_ID, _userId);

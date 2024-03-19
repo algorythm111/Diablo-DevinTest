@@ -5,6 +5,7 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ParticipantAttribute;
 using FluentValidation;
 using NewRelic.Api.Agent;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -40,7 +41,8 @@ namespace EM.BusinessLogic.Services
                     throw new ValidationException(LimitReachedMessage);
 
                 //Validating if participant attribute name already exists.
-                if (allParticipants.Select(s => s.Name).Contains(newParticipantAttribute.Name))
+                newParticipantAttribute.Name = newParticipantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
+                if (allParticipants.Any(s => s.Name.Equals(newParticipantAttribute.Name, StringComparison.OrdinalIgnoreCase)))
                     throw new ValidationException(NameAlreadyExists);
 
                 var displayOrder = allParticipants.Select(s => s.DisplayOrder).ToList();

@@ -125,6 +125,100 @@ namespace EM.Tests.APIControllerTests
 
         [Trait("TestCategory", "IntegrationTest")]
         [Fact(Skip = "Used for testing api only.")]
+        public async Task CreateParticipantAttributeAsync_NameExists_LowerCase_Test()
+        {
+            //Arrange.
+            var sut = GenerateParticipantAttributeController();
+            var participantAttributes = await ParticipantAttributeService.GetParticipantAttributesAsync(COMPANY_ID);
+            var participantAttribute = participantAttributes[0];
+            var createDto = new ParticipantAttributeCreateDTO
+            {
+                Name = participantAttribute.Name.ToLower(),
+                IsTracked = "Y",
+                SecurityMatrixEnabled = "N",
+                Disable = "N"
+            };
+
+            //Act.
+            var response = await sut.CreateParticipantAttributeAsync(createDto);
+
+            // Assert.
+            response
+                .Should()
+                .BeAssignableTo<HttpResponseMessage>();
+
+            response.StatusCode
+                .Should()
+                .Be(HttpStatusCode.BadRequest);
+
+            var paCreated = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            paCreated
+                .Should()
+                .NotBeNull();
+
+            paCreated.Successful
+                .Should()
+                .BeFalse();
+
+            paCreated.Errors.Count
+                .Should()
+                .Be(1);
+
+            paCreated.Errors[0]
+                .Should()
+                .Be(NameAlreadyExists);
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact(Skip = "Used for testing api only.")]
+        public async Task CreateParticipantAttributeAsync_NameExists_UpperCase_Test()
+        {
+            //Arrange.
+            var sut = GenerateParticipantAttributeController();
+            var participantAttributes = await ParticipantAttributeService.GetParticipantAttributesAsync(COMPANY_ID);
+            var participantAttribute = participantAttributes[0];
+            var createDto = new ParticipantAttributeCreateDTO
+            {
+                Name = participantAttribute.Name.ToUpper(),
+                IsTracked = "Y",
+                SecurityMatrixEnabled = "N",
+                Disable = "N"
+            };
+
+            //Act.
+            var response = await sut.CreateParticipantAttributeAsync(createDto);
+
+            // Assert.
+            response
+                .Should()
+                .BeAssignableTo<HttpResponseMessage>();
+
+            response.StatusCode
+                .Should()
+                .Be(HttpStatusCode.BadRequest);
+
+            var paCreated = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            paCreated
+                .Should()
+                .NotBeNull();
+
+            paCreated.Successful
+                .Should()
+                .BeFalse();
+
+            paCreated.Errors.Count
+                .Should()
+                .Be(1);
+
+            paCreated.Errors[0]
+                .Should()
+                .Be(NameAlreadyExists);
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact(Skip = "Used for testing api only.")]
         public async Task GetParticipantAttributes_Test()
         {
             //Arrange.
