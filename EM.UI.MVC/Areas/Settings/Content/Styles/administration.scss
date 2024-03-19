@@ -20,3 +20,17 @@ img.loading{
 .glyphicon.fail{
     color:red;
 }
+/*For long menu list */
+.nav-flex-menu {
+    display: flex;
+    align-items: center;
+    text-align: center;
+}
+.nav-flex-menu > li {
+    flex-basis: auto;
+}
+@media (max-width: 991px) {
+    .nav-flex-menu {
+        flex-wrap: wrap;
+    }
+}
