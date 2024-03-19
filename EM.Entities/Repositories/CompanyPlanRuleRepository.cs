@@ -538,7 +538,7 @@ namespace EM.Entities.Repositories
                     {
                         var planRuleDb = context.BS__EMS_Plan_Company_Rule.FirstOrDefault(
                         x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId && x.ISDELETED == "Y");
-                        if (planRuleDb == null)
+                        if (planRuleDb != null)
                         {
                             planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
                             planRuleDb.ISDELETED = "N";
