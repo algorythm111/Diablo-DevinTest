@@ -40,10 +40,15 @@
             { field: 'dispositionDate', cellFilter: 'datetimeformat', displayName: 'DISPOSITION DATE', type: 'date', visible: true, filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: 'shares', displayName: 'SHARES', visible: true, type: 'number', filterCellFiltered: false, cellClass: 'grid-align-number-right', headerCellClass: 'grid-align-number-right-header' },
             { field: 'dispositionPrice', displayName: 'DISPOSITION PRICE', visible: true, cellClass: "grid-align-center", cellFilter: 'customCurrency | suffix:(row.entity.dispositionCurrency || entity.dispositionCurrency)', filterCellFiltered: true },
-            { field: 'dispositionCurrency', displayName: 'DISPOSITION CURRENCY', visible: false }
+
+            { field: 'dispositionCurrency', displayName: 'DISPOSITION PRICE CURRENCY', visible: false }
 
         ];
-
+        if (!me.esppDispositionService.isMultiCurrencyEnabled()) {
+            const columnDefs = me.columnDefs as uiGrid.IColumnDef[];
+            const planSecurityCurrencyDef = columnDefs.findIndex(x => x.field === 'dispositionCurrency');
+            if (planSecurityCurrencyDef >= 0) columnDefs.splice(planSecurityCurrencyDef, 1);
+        }
 
         // functions MUST appear above the action list due to hoisting issues
         me.newEsppDisposition = function () {
