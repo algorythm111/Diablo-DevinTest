@@ -112,7 +112,7 @@
                 vm.esppDispositionService.esppDispositionDetail.dispositionPurchaseLots = result;
                 vm.calculateOICGandTotals();
                 vm.esppDispositionService.esppDispositionDetail.dispositionPurchaseLots.forEach(function (lot) {
-                    lot.isSharesSoldDisabled = lot.sharesAvailableToSell === 0 && !lot.lotShares;
+                    lot.isSharesSoldDisabled = lot.sharesAvailableToSell === 0 && !lot.lotShares || lot.planSecurityCurrency !== vm.esppDispositionService.esppDispositionDetail.dispositionCurrency;
 
                     if (lot.sharesAvailableToSell > 0 && vm.isNewDisposition) {
                         vm.sharesToSell = sharesToSell + lot.sharesAvailableToSell;

@@ -197,6 +197,7 @@
                                     ng-required="ctrl.esppDispositionService.isMultiCurrencyEnabled()"
                                     class="form-control input-sm"
                                     element-modifier="inputValModifier"
+                                    ng-change="ctrl.getDispositionLots()"
                                     ng-options="curr.id as curr.value for curr in ctrl.esppDispositionService.securityCurrencyList"></select>
                         </div>
                     </div>
@@ -361,17 +362,23 @@
                     </div>
                     <div class="col-sm-1">
                         <div class="form-group">
-                            <label class="form-label padding-right20">{{::purchaseLot.grantDateFMV | currency}}</label>
+                            <label ng-class="{'form-label padding-right20': !ctrl.esppDispositionService.isMultiCurrencyEnabled(), 'form-label':ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
+                                {{!ctrl.esppDispositionService.isMultiCurrencyEnabled() ? (purchaseLot.grantDateFMV | currency) : purchaseLot.grantDateFMV + ' ' + purchaseLot.planSecurityCurrency }}
+                            </label>
                         </div>
                     </div>
                     <div class="col-sm-1">
                         <div class="form-group">
-                            <label class="form-label padding-right20">{{::purchaseLot.purchaseDateFMV | currency}}</label>
+                            <label ng-class="{'form-label padding-right20': !ctrl.esppDispositionService.isMultiCurrencyEnabled(), 'form-label':ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
+                                {{!ctrl.esppDispositionService.isMultiCurrencyEnabled() ? (purchaseLot.purchaseDateFMV | currency) : purchaseLot.purchaseDateFMV + ' ' + purchaseLot.planSecurityCurrency }}
+                            </label>
                         </div>
                     </div>
                     <div class="col-sm-1">
                         <div class="form-group">
-                            <label class="form-label padding-right20">{{::purchaseLot.purchasePrice | currency : '$' : 4}}</label>
+                            <label ng-class="{'form-label padding-right20': !ctrl.esppDispositionService.isMultiCurrencyEnabled(), 'form-label':ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
+                                {{!ctrl.esppDispositionService.isMultiCurrencyEnabled() ? (purchaseLot.purchasePrice | currency : '$' : 4) : (purchaseLot.purchasePrice | number  : 4) + ' ' + purchaseLot.planSecurityCurrency }}
+                            </label>
                         </div>
                     </div>
                     <div class="col-sm-1">
@@ -398,17 +405,23 @@
                     </div>
                     <div class="col-sm-1">
                         <div class="form-group">
-                            <label class="form-label padding-right20">{{purchaseLot.taxPrice | currency : '$' : 4}}</label>
+                            <label ng-if= "!ctrl.esppDispositionService.isMultiCurrencyEnabled() || purchaseLot.planSecurityCurrency === ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency" ng-class="{'form-label padding-right20': !ctrl.esppDispositionService.isMultiCurrencyEnabled(), 'form-label':ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
+                                {{!ctrl.esppDispositionService.isMultiCurrencyEnabled() ? (purchaseLot.taxPrice | currency : '$' : 4) : (purchaseLot.taxPrice | number  : 4) + ' ' + purchaseLot.planSecurityCurrency }}
+                            </label>
                         </div>
                     </div>
                     <div class="col-sm-1">
                         <div class="form-group">
-                            <label class="form-label padding-right20">{{purchaseLot.ordinaryIncome | currency : '$' : 4}}</label>
+                            <label ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled() || purchaseLot.planSecurityCurrency === ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency" ng-class="{'form-label padding-right20': !ctrl.esppDispositionService.isMultiCurrencyEnabled(), 'form-label':ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
+                                {{!ctrl.esppDispositionService.isMultiCurrencyEnabled() ? (purchaseLot.ordinaryIncome | currency : '$' : 4) : (purchaseLot.ordinaryIncome | number  : 4) + ' ' + purchaseLot.planSecurityCurrency }}
+                            </label>
                         </div>
                     </div>
                     <div class="col-sm-1">
                         <div class="form-group">
-                            <label class="form-label padding-right20">{{purchaseLot.capitalGain | currency : '$' : 4}}</label>
+                            <label ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled() || purchaseLot.planSecurityCurrency === ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency" ng-class="{'form-label padding-right20': !ctrl.esppDispositionService.isMultiCurrencyEnabled(), 'form-label':ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
+                                {{!ctrl.esppDispositionService.isMultiCurrencyEnabled() ? (purchaseLot.capitalGain | currency : '$' : 4) : (purchaseLot.capitalGain | number  : 4) + ' ' + purchaseLot.planSecurityCurrency }}
+                            </label>
                         </div>
                     </div>
                 </div>
@@ -437,12 +450,16 @@
                     </div>
                     <div class="col-sm-1">
                         <div class="form-group">
-                            <label class="form-label padding-right20">{{ctrl.esppDispositionService.esppDispositionDetail.totalOrdinaryIncome | currency : '$' : 4}}</label>
+                            <label ng-class="{'form-label padding-right20': !ctrl.esppDispositionService.isMultiCurrencyEnabled(), 'form-label':ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
+                                {{!ctrl.esppDispositionService.isMultiCurrencyEnabled() ? (ctrl.esppDispositionService.esppDispositionDetail.totalOrdinaryIncome | currency : '$' : 4) : (ctrl.esppDispositionService.esppDispositionDetail.totalOrdinaryIncome | number  : 4) + ' ' + ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency }}
+                            </label>
                         </div>
                     </div>
                     <div class="col-sm-1">
                         <div class="form-group">
-                            <label class="form-label padding-right20">{{ctrl.esppDispositionService.esppDispositionDetail.totalCapitalGain | currency : '$' : 4}}</label>
+                            <label ng-class="{'form-label padding-right20': !ctrl.esppDispositionService.isMultiCurrencyEnabled(), 'form-label':ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
+                                {{!ctrl.esppDispositionService.isMultiCurrencyEnabled() ? (ctrl.esppDispositionService.esppDispositionDetail.totalCapitalGain | currency : '$' : 4) : (ctrl.esppDispositionService.esppDispositionDetail.totalCapitalGain | number  : 4) + ' ' + ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency }}
+                            </label>
                         </div>
                     </div>
                 </div>
