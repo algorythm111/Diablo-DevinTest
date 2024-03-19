@@ -124,7 +124,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Trait("TestCategory", "IntegrationTest")]
-        [Fact]
+        [Fact(Skip = "Used for testing api only.")]
         public async Task CreateParticipantAttributeAsync_NameExists_LowerCase_Test()
         {
             //Arrange.
