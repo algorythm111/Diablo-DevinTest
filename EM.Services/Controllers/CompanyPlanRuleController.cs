@@ -89,10 +89,10 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
         [Route("rules/update")]
         [Transaction(Web = true)]
-        public HttpResponseMessage UpdateRule(CompanyRuleDTO CompanyRuleDTO)
+        public async Task<HttpResponseMessage> UpdateRule(CompanyRuleDTO CompanyRuleDTO)
         {
             CompanyRuleDTO.CompanyId = SessionVars.CompanyID;
-            var result = _companyPlanRuleService.UpdateRule(CompanyRuleDTO, SessionVars.UserID);
+            var result = await _companyPlanRuleService.UpdateRule(CompanyRuleDTO, SessionVars.UserID);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);

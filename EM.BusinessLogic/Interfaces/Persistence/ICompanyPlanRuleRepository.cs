@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<CompanyRuleGrantTypeMappingDTO> GetGrantTypes();
         List<CompanyRuleDTO> GetRules(int companyID);
         CompanyRuleDTO GetRule(Guid ruleUID);
-        ISaveResult UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId);
+        Task<ISaveResult> UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId);
         ISaveResult<Guid> CreateRule(CompanyRuleDTO CompanyRuleDTO, int userId);
 
         /// <summary>

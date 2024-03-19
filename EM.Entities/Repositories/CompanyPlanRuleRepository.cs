@@ -247,7 +247,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId)
+        public async Task<ISaveResult> UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId)
         {
             var result = new SaveResult();
             if (CompanyRuleDTO != null && CompanyRuleDTO.RuleUID != null)
@@ -283,6 +283,36 @@ namespace EM.Entities.Repositories
                             context.BS__EMS_Rule_Grant_Type_Mapping.Add(ruleGrantTypeMappingdb);
                             context.SaveChanges();
                         }
+
+
+                        //FOR ALL PLANS
+                        var plans = context.BS__EMS_STOCK_OPTION_PLANS
+                        .Where(x => x.BS__EMS_SECURITIES.COMPANYID == CompanyRuleDTOdb.COMPANYID)
+                        .Select(x => x.STOCKOPTIONPLANID)
+                        .ToList();
+
+                        if (plans.Any())
+                        {
+                            var planRules = context.BS__EMS_Plan_Company_Rule
+                                .Where(p => plans.Contains(p.STOCKOPTIONPLANID))
+                                .ToList();
+                            List<PlanRuleDTO> planRulesDTOS = new List<PlanRuleDTO> ();
+                            foreach (var planRule in planRules)
+                            {
+                                PlanRuleDTO planRuleDTO = new PlanRuleDTO();
+                                planRuleDTO.RuleUId = planRule.RULEUID;
+                                planRule.STOCKOPTIONPLANID = planRule.STOCKOPTIONPLANID;
+                                planRule.PRIORITYOFRULE = planRule.PRIORITYOFRULE;
+                                planRule.ISDELETED = planRule.ISDELETED;
+                                planRulesDTOS.Add(planRuleDTO);
+                                
+                            }
+                            if(planRulesDTOS.Any())
+                            {
+                                await UpdateGrantRule(planRulesDTOS, (int)CompanyRuleDTOdb.COMPANYID, userId, true);
+                            }
+                        }
+
                     }
                     catch (Exception ex)
                     {

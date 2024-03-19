@@ -66,13 +66,13 @@ namespace EM.BusinessLogic.Services
             return _companyPlanRuleRepository.GetGrantTypes();
         }
 
-        public ISaveResult UpdateRule(CompanyRuleDTO companyRuleDTO, int userId)
+        public async Task<ISaveResult> UpdateRule(CompanyRuleDTO companyRuleDTO, int userId)
         {
             CompanyRuleValidator validator = new CompanyRuleValidator(_companyRuleValidationRepository);
             FluentValidation.Results.ValidationResult result = validator.Validate(companyRuleDTO);
             if (result.IsValid)
             {
-                return _companyPlanRuleRepository.UpdateRule(companyRuleDTO, userId);
+                return await _companyPlanRuleRepository.UpdateRule(companyRuleDTO, userId);
 
             }
             var errResult = new ResultErrorFactory();
