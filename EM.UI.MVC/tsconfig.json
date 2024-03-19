@@ -16,7 +16,10 @@
   },
   "exclude": [
     "./Content/node_modules",
-    "./Angular"
+    "./Angular",
+    "./Angular/node_modules",
+    "./Content/Angular/**/*"
+
   ],
   "include": [
     "Areas/**/*",

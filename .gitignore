@@ -848,3 +848,4 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 /EM.UI.MVC/Areas/Administration/Angular/Grants/*.js.map
 
 /EM.UI.MVC/Content/Angular/.vscode
+/EM.UI.MVC/Content/Angular/dist/certent/favicon.ico
