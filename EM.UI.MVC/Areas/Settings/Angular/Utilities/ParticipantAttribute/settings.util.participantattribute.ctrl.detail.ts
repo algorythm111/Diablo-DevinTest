@@ -98,6 +98,9 @@
                                 this.participantAttributeId = result.createdIds[0];
                                 this.isCreatingNew = false;
                             }
+                            if (exitAfterSaving) {
+                                this.$state.go("ParticipantAttribute", {}, { reload: true });
+                            }
                         }
                     });
                     savePromise.catch((err) => {
@@ -106,9 +109,6 @@
                     });
                     savePromise.finally(() => {
                         this.utilitiesMainService.isInitialized.intialized = true;
-                        if (exitAfterSaving) {
-                            this.$state.go("ParticipantAttribute", {}, { reload: true });
-                        }
                     });
                 }
                 else {//TODO:Will remove when update api available
