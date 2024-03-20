@@ -705,6 +705,7 @@
 
         private initializePlanRules() {
             const promise = this.getPlanRules();
+            this.planDetail.planRules = [];
             promise.then((result: any[]) => {
                 let res = [];
                 for (let rule of result) {
@@ -713,7 +714,7 @@
                         ruleId: rule.companyRuleDTO?.ruleId,
                         priority: rule.priority,
                         applyToRE: rule.companyRuleDTO?.applyToFRRE,
-                        applyToTaxFicaRE: rule.companyRuleDTO?.applyToTaxFicaRE,
+                        applyToTaxFicaRE: rule.companyRuleDTO?.applyToTaxationRE,
                         ageRange: (!rule.companyRuleDTO?.ageRangeFrom) ? '' : rule.companyRuleDTO?.ageRangeFrom + ' to ' + rule.companyRuleDTO?.ageRangeTo + (rule.companyRuleDTO?.ageRangeType == 'Y' ? ' Years' : (rule.companyRuleDTO?.ageRangeType == 'M' ? ' Months' : ' Days')),
                         yearsOfService: (!rule.companyRuleDTO?.yearsOfServiceFrom) ? '' : rule.companyRuleDTO?.yearsOfServiceFrom + ' to ' + rule.companyRuleDTO?.yearsOfServiceTo + (rule.companyRuleDTO?.yearsOfServiceType == 'Y' ? ' Years' : (rule.companyRuleDTO?.yearsOfServiceType == 'M' ? ' Months' : ' Days')),
                         grantHoldPeriod: (!rule.companyRuleDTO?.grantHoldingPeriodFrom) ? '' : rule.companyRuleDTO?.grantHoldingPeriodFrom + ' to ' + rule.companyRuleDTO?.grantHoldingPeriodTo + (rule.companyRuleDTO?.grantHoldingPeriodType == 'Y' ? ' Years' : (rule.companyRuleDTO?.grantHoldingPeriodType == 'M' ? ' Months' : ' Days')),
