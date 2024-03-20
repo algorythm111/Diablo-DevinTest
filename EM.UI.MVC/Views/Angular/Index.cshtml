@@ -1,5 +1,4 @@
-﻿@using System.Web.Optimization
-@using System.Configuration;
+﻿@using System.Configuration;
 
 @{
     Layout = "~/Views/Angular/_Layout.cshtml";
@@ -7,6 +6,11 @@
 }
 
 <base href="/em/Content/Angular/dist/@companyName/">
-@Styles.Render("~/Content/AngularApp")
+<link rel="stylesheet" href="@Url.Content("~/content/Angular/dist/"+companyName+"/styles.css")">
+
 <app-root></app-root>
-@Scripts.Render("~/bundles/AngularApp")
+
+<script src="@Url.Content("~/content/Angular/dist/"+companyName+"/runtime.js")" type="module"></script>
+<script src="@Url.Content("~/content/Angular/dist/"+companyName+"/polyfills.js")" type="module"></script>
+<script src="@Url.Content("~/content/Angular/dist/"+companyName+"/vendor.js")" type="module"></script>
+<script src="@Url.Content("~/content/Angular/dist/"+companyName+"/main.js")" type="module"></script>
