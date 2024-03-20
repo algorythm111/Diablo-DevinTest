@@ -262,19 +262,13 @@ namespace EM.Entities.Results
                         case FilterType.RadioList:
                         case FilterType.SearchAndAdd:
                         case FilterType.CheckboxDropDown:
-                            StringBuilder paramvalue = new StringBuilder();
                             foreach (var item in filterItems)
                             {
-                                ReportParameter parameter = item.Id.IsNumeric()
+                                //ReportSupport.PageVars.Add(varKeyword, item.Identifier.IsNumeric() ? item.Value : item.Identifier);
+                                ReportParameters.Add(item.Id.IsNumeric()
                                     ? new ReportParameter(filter.FilterCode, item.Value, Convert.ToInt32(item.Id), paramName: filter.FilterName)
-                                    : new ReportParameter(filter.FilterCode, item.Id, paramName: filter.FilterName);
-                                ReportParameters.Add(parameter);
-                                if (item.Value.Equals(filterItems?.LastOrDefault()?.Value))
-                                    paramvalue.Append($"{ReportParameters?.LastOrDefault()?.ParamValue}");
-                                else
-                                    paramvalue.Append($"{ReportParameters?.LastOrDefault()?.ParamValue},");
+                                    : new ReportParameter(filter.FilterCode, item.Id, paramName: filter.FilterName));
                             }
-                            selectedParameters.Append($"{ReportParameters?.LastOrDefault()?.ParamName}={paramvalue};");
                             break;
                         case FilterType.Checkbox:
                             foreach (var item in filterItems.Where(o => o.IsSelected))
