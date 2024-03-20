@@ -170,7 +170,7 @@ namespace EM.Entities.Results
                     case "monthquarter":
                     case "reportperiodtype":
                         Report.ReportDateRangeType = filter.ReportFilterItems.First().Value;
-                        //conditions.Append("[MonthQuarter-");
+                        selectedParameters.Append($"Fiscal Period Size={filter?.ReportFilterItems?.First()?.Value};");
                         break;
                     case "securitysingle":
                         filter.FilterCode = "Security";
@@ -208,7 +208,7 @@ namespace EM.Entities.Results
                             $"{Report.ReportFromDate}-{Report.ReportToDate}", paramFromDate: fromDate,
                             paramToDate: toDate));
 
-                        selectedParameters.Append($"{filter.FilterName.Replace(':', '=')} {Report.ReportFromDate}-{Report.ReportToDate};");
+                        selectedParameters.Append($"{filter?.FilterName?.Replace(':', '=')} {Report?.ReportFromDate}-{Report?.ReportToDate};");
                     }
                 }
                 else
@@ -235,7 +235,7 @@ namespace EM.Entities.Results
                         else
                         {
                             selectedParameters.Append(filter.ReportFilterItems.First().Value != "-- All --"
-                                ? $" {headerCode}={filter.ReportFilterItems.First().Value};"
+                                ? $"{headerCode}={filter.ReportFilterItems.First().Value};"
                                 : "");
                         }
                     }
@@ -558,7 +558,7 @@ namespace EM.Entities.Results
                 case "employeestatus1":
                     return "Status";
                 case "acctstandard":
-                    return "Acct";
+                    return "Accounting Standard";
                 case "diveqpaytype":
                     return "Dividend Equivalent Payment Type";
                 case "vestdates":
