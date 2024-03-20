@@ -235,7 +235,7 @@ namespace EM.Entities.Results
                         else
                         {
                             selectedParameters.Append(filter.ReportFilterItems.First().Value != "-- All --"
-                                ? $" {headerCode}={filter.ReportFilterItems.First().Value};"
+                                ? $"{headerCode}={filter.ReportFilterItems.First().Value};"
                                 : "");
                         }
                     }
