@@ -71,6 +71,10 @@
 
         // RE Rules
         rules: IRule[];
+        removedRules = [] as IRemovedRule[];
+        newRules = [] as INewRule[];
+        updatedRules = [] as IUpdatedRule[];
+        planRulesCopy: IPlanRule[];
 
         get showPIU() {
             return this.$localStorage.userProfileLocal.showPIU;
@@ -202,6 +206,11 @@
         getPlanRules() {
             const getPlanRulesPromise = this.planGatewaySvc.getPlanRules(this.planId);
             return getPlanRulesPromise;
+        }
+
+        savePlanRules(triggerReport) {
+            const savePlanRulesPromise = this.planGatewaySvc.savePlanRule(this.newRules, this.updatedRules, this.removedRules, triggerReport);
+            return savePlanRulesPromise;
         }
 
         updatePlan(plan) {
@@ -700,21 +709,22 @@
                 let res = [];
                 for (let rule of result) {
                     res.push({
-                        ruleUID: rule.ruleUID,
-                        ruleId: rule.ruleId,
+                        ruleUID: rule.ruleUId,
+                        ruleId: rule.companyRuleDTO?.ruleId,
                         priority: rule.priority,
-                        applyToRE: rule.applyToFRRE,
-                        applyToTaxFicaRE: rule.applyToTaxFicaRE,
-                        ageRange: (!rule.ageRangeFrom) ? '' : rule.ageRangeFrom + ' to ' + rule.ageRangeTo + (rule.ageRangeType == 'Y' ? ' Years' : (rule.ageRangeType == 'M' ? ' Months' : ' Days')),
-                        yearsOfService: (!rule.yearsOfServiceFrom) ? '' : rule.yearsOfServiceFrom + ' to ' + rule.yearsOfServiceTo + (rule.yearsOfServiceType == 'Y' ? ' Years' : (rule.yearsOfServiceType == 'M' ? ' Months' : ' Days')),
-                        grantHoldPeriod: (!rule.grantHoldingPeriodFrom) ? '' : rule.grantHoldingPeriodFrom + ' to ' + rule.grantHoldingPeriodTo + (rule.grantHoldingPeriodType == 'Y' ? ' Years' : (rule.grantHoldingPeriodType == 'M' ? ' Months' : ' Days')),
-                        applicableGrantTypes: (!rule.companyRuleGrantTypeMappings) ? '' : rule.companyRuleGrantTypeMappings.map(y => y.awardTypeName).sort().join(', '),
-                        ageDerivation: (!rule.ageRangeDerivation) ? '' : rule.ageRangeDerivation + (rule.ageRangeTypeDerivation == 'Y' ? ' Years' : (rule.ageRangeTypeDerivation == 'M' ? ' Months' : ' Days')),
-                        yearsOfServiceDerivation: (!rule.yearsOfServiceDerivation) ? '' : rule.yearsOfServiceDerivation + (rule.yearsOfServiceTypeDerivation == 'Y' ? ' Years' : (rule.yearsOfServiceTypeDerivation == 'M' ? ' Months' : ' Days')),
-                        grantHoldingPeriodDerivation: (!rule.ageRangeFrom) ? '' : rule.grantHoldingPeriodDerivation + (rule.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days'))
+                        applyToRE: rule.companyRuleDTO?.applyToFRRE,
+                        applyToTaxFicaRE: rule.companyRuleDTO?.applyToTaxFicaRE,
+                        ageRange: (!rule.companyRuleDTO?.ageRangeFrom) ? '' : rule.companyRuleDTO?.ageRangeFrom + ' to ' + rule.companyRuleDTO?.ageRangeTo + (rule.companyRuleDTO?.ageRangeType == 'Y' ? ' Years' : (rule.companyRuleDTO?.ageRangeType == 'M' ? ' Months' : ' Days')),
+                        yearsOfService: (!rule.companyRuleDTO?.yearsOfServiceFrom) ? '' : rule.companyRuleDTO?.yearsOfServiceFrom + ' to ' + rule.companyRuleDTO?.yearsOfServiceTo + (rule.companyRuleDTO?.yearsOfServiceType == 'Y' ? ' Years' : (rule.companyRuleDTO?.yearsOfServiceType == 'M' ? ' Months' : ' Days')),
+                        grantHoldPeriod: (!rule.companyRuleDTO?.grantHoldingPeriodFrom) ? '' : rule.companyRuleDTO?.grantHoldingPeriodFrom + ' to ' + rule.companyRuleDTO?.grantHoldingPeriodTo + (rule.companyRuleDTO?.grantHoldingPeriodType == 'Y' ? ' Years' : (rule.companyRuleDTO?.grantHoldingPeriodType == 'M' ? ' Months' : ' Days')),
+                        applicableGrantTypes: (!rule.companyRuleDTO?.companyRuleGrantTypeMappings) ? '' : rule.companyRuleDTO?.companyRuleGrantTypeMappings.map(y => y.awardTypeName).sort().join(', '),
+                        ageDerivation: (!rule.companyRuleDTO?.ageRangeDerivation) ? '' : rule.companyRuleDTO?.ageRangeDerivation + (rule.companyRuleDTO?.ageRangeTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.ageRangeTypeDerivation == 'M' ? ' Months' : ' Days')),
+                        yearsOfServiceDerivation: (!rule.companyRuleDTO?.yearsOfServiceDerivation) ? '' : rule.companyRuleDTO?.yearsOfServiceDerivation + (rule.companyRuleDTO?.yearsOfServiceTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.yearsOfServiceTypeDerivation == 'M' ? ' Months' : ' Days')),
+                        grantHoldingPeriodDerivation: (!rule.companyRuleDTO?.ageRangeFrom) ? '' : rule.companyRuleDTO?.grantHoldingPeriodDerivation + (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days'))
                     });
                 }
                 this.planDetail.planRules = res;
+                this.planRulesCopy = JSON.parse(JSON.stringify(this.planDetail.planRules));
             });
             return promise;
         }

@@ -144,10 +144,15 @@
             const resource = this.gatewaySvc.createResourceWithParams(`/EM/api/RetirementEligibility/rules/Plan/GetPlanRules`, { planId: planId });
             const deferredValue = this.$q.defer();
             const actualPromise = resource.query().$promise;
-            actualPromise.then((result) => {
+            actualPromise.then((result) => {    
                 deferredValue.resolve(result.data);
             });
             return deferredValue.promise;
+        }
+
+        savePlanRule(newRules: INewRule[], updatedRules: IUpdatedRule[], removedRules: IRemovedRule[], triggerReport: boolean) {
+            const savePlanRuleResource = this.gatewaySvc.createResourceWithParams(`/EM/api/RetirementEligibility/rules/Plan/AddRule`, {}, false);
+            return savePlanRuleResource.set({ newRules: newRules, updatedRules: updatedRules, removedRules: removedRules, isTriggerReport: triggerReport }).$promise;
         }
     }
 

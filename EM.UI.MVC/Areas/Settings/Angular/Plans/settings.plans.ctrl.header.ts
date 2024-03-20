@@ -21,6 +21,10 @@
                 safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin
             },
             {
+                displayName: 'Save & Trigger',
+                action: () => this.savePlanAndTrigger()
+            },
+            {
                 displayName: 'Exit without Saving',
                 action: () => this.exit()
             }
@@ -75,7 +79,10 @@
         }
 
         get reTabVisible() {
-            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.RETIREMENTELIGIBILITY') > -1;
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.RETIREMENTELIGIBILITY') > -1
+                && this.planService.planId > 0
+                && !this.isProposed
+                && !this.planService.isProposed;
         }
 
         get roundingTabVisible() {
@@ -151,7 +158,68 @@
             this.uiAlertsService.closeAlert(index);
         };
 
-        persistPlan(shouldExit) {
+        persistPlanRules(triggerReport) {
+            this.planService.planDetail.planRules = this.planService.planDetail.planRules.map((rule, index) => ({
+                ...rule,
+                priority: index + 1,
+            }));
+
+            this.planService.newRules = this.planService.planDetail.planRules
+                .filter(r => {
+                    return this.planService.planRulesCopy.findIndex(rc => r.ruleUID == rc.ruleUID) < 0;
+                })
+                .map(r => ({
+                    ruleUID: r.ruleUID,
+                    priority: r.priority,
+                    stockOptionPlanId: this.planService.planId
+                }));
+
+            this.planService.removedRules = this.planService.planRulesCopy
+                .filter(rc => {
+                    return this.planService.planDetail.planRules.findIndex(r => r.ruleUID == rc.ruleUID) < 0;
+                })
+                .map(r => ({
+                    ruleUID: r.ruleUID,
+                    stockOptionPlanId: this.planService.planId
+                }));
+
+            this.planService.updatedRules = this.planService.planDetail.planRules
+                .filter(r => {
+                    return this.planService.planRulesCopy.findIndex(rc => r.ruleUID == rc.ruleUID && r.priority != rc.priority) > -1;
+                })
+                .map(r => ({
+                    ruleUID: r.ruleUID,
+                    priority: r.priority,
+                    stockOptionPlanId: this.planService.planId
+                }));
+
+            if (this.planService.newRules.length === 0 && this.planService.updatedRules.length === 0 && this.planService.removedRules.length === 0) return;
+
+            const promise = this.planSvc.savePlanRules(triggerReport);
+            this.uiAlertsService.addNewAlert({
+                type: 'info',
+                message: 'Saving RE Rules and Recalculating Grant RE dates...'
+            });
+            promise.then(() => {
+                this.planService.newRules = [];
+                this.planService.updatedRules = [];
+                this.planService.removedRules = [];
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.addNewAlert({
+                    type: 'success',
+                    message: 'Grant RE Dates processed successfully!'
+                });
+            });
+            promise.catch((err) => {
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert(err);
+                this.planService.newRules = [];
+                this.planService.updatedRules = [];
+                this.planService.removedRules = [];
+            });
+        }
+
+        persistPlan(shouldExit, triggerReport) {
             this.uiAlertsService.clearAlerts();
 
             // check validation
@@ -190,7 +258,9 @@
                     this.createPlan();
                 } else {
                     this.updatePlan();
+                    this.persistPlanRules(triggerReport);
                 }
+
             } else {
                 this.planService.validationContext.persistTabErrors = true;
 
@@ -329,11 +399,15 @@
         }
 
         savePlan() {
-            this.persistPlan(false);
+            this.persistPlan(false, false);
         }
 
         savePlanAndExit() {
-            this.persistPlan(true);
+            this.persistPlan(true, false);
+        }
+
+        savePlanAndTrigger() {
+            this.persistPlan(false, true);
         }
 
         exit() {

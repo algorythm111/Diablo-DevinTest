@@ -8,8 +8,10 @@ using EM.BusinessLogic.Plans.Validation;
 using EM.DTO.Companies;
 using EM.DTO.Plans;
 using NewRelic.Api.Agent;
+using Superpower.Model;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services
@@ -19,6 +21,7 @@ namespace EM.BusinessLogic.Services
         private const string RuleNotFound = "Could not find the rule to delete.";
         private const string RuleCanNotBeDeleted = "Rule cannot be deleted.";
         private const string RuleAssociatedWithPlan = "Rule is linked to plan : {0} ";
+        private const string NoRulesToUpdate = "No Change in rules and priorities detected to save.";
 
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<FileManagerService>();
         private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
@@ -63,13 +66,13 @@ namespace EM.BusinessLogic.Services
             return _companyPlanRuleRepository.GetGrantTypes();
         }
 
-        public ISaveResult UpdateRule(CompanyRuleDTO companyRuleDTO, int userId)
+        public async Task<ISaveResult> UpdateRule(CompanyRuleDTO companyRuleDTO, int userId)
         {
             CompanyRuleValidator validator = new CompanyRuleValidator(_companyRuleValidationRepository);
             FluentValidation.Results.ValidationResult result = validator.Validate(companyRuleDTO);
             if (result.IsValid)
             {
-                return _companyPlanRuleRepository.UpdateRule(companyRuleDTO, userId);
+                return await _companyPlanRuleRepository.UpdateRule(companyRuleDTO, userId);
 
             }
             var errResult = new ResultErrorFactory();
@@ -99,34 +102,69 @@ namespace EM.BusinessLogic.Services
             return _companyPlanRuleRepository.GetPlanRules(planId);
         }
 
-        public ISaveResult AddRule(PlanRuleDTO planRuleDTO, int userId)
+        private ISaveResult AddRule(List<PlanRuleDTO> planRuleDTO, int userId)
         {
-            PlanRuleValidator validator = new PlanRuleValidator(_planRuleValidationRepository);
-            FluentValidation.Results.ValidationResult result = validator.Validate(planRuleDTO);
-            if (result.IsValid)
-            {
-                return _companyPlanRuleRepository.AddRule(planRuleDTO, userId);
-            }
             var errResult = new ResultErrorFactory();
-            return errResult.GetErrorResult(result);
+            foreach ( var rule in planRuleDTO)
+            {
+                PlanRuleValidator validator = new PlanRuleValidator(_planRuleValidationRepository);
+                FluentValidation.Results.ValidationResult result = validator.Validate(rule);
+                if (!result.IsValid)
+                {
+                    return errResult.GetErrorResult(result);
+                }
+            }
+
+            return null;
         }
 
-        public ISaveResult UpdatePriority(PlanRuleDTO planRuleDTO, int userId)
+        private ISaveResult UpdatePriority(List<PlanRuleDTO> planRuleDTO, int userId)
         {
-            PlanRuleValidator validator = new PlanRuleValidator(_planRuleValidationRepository);
-            FluentValidation.Results.ValidationResult result = validator.Validate(planRuleDTO);
-            if (result.IsValid)
-            {
-                return _companyPlanRuleRepository.UpdatePriority(planRuleDTO, userId);
-
-            }
             var errResult = new ResultErrorFactory();
-            return errResult.GetErrorResult(result);
+            foreach (var rule in planRuleDTO)
+            {
+                PlanRuleValidator validator = new PlanRuleValidator(_planRuleValidationRepository);
+                FluentValidation.Results.ValidationResult result = validator.Validate(rule);
+                if (!result.IsValid)
+                {
+                    return errResult.GetErrorResult(result);
+                }
+            }
+         
+            return null;
         }
 
-        public ISaveResult RemoveRule(PlanRuleDTO planRuleDTO, int userId)
+        public async Task<ISaveResult> SavePlanRule(SavePlanRuleDTO savePlanRuleDTO, int companyId, int userId)
         {
-            return _companyPlanRuleRepository.RemoveRule(planRuleDTO, userId);
+            int planId = 0;
+            var isSuccess = true;
+            if (savePlanRuleDTO.UpdatedRules != null && savePlanRuleDTO.UpdatedRules.Count > 0)
+            {
+                planId = savePlanRuleDTO.UpdatedRules.FirstOrDefault().StockOptionPlanId;
+                var result = await _companyPlanRuleRepository.UpdateGrantRule(savePlanRuleDTO.UpdatedRules, companyId, userId, true);
+                isSuccess = isSuccess && result.Errors.Count == 0;
+            }
+            if (savePlanRuleDTO.RemovedRules != null && savePlanRuleDTO.RemovedRules.Count > 0)
+            {
+                planId = savePlanRuleDTO.RemovedRules.FirstOrDefault().StockOptionPlanId;
+                var result = await _companyPlanRuleRepository.UpdateGrantRule(savePlanRuleDTO.RemovedRules, companyId, userId, false);
+                isSuccess = isSuccess && result.Errors.Count == 0;
+            }
+            if (savePlanRuleDTO.NewRules != null && savePlanRuleDTO.NewRules.Count > 0)
+            {
+                planId = savePlanRuleDTO.NewRules.FirstOrDefault().StockOptionPlanId;
+                var result = await _companyPlanRuleRepository.AddRule(savePlanRuleDTO.NewRules, userId);
+                isSuccess = isSuccess && result.Errors.Count == 0;
+            }
+            if(planId != 0 && isSuccess)
+            {
+                return await _companyPlanRuleRepository.InitiateRuleEngine(planId, companyId, userId, savePlanRuleDTO.IsTriggerReport);
+            }
+            else
+            {
+                var errResult = new ResultErrorFactory();
+                return errResult.GetErrorResult(new List<string>() { NoRulesToUpdate });
+            }
         }
     }
 }

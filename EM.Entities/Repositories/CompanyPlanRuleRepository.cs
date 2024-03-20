@@ -1,5 +1,10 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Accounting.ValuationAssumptions;
+using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Services;
+using EM.BusinessLogic.Plans.Validation;
 using EM.BusinessLogic.Users;
 using EM.DTO.Companies;
 using EM.DTO.Plans;
@@ -9,12 +14,15 @@ using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
 using NewRelic.Api.Agent;
+using Oracle.ManagedDataAccess.Client;
+using Superpower.Model;
 using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
+using System.Web.UI;
 using Z.EntityFramework.Plus;
 
 namespace EM.Entities.Repositories
@@ -96,7 +104,7 @@ namespace EM.Entities.Repositories
                 companyRuleDTO.GrantHoldingPeriodDerivation = rule.GrantHoldingPeriodDerivation?.ToInt();
                 companyRuleDTO.GrantHoldingPeriodTypeDerivation = rule.GrantHoldingPeriodTypeDerivation;
                 companyRuleDTO.GrantDate = rule.GrantDate;
-                companyRuleDTO.GrantDateSelectionType = rule.GrantDateSelectionType;    
+                companyRuleDTO.GrantDateSelectionType = rule.GrantDateSelectionType;
                 companyRuleDTO.ApplyToFRRE = rule.ApplyToFRRE == "Y" ? true : false;
                 companyRuleDTO.ApplyToTaxationRE = rule.ApplyToTaxFicaRE == "Y" ? true : false;
                 companyRuleDTO.CompanyRuleGrantTypeMappings = new List<CompanyRuleGrantTypeMappingDTO>();
@@ -239,7 +247,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId)
+        public async Task<ISaveResult> UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId)
         {
             var result = new SaveResult();
             if (CompanyRuleDTO != null && CompanyRuleDTO.RuleUID != null)
@@ -275,6 +283,36 @@ namespace EM.Entities.Repositories
                             context.BS__EMS_Rule_Grant_Type_Mapping.Add(ruleGrantTypeMappingdb);
                             context.SaveChanges();
                         }
+
+
+                        //FOR ALL PLANS
+                        var plans = context.BS__EMS_STOCK_OPTION_PLANS
+                        .Where(x => x.BS__EMS_SECURITIES.COMPANYID == CompanyRuleDTOdb.COMPANYID)
+                        .Select(x => x.STOCKOPTIONPLANID)
+                        .ToList();
+
+                        if (plans.Any())
+                        {
+                            var planRules = context.BS__EMS_Plan_Company_Rule
+                                .Where(p => plans.Contains(p.STOCKOPTIONPLANID))
+                                .ToList();
+                            List<PlanRuleDTO> planRulesDTOS = new List<PlanRuleDTO> ();
+                            foreach (var planRule in planRules)
+                            {
+                                PlanRuleDTO planRuleDTO = new PlanRuleDTO();
+                                planRuleDTO.RuleUId = planRule.RULEUID;
+                                planRule.STOCKOPTIONPLANID = planRule.STOCKOPTIONPLANID;
+                                planRule.PRIORITYOFRULE = planRule.PRIORITYOFRULE;
+                                planRule.ISDELETED = planRule.ISDELETED;
+                                planRulesDTOS.Add(planRuleDTO);
+                                
+                            }
+                            if(planRulesDTOS.Any())
+                            {
+                                await UpdateGrantRule(planRulesDTOS, (int)CompanyRuleDTOdb.COMPANYID, userId, true);
+                            }
+                        }
+
                     }
                     catch (Exception ex)
                     {
@@ -328,8 +366,8 @@ namespace EM.Entities.Repositories
             companyRuleDTOdb.YEARSOFSERVICETYPEDERIVATION = companyRuleDTO.YearsOfServiceTypeDerivation;
             companyRuleDTOdb.GRANTHOLDINGPERIODDERIVATION = companyRuleDTO.GrantHoldingPeriodDerivation;
             companyRuleDTOdb.GRANTHOLDINGPERIODTYPEDERIVATION = companyRuleDTO.GrantHoldingPeriodTypeDerivation;
-            companyRuleDTOdb.GRANTDATE  = companyRuleDTO.GrantDate;
-            companyRuleDTOdb.GRANTDATESELECTIONTYPE  = companyRuleDTO.GrantDateSelectionType;
+            companyRuleDTOdb.GRANTDATE = companyRuleDTO.GrantDate;
+            companyRuleDTOdb.GRANTDATESELECTIONTYPE = companyRuleDTO.GrantDateSelectionType;
             companyRuleDTOdb.APPLYTOFRRE = companyRuleDTO.ApplyToFRRE ? "Y" : "N";
             companyRuleDTOdb.APPLYTOTAXATIONRE = companyRuleDTO.ApplyToTaxationRE ? "Y" : "N";
             companyRuleDTOdb.CREATEDBYUSERID = userId;
@@ -398,7 +436,7 @@ namespace EM.Entities.Repositories
 
         public List<PlanRuleDTO> GetPlanRules(int planId)
         {
-            var rules = context.BS__EMS_Plan_Company_Rule.Where(a => a.ISDELETED != "Y" && a.STOCKOPTIONPLANID == planId).OrderBy(x => x.CREATIONDATE).Select(x => new
+            var rules = context.BS__EMS_Plan_Company_Rule.Where(a => a.ISDELETED != "Y" && a.STOCKOPTIONPLANID == planId).OrderBy(x => x.PRIORITYOFRULE).Select(x => new
             {
                 RuleUID = x.RULEUID,
                 StockOptionPlanId = x.STOCKOPTIONPLANID,
@@ -482,30 +520,44 @@ namespace EM.Entities.Repositories
                 PlanRuleDTO planRuleDTO = new PlanRuleDTO();
                 planRuleDTO.CompanyRuleDTO = companyRuleDTO;
                 planRuleDTO.Priority = rule.Priority.ToInt();
-                planRuleDTO.RuleUId = rule.RuleUID; 
+                planRuleDTO.RuleUId = rule.RuleUID;
                 planRuleDTO.StockOptionPlanId = rule.StockOptionPlanId.ToInt();
                 planRuleDTOs.Add(planRuleDTO);
             }
             return planRuleDTOs;
         }
 
-        public ISaveResult AddRule(PlanRuleDTO planRuleDTO, int userId)
+        public async Task<ISaveResult> AddRule(List<PlanRuleDTO> planRuleDTOs, int userId)
         {
             var result = new SaveResult();
             using (var trans = context.Database.BeginTransaction())
             {
                 try
                 {
-                    var planRuleDb = new BS__EMS_PLAN_COMPANY_RULE();
-                    planRuleDb.RULEUID = planRuleDTO.RuleUId;
-                    planRuleDb.STOCKOPTIONPLANID = planRuleDTO.StockOptionPlanId;
-                    planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
-                    planRuleDb.ISDELETED = "N";
-                    planRuleDb.CREATEDBYUSERID = userId;
-                    planRuleDb.LASTMODUSERID = userId;
-                    context.BS__EMS_Plan_Company_Rule.Add(planRuleDb);
-                    result.RecordsChanged = context.SaveChanges();
-
+                    foreach (var planRuleDTO in planRuleDTOs)
+                    {
+                        var planRuleDb = context.BS__EMS_Plan_Company_Rule.FirstOrDefault(
+                        x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId && x.ISDELETED == "Y");
+                        if (planRuleDb != null)
+                        {
+                            planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
+                            planRuleDb.ISDELETED = "N";
+                            planRuleDb.LASTMODUSERID = userId;
+                            context.SaveChanges();
+                        }
+                        else
+                        {
+                            planRuleDb = new BS__EMS_PLAN_COMPANY_RULE();
+                            planRuleDb.RULEUID = planRuleDTO.RuleUId;
+                            planRuleDb.STOCKOPTIONPLANID = planRuleDTO.StockOptionPlanId;
+                            planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
+                            planRuleDb.ISDELETED = "N";
+                            planRuleDb.CREATEDBYUSERID = userId;
+                            planRuleDb.LASTMODUSERID = userId;
+                            context.BS__EMS_Plan_Company_Rule.Add(planRuleDb);
+                            context.SaveChanges();
+                        }
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -521,73 +573,166 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public ISaveResult UpdatePriority(PlanRuleDTO planRuleDTO, int userId)
+        public void INITRuleEngine(int planid, int companyId, int userId)
+        {
+            throw new NotImplementedException();
+        }
+
+        public async Task<ISaveResult> UpdateGrantRule(List<PlanRuleDTO> plandtos, int companyId, int userId, bool isupdate = false)
         {
             var result = new SaveResult();
-            using (var trans = context.Database.BeginTransaction())
+            if (plandtos != null)
             {
-                try
+                using (DbContextTransaction trans = context.Database.BeginTransaction())
                 {
-                    var planRuleDb =
-                        context.BS__EMS_Plan_Company_Rule.FirstOrDefault(
-                         x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId && x.ISDELETED == "N");
-                    if (planRuleDb == null)
+                    try
                     {
-                        result.AddError("Cannot find plan rule");
+                        List<PlanRuleDTO> getrulesids;
+                        if (isupdate)
+                        {
+                            var leastPriorityNumber = plandtos.OrderBy(x => x.Priority).FirstOrDefault().Priority;
+                            getrulesids = plandtos.Where(x => x.Priority >= leastPriorityNumber).ToList();
+                        }
+                        else
+                        {
+                            getrulesids = plandtos;
+                        }
+
+                        foreach (var rule in getrulesids)
+                        {
+                            if (isupdate)
+                            {
+                                result = (SaveResult)await UpdatePriority(rule, userId);
+                            }
+                            else result = (SaveResult)await RemoveRule(rule, userId);
+
+                            if (result.Errors.Count > 0)
+                            {
+                                trans.Rollback();
+                                return result;
+                            }
+                            var p1 = new OracleParameter("ruleid", OracleDbType.Raw, rule.RuleUId, ParameterDirection.Input);
+                            var p2 = new OracleParameter("companyId", companyId);
+                            var parameters = new object[] { p1, p2 };
+                            await context.Database.ExecuteSqlCommandAsync("UPDATE BS__EMS_OPTION_GRANT SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleid and COMPANYID=:companyId", parameters);
+                            await context.Database.ExecuteSqlCommandAsync("UPDATE EMS_RS_AWARD SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleid and COMPANYID=:companyId", parameters);
+                            await context.Database.ExecuteSqlCommandAsync("UPDATE EMS_RS_AWARD SET TAXATIONREDATE = NULL, TAXATIONRULEUID = NULL  WHERE TAXATIONRULEUID = :ruleid and COMPANYID=:companyId", parameters);
+                        }
+                        trans.Commit();
+                    }
+                    catch (Exception ex)
+                    {
+                        Log.Error(ex, "Error updating plan rule");
+                        result.Errors.Add("Error updating plan rule");
+                        trans.Rollback();
                         return result;
                     }
-                    planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
-                    planRuleDb.ISDELETED = "N";
-                    planRuleDb.LASTMODUSERID = userId;
-                    result.RecordsChanged = context.SaveChanges();
 
                 }
-                catch (Exception ex)
-                {
-                    Log.Error(ex, "Error creating plan rule");
-                    result.Errors.Add("Error creating plan rule");
-                    trans.Rollback();
-                    return result;
-                }
-
-                result.RecordsChanged += context.SaveChanges();
-                trans.Commit();
             }
+
             return result;
         }
 
-        public ISaveResult RemoveRule(PlanRuleDTO planRuleDTO, int userId)
+        public async Task<ISaveResult> UpdatePriority(PlanRuleDTO planRuleDTO, int userId)
         {
             var result = new SaveResult();
-            using (var trans = context.Database.BeginTransaction())
+            try
             {
-                try
+                var planRuleDb = context.BS__EMS_Plan_Company_Rule.FirstOrDefault(
+                        x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId && x.ISDELETED == "N");
+                if (planRuleDb == null)
                 {
-                    var planRuleDb =
-                        context.BS__EMS_Plan_Company_Rule.FirstOrDefault(
-                         x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId && x.ISDELETED == "N");
-                    if (planRuleDb == null)
-                    {
-                        result.AddError("Cannot find plan rule to remove.");
-                        return result;
-                    }
-                    planRuleDb.ISDELETED = "Y";
-                    planRuleDb.LASTMODUSERID = userId;
-                    result.RecordsChanged = context.SaveChanges();
-
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(ex, "Error removing plan rule");
-                    result.Errors.Add("Error removing plan rule");
-                    trans.Rollback();
+                    result.AddError("Cannot find plan rule");
+                    Log.Error("Error creating plan rule");
                     return result;
                 }
+                planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
+                planRuleDb.ISDELETED = "N";
+                planRuleDb.LASTMODUSERID = userId;
+                await context.SaveChangesAsync();
 
-                result.RecordsChanged += context.SaveChanges();
-                trans.Commit();
             }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error creating plan rule");
+                result.Errors.Add("Error creating plan rule");
+                return result;
+            }
+
+            await context.SaveChangesAsync();            
             return result;
+        }
+
+        public async Task<ISaveResult> RemoveRule(PlanRuleDTO planRuleDTO, int userId)
+        {
+            var result = new SaveResult();
+            try
+            {
+                var planRuleDb = context.BS__EMS_Plan_Company_Rule.FirstOrDefault(
+                        x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId && x.ISDELETED == "N");
+                if (planRuleDb == null)
+                {
+                    result.AddError("Cannot find plan rule to remove.");
+                    return result;
+                }
+                planRuleDb.ISDELETED = "Y";
+                planRuleDb.LASTMODUSERID = userId;
+                await context.SaveChangesAsync();
+
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error removing plan rule");
+                result.Errors.Add("Error removing plan rule");
+                return result;
+            }
+
+            await context.SaveChangesAsync();
+            return result;
+        }
+
+        public async Task<ISaveResult> InitiateRuleEngine(int planId, int companyId, int userId, bool isTriggerReport)
+        {
+            var result = new SaveResult();
+            var parameters = new[]
+            {
+            new OracleParameter("InCompanyId", OracleDbType.Int32).Value = planId,
+            new OracleParameter("InPlanId", OracleDbType.Int32).Value = companyId,
+            new OracleParameter("InUserId", OracleDbType.Int32).Value = userId,
+            new OracleParameter("InTriggerReport", OracleDbType.Boolean).Value = isTriggerReport,
+            };
+            try
+            {
+                //for awards
+                var task1 = context.Database.ExecuteSqlCommandAsync("BEGIN " +
+                    "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE_PROCESS.CALCULATE_RETIREMENT_ELIGIBILITY_WITH_PLANRULES(" +
+                    "InCompanyId => :InCompanyId," +
+                    "InPlanId => :InPlanId," +
+                    "InUserId => :InUserId," +
+                    "InTriggerReport => :InTriggerReport);" +
+                    "END;", parameters);
+
+                //for options
+                var task2 = context.Database.ExecuteSqlCommandAsync("BEGIN " +
+                    "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE_PROCESS.CALCULATE_RETIREMENT_ELIGIBILITY_WITH_PLANRULES_GRANTS(" +
+                    "InCompanyId => :InCompanyId," +
+                    "InPlanId => :InPlanId," +
+                    "InUserId => :InUserId," +
+                    "InTriggerReport => :InTriggerReport);" +
+                    "END;", parameters);
+
+                await Task.WhenAll(task1, task2);
+
+                return result;
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error applying rule based RE date.");
+                var errorResult = new SaveResult();
+                errorResult.Errors.Add("Error applying rule based RE date.");
+                return errorResult;
+            }
         }
     }
 }
