@@ -9,7 +9,7 @@ import { PlanService } from 'src/app/shared/service/http-service/plan.service';
   templateUrl: './dashboard-share-balance-widget.component.html',
   styleUrls: ['./dashboard-share-balance-widget.component.scss', '../../dashboard-base.scss']
 })
-export class DashboardShareBalanceWidgetComponent implements OnDestroy {
+export class DashboardShareBalanceWidgetComponent implements OnDestroy, OnInit {
 
   public data: PlanModel[] | null = null;
   public RouterConst = RouterConst;
@@ -17,15 +17,17 @@ export class DashboardShareBalanceWidgetComponent implements OnDestroy {
   private destroyed$: Subject<void> = new Subject<void>();
 
   constructor(
-    private planService: PlanService
-  ) {
-
-    this.planService.getPlans()
-      .subscribe(result => this.data = result.data);
-  }
+    private planService: PlanService,
+    private profileStateService: ProfileStateService
+  ) { }
 
   ngOnDestroy(): void {
     this.destroyed$.next();
     this.destroyed$.complete();
+  }
+
+  ngOnInit(): void {
+    this.planService.getPlans()
+      .subscribe(result => this.data = result.data);
   }
 }

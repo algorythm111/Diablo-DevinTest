@@ -43,11 +43,11 @@ export class DashboardComponent implements OnDestroy {
     );
   }
 
-  constructor(
-    private dashboardService: DashboardService,
-    private profileStateService: ProfileStateService,
-    private titleService: Title
-  ) {
+    constructor(
+        private dashboardService: DashboardService,
+        private profileStateService: ProfileStateService,
+        private titleService: Title) { }
+    ngOnInit(): void {
     this.titleService.setTitle('Dashboard');
     this.profileStateService.reloadProfile();
 
