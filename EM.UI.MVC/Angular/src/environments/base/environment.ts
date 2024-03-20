@@ -1,5 +1,4 @@
 export interface Environment {
-    webApiEndpoint: string;
     style: StyleEnum;
     isProduction: boolean;
     Environment: string;

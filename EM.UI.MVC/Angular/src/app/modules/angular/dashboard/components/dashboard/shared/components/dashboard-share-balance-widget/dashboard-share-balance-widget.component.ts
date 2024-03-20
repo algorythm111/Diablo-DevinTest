@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subject } from 'rxjs';
 import { RouterConst } from 'src/app/shared/consts/router.const';
 import { PlanModel } from 'src/app/shared/models/plan/plan.model';
@@ -17,8 +17,7 @@ export class DashboardShareBalanceWidgetComponent implements OnDestroy, OnInit {
   private destroyed$: Subject<void> = new Subject<void>();
 
   constructor(
-    private planService: PlanService,
-    private profileStateService: ProfileStateService
+    private planService: PlanService
   ) { }
 
   ngOnDestroy(): void {
