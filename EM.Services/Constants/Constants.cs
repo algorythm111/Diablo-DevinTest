@@ -15,7 +15,7 @@ namespace EM.Services.Constants
         /// <summary>
         /// The Dundas BI viewer username.
         /// </summary>
-        public const string DundasBIViewerUsername = "rswaminathan";
+        public const string DundasBIViewerUsername = "rswaminathan_standard";
 
         /// <summary>
         /// The Dundas BI viewer password.
