@@ -705,6 +705,7 @@
 
         private initializePlanRules() {
             const promise = this.getPlanRules();
+            this.planDetail.planRules = [];
             promise.then((result: any[]) => {
                 let res = [];
                 for (let rule of result) {
