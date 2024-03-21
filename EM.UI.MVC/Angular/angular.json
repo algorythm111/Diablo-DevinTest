@@ -29,16 +29,6 @@
               "src/favicon.ico",
               {
                 "glob": "**/*.html",
-                "input": "src/app/modules/angular-js/angular-js-module/components",
-                "output": "/html"
-              },
-              {
-                "glob": "**/*.html",
-                "input": "src/app/modules/angular-js/ui-angular-js/components",
-                "output": "/html"
-              },
-              {
-                "glob": "**/*.html",
                 "input": "src/app/modules/angular-js/",
                 "output": "/em"
               }
@@ -51,16 +41,22 @@
           },
           "configurations": {
             "production": {
+              "buildOptimizer": true,
+              "optimization": true,
+              "vendorChunk": false,
+              "extractLicenses": true,
+              "sourceMap": false,
+              "namedChunks": true,
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kb",
-                  "maximumError": "5mb"
+                  "maximumWarning": "5mb",
+                  "maximumError": "8mb"
                 },
                 {
                   "type": "anyComponentStyle",
-                  "maximumWarning": "2kb",
-                  "maximumError": "4kb"
+                  "maximumWarning": "4kb",
+                  "maximumError": "8kb"
                 }
               ],
               "outputHashing": "all"
@@ -216,14 +212,23 @@
         "serve": {
           "builder": "@angular-devkit/build-angular:dev-server",
           "configurations": {
-            "production": {
-              "browserTarget": "DiabloAngular:build:production"
+            "certent": {
+              "browserTarget": "DiabloAngular:build:certent"
             },
-            "development": {
-              "browserTarget": "DiabloAngular:build:development"
+            "baml": {
+              "browserTarget": "DiabloAngular:build:baml"
+            },
+            "tda": {
+              "browserTarget": "DiabloAngular:build:tda"
+            },
+            "easi": {
+              "browserTarget": "DiabloAngular:build:easi"
+            },
+            "siebert": {
+              "browserTarget": "DiabloAngular:build:siebert"
             }
           },
-          "defaultConfiguration": "development"
+          "defaultConfiguration": "certent"
         },
         "extract-i18n": {
           "builder": "@angular-devkit/build-angular:extract-i18n",
@@ -243,16 +248,6 @@
             "assets": [
               "src/favicon.ico",
               "src/assets",
-              {
-                "glob": "**/*.html",
-                "input": "src/app/modules/angular-js/angular-js-module/components",
-                "output": "/html"
-              },
-              {
-                "glob": "**/*.html",
-                "input": "src/app/modules/angular-js/ui-angular-js/components",
-                "output": "/html"
-              },
               {
                 "glob": "**/*.html",
                 "input": "src/app/modules/angular-js/",
