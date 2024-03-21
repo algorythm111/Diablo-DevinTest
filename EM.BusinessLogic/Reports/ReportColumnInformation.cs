@@ -43,5 +43,6 @@ namespace EM.BusinessLogic.Reports
         public bool IsSelected { get; set; }
         public decimal? FeatureId { get; set; }
         public string CompanyFlag { get; set; }
+        public decimal? CSVColumnOrder { get; set; }
     }
 }

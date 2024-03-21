@@ -4286,13 +4286,14 @@ namespace EM.Entities.Repositories
                                 SubTotalFlag = x.SUBTOTALFLAG,
                                 UseFractionalSharePrecision = x.USEFRACTIONALSHAREPRECISION,
                                 FeatureId = x.FEATUREID,
-                                CompanyFlag = string.IsNullOrEmpty(x.COMPANYFLAG) ? "Y" : x.COMPANYFLAG.ToUpper()
+                                CompanyFlag = string.IsNullOrEmpty(x.COMPANYFLAG) ? "Y" : x.COMPANYFLAG.ToUpper(),
+                                CSVColumnOrder = x.CSVCOLUMNORDER
                             }).OrderBy(x => x.ColumnOrder).ToList();
 
                 var featureId = context.EMS_FEATURE_COMPANIES.Where(x => x.COMPANYID == companyId && x.ENABLED == "Y").Select(x => x.FEATUREID).ToList();
                 var countFull = allColumns.Count();
                 allColumns = allColumns.Where(x => (x.FeatureId == null || featureId.Contains((decimal)x.FeatureId))
-                              && (x.CompanyFlag == "Y" ? true : ReflectionHelper.GetPropertyValue(company, x.CompanyFlag).ToString() == "Y")).ToList();
+                              && (x.CompanyFlag == "Y" ? true : ReflectionHelper.GetPropertyValue(company, x.CompanyFlag).ToString() == "Y")).OrderBy(x=>x.CSVColumnOrder).ToList();
                 var enableFeature = allColumns.Count() != countFull;
 
                 result.ColumnInformation = allColumns.Where(x => x.ShowOnReport).ToList();
@@ -6146,8 +6147,13 @@ namespace EM.Entities.Repositories
 
             // 4. Build up new Data Table
             var dt = new DataTable(result.Report.ReportCode);
-            result.ColumnInformation.ForEach(x => dt.Columns.Add(x.SqlColumnName.ToLower(), typeof(string)));
+           // result.ColumnInformation.ForEach(x => dt.Columns.Contains(x.SqlColumnName.ToLower())? null : dt.Columns.Add(x.SqlColumnName.ToLower(), typeof(string)));
 
+            foreach (var r in result.ColumnInformation)
+            {
+                if (!dt.Columns.Contains(r.SqlColumnName.ToLower()))
+                    dt.Columns.Add(r.SqlColumnName.ToLower(), typeof(string));
+            }
             // add the link url params to the dt.Columns so that it can be used to fetch the data in the reader
             //foreach (var linkUrlParam in linkUrlParams)
             //{
