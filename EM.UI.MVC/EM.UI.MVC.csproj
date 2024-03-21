@@ -2834,7 +2834,11 @@
     </VisualStudio>
   </ProjectExtensions>
   <Target Name="MvcBuildViews" AfterTargets="AfterBuild" Condition="'$(MvcBuildViews)'=='true'">
+    <!-- "<Exec Command="attrib..." to fix build process for MVC with angular folder included -->
+    <!-- https://stackoverflow.com/a/68342912 -->
+    <Exec WorkingDirectory="Angular" Command="attrib +H node_modules" />
     <AspNetCompiler VirtualPath="temp" PhysicalPath="$(WebProjectOutputDir)" />
+    <Exec WorkingDirectory="Angular" Command="attrib -H node_modules" />
   </Target>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
 	   Other similar extension points exist, see Microsoft.Common.targets.
