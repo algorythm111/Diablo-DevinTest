@@ -1,4 +1,4 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { RouterConst } from 'src/app/shared/consts/router.const';
 import { DashboardService } from './shared/dashboard.service';
 import { DashboardMessageModel } from './shared/models/dashboard-message.model';
@@ -13,7 +13,7 @@ import { Title } from "@angular/platform-browser";
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss', './shared/dashboard-base.scss']
 })
-export class DashboardComponent implements OnDestroy {
+export class DashboardComponent implements OnDestroy, OnInit {
   public profile: UserProfileModel | null = null;
 
   public dashboardMessages: DashboardMessageModel[] | null = null;
@@ -43,11 +43,12 @@ export class DashboardComponent implements OnDestroy {
     );
   }
 
-    constructor(
-        private dashboardService: DashboardService,
-        private profileStateService: ProfileStateService,
-        private titleService: Title) { }
-    ngOnInit(): void {
+  constructor(
+    private dashboardService: DashboardService,
+    private profileStateService: ProfileStateService,
+    private titleService: Title) { }
+
+  ngOnInit(): void {
     this.titleService.setTitle('Dashboard');
     this.profileStateService.reloadProfile();
 
