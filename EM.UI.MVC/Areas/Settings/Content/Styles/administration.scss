@@ -46,6 +46,19 @@ img.loading {
     font-size: 12px;
 }
 
+.priority-style {
+    margin: 2px;
+    margin-left:8px;
+    padding: 3px 6px;
+    font-size: 12px;
+    background-color: #ddd;
+    border-radius: 8px;
+}
+
+.priority-style::before {
+    content: 'priority: ';
+}
+
 input[type=checkbox].ng-invalid + label,
 input[type=checkbox].ng-invalid + label::before {
     color: #c7532f;

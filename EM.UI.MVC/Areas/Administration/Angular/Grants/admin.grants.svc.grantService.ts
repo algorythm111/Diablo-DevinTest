@@ -900,7 +900,7 @@
         this.grant.piuVestingType = "";
         this.grant.piuReq100PctVesting = false;
         this.grant.piuDistributionMethod = "";
-        this.grant.taxationRetirementEligible = true;
+        this.grant.taxationRetirementEligible = false;
     }
 
     public validateIso422d(grantId) {
