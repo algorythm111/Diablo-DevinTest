@@ -151,6 +151,7 @@
 
             if (this.isNewPlan) {
                 this.actionList.pop();
+                this.actionList = this.actionList.filter(x => x.displayName !== 'Save & Trigger');
             }
         }
 
@@ -159,12 +160,12 @@
         };
 
         persistPlanRules(triggerReport) {
-            this.planService.planDetail.planRules = this.planService.planDetail.planRules.map((rule, index) => ({
+            this.planService.planRules = this.planService.planRules.map((rule, index) => ({
                 ...rule,
                 priority: index + 1,
             }));
 
-            this.planService.newRules = this.planService.planDetail.planRules
+            this.planService.newRules = this.planService.planRules
                 .filter(r => {
                     return this.planService.planRulesCopy.findIndex(rc => r.ruleUID == rc.ruleUID) < 0;
                 })
@@ -176,14 +177,14 @@
 
             this.planService.removedRules = this.planService.planRulesCopy
                 .filter(rc => {
-                    return this.planService.planDetail.planRules.findIndex(r => r.ruleUID == rc.ruleUID) < 0;
+                    return this.planService.planRules.findIndex(r => r.ruleUID == rc.ruleUID) < 0;
                 })
                 .map(r => ({
                     ruleUID: r.ruleUID,
                     stockOptionPlanId: this.planService.planId
                 }));
 
-            this.planService.updatedRules = this.planService.planDetail.planRules
+            this.planService.updatedRules = this.planService.planRules
                 .filter(r => {
                     return this.planService.planRulesCopy.findIndex(rc => r.ruleUID == rc.ruleUID && r.priority != rc.priority) > -1;
                 })
