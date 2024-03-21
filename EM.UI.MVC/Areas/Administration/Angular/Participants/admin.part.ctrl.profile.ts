@@ -322,6 +322,7 @@
             
             var msg = '';
             if (itemType === 'RetirementDate') {
+
             
                 msg = `Do you want to apply RETIREMENT  ELIGIBILITY DATE to  participant's grant without RE date ?`;
 
