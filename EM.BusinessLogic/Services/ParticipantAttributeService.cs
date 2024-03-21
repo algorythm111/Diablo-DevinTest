@@ -18,7 +18,7 @@ namespace EM.BusinessLogic.Services
     public class ParticipantAttributeService : IParticipantAttributeService
     {
         private const string LimitReachedMessage = "Only 150 participant attributes can be defined.";
-        private const string NameAlreadyExists = "Participant attribute name already exists.";
+        private const string NameAlreadyExists = "Participant Attribute name already exists.";
         private const int LimitReached = 150;
 
         private readonly IParticipantAttributeRepository _participantAttributeRepo;

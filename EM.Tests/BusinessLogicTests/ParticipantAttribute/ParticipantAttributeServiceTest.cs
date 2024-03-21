@@ -15,7 +15,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
     [Trait("TestCategory", "UnitTest")]
     public class ParticipantAttributeServiceTest : BaseTest
     {
-        private const string NameAlreadyExists = "Participant attribute name already exists.";
+        private const string NameAlreadyExists = "Participant Attribute name already exists.";
         private const string ParticipantAttributeLimitReachedMessage = "Only 150 participant attributes can be defined.";
         private const int COMPANY_ID = 106371; // ABCC Sample Company
 
@@ -69,11 +69,13 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                 .Be(ParticipantAttributeLimitReachedMessage);
         }
 
-        [Fact]
-        public async Task CreateParticipantAttributeAsync_NameExists_Test()
+        [Theory]
+        [InlineData("AlreadyExists")]
+        [InlineData("ALREADYEXISTS")]
+        [InlineData("alreadyexists")]
+        public async Task CreateParticipantAttributeAsync_NameExists_Test(string participantName)
         {
             //Arrange.
-            const string participantName = "AlreadyExists";
             var sut = CreateSubjectUnderTest(_participantAttributeRepo);
             _paToCreate.Name = participantName;
 
@@ -83,7 +85,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                 {
                     new ParticipantAttributeResult
                     {
-                        Name = participantName,
+                        Name =  "AlreadyExists",
                         DisplayOrder = 1
                     }
                 });
