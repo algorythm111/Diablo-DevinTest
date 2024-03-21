@@ -11,7 +11,7 @@ using System.Threading.Tasks;
 
 namespace EM.Services.Mappings.ToDTO.ParticipantAttribute
 {
-    public class ToParticipantAttributeGetDTOProfile : Profile
+    public class ToParticipantAttributeGetDtoProfile : Profile
     {
         [Trace]
         protected override void Configure()
