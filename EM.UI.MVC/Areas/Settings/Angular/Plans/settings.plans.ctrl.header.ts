@@ -222,9 +222,6 @@
                 this.planService.updatedRules = [];
                 this.planService.removedRules = [];
             });
-            promise.finally(() => {
-                
-            });
         }
 
         persistPlan(shouldExit, triggerReport) {
