@@ -235,7 +235,7 @@
             this.grantService.grant.performanceScheduleId = null;
             this.grantService.grant.vestingTemplateId = null;
             this.grantService.grant.employeeAwardAccountingMethod = "Fixed";
-            this.grantService.grant.taxationRetirementEligible = true;
+            this.grantService.grant.taxationRetirementEligible = false;
             this.loadDefaultGrantAction();
         }
 

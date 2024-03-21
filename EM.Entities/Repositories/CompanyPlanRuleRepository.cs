@@ -706,7 +706,7 @@ namespace EM.Entities.Repositories
 
                 //for awards
                 var task1 = context.Database.ExecuteSqlCommandAsync("BEGIN " +
-                    "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE.CALCULATE_RETIREMENT_ELIGIBILITY_WITH_PLANRULES(" +
+                    "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE_PROCESS.CALCULATE_RETIREMENT_ELIGIBILITY_WITH_PLANRULES(" +
                     "InCompanyId => :InCompanyId," +
                     "InPlanId => :InPlanId," +
                     "InUserId => :InUserId," +
@@ -714,7 +714,7 @@ namespace EM.Entities.Repositories
                     "END;", parameters);
                 //for options
                 var task2 = context.Database.ExecuteSqlCommandAsync("BEGIN " +
-                    "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE.CALCULATE_RETIREMENT_ELIGIBILITY_WITH_PLANRULES_GRANTS(" +
+                    "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE_PROCESS.CALCULATE_RETIREMENT_ELIGIBILITY_WITH_PLANRULES_GRANTS(" +
                     "InCompanyId => :InCompanyId," +
                     "InPlanId => :InPlanId," +
                     "InUserId => :InUserId," +
