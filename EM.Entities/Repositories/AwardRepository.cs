@@ -5247,7 +5247,7 @@ namespace EM.Entities.Repositories
                 award.EquityHolder.ReferenceField = entity.EquityHolder.REFERENCEFIELD ?? "";
                 award.EquityHolder.DateOfBirth = entity.EquityHolder.DATEOFBIRTH?.Date;
                 award.EquityHolder.RetirementEligibilityDate = entity.EquityHolder.RETELIGIBILITYDATE?.Date;
-                award.RetirementEligibilityDate = entity.RetireEligDate != null ? entity.RetireEligDate?.Date : award.EquityHolder.RetirementEligibilityDate;
+                award.RetirementEligibilityDate = entity.RetireEligDate?.Date;
                 award.EquityHolder.TransferAgentAccountNumber = entity.EquityHolder.TRANSFERAGENTACCOUNTNUMBER ?? "";
                 award.EquityHolder.Comments = entity.EquityHolder.PARTICIPANTCOMMENT ?? "";
                 award.EquityHolder.UserId = entity.EquityHolder.USERID?.ToInt() ?? 0;
@@ -6368,8 +6368,8 @@ namespace EM.Entities.Repositories
                 award.TaxationRetirementEligible = entity.TaxationRetirementEligible == "Y";
                 award.EquityHolder.RetirementEligibilityDate = entity.EquityHolder.RETELIGIBILITYDATE?.Date;
                 award.EquityHolder.TaxationREDate = !award.TaxationRetirementEligible ? null : entity.EquityHolder.TAXATIONREDATE?.Date;
-                award.RetirementEligibilityDate = entity.RetireEligDate != null ? entity.RetireEligDate.Value.Date : award.EquityHolder.RetirementEligibilityDate;
-                award.TaxationREDate = entity.TaxationREDate != null ? entity.TaxationREDate.Value.Date : award.EquityHolder.TaxationREDate?.Date;
+                award.RetirementEligibilityDate = entity.RetireEligDate?.Date;
+                award.TaxationREDate = entity.TaxationREDate?.Date;
                 award.EquityHolder.TransferAgentAccountNumber = entity.EquityHolder.TRANSFERAGENTACCOUNTNUMBER ?? "";
                 award.EquityHolder.Comments = entity.EquityHolder.PARTICIPANTCOMMENT ?? "";
                 award.EquityHolder.UserId = entity.EquityHolder.USERID.HasValue
