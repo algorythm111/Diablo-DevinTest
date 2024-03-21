@@ -21,7 +21,7 @@ namespace EM.Tests.APIControllerTests
     public class ParticipantAttributeControllerTest : BaseTest
     {
         private const string InvalidCreateParam = "Invalid request.";
-        private const string NameAlreadyExists = "Participant attribute name already exists.";
+        private const string NameAlreadyExists = "Participant Attribute name already exists.";
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const int ROLE_ID = 22; // SOA
 
