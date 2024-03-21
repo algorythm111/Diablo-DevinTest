@@ -704,7 +704,7 @@
             return promise;
         }
 
-        private initializePlanRules() {
+        public initializePlanRules() {
             const promise = this.getPlanRules();
             this.planRules = [];
             promise.then((result: any[]) => {
