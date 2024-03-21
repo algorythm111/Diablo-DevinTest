@@ -205,15 +205,19 @@
                 this.planService.newRules = [];
                 this.planService.updatedRules = [];
                 this.planService.removedRules = [];
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.addNewAlert({
-                    type: 'success',
-                    message: 'Grant RE Dates processed successfully!'
-                });
+                this.planService.initializePlanRules().then(() => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.addNewAlert({
+                        type: 'success',
+                        message: 'Grant RE Dates processed successfully!'
+                    });
+                });   
             });
             promise.catch((err) => {
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.createErrorAlert(err);
+                this.planService.initializePlanRules().then(() => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
+                });
                 this.planService.newRules = [];
                 this.planService.updatedRules = [];
                 this.planService.removedRules = [];
