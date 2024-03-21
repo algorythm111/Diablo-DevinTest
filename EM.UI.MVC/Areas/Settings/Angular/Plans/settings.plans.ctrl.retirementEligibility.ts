@@ -25,22 +25,22 @@ namespace settings.plans {
         }
 
         get showToggleAll() {
-            return this.planService.planDetail.planRules?.length > 1; 
+            return this.planService.planRules?.length > 1; 
         }
 
         get unassignedRules() {
             return this.planService.rules?.filter(r => {
-                return !this.planService.planDetail.planRules?.map(rule => rule.ruleUID).includes(r.ruleUID);
+                return !this.planService.planRules?.map(rule => rule.ruleUID).includes(r.ruleUID);
             });
         }
 
         toggleAll = () => {
             if (this.toggleAllText === 'Expand All') {
                 this.toggleAllText = 'Collapse All';
-                this.planService.planDetail.planRules.forEach(r => r.isAccordianOpen = true);
+                this.planService.planRules.forEach(r => r.isAccordianOpen = true);
             } else {
                 this.toggleAllText = 'Expand All';
-                this.planService.planDetail.planRules.forEach(r => r.isAccordianOpen = false);
+                this.planService.planRules.forEach(r => r.isAccordianOpen = false);
             }
         }
 
@@ -50,7 +50,8 @@ namespace settings.plans {
                 this.uiAlertsService.addDanger("No Rule is selected");
                 return;
             }
-            this.planService.planDetail.planRules.push({
+
+            this.planService.planRules.push({
                 ...this.newRule,
                 priority: -1
             });
@@ -58,7 +59,7 @@ namespace settings.plans {
         }
 
         removeRule = (ruleUID) => {
-            this.planService.planDetail.planRules = this.planService.planDetail.planRules.filter(r => {
+            this.planService.planRules = this.planService.planRules.filter(r => {
                 return r.ruleUID != ruleUID;
             });
         }
