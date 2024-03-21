@@ -9,7 +9,6 @@ import { UiModule } from '../modules/angular/ui-module/ui.module';
 import { ApiInterceptor } from '../shared/interceptors/api.interceptor';
 import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthInterceptor } from '../shared/interceptors/auth.interceptor';
-import { AngularJsLazyLoadModule } from '../modules/upgrade/angular-js-upgrade/angular-js-lazy-load/angular-js-lazy-load.module';
 import { APP_BASE_HREF } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
 
@@ -21,11 +20,9 @@ import { HttpClientModule } from '@angular/common/http';
   imports: [
     // uncomment in case of ngUpgradeUsage; and store upgraded modules there;
     // AngularJsUpgradeModule,
-    AngularJsLazyLoadModule,
     BrowserModule,
     AppRoutingModule,
     UiModule,
-    // UpgradeModule,
     HttpClientModule,
     LocationUpgradeModule.config({
       useHash: false,
