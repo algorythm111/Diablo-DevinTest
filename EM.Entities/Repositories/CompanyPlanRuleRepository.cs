@@ -252,6 +252,7 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             if (CompanyRuleDTO != null && CompanyRuleDTO.RuleUID != null)
             {
+                List<PlanRuleDTO> impactedPlanRulesDTOS = new List<PlanRuleDTO>();
                 using (var trans = context.Database.BeginTransaction())
                 {
                     try
@@ -294,25 +295,19 @@ namespace EM.Entities.Repositories
                         if (plans.Any())
                         {
                             var planRules = context.BS__EMS_Plan_Company_Rule
-                                .Where(p => plans.Contains(p.STOCKOPTIONPLANID))
+                                .Where(p => plans.Contains(p.STOCKOPTIONPLANID) && p.ISDELETED != "Y")
                                 .ToList();
-                            List<PlanRuleDTO> planRulesDTOS = new List<PlanRuleDTO> ();
+                            
                             foreach (var planRule in planRules)
                             {
                                 PlanRuleDTO planRuleDTO = new PlanRuleDTO();
                                 planRuleDTO.RuleUId = planRule.RULEUID;
-                                planRule.STOCKOPTIONPLANID = planRule.STOCKOPTIONPLANID;
-                                planRule.PRIORITYOFRULE = planRule.PRIORITYOFRULE;
-                                planRule.ISDELETED = planRule.ISDELETED;
-                                planRulesDTOS.Add(planRuleDTO);
-                                
-                            }
-                            if(planRulesDTOS.Any())
-                            {
-                                await UpdateGrantRule(planRulesDTOS, (int)CompanyRuleDTOdb.COMPANYID, userId, true);
+                                planRuleDTO.StockOptionPlanId = (int)planRule.STOCKOPTIONPLANID;
+                                planRuleDTO.Priority = (int)planRule.PRIORITYOFRULE;
+                                impactedPlanRulesDTOS.Add(planRuleDTO);
                             }
                         }
-
+                      
                     }
                     catch (Exception ex)
                     {
@@ -322,6 +317,11 @@ namespace EM.Entities.Repositories
                         return result;
                     }
                     trans.Commit();
+
+                }
+                if (impactedPlanRulesDTOS.Any())
+                {
+                   await UpdateGrantRule(impactedPlanRulesDTOS, CompanyRuleDTO.CompanyId, userId, true);
                 }
             }
 
@@ -660,7 +660,7 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            await context.SaveChangesAsync();            
+            await context.SaveChangesAsync();
             return result;
         }
 
@@ -691,19 +691,19 @@ namespace EM.Entities.Repositories
             await context.SaveChangesAsync();
             return result;
         }
-
         public async Task<ISaveResult> InitiateRuleEngine(int planId, int companyId, int userId, bool isTriggerReport)
         {
             var result = new SaveResult();
-            var parameters = new[]
-            {
-            new OracleParameter("InCompanyId", OracleDbType.Int32).Value = planId,
-            new OracleParameter("InPlanId", OracleDbType.Int32).Value = companyId,
-            new OracleParameter("InUserId", OracleDbType.Int32).Value = userId,
-            new OracleParameter("InTriggerReport", OracleDbType.Boolean).Value = isTriggerReport,
-            };
             try
             {
+                var parameters = new[]
+                {
+                new OracleParameter("InCompanyId", OracleDbType.Decimal) { Value = companyId },
+                new OracleParameter("InPlanId", OracleDbType.Decimal) { Value = planId },
+                new OracleParameter("InUserId", OracleDbType.Decimal) { Value = userId },
+                new OracleParameter("InTriggerReport", OracleDbType.Char) { Value = isTriggerReport ? 'Y' : 'N'}
+                };
+
                 //for awards
                 var task1 = context.Database.ExecuteSqlCommandAsync("BEGIN " +
                     "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE.CALCULATE_RETIREMENT_ELIGIBILITY_WITH_PLANRULES(" +
@@ -712,7 +712,6 @@ namespace EM.Entities.Repositories
                     "InUserId => :InUserId," +
                     "InTriggerReport => :InTriggerReport);" +
                     "END;", parameters);
-
                 //for options
                 var task2 = context.Database.ExecuteSqlCommandAsync("BEGIN " +
                     "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE.CALCULATE_RETIREMENT_ELIGIBILITY_WITH_PLANRULES_GRANTS(" +
