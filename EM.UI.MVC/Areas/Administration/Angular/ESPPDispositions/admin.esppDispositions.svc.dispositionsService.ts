@@ -71,7 +71,12 @@
                     me.esppDispositionDetail = results.dispositionDetail.data;
                     me.securityCurrencyList = me.getSecurityCurencyFromCache();
                     me.esppDispositionDetail.dispositionPurchaseLots.forEach(function (lot) {
-                        lot.isSharesSoldDisabled = lot.sharesAvailableToSell === 0 && !lot.lotShares || lot.planSecurityCurrency !== me.esppDispositionDetail.dispositionCurrency;
+                        lot.isSharesSoldDisabled = lot.sharesAvailableToSell === 0 && !lot.lotShares;
+                        if (me.isMultiCurrencyEnabled()) {
+                            lot.isSharesSoldDisabled = lot.isSharesSoldDisabled ||
+                                (me.esppDispositionDetail.dispositionCurrency === undefined ||
+                                    lot.planSecurityCurrency !== me.esppDispositionDetail.dispositionCurrency);
+                        }
                     });
                     me.esppDispositionDetail.dispositionDate = new Date(me.esppDispositionDetail.dispositionDate);
                     me.esppDispositionDetail.totalFees = me.esppDispositionDetail.brokerFees +
