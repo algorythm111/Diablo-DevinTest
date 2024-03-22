@@ -570,5 +570,14 @@
                 500);
         }
 
+        vm.getFormattedOrdinayIncome = function (ordinaryIncome, currency) {
+            if (ordinaryIncome !== undefined &&
+                ordinaryIncome !== null &&
+                !isNaN(ordinaryIncome) &&
+                ordinaryIncome !== '') {
+                return vm.$filter('number')(ordinaryIncome, 4) + ' ' + currency;
+            }
+            return '';
+        };
     }
 })();
