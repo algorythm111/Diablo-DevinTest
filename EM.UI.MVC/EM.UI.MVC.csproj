@@ -2875,12 +2875,10 @@
   <Target Name="AngularAppNpmInstall" BeforeTargets="BeforeBuild" Inputs="Angular/package.json" Outputs="$(NpmInstallAngularStampFile)">
     <Exec Command="npm install" WorkingDirectory="Angular" />
     <Touch Files="$(NpmInstallAngularStampFile)" AlwaysCreate="true" />
-    <Message Text="Angular npm install" />
   </Target>
   <Target Name="AngularAppBuild" BeforeTargets="BeforeBuild" Inputs="Angular/package.json" Outputs="$(SpaDist)">
     <Exec Command="npm run build-all-production" WorkingDirectory="Angular" Condition="'$(Configuration)'!='Debug'"/>
     <Exec Command="npm run build-all" WorkingDirectory="Angular" Condition="'$(Configuration)'=='Debug'"/>
-    <Message Text="Angular build application" />
   </Target>
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>
