@@ -124,6 +124,7 @@ namespace EM.Entities.Repositories
                 HideInteractiveV1 = c.EMS_COMPANY_EXTENDED.HIDEINTERACTIVEV1,
                 EnablePGV = c.PEERGROUPVOLATILITYENABLEDFLAG,
                 FxRatesEnabled = isFxRatesEnabled.Invoke(c),
+                ShowParametersOnReports = c.SHOWPARAMETERSONREPORTS,
                 c.ALLOWMULTICURRENCY,
                 c.EXCHANGERATEBASIS,
                 CompanyCurrencies = c.EMS_COMPANY_CURRENCIES.Select(x => x.ISOCURRENCYSYMBOL).ToList(),
@@ -423,6 +424,7 @@ namespace EM.Entities.Repositories
                         ChannelPartnerId = x.CHANNELPARTNERID,
                         SetupPeriodEndDate = x.SETUPPERIODENDDATE,
                         ReportParametersOnCSV = x.REPORTPARAMETERSONCSV,
+                        ShowParametersOnReports = x.SHOWPARAMETERSONREPORTS,
                         DeuPrecision = x.DEUPRECISION,
                         C_AddressLine1 = x.ADDRESSLINE1,
                         C_AddressLine2 = x.ADDRESSLINE2,
@@ -506,6 +508,7 @@ namespace EM.Entities.Repositories
                         HasBoxApiKey = !string.IsNullOrEmpty(entity.HasBoxApiKey),
                         //IsProxyCompany = entity.ProxyCompany ???
                         ReportParametersOnCsv = entity.ReportParametersOnCSV,
+                        ShowParametersOnReports = entity.ShowParametersOnReports == "Y",
 
                         // sub-objects
                         CompanyAddress = CreateCompanyAddress(entity),
@@ -1186,6 +1189,7 @@ namespace EM.Entities.Repositories
                     entity.FTPPASSWORD = company.FtpProfile.Password;
                 }
                 entity.REPORTPARAMETERSONCSV = company.ReportParametersOnCsv;
+                entity.SHOWPARAMETERSONREPORTS = company.ShowParametersOnReports ? "Y" : "N";
                 // fix settings
                 entity.PARTICIPANTTAXLOCATIONCODE = ParticipantTaxLocationTranslator.TranslateTaxLocation(company.FixSettings.ParticipantTaxLocation);
                 //entity.TICKERSYMBOL = company.FixSettings.FixTickerSymbol.HasValue ? FixTickerSymbolTranslator.TranslateFixTickerSymbol(company.FixSettings.FixTickerSymbol.Value) : null;

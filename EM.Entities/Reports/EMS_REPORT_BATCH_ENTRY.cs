@@ -43,6 +43,20 @@ namespace EM.Entities.Reports
         [StringLength(1)]
         public string CREATEPDFFLAG { get; set; }
 
+        [Required]
+        [StringLength(1)]
+        public string CREATECSVZIPFLAG { get; set; }
+
+        [Required]
+        [StringLength(1)]
+        public string CREATETSVZIPFLAG { get; set; }
+
+        [StringLength(100)]
+        public string CSVZIPFILENAME { get; set; }
+
+        [StringLength(100)]
+        public string TSVZIPFILENAME { get; set; }
+
         [StringLength(100)]
         public string PDFFILENAME { get; set; }
 
