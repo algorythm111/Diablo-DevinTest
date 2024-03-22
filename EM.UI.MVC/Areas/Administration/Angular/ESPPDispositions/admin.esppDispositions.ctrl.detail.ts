@@ -113,6 +113,11 @@
                 vm.calculateOICGandTotals();
                 vm.esppDispositionService.esppDispositionDetail.dispositionPurchaseLots.forEach(function (lot) {
                     lot.isSharesSoldDisabled = lot.sharesAvailableToSell === 0 && !lot.lotShares;
+                    if (vm.esppDispositionService.isMultiCurrencyEnabled()) {
+                        lot.isSharesSoldDisabled = lot.isSharesSoldDisabled ||
+                            (vm.esppDispositionService.esppDispositionDetail.dispositionCurrency === undefined ||
+                            lot.planSecurityCurrency !== vm.esppDispositionService.esppDispositionDetail.dispositionCurrency);
+                    }
 
                     if (lot.sharesAvailableToSell > 0 && vm.isNewDisposition) {
                         vm.sharesToSell = sharesToSell + lot.sharesAvailableToSell;

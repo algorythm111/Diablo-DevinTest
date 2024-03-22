@@ -1231,20 +1231,20 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Activates pending restricted awards.
         /// </summary>
-        /// <param name="rsAwards">Award ids to activate.</param>
+        /// <param name="ids">Award ids to activate.</param>
         /// <returns></returns>
         [HttpPut]
         [Route("rs/activate")]
         [ResponseType(typeof(SaveResult[]))]
         [Transaction(Web = true)]
-        public HttpResponseMessage ActivatePendingRsAwards([FromBody] RSAwardsDto rsAwards)
+        public HttpResponseMessage ActivatePendingRsAwards([FromBody] int[] ids)
         {
-            var result = _awardRepository.ActivatePendingRsAwards(rsAwards.AwardIds, SessionVars.CompanyID, SessionVars.UserID);
-            if (result.All(x => x.Successful))
+            if (ids == null || !ids.All(id => int.TryParse(id.ToString(), out _)))
             {
-                return Request.CreateResponse(result);
+                return Request.CreateErrorResponse(HttpStatusCode.BadRequest, "Invalid award ids.");
             }
-            return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            var result = _awardRepository.ActivatePendingRsAwards(ids, SessionVars.CompanyID, SessionVars.UserID);
+            return Request.CreateResponse(HttpStatusCode.OK, result);
         }
 
         /// <summary>

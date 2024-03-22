@@ -689,6 +689,7 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<ESPPDispositionPurchaseLot> GetPurchaseLots(int companyId, decimal eqhId, DateTime dispositionDt, int? dispositionId)
         {
+            var isMultiCurrencyEnabled = IsMultiCurrencyEnabled(companyId);
             var dispositionLots = new List<ESPPDispositionPurchaseLot>();
             var entities = (from e in context.ESPP_EMPLOYEE_TRANSACTIONS
                             from en in context.ESPP_EMPLOYEE_ENROLLMENTS
@@ -727,7 +728,8 @@ namespace EM.Entities.Repositories
 
                                 })
                                 ,
-                                shareprecision = context.ESPP_RNDG_AND_PRCSN.Where(x => x.ESPPPLANID == e.ESPP_PURCHASE.ESPPPLANID).Select(x => x.PRECISION)
+                                shareprecision = context.ESPP_RNDG_AND_PRCSN.Where(x => x.ESPPPLANID == e.ESPP_PURCHASE.ESPPPLANID).Select(x => x.PRECISION),
+                                PlanSecurityCurrency = isMultiCurrencyEnabled ? e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY : null
                             }).ToList().OrderByDescending(y => y.TRANSACTIONDATE);
 
             foreach (var entity in entities)
@@ -751,6 +753,7 @@ namespace EM.Entities.Repositories
                 dLot.InitialSharesAvailableToSell = entity.sharesAvailableToSell;
                 dLot.ChildPurchaseId = entity.CHILDPURCHASEID?.ToInt();
                 dLot.SharePrecision = pPrecision[0].ToInt();
+                dLot.PlanSecurityCurrency = isMultiCurrencyEnabled ? entity.PlanSecurityCurrency : null;
                 var l = entity.displot.ToList();
                 foreach (var lot in l)
                 {
