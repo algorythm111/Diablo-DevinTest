@@ -294,20 +294,41 @@ namespace EM.Entities.Repositories
 
                         if (plans.Any())
                         {
+                            var distinctPlanIds = plans.Distinct();
                             var planRules = context.BS__EMS_Plan_Company_Rule
-                                .Where(p => plans.Contains(p.STOCKOPTIONPLANID) && p.ISDELETED != "Y")
+                                .Where(p => distinctPlanIds.Contains(p.STOCKOPTIONPLANID) && p.ISDELETED != "Y")
                                 .ToList();
-                            
-                            foreach (var planRule in planRules)
+
+                            foreach (var planId in distinctPlanIds)
                             {
-                                PlanRuleDTO planRuleDTO = new PlanRuleDTO();
-                                planRuleDTO.RuleUId = planRule.RULEUID;
-                                planRuleDTO.StockOptionPlanId = (int)planRule.STOCKOPTIONPLANID;
-                                planRuleDTO.Priority = (int)planRule.PRIORITYOFRULE;
-                                impactedPlanRulesDTOS.Add(planRuleDTO);
+                                var planRulesForPlan = planRules.Where(pr => pr.STOCKOPTIONPLANID == planId).ToList();
+
+                                if (planRulesForPlan.Count > 0)
+                                {
+                                    // Find the least priority number for the current plan and then ger ids greater or equal
+                                    var leastPriorityNumber = planRulesForPlan.Min(x => x.PRIORITYOFRULE);
+                                    var ruleuids = planRulesForPlan
+                                        .Where(x => x.PRIORITYOFRULE >= leastPriorityNumber).Select(x => x.RULEUID).ToList();
+
+                                    foreach (var ruleidinplan in ruleuids)
+                                    {
+                                        var p1 = new OracleParameter("ruleuid", OracleDbType.Raw, ruleidinplan, ParameterDirection.Input);
+                                        var p2 = new OracleParameter("companyId", CompanyRuleDTO.CompanyId);
+                                        var parameters = new object[] { p1, p2 };
+                                        await context.Database.ExecuteSqlCommandAsync("UPDATE BS__EMS_OPTION_GRANT SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleuid and COMPANYID=:companyId", parameters);
+                                        await context.Database.ExecuteSqlCommandAsync("UPDATE EMS_RS_AWARD SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleuid and COMPANYID=:companyId", parameters);
+                                        await context.Database.ExecuteSqlCommandAsync("UPDATE EMS_RS_AWARD SET TAXATIONREDATE = NULL, TAXATIONRULEUID = NULL  WHERE TAXATIONRULEUID = :ruleuid and COMPANYID=:companyId", parameters);
+                                    }
+
+                                    if(ruleuids.Count > 0)
+                                    {
+                                        _ = InitiateRuleEngine((int)planId, CompanyRuleDTO.CompanyId, userId, false);
+                                    }
+                                }
                             }
+
                         }
-                      
+
                     }
                     catch (Exception ex)
                     {
@@ -318,10 +339,6 @@ namespace EM.Entities.Repositories
                     }
                     trans.Commit();
 
-                }
-                if (impactedPlanRulesDTOS.Any())
-                {
-                   await UpdateGrantRule(impactedPlanRulesDTOS, CompanyRuleDTO.CompanyId, userId, true);
                 }
             }
 
