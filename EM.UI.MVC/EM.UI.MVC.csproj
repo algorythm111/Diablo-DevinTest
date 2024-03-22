@@ -2815,6 +2815,15 @@
   <ItemGroup>
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.routes.ts" />
   </ItemGroup>
+  <PropertyGroup>
+    <SpaRoot>Angular\</SpaRoot>
+    <SpaDist>Content\Angular\dist\</SpaDist>
+    <DefaultItemExcludes>$(DefaultItemExcludes);$(SpaRoot)node_modules\**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Remove="$(SpaRoot)**" />
+    <Content Include="$(SpaDist)**" />
+  </ItemGroup>
   <ProjectExtensions>
     <VisualStudio>
       <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
@@ -2859,6 +2868,19 @@
   <Target Name="NpmInstall" BeforeTargets="BeforeBuild" Inputs="package.json" Outputs="$(NpmInstallStampFile)">
     <Exec Command="npm install" WorkingDirectory="Content" />
     <Touch Files="$(NpmInstallStampFile)" AlwaysCreate="true" />
+  </Target>
+  <PropertyGroup>
+    <NpmInstallAngularStampFile>Angular/node_modules/.install-stamp</NpmInstallAngularStampFile>
+  </PropertyGroup>
+  <Target Name="AngularAppNpmInstall" BeforeTargets="BeforeBuild" Inputs="Angular/package.json" Outputs="$(NpmInstallAngularStampFile)">
+    <Exec Command="npm install" WorkingDirectory="Angular" />
+    <Touch Files="$(NpmInstallAngularStampFile)" AlwaysCreate="true" />
+    <Message Text="Angular npm install" />
+  </Target>
+  <Target Name="AngularAppBuild" BeforeTargets="BeforeBuild" Inputs="Angular/package.json" Outputs="$(SpaDist)">
+    <Exec Command="npm run build-all-production" WorkingDirectory="Angular" Condition="'$(Configuration)'!='Debug'"/>
+    <Exec Command="npm run build-all" WorkingDirectory="Angular" Condition="'$(Configuration)'=='Debug'"/>
+    <Message Text="Angular build application" />
   </Target>
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>
