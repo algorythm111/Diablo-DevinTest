@@ -92,6 +92,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<UserAccount> GetUserAccounts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "UserId", bool sortDescending = false);
         int CountAllUserAccounts(int companyId, Dictionary<string, List<string>> filters);
         string GetFullUserName(string loginId, int companyId);
+        string GetFullUserName(int userId, int companyId);
         ISaveResult UpdateUserAccounts(List<SimpleUserAccount> userAccounts, int companyId, int lastModifiedUserId);
         ISaveResult ResetUserAccountPassword(List<SimpleUserAccount> userAccounts, int companyId, int lastModifiedUserId, int lastModifiedRoleId);
         ISaveResult SendNotification(List<int> filterUserIds, int companyId, string fromEmailAddress, string subject, string emailBody, string targetGroup, string currentUrl);
