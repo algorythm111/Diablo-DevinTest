@@ -1,0 +1,57 @@
+﻿@{
+    Layout = "~/Areas/Dashboard/Views/Shared/_DashboardLayout.cshtml";
+}
+
+
+<div id="dashboad">
+    <div ng-controller="dashboardHeaderController as headerCtrl">
+
+        <div class="container-fluid title-bar-container">
+            <div class="row title-bar">
+                <div class="col-sm-5 pull-left" ng-cloak>
+                    <h1 ng-if="!headerCtrl.state.companyName">
+                        <a style="color: #37474F; font-size: 1.2em;" href="@Url.Action("Index", "Dashboard")">Dashboard</a>
+                    </h1>
+                    <h1 ng-if="headerCtrl.state.companyName">
+                        <a style="color: #37474F; font-size: 1.2em;" href="@Url.Action("Index", "Dashboard")">Dashboard - {{headerCtrl.state.companyName}}</a>
+                    </h1>
+                </div>
+            </div>
+            <!-- customize button (disabled for rev 1) -->
+            <div class="col-sm-2 pull-right" ng-show="false">
+
+            </div>
+
+        </div>
+
+        <div class="row-spacer"></div>
+        <div class="container">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <div class="col-sm-6" ng-if="headerCtrl.dashboardMessages.announcements.length > 0">
+                            <widget-announcement messages="headerCtrl.dashboardMessages.announcements" image="headerCtrl.imageAnnouncement"></widget-announcement>
+                        </div>
+                        <div class="col-sm-6" ng-if="headerCtrl.state.roleId === 23 || headerCtrl.state.roleId === 550794">
+                            <widget-espp-milestones datasourcepromise="headerCtrl.esppMilestonesData"></widget-espp-milestones>
+                        </div>
+                        <div class="col-sm-6" ng-if="headerCtrl.shareBalanceData">
+                            <widget-share-balance datasourcepromise="headerCtrl.shareBalanceData"></widget-share-balance>
+                        </div>
+                        <div class="col-sm-6" ng-if="headerCtrl.dashboardMessages.news.length > 0">
+                            <widget-text header="Resources" template-name="news" icon-class="ri-newspaper-line ri-lg" messages="headerCtrl.dashboardMessages.news"></widget-text>
+                        </div>
+                        @*Disabling the upload status widget in R17.9 (since clicking on the row from here doesn't take to the details)
+            <div class="col-sm-6" ng-if="(headerCtrl.state.roleId === 23 || headerCtrl.state.roleId === 550794) && headerCtrl.uploadStatusDataExists">
+            <widget-espp-upload-status datasourcepromise="headerCtrl.esppUploadStatusData"></widget-espp-upload-status>
+        </div>*@
+                        <div class="col-sm-6" ng-if="headerCtrl.dashboardMessages.alerts.length > 0">
+                            <widget-text header="Alerts" template-name="alerts" icon-class="ri-alert-line ri-lg" messages="headerCtrl.dashboardMessages.alerts"></widget-text>
+                        </div>
+
+                    </div>
+                </div>
+        </div>
+
+    </div>
+</div>
+
