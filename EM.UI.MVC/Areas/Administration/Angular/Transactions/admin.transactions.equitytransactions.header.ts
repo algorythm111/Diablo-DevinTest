@@ -755,7 +755,8 @@
                 case "Transactions.EquityTransactions.Details.PIUEvent":
                 case "Transactions.EquityTransactions.Details.PPIUEvent":
                 case "Transactions.EquityTransactions.Details.PiuRepurchaseEvent":
-                    return "container static-tabless-header-view-container";
+                case "Transactions.EquityTransactions.Details.DetailsTab":
+                    return "container-fluid static-tabless-header-view-container";
                 default:
                     return "container static-header-view-container";
             }
