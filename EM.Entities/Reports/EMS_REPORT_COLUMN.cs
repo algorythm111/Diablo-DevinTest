@@ -96,6 +96,7 @@ namespace EM.Entities.Reports
         public decimal? FEATUREID { get; set; }
         [StringLength(100)]
         public string COMPANYFLAG { get; set; }
+        public decimal? CSVCOLUMNORDER { get; set; }
 
         public virtual EMS_REPORT EMS_REPORT { get; set; }
     }

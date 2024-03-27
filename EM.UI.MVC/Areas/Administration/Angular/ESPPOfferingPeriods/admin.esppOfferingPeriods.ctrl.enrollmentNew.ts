@@ -64,6 +64,7 @@
         }
         vm.startEditingParticipant = function () {
             vm.isParticipantEditable = true;
+            
         }
 
         $scope.eqhTypeAheadLabel = function (eq) {
@@ -144,7 +145,7 @@
                             vm.errorMessageName = "(" + $item.equityHolderCode + ")  " + ownerName;
                         }
                     }
-
+                    
                     modalAlertService.clearAlerts();
                     modalAlertService.createErrorAlert(vm.errorMessageName + " cannot enroll due to an enrollment in an overlapping offering period.");
 
@@ -165,6 +166,7 @@
 
         vm.startEditingParticipant = function () {
             vm.isParticipantEditable = true;
+           
         }
 
 
@@ -174,8 +176,11 @@
             $timeout(function () {
                 vm.loadingparticipant = false;
                 vm.noparticipantFound = false;
+                vm.enrollmentTypeChanged();
             },
                 500);
+
+          
         }
         vm.enrollmentPeriodChanged = function () {
             vm.isParticipantEditable = true;

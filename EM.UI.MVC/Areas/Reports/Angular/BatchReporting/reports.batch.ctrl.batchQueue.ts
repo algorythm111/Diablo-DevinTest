@@ -26,25 +26,29 @@
             {
                 field: "downloadFile", displayName: "DOWNLOAD FILE", visible: true, enableColumnMenu: false, cellTemplate:
                     "<div>" +
-                        "<i class=\"glyphicon glyphicon-picture\" ng-if=\"row.entity.pdfExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 1); $event.stopPropagation();\">&nbsp;</i>" +
-                        "<i class=\"glyphicon glyphicon-th\" ng-if=\"row.entity.csvExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 2); $event.stopPropagation();\">&nbsp;</i>" +
-                        "<i class=\"glyphicon glyphicon-th-large\" ng-if=\"row.entity.ccsvExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 6); $event.stopPropagation();\">&nbsp;</i>" +
-                        "<i class=\"glyphicon glyphicon-cloud\" ng-if=\"row.entity.htmlExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 3); $event.stopPropagation();\">&nbsp;</i>" +
-                    "<i class=\"glyphicon glyphicon-file\" ng-if=\"row.entity.xlsExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 4); $event.stopPropagation();\">&nbsp;</i>" +
-                    "<i class=\"glyphicon glyphicon-file\" ng-if=\"row.entity.xxlsExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 7); $event.stopPropagation();\">&nbsp;</i>" +
-                        "<i class=\"glyphicon glyphicon-align-justify\" ng-if=\"row.entity.txtExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 5); $event.stopPropagation();\"></i>" +
+                        "<i class=\"glyphicon glyphicon-picture\" ng-if=\"row.entity.pdfExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 1); $event.stopPropagation();\" title=\"Pdf\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-th\" ng-if=\"row.entity.csvExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 2); $event.stopPropagation();\" title=\"Csv\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-th\" ng-if=\"row.entity.csvZipExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 8); $event.stopPropagation();\" title=\"Csv\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-th-large\" ng-if=\"row.entity.ccsvExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 6); $event.stopPropagation();\" title=\"Ccsv\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-cloud\" ng-if=\"row.entity.htmlExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 3); $event.stopPropagation();\" title=\"Html\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-file\" ng-if=\"row.entity.xlsExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 4); $event.stopPropagation();\" title=\"Xlsx\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-file\" ng-if=\"row.entity.xxlsExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 7); $event.stopPropagation();\" title=\"Xxlsx\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-align-justify\" ng-if=\"row.entity.txtExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 5); $event.stopPropagation();\" title=\"Txt\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-align-justify\" ng-if=\"row.entity.txtZipExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 9); $event.stopPropagation();\" title=\"Txt\"></i>" +
                    "</div>"
             },
             {
                 field: "deleteFile", displayName: "DELETE FILE", visible: true, enableColumnMenu: false, cellTemplate:
                     "<div>" +
-                        "<i class=\"glyphicon glyphicon-picture\" ng-if=\"row.entity.pdfExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 1)\">&nbsp;</i>" +
-                        "<i class=\"glyphicon glyphicon-th\" ng-if=\"row.entity.csvExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 2)\">&nbsp;</i>" +
-                        "<i class=\"glyphicon glyphicon-th-large\" ng-if=\"row.entity.ccsvExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 6)\">&nbsp;</i>" +
-                        "<i class=\"glyphicon glyphicon-cloud\" ng-if=\"row.entity.htmlExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 3)\">&nbsp;</i>" +
-                    "<i class=\"glyphicon glyphicon-file\" ng-if=\"row.entity.xlsExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 4)\">&nbsp;</i>" +
-                    "<i class=\"glyphicon glyphicon-file\" ng-if=\"row.entity.xxlsExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 7)\">&nbsp;</i>" +
-                        "<i class=\"glyphicon glyphicon-align-justify\" ng-if=\"row.entity.txtExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 5)\"></i>" +
+                        "<i class=\"glyphicon glyphicon-picture\" ng-if=\"row.entity.pdfExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 1)\" title=\"Pdf\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-th\" ng-if=\"row.entity.csvExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 2)\" title=\"Csv\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-th\" ng-if=\"row.entity.csvZipExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 8)\" title=\"Csv\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-th-large\" ng-if=\"row.entity.ccsvExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 6)\" title=\"Ccsv\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-cloud\" ng-if=\"row.entity.htmlExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 3)\" title=\"Html\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-file\" ng-if=\"row.entity.xlsExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 4)\" title=\"Xlsx\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-file\" ng-if=\"row.entity.xxlsExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 7)\" title=\"Xxlsx\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-align-justify\" ng-if=\"row.entity.txtExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 5)\" title=\"Txt\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-align-justify\" ng-if=\"row.entity.txtZipExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 9)\" title=\"Txt\"></i>" +
                     "</div>"
             }
         ];
@@ -83,13 +87,19 @@
                         entity.ccsvExists = false;
                     else if (type === 7)
                         entity.xxlsExists = false;
+                    else if (type === 8)
+                        entity.csvZipExists = false;
+                    else if (type === 9)
+                        entity.txtZipExists = false;
                     if (!entity.pdfExists
                         && !entity.csvExists
                         && !entity.ccsvExists
                         && !entity.htmlExists
                         && !entity.xlsExists
                         && !entity.txtExists
-                        && !entity.xxlsExists) {
+                        && !entity.xxlsExists
+                        && !entity.csvZipExists
+                        && !entity.txtZipExists) {
                         entity.jobStatus = "D";
                     }
 

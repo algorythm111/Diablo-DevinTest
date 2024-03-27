@@ -462,6 +462,9 @@ namespace EM.Entities.Companies
         
         public string REPORTPARAMETERSONCSV { get; set; }
 
+        [StringLength(1)]
+        public string SHOWPARAMETERSONREPORTS { get; set; }
+
         [Required]
         [StringLength(1)]
         public string HIDEPARTICIPANTID { get; set; }

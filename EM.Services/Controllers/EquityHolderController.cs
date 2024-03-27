@@ -604,16 +604,20 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Delete EquityHolders.
         /// </summary>
-        /// <param name="equityHolders">EquityHolder ids to delete.</param>
+        /// <param name="equityHolderIds">EquityHolder ids to delete.</param>
         /// <returns></returns>
         [HttpDelete]
         [ResponseType(typeof(SaveEquityHolderResult[]))]
         [Route("")]
         [Transaction(Web = true)]
-        public HttpResponseMessage DeleteEquityholders(EquityHoldersDto equityHolders)
+        public HttpResponseMessage DeleteEquityholders([FromBody] int[] equityHolderIds)
         {
-            var results = _equityHolderRepository.DeleteEquityHolders(SessionVars.CompanyID, equityHolders.EquityHolderIds);
-            if (results.All(x => x.Successful)) return Request.CreateResponse(results);
+            if (equityHolderIds == null || !equityHolderIds.All(id => int.TryParse(id.ToString(), out _)))
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.BadRequest, "Invalid equity holder ids.");
+            }
+            var results = _equityHolderRepository.DeleteEquityHolders(SessionVars.CompanyID, equityHolderIds);
+            if (results.All(x => x.Successful)) return Request.CreateResponse(HttpStatusCode.OK , results);
             return Request.CreateResponse(HttpStatusCode.BadRequest, results);
         }
 
