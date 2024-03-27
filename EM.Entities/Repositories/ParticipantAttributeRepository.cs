@@ -85,7 +85,6 @@ namespace EM.Entities.Repositories
             return attributes;
         }
 
-
         [Trace]
         private static EmsParticipantAttribute CreateNewEntity(int userId, int companyId,
             ParticipantAttributeToCreate newParticipantAttribute)
