@@ -15,7 +15,11 @@
     "typeRoots": [ "Content/node_modules/@types" ]
   },
   "exclude": [
-    "./Content/node_modules"
+    "./Content/node_modules",
+    "./Angular",
+    "./Angular/node_modules",
+    "./Content/Angular/**/*"
+
   ],
   "include": [
     "Areas/**/*",

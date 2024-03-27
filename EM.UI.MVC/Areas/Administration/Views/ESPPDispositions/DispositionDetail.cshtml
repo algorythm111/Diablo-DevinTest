@@ -386,7 +386,7 @@
                                 {{ purchaseLot.purchasePrice | currency : '$' : 4 }}
                             </label>
                             <label class="form-label" ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled()">
-                                {{purchaseLot.purchasePrice !== undefined ? (purchaseLot.purchasePrice | number:4) + ' ' + purchaseLot.planSecurityCurrency : ''}}
+                                {{(purchaseLot.purchasePrice | number:4)  + ' ' +  ((purchaseLot.purchasePrice | number:4) ? purchaseLot.planSecurityCurrency  : '')}}
                             </label>
                         </div>
                     </div>
@@ -418,7 +418,7 @@
                                 {{ purchaseLot.taxPrice | currency : '$' : 4 }}
                             </label>
                             <label class="form-label" ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled() && purchaseLot.planSecurityCurrency === ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency">
-                                {{purchaseLot.taxPrice !== undefined ? (purchaseLot.taxPrice | number:4) + ' ' + purchaseLot.planSecurityCurrency : ''}}
+                                {{(purchaseLot.taxPrice | number:4)  + ' ' +  ((purchaseLot.taxPrice | number:4) ? purchaseLot.planSecurityCurrency  : '')}}
                             </label>
                         </div>
                     </div>
@@ -428,7 +428,7 @@
                                 {{ purchaseLot.ordinaryIncome | currency : '$' : 4 }}
                             </label>
                             <label class="form-label" ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled() && purchaseLot.planSecurityCurrency === ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency">
-                                {{purchaseLot.ordinaryIncome !== undefined ? (purchaseLot.ordinaryIncome | number:4) + ' ' + purchaseLot.planSecurityCurrency : ''}}
+                                {{(purchaseLot.ordinaryIncome | number:4)  + ' ' +  ((purchaseLot.ordinaryIncome | number:4) ? purchaseLot.planSecurityCurrency  : '')}}
                             </label>
                         </div>
                     </div>
@@ -438,7 +438,7 @@
                                 {{ purchaseLot.capitalGain | currency : '$' : 4 }}
                             </label>
                             <label class="form-label" ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled() && purchaseLot.planSecurityCurrency === ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency">
-                                {{purchaseLot.capitalGain !== undefined ? (purchaseLot.capitalGain | number:4) + ' ' + purchaseLot.planSecurityCurrency : ''}}
+                                {{(purchaseLot.capitalGain | number:4)  + ' ' +  ((purchaseLot.capitalGain | number:4) ? purchaseLot.planSecurityCurrency  : '')}}
                             </label>
                         </div>
                     </div>
@@ -472,7 +472,7 @@
                                 {{ ctrl.esppDispositionService.esppDispositionDetail.totalOrdinaryIncome| currency : '$' : 4 }}
                             </label>
                             <label class="form-label" ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled()">
-                                {{ctrl.esppDispositionService.esppDispositionDetail.totalOrdinaryIncome !== undefined ? (ctrl.esppDispositionService.esppDispositionDetail.totalOrdinaryIncome | number:4) + ' ' + ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency : ''}}
+                                {{(ctrl.esppDispositionService.esppDispositionDetail.totalOrdinaryIncome | number:4)  + ' ' +  ((ctrl.esppDispositionService.esppDispositionDetail.totalOrdinaryIncome | number:4)  ? ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency  : '')}}
                             </label>
                         </div>
                     </div>
@@ -482,7 +482,7 @@
                                 {{ ctrl.esppDispositionService.esppDispositionDetail.totalCapitalGain| currency : '$' : 4 }}
                             </label>
                             <label class="form-label" ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled()">
-                                {{ctrl.esppDispositionService.esppDispositionDetail.totalCapitalGain !== undefined || ? (ctrl.esppDispositionService.esppDispositionDetail.totalCapitalGain | number:4) + ' ' + ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency : ''}}
+                                {{(ctrl.esppDispositionService.esppDispositionDetail.totalCapitalGain | number:4)  + ' ' +  ((ctrl.esppDispositionService.esppDispositionDetail.totalCapitalGain | number:4) ? ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency  : '')}}
                             </label>
                         </div>
                     </div>

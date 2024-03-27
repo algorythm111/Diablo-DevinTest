@@ -855,3 +855,5 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/ParticipantAttribute/settings.util.participantAttribute.js
 
 
+/EM.UI.MVC/Content/Angular/.vscode
+/EM.UI.MVC/Content/Angular/dist/**/*
