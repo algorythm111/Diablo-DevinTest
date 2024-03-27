@@ -1,0 +1,13 @@
+﻿@using System.Configuration;
+@using System.Web.Optimization
+
+@{
+    Layout = "~/Views/Angular/_Layout.cshtml";
+    var companyName = ConfigurationManager.AppSettings["CompanyName"];
+}
+
+<base href="/em/Content/Angular/dist/@companyName/">
+
+@Styles.Render("~/Content/AngularApp")
+<app-root></app-root>
+@Scripts.Render("~/bundles/AngularApp")

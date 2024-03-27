@@ -1,0 +1,8 @@
+<div class="loader-container">
+    <div class="loader-overlay" *ngIf="!loaded">
+        <mat-spinner strokeWidth="4" diameter="30" class="loader-spinner">
+        </mat-spinner>
+    </div>
+
+    <ng-content></ng-content>
+</div>

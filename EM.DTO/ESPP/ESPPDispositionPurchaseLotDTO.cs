@@ -24,5 +24,6 @@ namespace EM.DTO.ESPP
         public decimal? InitialSharesAvailableToSell { get; set; }
         public int? ChildPurchaseId { get; set; }
         public int? SharePrecision { get; set; }
+        public string PlanSecurityCurrency { get; set; }
     }
 }

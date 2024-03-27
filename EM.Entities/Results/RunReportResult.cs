@@ -49,6 +49,9 @@ namespace EM.Entities.Results
 
         public FormReport FormReport { get; set; }
 
+        //Max length to Param Value
+        private static readonly int MaxLengthParamValue = 2000;
+
         public ReportResult()
         {
             Errors = new List<string>();
@@ -68,7 +71,7 @@ namespace EM.Entities.Results
         /// </summary>
         /// <param name="filterGraph"></param>
         /// <param name="companyId"></param>
-        public void BuildReportResultWithFilterGraph(ReportFilterGraph filterGraph, int companyId, bool skipSupport = false, List<string> validFilters = null)
+        public void BuildReportResultWithFilterGraph(ReportFilterGraph filterGraph, int companyId, bool skipSupport = false, List<string> validFilters = null, string userName = null)
         {
             // will be used in the Report Header (SelectedParameters)
             var selectedParameters = new StringBuilder();
@@ -76,6 +79,9 @@ namespace EM.Entities.Results
             // will be used when inserting in the LOG table
             var conditions = new StringBuilder();
             conditions.Append($"[CompanyID -{companyId}]");
+
+            if (!string.IsNullOrEmpty(userName))
+                selectedParameters.Append($"User={userName};");
 
             #region Loop Filters
             if (Report.Type == ReportingType.Online) // FilterCollection.vb ln 1623
@@ -164,7 +170,7 @@ namespace EM.Entities.Results
                     case "monthquarter":
                     case "reportperiodtype":
                         Report.ReportDateRangeType = filter.ReportFilterItems.First().Value;
-                        //conditions.Append("[MonthQuarter-");
+                        selectedParameters.Append($"Fiscal Period Size={filter?.ReportFilterItems?.First()?.Value};");
                         break;
                     case "securitysingle":
                         filter.FilterCode = "Security";
@@ -202,7 +208,7 @@ namespace EM.Entities.Results
                             $"{Report.ReportFromDate}-{Report.ReportToDate}", paramFromDate: fromDate,
                             paramToDate: toDate));
 
-                        selectedParameters.Append($" {filter.FilterName} {Report.ReportFromDate}-{Report.ReportToDate};");
+                        selectedParameters.Append($"{filter?.FilterName?.Replace(':', '=')} {Report?.ReportFromDate}-{Report?.ReportToDate};");
                     }
                 }
                 else
@@ -216,11 +222,22 @@ namespace EM.Entities.Results
                         var headerCode = GetHeaderCode(filter.FilterCode);
                         // if we want to print, for example, the COUNTRY and not the abbreviation or code of the country, we need to get the code and make a query into the lookup tables.
                         // this behavior is done in Report_Support.vb line 1111 method GetFilterDisplay()
-                        selectedParameters.Append(!isMultiSelect
-                            ? filter.ReportFilterItems.First().Value != "-- All --"
-                                ? $" {headerCode}={filter.ReportFilterItems.First().Value};"
-                                : ""
-                            : $" {headerCode}=Multiple;");
+                        if (isMultiSelect)
+                        {
+                            string itens = headerCode + "=";
+                            foreach (ReportFilterItem item in filter.ReportFilterItems)
+                            {
+                                itens += filter.ReportFilterItems.LastOrDefault().Value != item.Value ? item.Value + "," : item.Value + ";";
+                            }
+
+                            selectedParameters.Append(itens);
+                        }
+                        else
+                        {
+                            selectedParameters.Append(filter.ReportFilterItems.First().Value != "-- All --"
+                                ? $"{headerCode}={filter.ReportFilterItems.First().Value};"
+                                : "");
+                        }
                     }
 
                     // filter where the value is not -- All --, this do not need to be inserted into the temp tables.
@@ -275,7 +292,7 @@ namespace EM.Entities.Results
                                 ReportParameters.Add(new ReportParameter(paramCode: dateHelper.ToKey, paramValue: $"{toDate:d}", paramId: null, paramFromDate: null, paramToDate: toDate, paramName: filter.FilterName));
                                 ReportParameters.Add(new ReportParameter(paramCode: !string.IsNullOrEmpty(dateHelper.AllKey) ? dateHelper.AllKey : filter.FilterCode, paramValue: $"{fromDate:d}-{toDate:d}", paramId: null, paramFromDate: fromDate, paramToDate: toDate, paramName: filter.FilterName));
 
-                                selectedParameters.Append($" {filter.FilterName} {fromDate:d}-{toDate:d};");
+                                selectedParameters.Append($"{filter.FilterName} {fromDate:d}-{toDate:d};");
                             }
                             break;
                     }
@@ -286,7 +303,7 @@ namespace EM.Entities.Results
             if (selectedParameters.Length > 0)
             {
                 ReportParameters.Add(new ReportParameter("headerText",
-                    selectedParameters.ToString().Substring(0, selectedParameters.Length - 1), paramName: ""));
+                    selectedParameters.ToString().Substring(0, selectedParameters.Length < MaxLengthParamValue ? selectedParameters.Length  -1 : MaxLengthParamValue - 1), paramName: ""));
             }
 
             ReportParameters = ReportParameters;
@@ -432,7 +449,7 @@ namespace EM.Entities.Results
                             $"{Report.ReportFromDate}-{Report.ReportToDate}", paramFromDate: fromDate,
                             paramToDate: toDate));
 
-                        selectedParameters.Append($" {filter.FilterName} {Report.ReportFromDate}-{Report.ReportToDate};");
+                        selectedParameters.Append($"{filter.FilterName.Replace(':', '=')} {Report.ReportFromDate}-{Report.ReportToDate};");
                     }
                 }
                 else
@@ -446,11 +463,22 @@ namespace EM.Entities.Results
                         var headerCode = GetHeaderCode(filter.FilterCode);
                         // if we want to print, for example, the COUNTRY and not the abbreviation or code of the country, we need to get the code and make a query into the lookup tables.
                         // this behavior is done in Report_Support.vb line 1111 method GetFilterDisplay()
-                        selectedParameters.Append(!isMultiSelect
-                            ? filter.ReportFilterItems.First().Value != "-- All --"
+                        if (isMultiSelect)
+                        {
+                            string itens = headerCode + "=";
+                            foreach (ReportFilterItem item in filter.ReportFilterItems)
+                            {
+                                itens += filter.ReportFilterItems.LastOrDefault().Value != item.Value ? item.Value + "," : item.Value + ";";
+                            }
+
+                            selectedParameters.Append(itens);
+                        }
+                        else
+                        {
+                            selectedParameters.Append(filter.ReportFilterItems.First().Value != "-- All --"
                                 ? $" {headerCode}={filter.ReportFilterItems.First().Value};"
-                                : ""
-                            : $" {headerCode}=Multiple;");
+                                : "");
+                        }
                     }
 
                     // filter where the value is not -- All --, this do not need to be inserted into the temp tables.
@@ -500,7 +528,7 @@ namespace EM.Entities.Results
                                 ReportParameters.Add(new ReportParameter(paramCode: dateHelper.ToKey, paramValue: $"{toDate:d}", paramId: null, paramFromDate: null, paramToDate: toDate, paramName: filter.FilterName));
                                 ReportParameters.Add(new ReportParameter(paramCode: !string.IsNullOrEmpty(dateHelper.AllKey) ? dateHelper.AllKey : filter.FilterCode, paramValue: $"{fromDate:d}-{toDate:d}", paramId: null, paramFromDate: fromDate, paramToDate: toDate, paramName: filter.FilterName));
 
-                                selectedParameters.Append($" {filter.FilterName} {fromDate:d}-{toDate:d};");
+                                selectedParameters.Append($"{filter.FilterName} {fromDate:d}-{toDate:d};");
                             }
                             break;
                     }
@@ -511,7 +539,7 @@ namespace EM.Entities.Results
             if (selectedParameters.Length > 0)
             {
                 ReportParameters.Add(new ReportParameter("headerText",
-                    selectedParameters.ToString().Substring(0, selectedParameters.Length - 1), paramName: ""));
+                    selectedParameters.ToString().Substring(0, selectedParameters.Length < MaxLengthParamValue ? selectedParameters.Length - 1 : MaxLengthParamValue - 1), paramName: ""));
             }
 
             ReportParameters = ReportParameters;
@@ -530,7 +558,7 @@ namespace EM.Entities.Results
                 case "employeestatus1":
                     return "Status";
                 case "acctstandard":
-                    return "Acct";
+                    return "Accounting Standard";
                 case "diveqpaytype":
                     return "Dividend Equivalent Payment Type";
                 case "vestdates":

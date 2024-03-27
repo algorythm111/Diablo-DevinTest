@@ -45,5 +45,9 @@ namespace EM.BusinessLogic.Reports
         public bool XLSExists { get; set; }
         public bool XXLSExists { get; set; }
         public bool TXTExists { get; set; }
+        public bool IncludeCsvZip { get; set; }
+        public bool CSVZipExists { get; set; }
+        public bool IncludeTSVZip { get; set; }
+        public bool TXTZipExists { get; set; }
     }
 }
