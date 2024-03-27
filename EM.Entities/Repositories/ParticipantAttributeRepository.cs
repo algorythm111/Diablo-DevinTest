@@ -85,57 +85,6 @@ namespace EM.Entities.Repositories
             return attributes;
         }
 
-        /// <inheritdoc cref="IParticipantAttributeRepository.GetAllParticipantAttributesAsync"/>
-        [Transaction]
-        public async Task<IList<ParticipantAttributeResult>> GetAllPALabelsForParticipantAsync(int companyId)
-        {
-            var paPredicate = PredicateBuilder.True<EmsParticipantAttribute>();
-            paPredicate = paPredicate.And(x => x.CompanyId == companyId);
-            paPredicate = paPredicate.And(x => x.Disable == "N");
-
-            var query = await context.EMS_PARTICIPANT_ATTRIBUTE
-                .AsNoTracking()
-                .AsExpandable()
-                .Where(paPredicate)
-                .OrderBy(x => x.DisplayOrder)
-                .GroupBy(g => g.AttributeName)
-                .ToDictionaryAsync(g => g.Key, g => g.First());
-
-            var datas = query
-                .Select(x => new ParticipantAttributeResult
-                {
-                    Id = x.Value.Id,
-                    Name = x.Key,
-                    Description = x.Value.Description,
-                    DisplayOrder = x.Value.DisplayOrder,
-                    IsTracked = x.Value.IsTracked
-                })
-                 .ToList();
-
-            var attributeIds = datas.Select(s => s.Id);
-
-            var paMappingPredicate = PredicateBuilder.True<EmsParticipantAttribute>();
-            paMappingPredicate = paMappingPredicate.And(x => x.CompanyId == companyId);
-            paMappingPredicate = paMappingPredicate.And(x => x.Disable == "N");
-            paMappingPredicate = paMappingPredicate.And(x => attributeIds.Contains(x.Id));
-
-            var mappingQuery = await context.EMS_PARTICIPANT_ATTRIBUTE
-                .AsNoTracking()
-                .AsExpandable()
-                .Where(paMappingPredicate)
-                .GroupBy(g => g.AttributeName)
-                .Select(x => new ParticipantAttributeResult
-                {
-                    Name = x.Key,
-                    Description = x.First().Description,
-                    DisplayOrder = x.First().DisplayOrder
-                })
-                .OrderBy(x => x.DisplayOrder)
-                .ToListAsync();
-
-            return null;
-        }
-
         [Trace]
         private static EmsParticipantAttribute CreateNewEntity(int userId, int companyId,
             ParticipantAttributeToCreate newParticipantAttribute)
