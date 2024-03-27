@@ -1,0 +1,47 @@
+<div class="container-fluid title-bar-container">
+    <div class="row title-bar">
+        <div class="col-sm-5 pull-left">
+            <h1>
+                <a [routerLink]="['/', RouterConst.Portal, RouterConst.Dashboard.Root, RouterConst.Dashboard.Index]"
+                    class="company-name ng-binding">
+                    Dashboard {{ profile?.companyName ? '-' : '' }} {{ profile?.companyName }}
+                </a>
+            </h1>
+        </div>
+    </div>
+</div>
+
+
+<div class="row-spacer"></div>
+<div class="container">
+    <div class="row">
+        <div class="col-sm-12" [hidden]="!dashboardMessages">
+            <div class="col-sm-6" *ngIf="announcements && announcements.length > 0">
+                <app-dashboard-announcements [messages]="announcements"></app-dashboard-announcements>
+            </div>
+            <div class="col-sm-6"
+                *ngIf="showMilestones">
+                <app-dashboard-espp-milestones-widget></app-dashboard-espp-milestones-widget>
+            </div>
+            <div class="col-sm-6" *ngIf="showShareBalance">
+                <app-dashboard-share-balance-widget></app-dashboard-share-balance-widget>
+            </div>
+            <div class="col-sm-6" *ngIf="news && news.length > 0">
+                <app-dashboard-text-widget iconClass="ri-newspaper-line ri-lg" headerText="Resources">
+                    <div class="card-body widget-card">
+                        <app-dashboard-news-widget [messages]="news">
+                        </app-dashboard-news-widget>
+                    </div>
+                </app-dashboard-text-widget>
+            </div>
+            <div class="col-sm-6" *ngIf="alerts && alerts.length > 0">
+                <app-dashboard-text-widget iconClass="ri-alert-line ri-lg" headerText="Alerts">
+                    <div class="card-body widget-card">
+                        <app-dashboard-news-widget [messages]="alerts">
+                        </app-dashboard-news-widget>
+                    </div>
+                </app-dashboard-text-widget>
+            </div>
+        </div>
+    </div>
+</div>

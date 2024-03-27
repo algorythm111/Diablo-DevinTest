@@ -1,0 +1,36 @@
+<div>
+    <div class="card card-default">
+
+        <app-loader [loaded]="!!data">
+            <div class="card-heading widget-heading">
+                <i class="ri-flag-fill ri-lg" aria-hidden="true"></i>
+                Milestones
+            </div>
+            <div class="card-body widget-card">
+                <table class="table">
+                    <tbody>
+                        <tr *ngFor="let item of data">
+                            <td class="widget-item-link">
+                                <a *ngIf="item.category === 'O'"
+                                    [routerLink]="['/', RouterConst.Portal, RouterConst.Administration.Root, RouterConst.Administration.ESPPOfferingPeriods.Root, RouterConst.Administration.ESPPOfferingPeriods.Detail.Root, item.offeringPeriodId + '#', RouterConst.Administration.ESPPOfferingPeriods.Detail.Profile]">
+                                    {{item.milestoneDate}}
+                                </a>
+                                <a *ngIf="item.category === 'P'"
+                                    [routerLink]="['/', RouterConst.Portal, RouterConst.Administration.Root, RouterConst.Administration.ESPPOfferingPeriods.Root, RouterConst.Administration.ESPPOfferingPeriods.Detail.Root, item.offeringPeriodId + '#', RouterConst.Administration.ESPPOfferingPeriods.Detail.PurchasePeriods.Root, RouterConst.Administration.ESPPOfferingPeriods.Detail.PurchasePeriods.Profile]">
+                                    {{item.milestoneDate}}
+                                </a>
+                                <a *ngIf="item.category === 'E'"
+                                    [routerLink]="['/', RouterConst.Portal, RouterConst.Administration.Root, RouterConst.Administration.ESPPOfferingPeriods.Root, RouterConst.Administration.ESPPOfferingPeriods.Detail.Root, item.offeringPeriodId + '#', RouterConst.Administration.ESPPOfferingPeriods.Detail.EnrollmentPeriods]">
+                                    {{item.milestoneDate}}
+                                </a>
+                            </td>
+                            <td class="widget-item-name text-left">
+                                {{item.name}}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </app-loader>
+    </div>
+</div>
