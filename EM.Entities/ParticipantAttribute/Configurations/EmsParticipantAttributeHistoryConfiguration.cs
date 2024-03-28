@@ -12,7 +12,7 @@ namespace EM.Entities.ParticipantAttribute.Configurations
         private const string DefaultTableName = "EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY";
         private const string Id = "ID";
         private const string AttributeMappingId = "PARTICIPANTATTRIBUTEMAPPINGID";
-        private const string AttributeValue = "PATRICIPANTATTRIBUTEVALUE";
+        private const string AttributeValue = "PARTICIPANTATTRIBUTEVALUE";
         private const string AsOfDate = "ASOFDATE";
         private const string Disable = "DISABLE";
         private const string LastModDateTime = "LASTMODDATETIME";

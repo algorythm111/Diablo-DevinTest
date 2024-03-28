@@ -13,8 +13,8 @@ namespace EM.Entities.ParticipantAttribute.Configurations
         private const string Id = "ID";
         private const string CompanyId = "COMPANYID";
         private const string EquityHolderId = "EQUITYHOLDERID";
-        private const string AttributeId = "PATRICIPANTATTRIBUTEID";
-        private const string AttributeValue = "PATRICIPANTATTRIBUTEVALUE";
+        private const string AttributeId = "PARTICIPANTATTRIBUTEID";
+        private const string AttributeValue = "PARTICIPANTATTRIBUTEVALUE";
         private const string AsOfDate = "ASOFDATE";
         private const string Disable = "DISABLE";
         private const string LastModDateTime = "LASTMODDATETIME";
@@ -98,6 +98,10 @@ namespace EM.Entities.ParticipantAttribute.Configurations
                 .WithMany()
                 .HasForeignKey(e => e.AttributeId)
                 .WillCascadeOnDelete(true);
+
+            HasMany(e => e.AttributeHistories)
+                .WithRequired(r => r.AttributeMapping)
+                .HasForeignKey(k => k.AttributeMappingId);
         }
     }
 }

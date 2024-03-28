@@ -1,6 +1,7 @@
 ﻿using EM.Entities.Companies;
 using EM.Entities.Users;
 using System;
+using System.Collections.Generic;
 
 namespace EM.Entities.ParticipantAttribute
 {
@@ -24,5 +25,6 @@ namespace EM.Entities.ParticipantAttribute
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
         public virtual BS__EMS_USER BS__EMS_USER { get; set; }
+        public virtual ICollection<EmsParticipantAttributeMapping> EmsParticipantAttributeMapping { get; set; }
     }
 }

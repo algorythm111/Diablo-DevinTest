@@ -3,20 +3,27 @@ using EM.Entities.Equityholders;
 using EM.Entities.Users;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.ParticipantAttribute
 {
     /// <summary>
     /// Defined POCO class for EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING entity type.
     /// </summary>
+    [Table("EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING")]
     public class EmsParticipantAttributeMapping
     {
         public decimal Id { get; set; }
         public decimal CompanyId { get; set; }
+        [Column("EQUITYHOLDERID")]
         public decimal EquityHolderId { get; set; }
+        [Column("PARTICIPANTATTRIBUTEID")]
         public decimal AttributeId { get; set; }
+        [Column("PARTICIPANTATTRIBUTEVALUE")]
         public string AttributeValue { get; set; }
+        [Column("ASOFDATE")]
         public DateTime? AsOfDate { get; set; }
+        [Column("DISABLE")]
         public string Disable { get; set; }
         public string Source { get; set; }
 

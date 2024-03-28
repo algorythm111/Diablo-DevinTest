@@ -98,6 +98,10 @@ namespace EM.Entities.ParticipantAttribute.Configurations
                 .WithMany()
                 .HasForeignKey(e => e.LastModUserId)
                 .WillCascadeOnDelete(true);
+
+            HasMany(e => e.EmsParticipantAttributeMapping)
+                .WithRequired(r => r.EmsParticipantAttribute)
+                .HasForeignKey(k => k.AttributeId);
         }
     }
 }
