@@ -11,23 +11,30 @@ using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
 using Newtonsoft.Json;
 using RestSharp;
+using Serilog;
 
 namespace EM.UI.MVC.Helpers
 {
     public class API
     {
+        private static readonly string[] AffinityCookieNames = { "ApplicationGatewayAffinity", "ApplicationGatewayAffinityCORS" };
         private readonly string _token;
         private readonly string _baseURL;
+        private readonly CookieContainer _affinityCookies;
+        private readonly ILogger _logger = Log.Logger.ForContext<API>();
+
 
         /// <summary>
         /// Initialize an API context. Your bearer token will automatically be read from cookies.
         /// </summary>
         /// <param name="apiBaseUrl"></param>
         /// <param name="bearerToken"></param>
-        public API(string apiBaseUrl, string bearerToken)
+        /// <param name="cookies"></param>
+        public API(string apiBaseUrl, string bearerToken, HttpCookieCollection cookies)
         {
             _baseURL = apiBaseUrl;
             _token = bearerToken;
+            _affinityCookies = GetAffinityCookies(new Uri(apiBaseUrl), cookies);
         }
 
         [Transaction]
@@ -38,7 +45,7 @@ namespace EM.UI.MVC.Helpers
 
             var queriedRoute = route + BuildQueryString(queryStringParams);
             using (var postContent = new FormUrlEncodedContent(postValues ?? new List<KeyValuePair<string, string>>()))
-            using (var response = await EmServicesHttpClient.SendAsync(HttpMethod.Post, this._baseURL, queriedRoute, this._token, postContent, cancelToken).ConfigureAwait(false))
+            using (var response = await EmServicesHttpClient.SendAsync(HttpMethod.Post, this._baseURL, queriedRoute, this._token, postContent, _affinityCookies, cancelToken).ConfigureAwait(false))
             {
                 if (cancelToken.IsCancellationRequested) return new MetaData<T> { StatusCode = HttpStatusCode.NoContent };
                 var result = await EmServicesHttpClient.ReadResponseStreamAsync<T>(response).ConfigureAwait(false);
@@ -54,7 +61,7 @@ namespace EM.UI.MVC.Helpers
 
             var queriedRoute = route + BuildQueryString(queryStringParams);
             using (var putContent = new FormUrlEncodedContent(putValues ?? new List<KeyValuePair<string, string>>()))
-            using (var response = await EmServicesHttpClient.SendAsync(HttpMethod.Put, this._baseURL, queriedRoute, this._token, putContent, cancelToken).ConfigureAwait(false))
+            using (var response = await EmServicesHttpClient.SendAsync(HttpMethod.Put, this._baseURL, queriedRoute, this._token, putContent, _affinityCookies, cancelToken).ConfigureAwait(false))
             {
                 if (cancelToken.IsCancellationRequested) return new MetaData<T> { StatusCode = HttpStatusCode.NoContent };
                 var result = await EmServicesHttpClient.ReadResponseStreamAsync<T>(response).ConfigureAwait(false);
@@ -69,7 +76,7 @@ namespace EM.UI.MVC.Helpers
             if (cancelToken.IsCancellationRequested) return new MetaData<T> { StatusCode = HttpStatusCode.NoContent };
 
             var queriedRoute = route + BuildQueryString(queryStringParams);
-            using (var response = await EmServicesHttpClient.SendAsync(HttpMethod.Get, this._baseURL, queriedRoute, this._token, null, cancelToken).ConfigureAwait(false))
+            using (var response = await EmServicesHttpClient.SendAsync(HttpMethod.Get, this._baseURL, queriedRoute, this._token, null, _affinityCookies, cancelToken).ConfigureAwait(false))
             {
                 if (cancelToken.IsCancellationRequested) return new MetaData<T> { StatusCode = HttpStatusCode.NoContent };
                 var result = await EmServicesHttpClient.ReadResponseStreamAsync<T>(response).ConfigureAwait(false);
@@ -84,7 +91,7 @@ namespace EM.UI.MVC.Helpers
             var queriedRoute = route + BuildQueryString(queryStringParams);
             using (var postContent = new FormUrlEncodedContent(postValues ?? new List<KeyValuePair<string, string>>()))
             {
-                var respTask = EmServicesHttpClient.SendAsync(HttpMethod.Post, this._baseURL, queriedRoute, this._token, postContent).ConfigureAwait(false);
+                var respTask = EmServicesHttpClient.SendAsync(HttpMethod.Post, this._baseURL, queriedRoute, this._token, postContent, _affinityCookies).ConfigureAwait(false);
                 using (var response = respTask.GetAwaiter().GetResult())
                 {
                     var resultTask = EmServicesHttpClient.ReadResponseStreamNoMetaDataAsync<T>(response).ConfigureAwait(false);
@@ -119,7 +126,7 @@ namespace EM.UI.MVC.Helpers
             var queriedRoute = route + BuildQueryString(queryStringParams);
             using (var putContent = new FormUrlEncodedContent(putValues ?? new List<KeyValuePair<string, string>>()))
             {
-                var respTask = EmServicesHttpClient.SendAsync(HttpMethod.Put, this._baseURL, queriedRoute, this._token, putContent).ConfigureAwait(false);
+                var respTask = EmServicesHttpClient.SendAsync(HttpMethod.Put, this._baseURL, queriedRoute, this._token, putContent, _affinityCookies).ConfigureAwait(false);
                 using (var response = respTask.GetAwaiter().GetResult())
                 {
                     var resultTask = EmServicesHttpClient.ReadResponseStreamNoMetaDataAsync<T>(response).ConfigureAwait(false);
@@ -134,7 +141,7 @@ namespace EM.UI.MVC.Helpers
         public T GetData<T>(string route, List<KeyValuePair<string, string>> queryStringParams, out HttpStatusCode statusCode)
         {
             var queriedRoute = route + BuildQueryString(queryStringParams);
-            var respTask = EmServicesHttpClient.SendAsync(HttpMethod.Get, this._baseURL, queriedRoute, this._token, null).ConfigureAwait(false);
+            var respTask = EmServicesHttpClient.SendAsync(HttpMethod.Get, this._baseURL, queriedRoute, this._token, null, _affinityCookies).ConfigureAwait(false);
             using (var response = respTask.GetAwaiter().GetResult())
             {
                 var resultTask = EmServicesHttpClient.ReadResponseStreamNoMetaDataAsync<T>(response).ConfigureAwait(false);
@@ -217,6 +224,32 @@ namespace EM.UI.MVC.Helpers
             query.Add(dictionary.ToNameValueCollection());
 
             return "?" + query;
+        }
+
+        [Trace]
+        private CookieContainer GetAffinityCookies(Uri uri, HttpCookieCollection cookies)
+        {
+            var cookieContainer = new CookieContainer();
+
+            foreach (var cookieName in AffinityCookieNames)
+            {
+                try
+                {
+                    var cookie = cookies.AllKeys.Contains(cookieName) ? cookies[cookieName] : null;
+                    if (cookie != null)
+                    {
+                        cookieContainer.Add(uri, new Cookie { Name = cookie.Name, Value = cookie.Value });
+                    }
+                }
+                catch (Exception ex)
+                {
+                    _logger.Error(ex, "Error while copying affinity cookie {CookieName}", cookieName);
+                }
+            }
+
+            _logger.Debug("Affinity cookies: {AffinityCookies}", cookieContainer.GetCookieHeader(uri));
+
+            return cookieContainer;
         }
     }
 }

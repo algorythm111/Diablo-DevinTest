@@ -45,7 +45,7 @@ namespace EM.UI.MVC.Areas.Home.Controllers
             if (sourceToken.IsCancellationRequested) return RedirectToAction("Login", "Account", new { Area = "" });
 
             _logger.Debug("Loading index for home page");
-            var api = new API(HttpContext.GetAPIPath(),HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(),HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
             var staleSessionTask = api.PostDataAsync<string>("account");
             var cssHelper = new CustomCSSHelper(api);
             var model = new HomePageViewModel();

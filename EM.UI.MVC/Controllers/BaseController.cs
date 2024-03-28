@@ -42,7 +42,7 @@ namespace EM.UI.MVC.Controllers
                     try
                     {
                         HttpStatusCode code;
-                        var api = new API(HttpContext.GetAPIPath(),HttpContext.GetBearerToken());
+                        var api = new API(HttpContext.GetAPIPath(),HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
                         var sessionResponse = api.GetData<MetaData<UserSessionDTO>>("account",null, out code);
                         if (code != HttpStatusCode.OK) return new UserSessionDTO();
                         var session = sessionResponse.Data;

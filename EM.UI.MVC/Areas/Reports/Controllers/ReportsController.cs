@@ -34,7 +34,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         [Transaction(Web = true)]
         public ActionResult Index()
         {
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
             var request = new List<KeyValuePair<string, string>>
             {
                     new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
@@ -63,7 +63,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         [Transaction(Web = true)]
         public ActionResult LaunchReport(string reportCode)
         {
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
             var request = new List<KeyValuePair<string, string>>
             {
                     new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
@@ -78,7 +78,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         [Transaction(Web = true)]
         public ActionResult LaunchFormReport(string formReportCde)
         {
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
             var request = new List<KeyValuePair<string, string>>
             {
                     new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
@@ -99,7 +99,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
             try
             {
-                var api = new API(_apiPath, _bearerToken);
+                var api = new API(_apiPath, _bearerToken, HttpContext.Request.Cookies);
                 var resource = "reports/form";
 
                 _logger.Debug("Querying WebApi for resource reports/standard");
@@ -149,7 +149,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             HttpStatusCode status = new HttpStatusCode();
             try
             {
-                var api = new API(_apiPath, _bearerToken);
+                var api = new API(_apiPath, _bearerToken, HttpContext.Request.Cookies);
                 var resource = "reports/batch/RunPoolReport";
 
                 _logger.Debug("Querying WebApi for resource reports/standard  pooling ftp");
@@ -184,7 +184,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             _bearerToken = HttpContext.GetBearerToken();
             try
             {
-                var api = new API(_apiPath, _bearerToken);
+                var api = new API(_apiPath, _bearerToken, HttpContext.Request.Cookies);
                 var resource = "reports/batch/CancelReport";
 
                 _logger.Debug("Querying WebApi for resource reports/standard/cancel");
@@ -210,7 +210,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
             try
             {
-                var api = new API(_apiPath, _bearerToken);
+                var api = new API(_apiPath, _bearerToken, HttpContext.Request.Cookies);
                 var resource = "reports/standard";
 
                 _logger.Debug("Querying WebApi for resource reports/standard");
@@ -240,7 +240,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
             try
             {
-                var api = new API(_apiPath, _bearerToken);
+                var api = new API(_apiPath, _bearerToken, HttpContext.Request.Cookies);
                 var resource = "reports/standardv1";
 
                 _logger.Debug("Querying WebApi for resource reports/standard");
@@ -335,7 +335,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
             try
             {
-                var api = new API(_apiPath, _bearerToken);
+                var api = new API(_apiPath, _bearerToken, HttpContext.Request.Cookies);
                 var resource = "reports/interactive";
 
                 _logger.Debug("Querying WebApi for resource reports/interactive");
@@ -369,7 +369,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
             try
             {
-                var api = new API(_apiPath, _bearerToken);
+                var api = new API(_apiPath, _bearerToken, HttpContext.Request.Cookies);
                 var resource = "reports/interactivev1";
 
                 _logger.Debug("Querying WebApi for resource reports/interactive");
@@ -395,7 +395,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         public ActionResult Loader()
         {
 
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
 
             var urlReferrer = HttpContext?.Request.UrlReferrer?.ToString();
             var lastIndexOf = urlReferrer != null && urlReferrer.ToLower().Contains("/em/reports/launchreport/")
@@ -419,7 +419,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         [Transaction(Web = true)]
         public ActionResult LoaderV1()
         {
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
 
             var urlReferrer = HttpContext?.Request.UrlReferrer?.ToString();
             var lastIndexOf = urlReferrer != null && urlReferrer.ToLower().Contains("/em/reports/launchreport/")
@@ -444,7 +444,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         [Transaction(Web = true)]
         public ActionResult Launcher()
         {
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
 
             var urlReferrer = HttpContext?.Request.UrlReferrer?.ToString();
             var lastIndexOf = urlReferrer != null && urlReferrer.ToLower().Contains("/em/reports/launchreport/")
@@ -467,7 +467,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         [Transaction(Web = true)]
         public ActionResult LauncherV1()
         {
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
 
             var urlReferrer = HttpContext?.Request.UrlReferrer?.ToString();
             var lastIndexOf = urlReferrer != null && urlReferrer.ToLower().Contains("/em/reports/launchreport/")
@@ -491,7 +491,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         [Transaction(Web = true)]
         public ActionResult FormLauncher()
         {
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
             var request = new List<KeyValuePair<string, string>>
             {
                     new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),

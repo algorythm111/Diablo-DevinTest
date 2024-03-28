@@ -8,15 +8,20 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Threading;
 using System.Threading.Tasks;
+using Serilog;
 
 namespace EM.UI.MVC.Helpers
 {
     public static class EmServicesHttpClient
     {
+        private static ILogger Logger => Log.Logger.ForContext(typeof(EmServicesHttpClient));
+        
         [Trace]
         private static HttpClient GetSingletonHttpClient()
         {
-            var client = HttpClientFactory.Create();
+            // Setting UseCookies to false here allows to send different cookies for different requests withing the same HttpClient instance
+            var handler = new HttpClientHandler { UseCookies = false };
+            var client = HttpClientFactory.Create(handler);
 
             client.DefaultRequestHeaders.Accept.Clear();
             client.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
@@ -74,7 +79,7 @@ namespace EM.UI.MVC.Helpers
         }
 
         [Transaction]
-        public static async Task<HttpResponseMessage> SendAsync(HttpMethod method, string baseUrl, string route, string bearerToken, FormUrlEncodedContent requestContent, CancellationToken cToken = new CancellationToken())
+        public static async Task<HttpResponseMessage> SendAsync(HttpMethod method, string baseUrl, string route, string bearerToken, FormUrlEncodedContent requestContent, CookieContainer cookies, CancellationToken cToken = new CancellationToken())
         {
             var url = new Uri(new Uri(baseUrl), route);
             var authHeader = string.IsNullOrEmpty(bearerToken) ? null : new AuthenticationHeaderValue("Bearer", bearerToken);
@@ -88,8 +93,17 @@ namespace EM.UI.MVC.Helpers
                 {
                     request.Content = requestContent;
                 }
+
+                if (cookies != null && cookies.Count > 0)
+                {
+                    // This only works if UseCookies is set to false in the HttpClientHandler
+                    request.Headers.Add("Cookie", cookies.GetCookieHeader(new Uri(baseUrl)));
+                }
+
+                Logger.Information("Sending {Method:l} request to {Url}", method, url);
+
                 return await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cToken)
-                    .ConfigureAwait(false);    
+                    .ConfigureAwait(false);
             }
         }
     }
