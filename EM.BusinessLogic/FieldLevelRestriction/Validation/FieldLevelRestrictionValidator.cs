@@ -1,5 +1,4 @@
-﻿using EM.BusinessLogic.ParticipantAttribute;
-using FluentValidation;
+﻿using FluentValidation;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -8,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.FieldLevelRestriction.Validation
 {
-    internal class FieldLevelRestrictionValidator : AbstractValidator<FieldLevelRestrictionBase>
+    public class FieldLevelRestrictionValidator : AbstractValidator<FieldLevelRestrictionBase>
     {
        
     }

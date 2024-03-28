@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services
 {
-    internal class FieldLevelRestrictionService : IFieldLevelRestrictionService
+    public class FieldLevelRestrictionService : IFieldLevelRestrictionService
     {
     }
 }

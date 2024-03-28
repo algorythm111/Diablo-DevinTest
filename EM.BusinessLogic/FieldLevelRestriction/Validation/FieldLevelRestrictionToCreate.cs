@@ -1,6 +1,6 @@
 ﻿namespace EM.BusinessLogic.FieldLevelRestriction.Validation
 {
-    internal class FieldLevelRestrictionToCreate
+    public class FieldLevelRestrictionToCreate
     {
     }
 }
