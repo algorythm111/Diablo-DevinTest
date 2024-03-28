@@ -6,9 +6,20 @@ namespace EM.UI.MVC
     public class BundleConfig
     {
         [Transaction]
-        public static void RegisterBundles(BundleCollection bundles)
+        public static void RegisterBundles(BundleCollection bundles, string companyName)
         {
             bundles.IgnoreList.Ignore("*.spec.js");
+
+            bundles.Add(new Bundle("~/bundles/AngularApp")
+              .Include(
+                $"~/Content/Angular/dist/{companyName}/runtime*",
+                $"~/Content/Angular/dist/{companyName}/polyfills*",
+                $"~/Content/Angular/dist/{companyName}/scripts*",
+                $"~/Content/Angular/dist/{companyName}/vendor*",
+                $"~/Content/Angular/dist/{companyName}/main*"));
+
+            bundles.Add(new StyleBundle("~/Content/AngularApp")
+              .Include($"~/Content/Angular/dist/{companyName}/styles*"));
 
             bundles.Add(new ScriptBundle("~/bundles/jquery").Include(
                 "~/Scripts/jquery-{version}.js",
