@@ -316,6 +316,7 @@ namespace EM.Services
             collection.AddScoped<IWorkflowRepository, WorkflowRepository>();
             collection.AddScoped<ITransactionRepository, TransactionRepository>();
             collection.AddScoped<ISiteRepository, SiteRepository>();
+            collection.AddScoped<IFieldLevelRestrictionRepository, FieldLevelRestrictionRepository>();
             collection.AddScoped<IESPPRepository, ESPPRepository>();
             collection.AddScoped<IReportRepository, ReportRepository>();
 
@@ -433,6 +434,7 @@ namespace EM.Services
             collection.AddScoped<IFileService, FileService>();
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
             collection.AddScoped<IMergeService, MergeService>();
+            collection.AddScoped<IFieldLevelRestrictionService, FieldLevelRestrictionService>();
 
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();

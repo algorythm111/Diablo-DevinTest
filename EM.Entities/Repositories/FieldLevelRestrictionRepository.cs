@@ -2,7 +2,7 @@
 
 namespace EM.Entities.Repositories
 {
-    public class FieldLevelRestrictionRepository
+    public class FieldLevelRestrictionRepository : IFieldLevelRestrictionRepository
     {
     }
 }
