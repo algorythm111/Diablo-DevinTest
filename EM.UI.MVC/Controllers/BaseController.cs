@@ -49,10 +49,10 @@ namespace EM.UI.MVC.Controllers
                         _logger.Debug("Retrieving user session data");
                         if (session != null)
                         {
-                            _session = session;
-                            if (!string.IsNullOrEmpty(bearerToken)) UserCache.CacheUserSession(bearerToken, session);
-                            return _session;
-                        }
+                        _session = session;
+                        if (!string.IsNullOrEmpty(bearerToken)) UserCache.CacheUserSession(bearerToken, session);
+                        return _session;
+                    }
                     }
                     catch (Exception ex)
                     {
@@ -60,13 +60,13 @@ namespace EM.UI.MVC.Controllers
                     }
                     
                     // default if we can't pull a session
-                    return new UserSessionDTO();
-                }
+                        return new UserSessionDTO();
+                    }
                 catch (Exception ex)
                 {
                     _logger.Warning(ex, "Unable to retreive user session from MVC side.");
                     throw;
-                } 
+                }
 
             }
         }

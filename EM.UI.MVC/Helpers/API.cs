@@ -22,7 +22,6 @@ namespace EM.UI.MVC.Helpers
         private readonly CookieContainer _affinityCookies;
         private readonly ILogger _logger = Log.Logger.ForContext<API>();
 
-
         /// <summary>
         /// Initialize an API context. Your bearer token will automatically be read from cookies.
         /// </summary>

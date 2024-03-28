@@ -100,10 +100,10 @@ namespace EM.UI.MVC.Helpers
                     request.Headers.Add("Cookie", cookies.GetCookieHeader(baseUrl));
                 }
 
-                Logger.Information("Sending {Method:l} request to {Url}", method, url);
+                var response = await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cToken).ConfigureAwait(false);
+                Logger.Debug("Received {StatusCodeStr} response from {Method:l} request to {Url}", response.StatusCode.ToString(), method, url);
 
-                return await httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cToken)
-                    .ConfigureAwait(false);
+                return response;
             }
         }
     }
