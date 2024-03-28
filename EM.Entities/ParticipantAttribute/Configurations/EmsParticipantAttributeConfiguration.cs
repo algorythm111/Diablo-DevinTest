@@ -4,10 +4,10 @@ using System.Data.Entity.ModelConfiguration;
 namespace EM.Entities.ParticipantAttribute.Configurations
 {
     /// <summary>
-    /// Allows configuration to be performed on the <see cref="EmsParticipantAttribute"/> type.    
+    /// Allows configuration to be performed on the <see cref="EMS_PARTICIPANT_ATTRIBUTE"/> type.    
     /// </summary>
     /// <inheritdoc cref="EntityTypeConfiguration{TEntityType}" />
-    public class EmsParticipantAttributeConfiguration : EntityTypeConfiguration<EmsParticipantAttribute>
+    public class EmsParticipantAttributeConfiguration : EntityTypeConfiguration<EMS_PARTICIPANT_ATTRIBUTE>
     {
         private const string DefaultTableName = "EMS_PARTICIPANT_ATTRIBUTE";
         private const string Id = "ID";
@@ -27,81 +27,81 @@ namespace EM.Entities.ParticipantAttribute.Configurations
         {
             // Table and key mappings
             ToTable(tableName)
-                .HasKey(k => k.Id)
-                .HasIndex(u => new { u.CompanyId, u.AttributeName }).IsUnique().HasName(UniqueConstraintName);
+                .HasKey(k => k.ID)
+                .HasIndex(u => new { u.COMPANYID, u.ATTRIBUTENAME }).IsUnique().HasName(UniqueConstraintName);
 
             //Property Mappings
-            Property(e => e.Id)
+            Property(e => e.ID)
                 .HasColumnName(Id)
                 .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
-            Property(v => v.CompanyId)
+            Property(v => v.COMPANYID)
                 .HasColumnName(CompanyId)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
-            Property(v => v.AttributeName)
+            Property(v => v.ATTRIBUTENAME)
                 .HasColumnName(AttributeName)
                 .HasMaxLength(50)
                 .IsFixedLength()
                 .IsUnicode(false)
                 .IsRequired();
 
-            Property(v => v.Description)
+            Property(v => v.DESCRIPTION)
                 .HasColumnName(Description)
                 .HasMaxLength(100)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            Property(v => v.IsTracked)
+            Property(v => v.ISTRACKED)
                 .HasColumnName(IsTracked)
                 .HasMaxLength(1)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            Property(v => v.DisplayOrder)
+            Property(v => v.DISPLAYORDER)
                 .HasColumnName(DisplayOrder)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
-            Property(v => v.SecurityMatrixEnabled)
+            Property(v => v.SECURITYMATRIXENABLED)
                 .HasColumnName(SecurityMatrixEnabled)
                 .HasMaxLength(1)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            Property(v => v.Disable)
+            Property(v => v.DISABLE)
                 .HasColumnName(Disable)
                 .HasMaxLength(1)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            Ignore(i => i.Source);
+            Ignore(i => i.SOURCE);
 
-            Property(v => v.LastModDateTime)
+            Property(v => v.LASTMODDATETIME)
                 .HasColumnName(LastModDateTime)
                 .IsRequired();
 
-            Property(v => v.LastModUserId)
+            Property(v => v.LASTMODUSERID)
                 .HasColumnName(LastModUserId)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
             HasRequired(e => e.BS__EMS_COMPANY)
                 .WithMany()
-                .HasForeignKey(e => e.CompanyId)
+                .HasForeignKey(e => e.COMPANYID)
                 .WillCascadeOnDelete(true);
 
             HasRequired(e => e.BS__EMS_USER)
                 .WithMany()
-                .HasForeignKey(e => e.LastModUserId)
+                .HasForeignKey(e => e.LASTMODUSERID)
                 .WillCascadeOnDelete(true);
 
-            HasMany(e => e.EmsParticipantAttributeMapping)
-                .WithRequired(r => r.EmsParticipantAttribute)
-                .HasForeignKey(k => k.AttributeId);
+            HasMany(e => e.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS)
+                .WithRequired(r => r.EMS_PARTICIPANT_ATTRIBUTE)
+                .HasForeignKey(k => k.PARTICIPANTATTRIBUTEID);
         }
     }
 }
