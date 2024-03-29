@@ -51,7 +51,7 @@ namespace EM.Services.Controllers
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> CreateParticipantAttributeAsync(ParticipantAttributeCreateDTO createDto)
+        public async Task<HttpResponseMessage> CreateParticipantAttributeAsync(ParticipantAttributeCreateDto createDto)
         {
             try
             {
