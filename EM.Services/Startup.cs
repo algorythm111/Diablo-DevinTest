@@ -299,6 +299,7 @@ namespace EM.Services
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
+            collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
             collection.AddScoped<IParticipantAttributeRepository, ParticipantAttributeRepository>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();

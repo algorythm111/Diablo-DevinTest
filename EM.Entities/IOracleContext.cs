@@ -53,9 +53,9 @@ namespace EM.Entities
 
         void SetSession(int sessionId, int companyId, int userId, int roleId, string ipAddress);
 
-        DbSet<EmsParticipantAttribute> EMS_PARTICIPANT_ATTRIBUTE { get; set; }
-        DbSet<EmsParticipantAttributeMapping> EMS_PARTICIPANT_ATTRIBUTE_MAPPING { get; set; }
-        DbSet<EmsParticipantAttributeHistory> EMS_PARTICIPANT_ATTRIBUTE_HISTORY { get; set; }
+        DbSet<EMS_PARTICIPANT_ATTRIBUTE> EMS_PARTICIPANT_ATTRIBUTE { get; set; }
+        DbSet<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING> EMS_PARTICIPANT_ATTRIBUTE_MAPPING { get; set; }
+        DbSet<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_PARTICIPANT_ATTRIBUTE_HISTORY { get; set; }
 
         #region Common
         DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }

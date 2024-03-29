@@ -43,7 +43,7 @@ namespace EM.Entities.Repositories
                 var entity = CreateNewEntity(userId, companyId, newParticipantAttribute);
                 context.EMS_PARTICIPANT_ATTRIBUTE.Add(entity);
                 result.RecordsChanged += await context.SaveChangesAsync();
-                result.CreatedIds.Add((int)entity.Id);
+                result.CreatedIds.Add((int)entity.ID);
             }
             catch (ValidationException validationException)
             {
@@ -67,18 +67,18 @@ namespace EM.Entities.Repositories
             var attributes = await context.EMS_PARTICIPANT_ATTRIBUTE
                 .AsNoTracking()
                 .AsExpandable()
-                .Where(a => a.CompanyId == companyId)
+                .Where(a => a.COMPANYID == companyId)
                 .Select(x => new ParticipantAttributeResult
                 {
-                    Id = x.Id,
-                    CompanyId = x.CompanyId,
-                    Name = x.AttributeName,
-                    Description = x.Description,
-                    IsTracked = x.IsTracked,
-                    DisplayOrder = x.DisplayOrder,
-                    Disable = x.Disable,
-                    SecurityMatrixEnabled = x.SecurityMatrixEnabled,
-                    LastModDateTime = x.LastModDateTime
+                    Id = x.ID,
+                    CompanyId = x.COMPANYID,
+                    Name = x.ATTRIBUTENAME,
+                    Description = x.DESCRIPTION,
+                    IsTracked = x.ISTRACKED,
+                    DisplayOrder = x.DISPLAYORDER,
+                    Disable = x.DISABLE,
+                    SecurityMatrixEnabled = x.SECURITYMATRIXENABLED,
+                    LastModDateTime = x.LASTMODDATETIME
                 })
                 .OrderBy(x => x.DisplayOrder)
                 .ToListAsync();
@@ -86,20 +86,20 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private static EmsParticipantAttribute CreateNewEntity(int userId, int companyId,
+        private static EMS_PARTICIPANT_ATTRIBUTE CreateNewEntity(int userId, int companyId,
             ParticipantAttributeToCreate newParticipantAttribute)
         {
-            return new EmsParticipantAttribute
+            return new EMS_PARTICIPANT_ATTRIBUTE
             {
-                CompanyId = companyId,
-                AttributeName = newParticipantAttribute.Name,
-                Description = newParticipantAttribute.Description,
-                DisplayOrder = newParticipantAttribute.DisplayOrder,
-                IsTracked = newParticipantAttribute.IsTracked,
-                SecurityMatrixEnabled = newParticipantAttribute.SecurityMatrixEnabled,
-                Disable = newParticipantAttribute.Disable,
-                LastModUserId = userId,
-                LastModDateTime = DateTime.Now
+                COMPANYID = companyId,
+                ATTRIBUTENAME = newParticipantAttribute.Name,
+                DESCRIPTION = newParticipantAttribute.Description,
+                DISPLAYORDER = newParticipantAttribute.DisplayOrder,
+                ISTRACKED = newParticipantAttribute.IsTracked,
+                SECURITYMATRIXENABLED = newParticipantAttribute.SecurityMatrixEnabled,
+                DISABLE = newParticipantAttribute.Disable,
+                LASTMODUSERID = userId,
+                LASTMODDATETIME = DateTime.Now
             };
         }
     }

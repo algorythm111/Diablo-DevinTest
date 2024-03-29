@@ -1,6 +1,6 @@
 ﻿namespace EM.DTO.ParticipantAttribute
 {
-    public class ParticipantAttributeCreateDTO
+    public class ParticipantAttributeCreateDto
     {
         public string Name { get; set; }
         public string Description { get; set; }
