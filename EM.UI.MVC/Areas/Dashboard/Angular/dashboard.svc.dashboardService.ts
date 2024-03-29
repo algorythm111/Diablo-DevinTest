@@ -52,6 +52,12 @@
             return me.gateway.getImagePromise(imageType);
         };
 
+        me.getDundasDashboardDetails = function() {
+            return dashboardGatewaySvc.getDundasDashboardDetails().then(function(response) {
+                return response;
+            });
+        };
+
     }
 
 })();
