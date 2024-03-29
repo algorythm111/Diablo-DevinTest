@@ -79,9 +79,9 @@ namespace EM.UI.MVC.Helpers
         }
 
         [Transaction]
-        public static async Task<HttpResponseMessage> SendAsync(HttpMethod method, string baseUrl, string route, string bearerToken, FormUrlEncodedContent requestContent, CookieContainer cookies, CancellationToken cToken = new CancellationToken())
+        public static async Task<HttpResponseMessage> SendAsync(HttpMethod method, Uri baseUrl, string route, string bearerToken, FormUrlEncodedContent requestContent, CookieContainer cookies, CancellationToken cToken = new CancellationToken())
         {
-            var url = new Uri(new Uri(baseUrl), route);
+            var url = new Uri(baseUrl, route);
             var authHeader = string.IsNullOrEmpty(bearerToken) ? null : new AuthenticationHeaderValue("Bearer", bearerToken);
             using (var request = new HttpRequestMessage(method, url))
             {
@@ -97,7 +97,7 @@ namespace EM.UI.MVC.Helpers
                 if (cookies != null && cookies.Count > 0)
                 {
                     // This only works if UseCookies is set to false in the HttpClientHandler
-                    request.Headers.Add("Cookie", cookies.GetCookieHeader(new Uri(baseUrl)));
+                    request.Headers.Add("Cookie", cookies.GetCookieHeader(baseUrl));
                 }
 
                 Logger.Information("Sending {Method:l} request to {Url}", method, url);

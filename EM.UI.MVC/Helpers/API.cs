@@ -17,9 +17,8 @@ namespace EM.UI.MVC.Helpers
 {
     public class API
     {
-        private static readonly string[] AffinityCookieNames = { "ApplicationGatewayAffinity", "ApplicationGatewayAffinityCORS" };
         private readonly string _token;
-        private readonly string _baseURL;
+        private readonly Uri _baseURL;
         private readonly CookieContainer _affinityCookies;
         private readonly ILogger _logger = Log.Logger.ForContext<API>();
 
@@ -32,9 +31,19 @@ namespace EM.UI.MVC.Helpers
         /// <param name="cookies"></param>
         public API(string apiBaseUrl, string bearerToken, HttpCookieCollection cookies)
         {
-            _baseURL = apiBaseUrl;
+            _baseURL = new Uri(apiBaseUrl);
             _token = bearerToken;
-            _affinityCookies = GetAffinityCookies(new Uri(apiBaseUrl), cookies);
+            
+            try
+            {
+                _affinityCookies = cookies.GetAffinityCookies(_baseURL);
+                _logger.Debug("Affinity cookies: {AffinityCookies}", _affinityCookies.GetCookieHeader(_baseURL));
+            }
+            catch (Exception ex)
+            {
+                _logger.Error(ex, "Failed to get affinity cookies");
+                _affinityCookies = new CookieContainer();
+            }
         }
 
         [Transaction]
@@ -105,7 +114,7 @@ namespace EM.UI.MVC.Helpers
         [Transaction]
         public TOut SharpPost<TOut>(string resource, string dto)
         {
-            var client = new RestClient { BaseUrl = new Uri(_baseURL) };
+            var client = new RestClient { BaseUrl = _baseURL };
 
             var request = new RestRequest(Method.POST) { Resource = resource, Timeout = 10000000 };
             request.AddHeader("Authorization", "Bearer " + _token);
@@ -224,32 +233,6 @@ namespace EM.UI.MVC.Helpers
             query.Add(dictionary.ToNameValueCollection());
 
             return "?" + query;
-        }
-
-        [Trace]
-        private CookieContainer GetAffinityCookies(Uri uri, HttpCookieCollection cookies)
-        {
-            var cookieContainer = new CookieContainer();
-
-            foreach (var cookieName in AffinityCookieNames)
-            {
-                try
-                {
-                    var cookie = cookies.AllKeys.Contains(cookieName) ? cookies[cookieName] : null;
-                    if (cookie != null)
-                    {
-                        cookieContainer.Add(uri, new Cookie { Name = cookie.Name, Value = cookie.Value });
-                    }
-                }
-                catch (Exception ex)
-                {
-                    _logger.Error(ex, "Error while copying affinity cookie {CookieName}", cookieName);
-                }
-            }
-
-            _logger.Debug("Affinity cookies: {AffinityCookies}", cookieContainer.GetCookieHeader(uri));
-
-            return cookieContainer;
         }
     }
 }
