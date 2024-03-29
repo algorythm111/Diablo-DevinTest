@@ -29,6 +29,10 @@ namespace EM.DTO.Reports
         public DateTime? LastModified { get; set; }
         public string JobStatus { get; set; }
         public System.DateTime RunTime { get; set; }
+        // Added as part of CEM-28833 - View on Run time and Number of Records (1020).
+        public string UserName { get; set; }
+        public string TotalRunTimestr { get; set; }
+        public int RecordsCount { get; set; }
     }
 
 }

@@ -43,16 +43,21 @@ namespace EM.Services.Controllers
         // Below line added by Shravan 
         private readonly ILegacyRepository _legacyRepository;
         private readonly ICompanyRepository _companyRepository;
+        private readonly IUserRepository _userRepository;
 
         /// <summary>
         /// ctor for DI
         /// </summary>
         /// <param name="reportRepository"></param>
-        public ReportController(IReportRepository reportRepository, ILegacyRepository legacyRepository, ICompanyRepository companyRepository)
+        /// <param name="legacyRepository"></param>
+        /// <param name="companyRepository"></param>
+        /// <param name="userRepository"></param>
+        public ReportController(IReportRepository reportRepository, ILegacyRepository legacyRepository, ICompanyRepository companyRepository, IUserRepository userRepository)
         {
             _reportRepository = reportRepository;
             _legacyRepository = legacyRepository;
             _companyRepository = companyRepository;
+            _userRepository = userRepository;
         }
 
         /// <summary>
@@ -560,8 +565,7 @@ namespace EM.Services.Controllers
         /// <summary>
         /// 
         /// </summary>
-        /// <param name="batchId"></param>
-        /// <param name="reportType"></param>
+        /// <param name="filter"></param>
         /// <returns></returns>
         [Route("batch/runpoolreport")]
         [HttpPost]
@@ -676,7 +680,9 @@ namespace EM.Services.Controllers
                 dto.JobStatus = "Waiting on print job...";
                 done = true;
             }
-
+            dto.RecordsCount = _reportRepository.GetRecordsProcessedCount(batchJob.Id);
+            dto.TotalRunTimestr = _reportRepository.GetJobRunTime(batchJob.Id);
+            dto.UserName = _userRepository.GetFullUserName(SessionVars.LoginID, SessionVars.CompanyID);
             dto.RunTime = DateTime.Now;
             var response = Request.CreateResponse(dto);
             return response;
