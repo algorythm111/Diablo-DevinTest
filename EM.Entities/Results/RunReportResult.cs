@@ -449,7 +449,7 @@ namespace EM.Entities.Results
                             $"{Report.ReportFromDate}-{Report.ReportToDate}", paramFromDate: fromDate,
                             paramToDate: toDate));
 
-                        selectedParameters.Append($"{filter.FilterName.Replace(':', '=')} {Report.ReportFromDate}-{Report.ReportToDate};");
+                        selectedParameters.Append($"{filter?.FilterName?.Replace(':', '=')} {Report.ReportFromDate}-{Report.ReportToDate};");
                     }
                 }
                 else
