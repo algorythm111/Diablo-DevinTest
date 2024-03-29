@@ -480,7 +480,8 @@
                 type: "Participant Attribute",
                 templateName: "Define Participant Attribute",
                 fileName: "defineattributes.txt",
-                abstract: "Used to define a new participant attribute."
+                abstract: ""
+Used to define participant attribute label(s).""
             },
         ];
 
