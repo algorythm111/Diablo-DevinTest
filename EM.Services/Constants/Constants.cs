@@ -27,5 +27,10 @@ namespace EM.Services.Constants
         /// Possibilites include: none, viewonlynoplayground, viewonly, menuonly, menutoolbar, and menutoolbartaskbar.
         /// </summary>
         public const string ViewOptions = "viewonly";
+
+         /// <summary>
+        /// The Dundas BI Dashboard Widget ID
+        /// </summary>
+        public const string DundasDashboardId = "8fd16792-8838-41f5-9ae9-9fcab78b9ef1";
     }
 }
