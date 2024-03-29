@@ -12,6 +12,7 @@ using Superpower.Model;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services
@@ -134,7 +135,7 @@ namespace EM.BusinessLogic.Services
             return null;
         }
 
-        public async Task<ISaveResult> SavePlanRule(SavePlanRuleDTO savePlanRuleDTO, int companyId, int userId)
+        public async Task<ISaveResult> SavePlanRuleAndRecalculate(SavePlanRuleDTO savePlanRuleDTO, int companyId, int userId)
         {
             int planId = 0;
             var isSuccess = true;
@@ -156,7 +157,7 @@ namespace EM.BusinessLogic.Services
                 var result = await _companyPlanRuleRepository.AddRule(savePlanRuleDTO.NewRules, userId);
                 isSuccess = isSuccess && result.Errors.Count == 0;
             }
-            if(planId != 0 && isSuccess)
+            if (planId != 0 && isSuccess)
             {
                 return await _companyPlanRuleRepository.InitiateRuleEngine(planId, companyId, userId, savePlanRuleDTO.IsTriggerReport);
             }
@@ -164,6 +165,45 @@ namespace EM.BusinessLogic.Services
             {
                 var errResult = new ResultErrorFactory();
                 return errResult.GetErrorResult(new List<string>() { NoRulesToUpdate });
+            }
+        }
+
+        public async Task<ISaveResult> SavePlanRule(SavePlanRuleDTO savePlanRuleDTO, int companyId, int userId)
+        {
+            var isSuccess = true;
+            StringBuilder errors = new StringBuilder();
+            if (savePlanRuleDTO.UpdatedRules != null && savePlanRuleDTO.UpdatedRules.Count > 0)
+            {
+                foreach (var rule in savePlanRuleDTO.RemovedRules)
+                {
+                    var result = await _companyPlanRuleRepository.UpdatePriority(rule, userId);
+                    isSuccess = isSuccess && result.Errors.Count == 0;
+                    if (!isSuccess) { errors.Append(result.Errors); }
+                }
+            }
+            if (savePlanRuleDTO.RemovedRules != null && savePlanRuleDTO.RemovedRules.Count > 0)
+            {
+                foreach (var rule in savePlanRuleDTO.RemovedRules)
+                {
+                    var result = await _companyPlanRuleRepository.RemoveRule(rule, userId);
+                    isSuccess = isSuccess && result.Errors.Count == 0;
+                    if (!isSuccess) { errors.Append(result.Errors); }
+                }
+            }
+            if (savePlanRuleDTO.NewRules != null && savePlanRuleDTO.NewRules.Count > 0)
+            {
+                var result = await _companyPlanRuleRepository.AddRule(savePlanRuleDTO.NewRules, userId);
+                isSuccess = isSuccess && result.Errors.Count == 0;
+                if (!isSuccess) { errors.Append(result.Errors); }
+            }
+            if(!isSuccess)
+            {
+                var errResult = new ResultErrorFactory();
+                return errResult.GetErrorResult(new List<string>() { errors.ToString() });
+            }
+            else
+            {
+                return null;
             }
         }
     }

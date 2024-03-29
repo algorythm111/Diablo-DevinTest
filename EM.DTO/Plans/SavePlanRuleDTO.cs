@@ -10,6 +10,7 @@ namespace EM.DTO.Plans
         public List<PlanRuleDTO> UpdatedRules { get; set; }
         public List<PlanRuleDTO> RemovedRules { get; set; }
         public bool IsTriggerReport { get; set; }
+        public bool IsToRecalculate { get; set; }
 
     }
 }
