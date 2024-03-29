@@ -66,7 +66,7 @@ namespace EM.Tests.RepositoryTests
 
             //Mock.
             _dbContextMock.WithMockData(x =>
-                x.EMS_PARTICIPANT_ATTRIBUTE, new EmsParticipantAttribute());
+                x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE());
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
@@ -86,9 +86,9 @@ namespace EM.Tests.RepositoryTests
         public async Task GetAllParticipantAttributesAsync_Test()
         {
             //Mock
-            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EmsParticipantAttribute
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE
             {
-                CompanyId = COMPANY_ID
+                COMPANYID = COMPANY_ID
             });
             //Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
