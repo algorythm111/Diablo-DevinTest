@@ -77,6 +77,9 @@
         planRulesCopy = [] as IPlanRule[];
         planRules = [] as IPlanRule[];
 
+        //RecalculateRE flag
+        toRecalculateRE = false;
+
         get showPIU() {
             return this.$localStorage.userProfileLocal.showPIU;
         }
@@ -210,7 +213,7 @@
         }
 
         savePlanRules(triggerReport) {
-            const savePlanRulesPromise = this.planGatewaySvc.savePlanRule(this.newRules, this.updatedRules, this.removedRules, triggerReport);
+            const savePlanRulesPromise = this.planGatewaySvc.savePlanRule(this.newRules, this.updatedRules, this.removedRules, triggerReport, this.toRecalculateRE);
             return savePlanRulesPromise;
         }
 
