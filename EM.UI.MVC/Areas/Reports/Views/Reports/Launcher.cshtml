@@ -447,7 +447,6 @@
 
                                     a.innerHTML = "Download";
                                     // Added as part of CEM-28833 - View on Run time and Number of Records (1020)
-                                    var userName = xhr.getResponseHeader("x-User-Name");
                                     var jobRunTime = xhr.getResponseHeader("x-Job-Run-Time");
                                     var recordsCount = xhr.getResponseHeader("x-records-count");
                                     let url = window.URL.createObjectURL(blob);
@@ -473,9 +472,6 @@
                                         for (let i = 0; i < paramArray.length - 1; i++) {
                                             timelog += paramArray[i] + "<br><br>";
                                         }
-                                    }
-                                    if (userName && userName !== "") {
-                                        timelog += "Username : " + userName + "<br><br>";
                                     }
                                     if (jobRunTime && jobRunTime !== "") {
                                         timelog += "Report run Time : " + jobRunTime + "<br><br>";

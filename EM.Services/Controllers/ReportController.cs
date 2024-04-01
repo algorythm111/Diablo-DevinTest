@@ -682,7 +682,6 @@ namespace EM.Services.Controllers
             }
             dto.RecordsCount = _reportRepository.GetRecordsProcessedCount(batchJob.Id);
             dto.TotalRunTimestr = _reportRepository.GetJobRunTime(batchJob.Id);
-            dto.UserName = _userRepository.GetFullUserName(SessionVars.LoginID, SessionVars.CompanyID);
             dto.RunTime = DateTime.Now;
             var response = Request.CreateResponse(dto);
             return response;
