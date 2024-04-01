@@ -2821,8 +2821,9 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);$(SpaRoot)node_modules\**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
-    <Content Remove="$(SpaRoot)**" />
-    <Content Include="$(SpaDist)**" />
+    <Content Include="$(SpaRoot)**" />
+    <Content Remove="$(SpaRoot).angular\cache\**" />
+    <Content Remove="$(SpaRoot)node_modules\**" />
   </ItemGroup>
   <ProjectExtensions>
     <VisualStudio>
