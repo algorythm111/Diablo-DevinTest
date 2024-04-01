@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.ParticipantAttribute;
 using EM.BusinessLogic.ParticipantAttribute.Validation;
+using FluentAssertions;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
