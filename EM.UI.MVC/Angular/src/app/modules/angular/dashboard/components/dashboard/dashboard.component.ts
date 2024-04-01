@@ -69,7 +69,7 @@ export class DashboardComponent implements OnDestroy, OnInit {
   }
 
   private filterMessagesByType(models: DashboardMessageModel[], type: DashboardWidgetEnum): DashboardMessageModel[] {
-    return models.filter(i => i.widget === DashboardWidgetEnum[type]);
+    return models.filter(i => i.widget === DashboardWidgetEnum[type]).sort((i, ii) => i.id - ii.id);
   }
 
   ngOnDestroy(): void {
