@@ -166,5 +166,10 @@ namespace EM.BusinessLogic.Services
                 return errResult.GetErrorResult(new List<string>() { NoRulesToUpdate });
             }
         }
+
+        public async Task<ISaveResult> RecalculateCompanyRules(int companyId, int userId, Guid[] ruleUids)
+        {
+            return await _companyPlanRuleRepository.RecalculateCompanyRules(companyId, userId, ruleUids);
+        }
     }
 }
