@@ -82,6 +82,8 @@ namespace EM.Entities.Workflow.Configurations
             
                 Property(e => e.JOBCLIENTCOMPANYID)
                 .IsUnicode(false);
+
+                Property(e => e.RECORDSPROCESSED);
         }
     }
 }

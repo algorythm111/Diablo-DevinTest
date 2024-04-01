@@ -168,6 +168,9 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             {
                 Response.ContentType = "text/html";
                 Response.AddHeader("Content-Disposition", new System.Net.Mime.ContentDisposition { Inline = true, FileName = dto.FileName }.ToString());
+                //Added as part of CEM-28833 - View on Run time and Number of Records(1020)
+                Response.Headers.Add("X-Job-Run-Time", dto.TotalRunTimestr);
+                Response.Headers.Add("X-Records-Count", dto.RecordsCount.ToString());
                 return File(dto.DocumentData, "text/html");
             }
             else
