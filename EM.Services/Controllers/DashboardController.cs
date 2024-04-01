@@ -33,7 +33,7 @@ using EM.DTO.Dashboard;
 
 namespace EM.Services.Controllers
 {
-    [RoutePrefix("dashboard")]
+    [RoutePrefix("api/dashboard")]
     public class DashboardController : BaseController
     {
         [HttpGet]
@@ -47,6 +47,27 @@ namespace EM.Services.Controllers
                     DashboardId = GetDundasDashboardId(),
                     SessionId = SessionVars.SUID,
                     LogonToken = GetDundasLogonToken()
+                };
+
+                return Request.CreateResponse(HttpStatusCode.OK, response);
+            }
+            catch (Exception ex)
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, ex.Message);
+            }
+        }
+
+        [HttpGet]
+        [Route("DundasDashboardDetails/{dashboardId}")]
+        public HttpResponseMessage GetDundasDashboard(string dashboardId)
+        {
+            try
+            {
+                var response = new DundasDashboardDTO
+                {
+                    DashboardId = dashboardId,
+                    SessionId = SessionVars.SUID,
+                    LogonToken = GetDundasLogonToken(),
                 };
 
                 return Request.CreateResponse(HttpStatusCode.OK, response);
