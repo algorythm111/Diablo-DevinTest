@@ -9,7 +9,6 @@ namespace EM.Entities.ParticipantAttribute
     /// <summary>
     /// Defined POCO class for EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING entity type.
     /// </summary>
-    //[Table("EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING")]
     public class EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
     {
         public decimal ID { get; set; }

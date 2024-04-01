@@ -22,6 +22,7 @@ using EM.Entities.Equityholders;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Lookups;
+using EM.Entities.ParticipantAttribute;
 using EM.Entities.Results;
 using EM.Entities.Users;
 using EM.Utilities.Extensions;
@@ -3146,9 +3147,9 @@ namespace EM.Entities.Repositories
                     entity = new EMS_EQUITYHOLDER();
                     var key = context.Database.SqlQuery<Int64>("SELECT SEQ_EMS_EQUITYHOLDER.NEXTVAL FROM DUAL");
                     entity.EQUITYHOLDERID = key.FirstOrDefault();
-                    
+
                     Log.Debug("Creating new equityholder with id {EquityHolderId}", entity.EQUITYHOLDERID);
-                    
+
                     // make sure no duplicate equityholder code exists
                     var existingCodeCount = context.EMS_EQUITYHOLDERS.Count(x => x.EQUITYHOLDERCODE == equityHolder.EquityHolderCode && x.COMPANYID == companyId);
                     if (existingCodeCount > 0)
@@ -3175,7 +3176,7 @@ namespace EM.Entities.Repositories
                     }
 
                     Log.Debug("Updating equityholder {EquityHolderId}", entity.EQUITYHOLDERID);
-                   
+
                     originalModel = FindById(entity.EQUITYHOLDERID.ToInt(), companyId, equityHolder.AsOfDate);
                     if (originalModel.EquityHolderCompanyInfo.HireDate.Value.Date != equityHolder.EquityHolderCompanyInfo.HireDate.Value.Date) hireDateChanges = true;
                 }
@@ -3253,6 +3254,7 @@ namespace EM.Entities.Repositories
                 UpdateEquityHolderAddress(equityHolder.ResidentialAddress, equityHolderId, companyId, userId);
                 UpdateEquityHolderAddress(equityHolder.BusinessAddress, equityHolderId, companyId, userId);
                 UpdateEquityHolderBrokerData(equityHolder, userId, companyId);
+                UpdateParticipantAttribute(equityHolder, userId, companyId);
 
                 foreach (CompensationEntry comp in equityHolder.CompensationHistory)
                 {
@@ -3263,7 +3265,7 @@ namespace EM.Entities.Repositories
                 {
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
-                    
+
                     Log.Debug("Saved equityholder {EquityHolderId}", entity.EQUITYHOLDERID);
 
                     // update the tax ID now that we are sure the equityholder exists in the database
@@ -3308,7 +3310,7 @@ namespace EM.Entities.Repositories
                         if (equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf != null)
                             UpdateTaxEntity(equityHolderId, equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf.Value.Date, equityHolder.EquityHolderCompanyInfo.TaxEntityID, userId);
                     }
-                    
+
                     Log.Debug("Updated tax entity for equityholder {EquityHolderId}", entity.EQUITYHOLDERID);
 
                     result.CreatedEquityHolderId = entity.EQUITYHOLDERID.ToInt();
@@ -3383,6 +3385,43 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+        [Trace]
+        private void UpdateParticipantAttribute(EquityHolder equityHolder, int userId, int companyId)
+        {
+            var equityHolderId = equityHolder.Id;
+            foreach (var pa in equityHolder.ParticipantAttributes)
+            {
+                var paData = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+                                    .FirstOrDefault(f => f.EQUITYHOLDERID == equityHolderId
+                                                         && f.COMPANYID == companyId
+                                                         && f.PARTICIPANTATTRIBUTEID == pa.AttributeId);
+
+                if (paData == null)
+                {
+                    if (!context.EMS_PARTICIPANT_ATTRIBUTE.Any(a => a.ID == pa.AttributeId && a.COMPANYID == companyId) ||
+                        !context.EMS_EQUITYHOLDERS.Any(a => a.EQUITYHOLDERID == equityHolderId && a.COMPANYID == companyId))
+                        continue;
+
+                    paData = new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING()
+                    {
+                        COMPANYID = companyId,
+                        EQUITYHOLDERID = equityHolderId,
+                        PARTICIPANTATTRIBUTEID = pa.AttributeId
+
+                    };
+                    context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.Add(paData);
+                }
+
+                if (!string.IsNullOrWhiteSpace(paData.PARTICIPANTATTRIBUTEVALUE) && string.IsNullOrWhiteSpace(pa.Value))
+                    paData.DISABLE = "Y";
+
+                paData.PARTICIPANTATTRIBUTEVALUE = pa.Value;
+                paData.ASOFDATE = pa.AsOfDate;
+                paData.LASTMODDATETIME = DateTime.Now;
+                paData.LASTMODUSERID = userId;
+            }
         }
 
         [Trace]
