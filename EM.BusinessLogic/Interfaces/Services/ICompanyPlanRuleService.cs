@@ -25,6 +25,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         /// <returns></returns>
         Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, int userId, Guid ruleId);
         Task<ISaveResult> SavePlanRule(SavePlanRuleDTO savePlanRuleDTO, int companyId, int userId);
-        Task<ISaveResult> SavePlanRuleAndRecalculate(SavePlanRuleDTO savePlanRuleDTO, int companyId, int userId);
+        Task<ISaveResult> RecalculateCompanyRules(int companyId, int userId, Guid[] ruleUids);
     }
 }
