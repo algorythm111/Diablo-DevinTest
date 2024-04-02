@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.Awards;
 using EM.DTO.Companies;
 using EM.DTO.Plans;
 using System;
@@ -35,5 +36,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<ISaveResult> AddRule(List<PlanRuleDTO> newRules, int userId);
         Task<ISaveResult> UpdateGrantRule(List<PlanRuleDTO> plandtos, int companyId, int userId, bool isupdate = false);
         Task<ISaveResult> InitiateRuleEngine(int planId, int companyId, int userId, bool isTriggerReport);
+        Task<ISaveResult> SetGrantRetirementEligibility(List<GrantEquityHolderRE> grantRetirementEligibility, int planId, bool isAward, int companyId, int userId);
     }
 }

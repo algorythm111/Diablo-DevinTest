@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO;
+using EM.DTO.Awards;
 using EM.DTO.Companies;
 using EM.DTO.Plans;
 using EM.Entities.Results;
@@ -211,5 +212,24 @@ namespace EM.Services.Controllers
 
             return CreateResponseFromResult(result);
         }
+
+        #region Grants
+
+        /// <summary>
+        /// Set Grant Retirement Eligibility using Plan RE Criteria
+        /// </summary>
+        /// <returns>Rule</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [ResponseType(typeof(ISaveResult))]
+        [Route("rules/setGrantREDate")]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> SetGrantRetirementEligibility(GrantRetirementEligibilityDTO grantRetirementEligibility)
+        {
+            var result = await _companyPlanRuleService.SetGrantRetirementEligibility(grantRetirementEligibility.GrantEquityHolders, grantRetirementEligibility.PlanId,grantRetirementEligibility.IsAward, SessionVars.CompanyID, SessionVars.UserID);
+            return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
+        }
+        #endregion
     }
 }

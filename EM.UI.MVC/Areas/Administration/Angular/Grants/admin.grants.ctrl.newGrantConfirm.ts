@@ -88,13 +88,15 @@
 
                 this.uiAlertsService.createSavingAlert();
                 promise = this.createMethodCaller(this.grantService.grantType, newGrants, false, false, alsoValidateIRC422);
+                debugger;
             }
 
             promise.then((result) => {
-
+                debugger;
                 this.uiAlertsService.clearAlerts();
-
+                let ids = result.createdIds;
                 this.grantService.newGrants.forEach((newGrant) => {
+                    debugger;
                     newGrant.validationMessage = null;
                 });
 
@@ -104,6 +106,9 @@
 
                 else {
                     var selectedGranteesNum = newGrants.length;
+
+                    //Set RE for Grants
+                    this.setREForGrants(ids);
 
                     alert.type = 'success';
                     alert.message = selectedGranteesNum + ' grant(s) have been created in Pending Status. ';
@@ -142,7 +147,8 @@
                 for (var i = 0, j = granteeIds.length; i < j; i++) {
                     lookupTable[granteeIds[i]] = errResponse[i];
                 }
-
+                //RE criteria applies
+                alert.message
                 this.grantService.newGrants.forEach((newGrant) => {
                     newGrant.validationMessage = null;
                     if (newGrant.isSelectedToCreate) {
@@ -155,7 +161,26 @@
 
             });
             promise.finally(() => {
+                debugger;
                 this.isLoading = false;
+            });
+        }
+        private setREForGrants(ids) {
+            const alert: IAlert = {} as IAlert;
+            let setREForGrantsPromise = this.grantService.setREForGrants(ids, this.grantService.planId, this.grantService.grantType);
+            debugger;
+            setREForGrantsPromise.then((result) => {
+                debugger;
+                alert.type = 'success';
+                alert.message = 'Retirement eligibilty will be applied on ' + ids.length + ' grant(s). ';
+
+                this.uiAlertsService.addNewAlert(alert);
+
+            });
+            setREForGrantsPromise.catch((err) => {
+                alert.type = 'warning';
+                alert.message = 'Retirement eligibilty is not applied on ' + ids.length + ' grant(s).';
+                this.uiAlertsService.addNewAlert(alert);
             });
         }
 

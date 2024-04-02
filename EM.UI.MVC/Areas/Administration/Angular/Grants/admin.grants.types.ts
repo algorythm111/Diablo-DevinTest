@@ -293,6 +293,16 @@
         grantPrice: number;
     }
 
+    export interface IGrantRetirementEligibility {
+        grantEquityHolders: IGrantEquityHolderRE[];
+        planId: number;
+        isAward: boolean;
+    }
+    export interface IGrantEquityHolderRE {
+        grantId: number;
+        equityHolderRE: Date;
+    }
+
     export const enum GrantActionSetup {
         None = "None",
         Acknowledgement = "Acknowledgement",

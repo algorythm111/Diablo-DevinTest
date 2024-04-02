@@ -887,6 +887,12 @@
         });
         return resource.delete().$promise;
     }
+
+    // set RE For Grants
+    public setREForGrants(grantRetirementEligibility) {
+        const setREForGrantsResource = this.gatewaySvc.createResource('/em/api/RetirementEligibility/rules/setgrantre');
+        return setREForGrantsResource.set(grantRetirementEligibility).$promise;
+    }
 }
 
 (() => {
