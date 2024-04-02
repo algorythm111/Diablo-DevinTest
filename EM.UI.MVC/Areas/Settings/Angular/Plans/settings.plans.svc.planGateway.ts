@@ -150,9 +150,9 @@
             return deferredValue.promise;
         }
 
-        savePlanRule(newRules: INewRule[], updatedRules: IUpdatedRule[], removedRules: IRemovedRule[], triggerReport: boolean, toRecalculateRE: boolean) {
+        savePlanRule(newRules: INewRule[], updatedRules: IUpdatedRule[], removedRules: IRemovedRule[], triggerReport: boolean, toRecalculateRE: boolean, planId: number) {
             const savePlanRuleResource = this.gatewaySvc.createResourceWithParams(`/EM/api/RetirementEligibility/rules/Plan/AddRule`, {}, false);
-            return savePlanRuleResource.set({ newRules: newRules, updatedRules: updatedRules, removedRules: removedRules, isTriggerReport: triggerReport, IsToRecalculate: toRecalculateRE }).$promise;
+            return savePlanRuleResource.set({ newRules: newRules, updatedRules: updatedRules, removedRules: removedRules, isTriggerReport: triggerReport, IsToRecalculate: toRecalculateRE, StockOptionPlanId: planId }).$promise;
         }
     }
 
