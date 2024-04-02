@@ -294,6 +294,7 @@
     <Compile Include="FromDTO\Lookup\FromLookupValueDTOProfile.cs" />
     <Compile Include="FromDTO\Lookup\FromLookupCategoryValueDTOProfile.cs" />
     <Compile Include="FromDTO\Notifications\FromNotificationTokenDTOProfile.cs" />
+    <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeCreateDtoProfile.cs" />
     <Compile Include="FromDTO\Plans\FromAwardTerminationConfigurationDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromExercisePaymentShareElectionConfigurationDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromFairMarketValueDefinitionDTOProfile.cs" />
@@ -747,6 +748,7 @@
     <Compile Include="ToDTO\Merge\Enums\ToTagGroupEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Notifications\Enums\ToNotificationGroupCodeEnumProfile.cs" />
     <Compile Include="ToDTO\Notifications\ToNotificationTokenAttemptResultDTOProfile.cs" />
+    <Compile Include="ToDTO\ParticipantAttribute\ToParticipantAttributeGetDtoProfile.cs" />
     <Compile Include="ToDTO\PartnerIntegration\ToPartnerDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToExchangeClosedRuleEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToExpenseAllocationEnumDTOProfile.cs" />
@@ -927,17 +929,9 @@
     </None>
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
-      <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
-      <Name>EM.BusinessLogic</Name>
-    </ProjectReference>
     <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">
       <Project>{0cf25387-c625-418e-816d-6236fbc64a8b}</Project>
       <Name>EM.DTO</Name>
-    </ProjectReference>
-    <ProjectReference Include="..\EM.Entities\EM.Entities.csproj">
-      <Project>{8149ee10-aa21-4edd-ab3a-b1fdd39304fc}</Project>
-      <Name>EM.Entities</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">
       <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>

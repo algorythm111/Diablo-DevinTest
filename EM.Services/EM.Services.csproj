@@ -561,6 +561,7 @@
     <Compile Include="Controllers\FeatureFlagController.cs" />
     <Compile Include="Controllers\InvestorFirmsController.cs" />
     <Compile Include="Controllers\LongSharesController.cs" />
+    <Compile Include="Controllers\ParticipantAttributeController.cs" />
     <Compile Include="Controllers\ParticipantPortalController.cs" />
     <Compile Include="Controllers\PartnerController.cs" />
     <Compile Include="Controllers\PreclearanceController.cs" />
@@ -666,11 +667,7 @@
     <Folder Include="Views\InvestorFirms\" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="$(SolutionDir)\EM.BusinessLogic\EM.BusinessLogic.csproj">
-      <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
-      <Name>EM.BusinessLogic</Name>
-    </ProjectReference>
-    <ProjectReference Include="$(SolutionDir)\EM.Entities\EM.Entities.csproj">
+    <ProjectReference Include="D:\Source\EM\Diablo\\EM.Entities\EM.Entities.csproj">
       <Project>{8149ee10-aa21-4edd-ab3a-b1fdd39304fc}</Project>
       <Name>EM.Entities</Name>
     </ProjectReference>

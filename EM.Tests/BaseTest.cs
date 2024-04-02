@@ -89,6 +89,9 @@ namespace EM.Tests
         public IAwardRepository AwardRepository => _scope.ServiceProvider.GetService<IAwardRepository>();
         public ICompanyRepository CompanyRepository => _scope.ServiceProvider.GetService<ICompanyRepository>();
         public IFxRateRepository FxRateRepository => _scope.ServiceProvider.GetService<IFxRateRepository>();
+        public IParticipantAttributeRepository ParticipantAttributeRepository => _scope.ServiceProvider.GetService<IParticipantAttributeRepository>();
+        public IParticipantAttributeService ParticipantAttributeService => _scope.ServiceProvider.GetService<IParticipantAttributeService>();
+
         public ICurrencyRatesProvider CurrencyRatesProvider => _scope.ServiceProvider.GetService<ICurrencyRatesProvider>();
         public ILegacyRepository LegacyRepository => _scope.ServiceProvider.GetService<ILegacyRepository>();
         public ITaxRepository TaxRepository => _scope.ServiceProvider.GetService<ITaxRepository>();
@@ -236,6 +239,7 @@ namespace EM.Tests
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
+            collection.AddScoped<IParticipantAttributeRepository, ParticipantAttributeRepository>();
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
@@ -429,6 +433,7 @@ namespace EM.Tests
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
             collection.AddScoped<PreclearanceEnumTranslator>();
             collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
+            collection.AddScoped<IParticipantAttributeService, ParticipantAttributeService>();
 
             // Xignite
             collection.AddScoped<IXignite, Xignite>();

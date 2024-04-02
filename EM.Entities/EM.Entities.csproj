@@ -1159,6 +1159,12 @@
     <Compile Include="Notifications\NOTIFICATION_TYPE_TEMPLATE.cs" />
     <Compile Include="OracleFunctionsProxy.cs" />
     <Compile Include="OracleTransaction.cs" />
+    <Compile Include="ParticipantAttribute\Configurations\EmsParticipantAttributeHistoryConfiguration.cs" />
+    <Compile Include="ParticipantAttribute\Configurations\EmsParticipantAttributeMappingConfiguration.cs" />
+    <Compile Include="ParticipantAttribute\Configurations\EmsParticipantAttributeConfiguration.cs" />
+    <Compile Include="ParticipantAttribute\EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY.cs" />
+    <Compile Include="ParticipantAttribute\EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.cs" />
+    <Compile Include="ParticipantAttribute\EMS_PARTICIPANT_ATTRIBUTE.cs" />
     <Compile Include="PartnerIntegration\Configurations\PARTINT_DICTIONARY_VALUE_Configuration.cs" />
     <Compile Include="PartnerIntegration\Configurations\PARTINT_NOTIFICATION_SCHEDULE_Configuration.cs" />
     <Compile Include="PartnerIntegration\Configurations\PARTINT_ISSUER_Configuration.cs" />
@@ -1258,6 +1264,7 @@
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
     <Compile Include="Repositories\AnalyticsRepository.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
+    <Compile Include="Repositories\ParticipantAttributeRepository.cs" />
     <Compile Include="Repositories\FieldLevelRestrictionRepository.cs" />
     <Compile Include="Repositories\FileManagerRepository.cs" />
     <Compile Include="Repositories\CompanyContactRepository.cs" />

@@ -16,6 +16,7 @@ using EM.Services.Mappings.FromDTO.Home;
 using EM.Services.Mappings.FromDTO.LongShares;
 using EM.Services.Mappings.FromDTO.Lookup;
 using EM.Services.Mappings.FromDTO.Notifications;
+using EM.Services.Mappings.FromDTO.ParticipantAttribute;
 using EM.Services.Mappings.FromDTO.Plans;
 using EM.Services.Mappings.FromDTO.Reports;
 using EM.Services.Mappings.FromDTO.Securities;
@@ -58,6 +59,7 @@ using EM.Services.Mappings.ToDTO.Lookup;
 using EM.Services.Mappings.ToDTO.Menu;
 using EM.Services.Mappings.ToDTO.Merge.Enums;
 using EM.Services.Mappings.ToDTO.Notifications;
+using EM.Services.Mappings.ToDTO.ParticipantAttribute;
 using EM.Services.Mappings.ToDTO.PartnerIntegration;
 using EM.Services.Mappings.ToDTO.Plans;
 using EM.Services.Mappings.ToDTO.Plans.Enums;
@@ -100,7 +102,7 @@ namespace EM.Services.Mappings
 
                 //Fx rates
                 config.AddProfile(new ToFxRateViewResultDTOProfile());
-              
+
                 // analytics
                 config.AddProfile(new ToCarveOutBasisDTOProfile());
                 config.AddProfile(new ToPayoutBasisDTOProfile());
@@ -677,6 +679,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromFxRateToCreateDTOProfile());
                 config.AddProfile(new FromFxRateToUpdateDTOProfile());
 
+				// Participant Attribute
+                config.AddProfile(new FromParticipantAttributeCreateDtoProfile());
+
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());
                 config.AddProfile(new FromManagementCarveOutDTOProfile());
@@ -1027,6 +1032,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromNotificationTemplateDTOProfile());
                 config.AddProfile(new ToNotificationTokenAttemptResultDTOProfile());
                 config.AddProfile(new ToNotificationGroupCodeEnumProfile());
+
+                //Participant Attribute
+                config.AddProfile(new ToParticipantAttributeGetDtoProfile());
 
                 // Merge
                 config.AddProfile(new ToTagGroupEnumDTOProfile());

@@ -18,8 +18,11 @@ using EM.BusinessLogic.Documents.DocPackages.Validation.Interfaces;
 using EM.BusinessLogic.Documents.Envelopes.Validation;
 using EM.BusinessLogic.Documents.Envelopes.Validation.Interfaces;
 using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.DomainServices.XIgnite;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Interface;
+using EM.BusinessLogic.FileManager;
+using EM.BusinessLogic.FileManager.Base;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
@@ -57,6 +60,7 @@ using EM.Imports.UploadDocuments.Services;
 using EM.Imports.UploadDocuments.Services.Interfaces;
 using EM.Services.Adatpers;
 using EM.Services.Background;
+using EM.Services.HangfireLogging;
 using EM.Services.Mappings;
 using EM.Services.Providers;
 using EM.Services.Providers.CurrencyRates;
@@ -65,6 +69,7 @@ using EM.Services.Services;
 using EM.Utilities;
 using EM.Utilities.Extensions;
 using EM.Utilities.Interfaces;
+using EM.Utilities.Middleware;
 using Hangfire;
 using Hangfire.FluentNHibernateStorage;
 using Hangfire.Storage;
@@ -85,19 +90,13 @@ using Snork.FluentNHibernateTools;
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Configuration;
 using System.Linq;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Dependencies;
 using System.Web.Http.Dispatcher;
 using System.Web.Mvc;
-using EM.BusinessLogic.DomainServices.XIgnite;
-using EM.BusinessLogic.FileManager;
-using EM.BusinessLogic.FileManager.Base;
-using EM.Utilities.Middleware;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
-using EM.Services.HangfireLogging;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -300,6 +299,7 @@ namespace EM.Services
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
+            collection.AddScoped<IParticipantAttributeRepository, ParticipantAttributeRepository>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<IUserValidationRepository, UserValidationRepository>();
@@ -434,6 +434,7 @@ namespace EM.Services
             collection.AddScoped<IFileService, FileService>();
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
             collection.AddScoped<IMergeService, MergeService>();
+            collection.AddScoped<IParticipantAttributeService, ParticipantAttributeService>();
             collection.AddScoped<IFieldLevelRestrictionService, FieldLevelRestrictionService>();
 
             // Register Partner API client and factory
