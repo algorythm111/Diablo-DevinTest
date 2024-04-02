@@ -17,6 +17,17 @@
                         <div class="col-sm-2">
                             <button type="button" class="form-control btn btn-primary top-buffer25" ng-click="ctrl.addRule()"><b>Add Rule</b></button>
                         </div>
+                        <div class="col-sm-3 pull-right text-right">
+                            <div class="form form-group">
+                                <label>&nbsp;</label>
+                                <div class="checkbox checkbox-primary">
+                                    <input id="recalculate-{{ctrl.planService.planId}}" type="checkbox" ng-model="ctrl.planService.toRecalculateRE">
+                                    <label class="control-label" for="recalculate-{{ctrl.planService.planId}}">
+                                        Recalculate
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <hr />
                     <div class="row" ng-if="ctrl.showToggleAll">
@@ -54,7 +65,7 @@
                                                         <input class="form-control input-sm" id="ageRange-{{rule.ruleUID}}" ng-model="rule.ageRange" disabled />
                                                     </div>
                                                     <div class="col-sm-4">
-                                                        <label class="control-label" for="yearsOfService-{{rule.ruleUID}}">Years of Service</label>
+                                                        <label class="control-label" for="yearsOfService-{{rule.ruleUID}}">Service Period</label>
                                                         <input class="form-control input-sm" id="yearsOfService-{{rule.ruleUID}}" ng-model="rule.yearsOfService" disabled />
                                                     </div>
                                                     <div class="col-sm-4">
@@ -104,7 +115,7 @@
                                                         <input class="form-control input-sm" id="ageDerivation-{{rule.ruleUID}}" ng-model="rule.ageDerivation" disabled />
                                                     </div>
                                                     <div class="col-sm-4">
-                                                        <label class="control-label" for="yearsOfServiceDerivation-{{rule.ruleUID}}">Years of Service</label>
+                                                        <label class="control-label" for="yearsOfServiceDerivation-{{rule.ruleUID}}">Service Period</label>
                                                         <input class="form-control input-sm" id="yearsOfServiceDerivation-{{rule.ruleUID}}" ng-model="rule.yearsOfServiceDerivation" disabled />
                                                     </div>
                                                     <div class="col-sm-4">
