@@ -101,7 +101,7 @@ namespace EM.BusinessLogic.Services
             return _companyPlanRuleRepository.GetPlanRules(planId);
         }
 
-         public async Task<ISaveResult> SavePlanRuleAndRecalculate(SavePlanRuleDTO savePlanRuleDTO, int companyId, int userId)
+        public async Task<ISaveResult> SavePlanRuleAndRecalculate(SavePlanRuleDTO savePlanRuleDTO, int companyId, int userId)
         {
             int planId = 0;
             var isSuccess = true;
