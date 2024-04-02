@@ -94,5 +94,21 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ReportDetails GetReportDetails(int companyId, int roleId, string reportCode);
         string GenerateCapAnalyticsReportCode(string reportCode);
         bool GetParametersOnReport(int companyId);
+
+        /// <summary>
+        /// Method to get count of Records processed by BRS.
+        /// Added as part of CEM-28833 - View on Run time and Number of Records (1020)
+        /// </summary>
+        /// <param name="jobId"></param>
+        /// <returns>Records count</returns>
+        int GetRecordsProcessedCount(int jobId);
+
+        /// <summary>
+        /// Method to get Job Total Run Time.
+        /// Added as part of CEM-28833 - View on Run time and Number of Records (1020)
+        /// </summary>
+        /// <param name="jobId"></param>
+        /// <returns></returns>
+        string GetJobRunTime(int jobId);
     }
 }

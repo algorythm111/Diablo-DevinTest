@@ -429,6 +429,8 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\Grants\admin.comms.tmpl.grantsList.html" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
+    <Content Include="Views\Angular\Index.cshtml" />
+    <Content Include="Views\Angular\_Layout.cshtml" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ctrl.detail.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.svc.Gateway.ts" />
@@ -1816,13 +1818,6 @@
     <Content Include="Areas\Administration\Content\transactions.css" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Grants\admin.grants.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\DocumentManagement\admin.documentManagement.ctrl.addSigners.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.esppMilestones.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.esppUploadStatus.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.pricechart.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.filter.trustedHtml.ts" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.milestones.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.esppMilestones.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.esppUploadStatus.html" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.ctrl.auditDetail.ts" />
     <TypeScriptCompile Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.route.ts" />
     <Content Include="Areas\DeveloperOperations\Angular\AuditTable\devops.auditTable.tmpl.auditDetail.html" />
@@ -2058,26 +2053,7 @@
     <Content Include="Scripts\Angular\modules\header\nav.changePassword.ctrl.js" />
     <Content Include="Scripts\Angular\modules\header\nav.modal.changePassword.html" />
     <Content Include="Scripts\Angular\modules\tour\tour.ctrl.main.js" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.announcement.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.batchReports.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.shareBalance.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.upcoming.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.dir.widget.text.ts" />
     <Content Include="Scripts\Angular\modules\tour\tour.modal.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.alerts.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.news.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.announcement.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.batchReports.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.shareBalance.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.upcoming.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.text.html" />
-    <Content Include="Areas\Dashboard\Content\dashboard.css" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.ctrl.header.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.module.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardGateway.ts" />
-    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardService.ts" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.pricechart.html" />
-    <Content Include="Areas\Dashboard\Models\deleteme.txt" />
     <Content Include="Areas\DmTemplates\Angular\templates\Directives\_ctCheckbox.html" />
     <Content Include="Areas\DmTemplates\Angular\templates\Directives\_ctRadioButton.html" />
     <Content Include="Areas\DmTemplates\Angular\templates\Modals\_changePasswordModal.html" />
@@ -2472,9 +2448,6 @@
     <Content Include="Areas\Home\Views\web.config" />
     <Content Include="Views\Header\_CompanyID.cshtml" />
     <Content Include="Views\Header\_CompanyName.cshtml" />
-    <Content Include="Areas\Dashboard\Views\web.config" />
-    <Content Include="Areas\Dashboard\Views\Shared\_DashboardLayout.cshtml" />
-    <Content Include="Areas\Dashboard\Views\Dashboard\Index.cshtml" />
     <Content Include="Areas\Administration\Views\web.config" />
     <Content Include="Areas\Administration\Views\Shared\_AdminLayout.cshtml" />
     <Content Include="Areas\Reports\Views\web.config" />
@@ -2650,8 +2623,6 @@
     <Compile Include="Areas\Administration\Controllers\StatusController.cs" />
     <Compile Include="Areas\Administration\Controllers\TransactionsController.cs" />
     <Compile Include="Areas\Administration\Models\GrantDetailViewModel.cs" />
-    <Compile Include="Areas\Dashboard\Controllers\DashboardController.cs" />
-    <Compile Include="Areas\Dashboard\DashboardAreaRegistration.cs" />
     <Compile Include="Areas\DeveloperOperations\Controllers\AuditTableController.cs" />
     <Compile Include="Areas\DeveloperOperations\Controllers\CompanyInformationController.cs" />
     <Compile Include="Areas\DeveloperOperations\Controllers\PerformanceMonitorController.cs" />
@@ -2680,6 +2651,7 @@
     <Compile Include="Areas\StyleGuide\StyleGuideAreaRegistration.cs" />
     <Compile Include="Attributes\FriendlyHandleErrorAttribute.cs" />
     <Compile Include="Attributes\MultipleButtonAttribute.cs" />
+    <Compile Include="Controllers\AngularController.cs" />
     <Compile Include="Controllers\DocumentResultController.cs" />
     <Compile Include="Controllers\HeaderController.cs" />
     <Compile Include="Controllers\HelpController.cs" />
@@ -2850,6 +2822,15 @@
   <ItemGroup>
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.routes.ts" />
   </ItemGroup>
+  <PropertyGroup>
+    <SpaRoot>Angular\</SpaRoot>
+    <SpaDist>Content\Angular\dist\</SpaDist>
+    <DefaultItemExcludes>$(DefaultItemExcludes);$(SpaRoot)node_modules\**</DefaultItemExcludes>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Remove="$(SpaRoot)**" />
+    <Content Include="$(SpaDist)**" />
+  </ItemGroup>
   <ProjectExtensions>
     <VisualStudio>
       <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
@@ -2869,7 +2850,11 @@
     </VisualStudio>
   </ProjectExtensions>
   <Target Name="MvcBuildViews" AfterTargets="AfterBuild" Condition="'$(MvcBuildViews)'=='true'">
+    <!-- "<Exec Command="attrib..." to fix build process for MVC with angular folder included -->
+    <!-- https://stackoverflow.com/a/68342912 -->
+    <Exec WorkingDirectory="Angular" Command="attrib +H node_modules" />
     <AspNetCompiler VirtualPath="temp" PhysicalPath="$(WebProjectOutputDir)" />
+    <Exec WorkingDirectory="Angular" Command="attrib -H node_modules" />
   </Target>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
 	   Other similar extension points exist, see Microsoft.Common.targets.
@@ -2890,6 +2875,17 @@
   <Target Name="NpmInstall" BeforeTargets="BeforeBuild" Inputs="package.json" Outputs="$(NpmInstallStampFile)">
     <Exec Command="npm install" WorkingDirectory="Content" />
     <Touch Files="$(NpmInstallStampFile)" AlwaysCreate="true" />
+  </Target>
+  <PropertyGroup>
+    <NpmInstallAngularStampFile>Angular/node_modules/.install-stamp</NpmInstallAngularStampFile>
+  </PropertyGroup>
+  <Target Name="AngularAppNpmInstall" BeforeTargets="BeforeBuild" Inputs="Angular/package.json" Outputs="$(NpmInstallAngularStampFile)">
+    <Exec Command="npm install" WorkingDirectory="Angular" />
+    <Touch Files="$(NpmInstallAngularStampFile)" AlwaysCreate="true" />
+  </Target>
+  <Target Name="AngularAppBuild" BeforeTargets="BeforeBuild" Inputs="Angular/package.json" Outputs="$(SpaDist)">
+    <Exec Command="npm run build-all-production" WorkingDirectory="Angular" Condition="'$(Configuration)'!='Debug'"/>
+    <Exec Command="npm run build-all" WorkingDirectory="Angular" Condition="'$(Configuration)'=='Debug'"/>
   </Target>
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>
