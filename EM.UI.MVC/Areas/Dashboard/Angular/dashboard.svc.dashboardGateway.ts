@@ -114,9 +114,9 @@
             return imageResource.query().$promise;
         }
 
-        me.getDundasDashboardDetails = function() {
-            var resource = gatewaySvc.createResource('/api/dashboard/DundasDashboardDetails');
-            return resource.get().$promise;
+        me.getDundasDashboardDetails = function(dashboardId) {
+            var getDundasDashboardDetails = gatewaySvc.createResource("/api/dashboard/DundasDashboardDetails/:id", { id: dashboardId });
+            return getDundasDashboardDetails.get().$promise;
         };
     }
 

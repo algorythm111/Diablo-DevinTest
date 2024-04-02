@@ -1,32 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Data;
 using System.IO;
-using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Reflection;
 using System.Web.Http;
 using System.Web.Http.Description;
-using System.Xml;
-using AutoMapper;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Reports;
-using EM.DTO;
-using EM.DTO.Common;
-using EM.DTO.Reports;
-using EM.Entities.Results;
 using EM.Services.Attributes;
-using EM.Services.Helpers;
-using EM.BusinessLogic.Reports.Enums;
-using EM.NCalc;
-using System.Web;
 using Newtonsoft.Json;
-using System.Net.Http.Formatting;
-using Newtonsoft.Json.Serialization;
-using System.Text.RegularExpressions;
 using NewRelic.Api.Agent;
 using System.Web.Script.Serialization;
 using EM.DTO.Dashboard;
@@ -57,8 +37,17 @@ namespace EM.Services.Controllers
             }
         }
 
+
+        /// <summary>
+        /// Gets Dashboard details by dashboardID
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
         [HttpGet]
         [Route("DundasDashboardDetails/{dashboardId}")]
+        [ResponseType(typeof(string))]
+        [SkipURLCheck] 
+        [Transaction(Web = true)]
         public HttpResponseMessage GetDundasDashboard(string dashboardId)
         {
             try
@@ -128,7 +117,7 @@ namespace EM.Services.Controllers
 
         private string GetDundasDashboardId()
         {
-            return Constants.Constants.DundasDashboardId;
+            return Constants.Constants.DundasBIDashboard;
         }
     }
 }
