@@ -39,6 +39,11 @@
             return createRuleGatewaySvcPromise;
         }
 
+        public recalculateRules(rules) {
+            let recalculateRuleGatewaySvcPromise = this.retirementEligibilityGatewaySvc.recalculateRules(rules);
+            return recalculateRuleGatewaySvcPromise;
+        }
+
         public updateRule(rule) {
             let updateRulePromise = this.retirementEligibilityGatewaySvc.updateRule(rule);
             return updateRulePromise;
