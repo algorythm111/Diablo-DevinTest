@@ -98,8 +98,8 @@
 
         if (vm.dividend) {
             var previewPromise;
-            var dividendPayload = JSON.parse(JSON.stringify(vm.dividend));
-            delete dividendPayload.allPlanHolder;
+            var dividendPayload = JSON.parse(JSON.stringify(vm.dividend)); // Created a shallow copy for payload, to remove properties which is not required for api call
+            delete dividendPayload.allPlanHolder; // removed, allPlanHolder is not required for api call
             if (vm.dividend.dividendOrDividendEquivalent === vm.constants.type.dividend) {
                 previewPromise = vm.dividendsService.getDividendPreview(dividendPayload);
             } else {
