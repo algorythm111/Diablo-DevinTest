@@ -23,6 +23,7 @@
             { field: "dateTimeReportStarted", displayName: "DATE TIME REPORT STARTED", visible: true, enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: "jobStatus", displayName: "STATUS", visible: true, enableColumnMenu: false },
             { field: "totalRunTime", displayName: "TOTAL RUN TIME (min)", visible: true, enableColumnMenu: false },
+            { field: "recordsProcessed", displayName: "Number of Records (Rows)", visible: true, enableColumnMenu: false },
             {
                 field: "downloadFile", displayName: "DOWNLOAD FILE", visible: true, enableColumnMenu: false, cellTemplate:
                     "<div>" +

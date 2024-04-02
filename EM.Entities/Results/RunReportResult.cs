@@ -81,7 +81,7 @@ namespace EM.Entities.Results
             conditions.Append($"[CompanyID -{companyId}]");
 
             if (!string.IsNullOrEmpty(userName))
-                selectedParameters.Append($"User={userName};");
+                selectedParameters.Append($"User Name = {userName};");
 
             #region Loop Filters
             if (Report.Type == ReportingType.Online) // FilterCollection.vb ln 1623
@@ -449,7 +449,7 @@ namespace EM.Entities.Results
                             $"{Report.ReportFromDate}-{Report.ReportToDate}", paramFromDate: fromDate,
                             paramToDate: toDate));
 
-                        selectedParameters.Append($"{filter.FilterName.Replace(':', '=')} {Report.ReportFromDate}-{Report.ReportToDate};");
+                        selectedParameters.Append($"{filter?.FilterName?.Replace(':', '=')} {Report.ReportFromDate}-{Report.ReportToDate};");
                     }
                 }
                 else
