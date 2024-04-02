@@ -113,9 +113,9 @@ namespace EM.Tests.BusinessLogicTests.Services
                 .Be(0);
         }
 
-        private static CompanyPlanRuleService CreateSubjectUnderTest(ICompanyPlanRuleRepository companyPlanRuleRepo = null, ICompanyRuleValidationRepository companyRuleValidationRepo = null, IPlanRuleValidationRepository planRuleValidationRepository = null)
+        private static CompanyPlanRuleService CreateSubjectUnderTest(ICompanyPlanRuleRepository companyPlanRuleRepo = null, ICompanyRuleValidationRepository companyRuleValidationRepo = null)
         {
-            return new CompanyPlanRuleService(companyPlanRuleRepo, companyRuleValidationRepo, planRuleValidationRepository);
+            return new CompanyPlanRuleService(companyPlanRuleRepo, companyRuleValidationRepo);
         }
     }
 }
