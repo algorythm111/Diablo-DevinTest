@@ -21,6 +21,7 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
+using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Web.UI;
@@ -295,58 +296,6 @@ namespace EM.Entities.Repositories
                             context.SaveChanges();
                         }
 
-
-                        //FOR ALL PLANS
-                        var plans = context.BS__EMS_STOCK_OPTION_PLANS
-                            .Where(x => x.BS__EMS_SECURITIES.COMPANYID == CompanyRuleDTOdb.COMPANYID)
-                            .Select(x => x.STOCKOPTIONPLANID)
-                            .ToList();
-
-                        if (plans.Any())
-                        {
-                            var distinctPlanIds = plans.Distinct();
-                            var planRules = context.BS__EMS_Plan_Company_Rule
-                                .Where(p => distinctPlanIds.Contains(p.STOCKOPTIONPLANID) && p.ISDELETED != "Y")
-                                .ToList();
-
-                            foreach (var planId in distinctPlanIds)
-                            {
-                                var planRulesForPlan = planRules.Where(pr => pr.STOCKOPTIONPLANID == planId).ToList();
-
-                                if (planRulesForPlan.Count > 0)
-                                {
-                                    // Find the least priority number for the current plan and then ger ids greater or equal
-                                    var leastPriorityNumber = planRulesForPlan.Min(x => x.PRIORITYOFRULE);
-                                    var ruleuids = planRulesForPlan
-                                        .Where(x => x.PRIORITYOFRULE >= leastPriorityNumber).Select(x => x.RULEUID)
-                                        .ToList();
-
-                                    foreach (var ruleidinplan in ruleuids)
-                                    {
-                                        var p1 = new OracleParameter("ruleuid", OracleDbType.Raw, ruleidinplan,
-                                            ParameterDirection.Input);
-                                        var p2 = new OracleParameter("companyId", CompanyRuleDTO.CompanyId);
-                                        var parameters = new object[] { p1, p2 };
-                                        await context.Database.ExecuteSqlCommandAsync(
-                                            "UPDATE BS__EMS_OPTION_GRANT SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleuid and COMPANYID=:companyId",
-                                            parameters);
-                                        await context.Database.ExecuteSqlCommandAsync(
-                                            "UPDATE EMS_RS_AWARD SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleuid and COMPANYID=:companyId",
-                                            parameters);
-                                        await context.Database.ExecuteSqlCommandAsync(
-                                            "UPDATE EMS_RS_AWARD SET TAXATIONREDATE = NULL, TAXATIONRULEUID = NULL  WHERE TAXATIONRULEUID = :ruleuid and COMPANYID=:companyId",
-                                            parameters);
-                                    }
-
-                                    if (ruleuids.Count > 0)
-                                    {
-                                        _ = InitiateRuleEngine((int)planId, CompanyRuleDTO.CompanyId, userId, false);
-                                    }
-                                }
-                            }
-
-                        }
-
                     }
                     catch (Exception ex)
                     {
@@ -355,10 +304,69 @@ namespace EM.Entities.Repositories
                         trans.Rollback();
                         return result;
                     }
-
                     trans.Commit();
 
                 }
+            }
+
+            return result;
+        }
+
+        [Transaction]
+        public async Task<ISaveResult> RecalculateCompanyRules(int companyId, int userId, Guid[] ruleUids)
+        {
+            var result = new SaveResult();
+            try
+            {
+                //FOR ALL PLANS
+                var plans = context.BS__EMS_STOCK_OPTION_PLANS
+                .Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId)
+                .Select(x => x.STOCKOPTIONPLANID)
+                .ToList();
+
+                if (plans.Any())
+                {
+                    var distinctPlanIds = plans.Distinct();
+                    var planRules = context.BS__EMS_Plan_Company_Rule
+                        .Where(p => distinctPlanIds.Contains(p.STOCKOPTIONPLANID) && p.ISDELETED != "Y")
+                        .ToList();
+
+                    foreach (var planId in distinctPlanIds)
+                    {
+                        var planRulesForPlan = planRules.Where(pr => pr.STOCKOPTIONPLANID == planId);
+                        var planRulesForPlanToupdate = planRules.Where(pr => pr.STOCKOPTIONPLANID == planId && ruleUids.Contains(pr.RULEUID));
+
+                        if (planRulesForPlanToupdate.Any())
+                        {
+                            // Find the least priority number for the current plan and then ger ids greater or equal
+                            var leastPriorityNumber = planRulesForPlanToupdate.Min(x => x.PRIORITYOFRULE);
+                            var ruleuids = planRulesForPlan
+                                .Where(x => x.PRIORITYOFRULE >= leastPriorityNumber).Select(x => x.RULEUID).ToList();
+
+                            foreach (var ruleidinplan in ruleuids)
+                            {
+                                var p1 = new OracleParameter("ruleuid", OracleDbType.Raw, ruleidinplan, ParameterDirection.Input);
+                                var p2 = new OracleParameter("companyId", companyId);
+                                var parameters = new object[] { p1, p2 };
+                                await context.Database.ExecuteSqlCommandAsync("UPDATE BS__EMS_OPTION_GRANT SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleuid and COMPANYID=:companyId", parameters);
+                                await context.Database.ExecuteSqlCommandAsync("UPDATE EMS_RS_AWARD SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleuid and COMPANYID=:companyId", parameters);
+                                await context.Database.ExecuteSqlCommandAsync("UPDATE EMS_RS_AWARD SET TAXATIONREDATE = NULL, TAXATIONRULEUID = NULL  WHERE TAXATIONRULEUID = :ruleuid and COMPANYID=:companyId", parameters);
+                            }
+
+                            if (ruleuids.Count > 0)
+                            {
+                                await InitiateRuleEngine((int)planId, companyId, userId, false);
+                            }
+                        }
+                    }
+
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error in re-calculating rule");
+                result.Errors.Add("Error in re-calculating rule");
+                return result;
             }
 
             return result;
@@ -621,13 +629,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        public void INITRuleEngine(int planid, int companyId, int userId)
-        {
-            throw new NotImplementedException();
-        }
-
-        public async Task<ISaveResult> UpdateGrantRule(List<PlanRuleDTO> plandtos, int companyId, int userId,
-            bool isupdate = false)
+        public async Task<ISaveResult> UpdateGrantRule(List<PlanRuleDTO> plandtos, int companyId, int userId, bool isupdate = false)
         {
             var result = new SaveResult();
             if (plandtos != null)

@@ -343,9 +343,7 @@
     <Compile Include="Interfaces\Results\ISaveResultGeneric.cs" />
     <Compile Include="Interfaces\Services\ICompanyPlanRuleService.cs" />
     <Compile Include="Interfaces\Validation\ICompanyRuleValidationRepository.cs" />
-    <Compile Include="Interfaces\Validation\IPlanRuleValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
-    <Compile Include="Plans\Validation\PlanRuleValidator.cs" />
     <Compile Include="Securities\Validation\IsinValidator.cs" />
     <Compile Include="Services\CompanyPlanRuleService.cs" />
     <Compile Include="Users\Validation\ChangePasswordDtoValidator.cs" />

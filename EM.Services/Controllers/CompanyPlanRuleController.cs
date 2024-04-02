@@ -101,6 +101,28 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(HttpStatusCode.OK, result);
         }
 
+
+        /// <summary>
+        /// Recalculate Company Rule
+        /// </summary>
+        /// <returns>result</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
+        [Route("rules/update")]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> RecalculateCompanyRules(Guid[] ruleUids)
+        {
+            var result = await _companyPlanRuleService.RecalculateCompanyRules(SessionVars.CompanyID, SessionVars.UserID, ruleUids);
+            if (!result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+
         /// <summary>
         /// Gets a list of Rules for the currently logged in company
         /// </summary>
