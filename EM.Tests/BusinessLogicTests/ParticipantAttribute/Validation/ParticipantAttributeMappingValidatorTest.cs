@@ -27,16 +27,16 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                 .Should()
                 .Be(valid);
 
-            result.Errors[0]
-                .Should()
+            result.Errors.Select(e => e.ErrorMessage)
+                 .Should()
                 .BeEquivalentTo(errorMessages);
         }
 
         public static IEnumerable<object[]> CreateValidationData()
         {
-            return Data().Select(d => new object[] { d.participantAttributeMappingCreate, d.valid, d.errorMessage });
+            return Data().Select(d => new object[] { d.participantAttributeMappingCreate, d.valid, d.errorMessages });
 
-            IEnumerable<(ParticipantAttributeMappingCreate participantAttributeMappingCreate, bool valid, string errorMessage)> Data()
+            IEnumerable<(ParticipantAttributeMappingCreate participantAttributeMappingCreate, bool valid, List<string> errorMessages)> Data()
             {
                 yield return (
                     new ParticipantAttributeMappingCreate
@@ -45,7 +45,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                         Value = "Mock_Data"
                     },
                     true,
-                    default
+                    new List<string>()
                 );
                 yield return (
                     new ParticipantAttributeMappingCreate
@@ -54,7 +54,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                         Value = default
                     },
                     true,
-                    default
+                    new List<string>()
                 );
                 yield return (
                     new ParticipantAttributeMappingCreate
@@ -63,7 +63,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                         Value = string.Empty
                     },
                     true,
-                    default
+                    new List<string>()
                 );
                 yield return (
                     new ParticipantAttributeMappingCreate
@@ -72,7 +72,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                         Value = default
                     },
                     false,
-                    InvalidValueMessage
+                    new List<string> { InvalidValueMessage }
                 );
             }
         }

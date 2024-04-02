@@ -22,7 +22,6 @@ using EM.Entities.Equityholders;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Lookups;
-using EM.Entities.ParticipantAttribute;
 using EM.Entities.Results;
 using EM.Entities.Users;
 using EM.Utilities.Extensions;
@@ -49,18 +48,21 @@ namespace EM.Entities.Repositories
         private readonly IFeatureRepository _featureRepo;
         private readonly IUserManagementRepository _userManagementRepository;
         private readonly ILongSharesQueryFactory _longSharesQuery;
+        private readonly IParticipantAttributeMappingRepository _paMappingRepo;
 
         public EquityHolderRepository(IOracleContext databaseContext,
             IBrokerRepository brokerRepository,
             IFeatureRepository featureRepo,
             IUserManagementRepository userManagementRepository,
-            ILongSharesQueryFactory longSharesQuery)
+            ILongSharesQueryFactory longSharesQuery,
+            IParticipantAttributeMappingRepository paMappingRepo = null)
             : base(databaseContext)
         {
             _brokerRepository = brokerRepository;
             _featureRepo = featureRepo;
             _userManagementRepository = userManagementRepository;
             _longSharesQuery = longSharesQuery;
+            _paMappingRepo = paMappingRepo;
         }
 
 
@@ -3254,7 +3256,7 @@ namespace EM.Entities.Repositories
                 UpdateEquityHolderAddress(equityHolder.ResidentialAddress, equityHolderId, companyId, userId);
                 UpdateEquityHolderAddress(equityHolder.BusinessAddress, equityHolderId, companyId, userId);
                 UpdateEquityHolderBrokerData(equityHolder, userId, companyId);
-                UpdateParticipantAttribute(equityHolder, userId, companyId);
+                _paMappingRepo?.UpdateParticipantAttribute(equityHolder, userId, companyId);
 
                 foreach (CompensationEntry comp in equityHolder.CompensationHistory)
                 {
@@ -3385,43 +3387,6 @@ namespace EM.Entities.Repositories
             }
 
             return result;
-        }
-
-        [Trace]
-        private void UpdateParticipantAttribute(EquityHolder equityHolder, int userId, int companyId)
-        {
-            var equityHolderId = equityHolder.Id;
-            foreach (var pa in equityHolder.ParticipantAttributes)
-            {
-                var paData = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
-                                    .FirstOrDefault(f => f.EQUITYHOLDERID == equityHolderId
-                                                         && f.COMPANYID == companyId
-                                                         && f.PARTICIPANTATTRIBUTEID == pa.AttributeId);
-
-                if (paData == null)
-                {
-                    if (!context.EMS_PARTICIPANT_ATTRIBUTE.Any(a => a.ID == pa.AttributeId && a.COMPANYID == companyId) ||
-                        !context.EMS_EQUITYHOLDERS.Any(a => a.EQUITYHOLDERID == equityHolderId && a.COMPANYID == companyId))
-                        continue;
-
-                    paData = new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING()
-                    {
-                        COMPANYID = companyId,
-                        EQUITYHOLDERID = equityHolderId,
-                        PARTICIPANTATTRIBUTEID = pa.AttributeId
-
-                    };
-                    context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.Add(paData);
-                }
-
-                if (!string.IsNullOrWhiteSpace(paData.PARTICIPANTATTRIBUTEVALUE) && string.IsNullOrWhiteSpace(pa.Value))
-                    paData.DISABLE = "Y";
-
-                paData.PARTICIPANTATTRIBUTEVALUE = pa.Value;
-                paData.ASOFDATE = pa.AsOfDate;
-                paData.LASTMODDATETIME = DateTime.Now;
-                paData.LASTMODUSERID = userId;
-            }
         }
 
         [Trace]
