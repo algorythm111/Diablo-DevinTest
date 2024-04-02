@@ -26,13 +26,11 @@ namespace EM.BusinessLogic.Services
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<FileManagerService>();
         private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
         private readonly ICompanyRuleValidationRepository _companyRuleValidationRepository;
-        private readonly IPlanRuleValidationRepository _planRuleValidationRepository;
 
-        public CompanyPlanRuleService(ICompanyPlanRuleRepository companyPlanRuleRepository, ICompanyRuleValidationRepository companyRuleValidationRepository, IPlanRuleValidationRepository planRuleValidationRepository)
+        public CompanyPlanRuleService(ICompanyPlanRuleRepository companyPlanRuleRepository, ICompanyRuleValidationRepository companyRuleValidationRepository)
         {
             _companyPlanRuleRepository = companyPlanRuleRepository;
             _companyRuleValidationRepository = companyRuleValidationRepository;
-            _planRuleValidationRepository = planRuleValidationRepository;
         }
 
         public ISaveResult<Guid> CreateRule(CompanyRuleDTO companyRuleDTO, int userId)
@@ -100,38 +98,6 @@ namespace EM.BusinessLogic.Services
         public List<PlanRuleDTO> GetPlanRules(int planId)
         {
             return _companyPlanRuleRepository.GetPlanRules(planId);
-        }
-
-        private ISaveResult AddRule(List<PlanRuleDTO> planRuleDTO, int userId)
-        {
-            var errResult = new ResultErrorFactory();
-            foreach ( var rule in planRuleDTO)
-            {
-                PlanRuleValidator validator = new PlanRuleValidator(_planRuleValidationRepository);
-                FluentValidation.Results.ValidationResult result = validator.Validate(rule);
-                if (!result.IsValid)
-                {
-                    return errResult.GetErrorResult(result);
-                }
-            }
-
-            return null;
-        }
-
-        private ISaveResult UpdatePriority(List<PlanRuleDTO> planRuleDTO, int userId)
-        {
-            var errResult = new ResultErrorFactory();
-            foreach (var rule in planRuleDTO)
-            {
-                PlanRuleValidator validator = new PlanRuleValidator(_planRuleValidationRepository);
-                FluentValidation.Results.ValidationResult result = validator.Validate(rule);
-                if (!result.IsValid)
-                {
-                    return errResult.GetErrorResult(result);
-                }
-            }
-         
-            return null;
         }
 
         public async Task<ISaveResult> SavePlanRule(SavePlanRuleDTO savePlanRuleDTO, int companyId, int userId)
