@@ -19,7 +19,7 @@
                 for (let rule of rules.data) {
                     rule.applicableAwardTypes = rule.companyRuleGrantTypeMappings.map(y => y.awardTypeName).sort().join(', ');
                     rule.applyToFRRE = rule.applyToFRRE ? 'Y' : 'N';
-                    rule.applyToTaxFicaRE = rule.applyToTaxFicaRE ? 'Y' : 'N';
+                    rule.applyToTaxationRE = rule.applyToTaxationRE ? 'Y' : 'N';
                     if (rule.ageRangeType) rule.ageRangeType = (rule.ageRangeType == 'Y' ? ' Years' : (rule.ageRangeType == 'M' ? ' Months' : ' Days'));
                     if (rule.yearsOfServiceType) rule.yearsOfServiceType =  (rule.yearsOfServiceType == 'Y' ? ' Years' : (rule.yearsOfServiceType == 'M' ? ' Months' : ' Days'));
                     if (rule.grantHoldingPeriodType) rule.grantHoldingPeriodType =  (rule.grantHoldingPeriodType == 'Y' ? ' Years' : (rule.grantHoldingPeriodType == 'M' ? ' Months' : ' Days'));
@@ -47,9 +47,9 @@
                 { field: 'ruleId', displayName: 'RULE ID', visible: true },
                 { field: 'applicableAwardTypes', displayName: 'APPLICABLE GRANT TYPES', visible: true },
                 { field: 'applyToFRRE', displayName: 'APPLY TO R.E DATE', visible: true },
-                { field: 'applyToTaxFicaRE', displayName: 'APPLY TO TAX/FICA R.E DATE', visible: true },
-                { field: 'ageRangeFrom', displayName: 'AGE FROM', visible: false },
-                { field: 'ageRangeTo', displayName: 'AGE TO', visible: false },
+                { field: 'applyToTaxationRE', displayName: 'TAXATION R.E DATE', visible: true },
+                { field: 'ageRangeFrom', displayName: 'AGE FROM', visible: false, filterCellFiltered: true, cellFilter: 'suffix:(row.entity.ageRangeType || entity.ageRangeType)' },
+                { field: 'ageRangeTo', displayName: 'AGE TO', visible: false, filterCellFiltered: true, cellFilter: 'suffix:(row.entity.ageRangeType || entity.ageRangeType)' },
                 { field: 'ageRangeType', displayName: 'AGE UNIT', visible: false },
                 { field: 'yearsOfServiceFrom', displayName: 'SERVICE PERIOD FROM', visible: false },
                 { field: 'yearsOfServiceTo', displayName: 'SERVICE PERIOD TO', visible: false },
@@ -58,12 +58,12 @@
                 { field: 'grantHoldingPeriodTo', displayName: 'GRANT HOLDING PERIOD TO', visible: false },
                 { field: 'grantHoldingPeriodType', displayName: 'GRANT HOLDING PERIOD UNIT', visible: false },
                 { field: 'participantAttribute', displayName: 'PARTICIPANT ATTRIBUTE', visible: false },
-                { field: 'ageRangeDerivation', displayName: 'AGE DERIVATION', visible: true },
-                { field: 'ageRangeTypeDerivation', displayName: 'AGE RANGE DERIVATION UNIT', visible: true },
-                { field: 'yearsOfServiceDerivation', displayName: 'SERVICE PERIOD DERIVATION', visible: true },
-                { field: 'yearsOfServiceTypeDerivation', displayName: 'SERVICE PERIOD DERIVATION UNIT', visible: true },
-                { field: 'grantHoldingPeriodDerivation', displayName: 'GRANT HOLDING PERIOD DERIVATION', visible: true },
-                { field: 'grantHoldingPeriodTypeDerivation', displayName: 'GRANT HOLDING PERIOD DERIVATION UNIT', visible: true },
+                { field: 'ageRangeDerivation', displayName: 'AGE DERIVATION', visible: true, filterCellFiltered: true, cellFilter: 'suffix:(row.entity.ageRangeTypeDerivation || entity.ageRangeTypeDerivation)' },
+                { field: 'ageRangeTypeDerivation', displayName: 'AGE RANGE DERIVATION UNIT', visible: false },
+                { field: 'yearsOfServiceDerivation', displayName: 'SERVICE PERIOD DERIVATION', visible: true, filterCellFiltered: true, cellFilter: 'suffix:(row.entity.yearsOfServiceTypeDerivation || entity.yearsOfServiceTypeDerivation)' },
+                { field: 'yearsOfServiceTypeDerivation', displayName: 'SERVICE PERIOD DERIVATION UNIT', visible: false },
+                { field: 'grantHoldingPeriodDerivation', displayName: 'GRANT HOLDING PERIOD DERIVATION', visible: true, filterCellFiltered: true, cellFilter: 'suffix:(row.entity.grantHoldingPeriodTypeDerivation || entity.grantHoldingPeriodTypeDerivation)' },
+                { field: 'grantHoldingPeriodTypeDerivation', displayName: 'GRANT HOLDING PERIOD DERIVATION UNIT', visible: false },
                 { field: 'grantdate', displayName: 'GRANT DATE', visible: true },
                 { field: 'GrantDateSelectionType', displayName: 'GRANT DATE SELECTION TYPE', visible: true }
             ];
