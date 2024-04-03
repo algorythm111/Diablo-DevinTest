@@ -3,7 +3,8 @@
         <div class="col-sm-5 pull-left">
             <h1>
                 <a [routerLink]="['/', RouterConst.Portal, RouterConst.Dashboard.Root, RouterConst.Dashboard.Index]"
-                    class="company-name ng-binding">
+                    class="company-name ng-binding" [class.name-loading]="!profile?.companyName"
+                    [class.name-present]="profile?.companyName">
                     Dashboard {{ profile?.companyName ? '-' : '' }} {{ profile?.companyName }}
                 </a>
             </h1>
@@ -19,8 +20,7 @@
             <div class="col-sm-6" *ngIf="announcements && announcements.length > 0">
                 <app-dashboard-announcements [messages]="announcements"></app-dashboard-announcements>
             </div>
-            <div class="col-sm-6"
-                *ngIf="showMilestones">
+            <div class="col-sm-6" *ngIf="showMilestones">
                 <app-dashboard-espp-milestones-widget></app-dashboard-espp-milestones-widget>
             </div>
             <div class="col-sm-6" *ngIf="showShareBalance">
