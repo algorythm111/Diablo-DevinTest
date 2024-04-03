@@ -12,6 +12,7 @@ using EM.Entities.Equityholders;
 using EM.Entities.ESPP;
 using EM.Entities.Exercises;
 using EM.Entities.Features;
+using EM.Entities.FieldLevelRestriction;
 using EM.Entities.FxRates;
 using EM.Entities.Home;
 using EM.Entities.Importer;
@@ -170,6 +171,13 @@ namespace EM.Entities
         DbSet<EMS_AWARD_TYPE> EMS_AWARD_TYPES { get; set; }
         DbSet<EMS_AWARD> EMS_AWARDS { get; set; }
         DbSet<EMS_AWARD_LOAN> EMS_AWARD_LOANS { get; set; }
+        DbSet<EMS_PARTICIPANT_MASK_GROUP> EMS_PARTICIPANT_MASK_GROUPS { get; set; }
+        DbSet<EMS_PARTICIPANT_MASK_FIELD> EMS_PARTICIPANT_MASK_FIELDS { get; set; }
+        DbSet<EMS_PARTICIPANT_MASK_ENTITY> EMS_PARTICIPANT_MASK_ENTITYS { get; set; }
+        DbSet<EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE> EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUES { get; set; }
+        DbSet<EMS_PARTICIPANT_MASK_GROUP_VALUE> EMS_PARTICIPANT_MASK_GROUP_VALUES { get; set; }
+        DbSet<EMS_PARTICIPANT_MASK_FIELD_VALUE> EMS_PARTICIPANT_MASK_FIELD_VALUES { get; set; }
+        DbSet<EMS_PARTICIPANT_MASK_USER_MAPPING> EMS_PARTICIPANT_MASK_USER_MAPPINGS { get; set; }
         DbSet<BS__EMS_NQSO_STATE_LIMITATIONS> BS__EMS_NQSO_STATE_LIMITATIONS { get; set; }
         DbSet<EMS_OPTION_TRANSFER> EMS_OPTION_TRANSFERS { get; set; }
         DbSet<EMS_AWARDTYPE_TRNXTYPE> EMS_AWARDTYPE_TRNXTYPES { get; set; }

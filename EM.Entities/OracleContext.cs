@@ -26,6 +26,8 @@ using EM.Entities.Exercises;
 using EM.Entities.Exercises.Configurations;
 using EM.Entities.Features;
 using EM.Entities.Features.Configurations;
+using EM.Entities.FieldLevelRestriction;
+using EM.Entities.FieldLevelRestriction.Configuration;
 using EM.Entities.Functions;
 using EM.Entities.FxRates;
 using EM.Entities.FxRates.Configurations;
@@ -404,6 +406,14 @@ namespace EM.Entities
         public DbSet<EMS_TRANSACTION_TYPE> EMS_TRANSACTION_TYPES { get; set; }
         public DbSet<EMS_RS_AWARD> EMS_RS_AWARDS { get; set; }
         public DbSet<EMS_AWARD_TYPE> EMS_AWARD_TYPES { get; set; }
+        public DbSet<EMS_PARTICIPANT_MASK_GROUP> EMS_PARTICIPANT_MASK_GROUPS { get; set; }
+        public DbSet<EMS_PARTICIPANT_MASK_FIELD> EMS_PARTICIPANT_MASK_FIELDS { get; set; }
+        public DbSet<EMS_PARTICIPANT_MASK_ENTITY> EMS_PARTICIPANT_MASK_ENTITYS { get; set; }
+        public DbSet<EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE> EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUES { get; set; }
+        public DbSet<EMS_PARTICIPANT_MASK_GROUP_VALUE> EMS_PARTICIPANT_MASK_GROUP_VALUES { get; set; }
+        public DbSet<EMS_PARTICIPANT_MASK_FIELD_VALUE> EMS_PARTICIPANT_MASK_FIELD_VALUES { get; set; }
+        public DbSet<EMS_PARTICIPANT_MASK_USER_MAPPING> EMS_PARTICIPANT_MASK_USER_MAPPINGS { get; set; }
+
         public DbSet<EMS_AWARD> EMS_AWARDS { get; set; }
         public DbSet<EMS_AWARD_LOAN> EMS_AWARD_LOANS { get; set; }
         public DbSet<BS__EMS_NQSO_STATE_LIMITATIONS> BS__EMS_NQSO_STATE_LIMITATIONS { get; set; }
@@ -1192,6 +1202,13 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_LOAN_WINDOW_INTEREST_RATE_Configuration());
             modelBuilder.Configurations.Add(new EMS_LOAN_PAYMENT_Configuration());
             modelBuilder.Configurations.Add(new EMS_FVO_FROM_AWARDS_FILE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_GROUP_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_FIELD_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_ENTITY_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_GROUP_VALUE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_FIELD_VALUE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_USER_MAPPING_Configuration());
             modelBuilder.Configurations.Add(new EMS_GRANT_DOCUMENT_Configuration());
             modelBuilder.Configurations.Add(new EMS_AWARD_GRANT_CODE_Configuration());
             modelBuilder.Configurations.Add(new EMS_AWARD_LABEL_Configuration());
