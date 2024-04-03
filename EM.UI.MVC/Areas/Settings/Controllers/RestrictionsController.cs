@@ -1,7 +1,6 @@
 ﻿using EM.UI.MVC.Controllers;
-using System.Web.Mvc;
 using NewRelic.Api.Agent;
-
+using System.Web.Mvc;
 
 namespace EM.UI.MVC.Areas.Settings.Controllers
 {
