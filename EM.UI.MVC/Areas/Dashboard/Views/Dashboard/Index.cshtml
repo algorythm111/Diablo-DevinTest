@@ -65,7 +65,7 @@
 
         function loadDashboard(sessionId, logonToken) {
             var iframeSrc = dundasBIUrl + "Dashboard/" + dashboardId + 
-                            "?e=false&vo=none&sessionId=" + sessionId + 
+                            "?e=false&vo=viewonly&sessionId=" + sessionId + 
                             "&logonToken=" + logonToken + "&viewParameter1=" + companyId;
             $("#dundasDashboardIframe").attr("src", iframeSrc);
         }
