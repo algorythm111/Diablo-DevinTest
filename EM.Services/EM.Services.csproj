@@ -550,6 +550,7 @@
     <Compile Include="Controllers\AuditTableController.cs" />
     <Compile Include="Controllers\CapControlsController.cs" />
     <Compile Include="Controllers\ContentSecurityPolicyController.cs" />
+    <Compile Include="Controllers\DashboardController.cs" />
     <Compile Include="Controllers\FileManagerController.cs" />
     <Compile Include="Controllers\CompanyContactController.cs" />
     <Compile Include="Controllers\ConnectorController.cs" />

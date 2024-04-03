@@ -7,88 +7,130 @@
 
 <head>
     <title>Dundas BI Dashboard</title>
-    <script src="Scripts/Embed/dundas.embed.min.js" type="text/javascript"></script>
+    <script src="../Scripts/Embed/dundas.embed.min.js" type="text/javascript"></script>
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
 </head>
 
+<body style="height: 100%; width: 100%; overflow: hidden;">
+    <iframe id="dundasDashboardIframe" style="height: 726px; width: 100%; border: none;"></iframe>
+
+<script type="text/javascript">
+    $(document).ready(function() {
+        var dundasBIUrl = 'https://emdevfea1.certent.com/PocInstance/';
+        var accountName = 'rswaminathan_power';
+        var password = 'p@ssword';
+        var dashboardId = '8fd16792-8838-41f5-9ae9-9fcab78b9ef1';
+        var companyId = 104131; 
+
+        //Log on to Dundas BI and obtain session ID
+        $.ajax({
+            type: "POST",
+            url: dundasBIUrl + "Api/LogOn/",
+            contentType: "application/json",
+            data: JSON.stringify({
+                accountName: accountName,
+                password: password,
+                isWindowsLogOn: false
+            }),
+            success: function(response) {
+                var sessionId = response.sessionId;
+                // Obtain a logon token using the session ID
+                getLogonToken(sessionId);
+            },
+            error: function(error) {
+                console.error('Failed to log on to Dundas BI:', error);
+            }
+        });
+
+        function getLogonToken(sessionId) {
+            $.ajax({
+                type: "POST",
+                url: dundasBIUrl + "API/LogOn/Token/",
+                contentType: "application/json",
+                data: JSON.stringify({
+                    accountName: accountName, 
+                    password: password,
+                    isWindowsLogOn: false
+                }),
+                success: function(data) {
+                    var logonToken = data.logonToken;
+                    // load the dashboard using sessionId and logonToken
+                    loadDashboard(sessionId, logonToken);
+                },
+                error: function(data) {
+                    console.error('Failed to get logon token:', data);
+                }
+            });
+        }
+
+        function loadDashboard(sessionId, logonToken) {
+            var iframeSrc = dundasBIUrl + "Dashboard/" + dashboardId + 
+                            "?e=false&vo=none&sessionId=" + sessionId + 
+                            "&logonToken=" + logonToken + "&viewParameter1=" + companyId;
+            $("#dundasDashboardIframe").attr("src", iframeSrc);
+        }
+    });
+</script>
 
 
-<body style="height: 100%; width: 100%; overflow: hidden;">  
-    <iframe 
-        src="https://emdevfea1.certent.com/PocInstance/Dashboard/5bd580e7-e157-4b3f-90b5-5a714292c40f?e=false&vo=viewOnly&$viewParameter1=104131" 
-        style="height: 726px; width: 100%; border: none;"
-    >
-    </iframe>
 </body>
 
 </html>
 
-
-
 @* @{
-    Layout = "~/Areas/Dashboard/Views/Shared/_DashboardLayout.cshtml";
-}
+        Layout = "~/Areas/Dashboard/Views/Shared/_DashboardLayout.cshtml";
+    }
 
 
 
-<body style="height: 100%; width: 100%; overflow: hidden;">
-    <!-- The dashboard will be embedded here by the JavaScript above        95b4a8bd-74b8-4c4c-8eed-68f20bbda725      COMPANYID 104131      -->
-    <div 
-    class="dundas-bi-embed" 
-    data-dundas-bi-url="https://emdevfea1.certent.com/PocInstance/" 
-    data-controller-type="Dashboard"
-    data-file-system-id="5bd580e7-e157-4b3f-90b5-5a714292c40f"
-    style="height: 726px; width: 100%;"
-></div>
-</body>
+    <div id="dashboad">
+        <div ng-controller="dashboardHeaderController as headerCtrl">
 
-<div id="dashboad">
-    <div ng-controller="dashboardHeaderController as headerCtrl">
-
-        <div class="container-fluid title-bar-container">
-            <div class="row title-bar">
-                <div class="col-sm-5 pull-left" ng-cloak>
-                    <h1 ng-if="!headerCtrl.state.companyName">
-                        <a style="color: #37474F; font-size: 1.2em;" href="@Url.Action("Index", "Dashboard")">Dashboard</a>
-                    </h1>
-                    <h1 ng-if="headerCtrl.state.companyName">
-                        <a style="color: #37474F; font-size: 1.2em;" href="@Url.Action("Index", "Dashboard")">Dashboard - {{headerCtrl.state.companyName}}</a>
-                    </h1>
-                </div>
-            </div>
-            <!-- customize button (disabled for rev 1) -->
-            <div class="col-sm-2 pull-right" ng-show="false">
-
-            </div>
-
-        </div>
-
-        <div class="row-spacer"></div>
-        <div class="container">
-                <div class="row">
-                    <div class="col-sm-12">
-                        <div class="col-sm-6" ng-if="headerCtrl.dashboardMessages.announcements.length > 0">
-                            <widget-announcement messages="headerCtrl.dashboardMessages.announcements" image="headerCtrl.imageAnnouncement"></widget-announcement>
-                        </div>
-                        <div class="col-sm-6" ng-if="headerCtrl.state.roleId === 23 || headerCtrl.state.roleId === 550794">
-                            <widget-espp-milestones datasourcepromise="headerCtrl.esppMilestonesData"></widget-espp-milestones>
-                        </div>
-                        <div class="col-sm-6" ng-if="headerCtrl.shareBalanceData">
-                            <widget-share-balance datasourcepromise="headerCtrl.shareBalanceData"></widget-share-balance>
-                        </div>
-                        <div class="col-sm-6" ng-if="headerCtrl.dashboardMessages.news.length > 0">
-                            <widget-text header="Resources" template-name="news" icon-class="ri-newspaper-line ri-lg" messages="headerCtrl.dashboardMessages.news"></widget-text>
-                        </div>
-                        @*Disabling the upload status widget in R17.9 (since clicking on the row from here doesn't take to the details)
-            <div class="col-sm-6" ng-if="(headerCtrl.state.roleId === 23 || headerCtrl.state.roleId === 550794) && headerCtrl.uploadStatusDataExists">
-            <widget-espp-upload-status datasourcepromise="headerCtrl.esppUploadStatusData"></widget-espp-upload-status>
-        </div>
-                        <div class="col-sm-6" ng-if="headerCtrl.dashboardMessages.alerts.length > 0">
-                            <widget-text header="Alerts" template-name="alerts" icon-class="ri-alert-line ri-lg" messages="headerCtrl.dashboardMessages.alerts"></widget-text>
-                        </div>
-
+            <div class="container-fluid title-bar-container">
+                <div class="row title-bar">
+                    <div class="col-sm-5 pull-left" ng-cloak>
+                        <h1 ng-if="!headerCtrl.state.companyName">
+                            <a style="color: #37474F; font-size: 1.2em;" href="@Url.Action("Index", "Dashboard")">Dashboard</a>
+                        </h1>
+                        <h1 ng-if="headerCtrl.state.companyName">
+                            <a style="color: #37474F; font-size: 1.2em;" href="@Url.Action("Index", "Dashboard")">Dashboard - {{headerCtrl.state.companyName}}</a>
+                        </h1>
                     </div>
                 </div>
-        </div>
+                <!-- customize button (disabled for rev 1) -->
+                <div class="col-sm-2 pull-right" ng-show="false">
 
-    </div>
-</div>*@
+                </div>
+
+            </div>
+
+            <div class="row-spacer"></div>
+            <div class="container">
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <div class="col-sm-6" ng-if="headerCtrl.dashboardMessages.announcements.length > 0">
+                                <widget-announcement messages="headerCtrl.dashboardMessages.announcements" image="headerCtrl.imageAnnouncement"></widget-announcement>
+                            </div>
+                            <div class="col-sm-6" ng-if="headerCtrl.state.roleId === 23 || headerCtrl.state.roleId === 550794">
+                                <widget-espp-milestones datasourcepromise="headerCtrl.esppMilestonesData"></widget-espp-milestones>
+                            </div>
+                            <div class="col-sm-6" ng-if="headerCtrl.shareBalanceData">
+                                <widget-share-balance datasourcepromise="headerCtrl.shareBalanceData"></widget-share-balance>
+                            </div>
+                            <div class="col-sm-6" ng-if="headerCtrl.dashboardMessages.news.length > 0">
+                                <widget-text header="Resources" template-name="news" icon-class="ri-newspaper-line ri-lg" messages="headerCtrl.dashboardMessages.news"></widget-text>
+                            </div>
+                            @*Disabling the upload status widget in R17.9 (since clicking on the row from here doesn't take to the details)
+                <div class="col-sm-6" ng-if="(headerCtrl.state.roleId === 23 || headerCtrl.state.roleId === 550794) && headerCtrl.uploadStatusDataExists">
+                <widget-espp-upload-status datasourcepromise="headerCtrl.esppUploadStatusData"></widget-espp-upload-status>
+            </div>
+                            <div class="col-sm-6" ng-if="headerCtrl.dashboardMessages.alerts.length > 0">
+                                <widget-text header="Alerts" template-name="alerts" icon-class="ri-alert-line ri-lg" messages="headerCtrl.dashboardMessages.alerts"></widget-text>
+                            </div>
+
+                        </div>
+                    </div>
+            </div>
+
+        </div>
+    </div>*@
