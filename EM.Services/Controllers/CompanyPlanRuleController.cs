@@ -249,7 +249,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> SetGrantRetirementEligibility(GrantRetirementEligibilityDTO grantRetirementEligibility)
         {
-            var result = await _companyPlanRuleService.SetGrantRetirementEligibility(grantRetirementEligibility.GrantEquityHolders, grantRetirementEligibility.PlanId,grantRetirementEligibility.IsAward, SessionVars.CompanyID, SessionVars.UserID);
+            var result = await _companyPlanRuleService.SetGrantRetirementEligibility(grantRetirementEligibility.GrantIds, grantRetirementEligibility.PlanId,grantRetirementEligibility.IsAward, SessionVars.CompanyID, SessionVars.UserID);
             return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
         }
         #endregion

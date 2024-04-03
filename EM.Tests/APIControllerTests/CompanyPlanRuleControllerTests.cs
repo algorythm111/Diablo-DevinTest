@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Services;
+using EM.DTO.Awards;
 using EM.Entities.Results;
 using EM.Services.Controllers;
 using EM.Tests.Fixtures;
@@ -176,6 +177,71 @@ namespace EM.Tests.APIControllerTests
             ruleDeleted.Successful
                 .Should()
                 .BeTrue();
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task SetGrantRetirementEligibilityAsyncTestWithMock()
+        {
+            //Arrange.
+            var dummyGrantRetirementEligibility = GetGrantRetirementEligibility();
+            var companyPlanRuleService = Substitute.For<ICompanyPlanRuleService>();
+            var sut = GenerateCompanyPlanRuleController(companyPlanRuleService);
+
+            // Mock
+            companyPlanRuleService.SetGrantRetirementEligibility(Arg.Any<List<int>>(), Arg.Any<int>(),Arg.Any<bool>(), Arg.Any<int>(), Arg.Any<int>())
+                .Returns(new SaveResult());
+
+            //Act.
+            var response = await sut.SetGrantRetirementEligibility(dummyGrantRetirementEligibility);
+
+            // Assert.
+            response
+                .Should()
+                .BeAssignableTo<HttpResponseMessage>();
+
+            response.StatusCode
+                .Should()
+                .Be(HttpStatusCode.OK);
+
+            var result = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            result.Successful
+                .Should()
+                .BeTrue();
+        }
+
+        
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task SetGrantRetirementEligibilityAsync_Invalid_Test()
+        {
+            //Arrange.
+            var dummyGrantRetirementEligibility = GetGrantRetirementEligibility();
+            var companyPlanRuleService = Substitute.For<ICompanyPlanRuleService>();
+            var sut = GenerateCompanyPlanRuleController(companyPlanRuleService);
+
+            //Act.
+            var response = await sut.SetGrantRetirementEligibility(dummyGrantRetirementEligibility);
+
+            // Assert.
+            response
+                .Should()
+                .BeAssignableTo<HttpResponseMessage>();
+
+            response.StatusCode
+                .Should()
+                .Be(HttpStatusCode.BadRequest);
+        }
+
+        private static GrantRetirementEligibilityDTO GetGrantRetirementEligibility()
+        {
+            return new GrantRetirementEligibilityDTO
+            {
+                GrantIds = new List<int> { 1, 2, 3 },
+                IsAward = false,
+                PlanId = 1
+            };
         }
 
         private async Task<Guid> GetCompanyLevelPlanRuleAsync()

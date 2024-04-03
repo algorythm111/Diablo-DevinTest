@@ -1589,12 +1589,8 @@
     }
 
     public setREForGrants(grantIds, planId, grantType) {
-        let grantEquityHolders: admin.grants.IGrantEquityHolderRE[] = [];
-        grantIds.forEach((id, i) => {
-            let grantEquityHolder: admin.grants.IGrantEquityHolderRE = { grantId: id, equityHolderRE: this.newGrants[i].equityHolder?.retirementEligibilityDate };
-            grantEquityHolders.push(grantEquityHolder);
-        });
-        let grantRetirementEligibility: admin.grants.IGrantRetirementEligibility = { grantEquityHolders: grantEquityHolders, planId: planId, isAward: this.getIsAward(grantType)};
+      
+        let grantRetirementEligibility: admin.grants.IGrantRetirementEligibility = { grantIds: grantIds, planId: planId, isAward: this.getIsAward(grantType)};
 
         const setREForGrantsPromise = this.grantGateway.setREForGrants(grantRetirementEligibility);
         return setREForGrantsPromise;

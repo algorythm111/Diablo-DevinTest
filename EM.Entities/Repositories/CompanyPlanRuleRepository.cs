@@ -1,12 +1,5 @@
-﻿using EM.BusinessLogic.Accounting.ValuationAssumptions;
-using EM.BusinessLogic.DomainServices;
-using EM.BusinessLogic.Equityholders;
-using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Interfaces.Services;
-using EM.BusinessLogic.Plans.Validation;
-using EM.BusinessLogic.Users;
-using EM.DTO.Awards;
 using EM.DTO.Companies;
 using EM.DTO.Plans;
 using EM.Entities.Companies;
@@ -16,7 +9,6 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
-using Superpower.Model;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -24,7 +16,6 @@ using System.Data.Entity;
 using System.Diagnostics;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Web.UI;
 using Z.EntityFramework.Plus;
 
 namespace EM.Entities.Repositories
@@ -799,23 +790,15 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public async Task<ISaveResult> SetGrantRetirementEligibility(List<GrantEquityHolderRE> grantRetirementEligibility, int planId, bool isAward,
+        public async Task<ISaveResult> SetGrantRetirementEligibility(List<int> grantIds, int planId, bool isAward,
             int companyId, int userId)
         {
             var result = new SaveResult();
-            char isAwardVal = 'N';
+            var isAwardVal = 'N';
             if (isAward)
                 isAwardVal = 'Y';
             try
             {
-                var grantIds = new List<int>();
-                var equityHolderREs = new List<DateTime>();
-                foreach (var grantRE in grantRetirementEligibility)
-                {
-                    grantIds.Add(grantRE.grantId);
-                    equityHolderREs.Add(grantRE.equityHolderRE);
-
-                }
                 var inGrantIdsParam = new OracleParameter("InGrantIds", OracleDbType.Decimal)
                 {
                     Direction = ParameterDirection.Input,
@@ -825,33 +808,21 @@ namespace EM.Entities.Repositories
                     ArrayBindSize = grantIds.ToArray(),
                     ArrayBindStatus = Enumerable.Repeat(OracleParameterStatus.Success, grantIds.Count).ToArray()
                 };
-                var inEquityHolderREsParam = new OracleParameter("InEquityHolderREs", OracleDbType.Date)
-                {
-                    Direction = ParameterDirection.Input,
-                    CollectionType = OracleCollectionType.PLSQLAssociativeArray,
-                    Value = equityHolderREs.ToArray(),
-                    Size = equityHolderREs.Count,
-                    ArrayBindSize = grantIds.ToArray(),
-                    ArrayBindStatus = Enumerable.Repeat(OracleParameterStatus.Success, equityHolderREs.Count).ToArray()
-                };
-
                 var parameters = new object[]
                 {
                     new OracleParameter("InCompanyId", OracleDbType.Decimal) { Value = companyId },
                     new OracleParameter("InPlanId", OracleDbType.Decimal) { Value = planId },
                     new OracleParameter("InUserId", OracleDbType.Decimal) { Value = userId },
                     new OracleParameter("InIsAward", OracleDbType.Char) { Value = isAwardVal },
-                    inGrantIdsParam,
-                    inEquityHolderREsParam
+                    inGrantIdsParam
                 };
                 var task1 = context.Database.ExecuteSqlCommandAsync("BEGIN " +
                                                                     "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE_PROCESS.SET_RETIREMENT_ELIGIBILITY_FOR_GRANTS(" +
                                                                     "InCompanyId => :InCompanyId," +
                                                                     "InPlanId => :InPlanId," +
                                                                     "InUserId => :InUserId," +
-                                                                    "InIsAward => : InIsAward," +
-                                                                    "InGrantIds => :InGrantIds," +
-                                                                    "InEquityHolderREs => :InEquityHolderREs);" +
+                                                                    "InIsAward => :InIsAward," +
+                                                                    "InGrantIds => :InGrantIds);" +
                                                                     "END;", parameters);
                 await Task.WhenAll(task1);
 

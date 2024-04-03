@@ -890,7 +890,7 @@
 
     // set RE For Grants
     public setREForGrants(grantRetirementEligibility) {
-        const setREForGrantsResource = this.gatewaySvc.createResource('/em/api/RetirementEligibility/rules/setgrantre');
+        const setREForGrantsResource = this.gatewaySvc.createResource('/em/api/RetirementEligibility/rules/setGrantREDate');
         return setREForGrantsResource.set(grantRetirementEligibility).$promise;
     }
 }
