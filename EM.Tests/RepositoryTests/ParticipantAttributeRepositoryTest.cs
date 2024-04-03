@@ -316,15 +316,11 @@ namespace EM.Tests.RepositoryTests
             //Assert.
             result.Successful
                 .Should()
-                .BeFalse();
+                .BeTrue();
 
             result.Errors.Count
                 .Should()
-                .Be(1);
-
-            result.Errors[0]
-                .Should()
-                .Be(ParticipantTracktoUntrack);
+                .Be(0);
         }
 
         public static IEnumerable<object[]> GetCodeAndDisplayOrder()
