@@ -2,7 +2,7 @@
     class RuleDetailController {
         grantTypes: ICompanyRuleGrantTypeMappings;
         yearMonthDays: IType[] = this.getYearMonthDays("");
-        grantDateTypes: IType[] = [{ key: "B", value: "BEFORE", placeholder: "" }, { key: "A", value: "AFTER", placeholder: "" }];
+        grantDateTypes: IType[] = [{ key: "", value: "-- Select --", placeholder: "" }, { key: "B", value: "BEFORE", placeholder: "" }, { key: "A", value: "AFTER", placeholder: "" }];
         rule: IRule;
         applyToFR: boolean = true;
         applyToTaxation: boolean = true;
@@ -12,7 +12,7 @@
         selectedAgeRangeTypeDerivation: IType = this.getYearMonthDays("Y")[0];
         selectedGrantHoldingPeriodTypeDerivation: IType = this.getYearMonthDays("Y")[0];
         selectedServicePeriodTypeDerivation: IType = this.getYearMonthDays("Y")[0];
-        selctedGrantTypes: ICompanyRuleGrantTypeMappings[] = [];
+        selectedGrantTypes: ICompanyRuleGrantTypeMappings[];
         ruleUId: string;
         isCreatingNew: boolean;
         attributes: IParticipantAttributes[];
@@ -143,7 +143,7 @@
                 this.selectedGrantHoldingPeriodTypeDerivation = this.getYearMonthDays(this.rule.grantHoldingPeriodTypeDerivation)[0];
                 this.applyToFR = this.rule.applyToFRRE;
                 this.applyToTaxation = this.rule.applyToTaxationRE;
-                this.selctedGrantTypes = this.rule.companyRuleGrantTypeMappings;
+                this.selectedGrantTypes = this.rule.companyRuleGrantTypeMappings;
                 if (this.rule.grantDateSelectionType)
                     this.selectedGrantDateType = this.grantDateTypes.filter(i => i.key === this.rule.grantDateSelectionType)[0];
                 if (this.rule.grantDate)
@@ -153,6 +153,46 @@
                 this.utilitiesMainService.isInitialized.intialized = true;
             });
         }
+
+        validateDisabled = (fromVal) => {
+            let result = fromVal != null && fromVal >= 0 ? false : true;
+            return result;
+        }
+        validateRequiredTo = (fromVal) => {
+            let result = fromVal != null && fromVal >= 0 ? true : false;
+            return result;
+        }
+
+        validateRequiredFrom = () => {
+            let rule = this.rule;
+            if (rule) {
+                if ((rule.ageRangeFrom != null && rule.ageRangeFrom >= 0
+                    || rule.grantHoldingPeriodFrom != null && rule.grantHoldingPeriodFrom >= 0
+                    || rule.yearsOfServiceFrom != null && rule.yearsOfServiceFrom >= 0)
+                ) {
+                    return this.validateRequired(rule);
+                }
+                else
+                    return true;
+            }
+        }
+
+        private validateRequired(rule) {
+            if ((rule.ageRangeTo != undefined && rule.ageRangeTo > 0)
+                && (rule.ageRangeFrom < 0 || rule.ageRangeFrom == undefined)) {
+                return true;
+            }
+
+            if ((rule.yearsOfServiceTo != undefined && rule.yearsOfServiceTo > 0)
+                && (rule.yearsOfServiceFrom < 0 || rule.yearsOfServiceFrom == undefined)) {
+                return true;
+            }
+            if ((rule.grantHoldingPeriodTo != undefined && rule.grantHoldingPeriodTo > 0)
+                && (rule.grantHoldingPeriodFrom < 0 || rule.grantHoldingPeriodFrom == undefined)) {
+                return true;
+            }
+            return false;
+        }
         saveChanges = () => {
             this.persistRule(false);
         }
@@ -161,6 +201,8 @@
             this.persistRule(true);
         }
         private isValid = () => {
+            //multiselect require case
+            if (!this.selectedGrantTypes) { this.selectedGrantTypes = []; return false; }
             return this.validationContext.ruleDetailForm
         };
         private limitTo = (event, maxLength) => {
@@ -207,12 +249,12 @@
         }
         savePromise = () => {
             let savePromise;
-            this.rule.companyRuleGrantTypeMappings = this.selctedGrantTypes;
-            if (this.rule.ageRangeFrom && this.rule.ageRangeTo)
+            this.rule.companyRuleGrantTypeMappings = this.selectedGrantTypes;
+            if (this.rule.ageRangeTo)
                 this.rule.ageRangeType = this.selectedAgeRangeType.key;
-            if (this.rule.yearsOfServiceFrom && this.rule.yearsOfServiceTo)
+            if (this.rule.yearsOfServiceTo)
                 this.rule.yearsOfServiceType = this.selectedServicePeriodType.key;
-            if (this.rule.grantHoldingPeriodFrom && this.rule.grantHoldingPeriodTo)
+            if (this.rule.grantHoldingPeriodTo)
                 this.rule.grantHoldingPeriodType = this.selectedGrantHoldingPeriodType.key;
             if (this.rule.ageRangeDerivation)
                 this.rule.ageRangeTypeDerivation = this.selectedAgeRangeTypeDerivation.key;
@@ -229,11 +271,11 @@
                 this.selectedGrantDateType = this.grantDateTypes[0];
             }
             this.rule.grantDate = this.grantDate;
-            if (this.isCreatingNew) {
+            if (this.isCreatingNew)
                 savePromise = this.retirementEligibilitySvc.createRule(this.rule);
-            } else {
+            else
                 savePromise = this.retirementEligibilitySvc.updateRule(this.rule);
-            }
+
             return savePromise;
         }
 
