@@ -25,5 +25,30 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="companyId"></param>
         /// <returns></returns>
         Task<IList<ParticipantAttributeResult>> GetAllParticipantAttributesAsync(int companyId);
+
+        /// <summary>
+        /// Returns the participant attributes of a specified company and Id.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        Task<ParticipantAttributeResult> GetParticipantAttributeByIdAsync(int id);
+
+        /// <summary>
+        /// Update participant attribute.
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="companyId"></param>
+        /// <param name="newParticipantAttribute"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdateParticipantAttributeAsync(int userId, int companyId, ParticipantAttributeToUpdate newParticipantAttribute);
+
+
+        /// <summary>
+        /// Delete participant attribute.
+        /// </summary>
+        /// <param name="id"></param>
+        /// <returns></returns>
+        Task<ISaveResult> DeleteParticipantAttribute(int id);
     }
 }

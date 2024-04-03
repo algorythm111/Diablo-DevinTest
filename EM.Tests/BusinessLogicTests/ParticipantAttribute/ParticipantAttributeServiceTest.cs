@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ParticipantAttribute;
 using EM.BusinessLogic.Services;
 using EM.Entities.Results;
@@ -18,9 +19,11 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
         private const string NameAlreadyExists = "Participant Attribute name already exists.";
         private const string ParticipantAttributeLimitReachedMessage = "Only 150 participant attributes can be defined.";
         private const int COMPANY_ID = 106371; // ABCC Sample Company
+        private const int PARTICIPANTATTRIBUTEID = 1;
 
         private readonly IParticipantAttributeRepository _participantAttributeRepo;
         private readonly ParticipantAttributeToCreate _paToCreate;
+        private readonly ParticipantAttributeToUpdate _paToUpdate;
         private readonly int _userId;
 
         public ParticipantAttributeServiceTest()
@@ -28,6 +31,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             AutomapperFixture.Initialize();
             _participantAttributeRepo = Substitute.For<IParticipantAttributeRepository>();
             _paToCreate = Substitute.For<ParticipantAttributeToCreate>();
+            _paToUpdate = Substitute.For<ParticipantAttributeToUpdate>();
             _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
@@ -162,6 +166,109 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                 yield return ("Participant Attribute", 2);
                 yield return ("Participant Attribute With Empty Description", 150);
             }
+        }
+
+        [Theory]
+        [InlineData("AlreadyExists")]
+        [InlineData("ALREADYEXISTS")]
+        [InlineData("alreadyexists")]
+        public async Task UpdateParticipantAttributeAsync_NameExists_Test(string participantName)
+        {
+            //Arrange.
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo);
+            _paToUpdate.Name = participantName;
+            _paToUpdate.Id = PARTICIPANTATTRIBUTEID;
+
+            // Mock
+            _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
+                .Returns(new List<ParticipantAttributeResult>
+                {
+                    new ParticipantAttributeResult
+                    {
+                        Name =  "AlreadyExists",
+                        DisplayOrder = 1
+                    }
+                });
+
+            // Act
+            var result = await sut.UpdateParticipantAttributeAsync(_paToUpdate, COMPANY_ID, _userId);
+
+            // Assert.
+            result.Successful
+                .Should()
+                .BeFalse();
+
+            result.Errors.Count
+                .Should()
+                .Be(1);
+
+            result.Errors[0]
+                .Should()
+                .Be(NameAlreadyExists);
+        }
+
+        [Theory]
+        [MemberData(nameof(ParticipantAttributeData))]
+        public async Task UpdateParticipantAttributeAsync_Test((string name, int Id) paData)
+        {
+            //Arrange.
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo);
+
+            // Mock
+            _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
+                .Returns(new List<ParticipantAttributeResult>
+                    {
+                        new ParticipantAttributeResult
+                        {
+                            Name = paData.name,
+                            Id = paData.Id
+                        }
+                    });
+            _paToUpdate.Name = $"{paData.name}_Mock";
+            _paToUpdate.Id = PARTICIPANTATTRIBUTEID;
+            _participantAttributeRepo.UpdateParticipantAttributeAsync(Arg.Any<int>(), Arg.Any<int>(), _paToUpdate)
+                 .Returns(new SaveResult());
+            
+
+            // Act
+            var result = await sut.UpdateParticipantAttributeAsync(_paToUpdate, COMPANY_ID, _userId);
+
+            // Assert.
+            result.Successful
+                .Should()
+                .BeTrue();
+
+            result.Errors.Count
+                .Should()
+                .Be(0);
+        }
+
+        [Fact]
+        public async Task GetParticipantAttributeByIdAsync_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo);
+            _participantAttributeRepo.GetParticipantAttributeByIdAsync(PARTICIPANTATTRIBUTEID)
+                 .Returns(new ParticipantAttributeResult());
+
+            //Act
+            var result = await sut.GetParticipantAttributeByIdAsync(PARTICIPANTATTRIBUTEID);
+            //Assert
+            result.Should().NotBeNull();
+        }
+
+        [Fact]
+        public async Task DeleteParticipantAttribute_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo);
+            _participantAttributeRepo.DeleteParticipantAttribute(PARTICIPANTATTRIBUTEID)
+                 .Returns(new SaveResult());
+
+            //Act
+            var result = await sut.DeleteParticipantAttribute(PARTICIPANTATTRIBUTEID);
+            //Assert
+            result.Should().NotBeNull();
         }
 
         private static ParticipantAttributeService CreateSubjectUnderTest(IParticipantAttributeRepository participantAttributeRepo = null)

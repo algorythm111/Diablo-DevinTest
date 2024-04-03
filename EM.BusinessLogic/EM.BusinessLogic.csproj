@@ -343,6 +343,8 @@
     <Compile Include="ParticipantAttribute\ParticipantAttributeBase.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeResult.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeToCreate.cs" />
+    <Compile Include="ParticipantAttribute\ParticipantAttributeToUpdate.cs" />
+    <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeUpdateValidator.cs" />
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeValidator.cs" />
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeCreateValidator.cs" />
     <Compile Include="Securities\Validation\IsinValidator.cs" />
