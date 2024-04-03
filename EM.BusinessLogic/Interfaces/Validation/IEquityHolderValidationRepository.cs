@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Lookup;
 using System.Collections.Generic;
-using System.Data;
 
 namespace EM.BusinessLogic.Interfaces.Validation
 {
@@ -18,5 +17,6 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool IsValidJobTitle(int companyId, LookupValueDomain lookup);
         bool IsMultiCurrencyEnabled(int companyId);
         bool IsValidCompensationCurrencies(int equityHolderId, int companyId, List<CompensationEntry> compensationEntries);
+        bool IsTrackedEntity(decimal companyId, decimal attributeId);
     }
 }
