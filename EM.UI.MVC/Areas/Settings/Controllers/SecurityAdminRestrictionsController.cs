@@ -7,7 +7,7 @@ namespace EM.UI.MVC.Areas.Settings.Controllers
 {
     [RouteArea("Settings")]
     [RoutePrefix("Restrictions")]
-    public class SecurityAdminRestrictionsController : BaseController
+    public class RestrictionsController : BaseController
     {
         [Route("Index")]
         [Transaction(Web = true)]
