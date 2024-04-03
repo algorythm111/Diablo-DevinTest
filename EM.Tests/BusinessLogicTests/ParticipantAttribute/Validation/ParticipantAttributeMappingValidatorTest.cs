@@ -1,6 +1,8 @@
-﻿using EM.BusinessLogic.ParticipantAttribute;
+﻿using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.ParticipantAttribute;
 using EM.BusinessLogic.ParticipantAttribute.Validation;
 using FluentAssertions;
+using NSubstitute;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
@@ -12,12 +14,18 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
     {
         private const string InvalidValueMessage = "Invalid Participant Attribute.";
 
+        private readonly IEquityHolderValidationRepository _validationRepo;
+        public ParticipantAttributeMappingValidatorTest()
+        {
+            _validationRepo = Substitute.For<IEquityHolderValidationRepository>();
+        }
+
         [Theory]
         [MemberData(nameof(CreateValidationData))]
         public void Should_Validate(ParticipantAttributeMappingCreate participantAttributeMappingCreate, bool valid, List<string> errorMessages)
         {
             // Arrange
-            var sut = CreateSubjectUnderTest();
+            var sut = CreateSubjectUnderTest(_validationRepo);
 
             // Act
             var result = sut.Validate(participantAttributeMappingCreate);
@@ -77,9 +85,9 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
             }
         }
 
-        private static ParticipantAttributeMappingValidator CreateSubjectUnderTest()
+        private static ParticipantAttributeMappingValidator CreateSubjectUnderTest(IEquityHolderValidationRepository validationRepo)
         {
-            return new ParticipantAttributeMappingValidator();
+            return new ParticipantAttributeMappingValidator(validationRepo);
         }
     }
 }

@@ -17,6 +17,12 @@ namespace EM.BusinessLogic.Interfaces.Validation
         bool IsValidJobTitle(int companyId, LookupValueDomain lookup);
         bool IsMultiCurrencyEnabled(int companyId);
         bool IsValidCompensationCurrencies(int equityHolderId, int companyId, List<CompensationEntry> compensationEntries);
-        bool IsTrackedEntity(decimal companyId, decimal attributeId);
+
+        /// <summary>
+        /// Check & return the participant attribute for tracked entity.
+        /// </summary>
+        /// <param name="attributeId"></param>
+        /// <returns></returns>
+        bool IsTrackedEntity(decimal attributeId);
     }
 }

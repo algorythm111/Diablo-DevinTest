@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.ParticipantAttribute.Validation
         private const string InvalidValueMessage = "Invalid Participant Attribute.";
         private const string InvalidAsOfDate = "Invalid AsOfDate.";
 
-        public ParticipantAttributeMappingValidator(IEquityHolderValidationRepository repo, decimal companyId)
+        public ParticipantAttributeMappingValidator(IEquityHolderValidationRepository validationRepo)
         {
             RuleFor(x => x.AttributeId)
                 .GreaterThan(0).WithMessage(InvalidValueMessage);
@@ -18,7 +18,7 @@ namespace EM.BusinessLogic.ParticipantAttribute.Validation
                 .MaximumLength(ValueMaxLength);
 
             RuleFor(x => x.AsOfDate)
-                .NotEmpty().When(x => repo.IsTrackedEntity(companyId, x.AttributeId))
+                .NotEmpty().When(x => validationRepo.IsTrackedEntity(x.AttributeId))
                 .WithMessage(InvalidAsOfDate);
 
 
