@@ -82,32 +82,44 @@ namespace EM.Entities.Repositories
                 if (!string.IsNullOrWhiteSpace(paData.PARTICIPANTATTRIBUTEVALUE) && string.IsNullOrWhiteSpace(pa.Value))
                     paData.DISABLE = "Y";
 
-                //Adding PA history data for tracked entity.
-                ParticipantAttributeMappingHistory(userId, paData);
-
                 //Updating PA value.
                 paData.PARTICIPANTATTRIBUTEVALUE = pa.Value;
                 paData.ASOFDATE = pa.AsOfDate;
                 paData.LASTMODDATETIME = DateTime.Now;
                 paData.LASTMODUSERID = userId;
+
+                //Adding PA history data for tracked entity.
+                ParticipantAttributeMappingHistory(userId, paData);
             }
         }
 
         private static void ParticipantAttributeMappingHistory(int userId, EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING paData)
         {
-            if (paData.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED.Equals("Y", StringComparison.OrdinalIgnoreCase)
-                && paData.ASOFDATE.HasValue)
+            var paMappingId = paData.ID;
+
+            if (paData.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED.Equals("N", StringComparison.OrdinalIgnoreCase)
+                || !paData.ASOFDATE.HasValue || paMappingId == 0) return;
+
+            var paHistory = paData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES
+                .FirstOrDefault(c => c.PARTICIPANTATTRIBUTEMAPPINGID == paMappingId
+                                     && c.ASOFDATE == paData.ASOFDATE.Value
+                                     && c.PARTICIPANTATTRIBUTEVALUE.Equals(paData.PARTICIPANTATTRIBUTEVALUE));
+
+            if (paHistory == null)
             {
-                paData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.Add(
-                    new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
-                    {
-                        PARTICIPANTATTRIBUTEMAPPINGID = paData.ID,
-                        PARTICIPANTATTRIBUTEVALUE = paData.PARTICIPANTATTRIBUTEVALUE,
-                        ASOFDATE = paData.ASOFDATE.Value,
-                        LASTMODDATETIME = DateTime.Now,
-                        LASTMODUSERID = userId,
-                    });
+                //creating new PA mapping history when already not exists.
+                paHistory = new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+                {
+                    PARTICIPANTATTRIBUTEMAPPINGID = paMappingId,
+                    ASOFDATE = paData.ASOFDATE.Value,
+                };
+
+                paData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.Add(paHistory);
             }
+
+            paHistory.PARTICIPANTATTRIBUTEVALUE = paData.PARTICIPANTATTRIBUTEVALUE;
+            paHistory.LASTMODDATETIME = DateTime.Now;
+            paHistory.LASTMODUSERID = userId;
         }
     }
 }
