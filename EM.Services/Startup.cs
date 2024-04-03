@@ -404,6 +404,7 @@ namespace EM.Services
             collection.AddScoped<IFeature, DocumentManagementFeature>();
             collection.AddScoped<IFeature, ProfitInterestFeature>();
             collection.AddScoped<IFeature, FileManagerFeature>();
+            collection.AddScoped<IFeature, SecurityAdminRestrictionFeature>();
             collection.AddScoped<IFeature, ParticipantUserGroupingFeature>();
             collection.AddScoped<IFeature, NotificationFeature>();
             collection.AddScoped<IFeatureFilterRepository, FeatureFilterRepository>();

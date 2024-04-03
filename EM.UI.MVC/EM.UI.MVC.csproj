@@ -825,6 +825,7 @@
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.plansGateway.js.map" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.plansService.js.map" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.routes.js.map" />
+    <Content Include="Areas\Settings\Views\SecurityAdminRestrictions\Index.cshtml" />
     <None Include="Scripts\jquery-3.6.0.intellisense.js" />
     <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.css">
       <DependentUpon>sessionProfile.scss</DependentUpon>
@@ -2671,6 +2672,7 @@
     <Compile Include="Areas\Settings\Controllers\ESPPPlanController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPSalariesController.cs" />
     <Compile Include="Areas\Settings\Controllers\InvestorFirmsController.cs" />
+    <Compile Include="Areas\Settings\Controllers\SecurityAdminRestrictionsController.cs" />
     <Compile Include="Areas\Settings\Controllers\UtilitiesController.cs" />
     <Compile Include="Areas\Settings\Controllers\SecurityController.cs" />
     <Compile Include="Areas\Settings\Models\PlanDetailViewModel.cs" />
