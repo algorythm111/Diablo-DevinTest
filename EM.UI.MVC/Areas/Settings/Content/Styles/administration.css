@@ -46,6 +46,12 @@ img.loading {
   font-size: 12px;
 }
 
+/*Todo: Multiselect issue on required. Its just a hack. It should be fix from element-modifier to handle multiselect*/
+.multiselect .btn.has-error {
+  border: 1px solid #c7532f !important;
+  color: #c7532f !important;
+}
+
 .priority-style {
   margin: 2px;
   margin-left: 8px;

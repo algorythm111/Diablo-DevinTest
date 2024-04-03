@@ -194,12 +194,14 @@
                     stockOptionPlanId: this.planService.planId
                 }));
 
-            if (this.planService.newRules.length === 0 && this.planService.updatedRules.length === 0 && this.planService.removedRules.length === 0) return;
+            if (this.planService.newRules.length === 0 && this.planService.updatedRules.length === 0 && this.planService.removedRules.length === 0 && this.planSvc.toRecalculateRE == false ) return;
 
             const promise = this.planSvc.savePlanRules(triggerReport);
             this.uiAlertsService.addNewAlert({
                 type: 'info',
-                message: 'Saving RE Rules and Recalculating Grant RE dates...'
+                message: this.planSvc.toRecalculateRE
+                            ? 'Saving RE Rules and Recalculating Grant RE dates...'
+                            : 'Saving RE Rules...'
             });
             promise.then(() => {
                 this.planService.newRules = [];
@@ -209,7 +211,9 @@
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.addNewAlert({
                         type: 'success',
-                        message: 'Grant RE Dates processed successfully!'
+                        message: this.planSvc.toRecalculateRE
+                                    ? 'Grant RE Dates processed successfully!'
+                                    : 'Rules updated successfully!'
                     });
                 });   
             });
