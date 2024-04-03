@@ -14,7 +14,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         CompanyRuleDTO GetRule(Guid ruleUID);
         Task<ISaveResult> UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId);
         ISaveResult<Guid> CreateRule(CompanyRuleDTO CompanyRuleDTO, int userId);
-
+        Task<ISaveResult> UpdatePriority(PlanRuleDTO planRuleDTO, int userId);
+        Task<ISaveResult> RemoveRule(PlanRuleDTO planRuleDTO, int userId);
         /// <summary>
         ///  Delete Company level plan's rule.
         /// </summary>

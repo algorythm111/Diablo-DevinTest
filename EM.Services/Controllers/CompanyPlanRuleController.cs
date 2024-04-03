@@ -188,7 +188,8 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> SavePlanRule(SavePlanRuleDTO savePlanRuleDTO)
         {
-            var result = await _companyPlanRuleService.SavePlanRule(savePlanRuleDTO, SessionVars.CompanyID, SessionVars.UserID);
+            var result = savePlanRuleDTO.IsToRecalculate ? await _companyPlanRuleService.SavePlanRuleAndRecalculate(savePlanRuleDTO, SessionVars.CompanyID, SessionVars.UserID) :
+            await _companyPlanRuleService.SavePlanRule(savePlanRuleDTO, SessionVars.CompanyID, SessionVars.UserID);
             if (result != null && !result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
