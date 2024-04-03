@@ -27,7 +27,10 @@
             let createRulePromise = this.gatewaySvc.createResource('/EM/api/RetirementEligibility/rules/create');
             return createRulePromise.set(rule).$promise;
         }
-
+        recalculateRules = function (rules) {
+            let recalculateRulePromise = this.gatewaySvc.createResource('/EM/api/RetirementEligibility/rules/update');
+            return  recalculateRulePromise.set(rules).$promise;
+        }
         updateRule = function (rule) {
             let updateRulePromise = this.gatewaySvc.createResourceWithParams('/EM/api/RetirementEligibility/rules/update');
             return updateRulePromise.update(rule).$promise;
