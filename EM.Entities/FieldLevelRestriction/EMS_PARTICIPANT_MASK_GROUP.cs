@@ -5,6 +5,8 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using EM.Entities.Awards;
+using System.Collections;
 
 namespace EM.Entities.FieldLevelRestriction
 {
@@ -13,16 +15,15 @@ namespace EM.Entities.FieldLevelRestriction
     {
         public EMS_PARTICIPANT_MASK_GROUP()
         {
-            // Initialize any collections if needed
+            EMS_PARTICIPANT_MASK_FIELD = new HashSet<EMS_PARTICIPANT_MASK_FIELD>();
         }
         public int GROUPID { get; set; }
         public string NAME { get; set; }
         public int GROUPLEVEL { get; set; }
         public int? PARENTGROUPID { get; set; }
         public string SHOWINDIVIDUALFIELDS { get; set; }
-        public int LASTMODUSERID { get; set; }
-        public DateTime LASTMODDATETIME { get; set; }
+        public virtual ICollection<EMS_PARTICIPANT_MASK_FIELD> EMS_PARTICIPANT_MASK_FIELD { get; set; }
+        
 
-        // Define any navigation properties if needed
     }
 }

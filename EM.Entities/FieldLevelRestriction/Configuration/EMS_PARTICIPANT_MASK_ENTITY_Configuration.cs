@@ -39,6 +39,21 @@ namespace EM.Entities.FieldLevelRestriction.Configuration
             Property(e => e.LASTMODDATETIME)
                 .HasColumnName("LASTMODDATETIME")
                 .IsRequired();
+
+            HasRequired(e => e.EMS_PARTICIPANT_MASK_FIELD_VALUE)
+                 .WithMany()
+                 .HasForeignKey(e => e.MASKID)
+                 .WillCascadeOnDelete(true);
+
+            HasRequired(e => e.EMS_PARTICIPANT_MASK_GROUP_VALUE)
+                .WithMany()
+                .HasForeignKey(e => e.MASKID)
+                .WillCascadeOnDelete(true);
+
+            HasRequired(e => e.EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE)
+               .WithMany()
+               .HasForeignKey(e => e.MASKID)
+               .WillCascadeOnDelete(true);
         }
     }
 }
