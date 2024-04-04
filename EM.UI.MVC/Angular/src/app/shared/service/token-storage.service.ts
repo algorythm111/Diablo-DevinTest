@@ -6,24 +6,21 @@ import { TokenStorageHelper } from '../helper/storage/components/token-storage.h
 })
 export class TokenStorageService {
 
+  private static readonly Regex = /AccessToken=(.*?)&/;
+
   public get(): string | undefined {
-    const tokens = document.cookie.split(";");
-    const key = "Access=AccessToken=";
-    let token = tokens.find(i => i.startsWith(key));
+    const tokenRegex = document.cookie.match(TokenStorageService.Regex);
 
-    if (token !== undefined && token !== null) {
-      token = token.replace(key, "");
-      token = (token.split('&'))[0];
-
+    if (tokenRegex !== null && tokenRegex !== undefined) {
+      const token = tokenRegex[1];
       // if the cookie is populated, assume MVC did it right and store it as a backup
       // to support angularJs logic
       TokenStorageHelper.set(`"${token}"`);
-    } else {
-      // if cookie failed, try to grab the last token from storage.
-      const saved = TokenStorageHelper.get();
-      token = saved?.substring(1, saved.length - 1);
+      return token;
     }
 
-    return token;
+    // if cookie failed, try to grab the last token from storage.
+    const saved = TokenStorageHelper.get();
+    return saved?.substring(1, saved.length - 1);
   }
 }
