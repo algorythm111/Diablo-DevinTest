@@ -2658,6 +2658,8 @@ namespace EM.Entities.Repositories
             var graph = new ReportFilterGraph { ReportCode = reportCode };
 
             graph.Filters = filters.OrderBy(x => x.SortOrder).ToList();
+            graph.ShowParametersOnReports = context?.BS__EMS_COMPANIES?.FirstOrDefault(x => x.COMPANYID == companyId)
+                ?.SHOWPARAMETERSONREPORTS == "Y";
             return graph;
         }
 

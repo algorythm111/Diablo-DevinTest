@@ -81,7 +81,7 @@ namespace EM.Entities.Results
             conditions.Append($"[CompanyID -{companyId}]");
 
             if (!string.IsNullOrEmpty(userName))
-                selectedParameters.Append($"User Name = {userName};");
+                selectedParameters.Append($"User Name= {userName};");
 
             #region Loop Filters
             if (Report.Type == ReportingType.Online) // FilterCollection.vb ln 1623

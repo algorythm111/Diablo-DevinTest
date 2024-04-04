@@ -18,6 +18,8 @@ namespace EM.DTO.Reports
         public string EmailAddress { get; set; }
         public bool IsHideFormulasInExcel { get; set; }
         public bool IsCapTableAnalytics { get; set; }
+        public bool RemoveParametersOnReport { get; set; }
+        public bool ShowParametersOnReports { get; set; }
 
         public List<ReportFilterDTO> Filters { get; set; }
 
