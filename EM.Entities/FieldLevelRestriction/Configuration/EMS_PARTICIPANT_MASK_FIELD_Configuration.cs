@@ -34,13 +34,11 @@ namespace EM.Entities.FieldLevelRestriction.Configuration
                 .HasMaxLength(50)
                 .IsRequired();
 
-            Property(e => e.LASTMODUSERID)
-                .HasColumnName("LASTMODUSERID")
-                .IsRequired();
+            HasRequired(e => e.EMS_PARTICIPANT_MASK_GROUP)
+               .WithMany()
+               .HasForeignKey(e => e.GROUPID)
+               .WillCascadeOnDelete(true);
 
-            Property(e => e.LASTMODDATETIME)
-                .HasColumnName("LASTMODDATETIME")
-                .IsRequired();
         }
     }
 }
