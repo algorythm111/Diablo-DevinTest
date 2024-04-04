@@ -1,6 +1,12 @@
-﻿namespace EM.BusinessLogic.Interfaces.Persistence
+﻿using EM.BusinessLogic.FieldLevelRestriction;
+using EM.BusinessLogic.ParticipantAttribute;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+
+namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IFieldLevelRestrictionRepository
     {
+        Task<IList<MaskEntitiesResult>> GetAllMaskingEntitiesAsync(int companyId);
     }
 }

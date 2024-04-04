@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EM.BusinessLogic.FieldLevelRestriction;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -8,5 +9,6 @@ namespace EM.BusinessLogic.Interfaces.Services
 {
     public interface IFieldLevelRestrictionService
     {
+        Task<IList<MaskEntitiesResult>> GetMaskEntitiesAsync(int companyId);
     }
 }
