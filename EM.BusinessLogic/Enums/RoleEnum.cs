@@ -73,6 +73,7 @@
         ESPP_INTEGRATOR = 30762,
         ESPP_REPORTS_ONLY = 550792,
         ESPP_ACCOUNTING_ANONYMOUS = 550793,
-        ESPP_ACCOUNTING_ADMIN = 550794
+        ESPP_ACCOUNTING_ADMIN = 550794,
+        SecurityAdminRestriction = 1000
     }
 }

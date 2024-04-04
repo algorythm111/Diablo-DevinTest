@@ -327,6 +327,7 @@
     <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionCreateValidator.cs" />
     <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionToCreate.cs" />
     <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionValidator.cs" />
+    <Compile Include="Features\SecurityAdminRestrictionFeature.cs" />
     <Compile Include="FxRates\FxRateViewResult.cs" />
     <Compile Include="FxRates\FxRateBase.cs" />
     <Compile Include="FxRates\FxRateToCreate.cs" />

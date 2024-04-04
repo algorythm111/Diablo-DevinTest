@@ -181,6 +181,10 @@
   content: "\eda2";
 }
 
+.navbar-nav > li > ul > li.ri-apply > a:before {
+  content: "\eda2";
+}
+
 .navbar-nav > li > ul > li.ri-plans > a:before {
   content: "\ed5e";
 }
