@@ -74,6 +74,6 @@
         ESPP_REPORTS_ONLY = 550792,
         ESPP_ACCOUNTING_ANONYMOUS = 550793,
         ESPP_ACCOUNTING_ADMIN = 550794,
-        Security_Admin_Restriction = 1000
+        SecurityAdminRestriction = 1000
     }
 }
