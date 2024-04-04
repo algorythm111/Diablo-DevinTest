@@ -1,0 +1,21 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Data.Entity.ModelConfiguration;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EM.Entities.FieldLevelRestriction.Configuration
+{
+    public class EMS_PARTICIPANT_FILTER_FIELD_VALUE_Configuration: EntityTypeConfiguration<EMS_PARTICIPANT_FILTER_FIELD_VALUE>
+    {
+        public EMS_PARTICIPANT_FILTER_FIELD_VALUE_Configuration()
+        {
+            Property(e => e.ID)
+                .HasColumnName("ID")
+                .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity)
+                .IsRequired();
+        }
+    }
+}

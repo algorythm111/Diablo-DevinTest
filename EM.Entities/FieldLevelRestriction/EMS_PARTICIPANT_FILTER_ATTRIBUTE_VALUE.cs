@@ -1,0 +1,22 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EM.Entities.FieldLevelRestriction
+{
+    [Table("EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUE")]
+    public class EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUE
+    {
+        public decimal ID { get; set; }
+        public decimal PARTICIPANTATTRIBUTEID { get; set; }
+        public decimal FILTERID { get; set; }
+        public string PARTICIPANTATTRIBUTEVALUE { get; set; }
+        public DateTime CREATIONDATE { get; set; }
+        public decimal CREATEDBYUSERID { get; set; }
+        public DateTime LASTMODDATETIME { get; set; }
+        public decimal LASTMODUSERID { get; set; }
+    }
+}
