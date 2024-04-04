@@ -510,7 +510,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Scripts/Angular/modules/util/util.customModalTemplateProvider.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.drtv.disable-animate.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.interfaces.js
-
+/EM.UI.MVC/Scripts/Angular/modules/util/util.common.js
 
 # Multiselect area
 /EM.UI.MVC/Scripts/Angular/modules/multiselect/multiselectDropdown.js
