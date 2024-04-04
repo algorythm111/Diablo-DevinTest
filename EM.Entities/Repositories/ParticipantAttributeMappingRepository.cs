@@ -97,8 +97,9 @@ namespace EM.Entities.Repositories
         {
             var paMappingId = paData.ID;
 
-            if (paData.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED.Equals("N", StringComparison.OrdinalIgnoreCase)
-                || !paData.ASOFDATE.HasValue || paMappingId == 0) return;
+            if (paMappingId == 0 || !paData.ASOFDATE.HasValue ||
+                paData.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED.Equals("N", StringComparison.OrdinalIgnoreCase))
+                return;
 
             var paHistory = paData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES
                 .FirstOrDefault(c => c.PARTICIPANTATTRIBUTEMAPPINGID == paMappingId
