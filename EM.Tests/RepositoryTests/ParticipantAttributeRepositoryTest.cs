@@ -127,50 +127,13 @@ namespace EM.Tests.RepositoryTests
         {
             //Mock
             _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE { ID = PARTICIPANTATTRIBUTEID });
-            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING { ID = PARTICIPANTATTRIBUTEID, PARTICIPANTATTRIBUTEID = 2 });
+            
             //Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.DeleteParticipantAttribute(PARTICIPANTATTRIBUTEID);
+            var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID);
 
             //Assert
             result.Errors.Count().Should().Be(0);
-        }
-
-        [Fact]
-        public async Task DeleteParticipantAttributeWithMappingAsync_Test()
-        {
-            //Mock
-            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE { ID = PARTICIPANTATTRIBUTEID });
-            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING { ID = PARTICIPANTATTRIBUTEID, PARTICIPANTATTRIBUTEID = PARTICIPANTATTRIBUTEID, DISABLE = "N" });
-            //Act
-            var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.DeleteParticipantAttribute(PARTICIPANTATTRIBUTEID);
-
-            //Assert
-            result.Errors.Count().Should().Be(1);
-        }
-
-        [Fact]
-        public async Task UpdateParticipantAttributeAsync_Fail_Test()
-        {
-            //Arrange.
-
-            // Act
-            var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.UpdateParticipantAttributeAsync(_userId, COMPANY_ID, default);
-
-            //Assert.
-            result.Successful
-                .Should()
-                .BeFalse();
-
-            result.Errors.Count
-                .Should()
-                .Be(1);
-
-            result.Errors[0]
-                .Should()
-                .Be(InvalidParticipantAttributeDefinition);
         }
 
         [Fact]
@@ -195,123 +158,20 @@ namespace EM.Tests.RepositoryTests
                     DESCRIPTION = "Old Participant Attribute Description",
                     ISTRACKED = "N",
                     SECURITYMATRIXENABLED = "N",
-                    DISABLE = "N"
-                });
-
-            // Act
-            var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.UpdateParticipantAttributeAsync(_userId, COMPANY_ID, entityToUpdate);
-
-            //Assert.
-            result.Successful
-                .Should()
-                .BeTrue();
-
-            result.Errors.Count
-                .Should()
-                .Be(0);
-        }
-
-        [Fact]
-        public async Task UpdateParticipantAttributeIsTranckFalseAsync_Test()
-        {
-            //Arrange.
-            var entityToUpdate = new ParticipantAttributeToUpdate
-            {
-                Id = PARTICIPANTATTRIBUTEID,
-                Name = "Participant Attribute",
-                Description = "Participant Attribute Description",
-                IsTracked = "N",
-                SecurityMatrixEnabled = "N",
-                Disable = "N"
-            };
-
-            //Mock.
-            _dbContextMock.WithMockData(x =>
-                x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE
-                {
-                    ID = PARTICIPANTATTRIBUTEID,
-                    ATTRIBUTENAME = " Old Participant Attribute",
-                    DESCRIPTION = "Old Participant Attribute Description",
-                    ISTRACKED = "Y",
-                    SECURITYMATRIXENABLED = "N",
-                    DISABLE = "N"
-                });
-
-            //Mock.
-            _dbContextMock.WithMockData(x =>
-                x.EMS_PARTICIPANT_ATTRIBUTE_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
-                {
-                    ID = 11,
-                    COMPANYID = COMPANY_ID,
-                    EQUITYHOLDERID = 555,
-                    PARTICIPANTATTRIBUTEID = PARTICIPANTATTRIBUTEID,
-                    PARTICIPANTATTRIBUTEVALUE = "Old Participant Value",
                     DISABLE = "N",
-                    SOURCE = "USER",
-                    ASOFDATE = DateTime.Now
+                    EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS = new List<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING>
+                    {
+                        new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+                        {
+                            DISABLE = "N",
+                            PARTICIPANTATTRIBUTEID = PARTICIPANTATTRIBUTEID
+                        }
+                    }
                 });
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.UpdateParticipantAttributeAsync(_userId, COMPANY_ID, entityToUpdate);
-
-            //Assert.
-            result.Successful
-                .Should()
-                .BeFalse();
-
-            result.Errors.Count
-                .Should()
-                .Be(1);
-
-            result.Errors[0]
-                .Should()
-                .Be(ParticipantTracktoUntrack);
-        }
-
-        [Fact]
-        public async Task UpdateParticipantAttributeIsTranckTrueAsync_Test()
-        {
-            //Arrange.
-            var entityToUpdate = new ParticipantAttributeToUpdate
-            {
-                Id = PARTICIPANTATTRIBUTEID,
-                Name = "Participant Attribute",
-                Description = "Participant Attribute Description",
-                IsTracked = "Y",
-                SecurityMatrixEnabled = "N",
-                Disable = "N"
-            };
-
-            //Mock.
-            _dbContextMock.WithMockData(x =>
-                x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE
-                {
-                    ID = PARTICIPANTATTRIBUTEID,
-                    ATTRIBUTENAME = " Old Participant Attribute",
-                    DESCRIPTION = "Old Participant Attribute Description",
-                    ISTRACKED = "N",
-                    SECURITYMATRIXENABLED = "N",
-                    DISABLE = "N"
-                });
-
-            //Mock.
-            _dbContextMock.WithMockData(x =>
-                x.EMS_PARTICIPANT_ATTRIBUTE_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
-                {
-                    ID = 11,
-                    COMPANYID = COMPANY_ID,
-                    EQUITYHOLDERID = 555,
-                    PARTICIPANTATTRIBUTEID = PARTICIPANTATTRIBUTEID,
-                    PARTICIPANTATTRIBUTEVALUE = "Old Participant Value",
-                    DISABLE = "N",
-                    SOURCE = "USER"
-                });
-
-            // Act
-            var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.UpdateParticipantAttributeAsync(_userId, COMPANY_ID, entityToUpdate);
+            var result = await sut.UpdateParticipantAttributeAsync(_userId, COMPANY_ID, entityToUpdate, true);
 
             //Assert.
             result.Successful

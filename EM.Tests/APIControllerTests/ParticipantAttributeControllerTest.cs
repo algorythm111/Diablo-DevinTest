@@ -320,7 +320,7 @@ namespace EM.Tests.APIControllerTests
         {
             // Arrange.
             var sut = GenerateParticipantAttributeController(_participantAttributeService);
-            var updateDto = new ParticipantAttributeUpdateDTO()
+            var updateDto = new ParticipantAttributeUpdateDto()
             {
                 Id = PARTICIPANTATTRIBUTEID,
                 Name = "PA_Test",

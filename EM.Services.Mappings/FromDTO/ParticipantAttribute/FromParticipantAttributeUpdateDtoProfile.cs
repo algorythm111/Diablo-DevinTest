@@ -10,7 +10,7 @@ namespace EM.Services.Mappings.FromDTO.ParticipantAttribute
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<ParticipantAttributeUpdateDTO, ParticipantAttributeToUpdate>();
+            Mapper.CreateMap<ParticipantAttributeUpdateDto, ParticipantAttributeToUpdate>();
         }
     }
 }

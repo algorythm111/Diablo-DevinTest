@@ -1,9 +1,12 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.ParticipantAttribute;
 using FluentValidation;
+using LinqKit;
 using NewRelic.Api.Agent;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -42,6 +45,20 @@ namespace EM.Entities.Repositories
                 .ToList();
 
             return attributes;
+        }
+
+        [Transaction]
+        public async Task<ParticipantAttributeMappingResult> GetParticipantAttributeByParticipantIdAsync(decimal participantAttributeId)
+        {
+            var paMapping = await context.EMS_PARTICIPANT_ATTRIBUTE_MAPPING.AsNoTracking().AsExpandable().
+                Where(x => x.PARTICIPANTATTRIBUTEID == participantAttributeId && x.DISABLE == "N")
+                .Select(x => new ParticipantAttributeMappingResult
+                {
+                    AttributeId = x.ID,
+                    ParticipantAtrributeId = x.PARTICIPANTATTRIBUTEID,
+                    AsOfDate = x.ASOFDATE
+                }).FirstOrDefaultAsync();
+            return paMapping;
         }
     }
 }

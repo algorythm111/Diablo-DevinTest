@@ -11,7 +11,6 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
-using Z.EntityFramework.Plus;
 
 namespace EM.Entities.Repositories
 {
@@ -22,8 +21,7 @@ namespace EM.Entities.Repositories
     {
         private const string ErrorWhileSaving = "There was an error while saving participant attribute.";
         private const string InvalidParticipantAttributeDefinition = "Invalid participant attribute definition.";
-        private const string ParticipantExistInMapping = "Participant can not be deleted.";
-        private const string ParticipantTracktoUntrack = "Can not untrack participant.";
+        
 
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<FxRateRepository>();
 
@@ -65,47 +63,28 @@ namespace EM.Entities.Repositories
 
         [Transaction]
         public async Task<ISaveResult> UpdateParticipantAttributeAsync(int userId, int companyId,
-           ParticipantAttributeToUpdate newParticipantAttribute)
+           ParticipantAttributeToUpdate newParticipantAttribute, bool defaultAsOfDate = false)
         {
             var result = new SaveResult();
             try
             {
-                if (newParticipantAttribute is null)
-                    throw new ValidationException(InvalidParticipantAttributeDefinition);
-
-                var oldParticipantAttribute = context.EMS_PARTICIPANT_ATTRIBUTE.FirstOrDefault(x => x.ID == newParticipantAttribute.Id);
-                if(oldParticipantAttribute is null)
+                var oldParticipantAttribute = context.EMS_PARTICIPANT_ATTRIBUTE.FirstOrDefault(s => s.ID == newParticipantAttribute.Id);
+                if (defaultAsOfDate)
                 {
-                    throw new ValidationException(InvalidParticipantAttributeDefinition);
-                }
-
-                if (oldParticipantAttribute.ISTRACKED == "Y" && newParticipantAttribute.IsTracked == "N")
-                {
-                    var paMapping = context.EMS_PARTICIPANT_ATTRIBUTE_MAPPING.FirstOrDefault(x => x.PARTICIPANTATTRIBUTEID == newParticipantAttribute.Id && x.DISABLE == "N");
-                    if(paMapping != null && paMapping.ASOFDATE.HasValue)
-                    {
-                        throw new ValidationException(ParticipantTracktoUntrack);
-                    }
-                }
-
-                if(oldParticipantAttribute.ISTRACKED == "N" && newParticipantAttribute.IsTracked == "Y")
-                {
-                    var paMapping = context.EMS_PARTICIPANT_ATTRIBUTE_MAPPING.FirstOrDefault(x => x.PARTICIPANTATTRIBUTEID == newParticipantAttribute.Id && x.DISABLE == "N");
+                    var paMapping = oldParticipantAttribute.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS.FirstOrDefault(x => x.PARTICIPANTATTRIBUTEID == newParticipantAttribute.Id && x.DISABLE == "N");
                     if(paMapping != null && !paMapping.ASOFDATE.HasValue)
                     {
                         paMapping.ASOFDATE = new DateTime(1980, 1, 1);
-                        await context.SaveChangesAsync();
                     }
                 }
                 oldParticipantAttribute.ATTRIBUTENAME = newParticipantAttribute.Name;
-                oldParticipantAttribute.DESCRIPTION = newParticipantAttribute?.Description;
+                oldParticipantAttribute.DESCRIPTION = newParticipantAttribute.Description;
                 oldParticipantAttribute.DISABLE = newParticipantAttribute.Disable;
                 oldParticipantAttribute.ISTRACKED = newParticipantAttribute.IsTracked;
                 oldParticipantAttribute.SECURITYMATRIXENABLED = newParticipantAttribute.SecurityMatrixEnabled;
                 oldParticipantAttribute.LASTMODDATETIME = DateTime.Now;
                 oldParticipantAttribute.LASTMODUSERID = userId;
                 result.RecordsChanged += await context.SaveChangesAsync();
-                result.CreatedIds.Add(newParticipantAttribute.Id);
             }
             catch (ValidationException validationException)
             {
@@ -148,7 +127,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public async Task<ParticipantAttributeResult> GetParticipantAttributeByIdAsync(int id)
+        public async Task<ParticipantAttributeResult> GetParticipantAttributeByIdAsync(decimal id)
         {
             var attributes = await context.EMS_PARTICIPANT_ATTRIBUTE
                 .AsNoTracking()
@@ -170,19 +149,13 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public async Task<ISaveResult> DeleteParticipantAttribute(int id)
+        public async Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id)
         {
             var result = new SaveResult();
             var data = context.EMS_PARTICIPANT_ATTRIBUTE.FirstOrDefault(x => x.ID == id);
             if (data is null)
             {
                 result.Errors.Add(InvalidParticipantAttributeDefinition);
-                return result;
-            }
-            var paMapping = context.EMS_PARTICIPANT_ATTRIBUTE_MAPPING.FirstOrDefault(x => x.PARTICIPANTATTRIBUTEID == id && x.DISABLE == "N");
-            if (paMapping != null)
-            {
-                result.Errors.Add(ParticipantExistInMapping);
                 return result;
             }
             context.EMS_PARTICIPANT_ATTRIBUTE.Remove(data);

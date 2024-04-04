@@ -94,7 +94,7 @@ namespace EM.Services.Controllers
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> UpdateParticipantAttributeAsync(ParticipantAttributeUpdateDTO updateDto)
+        public async Task<HttpResponseMessage> UpdateParticipantAttributeAsync(ParticipantAttributeUpdateDto updateDto)
         {
             try
             {
@@ -134,10 +134,10 @@ namespace EM.Services.Controllers
         [Route("{id:int}")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> DeleteParticipantAttributesAsync(int id) {
+        public async Task<HttpResponseMessage> DeleteParticipantAttributesAsync(decimal id) {
             try
             {
-                var result = await _participantAttributeService.DeleteParticipantAttribute(id);
+                var result = await _participantAttributeService.DeleteParticipantAttributeAsync(id);
                 return Request.CreateResponse(result);
             }
             catch (Exception ex)
@@ -185,10 +185,10 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpGet]
-        [Route("detail/{planId:int}")]
+        [Route("{id:int}")]
         [ResponseType(typeof(ParticipantAttributeGetDto))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> GetParticipantAttributeByIdAsync(int id)
+        public async Task<HttpResponseMessage> GetParticipantAttributeByIdAsync(decimal id)
         {
             try
             {
