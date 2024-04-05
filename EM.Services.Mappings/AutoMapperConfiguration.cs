@@ -681,6 +681,7 @@ namespace EM.Services.Mappings
 
                 // Participant Attribute
                 config.AddProfile(new FromParticipantAttributeCreateDtoProfile());
+                config.AddProfile(new FromParticipantAttributeMappingDtoProfile());
 
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());

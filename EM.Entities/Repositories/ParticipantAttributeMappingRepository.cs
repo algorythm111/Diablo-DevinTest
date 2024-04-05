@@ -93,7 +93,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private static void ParticipantAttributeMappingHistory(int userId, EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING paData)
+        private void ParticipantAttributeMappingHistory(int userId, EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING paData)
         {
             var paMappingId = paData.ID;
 
@@ -101,11 +101,15 @@ namespace EM.Entities.Repositories
                 paData.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED.Equals("N", StringComparison.OrdinalIgnoreCase))
                 return;
 
-            var paHistory = paData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES
-                .FirstOrDefault(c => c.PARTICIPANTATTRIBUTEMAPPINGID == paMappingId
+            //var q = paData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.ToString();
+
+            var paHistoryQuery = context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+                .Where(c => c.PARTICIPANTATTRIBUTEMAPPINGID == paMappingId
                                      && c.ASOFDATE == paData.ASOFDATE.Value
                                      && c.PARTICIPANTATTRIBUTEVALUE.Equals(paData.PARTICIPANTATTRIBUTEVALUE));
 
+            var query = paHistoryQuery.ToString();
+            var paHistory = paHistoryQuery.FirstOrDefault();
             if (paHistory == null)
             {
                 //creating new PA mapping history when already not exists.
