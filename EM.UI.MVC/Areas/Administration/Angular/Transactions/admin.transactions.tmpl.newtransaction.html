@@ -30,7 +30,7 @@
                         <label class="control-label profile-label" for="participants"></label>
                         <input type="text" id="participants" ng-model="ctrl.participantSearchName"
                             placeholder="Search Participant IDs or Names"
-                            uib-typeahead="eq.id as (eq.firstName + ' ' + eq.lastName + ' (' +eq.equityHolderCode+')') for eq in ctrl.transactionSvc.getparticipantList($viewValue)"
+                            uib-typeahead="eq.id as (eq.firstName + ' ' + eq.lastName + ' (' +eq.equityHolderCode+')' | sanitizeString) for eq in ctrl.transactionSvc.getparticipantList($viewValue)"
                             typeahead-loading="ctrl.loadingparticipant" typeahead-no-results="ctrl.noparticipantFound"
                             typeahead-wait-ms="500" typeahead-min-length="1" typeahead-append-to-body="true"
                             typeahead-select-on-blur="false"
