@@ -82,14 +82,14 @@ namespace EM.Entities.Repositories
                 if (!string.IsNullOrWhiteSpace(paData.PARTICIPANTATTRIBUTEVALUE) && string.IsNullOrWhiteSpace(pa.Value))
                     paData.DISABLE = "Y";
 
+                //Adding PA history data for tracked entity.
+                ParticipantAttributeMappingHistory(userId, paData);
+
                 //Updating PA value.
                 paData.PARTICIPANTATTRIBUTEVALUE = pa.Value;
                 paData.ASOFDATE = pa.AsOfDate;
                 paData.LASTMODDATETIME = DateTime.Now;
                 paData.LASTMODUSERID = userId;
-
-                //Adding PA history data for tracked entity.
-                ParticipantAttributeMappingHistory(userId, paData);
             }
         }
 
