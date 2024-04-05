@@ -300,6 +300,7 @@ namespace EM.Services
 
             // database mappings
             collection.AddScoped<IParticipantAttributeRepository, ParticipantAttributeRepository>();
+            collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<IUserValidationRepository, UserValidationRepository>();

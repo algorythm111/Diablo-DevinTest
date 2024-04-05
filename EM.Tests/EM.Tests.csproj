@@ -422,6 +422,7 @@
     <Compile Include="BusinessLogicTests\Merge\MergeTests.cs" />
     <Compile Include="BusinessLogicTests\ParticipantAttribute\ParticipantAttributeServiceTest.cs" />
     <Compile Include="BusinessLogicTests\ParticipantAttribute\Validation\ParticipantAttributeCreateValidatorTest.cs" />
+    <Compile Include="BusinessLogicTests\ParticipantAttribute\Validation\ParticipantAttributeUpdateValidatorTest.cs" />
     <Compile Include="BusinessLogicTests\ParticipantAttribute\Validation\ParticipantAttributeValidatorTest.cs" />
     <Compile Include="BusinessLogicTests\Services\FileManagerServiceTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\IsinValidatorTests.cs" />
