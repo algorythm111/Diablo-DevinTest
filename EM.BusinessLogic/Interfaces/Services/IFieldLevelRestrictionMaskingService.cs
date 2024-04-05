@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Services
 {
-    public interface IFieldLevelRestrictionService
+    public interface IFieldLevelRestrictionMaskingService
     {
         Task<IList<MaskEntitiesResult>> GetMaskEntitiesAsync(int companyId);
     }

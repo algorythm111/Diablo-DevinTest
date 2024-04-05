@@ -1279,7 +1279,7 @@
     <Compile Include="Repositories\AnalyticsRepository.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
     <Compile Include="Repositories\ParticipantAttributeRepository.cs" />
-    <Compile Include="Repositories\FieldLevelRestrictionRepository.cs" />
+    <Compile Include="Repositories\FieldLevelRestrictionMaskingRepository.cs" />
     <Compile Include="Repositories\FileManagerRepository.cs" />
     <Compile Include="Repositories\CompanyContactRepository.cs" />
     <Compile Include="Repositories\ContactInfoRepository.cs" />

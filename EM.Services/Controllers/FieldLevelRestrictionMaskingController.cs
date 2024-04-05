@@ -16,6 +16,9 @@ using System.Web.Http;
 using System.Web.Http.Description;
 using System.EnterpriseServices;
 using EM.DTO.FieldLevelRestriction;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.ParticipantAttribute;
+using System.ComponentModel.DataAnnotations;
 
 namespace EM.Services.Controllers
 {
@@ -26,15 +29,19 @@ namespace EM.Services.Controllers
     public class FieldLevelRestrictionMaskingController : BaseController
     {
         private const string ErrorWhileFetching = "There was an error while fetching masking entities.";
-        private readonly IFieldLevelRestrictionService _fieldLevelRestrictionService;
+        private const string ErrorWhileSaving = "There was an error while saving masking entities.";
+        private const string InvalidCreateParam = "Invalid request.";
+
+        private readonly IFieldLevelRestrictionMaskingService _fieldLevelRestrictionMaskingService;
 
         /// <summary>
         /// Injecting end-point dependency.
         /// </summary>
-        public FieldLevelRestrictionMaskingController(IFieldLevelRestrictionService FieldLevelRestrictionService)
+        public FieldLevelRestrictionMaskingController(IFieldLevelRestrictionMaskingService FieldLevelRestrictionMaskingService)
         {
-            _fieldLevelRestrictionService = FieldLevelRestrictionService;
+            _fieldLevelRestrictionMaskingService = FieldLevelRestrictionMaskingService;
         }
+       
 
         /// <summary>
         /// Get the list: of Mask entities
@@ -46,12 +53,12 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(IList<MaskEntitiesDTO>))]
-       // [Transaction(Web = true)]
+        //[Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetMaskEntitiesAsync()
         {
             try
             {
-                var entities = await _fieldLevelRestrictionService.GetMaskEntitiesAsync(SessionVars.CompanyID);
+                var entities = await _fieldLevelRestrictionMaskingService.GetMaskEntitiesAsync(SessionVars.CompanyID);
                 var maskAttributes = Mapper.Map<IList<MaskEntitiesDTO>>(entities);
                 return Request.CreateResponseMessage(maskAttributes);
             }

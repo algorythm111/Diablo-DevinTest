@@ -14,11 +14,11 @@ namespace EM.BusinessLogic.Services
     /// <summary>
     /// Defining the contract for working with field level restriction business operation.
     /// </summary>
-    public class FieldLevelRestrictionService : IFieldLevelRestrictionService
+    public class FieldLevelRestrictionMaskingService : IFieldLevelRestrictionMaskingService
     {
-        private readonly IFieldLevelRestrictionRepository _fieldLevelRestrictionRepo;
+        private readonly IFieldLevelRestrictionMaskingRepository _fieldLevelRestrictionRepo;
 
-        public FieldLevelRestrictionService(IFieldLevelRestrictionRepository fieldLevelRestrictionRepo)
+        public FieldLevelRestrictionMaskingService(IFieldLevelRestrictionMaskingRepository fieldLevelRestrictionRepo)
         {
             _fieldLevelRestrictionRepo = fieldLevelRestrictionRepo;
         }

@@ -14,15 +14,15 @@ namespace EM.Entities.Repositories
     /// <summary>
     /// Defining the contract for working with field level restriction database operation.
     /// </summary>
-    public class FieldLevelRestrictionRepository : SessionInfoRepository, IFieldLevelRestrictionRepository
+    public class FieldLevelRestrictionMaskingRepository : SessionInfoRepository, IFieldLevelRestrictionMaskingRepository
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<FxRateRepository>();
 
-        public FieldLevelRestrictionRepository(IOracleContext dbContext) : base(dbContext)
+        public FieldLevelRestrictionMaskingRepository(IOracleContext dbContext) : base(dbContext)
         {
 
         }
-        /// <inheritdoc cref="IFieldLevelRestrictionRepository.GetAllMaskingEntitiesAsync"/>
+        /// <inheritdoc cref="IFieldLevelRestrictionMaskingRepository.GetAllMaskingEntitiesAsync"/>
         [Transaction]
         public async Task<IList<MaskEntitiesResult>> GetAllMaskingEntitiesAsync(int companyId)
         {
