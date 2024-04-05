@@ -6,6 +6,7 @@
     function svcFn(dashboardGatewaySvc, $localStorage) {
         var me = this;
         me.gateway = dashboardGatewaySvc;
+        me.dashboardId = "8fd16792-8838-41f5-9ae9-9fcab78b9ef1";
         
         // in some SSO cases, the $localStorage.userProfileLocal is not available when the dashboard loads.  In that case, set the SharePrecision to 0.
         try {
@@ -50,6 +51,11 @@
 
         me.getImagePromise = function (imageType) {
             return me.gateway.getImagePromise(imageType);
+        };
+
+        me.getDundasDashboardDetails = function(dashboardId) {
+            var resource = dashboardGatewaySvc.createResource('/api/dashboard/DundasDashboardDetails/' + dashboardId);
+            return resource.get().$promise;
         };
 
     }

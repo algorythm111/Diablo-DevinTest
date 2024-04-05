@@ -113,6 +113,11 @@
             var imageResource = gatewaySvc.createResourceWithParams('/em/api/home/image/:imageType', { imageType: imageType });
             return imageResource.query().$promise;
         }
+
+        me.getDundasDashboardDetails = function(dashboardId) {
+            var getDundasDashboardDetails = gatewaySvc.createResource("/api/dashboard/DundasDashboardDetails/:id", { id: dashboardId });
+            return getDundasDashboardDetails.get().$promise;
+        };
     }
 
 })();
