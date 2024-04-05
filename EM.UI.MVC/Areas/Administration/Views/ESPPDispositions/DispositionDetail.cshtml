@@ -37,7 +37,7 @@
                                id="participants"
                                ng-model="ctrl.participantSearchName"
                                placeholder="Search Participant IDs or Names"
-                               uib-typeahead="eq.id as eqhTypeAheadLabel(eq) for eq in ctrl.esppDispositionService.getparticipantList($viewValue)"
+                               uib-typeahead="eq.id as (eqhTypeAheadLabel(eq) | sanitizeString) for eq in ctrl.esppDispositionService.getparticipantList($viewValue)"
                                typeahead-loading="ctrl.loadingparticipant"
                                typeahead-no-results="ctrl.noparticipantFound"
                                typeahead-min-length="1"
