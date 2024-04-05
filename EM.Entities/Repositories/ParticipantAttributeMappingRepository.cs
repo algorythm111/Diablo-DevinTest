@@ -29,7 +29,7 @@ namespace EM.Entities.Repositories
                 .OrderBy(o => o.DISPLAYORDER)
                 .Select(s => new ParticipantAttributeMappingResult
                 {
-                    AttributeId = s.ID,
+                    ParticipantAtrributeId = s.ID,
                     Name = s.ATTRIBUTENAME,
                     Description = s.DESCRIPTION,
                     IsTracked = s.ISTRACKED,
@@ -54,7 +54,6 @@ namespace EM.Entities.Repositories
                 Where(x => x.PARTICIPANTATTRIBUTEID == participantAttributeId && x.DISABLE == "N")
                 .Select(x => new ParticipantAttributeMappingResult
                 {
-                    AttributeId = x.ID,
                     ParticipantAtrributeId = x.PARTICIPANTATTRIBUTEID,
                     AsOfDate = x.ASOFDATE
                 }).FirstOrDefaultAsync();
