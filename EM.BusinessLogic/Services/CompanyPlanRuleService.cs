@@ -180,9 +180,9 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public async Task<ISaveResult> SetGrantRetirementEligibility(List<int> grantIds, int planId, bool isAward, int companyId, int userId)
+        public async Task<ISaveResult> SetGrantRetirementEligibilityAsync(List<int> grantIds, int planId, bool isAward, int companyId, int userId)
         {
-            return await _companyPlanRuleRepository.SetGrantRetirementEligibility(grantIds,  planId, isAward, companyId, userId);
+            return await _companyPlanRuleRepository.SetGrantRetirementEligibilityAsync(grantIds,  planId, isAward, companyId, userId);
         }
     }
 }

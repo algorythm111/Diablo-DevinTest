@@ -790,7 +790,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        public async Task<ISaveResult> SetGrantRetirementEligibility(List<int> grantIds, int planId, bool isAward,
+        public async Task<ISaveResult> SetGrantRetirementEligibilityAsync(List<int> grantIds, int planId, bool isAward,
             int companyId, int userId)
         {
             var result = new SaveResult();
@@ -816,7 +816,7 @@ namespace EM.Entities.Repositories
                     new OracleParameter("InIsAward", OracleDbType.Char) { Value = isAwardVal },
                     inGrantIdsParam
                 };
-                var task1 = context.Database.ExecuteSqlCommandAsync("BEGIN " +
+                var queryTask = context.Database.ExecuteSqlCommandAsync("BEGIN " +
                                                                     "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE_PROCESS.SET_RETIREMENT_ELIGIBILITY_FOR_GRANTS(" +
                                                                     "InCompanyId => :InCompanyId," +
                                                                     "InPlanId => :InPlanId," +
@@ -824,7 +824,7 @@ namespace EM.Entities.Repositories
                                                                     "InIsAward => :InIsAward," +
                                                                     "InGrantIds => :InGrantIds);" +
                                                                     "END;", parameters);
-                await Task.WhenAll(task1);
+                await Task.WhenAll(queryTask);
 
                 return result;
             }

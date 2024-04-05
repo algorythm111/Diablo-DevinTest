@@ -88,15 +88,12 @@
 
                 this.uiAlertsService.createSavingAlert();
                 promise = this.createMethodCaller(this.grantService.grantType, newGrants, false, false, alsoValidateIRC422);
-                debugger;
             }
 
             promise.then((result) => {
-                debugger;
                 this.uiAlertsService.clearAlerts();
                 let ids = result.createdIds;
                 this.grantService.newGrants.forEach((newGrant) => {
-                    debugger;
                     newGrant.validationMessage = null;
                 });
 
@@ -111,7 +108,7 @@
                     this.uiAlertsService.addNewAlert(alert);
 
                     //Set RE for Grants
-                    this.setREForGrants(ids, alert);
+                    this.setREForGrants(ids);
 
                     // totango tracking
                     if (useTotango) {
@@ -157,27 +154,13 @@
 
             });
             promise.finally(() => {
-                debugger;
                 this.isLoading = false;
             });
         }
-        private setREForGrants(ids, parentAlert) {
+        private setREForGrants(ids) {
             const alert: IAlert = {} as IAlert;
             let setREForGrantsPromise = this.grantService.setREForGrants(ids, this.grantService.planId, this.grantService.grantType);
-            debugger;
-            alert.type = 'info';
-            alert.message = 'Applying Retirement eligibilty on ' + ids.length + ' grant(s)... ';
-            this.uiAlertsService.addNewAlert(alert);
-            setREForGrantsPromise.then((result) => {
-                debugger;
-                this.uiAlertsService.clearAlerts();
-                alert.type = 'success';
-                alert.message = 'Retirement eligibilty applied on ' + ids.length + ' grant(s). ';
-                this.uiAlertsService.addNewAlert(alert);
-                this.uiAlertsService.addNewAlert(parentAlert);
-            });
             setREForGrantsPromise.catch((err) => {
-                this.uiAlertsService.clearAlerts();
                 alert.type = 'warning';
                 alert.message = 'Retirement eligibilty is not applied on ' + ids.length + ' grant(s).';
                 this.uiAlertsService.addNewAlert(alert);

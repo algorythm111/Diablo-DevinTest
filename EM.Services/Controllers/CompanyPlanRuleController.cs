@@ -246,11 +246,11 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpPost]
         [ResponseType(typeof(ISaveResult))]
-        [Route("rules/setGrantREDate")]
+        [Route("rules/setGrantRetirementEligibility")]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> SetGrantRetirementEligibility(GrantRetirementEligibilityDTO grantRetirementEligibility)
+        public async Task<HttpResponseMessage> SetGrantRetirementEligibilityAsync(GrantRetirementEligibilityDto grantRetirementEligibility)
         {
-            var result = await _companyPlanRuleService.SetGrantRetirementEligibility(grantRetirementEligibility.GrantIds, grantRetirementEligibility.PlanId,grantRetirementEligibility.IsAward, SessionVars.CompanyID, SessionVars.UserID);
+            var result = await _companyPlanRuleService.SetGrantRetirementEligibilityAsync(grantRetirementEligibility.GrantIds, grantRetirementEligibility.PlanId,grantRetirementEligibility.IsAward, SessionVars.CompanyID, SessionVars.UserID);
             return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
         }
         #endregion

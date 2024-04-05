@@ -189,11 +189,11 @@ namespace EM.Tests.APIControllerTests
             var sut = GenerateCompanyPlanRuleController(companyPlanRuleService);
 
             // Mock
-            companyPlanRuleService.SetGrantRetirementEligibility(Arg.Any<List<int>>(), Arg.Any<int>(),Arg.Any<bool>(), Arg.Any<int>(), Arg.Any<int>())
+            companyPlanRuleService.SetGrantRetirementEligibilityAsync(Arg.Any<List<int>>(), Arg.Any<int>(),Arg.Any<bool>(), Arg.Any<int>(), Arg.Any<int>())
                 .Returns(new SaveResult());
 
             //Act.
-            var response = await sut.SetGrantRetirementEligibility(dummyGrantRetirementEligibility);
+            var response = await sut.SetGrantRetirementEligibilityAsync(dummyGrantRetirementEligibility);
 
             // Assert.
             response
@@ -222,7 +222,7 @@ namespace EM.Tests.APIControllerTests
             var sut = GenerateCompanyPlanRuleController(companyPlanRuleService);
 
             //Act.
-            var response = await sut.SetGrantRetirementEligibility(dummyGrantRetirementEligibility);
+            var response = await sut.SetGrantRetirementEligibilityAsync(dummyGrantRetirementEligibility);
 
             // Assert.
             response
@@ -234,9 +234,9 @@ namespace EM.Tests.APIControllerTests
                 .Be(HttpStatusCode.BadRequest);
         }
 
-        private static GrantRetirementEligibilityDTO GetGrantRetirementEligibility()
+        private static GrantRetirementEligibilityDto GetGrantRetirementEligibility()
         {
-            return new GrantRetirementEligibilityDTO
+            return new GrantRetirementEligibilityDto
             {
                 GrantIds = new List<int> { 1, 2, 3 },
                 IsAward = false,

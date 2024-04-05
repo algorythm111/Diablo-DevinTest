@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace EM.DTO.Awards
 {
-   public class GrantRetirementEligibilityDTO
+   public class GrantRetirementEligibilityDto
     {
         public List<int> GrantIds { get; set; }
         public int PlanId { get; set; }
