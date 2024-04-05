@@ -265,7 +265,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             _participantAttributeMappingRepo.GetParticipantAttributeByParticipantIdAsync(paData.Id)
                 .Returns(new ParticipantAttributeMappingResult
                 {
-                    ParticipantAtrributeId = paData.Id,
+                    AttributeId = paData.Id,
                     AsOfDate = System.DateTime.Now
                 });
             _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
@@ -343,7 +343,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             _participantAttributeMappingRepo.GetParticipantAttributeByParticipantIdAsync(PARTICIPANTATTRIBUTEID)
                 .Returns(new ParticipantAttributeMappingResult
                 {
-                    ParticipantAtrributeId = PARTICIPANTATTRIBUTEID
+                    AttributeId = PARTICIPANTATTRIBUTEID
                 });
             //Act
             var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID);

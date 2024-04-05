@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.ParticipantAttribute
 {
     public class ParticipantAttributeMappingResult
     {
-        public decimal ParticipantAtrributeId { get; set; }
+        public decimal AttributeId { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
         public string IsTracked { get; set; }
