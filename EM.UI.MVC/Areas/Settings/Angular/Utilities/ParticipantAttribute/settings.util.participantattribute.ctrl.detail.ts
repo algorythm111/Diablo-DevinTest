@@ -58,7 +58,7 @@
                 },
                 {
                     displayName: "Delete",
-                    action: this.deleteRule,
+                    action: this.deleteParticipantAttribute,
                     safeForReadOnly: false
                 }
 
@@ -100,17 +100,17 @@
         }
 
         saveChanges = () => {
-            this.persistRule(false);
+            this.persistParticipantAttribute(false);
         }
 
         saveChangesAndExit = () => {
-            this.persistRule(true);
+            this.persistParticipantAttribute(true);
         }
         private isValid = () => {
             return this.validationContext.participantAttributeDetailForm
         };
 
-        private persistRule(exitAfterSaving) {
+        private persistParticipantAttribute(exitAfterSaving) {
             let isValid = this.isValid();
             const alert = {} as IAlert;
             if (isValid) {
@@ -195,7 +195,7 @@
             });
         }
 
-        deleteRule = () => {
+        deleteParticipantAttribute = () => {
             this.delete();
         }
 
