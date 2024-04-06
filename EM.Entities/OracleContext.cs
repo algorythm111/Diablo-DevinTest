@@ -884,6 +884,8 @@ namespace EM.Entities
             modelBuilder.HasDefaultSchema(DefaultSchema);
 
             modelBuilder.Configurations.Add(new EmsParticipantAttributeConfiguration());
+            modelBuilder.Configurations.Add(new EmsParticipantAttributeMappingConfiguration());
+            modelBuilder.Configurations.Add(new EmsParticipantAttributeHistoryConfiguration());
 
             // Wrapper functions
             #region Wrapper functions
