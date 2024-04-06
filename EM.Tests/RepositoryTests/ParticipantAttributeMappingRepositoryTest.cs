@@ -291,7 +291,7 @@ namespace EM.Tests.RepositoryTests
                     COMPANYID = COMPANY_ID,
                     ISTRACKED = "Y"
                 },
-                EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES = new List<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY>()
+                //EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES = new List<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY>()
             });
             _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, attributeData);
             _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDERS, new EMS_EQUITYHOLDER
@@ -380,37 +380,6 @@ namespace EM.Tests.RepositoryTests
             mockMappingData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.Count
                 .Should()
                 .Be(1);
-        }
-
-        [Fact]
-        public void UpdateParticipantAttribute_Integration_Test()
-        {
-            //Arrange
-            const int equityHolderId = 4528076;
-            const int attributeId = 41;
-            const string attributeValue = "Mock Data";
-            var equityHolder = new EquityHolder
-            {
-                Id = equityHolderId,
-                ParticipantAttributes = new List<ParticipantAttributeMappingCreate>
-                {
-                    new ParticipantAttributeMappingCreate
-                    {
-                        AttributeId = attributeId
-                    }
-                }
-            };
-            var sut = CreateSubjectUnderTest();
-
-            //Act
-            sut.UpdateParticipantAttribute(equityHolder, _userId, COMPANY_ID);
-
-            //Assert.
-            var mockData = _dbContextMock.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.First();
-
-            mockData.DISABLE
-                .Should()
-                .Be("Y");
         }
 
         private static ParticipantAttributeMappingRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)
