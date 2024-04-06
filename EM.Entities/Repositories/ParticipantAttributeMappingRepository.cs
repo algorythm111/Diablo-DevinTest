@@ -72,11 +72,14 @@ namespace EM.Entities.Repositories
                     {
                         COMPANYID = companyId,
                         EQUITYHOLDERID = equityHolderId,
-                        PARTICIPANTATTRIBUTEID = pa.AttributeId
+                        PARTICIPANTATTRIBUTEID = pa.AttributeId,
+                        DISABLE = "N"
 
                     };
                     context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.Add(paData);
                 }
+
+                paData.DISABLE = "N";
 
                 //Disabling PA mapping entry when no value is provided in update flow.
                 if (!string.IsNullOrWhiteSpace(paData.PARTICIPANTATTRIBUTEVALUE) && string.IsNullOrWhiteSpace(pa.Value))
@@ -93,7 +96,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private void ParticipantAttributeMappingHistory(int userId, EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING paData)
+        private static void ParticipantAttributeMappingHistory(int userId, EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING paData)
         {
             var paMappingId = paData.ID;
 
@@ -101,15 +104,11 @@ namespace EM.Entities.Repositories
                 paData.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED.Equals("N", StringComparison.OrdinalIgnoreCase))
                 return;
 
-            //var q = paData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.ToString();
-
-            var paHistoryQuery = context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
-                .Where(c => c.PARTICIPANTATTRIBUTEMAPPINGID == paMappingId
+            var paHistory = paData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES
+                .FirstOrDefault(c => c.PARTICIPANTATTRIBUTEMAPPINGID == paMappingId
                                      && c.ASOFDATE == paData.ASOFDATE.Value
-                                     && c.PARTICIPANTATTRIBUTEVALUE.Equals(paData.PARTICIPANTATTRIBUTEVALUE));
+                                     && c.PARTICIPANTATTRIBUTEVALUE == paData.PARTICIPANTATTRIBUTEVALUE);
 
-            var query = paHistoryQuery.ToString();
-            var paHistory = paHistoryQuery.FirstOrDefault();
             if (paHistory == null)
             {
                 //creating new PA mapping history when already not exists.
@@ -125,6 +124,7 @@ namespace EM.Entities.Repositories
             paHistory.PARTICIPANTATTRIBUTEVALUE = paData.PARTICIPANTATTRIBUTEVALUE;
             paHistory.LASTMODDATETIME = DateTime.Now;
             paHistory.LASTMODUSERID = userId;
+            paHistory.DISABLE = "N";
         }
     }
 }

@@ -84,6 +84,11 @@ namespace EM.Entities.ParticipantAttribute.Configurations
                 .HasForeignKey(e => e.COMPANYID)
                 .WillCascadeOnDelete(true);
 
+            HasRequired(e => e.BS__EMS_USER)
+                .WithMany()
+                .HasForeignKey(e => e.LASTMODUSERID)
+                .WillCascadeOnDelete(true);
+
             HasRequired(e => e.EMS_EQUITYHOLDER)
                 .WithMany()
                 .HasForeignKey(e => e.EQUITYHOLDERID)
@@ -94,9 +99,9 @@ namespace EM.Entities.ParticipantAttribute.Configurations
                 .HasForeignKey(e => e.PARTICIPANTATTRIBUTEID)
                 .WillCascadeOnDelete(true);
 
-            //HasMany(e => e.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES)
-            //    .WithRequired(r => r.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING)
-            //    .HasForeignKey(k => k.PARTICIPANTATTRIBUTEMAPPINGID);
+            HasMany(e => e.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES)
+                .WithRequired(r => r.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING)
+                .HasForeignKey(k => k.PARTICIPANTATTRIBUTEMAPPINGID);
         }
     }
 }

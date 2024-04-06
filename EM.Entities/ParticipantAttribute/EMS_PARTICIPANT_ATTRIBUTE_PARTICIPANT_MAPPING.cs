@@ -1,5 +1,6 @@
 ﻿using EM.Entities.Companies;
 using EM.Entities.Equityholders;
+using EM.Entities.Users;
 using System;
 using System.Collections.Generic;
 
@@ -29,6 +30,7 @@ namespace EM.Entities.ParticipantAttribute
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
         public virtual EMS_PARTICIPANT_ATTRIBUTE EMS_PARTICIPANT_ATTRIBUTE { get; set; }
+        public virtual BS__EMS_USER BS__EMS_USER { get; set; }
         public virtual ICollection<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES { get; set; }
     }
 }
