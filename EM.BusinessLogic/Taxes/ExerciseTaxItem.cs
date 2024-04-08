@@ -14,6 +14,5 @@ namespace EM.BusinessLogic.Taxes
         public decimal AdditionalTax { get; set; }
         public decimal Cost { get; set; }
         public int SequenceNumber { get; set; }
-        public decimal? TaxItemCost { get; set; }
     }
 }

@@ -932,7 +932,6 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_WRAP_EXER_TAX_AMOUNT_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_EXER_RESIDUAL_AMOUNT_Convention());
             modelBuilder.Conventions.Add(new F_EMS_TRANSACTION_TAXITEM_COST_Convention());
-            modelBuilder.Conventions.Add(new F_EMS_TRANSACTION_TAXITEMCOST_Convention());
             modelBuilder.Conventions.Add(new F_EMS_EQH_LOOKUP_ID_Convention());
             modelBuilder.Conventions.Add(new F_EMS_ROUND_VALUE_Convention());
             modelBuilder.Conventions.Add(new F_EMS_ROUND_Convention());

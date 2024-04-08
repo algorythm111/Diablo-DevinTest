@@ -864,7 +864,7 @@ namespace EM.Entities.Repositories
 
         [Transaction]
         public ISaveResult AddTaxItemToExercise(int companyId, int exerciseId, int userId, bool isRate,
-            decimal rateOrAmount, string taxItemName, string taxItemCode, decimal? taxItemCost)
+            decimal rateOrAmount, string taxItemName, string taxItemCode)
         {
             var result = new SaveResult();
             var exercise = GetExercise(companyId, exerciseId);
@@ -899,8 +899,7 @@ namespace EM.Entities.Repositories
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 ADDITIONALTAX = 0,
-                TAXITEMCODE = code,
-                TAXITEMCOST = taxItemCost ?? 0
+                TAXITEMCODE = code
             };
             context.EMS_TRANSACTION_TAX_LISTS.Add(newEntry);
 
@@ -1042,7 +1041,7 @@ namespace EM.Entities.Repositories
 
         [Transaction]
         public ISaveResult AddTaxItemToRSEvent(int companyId, int rsEventId, int userId, bool isRate, decimal rateOrAmount,
-            string taxItemName, decimal? annualSalaryLimit, int taxItemId, string taxItemCode, decimal? taxItemCost)
+            string taxItemName, decimal? annualSalaryLimit, int taxItemId, string taxItemCode)
         {
 
             var p1 = new OracleParameter("intransactionid", rsEventId);
@@ -1054,9 +1053,8 @@ namespace EM.Entities.Repositories
             var p7 = new OracleParameter("inannualsalarylimit", annualSalaryLimit);
             var p8 = new OracleParameter("inuserid", userId);
             var p9 = new OracleParameter("intaxitemcode", taxItemCode);
-            var p10 = new OracleParameter("intaxitemcost", taxItemCost);
 
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10 };
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9 };
 
             var sql = @"begin
                           -- Call the procedure
@@ -1068,8 +1066,7 @@ namespace EM.Entities.Repositories
                                                                   inrateoramountcode => :inrateoramountcode,
                                                                   inannualsalarylimit => :inannualsalarylimit,
                                                                   inuserid => :inuserid,
-                                                                  intaxitemcode => :intaxitemcode,
-                                                                  intaxitemcost => :intaxitemcost);
+                                                                  intaxitemcode => :intaxitemcode);
                         end;";
 
             var result = new SaveResult();
