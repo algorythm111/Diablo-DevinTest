@@ -45,5 +45,17 @@ namespace EM.BusinessLogic.Services
             var entities = await _fieldLevelRestrictionRepo.GetAllMaskingEntitiesAsync(companyId);
             return (IList<MaskEntitiesResult>)entities;
         }
+
+        [Transaction]
+        public async Task<IList<MaskMemberDTO>> GetMaskMembers(decimal maskId)
+        {
+            return await _fieldLevelRestrictionRepo.GetMaskMembers(maskId);
+        }
+
+        [Transaction]
+        public async Task<ISaveResult> SaveMasking(SaveMaskingDTO masking)
+        {
+            return await _fieldLevelRestrictionRepo.SaveMasking(masking);
+        }
     }
 }

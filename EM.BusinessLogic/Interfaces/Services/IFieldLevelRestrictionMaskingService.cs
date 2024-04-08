@@ -13,5 +13,7 @@ namespace EM.BusinessLogic.Interfaces.Services
     {
         Task<ISaveResult> CreateEntity(MaskEntitiesDTO maskEntitiesDTO, int userId);
         Task<IList<MaskEntitiesResult>> GetMaskEntitiesAsync(int companyId);
+        Task<IList<MaskMemberDTO>> GetMaskMembers(decimal maskId);
+        Task<ISaveResult> SaveMasking(SaveMaskingDTO masking);
     }
 }

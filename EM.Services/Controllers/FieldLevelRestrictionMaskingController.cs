@@ -1,24 +1,18 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Services;
-using EM.BusinessLogic.Services;
-using EM.DTO.ParticipantAttribute;
 using EM.Services.Helpers;
 using Serilog;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net.Http;
 using System.Net;
 using System.Threading.Tasks;
-using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
-using System.EnterpriseServices;
 using EM.DTO.FieldLevelRestriction;
+using NewRelic.Api.Agent;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.ParticipantAttribute;
-using System.ComponentModel.DataAnnotations;
 using EM.DTO;
 
 namespace EM.Services.Controllers
@@ -26,7 +20,7 @@ namespace EM.Services.Controllers
     /// <summary>
     /// Handles Field Level Restriction http verb end-point.
     /// </summary>
-    [RoutePrefix("FieldLevelRestriction")]
+    [RoutePrefix("FieldLevelRestrictionMasking")]
     public class FieldLevelRestrictionMaskingController : BaseController
     {
         private const string ErrorWhileFetching = "There was an error while fetching masking entities.";
@@ -72,7 +66,7 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(IList<MaskEntitiesDTO>))]
-        //[Transaction(Web = true)]
+        [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetMaskEntitiesAsync()
         {
             try
@@ -91,5 +85,54 @@ namespace EM.Services.Controllers
         }
 
 
+        /// <summary>
+        /// Get the members of masking with maskId
+        /// </summary>
+        /// <param name="maskId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("members")]
+        [ResponseType(typeof(IList<MaskMemberDTO>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetMaskMembers([FromUri]decimal maskId)
+        {
+            try
+            {
+                var members = await _fieldLevelRestrictionMaskingService.GetMaskMembers(maskId);
+                return Request.CreateResponseMessage(members);
+            }
+            catch(Exception ex)
+            {
+                var errResult = new ResultErrorFactory();
+                Log.Error(ex, ErrorWhileFetching);
+                errResult.GetErrorResult(new[] { ErrorWhileFetching });
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
+        /// <summary>
+        /// Save maskings
+        /// </summary>
+        /// <param name="masking"></param>
+        /// <returns></returns>
+        [HttpPost]
+        [Route("members")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> SaveMasking(SaveMaskingDTO masking)
+        {
+            try
+            {
+                var members = await _fieldLevelRestrictionMaskingService.SaveMasking(masking);
+                return Request.CreateResponseMessage(members);
+            }
+            catch (Exception ex)
+            {
+                var errResult = new ResultErrorFactory();
+                Log.Error(ex, ErrorWhileFetching);
+                errResult.GetErrorResult(new[] { ErrorWhileFetching });
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
     }
 }
