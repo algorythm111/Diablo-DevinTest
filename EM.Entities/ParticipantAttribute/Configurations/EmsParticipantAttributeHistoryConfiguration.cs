@@ -18,11 +18,14 @@ namespace EM.Entities.ParticipantAttribute.Configurations
         private const string LastModDateTime = "LASTMODDATETIME";
         private const string LastModUserId = "LASTMODUSERID";
 
+        private const string UniqueConstraintName = "EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY_MAPPING_VALUE_ASOFDATE_UK";
         public EmsParticipantAttributeHistoryConfiguration(string tableName = DefaultTableName)
         {
             // Table and key mappings
             ToTable(tableName)
-                .HasKey(k => k.ID);
+                .HasKey(k => k.ID)
+                .HasIndex(u => new { u.PARTICIPANTATTRIBUTEMAPPINGID, u.PARTICIPANTATTRIBUTEVALUE, u.ASOFDATE })
+                .IsUnique().HasName(UniqueConstraintName);
 
             //Property Mappings
             Property(e => e.ID)
