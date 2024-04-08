@@ -298,9 +298,7 @@ namespace EM.Entities.Repositories
                                       ApplyTo = context.EMS_TAX_ITEMS.Where(a=>a.COMPANYID == companyId && a.ITEMNAME == x.TAXITEMNAME).Max(a=>a.APPLYTO),
                                       x.ADDITIONALTAX,
                                       Cost = OracleFunctions.F_EMS_TRANSACTION_TAXITEM_COST(x.TRANSACTIONID, x.TRANSACTIONTYPECODE, x.SEQUENCENUM, taxableGain),
-                                      TaxItemCost = isMulticurrencyEnabled ? OracleFunctions.F_EMS_TRANSACTION_TAXITEMCOST(x.TRANSACTIONID, x.TRANSACTIONTYPECODE, x.SEQUENCENUM, taxableGain) : null,
-                                      x.TAXITEMFXRATE,
-                                      x.TAXITEMAMOUNT
+                                      TaxItemCost = isMulticurrencyEnabled ? OracleFunctions.F_EMS_TRANSACTION_TAXITEMCOST(x.TRANSACTIONID, x.TRANSACTIONTYPECODE, x.SEQUENCENUM, taxableGain) : null
                                   });
 
             var trans = new TransactionEnumTranslator();
@@ -318,8 +316,6 @@ namespace EM.Entities.Repositories
                 tax.AdditionalTax = entity.ADDITIONALTAX ?? 0;
                 tax.SequenceNumber = entity.SEQUENCENUM.ToInt();
                 tax.TaxItemCost = entity.TaxItemCost ?? 0;
-                tax.TaxItemFxRate = entity.TAXITEMFXRATE ?? 0;
-                tax.TaxItemAmount = entity.TAXITEMAMOUNT ?? 0;
 
                 taxItems.Add(tax);
             }

@@ -41,14 +41,14 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
         #endregion
 
         public ISaveResult AddTaxItemToExercise(int companyId, int exerciseId, int userId, bool isRate,
-            decimal rateOrAmount,string taxItemName, string taxItemCode, decimal? taxItemCost, decimal? taxItemFxRate, decimal? taxItemAmount)
+            decimal rateOrAmount,string taxItemName, string taxItemCode, decimal? taxItemCost)
         {
             throw new NotImplementedException();
         }
 
         public ISaveResult AddTaxItemToRSEvent(int companyId, int rsEventId, int userId, bool isRate,
             decimal rateOrAmount,string taxItemName, decimal? annualSalaryLimit, int taxItemId,
-            string taxItemCode, decimal? taxItemCost, decimal? taxItemFxRate, decimal? taxItemAmount)
+            string taxItemCode, decimal? taxItemCost)
         {
             throw new NotImplementedException();
         }

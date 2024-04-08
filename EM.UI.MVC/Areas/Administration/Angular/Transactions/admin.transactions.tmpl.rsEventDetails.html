@@ -533,7 +533,7 @@
                                 <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">RATE/AMOUNT</label>
                                 <div ng-class="{'input-group': ctrl.getTaxItemCurrency(taxItem)}">
                                     <input type="text" class="form-control input-sm text-right"
-                                           value="{{!ctrl.transactionSvc.isMultiCurrencyEnabled() ? taxItem.rate : taxItem.taxItemAmount}}" disabled="disabled" />
+                                           value="{{::taxItem.taxItemCost}}" disabled="disabled" />
                                     <span ng-if="ctrl.getTaxItemCurrency(taxItem)"
                                           class="input-group-addon">{{ctrl.getTaxItemCurrency(taxItem)}}</span>
                                 </div>

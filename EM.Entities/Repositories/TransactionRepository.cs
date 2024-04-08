@@ -864,7 +864,7 @@ namespace EM.Entities.Repositories
 
         [Transaction]
         public ISaveResult AddTaxItemToExercise(int companyId, int exerciseId, int userId, bool isRate,
-            decimal rateOrAmount, string taxItemName, string taxItemCode, decimal? taxItemCost, decimal? taxItemFxRate, decimal? taxItemAmount)
+            decimal rateOrAmount, string taxItemName, string taxItemCode, decimal? taxItemCost)
         {
             var result = new SaveResult();
             var exercise = GetExercise(companyId, exerciseId);
@@ -900,9 +900,7 @@ namespace EM.Entities.Repositories
                 LASTMODUSERID = userId,
                 ADDITIONALTAX = 0,
                 TAXITEMCODE = code,
-                TAXITEMCOST = taxItemCost ?? 0,
-                TAXITEMFXRATE = taxItemFxRate ?? 0,
-                TAXITEMAMOUNT = taxItemAmount ?? 0
+                TAXITEMCOST = taxItemCost ?? 0
             };
             context.EMS_TRANSACTION_TAX_LISTS.Add(newEntry);
 
@@ -1044,7 +1042,7 @@ namespace EM.Entities.Repositories
 
         [Transaction]
         public ISaveResult AddTaxItemToRSEvent(int companyId, int rsEventId, int userId, bool isRate, decimal rateOrAmount,
-            string taxItemName, decimal? annualSalaryLimit, int taxItemId, string taxItemCode, decimal? taxItemCost, decimal? taxItemFxRate, decimal? taxItemAmount)
+            string taxItemName, decimal? annualSalaryLimit, int taxItemId, string taxItemCode, decimal? taxItemCost)
         {
 
             var p1 = new OracleParameter("intransactionid", rsEventId);
@@ -1057,10 +1055,8 @@ namespace EM.Entities.Repositories
             var p8 = new OracleParameter("inuserid", userId);
             var p9 = new OracleParameter("intaxitemcode", taxItemCode);
             var p10 = new OracleParameter("intaxitemcost", taxItemCost);
-            var p11 = new OracleParameter("infxrate", taxItemFxRate);
-            var p12 = new OracleParameter("intaxitemamount", taxItemAmount);
 
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12 };
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10 };
 
             var sql = @"begin
                           -- Call the procedure
@@ -1073,9 +1069,7 @@ namespace EM.Entities.Repositories
                                                                   inannualsalarylimit => :inannualsalarylimit,
                                                                   inuserid => :inuserid,
                                                                   intaxitemcode => :intaxitemcode,
-                                                                  intaxitemcost => :intaxitemcost,
-                                                                  intaxitemfxrate => :intaxitemfxrate,
-                                                                  intaxitemamount => :intaxitemamount);
+                                                                  intaxitemcost => :intaxitemcost);
                         end;";
 
             var result = new SaveResult();
