@@ -19,6 +19,7 @@ using EM.Entities.Taxes;
 using EM.Utilities.Extensions;
 using LinqKit;
 using NewRelic.Api.Agent;
+using Syncfusion.DocIO.DLS;
 
 namespace EM.Entities.Repositories
 {
@@ -284,6 +285,7 @@ namespace EM.Entities.Repositories
         public List<ExerciseTaxItem> GetTaxItemsForExercise(int companyId, int transactionId, decimal taxableGain)
         {
             bool isMulticurrencyEnabled = featureRepository.IsMulticurrencyEnabled(companyId);
+            var isoCurrencyCodeQuery = IsoCurrencyCodeQuery(companyId);
             var entities = context.EMS_TRANSACTION_TAX_LISTS
                                   .Where(x => x.COMPANYID == companyId
                                            && x.TRANSACTIONID == transactionId)
