@@ -953,6 +953,11 @@ div[id="reports.audit"] {
     margin-bottom: 20px;
 }
 
+// #tax-item-list {
+//     padding-left: 8px;
+//     padding-right: 8px;
+// }
+
 .row-slim {
     margin-left: -15px;
     margin-right: -25px;
@@ -961,6 +966,7 @@ div[id="reports.audit"] {
     .col-sm-7, .col-sm-8, .col-sm-9, .col-sm-10, .col-sm-11, .col-sm-12 {
       padding-left: 5px;
       padding-right: 5px;
+      // width should inherit from .col-sm-*
     }
 
     @media (min-width: 768px) {
@@ -977,6 +983,7 @@ div[id="reports.audit"] {
     .col-md-7, .col-md-8, .col-md-9, .col-md-10, .col-md-11, .col-md-12 {
       padding-left: 5px;
       padding-right: 5px;
+      // width should inherit from .col-md-*
     }
 
     .col-lg-1, .col-lg-2, .col-lg-3, .col-lg-4, .col-lg-5, .col-lg-6, 
