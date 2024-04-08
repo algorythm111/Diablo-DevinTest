@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.Awards;
 using EM.DTO.Companies;
 using EM.DTO.Plans;
 using System;
@@ -25,6 +26,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         /// <returns></returns>
         Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, int userId, Guid ruleId);
         Task<ISaveResult> SavePlanRule(SavePlanRuleDTO savePlanRuleDTO, int companyId, int userId);
+        Task<ISaveResult> SetGrantRetirementEligibilityAsync(List<int> grantIds, int planId, bool isAward, int companyId, int userId);
         Task<ISaveResult> SavePlanRuleAndRecalculate(SavePlanRuleDTO savePlanRuleDTO, int companyId, int userId);
         Task<ISaveResult> RecalculateCompanyRules(int companyId, int userId, Guid[] ruleUids);
     }

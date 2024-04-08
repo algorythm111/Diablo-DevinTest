@@ -79,12 +79,17 @@
                 </label>
                 <div class="row">
                     <div class="col-sm-6">
-                        <select id="grantDateType" class="input-sm form-control inside-margin-left inside-form-inline" name="grantDateType" element-modifier="inputValModifier"
-                               ng-init="ctrl.selectedGrantDateType =ctrl.grantDateTypes[0]" ng-model="ctrl.selectedGrantDateType" ng-options=" type.value for type in ctrl.grantDateTypes">
+                        <select id="grantDateType" ng-model="ctrl.selectedGrantDateType" class="input-sm form-control inside-margin-left inside-form-inline" name="grantDateType" element-modifier="inputValModifier">
+                            <option selected="selected" disabled="disabled" value="">-- Select --</option>
+                            <option ng-repeat="type in ctrl.grantDateTypes track by type.value"
+                                    ng-selected="type == ctrl.selectedGrantDateType"
+                                    ng-value="type">
+                                {{type.value}}
+                            </option>
                         </select>
                     </div>
                     <div class="col-sm-6">
-                        <date-picker-input custom-class="font-size-12" is-disabled="ctrl.selectedGrantDateType ==ctrl.grantDateTypes[0]" input-id="grantDate" input-name="grantDate"
+                        <date-picker-input custom-class="font-size-12" is-disabled="!ctrl.selectedGrantDateType" input-id="grantDate" input-name="grantDate"
                                            date-model="ctrl.grantDate"></date-picker-input>
                     </div>
 

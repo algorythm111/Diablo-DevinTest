@@ -293,6 +293,12 @@
         grantPrice: number;
     }
 
+    export interface IGrantRetirementEligibility {
+        grantIds: number[];
+        planId: number;
+        isAward: boolean;
+    }
+   
     export const enum GrantActionSetup {
         None = "None",
         Acknowledgement = "Acknowledgement",

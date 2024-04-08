@@ -1587,6 +1587,35 @@
         this._getRateResources[key] = res;
         return res.$promise.then((x: any) => x.value);
     }
+
+    public setREForGrants(grantIds, planId, grantType) {
+      
+        let grantRetirementEligibility: admin.grants.IGrantRetirementEligibility = { grantIds: grantIds, planId: planId, isAward: this.getIsAward(grantType)};
+
+        const setREForGrantsPromise = this.grantGateway.setREForGrants(grantRetirementEligibility);
+        return setREForGrantsPromise;
+    }
+    //As grantTypes are defined in FE so setting isAward accordingly
+    private getIsAward(val) {
+        switch (val) {
+            case 'ISO':
+            case 'NQSO':
+            case 'SSAR':
+            case 'CSAR':
+            case 'PNQ':
+                return false;
+            case 'RSA':
+            case 'RSP':
+            case 'RSU':
+            case 'CRSU':
+            case 'PSS':
+            case 'PSU':
+            case 'CPSU':
+            case 'PIU':
+                return true;
+        }
+        return null;
+    }
 }
 
 angular.module('admin.grants').service('grantService', GrantService);
