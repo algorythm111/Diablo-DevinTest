@@ -1,7 +1,12 @@
-﻿using EM.BusinessLogic.FieldLevelRestriction;
+﻿using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.FieldLevelRestriction;
+using EM.BusinessLogic.FieldLevelRestriction.Validation;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
+using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.ParticipantAttribute;
+using EM.DTO.FieldLevelRestriction;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
@@ -17,10 +22,22 @@ namespace EM.BusinessLogic.Services
     public class FieldLevelRestrictionMaskingService : IFieldLevelRestrictionMaskingService
     {
         private readonly IFieldLevelRestrictionMaskingRepository _fieldLevelRestrictionRepo;
+        private readonly IMaskEntitiesValidationRepository _maskEntitiesValidationRepository;
 
         public FieldLevelRestrictionMaskingService(IFieldLevelRestrictionMaskingRepository fieldLevelRestrictionRepo)
         {
             _fieldLevelRestrictionRepo = fieldLevelRestrictionRepo;
+        }
+        public Task<ISaveResult> CreateEntity(MaskEntitiesDTO maskEntitiesDTO, int userId)
+        {
+            MaskEntitiesValidator validator = new MaskEntitiesValidator(_maskEntitiesValidationRepository);
+            FluentValidation.Results.ValidationResult result = validator.Validate(maskEntitiesDTO);
+            if (result.IsValid)
+            {
+                return _maskEntitiesValidationRepository.CreateEntity(maskEntitiesDTO, userId);
+            }
+            var errResult = new ResultErrorFactory();
+            return (Task<ISaveResult>)errResult.GetErrorResult(result);
         }
         [Transaction]
         public async Task<IList<MaskEntitiesResult>> GetMaskEntitiesAsync(int companyId)

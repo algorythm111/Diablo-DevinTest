@@ -324,11 +324,10 @@
     <Compile Include="DomainServices\XIgnite\XigniteConfiguration.cs" />
     <Compile Include="ESPP\Validation\ESPPElectionSettingsValidator.cs" />
     <Compile Include="FieldLevelRestriction\MaskEntitiesResult.cs" />
-    <Compile Include="FieldLevelRestriction\MaskEntityToCreate.cs" />
     <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionBase.cs" />
     <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionCreateValidator.cs" />
     <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionToCreate.cs" />
-    <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionValidator.cs" />
+    <Compile Include="FieldLevelRestriction\Validation\MaskEntitiesValidator.cs" />
     <Compile Include="Features\SecurityAdminRestrictionFeature.cs" />
     <Compile Include="FxRates\FxRateViewResult.cs" />
     <Compile Include="FxRates\FxRateBase.cs" />
@@ -348,6 +347,7 @@
     <Compile Include="Interfaces\Persistence\IFxRateRepository.cs" />
     <Compile Include="Interfaces\Services\IParticipantAttributeService.cs" />
     <Compile Include="Interfaces\Services\IFieldLevelRestrictionMaskingService.cs" />
+    <Compile Include="Interfaces\Validation\IMaskEntitiesValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeBase.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeResult.cs" />

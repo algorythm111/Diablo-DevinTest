@@ -19,6 +19,7 @@ using EM.DTO.FieldLevelRestriction;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ParticipantAttribute;
 using System.ComponentModel.DataAnnotations;
+using EM.DTO;
 
 namespace EM.Services.Controllers
 {
@@ -41,7 +42,25 @@ namespace EM.Services.Controllers
         {
             _fieldLevelRestrictionMaskingService = FieldLevelRestrictionMaskingService;
         }
-       
+
+        /// <summary>
+        /// Create Mask Entity
+        /// </summary>
+        /// <returns>Rule</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [ResponseType(typeof(MetaData<List<MaskEntitiesDTO>>))]
+        [Route("")]
+        //[Transaction(Web = true)]
+        public HttpResponseMessage CreateMaskEntity(MaskEntitiesDTO MaskEntitiesDTO)
+        {
+            MaskEntitiesDTO.CompanyId = SessionVars.CompanyID;
+            var result = _fieldLevelRestrictionMaskingService.CreateEntity(MaskEntitiesDTO, SessionVars.UserID);
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
+
+
 
         /// <summary>
         /// Get the list: of Mask entities

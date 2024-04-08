@@ -1,4 +1,6 @@
 ﻿using EM.BusinessLogic.FieldLevelRestriction;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.FieldLevelRestriction;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,6 +11,7 @@ namespace EM.BusinessLogic.Interfaces.Services
 {
     public interface IFieldLevelRestrictionMaskingService
     {
+        Task<ISaveResult> CreateEntity(MaskEntitiesDTO maskEntitiesDTO, int userId);
         Task<IList<MaskEntitiesResult>> GetMaskEntitiesAsync(int companyId);
     }
 }

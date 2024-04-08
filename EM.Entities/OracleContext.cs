@@ -880,6 +880,13 @@ namespace EM.Entities
         #region Investor View
 
         public DbSet<INV_FIRM_COMPANY_LINK> INV_FIRM_COMPANY_LINKS { get; set; }
+        public DbSet<EMS_PARTICIPANT_MASK_GROUP> EMS_PARTICIPANT_MASK_GROUP { get => throw new System.NotImplementedException(); set => throw new System.NotImplementedException(); }
+        public DbSet<EMS_PARTICIPANT_MASK_FIELD> EMS_PARTICIPANT_MASK_FIELD { get => throw new System.NotImplementedException(); set => throw new System.NotImplementedException(); }
+        public DbSet<EMS_PARTICIPANT_MASK_ENTITY> EMS_PARTICIPANT_MASK_ENTITY { get => throw new System.NotImplementedException(); set => throw new System.NotImplementedException(); }
+        public DbSet<EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE> EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE { get => throw new System.NotImplementedException(); set => throw new System.NotImplementedException(); }
+        public DbSet<EMS_PARTICIPANT_MASK_GROUP_VALUE> EMS_PARTICIPANT_MASK_GROUP_VALUE { get => throw new System.NotImplementedException(); set => throw new System.NotImplementedException(); }
+        public DbSet<EMS_PARTICIPANT_MASK_FIELD_VALUE> EMS_PARTICIPANT_MASK_FIELD_VALUE { get => throw new System.NotImplementedException(); set => throw new System.NotImplementedException(); }
+        public DbSet<EMS_PARTICIPANT_MASK_USER_MAPPING> EMS_PARTICIPANT_MASK_USER_MAPPING { get => throw new System.NotImplementedException(); set => throw new System.NotImplementedException(); }
 
         #endregion
 
