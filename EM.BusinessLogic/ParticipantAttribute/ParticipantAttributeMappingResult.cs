@@ -14,5 +14,6 @@ namespace EM.BusinessLogic.ParticipantAttribute
         public string IsTracked { get; set; }
         public string Value { get; set; }
         public DateTime? AsOfDate { get; set; }
+        public decimal EquityHolderId { get; set; }
     }
 }

@@ -20,7 +20,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
     {
         private const string NameAlreadyExists = "Participant Attribute name already exists.";
         private const string ParticipantAttributeLimitReachedMessage = "Only 150 participant attributes can be defined.";
-        private const string ParticipantExistInMapping = "Participant can not be deleted.";
+        private const string ParticipantExistInMapping = "The Participant Attribute cannot be deleted as it contain data related to participants.";
         private const string ParticipantTracktoUntrack = "Can not untrack participant.";
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const int PARTICIPANTATTRIBUTEID = 1;
@@ -263,10 +263,14 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
 
             // Mock
             _participantAttributeMappingRepo.GetParticipantAttributeByParticipantIdAsync(paData.Id)
-                .Returns(new ParticipantAttributeMappingResult
+                .Returns(new List<ParticipantAttributeMappingResult>
                 {
-                    AttributeId = paData.Id,
-                    AsOfDate = System.DateTime.Now
+                    new ParticipantAttributeMappingResult
+                    {
+                        AttributeId = paData.Id,
+                        AsOfDate = System.DateTime.Now
+                    }
+                    
                 });
             _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
                 .Returns(new List<ParticipantAttributeResult>
@@ -325,7 +329,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             _participantAttributeRepo.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID)
                  .Returns(new SaveResult());
             _participantAttributeMappingRepo.GetParticipantAttributeByParticipantIdAsync(PARTICIPANTATTRIBUTEID)
-                .Returns(new ParticipantAttributeMappingResult());
+                .Returns(new List<ParticipantAttributeMappingResult>());
             //Act
             var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID);
             //Assert
@@ -341,9 +345,13 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             _participantAttributeRepo.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID)
                  .Returns(new SaveResult());
             _participantAttributeMappingRepo.GetParticipantAttributeByParticipantIdAsync(PARTICIPANTATTRIBUTEID)
-                .Returns(new ParticipantAttributeMappingResult
+                .Returns(new List<ParticipantAttributeMappingResult>
                 {
-                    AttributeId = PARTICIPANTATTRIBUTEID
+                    new ParticipantAttributeMappingResult
+                    {
+                        AttributeId = PARTICIPANTATTRIBUTEID
+                    }
+                    
                 });
             //Act
             var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID);

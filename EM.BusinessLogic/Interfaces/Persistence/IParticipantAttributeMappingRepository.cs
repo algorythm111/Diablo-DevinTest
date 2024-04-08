@@ -10,6 +10,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     public interface IParticipantAttributeMappingRepository
     {
         IList<ParticipantAttributeMappingResult> GetAllParticipantAttributesLabels(int companyId, int equityHolderId);
-        Task<ParticipantAttributeMappingResult> GetParticipantAttributeByParticipantIdAsync(decimal participantAttributeId);
+        Task<IList<ParticipantAttributeMappingResult>> GetParticipantAttributeByParticipantIdAsync(decimal participantAttributeId);
     }
 }

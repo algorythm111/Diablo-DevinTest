@@ -2,7 +2,6 @@
     export class ParticipantAttributeGatewayService {
 
         private participantAttributeUrl: string = '/em/api/participantattribute';
-        private participantAttributeWithIdUrl: string = '/em/api/participantattribute/:id';
 
         public static readonly $inject = ['gatewaySvc'];
 
@@ -20,16 +19,16 @@
             return createParticipantAttributePromise.set(participantAttribute).$promise;
         }
         updateParticipantAttribute = function (participantAttribute) {
-            let updateParticipantAttributePromise = this.gatewaySvc.createResourceWithParams(this.participantAttributeWithIdUrl);
+            let updateParticipantAttributePromise = this.gatewaySvc.createResourceWithParams(this.participantAttributeUrl + "/:id");
             return updateParticipantAttributePromise.update(participantAttribute).$promise;
         }
 
         getParticipantAttribute(participantAttributeId) {
-            let getParticipantAttributePromise = this.gatewaySvc.createResourceWithParams(this.participantAttributeWithIdUrl, { id: participantAttributeId });
+            let getParticipantAttributePromise = this.gatewaySvc.createResourceWithParams(this.participantAttributeUrl + "/:id", { id: participantAttributeId });
             return getParticipantAttributePromise.query().$promise;
         }
         deleteParticipantAttribute = function (participantAttributeId) {
-            let deleteParticipantAttributePromise = this.gatewaySvc.createResourceWithParams(this.participantAttributeWithIdUrl, { id: participantAttributeId });
+            let deleteParticipantAttributePromise = this.gatewaySvc.createResourceWithParams(this.participantAttributeUrl + "/:id", { id: participantAttributeId });
             return deleteParticipantAttributePromise.delete().$promise;
         }
 

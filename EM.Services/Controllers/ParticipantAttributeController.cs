@@ -138,7 +138,7 @@ namespace EM.Services.Controllers
             try
             {
                 var result = await _participantAttributeService.DeleteParticipantAttributeAsync(id);
-                return Request.CreateResponse(result);
+                return CreateResponseFromResult(result);
             }
             catch (Exception ex)
             {
