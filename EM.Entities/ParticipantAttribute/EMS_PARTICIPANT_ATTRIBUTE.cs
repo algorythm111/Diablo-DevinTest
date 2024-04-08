@@ -1,14 +1,14 @@
-﻿using EM.Entities.Companies;
-using EM.Entities.Users;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using EM.Entities.Companies;
+using EM.Entities.Users;
 
 namespace EM.Entities.ParticipantAttribute
 {
     /// <summary>
     /// Defined POCO class for EMS_PARTICIPANT_ATTRIBUTE entity type.
     /// </summary>
-    public class EMS_PARTICIPANT_ATTRIBUTE
+    public partial class EMS_PARTICIPANT_ATTRIBUTE
     {
         public decimal ID { get; set; }
         public decimal COMPANYID { get; set; }

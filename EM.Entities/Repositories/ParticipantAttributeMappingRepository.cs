@@ -1,7 +1,10 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.ParticipantAttribute;
+using EM.Entities.ParticipantAttribute;
 using FluentValidation;
 using NewRelic.Api.Agent;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -42,6 +45,88 @@ namespace EM.Entities.Repositories
                 .ToList();
 
             return attributes;
+        }
+
+        /// <inheritdoc cref="IParticipantAttributeMappingRepository.UpdateParticipantAttribute"/>
+        [Transaction]
+        public void UpdateParticipantAttribute(EquityHolder equityHolder, int userId, int companyId)
+        {
+            var equityHolderId = equityHolder.Id;
+
+            foreach (var pa in equityHolder.ParticipantAttributes)
+            {
+                var paData = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+                    .FirstOrDefault(f => f.EQUITYHOLDERID == equityHolderId
+                                         && f.COMPANYID == companyId
+                                         && f.PARTICIPANTATTRIBUTEID == pa.AttributeId);
+
+                if (paData == null)
+                {
+                    //Ignoring PA mapping date when mapping value is not available for creating new mapping.
+                    //Ignoring PA mapping data for invalid PA & participant for a given company.
+                    if (string.IsNullOrWhiteSpace(pa.Value) ||
+                        !context.EMS_PARTICIPANT_ATTRIBUTE.Any(a => a.ID == pa.AttributeId && a.COMPANYID == companyId) ||
+                        !context.EMS_EQUITYHOLDERS.Any(a => a.EQUITYHOLDERID == equityHolderId && a.COMPANYID == companyId))
+                        continue;
+
+                    //creating new PA mapping when already not exists.
+                    paData = new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING()
+                    {
+                        COMPANYID = companyId,
+                        EQUITYHOLDERID = equityHolderId,
+                        PARTICIPANTATTRIBUTEID = pa.AttributeId,
+                        DISABLE = "N"
+
+                    };
+                    context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.Add(paData);
+                }
+
+                paData.DISABLE = "N";
+
+                //Disabling PA mapping entry when no value is provided in update flow.
+                if (!string.IsNullOrWhiteSpace(paData.PARTICIPANTATTRIBUTEVALUE) && string.IsNullOrWhiteSpace(pa.Value))
+                    paData.DISABLE = "Y";
+
+                //Adding PA history data for tracked entity.
+                ParticipantAttributeMappingHistory(userId, paData);
+
+                //Updating PA value.
+                paData.PARTICIPANTATTRIBUTEVALUE = pa.Value;
+                paData.ASOFDATE = pa.AsOfDate;
+                paData.LASTMODDATETIME = DateTime.Now;
+                paData.LASTMODUSERID = userId;
+            }
+        }
+
+        private static void ParticipantAttributeMappingHistory(int userId, EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING paData)
+        {
+            var paMappingId = paData.ID;
+
+            if (paMappingId == 0 || !paData.ASOFDATE.HasValue ||
+                paData.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED.Equals("N", StringComparison.OrdinalIgnoreCase))
+                return;
+
+            var paHistory = paData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES
+                .FirstOrDefault(c => c.PARTICIPANTATTRIBUTEMAPPINGID == paMappingId
+                                     && c.ASOFDATE == paData.ASOFDATE.Value
+                                     && c.PARTICIPANTATTRIBUTEVALUE == paData.PARTICIPANTATTRIBUTEVALUE);
+
+            if (paHistory == null)
+            {
+                //creating new PA mapping history when already not exists.
+                paHistory = new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+                {
+                    PARTICIPANTATTRIBUTEMAPPINGID = paMappingId,
+                    ASOFDATE = paData.ASOFDATE.Value,
+                };
+
+                paData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.Add(paHistory);
+            }
+
+            paHistory.PARTICIPANTATTRIBUTEVALUE = paData.PARTICIPANTATTRIBUTEVALUE;
+            paHistory.LASTMODDATETIME = DateTime.Now;
+            paHistory.LASTMODUSERID = userId;
+            paHistory.DISABLE = "N";
         }
     }
 }
