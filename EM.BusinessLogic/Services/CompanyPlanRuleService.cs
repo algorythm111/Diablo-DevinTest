@@ -105,26 +105,34 @@ namespace EM.BusinessLogic.Services
         {
             int planId = savePlanRuleDTO.StockOptionPlanId != 0 ? savePlanRuleDTO.StockOptionPlanId : 0;
             var isSuccess = true;
+            bool isonlyRecal = savePlanRuleDTO.IsToRecalculate;
             if (savePlanRuleDTO.UpdatedRules != null && savePlanRuleDTO.UpdatedRules.Count > 0)
             {
+                isonlyRecal = false;
                 planId = planId != 0 ? planId : savePlanRuleDTO.UpdatedRules.FirstOrDefault().StockOptionPlanId;
                 var result = await _companyPlanRuleRepository.UpdateGrantRule(savePlanRuleDTO.UpdatedRules, companyId, userId, true);
                 isSuccess = isSuccess && result.Errors.Count == 0;
             }
             if (savePlanRuleDTO.RemovedRules != null && savePlanRuleDTO.RemovedRules.Count > 0)
             {
+                isonlyRecal = false;
                 planId = planId != 0 ? planId : savePlanRuleDTO.RemovedRules.FirstOrDefault().StockOptionPlanId;
                 var result = await _companyPlanRuleRepository.UpdateGrantRule(savePlanRuleDTO.RemovedRules, companyId, userId, false);
                 isSuccess = isSuccess && result.Errors.Count == 0;
             }
             if (savePlanRuleDTO.NewRules != null && savePlanRuleDTO.NewRules.Count > 0)
             {
+                isonlyRecal = false;
                 planId = planId != 0 ? planId : savePlanRuleDTO.NewRules.FirstOrDefault().StockOptionPlanId;
                 var result = await _companyPlanRuleRepository.AddRule(savePlanRuleDTO.NewRules, userId);
                 isSuccess = isSuccess && result.Errors.Count == 0;
             }
             if (planId != 0 && isSuccess)
             {
+                if (isonlyRecal)
+                {
+                    await _companyPlanRuleRepository.ReCalculateAll(companyId, planId);
+                }
                 return await _companyPlanRuleRepository.InitiateRuleEngine(planId, companyId, userId, savePlanRuleDTO.IsTriggerReport);
             }
             else

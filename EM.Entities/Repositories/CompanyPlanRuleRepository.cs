@@ -640,12 +640,7 @@ namespace EM.Entities.Repositories
                                 trans.Rollback();
                                 return result;
                             }
-                            var p1 = new OracleParameter("ruleid", OracleDbType.Raw, rule.RuleUId, ParameterDirection.Input);
-                            var p2 = new OracleParameter("companyId", companyId);
-                            var parameters = new object[] { p1, p2 };
-                            await context.Database.ExecuteSqlCommandAsync("UPDATE BS__EMS_OPTION_GRANT SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleid and COMPANYID=:companyId", parameters);
-                            await context.Database.ExecuteSqlCommandAsync("UPDATE EMS_RS_AWARD SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleid and COMPANYID=:companyId", parameters);
-                            await context.Database.ExecuteSqlCommandAsync("UPDATE EMS_RS_AWARD SET TAXATIONREDATE = NULL, TAXATIONRULEUID = NULL  WHERE TAXATIONRULEUID = :ruleid and COMPANYID=:companyId", parameters);
+                            await UnmapRule(companyId, rule.RuleUId);
                         }
                         trans.Commit();
                     }
@@ -661,6 +656,25 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+        public async Task ReCalculateAll(int companyId, int stockOptionPlanId)
+        {
+            var planRules = context.BS__EMS_Plan_Company_Rule.Where(x => x.STOCKOPTIONPLANID == stockOptionPlanId && x.ISDELETED == "N").OrderBy(x => x.PRIORITYOFRULE);
+            foreach(var rule in planRules)
+            {
+                await UnmapRule(companyId, rule.RULEUID);
+            }
+        }
+
+        private async Task UnmapRule(int companyId, Guid ruleUId)
+        {
+            var p1 = new OracleParameter("ruleid", OracleDbType.Raw, ruleUId, ParameterDirection.Input);
+            var p2 = new OracleParameter("companyId", companyId);
+            var parameters = new object[] { p1, p2 };
+            await context.Database.ExecuteSqlCommandAsync("UPDATE BS__EMS_OPTION_GRANT SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleid and COMPANYID=:companyId", parameters);
+            await context.Database.ExecuteSqlCommandAsync("UPDATE EMS_RS_AWARD SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleid and COMPANYID=:companyId", parameters);
+            await context.Database.ExecuteSqlCommandAsync("UPDATE EMS_RS_AWARD SET TAXATIONREDATE = NULL, TAXATIONRULEUID = NULL  WHERE TAXATIONRULEUID = :ruleid and COMPANYID=:companyId", parameters);
         }
 
         public async Task<ISaveResult> UpdatePriority(PlanRuleDTO planRuleDTO, int userId)
