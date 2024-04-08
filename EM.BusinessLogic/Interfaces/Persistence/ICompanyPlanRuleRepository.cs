@@ -39,5 +39,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<ISaveResult> InitiateRuleEngine(int planId, int companyId, int userId, bool isTriggerReport);
         Task<ISaveResult> RecalculateCompanyRules(int companyId, int userId, Guid[] ruleUids);
         Task<ISaveResult> SetGrantRetirementEligibilityAsync(List<int> grantIds, int planId, bool isAward, int companyId, int userId);
+        Task ReCalculateAll(int companyId, int stockOptionPlanId);
     }
 }
