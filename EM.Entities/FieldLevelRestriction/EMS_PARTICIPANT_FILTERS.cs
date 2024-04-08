@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
@@ -8,8 +9,9 @@ using System.Threading.Tasks;
 namespace EM.Entities.FieldLevelRestriction
 {
     [Table("EMS_PARTICIPANT_FILTERS")]
-    public class EMS_PARTICIPANT_FILTERS
+    public partial class EMS_PARTICIPANT_FILTERS
     {
+        [Key]
         public decimal ID { get; set; }
         public string FILTERNAME { get; set; }
         public decimal COMPANYID { get; set; }

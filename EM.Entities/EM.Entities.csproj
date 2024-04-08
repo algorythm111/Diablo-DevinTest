@@ -654,7 +654,7 @@
     <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUE.cs" />
     <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_FILTER_FIELD_VALUE.cs" />
     <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_FILTER_USER_MAPPING.cs" />
-    <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_FILTER_USER_MAPPING_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_PARTICIPANT_FILTER_USER_MAPPING_Configuration.cs" />
     <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE.cs" />
     <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_MASK_ENTITY.cs" />
     <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_MASK_FIELD.cs" />
