@@ -62,8 +62,10 @@ namespace EM.Entities.Repositories
 
                 if (paData == null)
                 {
+                    //Ignoring PA mapping date when mapping value is not available for creating new mapping.
                     //Ignoring PA mapping data for invalid PA & participant for a given company.
-                    if (!context.EMS_PARTICIPANT_ATTRIBUTE.Any(a => a.ID == pa.AttributeId && a.COMPANYID == companyId) ||
+                    if (string.IsNullOrWhiteSpace(pa.Value) ||
+                        !context.EMS_PARTICIPANT_ATTRIBUTE.Any(a => a.ID == pa.AttributeId && a.COMPANYID == companyId) ||
                         !context.EMS_EQUITYHOLDERS.Any(a => a.EQUITYHOLDERID == equityHolderId && a.COMPANYID == companyId))
                         continue;
 

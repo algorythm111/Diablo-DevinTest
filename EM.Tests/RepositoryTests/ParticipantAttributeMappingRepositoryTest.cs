@@ -106,6 +106,39 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        public void UpdateParticipantAttribute_Ignore_Invalid_MappingValue_Test()
+        {
+            //Arrange
+            const int equityHolderId = 4528076;
+            const int attributeId = 1;
+            var equityHolder = new EquityHolder
+            {
+                Id = equityHolderId,
+                ParticipantAttributes = new List<ParticipantAttributeMappingCreate>
+                {
+                    new ParticipantAttributeMappingCreate
+                    {
+                        AttributeId = attributeId
+                    }
+                }
+            };
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING());
+
+            //Act
+            sut.UpdateParticipantAttribute(equityHolder, _userId, COMPANY_ID);
+
+            //Assert.
+            var mockMappingData = _dbContextMock.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.First();
+
+            mockMappingData.PARTICIPANTATTRIBUTEVALUE
+                .Should()
+                .BeNull();
+        }
+
+        [Fact]
         public void UpdateParticipantAttribute_Ignore_Invalid_Company_Attribute_Test()
         {
             //Arrange
