@@ -98,6 +98,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Trace]
         private static void ParticipantAttributeMappingHistory(int userId, EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING paData)
         {
             var paMappingId = paData.ID;
