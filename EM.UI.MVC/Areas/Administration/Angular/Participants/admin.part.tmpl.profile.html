@@ -7,8 +7,8 @@
                 <div class="card-heading">
                     Personal Info
                     <!--<div class="col-sm-3 pull-right text-right">
-                        <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS"></actions-dropdown>
-                    </div>-->
+                <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS"></actions-dropdown>
+            </div>-->
                 </div>
                 <div class="card-body">
 
@@ -264,13 +264,13 @@
                             </div>
                         </div>
                         <!--Disabling the default broker label for now, if needed will uncomment to enable it.
-                            <div class="col-sm-3">
-                            <div class="form form-group">
-                                <label class="control-label" for="defaultFixBroker">Default FIX Broker</label>
-                                <input type="text" class="form-control input-sm" name="defaultFixBroker" id="defaultFixBroker" element-modifier="inputValModifier" disabled
-                                       ng-model="ctrl.participantService.equityHolder.participantAdvisor.defaultFixBroker" />
-                            </div>
-                        </div>-->
+                    <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="control-label" for="defaultFixBroker">Default FIX Broker</label>
+                        <input type="text" class="form-control input-sm" name="defaultFixBroker" id="defaultFixBroker" element-modifier="inputValModifier" disabled
+                               ng-model="ctrl.participantService.equityHolder.participantAdvisor.defaultFixBroker" />
+                    </div>
+                </div>-->
                     </div>
                 </div>
             </div>
@@ -624,6 +624,57 @@
                 </div>
             </div>
 
+            <!-- Participant Attribute -->
+            <div class="row" ng-if="ctrl.participantService.equityHolderId>0">
+                <div class="col-sm-12">
+                    <uib-accordion close-others="false">
+                        <uib-accordion-group class="card card-default card-section participant-accordion-header-row" is-open="ctrl.participantAttributeSection.open">
+                            <uib-accordion-heading>
+                                <span class="card-heading no-border">Participant Attribute</span>
+                                <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.participantAttributeSection.open, 'glyphicon-chevron-right': !ctrl.participantAttributeSection.open}"></i>
+                            </uib-accordion-heading>                          
+                            <div class="col-sm-12">
+                                <div ng-repeat="participant in ctrl.participantService.participantAttributes" ng-if="$index % 2 == 0" class="row; participant-row">
+                                    <div class="col-sm-6 col-xs-12">
+                                        <div class="col-md-6 col-xs-12 form form-group">
+                                            <p class="participant-name" title={{ctrl.participantService.participantAttributes[$index].description}}>
+                                                {{ctrl.participantService.participantAttributes[$index].name}}
+                                            </p>
+                                            <input type="text" class="form-control input-sm" ng-change="ctrl.setDirty(ctrl.participantService.participantAttributes[$index])" ng-model="ctrl.participantService.participantAttributes[$index].value" />
+                                        </div>
+                                        <div class="col-sm-6 col-xs-12">
+                                            <div class="form form-group participant-save-as-date" ng-if="ctrl.participantService.participantAttributes[$index].isTracked=='Y'">
+                                                <label class="control-label" for="participantAttributeAsOf">SAVE AS OF</label>
+                                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="ParticipantAttributeHistory" ng-click="ctrl.ParticipantAttributeHistory(ctrl.participantService.participantAttributes[$index])" title="View History" tooltip></span>
+                                                <date-picker-input input-id="participantAttributeAsOf" input-name="participantAttributeAsOf" is-required="false"
+                                                                   date-model="ctrl.participantService.participantAttributes[$index].asOfDate"></date-picker-input>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-sm-6 col-xs-12" ng-if="$index+1<ctrl.participantService.participantAttributes.length">
+                                        <div class="col-md-6 col-xs-12 form form-group">
+                                            <p class="participant-name" title={{ctrl.participantService.participantAttributes[$index+1].description}}>
+                                                {{ctrl.participantService.participantAttributes[$index+1].name}}
+                                            </p>
+                                            <input type="text" class="form-control input-sm" ng-change="ctrl.setDirty(ctrl.participantService.participantAttributes[$index+1])" ng-model="ctrl.participantService.participantAttributes[$index+1].value" />
+                                        </div>
+
+                                        <div class="col-sm-6 col-xs-12">
+                                            <div class="form form-group" ng-if="ctrl.participantService.participantAttributes[$index+1].isTracked=='Y'">
+                                                <label class="control-label" for="participantAttributeAsOf">SAVE AS OF</label>
+                                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md" id="ParticipantAttributeHistory" ng-click="ctrl.ParticipantAttributeHistory(ctrl.participantService.participantAttributes[$index+1])" title="View History" tooltip></span>
+                                                <date-picker-input input-id="participantAttributeAsOf" input-name="participantAttributeAsOf" is-required="false"
+                                                                   date-model="ctrl.participantService.participantAttributes[$index+1].asOfDate"></date-picker-input>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                </div>
+                            </div>
+                        </uib-accordion-group>
+                    </uib-accordion>
+                </div>
+            </div>
         </div>
     </div>
 </div>
