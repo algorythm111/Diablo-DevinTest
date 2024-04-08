@@ -19,7 +19,7 @@
                            element-modifier="inputValModifier"
                            ng-model="ctrl.participantSearchName"
                            placeholder="Search Participant ID or Name"
-                           uib-typeahead="eq.id as eqhTypeAheadLabel(eq) for eq in ctrl.offeringPeriodsSvc.getContributionParticipantList($viewValue,ctrl.offeringPeriodsSvc.selectedOfferingPeriodId,ctrl.offeringPeriodsSvc.selectedPurchasePeriodId)"
+                           uib-typeahead="eq.id as (eqhTypeAheadLabel(eq) | sanitizeString) for eq in ctrl.offeringPeriodsSvc.getContributionParticipantList($viewValue,ctrl.offeringPeriodsSvc.selectedOfferingPeriodId,ctrl.offeringPeriodsSvc.selectedPurchasePeriodId)"
                            typeahead-loading="ctrl.loadingparticipant"
                            typeahead-no-results="ctrl.noparticipantFound"
                            typeahead-wait-ms="500"
