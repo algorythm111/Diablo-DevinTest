@@ -91,6 +91,9 @@ namespace EM.Entities.Reports
         [StringLength(100)]
         public string TSVFILENAME { get; set; }
 
+        [StringLength(1)]
+        public string REMOVEPARAMETERSONREPORT { get; set; }
+
         public virtual EMS_REPORT EMS_REPORT { get; set; }
 
         public virtual EMS_REPORT_BATCH EMS_REPORT_BATCH { get; set; }
