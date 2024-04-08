@@ -5,6 +5,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans.Validation;
+using EM.DTO.Awards;
 using EM.DTO.Companies;
 using EM.DTO.Plans;
 using NewRelic.Api.Agent;
@@ -184,6 +185,12 @@ namespace EM.BusinessLogic.Services
             {
                 return null;
             }
+        }
+
+        [Transaction]
+        public async Task<ISaveResult> SetGrantRetirementEligibilityAsync(List<int> grantIds, int planId, bool isAward, int companyId, int userId)
+        {
+            return await _companyPlanRuleRepository.SetGrantRetirementEligibilityAsync(grantIds,  planId, isAward, companyId, userId);
         }
     }
 }

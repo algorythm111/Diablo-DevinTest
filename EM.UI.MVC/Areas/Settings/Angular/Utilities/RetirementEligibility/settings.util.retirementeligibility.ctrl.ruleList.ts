@@ -33,6 +33,7 @@
                     if (rule.ageRangeTypeDerivation) rule.ageRangeTypeDerivation = (rule.ageRangeTypeDerivation == 'Y' ? ' Years' : (rule.ageRangeTypeDerivation == 'M' ? ' Months' : ' Days'));
                     if (rule.yearsOfServiceTypeDerivation) rule.yearsOfServiceTypeDerivation = (rule.yearsOfServiceTypeDerivation == 'Y' ? ' Years' : (rule.yearsOfServiceTypeDerivation == 'M' ? ' Months' : ' Days'));
                     if (rule.grantHoldingPeriodTypeDerivation) rule.grantHoldingPeriodTypeDerivation = (rule.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days'));
+                    if (rule.grantDateSelectionType) rule.grantDateSelectionType = rule.grantDateSelectionType == 'A' ? 'After' : (rule.grantDateSelectionType == 'B' ? ' Before' : '');
                 }
             });
 
@@ -60,8 +61,8 @@
             this.columnDefs = [
                 { field: 'ruleId', displayName: 'RULE ID', visible: true },
                 { field: 'applicableAwardTypes', displayName: 'APPLICABLE GRANT TYPES', visible: true },
-                { field: 'applyToFRRE', displayName: 'APPLY TO R.E DATE', visible: true },
-                { field: 'applyToTaxationRE', displayName: 'APPLY TO TAXATION R.E DATE', visible: true },
+                { field: 'applyToFRRE', displayName: 'APPLY TO R.E', visible: true },
+                { field: 'applyToTaxationRE', displayName: 'APPLY TO TAXATION R.E', visible: true },
                 { field: 'ageRangeFrom', displayName: 'AGE FROM', visible: false, filterCellFiltered: true, cellFilter: 'suffix:(row.entity.ageRangeType || entity.ageRangeType)' },
                 { field: 'ageRangeTo', displayName: 'AGE TO', visible: false, filterCellFiltered: true, cellFilter: 'suffix:(row.entity.ageRangeType || entity.ageRangeType)' },
                 { field: 'ageRangeType', displayName: 'AGE UNIT', visible: false },
@@ -78,8 +79,8 @@
                 { field: 'yearsOfServiceTypeDerivation', displayName: 'SERVICE PERIOD DERIVATION UNIT', visible: false },
                 { field: 'grantHoldingPeriodDerivation', displayName: 'GRANT HOLDING PERIOD DERIVATION', visible: true, filterCellFiltered: true, cellFilter: 'suffix:(row.entity.grantHoldingPeriodTypeDerivation || entity.grantHoldingPeriodTypeDerivation)' },
                 { field: 'grantHoldingPeriodTypeDerivation', displayName: 'GRANT HOLDING PERIOD DERIVATION UNIT', visible: false },
-                { field: 'grantdate', displayName: 'GRANT DATE', visible: true },
-                { field: 'GrantDateSelectionType', displayName: 'GRANT DATE SELECTION TYPE', visible: true }
+                { field: 'grantDate', displayName: 'GRANT DATE', visible: true },
+                { field: 'grantDateSelectionType', displayName: 'GRANT DATE SELECTION TYPE', visible: true }
             ];
 
             this.utilitiesMainService.isInitialized.intialized = true;
