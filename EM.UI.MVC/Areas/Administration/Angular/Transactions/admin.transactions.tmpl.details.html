@@ -522,7 +522,7 @@
                         </div>
                     </div>
                     <hr ng-if="ctrl.safeForReadOnly" />
-                    <div class="row" ng-class="{ 'row-slim': ctrl.transactionSvc.isMultiCurrencyEnabled() }" ng-if="!ctrl.transactionSvc.isMultiCurrencyEnabled()">
+                    <div class="row" ng-if="!ctrl.transactionSvc.isMultiCurrencyEnabled()">
                         <div class="col-sm-2">
                             <label class="form-label">TAX ITEM</label>
                         </div>
@@ -542,7 +542,7 @@
                             <label class="form-label">COST</label>
                         </div>
                     </div>
-                    <div class="row" ng-class="{ 'row-slim': ctrl.transactionSvc.isMultiCurrencyEnabled() }"
+                    <div class="row"
                          ng-repeat="taxItem in ctrl.transactionSvc.exercise.transaction.taxItems | orderBy:['sequenceNumber']">
                         <div class="col-sm-2">
                             <div class="form-group">
@@ -637,7 +637,7 @@
                         </div>
                         <div class="col-sm-12" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()"><hr></div>
                     </div>
-                    <div class="row" ng-class="{ 'row-slim': ctrl.transactionSvc.isMultiCurrencyEnabled() }" ng-if="ctrl.transactionSvc.exercise.transaction.taxItems.length > 0">
+                    <div class="row" ng-if="ctrl.transactionSvc.exercise.transaction.taxItems.length > 0">
                         <div ng-class="ctrl.safeForReadOnly ? 'col-sm-2 col-sm-offset-9' : 'col-sm-2 col-sm-offset-10'">
                             <div class="form-group">
                                 <label class="control-label" for="totalTaxesDue">TOTAL TAXES DUE</label>
