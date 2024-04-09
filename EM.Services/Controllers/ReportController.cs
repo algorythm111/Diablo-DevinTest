@@ -1813,11 +1813,11 @@ namespace EM.Services.Controllers
         [Route("batch/queue")]
         [ResponseType(typeof(MetaData<List<BatchReportQueueEntryDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetBatchQueue()
+        public HttpResponseMessage GetBatchQueue(int pageNum, int pageSize)
         {
-            var jobs = _reportRepository.GetBatchQueue(SessionVars.CompanyID, SessionVars.RoleID);
-            var dtos = Mapper.Map<List<BatchReportQueueEntryDTO>>(jobs);
-            var response = Request.CreateResponseMessage(dtos);
+            var result = _reportRepository.GetBatchQueue(SessionVars.CompanyID, SessionVars.RoleID, pageNum, pageSize);
+            var dtos = Mapper.Map<List<BatchReportQueueEntryDTO>>(result.Item2);
+            var response = Request.CreateResponseMessage(dtos, result.Item1, page: pageNum, pageSize: pageSize);
             return response;
         }
 

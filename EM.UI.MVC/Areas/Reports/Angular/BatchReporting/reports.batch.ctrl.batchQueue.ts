@@ -1,9 +1,9 @@
 ﻿(function () {
     angular.module("reports.batch").controller("batchQueueCtrl", ctrlFn);
 
-    ctrlFn.$inject = ["batchReportSvc", "batchReportGatewaySvc", "$scope", "$state", "deleteService", "uiAlertsService", "downloadFileSvc"];
+    ctrlFn.$inject = ["batchReportSvc", "batchReportGatewaySvc", "$scope", "$q", "$state", "deleteService", "uiAlertsService", "downloadFileSvc"];
 
-    function ctrlFn(batchReportSvc, batchReportGatewaySvc, $scope, $state, deleteService, uiAlertsService, downloadFileSvc) {
+    function ctrlFn(batchReportSvc, batchReportGatewaySvc, $scope, $q, $state, deleteService, uiAlertsService, downloadFileSvc) {
         var vm = this;
         uiAlertsService.clearAlerts();
         vm.downloadFileSvc = downloadFileSvc;
@@ -147,6 +147,17 @@
            }
         ];
 
+        vm.dataPager = function (pageSize, pageNum) {
+            var deferredValue = $q.defer();
+
+            var promise = vm.batchReportSvc.getBatchQueue(pageSize, pageNum);
+
+            promise.then(function (result) {
+                deferredValue.resolve(result);
+            });
+            return deferredValue.promise;
+        }
+
         $scope.$watch('selectedRows.rows',
             function() {
                 var action;
@@ -164,7 +175,6 @@
                     if (action && action.length === 1) action[0].disabled = false;
                 }
             });
-
     }
 
 })();

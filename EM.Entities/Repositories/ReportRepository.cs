@@ -975,7 +975,7 @@ namespace EM.Entities.Repositories
         /// <param name="roleId"></param>
         /// <returns></returns>
         [Transaction]
-        public List<BatchReportQueueEntry> GetBatchQueue(int companyId, int roleId)
+        public Tuple<int, List<BatchReportQueueEntry>> GetBatchQueue(int companyId, int roleId, int pageNum, int pageSize)
         {
 
             // This query comes from batch_reporting_console.aspx.vb ~ln 559 function getHybridListSelectSql()
@@ -1171,7 +1171,9 @@ namespace EM.Entities.Repositories
             }
 
             var entityList = new List<BatchReportQueueEntry>();
-            foreach (var e in entities.ToList())
+            var totalRecordsCount = entities.Count();
+
+            foreach (var e in entities.Skip(pageSize * (pageNum - 1)).Take(pageSize).ToList())
             {
                 // NOTES: To prevent access to batch reports based on report access, uncomment the "HasAccess" line below
                 //        WI36427 does not specifically request this level of security; however, there is a potential for future need
@@ -1347,8 +1349,9 @@ namespace EM.Entities.Repositories
                 //  } // END NOTES
             }
 
-            return entityList;
+            return Tuple.Create(totalRecordsCount, entityList);
         }
+
         /// <summary>
         /// Cancel batch report job
         /// </summary>

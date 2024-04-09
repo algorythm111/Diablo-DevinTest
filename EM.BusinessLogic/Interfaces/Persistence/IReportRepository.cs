@@ -11,8 +11,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     public interface IReportRepository
     {
         // Jobs (Queue)
-        List<BatchReportQueueEntry> GetBatchQueue(int companyId, int roleId);
+        Tuple<int, List<BatchReportQueueEntry>> GetBatchQueue(int companyId, int roleId, int pageNum, int pageSize);
+        
         List<BatchReportJob> GetAllBatchJobs(int company);
+        
         List<BatchReportJob> GetBatchReportJobs(int companyId, DateTime startDate, DateTime endDate);
 
         //GetBatchReportJobByBatchId Method added by Shravan 29-Nov-18
