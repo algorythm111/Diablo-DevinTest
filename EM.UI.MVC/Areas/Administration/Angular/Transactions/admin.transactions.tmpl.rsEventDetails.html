@@ -483,7 +483,7 @@
                     </div>
                     <hr ng-if="ctrl.safeForReadOnly" />
                     <!-- Tax item list label group -->
-                    <div class="row">
+                    <div class="row row-slim">
                         <div class="col-sm-2">
                             <label class="form-label">TAX ITEM NAME</label>
                         </div>
@@ -496,7 +496,7 @@
                         <div class="col-sm-2">
                             <label class="form-label">ANNUAL SALARY LIMIT</label>
                         </div>
-                        <div ng-class="ctrl.safeForReadOnly ? 'col-sm-1' : 'col-sm-2'">
+                        <div class="col-sm-2">
                             <label class="form-label">ADDITIONAL TAX</label>
                         </div>
                         <div class="col-sm-2">
@@ -505,7 +505,7 @@
                     </div>
 
                     <!-- Tax item list -->
-                    <div class="row"
+                    <div class="row row-slim"
                         ng-repeat="taxItem in ctrl.transactionSvc.rsEvent.taxItems | orderBy:['sequenceNumber']">
                         <div class="col-sm-2">
                             <div class="form-group">
@@ -548,7 +548,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div ng-class="ctrl.safeForReadOnly ? 'col-sm-1' : 'col-sm-2'">
+                        <div class="col-sm-2">
                             <div class="form-group">
                                 <div
                                     ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
@@ -580,7 +580,7 @@
                     </div>
 
                     <!-- Total Taxes Due-->
-                    <div class="row" ng-if="ctrl.transactionSvc.rsEvent.taxItems.length > 0">
+                    <div class="row row-slim" ng-if="ctrl.transactionSvc.rsEvent.taxItems.length > 0">
                         <div ng-class="ctrl.safeForReadOnly ? 'col-sm-2 col-sm-offset-9' : 'col-sm-2 col-sm-offset-10'">
                             <div class="form form-group">
                                 <label class="control-label" for="totalTaxesDue">TOTAL TAXES DUE</label>
