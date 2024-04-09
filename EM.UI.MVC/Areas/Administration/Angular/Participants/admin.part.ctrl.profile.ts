@@ -565,6 +565,7 @@
             });
         };
 
+        //TODO: API call will be updated once history API will be created & available for use.
         vm.ParticipantAttributeHistory = function (participant) {
 
             var modalInstance = $uibModal.open({
