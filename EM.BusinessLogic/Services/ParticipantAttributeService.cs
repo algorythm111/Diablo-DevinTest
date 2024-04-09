@@ -129,7 +129,7 @@ namespace EM.BusinessLogic.Services
             try
             {
                 var paMapping = await _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(id);
-                if (paMapping.Count > 0)
+                if (paMapping.Any())
                 {
                     throw new ValidationException(ParticipantExistInMapping);
                 }
