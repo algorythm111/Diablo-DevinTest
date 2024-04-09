@@ -47,16 +47,18 @@ namespace EM.Entities.Repositories
             return attributes;
         }
 
+        /// <inheritdoc cref="IParticipantAttributeMappingRepository.GetParticipantAttributeMappingByParticipantIdAsync"/>
         [Transaction]
-        public async Task<ParticipantAttributeMappingResult> GetParticipantAttributeByParticipantIdAsync(decimal participantAttributeId)
+        public async Task<IList<ParticipantAttributeMappingResult>> GetParticipantAttributeMappingByParticipantIdAsync(decimal participantAttributeId)
         {
             var paMapping = await context.EMS_PARTICIPANT_ATTRIBUTE_MAPPING.AsNoTracking().AsExpandable().
                 Where(x => x.PARTICIPANTATTRIBUTEID == participantAttributeId && x.DISABLE == "N")
                 .Select(x => new ParticipantAttributeMappingResult
                 {
+                    Name = x.PARTICIPANTATTRIBUTEVALUE,
                     AttributeId = x.PARTICIPANTATTRIBUTEID,
                     AsOfDate = x.ASOFDATE
-                }).FirstOrDefaultAsync();
+                }).ToListAsync();
             return paMapping;
         }
     }

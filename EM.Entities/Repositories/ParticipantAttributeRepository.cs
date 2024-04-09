@@ -21,7 +21,7 @@ namespace EM.Entities.Repositories
     {
         private const string ErrorWhileSaving = "There was an error while saving participant attribute.";
         private const string InvalidParticipantAttributeDefinition = "Invalid participant attribute definition.";
-        
+
 
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<FxRateRepository>();
 
@@ -69,13 +69,10 @@ namespace EM.Entities.Repositories
             try
             {
                 var oldParticipantAttribute = context.EMS_PARTICIPANT_ATTRIBUTE.FirstOrDefault(s => s.ID == newParticipantAttribute.Id);
+                var paMapping = oldParticipantAttribute.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS.Where(x => x.DISABLE == "N").ToList();
                 if (defaultAsOfDate)
                 {
-                    var paMapping = oldParticipantAttribute.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS.FirstOrDefault(x => x.PARTICIPANTATTRIBUTEID == newParticipantAttribute.Id && x.DISABLE == "N");
-                    if(paMapping != null && !paMapping.ASOFDATE.HasValue)
-                    {
-                        paMapping.ASOFDATE = new DateTime(1980, 1, 1);
-                    }
+                    paMapping.ForEach(x => x.ASOFDATE = new DateTime(1980, 1, 1));
                 }
                 oldParticipantAttribute.ATTRIBUTENAME = newParticipantAttribute.Name;
                 oldParticipantAttribute.DESCRIPTION = newParticipantAttribute.Description;
