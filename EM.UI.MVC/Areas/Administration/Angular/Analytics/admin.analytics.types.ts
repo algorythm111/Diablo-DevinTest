@@ -145,7 +145,7 @@ declare namespace admin.analytics {
         isHideFormulasInExcel?: boolean;
         isCapTableAnalytics?: boolean;
         filters: ReportFilterDTO[];
-        removeParametersOnReport?: boolean;
+        ExcludeReportParameters?: boolean;
         showParametersOnReports?: boolean;
     }
 

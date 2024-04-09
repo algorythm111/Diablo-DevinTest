@@ -92,7 +92,7 @@ namespace EM.Entities.Reports
         public string TSVFILENAME { get; set; }
 
         [StringLength(1)]
-        public string REMOVEPARAMETERSONREPORT { get; set; }
+        public string EXCLUDEREPORTPARAMETERS { get; set; }
 
         public virtual EMS_REPORT EMS_REPORT { get; set; }
 

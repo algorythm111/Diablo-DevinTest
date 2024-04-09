@@ -84,7 +84,7 @@ namespace EM.BusinessLogic.Reports
         public bool IsTsvZip { get; set; }
 
         public bool IsSummary { get; set; }
-        public bool RemoveParametersOnReport { get; set; }
+        public bool ExcludeReportParameters { get; set; }
         public string CsvFileName { get; set; }
         public string CcsvFileName { get; set; }
         public string PdfFileName { get; set; }

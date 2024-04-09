@@ -517,7 +517,7 @@ namespace EM.Entities.Repositories
                         SummaryOnly = x.SUMMARYONLYFLAG == "Y",
                         PrintLayout = x.EMS_REPORT.PRINTLAYOUT,
                         PaperSize = x.EMS_REPORT.PAPERSIZE,
-                        RemoveParametersOnReport = x.REMOVEPARAMETERSONREPORT == "Y",
+                        ExcludeReportParameters = x.EXCLUDEREPORTPARAMETERS == "Y",
                     }).OrderBy(x => x.ReportProcessingOrder).ToList();
                 }
                 batchList.Add(br);
@@ -643,7 +643,7 @@ namespace EM.Entities.Repositories
                 SummaryOnly = x.SUMMARYONLYFLAG == "Y",
                 PrintLayout = x.EMS_REPORT.PRINTLAYOUT,
                 PaperSize = x.EMS_REPORT.PAPERSIZE,
-                RemoveParametersOnReport = x.REMOVEPARAMETERSONREPORT == "Y",
+                ExcludeReportParameters = x.EXCLUDEREPORTPARAMETERS == "Y",
             });
 
             var report = entities.FirstOrDefault() ?? new BatchReportEntry();
@@ -828,7 +828,7 @@ namespace EM.Entities.Repositories
             entity.TSVZIPFILENAME = string.IsNullOrEmpty(bre.TSVZipFileName) ? entity.REPORTCODE + "_txt.zip" : bre.TSVZipFileName;
             entity.SUMMARYONLYFLAG = bre.SummaryOnly ? "Y" : "N";
             entity.LASTMODDATETIME = DateTime.Now;
-            entity.REMOVEPARAMETERSONREPORT = bre.RemoveParametersOnReport ? "Y" : "N";
+            entity.EXCLUDEREPORTPARAMETERS = bre.ExcludeReportParameters ? "Y" : "N";
 
             try
             {
@@ -922,7 +922,7 @@ namespace EM.Entities.Repositories
             entity.XLSXFILENAME = batchEntry.XLSXFileName;
             entity.XXLSXFILENAME = batchEntry.XXLSXFileName;
             entity.TSVFILENAME = batchEntry.TSVFileName;
-            entity.REMOVEPARAMETERSONREPORT = batchEntry.RemoveParametersOnReport ? "Y" : "N";
+            entity.EXCLUDEREPORTPARAMETERS = batchEntry.ExcludeReportParameters ? "Y" : "N";
 
             context.EMS_REPORT_BATCH_ENTRY.Add(entity);
 
@@ -4078,7 +4078,7 @@ namespace EM.Entities.Repositories
             result.Report.TsvFileName = $"{result.Report.ReportCode}.txt";
             result.Report.CsvZipFileName = $"{result.Report.ReportCode}_csv.zip";
             result.Report.TsvZipFileName = $"{result.Report.ReportCode}_txt.zip";
-            result.Report.RemoveParametersOnReport = filterGraph.RemoveParametersOnReport;
+            result.Report.ExcludeReportParameters = filterGraph.ExcludeReportParameters;
 
             result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters, userName: _userRepo.GetFullUserName(userId, companyId));
 
@@ -4963,7 +4963,7 @@ namespace EM.Entities.Repositories
             result.Report.TsvFileName = $"{result.Report.ReportCode}.txt";
             result.Report.CsvZipFileName = $"{result.Report.ReportCode}_csv.zip";
             result.Report.TsvZipFileName = $"{result.Report.ReportCode}_txt.zip";
-            result.Report.RemoveParametersOnReport = filterGraph.RemoveParametersOnReport;
+            result.Report.ExcludeReportParameters = filterGraph.ExcludeReportParameters;
 
             result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters, userName: _userRepo.GetFullUserName(userId, companyId));
 

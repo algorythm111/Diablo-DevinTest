@@ -45,7 +45,7 @@ namespace EM.BusinessLogic.Reports
             RoleId = (int)report.Role;
             ReportFromDate = report.ReportFromDate;
             ReportToDate = report.ReportToDate;
-            RemoveParametersOnReport = report.RemoveParametersOnReport;
+            ExcludeReportParameters = report.ExcludeReportParameters;
         }
 
         public int ReportBatchId { get; set; }
@@ -88,7 +88,7 @@ namespace EM.BusinessLogic.Reports
         public int UserId { get; set; }
         public ReportType Type { get; set; }
         public int GUID { get; set; }
-        public bool RemoveParametersOnReport { get; set; }
+        public bool ExcludeReportParameters { get; set; }
         //public PrintLayout PrintLayout { get; set; }
         //public PaperSize PaperSize { get; set; }
 
