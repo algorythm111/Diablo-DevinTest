@@ -154,7 +154,7 @@ namespace EM.BusinessLogic.Services
             StringBuilder errors = new StringBuilder();
             if (savePlanRuleDTO.UpdatedRules != null && savePlanRuleDTO.UpdatedRules.Count > 0)
             {
-                foreach (var rule in savePlanRuleDTO.RemovedRules)
+                foreach (var rule in savePlanRuleDTO.UpdatedRules)
                 {
                     var result = await _companyPlanRuleRepository.UpdatePriority(rule, userId);
                     isSuccess = isSuccess && result.Errors.Count == 0;

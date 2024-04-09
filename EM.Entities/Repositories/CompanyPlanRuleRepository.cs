@@ -674,11 +674,12 @@ namespace EM.Entities.Repositories
 
         public async Task ReCalculateAll(int companyId, int stockOptionPlanId)
         {
-            var planRules = context.BS__EMS_Plan_Company_Rule.Where(x => x.STOCKOPTIONPLANID == stockOptionPlanId && x.ISDELETED == "N").OrderBy(x => x.PRIORITYOFRULE);
+            var planRules = context.BS__EMS_Plan_Company_Rule.Where(x => x.STOCKOPTIONPLANID == stockOptionPlanId && x.ISDELETED == "N").OrderBy(x => x.PRIORITYOFRULE).ToList();
             foreach(var rule in planRules)
             {
                 await UnmapRule(companyId, rule.RULEUID);
             }
+            await context.SaveChangesAsync();
         }
 
         private async Task UnmapRule(int companyId, Guid ruleUId)
