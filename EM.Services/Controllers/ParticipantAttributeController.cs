@@ -134,7 +134,8 @@ namespace EM.Services.Controllers
         [Route("{id:int}")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> DeleteParticipantAttributesAsync(decimal id) {
+        public async Task<HttpResponseMessage> DeleteParticipantAttributesAsync(decimal id)
+        {
             try
             {
                 var result = await _participantAttributeService.DeleteParticipantAttributeAsync(id);

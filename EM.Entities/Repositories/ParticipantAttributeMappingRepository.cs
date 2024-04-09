@@ -47,8 +47,9 @@ namespace EM.Entities.Repositories
             return attributes;
         }
 
+        /// <inheritdoc cref="IParticipantAttributeMappingRepository.GetParticipantAttributeMappingByParticipantIdAsync"/>
         [Transaction]
-        public async Task<IList<ParticipantAttributeMappingResult>> GetParticipantAttributeByParticipantIdAsync(decimal participantAttributeId)
+        public async Task<IList<ParticipantAttributeMappingResult>> GetParticipantAttributeMappingByParticipantIdAsync(decimal participantAttributeId)
         {
             var paMapping = await context.EMS_PARTICIPANT_ATTRIBUTE_MAPPING.AsNoTracking().AsExpandable().
                 Where(x => x.PARTICIPANTATTRIBUTEID == participantAttributeId && x.DISABLE == "N")

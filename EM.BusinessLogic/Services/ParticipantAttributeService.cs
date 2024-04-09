@@ -79,8 +79,8 @@ namespace EM.BusinessLogic.Services
                 }
                 if (oldParticipantAttribute.IsTracked == "Y" && newParticipantAttribute.IsTracked == "N")
                 {
-                    var paMapping = await _participantAttributeMappingRepo.GetParticipantAttributeByParticipantIdAsync(newParticipantAttribute.Id);
-                    if (paMapping != null && paMapping.Any(x=>x.AsOfDate.HasValue))
+                    var paMapping = await _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(newParticipantAttribute.Id);
+                    if (paMapping.Any(x => x.AsOfDate.HasValue))
                     {
                         throw new ValidationException(ParticipantTracktoUntrack);
                     }
@@ -90,8 +90,8 @@ namespace EM.BusinessLogic.Services
                     defaultAsOfDate = true;
                 }
 
-                    //Validating if participant attribute name already exists.
-                    newParticipantAttribute.Name = newParticipantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
+                //Validating if participant attribute name already exists.
+                newParticipantAttribute.Name = newParticipantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
                 if (allParticipants.Any(s => s.Id != newParticipantAttribute.Id && s.Name.Equals(newParticipantAttribute.Name, StringComparison.OrdinalIgnoreCase)))
                     throw new ValidationException(NameAlreadyExists);
 
@@ -119,7 +119,7 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public async Task<ParticipantAttributeResult> GetParticipantAttributeByIdAsync(decimal id)
         {
-            var attribute= await _participantAttributeRepo.GetParticipantAttributeByIdAsync(id);
+            var attribute = await _participantAttributeRepo.GetParticipantAttributeByIdAsync(id);
             return attribute;
         }
 
@@ -128,15 +128,15 @@ namespace EM.BusinessLogic.Services
         {
             try
             {
-                var paMapping = await _participantAttributeMappingRepo.GetParticipantAttributeByParticipantIdAsync(id);
-                if (paMapping != null && paMapping.Count > 0)
+                var paMapping = await _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(id);
+                if (paMapping.Count > 0)
                 {
                     throw new ValidationException(ParticipantExistInMapping);
                 }
                 var result = await _participantAttributeRepo.DeleteParticipantAttributeAsync(id);
                 return result;
             }
-            catch(ValidationException vx)
+            catch (ValidationException vx)
             {
                 var errResult = new ResultErrorFactory();
                 return errResult.GetErrorResult(new[] { vx.Message });
@@ -145,7 +145,7 @@ namespace EM.BusinessLogic.Services
             {
                 var errResult = new ResultErrorFactory();
                 return errResult.GetErrorResult(new[] { ex.Message });
-            }   
+            }
         }
     }
 }

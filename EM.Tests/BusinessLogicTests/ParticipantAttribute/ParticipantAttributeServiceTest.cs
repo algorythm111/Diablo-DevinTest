@@ -262,7 +262,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
 
             // Mock
-            _participantAttributeMappingRepo.GetParticipantAttributeByParticipantIdAsync(paData.Id)
+            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(paData.Id)
                 .Returns(new List<ParticipantAttributeMappingResult>
                 {
                     new ParticipantAttributeMappingResult
@@ -270,7 +270,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                         AttributeId = paData.Id,
                         AsOfDate = System.DateTime.Now
                     }
-                    
+
                 });
             _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
                 .Returns(new List<ParticipantAttributeResult>
@@ -284,7 +284,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                     });
             _paToUpdate.Name = $"{paData.name}_Mock";
             _paToUpdate.Id = paData.Id;
-            _paToUpdate.IsTracked = "N" ;
+            _paToUpdate.IsTracked = "N";
             _participantAttributeRepo.UpdateParticipantAttributeAsync(Arg.Any<int>(), Arg.Any<int>(), _paToUpdate)
                  .Returns(new SaveResult());
 
@@ -328,7 +328,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
 
             _participantAttributeRepo.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID)
                  .Returns(new SaveResult());
-            _participantAttributeMappingRepo.GetParticipantAttributeByParticipantIdAsync(PARTICIPANTATTRIBUTEID)
+            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(PARTICIPANTATTRIBUTEID)
                 .Returns(new List<ParticipantAttributeMappingResult>());
             //Act
             var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID);
@@ -344,14 +344,14 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
 
             _participantAttributeRepo.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID)
                  .Returns(new SaveResult());
-            _participantAttributeMappingRepo.GetParticipantAttributeByParticipantIdAsync(PARTICIPANTATTRIBUTEID)
+            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(PARTICIPANTATTRIBUTEID)
                 .Returns(new List<ParticipantAttributeMappingResult>
                 {
                     new ParticipantAttributeMappingResult
                     {
                         AttributeId = PARTICIPANTATTRIBUTEID
                     }
-                    
+
                 });
             //Act
             var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID);
