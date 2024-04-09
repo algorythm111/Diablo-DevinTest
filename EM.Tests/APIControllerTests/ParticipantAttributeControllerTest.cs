@@ -282,7 +282,7 @@ namespace EM.Tests.APIControllerTests
         {
             // Arrange.
             var sut = GenerateParticipantAttributeController(_participantAttributeService);
-           
+
             //Act.
             var response = await sut.UpdateParticipantAttributeAsync(default);
 
@@ -365,7 +365,7 @@ namespace EM.Tests.APIControllerTests
         {
             // Arrange.
             var sut = GenerateParticipantAttributeController(_participantAttributeService);
-          
+
             //Act.
             var response = await sut.DeleteParticipantAttributesAsync(PARTICIPANTATTRIBUTEID);
 
@@ -392,9 +392,10 @@ namespace EM.Tests.APIControllerTests
             // Arrange.
             var sut = GenerateParticipantAttributeController(_participantAttributeService);
             _participantAttributeService.GetParticipantAttributeByIdAsync(Arg.Any<decimal>())
-                .Returns(new ParticipantAttributeResult() { 
-                    Id= PARTICIPANTATTRIBUTEID,
-                    Name= "PA_Test"
+                .Returns(new ParticipantAttributeResult()
+                {
+                    Id = PARTICIPANTATTRIBUTEID,
+                    Name = "PA_Test"
                 });
 
             //Act.
