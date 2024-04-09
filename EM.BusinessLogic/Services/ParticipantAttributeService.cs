@@ -77,15 +77,12 @@ namespace EM.BusinessLogic.Services
                 {
                     throw new ValidationException(InvalidParticipantAttributeDefinition);
                 }
-                if (oldParticipantAttribute.IsTracked == "Y" && newParticipantAttribute.IsTracked == "N")
+                var paMapping = await _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(newParticipantAttribute.Id);
+                if (oldParticipantAttribute.IsTracked == "Y" && newParticipantAttribute.IsTracked == "N" && paMapping.Any(x => x.AsOfDate.HasValue))
                 {
-                    var paMapping = await _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(newParticipantAttribute.Id);
-                    if (paMapping.Any(x => x.AsOfDate.HasValue))
-                    {
-                        throw new ValidationException(ParticipantTracktoUntrack);
-                    }
+                    throw new ValidationException(ParticipantTracktoUntrack);
                 }
-                if (oldParticipantAttribute.IsTracked == "N" && newParticipantAttribute.IsTracked == "Y")
+                if (oldParticipantAttribute.IsTracked == "N" && newParticipantAttribute.IsTracked == "Y" && !paMapping.Any(x => x.AsOfDate.HasValue))
                 {
                     defaultAsOfDate = true;
                 }

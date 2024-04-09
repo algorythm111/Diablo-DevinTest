@@ -70,7 +70,7 @@ namespace EM.Entities.Repositories
             {
                 var oldParticipantAttribute = context.EMS_PARTICIPANT_ATTRIBUTE.FirstOrDefault(s => s.ID == newParticipantAttribute.Id);
                 var paMapping = oldParticipantAttribute.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS.Where(x => x.DISABLE == "N").ToList();
-                if (defaultAsOfDate && !paMapping.Any(x => x.ASOFDATE.HasValue))
+                if (defaultAsOfDate)
                 {
                     paMapping.ForEach(x => x.ASOFDATE = new DateTime(1980, 1, 1));
                 }

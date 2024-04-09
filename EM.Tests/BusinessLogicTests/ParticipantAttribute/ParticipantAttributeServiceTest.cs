@@ -179,7 +179,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
         public async Task UpdateParticipantAttributeAsync_NameExists_Test(string participantName)
         {
             //Arrange.
-            var sut = CreateSubjectUnderTest(_participantAttributeRepo);
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
             _paToUpdate.Name = participantName;
             _paToUpdate.Id = PARTICIPANTATTRIBUTEID;
 
@@ -199,6 +199,16 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                         Name =  "AlreadyExists",
                         DisplayOrder = 1
                     }
+                });
+            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(PARTICIPANTATTRIBUTEID)
+                .Returns(new List<ParticipantAttributeMappingResult>
+                {
+                    new ParticipantAttributeMappingResult
+                    {
+                        AttributeId = PARTICIPANTATTRIBUTEID,
+                        AsOfDate = System.DateTime.Now
+                    }
+
                 });
 
             // Act
@@ -223,7 +233,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
         public async Task UpdateParticipantAttributeAsync_Test((string name, int Id) paData)
         {
             //Arrange.
-            var sut = CreateSubjectUnderTest(_participantAttributeRepo);
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
 
             // Mock
             _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
@@ -239,7 +249,16 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             _paToUpdate.Id = paData.Id;
             _participantAttributeRepo.UpdateParticipantAttributeAsync(Arg.Any<int>(), Arg.Any<int>(), _paToUpdate)
                  .Returns(new SaveResult());
+            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(paData.Id)
+                .Returns(new List<ParticipantAttributeMappingResult>
+                {
+                    new ParticipantAttributeMappingResult
+                    {
+                        AttributeId = paData.Id,
+                        AsOfDate = System.DateTime.Now
+                    }
 
+                });
 
             // Act
             var result = await sut.UpdateParticipantAttributeAsync(_paToUpdate, COMPANY_ID, _userId);
@@ -287,6 +306,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             _paToUpdate.IsTracked = "N";
             _participantAttributeRepo.UpdateParticipantAttributeAsync(Arg.Any<int>(), Arg.Any<int>(), _paToUpdate)
                  .Returns(new SaveResult());
+
 
 
             // Act
