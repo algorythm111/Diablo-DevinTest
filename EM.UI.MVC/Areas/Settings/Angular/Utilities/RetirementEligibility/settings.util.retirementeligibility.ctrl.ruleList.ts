@@ -79,8 +79,8 @@
                 { field: 'yearsOfServiceTypeDerivation', displayName: 'SERVICE PERIOD DERIVATION UNIT', visible: false },
                 { field: 'grantHoldingPeriodDerivation', displayName: 'GRANT HOLDING PERIOD DERIVATION', visible: true, filterCellFiltered: true, cellFilter: 'suffix:(row.entity.grantHoldingPeriodTypeDerivation || entity.grantHoldingPeriodTypeDerivation)' },
                 { field: 'grantHoldingPeriodTypeDerivation', displayName: 'GRANT HOLDING PERIOD DERIVATION UNIT', visible: false },
-                { field: 'grantDate', displayName: 'GRANT DATE', visible: true },
-                { field: 'grantDateSelectionType', displayName: 'GRANT DATE SELECTION TYPE', visible: true }
+                { field: 'grantDateSelectionType', displayName: 'GRANT DATE SELECTION TYPE', visible: true, filterCellFiltered: true, cellFilter: 'suffix:(row.entity.grantDate || entity.grantDate)' },
+                { field: 'grantDate', displayName: 'GRANT DATE', visible: false }
             ];
 
             this.utilitiesMainService.isInitialized.intialized = true;
