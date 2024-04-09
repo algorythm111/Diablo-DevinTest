@@ -69,13 +69,10 @@ namespace EM.Entities.Repositories
             try
             {
                 var oldParticipantAttribute = context.EMS_PARTICIPANT_ATTRIBUTE.FirstOrDefault(s => s.ID == newParticipantAttribute.Id);
-                if (defaultAsOfDate)
+                var paMapping = oldParticipantAttribute.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS.Where(x => x.DISABLE == "N").ToList();
+                if (defaultAsOfDate && !paMapping.Any(x => x.ASOFDATE.HasValue))
                 {
-                    var paMapping = oldParticipantAttribute.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS.Where(x => x.DISABLE == "N").ToList();
-                    if (!paMapping.Any(x => x.ASOFDATE.HasValue))
-                    {
-                        paMapping.ForEach(x => x.ASOFDATE = new DateTime(1980, 1, 1));
-                    }
+                    paMapping.ForEach(x => x.ASOFDATE = new DateTime(1980, 1, 1));
                 }
                 oldParticipantAttribute.ATTRIBUTENAME = newParticipantAttribute.Name;
                 oldParticipantAttribute.DESCRIPTION = newParticipantAttribute.Description;
