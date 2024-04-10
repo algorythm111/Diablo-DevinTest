@@ -85,8 +85,8 @@
                 vm.participantService.equityHolder.participantAttributes = vm.participantService.participantAttributes.filter(pa => pa.isDirty).map(pa => {
                     return {
                         attributeId: pa.attributeId,
-                        value: pa.value==="" ? null: pa.value,
-                        asOfDate: pa.asOfDate                       
+                        value: pa.value,
+                        asOfDate: pa.asOfDate === "" ? null : pa.asOfDate                        
                     };
                 });
 
