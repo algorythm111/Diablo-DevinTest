@@ -33,11 +33,6 @@ namespace EM.Entities.FieldLevelRestriction.Configuration
                 .HasMaxLength(1)
                 .IsRequired();
 
-            HasRequired(e => e.EMS_PARTICIPANT_MASK_FIELD)
-               .WithMany()
-               .HasForeignKey(e => e.GROUPID)
-               .WillCascadeOnDelete(true);
-
         }
     }
 }

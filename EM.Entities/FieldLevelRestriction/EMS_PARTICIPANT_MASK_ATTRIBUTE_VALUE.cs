@@ -13,13 +13,13 @@ namespace EM.Entities.FieldLevelRestriction
     [Table("EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE")]
     public partial class EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE
     {
-        public int ID { get; set; }
-        public int MASKID { get; set; }
-        public int PARTICIPANTATTRIBUTEID { get; set; }
-        public int LASTMODUSERID { get; set; }
-        public DateTime LASTMODDATETIME { get; set; }
+        [Key]
+        public decimal ID { get; set; }
+        public decimal MASKID { get; set; }
+        public decimal PARTICIPANTATTRIBUTEID { get; set; }
+        public decimal LASTMODUSERID { get; set; }
+        public System.DateTime LASTMODDATETIME { get; set; }
 
         public virtual EMS_PARTICIPANT_MASK_ENTITY EMS_PARTICIPANT_MASK_ENTITY { get; set; }
-        public virtual EMS_PARTICIPANT_ATTRIBUTE EMS_PARTICIPANT_ATTRIBUTE { get; set; }
     }
 }

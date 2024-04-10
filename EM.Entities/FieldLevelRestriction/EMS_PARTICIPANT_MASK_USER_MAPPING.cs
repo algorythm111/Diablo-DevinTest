@@ -11,17 +11,14 @@ namespace EM.Entities.FieldLevelRestriction
     [Table("EMS_PARTICIPANT_MASK_USER_MAPPING")]
     public partial class EMS_PARTICIPANT_MASK_USER_MAPPING
     {
-        public EMS_PARTICIPANT_MASK_USER_MAPPING()
-        {
-            // Initialize any collections if needed
-        }
-        public int ID { get; set; }
-        public int MASKID { get; set; }
-        public int USERID { get; set; }
-        public int? USERROLEID { get; set; }
-        public int LASTMODUSERID { get; set; }
-        public DateTime LASTMODDATETIME { get; set; }
+        [Key]
+        public decimal ID { get; set; }
+        public decimal MASKID { get; set; }
+        public decimal USERID { get; set; }
+        public Nullable<decimal> USERROLEID { get; set; }
+        public decimal LASTMODUSERID { get; set; }
+        public System.DateTime LASTMODDATETIME { get; set; }
 
-        // Define any navigation properties if needed
+        public virtual EMS_PARTICIPANT_MASK_ENTITY EMS_PARTICIPANT_MASK_ENTITY { get; set; }
     }
 }

@@ -406,13 +406,23 @@ namespace EM.Entities
         public DbSet<EMS_TRANSACTION_TYPE> EMS_TRANSACTION_TYPES { get; set; }
         public DbSet<EMS_RS_AWARD> EMS_RS_AWARDS { get; set; }
         public DbSet<EMS_AWARD_TYPE> EMS_AWARD_TYPES { get; set; }
-        public DbSet<EMS_PARTICIPANT_MASK_GROUP> EMS_PARTICIPANT_MASK_GROUPS { get; set; }
-        public DbSet<EMS_PARTICIPANT_MASK_FIELD> EMS_PARTICIPANT_MASK_FIELDS { get; set; }
-        public DbSet<EMS_PARTICIPANT_MASK_ENTITY> EMS_PARTICIPANT_MASK_ENTITYS { get; set; }
-        public DbSet<EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE> EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUES { get; set; }
-        public DbSet<EMS_PARTICIPANT_MASK_GROUP_VALUE> EMS_PARTICIPANT_MASK_GROUP_VALUES { get; set; }
-        public DbSet<EMS_PARTICIPANT_MASK_FIELD_VALUE> EMS_PARTICIPANT_MASK_FIELD_VALUES { get; set; }
-        public DbSet<EMS_PARTICIPANT_MASK_USER_MAPPING> EMS_PARTICIPANT_MASK_USER_MAPPINGS { get; set; }
+
+        #endregion
+
+        // Restrictions
+        #region Restrictions
+        public DbSet<EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE> EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE { get; set; }
+        public DbSet<EMS_PARTICIPANT_MASK_ENTITY> EMS_PARTICIPANT_MASK_ENTITY { get; set; }
+        public DbSet<EMS_PARTICIPANT_MASK_FIELD> EMS_PARTICIPANT_MASK_FIELD { get; set; }
+        public DbSet<EMS_PARTICIPANT_MASK_FIELD_VALUE> EMS_PARTICIPANT_MASK_FIELD_VALUE { get; set; }
+        public DbSet<EMS_PARTICIPANT_MASK_GROUP> EMS_PARTICIPANT_MASK_GROUP { get; set; }
+        public DbSet<EMS_PARTICIPANT_MASK_GROUP_VALUE> EMS_PARTICIPANT_MASK_GROUP_VALUE { get; set; }
+        public DbSet<EMS_PARTICIPANT_MASK_USER_MAPPING> EMS_PARTICIPANT_MASK_USER_MAPPING { get; set; }
+        public DbSet<EMS_PARTICIPANT_FILTERS> EMS_PARTICIPANT_FILTERS { get; set; }
+        public DbSet<EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUE> EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES { get; set; }
+        public DbSet<EMS_PARTICIPANT_FILTER_FIELD_VALUE> EMS_PARTICIPANT_FILTER_FIELD_VALUES { get; set; }
+        public DbSet<EMS_PARTICIPANT_FILTER_USER_MAPPING> EMS_PARTICIPANT_FILTER_USER_MAPPINGS { get; set; }
+        #endregion
 
         public DbSet<EMS_AWARD> EMS_AWARDS { get; set; }
         public DbSet<EMS_AWARD_LOAN> EMS_AWARD_LOANS { get; set; }
@@ -455,7 +465,6 @@ namespace EM.Entities
         public DbSet<EMS_PERFORMANCE_TREATMENT_TYPE> EMS_PERFORMANCE_TREATMENT_TYPES { get; set; }
         public DbSet<EMS_PLAN_AWARD_TYPE> EMS_PLAN_AWARD_TYPES { get; set; }
         public DbSet<EMS_SERVICE_PERIOD_OVERRIDE> EMS_SERVICE_PERIOD_OVERRIDES { get; set; }
-        #endregion
 
         // securities
         #region Securities
@@ -1216,6 +1225,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_FIELD_VALUE_Configuration());
             modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE_Configuration());
             modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_USER_MAPPING_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_FILTERS_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_FILTER_FIELD_VALUE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_FILTER_USER_MAPPING_Configuration());
             modelBuilder.Configurations.Add(new EMS_GRANT_DOCUMENT_Configuration());
             modelBuilder.Configurations.Add(new EMS_AWARD_GRANT_CODE_Configuration());
             modelBuilder.Configurations.Add(new EMS_AWARD_LABEL_Configuration());
