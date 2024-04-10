@@ -28,16 +28,16 @@ namespace EM.BusinessLogic.Services
         {
             _fieldLevelRestrictionRepo = fieldLevelRestrictionRepo;
         }
-        public async Task<ISaveResult> CreateEntity(MaskEntitiesDTO maskEntitiesDTO, int userId)
+        public Task<ISaveResult> CreateEntity(MaskEntitiesDTO maskEntitiesDTO, int userId)
         {
-            MaskEntitiesValidator validator = new MaskEntitiesValidator(_maskEntitiesValidationRepository);
-            FluentValidation.Results.ValidationResult result = validator.Validate(maskEntitiesDTO);
-            if (result.IsValid)
-            {
-                return await _fieldLevelRestrictionRepo.CreateEntity(maskEntitiesDTO, userId);
-           }
-            var errResult = new ResultErrorFactory();
-            return ((ISaveResult)errResult);
+            //MaskEntitiesValidator validator = new MaskEntitiesValidator(_maskEntitiesValidationRepository);
+            //FluentValidation.Results.ValidationResult result = validator.Validate(maskEntitiesDTO);
+            //if (result.IsValid)
+            //{
+                return (Task<ISaveResult>)_fieldLevelRestrictionRepo.CreateEntity(maskEntitiesDTO, userId);
+            //}
+            //var errResult = new ResultErrorFactory();
+            //return (Task<ISaveResult>)errResult.GetErrorResult(result);
         }
         [Transaction]
         public async Task<IList<MaskEntitiesResult>> GetMaskEntitiesAsync(int companyId)

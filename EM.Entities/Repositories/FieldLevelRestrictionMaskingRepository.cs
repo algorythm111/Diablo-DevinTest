@@ -42,11 +42,11 @@ namespace EM.Entities.Repositories
                 .Where(a => a.COMPANYID == companyId)
                 .Select(x => new MaskEntitiesResult
                 {
-                    MaskId = (int)x.MASKID,
+                    MaskId = x.MASKID,
                     MaskName = x.MASKNAME,
-                    CompanyId = (int)x.COMPANYID,
+                    CompanyId = x.COMPANYID,
                     IsDeleted = x.ISDELETED,
-                    LastModUserId = (int)x.LASTMODUSERID,
+                    LastModUserId = x.LASTMODUSERID,
                     LastModDateTime = x.LASTMODDATETIME,
                 })
                 .OrderBy(x => x.MaskName)
@@ -217,7 +217,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public async Task<ISaveResult> CreateEntity(MaskEntitiesDTO MaskEntitiesDTO, int userId)
+        public ISaveResult CreateEntity(MaskEntitiesDTO MaskEntitiesDTO, int userId)
         {
             var result = new SaveResult();
             using (var trans = context.Database.BeginTransaction())
@@ -251,7 +251,7 @@ namespace EM.Entities.Repositories
             maskEntitiesDTOdb.COMPANYID = maskEntitiesDTO.CompanyId;
             maskEntitiesDTOdb.ISDELETED = "N";
             maskEntitiesDTOdb.LASTMODUSERID = userId;
-            maskEntitiesDTOdb.LASTMODDATETIME = DateTime.Now; 
+            maskEntitiesDTOdb.LASTMODDATETIME = DateTime.Now; ;
         }
     }
 }
