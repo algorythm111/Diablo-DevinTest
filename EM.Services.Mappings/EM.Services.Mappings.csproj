@@ -296,6 +296,7 @@
     <Compile Include="FromDTO\Notifications\FromNotificationTokenDTOProfile.cs" />
     <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeCreateDtoProfile.cs" />
     <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeMappingDtoProfile.cs" />
+    <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeUpdateDtoProfile.cs" />
     <Compile Include="FromDTO\Plans\FromAwardTerminationConfigurationDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromExercisePaymentShareElectionConfigurationDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromFairMarketValueDefinitionDTOProfile.cs" />

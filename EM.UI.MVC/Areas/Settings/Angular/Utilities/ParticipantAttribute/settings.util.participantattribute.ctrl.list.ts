@@ -49,8 +49,7 @@
             utilitiesMainSvc.isInitialized.intialized = true;
 
             this.viewDetail = function (rowEntity) {
-                // TODO:Add when detail api available
-                // $state.go("ParticipantAttribute.Details", { id: rowEntity.id });
+                $state.go("ParticipantAttribute.Details", { id: rowEntity.id });
             }
             this.formatDate = (value) => {
                 let date = value;

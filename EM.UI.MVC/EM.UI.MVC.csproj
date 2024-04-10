@@ -1959,6 +1959,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\userprofile\userprofilelocal.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\RoleEnum.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.customModalTemplateProvider.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.sanitizeString.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.quickViewFileSvc.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.uiMessageProvider.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.common.ts" />
@@ -2828,8 +2829,9 @@
     <DefaultItemExcludes>$(DefaultItemExcludes);$(SpaRoot)node_modules\**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
-    <Content Remove="$(SpaRoot)**" />
-    <Content Include="$(SpaDist)**" />
+    <Content Include="$(SpaRoot)**" />
+    <Content Remove="$(SpaRoot).angular\cache\**" />
+    <Content Remove="$(SpaRoot)node_modules\**" />
   </ItemGroup>
   <ProjectExtensions>
     <VisualStudio>
@@ -2884,8 +2886,8 @@
     <Touch Files="$(NpmInstallAngularStampFile)" AlwaysCreate="true" />
   </Target>
   <Target Name="AngularAppBuild" BeforeTargets="BeforeBuild" Inputs="Angular/package.json" Outputs="$(SpaDist)">
-    <Exec Command="npm run build-all-production" WorkingDirectory="Angular" Condition="'$(Configuration)'!='Debug'"/>
-    <Exec Command="npm run build-all" WorkingDirectory="Angular" Condition="'$(Configuration)'=='Debug'"/>
+    <Exec Command="npm run build-all-production" WorkingDirectory="Angular" Condition="'$(Configuration)'!='Debug'" />
+    <Exec Command="npm run build-all" WorkingDirectory="Angular" Condition="'$(Configuration)'=='Debug'" />
   </Target>
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>

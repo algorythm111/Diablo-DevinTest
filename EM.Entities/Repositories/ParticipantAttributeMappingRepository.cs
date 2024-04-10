@@ -3,10 +3,13 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.ParticipantAttribute;
 using EM.Entities.ParticipantAttribute;
 using FluentValidation;
+using LinqKit;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -128,6 +131,21 @@ namespace EM.Entities.Repositories
             paHistory.LASTMODDATETIME = DateTime.Now;
             paHistory.LASTMODUSERID = userId;
             paHistory.DISABLE = "N";
+        }
+
+        /// <inheritdoc cref="IParticipantAttributeMappingRepository.GetParticipantAttributeMappingByParticipantIdAsync"/>
+        [Transaction]
+        public async Task<IList<ParticipantAttributeMappingResult>> GetParticipantAttributeMappingByParticipantIdAsync(decimal participantAttributeId)
+        {
+            var paMapping = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.AsNoTracking().AsExpandable().
+                Where(x => x.PARTICIPANTATTRIBUTEID == participantAttributeId && x.DISABLE == "N")
+                .Select(x => new ParticipantAttributeMappingResult
+                {
+                    Name = x.PARTICIPANTATTRIBUTEVALUE,
+                    AttributeId = x.PARTICIPANTATTRIBUTEID,
+                    AsOfDate = x.ASOFDATE
+                }).ToListAsync();
+            return paMapping;
         }
     }
 }

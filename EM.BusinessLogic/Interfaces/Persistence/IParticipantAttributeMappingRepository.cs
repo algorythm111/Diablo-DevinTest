@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.ParticipantAttribute;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -25,5 +26,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
         void UpdateParticipantAttribute(EquityHolder equityHolder, int userId, int companyId);
+
+        /// <summary>
+        /// Get participant attribute Mapping from Participant Attribute Id.
+        /// </summary>
+        /// <returns></returns>
+        Task<IList<ParticipantAttributeMappingResult>> GetParticipantAttributeMappingByParticipantIdAsync(decimal participantAttributeId);
+
     }
 }

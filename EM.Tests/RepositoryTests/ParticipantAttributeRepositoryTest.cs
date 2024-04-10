@@ -1,10 +1,12 @@
-﻿using EM.BusinessLogic.ParticipantAttribute;
+﻿using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.ParticipantAttribute;
 using EM.Entities;
 using EM.Entities.ParticipantAttribute;
 using EM.Entities.Repositories;
 using EM.Tests.Helpers;
 using FluentAssertions;
 using NSubstitute;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
@@ -16,8 +18,10 @@ namespace EM.Tests.RepositoryTests
     public class ParticipantAttributeRepositoryTest : BaseTest
     {
         private const string InvalidParticipantAttributeDefinition = "Invalid participant attribute definition.";
+        private const string ParticipantTracktoUntrack = "Can not untrack participant.";
 
         private const int COMPANY_ID = 106371; // ABCC Sample Company
+        private const int PARTICIPANTATTRIBUTEID = 1;
 
         private readonly IOracleContext _dbContextMock;
         private readonly int _userId;
@@ -99,6 +103,84 @@ namespace EM.Tests.RepositoryTests
             result.Should().HaveCountGreaterThan(0);
             result.Should().ContainSingle(x => x.CompanyId == COMPANY_ID);
 
+        }
+
+        [Fact]
+        public async Task GetParticipantAttributesByIdAsync_Test()
+        {
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE
+            {
+                ID = 1
+            });
+            //Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = await sut.GetParticipantAttributeByIdAsync(1);
+
+            //Assert.
+            result.Should().NotBeNull();
+
+        }
+
+        [Fact]
+        public async Task DeleteParticipantAttributeAsync_Test()
+        {
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE { ID = PARTICIPANTATTRIBUTEID });
+            
+            //Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID);
+
+            //Assert
+            result.Errors.Count().Should().Be(0);
+        }
+
+        [Fact]
+        public async Task UpdateParticipantAttributeAsync_Test()
+        {
+            //Arrange.
+            var entityToUpdate = new ParticipantAttributeToUpdate
+            {
+                Id = PARTICIPANTATTRIBUTEID,
+                Name = "Participant Attribute",
+                Description = "Participant Attribute Description",
+                IsTracked = "N",
+                SecurityMatrixEnabled = "N",
+                Disable = "N"
+            };
+
+            //Mock.
+            _dbContextMock.WithMockData(x =>
+                x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE {
+                    ID = PARTICIPANTATTRIBUTEID,
+                    ATTRIBUTENAME = " Old Participant Attribute",
+                    DESCRIPTION = "Old Participant Attribute Description",
+                    ISTRACKED = "N",
+                    SECURITYMATRIXENABLED = "N",
+                    DISABLE = "N",
+                    EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS = new List<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING>
+                    {
+                        new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+                        {
+                            DISABLE = "N",
+                            PARTICIPANTATTRIBUTEID = PARTICIPANTATTRIBUTEID
+                        }
+                    }
+                });
+
+            // Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = await sut.UpdateParticipantAttributeAsync(_userId, COMPANY_ID, entityToUpdate, true);
+
+            //Assert.
+            result.Successful
+                .Should()
+                .BeTrue();
+
+            result.Errors.Count
+                .Should()
+                .Be(0);
         }
 
         public static IEnumerable<object[]> GetCodeAndDisplayOrder()

@@ -23,6 +23,27 @@
             else
                 return 'N';
         }
+        public getCheckboxBoolean(val) {
+            if (val === 'Y')
+                return true;
+            else
+                return false;
+        }
+
+        public getParticipantAttribute(participantAttributeId) {
+            let getDetailPromise = this.participantAttributeGatewaySvc.getParticipantAttribute(participantAttributeId);
+            return getDetailPromise;
+        }
+
+        public updateParticipantAttribute(participantAttribute) {
+            let updateGatewaySvcPromise = this.participantAttributeGatewaySvc.updateParticipantAttribute(participantAttribute);
+            return updateGatewaySvcPromise;
+        }
+
+        public deleteParticipantAttribute(participantAttributeId) {
+            let deletePromise = this.participantAttributeGatewaySvc.deleteParticipantAttribute(participantAttributeId);
+            return deletePromise;
+        }
     }
 
     angular.module('settings.util').service('participantAttributeSvc', ParticipantAttributeService);
