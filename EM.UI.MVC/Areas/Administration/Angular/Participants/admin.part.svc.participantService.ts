@@ -232,7 +232,7 @@
                     me.participantAttributes = me.equityHolder.participantAttributes.map(pa => {
                         return {
                             ...pa,
-                            asOfDate: pa.asOfDate != undefined ? new Date(pa.asOfDate) : '',
+                            asOfDate: pa.asOfDate !== undefined ? new Date(pa.asOfDate) : '',
                             isDirty: false
                         };
                     });
