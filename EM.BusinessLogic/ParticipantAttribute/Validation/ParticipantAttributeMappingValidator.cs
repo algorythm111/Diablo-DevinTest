@@ -18,7 +18,7 @@ namespace EM.BusinessLogic.ParticipantAttribute.Validation
                 .MaximumLength(ValueMaxLength);
 
             RuleFor(x => x.AsOfDate)
-                .NotEmpty().When(x => validationRepo.IsTrackedEntity(x.AttributeId))
+                .NotEmpty().When(x => validationRepo.IsTrackedEntity(x.AttributeId) && !string.IsNullOrWhiteSpace(x.Value))
                 .WithMessage(InvalidAsOfDate);
 
 
