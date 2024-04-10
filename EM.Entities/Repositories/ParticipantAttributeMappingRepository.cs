@@ -85,7 +85,13 @@ namespace EM.Entities.Repositories
 
                 //Disabling PA mapping entry when no value is provided in update flow.
                 if (!string.IsNullOrWhiteSpace(paData.PARTICIPANTATTRIBUTEVALUE) && string.IsNullOrWhiteSpace(pa.Value))
+                {
                     paData.DISABLE = "Y";
+                }
+                else
+                {
+                    paData.PARTICIPANTATTRIBUTEVALUE = pa.Value;
+                }
 
                 //Adding PA history data for tracked entity.
                 ParticipantAttributeMappingHistory(userId, paData);
