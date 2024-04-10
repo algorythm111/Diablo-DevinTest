@@ -83,3 +83,27 @@ body .report-table table.table-condensed > thead > tr > th {
     padding-top: 20px;
     height: 100%;
 }
+
+.participant-name{
+    font-size: 15px;
+    margin-bottom: 4px;
+}
+
+.participant-attribute-name {
+    font-size: 15px;
+    margin-bottom: 4px;
+}
+
+.participant-row {
+    display: flex;
+    align-items: center;
+    padding-bottom: 10px;
+}
+
+.participant-accordion-header-row {
+    padding-top: 10px;
+}
+
+.participant-save-as-date {
+    margin-bottom: 1px;
+}

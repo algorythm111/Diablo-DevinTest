@@ -14,10 +14,11 @@
         vm.taxIdVisible = false;
         vm.latestTaxIdBuffer = "";
         vm.latestEqhCodeBuffer = "";
+        vm.participantAttributeSection = { open: false };
         vm.eqhCodeBuffer = "";
         vm.taxIdBuffer = "";
         vm.particiantInfoDisabled = false; // this is to disable all the regular fields for the participant info
-        uiAlertsService.clearAlerts();
+        uiAlertsService.clearAlerts();        
 
         if (!vm.participantService.isnewppt && $localStorage.userProfileLocal.hideEqhCode === 'Y' &&
             ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN)) {
@@ -564,6 +565,55 @@
             });
         };
 
+        //TODO: API call will be updated once history API will be created & available for use.
+        vm.ParticipantAttributeHistory = function (participant) {
+
+            var modalInstance = $uibModal.open({
+                templateUrl: historyTemplate, 
+                controller: 'historyController',
+                controllerAs: 'ctrl',
+                size: '',
+                scope: $scope,
+                // feed these into the controller
+                resolve: {
+                    historicalItems: function () {
+                      return vm.participantGateway.getCompensationSourceHistory(vm.participantService.equityHolderId);
+                    },
+                    availableOptions: function () {
+                        return vm.participantService.options.compensationSources;
+                    },
+                    label: function () {
+                        return participant.name;
+                    },
+                    controlType: function () {
+                        return 'textInput';
+                    },
+                    forceReadOnly: false,
+                    hireDate: function () {
+                        return null;
+                    }
+                }
+            });
+
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
+                // process deleted items first
+                result.deletedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.deleteCompensationSourceHistory(vm.participantService.equityHolderId, item.asOfDate));
+                });
+                // process updates in chronological order (sorted on the modal)
+                result.changedItems.forEach(function (item) {
+                    promises.push(vm.participantGateway.updateCompensationSourceHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
+                });
+                $q.all(promises).then(function () {
+                    deferred.resolve();
+                    vm.participantService.reloadAndReinitializeData();
+                    vm.participantService.isInitialized.initialized = false;
+                });
+            });
+        };
+
         vm.citizenshipHistory = function () {
             var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
@@ -855,5 +905,9 @@
                     vm.concealEqhCode();
                 });
         }
+
+        vm.setDirty=(pa)=>{
+            pa.isDirty = true;
+        }          
     }
 })();

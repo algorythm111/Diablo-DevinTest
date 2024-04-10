@@ -38,6 +38,7 @@
         vm.isDropdown = false;
         vm.isCheckbox = false;
         vm.isNumberInput = false;
+        vm.isTextInput = false;
         vm.historicalItemsPromise = historicalItemsPromise;
         vm.availableOptions = availableOptions;
         vm.label = label;
@@ -68,23 +69,26 @@
         vm.isDropdown = vm.controlType === 'dropdown';
         vm.isCheckbox = vm.controlType === 'checkbox';
         vm.isNumberInput = vm.controlType === 'numberInput';
-
-        $q.when(vm.historicalItemsPromise).then(function (result) {
-            vm.historicalItems = result.data;
-            vm.historicalItems.forEach(function (item) {
-                // fix the date formatting from .net
-                item.asOfDate = new Date(item.asOfDate);
-                if (vm.isDate) {
-                    item.value = new Date(item.value);//.toUTCString().toISOString()).substring(0, 10);
-                }
-                if (vm.isNumberInput) {
-                    item.value = parseFloat(item.value);
-                }
-                item.isChecked = item.value == 'true';
-            });
-            vm.spinner.active = false;
-        });
-
+        vm.isTextInput = vm.controlType === 'textInput';    
+      
+            $q.when(vm.historicalItemsPromise).then(function (result) {
+                vm.historicalItems = result.data;
+                vm.historicalItems.forEach(function (item) {
+                    // fix the date formatting from .net
+                    item.asOfDate = new Date(item.asOfDate);
+                    if (vm.isDate) {
+                        item.value = new Date(item.value);//.toUTCString().toISOString()).substring(0, 10);
+                    }
+                    if (vm.isNumberInput) {
+                        item.value = parseFloat(item.value);
+                    }
+                    if (vm.isTextInput && (!item.value || item.value === undefined)) {                       
+                            item.value = "";
+                    }
+                    item.isChecked = item.value == 'true';
+                });
+                vm.spinner.active = false;
+            });        
         var pathArray = window.location.pathname.split('/');
         var equityholderId = pathArray.pop();
 
@@ -119,6 +123,9 @@
                 item.value = item.identifier;
             } else if (vm.isNumberInput) {
                 item.identifier = item.value;
+            }
+            else if (vm.isTextInput) {
+                item.identifier = item.value;           
             } else {
                 var lookupIndex = _.findLastIndex(vm.availableOptions, { value: item.value });
                 item.identifier = vm.availableOptions[lookupIndex].id;
