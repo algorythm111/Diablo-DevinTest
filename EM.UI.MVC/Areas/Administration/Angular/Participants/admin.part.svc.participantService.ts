@@ -277,11 +277,15 @@
                 if (angular.isDefined(result.equityHolderCompanyInfo.relationshipAsOf) && result.equityHolderCompanyInfo.relationshipAsOf !== null) {
                     me.equityHolder.equityHolderCompanyInfo.relationshipAsOf = new Date(result.equityHolderCompanyInfo.relationshipAsOf);
                 }
-                for (var i = 0; i < result.participantAttributes.length; i++) {
-                    if (angular.isDefined(result.participantAttributes[i].asOfDate) && result.participantAttributes[i].asOfDate) {
-                        me.equityHolder.participantAttributes[i].asOfDate = new Date(result.participantAttributes[i].asOfDate);                       
+                
+                result.participantAttributes.map(pa => {
+                    var resultItem = me.equityHolder.participantAttributes.find(item => {
+                        item.attributeId === pa.attributeId;
+                    });
+                    if (angular.isDefined(pa.asOfDate) && pa.asOfDate) {
+                        resultItem.asOfDate = new Date(pa.asOfDate);
                     }
-                }
+                });               
               
                 if (me.equityHolder.equityHolderCompanyInfo.status === "Transferred" || me.equityHolder.equityHolderCompanyInfo.status === "Leave of Absence") {
                     me.equityHolder.equityHolderCompanyInfo.status = "Active";
