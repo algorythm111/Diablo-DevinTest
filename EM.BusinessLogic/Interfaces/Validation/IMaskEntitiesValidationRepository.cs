@@ -10,7 +10,6 @@ namespace EM.BusinessLogic.Interfaces.Validation
 {
     public interface IMaskEntitiesValidationRepository 
     {
-        Task<ISaveResult> CreateEntity(MaskEntitiesDTO maskEntitiesDTO, int userId);
-        bool IsDuplicateName(string name, int companyId, int maskId);
+        bool IsDuplicateName(string name, int companyId);
     }
 }

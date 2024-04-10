@@ -17,13 +17,13 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Validation
         {
             RuleFor(x => x.MaskName).NotEmpty().MaximumLength(50);
             RuleFor(x => x.CompanyId).NotEmpty();
-            RuleFor(x => x).Must(x => IsNameUnique(repo, x.MaskName, x.CompanyId, x.MaskId)).WithMessage(uniqueEntity);
+            RuleFor(x => x).Must(x => IsNameUnique(repo, x.MaskName, x.CompanyId)).WithMessage(uniqueEntity);
         }
 
         [Transaction]
-        public bool IsNameUnique(IMaskEntitiesValidationRepository repo, string name, int companyId, int maskId)
+        public bool IsNameUnique(IMaskEntitiesValidationRepository repo, string name, int companyId)
         {
-            return !repo.IsDuplicateName(name, companyId, maskId);
+            return !repo.IsDuplicateName(name, companyId);
         }
 
     }

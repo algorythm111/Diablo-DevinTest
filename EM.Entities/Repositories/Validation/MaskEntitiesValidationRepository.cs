@@ -8,15 +8,15 @@ using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories.Validation
 {
-    public class MaskEntitiesValidationRepository : SessionInfoRepository
+    public class MaskEntitiesValidationRepository : SessionInfoRepository, IMaskEntitiesValidationRepository
     {
         public MaskEntitiesValidationRepository(IOracleContext dbContext) : base(dbContext)
         {
         }
         [Transaction]
-        public bool IsDuplicateName(string maskName, int companyId, int maskId)
+        public bool IsDuplicateName(string maskName, int companyId)
         {
-            return context.EMS_PARTICIPANT_MASK_ENTITY.Any(x => x.COMPANYID == companyId && x.MASKNAME == maskName.Trim() && (x.MASKID == null || x.MASKID != maskId) && x.ISDELETED != "Y");
+            return context.EMS_PARTICIPANT_MASK_ENTITY.Any(x => x.COMPANYID == companyId && x.MASKNAME == maskName.Trim() && x.ISDELETED != "Y");
         }
     }
 }

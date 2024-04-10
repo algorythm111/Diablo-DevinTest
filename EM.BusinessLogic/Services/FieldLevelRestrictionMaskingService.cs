@@ -30,14 +30,14 @@ namespace EM.BusinessLogic.Services
         }
         public Task<ISaveResult> CreateEntity(MaskEntitiesDTO maskEntitiesDTO, int userId)
         {
-            MaskEntitiesValidator validator = new MaskEntitiesValidator(_maskEntitiesValidationRepository);
-            FluentValidation.Results.ValidationResult result = validator.Validate(maskEntitiesDTO);
-            if (result.IsValid)
-            {
-                return _maskEntitiesValidationRepository.CreateEntity(maskEntitiesDTO, userId);
-            }
-            var errResult = new ResultErrorFactory();
-            return (Task<ISaveResult>)errResult.GetErrorResult(result);
+            //MaskEntitiesValidator validator = new MaskEntitiesValidator(_maskEntitiesValidationRepository);
+            //FluentValidation.Results.ValidationResult result = validator.Validate(maskEntitiesDTO);
+            //if (result.IsValid)
+            //{
+                return (Task<ISaveResult>)_fieldLevelRestrictionRepo.CreateEntity(maskEntitiesDTO, userId);
+            //}
+            //var errResult = new ResultErrorFactory();
+            //return (Task<ISaveResult>)errResult.GetErrorResult(result);
         }
         [Transaction]
         public async Task<IList<MaskEntitiesResult>> GetMaskEntitiesAsync(int companyId)
@@ -53,9 +53,9 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public async Task<ISaveResult> SaveMasking(SaveMaskingDTO masking)
+        public async Task<ISaveResult> SaveMasking(SaveMaskingDTO masking, int userId)
         {
-            return await _fieldLevelRestrictionRepo.SaveMasking(masking);
+            return await _fieldLevelRestrictionRepo.SaveMasking(masking, userId);
         }
     }
 }

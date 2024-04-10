@@ -11,6 +11,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     {
         Task<IList<MaskEntitiesResult>> GetAllMaskingEntitiesAsync(int companyId);
         Task<IList<MaskMemberDTO>> GetMaskMembers(decimal maskId);
-        Task<ISaveResult> SaveMasking(SaveMaskingDTO masking);
+        Task<ISaveResult> SaveMasking(SaveMaskingDTO masking, int userId);
+        ISaveResult CreateEntity(MaskEntitiesDTO MaskEntitiesDTO, int userId);
     }
 }

@@ -46,7 +46,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [ResponseType(typeof(MetaData<List<MaskEntitiesDTO>>))]
         [Route("")]
-        //[Transaction(Web = true)]
+        [Transaction(Web = true)]
         public HttpResponseMessage CreateMaskEntity(MaskEntitiesDTO MaskEntitiesDTO)
         {
             MaskEntitiesDTO.CompanyId = SessionVars.CompanyID;
@@ -123,7 +123,7 @@ namespace EM.Services.Controllers
         {
             try
             {
-                var members = await _fieldLevelRestrictionMaskingService.SaveMasking(masking);
+                var members = await _fieldLevelRestrictionMaskingService.SaveMasking(masking, SessionVars.UserID);
                 return Request.CreateResponseMessage(members);
             }
             catch (Exception ex)
