@@ -89,6 +89,11 @@ body .report-table table.table-condensed > thead > tr > th {
     margin-bottom: 4px;
 }
 
+.participant-attribute-name {
+    font-size: 15px;
+    margin-bottom: 4px;
+}
+
 .participant-row {
     display: flex;
     align-items: center;

@@ -232,7 +232,7 @@
                     me.participantAttributes = me.equityHolder.participantAttributes.map(pa => {
                         return {
                             ...pa,
-                            asOfDate: new Date(pa.asOfDate),
+                            asOfDate: pa.asOfDate != undefined ? new Date(pa.asOfDate) : '',
                             isDirty: false
                         };
                     });
@@ -277,11 +277,12 @@
                 if (angular.isDefined(result.equityHolderCompanyInfo.relationshipAsOf) && result.equityHolderCompanyInfo.relationshipAsOf !== null) {
                     me.equityHolder.equityHolderCompanyInfo.relationshipAsOf = new Date(result.equityHolderCompanyInfo.relationshipAsOf);
                 }
-                for (i = 0; i < result.participantAttributes.length; i++) {
-                    if (angular.isDefined(result.participantAttributes[i].asOfDate) && result.participantAttributes[i].asOfDate !== null) {
+                for (var i = 0; i < result.participantAttributes.length; i++) {
+                    if (angular.isDefined(result.participantAttributes[i].asOfDate) && result.participantAttributes[i].asOfDate) {
                         me.equityHolder.participantAttributes[i].asOfDate = new Date(result.participantAttributes[i].asOfDate);                       
                     }
                 }
+              
                 if (me.equityHolder.equityHolderCompanyInfo.status === "Transferred" || me.equityHolder.equityHolderCompanyInfo.status === "Leave of Absence") {
                     me.equityHolder.equityHolderCompanyInfo.status = "Active";
                 }

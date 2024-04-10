@@ -637,7 +637,7 @@
                                 <div ng-repeat="participant in ctrl.participantService.participantAttributes" ng-if="$index % 2 == 0" class="row; participant-row">
                                     <div class="col-sm-6 col-xs-12">
                                         <div class="col-md-6 col-xs-12 form form-group">
-                                            <p class="participant-name" title={{ctrl.participantService.participantAttributes[$index].description}}>
+                                            <p class="participant-attribute-name" title={{ctrl.participantService.participantAttributes[$index].description}}>
                                                 {{ctrl.participantService.participantAttributes[$index].name}}
                                             </p>
                                             <input type="text" class="form-control input-sm" ng-change="ctrl.setDirty(ctrl.participantService.participantAttributes[$index])" ng-model="ctrl.participantService.participantAttributes[$index].value" />
@@ -646,14 +646,14 @@
                                             <div class="form form-group participant-save-as-date" ng-if="ctrl.participantService.participantAttributes[$index].isTracked=='Y'">
                                                 <label class="control-label" for="participantAttributeAsOf">SAVE AS OF</label>
                                                 <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="ParticipantAttributeHistory" ng-click="ctrl.ParticipantAttributeHistory(ctrl.participantService.participantAttributes[$index])" title="View History" tooltip></span>
-                                                <date-picker-input input-id="participantAttributeAsOf" input-name="participantAttributeAsOf" is-required="false"
+                                                <date-picker-input input-id="participantAttributeAsOf" input-name="participantAttributeAsOf" is-required="ctrl.participantService.participantAttributes[$index].value"
                                                                    date-model="ctrl.participantService.participantAttributes[$index].asOfDate"></date-picker-input>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col-sm-6 col-xs-12" ng-if="$index+1<ctrl.participantService.participantAttributes.length">
                                         <div class="col-md-6 col-xs-12 form form-group">
-                                            <p class="participant-name" title={{ctrl.participantService.participantAttributes[$index+1].description}}>
+                                            <p class="participant-attribute-name" title={{ctrl.participantService.participantAttributes[$index+1].description}}>
                                                 {{ctrl.participantService.participantAttributes[$index+1].name}}
                                             </p>
                                             <input type="text" class="form-control input-sm" ng-change="ctrl.setDirty(ctrl.participantService.participantAttributes[$index+1])" ng-model="ctrl.participantService.participantAttributes[$index+1].value" />
@@ -663,7 +663,7 @@
                                             <div class="form form-group" ng-if="ctrl.participantService.participantAttributes[$index+1].isTracked=='Y'">
                                                 <label class="control-label" for="participantAttributeAsOf">SAVE AS OF</label>
                                                 <span class="pull-right icon-btn fa fa-calendar-check-o fa-md" id="ParticipantAttributeHistory" ng-click="ctrl.ParticipantAttributeHistory(ctrl.participantService.participantAttributes[$index+1])" title="View History" tooltip></span>
-                                                <date-picker-input input-id="participantAttributeAsOf" input-name="participantAttributeAsOf" is-required="false"
+                                                <date-picker-input input-id="participantAttributeAsOf" input-name="participantAttributeAsOf" is-required="ctrl.participantService.participantAttributes[$index+1].value"
                                                                    date-model="ctrl.participantService.participantAttributes[$index+1].asOfDate"></date-picker-input>
                                             </div>
                                         </div>

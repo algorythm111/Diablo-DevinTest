@@ -82,8 +82,7 @@
                     if (vm.isNumberInput) {
                         item.value = parseFloat(item.value);
                     }
-                    if (vm.isTextInput) {
-                        if (!item.value || item.value === undefined)
+                    if (vm.isTextInput && (!item.value || item.value === undefined)) {                       
                             item.value = "";
                     }
                     item.isChecked = item.value == 'true';
