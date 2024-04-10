@@ -42,11 +42,11 @@ namespace EM.Entities.Repositories
                 .Where(a => a.COMPANYID == companyId)
                 .Select(x => new MaskEntitiesResult
                 {
-                    MaskId = x.MASKID,
+                    MaskId = (int)x.MASKID,
                     MaskName = x.MASKNAME,
-                    CompanyId = x.COMPANYID,
+                    CompanyId = (int)x.COMPANYID,
                     IsDeleted = x.ISDELETED,
-                    LastModUserId = x.LASTMODUSERID,
+                    LastModUserId = (int)x.LASTMODUSERID,
                     LastModDateTime = x.LASTMODDATETIME,
                 })
                 .OrderBy(x => x.MaskName)
@@ -69,7 +69,7 @@ namespace EM.Entities.Repositories
                 Selected = context.EMS_PARTICIPANT_MASK_GROUP_VALUE.Any(gv => gv.MASKID == maskId && gv.GROUPID == grp.GROUPID)
             }).ToListAsync();
 
-            foreach(var grp in maskGroups)
+            foreach (var grp in maskGroups)
             {
                 var g = new MaskMemberDTO
                 {
@@ -155,14 +155,14 @@ namespace EM.Entities.Repositories
                                     LASTMODDATETIME = DateTime.Now
                                 };
                                 context.EMS_PARTICIPANT_MASK_GROUP_VALUE.Add(grp);
-                                   
+
                             }
-                            else if(!member.IsSelected && existingMask != null)
+                            else if (!member.IsSelected && existingMask != null)
                             {
                                 context.EMS_PARTICIPANT_MASK_GROUP_VALUE.Remove(existingMask);
                             }
                         }
-                        else if(member.MemberType == "F")
+                        else if (member.MemberType == "F")
                         {
                             var existingMask = await context.EMS_PARTICIPANT_MASK_FIELD_VALUE.Where(f => f.FIELDID == member.MemberId && f.MASKID == maskId).FirstOrDefaultAsync();
                             if (member.IsSelected && existingMask == null)
@@ -182,7 +182,7 @@ namespace EM.Entities.Repositories
                                 context.EMS_PARTICIPANT_MASK_FIELD_VALUE.Remove(existingMask);
                             }
                         }
-                        else if(member.MemberType == "P")
+                        else if (member.MemberType == "P")
                         {
                             var existingMask = await context.EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE.Where(p => p.PARTICIPANTATTRIBUTEID == member.MemberId && p.MASKID == maskId).FirstOrDefaultAsync();
                             if (member.IsSelected && existingMask == null)
@@ -206,7 +206,7 @@ namespace EM.Entities.Repositories
                     await context.SaveChangesAsync();
                     trans.Commit();
                 }
-                catch(Exception ex)
+                catch (Exception ex)
                 {
                     Log.Error(ex, "Error saving Masking Details");
                     result.AddError("Error saving Masking Details");
@@ -217,7 +217,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult CreateEntity(MaskEntitiesDTO MaskEntitiesDTO, int userId)
+        public async Task<ISaveResult> CreateEntity(MaskEntitiesDTO MaskEntitiesDTO, int userId)
         {
             var result = new SaveResult();
             using (var trans = context.Database.BeginTransaction())
@@ -251,7 +251,7 @@ namespace EM.Entities.Repositories
             maskEntitiesDTOdb.COMPANYID = maskEntitiesDTO.CompanyId;
             maskEntitiesDTOdb.ISDELETED = "N";
             maskEntitiesDTOdb.LASTMODUSERID = userId;
-            maskEntitiesDTOdb.LASTMODDATETIME = DateTime.Now; ;
+            maskEntitiesDTOdb.LASTMODDATETIME = DateTime.Now;
         }
     }
 }
