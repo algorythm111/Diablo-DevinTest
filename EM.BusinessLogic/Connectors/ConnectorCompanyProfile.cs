@@ -29,6 +29,8 @@ namespace EM.BusinessLogic.Connectors
         public bool ShowUseBankSharesModelField { get; set; }
         public bool ShowExportFileNamePrefixField { get; set; }
         public bool ShowEnableDisableExportsModal { get; set; }
+        public bool EnableDeltaExport { get; set; }
+        public bool ShowIncludeFilters { get; set; }
 
         // Start BAML & Schwab fields
         public string UDBIDescription { get; set; }
