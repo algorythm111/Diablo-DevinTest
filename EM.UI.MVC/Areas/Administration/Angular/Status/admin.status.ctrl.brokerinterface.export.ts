@@ -14,7 +14,7 @@
         me.exportType = "K";
         me.isDelta = 'false';
         me.enableDeltaExport = profile.enableDeltaExport;
-        me.showIncludeFilters = profile.ShowIncludeFilters;
+        me.showIncludeFilters = profile.showIncludeFilters;
         me.includeFilters = true;
         me.useDates = "defaultDates";
         me.includePrevious = false;
