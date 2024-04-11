@@ -5,13 +5,9 @@ using System.Text;
 namespace EM.DTO.FieldLelvelRestriction
 {
     public class ParentAttributeCategoryDTO
-    {
-
-        public ParentAttributeCategoryDTO()
-        {
-        }
-        public List<PartciapantAttributeCategoryDTO> attrCategory { get; set; }
-        public List<StatictAttributeCategoryDTO> staticattrCategory { get; set; }
+    {       
+        public List<PartciapantAttributeCategoryDTO> AttrCategory { get; set; }
+        public List<StatictAttributeCategoryDTO> StaticattrCategory { get; set; }
 
     }
     public class PartciapantAttributeCategoryDTO

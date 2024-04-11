@@ -43,11 +43,11 @@ namespace EM.Entities.Repositories
             {
                 Id = a.ID,
                 FieldName = a.FIELDNAME,
-                FieldSourceId = a.FIELDTSOURCEID,
+                FieldSourceId = a.FIELDSOURCEID,
                 FieldType = a.FIELDTYPE
             }).ToList();
-            parentattrCategory.attrCategory = lstAttributeCategory;
-            parentattrCategory.staticattrCategory = lststaticAttributeCategory;
+            parentattrCategory.AttrCategory = lstAttributeCategory;
+            parentattrCategory.StaticAttrCategory = lststaticAttributeCategory;
             return parentattrCategory;
         }
         [Transaction]
@@ -62,7 +62,7 @@ namespace EM.Entities.Repositories
             return lstParticipantAttributeValue;
         }
         [Transaction]
-        public IList<StaticAttributeValues> GeStaticAttributeValues(int companyId, int sourceId)
+        public IList<StaticAttributeValues> GetStaticAttributeValues(int companyId, int sourceId)
         {
             var lststaticAttributeValue = context.BS__LOOKUP_VALUES.Where(a => a.COMPANYID == companyId && a.LOOKUPCATEGORYID == sourceId).Select(a => new StaticAttributeValues
             {
@@ -266,8 +266,8 @@ namespace EM.Entities.Repositories
                 try
                 {
 
-                    CreateOrUpdateParticipantFilterValues(entityFieldFilter.lstpartcipantattributeval);
-                    CreateOrUpdateFilterFieldvalues(entityFieldFilter.lstfiledvalues);
+                    CreateOrUpdateParticipantFilterValues(entityFieldFilter.LstPartcipantattributeval);
+                    CreateOrUpdateFilterFieldvalues(entityFieldFilter.LstFieldValues);
 
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
@@ -301,7 +301,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private void CreateOrUpdateFilterFieldvalues(List<FieldLevelRestrictionFilterFiledValues> lstFilterFiledValues)
+        private void CreateOrUpdateFilterFieldvalues(List<FieldLevelRestrictionFilterFieldValues> lstFilterFiledValues)
         {
             foreach (var filterFieldValue in lstFilterFiledValues)
             {

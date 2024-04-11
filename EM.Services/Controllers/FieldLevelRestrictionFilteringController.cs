@@ -14,6 +14,7 @@ using EM.BusinessLogic.Interfaces.Validation;
 using EM.Services.Helpers;
 using EM.DTO.FieldLelvelRestriction;
 using EM.BusinessLogic.FieldLevelRestriction;
+using EM.BusinessLogic.Interfaces.Services;
 
 namespace EM.Services.Controllers
 {
@@ -23,42 +24,42 @@ namespace EM.Services.Controllers
     [RoutePrefix("fieldLevelrestrictionfilter")]
     public class FieldLevelRestrictionFilteringController : BaseController
     {
-        private readonly IFieldLevelRestrictionFilterRepository _filterRepository;
+        private readonly IFieldLevelRestrictionFilterService _filterService;
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         /// 
-        public FieldLevelRestrictionFilteringController(IFieldLevelRestrictionFilterRepository filterRepository)
+        public FieldLevelRestrictionFilteringController(IFieldLevelRestrictionFilterService _filterService)
         {
-            _filterRepository = filterRepository;
+            _filterService = _filterService;
         }
-        //[HttpGet]
-        //[Route("fieldLevelfilterattrlist}")]
-        //[ResponseType(typeof(MetaData<ParentAttributeCategoryDTO>))]
-        //[Transaction(Web = true)]
-        //public HttpResponseMessage GetFilterAttributesList()
-        //{
-        //    var attributes = _filterRepository.GetAttributeCategory(SessionVars.CompanyID);
-        //    var dtos = Mapper.Map<ParentAttributeCategoryDTO>(attributes);
-        //    return Request.CreateResponseMessage(dtos);
-        //}
-        //[HttpGet]
-        //[Route("fieldLevelfilterattrlist/{attributeId:int}")]
-        //[ResponseType(typeof(MetaData<List<ParticipantAttributeValuesDTO>>))]
-        //[Transaction(Web = true)]
-        //public HttpResponseMessage GetFilterAttributeValuesById(int attributeId)
-        //{
-        //    var attributeValues = _filterRepository.GetParticipantAttributeValues(SessionVars.CompanyID, attributeId);
-        //    var dtos = Mapper.Map<List<ParticipantAttributeValuesDTO>>(attributeValues);
-        //    return Request.CreateResponseMessage(dtos);
-        //}
-        //[HttpGet]
-        //[Route("fieldLevelfilterattrlist/{staticCategoryId:int}")]
-        //[ResponseType(typeof(MetaData<List<StaticAttributeValuesDTO>>))]
-        //[Transaction(Web = true)]
-        //public HttpResponseMessage GetFilterStaticCategoryValuesById(int staticCategoryId)
-        //{
-        //    var statciCategoryValues = _filterRepository.GeStaticAttributeValues(SessionVars.CompanyID, staticCategoryId);
-        //    var dtos = Mapper.Map<List<StaticAttributeValuesDTO>>(statciCategoryValues);
-        //    return Request.CreateResponseMessage(dtos);
-        //}
+        [HttpGet]
+        [Route("fieldLevelfilterattrlist")]
+        [ResponseType(typeof(MetaData<ParentAttributeCategoryDTO>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetFilterAttributesList()
+        {
+            var attributes = _filterService.GetAttributeCategory(SessionVars.CompanyID);
+            var dtos = Mapper.Map<ParentAttributeCategoryDTO>(attributes);
+            return Request.CreateResponseMessage(dtos);
+        }
+        [HttpGet]
+        [Route("fieldLevelfilterattrlist/{attributeId:int}")]
+        [ResponseType(typeof(MetaData<List<ParticipantAttributeValuesDTO>>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetFilterAttributeValuesById(int attributeId)
+        {
+            var attributeValues = _filterService.GetParticipantAttributeValues(SessionVars.CompanyID, attributeId);
+            var dtos = Mapper.Map<List<ParticipantAttributeValuesDTO>>(attributeValues);
+            return Request.CreateResponseMessage(dtos);
+        }
+        [HttpGet]
+        [Route("fieldLevelfilterattrlist/{staticCategoryId:int}")]
+        [ResponseType(typeof(MetaData<List<StaticAttributeValuesDTO>>))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetFilterStaticCategoryValuesById(int staticCategoryId)
+        {
+            var statciCategoryValues = _filterService.GeStaticAttributeValues(SessionVars.CompanyID, staticCategoryId);
+            var dtos = Mapper.Map<List<StaticAttributeValuesDTO>>(statciCategoryValues);
+            return Request.CreateResponseMessage(dtos);
+        }
     }
 }

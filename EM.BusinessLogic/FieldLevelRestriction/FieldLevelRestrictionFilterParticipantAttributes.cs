@@ -1,8 +1,5 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+
 
 namespace EM.BusinessLogic.FieldLevelRestriction
 {
@@ -17,7 +14,7 @@ namespace EM.BusinessLogic.FieldLevelRestriction
         public System.DateTime CREATIONDATE { get; set; }
         public decimal CREATEDBYUSERID { get; set; }
         public decimal LASTMODUSERID { get; set; }
-        public System.DateTime LASTMODDATETIME { get; set; }
+        public DateTime LASTMODDATETIME { get; set; }
 
 
     }

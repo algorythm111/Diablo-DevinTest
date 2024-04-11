@@ -16,7 +16,7 @@ namespace EM.Entities.FieldLevelRestriction
 
         public string FIELDNAME { get; set; }
         public string FIELDTYPE { get; set; }
-        public int FIELDTSOURCEID { get; set; }
+        public int FIELDSOURCEID { get; set; }
         public int ISDELETED { get; set; }
         public string COLUMNNAME { get; set; }
         public int CREATEDBYUSERID { get; set; }

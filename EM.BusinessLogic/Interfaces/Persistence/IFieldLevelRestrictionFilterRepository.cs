@@ -15,6 +15,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IList<ParticipantAttributeValues> GetParticipantAttributeValues(int companyId, int attributeId);
         EquityHolderOptions GetEquityHolderOptions(int companyId);
         ISaveResult Save(int compnayId, FieldLevelRestrictionFilter entityFieldFilter);
-        IList<StaticAttributeValues> GeStaticAttributeValues(int sourceId, int companyId);
+        IList<StaticAttributeValues> GetStaticAttributeValues(int sourceId, int companyId);
     }
 }

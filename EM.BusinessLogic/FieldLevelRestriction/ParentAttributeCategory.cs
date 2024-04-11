@@ -10,12 +10,9 @@ namespace EM.BusinessLogic.FieldLevelRestriction
 {
     public class ParentAttributeCategory
     {
-        public ParentAttributeCategory()
-        {
-
-        }
-        public List<PartciapantAttributeCategory> attrCategory { get; set; }
-        public List<StatictAttributeCategory> staticattrCategory { get; set; }
+     
+        public List<PartciapantAttributeCategory> AttrCategory { get; set; }
+        public List<StatictAttributeCategory> StaticAttrCategory { get; set; }
 
     }
     public class PartciapantAttributeCategory
