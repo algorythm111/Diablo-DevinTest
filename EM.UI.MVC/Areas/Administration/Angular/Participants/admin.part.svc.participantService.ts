@@ -278,12 +278,9 @@
                     me.equityHolder.equityHolderCompanyInfo.relationshipAsOf = new Date(result.equityHolderCompanyInfo.relationshipAsOf);
                 }
                 
-                result.participantAttributes.map(pa => {
-                    var resultItem = me.equityHolder.participantAttributes.find(item => {
-                        item.attributeId === pa.attributeId;
-                    });
+                result.participantAttributes.map(pa => {                    
                     if (angular.isDefined(pa.asOfDate) && pa.asOfDate) {
-                        resultItem.asOfDate = new Date(pa.asOfDate);
+                        pa.asOfDate = new Date(pa.asOfDate);
                     }
                 });               
               
