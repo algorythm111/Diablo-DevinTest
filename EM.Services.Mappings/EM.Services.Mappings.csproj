@@ -709,6 +709,11 @@
     <Compile Include="ToDTO\ESPP\ToESPPVolatilityRateDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPVolatilityRateOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToPrimitiveDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToParentAttributeCategoryDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToPartciapantAttributeCategoryDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToParticipantAttributeValuesDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToStatictAttributeCategoryDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToStatictAttributeCategoryValuesDTOProfile.cs" />
     <Compile Include="ToDTO\FxRates\ToFxRateViewResultDTOProfile.cs" />
     <Compile Include="ToDTO\Home\Enum\ToWidgetEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Home\ToDashboardMessageDTOProfile.cs" />
@@ -928,7 +933,7 @@
       <SubType>Designer</SubType>
     </None>
   </ItemGroup>
-  <ItemGroup>  
+  <ItemGroup>
     <ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
       <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
       <Name>EM.BusinessLogic</Name>

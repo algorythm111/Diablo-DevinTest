@@ -48,6 +48,7 @@ using EM.Services.Mappings.ToDTO.Equityholders.Enums;
 using EM.Services.Mappings.ToDTO.ESPP;
 using EM.Services.Mappings.ToDTO.ESPP.Enums;
 using EM.Services.Mappings.ToDTO.ESPPProvider;
+using EM.Services.Mappings.ToDTO.FieldLevelRestrictionFilter;
 using EM.Services.Mappings.ToDTO.FxRates;
 using EM.Services.Mappings.ToDTO.Home;
 using EM.Services.Mappings.ToDTO.Home.Enum;
@@ -339,6 +340,13 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToESPPProviderDTOProfile());
                 config.AddProfile(new ToESPPTransferFileDTOProfile());
                 config.AddProfile(new ToESPPTransferStatusEventDTOProfile());
+
+                //fieldlevel restrictionsfilter
+                config.AddProfile(new ToParentAttributeCategoryDTOProfile());
+                config.AddProfile(new ToPartciapantAttributeCategoryDTOProfile());
+                config.AddProfile(new ToStatictAttributeCategoryDTOProfile());
+                config.AddProfile(new ToStatictAttributeCategoryValuesDTOProfile());
+                config.AddProfile(new ToParticipantAttributeValuesDTOProfile());
 
                 // awards
                 config.AddProfile(new ToBaseAwardDTOProfile());

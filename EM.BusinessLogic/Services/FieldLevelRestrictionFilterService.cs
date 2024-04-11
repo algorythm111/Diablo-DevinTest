@@ -1,0 +1,40 @@
+﻿using EM.BusinessLogic.FieldLevelRestriction;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Services;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EM.BusinessLogic.Services
+{
+    public class FieldLevelRestrictionFilterService : IFieldLevelRestrictionFilterService
+    {
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionRepo;
+
+        public FieldLevelRestrictionFilterService(IFieldLevelRestrictionFilterRepository fieldLevelRestrictionRepo)
+        {
+            _fieldLevelRestrictionRepo = fieldLevelRestrictionRepo;
+        }
+        public ParentAttributeCategory GetAttributeCategory(int companyId)
+        {
+            var attributes = _fieldLevelRestrictionRepo.GetAttributeCategory(companyId);
+            return attributes;
+        }
+        public IList<ParticipantAttributeValues> GetParticipantAttributeValues(int companyId, int attributeId)
+        {
+            return _fieldLevelRestrictionRepo.GetParticipantAttributeValues(companyId, attributeId);
+        }
+        public IList<StaticAttributeValues> GeStaticAttributeValues(int sourceId, int companyId)
+        {
+            return _fieldLevelRestrictionRepo.GetStaticAttributeValues(sourceId, companyId);
+        }
+        public ISaveResult Save(int compnayId, FieldLevelRestrictionFilter entityFieldFilter)
+        {
+            return _fieldLevelRestrictionRepo.Save(compnayId, entityFieldFilter);
+        }
+    }
+}
+

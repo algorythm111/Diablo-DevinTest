@@ -652,6 +652,7 @@
     <Compile Include="FieldLevelRestriction\Configuration\EMS_PARTICIPANT_MASK_USER_MAPPING_Configuration.cs" />
     <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_FILTERS.cs" />
     <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUE.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_FILTER_FIELD.cs" />
     <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_FILTER_FIELD_VALUE.cs" />
     <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_FILTER_USER_MAPPING.cs" />
     <Compile Include="FieldLevelRestriction\Configuration\EMS_PARTICIPANT_FILTER_USER_MAPPING_Configuration.cs" />
@@ -1286,6 +1287,7 @@
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
     <Compile Include="Repositories\AnalyticsRepository.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
+    <Compile Include="Repositories\FieldLevelRestrictionFilterRepository.cs" />
     <Compile Include="Repositories\ParticipantAttributeRepository.cs" />
     <Compile Include="Repositories\FieldLevelRestrictionMaskingRepository.cs" />
     <Compile Include="Repositories\FileManagerRepository.cs" />

@@ -323,7 +323,11 @@
     <Compile Include="DomainServices\XIgnite\XigniteClient.cs" />
     <Compile Include="DomainServices\XIgnite\XigniteConfiguration.cs" />
     <Compile Include="ESPP\Validation\ESPPElectionSettingsValidator.cs" />
+    <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilter.cs" />
+    <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilterFiledValues.cs" />
+    <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilterParticipantAttributes.cs" />
     <Compile Include="FieldLevelRestriction\MaskEntitiesResult.cs" />
+    <Compile Include="FieldLevelRestriction\ParentAttributeCategory.cs" />
     <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionBase.cs" />
     <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionCreateValidator.cs" />
     <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionToCreate.cs" />
@@ -342,9 +346,11 @@
     <Compile Include="Companies\CurrencyInfo.cs" />
     <Compile Include="Companies\Enums\ExchangeRateBasis.cs" />
     <Compile Include="Companies\Validation\CurrencySettingsValidator.cs" />
+    <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionFilterRepository.cs" />
     <Compile Include="Interfaces\Persistence\IParticipantAttributeRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionMaskingRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFxRateRepository.cs" />
+    <Compile Include="Interfaces\Services\IFieldLevelRestrictionFilterService.cs" />
     <Compile Include="Interfaces\Services\IParticipantAttributeService.cs" />
     <Compile Include="Interfaces\Services\IFieldLevelRestrictionMaskingService.cs" />
     <Compile Include="Interfaces\Validation\IMaskEntitiesValidationRepository.cs" />
@@ -355,6 +361,7 @@
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeValidator.cs" />
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeCreateValidator.cs" />
     <Compile Include="Securities\Validation\IsinValidator.cs" />
+    <Compile Include="Services\FieldLevelRestrictionFilterService.cs" />
     <Compile Include="Services\ParticipantAttributeService.cs" />
     <Compile Include="Services\FieldLevelRestrictionMaskingService.cs" />
     <Compile Include="Users\Validation\ChangePasswordDtoValidator.cs" />
