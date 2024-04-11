@@ -287,8 +287,7 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
 
-            bool showParametersOnReports = context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)
-                ?.SHOWPARAMETERSONREPORTS == "Y";
+            bool showParametersOnReports = context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.SHOWPARAMETERSONREPORTS == "Y";
             var batchReportEntries = context.EMS_REPORT_BATCH_ENTRY.Where(o => o.REPORTBATCHID == batchReportId);
 
             foreach (var batchReportEntry in batchReportEntries)
@@ -697,7 +696,7 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
             // save into EMS_REPORT_BATCH_ENTRY
-            result = SaveBatchReportEntryDetails(bre);
+            result = SaveBatchReportEntryDetails(bre, companyId);
             if (!result.Successful)
                 return result;
 
@@ -801,9 +800,10 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private SaveResult SaveBatchReportEntryDetails(BatchReportEntry bre)
+        private SaveResult SaveBatchReportEntryDetails(BatchReportEntry bre, int companyId)
         {
             var result = new SaveResult();
+            bool showParametersOnReports = context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.SHOWPARAMETERSONREPORTS == "Y";
             EMS_REPORT_BATCH_ENTRY entity = context.EMS_REPORT_BATCH_ENTRY.FirstOrDefault(x => x.REPORTBATCHENTRYID == bre.Id);
 
             if (entity == null)
@@ -818,9 +818,9 @@ namespace EM.Entities.Repositories
             entity.CREATEXLSXFLAG = bre.CreateXLSX ? "Y" : "N";
             entity.CREATEXXLSXFLAG = bre.CreateXXLSX ? "Y" : "N";
             entity.CREATETSVFLAG = bre.CreateTSV ? "Y" : "N";
-            entity.CREATECSVZIPFLAG = bre.CreateCSVZip ? "Y" : "N";
-            entity.CREATECCSVZIPFLAG = bre.CreateCCSVZip ? "Y" : "N";
-            entity.CREATETSVZIPFLAG = bre.CreateTSVZip ? "Y" : "N";
+            entity.CREATECSVZIPFLAG = bre.CreateCSV && showParametersOnReports ? "Y" : "N";
+            entity.CREATECCSVZIPFLAG = bre.CreateCCSV && showParametersOnReports ? "Y" : "N";
+            entity.CREATETSVZIPFLAG = bre.CreateTSV && showParametersOnReports ? "Y" : "N";
             entity.CSVFILENAME = string.IsNullOrEmpty(bre.CSVFileName) ? entity.REPORTCODE + ".csv" : bre.CSVFileName;
             entity.CCSVFILENAME = string.IsNullOrEmpty(bre.CCSVFileName) ? entity.REPORTCODE + "Custom.csv" : bre.CCSVFileName;
             entity.PDFFILENAME = string.IsNullOrEmpty(bre.PDFFileName) ? entity.REPORTCODE + ".pdf" : bre.PDFFileName;
@@ -890,10 +890,11 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult CreateBatchReportEntry(BatchReportEntry batchEntry)
+        public ISaveResult CreateBatchReportEntry(BatchReportEntry batchEntry, int companyId)
         {
             var result = new SaveResult();
 
+            bool showParametersOnReports = context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.SHOWPARAMETERSONREPORTS == "Y";
             EMS_REPORT_BATCH_ENTRY entity = new EMS_REPORT_BATCH_ENTRY();
             var key = context.Database.SqlQuery<Int64>("SELECT SEQ_EMS_REPORT_BATCH_ENTRY.NEXTVAL FROM DUAL");
 
@@ -916,9 +917,9 @@ namespace EM.Entities.Repositories
             entity.CSVFILENAME = batchEntry.CSVFileName;
             entity.CCSVFILENAME = batchEntry.CCSVFileName;
 
-            entity.CREATECSVZIPFLAG = batchEntry.CreateCSVZip ? "Y" : "N";
-            entity.CREATECCSVZIPFLAG = batchEntry.CreateCCSVZip ? "Y" : "N";
-            entity.CREATETSVZIPFLAG = batchEntry.CreateTSVZip ? "Y" : "N";
+            entity.CREATECSVZIPFLAG = batchEntry.CreateCSV && showParametersOnReports ? "Y" : "N";
+            entity.CREATECCSVZIPFLAG = batchEntry.CreateCCSV && showParametersOnReports ? "Y" : "N";
+            entity.CREATETSVZIPFLAG = batchEntry.CreateTSV && showParametersOnReports ? "Y" : "N";
             entity.CSVZIPFILENAME = batchEntry.CSVZipFileName;
             entity.CCSVZIPFILENAME = batchEntry.CCSVZipFileName;
             entity.TSVZIPFILENAME = batchEntry.TSVZipFileName;
@@ -4162,7 +4163,7 @@ namespace EM.Entities.Repositories
             var batchEntry = new BatchReportEntry(result.Report);
             batch.Id = saveBatchReportResult.CreatedIds.First();
             batchEntry.ReportBatchId = batch.Id;
-            var saveBatchReportEntryResult = CreateBatchReportEntry(batchEntry);
+            var saveBatchReportEntryResult = CreateBatchReportEntry(batchEntry, companyId);
 
             if (!saveBatchReportEntryResult.Successful)
             {
@@ -5048,7 +5049,7 @@ namespace EM.Entities.Repositories
             var batchEntry = new BatchReportEntry(result.Report);
             batch.Id = saveBatchReportResult.CreatedIds.First();
             batchEntry.ReportBatchId = batch.Id;
-            var saveBatchReportEntryResult = CreateBatchReportEntry(batchEntry);
+            var saveBatchReportEntryResult = CreateBatchReportEntry(batchEntry, companyId);
 
             if (!saveBatchReportEntryResult.Successful)
             {
