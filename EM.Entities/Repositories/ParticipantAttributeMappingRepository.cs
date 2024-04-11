@@ -100,7 +100,7 @@ namespace EM.Entities.Repositories
                 ParticipantAttributeMappingHistory(userId, paData);
 
                 //Updating PA value.
-                paData.PARTICIPANTATTRIBUTEVALUE = pa.Value;
+               // paData.PARTICIPANTATTRIBUTEVALUE = pa.Value;
                 paData.ASOFDATE = pa.AsOfDate;
                 paData.LASTMODDATETIME = DateTime.Now;
                 paData.LASTMODUSERID = userId;
