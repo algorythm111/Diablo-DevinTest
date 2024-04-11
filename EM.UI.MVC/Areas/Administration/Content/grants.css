@@ -359,3 +359,9 @@ input[type="text"].grants-new-errorinfo {
     padding-right: 5px;
     float: left;
 }
+
+.addon-with-datepicker {
+    padding-left: 0px;
+    margin-top: 10px;
+    margin-left: -15px;
+}

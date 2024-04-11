@@ -398,19 +398,38 @@
 
                             <!--RETIREMENT ELIGIBILITY DATE-->
                             <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType !== 'PIU'">
-                                <div class="form form-group">
+                                <div class="form-group">
                                     <label class="control-label" for="retEligDate">RETIREMENT ELIGIBILITY DATE</label>
-                                    <date-picker-input input-id="retEligDate" input-name="retEligDate" date-model="ctrl.grantService.grant.retirementEligibilityDate"></date-picker-input>
+                                    <div class="row">
+                                        <div class="col-xs-11">
+                                            <date-picker-input input-id="retEligDate" input-name="retEligDate" date-model="ctrl.grantService.grant.retirementEligibilityDate"></date-picker-input>
+                                        </div>
+                                        <div class="col-xs-1 addon-with-datepicker">
+                                            <span class="input-group-addon grants-input-btn" ng-click="ctrl.calculateREDate()">
+                                                <span class="glyphicon" ng-class="{'glyphicon-refresh glyphicon-refresh-animate': ctrl.loadingREDate, 'glyphicon-import': !ctrl.loadingREDate}" title="Calculate Retirement Eligibility Date"></span>
+                                            </span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
 
                             <!--TAXATION RE DATE-->
                             <div class="col-sm-3" ng-if="ctrl.isTaxationDateApplicable()">
-                                <div class="form form-group">
+                                <div class="form-group">
                                     <label class="control-label" for="taxationREDate">TAXATION RETIREMENT ELIGIBILITY DATE</label>
-                                    <date-picker-input input-id="taxationREDate" input-name="taxationREDate" date-model="ctrl.grantService.grant.taxationREDate" is-disabled="!ctrl.grantService.grant.taxationRetirementEligible"></date-picker-input>
+                                    <div class="row">
+                                        <div class="col-xs-11">
+                                            <date-picker-input input-id="taxationREDate" input-name="taxationREDate" date-model="ctrl.grantService.grant.taxationREDate" is-disabled="!ctrl.grantService.grant.taxationRetirementEligible"></date-picker-input>
+                                        </div>
+                                        <div class="col-xs-1 addon-with-datepicker">
+                                            <span class="input-group-addon grants-input-btn" ng-click="ctrl.calculateTaxREDate()">
+                                                <span class="glyphicon" ng-class="{'glyphicon-refresh glyphicon-refresh-animate': ctrl.loadingTaxationREDate, 'glyphicon-import': !ctrl.loadingTaxationREDate}" title="Calculate Taxation Retirement Eligibility Date"></span>
+                                            </span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
+
 
                             <div ng-if="ctrl.grantService.grant.awardType === 'ISO' || ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR' || ctrl.grantService.grant.awardType === 'PNQ'">
                                 <!--OPTION EXPIRATION DATE-->

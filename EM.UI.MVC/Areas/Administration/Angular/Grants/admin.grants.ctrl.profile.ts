@@ -26,7 +26,8 @@
         if (['PSU', 'PSUM', 'PSUB'].includes(me.grantService.grant.awardType)) {
             me.terminationActionTypes.push('Prorate with Continue Vest');
         }
-
+        me.loadingREDate = false;
+        me.loadingTaxationREDate = false;
         me.toggleAllText = "Collapse All";
         me.toggleAll = function () {
             if (me.toggleAllText === "Collapse All") {
@@ -324,5 +325,74 @@
         me.isTaxationDateApplicable = () => {
             return ["ISO", "NQSO", "PNQ", "CSAR", "SSAR", "PIU"].indexOf(me.grantService.grant.awardType) < 0;
         }
+
+        me.calculateTaxREDate = () => {
+            me.loadingTaxationREDate = true;
+            $timeout(function () {
+                $scope.displayErrorMsg = false;
+                me.loadingTaxationREDate = false;
+            }, 1000);
+
+            var rePromise = me.grantService.getCalculatedREDate(me.grantService.grantId, me.grantService.grant.planId, me.grantService.grant.awardType);
+            rePromise.then(function (result) {
+                if (result) {
+                    let datere = parseDate(result);
+                    me.grantService.retirementEligibilityDateHolder = new Date(datere);
+                }
+                else {
+                    me.grantService.retirementEligibilityDateHolder = null;
+                }
+
+                if (me.grantService.retirementEligibilityDateHolder) {
+                    me.grantService.grant.taxationREDate = angular.copy(me.grantService.retirementEligibilityDateHolder);
+                }
+                else if (this.grant.equityHolder.taxationREDate) {
+                    me.grantService.grant.taxationREDate = new Date(this.grant.equityHolder.taxationREDate);
+                }
+               
+                validationService.setFormDirty($scope.detailForm.profileForm);
+            });
+        };
+
+        me.calculateREDate = () => {
+            me.loadingREDate = true;
+            $timeout(function () {
+                $scope.displayErrorMsg = false;
+                me.loadingREDate = false;
+            }, 1000);
+            var rePromise = me.grantService.getCalculatedREDate(me.grantService.grantId, me.grantService.grant.planId, me.grantService.grant.awardType);
+            rePromise.then(function (result) {
+                if (result) {
+                    let datere = parseDate(result);
+                    me.grantService.retirementEligibilityDateHolder = new Date(datere);
+                }
+                else {
+                me.grantService.retirementEligibilityDateHolder = null;
+                }
+                if (me.grantService.retirementEligibilityDateHolder) {
+                    me.grantService.grant.retirementEligibilityDate = angular.copy(me.grantService.retirementEligibilityDateHolder);
+                }
+                else if (this.grant.equityHolder.retirementEligibilityDate) {
+                    me.grantService.grant.retirementEligibilityDate = new Date(this.grant.equityHolder.retirementEligibilityDate);
+                }
+                validationService.setFormDirty($scope.detailForm.profileForm);
+            });
+        };
+
+        // Assuming the result is stored in a variable named 'result'
+        function parseDate(result) {
+            // Extract individual characters from the result object
+            var dateString = "";
+            for (var key in result) {
+                if (result.hasOwnProperty(key) && !isNaN(parseInt(key))) {
+                    dateString += result[key];
+                }
+            }
+
+            // Parse the concatenated string into a Date object
+            return new Date(dateString);
+        }
+
+
     }
 })();

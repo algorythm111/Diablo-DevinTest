@@ -10,6 +10,7 @@ using EM.Services.Helpers;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -122,6 +123,26 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(HttpStatusCode.OK, result);
         }
 
+
+        /// <summary>
+        /// Recalculate RE DATE 
+        /// </summary>
+        /// <returns>result</returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpPost]
+        [ResponseType(typeof(DateTime))]
+        [Route("rules/getCalculatedGrantREDate")] //GetCalculatedGrantREDate
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetCalculatedGrantREDate(GrantRetirementEligibilityDto grantReDto)
+        {
+            var result =  _companyPlanRuleService.GetCalculatedGrantREDate(grantReDto.PlanId, grantReDto.GrantIds.FirstOrDefault(), grantReDto.IsAward);
+            if (result == null)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
+            return Request.CreateResponse(HttpStatusCode.OK, result);
+        }
 
         /// <summary>
         /// Gets a list of Rules for the currently logged in company
