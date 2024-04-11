@@ -29,5 +29,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         Task<ISaveResult> SetGrantRetirementEligibilityAsync(List<int> grantIds, int planId, bool isAward, int companyId, int userId);
         Task<ISaveResult> SavePlanRuleAndRecalculate(SavePlanRuleDTO savePlanRuleDTO, int companyId, int userId);
         Task<ISaveResult> RecalculateCompanyRules(int companyId, int userId, Guid[] ruleUids);
+        DateTime? GetCalculatedGrantREDate(int planId, int grantOrAwardId, bool isAward);
     }
 }

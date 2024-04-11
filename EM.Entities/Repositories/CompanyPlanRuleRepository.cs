@@ -1,8 +1,10 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Accounting.ValuationAssumptions;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Companies;
 using EM.DTO.Plans;
 using EM.Entities.Companies;
+using EM.Entities.Enums;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
@@ -14,6 +16,7 @@ using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Z.EntityFramework.Plus;
@@ -753,6 +756,46 @@ namespace EM.Entities.Repositories
             await context.SaveChangesAsync();
             return result;
         }
+
+        public DateTime? GetCalculatedGrantREDate(int planId, int grantOrAwardId, bool isAward)
+        {
+            var inIsAward = isAward ? 'Y' : 'N';
+            var oracleParams = new[]
+            {
+                new OracleParameter("InPlanId", OracleDbType.Decimal) { Value = planId },
+                new OracleParameter("InIsAward", OracleDbType.Varchar2) { Value = inIsAward },
+                new OracleParameter("InGrantId", OracleDbType.Decimal) { Value = grantOrAwardId },
+                new OracleParameter("OutCalculatedREDate", OracleDbType.Date, ParameterDirection.Output)
+            };
+
+            try
+            {
+                context.Database.ExecuteSqlCommand("BEGIN " + "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE_PROCESS.GET_RETIREMENT_ELIGIBILITY_FOR_GRANT(" +
+                                                                    "InPlanId => :InPlanId," +
+                                                                    "InIsAward => :InIsAward," +
+                                                                    "InGrantId => :InGrantId," +
+                                                                    "OutCalculatedREDate => :OutCalculatedREDate);" +
+                                                                    "END;", oracleParams);
+
+
+                var calculatedREDateString = oracleParams[3].Value.ToString();
+                DateTime? calculatedREDate = null;
+
+                if (!string.IsNullOrEmpty(calculatedREDateString))
+                {
+                    calculatedREDate = DateTime.ParseExact(calculatedREDateString, "MM/dd/yyyy HH:mm:ss", CultureInfo.InvariantCulture);
+                }
+
+                return calculatedREDate;
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine("An error occurred: " + ex.Message);
+                return null;
+            }
+        }
+
+
 
         public async Task<ISaveResult> InitiateRuleEngine(int planId, int companyId, int userId, bool isTriggerReport)
         {

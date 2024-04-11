@@ -9,9 +9,11 @@ using EM.DTO.Awards;
 using EM.DTO.Companies;
 using EM.DTO.Plans;
 using NewRelic.Api.Agent;
+using Oracle.ManagedDataAccess.Client;
 using Superpower.Model;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -176,7 +178,7 @@ namespace EM.BusinessLogic.Services
                 isSuccess = isSuccess && result.Errors.Count == 0;
                 if (!isSuccess) { errors.Append(result.Errors); }
             }
-            if(!isSuccess)
+            if (!isSuccess)
             {
                 var errResult = new ResultErrorFactory();
                 return errResult.GetErrorResult(new List<string>() { errors.ToString() });
@@ -190,7 +192,17 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public async Task<ISaveResult> SetGrantRetirementEligibilityAsync(List<int> grantIds, int planId, bool isAward, int companyId, int userId)
         {
-            return await _companyPlanRuleRepository.SetGrantRetirementEligibilityAsync(grantIds,  planId, isAward, companyId, userId);
+            return await _companyPlanRuleRepository.SetGrantRetirementEligibilityAsync(grantIds, planId, isAward, companyId, userId);
+        }
+
+        [Transaction]
+        public DateTime? GetCalculatedGrantREDate(int planId, int grantOrAwardId, bool isAward)
+        {
+            if (planId > 0 && grantOrAwardId > 0)
+            {
+                return _companyPlanRuleRepository.GetCalculatedGrantREDate(planId, grantOrAwardId, isAward);
+            }
+            else return null;
         }
     }
 }
