@@ -35,6 +35,7 @@
 //
 #endregion
 using EM.BusinessLogic.Accounting.ValuationAssumptions;
+using EM.BusinessLogic.CapControls.Extentions;
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.DomainServices;
@@ -903,7 +904,7 @@ namespace EM.Entities.Repositories
             entity.CREATEXLSXFLAG = batchEntry.CreateXLSX ? "Y" : "N";
             entity.CREATEXXLSXFLAG = batchEntry.CreateXXLSX ? "Y" : "N";
             entity.CREATETSVFLAG = batchEntry.CreateTSV ? "Y" : "N";
-            
+
             entity.SUMMARYONLYFLAG = batchEntry.SummaryOnly ? "Y" : "N";
             entity.PDFFILENAME = batchEntry.PDFFileName;
             entity.CSVFILENAME = batchEntry.CSVFileName;
@@ -977,7 +978,6 @@ namespace EM.Entities.Repositories
         [Transaction]
         public Tuple<int, List<BatchReportQueueEntry>> GetBatchQueue(int companyId, int roleId, int pageNum, int pageSize)
         {
-
             // This query comes from batch_reporting_console.aspx.vb ~ln 559 function getHybridListSelectSql()
             decimal[] jobTypes = { 6, 5, 10 };
             var query1 =
@@ -1173,14 +1173,36 @@ namespace EM.Entities.Repositories
             var entityList = new List<BatchReportQueueEntry>();
             var totalRecordsCount = entities.Count();
 
-            foreach (var e in entities.Skip(pageSize * (pageNum - 1)).Take(pageSize).ToList())
+            var entityData = entities.Skip(pageSize * (pageNum - 1)).Take(pageSize).ToList();
+
+            var jobIds = string.Join(",", entityData.Select(x => x.JobId.ToInt()));
+
+            var pdfJobPathsDictionary = this.GetReportJobPaths(jobIds, "PDF");
+
+            var csvJobPathsDictionary = this.GetReportJobPaths(jobIds, "CSV"); 
+
+            var ccsvJobPathsDictionary = this.GetReportJobPaths(jobIds, "CCSV");
+
+            var txtJobPathsDictionary = this.GetReportJobPaths(jobIds, "TSV");
+
+            var xlsxJobPathsDictionary = this.GetReportJobPaths(jobIds, "XLSX"); 
+
+            var xxlsxJobPathsDictionary = this.GetReportJobPaths(jobIds, "XXLSX");  
+
+            var htmlJobPathsDictionary = this.GetReportJobPaths(jobIds, "HTML"); 
+
+            var csvZipJobPathsDictionary = this.GetReportJobPaths(jobIds, "CSV.ZIP");
+
+            var txtZipJobPathsDictionary = this.GetReportJobPaths(jobIds, "TSV.ZIP");
+
+            foreach (var e in entityData)
             {
                 // NOTES: To prevent access to batch reports based on report access, uncomment the "HasAccess" line below
                 //        WI36427 does not specifically request this level of security; however, there is a potential for future need
                 // if (e.ReportCode=="" || HasAccess(companyId, roleId,  0,  e.ReportCode))
                 //{
-                var p_jobId = new OracleParameter("jobid", OracleDbType.Int64).Value = e.JobId.ToInt();
-                var parameters = new[] { p_jobId };
+                //var p_jobId = new OracleParameter("jobid", OracleDbType.Int64).Value = e.JobId.ToInt();
+                //var parameters = new[] { p_jobId };
 
                 var batchEntry = new BatchReportQueueEntry();
                 batchEntry.JobBRSID = string.IsNullOrEmpty(e.ServiceName) ? $"{e.JobId}(0)" : $"{e.JobId}({e.ServiceName})";
@@ -1222,63 +1244,16 @@ namespace EM.Entities.Repositories
                     {
                         string fileStart = "";
                         ///I think this part we can porting to BatchReportQueueEntry
-                        string pdfFileName = "";
-                        string csvFileName = "";
-                        string txtFileName = "";
-                        string xlsxFileName = "";
-                        string xxlsxFileName = "";
-                        string htmlFileName = "";
-                        string ccsvFileName = "";
-                        string csvZipFileName = "";
-                        string txtZipFileName = "";
-                        ///
+                        string pdfFileName = pdfJobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString());
+                        string csvFileName = csvJobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString());
+                        string txtFileName = txtJobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString());
+                        string xlsxFileName = xlsxJobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString());
+                        string xxlsxFileName = xxlsxJobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString());
+                        string htmlFileName = htmlJobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString());
+                        string ccsvFileName = ccsvJobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString());
+                        string csvZipFileName = csvZipJobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString());
+                        string txtZipFileName = txtZipJobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString());
 
-                        //Check for files only if the job is complete... no point in bothering if the job isn't
-                        pdfFileName =
-                            context.Database.SqlQuery<string>(
-                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'PDF','name') FROM DUAL",
-                                    parameters)
-                                .FirstOrDefault();
-                        csvFileName =
-                            context.Database.SqlQuery<string>(
-                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CSV','name') FROM DUAL",
-                                    parameters)
-                                .FirstOrDefault();
-                        ccsvFileName =
-                            context.Database.SqlQuery<string>(
-                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CCSV','name') FROM DUAL",
-                                    parameters)
-                                .FirstOrDefault();
-                        txtFileName =
-                            context.Database.SqlQuery<string>(
-                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'TSV','name') FROM DUAL",
-                                    parameters)
-                                .FirstOrDefault();
-                        xlsxFileName =
-                            context.Database.SqlQuery<string>(
-                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'XLSX','name') FROM DUAL",
-                                    parameters)
-                                .FirstOrDefault();
-                        xxlsxFileName =
-                            context.Database.SqlQuery<string>(
-                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'XXLSX','name') FROM DUAL",
-                                    parameters)
-                                .FirstOrDefault();
-                        htmlFileName =
-                            context.Database.SqlQuery<string>(
-                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'HTML','name') FROM DUAL",
-                                    parameters)
-                                .FirstOrDefault();
-                        csvZipFileName =
-                            context.Database.SqlQuery<string>(
-                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CSV.ZIP','name') FROM DUAL",
-                                    parameters)
-                                .FirstOrDefault();
-                        txtZipFileName =
-                            context.Database.SqlQuery<string>(
-                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'TSV.ZIP','name') FROM DUAL",
-                                    parameters)
-                                .FirstOrDefault();
 
                         fileStart = pdfFileName + csvFileName + txtFileName + xlsxFileName + xxlsxFileName + htmlFileName + ccsvFileName + csvZipFileName + txtZipFileName;
 
@@ -4330,7 +4305,7 @@ namespace EM.Entities.Repositories
                 var countFeature = allColumns.Where(x => (x.FeatureId != null && featureId.Contains((decimal)x.FeatureId))
                               || (x.CompanyFlag != "Y" && ReflectionHelper.GetPropertyValue(company, x.CompanyFlag).ToString() == "Y")).Count();
                 allColumns = allColumns.Where(x => (x.FeatureId == null || featureId.Contains((decimal)x.FeatureId))
-                              && (x.CompanyFlag == "Y" ? true : ReflectionHelper.GetPropertyValue(company, x.CompanyFlag).ToString() == "Y")).OrderBy(x=>x.CSVColumnOrder).ToList();
+                              && (x.CompanyFlag == "Y" ? true : ReflectionHelper.GetPropertyValue(company, x.CompanyFlag).ToString() == "Y")).OrderBy(x => x.CSVColumnOrder).ToList();
                 var enableFeature = countFeature > 0;
 
                 result.ColumnInformation = allColumns.Where(x => x.ShowOnReport).ToList();
@@ -6184,7 +6159,7 @@ namespace EM.Entities.Repositories
 
             // 4. Build up new Data Table
             var dt = new DataTable(result.Report.ReportCode);
-           // result.ColumnInformation.ForEach(x => dt.Columns.Contains(x.SqlColumnName.ToLower())? null : dt.Columns.Add(x.SqlColumnName.ToLower(), typeof(string)));
+            // result.ColumnInformation.ForEach(x => dt.Columns.Contains(x.SqlColumnName.ToLower())? null : dt.Columns.Add(x.SqlColumnName.ToLower(), typeof(string)));
 
             foreach (var r in result.ColumnInformation)
             {
@@ -9402,6 +9377,14 @@ namespace EM.Entities.Repositories
         {
             return context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)
                  ?.SHOWPARAMETERSONREPORTS == "Y";
+        }
+
+        private Dictionary<string, string> GetReportJobPaths(string jobIds, string reportType, string nameOrPath = "name")
+        {
+            var resultDictionary = context.Database.SqlQuery<ReportJobPath>(
+                    $"SELECT * FROM TABLE(PKG_EMS_JOB_QUEUE.get_reportjobs_path(number_list({jobIds}), {reportType}, {nameOrPath}))").ToDictionary(c => c.JobId, c => c.JobPath);
+
+            return resultDictionary;
         }
     }
 }
