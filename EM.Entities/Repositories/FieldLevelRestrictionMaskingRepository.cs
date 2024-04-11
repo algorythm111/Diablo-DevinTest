@@ -1,0 +1,257 @@
+﻿using EM.BusinessLogic.FieldLevelRestriction;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.ParticipantAttribute;
+using LinqKit;
+using EM.BusinessLogic.Interfaces.Results;
+using NewRelic.Api.Agent;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+using EM.Entities.FieldLevelRestriction;
+using System.Data.Entity;
+using EM.Entities.Companies;
+using System;
+using EM.DTO.FieldLevelRestriction;
+using EM.Entities.Results;
+using EM.DTO.FieldLevelRestriction;
+using EM.Utilities.Extensions;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.Entities.Helpers;
+
+namespace EM.Entities.Repositories
+{
+    /// <summary>
+    /// Defining the contract for working with field level restriction database operation.
+    /// </summary>
+    public class FieldLevelRestrictionMaskingRepository : SessionInfoRepository, IFieldLevelRestrictionMaskingRepository
+    {
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<FxRateRepository>();
+        private const int PARTICIPANT_ATTRIBUTE_GROUP_ID = 14;
+
+        public FieldLevelRestrictionMaskingRepository(IOracleContext dbContext) : base(dbContext)
+        {
+
+        }
+        /// <inheritdoc cref="IFieldLevelRestrictionMaskingRepository.GetAllMaskingEntitiesAsync"/>
+        [Transaction]
+        public async Task<IList<MaskEntitiesResult>> GetAllMaskingEntitiesAsync(int companyId)
+        {
+            var entities = await context.EMS_PARTICIPANT_MASK_ENTITY
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(a => a.COMPANYID == companyId)
+                .Select(x => new MaskEntitiesResult
+                {
+                    MaskId = (int)x.MASKID,
+                    MaskName = x.MASKNAME,
+                    CompanyId = (int)x.COMPANYID,
+                    IsDeleted = x.ISDELETED,
+                    LastModUserId = (int)x.LASTMODUSERID,
+                    LastModDateTime = x.LASTMODDATETIME,
+                })
+                .OrderBy(x => x.MaskName)
+                .ToListAsync();
+            return entities;
+        }
+
+        [Transaction]
+        public async Task<IList<MaskMemberDTO>> GetMaskMembers(decimal maskId)
+        {
+            List<MaskMemberDTO> result = new List<MaskMemberDTO>();
+
+            // Groups
+            var maskGroups = await context.EMS_PARTICIPANT_MASK_GROUP.Select(grp => new
+            {
+                Id = grp.GROUPID,
+                DisplayName = grp.NAME,
+                MemberType = "S",
+                ParentMemberId = grp.PARENTGROUPID,
+                Selected = context.EMS_PARTICIPANT_MASK_GROUP_VALUE.Any(gv => gv.MASKID == maskId && gv.GROUPID == grp.GROUPID)
+            }).ToListAsync();
+
+            foreach (var grp in maskGroups)
+            {
+                var g = new MaskMemberDTO
+                {
+                    MemberId = grp.Id,
+                    DisplayName = grp.DisplayName,
+                    MemberType = grp.MemberType,
+                    ParentMemberId = grp.ParentMemberId,
+                    IsSelected = grp.Selected
+                };
+                result.Add(g);
+            }
+
+            // Fields
+            var maskFields = await context.EMS_PARTICIPANT_MASK_FIELD.Select(fld => new
+            {
+                Id = fld.FIELDID,
+                DisplayName = fld.DISPLAYNAME,
+                MemberType = "F",
+                ParentMemberId = fld.GROUPID,
+                Selected = context.EMS_PARTICIPANT_MASK_FIELD_VALUE.Any(fv => fv.MASKID == maskId && fv.FIELDID == fld.FIELDID)
+            }).ToListAsync();
+
+            foreach (var fld in maskFields)
+            {
+                var f = new MaskMemberDTO
+                {
+                    MemberId = fld.Id,
+                    DisplayName = fld.DisplayName,
+                    MemberType = fld.MemberType,
+                    ParentMemberId = fld.ParentMemberId,
+                    IsSelected = fld.Selected
+                };
+                result.Add(f);
+            }
+
+            // Participant Attributes
+            var maskParticipantAttributes = await context.EMS_PARTICIPANT_ATTRIBUTE.Select(pa => new
+            {
+                Id = pa.ID,
+                DisplayName = pa.ATTRIBUTENAME,
+                MemberType = "P",
+                ParentMemberId = PARTICIPANT_ATTRIBUTE_GROUP_ID,
+                Selected = context.EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE.Any(pv => pv.MASKID == maskId && pv.PARTICIPANTATTRIBUTEID == pa.ID)
+            }).ToListAsync();
+
+            foreach (var pa in maskParticipantAttributes)
+            {
+                var p = new MaskMemberDTO
+                {
+                    MemberId = pa.Id,
+                    DisplayName = pa.DisplayName,
+                    MemberType = pa.MemberType,
+                    ParentMemberId = pa.ParentMemberId,
+                    IsSelected = pa.Selected
+                };
+                result.Add(p);
+            }
+
+            return result;
+        }
+
+        [Transaction]
+        public async Task<ISaveResult> SaveMasking(SaveMaskingDTO masking, int userId)
+        {
+            var result = new SaveResult();
+            using (DbContextTransaction trans = context.Database.BeginTransaction())
+            {
+                try
+                {
+                    var maskId = masking.MaskId;
+                    foreach (var member in masking.MaskMembers)
+                    {
+                        if (member.MemberType == "S")
+                        {
+                            var existingMask = await context.EMS_PARTICIPANT_MASK_GROUP_VALUE.Where(g => g.GROUPID == member.MemberId && g.MASKID == maskId).FirstOrDefaultAsync();
+                            if (member.IsSelected && existingMask == null)
+                            {
+                                var grp = new EMS_PARTICIPANT_MASK_GROUP_VALUE
+                                {
+                                    GROUPID = (int)member.MemberId,
+                                    MASKID = (int)maskId,
+                                    LASTMODUSERID = userId,
+                                    LASTMODDATETIME = DateTime.Now
+                                };
+                                context.EMS_PARTICIPANT_MASK_GROUP_VALUE.Add(grp);
+
+                            }
+                            else if (!member.IsSelected && existingMask != null)
+                            {
+                                context.EMS_PARTICIPANT_MASK_GROUP_VALUE.Remove(existingMask);
+                            }
+                        }
+                        else if (member.MemberType == "F")
+                        {
+                            var existingMask = await context.EMS_PARTICIPANT_MASK_FIELD_VALUE.Where(f => f.FIELDID == member.MemberId && f.MASKID == maskId).FirstOrDefaultAsync();
+                            if (member.IsSelected && existingMask == null)
+                            {
+                                var fld = new EMS_PARTICIPANT_MASK_FIELD_VALUE
+                                {
+                                    FIELDID = (int)member.MemberId,
+                                    MASKID = (int)maskId,
+                                    LASTMODUSERID = userId,
+                                    LASTMODDATETIME = DateTime.Now
+                                };
+                                context.EMS_PARTICIPANT_MASK_FIELD_VALUE.Add(fld);
+
+                            }
+                            else if (!member.IsSelected && existingMask != null)
+                            {
+                                context.EMS_PARTICIPANT_MASK_FIELD_VALUE.Remove(existingMask);
+                            }
+                        }
+                        else if (member.MemberType == "P")
+                        {
+                            var existingMask = await context.EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE.Where(p => p.PARTICIPANTATTRIBUTEID == member.MemberId && p.MASKID == maskId).FirstOrDefaultAsync();
+                            if (member.IsSelected && existingMask == null)
+                            {
+                                var pa = new EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE
+                                {
+                                    PARTICIPANTATTRIBUTEID = (int)member.MemberId,
+                                    MASKID = (int)maskId,
+                                    LASTMODUSERID = userId,
+                                    LASTMODDATETIME = DateTime.Now
+                                };
+                                context.EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE.Add(pa);
+
+                            }
+                            else if (!member.IsSelected && existingMask != null)
+                            {
+                                context.EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE.Remove(existingMask);
+                            }
+                        }
+                    }
+                    await context.SaveChangesAsync();
+                    trans.Commit();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Error saving Masking Details");
+                    result.AddError("Error saving Masking Details");
+                    trans.Rollback();
+                }
+            }
+            return result;
+        }
+
+        [Transaction]
+        public async Task<ISaveResult> CreateEntity(MaskEntitiesDTO MaskEntitiesDTO, int userId)
+        {
+            var result = new SaveResult();
+            using (var trans = context.Database.BeginTransaction())
+            {
+                try
+                {
+                    var MaskEntitiesDTOdb = new EMS_PARTICIPANT_MASK_ENTITY();
+                    MaskEntitiesDTOdb.ISDELETED = "N";
+                    MapRulesToEntity(MaskEntitiesDTO, userId, MaskEntitiesDTOdb);
+                    context.EMS_PARTICIPANT_MASK_ENTITY.Add(MaskEntitiesDTOdb);
+                    result.RecordsChanged = context.SaveChanges();
+                    context.SaveChanges();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Error creating company rule");
+                    result.Errors.Add("Error creating company rule");
+                    trans.Rollback();
+                    return result;
+                }
+
+                result.RecordsChanged += context.SaveChanges();
+                trans.Commit();
+            }
+            return result;
+        }
+
+        private void MapRulesToEntity(MaskEntitiesDTO maskEntitiesDTO, int userId, EMS_PARTICIPANT_MASK_ENTITY maskEntitiesDTOdb)
+        {
+            maskEntitiesDTOdb.MASKNAME = maskEntitiesDTO.MaskName;
+            maskEntitiesDTOdb.COMPANYID = maskEntitiesDTO.CompanyId;
+            maskEntitiesDTOdb.ISDELETED = "N";
+            maskEntitiesDTOdb.LASTMODUSERID = userId;
+            maskEntitiesDTOdb.LASTMODDATETIME = DateTime.Now;
+        }
+    }
+}

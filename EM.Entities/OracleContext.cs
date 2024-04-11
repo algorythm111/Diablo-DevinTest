@@ -889,7 +889,6 @@ namespace EM.Entities
         #region Investor View
 
         public DbSet<INV_FIRM_COMPANY_LINK> INV_FIRM_COMPANY_LINKS { get; set; }
-
         #endregion
 
         /// <summary>
