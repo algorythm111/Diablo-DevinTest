@@ -258,8 +258,8 @@ namespace EM.Entities.Repositories
                     catch (Exception ex)
                     {
                         trans.Rollback();
-                        result.Errors.Add("There was an issue saving the ESPP Plan.");
-                        Log.Error(ex, "There was an error saving the ESPP Plan");
+                        result.Errors.Add("There was an issue saving the  Field Level restrcition Filter.");
+                        Log.Error(ex, "There was an error saving the  Field Level restrcition Filter");
                         return result;
                     }
                 }
@@ -277,7 +277,7 @@ namespace EM.Entities.Repositories
                 {
                     trans.Rollback();
                     result.Errors.Add("Database error while saving Plan related records.");
-                    Log.Error(ex, "There was an error saving the ESPP Plan related records");
+                    Log.Error(ex, "There was an error saving the Field Level restrcition Filter related records");
                     return result;
                 }
             }
