@@ -101,7 +101,7 @@ namespace EM.UI.MVC.Filters
             try
             {
                 HttpStatusCode code;
-                var api = new API(filterContext.HttpContext.GetAPIPath(), filterContext.HttpContext.GetBearerToken());
+                var api = new API(filterContext.HttpContext.GetAPIPath(), filterContext.HttpContext.GetBearerToken(), filterContext.HttpContext.Request.Cookies);
                 var expired = api.GetData<bool>("account/sessionexpiry", null, out code);
                 if (code != HttpStatusCode.OK) return true;
                 return expired;
