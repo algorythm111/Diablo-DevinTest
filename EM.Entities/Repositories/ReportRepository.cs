@@ -1971,6 +1971,14 @@ namespace EM.Entities.Repositories
                             parameters)
                         .FirstOrDefault();
             }
+            else if (fileType == 10)
+            {
+                document.FileName =
+                    context.Database.SqlQuery<string>(
+                            "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CCSV.ZIP','name') FROM DUAL",
+                            parameters)
+                        .FirstOrDefault();
+            }
             else  //DEFAULT is HTML
             {
                 document.FileName =
