@@ -81,6 +81,7 @@ namespace EM.BusinessLogic.Reports
         public bool IsXXlsx { get; set; }
         public bool IsTsv { get; set; }
         public bool IsCsvZip { get; set; }
+        public bool IsCcsvZip { get; set; }
         public bool IsTsvZip { get; set; }
 
         public bool IsSummary { get; set; }
@@ -95,6 +96,7 @@ namespace EM.BusinessLogic.Reports
         public string XXlsxFileName { get; set; }
         public string TsvFileName { get; set; }
         public string CsvZipFileName { get; set; }
+        public string CcsvZipFileName { get; set; }
         public string TsvZipFileName { get; set; }
 
         public string SessionId { get; set; }
