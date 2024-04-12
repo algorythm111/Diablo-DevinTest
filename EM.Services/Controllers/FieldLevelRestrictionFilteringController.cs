@@ -15,6 +15,8 @@ using EM.Services.Helpers;
 using EM.DTO.FieldLelvelRestriction;
 using EM.BusinessLogic.FieldLevelRestriction;
 using EM.BusinessLogic.Interfaces.Services;
+using EM.DTO.FieldLevelRestriction;
+using EM.BusinessLogic.Interfaces.Results;
 
 namespace EM.Services.Controllers
 {
@@ -60,6 +62,17 @@ namespace EM.Services.Controllers
             var statciCategoryValues = _filterService.GeStaticAttributeValues(SessionVars.CompanyID, staticCategoryId);
             var dtos = Mapper.Map<List<StaticAttributeValuesDTO>>(statciCategoryValues);
             return Request.CreateResponseMessage(dtos);
+        }
+        [HttpPost]
+        [Route("fieldLevelfilter")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage SaveFilter(FieldLevelRestrictionFilterDTO filterDTO)
+        {
+            var filterEntity = Mapper.Map<FieldLevelRestrictionFilter>(filterDTO);
+            var statciCategoryValues = _filterService.Save(SessionVars.CompanyID,filterEntity);
+           
+            return Request.CreateResponseMessage(statciCategoryValues);
         }
     }
 }
