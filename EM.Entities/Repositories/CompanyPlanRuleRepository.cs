@@ -322,7 +322,7 @@ namespace EM.Entities.Repositories
                 {
                     var distinctPlanIds = plans.Distinct();
                     var planRules = context.BS__EMS_Plan_Company_Rule
-                        .Where(p => distinctPlanIds.Contains(p.STOCKOPTIONPLANID) && p.ISDELETED != "Y")
+                        .Where(p => distinctPlanIds.Contains(p.STOCKOPTIONPLANID))
                         .ToList();
 
                     foreach (var planId in distinctPlanIds)
@@ -677,7 +677,7 @@ namespace EM.Entities.Repositories
 
         public async Task ReCalculateAll(int companyId, int stockOptionPlanId)
         {
-            var planRules = context.BS__EMS_Plan_Company_Rule.Where(x => x.STOCKOPTIONPLANID == stockOptionPlanId && x.ISDELETED == "N").OrderBy(x => x.PRIORITYOFRULE).ToList();
+            var planRules = context.BS__EMS_Plan_Company_Rule.Where(x => x.STOCKOPTIONPLANID == stockOptionPlanId).OrderBy(x => x.PRIORITYOFRULE).ToList();
             foreach(var rule in planRules)
             {
                 await UnmapRule(companyId, rule.RULEUID);
