@@ -640,7 +640,7 @@
                                             <p class="participant-attribute-name" title={{ctrl.participantService.participantAttributes[$index].description}}>
                                                 {{ctrl.participantService.participantAttributes[$index].name}}
                                             </p>
-                                            <input type="text" class="form-control input-sm" ng-maxlength="100" ng-KeyPress="ctrl.limitTo($event, 100)" ng-change="ctrl.setDirty(ctrl.participantService.participantAttributes[$index])" ng-model="ctrl.participantService.participantAttributes[$index].value" />
+                                            <input type="text" class="form-control input-sm" ng-maxlength="ctrl.participantValueMaxLength" ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.participantService.participantAttributes[$index])" ng-model="ctrl.participantService.participantAttributes[$index].value" />
                                         </div>
                                         <div class="col-sm-6 col-xs-12">
                                             <div class="form form-group participant-save-as-date" ng-if="ctrl.participantService.participantAttributes[$index].isTracked=='Y'">
@@ -656,7 +656,7 @@
                                             <p class="participant-attribute-name" title={{ctrl.participantService.participantAttributes[$index+1].description}}>
                                                 {{ctrl.participantService.participantAttributes[$index+1].name}}
                                             </p>
-                                            <input type="text" class="form-control input-sm" ng-maxlength="100" ng-KeyPress="ctrl.limitTo($event, 100)" ng-change="ctrl.setDirty(ctrl.participantService.participantAttributes[$index+1])" ng-model="ctrl.participantService.participantAttributes[$index+1].value" />
+                                            <input type="text" class="form-control input-sm" ng-maxlength="ctrl.participantValueMaxLength" ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.participantService.participantAttributes[$index+1])" ng-model="ctrl.participantService.participantAttributes[$index+1].value" />
                                         </div>
 
                                         <div class="col-sm-6 col-xs-12">
