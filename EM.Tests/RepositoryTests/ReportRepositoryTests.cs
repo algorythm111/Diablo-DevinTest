@@ -384,8 +384,11 @@ namespace EM.Tests.RepositoryTests
         {
             var companyId = 104131;
             var roleId = 22;
+            int pageNumber = 1;
+            int pageSize = 100;
 
-            var queueEntries = ReportRepository.GetBatchQueue(companyId, roleId);
+            var (totalCount, queueEntries) = ReportRepository.GetBatchQueue(companyId, roleId, pageNumber, pageSize);
+            
             Assert.NotEmpty(queueEntries);
             Assert.True(queueEntries.Any());
         }
@@ -397,8 +400,10 @@ namespace EM.Tests.RepositoryTests
         {
             var companyId = 104131;
             var roleId = 1;
+            int pageNumber = 1;
+            int pageSize = 100;
 
-            var queueEntries = ReportRepository.GetBatchQueue(companyId, roleId);
+            var (totalCount, queueEntries) = ReportRepository.GetBatchQueue(companyId, roleId, pageNumber, pageSize);
             Assert.NotEmpty(queueEntries);
             Assert.True(queueEntries.Any());
         }
