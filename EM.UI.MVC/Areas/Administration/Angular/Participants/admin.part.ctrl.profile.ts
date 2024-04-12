@@ -12,6 +12,7 @@
         vm.participantService.validationContext.activeForm = 'Profile';
         vm.ctSvc = pptChangeTrackerSvc;
         vm.taxIdVisible = false;
+        vm.participantValueMaxLength = 100;
         vm.latestTaxIdBuffer = "";
         vm.latestEqhCodeBuffer = "";
         vm.participantAttributeSection = { open: false };
@@ -908,6 +909,11 @@
 
         vm.setDirty=(pa)=>{
             pa.isDirty = true;
-        }          
+        } 
+
+        vm.limitTo = (event) => {
+            if (event.target.value.length === vm.participantValueMaxLength)
+                event.preventDefault();
+        };
     }
 })();
