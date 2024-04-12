@@ -1222,17 +1222,17 @@ namespace EM.Entities.Repositories
                     if (batchEntry.JobStatus.ToString().Trim() == "C" || batchEntry.JobStatus == "CE")
                     {
                         string fileStart = "";
-                        var jobpaths = jobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString(), new Dictionary<string, string>());
+                        var currentJobData = jobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString(), new Dictionary<string, string>());
                         ///I think this part we can porting to BatchReportQueueEntry
-                        string pdfFileName = jobpaths.GetValueOrDefault("PDF");
-                        string csvFileName = jobpaths.GetValueOrDefault("CSV");
-                        string txtFileName = jobpaths.GetValueOrDefault("TSV");
-                        string xlsxFileName = jobpaths.GetValueOrDefault("XLSX");
-                        string xxlsxFileName = jobpaths.GetValueOrDefault("XXLSX");
-                        string htmlFileName = jobpaths.GetValueOrDefault("HTML");
-                        string ccsvFileName = jobpaths.GetValueOrDefault("CCSV");
-                        string csvZipFileName = jobpaths.GetValueOrDefault("CSV.ZIP");
-                        string txtZipFileName = jobpaths.GetValueOrDefault("TSV.ZIP");
+                        string pdfFileName = currentJobData.GetValueOrDefault("PDF");
+                        string csvFileName = currentJobData.GetValueOrDefault("CSV");
+                        string txtFileName = currentJobData.GetValueOrDefault("TSV");
+                        string xlsxFileName = currentJobData.GetValueOrDefault("XLSX");
+                        string xxlsxFileName = currentJobData.GetValueOrDefault("XXLSX");
+                        string htmlFileName = currentJobData.GetValueOrDefault("HTML");
+                        string ccsvFileName = currentJobData.GetValueOrDefault("CCSV");
+                        string csvZipFileName = currentJobData.GetValueOrDefault("CSV.ZIP");
+                        string txtZipFileName = currentJobData.GetValueOrDefault("TSV.ZIP");
 
                         fileStart = pdfFileName + csvFileName + txtFileName + xlsxFileName + xxlsxFileName + htmlFileName + ccsvFileName + csvZipFileName + txtZipFileName;
 
