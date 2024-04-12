@@ -1173,19 +1173,17 @@ namespace EM.Entities.Repositories
             var entityList = new List<BatchReportQueueEntry>();
             var totalRecordsCount = entities.Count();
 
-            var entityData = entities.Skip(pageSize * (pageNum - 1)).Take(pageSize).ToList();
+            var paginatedEntityData = entities.Skip(pageSize * (pageNum - 1)).Take(pageSize).ToList();
 
-            var jobIds = string.Join(",", entityData.Where(e => e.JobStatus.ToString().Trim() == "C" || e.JobStatus == "CE").Select(x => x.JobId.ToInt()));
+            var jobIdsCSV = string.Join(",", paginatedEntityData.Where(e => e.JobStatus.ToString().Trim() == "C" || e.JobStatus == "CE").Select(x => x.JobId.ToInt()));
 
-            var jobPathsDictionary = this.GetReportJobPaths(jobIds);
-            foreach (var e in entityData)
+            var jobPathsDictionary = this.GetReportJobPaths(jobIdsCSV);
+            foreach (var e in paginatedEntityData)
             {
                 // NOTES: To prevent access to batch reports based on report access, uncomment the "HasAccess" line below
                 //        WI36427 does not specifically request this level of security; however, there is a potential for future need
                 // if (e.ReportCode=="" || HasAccess(companyId, roleId,  0,  e.ReportCode))
                 //{
-                //var p_jobId = new OracleParameter("jobid", OracleDbType.Int64).Value = e.JobId.ToInt();
-                //var parameters = new[] { p_jobId };
 
                 var batchEntry = new BatchReportQueueEntry();
                 batchEntry.JobBRSID = string.IsNullOrEmpty(e.ServiceName) ? $"{e.JobId}(0)" : $"{e.JobId}({e.ServiceName})";
