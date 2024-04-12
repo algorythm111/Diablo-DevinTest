@@ -19,9 +19,9 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
     public class ParticipantAttributeServiceTest : BaseTest
     {
         private const string NameAlreadyExists = "Participant Attribute name already exists.";
-        private const string ParticipantAttributeLimitReachedMessage = "Only 150 participant attributes can be defined.";
-        private const string ParticipantExistInMapping = "The Participant Attribute cannot be deleted as it contain data related to participants.";
-        private const string ParticipantTracktoUntrack = "Can not untrack participant.";
+        private const string ParticipantAttributeLimitReachedMessage = "Max 150 Participant Attributes definition limit reached.";
+        private const string ParticipantExistInMapping = "The Participant Attribute cannot be deleted as it contain participant data.";
+        private const string ParticipantTracktoUntrack = "The Participant Attribute cannot be updated to untracked as it participant tracked data.";
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const int PARTICIPANTATTRIBUTEID = 1;
 

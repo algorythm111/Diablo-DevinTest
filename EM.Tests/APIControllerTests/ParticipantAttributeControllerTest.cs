@@ -413,6 +413,84 @@ namespace EM.Tests.APIControllerTests
                 .Be(0);
         }
 
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact(Skip = "Used for testing api only.")]
+        public async Task UpdateParticipantAttributeAsyncInt_Test()
+        {
+            //Arrange.
+            var sut = GenerateParticipantAttributeController();
+            var participantAttributes = await ParticipantAttributeService.GetParticipantAttributesAsync(COMPANY_ID);
+            var participantAttribute = participantAttributes[0];
+            var updateDto = new ParticipantAttributeUpdateDto
+            {
+                Id = participantAttribute.Id,
+                Name = participantAttribute.Name.ToUpper() + "_Test",
+                IsTracked = "Y",
+                SecurityMatrixEnabled = "Y",
+                Disable = "N"
+            };
+
+            //Act.
+            var response = await sut.UpdateParticipantAttributeAsync(updateDto);
+
+            // Assert.
+            response
+                .Should()
+                .BeAssignableTo<HttpResponseMessage>();
+
+            response.StatusCode
+                .Should()
+                .Be(HttpStatusCode.OK);
+
+            var paCreated = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            paCreated
+                .Should()
+                .NotBeNull();
+
+            paCreated.Successful
+                .Should()
+                .BeTrue();
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact(Skip = "Used for testing api only.")]
+        public async Task GetParticipantAttributesById_Integration_Test()
+        {
+            //Arrange.
+            var sut = GenerateParticipantAttributeController();
+
+            //Act
+            var response = await sut.GetParticipantAttributeByIdAsync(25);
+
+            //Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var fetchedPa = JsonConvert.DeserializeObject<MetaData<List<ParticipantAttributeGetDto>>>(await response.Content.ReadAsStringAsync());
+
+            fetchedPa.Should().NotBeNull();
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact(Skip = "Used for testing api only.")]
+        public async Task DeleteParticipantAttributes_Integration_Test()
+        {
+            //Arrange.
+            var sut = GenerateParticipantAttributeController();
+
+            //Act
+            var response = await sut.DeleteParticipantAttributesAsync(25);
+
+            //Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var fetchedPa = JsonConvert.DeserializeObject<MetaData<List<ParticipantAttributeGetDto>>>(await response.Content.ReadAsStringAsync());
+
+            fetchedPa.Should().NotBeNull();
+        }
+
         public static IEnumerable<object[]> ParticipantAttributeData()
         {
             var randomNumber = new Random().Next(0, 150);

@@ -55,7 +55,6 @@ namespace EM.Entities.Repositories
                 Where(x => x.PARTICIPANTATTRIBUTEID == participantAttributeId && x.DISABLE == "N")
                 .Select(x => new ParticipantAttributeMappingResult
                 {
-                    Name = x.PARTICIPANTATTRIBUTEVALUE,
                     AttributeId = x.PARTICIPANTATTRIBUTEID,
                     AsOfDate = x.ASOFDATE
                 }).ToListAsync();

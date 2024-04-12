@@ -17,11 +17,11 @@ namespace EM.BusinessLogic.Services
     /// </summary>
     public class ParticipantAttributeService : IParticipantAttributeService
     {
-        private const string LimitReachedMessage = "Only 150 participant attributes can be defined.";
+        private const string LimitReachedMessage = "Max 150 Participant Attributes definition limit reached.";
         private const string NameAlreadyExists = "Participant Attribute name already exists.";
-        private const string ParticipantExistInMapping = "The Participant Attribute cannot be deleted as it contain data related to participants.";
+        private const string ParticipantExistInMapping = "The Participant Attribute cannot be deleted as it contain participant data.";
         private const string InvalidParticipantAttributeDefinition = "Invalid participant attribute definition.";
-        private const string ParticipantTracktoUntrack = "Can not untrack participant.";
+        private const string ParticipantTracktoUntrack = "The Participant Attribute cannot be updated to untracked as it participant tracked data.";
         private const int LimitReached = 150;
 
         private readonly IParticipantAttributeRepository _participantAttributeRepo;
