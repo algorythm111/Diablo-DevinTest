@@ -60,7 +60,7 @@ namespace EM.Services.Security
 
                     if (IsBamlBrand())
                     {
-                        actionExecutedContext.Response.Headers.Add("Content-Security-Policy", $"{BAML_CSP}{RO}");
+                        actionExecutedContext.Response.Headers.Add("Content-Security-Policy", $"{BAML_CSP}");
                     }
                 }
 
