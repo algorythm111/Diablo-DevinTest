@@ -1336,13 +1336,15 @@
                 if (me.currentState.current.name) {
                     me.disabledBtnClass = me.currentState.current.name === 'VestingSchedules' || me.currentState.current.name === 'Cancellations.NewCancellation' ? 'disabled-btn' : '';
                 }
-
-                // Hack to force ui-grid instances to resize themselves when it is inside a ui-tab
-                $timeout(() => $(".ui-grid").parent().trigger("resize"), 0);
             });
 
         $scope.$watch(() => me.currentState.current.name, (newState) => {
             me.containerClass = getContainerClass(newState);
+        });
+
+        // Hack to force ui-grid instances to resize after full-width class change
+        $scope.$watch(() => me.containerClass, () => {
+            $timeout(() => $(".ui-grid").parent().trigger("resize"), 100);
         });
 
         function getContainerClass(stateName: string) {
