@@ -908,6 +908,11 @@
 
         vm.setDirty=(pa)=>{
             pa.isDirty = true;
-        }          
+        } 
+
+        vm.limitTo = (event, maxLength) => {
+            if (event.target.value.length == maxLength)
+                event.preventDefault();
+        };
     }
 })();
