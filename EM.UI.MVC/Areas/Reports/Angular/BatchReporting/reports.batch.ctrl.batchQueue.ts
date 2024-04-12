@@ -108,11 +108,7 @@
             }
         };
 
-        var dataPromise = vm.batchReportSvc.getBatchQueue();
-        vm.datasourcePromise = dataPromise;
-        vm.datasourcePromise.then(function () {
-            vm.batchReportSvc.isInitialized.initialized = true;
-        });
+        vm.batchReportSvc.isInitialized.initialized = true;
         
         vm.reloadData = function () {
             vm.batchReportSvc.isInitialized.initialized = false;
@@ -148,6 +144,7 @@
         ];
 
         vm.dataPager = function (pageSize, pageNum) {
+
             var deferredValue = $q.defer();
 
             var promise = vm.batchReportSvc.getBatchQueue(pageSize, pageNum);

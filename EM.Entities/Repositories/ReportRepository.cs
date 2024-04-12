@@ -1175,26 +1175,9 @@ namespace EM.Entities.Repositories
 
             var entityData = entities.Skip(pageSize * (pageNum - 1)).Take(pageSize).ToList();
 
-            var jobIds = string.Join(",", entityData.Select(x => x.JobId.ToInt()));
+            var jobIds = string.Join(",", entityData.Where(e => e.JobStatus.ToString().Trim() == "C" || e.JobStatus == "CE").Select(x => x.JobId.ToInt()));
 
-            var pdfJobPathsDictionary = this.GetReportJobPaths(jobIds, "PDF");
-
-            var csvJobPathsDictionary = this.GetReportJobPaths(jobIds, "CSV"); 
-
-            var ccsvJobPathsDictionary = this.GetReportJobPaths(jobIds, "CCSV");
-
-            var txtJobPathsDictionary = this.GetReportJobPaths(jobIds, "TSV");
-
-            var xlsxJobPathsDictionary = this.GetReportJobPaths(jobIds, "XLSX"); 
-
-            var xxlsxJobPathsDictionary = this.GetReportJobPaths(jobIds, "XXLSX");  
-
-            var htmlJobPathsDictionary = this.GetReportJobPaths(jobIds, "HTML"); 
-
-            var csvZipJobPathsDictionary = this.GetReportJobPaths(jobIds, "CSV.ZIP");
-
-            var txtZipJobPathsDictionary = this.GetReportJobPaths(jobIds, "TSV.ZIP");
-
+            var jobPathsDictionary = this.GetReportJobPaths(jobIds);
             foreach (var e in entityData)
             {
                 // NOTES: To prevent access to batch reports based on report access, uncomment the "HasAccess" line below
@@ -1237,23 +1220,21 @@ namespace EM.Entities.Repositories
                 batchEntry.RecordsProcessed = e.RecordsProcessed.ToString();
                 try
                 {
-
-
                     //if (batchEntry.JobStatus.ToString().Substring(0, 1) == "C")  // keeping as a reminder because it is more general which may be better if we change the status code
                     if (batchEntry.JobStatus.ToString().Trim() == "C" || batchEntry.JobStatus == "CE")
                     {
                         string fileStart = "";
+                        var jobpaths = jobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString(), new Dictionary<string, string>());
                         ///I think this part we can porting to BatchReportQueueEntry
-                        string pdfFileName = pdfJobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString());
-                        string csvFileName = csvJobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString());
-                        string txtFileName = txtJobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString());
-                        string xlsxFileName = xlsxJobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString());
-                        string xxlsxFileName = xxlsxJobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString());
-                        string htmlFileName = htmlJobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString());
-                        string ccsvFileName = ccsvJobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString());
-                        string csvZipFileName = csvZipJobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString());
-                        string txtZipFileName = txtZipJobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString());
-
+                        string pdfFileName = jobpaths.GetValueOrDefault("PDF");
+                        string csvFileName = jobpaths.GetValueOrDefault("CSV");
+                        string txtFileName = jobpaths.GetValueOrDefault("TSV");
+                        string xlsxFileName = jobpaths.GetValueOrDefault("XLSX");
+                        string xxlsxFileName = jobpaths.GetValueOrDefault("XXLSX");
+                        string htmlFileName = jobpaths.GetValueOrDefault("HTML");
+                        string ccsvFileName = jobpaths.GetValueOrDefault("CCSV");
+                        string csvZipFileName = jobpaths.GetValueOrDefault("CSV.ZIP");
+                        string txtZipFileName = jobpaths.GetValueOrDefault("TSV.ZIP");
 
                         fileStart = pdfFileName + csvFileName + txtFileName + xlsxFileName + xxlsxFileName + htmlFileName + ccsvFileName + csvZipFileName + txtZipFileName;
 
@@ -1282,32 +1263,15 @@ namespace EM.Entities.Repositories
                             foreach (var file in batchFiles)
                             {
 
-                                if (pdfFileName != null && file.Contains(pdfFileName.ToUpper()))
-                                    batchEntry.PDFExists = pdfFileName != null && file.Contains(pdfFileName.ToUpper());
-
-                                if (csvFileName != null && file.Contains(csvFileName.ToUpper()))
-                                    batchEntry.CSVExists = csvFileName != null && file.Contains(csvFileName.ToUpper());
-
-                                if (ccsvFileName != null && !ccsvFileName.StartsWith("_") && file.Contains(ccsvFileName.ToUpper()))
-                                    batchEntry.CCSVExists = ccsvFileName != null && !ccsvFileName.StartsWith("_") && file.Contains(ccsvFileName.ToUpper());
-
-                                if (htmlFileName != null && file.Contains(htmlFileName.ToUpper()))
-                                    batchEntry.HTMLExists = htmlFileName != null && file.Contains(htmlFileName.ToUpper());
-
-                                if (txtFileName != null && file.Contains(txtFileName.ToUpper()))
-                                    batchEntry.TXTExists = txtFileName != null && file.Contains(txtFileName.ToUpper());
-
-                                if (xlsxFileName != null && file.Contains(xlsxFileName.ToUpper()))
-                                    batchEntry.XLSExists = xlsxFileName != null && file.Contains(xlsxFileName.ToUpper());
-
-                                if (xxlsxFileName != null && file.Contains(xxlsxFileName.ToUpper()))
-                                    batchEntry.XXLSExists = xxlsxFileName != null && file.Contains(xxlsxFileName.ToUpper());
-
-                                if (csvZipFileName != null && file.Contains(csvZipFileName.ToUpper()))
-                                    batchEntry.CSVZipExists = csvZipFileName != null && file.Contains(csvZipFileName.ToUpper());
-
-                                if (txtZipFileName != null && file.Contains(txtZipFileName.ToUpper()))
-                                    batchEntry.TXTZipExists = txtZipFileName != null && file.Contains(txtZipFileName.ToUpper());
+                                batchEntry.PDFExists = pdfFileName != null && file.Contains(pdfFileName.ToUpper());
+                                batchEntry.CSVExists = csvFileName != null && file.Contains(csvFileName.ToUpper());
+                                batchEntry.CCSVExists = ccsvFileName != null && !ccsvFileName.StartsWith("_") && file.Contains(ccsvFileName.ToUpper());
+                                batchEntry.HTMLExists = htmlFileName != null && file.Contains(htmlFileName.ToUpper());
+                                batchEntry.TXTExists = txtFileName != null && file.Contains(txtFileName.ToUpper());
+                                batchEntry.XLSExists = xlsxFileName != null && file.Contains(xlsxFileName.ToUpper());
+                                batchEntry.XXLSExists = xxlsxFileName != null && file.Contains(xxlsxFileName.ToUpper());
+                                batchEntry.CSVZipExists = csvZipFileName != null && file.Contains(csvZipFileName.ToUpper());
+                                batchEntry.TXTZipExists = txtZipFileName != null && file.Contains(txtZipFileName.ToUpper());
                             }
 
                         }
@@ -9379,10 +9343,21 @@ namespace EM.Entities.Repositories
                  ?.SHOWPARAMETERSONREPORTS == "Y";
         }
 
-        private Dictionary<string, string> GetReportJobPaths(string jobIds, string reportType, string nameOrPath = "name")
+        private Dictionary<string, Dictionary<string, string>> GetReportJobPaths(string jobIds, string nameOrPath = "name")
         {
-            var resultDictionary = context.Database.SqlQuery<ReportJobPath>(
-                    $"SELECT * FROM TABLE(PKG_EMS_JOB_QUEUE.get_reportjobs_path(number_list({jobIds}), {reportType}, {nameOrPath}))").ToDictionary(c => c.JobId, c => c.JobPath);
+            var resultDictionary = new Dictionary<string, Dictionary<string, string>>();
+
+            if (!string.IsNullOrEmpty(jobIds))
+            {
+                var reportJobPaths = context.Database.SqlQuery<ReportJobPath>(
+                    $"SELECT * FROM TABLE(PKG_EMS_JOB_QUEUE.get_reportjobs_path(number_Table({jobIds}), '{nameOrPath}'))").ToList();
+
+                foreach (var rec in reportJobPaths.GroupBy(c => c.JobId).ToDictionary(c => c.Key))
+                {
+                    var reportTypePathDictionary = rec.Value.ToDictionary(c => c.ReportType, c => c.JobPath);
+                    resultDictionary.Add(rec.Key, reportTypePathDictionary);
+                }
+            }
 
             return resultDictionary;
         }

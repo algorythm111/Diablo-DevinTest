@@ -1817,7 +1817,7 @@ namespace EM.Services.Controllers
         {
             var result = _reportRepository.GetBatchQueue(SessionVars.CompanyID, SessionVars.RoleID, pageNum, pageSize);
             var dtos = Mapper.Map<List<BatchReportQueueEntryDTO>>(result.Item2);
-            var response = Request.CreateResponseMessage(dtos, result.Item1, page: pageNum, pageSize: pageSize);
+            var response = Request.CreateResponseMessage(dtos, result.Item1);
             return response;
         }
 
