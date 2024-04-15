@@ -3,7 +3,13 @@ namespace settings.restrictions {
 
         test: string = "hello";
 
-        constructor() { }
+        public static readonly $inject = [
+            "restrictionSvc"
+        ];
+
+        constructor(
+            private restrictionSvc: RestrictionService
+        ) { }
 
     }
 
