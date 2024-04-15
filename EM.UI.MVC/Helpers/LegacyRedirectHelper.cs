@@ -45,7 +45,7 @@ namespace EM.UI.MVC.Helpers
 
             if ((isEmployeeOnly || isSSO) && !hasMultipleRoles)
             {
-                var api = new API(_apiPath, _bearerToken);
+                var api = new API(_apiPath, _bearerToken, request.Cookies);
                 
 
                 // lock in the employee role/company for this session
@@ -116,7 +116,7 @@ namespace EM.UI.MVC.Helpers
 
             string suid = LegacySession.ReadEncryptedSUIDCookie(request);
             var baseUri = request.Url.GetLeftPart(UriPartial.Authority);
-            var api = new API(_apiPath, _bearerToken);
+            var api = new API(_apiPath, _bearerToken, request.Cookies);
             HttpStatusCode code;
 
             if (isEmployeeOnly && !hasMultipleRoles)

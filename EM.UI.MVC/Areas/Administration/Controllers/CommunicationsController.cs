@@ -27,7 +27,7 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
 
             try
             {
-                var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+                var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
                 HttpStatusCode code = new HttpStatusCode();
                 var userProfile = api.GetData<UserProfileDTO>("account/profile", null, out code);
 

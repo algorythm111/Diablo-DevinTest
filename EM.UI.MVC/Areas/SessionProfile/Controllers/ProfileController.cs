@@ -56,7 +56,7 @@ namespace EM.UI.MVC.Areas.SessionProfile.Controllers
 
             try
             {
-                var api = new API(HttpContext.GetAPIPath(), bearerToken);
+                var api = new API(HttpContext.GetAPIPath(), bearerToken, HttpContext.Request.Cookies);
                 var staleSessionTask = api.PostDataAsync<string>("account", cancelToken: sourceToken.Token);
 
                 var cssHelper = new CustomCSSHelper(api);

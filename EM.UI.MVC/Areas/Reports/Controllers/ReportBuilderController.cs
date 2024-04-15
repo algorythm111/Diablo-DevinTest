@@ -41,7 +41,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             //var redirectUrl = Request.Url.Scheme + "://" + host + "/sys/reports/ems_report_builder.aspx?suid=" + UserSession.SUID;
             //return new RedirectResult(redirectUrl, false);
 
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
             var request = new List<KeyValuePair<string, string>>
             {
                     new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
