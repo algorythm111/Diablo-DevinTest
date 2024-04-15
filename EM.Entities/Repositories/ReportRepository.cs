@@ -4324,10 +4324,11 @@ namespace EM.Entities.Repositories
                             }).OrderBy(x => x.ColumnOrder).ToList();
 
                 var featureId = context.EMS_FEATURE_COMPANIES.Where(x => x.COMPANYID == companyId && x.ENABLED == "Y").Select(x => x.FEATUREID).ToList();
-                var countFull = allColumns.Count();
+                var countFeature = allColumns.Where(x => (x.FeatureId != null && featureId.Contains((decimal)x.FeatureId))
+                              || (x.CompanyFlag != "Y" && ReflectionHelper.GetPropertyValue(company, x.CompanyFlag).ToString() == "Y")).Count();
                 allColumns = allColumns.Where(x => (x.FeatureId == null || featureId.Contains((decimal)x.FeatureId))
                               && (x.CompanyFlag == "Y" ? true : ReflectionHelper.GetPropertyValue(company, x.CompanyFlag).ToString() == "Y")).OrderBy(x=>x.CSVColumnOrder).ToList();
-                var enableFeature = allColumns.Count() != countFull;
+                var enableFeature = countFeature > 0;
 
                 result.ColumnInformation = allColumns.Where(x => x.ShowOnReport).ToList();
 

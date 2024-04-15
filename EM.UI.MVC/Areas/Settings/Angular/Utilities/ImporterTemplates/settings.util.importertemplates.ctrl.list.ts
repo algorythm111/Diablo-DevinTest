@@ -348,12 +348,6 @@
             },
             {
                 type: "Other",
-                templateName: "Plan",
-                fileName: "Planinfo.txt",
-                abstract: "Used to enter basic plan parameters"
-            },
-            {
-                type: "Other",
                 templateName: "ISO DD",
                 fileName: "Isodd.txt",
                 abstract: "Used to enter ISO Disqualifying Dispositions to be displayed on the ISO DD report"

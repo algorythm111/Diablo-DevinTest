@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Linq;
+using System.Net;
 using System.Web;
 using NewRelic.Api.Agent;
 
@@ -6,6 +8,8 @@ namespace EM.Utilities.Extensions
 {
     public static class CookieExtensions
     {
+        private static readonly string[] AffinityCookieNames = { "ApplicationGatewayAffinity", "ApplicationGatewayAffinityCORS" };
+
         /// <summary>
         /// Decrypts a value that resides within a particular cookie based on the given value key.
         /// </summary>
@@ -42,7 +46,7 @@ namespace EM.Utilities.Extensions
             // to force the client side browser to kill them for us.
             if (request.Cookies != null)
             {
-                foreach (var cookieKey in request.Cookies.AllKeys)
+                foreach (var cookieKey in request.Cookies.AllKeys.Except(AffinityCookieNames))
                 {
                     if (cookieKey.ToLower().Contains("requestverificationtoken")) continue;
                     if (cookieKey.ToLower().Contains("bni_persistence")) continue;
@@ -51,6 +55,22 @@ namespace EM.Utilities.Extensions
                     response.Cookies.Add(deadCookie);
                 }
             }
+        }
+
+        [Trace]
+        public static CookieContainer GetAffinityCookies(this HttpCookieCollection cookies, Uri uri)
+        {
+            var cookieContainer = new CookieContainer();
+            foreach (var cookieName in AffinityCookieNames)
+            {
+                var cookie = cookies.AllKeys.Contains(cookieName) ? cookies[cookieName] : null;
+                if (cookie != null)
+                {
+                    cookieContainer.Add(uri, new Cookie { Name = cookie.Name, Value = cookie.Value });
+                }
+            }
+
+            return cookieContainer;
         }
     }
 }
