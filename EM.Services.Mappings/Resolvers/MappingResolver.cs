@@ -23,5 +23,19 @@ namespace EM.Services.Helpers
             }
             return String.Empty; 
         }
+
+        public static string MapAccountingStandardCharToString(string accountingStandard)
+        {
+            if (string.IsNullOrEmpty(accountingStandard))
+                return accountingStandard;
+            return accountingStandard.Equals("I", StringComparison.InvariantCultureIgnoreCase) == true ? "IFRS" : "FAS";
+        }
+
+        public static string MapAccountingStandardToChar(string accountingStandard)
+        {
+            if (string.IsNullOrEmpty(accountingStandard))
+                return accountingStandard;
+            return accountingStandard.Equals("IFRS", StringComparison.InvariantCultureIgnoreCase) == true ? "I" : "F";
+        }
     }
 }

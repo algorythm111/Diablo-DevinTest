@@ -49,5 +49,7 @@ namespace EM.BusinessLogic.Reports
         public bool CSVZipExists { get; set; }
         public bool IncludeTSVZip { get; set; }
         public bool TXTZipExists { get; set; }
+        //Added as part of CEM-28833 - View on Run time and Number of Records (1020) to get the count of records processed.
+        public string RecordsProcessed { get; set; }
     }
 }

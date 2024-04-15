@@ -6,27 +6,23 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "npm run lint & npm run watch-certent",
-
     "watch-certent": "ng build --watch --configuration certent",
     "watch-baml": "ng build --watch --configuration baml",
     "watch-tda": "ng build --watch --configuration tda",
     "watch-easi": "ng build --watch --configuration easi",
     "watch-siebert": "ng build --watch --configuration siebert",
-
     "build-certent": "ng build --configuration certent",
     "build-baml": "ng build --configuration baml",
     "build-tda": "ng build --configuration tda",
     "build-easi": "ng build --configuration easi",
     "build-siebert": "ng build --configuration siebert",
-
     "build-certent-production": "ng build --configuration \"certent, production\"",
     "build-baml-production": "ng build --configuration \"baml, production\"",
     "build-tda-production": "ng build --configuration \"tda, production\"",
     "build-easi-production": "ng build --configuration \"easi, production\"",
     "build-siebert-production": "ng build --configuration \"siebert, production\"",
-
-    "build-all": "npm run build-certent & npm run build-baml & npm run build-tda & npm run build-easi & npm run build-siebert",
-    "build-all-production": "npm run build-certent-production & npm run build-baml-production & npm run build-tda-production & npm run build-easi-production & npm run build-siebert-production",
+    "build-all": "npm-run-all --parallel build-certent build-baml build-tda build-easi build-siebert",
+    "build-all-production": "npm-run-all --parallel build-certent-production build-baml-production build-tda-production build-easi-production build-siebert-production",
     "test": "ng test",
     "lint": "ng lint"
   },
@@ -65,6 +61,7 @@
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
+    "npm-run-all": "^4.1.5",
     "typescript": "~5.1.3"
   }
 }

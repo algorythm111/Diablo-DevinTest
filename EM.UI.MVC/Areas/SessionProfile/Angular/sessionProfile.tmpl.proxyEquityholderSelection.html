@@ -12,7 +12,7 @@
                         <input type="text"
                                ng-model="ctrl.profile.proxyEquityholderChoice"
                                placeholder="Search Equityholder Names"
-                               uib-typeahead="eq.id as (eq.firstName + ' ' + eq.lastName + ' (' +eq.equityHolderCode+')') for eq in ctrl.profile.getProxyEqList($viewValue)"
+                               uib-typeahead="eq.id as (eq.firstName + ' ' + eq.lastName + ' (' +eq.equityHolderCode+')'  | sanitizeString) for eq in ctrl.profile.getProxyEqList($viewValue)"
                                typeahead-loading="ctrl.loadingProxyEq"
                                typeahead-no-results="ctrl.noResultsForProxyEq"
                                typeahead-wait-ms="500"

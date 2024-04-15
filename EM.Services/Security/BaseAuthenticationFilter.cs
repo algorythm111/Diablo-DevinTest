@@ -39,12 +39,12 @@ namespace EM.Services.Security
             log.Verbose("Retrieving user repository");
             var userRepo = actionContext.Request.GetDependencyScope().GetService(typeof(IUserRepository)) as IUserRepository;            
 
-            log.Debug("Checking authentication state: {IsAuthenticated}", actionContext.RequestContext.Principal.Identity.IsAuthenticated);
+            log.Verbose("Checking authentication state: {IsAuthenticated}", actionContext.RequestContext.Principal.Identity.IsAuthenticated);
 
             // set session information in SessionExtensions.
             var sessionVars = actionContext.CreateSessionValues();
             
-            log.ForContext("SessionVars", sessionVars.StripPii(), true).Information("Loaded session values");
+            log.ForContext("SessionVars", sessionVars.StripPii(), true).Information("Loaded session values for user {UserId}, role {RoleId}, company {CompanyId}", sessionVars.UserID, sessionVars.RoleID, sessionVars.CompanyID);
             log.WithPii().Information("SessionVars (with IP): {@SessionVars}", sessionVars);
             
             if (string.IsNullOrEmpty(sessionVars.SUID))

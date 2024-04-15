@@ -51,7 +51,7 @@
                                            id="equityholderId"
                                            ng-model="ctrl.participantSearchName"
                                            placeholder="Search Employee"
-                                           uib-typeahead="group as eqhTypeAheadLabel(group) for group in ctrl.settingsEsppSalariesService.getparticipants($viewValue)"
+                                           uib-typeahead="group as (eqhTypeAheadLabel(group) | sanitizeString) for group in ctrl.settingsEsppSalariesService.getparticipants($viewValue)"
                                            typeahead-loading="ctrl.loadingparticipant"
                                            typeahead-no-results="ctrl.noparticipantFound"
                                            typeahead-min-length="1"
