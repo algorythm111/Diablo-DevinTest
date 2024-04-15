@@ -7,6 +7,10 @@ using System.Threading.Tasks;
 
 namespace EM.Entities.ReportRestriction.Configurations
 {
+    /// <summary>
+    /// Allows configuration to be performed on the <see cref="EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE"/> type.    
+    /// </summary>
+    /// <inheritdoc cref="EntityTypeConfiguration{TEntityType}" />
     public class EmsReportRestrictionSubcategoryValueConfiguration : EntityTypeConfiguration<EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE>
     {
         private const string DefaultTableName = "EMS_REPORT_RESTRICTION_CATEGORY_VALUE";
