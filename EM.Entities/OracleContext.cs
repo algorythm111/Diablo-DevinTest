@@ -62,6 +62,7 @@ using EM.Entities.Plans;
 using EM.Entities.Plans.Configurations;
 using EM.Entities.Preclearance;
 using EM.Entities.Preclearance.Configurations;
+using EM.Entities.ReportRestriction.Configurations;
 using EM.Entities.Reports;
 using EM.Entities.Reports.Configurations;
 using EM.Entities.SchemaProperties;
@@ -680,6 +681,15 @@ namespace EM.Entities
         public DbSet<EMS_REPORT_ERROR_LOG> EMS_REPORT_ERROR_LOGS { get; set; }
         public DbSet<EMS_EMPLOYEE_FORM> EMS_EMPLOYEE_FORMS { get; set; }
         public DbSet<EMS_EMPLOYEE_FORM_TO_ROLE> EMS_EMPLOYEE_FORM_TO_ROLES { get; set; }
+        #endregion
+
+        // Report Restriction
+        #region Report Restriction
+        public virtual DbSet<EMS_REPORT_RESTRICTION_CATEGORY_VALUE> EMS_REPORT_RESTRICTION_CATEGORY_VALUE { get; set; }
+        public virtual DbSet<EMS_REPORT_RESTRICTION_ENTITY> EMS_REPORT_RESTRICTION_ENTITY { get; set; }
+        public virtual DbSet<EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE> EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE { get; set; }
+        public virtual DbSet<EMS_REPORT_RESTRICTION_USER_MAPPING> EMS_REPORT_RESTRICTION_USER_MAPPING { get; set; }
+
         #endregion
 
         // importer
@@ -1452,6 +1462,15 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_REPORT_FREQUENCY_Configuration());
             modelBuilder.Configurations.Add(new EMS_EVENT_PERFORMANCE_MONITOR_Configuration());
             modelBuilder.Configurations.Add(new EMS_REPORT_FILTERS_Configuration());
+            #endregion
+
+            // Report Restriction
+            #region Report Restriction
+            modelBuilder.Configurations.Add(new EmsReportRestrictionEntityConfiguration());
+            modelBuilder.Configurations.Add(new EmsReportRestrictionCategoryValueConfiguration());
+            modelBuilder.Configurations.Add(new EmsReportRestrictionSubcategoryValueConfiguration());
+            modelBuilder.Configurations.Add(new EmsReportRestrictionUserMappingConfiguration());
+
             #endregion
 
             // importer
