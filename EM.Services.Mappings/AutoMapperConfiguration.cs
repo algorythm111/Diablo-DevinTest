@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using EM.Services.Mappings.FromDTO;
 using EM.Services.Mappings.FromDTO.Accounting;
 using EM.Services.Mappings.FromDTO.Analytics;
 using EM.Services.Mappings.FromDTO.Awards;
@@ -347,6 +348,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToStatictAttributeCategoryDTOProfile());
                 config.AddProfile(new ToStatictAttributeCategoryValuesDTOProfile());
                 config.AddProfile(new ToParticipantAttributeValuesDTOProfile());
+                config.AddProfile(new FieldLevelRestrictionFilterDTOProfile());
 
                 // awards
                 config.AddProfile(new ToBaseAwardDTOProfile());

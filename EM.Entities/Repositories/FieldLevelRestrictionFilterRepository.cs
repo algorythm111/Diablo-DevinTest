@@ -224,14 +224,8 @@ namespace EM.Entities.Repositories
         }
         [Transaction]
         public ISaveResult Save(int compnayId, FieldLevelRestrictionFilter entityFieldFilter)
-        {
-
-            using (var trans = context.Database.BeginTransaction())
-            {
-                return PersistFieldLevelFilter(compnayId, entityFieldFilter, entityFieldFilter.Id == 0);
-
-
-            }
+        {           
+                return PersistFieldLevelFilter(compnayId, entityFieldFilter, entityFieldFilter.Id == 0);            
         }
         [Transaction]
         private ISaveResult PersistFieldLevelFilter(int companyId, FieldLevelRestrictionFilter entityFieldFilter, bool createNew)

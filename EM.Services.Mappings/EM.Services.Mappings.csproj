@@ -280,6 +280,7 @@
     <Compile Include="FromDTO\ESPP\FromESPPVolatilityRateOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\ReverseESPPEnumMapping.cs" />
     <Compile Include="FromDTO\Awards\FromPerformanceProfitInterestDTOProfile.cs" />
+    <Compile Include="FromDTO\FieldLevelRestriction\FieldLevelRestrictionFilterDTOProfile.cs" />
     <Compile Include="FromDTO\FxRates\FromFxRateToCreateDTOProfile.cs" />
     <Compile Include="FromDTO\FxRates\FromFxRateToUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\Home\FromDashboardMessageDTOProfile.cs" />
