@@ -34,20 +34,20 @@ namespace EM.Entities.Repositories
         }
         /// <inheritdoc cref="IFieldLevelRestrictionMaskingRepository.GetAllMaskingEntitiesAsync"/>
         [Transaction]
-        public async Task<IList<MaskEntitiesResult>> GetAllMaskingEntitiesAsync(int companyId)
+        public async Task<IList<MaskEntitiesDTO>> GetAllMaskingEntitiesAsync(int companyId)
         {
             var entities = await context.EMS_PARTICIPANT_MASK_ENTITY
                 .AsNoTracking()
                 .AsExpandable()
                 .Where(a => a.COMPANYID == companyId)
-                .Select(x => new MaskEntitiesResult
+                .Select(x => new MaskEntitiesDTO
                 {
                     MaskId = (int)x.MASKID,
                     MaskName = x.MASKNAME,
                     CompanyId = (int)x.COMPANYID,
                     IsDeleted = x.ISDELETED,
                     LastModUserId = (int)x.LASTMODUSERID,
-                    LastModDateTime = x.LASTMODDATETIME,
+                    LastModDateTime = x.LASTMODDATETIME
                 })
                 .OrderBy(x => x.MaskName)
                 .ToListAsync();
@@ -228,7 +228,7 @@ namespace EM.Entities.Repositories
                     MaskEntitiesDTOdb.ISDELETED = "N";
                     MapRulesToEntity(MaskEntitiesDTO, userId, MaskEntitiesDTOdb);
                     context.EMS_PARTICIPANT_MASK_ENTITY.Add(MaskEntitiesDTOdb);
-                    result.RecordsChanged = context.SaveChanges();
+                    result.RecordsChanged = await context.SaveChangesAsync();
                     context.SaveChanges();
                 }
                 catch (Exception ex)

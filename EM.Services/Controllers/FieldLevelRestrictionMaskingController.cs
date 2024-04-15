@@ -49,9 +49,19 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage CreateMaskEntity(MaskEntitiesDTO MaskEntitiesDTO)
         {
-            MaskEntitiesDTO.CompanyId = SessionVars.CompanyID;
-            var result = _fieldLevelRestrictionMaskingService.CreateEntity(MaskEntitiesDTO, SessionVars.UserID);
-            return Request.CreateResponse(HttpStatusCode.OK, result);
+            try
+            {
+                MaskEntitiesDTO.CompanyId = SessionVars.CompanyID;
+                var result = _fieldLevelRestrictionMaskingService.CreateEntity(MaskEntitiesDTO, SessionVars.UserID);
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            catch (Exception ex)
+            {
+                var errResult = new ResultErrorFactory();
+                Log.Error(ex, ErrorWhileSaving);
+                errResult.GetErrorResult(new[] { ErrorWhileSaving });
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
         }
 
 
@@ -72,8 +82,7 @@ namespace EM.Services.Controllers
             try
             {
                 var entities = await _fieldLevelRestrictionMaskingService.GetMaskEntitiesAsync(SessionVars.CompanyID);
-                var maskAttributes = Mapper.Map<IList<MaskEntitiesDTO>>(entities);
-                return Request.CreateResponseMessage(maskAttributes);
+                return Request.CreateResponseMessage(entities);
             }
             catch (Exception ex)
             {

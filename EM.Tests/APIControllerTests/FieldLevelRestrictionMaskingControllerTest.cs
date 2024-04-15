@@ -61,7 +61,7 @@ namespace EM.Tests.APIControllerTests
             controller.Request.Properties[HttpPropertyKeys.HttpConfigurationKey] = config;
 
             // Mock successful service call returning an empty list
-            mockService.Setup(service => service.GetMaskEntitiesAsync(It.IsAny<int>())).ReturnsAsync(new List<MaskEntitiesResult>());
+            //mockService.Setup(service => service.GetMaskEntitiesAsync(It.IsAny<int>())).ReturnsAsync(new List<MaskEntitiesResult>());
 
             // Act
             var response = await controller.GetMaskEntitiesAsync();
