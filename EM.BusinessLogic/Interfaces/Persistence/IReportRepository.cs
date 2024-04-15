@@ -5,13 +5,14 @@ using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Reports.Enums;
 using EM.DTO.Reports;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IReportRepository
     {
         // Jobs (Queue)
-        Tuple<int, List<BatchReportQueueEntry>> GetBatchQueue(int companyId, int roleId, int pageNum, int pageSize);
+        Task<Tuple<int, List<BatchReportQueueEntry>>> GetBatchQueue(int companyId, int roleId, int pageNum, int pageSize);
         
         List<BatchReportJob> GetAllBatchJobs(int company);
         

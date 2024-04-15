@@ -66,6 +66,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -976,7 +977,7 @@ namespace EM.Entities.Repositories
         /// <param name="roleId"></param>
         /// <returns></returns>
         [Transaction]
-        public Tuple<int, List<BatchReportQueueEntry>> GetBatchQueue(int companyId, int roleId, int pageNum, int pageSize)
+        public async Task<Tuple<int, List<BatchReportQueueEntry>>> GetBatchQueue(int companyId, int roleId, int pageNum, int pageSize)
         {
             // This query comes from batch_reporting_console.aspx.vb ~ln 559 function getHybridListSelectSql()
             decimal[] jobTypes = { 6, 5, 10 };
@@ -1123,30 +1124,30 @@ namespace EM.Entities.Repositories
 
 
             //get ftp information
-            var ftpInfo = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => new
+            var ftpInfo = await context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => new
             {
                 ClientCompanyId = x.CLIENTCOMPANYID,
                 FtpPassword = x.FTPPASSWORD
-            }).FirstOrDefault();
+            }).FirstOrDefaultAsync();
 
             // UNC Path
-            var deploymentInfo =
+            var deploymentInfo = await
             context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftppath").Select(x => new
             {
                 KeyValue = x.KEYVALUE
-            }).FirstOrDefault();
-            var ftpDomain = context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftpdomain").Select(x => new
+            }).FirstOrDefaultAsync();
+            var ftpDomain = await context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftpdomain").Select(x => new
             {
                 KeyValue = x.KEYVALUE
-            }).FirstOrDefault();
-            var ftpUser = context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftpuser").Select(x => new
+            }).FirstOrDefaultAsync();
+            var ftpUser = await context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftpuser").Select(x => new
             {
                 KeyValue = x.KEYVALUE
-            }).FirstOrDefault();
-            var ftpPassword = context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftppassword").Select(x => new
+            }).FirstOrDefaultAsync();
+            var ftpPassword = await context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftppassword").Select(x => new
             {
                 KeyValue = x.KEYVALUE
-            }).FirstOrDefault();
+            }).FirstOrDefaultAsync();
 
             var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\";
 
@@ -1171,13 +1172,13 @@ namespace EM.Entities.Repositories
             }
 
             var entityList = new List<BatchReportQueueEntry>();
-            var totalRecordsCount = entities.Count();
+            var totalRecordsCount = await entities.CountAsync();
 
-            var paginatedEntityData = entities.Skip(pageSize * (pageNum - 1)).Take(pageSize).ToList();
+            var paginatedEntityData = await entities.Skip(pageSize * (pageNum - 1)).Take(pageSize).ToListAsync();
 
             var jobIdsCSV = string.Join(",", paginatedEntityData.Where(e => e.JobStatus.ToString().Trim() == "C" || e.JobStatus == "CE").Select(x => x.JobId.ToInt()));
 
-            var jobPathsDictionary = this.GetReportJobPaths(jobIdsCSV);
+            var jobPathsDictionary = await this.GetReportJobPaths(jobIdsCSV);
             foreach (var e in paginatedEntityData)
             {
                 // NOTES: To prevent access to batch reports based on report access, uncomment the "HasAccess" line below
@@ -1261,15 +1262,24 @@ namespace EM.Entities.Repositories
                             foreach (var file in batchFiles)
                             {
 
-                                batchEntry.PDFExists = pdfFileName != null && file.Contains(pdfFileName.ToUpper());
-                                batchEntry.CSVExists = csvFileName != null && file.Contains(csvFileName.ToUpper());
-                                batchEntry.CCSVExists = ccsvFileName != null && !ccsvFileName.StartsWith("_") && file.Contains(ccsvFileName.ToUpper());
-                                batchEntry.HTMLExists = htmlFileName != null && file.Contains(htmlFileName.ToUpper());
-                                batchEntry.TXTExists = txtFileName != null && file.Contains(txtFileName.ToUpper());
-                                batchEntry.XLSExists = xlsxFileName != null && file.Contains(xlsxFileName.ToUpper());
-                                batchEntry.XXLSExists = xxlsxFileName != null && file.Contains(xxlsxFileName.ToUpper());
-                                batchEntry.CSVZipExists = csvZipFileName != null && file.Contains(csvZipFileName.ToUpper());
-                                batchEntry.TXTZipExists = txtZipFileName != null && file.Contains(txtZipFileName.ToUpper());
+                                if (pdfFileName != null && file.Contains(pdfFileName.ToUpper()))
+                                    batchEntry.PDFExists = true;
+                                if (csvFileName != null && file.Contains(csvFileName.ToUpper()))
+                                    batchEntry.CSVExists = true;
+                                if (ccsvFileName != null && !ccsvFileName.StartsWith("_") && file.Contains(ccsvFileName.ToUpper()))
+                                    batchEntry.CCSVExists = true;
+                                if (htmlFileName != null && file.Contains(htmlFileName.ToUpper()))
+                                    batchEntry.HTMLExists = true;
+                                if (txtFileName != null && file.Contains(txtFileName.ToUpper()))
+                                    batchEntry.TXTExists = true;
+                                if (xlsxFileName != null && file.Contains(xlsxFileName.ToUpper()))
+                                    batchEntry.XLSExists = true;
+                                if (xxlsxFileName != null && file.Contains(xxlsxFileName.ToUpper()))
+                                    batchEntry.XXLSExists = true;
+                                if (csvZipFileName != null && file.Contains(csvZipFileName.ToUpper()))
+                                    batchEntry.CSVZipExists = true;
+                                if (txtZipFileName != null && file.Contains(txtZipFileName.ToUpper()))
+                                    batchEntry.TXTZipExists = true;
                             }
 
                         }
@@ -9341,14 +9351,14 @@ namespace EM.Entities.Repositories
                  ?.SHOWPARAMETERSONREPORTS == "Y";
         }
 
-        private Dictionary<string, Dictionary<string, string>> GetReportJobPaths(string jobIds, string nameOrPath = "name")
+        private async Task<Dictionary<string, Dictionary<string, string>>> GetReportJobPaths(string jobIds, string nameOrPath = "name")
         {
             var resultDictionary = new Dictionary<string, Dictionary<string, string>>();
 
             if (!string.IsNullOrEmpty(jobIds))
             {
-                var reportJobPaths = context.Database.SqlQuery<ReportJobPath>(
-                    $"SELECT * FROM TABLE(PKG_EMS_JOB_QUEUE.get_reportjobs_path(number_Table({jobIds}), '{nameOrPath}'))").ToList();
+                var reportJobPaths = await context.Database.SqlQuery<ReportJobPath>(
+                    $"SELECT * FROM TABLE(PKG_EMS_JOB_QUEUE.get_reportjobs_path(number_Table({jobIds}), '{nameOrPath}'))").ToListAsync();
 
                 foreach (var rec in reportJobPaths.GroupBy(c => c.JobId).ToDictionary(c => c.Key))
                 {

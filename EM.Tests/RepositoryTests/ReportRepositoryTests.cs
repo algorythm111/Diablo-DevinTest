@@ -14,6 +14,7 @@ using NSubstitute;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
@@ -380,14 +381,14 @@ namespace EM.Tests.RepositoryTests
 
         [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "IntegrationTest")]
-        public void GetBatchReportQueueEntryTestasSOA()
+        public async Task GetBatchReportQueueEntryTestasSOA()
         {
             var companyId = 104131;
             var roleId = 22;
             int pageNumber = 1;
             int pageSize = 100;
 
-            var (totalCount, queueEntries) = ReportRepository.GetBatchQueue(companyId, roleId, pageNumber, pageSize);
+            var (totalCount, queueEntries) = await ReportRepository.GetBatchQueue(companyId, roleId, pageNumber, pageSize);
             
             Assert.NotEmpty(queueEntries);
             Assert.True(queueEntries.Any());
@@ -396,14 +397,14 @@ namespace EM.Tests.RepositoryTests
 
         [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "IntegrationTest")]
-        public void GetBatchReportQueueEntryTestAsAdmin()
+        public async Task GetBatchReportQueueEntryTestAsAdmin()
         {
             var companyId = 104131;
             var roleId = 1;
             int pageNumber = 1;
             int pageSize = 100;
 
-            var (totalCount, queueEntries) = ReportRepository.GetBatchQueue(companyId, roleId, pageNumber, pageSize);
+            var (totalCount, queueEntries) = await ReportRepository.GetBatchQueue(companyId, roleId, pageNumber, pageSize);
             Assert.NotEmpty(queueEntries);
             Assert.True(queueEntries.Any());
         }
