@@ -71,6 +71,9 @@ namespace EM.UI.MVC.Areas.Settings
 
                 .Include("~/Areas/Settings/Angular/InvestorFirms/settings.investorfirms.module.js")
                 .IncludeDirectory("~/Areas/Settings/Angular/InvestorFirms", "*.js", true)
+
+                .Include("~/Areas/Settings/Angular/Restrictions/settings.restrictions.module.js")
+                .IncludeDirectory("~/Areas/Settings/Angular/Restrictions", "*.js", true)
             );
 
             // CSS needed for this area
