@@ -12,5 +12,6 @@ namespace EM.BusinessLogic.Workflow
         public ImportErrorType ImportErrorType { get; set; }
         public string BasicErrorMessage { get; set; }
         public int ErrorCode { get; set; }
+        public int FileRecNum { get; set; }
     }
 }
