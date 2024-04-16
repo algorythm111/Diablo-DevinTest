@@ -38,6 +38,7 @@ using EM.Entities.TokenStore;
 using EM.Entities.Users;
 using EM.Entities.Views;
 using EM.Entities.Workflow;
+using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
@@ -64,6 +65,10 @@ namespace EM.Entities
         DbSet<EMS_PARTICIPANT_MASK_GROUP_VALUE> EMS_PARTICIPANT_MASK_GROUP_VALUE { get; set; }
         DbSet<EMS_PARTICIPANT_MASK_FIELD_VALUE> EMS_PARTICIPANT_MASK_FIELD_VALUE { get; set; }
         DbSet<EMS_PARTICIPANT_MASK_USER_MAPPING> EMS_PARTICIPANT_MASK_USER_MAPPING { get; set; }
+        DbSet<EMS_REPORT_RESTRICTION_CATEGORY_VALUE> EMS_REPORT_RESTRICTION_CATEGORY_VALUE { get; set; }
+        DbSet<EMS_REPORT_RESTRICTION_ENTITY> EMS_REPORT_RESTRICTION_ENTITY { get; set; }
+        DbSet<EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE> EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE { get; set; }
+        DbSet<EMS_REPORT_RESTRICTION_USER_MAPPING> EMS_REPORT_RESTRICTION_USER_MAPPING { get; set; }
 
         #region Common
         DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
