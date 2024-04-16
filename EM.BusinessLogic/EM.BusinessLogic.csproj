@@ -339,10 +339,13 @@
     <Compile Include="Interfaces\Persistence\IParticipantAttributeMappingRepository.cs" />
     <Compile Include="Interfaces\Persistence\IParticipantAttributeRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFxRateRepository.cs" />
+    <Compile Include="Interfaces\Services\IParticipantAttributeMappingService.cs" />
     <Compile Include="Interfaces\Services\IParticipantAttributeService.cs" />
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeBase.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeMappingCreate.cs" />
+    <Compile Include="ParticipantAttribute\ParticipantAttributeMappingHistoryToUpdate.cs" />
+    <Compile Include="ParticipantAttribute\ParticipantAttributeMappingHistoryResult.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeMappingResult.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeResult.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeToCreate.cs" />
@@ -352,6 +355,7 @@
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeValidator.cs" />
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeCreateValidator.cs" />
     <Compile Include="Securities\Validation\IsinValidator.cs" />
+    <Compile Include="Services\ParticipantAttributeMappingService.cs" />
     <Compile Include="Services\ParticipantAttributeService.cs" />
     <Compile Include="Users\Validation\ChangePasswordDtoValidator.cs" />
     <Compile Include="Users\Validation\ResetPasswordDtoValidator.cs" />

@@ -437,6 +437,7 @@ namespace EM.Tests
             collection.AddScoped<PreclearanceEnumTranslator>();
             collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
             collection.AddScoped<IParticipantAttributeService, ParticipantAttributeService>();
+            collection.AddScoped<IParticipantAttributeMappingService, ParticipantAttributeMappingService>();
 
             // Xignite
             collection.AddScoped<IXignite, Xignite>();
