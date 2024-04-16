@@ -33,5 +33,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <returns></returns>
         Task<IList<ParticipantAttributeMappingResult>> GetParticipantAttributeMappingByParticipantIdAsync(decimal participantAttributeId);
 
+        /// <summary>
+        /// Get participant attribute Mapping from Participant Attribute Id for autocomplete.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        IList<ParticipantAttributeMappingResult> GetParticipantAttributeForAutocomplete(int companyId);
+
     }
 }

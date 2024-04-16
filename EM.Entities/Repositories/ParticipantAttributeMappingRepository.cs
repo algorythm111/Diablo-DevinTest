@@ -107,6 +107,17 @@ namespace EM.Entities.Repositories
             }
         }
 
+        /// <inheritdoc cref="IParticipantAttributeMappingRepository.GetParticipantAttributeForAutocomplete"/>
+        [Transaction]
+        public IList<ParticipantAttributeMappingResult> GetParticipantAttributeForAutocomplete(int companyId)
+        {
+            var result = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.Where(x => x.COMPANYID == companyId && x.DISABLE == "N").GroupBy(
+                p=>p.PARTICIPANTATTRIBUTEID,
+                p=>p.PARTICIPANTATTRIBUTEVALUE,
+                (key,g)=>new ParticipantAttributeMappingResult{ AttributeId = key, AttributeValues = g.ToList() }).ToList();
+            return result;
+        }
+
         [Trace]
         private static void ParticipantAttributeMappingHistory(int userId, EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING paData)
         {
