@@ -842,9 +842,6 @@
     <Content Include="Content\legacy.min.css">
       <DependentUpon>legacy.css</DependentUpon>
     </Content>
-    <Content Include="Content\primary-mustbeless.min.css">
-      <DependentUpon>primary-mustbeless.css</DependentUpon>
-    </Content>
     <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.css">
       <DependentUpon>loader_v1.scss</DependentUpon>
     </Content>
