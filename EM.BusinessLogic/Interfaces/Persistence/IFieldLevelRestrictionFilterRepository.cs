@@ -16,5 +16,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult Save(int compnayId, FieldLevelRestrictionFilter entityFieldFilter);
         IList<StaticAttributeValues> GetStaticAttributeValues(int sourceId, int companyId);
         FieldLevelRestrictionFilter GetFilterValuesByFilterId(int FilterId);
+        ISaveResult SaveFieldLevelFilter(string filterName, int companyId, int userId);
     }
 }

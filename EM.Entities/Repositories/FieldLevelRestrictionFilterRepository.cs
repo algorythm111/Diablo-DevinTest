@@ -34,7 +34,11 @@ namespace EM.Entities.Repositories
         {
 
             ParentAttributeCategory parentattrCategory = new ParentAttributeCategory();
+
+
             decimal decCompanyId = Convert.ToDecimal(companyId);
+            var lstFilters = context.EMS_PARTICIPANT_FILTERS.Where(x => x.COMPANYID == companyId).Select(x => new FieldLevelFilters { FilterId=x.ID,FilterName=x.FILTERNAME }).ToList();
+
             var lstAttributeCategory = context.EMS_PARTICIPANT_ATTRIBUTE.Where(a => a.COMPANYID == decCompanyId).Select(a => new PartciapantAttributeCategory
             {
                 AttributeCategoryId = a.ID,
@@ -48,6 +52,7 @@ namespace EM.Entities.Repositories
                 FieldSourceId = a.FIELDSOURCEID,
                 FieldType = a.FIELDTYPE
             }).ToList();
+            parentattrCategory.Filters = lstFilters;
             parentattrCategory.AttrCategory = lstAttributeCategory;
             parentattrCategory.StaticAttrCategory = lststaticAttributeCategory;
             return parentattrCategory;
@@ -384,6 +389,23 @@ namespace EM.Entities.Repositories
                 result.Errors.Add("There was an error Field values.");
                 return result;
             }
+            return result;
+        }
+        [Transaction]
+        public ISaveResult SaveFieldLevelFilter(string filterName,int companyId,int userId)
+        {
+            SaveResult result=new SaveResult();
+            EMS_PARTICIPANT_FILTERS entity;
+            entity = new EMS_PARTICIPANT_FILTERS();                   
+            entity.COMPANYID = companyId;
+            entity.FILTERNAME = filterName;
+            entity.ISDELETED = "N";
+            entity.CREATEDBYUSERID = userId;
+            entity.LASTMODUSERID = userId;
+            context.EMS_PARTICIPANT_FILTERS.Add(entity);
+            result.RecordsChanged += context.SaveChanges();
+            int id = entity.ID.ToInt();
+            result.CreatedIds.Add(id);            
             return result;
         }
     }

@@ -20,6 +20,8 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.Repositories;
 using Serilog;
 using System.Net;
+using EM.BusinessLogic.ESPP;
+using EM.Entities.Results;
 
 namespace EM.Services.Controllers
 {
@@ -95,6 +97,27 @@ namespace EM.Services.Controllers
         {
             ISaveResult result=null;           
 
+            return CreateResponseFromResult(result);
+        }
+
+        [HttpPost]
+        [Route("SaveFilter")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage SaveFieldLevelFilter(FieldLevelFiltersDTO filterDto)
+        {
+            ISaveResult result;
+            try
+            {
+                 result = _filterService.SaveFieldLevelFilter(filterDto.FilterName, SessionVars.CompanyID, SessionVars.UserID);
+            }
+            catch (Exception ex)
+            {
+               
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an error creating the filter .");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }           
             return CreateResponseFromResult(result);
         }
     }

@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.FieldLevelRestriction
 {
     public class ParentAttributeCategory
     {
-     
+        public List<FieldLevelFilters> Filters { get; set; }
         public List<PartciapantAttributeCategory> AttrCategory { get; set; }
         public List<StatictAttributeCategory> StaticAttrCategory { get; set; }
 
@@ -19,6 +19,11 @@ namespace EM.BusinessLogic.FieldLevelRestriction
     {
         public decimal AttributeCategoryId { get; set; }
         public string AttributeCategoryName { get; set; }
+    }
+    public class FieldLevelFilters
+    {
+        public decimal FilterId { get; set; }
+        public string FilterName { get; set; }
     }
     public class StatictAttributeCategory
     {
