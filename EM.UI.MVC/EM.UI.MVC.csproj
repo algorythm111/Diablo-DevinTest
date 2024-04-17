@@ -738,12 +738,6 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\pendo\pendo.svc.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.ctrl.ts" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.beneficiaries.html" />
-    <Content Include="Areas\Administration\Content\documentManagement.css">
-      <DependentUpon>documentManagement.scss</DependentUpon>
-    </Content>
-    <Content Include="Areas\Administration\Content\fileManager.css">
-      <DependentUpon>fileManager.scss</DependentUpon>
-    </Content>
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.release.list.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.modal.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.html" />
@@ -847,9 +841,6 @@
     </Content>
     <Content Include="Content\legacy.min.css">
       <DependentUpon>legacy.css</DependentUpon>
-    </Content>
-    <Content Include="Content\newprimary.css">
-      <DependentUpon>newprimary.scss</DependentUpon>
     </Content>
     <Content Include="Content\newprimary.min.css">
       <DependentUpon>newprimary.css</DependentUpon>
