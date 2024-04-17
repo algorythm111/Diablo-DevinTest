@@ -826,6 +826,9 @@
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.plansGateway.js.map" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.plansService.js.map" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.routes.js.map" />
+    <None Include="C:/Projects/Diablo/EM.UI.MVC/\compilerconfig.json.bindings">
+      <Link>compilerconfig.json.bindings</Link>
+    </None>
     <None Include="Scripts\jquery-3.6.0.intellisense.js" />
     <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.css">
       <DependentUpon>sessionProfile.scss</DependentUpon>
