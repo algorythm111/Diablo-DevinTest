@@ -35,6 +35,10 @@ namespace EM.BusinessLogic.Services
         {
             return _fieldLevelRestrictionRepo.Save(compnayId, entityFieldFilter);
         }
+        public FieldLevelRestrictionFilter GetFilter(int FilterId)
+        {
+            return _fieldLevelRestrictionRepo.GetFilterValuesByFilterId(FilterId);
+        }
     }
 }
 

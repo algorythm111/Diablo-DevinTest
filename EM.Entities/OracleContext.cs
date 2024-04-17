@@ -417,7 +417,7 @@ namespace EM.Entities
         public DbSet<EMS_PARTICIPANT_MASK_FIELD_VALUE> EMS_PARTICIPANT_MASK_FIELD_VALUE { get; set; }
         public DbSet<EMS_PARTICIPANT_MASK_GROUP> EMS_PARTICIPANT_MASK_GROUP { get; set; }
         public DbSet<EMS_PARTICIPANT_MASK_GROUP_VALUE> EMS_PARTICIPANT_MASK_GROUP_VALUE { get; set; }
-        public DbSet<EMS_PARTICIPANT_MASK_USER_MAPPING> EMS_PARTICIPANT_MASK_USER_MAPPING { get; set; }
+        //public DbSet<EMS_PARTICIPANT_MASK_USER_MAPPING> EMS_PARTICIPANT_MASK_USER_MAPPING { get; set; }
         public DbSet<EMS_PARTICIPANT_FILTERS> EMS_PARTICIPANT_FILTERS { get; set; }
         public DbSet<EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUE> EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES { get; set; }
         public DbSet<EMS_PARTICIPANT_FILTER_FIELD_VALUE> EMS_PARTICIPANT_FILTER_FIELD_VALUES { get; set; }
@@ -1217,7 +1217,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_GROUP_VALUE_Configuration());
             modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_FIELD_VALUE_Configuration());
             modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE_Configuration());
-            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_USER_MAPPING_Configuration());
+            //modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_USER_MAPPING_Configuration());
             modelBuilder.Configurations.Add(new EMS_PARTICIPANT_FILTERS_Configuration());
             modelBuilder.Configurations.Add(new EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUE_Configuration());
             modelBuilder.Configurations.Add(new EMS_PARTICIPANT_FILTER_FIELD_VALUE_Configuration());

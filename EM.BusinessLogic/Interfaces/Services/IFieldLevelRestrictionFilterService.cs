@@ -13,8 +13,10 @@ namespace EM.BusinessLogic.Interfaces.Services
     {
         ParentAttributeCategory GetAttributeCategory(int companyId);
         IList<ParticipantAttributeValues> GetParticipantAttributeValues(int companyId, int attributeId);
-        //EquityHolderOptions GetEquityHolderOptions(int companyId);
+       
         ISaveResult Save(int compnayId, FieldLevelRestrictionFilter entityFieldFilter);
         IList<StaticAttributeValues> GeStaticAttributeValues(int sourceId, int companyId);
+       
+        FieldLevelRestrictionFilter GetFilter(int FilterId);
     }
 }
