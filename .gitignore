@@ -174,6 +174,10 @@ EM.UI.MVC/Content/Styles/ct-ui-grid.css
 EM.UI.MVC\Content\primary-mustbeless.css
 EM.UI.MVC\Content\Styles\ct-ui-grid.css
 EM.UI.MVC\Content\Styles\_ui-grid-variables.css
+EM.UI.MVC\Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.css
+EM.UI.MVC\Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.min.css
+EM.UI.MVC\Content\Styles\Areas\Reports\Loader\loader_v1.css
+EM.UI.MVC\Content\Styles\Areas\Reports\Loader\loader_v1.min.css
 
 /EM.UI.MVC/Areas/Dashboard/Angular/*.js
 /EM.UI.MVC/Areas/AdminHeader/Angular/*.js
