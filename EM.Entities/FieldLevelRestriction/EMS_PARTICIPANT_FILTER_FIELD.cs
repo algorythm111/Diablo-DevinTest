@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace EM.Entities.FieldLevelRestriction
 {
-    [Table("EMS_PARTICIPANT_FILTER_FIELD")]
+    [Table("EMS_PARTICIPANT_FILTER_FIELDS")]
     public partial class EMS_PARTICIPANT_FILTER_FIELD
     {
         [Key]
@@ -18,8 +18,9 @@ namespace EM.Entities.FieldLevelRestriction
         public string FIELDTYPE { get; set; }
         public int FIELDSOURCEID { get; set; }
         public int ISDELETED { get; set; }
-        public string COLUMNNAME { get; set; }
-        public int CREATEDBYUSERID { get; set; }
-        public int LASTMODUSERID { get; set; }
+        public DateTime CREATIONDATE { get; set; }
+        public decimal CREATEDBYUSERID { get; set; }
+        public DateTime LASTMODDATETIME { get; set; }
+        public decimal LASTMODUSERID { get; set; }
     }
 }

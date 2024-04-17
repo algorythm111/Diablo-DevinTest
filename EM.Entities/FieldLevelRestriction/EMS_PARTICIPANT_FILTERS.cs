@@ -22,11 +22,12 @@ namespace EM.Entities.FieldLevelRestriction
         public decimal LASTMODUSERID { get; set; }
         public virtual ICollection<EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUE> EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES { get; set; }
         public virtual ICollection<EMS_PARTICIPANT_FILTER_FIELD_VALUE> EMS_PARTICIPANT_FILTER_FIELD_VALUES { get; set; }
-        public virtual EMS_PARTICIPANT_FILTER_USER_MAPPING EMS_PARTICIPANT_FILTER_USER_MAPPING { get; set; }
+       
         public EMS_PARTICIPANT_FILTERS()
         {
             EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES = new HashSet<EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUE>();
             EMS_PARTICIPANT_FILTER_FIELD_VALUES = new HashSet<EMS_PARTICIPANT_FILTER_FIELD_VALUE>();
+          
         }
     }
 }

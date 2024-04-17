@@ -1,8 +1,6 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.FieldLevelRestriction;
-using EM.BusinessLogic.Home;
 using EM.DTO.FieldLevelRestriction;
-using EM.DTO.Home;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
@@ -10,14 +8,14 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EM.Services.Mappings.FromDTO
+namespace EM.Services.Mappings.FromDTO.FieldLevelRestriction
 {
-    internal class FieldLevelRestrictionFilterDTOProfile:Profile
+    internal class FromFieldLevelRestrictionFilterFieldValuesDTOProfile:Profile
     {
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<FieldLevelRestrictionFilterDTO, FieldLevelRestrictionFilter>();
+            Mapper.CreateMap<FieldLevelRestrictionFilterFieldValuesDTO, FieldLevelRestrictionFilterFieldValues>();
         }
     }
 }
