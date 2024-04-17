@@ -169,7 +169,8 @@ EM.UI.MVC/Content/Styles/Areas/navs.css
 EM.UI.MVC/Content/Styles/Areas/navs.min.css
 EM.UI.MVC/Content/Styles/Areas/Login/login.css
 EM.UI.MVC/Content/Styles/Areas/Login/login.min.css
-
+EM.UI.MVC/Content/primary-mustbeless.css
+EM.UI.MVC/Content/Styles/ct-ui-grid.css
 EM.UI.MVC\Content\primary-mustbeless.css
 EM.UI.MVC\Content\Styles\ct-ui-grid.css
 EM.UI.MVC\Content\Styles\_ui-grid-variables.css
@@ -868,4 +869,5 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 
 /EM.UI.MVC/Content/Angular/.vscode
 /EM.UI.MVC/Content/Angular/dist/**/*
+
 
