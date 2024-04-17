@@ -738,12 +738,6 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\pendo\pendo.svc.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.ctrl.ts" />
     <Content Include="Areas\Administration\Angular\Participants\admin.part.tmpl.beneficiaries.html" />
-    <Content Include="Areas\Administration\Content\documentManagement.css">
-      <DependentUpon>documentManagement.scss</DependentUpon>
-    </Content>
-    <Content Include="Areas\Administration\Content\fileManager.css">
-      <DependentUpon>fileManager.scss</DependentUpon>
-    </Content>
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.release.list.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.modal.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.html" />
@@ -826,6 +820,9 @@
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.plansGateway.js.map" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.plansService.js.map" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.routes.js.map" />
+    <None Include="compilerconfig.json.bindings">
+      <Link>compilerconfig.json.bindings</Link>
+    </None>
     <None Include="Scripts\jquery-3.6.0.intellisense.js" />
     <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.css">
       <DependentUpon>sessionProfile.scss</DependentUpon>
@@ -845,36 +842,6 @@
     <Content Include="Content\legacy.min.css">
       <DependentUpon>legacy.css</DependentUpon>
     </Content>
-    <Content Include="Content\newprimary.css">
-      <DependentUpon>newprimary.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\newprimary.min.css">
-      <DependentUpon>newprimary.css</DependentUpon>
-    </Content>
-    <Content Include="Content\primary-mustbeless.css">
-      <DependentUpon>primary-mustbeless.less</DependentUpon>
-    </Content>
-    <Content Include="Content\primary-mustbeless.min.css">
-      <DependentUpon>primary-mustbeless.css</DependentUpon>
-    </Content>
-    <Content Include="Content\primary.css">
-      <DependentUpon>primary.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\primary.min.css">
-      <DependentUpon>primary.css</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\Areas\Login\login.css">
-      <DependentUpon>login.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\Areas\Login\login.min.css">
-      <DependentUpon>login.css</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\Areas\navs.css">
-      <DependentUpon>navs.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\Areas\navs.min.css">
-      <DependentUpon>navs.css</DependentUpon>
-    </Content>
     <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.css">
       <DependentUpon>loader_v1.scss</DependentUpon>
     </Content>
@@ -887,29 +854,11 @@
     <Content Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.min.css">
       <DependentUpon>settings.vestingtemplates.css</DependentUpon>
     </Content>
-    <Content Include="Content\Styles\ct-ui-grid.css">
-      <DependentUpon>ct-ui-grid.less</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\ct-ui-grid.min.css">
-      <DependentUpon>ct-ui-grid.css</DependentUpon>
-    </Content>
     <Content Include="Content\Styles\tda.css">
       <DependentUpon>tda.scss</DependentUpon>
     </Content>
     <Content Include="Content\Styles\tda.min.css">
       <DependentUpon>tda.css</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\treasure-overlay-spinner.css">
-      <DependentUpon>treasure-overlay-spinner.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\treasure-overlay-spinner.min.css">
-      <DependentUpon>treasure-overlay-spinner.css</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\_buttons.css">
-      <DependentUpon>_buttons.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\_buttons.min.css">
-      <DependentUpon>_buttons.css</DependentUpon>
     </Content>
     <Content Include="Content\Styles\_ui-grid-variables.css">
       <DependentUpon>_ui-grid-variables.less</DependentUpon>
