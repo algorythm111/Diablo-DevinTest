@@ -858,18 +858,6 @@
     <Content Include="Content\legacy.min.css">
       <DependentUpon>legacy.css</DependentUpon>
     </Content>
-    <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.css">
-      <DependentUpon>loader_v1.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.min.css">
-      <DependentUpon>loader_v1.css</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.css">
-      <DependentUpon>settings.vestingtemplates.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.min.css">
-      <DependentUpon>settings.vestingtemplates.css</DependentUpon>
-    </Content>
     <Content Include="Content\Styles\tda.css">
       <DependentUpon>tda.scss</DependentUpon>
     </Content>
