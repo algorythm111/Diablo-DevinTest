@@ -860,12 +860,6 @@
     <Content Include="Content\Styles\tda.min.css">
       <DependentUpon>tda.css</DependentUpon>
     </Content>
-    <Content Include="Content\Styles\_buttons.css">
-      <DependentUpon>_buttons.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\_buttons.min.css">
-      <DependentUpon>_buttons.css</DependentUpon>
-    </Content>
     <Content Include="Content\Styles\_ui-grid-variables.css">
       <DependentUpon>_ui-grid-variables.less</DependentUpon>
     </Content>
