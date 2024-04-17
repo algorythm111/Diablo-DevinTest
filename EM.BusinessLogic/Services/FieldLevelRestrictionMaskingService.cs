@@ -24,9 +24,10 @@ namespace EM.BusinessLogic.Services
         private readonly IFieldLevelRestrictionMaskingRepository _fieldLevelRestrictionRepo;
         private readonly IMaskEntitiesValidationRepository _maskEntitiesValidationRepository;
 
-        public FieldLevelRestrictionMaskingService(IFieldLevelRestrictionMaskingRepository fieldLevelRestrictionRepo)
+        public FieldLevelRestrictionMaskingService(IFieldLevelRestrictionMaskingRepository fieldLevelRestrictionRepo, IMaskEntitiesValidationRepository maskEntitiesValidationRepository)
         {
             _fieldLevelRestrictionRepo = fieldLevelRestrictionRepo;
+            _maskEntitiesValidationRepository = maskEntitiesValidationRepository;
         }
         public async Task<ISaveResult> CreateEntity(MaskEntitiesDTO maskEntitiesDTO, int userId)
         {
@@ -37,13 +38,13 @@ namespace EM.BusinessLogic.Services
                 return await _fieldLevelRestrictionRepo.CreateEntity(maskEntitiesDTO, userId);
             }
             var errResult = new ResultErrorFactory();
-            return ((ISaveResult)errResult);
+            return errResult.GetErrorResult(result);
         }
         [Transaction]
-        public async Task<IList<MaskEntitiesResult>> GetMaskEntitiesAsync(int companyId)
+        public async Task<IList<MaskEntitiesDTO>> GetMaskEntitiesAsync(int companyId)
         {
             var entities = await _fieldLevelRestrictionRepo.GetAllMaskingEntitiesAsync(companyId);
-            return (IList<MaskEntitiesResult>)entities;
+            return entities;
         }
 
         [Transaction]

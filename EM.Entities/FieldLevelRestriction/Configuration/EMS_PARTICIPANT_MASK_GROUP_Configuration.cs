@@ -17,7 +17,7 @@ namespace EM.Entities.FieldLevelRestriction.Configuration
                 .IsRequired();
 
             Property(e => e.NAME)
-                .HasColumnName("NAME")
+                .HasColumnName("DISPLAYNAME")
                 .HasMaxLength(50)
                 .IsRequired();
 

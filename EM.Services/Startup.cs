@@ -318,6 +318,7 @@ namespace EM.Services
             collection.AddScoped<ISiteRepository, SiteRepository>();
             collection.AddScoped<IFieldLevelRestrictionMaskingRepository, FieldLevelRestrictionMaskingRepository>();
             collection.AddScoped<IFieldLevelRestrictionFilterRepository, FieldLevelRestrictionFilterRepository>();
+            collection.AddScoped<IMaskEntitiesValidationRepository, MaskEntitiesValidationRepository>();
             collection.AddScoped<IESPPRepository, ESPPRepository>();
             collection.AddScoped<IReportRepository, ReportRepository>();
 

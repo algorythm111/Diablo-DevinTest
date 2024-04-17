@@ -2,4 +2,47 @@
     ViewBag.Title = "Restrictions";
     Layout = "~/Areas/Settings/Views/Shared/_SettingsLayout.cshtml";
 }
-<div>Restrictions</div>
+<div id="settings.restrictions">
+    <div ng-controller="restrictionsPlanController as headerCtrl">
+        <div class="container-fluid title-bar-container" ng-cloak>
+            <div class="row title-bar static-first-row">
+                <div class="col-sm-8">
+                    <h1>
+                        <a class="disabled-gray" href="@Url.Action("Index", "Restrictions")">Restrictions</a>
+                    </h1>
+                </div>
+            </div>
+            <div class="row static-third-row-tall">
+                <!-- alerts -->
+                <div class="col-sm-6 col-sm-offset-3">
+                    <form-alert class="borderless"></form-alert>
+                </div>
+            </div>
+            <div class="row static-second-row-tall">
+                <div class="col-sm-12">
+
+                    <ul class="nav nav-tabs nav-tabs-title" role="tablist">
+
+                        <!-- Tabs goes here -->
+
+                    </ul>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="row-spacer"></div>
+        <div class="container static-header-view-container">
+            <treasure-overlay-spinner active="false">
+                <div class="row">
+                    <div class="col-sm-12">
+
+                        <div ui-view></div>
+
+                    </div>
+                </div>
+            </treasure-overlay-spinner>
+        </div>
+
+    </div>
+</div>
