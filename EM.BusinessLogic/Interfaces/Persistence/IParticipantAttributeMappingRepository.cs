@@ -41,21 +41,23 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="equityHolderId"></param>
         /// <param name="attributeId"></param>
         /// <returns></returns>
-        Task<IList<ParticipantAttributeMappingHistoryResult>> GetAllPaMappingForHistoryAsync(int companyId,
-            int equityHolderId, decimal attributeId);
+        Task<IList<ParticipantAttributeHistoryResult>> GetAllPaMappingForHistoryAsync(int companyId, decimal equityHolderId, decimal attributeId);
 
         /// <summary>
         /// Update historic data of PA Mapping.
         /// </summary>
+        /// <param name="userId"></param>
         /// <param name="historyToUpdate"></param>
         /// <returns></returns>
-        Task<ISaveResult> UpdatePaMappingHistoricalDataAsync(ParticipantAttributeMappingHistoryToUpdate historyToUpdate);
+        Task<ISaveResult> UpdatePaMappingHistoricalDataAsync(int userId, ParticipantAttributeHistoryToUpdate historyToUpdate);
 
         /// <summary>
         /// Delete historic data of PA Mapping.
         /// </summary>
-        /// <param name="historyId"></param>
+        /// <param name="historyIds"></param>
+        /// <param name="mappingId"></param>
+        /// <param name="userId"></param>
         /// <returns></returns>
-        Task<ISaveResult> DeletePaMappingHistoryAsync(decimal historyId);
+        Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IEnumerable<decimal> historyIds, int userId);
     }
 }

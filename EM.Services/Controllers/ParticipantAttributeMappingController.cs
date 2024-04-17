@@ -1,10 +1,14 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
+using EM.BusinessLogic.ParticipantAttribute;
 using EM.DTO.ParticipantAttribute;
+using FluentValidation;
 using NewRelic.Api.Agent;
 using Serilog;
 using System;
+using System.Collections.Generic;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -19,7 +23,9 @@ namespace EM.Services.Controllers
     [RoutePrefix("PAMapping")]
     public class ParticipantAttributeMappingController : BaseController
     {
-        private const string ErrorWhileFetching = "There was an error while fetching participant attributes mapping history.";
+        private const string InvalidRequest = "Invalid Request.";
+        private const string ErrorWhileProcessing = "There was an error while processing your request.";
+
         private readonly IParticipantAttributeMappingService _participantAttributeMappingService;
 
         /// <summary>
@@ -31,85 +37,96 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Gets a participant attributes from Id
+        /// Get PA Mapping value including historical values.
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpGet]
-        [Route("{id:int}")]
-        [ResponseType(typeof(ParticipantAttributeGetDto))]
+        [Route("{decimal:equityHolderId}/Histories/{decimal:attributeId}")]
+        [ResponseType(typeof(IList<ParticipantAttributeHistoryDto>))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> GetAllPaMappingForHistoryAsync(decimal id)
+        public async Task<HttpResponseMessage> GetAllPaMappingForHistoryAsync(decimal equityHolderId, decimal attributeId)
         {
             try
             {
-                var attributes = await _participantAttributeMappingService.GetAllPaMappingForHistoryAsync(0, 0, 0);
-                var participantAttribute = Mapper.Map<ParticipantAttributeGetDto>(attributes);
+                var mappingHistories = await _participantAttributeMappingService.GetAllPaMappingForHistoryAsync(SessionVars.CompanyID, equityHolderId, attributeId);
+                var participantAttribute = Mapper.Map<IList<ParticipantAttributeHistoryDto>>(mappingHistories);
                 return Request.CreateResponse(participantAttribute);
             }
             catch (Exception ex)
             {
                 var errResult = new ResultErrorFactory();
-                Log.Error(ex, ErrorWhileFetching);
-                errResult.GetErrorResult(new[] { ErrorWhileFetching });
+                Log.Error(ex, ErrorWhileProcessing);
+                errResult.GetErrorResult(new[] { ErrorWhileProcessing });
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
         }
 
         /// <summary>
-        /// Gets a participant attributes from Id
+        ///  Update historic data of PA Mapping.
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         /// <response code="500">Unhandled exception occurred.</response>
-        [HttpGet]
-        [Route("{id:int}")]
-        [ResponseType(typeof(ParticipantAttributeGetDto))]
+        [HttpPut]
+        [Route("")]
+        [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> UpdatePaMappingHistoricalDataAsync(decimal id)
+        public async Task<HttpResponseMessage> UpdatePaMappingHistoricalDataAsync(ParticipantAttributeHistoryUpdateDto historyUpdateDto)
         {
             try
             {
-                var attributes = await _participantAttributeMappingService.UpdatePaMappingHistoricalDataAsync(null);
-                var participantAttribute = Mapper.Map<ParticipantAttributeGetDto>(attributes);
-                return Request.CreateResponse(participantAttribute);
+                if (historyUpdateDto is null)
+                    throw new ValidationException(InvalidRequest);
+
+                var historyToUpdate = Mapper.Map<ParticipantAttributeHistoryToUpdate>(historyUpdateDto);
+                var result = await historyToUpdate.SaveAsync(SessionVars.CompanyID, SessionVars.UserID, _participantAttributeMappingService);
+
+                return CreateResponseFromResult(result);
             }
+            catch (ValidationException ex)
+            {
+                var errResult = new ResultErrorFactory();
+                var result = errResult.GetErrorResult(new[] { ex.Message });
+                return CreateResponseFromResult(result);
+            }
+
             catch (Exception ex)
             {
                 var errResult = new ResultErrorFactory();
-                Log.Error(ex, ErrorWhileFetching);
-                errResult.GetErrorResult(new[] { ErrorWhileFetching });
-                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+                Log.Error(ex, ErrorWhileProcessing);
+                var result = errResult.GetErrorResult(new[] { ErrorWhileProcessing });
+                return CreateResponseFromResult(result);
             }
         }
 
         /// <summary>
-        /// Gets a participant attributes from Id
+        /// Delete participant attribute mapping history.
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         /// <response code="500">Unhandled exception occurred.</response>
-        [HttpGet]
-        [Route("{id:int}")]
-        [ResponseType(typeof(ParticipantAttributeGetDto))]
+        [HttpDelete]
+        [Route("{mappingId:decimal}")]
+        [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> DeletePaMappingHistoryAsync(decimal id)
+        public async Task<HttpResponseMessage> DeletePaMappingHistoryAsync(decimal mappingId, IEnumerable<decimal> historyIds)
         {
             try
             {
-                var attributes = await _participantAttributeMappingService.DeletePaMappingHistoryAsync(id);
+                var attributes = await _participantAttributeMappingService.DeletePaMappingHistoryAsync(mappingId, historyIds, SessionVars.UserID);
                 var participantAttribute = Mapper.Map<ParticipantAttributeGetDto>(attributes);
                 return Request.CreateResponse(participantAttribute);
             }
             catch (Exception ex)
             {
                 var errResult = new ResultErrorFactory();
-                Log.Error(ex, ErrorWhileFetching);
-                errResult.GetErrorResult(new[] { ErrorWhileFetching });
+                Log.Error(ex, ErrorWhileProcessing);
+                errResult.GetErrorResult(new[] { ErrorWhileProcessing });
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
         }

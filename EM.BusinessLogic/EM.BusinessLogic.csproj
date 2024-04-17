@@ -344,11 +344,12 @@
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeBase.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeMappingCreate.cs" />
-    <Compile Include="ParticipantAttribute\ParticipantAttributeMappingHistoryToUpdate.cs" />
-    <Compile Include="ParticipantAttribute\ParticipantAttributeMappingHistoryResult.cs" />
+    <Compile Include="ParticipantAttribute\ParticipantAttributeHistoryToUpdate.cs" />
+    <Compile Include="ParticipantAttribute\ParticipantAttributeHistoryResult.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeMappingResult.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeResult.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeToCreate.cs" />
+    <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeHistoryValidator.cs" />
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeMappingValidator.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeToUpdate.cs" />
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeUpdateValidator.cs" />
