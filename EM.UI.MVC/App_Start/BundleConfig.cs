@@ -164,6 +164,7 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/tinymce/tinymce.min.js")
                 .Include("~/Content/node_modules/tinymce/themes/silver/theme.min.js")
                 .Include("~/Content/node_modules/tinymce/icons/default/icons.min.js")
+                .Include("~/Content/node_modules/tinymce/models/dom/model.min.js")
                 .Include("~/Content/node_modules/tinymce/plugins/code/plugin.min.js")
                 .Include("~/Content/node_modules/tinymce/plugins/fullscreen/plugin.min.js")
                 .Include("~/Content/node_modules/tinymce/plugins/autoresize/plugin.min.js")
