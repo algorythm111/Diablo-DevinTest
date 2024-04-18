@@ -12,7 +12,6 @@ namespace EM.Entities.ParticipantAttribute
         public decimal PARTICIPANTATTRIBUTEMAPPINGID { get; set; }
         public string PARTICIPANTATTRIBUTEVALUE { get; set; }
         public DateTime ASOFDATE { get; set; }
-        public string DISABLE { get; set; }
         public string SOURCE { get; set; }
 
         public DateTime LASTMODDATETIME { get; set; }

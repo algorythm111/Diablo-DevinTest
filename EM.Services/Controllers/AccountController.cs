@@ -864,7 +864,13 @@ namespace EM.Services.Controllers
         {
             _logger.LogDebug("Getting current session info");
             var user = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
-            if (string.IsNullOrEmpty(user.LoginId)) return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Cannot retrieve user");
+            if (string.IsNullOrEmpty(user.LoginId))
+            {
+                _logger.LogDebug("Session info not found");
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Cannot retrieve user");
+            }
+            _logger.LogDebug("Returning session info for user {UserId}", user.UserId);
+            
             var dto = Mapper.Map<UserSessionDTO>(user);
             using (_logger.CreateContext(cb => cb.WithPii()))
             {
