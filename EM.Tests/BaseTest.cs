@@ -91,6 +91,10 @@ namespace EM.Tests
         public ICompanyPlanRuleRepository CompanyPlanRuleRepository => _scope.ServiceProvider.GetService<ICompanyPlanRuleRepository>();
         public ICompanyPlanRuleService CompanyPlanRuleService => _scope.ServiceProvider.GetService<ICompanyPlanRuleService>();
         public IFxRateRepository FxRateRepository => _scope.ServiceProvider.GetService<IFxRateRepository>();
+        public IParticipantAttributeRepository ParticipantAttributeRepository => _scope.ServiceProvider.GetService<IParticipantAttributeRepository>();
+        public IParticipantAttributeMappingRepository ParticipantAttributeMappingRepository => _scope.ServiceProvider.GetService<IParticipantAttributeMappingRepository>();
+        public IParticipantAttributeService ParticipantAttributeService => _scope.ServiceProvider.GetService<IParticipantAttributeService>();
+
         public ICurrencyRatesProvider CurrencyRatesProvider => _scope.ServiceProvider.GetService<ICurrencyRatesProvider>();
         public ILegacyRepository LegacyRepository => _scope.ServiceProvider.GetService<ILegacyRepository>();
         public ITaxRepository TaxRepository => _scope.ServiceProvider.GetService<ITaxRepository>();
@@ -238,6 +242,9 @@ namespace EM.Tests
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
+            collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
+            collection.AddScoped<IParticipantAttributeRepository, ParticipantAttributeRepository>();
+            collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
@@ -434,6 +441,7 @@ namespace EM.Tests
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
             collection.AddScoped<PreclearanceEnumTranslator>();
             collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
+            collection.AddScoped<IParticipantAttributeService, ParticipantAttributeService>();
 
             // Xignite
             collection.AddScoped<IXignite, Xignite>();

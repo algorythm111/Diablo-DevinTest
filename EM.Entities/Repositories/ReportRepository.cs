@@ -1030,7 +1030,9 @@ namespace EM.Entities.Repositories
                         IncludeCsvZip = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATECSVZIPFLAG),
                         IncludeTsvZip = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATETSVZIPFLAG),
                         DestinationFolder = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "destinationfolder").Max(x => x.PARAMVALUE),
-                        ReportCode = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "reportcode").Max(x => x.PARAMVALUE)
+                        ReportCode = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "reportcode").Max(x => x.PARAMVALUE),
+                        //Added as part of CEM-28833 - View on Run time and Number of Records (1020) to get the records processed count . 0 if recordsprocessed is Null.
+                        RecordsProcessed = j.RECORDSPROCESSED ?? 0
                     });
 
             #region hybrid query
@@ -1080,7 +1082,9 @@ namespace EM.Entities.Repositories
                 IncludeCsvZip = "N",
                 IncludeTsvZip = "N",
                 DestinationFolder = "",
-                ReportCode = ""
+                ReportCode = "",
+                //Added as part of CEM-28833 - View on Run time and Number of Records (1020) to get the records processed count . 0 if recordsprocessed is Null.
+                RecordsProcessed = j.RECORDSPROCESSED ?? 0
             });
 
             #endregion
@@ -1205,7 +1209,8 @@ namespace EM.Entities.Repositories
                 batchEntry.IncludeTSVZip = e.IncludeTsvZip == "Y";
                 batchEntry.DestinationFolder = e.DestinationFolder.Replace(reportFolder, "~\\");
                 batchEntry.TotalRunTime = e.JobQueueLogDates.ToString();
-
+                //Added as part of CEM-28833 - View on Run time and Number of Records (1020) to get the records processed count .
+                batchEntry.RecordsProcessed = e.RecordsProcessed.ToString();
                 try
                 {
 
@@ -1967,6 +1972,34 @@ namespace EM.Entities.Repositories
             }
 
             return document;
+        }
+
+        /// <summary>
+        /// Method to get count of Records processed by BRS.
+        /// Added as part of CEM-28833 - View on Run time and Number of Records (1020)
+        /// </summary>
+        /// <param name="jobId"></param>
+        /// <returns>Records count</returns>
+        public int GetRecordsProcessedCount(int jobId)
+        {
+            return context.EMS_JOB_QUEUES
+                          .Where(x => x.JOBID == jobId)
+                          .Select(x => x.RECORDSPROCESSED)
+                          .FirstOrDefault() ?? 0;
+        }
+
+        /// <summary>
+        /// Method to get Job total run time.
+        /// Added as part of CEM-28833 - View on Run time and Number of Records (1020)
+        /// </summary>
+        /// <param name="jobId"></param>
+        /// <returns></returns>
+        public string GetJobRunTime(int jobId)
+        {
+            var jobDetails = context.EMS_JOB_QUEUES.Where(x => x.JOBID == jobId).FirstOrDefault();
+            TimeSpan timeDifference = (TimeSpan)(jobDetails.JOBCOMPLETEDATE - jobDetails.JOBSUBMITDATE);
+            string formattedTimeDifference = $"{timeDifference.Hours:00}:{timeDifference.Minutes:00}:{timeDifference.Seconds:00}";
+            return formattedTimeDifference;
         }
 
         /// <summary>
@@ -4291,10 +4324,11 @@ namespace EM.Entities.Repositories
                             }).OrderBy(x => x.ColumnOrder).ToList();
 
                 var featureId = context.EMS_FEATURE_COMPANIES.Where(x => x.COMPANYID == companyId && x.ENABLED == "Y").Select(x => x.FEATUREID).ToList();
-                var countFull = allColumns.Count();
+                var countFeature = allColumns.Where(x => (x.FeatureId != null && featureId.Contains((decimal)x.FeatureId))
+                              || (x.CompanyFlag != "Y" && ReflectionHelper.GetPropertyValue(company, x.CompanyFlag).ToString() == "Y")).Count();
                 allColumns = allColumns.Where(x => (x.FeatureId == null || featureId.Contains((decimal)x.FeatureId))
                               && (x.CompanyFlag == "Y" ? true : ReflectionHelper.GetPropertyValue(company, x.CompanyFlag).ToString() == "Y")).OrderBy(x=>x.CSVColumnOrder).ToList();
-                var enableFeature = allColumns.Count() != countFull;
+                var enableFeature = countFeature > 0;
 
                 result.ColumnInformation = allColumns.Where(x => x.ShowOnReport).ToList();
 

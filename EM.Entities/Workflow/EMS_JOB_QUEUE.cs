@@ -74,6 +74,9 @@ namespace EM.Entities.Workflow
         [StringLength(12)]
         public string JOBCLIENTCOMPANYID { get; set; }
 
+        //Added as part of CEM-28833 - View on Run time and Number of Records (1020) for getting records count in ems_job_queue
+        public int? RECORDSPROCESSED { get; set; }
+
         public virtual EMS_JOB_PRIORITIES EMS_JOB_PRIORITIES { get; set; }
 
         public virtual ICollection<EMS_JOB_PARMS> EMS_JOB_PARMS { get; set; }

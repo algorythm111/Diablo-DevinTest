@@ -348,12 +348,6 @@
             },
             {
                 type: "Other",
-                templateName: "Plan",
-                fileName: "Planinfo.txt",
-                abstract: "Used to enter basic plan parameters"
-            },
-            {
-                type: "Other",
                 templateName: "ISO DD",
                 fileName: "Isodd.txt",
                 abstract: "Used to enter ISO Disqualifying Dispositions to be displayed on the ISO DD report"
@@ -475,7 +469,13 @@
                 fileName: "exchangerates.txt",
                 abstract:
                     "Used for adding/updating currency exchange rates."
-            }
+            },
+            {
+                type: "Participant Attribute",
+                templateName: "Define Participant Attribute",
+                fileName: "defineattributes.txt",
+                abstract: "Used to define participant attribute label(s)."
+            },
         ];
 
         //Validate the multicurrency flag.

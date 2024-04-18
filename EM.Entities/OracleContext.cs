@@ -1,9 +1,3 @@
-using System.Configuration;
-using System.Data;
-using System.Data.Common;
-using System.Data.Entity;
-using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using EM.Entities.Accounting;
 using EM.Entities.Accounting.Configurations;
 using EM.Entities.Analytics;
@@ -35,7 +29,6 @@ using EM.Entities.Features.Configurations;
 using EM.Entities.Functions;
 using EM.Entities.FxRates;
 using EM.Entities.FxRates.Configurations;
-using EM.Entities.FxRates;
 using EM.Entities.Home;
 using EM.Entities.Home.Configurations;
 using EM.Entities.Identity;
@@ -59,6 +52,8 @@ using EM.Entities.Migrations;
 using EM.Entities.Migrations.Configurations;
 using EM.Entities.Notifications;
 using EM.Entities.Notifications.Configurations;
+using EM.Entities.ParticipantAttribute;
+using EM.Entities.ParticipantAttribute.Configurations;
 using EM.Entities.PartnerIntegration;
 using EM.Entities.PartnerIntegration.Configurations;
 using EM.Entities.Plans;
@@ -87,6 +82,12 @@ using EntityFramework.Functions;
 using Microsoft.AspNet.Identity.EntityFramework;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
+using System.Configuration;
+using System.Data;
+using System.Data.Common;
+using System.Data.Entity;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -211,6 +212,10 @@ namespace EM.Entities
             _roleId = roleId;
             _ipAddress = ipAddress;
         }
+
+        public DbSet<EMS_PARTICIPANT_ATTRIBUTE> EMS_PARTICIPANT_ATTRIBUTE { get; set; }
+        public DbSet<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING> EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING { get; set; }
+        public DbSet<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
 
         public DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
         public DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
@@ -883,6 +888,10 @@ namespace EM.Entities
         {
             modelBuilder.HasDefaultSchema(DefaultSchema);
 
+            modelBuilder.Configurations.Add(new EmsParticipantAttributeConfiguration());
+            modelBuilder.Configurations.Add(new EmsParticipantAttributeMappingConfiguration());
+            modelBuilder.Configurations.Add(new EmsParticipantAttributeHistoryConfiguration());
+
             // Wrapper functions
             #region Wrapper functions
             modelBuilder.Conventions.Add(new F_REGEXP_INSTR_Convention());
@@ -937,7 +946,6 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_WRAP_EXER_TAX_AMOUNT_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_EXER_RESIDUAL_AMOUNT_Convention());
             modelBuilder.Conventions.Add(new F_EMS_TRANSACTION_TAXITEM_COST_Convention());
-            modelBuilder.Conventions.Add(new F_EMS_TRANSACTION_TAXITEMCOST_Convention());
             modelBuilder.Conventions.Add(new F_EMS_EQH_LOOKUP_ID_Convention());
             modelBuilder.Conventions.Add(new F_EMS_ROUND_VALUE_Convention());
             modelBuilder.Conventions.Add(new F_EMS_ROUND_Convention());

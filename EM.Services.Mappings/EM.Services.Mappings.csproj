@@ -294,6 +294,9 @@
     <Compile Include="FromDTO\Lookup\FromLookupValueDTOProfile.cs" />
     <Compile Include="FromDTO\Lookup\FromLookupCategoryValueDTOProfile.cs" />
     <Compile Include="FromDTO\Notifications\FromNotificationTokenDTOProfile.cs" />
+    <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeCreateDtoProfile.cs" />
+    <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeMappingDtoProfile.cs" />
+    <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeUpdateDtoProfile.cs" />
     <Compile Include="FromDTO\Plans\FromAwardTerminationConfigurationDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromExercisePaymentShareElectionConfigurationDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromFairMarketValueDefinitionDTOProfile.cs" />
@@ -747,6 +750,8 @@
     <Compile Include="ToDTO\Merge\Enums\ToTagGroupEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Notifications\Enums\ToNotificationGroupCodeEnumProfile.cs" />
     <Compile Include="ToDTO\Notifications\ToNotificationTokenAttemptResultDTOProfile.cs" />
+    <Compile Include="ToDTO\ParticipantAttribute\ToParticipantAttributeGetDtoProfile.cs" />
+    <Compile Include="ToDTO\ParticipantAttribute\ToParticipantAttributeMappingDtoProfile.cs" />
     <Compile Include="ToDTO\PartnerIntegration\ToPartnerDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToExchangeClosedRuleEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToExpenseAllocationEnumDTOProfile.cs" />

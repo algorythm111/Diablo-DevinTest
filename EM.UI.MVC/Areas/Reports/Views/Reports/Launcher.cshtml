@@ -356,8 +356,7 @@
 
             xhr.open("POST", url, true);
 
-
-            if (reportFormat != "html") {
+           if (reportFormat != "html") {
                 window.resizeTo(600, 700);
                 xhr.responseType = "arraybuffer";
             }
@@ -419,7 +418,7 @@
                             w.focus();  //Edge IE Focus after HTML is complete
                         }
                         else {
-
+                           
                             if (xhr.getResponseHeader("content-disposition") != undefined && xhr.getResponseHeader("content-disposition") != null) {
 
                                 runTime.push({
@@ -447,7 +446,9 @@
                                     let a = document.createElement("a");
 
                                     a.innerHTML = "Download";
-
+                                    // Added as part of CEM-28833 - View on Run time and Number of Records (1020)
+                                    var jobRunTime = xhr.getResponseHeader("x-Job-Run-Time");
+                                    var recordsCount = xhr.getResponseHeader("x-records-count");
                                     let url = window.URL.createObjectURL(blob);
                                     a.href = url;
 
@@ -465,9 +466,20 @@
                                     if (reportRunId && reportRunId !== "") {
                                         timelog += "Report ID: " + reportRunId + "<br><br>";
                                     }
-                                    if(selectedParameters && selectedParameters !== "") {
-                                        timelog += selectedParameters + "<br><br>";
+                                   // Added as part of CEM - 28833 - View on Run time and Number of Records(1020)
+                                    if (selectedParameters && selectedParameters !== "") {
+                                        const paramArray = selectedParameters.split(";")
+                                        for (let i = 0; i < paramArray.length - 1; i++) {
+                                            timelog += paramArray[i] + "<br><br>";
+                                        }
                                     }
+                                    if (jobRunTime && jobRunTime !== "") {
+                                        timelog += "Report run Time : " + jobRunTime + "<br><br>";
+                                    }
+                                    if (recordsCount && recordsCount !== "") {
+                                        timelog += "Number of Records in Report : " + recordsCount + "<br><br>";
+                                    }
+
                                     timelog += "If the download doesn't start automatically, click the link below. <br/>";
 
                                     var div = w.document.createElement("div");
