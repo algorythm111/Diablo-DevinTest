@@ -441,8 +441,12 @@
     <Content Include="Content\newprimary.min.css">
         <DependentUpon>newprimary.css</DependentUpon>
     </Content>
-    <Content Include="Content\primary-mustbeless.css" />
-    <Content Include="Content\primary-mustbeless.min.css" />
+    <Content Include="Content\primary-mustbeless.css">
+        <DependentUpon>primary-mustbeless.less</DependentUpon>
+    </Content>
+    <Content Include="Content\primary-mustbeless.min.css">
+        <DependentUpon>primary-mustbeless.css</DependentUpon>
+    </Content>
     <Content Include="Content\primary.css">
         <DependentUpon>newprimary.scss</DependentUpon>
     </Content>
@@ -2258,7 +2262,7 @@
     <Content Include="Scripts\Angular\modules\uicomponents\modalAlerts.svc.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\uiAlerts.svc.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\uic.run.templateloader.js" />
-    <Content Include="Content\primary-mustbeless.less" />
+    <None Include="Content\primary-mustbeless.less" />
     <Content Include="Areas\Settings\Views\Utilities\Index.cshtml" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.svc.companyService.ts" />
     <Content Include="Areas\Settings\Views\Securities\SecurityDetail.cshtml" />
