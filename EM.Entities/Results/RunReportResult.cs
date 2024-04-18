@@ -127,6 +127,31 @@ namespace EM.Entities.Results
                     }
                 });
             }
+
+            var currencyDateList = filterGraph.Filters.Where(x => x.FilterCode == "CurrencyDate").ToList();
+
+            foreach (var filter in currencyDateList)
+            {
+                filterGraph.Filters.Add(new ReportFilter()
+                {
+                    Id = filter.Id,
+                    FilterCode = filter.FilterCode,
+                    FilterType = filter.FilterType,
+                    FilterName = filter.FilterName,
+                    SortOrder = filter.SortOrder,
+                    GridHeader =filter.GridHeader,
+                    IsRange = filter.IsRange,
+                    DateSpan = filter.DateSpan,
+                    ReportFilterItems = new List<ReportFilterItem>
+                    {
+                        new ReportFilterItem
+                        {
+                            Value = filter.DateSpan[filter.DateSpan.Count-1].ToString("dd-MMM-yyyy")
+                        }
+                    }
+                });
+            }
+
             var varKeyword = "";
             //Updated so as vestingtranche should insert data in same format as in legacy for SP to work 
             foreach (var filter in filterGraph.Filters.Where(x => x.ReportFilterItems.Any() && x.FilterCode.ToLower() != "vestingtranche"))
@@ -275,6 +300,9 @@ namespace EM.Entities.Results
                             {
                                 ReportParameters.Add(new ReportParameter(filter.FilterCode, item.Value, paramName: filter.FilterName));
                             }
+                            break;
+                        case FilterType.DatePicker:
+                            ReportParameters.Add(new ReportParameter(filter.FilterCode, filterItems[0].Value, paramName: filter.FilterName));
                             break;
                         case FilterType.DateRange:
                             var fromDate = filter.ReportFilterItems.Count > 1
