@@ -5,7 +5,7 @@ namespace EM.BusinessLogic.Awards.Validation
 {
     public class AwardFairValueOverrideValidator : AbstractValidator<AwardFairValueOverride>
     {
-        public AwardFairValueOverrideValidator(bool fasOrIrsfExpenseRewrite)
+        public AwardFairValueOverrideValidator()
         {
             Include(new BaseOverrideValidator());
 
@@ -23,7 +23,7 @@ namespace EM.BusinessLogic.Awards.Validation
 
             RuleFor(x => x.AccountingStandard).Must((obj, prop) =>
             {
-                if (fasOrIrsfExpenseRewrite && string.IsNullOrEmpty(prop))// if flag FeatureCode.FAS_IFRS_EXPENSE_REWRITE is enable
+                if (string.IsNullOrEmpty(prop))// if flag FeatureCode.FAS_IFRS_EXPENSE_REWRITE is enable
                 {
                     return false;
                 }
