@@ -435,8 +435,12 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\Grants\admin.comms.tmpl.grantsList.html" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
-    <Content Include="Content\newprimary.css" />
-    <Content Include="Content\newprimary.min.css" />
+    <Content Include="Content\newprimary.css">
+        <DependentUpon>newprimary.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\newprimary.min.css">
+        <DependentUpon>newprimary.css</DependentUpon>
+    </Content>
     <Content Include="Content\primary-mustbeless.css" />
     <Content Include="Content\primary-mustbeless.min.css" />
     <Content Include="Content\primary.css" />
@@ -2211,7 +2215,7 @@
     <Content Include="Content\DmStyles\styles\_ct-validation.scss" />
     <Content Include="Areas\StyleGuide\Views\web.config" />
     <Content Include="Areas\StyleGuide\Views\StyleGuide\StyleGuide.cshtml" />
-    <Content Include="Content\newprimary.scss" />
+    <None Include="Content\newprimary.scss" />
     <Content Include="Areas\DmTemplates\Views\web.config" />
     <Content Include="Areas\AdminHeader\Views\web.config" />
     <TypeScriptCompile Include="Areas\AdminHeader\Angular\adminHeader.svc.menuDataSvc.ts" />
@@ -2496,7 +2500,7 @@
     <Content Include="Content\LegacyStyles\GlobalSCSS\_type.scss" />
     <Content Include="Content\primary.scss" />
     <Content Include="Content\LegacyStyles\_bootstrapvariables.scss" />
-    <Content Include="Content\legacy.scss" />
+    <None Include="Content\legacy.scss" />
     <Content Include="Content\LegacyStyles\_bootstrapvariables-legacy.scss" />
     <Content Include="Content\LegacyStyles\Areas\login-legacy.scss" />
     <Content Include="Content\Fonts\FontAwesome.otf" />
