@@ -14,6 +14,7 @@ using EM.DTO.FieldLevelRestriction;
 using NewRelic.Api.Agent;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO;
+using EM.Entities.Results;
 
 namespace EM.Services.Controllers
 {
@@ -26,6 +27,7 @@ namespace EM.Services.Controllers
         private const string ErrorWhileFetching = "There was an error while fetching masking entities.";
         private const string ErrorWhileSaving = "There was an error while saving masking entities.";
         private const string InvalidCreateParam = "Invalid request.";
+        private const string InValidMaskEntity = "Invalid Mask Entity.";
 
         private readonly IFieldLevelRestrictionMaskingService _fieldLevelRestrictionMaskingService;
 
@@ -143,5 +145,44 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
         }
+        /// <summary>
+        /// Delete Mask Entity
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Errors occurred while deleting mask entity. See validation error results.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpDelete]
+        [Route("")]
+        [ResponseType(typeof(ISaveResult))]
+        public async Task<HttpResponseMessage> DeleteMaskEntities([FromUri] List<string> maskIds)
+        {
+            ISaveResult result;
+            try
+            {
+                var errResult = new ResultErrorFactory();
+                var ids = new List<int>();
+                foreach (var maskId in maskIds)
+                {
+                    if (!int.TryParse(maskId, out var id))
+                    {
+                        return Request.CreateResponse(HttpStatusCode.BadRequest, errResult.GetErrorResult(new[] { InValidMaskEntity }));
+                    }
+                    ids.Add(id);
+                }
+                result = await _fieldLevelRestrictionMaskingService.DeleteMaskEntities(SessionVars.CompanyID, SessionVars.UserID, ids);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Unexpected error while deleting mask entities.");
+                var errResult = new SaveResult();
+                errResult.Errors.Add("Unexpected error while deleting mask entities.");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+
+            return CreateResponseFromResult(result);
+        }
+
     }
 }

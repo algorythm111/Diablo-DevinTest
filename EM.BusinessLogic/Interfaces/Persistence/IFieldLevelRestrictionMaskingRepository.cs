@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ParticipantAttribute;
 using EM.DTO.FieldLevelRestriction;
+using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -13,5 +14,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<IList<MaskEntitiesDTO>> GetAllMaskingEntitiesAsync(int companyId);
         Task<IList<MaskMemberDTO>> GetMaskMembers(decimal maskId);
         Task<ISaveResult> SaveMasking(SaveMaskingDTO masking, int userId);
+        Task<(decimal, string)> GetMaskEntityAsync(int companyId, decimal maskId);
+        Task<ISaveResult> DeleteMaskEntities(int companyId, int userId, List<int> maskIds);
     }
 }
