@@ -893,6 +893,9 @@
     <Content Include="Content\legacy.min.css">
       <DependentUpon>legacy.css</DependentUpon>
     </Content>
+    <Content Include="Content\legacy.min.css">
+      <DependentUpon>legacy.css</DependentUpon>
+    </Content>
     <Content Include="Content\Styles\tda.css">
       <DependentUpon>tda.scss</DependentUpon>
     </Content>

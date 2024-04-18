@@ -188,7 +188,7 @@ EM.UI.MVC/Areas/Settings/Content/Styles/administration.css
 EM.UI.MVC/Areas/Settings/Content/Styles/administration.min.css
 EM.UI.MVC\Areas\SessionProfile\Content\Styles\sessionProfile.css
 EM.UI.MVC\Areas\SessionProfile\Content\Styles\sessionProfile.min.css
-EM.UI.MVC\Content\legacy.css
+EM.UI.MVC/Content/legacy.css
 EM.UI.MVC\Content\legacy.min.css
 
 
@@ -886,6 +886,7 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 
 /EM.UI.MVC/Content/Angular/.vscode
 /EM.UI.MVC/Content/Angular/dist/**/*
+
 
 
 
