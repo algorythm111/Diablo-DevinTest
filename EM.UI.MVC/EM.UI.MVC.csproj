@@ -2543,7 +2543,7 @@
     <Content Include="Content\Styles\_form.scss" />
     <Content Include="Content\Styles\_scrollbar.scss" />
     <Content Include="Content\Styles\_buttons.scss" />
-    <Content Include="Content\Styles\_ui-grid-variables.less" />
+    <None Include="Content\Styles\_ui-grid-variables.less" />
     <Content Include="Content\Styles\_dropdowns.scss" />
     <Content Include="Content\Styles\_ct-multiselect.scss" />
     <Content Include="Content\Styles\_ct-tour.scss" />
