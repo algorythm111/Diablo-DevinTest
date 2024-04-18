@@ -473,7 +473,6 @@
     <Content Include="Content\Styles\treasure-overlay-spinner.min.css" >
         <DependentUpon>treasure-overlay-spinner.css</DependentUpon>
     </Content>
-    <Content Include="Content\Styles\treasure-overlay-spinner.min.css" />
     <Content Include="Content\Styles\_buttons.css">
         <DependentUpon>_buttons.scss</DependentUpon>
     </Content>
@@ -889,9 +888,6 @@
     </Content>
     <Content Include="Content\legacy.css">
       <DependentUpon>legacy.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\legacy.min.css">
-      <DependentUpon>legacy.css</DependentUpon>
     </Content>
     <Content Include="Content\legacy.min.css">
       <DependentUpon>legacy.css</DependentUpon>
