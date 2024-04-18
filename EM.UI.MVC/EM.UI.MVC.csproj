@@ -457,8 +457,12 @@
     <Content Include="Content\Styles\Areas\Login\login.min.css" />
     <Content Include="Content\Styles\Areas\navs.css" />
     <Content Include="Content\Styles\Areas\navs.min.css" />
-    <Content Include="Content\Styles\ct-ui-grid.css" />
-    <Content Include="Content\Styles\ct-ui-grid.min.css" />
+    <Content Include="Content\Styles\ct-ui-grid.css">
+        <DependentUpon>ct-ui-grid.less</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\ct-ui-grid.min.css">
+        <DependentUpon>ct-ui-grid.css</DependentUpon>
+    </Content>
     <Content Include="Content\Styles\treasure-overlay-spinner.css" >
         <DependentUpon>treasure-overlay-spinner.scss</DependentUpon>
     </Content>
@@ -2271,7 +2275,7 @@
     <None Include="Areas\Settings\Content\Styles\administration.scss" />
     <Content Include="Areas\Administration\Views\Grants\Detail.cshtml" />
     <Content Include="Content\Styles\Areas\Accounting\accountingstyles.scss" />
-    <Content Include="Content\Styles\ct-ui-grid.less" />
+    <None Include="Content\Styles\ct-ui-grid.less" />
     <Content Include="Content\Styles\less_vars.less" />
     <Content Include="Content\Styles\Mixins\_inverse-button.scss" />
     <Content Include="Content\Styles\general.scss" />
