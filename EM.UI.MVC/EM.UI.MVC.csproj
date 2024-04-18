@@ -2251,7 +2251,7 @@
     <Content Include="Areas\Settings\Views\Securities\SecurityDetail.cshtml" />
     <Content Include="Areas\Administration\Views\Participants\ParticipantDetail.cshtml" />
     <Content Include="Content\Styles\Areas\navs.scss" />
-    <Content Include="Areas\Settings\Content\Styles\administration.scss" />
+    <None Include="Areas\Settings\Content\Styles\administration.scss" />
     <Content Include="Areas\Administration\Views\Grants\Detail.cshtml" />
     <Content Include="Content\Styles\Areas\Accounting\accountingstyles.scss" />
     <Content Include="Content\Styles\ct-ui-grid.less" />
