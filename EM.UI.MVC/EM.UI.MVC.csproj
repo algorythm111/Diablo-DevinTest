@@ -448,10 +448,10 @@
         <DependentUpon>primary-mustbeless.css</DependentUpon>
     </Content>
     <Content Include="Content\primary.css">
-        <DependentUpon>newprimary.scss</DependentUpon>
+        <DependentUpon>primary.scss</DependentUpon>
     </Content>
     <Content Include="Content\primary.min.css">
-        <DependentUpon>newprimary.css</DependentUpon>
+        <DependentUpon>primary.css</DependentUpon>
     </Content>
     <Content Include="Content\Styles\Areas\Login\login.css" />
     <Content Include="Content\Styles\Areas\Login\login.min.css" />
