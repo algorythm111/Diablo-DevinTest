@@ -887,3 +887,8 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 /EM.UI.MVC/Content/Angular/dist/**/*
 
 
+EM.UI.MVC/Areas/Settings/Content/Styles/administration.css
+EM.UI.MVC/Areas/Settings/Content/Styles/administration.min.css
+EM.UI.MVC/Content/Styles/ct-ui-grid.css
+EM.UI.MVC/Content/Styles/Areas/Reports/Loader/loader_v1.css
+EM.UI.MVC/Content/Styles/Areas/Reports/Loader/loader_v1.min.css
