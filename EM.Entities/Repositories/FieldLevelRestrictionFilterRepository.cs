@@ -352,6 +352,42 @@ namespace EM.Entities.Repositories
             }
             return filterFieldDefitions;
         }
+        [Transaction]
+        public ISaveResult DeleteParticipantFilter(int filterId,int companyId)
+        {
+            var result = new SaveResult();
+            using (var trans = context.Database.BeginTransaction())
+            {
+                try
+                {
+
+                    var existingIds = context.EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES.Where(c => c.ID == filterId).Select(x => x.ID).ToList();
+                    var lstParticipantAtrrVals = context.EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES.Where(x => existingIds.Contains(x.ID)).ToList();
+                    context.EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES.RemoveRange(lstParticipantAtrrVals);
+
+                    var existingFieldIds = context.EMS_PARTICIPANT_FILTER_FIELDS.Where(c => c.ID == filterId).Select(x => x.ID).ToList();
+                    var lstfidldAtrrVals = context.EMS_PARTICIPANT_FILTER_FIELDS.Where(x => existingFieldIds.Contains(x.ID)).ToList();
+                    context.EMS_PARTICIPANT_FILTER_FIELDS.RemoveRange(lstfidldAtrrVals);
+                    context.SaveChanges();
+
+                    var filterEntity = context.EMS_PARTICIPANT_FILTERS.Where(c => c.ID == filterId && c.COMPANYID == companyId).FirstOrDefault();
+                    var lstfieldvals = context.EMS_PARTICIPANT_FILTER_FIELDS.Where(c => c.ID == filterId).ToList();
+                    //deleting master records
+                    context.EMS_PARTICIPANT_FILTERS.Remove(filterEntity);
+                    result.RecordsChanged += context.SaveChanges();
+                    trans.Commit();
+                }
+
+                catch (Exception ex)
+                {
+                    trans.Rollback();
+                    Log.Error(ex, "There was an error deleting Participant filter values");
+                    result.Errors.Add("There was an error deleting Participant filter values.");
+                    return result;
+                }
+            }
+            return result;
+        }
 
         [Transaction]
         public ISaveResult DeleteParticipantFilterAttribute(List<FieldLevelRestrictionFilterParticipantAttributes> lstFilterPartcipant)

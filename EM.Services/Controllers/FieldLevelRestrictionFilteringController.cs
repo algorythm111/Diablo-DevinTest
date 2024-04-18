@@ -95,8 +95,8 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage DeleteFilter(int FilterId)
         {
-            ISaveResult result=null;           
-
+            ISaveResult result = null;
+            var filterValues = _filterService.DeleteFilter(FilterId, SessionVars.CompanyID);
             return CreateResponseFromResult(result);
         }
 
