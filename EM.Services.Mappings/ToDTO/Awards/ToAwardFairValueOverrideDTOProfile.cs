@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Awards.Overrides;
 using EM.DTO.Awards;
+using EM.Services.Helpers;
 using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Awards
@@ -16,7 +17,9 @@ namespace EM.Services.Mappings.ToDTO.Awards
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<AwardFairValueOverride, AwardFairValueOverrideDTO>();
+            Mapper.CreateMap<AwardFairValueOverride, AwardFairValueOverrideDTO>()
+                .ForMember(dest => dest.AccountingStandard, opt =>
+                    opt.MapFrom(src => MappingResolver.MapAccountingStandardCharToString(src.AccountingStandard)));
         }
     }
 }

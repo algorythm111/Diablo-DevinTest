@@ -4,6 +4,7 @@
       "Serilog",
       "Serilog.Sinks.File",
       "Serilog.Sinks.Elasticsearch",
+      "Serilog.Sinks.ApplicationInsights",
       "Serilog.Filters.Expressions",
       "Certent.EM.Logging.Abstractions",
       "Certent.EM.Logging.NewRelic",
@@ -14,7 +15,8 @@
     ],
     "MinimumLevel": "Debug",
     "Properties": {
-      "ApplicationName": "<<APPNAME>>"
+      "EnvironmentName": "<<EnvironmentName>>",
+      "ApplicationName": "<<AppName>>"
     },
     "Enrich": [
       {
@@ -31,7 +33,6 @@
       {
         "Name": "StandardizeSink",
         "Args": {
-          "correlationConnectionString": "[[DB_CONNECTIONSTRING_ORACLECONTEXT]]",
           "allowPii": false,
           "allowGeneral": true,
           "configureSink": [
@@ -53,7 +54,6 @@
       {
         "Name": "StandardizeSink",
         "Args": {
-          "correlationConnectionString": "[[DB_CONNECTIONSTRING_ORACLECONTEXT]]",
           "allowPii": true,
           "allowGeneral": false,
           "configureSink": [
@@ -70,7 +70,6 @@
       {
         "Name": "StandardizeSink",
         "Args": {
-          "correlationConnectionString": "[[DB_CONNECTIONSTRING_ORACLECONTEXT]]",
           "allowPii": false,
           "allowGeneral": true,
           "configureSink": [
@@ -90,7 +89,6 @@
       {
         "Name": "StandardizeSink",
         "Args": {
-          "correlationConnectionString": "[[DB_CONNECTIONSTRING_ORACLECONTEXT]]",
           "allowPii": false,
           "allowGeneral": true,
           "configureSink": [
@@ -111,10 +109,28 @@
             }
           ]
         }
+      },
+      {
+        "Name": "StandardizeSink",
+        "Args": {
+          "allowPii": false,
+          "allowGeneral": true,
+          "configureSink": [
+            {
+              "Name": "ApplicationInsights",
+              "Args": {
+                "connectionString": "",
+                "telemetryConverter": "Certent.EM.Logging.Standard.ApplicationInsights.StandardTelemetryConverter, Certent.EM.Logging.Standard",
+                "restrictedToMinimumLevel": "Debug"
+              }
+            }
+          ]
+        }
       }
     ],
     "AppSettings": {
-      "AppName": "<<APPNAME>>"
+      "EnvironmentName": "<<EnvironmentName>>",
+      "AppName": "<<AppName>>"
     }
   }
 }

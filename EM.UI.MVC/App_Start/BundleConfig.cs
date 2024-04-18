@@ -6,9 +6,20 @@ namespace EM.UI.MVC
     public class BundleConfig
     {
         [Transaction]
-        public static void RegisterBundles(BundleCollection bundles)
+        public static void RegisterBundles(BundleCollection bundles, string companyName)
         {
             bundles.IgnoreList.Ignore("*.spec.js");
+
+            bundles.Add(new Bundle("~/bundles/AngularApp")
+              .Include(
+                $"~/Content/Angular/dist/{companyName}/runtime*",
+                $"~/Content/Angular/dist/{companyName}/polyfills*",
+                $"~/Content/Angular/dist/{companyName}/scripts*",
+                $"~/Content/Angular/dist/{companyName}/vendor*",
+                $"~/Content/Angular/dist/{companyName}/main*"));
+
+            bundles.Add(new StyleBundle("~/Content/AngularApp")
+              .Include($"~/Content/Angular/dist/{companyName}/styles*"));
 
             bundles.Add(new ScriptBundle("~/bundles/jquery").Include(
                 "~/Scripts/jquery-{version}.js",
@@ -149,26 +160,22 @@ namespace EM.UI.MVC
                 .Include("~/Scripts/totango.js")
             );
 
-            bundles.Add(new ScriptBundle("~/bundles/js/tinymce")
-                .Include("~/Content/node_modules/tinymce/tinymce.js")
-                .Include("~/Content/node_modules/tinymce/themes/silver/theme.js")
-                .Include("~/Content/node_modules/tinymce/icons/default/icons.js")
-                .Include("~/Content/node_modules/tinymce/plugins/code/plugin.js")
-                .Include("~/Content/node_modules/tinymce/plugins/fullscreen/plugin.js")
-                .Include("~/Content/node_modules/tinymce/plugins/autoresize/plugin.js")
-                .Include("~/Content/node_modules/tinymce/plugins/fullpage/plugin.js")
-                .Include("~/Content/node_modules/tinymce/plugins/hr/plugin.js")
-                .Include("~/Content/node_modules/tinymce/plugins/image/plugin.js")
-                .Include("~/Content/node_modules/tinymce/plugins/imagetools/plugin.js")
-                .Include("~/Content/node_modules/tinymce/plugins/link/plugin.js")
-                .Include("~/Content/node_modules/tinymce/plugins/advlist/plugin.js")
-                .Include("~/Content/node_modules/tinymce/plugins/lists/plugin.js")
-                .Include("~/Content/node_modules/tinymce/plugins/charmap/plugin.js")
-                .Include("~/Content/node_modules/tinymce/plugins/print/plugin.js")
-                .Include("~/Content/node_modules/tinymce/plugins/searchreplace/plugin.js")
-                .Include("~/Content/node_modules/tinymce/plugins/visualblocks/plugin.js")
-                .Include("~/Content/node_modules/tinymce/plugins/table/plugin.js")
-                .Include("~/Content/node_modules/tinymce/plugins/paste/plugin.js")
+            bundles.Add(new Bundle("~/bundles/js/tinymce")
+                .Include("~/Content/node_modules/tinymce/tinymce.min.js")
+                .Include("~/Content/node_modules/tinymce/themes/silver/theme.min.js")
+                .Include("~/Content/node_modules/tinymce/icons/default/icons.min.js")
+                .Include("~/Content/node_modules/tinymce/models/dom/model.min.js")
+                .Include("~/Content/node_modules/tinymce/plugins/code/plugin.min.js")
+                .Include("~/Content/node_modules/tinymce/plugins/fullscreen/plugin.min.js")
+                .Include("~/Content/node_modules/tinymce/plugins/autoresize/plugin.min.js")
+                .Include("~/Content/node_modules/tinymce/plugins/image/plugin.min.js")
+                .Include("~/Content/node_modules/tinymce/plugins/link/plugin.min.js")
+                .Include("~/Content/node_modules/tinymce/plugins/advlist/plugin.min.js")
+                .Include("~/Content/node_modules/tinymce/plugins/lists/plugin.min.js")
+                .Include("~/Content/node_modules/tinymce/plugins/charmap/plugin.min.js")
+                .Include("~/Content/node_modules/tinymce/plugins/searchreplace/plugin.min.js")
+                .Include("~/Content/node_modules/tinymce/plugins/visualblocks/plugin.min.js")
+                .Include("~/Content/node_modules/tinymce/plugins/table/plugin.min.js")
             );
 
             bundles.Add(new ScriptBundle("~/bundles/js/Hotkeys/")
