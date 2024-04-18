@@ -206,9 +206,6 @@ namespace EM.Entities.Repositories
                 // Only include columns for which there exists data.
                 var headingsWithData = headings.Where(x => columns[x].HasValue).ToList();
                 var index = headingsWithData.FindIndex(x => x.Equals("FILERECNUM"));
-                // Remove heading filerecnum
-                if (index > 0)
-                    headingsWithData.RemoveAt(index);
                 // This boolean variable is used to switch between how errors are tagged to it's parent rows. If the flag is true we use the column FileRecNum in error table to match error
                 bool mapErrorsByFileRecNum = false;
 
@@ -251,6 +248,10 @@ namespace EM.Entities.Repositories
                     if (index > 0)
                         dataRow.Values.RemoveAt(index);
                 }
+                // Remove heading filerecnum
+                if (index > 0)
+                    headingsWithData.RemoveAt(index);
+
                 var errorsByRow = new Dictionary<string, List<ImportError>>();
                 if (mapErrorsByFileRecNum)
                 {
