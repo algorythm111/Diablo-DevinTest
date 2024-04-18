@@ -1911,6 +1911,12 @@
     <None Include="App.config">
       <SubType>Designer</SubType>
     </None>
+    <None Include="bin\Debug\EM.BusinessLogic.dll.config" />
+    <None Include="bin\Debug\EM.BusinessLogic.nuspec" />
+    <None Include="bin\Debug\EM.DTO.nuspec" />
+    <None Include="bin\Debug\EM.Utilities.dll.config" />
+    <None Include="bin\Debug\EM.Utilities.nuspec" />
+    <None Include="bin\Debug\LinqKit.dll.config" />
     <None Include="CapControls\WaterfallAnalysis\waterfallanalysis.json" />
     <None Include="EM.BusinessLogic.nuspec">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
@@ -2155,6 +2161,144 @@
     </WebReferenceUrl>
   </ItemGroup>
   <ItemGroup>
+    <Content Include="bin\Debug\AutoMapper.dll" />
+    <Content Include="bin\Debug\AutoMapper.xml" />
+    <Content Include="bin\Debug\Certent.EM.AppMonitoring.dll" />
+    <Content Include="bin\Debug\Certent.EM.Correlation.Abstractions.dll" />
+    <Content Include="bin\Debug\Certent.EM.DocumentManagement.Abstractions.dll" />
+    <Content Include="bin\Debug\Certent.EM.Logging.Abstractions.dll" />
+    <Content Include="bin\Debug\Certent.EM.Logging.Oracle.dll" />
+    <Content Include="bin\Debug\ComponentSpace.SAML2.dll" />
+    <Content Include="bin\Debug\EM.BusinessLogic.dll" />
+    <Content Include="bin\Debug\EM.BusinessLogic.pdb" />
+    <Content Include="bin\Debug\EM.DTO.dll" />
+    <Content Include="bin\Debug\EM.DTO.pdb" />
+    <Content Include="bin\Debug\EM.Utilities.dll" />
+    <Content Include="bin\Debug\EM.Utilities.pdb" />
+    <Content Include="bin\Debug\EntityFramework.dll" />
+    <Content Include="bin\Debug\EntityFramework.SqlServer.dll" />
+    <Content Include="bin\Debug\EntityFramework.SqlServer.xml" />
+    <Content Include="bin\Debug\EntityFramework.xml" />
+    <Content Include="bin\Debug\FluentValidation.dll" />
+    <Content Include="bin\Debug\FluentValidation.xml" />
+    <Content Include="bin\Debug\Hangfire.Core.dll" />
+    <Content Include="bin\Debug\Hangfire.Core.xml" />
+    <Content Include="bin\Debug\Humanizer.dll" />
+    <Content Include="bin\Debug\Humanizer.xml" />
+    <Content Include="bin\Debug\Libs\ComponentSpace.SAML2.dll" />
+    <Content Include="bin\Debug\LinqKit.dll" />
+    <Content Include="bin\Debug\LinqKit.pdb" />
+    <Content Include="bin\Debug\LinqKit.xml" />
+    <Content Include="bin\Debug\Microsoft.AspNet.Identity.Core.dll" />
+    <Content Include="bin\Debug\Microsoft.AspNet.Identity.Core.xml" />
+    <Content Include="bin\Debug\Microsoft.Bcl.AsyncInterfaces.dll" />
+    <Content Include="bin\Debug\Microsoft.Bcl.AsyncInterfaces.xml" />
+    <Content Include="bin\Debug\Microsoft.DotNet.PlatformAbstractions.dll" />
+    <Content Include="bin\Debug\Microsoft.Extensions.Configuration.Abstractions.dll" />
+    <Content Include="bin\Debug\Microsoft.Extensions.Configuration.Abstractions.xml" />
+    <Content Include="bin\Debug\Microsoft.Extensions.Configuration.Binder.dll" />
+    <Content Include="bin\Debug\Microsoft.Extensions.Configuration.Binder.xml" />
+    <Content Include="bin\Debug\Microsoft.Extensions.Configuration.dll" />
+    <Content Include="bin\Debug\Microsoft.Extensions.Configuration.xml" />
+    <Content Include="bin\Debug\Microsoft.Extensions.DependencyInjection.Abstractions.dll" />
+    <Content Include="bin\Debug\Microsoft.Extensions.DependencyInjection.Abstractions.xml" />
+    <Content Include="bin\Debug\Microsoft.Extensions.DependencyInjection.dll" />
+    <Content Include="bin\Debug\Microsoft.Extensions.DependencyInjection.xml" />
+    <Content Include="bin\Debug\Microsoft.Extensions.DependencyModel.dll" />
+    <Content Include="bin\Debug\Microsoft.Extensions.DependencyModel.xml" />
+    <Content Include="bin\Debug\Microsoft.Extensions.Http.dll" />
+    <Content Include="bin\Debug\Microsoft.Extensions.Http.xml" />
+    <Content Include="bin\Debug\Microsoft.Extensions.Logging.Abstractions.dll" />
+    <Content Include="bin\Debug\Microsoft.Extensions.Logging.Abstractions.xml" />
+    <Content Include="bin\Debug\Microsoft.Extensions.Logging.dll" />
+    <Content Include="bin\Debug\Microsoft.Extensions.Logging.xml" />
+    <Content Include="bin\Debug\Microsoft.Extensions.Options.ConfigurationExtensions.dll" />
+    <Content Include="bin\Debug\Microsoft.Extensions.Options.ConfigurationExtensions.xml" />
+    <Content Include="bin\Debug\Microsoft.Extensions.Options.dll" />
+    <Content Include="bin\Debug\Microsoft.Extensions.Options.xml" />
+    <Content Include="bin\Debug\Microsoft.Extensions.Primitives.dll" />
+    <Content Include="bin\Debug\Microsoft.Extensions.Primitives.xml" />
+    <Content Include="bin\Debug\Microsoft.Owin.dll" />
+    <Content Include="bin\Debug\Microsoft.Owin.xml" />
+    <Content Include="bin\Debug\NewRelic.Api.Agent.dll" />
+    <Content Include="bin\Debug\NewRelic.LogEnrichers.Serilog.dll" />
+    <Content Include="bin\Debug\NewRelic.LogEnrichers.Serilog.xml" />
+    <Content Include="bin\Debug\Newtonsoft.Json.dll" />
+    <Content Include="bin\Debug\Newtonsoft.Json.xml" />
+    <Content Include="bin\Debug\Oracle.ManagedDataAccess.dll" />
+    <Content Include="bin\Debug\Owin.dll" />
+    <Content Include="bin\Debug\PhoneNumbers.dll" />
+    <Content Include="bin\Debug\PhoneNumbers.xml" />
+    <Content Include="bin\Debug\Polly.dll" />
+    <Content Include="bin\Debug\Polly.Extensions.Http.dll" />
+    <Content Include="bin\Debug\Polly.Extensions.Http.xml" />
+    <Content Include="bin\Debug\Polly.xml" />
+    <Content Include="bin\Debug\Rebex.Common.dll" />
+    <Content Include="bin\Debug\Rebex.Ftp.dll" />
+    <Content Include="bin\Debug\Rebex.Networking.dll" />
+    <Content Include="bin\Debug\Rebex.Sftp.dll" />
+    <Content Include="bin\Debug\RestSharp.dll" />
+    <Content Include="bin\Debug\RestSharp.xml" />
+    <Content Include="bin\Debug\SendGrid.dll" />
+    <Content Include="bin\Debug\SendGrid.pdb" />
+    <Content Include="bin\Debug\SendGrid.xml" />
+    <Content Include="bin\Debug\Serilog.dll" />
+    <Content Include="bin\Debug\Serilog.Enrichers.Environment.dll" />
+    <Content Include="bin\Debug\Serilog.Extensions.Logging.dll" />
+    <Content Include="bin\Debug\Serilog.Extensions.Logging.xml" />
+    <Content Include="bin\Debug\Serilog.Filters.Expressions.dll" />
+    <Content Include="bin\Debug\Serilog.Filters.Expressions.xml" />
+    <Content Include="bin\Debug\Serilog.Settings.Configuration.dll" />
+    <Content Include="bin\Debug\Serilog.Settings.Configuration.xml" />
+    <Content Include="bin\Debug\Serilog.Sinks.Async.dll" />
+    <Content Include="bin\Debug\Serilog.Sinks.Async.xml" />
+    <Content Include="bin\Debug\Serilog.Sinks.File.dll" />
+    <Content Include="bin\Debug\Serilog.Sinks.File.pdb" />
+    <Content Include="bin\Debug\Serilog.Sinks.File.xml" />
+    <Content Include="bin\Debug\Serilog.Sinks.PeriodicBatching.dll" />
+    <Content Include="bin\Debug\Serilog.Sinks.PeriodicBatching.xml" />
+    <Content Include="bin\Debug\Serilog.xml" />
+    <Content Include="bin\Debug\StarkbankEcdsa.dll" />
+    <Content Include="bin\Debug\Superpower.dll" />
+    <Content Include="bin\Debug\Superpower.xml" />
+    <Content Include="bin\Debug\Syncfusion.Compression.Base.dll" />
+    <Content Include="bin\Debug\Syncfusion.DocIO.Base.dll" />
+    <Content Include="bin\Debug\Syncfusion.OfficeChart.Base.dll" />
+    <Content Include="bin\Debug\System.Buffers.dll" />
+    <Content Include="bin\Debug\System.Buffers.xml" />
+    <Content Include="bin\Debug\System.Collections.Immutable.dll" />
+    <Content Include="bin\Debug\System.Collections.Immutable.xml" />
+    <Content Include="bin\Debug\System.ComponentModel.Annotations.dll" />
+    <Content Include="bin\Debug\System.Data.Common.dll" />
+    <Content Include="bin\Debug\System.Diagnostics.DiagnosticSource.dll" />
+    <Content Include="bin\Debug\System.Diagnostics.DiagnosticSource.xml" />
+    <Content Include="bin\Debug\System.Diagnostics.StackTrace.dll" />
+    <Content Include="bin\Debug\System.Diagnostics.Tracing.dll" />
+    <Content Include="bin\Debug\System.Globalization.Extensions.dll" />
+    <Content Include="bin\Debug\System.IO.Compression.dll" />
+    <Content Include="bin\Debug\System.Memory.dll" />
+    <Content Include="bin\Debug\System.Memory.xml" />
+    <Content Include="bin\Debug\System.Net.Http.dll" />
+    <Content Include="bin\Debug\System.Net.Http.Formatting.dll" />
+    <Content Include="bin\Debug\System.Net.Http.Formatting.xml" />
+    <Content Include="bin\Debug\System.Net.Sockets.dll" />
+    <Content Include="bin\Debug\System.Numerics.Vectors.dll" />
+    <Content Include="bin\Debug\System.Numerics.Vectors.xml" />
+    <Content Include="bin\Debug\System.Runtime.CompilerServices.Unsafe.dll" />
+    <Content Include="bin\Debug\System.Runtime.CompilerServices.Unsafe.xml" />
+    <Content Include="bin\Debug\System.Runtime.Serialization.Primitives.dll" />
+    <Content Include="bin\Debug\System.Security.Cryptography.Algorithms.dll" />
+    <Content Include="bin\Debug\System.Security.SecureString.dll" />
+    <Content Include="bin\Debug\System.Text.Encodings.Web.dll" />
+    <Content Include="bin\Debug\System.Text.Encodings.Web.xml" />
+    <Content Include="bin\Debug\System.Text.Json.dll" />
+    <Content Include="bin\Debug\System.Text.Json.xml" />
+    <Content Include="bin\Debug\System.Threading.Overlapped.dll" />
+    <Content Include="bin\Debug\System.Threading.Tasks.Extensions.dll" />
+    <Content Include="bin\Debug\System.Threading.Tasks.Extensions.xml" />
+    <Content Include="bin\Debug\System.ValueTuple.dll" />
+    <Content Include="bin\Debug\System.ValueTuple.xml" />
+    <Content Include="bin\Debug\System.Xml.XPath.XDocument.dll" />
     <Content Include="CapControls\Resources\calls.xml" />
     <Content Include="Libs\Rebex.Common.dll" />
     <Content Include="Libs\Rebex.Ftp.dll" />
@@ -2189,7 +2333,9 @@
       <Generator>ResXFileCodeGenerator</Generator>
     </EmbeddedResource>
   </ItemGroup>
-  <ItemGroup />
+  <ItemGroup>
+    <Folder Include="bin\Release\" />
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.

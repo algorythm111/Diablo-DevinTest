@@ -23,6 +23,8 @@ namespace EM.BusinessLogic.Services
     {
         private readonly IFieldLevelRestrictionMaskingRepository _fieldLevelRestrictionRepo;
         private readonly IMaskEntitiesValidationRepository _maskEntitiesValidationRepository;
+        private const string MaskEntityNotFound = "Could not find the mask entity to delete.";
+        private const string EntityCanNotBeDeleted = "Entity cannot be deleted.";
 
         public FieldLevelRestrictionMaskingService(IFieldLevelRestrictionMaskingRepository fieldLevelRestrictionRepo, IMaskEntitiesValidationRepository maskEntitiesValidationRepository)
         {
@@ -58,5 +60,20 @@ namespace EM.BusinessLogic.Services
         {
             return await _fieldLevelRestrictionRepo.SaveMasking(masking, userId);
         }
+
+        public async Task<ISaveResult> DeleteMaskEntities(int companyId, int userId, List<int> maskIds)
+        {
+            var errResult = new ResultErrorFactory();
+            foreach (var maskId in maskIds)
+            {
+                var (id, maskName) = await _fieldLevelRestrictionRepo.GetMaskEntityAsync(companyId, maskId);
+                if (id == 0)
+                {
+                    return errResult.GetErrorResult(new[] { MaskEntityNotFound });
+                }
+            }
+            return await _fieldLevelRestrictionRepo.DeleteMaskEntities(companyId, userId, maskIds);
+        }
+
     }
 }
