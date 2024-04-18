@@ -64,6 +64,13 @@ namespace EM.Entities.Reports.Configurations
             Property(e => e.CSVZIPFILENAME)
                 .IsUnicode(false);
 
+            Property(e => e.CREATECCSVZIPFLAG)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(e => e.CCSVZIPFILENAME)
+                .IsUnicode(false);
+
             Property(e => e.CREATETSVZIPFLAG)
                 .IsFixedLength()
                 .IsUnicode(false);
