@@ -474,8 +474,12 @@
         <DependentUpon>treasure-overlay-spinner.css</DependentUpon>
     </Content>
     <Content Include="Content\Styles\treasure-overlay-spinner.min.css" />
-    <Content Include="Content\Styles\_buttons.css" />
-    <Content Include="Content\Styles\_buttons.min.css" />
+    <Content Include="Content\Styles\_buttons.css">
+        <DependentUpon>_buttons.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\_buttons.min.css">
+        <DependentUpon>_buttons.css</DependentUpon>
+    </Content>
     <Content Include="Views\Angular\Index.cshtml" />
     <Content Include="Views\Angular\_Layout.cshtml" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
@@ -2552,7 +2556,7 @@
     <Content Include="Content\Styles\Mixins\_radius.scss" />
     <Content Include="Content\Styles\_form.scss" />
     <Content Include="Content\Styles\_scrollbar.scss" />
-    <Content Include="Content\Styles\_buttons.scss" />
+    <None Include="Content\Styles\_buttons.scss" />
     <None Include="Content\Styles\_ui-grid-variables.less" />
     <Content Include="Content\Styles\_dropdowns.scss" />
     <Content Include="Content\Styles\_ct-multiselect.scss" />
