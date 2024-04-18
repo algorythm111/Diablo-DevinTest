@@ -205,7 +205,10 @@ namespace EM.Entities.Repositories
             {
                 // Only include columns for which there exists data.
                 var headingsWithData = headings.Where(x => columns[x].HasValue).ToList();
-
+                var index = headingsWithData.FindIndex(x => x.Equals("FILERECNUM"));
+                // Remove heading filerecnum
+                if (index > 0)
+                    headingsWithData.RemoveAt(index);
                 // This boolean variable is used to switch between how errors are tagged to it's parent rows. If the flag is true we use the column FileRecNum in error table to match error
                 bool mapErrorsByFileRecNum = false;
 
@@ -226,7 +229,6 @@ namespace EM.Entities.Repositories
 
                 // Now add the data to results (which will follow immediately after the headings)
                 var dataRowsByRowNum = new Dictionary<string, ImportDataRow>();
-                var index = -1;
                 int numberOfRows = columns.Values.FirstOrDefault()?.Data?.Count ?? 0;
                 for (int i = 0; i < numberOfRows; i++)
                 {
@@ -237,9 +239,6 @@ namespace EM.Entities.Repositories
                     };
                     results.DataRows.Add(dataRow);
                     var rowNum = string.Empty;
-
-
-
                     // For error processing, provide an easy lookup by rownum or filerecnum.
                     if (mapErrorsByFileRecNum)
                         rowNum = (string)columns["FILERECNUM"].Data[i];
@@ -249,16 +248,9 @@ namespace EM.Entities.Repositories
                     dataRowsByRowNum.Add(rowNum, dataRow);
                      
                     // Remove data for filerecnum 
-                    index = headingsWithData.FindIndex(x => x.Equals("FILERECNUM"));
                     if (index > 0)
                         dataRow.Values.RemoveAt(index);
-
-
                 }
-                // Remove heading filerecnum
-                if (index > 0)
-                   headingsWithData.RemoveAt(index);
-
                 var errorsByRow = new Dictionary<string, List<ImportError>>();
                 if (mapErrorsByFileRecNum)
                 {
@@ -286,7 +278,6 @@ namespace EM.Entities.Repositories
                         }
                         else
                         {
-
                             // First check if the data row that matches the error ROWNO also matches the ClientKeyValue
                             var dataValues = dataRowsByRowNum.ContainsKey(errorKey) ? dataRowsByRowNum[errorKey].Values : new List<string>();
                             if (!string.IsNullOrEmpty(clientKeyValue) && dataValues.Any(x => x.Equals(clientKeyValue)))
