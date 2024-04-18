@@ -455,8 +455,12 @@
     </Content>
     <Content Include="Content\Styles\Areas\Login\login.css" />
     <Content Include="Content\Styles\Areas\Login\login.min.css" />
-    <Content Include="Content\Styles\Areas\navs.css" />
-    <Content Include="Content\Styles\Areas\navs.min.css" />
+    <Content Include="Content\Styles\Areas\navs.css">
+        <DependentUpon>navs.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\Areas\navs.min.css">
+        <DependentUpon>navs.css</DependentUpon>
+    </Content>
     <Content Include="Content\Styles\ct-ui-grid.css">
         <DependentUpon>ct-ui-grid.less</DependentUpon>
     </Content>
@@ -2271,7 +2275,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.svc.companyService.ts" />
     <Content Include="Areas\Settings\Views\Securities\SecurityDetail.cshtml" />
     <Content Include="Areas\Administration\Views\Participants\ParticipantDetail.cshtml" />
-    <Content Include="Content\Styles\Areas\navs.scss" />
+    <None Include="Content\Styles\Areas\navs.scss" />
     <None Include="Areas\Settings\Content\Styles\administration.scss" />
     <Content Include="Areas\Administration\Views\Grants\Detail.cshtml" />
     <Content Include="Content\Styles\Areas\Accounting\accountingstyles.scss" />
