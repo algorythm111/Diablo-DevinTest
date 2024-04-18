@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.Accounting.ValuationAssumptions;
 using EM.DTO.Accounting.ValuationAssumptions;
+using EM.Services.Helpers;
 using NewRelic.Api.Agent;
 
 namespace EM.Services.Mappings.ToDTO.Accounting
@@ -16,7 +17,9 @@ namespace EM.Services.Mappings.ToDTO.Accounting
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<VolatilityRate, VolatilityRateDTO>();
+            Mapper.CreateMap<VolatilityRate, VolatilityRateDTO>()
+                .ForMember(dest => dest.AccountingStandard, opt =>
+                    opt.MapFrom(src => MappingResolver.MapAccountingStandardCharToString(src.AccountingStandard)));
         }
     }
 }

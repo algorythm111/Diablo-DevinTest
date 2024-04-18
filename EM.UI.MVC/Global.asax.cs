@@ -21,6 +21,7 @@ namespace EM.UI.MVC
         {
             string executingDirectory = Path.Combine(HttpRuntime.BinDirectory, "..");
             string env = ConfigurationManager.AppSettings["Environment"].ToString();
+            string companyName= ConfigurationManager.AppSettings["CompanyName"].ToString();
             EnvironmentType loggingEnvironmentType = (env == "Local") ? EnvironmentType.Local : EnvironmentType.Production;
 
             Log.Logger = SerilogLogBuilder.CreateLogger(
@@ -34,7 +35,7 @@ namespace EM.UI.MVC
             AreaRegistration.RegisterAllAreas();
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters, _logger);
             RouteConfig.RegisterRoutes(RouteTable.Routes);
-            BundleConfig.RegisterBundles(BundleTable.Bundles);
+            BundleConfig.RegisterBundles(BundleTable.Bundles, companyName);
 
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls12;
 

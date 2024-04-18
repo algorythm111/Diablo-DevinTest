@@ -1342,6 +1342,11 @@
             me.containerClass = getContainerClass(newState);
         });
 
+        // Hack to force ui-grid instances to resize after full-width class change
+        $scope.$watch(() => me.containerClass, () => {
+            $timeout(() => $(".ui-grid").parent().trigger("resize"), 100);
+        });
+
         function getContainerClass(stateName: string) {
             switch (stateName) {
                 case "PerformanceEarning":

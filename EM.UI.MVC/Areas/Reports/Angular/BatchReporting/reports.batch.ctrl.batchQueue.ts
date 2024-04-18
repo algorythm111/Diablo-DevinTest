@@ -23,6 +23,7 @@
             { field: "dateTimeReportStarted", displayName: "DATE TIME REPORT STARTED", visible: true, enableColumnMenu: false, cellFilter: "date:'MM/dd/yyyy'", filterCellFiltered: true, type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
             { field: "jobStatus", displayName: "STATUS", visible: true, enableColumnMenu: false },
             { field: "totalRunTime", displayName: "TOTAL RUN TIME (min)", visible: true, enableColumnMenu: false },
+            { field: "recordsProcessed", displayName: "Number of Records (Rows)", visible: true, enableColumnMenu: false },
             {
                 field: "downloadFile", displayName: "DOWNLOAD FILE", visible: true, enableColumnMenu: false, cellTemplate:
                     "<div>" +
@@ -30,6 +31,7 @@
                         "<i class=\"glyphicon glyphicon-th\" ng-if=\"row.entity.csvExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 2); $event.stopPropagation();\" title=\"Csv\">&nbsp;</i>" +
                         "<i class=\"glyphicon glyphicon-th\" ng-if=\"row.entity.csvZipExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 8); $event.stopPropagation();\" title=\"Csv\">&nbsp;</i>" +
                         "<i class=\"glyphicon glyphicon-th-large\" ng-if=\"row.entity.ccsvExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 6); $event.stopPropagation();\" title=\"Ccsv\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-th-large\" ng-if=\"row.entity.ccsvZipExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 10); $event.stopPropagation();\" title=\"Ccsv\">&nbsp;</i>" +
                         "<i class=\"glyphicon glyphicon-cloud\" ng-if=\"row.entity.htmlExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 3); $event.stopPropagation();\" title=\"Html\">&nbsp;</i>" +
                         "<i class=\"glyphicon glyphicon-file\" ng-if=\"row.entity.xlsExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 4); $event.stopPropagation();\" title=\"Xlsx\">&nbsp;</i>" +
                         "<i class=\"glyphicon glyphicon-file\" ng-if=\"row.entity.xxlsExists\" ng-click=\"grid.appScope.downloadFile(row.entity.jobId, 7); $event.stopPropagation();\" title=\"Xxlsx\">&nbsp;</i>" +
@@ -44,6 +46,7 @@
                         "<i class=\"glyphicon glyphicon-th\" ng-if=\"row.entity.csvExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 2)\" title=\"Csv\">&nbsp;</i>" +
                         "<i class=\"glyphicon glyphicon-th\" ng-if=\"row.entity.csvZipExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 8)\" title=\"Csv\">&nbsp;</i>" +
                         "<i class=\"glyphicon glyphicon-th-large\" ng-if=\"row.entity.ccsvExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 6)\" title=\"Ccsv\">&nbsp;</i>" +
+                        "<i class=\"glyphicon glyphicon-th-large\" ng-if=\"row.entity.ccsvZipExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 10)\" title=\"Ccsv\">&nbsp;</i>" +
                         "<i class=\"glyphicon glyphicon-cloud\" ng-if=\"row.entity.htmlExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 3)\" title=\"Html\">&nbsp;</i>" +
                         "<i class=\"glyphicon glyphicon-file\" ng-if=\"row.entity.xlsExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 4)\" title=\"Xlsx\">&nbsp;</i>" +
                         "<i class=\"glyphicon glyphicon-file\" ng-if=\"row.entity.xxlsExists\" ng-click=\"grid.appScope.deleteFile(row.entity, 7)\" title=\"Xxlsx\">&nbsp;</i>" +
@@ -91,6 +94,8 @@
                         entity.csvZipExists = false;
                     else if (type === 9)
                         entity.txtZipExists = false;
+                    else if (type === 10)
+                        entity.ccsvZipExists = false;
                     if (!entity.pdfExists
                         && !entity.csvExists
                         && !entity.ccsvExists
@@ -99,6 +104,7 @@
                         && !entity.txtExists
                         && !entity.xxlsExists
                         && !entity.csvZipExists
+                        && !entity.ccsvZipExists
                         && !entity.txtZipExists) {
                         entity.jobStatus = "D";
                     }

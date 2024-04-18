@@ -426,7 +426,7 @@
                             <select class="form-control input-sm" ng-model="ctrl.newTaxItem.taxItem" id="newTaxItemId"
                                 required
                                 ng-options="item as item.name for item in ctrl.transactionSvc.taxItemsOptionList"
-                                element-modifier="inputValModifier" focus-On="focusTextInputAfterAdd" ng-change="ctrl.updateTaxItemCurrency()"></select>
+                                element-modifier="inputValModifier" focus-On="focusTextInputAfterAdd"></select>
 
                         </div>
 
@@ -454,8 +454,8 @@
                         <div class="col-sm-2">
                             <div class="form-group">
                                 <label class="form-label"
-                                    for="rateAmount">RATE(%)/AMOUNT{{ctrl.taxItemCurrency
-                                    ? ' (' + ctrl.taxItemCurrency + ')' :
+                                    for="rateAmount">RATE(%)/AMOUNT{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency
+                                    ? ' (' + ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency + ')' :
                                     ''}}</label>
                                 <input type="number" id="rateAmount" name="rateAmount" class="form-control input-sm"
                                     ng-model="ctrl.newTaxItem.rateOrAmount" required element-modifier="inputValModifier"
@@ -483,8 +483,8 @@
                     </div>
                     <hr ng-if="ctrl.safeForReadOnly" />
                     <!-- Tax item list label group -->
-                    <div class="row" ng-if="!ctrl.transactionSvc.isMultiCurrencyEnabled()">
-                        <div class="col-sm-1">
+                    <div class="row row-slim">
+                        <div class="col-sm-2">
                             <label class="form-label">TAX ITEM NAME</label>
                         </div>
                         <div class="col-sm-2">
@@ -496,7 +496,7 @@
                         <div class="col-sm-2">
                             <label class="form-label">ANNUAL SALARY LIMIT</label>
                         </div>
-                        <div ng-class="ctrl.safeForReadOnly ? 'col-sm-1' : 'col-sm-2'">
+                        <div class="col-sm-2">
                             <label class="form-label">ADDITIONAL TAX</label>
                         </div>
                         <div class="col-sm-2">
@@ -505,99 +505,81 @@
                     </div>
 
                     <!-- Tax item list -->
-                    <div class="row"
-                         ng-repeat="taxItem in ctrl.transactionSvc.rsEvent.taxItems | orderBy:['sequenceNumber']">
-                        <div ng-class="!ctrl.transactionSvc.isMultiCurrencyEnabled() ? 'col-sm-1' : 'col-sm-2'">
+                    <div class="row row-slim"
+                        ng-repeat="taxItem in ctrl.transactionSvc.rsEvent.taxItems | orderBy:['sequenceNumber']">
+                        <div class="col-sm-2">
                             <div class="form-group">
-                                <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">TAX ITEM NAME</label>
                                 <input type="text" class="form-control input-sm" value="{{::taxItem.taxItemName}}"
-                                       disabled="disabled" />
+                                    disabled="disabled" />
                             </div>
                         </div>
                         <div class="col-sm-2">
                             <div class="form-group">
-                                <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">APPLIES TO</label>
                                 <input type="text" class="form-control input-sm" value="{{::taxItem.applyTo}}"
-                                       disabled="disabled" />
+                                    disabled="disabled" />
                             </div>
                         </div>
                         <div class="col-sm-2" ng-if="taxItem.isRate">
-                            <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">RATE/AMOUNT</label>
-                            <div ng-class="{'input-group': ctrl.getTaxItemCurrency(taxItem)}">
+                            <div class="form-group">
                                 <input type="text" class="form-control input-sm text-right" value="{{::taxItem.rate}}%"
-                                       disabled="disabled" />
+                                    disabled="disabled" />
                             </div>
                         </div>
                         <div class="col-sm-2" ng-if="!taxItem.isRate">
                             <div class="form-group">
-                                <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">RATE/AMOUNT</label>
-                                <div ng-class="{'input-group': ctrl.getTaxItemCurrency(taxItem)}">
+                                <div
+                                    ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
                                     <input type="text" class="form-control input-sm text-right"
-                                           value="{{!ctrl.transactionSvc.isMultiCurrencyEnabled() ? taxItem.rate : taxItem.taxItemAmount}}" disabled="disabled" />
-                                    <span ng-if="ctrl.getTaxItemCurrency(taxItem)"
-                                          class="input-group-addon">{{ctrl.getTaxItemCurrency(taxItem)}}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-2">
-                            <div class="form-group">
-                                <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">ANNUAL SALARY LIMIT</label>
-                                <div ng-class="{'input-group': ctrl.getTaxItemCurrency(taxItem)}">
-                                    <input type="text" class="form-control input-sm text-right"
-                                           ng-model="taxItem.annualSalaryLimit" disabled="disabled" format-numbers />
-                                    <span ng-if="ctrl.getTaxItemCurrency(taxItem)"
-                                          class="input-group-addon">{{ctrl.getTaxItemCurrency(taxItem)}}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div ng-class="ctrl.safeForReadOnly && !ctrl.transactionSvc.isMultiCurrencyEnabled() ? 'col-sm-1' : 'col-sm-2'">
-                            <div class="form-group">
-                                <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">ADDITIONAL TAX</label>
-                                <div ng-class="{'input-group': ctrl.getTaxItemCurrency(taxItem)}">
-                                    <input type="text" class="form-control input-sm text-right"
-                                           ng-model="taxItem.additionalTax" disabled="disabled" format-numbers />
-                                    <span ng-if="ctrl.getTaxItemCurrency(taxItem)"
-                                          class="input-group-addon">{{ctrl.getTaxItemCurrency(taxItem)}}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-2" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">
-                            <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()">COST(TAX ITEM)</label>
-                            <div class="form-group">
-                                <div ng-class="{'input-group': ctrl.getTaxItemCurrency(taxItem)}">
-                                    <input type="text" class="form-control input-sm text-right" ng-model="taxItem.taxItemCost"
-                                           ng-change="ctrl.recaculateTotalTaxesDue()" disabled="disabled" />
-                                    <span ng-if="ctrl.getTaxItemCurrency(taxItem)"
-                                          class="input-group-addon">{{ctrl.getTaxItemCurrency(taxItem)}}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-sm-2">
-                            <div class="form-group">
-                                <label class="form-label" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()" for="taxItemCost_{{$index}}">COST</label>
-                                <div ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
-                                    <input type="text" class="form-control input-sm text-right" ng-model="taxItem.cost"
-                                           ng-change="ctrl.recaculateTotalTaxesDue()" disabled="disabled" element-modifier="inputValModifier" ng-required="ctrl.validateTaxItemCost(taxItem.cost, taxItem.taxItemCost, $index)"
-                                           name="taxItemCost_{{$index}}" />
+                                        value="{{::taxItem.rate}}" disabled="disabled" />
                                     <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency"
-                                          class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
+                                        class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
                                 </div>
                             </div>
                         </div>
-                        <div ng-class="!ctrl.transactionSvc.isMultiCurrencyEnabled() ? 'col-sm-1' : 'col-sm-1 transaction-rsEvent-taxItem-delete'" ng-if="ctrl.safeForReadOnly">
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <div
+                                    ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
+                                    <input type="text" class="form-control input-sm text-right"
+                                        ng-model="taxItem.annualSalaryLimit" disabled="disabled" format-numbers />
+                                    <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency"
+                                        class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <div
+                                    ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
+                                    <input type="text" class="form-control input-sm text-right"
+                                        ng-model="taxItem.additionalTax" disabled="disabled" format-numbers />
+                                    <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency"
+                                        class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <div class="form-group">
+                                <div
+                                    ng-class="{'input-group': ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}">
+                                    <input type="text" class="form-control input-sm text-right" ng-model="taxItem.cost"
+                                        ng-change="ctrl.recaculateTotalTaxesDue()" disabled="disabled" />
+                                    <span ng-if="ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency"
+                                        class="input-group-addon">{{ctrl.transactionSvc.rsEvent.restrictedAward.stockExchangeCurrency}}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-1" ng-if="ctrl.safeForReadOnly">
                             <div class="form-group">
                                 <button type="button"
-                                        class="form-control btn btn-destructive transactions-delete-tax-btn"
-                                        ng-click="ctrl.deleteTaxItem(taxItem.sequenceNumber, $index)">
-                                    Delete
-                                </button>
+                                    class="form-control btn btn-destructive transactions-delete-tax-btn"
+                                    ng-click="ctrl.deleteTaxItem(taxItem.sequenceNumber)">Delete</button>
                             </div>
                         </div>
-                        <div class="col-sm-12" ng-if="ctrl.transactionSvc.isMultiCurrencyEnabled()"><hr></div>
                     </div>
 
                     <!-- Total Taxes Due-->
-                    <div class="row" ng-if="ctrl.transactionSvc.rsEvent.taxItems.length > 0">
+                    <div class="row row-slim" ng-if="ctrl.transactionSvc.rsEvent.taxItems.length > 0">
                         <div ng-class="ctrl.safeForReadOnly ? 'col-sm-2 col-sm-offset-9' : 'col-sm-2 col-sm-offset-10'">
                             <div class="form form-group">
                                 <label class="control-label" for="totalTaxesDue">TOTAL TAXES DUE</label>

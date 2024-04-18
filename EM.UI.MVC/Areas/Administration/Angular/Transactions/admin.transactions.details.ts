@@ -30,9 +30,6 @@
 
 
         vm.newTaxItem = {};
-
-        vm.taxItemCurrency = '';
-
         // accordion controls
         uiAlertsService.clearAlerts();
         vm.participantDetail = { open: true };
@@ -70,51 +67,36 @@
             } else {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createSavingAlert();
-                vm.newTaxItem.isRate = vm.newTaxItem.type.toUpperCase() === "RATE";
+                vm.newTaxItem.isRate = vm.newTaxItem.type === "RATE";
                 vm.newTaxItem.id = vm.newTaxItem.taxItem.id;
                 vm.newTaxItem.taxItemName = vm.newTaxItem.taxItem.name;
                 vm.newTaxItem.taxItemCode = vm.newTaxItem.taxItem.code ? vm.newTaxItem.taxItem.code : null;
                 vm.transactionSvc.isInitialized.initialized = false;
-                var getFxRatePromise = null;
-                if (vm.transactionSvc.isMultiCurrencyEnabled && !vm.newTaxItem.isRate) {
-                    vm.newTaxItem.taxItemCost = vm.newTaxItem.rateOrAmount;
-                    getFxRatePromise = vm.transactionSvc.getFxRate(vm.newTaxItem.taxItem.isoCurrencyCode, vm.transactionSvc.exercise.grant.stockExchangeCurrency, vm.transactionSvc.exercise.transaction.exerciseDate)
-                        .then((rate) => {
-                            vm.newTaxItem.taxItemFxRate = rate;
-                            vm.newTaxItem.taxItemAmount = vm.newTaxItem.rateOrAmount;
-                            vm.newTaxItem.rateOrAmount = vm.newTaxItem.rateOrAmount * rate;
-                            vm.addTaxItem(activeForm);
-                    });
-                }
-                else{
-                    vm.addTaxItem(activeForm);
-                }             
-            }
-        }
 
-        vm.addTaxItem = function (activeForm) {
-            var createTaxItemPromise = vm.transactionSvc
-                .createTaxItemPromise(vm.transactionSvc.exercise.transaction.id, vm.newTaxItem);
-            createTaxItemPromise.then(function (result) {
-                if (result.successful) {
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.createSavedAlert();
-                }
-            });
 
-            createTaxItemPromise.catch(function (response) {
-                uiAlertsService.clearAlerts();
-                uiAlertsService.createErrorAlert(response);
-            });
-
-            createTaxItemPromise.finally(function () {
-                vm.transactionSvc.initializeExercise();
-                vm.newTaxItem = {};
-                $timeout(function () {
-                    $scope.$broadcast("focusTextInputAfterAdd");
+                var createTaxItemPromise = vm.transactionSvc
+                    .createTaxItemPromise(vm.transactionSvc.exercise.transaction.id, vm.newTaxItem);
+                createTaxItemPromise.then(function (result) {
+                    if (result.successful) {
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.createSavedAlert();
+                    }
                 });
-                activeForm.$setPristine();
-            });
+
+                createTaxItemPromise.catch(function (response) {
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.createErrorAlert(response);
+                });
+
+                createTaxItemPromise.finally(function () {
+                    vm.transactionSvc.initializeExercise();
+                    vm.newTaxItem = {};
+                    $timeout(function () {
+                        $scope.$broadcast("focusTextInputAfterAdd");
+                    });
+                    activeForm.$setPristine();
+                });
+            }
         }
 
         vm.deleteTaxItem = function (taxItemSeqNo) {
@@ -197,17 +179,5 @@
             };
         });
 
-        vm.updateTaxItemCurrency = function () {
-            if (vm.transactionSvc.isMultiCurrencyEnabled) {
-                vm.taxItemCurrency = vm.transactionSvc.getCurrencySymbol(vm.newTaxItem.taxItem.id);
-            }
-            else {
-                vm.taxItemCurrency = vm.transactionSvc.exercise.grant.stockExchangeCurrency;
-            }
-        };
-
-        vm.getTaxItemCurrency = function (taxItem) {
-            return vm.transactionSvc.getCurrencySymbol(taxItem.id);
-        };      
     }
 })();
