@@ -2569,7 +2569,7 @@
     </Content>
     <Content Include="Content\Styles\Areas\Settings\Securities\securityStyles.scss" />
     <Content Include="Content\Styles\Areas\Settings\Utilities\settings.perfcycles.scss" />
-    <Content Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.scss" />
+    <None Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.scss" />
     <Content Include="Views\Account\ChangePassword.cshtml" />
     <Content Include="Content\Styles\Areas\Settings\Plans\planStyles.scss" />
     <Content Include="Scripts\Angular\modules\util\util.reportPopupSvc.js" />
