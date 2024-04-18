@@ -1,0 +1,34 @@
+﻿using FluentValidation;
+
+namespace EM.BusinessLogic.ParticipantAttribute.Validation
+{
+    internal class ParticipantAttributeHistoryValidator : AbstractValidator<ParticipantAttributeHistoryToUpdate>
+    {
+        public ParticipantAttributeHistoryValidator()
+        {
+            RuleForEach(x => x.Histories)
+                .SetValidator(new ParticipantAttributeHistoriesValidator());
+        }
+
+        private sealed class ParticipantAttributeHistoriesValidator : AbstractValidator<ParticipantAttributeHistoryToUpdate.History>
+        {
+            private const int ValueMaxLength = 100;
+            private const string InvalidIdMessage = "Invalid Participant Attribute mapping history.";
+            private const string InvalidValueMessage = "Invalid Participant Attribute value.";
+
+            public ParticipantAttributeHistoriesValidator()
+            {
+                RuleFor(x => x.Id)
+                    .GreaterThanOrEqualTo(0).WithMessage(InvalidIdMessage);
+
+                RuleFor(x => x.MappingId)
+                    .GreaterThan(0).WithMessage(InvalidIdMessage);
+
+                RuleFor(x => x.Value)
+                    .NotEmpty()
+                    .MaximumLength(ValueMaxLength)
+                    .WithMessage(InvalidValueMessage);
+            }
+        }
+    }
+}

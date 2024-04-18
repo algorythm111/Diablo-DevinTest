@@ -14,7 +14,6 @@ namespace EM.Entities.ParticipantAttribute.Configurations
         private const string AttributeMappingId = "PARTICIPANTATTRIBUTEMAPPINGID";
         private const string AttributeValue = "PARTICIPANTATTRIBUTEVALUE";
         private const string AsOfDate = "ASOFDATE";
-        private const string Disable = "DISABLE";
         private const string LastModDateTime = "LASTMODDATETIME";
         private const string LastModUserId = "LASTMODUSERID";
 
@@ -49,13 +48,6 @@ namespace EM.Entities.ParticipantAttribute.Configurations
             Property(v => v.ASOFDATE)
                 .HasColumnName(AsOfDate)
                .IsRequired();
-
-            Property(v => v.DISABLE)
-                .HasColumnName(Disable)
-                .HasMaxLength(1)
-                .IsFixedLength()
-                .IsUnicode(false)
-                .IsRequired();
 
             Ignore(i => i.SOURCE);
 
