@@ -817,7 +817,13 @@
     <Content Include="Content\Styles\ui-grid-custom\edit\less\edit.less" />
     <Content Include="Areas\Administration\Views\FileManager\Index.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.ts" />
-    <Content Include="Areas\Administration\Content\fileManager.scss" />
+    <None Include="Areas\Administration\Content\fileManager.scss" />
+    <Content Include="Areas\Administration\Content\fileManager.css">
+        <DependentUpon>fileManager.scss</DependentUpon>
+    </Content>
+    <Content Include="Areas\Administration\Content\fileManager.min.css">
+        <DependentUpon>fileManager.css</DependentUpon>
+    </Content>
     <Content Include="Content\Styles\ui-grid-custom\empty-base-layer\less\emptyBaseLayer.less" />
     <Content Include="Content\Styles\ui-grid-custom\expandable\less\expandable.less" />
     <Content Include="Content\Styles\ui-grid-custom\exporter\less\exporter.less" />
@@ -1315,6 +1321,12 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.payments.ctrl.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.payments.tmpl.html" />
     <None Include="Areas\Administration\Content\documentManagement.scss" />
+    <Content Include="Areas\Administration\Content\documentManagement.css">
+        <DependentUpon>documentManagement.scss</DependentUpon>
+    </Content>
+    <Content Include="Areas\Administration\Content\documentManagement.min.css">
+        <DependentUpon>documentManagement.css</DependentUpon>
+    </Content>
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.modal.auditRecordDetails.html" />
     <TypeScriptCompile Include="Areas\Reports\Angular\AuditLogs\reports.audit.routes.ts" />
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.tmpl.auditFilters.html" />
@@ -2363,9 +2375,15 @@
     <Content Include="Areas\Reports\JQWidgets\styles\images\smoothness\Thumbs.db" />
     <Content Include="Areas\Reports\JQWidgets\styles\images\start\Thumbs.db" />
     <Content Include="Areas\Reports\JQWidgets\styles\images\sunny\Thumbs.db" />
-    <Content Include="Content\Styles\tda.scss" />
+    <None Include="Content\Styles\tda.scss" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longSharesDetail.ts" />
-    <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.scss" />
+    <None Include="Content\Styles\Areas\Reports\Loader\loader_v1.scss" />
+    <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.css">
+        <DependentUpon>loader_v1.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.min.css">
+        <DependentUpon>loader_v1.css</DependentUpon>
+    </Content>
     <Content Include="Areas\Reports\Views\Shared\_AuditHistoryLayout.cshtml" />
     <Content Include="Areas\Reports\Views\ReportBuilder\Index.cshtml" />
     <Content Include="Content\Styles\_wizard.scss" />
@@ -2570,6 +2588,12 @@
     <Content Include="Content\Styles\Areas\Settings\Securities\securityStyles.scss" />
     <Content Include="Content\Styles\Areas\Settings\Utilities\settings.perfcycles.scss" />
     <None Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.scss" />
+    <Content Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.css">
+        <DependentUpon>vestingtemplates.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.min.css">
+        <DependentUpon>vestingtemplates.css</DependentUpon>
+    </Content>
     <Content Include="Views\Account\ChangePassword.cshtml" />
     <Content Include="Content\Styles\Areas\Settings\Plans\planStyles.scss" />
     <Content Include="Scripts\Angular\modules\util\util.reportPopupSvc.js" />
