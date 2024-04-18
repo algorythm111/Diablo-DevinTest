@@ -443,8 +443,12 @@
     </Content>
     <Content Include="Content\primary-mustbeless.css" />
     <Content Include="Content\primary-mustbeless.min.css" />
-    <Content Include="Content\primary.css" />
-    <Content Include="Content\primary.min.css" />
+    <Content Include="Content\primary.css">
+        <DependentUpon>newprimary.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\primary.min.css">
+        <DependentUpon>newprimary.css</DependentUpon>
+    </Content>
     <Content Include="Content\Styles\Areas\Login\login.css" />
     <Content Include="Content\Styles\Areas\Login\login.min.css" />
     <Content Include="Content\Styles\Areas\navs.css" />
@@ -2498,7 +2502,7 @@
     <Content Include="Content\LegacyStyles\GlobalSCSS\_icons.scss" />
     <Content Include="Content\LegacyStyles\GlobalSCSS\_pagemain.scss" />
     <Content Include="Content\LegacyStyles\GlobalSCSS\_type.scss" />
-    <Content Include="Content\primary.scss" />
+    <None Include="Content\primary.scss" />
     <Content Include="Content\LegacyStyles\_bootstrapvariables.scss" />
     <None Include="Content\legacy.scss" />
     <Content Include="Content\LegacyStyles\_bootstrapvariables-legacy.scss" />
