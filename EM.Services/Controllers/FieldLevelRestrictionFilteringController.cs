@@ -40,7 +40,7 @@ namespace EM.Services.Controllers
         }
         [HttpGet]
         [Route("getfieldlevelfilterattrlist")]
-        [ResponseType(typeof(MetaData<ParentAttributeCategoryDTO>))]
+        [ResponseType(typeof(ParentAttributeCategoryDTO))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetFilterAttributesList()
         {
@@ -50,7 +50,7 @@ namespace EM.Services.Controllers
         }
         [HttpGet]
         [Route("fieldlevelfilterattrlist/{attributeId:int}")]
-        [ResponseType(typeof(MetaData<List<ParticipantAttributeValuesDTO>>))]
+        [ResponseType(typeof(List<ParticipantAttributeValuesDTO>))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetFilterAttributeValuesById(int attributeId)
         {
@@ -60,7 +60,7 @@ namespace EM.Services.Controllers
         }
         [HttpGet]
         [Route("fieldlevelfilterstaticattrlist/{staticCategoryId:int}")]
-        [ResponseType(typeof(MetaData<List<StaticAttributeValuesDTO>>))]
+        [ResponseType(typeof(List<StaticAttributeValuesDTO>))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetFilterStaticCategoryValuesById(int staticCategoryId)
         {
