@@ -1022,16 +1022,16 @@ namespace EM.Entities.Repositories
                         ErrorFlag = j.JOBSTATUS.StartsWith("F") ? "Error" : "",
                         JobStatusDescr = j.EMS_JOB_STATUS_CODES.JOBSTATUS,
                         SortOrder = j.JOBSTATUS.StartsWith("R") ? 0 : 1,
-                        PdfFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "pdffilename").Max(x => x.PARAMVALUE),
-                        CsvFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "csvfilename").Max(x => x.PARAMVALUE),
-                        CcsvFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "ccsvfilename").Max(x => x.PARAMVALUE),
-                        HtmlFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "htmlfilename").Max(x => x.PARAMVALUE),
-                        XlsxFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "xlsxfilename").Max(x => x.PARAMVALUE),
-                        XXlsxFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "xxlsxfilename").Max(x => x.PARAMVALUE),
-                        TsvFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "tsvfilename").Max(x => x.PARAMVALUE),
-                        CsvZipFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "csvzipfilename").Max(x => x.PARAMVALUE),
-                        CcsvZipFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "ccsvzipfilename").Max(x => x.PARAMVALUE),
-                        TsvZipFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "tsvzipfilename").Max(x => x.PARAMVALUE),
+                        PdfFileName = (j.JOBSTATUS.ToString().Trim() == "C" || j.JOBSTATUS == "CE") ? OracleFunctions.F_WRAP_PKG_EJQ_REPORTJOB_PATH(j.JOBID, "PDF", "name") : null,
+                        CsvFileName =  (j.JOBSTATUS.ToString().Trim() == "C" || j.JOBSTATUS == "CE") ? OracleFunctions.F_WRAP_PKG_EJQ_REPORTJOB_PATH(j.JOBID, "CSV", "name") : null,
+                        CcsvFileName = (j.JOBSTATUS.ToString().Trim() == "C" || j.JOBSTATUS == "CE") ? OracleFunctions.F_WRAP_PKG_EJQ_REPORTJOB_PATH(j.JOBID, "CCSV", "name") : null,
+                        HtmlFileName = (j.JOBSTATUS.ToString().Trim() == "C" || j.JOBSTATUS == "CE") ? OracleFunctions.F_WRAP_PKG_EJQ_REPORTJOB_PATH(j.JOBID, "HTML", "name") : null,
+                        XlsxFileName = (j.JOBSTATUS.ToString().Trim() == "C" || j.JOBSTATUS == "CE") ? OracleFunctions.F_WRAP_PKG_EJQ_REPORTJOB_PATH(j.JOBID, "XLSX", "name") : null,
+                        XXlsxFileName = (j.JOBSTATUS.ToString().Trim() == "C" || j.JOBSTATUS == "CE") ? OracleFunctions.F_WRAP_PKG_EJQ_REPORTJOB_PATH(j.JOBID, "XXLSX", "name") : null,
+                        TsvFileName = (j.JOBSTATUS.ToString().Trim() == "C" || j.JOBSTATUS == "CE") ? OracleFunctions.F_WRAP_PKG_EJQ_REPORTJOB_PATH(j.JOBID, "TSV", "name") : null,
+                        CsvZipFileName = (j.JOBSTATUS.ToString().Trim() == "C" || j.JOBSTATUS == "CE") ? OracleFunctions.F_WRAP_PKG_EJQ_REPORTJOB_PATH(j.JOBID, "CSV.ZIP", "name") : null,
+                        CcsvZipFileName = (j.JOBSTATUS.ToString().Trim() == "C" || j.JOBSTATUS == "CE") ? OracleFunctions.F_WRAP_PKG_EJQ_REPORTJOB_PATH(j.JOBID, "CCSV.ZIP", "name") : null,
+                        TsvZipFileName = (j.JOBSTATUS.ToString().Trim() == "C" || j.JOBSTATUS == "CE") ? OracleFunctions.F_WRAP_PKG_EJQ_REPORTJOB_PATH(j.JOBID, "TSV.ZIP", "name") : null,
                         IncludeCsv = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATECSVFLAG),
                         IncludeCcsv = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATECCSVFLAG),
                         IncludePdf = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATEPDFFLAG),
@@ -1076,16 +1076,16 @@ namespace EM.Entities.Repositories
                 ErrorFlag = j.JOBSTATUS.StartsWith("F") ? "Error" : "",
                 JobStatusDescr = j.EMS_JOB_STATUS_CODES.JOBSTATUS,
                 SortOrder = j.JOBSTATUS.StartsWith("R") ? 0 : 1,
-                PdfFileName = "",
-                CsvFileName = "",
-                CcsvFileName = "",
-                HtmlFileName = "",
-                XlsxFileName = "",
-                XXlsxFileName = "",
-                TsvFileName = "",
-                CsvZipFileName = "",
-                CcsvZipFileName = "",
-                TsvZipFileName = "",
+                PdfFileName = (j.JOBSTATUS.ToString().Trim() == "C" || j.JOBSTATUS == "CE") ? OracleFunctions.F_WRAP_PKG_EJQ_REPORTJOB_PATH(j.JOBID, "PDF", "name") : null,
+                CsvFileName = (j.JOBSTATUS.ToString().Trim() == "C" || j.JOBSTATUS == "CE") ? OracleFunctions.F_WRAP_PKG_EJQ_REPORTJOB_PATH(j.JOBID, "CSV", "name") : null,
+                CcsvFileName = (j.JOBSTATUS.ToString().Trim() == "C" || j.JOBSTATUS == "CE") ? OracleFunctions.F_WRAP_PKG_EJQ_REPORTJOB_PATH(j.JOBID, "CCSV", "name") : null,
+                HtmlFileName = (j.JOBSTATUS.ToString().Trim() == "C" || j.JOBSTATUS == "CE") ? OracleFunctions.F_WRAP_PKG_EJQ_REPORTJOB_PATH(j.JOBID, "HTML", "name") : null,
+                XlsxFileName = (j.JOBSTATUS.ToString().Trim() == "C" || j.JOBSTATUS == "CE") ? OracleFunctions.F_WRAP_PKG_EJQ_REPORTJOB_PATH(j.JOBID, "XLSX", "name") : null,
+                XXlsxFileName = (j.JOBSTATUS.ToString().Trim() == "C" || j.JOBSTATUS == "CE") ? OracleFunctions.F_WRAP_PKG_EJQ_REPORTJOB_PATH(j.JOBID, "XXLSX", "name") : null,
+                TsvFileName = (j.JOBSTATUS.ToString().Trim() == "C" || j.JOBSTATUS == "CE") ? OracleFunctions.F_WRAP_PKG_EJQ_REPORTJOB_PATH(j.JOBID, "TSV", "name") : null,
+                CsvZipFileName = (j.JOBSTATUS.ToString().Trim() == "C" || j.JOBSTATUS == "CE") ? OracleFunctions.F_WRAP_PKG_EJQ_REPORTJOB_PATH(j.JOBID, "CSV.ZIP", "name") : null,
+                CcsvZipFileName = (j.JOBSTATUS.ToString().Trim() == "C" || j.JOBSTATUS == "CE") ? OracleFunctions.F_WRAP_PKG_EJQ_REPORTJOB_PATH(j.JOBID, "CCSV.ZIP", "name") : null,
+                TsvZipFileName = (j.JOBSTATUS.ToString().Trim() == "C" || j.JOBSTATUS == "CE") ? OracleFunctions.F_WRAP_PKG_EJQ_REPORTJOB_PATH(j.JOBID, "TSV.ZIP", "name") : null,
                 IncludeCsv = "N",
                 IncludeCcsv = "N",
                 IncludePdf = "N",
@@ -1190,9 +1190,6 @@ namespace EM.Entities.Repositories
 
             var paginatedEntityData = await entities.Skip(pageSize * (pageNum - 1)).Take(pageSize).ToListAsync();
 
-            var jobIdsCSV = string.Join(",", paginatedEntityData.Where(e => e.JobStatus.ToString().Trim() == "C" || e.JobStatus == "CE").Select(x => x.JobId.ToInt()));
-
-            var jobPathsDictionary = await this.GetReportJobPaths(jobIdsCSV);
             foreach (var e in paginatedEntityData)
             {
                 // NOTES: To prevent access to batch reports based on report access, uncomment the "HasAccess" line below
@@ -1237,74 +1234,7 @@ namespace EM.Entities.Repositories
                     //if (batchEntry.JobStatus.ToString().Substring(0, 1) == "C")  // keeping as a reminder because it is more general which may be better if we change the status code
                     if (batchEntry.JobStatus.ToString().Trim() == "C" || batchEntry.JobStatus == "CE")
                     {
-                        string fileStart = "";
-                        var currentJobData = jobPathsDictionary.GetValueOrDefault(e.JobId.ToInt().ToString(), new Dictionary<string, string>());
-                        ///I think this part we can porting to BatchReportQueueEntry
-                        string pdfFileName = "";
-                        string csvFileName = "";
-                        string txtFileName = "";
-                        string xlsxFileName = "";
-                        string xxlsxFileName = "";
-                        string htmlFileName = "";
-                        string ccsvFileName = "";
-                        string csvZipFileName = "";
-                        string ccsvZipFileName = "";
-                        string txtZipFileName = "";
-                        ///
-
-                        //Check for files only if the job is complete... no point in bothering if the job isn't
-                        pdfFileName =
-                            context.Database.SqlQuery<string>(
-                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'PDF','name') FROM DUAL",
-                                    parameters)
-                                .FirstOrDefault();
-                        csvFileName =
-                            context.Database.SqlQuery<string>(
-                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CSV','name') FROM DUAL",
-                                    parameters)
-                                .FirstOrDefault();
-                        ccsvFileName =
-                            context.Database.SqlQuery<string>(
-                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CCSV','name') FROM DUAL",
-                                    parameters)
-                                .FirstOrDefault();
-                        txtFileName =
-                            context.Database.SqlQuery<string>(
-                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'TSV','name') FROM DUAL",
-                                    parameters)
-                                .FirstOrDefault();
-                        xlsxFileName =
-                            context.Database.SqlQuery<string>(
-                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'XLSX','name') FROM DUAL",
-                                    parameters)
-                                .FirstOrDefault();
-                        xxlsxFileName =
-                            context.Database.SqlQuery<string>(
-                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'XXLSX','name') FROM DUAL",
-                                    parameters)
-                                .FirstOrDefault();
-                        htmlFileName =
-                            context.Database.SqlQuery<string>(
-                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'HTML','name') FROM DUAL",
-                                    parameters)
-                                .FirstOrDefault();
-                        csvZipFileName =
-                            context.Database.SqlQuery<string>(
-                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CSV.ZIP','name') FROM DUAL",
-                                    parameters)
-                                .FirstOrDefault();
-                        ccsvZipFileName =
-                            context.Database.SqlQuery<string>(
-                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CCSV.ZIP','name') FROM DUAL",
-                                    parameters)
-                                .FirstOrDefault();
-                        txtZipFileName =
-                            context.Database.SqlQuery<string>(
-                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'TSV.ZIP','name') FROM DUAL",
-                                    parameters)
-                                .FirstOrDefault();
-
-                        fileStart = pdfFileName + csvFileName + txtFileName + xlsxFileName + xxlsxFileName + htmlFileName + ccsvFileName + csvZipFileName + ccsvZipFileName + txtZipFileName;
+                        string fileStart = e.PdfFileName + e.CsvFileName + e.TsvFileName + e.XlsxFileName + e.XXlsxFileName + e.HtmlFileName + e.CcsvFileName + e.CsvZipFileName + e.CcsvZipFileName + e.TsvZipFileName;
 
                         if (fileStart != "")
                         {
@@ -1317,42 +1247,49 @@ namespace EM.Entities.Repositories
                             batchFiles = allFiles.Where(
                                 x =>
                                      // x.Contains(fileStart.ToUpper()) || 
-                                     (pdfFileName != null && x.Contains(pdfFileName.ToUpper()))
-                                     || (csvFileName != null && x.Contains(csvFileName.ToUpper()))
-                                     || (ccsvFileName != null && x.Contains(ccsvFileName.ToUpper()))
-                                     || (txtFileName != null && x.Contains(txtFileName.ToUpper()))
-                                     || (xlsxFileName != null && x.Contains(xlsxFileName.ToUpper()))
-                                     || (xxlsxFileName != null && x.Contains(xxlsxFileName.ToUpper()))
-                                     || (htmlFileName != null && x.Contains(htmlFileName.ToUpper()))
-                                     || (csvZipFileName != null && x.Contains(csvZipFileName.ToUpper()))
-                                     || (ccsvZipFileName != null && x.Contains(ccsvZipFileName.ToUpper()))
-                                     || (txtZipFileName != null && x.Contains(txtZipFileName.ToUpper()))
+                                     (e.PdfFileName != null && x.Contains(e.PdfFileName.ToUpper()))
+                                     || (e.CsvFileName != null && x.Contains(e.CsvFileName.ToUpper()))
+                                     || (e.CcsvFileName != null && x.Contains(e.CcsvFileName.ToUpper()))
+                                     || (e.TsvFileName != null && x.Contains(e.TsvFileName.ToUpper()))
+                                     || (e.XlsxFileName != null && x.Contains(e.XlsxFileName.ToUpper()))
+                                     || (e.XXlsxFileName != null && x.Contains(e.XXlsxFileName.ToUpper()))
+                                     || (e.HtmlFileName != null && x.Contains(e.HtmlFileName.ToUpper()))
+                                     || (e.CsvZipFileName != null && x.Contains(e.CsvZipFileName.ToUpper()))
+                                     || (e.CcsvZipFileName != null && x.Contains(e.CcsvZipFileName.ToUpper()))
+                                     || (e.TsvZipFileName != null && x.Contains(e.TsvZipFileName.ToUpper()))
                                 ).Select(x => x.ToUpper()).ToArray();
 
                             foreach (var file in batchFiles)
                             {
 
-                                if (pdfFileName != null && file.Contains(pdfFileName.ToUpper()))
+                                if (e.PdfFileName != null && file.Contains(e.PdfFileName.ToUpper()))
                                     batchEntry.PDFExists = true;
-                                if (csvFileName != null && file.Contains(csvFileName.ToUpper()))
+
+                                if (e.CsvFileName != null && file.Contains(e.CsvFileName.ToUpper()))
                                     batchEntry.CSVExists = true;
-                                if (ccsvFileName != null && !ccsvFileName.StartsWith("_") && file.Contains(ccsvFileName.ToUpper()))
+
+                                if (e.CcsvFileName != null && !e.CcsvFileName.StartsWith("_") && file.Contains(e.CcsvFileName.ToUpper()))
                                     batchEntry.CCSVExists = true;
-                                if (htmlFileName != null && file.Contains(htmlFileName.ToUpper()))
+
+                                if (e.HtmlFileName != null && file.Contains(e.HtmlFileName.ToUpper()))
                                     batchEntry.HTMLExists = true;
-                                if (txtFileName != null && file.Contains(txtFileName.ToUpper()))
+
+                                if (e.TsvFileName != null && file.Contains(e.TsvFileName.ToUpper()))
                                     batchEntry.TXTExists = true;
-                                if (xlsxFileName != null && file.Contains(xlsxFileName.ToUpper()))
+
+                                if (e.XlsxFileName != null && file.Contains(e.XlsxFileName.ToUpper()))
                                     batchEntry.XLSExists = true;
-                                if (xxlsxFileName != null && file.Contains(xxlsxFileName.ToUpper()))
+
+                                if (e.XXlsxFileName != null && file.Contains(e.XXlsxFileName.ToUpper()))
                                     batchEntry.XXLSExists = true;
-                                if (csvZipFileName != null && file.Contains(csvZipFileName.ToUpper()))
-                                    batchEntry.CSVZipExists = csvZipFileName != null && file.Contains(csvZipFileName.ToUpper());
 
-                                if (ccsvZipFileName != null && file.Contains(ccsvZipFileName.ToUpper()))
-                                    batchEntry.CCSVZipExists = ccsvZipFileName != null && file.Contains(ccsvZipFileName.ToUpper());
+                                if (e.CsvZipFileName != null && file.Contains(e.CsvZipFileName.ToUpper()))
+                                    batchEntry.CSVZipExists = true;
 
-                                if (txtZipFileName != null && file.Contains(txtZipFileName.ToUpper()))
+                                if (e.CcsvZipFileName != null && file.Contains(e.CcsvZipFileName.ToUpper()))
+                                    batchEntry.CCSVZipExists = true;
+
+                                if (e.TsvZipFileName != null && file.Contains(e.TsvZipFileName.ToUpper()))
                                     batchEntry.TXTZipExists = true;
                             }
 
@@ -9453,25 +9390,6 @@ namespace EM.Entities.Repositories
         {
             return context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)
                  ?.SHOWPARAMETERSONREPORTS == "Y";
-        }
-
-        private async Task<Dictionary<string, Dictionary<string, string>>> GetReportJobPaths(string jobIds, string nameOrPath = "name")
-        {
-            var resultDictionary = new Dictionary<string, Dictionary<string, string>>();
-
-            if (!string.IsNullOrEmpty(jobIds))
-            {
-                var reportJobPaths = await context.Database.SqlQuery<ReportJobPath>(
-                    $"SELECT * FROM TABLE(PKG_EMS_JOB_QUEUE.get_reportjobs_path(number_Table({jobIds}), '{nameOrPath}'))").ToListAsync();
-
-                foreach (var rec in reportJobPaths.GroupBy(c => c.JobId).ToDictionary(c => c.Key))
-                {
-                    var reportTypePathDictionary = rec.Value.ToDictionary(c => c.ReportType, c => c.JobPath);
-                    resultDictionary.Add(rec.Key, reportTypePathDictionary);
-                }
-            }
-
-            return resultDictionary;
         }
     }
 }
