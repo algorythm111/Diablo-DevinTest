@@ -102,8 +102,8 @@
             return brokerResource.update(profile).$promise;
         };
 
-        me.brokerExport = function (connectorId, brokerId, exportType, asOfDate, includePrevious, startDate, endDate, isDelta) {
-            var brokerResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorId/export', { connectorId: connectorId, brokerId: brokerId, exportType: exportType, asOfDate: asOfDate, includePrevious: includePrevious, startDate: startDate, endDate: endDate, isDelta: isDelta });
+        me.brokerExport = function (connectorId, brokerId, exportType, asOfDate, includePrevious, startDate, endDate, isDelta, includeFilters) {
+            var brokerResource = gatewaySvc.createResourceWithParams('/em/api/connector/:connectorId/export', { connectorId: connectorId, brokerId: brokerId, exportType: exportType, asOfDate: asOfDate, includePrevious: includePrevious, startDate: startDate, endDate: endDate, isDelta: isDelta, includeFilters: includeFilters });
             return brokerResource.set().$promise;
         };
 

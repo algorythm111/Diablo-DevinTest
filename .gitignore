@@ -156,6 +156,25 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Content/primary.css
 /EM.UI.MVC/Content/primary.css.map
 /EM.UI.MVC/Content/primary.min.css
+EM.UI.MVC/Areas/Administration/Content/documentManagement.css
+EM.UI.MVC/Areas/Administration/Content/documentManagement.css
+EM.UI.MVC/Areas/Administration/Content/fileManager.css
+EM.UI.MVC/Content/newprimary.css
+EM.UI.MVC/Content/newprimary.min.css
+EM.UI.MVC/Content/Styles/_buttons.css
+EM.UI.MVC/Content/Styles/_buttons.min.css
+EM.UI.MVC/Content/Styles/treasure-overlay-spinner.css
+EM.UI.MVC/Content/Styles/treasure-overlay-spinner.min.css
+EM.UI.MVC/Content/Styles/Areas/navs.css
+EM.UI.MVC/Content/Styles/Areas/navs.min.css
+EM.UI.MVC/Content/Styles/Areas/Login/login.css
+EM.UI.MVC/Content/Styles/Areas/Login/login.min.css
+EM.UI.MVC/Content/primary-mustbeless.css
+EM.UI.MVC/Content/Styles/ct-ui-grid.css
+EM.UI.MVC\Content\primary-mustbeless.css
+EM.UI.MVC\Content\Styles\ct-ui-grid.css
+EM.UI.MVC\Content\Styles\_ui-grid-variables.css
+
 /EM.UI.MVC/Areas/Dashboard/Angular/*.js
 /EM.UI.MVC/Areas/AdminHeader/Angular/*.js
 /EM.UI.MVC/Areas/Home/Angular/*.js
@@ -850,3 +869,5 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 
 /EM.UI.MVC/Content/Angular/.vscode
 /EM.UI.MVC/Content/Angular/dist/**/*
+
+

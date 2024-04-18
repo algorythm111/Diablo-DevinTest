@@ -58,7 +58,7 @@ namespace EM.UI.MVC.Controllers
                     UserCache.InvalidateUserSessionCache(bearerToken);
                 }
 
-                var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+                var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
                 var helper = new VersionHelper(api, _logger);
                 LoginUserViewModel model = new LoginUserViewModel();
                 _logger.Debug("[LOGIN] Getting version info");
@@ -175,7 +175,7 @@ namespace EM.UI.MVC.Controllers
 
             // load up our UI data
             _logger.Debug("Getting UI info after submitting login");
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
             var ui = await api.GetDataAsync<UserSessionUIDetailDTO>("account/ui", cancelToken: sourceToken.Token).ConfigureAwait(false);
             if (ui.Data == null) return RedirectToAction("Login", "Account", new { Area = "" });
 
@@ -279,7 +279,7 @@ namespace EM.UI.MVC.Controllers
             }
 
             HttpStatusCode code;
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
             var parameters = new List<KeyValuePair<string, string>>();
             parameters.Add(new KeyValuePair<string, string>("loginId", model.LoginId));
             parameters.Add(new KeyValuePair<string, string>("currentPassword", model.CurrentPassword ?? ""));
@@ -302,7 +302,7 @@ namespace EM.UI.MVC.Controllers
         public async Task<ViewResult> ForgotPassword(LoginUserViewModel model)
         {
             LoginUserViewModel newModel = new LoginUserViewModel();
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
             var helper = new VersionHelper(api, _logger);
 
             var backendVersion = await helper.GetVersionInfoAsync();
@@ -359,7 +359,7 @@ namespace EM.UI.MVC.Controllers
         public async Task<ActionResult> SignInEmProfile(bool noRedirect = false)
         {
             _logger.Debug("Starting POST of login and selecting profile");
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
             var ui = await api.GetDataAsync<UserSessionUIDetailDTO>("account/ui").ConfigureAwait(false);
 
             _logger.WithPii().Information("account/ui data: {UserSessionUiDetail}", JsonConvert.SerializeObject(ui));
@@ -401,7 +401,7 @@ namespace EM.UI.MVC.Controllers
         [Trace]
         private async Task<bool> ShouldUseNewLook()
         {
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
             var useNewLookResponse = await api.GetDataAsync<string>("home/login");
             if (useNewLookResponse.StatusCode != HttpStatusCode.OK || useNewLookResponse.Data == null)
             {
@@ -415,7 +415,7 @@ namespace EM.UI.MVC.Controllers
         [Trace]
         private async Task<string> LogoutResults()
         {
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
 
             var url = await api.PostDataAsync<string>("account/logout");
             if (url.StatusCode != HttpStatusCode.OK || url.Data == null) return string.Empty;
