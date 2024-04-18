@@ -447,7 +447,12 @@
     <Content Include="Content\Styles\Areas\navs.min.css" />
     <Content Include="Content\Styles\ct-ui-grid.css" />
     <Content Include="Content\Styles\ct-ui-grid.min.css" />
-    <Content Include="Content\Styles\treasure-overlay-spinner.css" />
+    <Content Include="Content\Styles\treasure-overlay-spinner.css" >
+        <DependentUpon>treasure-overlay-spinner.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\treasure-overlay-spinner.min.css" >
+        <DependentUpon>treasure-overlay-spinner.css</DependentUpon>
+    </Content>
     <Content Include="Content\Styles\treasure-overlay-spinner.min.css" />
     <Content Include="Content\Styles\_buttons.css" />
     <Content Include="Content\Styles\_buttons.min.css" />
@@ -2397,7 +2402,7 @@
     <Content Include="Content\Fonts\glyphicons-halflings-regular.woff2" />
     <Content Include="Areas\SessionProfile\Views\web.config" />
     <Content Include="Areas\SessionProfile\Views\Profile\legacyProfileSetup.cshtml" />
-    <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.scss" />
+    <None Include="Areas\SessionProfile\Content\Styles\sessionProfile.scss" />
     <Content Include="Areas\Home\Views\web.config" />
     <Content Include="Views\Header\_CompanyID.cshtml" />
     <Content Include="Views\Header\_CompanyName.cshtml" />
@@ -2516,7 +2521,7 @@
     <Content Include="Content\Styles\Areas\Login\login.scss" />
     <Content Include="Content\Styles\Areas\admin.scss" />
     <Content Include="Content\Styles\Areas\header.scss" />
-    <Content Include="Content\Styles\treasure-overlay-spinner.scss" />
+    <None Include="Content\Styles\treasure-overlay-spinner.scss" />
     <Content Include="Content\Styles\_bootstrapvariables.scss" />
     <Content Include="Content\Styles\Mixins\_radius.scss" />
     <Content Include="Content\Styles\_form.scss" />
