@@ -2534,7 +2534,13 @@
     <Content Include="Content\Styles\_icons.scss" />
     <Content Include="Content\Styles\_pagemain.scss" />
     <Content Include="Content\Styles\_type.scss" />
-    <Content Include="Content\Styles\Areas\Login\login.scss" />
+    <None Include="Content\Styles\Areas\Login\login.scss" />
+    <Content Include="Content\Styles\Areas\Login\login.css">
+        <DependentUpon>login.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\Areas\Login\login.min.css">
+        <DependentUpon>login.css</DependentUpon>
+    </Content>
     <Content Include="Content\Styles\Areas\admin.scss" />
     <Content Include="Content\Styles\Areas\header.scss" />
     <None Include="Content\Styles\treasure-overlay-spinner.scss" />
