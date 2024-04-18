@@ -352,6 +352,29 @@ namespace EM.Entities.Repositories
             }
             return filterFieldDefitions;
         }
+        [Transaction]
+        public ISaveResult DeleteParticipantFilter(int filterId,int companyId)
+        {
+            var result = new SaveResult();
+            try
+            {
+                using (var trans = context.Database.BeginTransaction())
+                {
+                    var filterEntity = context.EMS_PARTICIPANT_FILTERS.Where(c => c.ID == filterId && c.COMPANYID== companyId).FirstOrDefault();
+                    //deleting master records
+                    context.EMS_PARTICIPANT_FILTERS.Remove(filterEntity);
+                    context.SaveChanges();
+                    trans.Commit();
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "There was an error deleting Participant filter values");
+                result.Errors.Add("There was an error deleting Participant filter values.");
+                return result;
+            }
+            return result;
+        }
 
         [Transaction]
         public ISaveResult DeleteParticipantFilterAttribute(List<FieldLevelRestrictionFilterParticipantAttributes> lstFilterPartcipant)
