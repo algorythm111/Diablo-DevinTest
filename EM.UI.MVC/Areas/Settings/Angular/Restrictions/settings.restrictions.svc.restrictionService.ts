@@ -1,13 +1,27 @@
 namespace settings.restrictions {
     export class RestrictionService {
 
+        isLoading: boolean = false;
+
         static readonly $inject = [
             'restrictionGatewaySvc'
         ];
 
         constructor(
-            private restrictionGateaySvc: RestrictionGateway
+            private restrictionGatewaySvc: RestrictionGateway
         ) { }
+
+        public getMaskingEntities() {
+            return this.restrictionGatewaySvc.getMaskingEntities();
+        }
+
+        public getMaskingEntitiyMembers(maskId) {
+            return this.restrictionGatewaySvc.getMaskingEntitiyMembers(maskId);
+        }
+
+        public saveMaskEntity(maskEntityName, companyId) {
+            return this.restrictionGatewaySvc.saveMaskingEntity(maskEntityName, companyId);
+        }
     }
 
     (function () {

@@ -1,21 +1,30 @@
 namespace settings.restrictions {
-    class RestrictionsPlanController {
-
-        test: string = "hello";
+    class RestrictionsController {
 
         public static readonly $inject = [
-            "restrictionSvc"
+            "restrictionSvc",
+            '$localStorage'
         ];
 
         constructor(
-            private restrictionSvc: RestrictionService
+            private restrictionSvc: RestrictionService,
+            private $localStorage: LocalStorageService
         ) { }
+
+
+        get localStorage() {
+            return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
+        }
+
+        get accessibleMenus() {
+            return this.localStorage['accessibleMenus'];
+        }
 
     }
 
     (function () {
         angular.module('settings.restrictions')
-            .controller('restrictionsPlanController', RestrictionsPlanController);
+            .controller('restrictionsController', RestrictionsController);
 
     })();
 }
