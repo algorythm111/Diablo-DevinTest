@@ -820,9 +820,6 @@
     <Content Include="Areas\Administration\Content\fileManager.css">
         <DependentUpon>fileManager.scss</DependentUpon>
     </Content>
-    <Content Include="Areas\Administration\Content\fileManager.min.css">
-        <DependentUpon>fileManager.css</DependentUpon>
-    </Content>
     <Content Include="Content\Styles\ui-grid-custom\empty-base-layer\less\emptyBaseLayer.less" />
     <Content Include="Content\Styles\ui-grid-custom\expandable\less\expandable.less" />
     <Content Include="Content\Styles\ui-grid-custom\exporter\less\exporter.less" />
@@ -1322,9 +1319,6 @@
     <None Include="Areas\Administration\Content\documentManagement.scss" />
     <Content Include="Areas\Administration\Content\documentManagement.css">
         <DependentUpon>documentManagement.scss</DependentUpon>
-    </Content>
-    <Content Include="Areas\Administration\Content\documentManagement.min.css">
-        <DependentUpon>documentManagement.css</DependentUpon>
     </Content>
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.modal.auditRecordDetails.html" />
     <TypeScriptCompile Include="Areas\Reports\Angular\AuditLogs\reports.audit.routes.ts" />
