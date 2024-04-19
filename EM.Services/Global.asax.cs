@@ -26,6 +26,9 @@ namespace EM.Services
             string env = ConfigurationManager.AppSettings["Environment"].ToString();
             EnvironmentType loggingEnvironmentType = (env == "Local") ? EnvironmentType.Local : EnvironmentType.Production;
 
+            string syncfusionLicense = ConfigurationManager.AppSettings["Syncfusion_License"];
+            Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(syncfusionLicense);
+
             Log.Logger = SerilogLogBuilder.CreateLogger(
                 configBasePath: executingDirectory,
                 environmentType: loggingEnvironmentType,
