@@ -53,7 +53,7 @@ namespace settings.restrictions{
         maskEntitySelected(id, ind) {
             if (this.selectedMaskingIndex == ind) return;
             if (this.isTabDirty) {
-                this.$confirm({ text: "Changes will be lost. Do you want to save ?" }, { size: "sm" }).then(() => {
+                this.$confirm({ text: "Do you want to save the changes?" }, { size: "sm" }).then(() => {
                     this.saveMaskSettings(id, ind);
                 }).catch(() => {
                     this.isTabDirty = false;
