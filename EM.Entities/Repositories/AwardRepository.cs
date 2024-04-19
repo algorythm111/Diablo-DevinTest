@@ -7312,7 +7312,7 @@ namespace EM.Entities.Repositories
                                                   CancelledShares = grp.Sum(a => a.SHARESTRANSACTED ?? 0)
                                               }).FirstOrDefault();
 
-                    manualCancelledShares = sumCancelledShares?.CancelledShares == null ? 0 : (int)sumCancelledShares.CancelledShares;
+                    manualCancelledShares = sumCancelledShares?.CancelledShares == null ? 0 : sumCancelledShares.CancelledShares;
 
                     var targetSharesRemainingSum = entities.Where(x => (x.CycleId > id)
                            && (x.CycleId <= lastCycle || countCycle <= 1)).Sum(x => x.TargetShares);
@@ -7353,7 +7353,7 @@ namespace EM.Entities.Repositories
                                                   CancelledShares = grp.Sum(a => a.SHARESCANCELLED ?? 0)
                                               }).FirstOrDefault();
 
-                    manualCancelledShares = sumCancelledShares?.CancelledShares == null ? 0 : (int)sumCancelledShares.CancelledShares;
+                    manualCancelledShares = sumCancelledShares?.CancelledShares == null ? 0 : sumCancelledShares.CancelledShares;
 
                     var targetSharesRemainingSum = entities.Where(x => (x.CycleId > id)
                         && (x.CycleId <= lastCycle || countCycle <= 1))
