@@ -3,12 +3,14 @@
         .controller("adminParticipantProfileController", ctrlFn);
 
     //Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService", "$q", "$sessionStorage", "$confirm"];
-    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q, $sessionStorage, $confirm) {
+    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService", "$q", "$sessionStorage", "$confirm", "particiPantattributeMappingSvc"];
+    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q, $sessionStorage, $confirm, particiPantattributeMappingSvc) {
         var vm = this;
         vm.valSvc = validationService;
         vm.participantGateway = participantGatewaySvc;
         vm.participantService = participantSvc;
+        vm.participantAttributeMappingService = particiPantattributeMappingSvc;
+        //vm.participantAttributeMappingService = participantAttributeMappingSvc;
         vm.participantService.validationContext.activeForm = 'Profile';
         vm.ctSvc = pptChangeTrackerSvc;
         vm.taxIdVisible = false;
@@ -19,8 +21,11 @@
         vm.eqhCodeBuffer = "";
         vm.taxIdBuffer = "";
         vm.particiantInfoDisabled = false; // this is to disable all the regular fields for the participant info
-        uiAlertsService.clearAlerts();        
+        vm.datasourcepromise;
+        uiAlertsService.clearAlerts();   
+        vm.AutoCompleteResult;
         vm.demoValue = ['Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California'];
+        vm.demoValue1 = ['abc', 'aabc', 'azbd', 'bass', 'dasc'];
 
         if (!vm.participantService.isnewppt && $localStorage.userProfileLocal.hideEqhCode === 'Y' &&
             ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN)) {
@@ -566,6 +571,19 @@
                 });
             });
         };
+
+        vm.GetAutocompleteValues = function () {
+            vm.datasourcepromise = vm.participantAttributeMappingService.getParticipantAttributesForAutocomplete();
+            vm.datasourcepromise.then((paMapping) => {
+                vm.AutoCompleteResult = paMapping.data;
+            });
+        }
+
+        vm.participantTypeAheadDataSource = function (name) {
+            if (vm.AutoCompleteResult != null && vm.AutoCompleteResult != undefined) {
+                return vm.AutoCompleteResult.find(x => x.name == name).attributeValues
+            }
+        }
 
         //TODO: API call will be updated once history API will be created & available for use.
         vm.ParticipantAttributeHistory = function (participant) {

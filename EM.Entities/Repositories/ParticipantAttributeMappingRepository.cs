@@ -220,12 +220,16 @@ namespace EM.Entities.Repositories
 
         /// <inheritdoc cref="IParticipantAttributeMappingRepository.GetParticipantAttributeForAutocomplete"/>
         [Transaction]
-        public IList<ParticipantAttributeMappingResult> GetParticipantAttributeForAutocomplete(int companyId)
+        public async Task<IList<ParticipantAttributeAutoCompleteResult>> GetParticipantAttributeForAutocomplete(int companyId)
         {
-            var result = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.Where(x => x.COMPANYID == companyId && x.DISABLE == "N").GroupBy(
-                p=>p.PARTICIPANTATTRIBUTEID,
-                p=>p.PARTICIPANTATTRIBUTEVALUE,
-                (key,g)=>new ParticipantAttributeMappingResult{ AttributeId = key, AttributeValues = g.ToList() }).ToList();
+            var result = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+                .Join(context.EMS_PARTICIPANT_ATTRIBUTE, mapper=> mapper.PARTICIPANTATTRIBUTEID, pa=>pa.ID, (mapper,pa) => new { mapper, pa})
+                //.Join(context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY, r=> r.mapper.ID, his=> his.PARTICIPANTATTRIBUTEMAPPINGID, (r,his)=> new { r,his})
+                .Where(x => x.mapper.COMPANYID == companyId && x.mapper.DISABLE == "N")
+                .GroupBy(
+                p => p.pa.ATTRIBUTENAME,
+                p => p.mapper.PARTICIPANTATTRIBUTEVALUE,
+                (key, g) => new ParticipantAttributeAutoCompleteResult { Name = key, AttributeValues = g.ToList() }).ToListAsync();
             return result;
         }
 

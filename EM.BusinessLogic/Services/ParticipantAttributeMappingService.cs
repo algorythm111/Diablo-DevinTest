@@ -43,5 +43,12 @@ namespace EM.BusinessLogic.Services
             var result = await _participantAttributeMappingRepo.DeletePaMappingHistoryAsync(mappingId, historyIds, userId);
             return result;
         }
+
+        [Transaction]
+        public async Task<IList<ParticipantAttributeAutoCompleteResult>> GetParticipantAttributeForAutocomplete(int companyId)
+        {
+            var result = await _participantAttributeMappingRepo.GetParticipantAttributeForAutocomplete(companyId);
+            return result;
+        }
     }
 }

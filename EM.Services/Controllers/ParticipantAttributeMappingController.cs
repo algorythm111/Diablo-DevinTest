@@ -4,6 +4,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ParticipantAttribute;
 using EM.DTO.ParticipantAttribute;
+using EM.Services.Helpers;
 using FluentValidation;
 using NewRelic.Api.Agent;
 using Serilog;
@@ -25,7 +26,7 @@ namespace EM.Services.Controllers
     {
         private const string InvalidRequest = "Invalid Request.";
         private const string ErrorWhileProcessing = "There was an error while processing your request.";
-
+        private const string ErrorWhileFetchingAutocomplete = "There was an error while fetching participant attributes mapping for Autocomplete.";
         private readonly IParticipantAttributeMappingService _participantAttributeMappingService;
 
         /// <summary>
@@ -44,7 +45,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpGet]
-        [Route("{decimal:equityHolderId}/Histories/{decimal:attributeId}")]
+        [Route("{equityHolderId:decimal}/Histories/{attributeId:decimal}")]
         [ResponseType(typeof(IList<ParticipantAttributeHistoryDto>))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetAllPaMappingForHistoryAsync(decimal equityHolderId, decimal attributeId)
@@ -130,5 +131,29 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
         }
+
+        [HttpGet]
+        [Route("")]
+        [ResponseType(typeof(IList<ParticipantAttributeAutocompleteDto>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetParticipantAttributeForAutocomplete()
+        {
+            try
+            {
+                var pa = await _participantAttributeMappingService.GetParticipantAttributeForAutocomplete(SessionVars.CompanyID);
+                var result = Mapper.Map<IList<ParticipantAttributeAutocompleteDto>>(pa);
+                var res = Request.CreateResponseMessage(result);
+                return res;
+            }
+            catch (Exception ex)
+            {
+                var errResult = new ResultErrorFactory();
+                Log.Error(ex, ErrorWhileFetchingAutocomplete);
+                errResult.GetErrorResult(new[] { ErrorWhileFetchingAutocomplete });
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
+
     }
 }

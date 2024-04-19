@@ -342,6 +342,7 @@
     <Compile Include="Interfaces\Services\IParticipantAttributeMappingService.cs" />
     <Compile Include="Interfaces\Services\IParticipantAttributeService.cs" />
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
+    <Compile Include="ParticipantAttribute\ParticipantAttributeAutoCompleteResult.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeBase.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeMappingCreate.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeHistoryToUpdate.cs" />

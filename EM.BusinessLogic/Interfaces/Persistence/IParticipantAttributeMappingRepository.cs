@@ -65,6 +65,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        IList<ParticipantAttributeMappingResult> GetParticipantAttributeForAutocomplete(int companyId);
+        Task<IList<ParticipantAttributeAutoCompleteResult>> GetParticipantAttributeForAutocomplete(int companyId);
     }
 }
