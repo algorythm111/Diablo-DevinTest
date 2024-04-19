@@ -6,8 +6,9 @@ module uic {
             item.isOpen = !item.isOpen;
         }
 
-        this.itemSelected = (event) => {
+        this.itemSelected = (event, data) => {
             event.stopPropagation();
+            this.nodeSelect({ node: data });
         }
     }
 
@@ -21,7 +22,8 @@ module uic {
                 bindToController: true,
                 restrict: "E",
                 scope: {
-                    treeSource: "="
+                    treeSource: "=",
+                    nodeSelect: "&?"
                 },
                 templateUrl: "/em/Scripts/Angular/modules/uicomponents/treeView.template.html"
             };

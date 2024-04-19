@@ -22,6 +22,10 @@ namespace settings.restrictions {
         public saveMaskEntity(maskEntityName, companyId) {
             return this.restrictionGatewaySvc.saveMaskingEntity(maskEntityName, companyId);
         }
+
+        public saveMaskMembers(maskId, maskMembers) {
+            return this.restrictionGatewaySvc.saveMaskMembers(maskId, maskMembers);
+        }
     }
 
     (function () {

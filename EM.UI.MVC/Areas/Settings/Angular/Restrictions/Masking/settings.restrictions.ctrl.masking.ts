@@ -5,20 +5,33 @@ namespace settings.restrictions {
         maskingEntities: IMaskingEntity[] = [];
         newMaskName: string = "";
         selectedMaskingIndex: number = -1;
-        maskMembers: any = [
-            //{ name: "Node", nodes: [{ name: "test", nodes: [{ name: "test2", nodes: [] }] }, { name: "test", nodes: [{ name: "test2", nodes: [] }] }], isOpen: true }
+        selectedMaskingId = -1;
+        maskMembers: any = [];
+        maskMembersFlat: any = [];
+        actionList: Readonly<uic.types.ICallbackAction[]> = [
+            {
+                displayName: "Save",
+                action: () => this.saveMaskSettings(),
+                disabled: false,
+            },
+            {
+                displayName: "",
+                action: () => null
+            }
         ];
 
         public static readonly $inject = [
             "restrictionSvc",
             '$localStorage',
-            'uiAlertsService'
+            'uiAlertsService',
+            '$timeout'
         ];
 
         constructor(
             private restrictionSvc: RestrictionService,
             private $localStorage: LocalStorageService,
-            private uiAlertsService: uic.UiAlertsService
+            private uiAlertsService: uic.UiAlertsService,
+            private $timeout
         ) {
             this.getMaskingEntities();
         }
@@ -35,38 +48,42 @@ namespace settings.restrictions {
         loadMaskMembers(id, ind) {
             if (this.selectedMaskingIndex == ind) return;
             this.selectedMaskingIndex = ind;
+            this.selectedMaskingId = id;
+            this.maskMembers = [{ name: "", nodes: [] }];
             this.restrictionSvc.isLoading = true;
             this.restrictionSvc.getMaskingEntitiyMembers(id).then((data: any) => {
-                    if (!data) return;
-                    for (let d of data) {
-                        this.constructTree(d, null);
-                    } 
+                if (!data) return;
+                for (let d of data) {
+                    this.constructTree(d, this.maskMembers[0]);
+                }
+                this.maskMembers = this.maskMembers[0].nodes;
                 })
-                .catch((err) => {
-                    this.uiAlertsService.createErrorAlert(err);
-                })
-                .finally(() => {
-                    this.restrictionSvc.isLoading = false;
-                });
+            .catch((err) => {
+                console.log(err);
+                this.uiAlertsService.createErrorAlert(err);
+            })
+            .finally(() => {
+                this.restrictionSvc.isLoading = false;
+            });
         }
         
         getMaskingEntities() {
             this.restrictionSvc.isLoading = true;
             this.restrictionSvc.getMaskingEntities().then((entities: any) => {
-                    this.maskingEntities = entities.map(e => {
-                        return {
-                            id: e.maskId,
-                            name: e.maskName,
-                            selected: false
-                        }
-                    });
-                })
-                .catch((err) => {
-                    this.uiAlertsService.createErrorAlert(err);
-                })
-                .finally(() => {
-                    this.restrictionSvc.isLoading = false;
+                this.maskingEntities = entities.map(e => {
+                    return {
+                        id: e.maskId,
+                        name: e.maskName,
+                        selected: false
+                    }
                 });
+            })
+            .catch((err) => {
+                this.uiAlertsService.createErrorAlert(err);
+            })
+            .finally(() => {
+                this.restrictionSvc.isLoading = false;
+            });
         }
 
         saveMaskEntity() {
@@ -75,27 +92,88 @@ namespace settings.restrictions {
 
             this.restrictionSvc.isLoading = true;
             this.restrictionSvc.saveMaskEntity(this.newMaskName, companyId).then((res) => {
-                    if (res.result) {
-                        if (res.result.successful && res.result.errors.length == 0) {
-                            let newId = res.result.createdIds[0];
-                            this.maskingEntities.push({ id: newId, name: this.newMaskName, selected: false });
-                            this.newMaskName = "";
-                        } else {
-                            let msg = res.result.errors.length > 0 ? res.result.errors.join(",") : "Error while saving!";
-                            this.uiAlertsService.createErrorAlert(msg);
-                        }
+                if (res.result) {
+                    if (res.result.successful && res.result.errors.length == 0) {
+                        let newId = res.result.createdIds[0];
+                        this.maskingEntities.push({ id: newId, name: this.newMaskName, selected: false });
+                        this.newMaskName = "";
+                    } else {
+                        let msg = res.result.errors.length > 0 ? res.result.errors.join(",") : "Error while saving!";
+                        this.uiAlertsService.createErrorAlert(msg);
                     }
-                })
-                .catch((err) => {
-                    this.uiAlertsService.createErrorAlert(err);
-                })
-                .finally(() => {
-                    this.restrictionSvc.isLoading = false;
-                });
+                }
+            })
+            .catch((err) => {
+                this.uiAlertsService.createErrorAlert(err);
+            })
+            .finally(() => {
+                this.restrictionSvc.isLoading = false;
+            });
+        }
+
+        saveMaskSettings() {
+            this.restrictionSvc.isLoading = true;
+            this.maskMembersFlat = [];
+            for (let m of this.maskMembers) {
+                this.flattenTree(m);
+            }
+            this.maskMembersFlat = this.maskMembersFlat.filter((m) => {
+                return m.isDirty;
+            }).map((m) => {
+                let { ['isDirty']: _, ...newItem } = m;
+                return newItem;
+            })
+            this.restrictionSvc.saveMaskMembers(this.selectedMaskingId, this.maskMembersFlat).then((res) => {
+                if (res.data.successful) {
+                    this.uiAlertsService.addNewAlert({
+                        type: 'success',
+                        message: 'Save successful'
+                    });
+                } else {
+                    this.uiAlertsService.addNewAlert({
+                        type: 'danger',
+                        message: 'Error while saving'
+                    });
+                }
+            })
+            .catch((err) => {
+                this.uiAlertsService.createErrorAlert(err);
+            })
+            .finally(() => {
+                this.restrictionSvc.isLoading = false;
+            });
+        }
+
+        nodeSelected(node) {
+            this.$timeout(() => {
+                if (node.isSelected) this.selectChildren(node);
+            }, 0);
         }
 
         constructTree(newMember, curMember) {
-            
+            let node = { id: newMember.memberId, name: newMember.displayName, type: newMember.memberType, isSelected: newMember.isSelected, isDirty: false, nodes: [] };
+            if (!newMember.parentMemberId || newMember.parentMemberId === curMember.id) {
+                curMember.nodes.push(node);
+            } else {
+                for (let d of curMember.nodes) {
+                    this.constructTree(newMember, d);
+                }
+            }
+        }
+
+        selectChildren(node) {
+            node.isSelected = true;
+            node.isDirty = true;
+            for (let n of node.nodes) {
+                this.selectChildren(n);
+            }
+        }
+
+        flattenTree(node) {
+            this.maskMembersFlat.push({ memberId: node.id, displayName: node.name, memberType: node.type, isSelected: node.isSelected, isDirty: node.isDirty });
+            for (let n of node.nodes) {
+                this.flattenTree(n);
+            }
         }
     }
 

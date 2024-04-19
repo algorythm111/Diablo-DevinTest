@@ -4,7 +4,7 @@
             <h1>Masking</h1>
         </div>
         <div class="col-sm-2 pull-right text-right">
-            <!--<actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>-->
+            <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
         </div>
     </div>
     <br/>
@@ -55,7 +55,7 @@
                             <div class="detail-item">
                                 <br />
                                 <b>
-                                    <tree-view tree-source="ctrl.maskMembers">
+                                    <tree-view tree-source="ctrl.maskMembers" node-select="ctrl.nodeSelected(node)">
                                     </tree-view>
                                 </b>
                             </div>

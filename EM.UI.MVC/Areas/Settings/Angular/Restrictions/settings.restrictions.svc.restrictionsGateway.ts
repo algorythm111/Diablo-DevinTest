@@ -33,8 +33,13 @@ namespace settings.restrictions {
         }
 
         public saveMaskingEntity(maskName, companyId) {
-            const createPlanResource = this.gatewaySvc.createResource(`/EM/api/fieldlevelrestrictionmasking`);
-            return createPlanResource.set({ maskName: maskName, companyId: companyId }).$promise;
+            const createMaskingEntityResource = this.gatewaySvc.createResource(`/EM/api/fieldlevelrestrictionmasking`);
+            return createMaskingEntityResource.set({ maskName: maskName, companyId: companyId }).$promise;
+        }
+
+        public saveMaskMembers(maskId, maskMembers) {
+            const createMaskMemberResource = this.gatewaySvc.createResource(`/EM/api/fieldlevelrestrictionmasking/members`);
+            return createMaskMemberResource.set({ maskId: maskId, maskMembers: maskMembers }).$promise;
         }
 
     }
