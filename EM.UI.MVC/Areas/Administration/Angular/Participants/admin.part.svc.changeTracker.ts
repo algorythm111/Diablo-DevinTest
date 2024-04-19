@@ -42,27 +42,23 @@
         me.expatriateTaxStatusDateChanged = false;
         me.annualSalaryDateChanged = false;
         me.registerDate = function (fieldName) {
-            if (fieldName === 'compensationSource') {
-                me.compensationSourceDateChanged = true;
-            }
-            if (fieldName === 'citizenship') {
-                me.citizenshipDateChanged = true;
-            }
-            if (fieldName === 'relationship') {
-                me.relationshipDateChanged = true;
-            }
-            if (fieldName === 'homeCountry') {
-                me.homeCountryDateChanged = true;
-            }
-            if (fieldName === 'hostCountry') {
-                me.hostCountryDateChanged = true;
-            }
-            if (fieldName === 'expatriateTaxStatus') {
-                me.expatriateTaxStatusDateChanged = true;
-            }
-            if (fieldName === 'annualSalary') {
-                me.annualSalaryDateChanged = true;
-            }
+
+            switch (fieldName) {
+                case 'compensationSource': me.compensationSourceDateChanged = true;
+                    break;
+                case 'citizenship': me.citizenshipDateChanged = true;
+                    break;
+                case 'relationship': me.relationshipDateChanged = true;
+                    break;
+                case 'homeCountry': me.homeCountryDateChanged = true;
+                    break;
+                case 'hostCountry': me.hostCountryDateChanged = true;
+                    break;
+                case 'expatriateTaxStatus': me.expatriateTaxStatusDateChanged = true;
+                    break;
+                case 'annualSalary': me.annualSalaryDateChanged = true;
+                    break;                                  
+            }            
         }
 
         me.register = function(fieldName,fieldValue) {
