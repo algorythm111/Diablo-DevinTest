@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     public interface IReportRepository
     {
         // Jobs (Queue)
-        Task<Tuple<int, List<BatchReportQueueEntry>>> GetBatchQueue(int companyId, int roleId, int pageNum, int pageSize);
+        Task<(int totalCount, IList<BatchReportQueueEntry> pageData)> GetBatchQueue(int companyId, int roleId, int pageNum, int pageSize);
         
         List<BatchReportJob> GetAllBatchJobs(int company);
         

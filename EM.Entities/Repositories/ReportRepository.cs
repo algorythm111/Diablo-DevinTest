@@ -37,6 +37,7 @@
 using EM.BusinessLogic.Accounting.ValuationAssumptions;
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Communications;
+using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -986,7 +987,7 @@ namespace EM.Entities.Repositories
         /// <param name="roleId"></param>
         /// <returns></returns>
         [Transaction]
-        public async Task<Tuple<int, List<BatchReportQueueEntry>>> GetBatchQueue(int companyId, int roleId, int pageNum, int pageSize)
+        public async Task<(int totalCount, IList<BatchReportQueueEntry> pageData)> GetBatchQueue(int companyId, int roleId, int pageNum, int pageSize)
         {
             // This query comes from batch_reporting_console.aspx.vb ~ln 559 function getHybridListSelectSql()
             decimal[] jobTypes = { 6, 5, 10 };
@@ -1306,7 +1307,7 @@ namespace EM.Entities.Repositories
                 //  } // END NOTES
             }
 
-            return Tuple.Create(totalRecordsCount, entityList);
+            return (totalRecordsCount, entityList);
         }
 
         /// <summary>
