@@ -31,7 +31,6 @@
     <MSBuild Projects="%(ItemsToBuildForDiablo.Identity)" Targets="Build" Properties="Configuration=$(Configuration);Platform=$(Platform);OutDir=$(BUILD_BINARIESDIRECTORY)" />
 
     <CallTarget Targets="CopyBinariesForPartnerIntegration" Condition=" '$(BUILD_SOURCEBRANCHNAME)' != 'merge' " />
-    <CallTarget Targets="CopyBinariesForSyncFusionBlink" />
   </Target>
 
   <Target Name="SetVersionNumber">
@@ -61,16 +60,6 @@
     <Copy SourceFiles="@(EMPartnerSharedBinaries)"
           DestinationFolder="$(EMPartnerSharedBinDir)"
           OverwriteReadOnlyFiles="true" />          
-  </Target>
-
- <Target Name="CopyBinariesForSyncFusionBlink">
-    <ItemGroup>
-      <EMBlinkBinaries Include="$(BUILD_BINARIESDIRECTORY)\BlinkBinaries\**\*" />
-    </ItemGroup>
-
-    <Copy SourceFiles="@(EMBlinkBinaries)"
-          DestinationFolder="$(BUILD_BINARIESDIRECTORY)\_PublishedWebsites\EM.Services\bin\BlinkBinaries\%(RecursiveDir)"
-          OverwriteReadOnlyFiles="true" />
   </Target>
   
   <Target Name="TransformConfigs">
