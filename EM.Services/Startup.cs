@@ -300,6 +300,7 @@ namespace EM.Services
 
             // database mappings
             collection.AddScoped<IParticipantAttributeRepository, ParticipantAttributeRepository>();
+            collection.AddScoped<IReportRestrictionRepository, ReportRestrictionRepository>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<IUserValidationRepository, UserValidationRepository>();
@@ -438,6 +439,7 @@ namespace EM.Services
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<IParticipantAttributeService, ParticipantAttributeService>();
+            collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();
             collection.AddScoped<IFieldLevelRestrictionMaskingService, FieldLevelRestrictionMaskingService>();
             collection.AddScoped<IFieldLevelRestrictionFilterService, FieldLevelRestrictionFilterService>();
             // Register Partner API client and factory

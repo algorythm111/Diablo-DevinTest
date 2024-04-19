@@ -1,0 +1,13 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace EM.DTO.ReportRestriction
+{
+    public class ReportRestrictionCategoryDto
+    {
+        public decimal CategoryId { get; set; }
+        public string IsSelected { get; set; }
+        public IList<ReportRestrictionCategoryDto> SubCategories { get; set; }
+    }
+}
