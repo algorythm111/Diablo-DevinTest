@@ -1,8 +1,10 @@
 namespace settings.restrictions {
-    class RestrictionsController {
+    export class RestrictionsController {
+
+        isTabLoading: boolean = false;
 
         public static readonly $inject = [
-            "restrictionSvc",
+            'restrictionSvc',
             '$localStorage'
         ];
 

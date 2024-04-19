@@ -1,4 +1,4 @@
-namespace settings.restrictions {
+namespace settings.restrictions{
     class MaskingController {
 
 
@@ -8,6 +8,7 @@ namespace settings.restrictions {
         selectedMaskingId = -1;
         maskMembers: any = [];
         maskMembersFlat: any = [];
+        isTabDirty: boolean = false;
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: "Save",
@@ -24,14 +25,16 @@ namespace settings.restrictions {
             "restrictionSvc",
             '$localStorage',
             'uiAlertsService',
-            '$timeout'
+            '$timeout',
+            '$confirm'
         ];
 
         constructor(
             private restrictionSvc: RestrictionService,
             private $localStorage: LocalStorageService,
             private uiAlertsService: uic.UiAlertsService,
-            private $timeout
+            private $timeout: ng.ITimeoutService,
+            private $confirm
         ) {
             this.getMaskingEntities();
         }
@@ -45,8 +48,21 @@ namespace settings.restrictions {
             event.stopPropagation();
         }
 
-        loadMaskMembers(id, ind) {
+        maskEntitySelected(id, ind) {
             if (this.selectedMaskingIndex == ind) return;
+            if (this.isTabDirty) {
+                this.$confirm({ text: "Changes will be lost. Do you want to save ?" }, { size: "sm" }).then(() => {
+                    this.saveMaskSettings(id, ind);
+                }).catch(() => {
+                    this.isTabDirty = false;
+                    this.loadMaskMembers(id, ind);
+                });
+            } else {
+                this.loadMaskMembers(id, ind);
+            }
+        }
+
+        loadMaskMembers(id, ind) {
             this.selectedMaskingIndex = ind;
             this.selectedMaskingId = id;
             this.maskMembers = [{ name: "", nodes: [] }];
@@ -59,7 +75,6 @@ namespace settings.restrictions {
                 this.maskMembers = this.maskMembers[0].nodes;
                 })
             .catch((err) => {
-                console.log(err);
                 this.uiAlertsService.createErrorAlert(err);
             })
             .finally(() => {
@@ -111,7 +126,7 @@ namespace settings.restrictions {
             });
         }
 
-        saveMaskSettings() {
+        saveMaskSettings(id = null, ind = null) {
             this.restrictionSvc.isLoading = true;
             this.maskMembersFlat = [];
             for (let m of this.maskMembers) {
@@ -129,6 +144,14 @@ namespace settings.restrictions {
                         type: 'success',
                         message: 'Save successful'
                     });
+                    this.isTabDirty = false;
+                    if (id && ind) {
+                        this.loadMaskMembers(id, ind);
+                    } else {
+                        for (let m of this.maskMembers) {
+                            this.makeUndirty(m);
+                        }
+                    }
                 } else {
                     this.uiAlertsService.addNewAlert({
                         type: 'danger',
@@ -144,7 +167,15 @@ namespace settings.restrictions {
             });
         }
 
+        delimitMaskName() {
+            if (this.newMaskName.length > 50) {
+                this.newMaskName = this.newMaskName.slice(0, 50);
+            }
+        }
+
         nodeSelected(node) {
+            this.isTabDirty = true;
+            node.isDirty = true;
             this.$timeout(() => {
                 if (node.isSelected) this.selectChildren(node);
             }, 0);
@@ -173,6 +204,13 @@ namespace settings.restrictions {
             this.maskMembersFlat.push({ memberId: node.id, displayName: node.name, memberType: node.type, isSelected: node.isSelected, isDirty: node.isDirty });
             for (let n of node.nodes) {
                 this.flattenTree(n);
+            }
+        }
+
+        makeUndirty(node) {
+            node.isDirty = false;
+            for (let n of node.nodes) {
+                this.makeUndirty(n);
             }
         }
     }

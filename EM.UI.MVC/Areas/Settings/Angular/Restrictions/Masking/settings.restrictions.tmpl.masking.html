@@ -13,7 +13,7 @@
             <div class="form form-group">
                 <label class="control-label" for="maskName">NAME</label>
                 <input type="text" class="form-control input-sm" name="maskName" id="maskName" element-modifier="inputValModifier"
-                       ng-model="ctrl.newMaskName" maxlength="50" />
+                       ng-model="ctrl.newMaskName" ng-change="ctrl.delimitMaskName()" />
             </div>
         </div>
         <div class="col-md-2">
@@ -42,7 +42,7 @@
                         <div class="master-header">NAME</div>
                         <div class="master-body">
                             <div ng-repeat="me in ctrl.maskingEntities">
-                                <div class="master-item" ng-class="{'selected-item': ctrl.selectedMaskingIndex == $index}" ng-click="ctrl.loadMaskMembers(me.id, $index)">
+                                <div class="master-item" ng-class="{'selected-item': ctrl.selectedMaskingIndex == $index}" ng-click="ctrl.maskEntitySelected(me.id, $index)">
                                    <input type="checkbox" style="padding-right: 4px;" ng-click="ctrl.checkboxClick($event)" ng-model="me.selected">
                                    {{me.name}}
                                 </div>
