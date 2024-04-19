@@ -11,7 +11,7 @@
 
         var vm = this;
         vm.volatilityRate = {};
-        vm.volatilityRate.accountingStandard = "";
+        vm.volatilityRate.accountingStandard = "FAS";
         vm.volatilityRate.expectedTerm = null;
         vm.selectedVolatilities = [];
         vm.isInitialized = false;
@@ -58,10 +58,6 @@
 
         vm.getAccountingStandardGroupOptions = function () {
             return [
-                {
-                    id: "",
-                    value: ""
-                },
                 {
                     id: "FAS",
                     value: "FAS"

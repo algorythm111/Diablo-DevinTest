@@ -16,7 +16,7 @@
         vm.expectedTerm = {};
         vm.expectedTerm.experienceGroup = null;
         vm.expectedTerm.vestingYears = null;
-        vm.expectedTerm.accountingStandard = "";
+        vm.expectedTerm.accountingStandard = "FAS";
         vm.addingNew = false;
         vm.selectedLives = [];
         vm.fasOrIrsfExpenseRewrite = $localStorage.userProfileLocal.fasOrIrsfExpenseRewrite;
@@ -45,10 +45,6 @@
 
         vm.getAccountingStandardGroupOptions = function () {
             return [
-                {
-                    id: "",
-                    value: ""
-                },
                 {
                     id: "FAS",
                     value: "FAS"

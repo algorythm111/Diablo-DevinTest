@@ -150,12 +150,12 @@
                     else if ((this.newOptionFVO.trancheEndDate != null && this.optionFVOGridOptions.data[i].trancheEndDate == null) || (this.newOptionFVO.trancheEndDate == null && this.optionFVOGridOptions.data[i].trancheEndDate != null)) {
                         trancheDateCheck = false;
                     }
-                    if (new Date(this.optionFVOGridOptions.data[i].asOfDate).getTime() === newOverrideTime && trancheDateCheck) {
+                    if (this.fasOrIrsfExpenseRewrite == false && new Date(this.optionFVOGridOptions.data[i].asOfDate).getTime()   === newOverrideTime && trancheDateCheck) {
                         this.uiAlertsService.warning("An override already exists for that date. The existing record must be deleted to add a new record for that date.");
                         return;
                     }
-                    if (this.isDateAndAccountingStandardDuplicated(this.newOptionFVO, this.optionFVOGridOptions.data[i])) {
-                        this.uiAlertsService.warning("Only one Accounting standard allowed on any particular date.");
+                    if (this.isDateAndAccountingStandardDuplicated(this.newOptionFVO, this.optionFVOGridOptions.data[i], trancheDateCheck)) {
+                        this.uiAlertsService.warning("Only one Accounting standard allowed on any particular date and Tranche Date.");
                         return;
                     }
                 }
@@ -194,12 +194,12 @@
                     else if ((this.newFairValueForRS.trancheDate !== null && this.RSFairValueGridOptions.data[i].trancheDate == null) || (this.newFairValueForRS.trancheDate == null && this.RSFairValueGridOptions.data[i].trancheDate != null)) {
                         trancheDateCheck = false;
                     }
-                    if (new Date(this.RSFairValueGridOptions.data[i].asOfDate).getTime() === newOverrideTime && trancheDateCheck) {
+                    if (this.fasOrIrsfExpenseRewrite == false && new Date(this.RSFairValueGridOptions.data[i].asOfDate).getTime() === newOverrideTime && trancheDateCheck) {
                         this.uiAlertsService.warning("An override already exists for that date. The existing record must be deleted to add a new record for that date.");
                         return;
                     }
-                    if (this.isDateAndAccountingStandardDuplicated(this.newFairValueForRS, this.RSFairValueGridOptions.data[i])) {
-                        this.uiAlertsService.warning("Only one Accounting standard allowed on any particular date.");
+                    if (this.isDateAndAccountingStandardDuplicated(this.newFairValueForRS, this.RSFairValueGridOptions.data[i], trancheDateCheck)) {
+                        this.uiAlertsService.warning("Only one Accounting standard allowed on any particular date and Tranche Date.");
                         return;
                     }
                 }
@@ -213,9 +213,9 @@
             }
         }
 
-        public isDateAndAccountingStandardDuplicated(newFairValueOverride, existingValue) {
+        public isDateAndAccountingStandardDuplicated(newFairValueOverride, existingValue, trancheDateCheck) {
             if (this.fasOrIrsfExpenseRewrite && new Date(existingValue.asOfDate).getTime() === newFairValueOverride.asOfDate.getTime() &&
-                existingValue.accountingStandard == newFairValueOverride.accountingStandard) {
+                existingValue.accountingStandard == newFairValueOverride.accountingStandard && trancheDateCheck) {
                 return true;
             }
             return false;
@@ -315,7 +315,7 @@
                 riskFreeInterestRate: null,
                 dividendRate: null,
                 trancheEndDate: null,
-                accountingStandard: null
+                accountingStandard: "FAS"
             };
         }
 
@@ -335,7 +335,7 @@
                 fairMarketValue: null,
                 purchasePrice: null,
                 trancheDate: null,
-                accountingStandard: null
+                accountingStandard: "FAS"
             };
         }
 
@@ -582,11 +582,7 @@
         }
 
         private getAccountingStandardGroupOptions (){
-            return [
-                {
-                    id: "",
-                    value: ""
-                },
+            return [                
                 {
                     id: "FAS",
                     value: "FAS"
