@@ -294,6 +294,7 @@
                                 <label class="control-label" for="compensationSource">COMPENSATION SOURCE</label>
                                 <select name="compensationSource" id="compensationSource" class="form-control input-sm" element-modifier="inputValModifier"
                                         ng-disabled="ctrl.particiantInfoDisabled"
+                                        ng-required="ctrl.participantService.equityHolder.equityHolderInfo.compensationSourceAsOf && ctrl.ctSvc.compensationSourceDateChanged"
                                         ng-model="ctrl.participantService.equityHolder.equityHolderInfo.compensationSource" ng-change="ctrl.ctSvc.register('compensationSource'); ctrl.changeCompensationCurrency(ctrl.participantService.equityHolder.equityHolderInfo.compensationSource, '{{ctrl.participantService.equityHolder.equityHolderInfo.compensationSource}}')"
                                         ng-options="item.value as item.value for item in ctrl.participantService.options.compensationSources | orderBy: 'value'"></select>
                             </div>
@@ -302,7 +303,7 @@
                             <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
                                 <label class="control-label" for="compensationSourceAsOf">SAVE AS OF</label>
                                 <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="compensationSourceHistory" ng-click="ctrl.compensationSourceHistory()" title="View History" tooltip></span>
-                                <date-picker-input input-id="compensationSourceAsOf" input-name="compensationSourceAsOf" is-required="ctrl.ctSvc.compensationSourceChanged"
+                                <date-picker-input date-change="ctrl.ctSvc.registerDate('compensationSource')" input-id="compensationSourceAsOf" input-name="compensationSourceAsOf" is-required="ctrl.participantService.equityHolder.equityHolderInfo.compensationSource && ctrl.ctSvc.compensationSourceChanged"
                                                    is-disabled="ctrl.particiantInfoDisabled"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderInfo.compensationSourceAsOf"></date-picker-input>
                             </div>
@@ -361,6 +362,7 @@
                                 <label class="control-label" for="citizenship">CITIZENSHIP</label>
                                 <select name="citizenship" id="citizenship" class="form-control input-sm" element-modifier="inputValModifier"
                                         ng-disabled="ctrl.particiantInfoDisabled"
+                                        ng-required="ctrl.participantService.equityHolder.equityHolderInfo.citizenshipAsOf && ctrl.ctSvc.citizenshipDateChanged"
                                         ng-model="ctrl.participantService.equityHolder.equityHolderInfo.citizenship" ng-change="ctrl.ctSvc.register('citizenship')"
                                         ng-options="item.value as item.value for item in ctrl.participantService.options.citizenship | orderBy: 'value'"></select>
                             </div>
@@ -369,7 +371,7 @@
                             <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
                                 <label class="control-label" for="citizenshipAsOf">SAVE AS OF</label>
                                 <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="citizenshipHistory" ng-click="ctrl.citizenshipHistory()" title="View History" tooltip></span>
-                                <date-picker-input input-id="citizenshipAsOf" input-name="citizenshipAsOf" is-required="ctrl.ctSvc.citizenshipChanged"
+                                <date-picker-input date-change="ctrl.ctSvc.registerDate('citizenship')" input-id="citizenshipAsOf" input-name="citizenshipAsOf" is-required="ctrl.participantService.equityHolder.equityHolderInfo.citizenship && ctrl.ctSvc.citizenshipChanged"
                                                    is-disabled="ctrl.particiantInfoDisabled"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderInfo.citizenshipAsOf"></date-picker-input>
                             </div>
@@ -417,6 +419,7 @@
                                 <label class="control-label" for="relationship">RELATIONSHIP</label>
                                 <select name="relationship" id="relationship" class="form-control input-sm" element-modifier="inputValModifier"
                                         ng-disabled="ctrl.particiantInfoDisabled"
+                                        ng-required="ctrl.participantService.equityHolder.equityHolderCompanyInfo.relationshipAsOf && ctrl.ctSvc.relationshipDateChanged"
                                         ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.relationship" ng-change="ctrl.ctSvc.register('relationship')"
                                         ng-options="item.value as item.value for item in ctrl.participantService.options.relationships | orderBy: 'value'"></select>
 
@@ -426,7 +429,7 @@
                             <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
                                 <label class="control-label" for="relationshipAsOf">SAVE AS OF</label>
                                 <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="relationshipHistory" ng-click="ctrl.relationshipHistory()" title="View History" tooltip></span>
-                                <date-picker-input input-id="relationshipAsOf" input-name="relationshipAsOf" is-required="ctrl.ctSvc.relationshipChanged"
+                                <date-picker-input date-change="ctrl.ctSvc.registerDate('relationship')" input-id="relationshipAsOf" input-name="relationshipAsOf" is-required="ctrl.participantService.equityHolder.equityHolderCompanyInfo.relationship && ctrl.ctSvc.relationshipChanged"
                                                    is-disabled="ctrl.particiantInfoDisabled"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.relationshipAsOf"></date-picker-input>
                             </div>
@@ -441,6 +444,7 @@
                                 <label class="control-label" for="homeCountry">HOME COUNTRY</label>
                                 <select name="homeCountry" id="homeCountry" class="form-control input-sm" element-modifier="inputValModifier"
                                         ng-disabled="ctrl.particiantInfoDisabled"
+                                        ng-required="ctrl.participantService.equityHolder.equityHolderInfo.homeCountryAsOf && ctrl.ctSvc.homeCountryDateChanged"
                                         ng-model="ctrl.participantService.equityHolder.equityHolderInfo.homeCountry" ng-change="ctrl.ctSvc.register('homeCountry')"
                                         ng-options="item.value as item.value for item in ctrl.participantService.options.homeCountries | orderBy: 'value'"></select>
                             </div>
@@ -449,7 +453,7 @@
                             <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
                                 <label class="control-label" for="homeCountryAsOf">SAVE AS OF</label>
                                 <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="homeCountryHistory" ng-click="ctrl.homeCountryHistory()" title="View History" tooltip></span>
-                                <date-picker-input input-id="homeCountryAsOf" input-name="homeCountryAsOf" is-required="ctrl.ctSvc.homeCountryChanged"
+                                <date-picker-input date-change="ctrl.ctSvc.registerDate('homeCountry')" input-id="homeCountryAsOf" input-name="homeCountryAsOf" is-required="ctrl.participantService.equityHolder.equityHolderInfo.homeCountry && ctrl.ctSvc.homeCountryChanged"
                                                    is-disabled="ctrl.particiantInfoDisabled"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderInfo.homeCountryAsOf"></date-picker-input>
                             </div>
@@ -483,6 +487,7 @@
                                 <label class="control-label" for="hostCountry">HOST COUNTRY</label>
                                 <select name="hostCountry" id="hostCountry" class="form-control input-sm" element-modifier="inputValModifier"
                                         ng-disabled="ctrl.particiantInfoDisabled"
+                                        ng-required="ctrl.participantService.equityHolder.equityHolderInfo.hostCountryAsOf && ctrl.ctSvc.hostCountryDateChanged"
                                         ng-model="ctrl.participantService.equityHolder.equityHolderInfo.hostCountry" ng-change="ctrl.ctSvc.register('hostCountry')"
                                         ng-options="item.value as item.value for item in ctrl.participantService.options.hostCountries | orderBy: 'value'"></select>
                             </div>
@@ -491,7 +496,7 @@
                             <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
                                 <label class="control-label" for="hostCountryAsOf">SAVE AS OF</label>
                                 <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="hostCountryHistory" ng-click="ctrl.hostCountryHistory()" title="View History" tooltip></span>
-                                <date-picker-input input-id="hostCountryAsOf" input-name="hostCountryAsOf" is-required="ctrl.ctSvc.hostCountryChanged"
+                                <date-picker-input date-change="ctrl.ctSvc.registerDate('hostCountry')" input-id="hostCountryAsOf" input-name="hostCountryAsOf" is-required="ctrl.participantService.equityHolder.equityHolderInfo.hostCountry && ctrl.ctSvc.hostCountryChanged"
                                                    is-disabled="ctrl.particiantInfoDisabled"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderInfo.hostCountryAsOf"></date-picker-input>
                             </div>
@@ -505,6 +510,7 @@
                                 <label class="control-label" for="expatriateTaxStatus">EXPATRIATE TAX STATUS</label>
                                 <select name="expatriateTaxStatus" id="expatriateTaxStatus" class="form-control input-sm" element-modifier="inputValModifier"
                                         ng-disabled="ctrl.particiantInfoDisabled"
+                                        ng-required="ctrl.participantService.equityHolder.equityHolderInfo.expatriateTaxStatusAsOf && ctrl.ctSvc.expatriateTaxStatusDateChanged"
                                         ng-model="ctrl.participantService.equityHolder.equityHolderInfo.expatriateTaxStatus" ng-change="ctrl.ctSvc.register('expatriateTaxStatus')"
                                         ng-options="item.value as item.value for item in ctrl.participantService.options.expatriateTaxStatuses | orderBy: 'value'"></select>
                             </div>
@@ -513,7 +519,7 @@
                             <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
                                 <label class="control-label" for="expatriateTaxStatusAsOf">SAVE AS OF</label>
                                 <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="expatriateTaxStatusHistory" ng-click="ctrl.expatriateTaxStatusHistory()" title="View History" tooltip></span>
-                                <date-picker-input input-id="expatriateTaxStatusAsOf" input-name="expatriateTaxStatusAsOf" is-required="ctrl.ctSvc.expatriateTaxStatusChanged"
+                                <date-picker-input date-change="ctrl.ctSvc.registerDate('expatriateTaxStatus')" input-id="expatriateTaxStatusAsOf" input-name="expatriateTaxStatusAsOf" is-required="ctrl.participantService.equityHolder.equityHolderInfo.expatriateTaxStatus && ctrl.ctSvc.expatriateTaxStatusChanged"
                                                    is-disabled="ctrl.particiantInfoDisabled"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderInfo.expatriateTaxStatusAsOf"></date-picker-input>
                             </div>
@@ -528,6 +534,7 @@
                                 <div ng-class="{ 'input-group' : ctrl.isMulticurrencyEnabled() && ctrl.participantService.compensationCurrency}">
                                     <input type="text" class="form-control input-sm" name="annualSalary" element-modifier="inputValModifier" ng-change="ctrl.ctSvc.register('annualSalary')"
                                            ng-disabled="ctrl.particiantInfoDisabled"
+                                           ng-required="ctrl.participantService.equityHolder.equityHolderInfo.annualSalaryAsOf && ctrl.ctSvc.annualSalaryDateChanged"
                                            ng-model="ctrl.participantService.equityHolder.equityHolderInfo.annualSalary" id="annualSalary" format-numbers />
 
                                     <span ng-if="ctrl.isMulticurrencyEnabled() && ctrl.participantService.compensationCurrency"
@@ -540,7 +547,7 @@
                             <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
                                 <label class="control-label" for="annualSalaryAsOf">SAVE AS OF</label>
                                 <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="annualSalaryHistory" ng-click="ctrl.annualSalaryHistory()" title="View History" tooltip></span>
-                                <date-picker-input input-id="annualSalaryAsOf" input-name="annualSalaryAsOf" is-required="ctrl.ctSvc.annualSalaryChanged"
+                                <date-picker-input date-change="ctrl.ctSvc.registerDate('annualSalary')" input-id="annualSalaryAsOf" input-name="annualSalaryAsOf" is-required="ctrl.participantService.equityHolder.equityHolderInfo.annualSalary && ctrl.ctSvc.annualSalaryChanged"
                                                    is-disabled="ctrl.particiantInfoDisabled"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderInfo.annualSalaryAsOf"></date-picker-input>
                             </div>
@@ -640,13 +647,13 @@
                                             <p class="participant-attribute-name" title={{ctrl.participantService.participantAttributes[$index].description}}>
                                                 {{ctrl.participantService.participantAttributes[$index].name}}
                                             </p>
-                                            <input type="text" class="form-control input-sm" ng-maxlength="ctrl.participantValueMaxLength" ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.participantService.participantAttributes[$index])" ng-model="ctrl.participantService.participantAttributes[$index].value" />
+                                            <input type="text" ng-required="ctrl.participantService.participantAttributes[$index].asOfDate && ctrl.participantService.participantAttributes[$index].isDateDirty" class="form-control input-sm" ng-maxlength="ctrl.participantValueMaxLength" ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.participantService.participantAttributes[$index])" ng-model="ctrl.participantService.participantAttributes[$index].value" />
                                         </div>
                                         <div class="col-sm-6 col-xs-12">
                                             <div class="form form-group participant-save-as-date" ng-if="ctrl.participantService.participantAttributes[$index].isTracked=='Y'">
                                                 <label class="control-label" for="participantAttributeAsOf">SAVE AS OF</label>
                                                 <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="ParticipantAttributeHistory" ng-click="ctrl.ParticipantAttributeHistory(ctrl.participantService.participantAttributes[$index])" title="View History" tooltip></span>
-                                                <date-picker-input input-id="participantAttributeAsOf" input-name="participantAttributeAsOf" is-required="ctrl.participantService.participantAttributes[$index].value"
+                                                <date-picker-input date-change="ctrl.onDateChange(ctrl.participantService.participantAttributes[$index])" input-id="participantAttributeAsOf" input-name="participantAttributeAsOf" is-required="ctrl.participantService.participantAttributes[$index].value"
                                                                    date-model="ctrl.participantService.participantAttributes[$index].asOfDate"></date-picker-input>
                                             </div>
                                         </div>
@@ -656,14 +663,14 @@
                                             <p class="participant-attribute-name" title={{ctrl.participantService.participantAttributes[$index+1].description}}>
                                                 {{ctrl.participantService.participantAttributes[$index+1].name}}
                                             </p>
-                                            <input type="text" class="form-control input-sm" ng-maxlength="ctrl.participantValueMaxLength" ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.participantService.participantAttributes[$index+1])" ng-model="ctrl.participantService.participantAttributes[$index+1].value" />
+                                            <input type="text" ng-required="ctrl.participantService.participantAttributes[$index+1].asOfDate && ctrl.participantService.participantAttributes[$index+1].isDateDirty" class="form-control input-sm" ng-maxlength="ctrl.participantValueMaxLength" ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.participantService.participantAttributes[$index+1])" ng-model="ctrl.participantService.participantAttributes[$index+1].value" />
                                         </div>
 
                                         <div class="col-sm-6 col-xs-12">
                                             <div class="form form-group" ng-if="ctrl.participantService.participantAttributes[$index+1].isTracked=='Y'">
                                                 <label class="control-label" for="participantAttributeAsOf">SAVE AS OF</label>
                                                 <span class="pull-right icon-btn fa fa-calendar-check-o fa-md" id="ParticipantAttributeHistory" ng-click="ctrl.ParticipantAttributeHistory(ctrl.participantService.participantAttributes[$index+1])" title="View History" tooltip></span>
-                                                <date-picker-input input-id="participantAttributeAsOf" input-name="participantAttributeAsOf" is-required="ctrl.participantService.participantAttributes[$index+1].value"
+                                                <date-picker-input date-change="ctrl.onDateChange(ctrl.participantService.participantAttributes[$index+1])" input-id="participantAttributeAsOf" input-name="participantAttributeAsOf" is-required="ctrl.participantService.participantAttributes[$index+1].value"
                                                                    date-model="ctrl.participantService.participantAttributes[$index+1].asOfDate"></date-picker-input>
                                             </div>
                                         </div>
@@ -678,3 +685,4 @@
         </div>
     </div>
 </div>
+

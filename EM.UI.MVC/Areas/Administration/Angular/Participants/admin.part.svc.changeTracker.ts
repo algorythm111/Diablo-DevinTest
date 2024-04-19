@@ -34,6 +34,37 @@
         me.accountAssociationCodeChanged = false;
         me.is10b51Changed = false;
 
+        me.compensationSourceDateChanged = false;
+        me.citizenshipDateChanged = false;
+        me.homeCountryDateChanged = false;
+        me.hostCountryDateChanged = false;
+        me.relationshipDateChanged = false;
+        me.expatriateTaxStatusDateChanged = false;
+        me.annualSalaryDateChanged = false;
+        me.registerDate = function (fieldName) {
+            if (fieldName === 'compensationSource') {
+                me.compensationSourceDateChanged = true;
+            }
+            if (fieldName === 'citizenship') {
+                me.citizenshipDateChanged = true;
+            }
+            if (fieldName === 'relationship') {
+                me.relationshipDateChanged = true;
+            }
+            if (fieldName === 'homeCountry') {
+                me.homeCountryDateChanged = true;
+            }
+            if (fieldName === 'hostCountry') {
+                me.hostCountryDateChanged = true;
+            }
+            if (fieldName === 'expatriateTaxStatus') {
+                me.expatriateTaxStatusDateChanged = true;
+            }
+            if (fieldName === 'annualSalary') {
+                me.annualSalaryDateChanged = true;
+            }
+        }
+
         me.register = function(fieldName,fieldValue) {
             if (fieldName === 'compensationSource') {
                 me.compensationSourceChanged = true;

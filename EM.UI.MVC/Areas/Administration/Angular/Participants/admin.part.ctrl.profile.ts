@@ -915,5 +915,9 @@
             if (event.target.value.length === vm.participantValueMaxLength)
                 event.preventDefault();
         };
+
+        vm.onDateChange = (pa) => {
+            pa.isDateDirty = true;
+        }
     }
 })();
