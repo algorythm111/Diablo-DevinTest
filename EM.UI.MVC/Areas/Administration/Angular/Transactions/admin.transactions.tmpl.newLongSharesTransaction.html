@@ -61,7 +61,7 @@
                      typeahead-on-select="controller.onSelectParticipant($item, $model, $label, $event)"
                      typeahead-select-on-blur="false"
                      typeahead-wait-ms="500"
-                     uib-typeahead="eqh.id as controller.getParticpantName(eqh) for eqh in controller.searchParticipants($viewValue)" />
+                     uib-typeahead="eqh.id as (controller.getParticpantName(eqh) | sanitizeString) for eqh in controller.searchParticipants($viewValue)" />
               <div ng-if="!controller.participantSearchEnabled">
                 <span>{{ controller.participantSearchName }}</span>
                 &nbsp;

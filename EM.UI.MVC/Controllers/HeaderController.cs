@@ -60,7 +60,7 @@ namespace EM.UI.MVC.Controllers
             var suid = LegacySession.ReadEncryptedSUIDCookie(HttpContext.Request);
             if (suid != UserSession.SUID) throw new Exception("Session invalid");
 
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
             var requestUri = HttpContext.Request.Url;
 
             // task wire-up
@@ -196,7 +196,7 @@ namespace EM.UI.MVC.Controllers
         public PartialViewResult Navigation()
         {
 
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
             var requestUri = HttpContext.Request.Url;
 
             // get whitelist  
@@ -219,7 +219,7 @@ namespace EM.UI.MVC.Controllers
             if (url.ToLower().Contains("help.easiadmin.com"))
             {
                 // get a fresh link with updated unix time
-                var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+                var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
                 HttpStatusCode code;
                 var helpLink = api.CallMethod<string>("menu/help", HttpMethod.Get, out code);
                 return Redirect(helpLink);
@@ -237,7 +237,7 @@ namespace EM.UI.MVC.Controllers
             var xml = new XmlDocument();
             HttpStatusCode code;
           
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
             var _response = api.CallMethod<string>("menu/IsSalesforceSamlSSOEnabled", HttpMethod.Get, out code);
             if (_response.ToBool())
             {                

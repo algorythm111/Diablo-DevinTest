@@ -22,4 +22,6 @@ export class UserProfileModel {
     public companyId: number;
     public sharePrecision: number;
     public lastload: Date;
+    public companyCity?: string;
+    public companyState?: string;
 }
