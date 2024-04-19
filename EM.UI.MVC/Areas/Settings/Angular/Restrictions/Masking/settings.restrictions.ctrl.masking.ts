@@ -23,6 +23,7 @@ namespace settings.restrictions{
 
         public static readonly $inject = [
             "restrictionSvc",
+            "maskingSvc",
             '$localStorage',
             'uiAlertsService',
             '$timeout',
@@ -31,6 +32,7 @@ namespace settings.restrictions{
 
         constructor(
             private restrictionSvc: RestrictionService,
+            private maskingSvc: MaskingService,
             private $localStorage: LocalStorageService,
             private uiAlertsService: uic.UiAlertsService,
             private $timeout: ng.ITimeoutService,
@@ -67,7 +69,7 @@ namespace settings.restrictions{
             this.selectedMaskingId = id;
             this.maskMembers = [{ name: "", nodes: [] }];
             this.restrictionSvc.isLoading = true;
-            this.restrictionSvc.getMaskingEntitiyMembers(id).then((data: any) => {
+            this.maskingSvc.getMaskingEntitiyMembers(id).then((data: any) => {
                 if (!data) return;
                 for (let d of data) {
                     this.constructTree(d, this.maskMembers[0]);
@@ -84,7 +86,7 @@ namespace settings.restrictions{
         
         getMaskingEntities() {
             this.restrictionSvc.isLoading = true;
-            this.restrictionSvc.getMaskingEntities().then((entities: any) => {
+            this.maskingSvc.getMaskingEntities().then((entities: any) => {
                 this.maskingEntities = entities.map(e => {
                     return {
                         id: e.maskId,
@@ -106,7 +108,7 @@ namespace settings.restrictions{
             let companyId = this.$localStorage['companyId'];
 
             this.restrictionSvc.isLoading = true;
-            this.restrictionSvc.saveMaskEntity(this.newMaskName, companyId).then((res) => {
+            this.maskingSvc.saveMaskEntity(this.newMaskName, companyId).then((res) => {
                 if (res.result) {
                     if (res.result.successful && res.result.errors.length == 0) {
                         let newId = res.result.createdIds[0];
@@ -138,7 +140,7 @@ namespace settings.restrictions{
                 let { ['isDirty']: _, ...newItem } = m;
                 return newItem;
             })
-            this.restrictionSvc.saveMaskMembers(this.selectedMaskingId, this.maskMembersFlat).then((res) => {
+            this.maskingSvc.saveMaskMembers(this.selectedMaskingId, this.maskMembersFlat).then((res) => {
                 if (res.data.successful) {
                     this.uiAlertsService.addNewAlert({
                         type: 'success',

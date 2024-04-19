@@ -430,6 +430,8 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.ctrl.masking.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.svc.maskingGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.svc.maskingService.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\setings.restrictions.route.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.module.ts" />
