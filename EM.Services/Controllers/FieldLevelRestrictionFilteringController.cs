@@ -46,7 +46,7 @@ namespace EM.Services.Controllers
         {
             var attributes = _filterService.GetAttributeCategory(SessionVars.CompanyID);
             var dtos = Mapper.Map<ParentAttributeCategoryDTO>(attributes);
-            return Request.CreateResponseMessage(dtos);
+            return Request.CreateResponse(dtos);
         }
         [HttpGet]
         [Route("fieldlevelfilterattrlist/{attributeId:int}")]
@@ -56,7 +56,7 @@ namespace EM.Services.Controllers
         {
             var attributeValues = _filterService.GetParticipantAttributeValues(SessionVars.CompanyID, attributeId);
             var dtos = Mapper.Map<List<ParticipantAttributeValuesDTO>>(attributeValues);
-            return Request.CreateResponseMessage(dtos);
+            return Request.CreateResponse(dtos);
         }
         [HttpGet]
         [Route("fieldlevelfilterstaticattrlist/{staticCategoryId:int}")]
@@ -66,7 +66,7 @@ namespace EM.Services.Controllers
         {
             var statciCategoryValues = _filterService.GeStaticAttributeValues(SessionVars.CompanyID, staticCategoryId);
             var dtos = Mapper.Map<List<StaticAttributeValuesDTO>>(statciCategoryValues);
-            return Request.CreateResponseMessage(dtos);
+            return Request.CreateResponse(dtos);
         }
         [HttpPost]
         [Route("savefieldLevelfilter")]
@@ -87,7 +87,7 @@ namespace EM.Services.Controllers
         {           
             var filterValues = _filterService.GetFilter(FilterId);
             var filterEntity = Mapper.Map<FieldLevelRestrictionFilterDTO>(filterValues);
-            return Request.CreateResponseMessage(filterEntity);
+            return Request.CreateResponse(filterEntity);
         }
         [HttpDelete]
         [Route("deletefilter/{filterId:int}")]
