@@ -93,15 +93,12 @@ namespace EM.Entities.Repositories
                 {
                     paData.DISABLE = "Y";
                 }
-                else
-                {
-                    paData.PARTICIPANTATTRIBUTEVALUE = pa.Value;
-                }
 
                 //Adding PA history data for tracked entity.
                 ParticipantAttributeMappingHistory(userId, paData);
 
                 //Updating PA value.
+                paData.PARTICIPANTATTRIBUTEVALUE = string.IsNullOrWhiteSpace(pa.Value) ? " " : pa.Value;
                 paData.ASOFDATE = pa.AsOfDate;
                 paData.LASTMODDATETIME = DateTime.Now;
                 paData.LASTMODUSERID = userId;
