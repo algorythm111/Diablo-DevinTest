@@ -660,7 +660,10 @@ namespace EM.Services.Controllers
                             reportFormat = 5;
                     }
                     else if (reportType.ToLower() == "ccsv")
-                        reportFormat = 6;
+                        if (showParametersOnReports)
+                            reportFormat = 10;
+                        else
+                            reportFormat = 6;
                     else if (reportType.ToLower() == "xxlsx")
                         reportFormat = 7;
 
