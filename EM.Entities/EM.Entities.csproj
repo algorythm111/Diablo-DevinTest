@@ -167,9 +167,6 @@
     <Reference Include="Syncfusion.Compression.Base, Version=25.1450.40.0, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
       <HintPath>..\packages\Syncfusion.DocToPdfConverter.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.Compression.Base.dll</HintPath>
     </Reference>
-    <Reference Include="Syncfusion.Core">
-      <HintPath>Libs\Syncfusion.Core.dll</HintPath>
-    </Reference>
     <Reference Include="Syncfusion.DocIO.Base, Version=25.1450.40.0, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
       <HintPath>..\packages\Syncfusion.DocIO.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.DocIO.Base.dll</HintPath>
     </Reference>
