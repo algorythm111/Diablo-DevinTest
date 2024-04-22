@@ -460,8 +460,6 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.svc.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.setup.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.list.ctrl.ts" />
-    <Content Include="Content\Styles\Areas\Login\login.css" />
-    <Content Include="Content\Styles\Areas\Login\login.min.css" />
     <Content Include="Content\Styles\ct-ui-grid.css">
       <DependentUpon>ct-ui-grid.less</DependentUpon>
     </Content>
