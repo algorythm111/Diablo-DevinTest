@@ -491,6 +491,60 @@ namespace EM.Tests.APIControllerTests
             fetchedPa.Should().NotBeNull();
         }
 
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task GetParticipantAttributeNamesAsync_Test()
+        {
+            // Arrange.
+            var participantAttributes = new List<ParticipantAttributeNameResult>()
+            {
+                new ParticipantAttributeNameResult {Id = 1,Name = "xyz"},
+                new ParticipantAttributeNameResult {Id = 2,Name = "abc"}
+            };
+            var sut = GenerateParticipantAttributeController(_participantAttributeService);
+            _participantAttributeService.GetParticipantAttributeNamesAsync(Arg.Any<decimal>())
+                .Returns(participantAttributes);
+
+            //Act.
+            var response = await sut.GetParticipantAttributeNamesAsync();
+
+            // Assert.
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            var fetchedResults = JsonConvert.DeserializeObject<MetaData<List<ParticipantAttributeNameGetDto>>>(await response.Content.ReadAsStringAsync());
+            fetchedResults.Should().NotBeNull();
+            Assert.Equal(participantAttributes[0].Name, fetchedResults.Data[0].Name);
+            Assert.Equal(participantAttributes[0].Id, fetchedResults.Data[0].Id);
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Theory]
+        [InlineData(1)]
+        [InlineData(2)]
+        public async Task GetParticipantAttributeValuesByIdAsync_Test(decimal id)
+        {
+            // Arrange.
+            var participantAttributeValues = new List<ParticipantAttributeParticipantMappingResult>()
+            {
+                new ParticipantAttributeParticipantMappingResult {EquityHolderId = 1,ParticipantAttributeValue = "xyz"},
+                new ParticipantAttributeParticipantMappingResult {EquityHolderId = 2,ParticipantAttributeValue = "abc"}
+            };
+            var sut = GenerateParticipantAttributeController(_participantAttributeService);
+            _participantAttributeService.GetParticipantAttributeValuesByIdAsync(Arg.Any<decimal>(), Arg.Any<decimal>())
+                .Returns(participantAttributeValues);
+
+            //Act.
+            var response = await sut.GetParticipantAttributeValuesByIdAsync(id);
+
+            // Assert.
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            var fetchedResults = JsonConvert.DeserializeObject<List<ParticipantAttributeParticipantMappingGetDto>>(await response.Content.ReadAsStringAsync());
+            fetchedResults.Should().NotBeNull();
+            Assert.Equal(participantAttributeValues[0].EquityHolderId, fetchedResults[0].EquityHolderId);
+            Assert.Equal(participantAttributeValues[0].ParticipantAttributeValue, fetchedResults[0].ParticipantAttributeValue);
+        }
+
         public static IEnumerable<object[]> ParticipantAttributeData()
         {
             var randomNumber = new Random().Next(0, 150);

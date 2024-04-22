@@ -144,5 +144,22 @@ namespace EM.BusinessLogic.Services
                 return errResult.GetErrorResult(new[] { ex.Message });
             }
         }
+
+        /// <inheritdoc cref="IParticipantAttributeService.GetParticipantAttributeNamesAsync"/>
+        [Transaction]
+        public async Task<IList<ParticipantAttributeNameResult>> GetParticipantAttributeNamesAsync(decimal companyId)
+        {
+            var attributes = await _participantAttributeRepo.GetParticipantAttributeNamesAsync(companyId);
+            return attributes;
+        }
+
+        /// <inheritdoc cref="IParticipantAttributeService.GetParticipantAttributeValuesByIdAsync"/>
+        [Transaction]
+        public async Task<IList<ParticipantAttributeParticipantMappingResult>> GetParticipantAttributeValuesByIdAsync(decimal participantAttributeId, decimal companyId)
+        {
+            var attributes = await _participantAttributeRepo.GetParticipantAttributeValuesByIdAsync(participantAttributeId, companyId);
+            return attributes;
+        }
+
     }
 }

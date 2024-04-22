@@ -750,6 +750,8 @@
     <Compile Include="ToDTO\Merge\Enums\ToTagGroupEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Notifications\Enums\ToNotificationGroupCodeEnumProfile.cs" />
     <Compile Include="ToDTO\Notifications\ToNotificationTokenAttemptResultDTOProfile.cs" />
+    <Compile Include="ToDTO\ParticipantAttribute\ToParticipantAttributeNameGetDtoProfile.cs" />
+    <Compile Include="ToDTO\ParticipantAttribute\ToParticipantAttributeParticipantValuesGetDtoProfile.cs" />
     <Compile Include="ToDTO\ParticipantAttribute\ToParticipantAttributeGetDtoProfile.cs" />
     <Compile Include="ToDTO\ParticipantAttribute\ToParticipantAttributeMappingDtoProfile.cs" />
     <Compile Include="ToDTO\PartnerIntegration\ToPartnerDTOProfile.cs" />

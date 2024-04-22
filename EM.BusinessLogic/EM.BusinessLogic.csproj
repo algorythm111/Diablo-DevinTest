@@ -350,6 +350,8 @@
     <Compile Include="ParticipantAttribute\ParticipantAttributeBase.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeMappingCreate.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeMappingResult.cs" />
+    <Compile Include="ParticipantAttribute\ParticipantAttributeNameResult.cs" />
+    <Compile Include="ParticipantAttribute\ParticipantAttributeParticipantMappingResult.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeResult.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeToCreate.cs" />
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeMappingValidator.cs" />

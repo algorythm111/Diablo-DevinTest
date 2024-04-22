@@ -1038,6 +1038,8 @@ namespace EM.Services.Mappings
                 //Participant Attribute
                 config.AddProfile(new ToParticipantAttributeGetDtoProfile());
                 config.AddProfile(new ToParticipantAttributeMappingDtoProfile());
+                config.AddProfile(new ToParticipantAttributeParticipantValuesGetDtoProfile());
+                config.AddProfile(new ToParticipantAttributeNameGetDtoProfile());
 
                 // Merge
                 config.AddProfile(new ToTagGroupEnumDTOProfile());
