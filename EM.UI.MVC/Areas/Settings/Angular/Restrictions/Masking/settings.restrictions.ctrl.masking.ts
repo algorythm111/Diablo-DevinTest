@@ -67,14 +67,15 @@ namespace settings.restrictions{
         loadMaskMembers(id, ind) {
             this.selectedMaskingIndex = ind;
             this.selectedMaskingId = id;
-            this.maskMembers = [{ name: "", nodes: [] }];
+            let tempMaskMembers = [{ name: "", nodes: [] }];
+            this.maskMembers = [];
             this.restrictionSvc.isLoading = true;
             this.maskingSvc.getMaskingEntitiyMembers(id).then((data: any) => {
                 if (!data) return;
                 for (let d of data) {
-                    this.constructTree(d, this.maskMembers[0]);
+                    this.constructTree(d, tempMaskMembers[0]);
                 }
-                this.maskMembers = this.maskMembers[0].nodes;
+                this.maskMembers = tempMaskMembers[0].nodes;
                 })
             .catch((err) => {
                 this.uiAlertsService.createErrorAlert(err);
@@ -178,27 +179,16 @@ namespace settings.restrictions{
         nodeSelected(node) {
             this.isTabDirty = true;
             node.isDirty = true;
-            this.$timeout(() => {
-                if (node.isSelected) this.selectChildren(node);
-            }, 0);
         }
 
         constructTree(newMember, curMember) {
-            let node = { id: newMember.memberId, name: newMember.displayName, type: newMember.memberType, isSelected: newMember.isSelected, isDirty: false, nodes: [] };
+            let node = { id: newMember.memberId, name: newMember.displayName, type: newMember.memberType, isSelected: newMember.isSelected, isDirty: false, parentId: newMember.parentMemberId, nodes: [] };
             if (!newMember.parentMemberId || newMember.parentMemberId === curMember.id) {
                 curMember.nodes.push(node);
             } else {
                 for (let d of curMember.nodes) {
                     this.constructTree(newMember, d);
                 }
-            }
-        }
-
-        selectChildren(node) {
-            node.isSelected = true;
-            node.isDirty = true;
-            for (let n of node.nodes) {
-                this.selectChildren(n);
             }
         }
 

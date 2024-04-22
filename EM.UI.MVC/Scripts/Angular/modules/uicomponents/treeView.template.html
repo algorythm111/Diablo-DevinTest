@@ -1,7 +1,9 @@
 ﻿<script type="text/ng-template" id="tree_item_renderer">
     <div class="accordion-header" ng-click="vm.toggleAccordion(data)">
-        <i ng-if="data.nodes.length > 0" ng-class="{'fa fa-caret-right': !data.isOpen, 'fa fa-caret-down': data.isOpen}"></i> 
-        <input type="checkbox" ng-model="data.isSelected" ng-click="vm.itemSelected($event, data)"> {{data.name}}
+        <i ng-if="data.nodes.length > 0" ng-class="{'fa fa-caret-right': !data.isOpen, 'fa fa-caret-down': data.isOpen}"></i>
+        <input type="checkbox" ng-if="data.isSelected != null" ng-model="data.isSelected" ng-click="vm.itemSelected($event, data)">
+        <span><input type="checkbox" ng-click="vm.selectNode($event, data)" ng-if="data.isSelected == null" ng-model="true" style="opacity: 0.5"></span>
+        {{data.name}}
     </div>
     <div class="accordion-content" ng-show="data.isOpen && data.nodes.length > 0">
         <ul style="list-style-type: none; padding-top: 4px; padding-left:12px; ">
