@@ -1,9 +1,9 @@
-﻿using System;
-using System.Net.Http;
+﻿using System.Net.Http;
 using System.Web;
 using System.Web.Http;
 using EM.BusinessLogic.Services;
 using EM.DTO.DocumentEditor;
+using EM.Services.Helpers;
 
 namespace EM.Services.Controllers
 {
@@ -40,8 +40,7 @@ namespace EM.Services.Controllers
 
             HttpPostedFile file = HttpContext.Current.Request.Files[0];
             string json = _documentEditorService.Import(file);
-
-            return Request.CreateResponse(json);
+            return Request.CreateJsonResponse(json);
         }
 
         /// <summary>
@@ -57,7 +56,7 @@ namespace EM.Services.Controllers
         {
             if (string.IsNullOrEmpty(dto.Content)) Request.CreateResponse(string.Empty);
             var json = _documentEditorService.SystemClipboard(dto.Content, dto.Type);
-            return Request.CreateResponse(json);
+            return Request.CreateJsonResponse(json);
         }
 
         /// <summary>

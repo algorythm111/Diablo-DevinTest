@@ -221,6 +221,7 @@ namespace EM.UI.MVC
                 .Include("~/Scripts/navsearch.js")
             );
 
+            // TODO not used? remove?
             bundles.Add(new StyleBundle("~/Content/css").Include(
                       "~/Content/bootstrap.css",
                       "~/Content/site.css",
@@ -251,6 +252,7 @@ namespace EM.UI.MVC
                 .Include("~/Content/LegacyStyles/stickyfooter.css")
             );
 
+            // TODO not used? remove?
             bundles.Add(new ScriptBundle("~/bundles/angularMenu")
                 .Include("~/Areas/AdminHeader/Angular/AdminHeader.module.js")
                 .IncludeDirectory("~/Areas/AdminHeader/Angular", "*.js")

@@ -1,8 +1,17 @@
 (() => {
     document.addEventListener("DOMContentLoaded", (event) => {
         const targetWindow = window.opener as Window;
-        const constructObj = window.constructObj as EditDocumentConstructObj;
-        const documentName = constructObj?.documentName;// || 'Untitled';
+        let constructObj = window.constructObj as EditDocumentConstructObj;
+
+        // handle page refresh
+        if (constructObj) {
+            sessionStorage.setItem("de-constructObj", JSON.stringify(constructObj));
+        } else {
+            const json = sessionStorage.getItem("de-constructObj");
+            if (json) constructObj = JSON.parse(json);
+        }
+
+        const documentName = constructObj?.documentName;
         const loginId = constructObj?.loginId || 'Guest user';
         const mergeTags = Array.from((constructObj?.mergeTags || []));
 

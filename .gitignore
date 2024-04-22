@@ -185,6 +185,8 @@ EM.UI.MVC\Areas\SessionProfile\Content\Styles\sessionProfile.min.css
 EM.UI.MVC/Content/legacy.css
 EM.UI.MVC\Content\legacy.min.css
 
+# Generated Syncfusion css files
+/EM.UI.MVC/Content/Styles/ej2/*.css
 
 /EM.UI.MVC/Areas/Dashboard/Angular/*.js
 /EM.UI.MVC/Areas/AdminHeader/Angular/*.js

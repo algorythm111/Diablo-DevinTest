@@ -2855,6 +2855,7 @@
     <Content Include="$(SpaRoot)**" />
     <Content Remove="$(SpaRoot).angular\cache\**" />
     <Content Remove="$(SpaRoot)node_modules\**" />
+    <Content Remove="$(SpaRoot)dist\**" />
   </ItemGroup>
   <ProjectExtensions>
     <VisualStudio>
