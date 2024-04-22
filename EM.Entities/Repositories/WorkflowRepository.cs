@@ -204,8 +204,7 @@ namespace EM.Entities.Repositories
             if (columns.Count > 0)
             {
                 // Only include columns for which there exists data.
-                var headingsWithData = headings.Where(x => columns[x].HasValue).ToList();
-                var index = headingsWithData.FindIndex(x => x.Equals("FILERECNUM"));
+                var headingsWithData = headings.Where(x => columns[x].HasValue && !x.Equals("FILERECNUM")).ToList();
                 // This boolean variable is used to switch between how errors are tagged to it's parent rows. If the flag is true we use the column FileRecNum in error table to match error
                 bool mapErrorsByFileRecNum = false;
 
@@ -213,7 +212,7 @@ namespace EM.Entities.Repositories
                 // by which we will do best effort at matching error to data based on rownum.
                 var errorData = GetUploadErrorLogs(companyId, runlogId);
 
-                if (index>0 && errorData.All(x => x.FileRecNum != 0 && x.FileRecNum!=null))
+                if (errorData.All(x => x.FileRecNum != 0 && x.FileRecNum!=null))
                     mapErrorsByFileRecNum = true;
 
                 var errorColumns = errorData.Any()
@@ -243,15 +242,7 @@ namespace EM.Entities.Repositories
                         rowNum = (string)columns["ROWNUM"].Data[i];
 
                     dataRowsByRowNum.Add(rowNum, dataRow);
-                     
-                    // Remove data for filerecnum 
-                    if (index > 0)
-                        dataRow.Values.RemoveAt(index);
                 }
-                // Remove heading filerecnum
-                if (index > 0)
-                    headingsWithData.RemoveAt(index);
-
                 var errorsByRow = new Dictionary<string, List<ImportError>>();
                 if (mapErrorsByFileRecNum)
                 {
