@@ -1,13 +1,16 @@
 namespace settings.restrictions {
     export class RestrictionService {
 
+        isLoading: boolean = false;
+
         static readonly $inject = [
             'restrictionGatewaySvc'
         ];
 
         constructor(
-            private restrictionGateaySvc: RestrictionGateway
+            private restrictionGatewaySvc: RestrictionGateway
         ) { }
+
     }
 
     (function () {

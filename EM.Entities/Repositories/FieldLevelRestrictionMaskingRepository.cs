@@ -230,7 +230,7 @@ namespace EM.Entities.Repositories
                     MapRulesToEntity(MaskEntitiesDTO, userId, MaskEntitiesDTOdb);
                     context.EMS_PARTICIPANT_MASK_ENTITY.Add(MaskEntitiesDTOdb);
                     result.RecordsChanged = await context.SaveChangesAsync();
-                    context.SaveChanges();
+                    result.CreatedIds.Add((int)MaskEntitiesDTOdb.MASKID);
                 }
                 catch (Exception ex)
                 {
@@ -240,7 +240,6 @@ namespace EM.Entities.Repositories
                     return result;
                 }
 
-                result.RecordsChanged += context.SaveChanges();
                 trans.Commit();
             }
             return result;
