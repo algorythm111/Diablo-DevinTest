@@ -17,25 +17,30 @@ using EM.BusinessLogic.FieldLevelRestriction;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO.FieldLevelRestriction;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.Entities.Repositories;
+using Serilog;
+using System.Net;
+using EM.BusinessLogic.ESPP;
+using EM.Entities.Results;
 
 namespace EM.Services.Controllers
 {
     /// <summary>
     /// Handles Field Level Restriction http verb end-point.
     /// </summary>
-    [RoutePrefix("fieldLevelrestrictionfilter")]
+    [RoutePrefix("fieldlevelrestrictionfilter")]
     public class FieldLevelRestrictionFilteringController : BaseController
     {
         private readonly IFieldLevelRestrictionFilterService _filterService;
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         /// 
-        public FieldLevelRestrictionFilteringController(IFieldLevelRestrictionFilterService _filterService)
+        public FieldLevelRestrictionFilteringController(IFieldLevelRestrictionFilterService filterService)
         {
-            _filterService = _filterService;
+            _filterService = filterService;
         }
         [HttpGet]
-        [Route("fieldLevelfilterattrlist")]
-        [ResponseType(typeof(MetaData<ParentAttributeCategoryDTO>))]
+        [Route("getfieldlevelfilterattrlist")]
+        [ResponseType(typeof(ParentAttributeCategoryDTO))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetFilterAttributesList()
         {
@@ -44,8 +49,8 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(dtos);
         }
         [HttpGet]
-        [Route("fieldLevelfilterattrlist/{attributeId:int}")]
-        [ResponseType(typeof(MetaData<List<ParticipantAttributeValuesDTO>>))]
+        [Route("fieldlevelfilterattrlist/{attributeId:int}")]
+        [ResponseType(typeof(List<ParticipantAttributeValuesDTO>))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetFilterAttributeValuesById(int attributeId)
         {
@@ -54,8 +59,8 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(dtos);
         }
         [HttpGet]
-        [Route("fieldLevelfilterattrlist/{staticCategoryId:int}")]
-        [ResponseType(typeof(MetaData<List<StaticAttributeValuesDTO>>))]
+        [Route("fieldlevelfilterstaticattrlist/{staticCategoryId:int}")]
+        [ResponseType(typeof(List<StaticAttributeValuesDTO>))]
         [Transaction(Web = true)]
         public HttpResponseMessage GetFilterStaticCategoryValuesById(int staticCategoryId)
         {
@@ -64,7 +69,7 @@ namespace EM.Services.Controllers
             return Request.CreateResponseMessage(dtos);
         }
         [HttpPost]
-        [Route("fieldLevelfilter")]
+        [Route("savefieldLevelfilter")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
         public HttpResponseMessage SaveFilter(FieldLevelRestrictionFilterDTO filterDTO)
@@ -73,6 +78,47 @@ namespace EM.Services.Controllers
             var statciCategoryValues = _filterService.Save(SessionVars.CompanyID,filterEntity);
            
             return Request.CreateResponseMessage(statciCategoryValues);
+        }
+        [HttpGet]
+        [Route("getfilter/{filterId:int}")]
+        [ResponseType(typeof(FieldLevelRestrictionFilterDTO))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetFilter(int FilterId)
+        {           
+            var filterValues = _filterService.GetFilter(FilterId);
+            var filterEntity = Mapper.Map<FieldLevelRestrictionFilterDTO>(filterValues);
+            return Request.CreateResponseMessage(filterEntity);
+        }
+        [HttpDelete]
+        [Route("deletefilter/{filterId:int}")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage DeleteFilter(int FilterId)
+        {
+            ISaveResult result = null;
+            var filterValues = _filterService.DeleteFilter(FilterId, SessionVars.CompanyID);
+            return CreateResponseFromResult(result);
+        }
+
+        [HttpPost]
+        [Route("SaveFilter")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage SaveFieldLevelFilter(FieldLevelFiltersDTO filterDto)
+        {
+            ISaveResult result;
+            try
+            {
+                 result = _filterService.SaveFieldLevelFilter(filterDto.FilterName, SessionVars.CompanyID, SessionVars.UserID);
+            }
+            catch (Exception ex)
+            {
+               
+                var errResult = new SaveResult();
+                errResult.Errors.Add("There was an error creating the filter .");
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }           
+            return CreateResponseFromResult(result);
         }
     }
 }

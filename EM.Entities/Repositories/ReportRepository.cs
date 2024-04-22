@@ -287,20 +287,20 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
 
-            bool showParametersOnReports = context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)
-                ?.SHOWPARAMETERSONREPORTS == "Y";
+            bool showParametersOnReports = context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.SHOWPARAMETERSONREPORTS == "Y";
             var batchReportEntries = context.EMS_REPORT_BATCH_ENTRY.Where(o => o.REPORTBATCHID == batchReportId);
 
             foreach (var batchReportEntry in batchReportEntries)
             {
                 batchReportEntry.CREATEPDFFLAG = batchReportTypes.CreatePDF ? "Y" : "N";
                 batchReportEntry.CREATECCSVFLAG = batchReportTypes.CreateCCSV ? "Y" : "N";
-                batchReportEntry.CREATECSVFLAG = batchReportTypes.CreateCSV && !showParametersOnReports ? "Y" : "N";
+                batchReportEntry.CREATECSVFLAG = batchReportTypes.CreateCSV ? "Y" : "N";
                 batchReportEntry.CREATEXLSXFLAG = batchReportTypes.CreateXLSX ? "Y" : "N";
                 batchReportEntry.CREATEXXLSXFLAG = batchReportTypes.CreateXXLSX ? "Y" : "N";
                 batchReportEntry.CREATEHTMLFLAG = batchReportTypes.CreateHTML ? "Y" : "N";
-                batchReportEntry.CREATETSVFLAG = batchReportTypes.CreateTSV && !showParametersOnReports ? "Y" : "N";
+                batchReportEntry.CREATETSVFLAG = batchReportTypes.CreateTSV ? "Y" : "N";
                 batchReportEntry.CREATECSVZIPFLAG = batchReportTypes.CreateCSV && showParametersOnReports ? "Y" : "N";
+                batchReportEntry.CREATECCSVZIPFLAG = batchReportTypes.CreateCCSV && showParametersOnReports ? "Y" : "N";
                 batchReportEntry.CREATETSVZIPFLAG = batchReportTypes.CreateTSV && showParametersOnReports ? "Y" : "N";
             }
 
@@ -504,6 +504,7 @@ namespace EM.Entities.Repositories
                         CreateXLSX = x.XLSXFILENAME == "Y",
                         CreateXXLSX = x.XXLSXFILENAME == "Y",
                         CreateCSVZip = x.CREATECSVZIPFLAG == "Y",
+                        CreateCCSVZip = x.CREATECCSVZIPFLAG == "Y",
                         CreateTSVZip = x.CREATETSVZIPFLAG == "Y",
                         PDFFileName = x.PDFFILENAME,
                         CSVFileName = x.CSVFILENAME,
@@ -513,6 +514,7 @@ namespace EM.Entities.Repositories
                         HTMLFileName = x.HTMLFILENAME,
                         TSVFileName = x.TSVFILENAME,
                         CSVZipFileName = x.CSVZIPFILENAME,
+                        CCSVZipFileName = x.CCSVZIPFILENAME,
                         TSVZipFileName = x.TSVZIPFILENAME,
                         SummaryOnly = x.SUMMARYONLYFLAG == "Y",
                         PrintLayout = x.EMS_REPORT.PRINTLAYOUT,
@@ -631,6 +633,7 @@ namespace EM.Entities.Repositories
                 CreateXLSX = x.CREATEXLSXFLAG == "Y",
                 CreateTSV = x.CREATETSVFLAG == "Y",
                 CreateCSVZip = x.CREATECSVZIPFLAG == "Y",
+                CreateCCSVZip = x.CREATECCSVZIPFLAG == "Y",
                 CreateTSVZip = x.CREATETSVZIPFLAG == "Y",
                 PDFFileName = x.PDFFILENAME,
                 CSVFileName = x.CSVFILENAME,
@@ -638,6 +641,7 @@ namespace EM.Entities.Repositories
                 XLSXFileName = x.XLSXFILENAME,
                 TSVFileName = x.TSVFILENAME,
                 CSVZipFileName = x.CSVZIPFILENAME,
+                CCSVZipFileName = x.CCSVZIPFILENAME,
                 TSVZipFileName = x.TSVZIPFILENAME,
                 SummaryOnly = x.SUMMARYONLYFLAG == "Y",
                 PrintLayout = x.EMS_REPORT.PRINTLAYOUT,
@@ -692,7 +696,7 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
             // save into EMS_REPORT_BATCH_ENTRY
-            result = SaveBatchReportEntryDetails(bre);
+            result = SaveBatchReportEntryDetails(bre, companyId);
             if (!result.Successful)
                 return result;
 
@@ -796,9 +800,10 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private SaveResult SaveBatchReportEntryDetails(BatchReportEntry bre)
+        private SaveResult SaveBatchReportEntryDetails(BatchReportEntry bre, int companyId)
         {
             var result = new SaveResult();
+            bool showParametersOnReports = context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.SHOWPARAMETERSONREPORTS == "Y";
             EMS_REPORT_BATCH_ENTRY entity = context.EMS_REPORT_BATCH_ENTRY.FirstOrDefault(x => x.REPORTBATCHENTRYID == bre.Id);
 
             if (entity == null)
@@ -813,8 +818,9 @@ namespace EM.Entities.Repositories
             entity.CREATEXLSXFLAG = bre.CreateXLSX ? "Y" : "N";
             entity.CREATEXXLSXFLAG = bre.CreateXXLSX ? "Y" : "N";
             entity.CREATETSVFLAG = bre.CreateTSV ? "Y" : "N";
-            entity.CREATECSVZIPFLAG = bre.CreateCSVZip ? "Y" : "N";
-            entity.CREATETSVZIPFLAG = bre.CreateTSVZip ? "Y" : "N";
+            entity.CREATECSVZIPFLAG = bre.CreateCSV && showParametersOnReports ? "Y" : "N";
+            entity.CREATECCSVZIPFLAG = bre.CreateCCSV && showParametersOnReports ? "Y" : "N";
+            entity.CREATETSVZIPFLAG = bre.CreateTSV && showParametersOnReports ? "Y" : "N";
             entity.CSVFILENAME = string.IsNullOrEmpty(bre.CSVFileName) ? entity.REPORTCODE + ".csv" : bre.CSVFileName;
             entity.CCSVFILENAME = string.IsNullOrEmpty(bre.CCSVFileName) ? entity.REPORTCODE + "Custom.csv" : bre.CCSVFileName;
             entity.PDFFILENAME = string.IsNullOrEmpty(bre.PDFFileName) ? entity.REPORTCODE + ".pdf" : bre.PDFFileName;
@@ -823,6 +829,7 @@ namespace EM.Entities.Repositories
             entity.XXLSXFILENAME = string.IsNullOrEmpty(bre.XXLSXFileName) ? entity.REPORTCODE + "Detailed.xlsx" : bre.XLSXFileName;
             entity.TSVFILENAME = string.IsNullOrEmpty(bre.TSVFileName) ? entity.REPORTCODE + ".txt" : bre.TSVFileName;
             entity.CSVZIPFILENAME = string.IsNullOrEmpty(bre.CSVZipFileName) ? entity.REPORTCODE + "_csv.zip" : bre.CSVZipFileName;
+            entity.CCSVZIPFILENAME = string.IsNullOrEmpty(bre.CCSVZipFileName) ? entity.REPORTCODE + "_ccsv.zip" : bre.CCSVZipFileName;
             entity.TSVZIPFILENAME = string.IsNullOrEmpty(bre.TSVZipFileName) ? entity.REPORTCODE + "_txt.zip" : bre.TSVZipFileName;
             entity.SUMMARYONLYFLAG = bre.SummaryOnly ? "Y" : "N";
             entity.LASTMODDATETIME = DateTime.Now;
@@ -883,10 +890,11 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult CreateBatchReportEntry(BatchReportEntry batchEntry)
+        public ISaveResult CreateBatchReportEntry(BatchReportEntry batchEntry, int companyId)
         {
             var result = new SaveResult();
 
+            bool showParametersOnReports = context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.SHOWPARAMETERSONREPORTS == "Y";
             EMS_REPORT_BATCH_ENTRY entity = new EMS_REPORT_BATCH_ENTRY();
             var key = context.Database.SqlQuery<Int64>("SELECT SEQ_EMS_REPORT_BATCH_ENTRY.NEXTVAL FROM DUAL");
 
@@ -909,9 +917,11 @@ namespace EM.Entities.Repositories
             entity.CSVFILENAME = batchEntry.CSVFileName;
             entity.CCSVFILENAME = batchEntry.CCSVFileName;
 
-            entity.CREATECSVZIPFLAG = batchEntry.CreateCSVZip ? "Y" : "N";
-            entity.CREATETSVZIPFLAG = batchEntry.CreateTSVZip ? "Y" : "N";
+            entity.CREATECSVZIPFLAG = batchEntry.CreateCSV && showParametersOnReports ? "Y" : "N";
+            entity.CREATECCSVZIPFLAG = batchEntry.CreateCCSV && showParametersOnReports ? "Y" : "N";
+            entity.CREATETSVZIPFLAG = batchEntry.CreateTSV && showParametersOnReports ? "Y" : "N";
             entity.CSVZIPFILENAME = batchEntry.CSVZipFileName;
+            entity.CCSVZIPFILENAME = batchEntry.CCSVZipFileName;
             entity.TSVZIPFILENAME = batchEntry.TSVZipFileName;
 
             //Below 3 lines added by Shravan 7-Dec-18
@@ -1019,6 +1029,7 @@ namespace EM.Entities.Repositories
                         XXlsxFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "xxlsxfilename").Max(x => x.PARAMVALUE),
                         TsvFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "tsvfilename").Max(x => x.PARAMVALUE),
                         CsvZipFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "csvzipfilename").Max(x => x.PARAMVALUE),
+                        CcsvZipFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "ccsvzipfilename").Max(x => x.PARAMVALUE),
                         TsvZipFileName = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "tsvzipfilename").Max(x => x.PARAMVALUE),
                         IncludeCsv = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATECSVFLAG),
                         IncludeCcsv = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATECCSVFLAG),
@@ -1028,9 +1039,12 @@ namespace EM.Entities.Repositories
                         IncludeXXlsx = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATEXXLSXFLAG),
                         IncludeTsv = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATETSVFLAG),
                         IncludeCsvZip = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATECSVZIPFLAG),
+                        IncludeCcsvZip = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATECCSVZIPFLAG),
                         IncludeTsvZip = context.EMS_REPORT_BATCH_ENTRY.Where(x => x.REPORTBATCHID == j.BATCHID).Max(x => x.CREATETSVZIPFLAG),
                         DestinationFolder = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "destinationfolder").Max(x => x.PARAMVALUE),
-                        ReportCode = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "reportcode").Max(x => x.PARAMVALUE)
+                        ReportCode = j.EMS_JOB_PARMS.Where(x => x.PARAMCODE.ToLower() == "reportcode").Max(x => x.PARAMVALUE),
+                        //Added as part of CEM-28833 - View on Run time and Number of Records (1020) to get the records processed count . 0 if recordsprocessed is Null.
+                        RecordsProcessed = j.RECORDSPROCESSED ?? 0
                     });
 
             #region hybrid query
@@ -1069,6 +1083,7 @@ namespace EM.Entities.Repositories
                 XXlsxFileName = "",
                 TsvFileName = "",
                 CsvZipFileName = "",
+                CcsvZipFileName = "",
                 TsvZipFileName = "",
                 IncludeCsv = "N",
                 IncludeCcsv = "N",
@@ -1078,9 +1093,12 @@ namespace EM.Entities.Repositories
                 IncludeXXlsx = "N",
                 IncludeTsv = "N",
                 IncludeCsvZip = "N",
+                IncludeCcsvZip = "N",
                 IncludeTsvZip = "N",
                 DestinationFolder = "",
-                ReportCode = ""
+                ReportCode = "",
+                //Added as part of CEM-28833 - View on Run time and Number of Records (1020) to get the records processed count . 0 if recordsprocessed is Null.
+                RecordsProcessed = j.RECORDSPROCESSED ?? 0
             });
 
             #endregion
@@ -1202,10 +1220,12 @@ namespace EM.Entities.Repositories
                 batchEntry.IncludeXLSX = e.IncludeXlsx == "Y";
                 batchEntry.IncludeXXLSX = e.IncludeXXlsx == "Y";
                 batchEntry.IncludeCsvZip = e.IncludeCsvZip == "Y";
+                batchEntry.IncludeCcsvZip = e.IncludeCcsvZip == "Y";
                 batchEntry.IncludeTSVZip = e.IncludeTsvZip == "Y";
                 batchEntry.DestinationFolder = e.DestinationFolder.Replace(reportFolder, "~\\");
                 batchEntry.TotalRunTime = e.JobQueueLogDates.ToString();
-
+                //Added as part of CEM-28833 - View on Run time and Number of Records (1020) to get the records processed count .
+                batchEntry.RecordsProcessed = e.RecordsProcessed.ToString();
                 try
                 {
 
@@ -1223,6 +1243,7 @@ namespace EM.Entities.Repositories
                         string htmlFileName = "";
                         string ccsvFileName = "";
                         string csvZipFileName = "";
+                        string ccsvZipFileName = "";
                         string txtZipFileName = "";
                         ///
 
@@ -1267,13 +1288,18 @@ namespace EM.Entities.Repositories
                                     "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CSV.ZIP','name') FROM DUAL",
                                     parameters)
                                 .FirstOrDefault();
+                        ccsvZipFileName =
+                            context.Database.SqlQuery<string>(
+                                    "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CCSV.ZIP','name') FROM DUAL",
+                                    parameters)
+                                .FirstOrDefault();
                         txtZipFileName =
                             context.Database.SqlQuery<string>(
                                     "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'TSV.ZIP','name') FROM DUAL",
                                     parameters)
                                 .FirstOrDefault();
 
-                        fileStart = pdfFileName + csvFileName + txtFileName + xlsxFileName + xxlsxFileName + htmlFileName + ccsvFileName + csvZipFileName + txtZipFileName;
+                        fileStart = pdfFileName + csvFileName + txtFileName + xlsxFileName + xxlsxFileName + htmlFileName + ccsvFileName + csvZipFileName + ccsvZipFileName + txtZipFileName;
 
                         if (fileStart != "")
                         {
@@ -1294,6 +1320,7 @@ namespace EM.Entities.Repositories
                                      || (xxlsxFileName != null && x.Contains(xxlsxFileName.ToUpper()))
                                      || (htmlFileName != null && x.Contains(htmlFileName.ToUpper()))
                                      || (csvZipFileName != null && x.Contains(csvZipFileName.ToUpper()))
+                                     || (ccsvZipFileName != null && x.Contains(ccsvZipFileName.ToUpper()))
                                      || (txtZipFileName != null && x.Contains(txtZipFileName.ToUpper()))
                                 ).Select(x => x.ToUpper()).ToArray();
 
@@ -1323,6 +1350,9 @@ namespace EM.Entities.Repositories
 
                                 if (csvZipFileName != null && file.Contains(csvZipFileName.ToUpper()))
                                     batchEntry.CSVZipExists = csvZipFileName != null && file.Contains(csvZipFileName.ToUpper());
+
+                                if (ccsvZipFileName != null && file.Contains(ccsvZipFileName.ToUpper()))
+                                    batchEntry.CCSVZipExists = ccsvZipFileName != null && file.Contains(ccsvZipFileName.ToUpper());
 
                                 if (txtZipFileName != null && file.Contains(txtZipFileName.ToUpper()))
                                     batchEntry.TXTZipExists = txtZipFileName != null && file.Contains(txtZipFileName.ToUpper());
@@ -1942,6 +1972,14 @@ namespace EM.Entities.Repositories
                             parameters)
                         .FirstOrDefault();
             }
+            else if (fileType == 10)
+            {
+                document.FileName =
+                    context.Database.SqlQuery<string>(
+                            "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CCSV.ZIP','name') FROM DUAL",
+                            parameters)
+                        .FirstOrDefault();
+            }
             else  //DEFAULT is HTML
             {
                 document.FileName =
@@ -1967,6 +2005,34 @@ namespace EM.Entities.Repositories
             }
 
             return document;
+        }
+
+        /// <summary>
+        /// Method to get count of Records processed by BRS.
+        /// Added as part of CEM-28833 - View on Run time and Number of Records (1020)
+        /// </summary>
+        /// <param name="jobId"></param>
+        /// <returns>Records count</returns>
+        public int GetRecordsProcessedCount(int jobId)
+        {
+            return context.EMS_JOB_QUEUES
+                          .Where(x => x.JOBID == jobId)
+                          .Select(x => x.RECORDSPROCESSED)
+                          .FirstOrDefault() ?? 0;
+        }
+
+        /// <summary>
+        /// Method to get Job total run time.
+        /// Added as part of CEM-28833 - View on Run time and Number of Records (1020)
+        /// </summary>
+        /// <param name="jobId"></param>
+        /// <returns></returns>
+        public string GetJobRunTime(int jobId)
+        {
+            var jobDetails = context.EMS_JOB_QUEUES.Where(x => x.JOBID == jobId).FirstOrDefault();
+            TimeSpan timeDifference = (TimeSpan)(jobDetails.JOBCOMPLETEDATE - jobDetails.JOBSUBMITDATE);
+            string formattedTimeDifference = $"{timeDifference.Hours:00}:{timeDifference.Minutes:00}:{timeDifference.Seconds:00}";
+            return formattedTimeDifference;
         }
 
         /// <summary>
@@ -1999,6 +2065,8 @@ namespace EM.Entities.Repositories
                       x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "ccsvfilename").Select(jp => jp.PARAMVALUE),
                   CsvZipFileName =
                       x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "csvzipfilename").Select(jp => jp.PARAMVALUE),
+                  CcsvZipFileName =
+                      x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "ccsvzipfilename").Select(jp => jp.PARAMVALUE),
                   TsvZipFileName =
                       x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE.ToLower() == "tsvzipfilename").Select(jp => jp.PARAMVALUE)
               }).FirstOrDefault();
@@ -2045,6 +2113,9 @@ namespace EM.Entities.Repositories
                     break;
                 case 9:
                     fileName = batchReport.TsvZipFileName.First();
+                    break;
+                case 10:
+                    fileName = batchReport.CcsvZipFileName.First();
                     break;
             }
 
@@ -2096,6 +2167,11 @@ namespace EM.Entities.Repositories
                 var CsvZipFileName =
                     context.Database.SqlQuery<string>(
                             "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CSV.ZIP','name') FROM DUAL",
+                            parameters)
+                        .FirstOrDefault();
+                var CcsvZipFileName =
+                    context.Database.SqlQuery<string>(
+                            "SELECT PKG_EMS_JOB_QUEUE.get_reportjob_path(:jobid, 'CCSV.ZIP','name') FROM DUAL",
                             parameters)
                         .FirstOrDefault();
                 var TsvZipFileName =
@@ -2188,6 +2264,13 @@ namespace EM.Entities.Repositories
                             File.Delete(batchReport.Path.FirstOrDefault() + "\\" + TsvZipFileName);
                         }
                     }
+                    else if (fileType == 10)
+                    {
+                        if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvZipFileName))
+                        {
+                            File.Delete(batchReport.Path.FirstOrDefault() + "\\" + CcsvZipFileName);
+                        }
+                    }
                     else
                     {
                         outMsg = "Unable to delete file.";
@@ -2201,6 +2284,7 @@ namespace EM.Entities.Repositories
                         && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvFileName)
                         && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XxlsxFileName)
                         && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CsvZipFileName)
+                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvZipFileName)
                         && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvZipFileName))
                     {
                         //if all files don't exist then set the status to D
@@ -4017,13 +4101,14 @@ namespace EM.Entities.Repositories
             if (filterReportType != null)
             {
                 result.Report.IsHtml = filterReportType.ReportFilterItems.Any(t => t.Id == "html");
-                result.Report.IsCsv = filterReportType.ReportFilterItems.Any(t => t.Id == "csv") && !showParametersOnReports;
+                result.Report.IsCsv = filterReportType.ReportFilterItems.Any(t => t.Id == "csv");
                 result.Report.IsCcsv = filterReportType.ReportFilterItems.Any(t => t.Id == "ccsv");
                 result.Report.IsXlsx = filterReportType.ReportFilterItems.Any(t => t.Id == "xlsx");
                 result.Report.IsXXlsx = filterReportType.ReportFilterItems.Any(t => t.Id == "xxlsx");
-                result.Report.IsTsv = filterReportType.ReportFilterItems.Any(t => t.Id == "txt") && !showParametersOnReports;
+                result.Report.IsTsv = filterReportType.ReportFilterItems.Any(t => t.Id == "txt");
                 result.Report.IsPdf = filterReportType.ReportFilterItems.Any(t => t.Id == "pdf");
                 result.Report.IsCsvZip = filterReportType.ReportFilterItems.Any(t => t.Id == "csv") && showParametersOnReports;
+                result.Report.IsCcsvZip = filterReportType.ReportFilterItems.Any(t => t.Id == "ccsv") && showParametersOnReports;
                 result.Report.IsTsvZip = filterReportType.ReportFilterItems.Any(t => t.Id == "txt") && showParametersOnReports;
             }
 
@@ -4038,6 +4123,7 @@ namespace EM.Entities.Repositories
             result.Report.XXlsxFileName = $"{result.Report.ReportCode}Detailed.xlsx";
             result.Report.TsvFileName = $"{result.Report.ReportCode}.txt";
             result.Report.CsvZipFileName = $"{result.Report.ReportCode}_csv.zip";
+            result.Report.CcsvZipFileName = $"{result.Report.ReportCode}_ccsv.zip";
             result.Report.TsvZipFileName = $"{result.Report.ReportCode}_txt.zip";
 
             result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters, userName: _userRepo.GetFullUserName(userId, companyId));
@@ -4077,7 +4163,7 @@ namespace EM.Entities.Repositories
             var batchEntry = new BatchReportEntry(result.Report);
             batch.Id = saveBatchReportResult.CreatedIds.First();
             batchEntry.ReportBatchId = batch.Id;
-            var saveBatchReportEntryResult = CreateBatchReportEntry(batchEntry);
+            var saveBatchReportEntryResult = CreateBatchReportEntry(batchEntry, companyId);
 
             if (!saveBatchReportEntryResult.Successful)
             {
@@ -4291,10 +4377,11 @@ namespace EM.Entities.Repositories
                             }).OrderBy(x => x.ColumnOrder).ToList();
 
                 var featureId = context.EMS_FEATURE_COMPANIES.Where(x => x.COMPANYID == companyId && x.ENABLED == "Y").Select(x => x.FEATUREID).ToList();
-                var countFull = allColumns.Count();
+                var countFeature = allColumns.Where(x => (x.FeatureId != null && featureId.Contains((decimal)x.FeatureId))
+                              || (x.CompanyFlag != "Y" && ReflectionHelper.GetPropertyValue(company, x.CompanyFlag).ToString() == "Y")).Count();
                 allColumns = allColumns.Where(x => (x.FeatureId == null || featureId.Contains((decimal)x.FeatureId))
                               && (x.CompanyFlag == "Y" ? true : ReflectionHelper.GetPropertyValue(company, x.CompanyFlag).ToString() == "Y")).OrderBy(x=>x.CSVColumnOrder).ToList();
-                var enableFeature = allColumns.Count() != countFull;
+                var enableFeature = countFeature > 0;
 
                 result.ColumnInformation = allColumns.Where(x => x.ShowOnReport).ToList();
 
@@ -4906,12 +4993,13 @@ namespace EM.Entities.Repositories
                 }
             };
             result.Report.DeployContext = DeploymentContext.EASI;
-            result.Report.IsCsv = filterGraph.IncludeCSV && !showParametersOnReports;
+            result.Report.IsCsv = filterGraph.IncludeCSV;
             result.Report.IsCcsv = filterGraph.IncludeCCSV;
             result.Report.IsHtml = filterGraph.IncludeHTML;
             result.Report.IsXlsx = filterGraph.IncludeXLSX;
-            result.Report.IsTsv = filterGraph.IncludeTXT && !showParametersOnReports;
+            result.Report.IsTsv = filterGraph.IncludeTXT;
             result.Report.IsCsvZip = filterGraph.IncludeCSV && showParametersOnReports;
+            result.Report.IsCcsvZip = filterGraph.IncludeCCSV && showParametersOnReports;
             result.Report.IsTsvZip = filterGraph.IncludeTXT && showParametersOnReports;
             result.Report.ProcessingOrder = 1;
             result.Report.IsPdf = true;
@@ -4922,6 +5010,7 @@ namespace EM.Entities.Repositories
             result.Report.XlsxFileName = $"{result.Report.ReportCode}.xlsx";
             result.Report.TsvFileName = $"{result.Report.ReportCode}.txt";
             result.Report.CsvZipFileName = $"{result.Report.ReportCode}_csv.zip";
+            result.Report.CcsvZipFileName = $"{result.Report.ReportCode}_ccsv.zip";
             result.Report.TsvZipFileName = $"{result.Report.ReportCode}_txt.zip";
             result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters, userName: _userRepo.GetFullUserName(userId, companyId));
 
@@ -4960,7 +5049,7 @@ namespace EM.Entities.Repositories
             var batchEntry = new BatchReportEntry(result.Report);
             batch.Id = saveBatchReportResult.CreatedIds.First();
             batchEntry.ReportBatchId = batch.Id;
-            var saveBatchReportEntryResult = CreateBatchReportEntry(batchEntry);
+            var saveBatchReportEntryResult = CreateBatchReportEntry(batchEntry, companyId);
 
             if (!saveBatchReportEntryResult.Successful)
             {

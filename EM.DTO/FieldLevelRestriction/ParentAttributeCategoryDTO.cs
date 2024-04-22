@@ -5,7 +5,8 @@ using System.Text;
 namespace EM.DTO.FieldLelvelRestriction
 {
     public class ParentAttributeCategoryDTO
-    {       
+    {
+        public List<FieldLevelFiltersDTO> Filters { get; set; }
         public List<PartciapantAttributeCategoryDTO> AttrCategory { get; set; }
         public List<StatictAttributeCategoryDTO> StaticattrCategory { get; set; }
 
@@ -15,6 +16,11 @@ namespace EM.DTO.FieldLelvelRestriction
         public decimal AttributeCategoryId { get; set; }
         public string AttributeCategoryName { get; set; }
 
+    }
+    public class FieldLevelFiltersDTO
+    {
+        public decimal FilterId { get; set; }
+        public string FilterName { get; set; }
     }
     public class StatictAttributeCategoryDTO
     {

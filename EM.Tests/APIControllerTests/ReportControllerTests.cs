@@ -561,7 +561,7 @@ namespace EM.Tests.APIControllerTests
             _setup.Setup(_suid, TestRoleId.ToInt(), TestCompanyId.ToInt());
 
             var context = new ContextGenerator().GenerateControllerContext(_suid);
-            return new ReportController(ReportRepository, LegacyRepository, CompanyRepository) { ControllerContext = context };
+            return new ReportController(ReportRepository, LegacyRepository, CompanyRepository, UserRepository) { ControllerContext = context };
         }
 
         [Fact]

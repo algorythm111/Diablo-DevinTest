@@ -47,7 +47,22 @@
             }
           ]
         }
+      },
+      {
+        "Args": {
+          "configureSink": [
+            {
+              "Args": {
+                "connectionString": "[[APPINSIGHTS_CONNECTIONSTRING]]",
+                "restrictedToMinimumLevel": "[[APPINSIGHTS_LOGLEVEL]]"
+              }
+            }
+          ]
+        }
       }
-    ]
+    ],
+    "AppSettings": {
+      "EnvironmentName": "[[ENVIRONMENT]]"
+    }
   }
 }

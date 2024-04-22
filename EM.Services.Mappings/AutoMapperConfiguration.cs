@@ -12,6 +12,7 @@ using EM.Services.Mappings.FromDTO.Dividend;
 using EM.Services.Mappings.FromDTO.Equityholders;
 using EM.Services.Mappings.FromDTO.ESPP;
 using EM.Services.Mappings.FromDTO.ESPPProvider;
+using EM.Services.Mappings.FromDTO.FieldLevelRestriction;
 using EM.Services.Mappings.FromDTO.FxRates;
 using EM.Services.Mappings.FromDTO.Home;
 using EM.Services.Mappings.FromDTO.LongShares;
@@ -348,7 +349,12 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToStatictAttributeCategoryDTOProfile());
                 config.AddProfile(new ToStatictAttributeCategoryValuesDTOProfile());
                 config.AddProfile(new ToParticipantAttributeValuesDTOProfile());
-                config.AddProfile(new FieldLevelRestrictionFilterDTOProfile());
+                config.AddProfile(new FromFieldLevelRestrictionFilterDTOProfile());
+                config.AddProfile(new FromFieldLevelRestrictionFilterParAttributesDTOProfile());
+                config.AddProfile(new FromFieldLevelRestrictionFilterFieldValuesDTOProfile());
+                config.AddProfile(new ToFieldLevelFiltersDTOProfile());
+                
+
 
                 // awards
                 config.AddProfile(new ToBaseAwardDTOProfile());

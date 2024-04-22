@@ -27,6 +27,7 @@ namespace EM.Entities.Repositories
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<FxRateRepository>();
         private const int PARTICIPANT_ATTRIBUTE_GROUP_ID = 14;
+        private const string MaskEntityNotFound = "Could not find the mask entity to delete.";
 
         public FieldLevelRestrictionMaskingRepository(IOracleContext dbContext) : base(dbContext)
         {
@@ -39,7 +40,7 @@ namespace EM.Entities.Repositories
             var entities = await context.EMS_PARTICIPANT_MASK_ENTITY
                 .AsNoTracking()
                 .AsExpandable()
-                .Where(a => a.COMPANYID == companyId)
+                .Where(a => a.COMPANYID == companyId && a.ISDELETED == "N") 
                 .Select(x => new MaskEntitiesDTO
                 {
                     MaskId = (int)x.MASKID,
@@ -251,6 +252,70 @@ namespace EM.Entities.Repositories
             maskEntitiesDTOdb.ISDELETED = "N";
             maskEntitiesDTOdb.LASTMODUSERID = userId;
             maskEntitiesDTOdb.LASTMODDATETIME = DateTime.Now;
+        }
+        public async Task<ISaveResult> DeleteMaskEntities(int companyId, int userId, List<int> maskIds)
+        {
+            var result = new SaveResult();
+            try
+            {
+                foreach (var maskId in maskIds)
+                {
+                    var mask = await GetMaskEntityQuery(companyId, maskId).FirstOrDefaultAsync();
+                    if (mask == default)
+                    {
+                        result.Errors.Add(MaskEntityNotFound);
+                        return result;
+                    }
+
+                    // Check if there are entries in EMS_PARTICIPANT_MASK_USER_MAPPING
+                    var mappings = await context.EMS_PARTICIPANT_MASK_USER_MAPPING
+                                              .Where(mapping => mapping.MASKID == maskId)
+                                              .AnyAsync();
+
+                    if (mappings)
+                    {
+                        result.Errors.Add("Cannot delete mask entity as it has associated user mappings.");
+                        return result;
+                    }
+
+                    mask.ISDELETED = "Y";
+                    mask.LASTMODUSERID = userId;
+                    mask.LASTMODDATETIME = DateTime.Now;
+                }
+
+                await context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "There was an error deleting mask entity(s).");
+                result.Errors.Add("There was an error while deleting mask entity(s).");
+            }
+            return result;
+        }
+
+        [Transaction]
+        public async Task<(decimal, string)> GetMaskEntityAsync(int companyId, decimal maskId)
+        {
+            var mask = await GetMaskEntityQuery(companyId, maskId).AsNoTracking()
+                .Select(s => new
+                {
+                    maskId = s.MASKID,
+                    maskName = s.MASKNAME
+                })
+                .FirstOrDefaultAsync();
+
+            return mask == default ? (0m, string.Empty) : (mask.maskId, string.Join(", ", mask.maskName));
+        }
+
+        [Trace]
+        private IQueryable<EMS_PARTICIPANT_MASK_ENTITY> GetMaskEntityQuery(int companyId, decimal maskId)
+        {
+            var predicate = PredicateBuilder.True<EMS_PARTICIPANT_MASK_ENTITY>();
+            predicate = predicate.And(x => x.COMPANYID == companyId);
+            predicate = predicate.And(x => x.MASKID == maskId);
+            predicate = predicate.And(x => x.ISDELETED == "N");
+            return context.EMS_PARTICIPANT_MASK_ENTITY.AsExpandable()
+                 .Where(predicate);
         }
     }
 }

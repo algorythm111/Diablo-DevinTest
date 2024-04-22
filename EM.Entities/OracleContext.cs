@@ -423,7 +423,7 @@ namespace EM.Entities
         public DbSet<EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUE> EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES { get; set; }
         public DbSet<EMS_PARTICIPANT_FILTER_FIELD_VALUE> EMS_PARTICIPANT_FILTER_FIELD_VALUES { get; set; }
        public DbSet<EMS_PARTICIPANT_FILTER_FIELD> EMS_PARTICIPANT_FILTER_FIELDS { get; set; }
-        public DbSet<EMS_PARTICIPANT_FILTER_USER_MAPPING> EMS_PARTICIPANT_FILTER_USER_MAPPINGS { get; set; }
+        //public DbSet<EMS_PARTICIPANT_FILTER_USER_MAPPING> EMS_PARTICIPANT_FILTER_USER_MAPPINGS { get; set; }
         #endregion
 
         public DbSet<EMS_AWARD> EMS_AWARDS { get; set; }
@@ -968,7 +968,6 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_WRAP_EXER_TAX_AMOUNT_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_EXER_RESIDUAL_AMOUNT_Convention());
             modelBuilder.Conventions.Add(new F_EMS_TRANSACTION_TAXITEM_COST_Convention());
-            modelBuilder.Conventions.Add(new F_EMS_TRANSACTION_TAXITEMCOST_Convention());
             modelBuilder.Conventions.Add(new F_EMS_EQH_LOOKUP_ID_Convention());
             modelBuilder.Conventions.Add(new F_EMS_ROUND_VALUE_Convention());
             modelBuilder.Conventions.Add(new F_EMS_ROUND_Convention());
@@ -1227,7 +1226,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_GROUP_VALUE_Configuration());
             modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_FIELD_VALUE_Configuration());
             modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE_Configuration());
-            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_USER_MAPPING_Configuration());
+            //modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_USER_MAPPING_Configuration());
             modelBuilder.Configurations.Add(new EMS_PARTICIPANT_FILTERS_Configuration());
             modelBuilder.Configurations.Add(new EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUE_Configuration());
             modelBuilder.Configurations.Add(new EMS_PARTICIPANT_FILTER_FIELD_VALUE_Configuration());

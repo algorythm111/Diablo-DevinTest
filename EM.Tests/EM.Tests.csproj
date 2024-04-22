@@ -433,7 +433,7 @@
     <Compile Include="BusinessLogicTests\ParticipantAttribute\ParticipantAttributeServiceTest.cs" />
     <Compile Include="BusinessLogicTests\ParticipantAttribute\Validation\ParticipantAttributeCreateValidatorTest.cs" />
     <Compile Include="BusinessLogicTests\ParticipantAttribute\Validation\ParticipantAttributeValidatorTest.cs" />
-    <Compile Include="BusinessLogicTests\Services\FieldLevelRestrictionServiceTest.cs" />
+    <Compile Include="BusinessLogicTests\Services\FieldLevelRestrictionMaskingServiceTest.cs" />
     <Compile Include="BusinessLogicTests\Services\FileManagerServiceTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\IsinValidatorTests.cs" />
     <Compile Include="HelperTests\MathHelperTests.cs" />

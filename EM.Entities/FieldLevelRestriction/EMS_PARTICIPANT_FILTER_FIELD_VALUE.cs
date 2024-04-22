@@ -20,5 +20,7 @@ namespace EM.Entities.FieldLevelRestriction
         public decimal CREATEDBYUSERID { get; set; }
         public DateTime LASTMODDATETIME { get; set; }
         public decimal LASTMODUSERID { get; set; }
+        [ForeignKey("FILTERID")]
+        public virtual EMS_PARTICIPANT_FILTERS EMS_PARTICIPANT_FILTERS { get; set; }
     }
 }

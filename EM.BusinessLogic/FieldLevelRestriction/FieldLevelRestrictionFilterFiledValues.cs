@@ -6,6 +6,7 @@ namespace EM.BusinessLogic.FieldLevelRestriction
     {
         public decimal ID { get; set; }
         public decimal FIELDID { get; set; }
+        public bool ISSelected { get; set; }
         public decimal FILTERID { get; set; }
         public decimal FIELDVALUEID { get; set; }
         public DateTime CREATIONDATE { get; set; }

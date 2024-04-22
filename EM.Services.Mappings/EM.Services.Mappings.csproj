@@ -280,7 +280,9 @@
     <Compile Include="FromDTO\ESPP\FromESPPVolatilityRateOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\ReverseESPPEnumMapping.cs" />
     <Compile Include="FromDTO\Awards\FromPerformanceProfitInterestDTOProfile.cs" />
-    <Compile Include="FromDTO\FieldLevelRestriction\FieldLevelRestrictionFilterDTOProfile.cs" />
+    <Compile Include="FromDTO\FieldLevelRestriction\FromFieldLevelRestrictionFilterDTOProfile.cs" />
+    <Compile Include="FromDTO\FieldLevelRestriction\FromFieldLevelRestrictionFilterFieldValuesDTOProfile.cs" />
+    <Compile Include="FromDTO\FieldLevelRestriction\FromFieldLevelRestrictionFilterParAttributesDTOProfile.cs" />
     <Compile Include="FromDTO\FxRates\FromFxRateToCreateDTOProfile.cs" />
     <Compile Include="FromDTO\FxRates\FromFxRateToUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\Home\FromDashboardMessageDTOProfile.cs" />
@@ -710,6 +712,7 @@
     <Compile Include="ToDTO\ESPP\ToESPPVolatilityRateDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPVolatilityRateOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToPrimitiveDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToFieldLevelFiltersDTOProfile.cs" />
     <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToParentAttributeCategoryDTOProfile.cs" />
     <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToPartciapantAttributeCategoryDTOProfile.cs" />
     <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToParticipantAttributeValuesDTOProfile.cs" />

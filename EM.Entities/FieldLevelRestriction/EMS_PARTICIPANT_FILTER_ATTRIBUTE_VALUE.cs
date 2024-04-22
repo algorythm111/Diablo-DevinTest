@@ -15,10 +15,13 @@ namespace EM.Entities.FieldLevelRestriction
         public decimal ID { get; set; }
         public decimal PARTICIPANTATTRIBUTEID { get; set; }
         public decimal FILTERID { get; set; }
-        public string PARTICIPANTATTRIBUTEVALUE { get; set; }
+        
+        public string PARTICIPANYATTRIBUTEVALUE { get; set; }
         public DateTime CREATIONDATE { get; set; }
         public decimal CREATEDBYUSERID { get; set; }
         public DateTime LASTMODDATETIME { get; set; }
         public decimal LASTMODUSERID { get; set; }
+        [ForeignKey("FILTERID")]
+        public virtual EMS_PARTICIPANT_FILTERS EMS_PARTICIPANT_FILTERS { get; set; }
     }
 }

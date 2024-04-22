@@ -663,7 +663,6 @@
     <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_MASK_GROUP.cs" />
     <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_MASK_GROUP_VALUE.cs" />
     <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_MASK_USER_MAPPING.cs" />
-    <Compile Include="Functions\F_EMS_TRANSACTION_TAXITEMCOST_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_NUMBER_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_PREFIX_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_SUFFIX_Convention.cs" />

@@ -20,6 +20,7 @@ namespace EM.DTO.FieldLevelRestriction
     {
         public decimal ID { get; set; }
         public decimal PARTICIPANTATTRIBUTEID { get; set; }
+        public bool ISSelected { get; set; }
         public decimal FILTERID { get; set; }
         public string PARTICIPANYATTRIBUTEVALUE { get; set; }
         public System.DateTime CREATIONDATE { get; set; }
@@ -32,6 +33,7 @@ namespace EM.DTO.FieldLevelRestriction
         public decimal ID { get; set; }
         public decimal FIELDID { get; set; }
         public decimal FILTERID { get; set; }
+        public bool ISSelected { get; set; }
         public decimal FIELDVALUEID { get; set; }
         public DateTime CREATIONDATE { get; set; }
         public decimal CREATEDBYUSERID { get; set; }
