@@ -708,6 +708,7 @@
     <Compile Include="Functions\F_WRAP_PKG_EXER_SHARES_ISSUED_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PPT_EXER_COST_Convention.cs" />
     <Compile Include="Functions\F_WRAP_TAX_TRANS_TYPE_CODE_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_PKG_EJQ_REPORTJOB_PATH_Convention.cs" />
     <Compile Include="FxRates\Configurations\EMS_FXRATE_Configuration.cs" />
     <Compile Include="FxRates\Configurations\EMS_FXRATE_OVERRIDE_Configuration.cs" />
     <Compile Include="FxRates\EMS_FXRATE_OVERRIDE.cs" />
