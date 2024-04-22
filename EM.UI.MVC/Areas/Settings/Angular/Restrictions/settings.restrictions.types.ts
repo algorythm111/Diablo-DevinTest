@@ -4,4 +4,10 @@ namespace settings.restrictions {
         name: string;
         selected: boolean;
     }
+
+    export interface IFilteringEntity {
+        id: number;
+        name: string;
+        selected: boolean;
+    }
 }

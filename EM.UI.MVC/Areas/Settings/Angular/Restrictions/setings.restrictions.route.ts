@@ -15,6 +15,15 @@
                 onEnter: function () {
                     currentContext.set('SETTINGS.RESTRICTIONS.MASKING');
                 }
-            });
+            })
+            .state("filtering",
+                {
+                    url: "/filtering",
+                    templateUrl: '/EM/Areas/Settings/Angular/Restrictions/Filtering/settings.restrictions.tmpl.filtering.html',
+                    controller: "filteringController as ctrl",
+                    onEnter: function () {
+                        currentContext.set('SETTINGS.RESTRICTIONS.FILTERING');
+                    }
+                });
     }
 })();    
