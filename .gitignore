@@ -162,12 +162,6 @@ EM.UI.MVC/Areas/Administration/Content/fileManager.css
 EM.UI.MVC/Areas/Administration/Content/fileManager.min.css
 EM.UI.MVC/Content/newprimary.css
 EM.UI.MVC/Content/newprimary.min.css
-EM.UI.MVC/Content/Styles/_buttons.css
-EM.UI.MVC/Content/Styles/_buttons.min.css
-EM.UI.MVC/Content/Styles/treasure-overlay-spinner.css
-EM.UI.MVC/Content/Styles/treasure-overlay-spinner.min.css
-EM.UI.MVC/Content/Styles/Areas/navs.css
-EM.UI.MVC/Content/Styles/Areas/navs.min.css
 EM.UI.MVC/Content/Styles/Areas/Login/login.css
 EM.UI.MVC/Content/Styles/Areas/Login/login.min.css
 EM.UI.MVC/Content/primary-mustbeless.css
@@ -200,6 +194,7 @@ EM.UI.MVC\Content\legacy.min.css
 /EM.UI.MVC/Areas/StyleGuide/Angular/*.js
 /EM.UI.MVC/Areas/DeveloperOperations/Angular/**/*.js
 
+/EM.UI.MVC/Scripts/EditDocument/*.js
 /EM.UI.MVC/Scripts/currentContext.js
 /EM.UI.MVC/Scripts/totango.js
 
@@ -316,6 +311,8 @@ EM.UI.MVC\Content\legacy.min.css
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/Warrants/admin.transactions.warrant.ctrl.detail.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/Warrants/admin.transactions.warrants.ctrl.list.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/Warrants/admin.transactions.warrants.ctrl.newWarrant.js
+# TA LETTER
+/EM.UI.MVC/Areas/Administration/Angular/Transactions/TaLetter/**/*.js
 
 
 # Participant files converted to TypeScript

@@ -1366,6 +1366,11 @@
     <Compile Include="Securities\EmsSeedCapital.cs" />
     <Compile Include="Securities\EmsVariableInterestRate.cs" />
     <Compile Include="Notifications\Configurations\NOTIFICATION_TOKEN_Configuration.cs" />
+    <Compile Include="TransferAgent\TA_LETTER_LOG.cs" />
+    <Compile Include="TransferAgent\TA_LETTER.cs" />
+    <Compile Include="TransferAgent\TA_LETTER_LOG_DATA.cs" />
+    <Compile Include="TransferAgent\TA_LETTER_TEMPLATE_DATA.cs" />
+    <Compile Include="TransferAgent\TA_LETTER_TEMPLATE.cs" />
     <Compile Include="TokenStore\Configurations\TOKEN_VALIDITY_Configuration.cs" />
     <Compile Include="TokenStore\Configurations\TOKEN_STORE_Configuration.cs" />
     <Compile Include="Notifications\NOTIFICATION_TOKEN.cs" />

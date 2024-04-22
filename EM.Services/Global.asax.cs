@@ -1,10 +1,10 @@
-﻿using Certent.EM.Logging.Standard.Serilog;
-using EM.Utilities.Helpers;
-using Serilog;
-using System;
+﻿using System;
 using System.Configuration;
 using System.IO;
 using System.Web;
+using Certent.EM.Logging.Standard.Serilog;
+using EM.Services.Helpers;
+using Serilog;
 
 namespace EM.Services
 {
@@ -14,7 +14,7 @@ namespace EM.Services
     public class Global : System.Web.HttpApplication
     {
         private ILogger _logger;
-        
+
         /// <summary>
         /// Fires on appstart before anything else
         /// </summary>
@@ -36,9 +36,11 @@ namespace EM.Services
 
             _logger = Log.Logger.ForContext<Global>();
 
-            _logger.Information("EM.Services is starting.");
+            _logger.Information("EM.Services is starting...");
+
+            SyncfusionHelper.InitializeDictionaries();
         }
-        
+
         /// <summary>
         /// Fires everytime a new session is started
         /// </summary>
@@ -101,7 +103,7 @@ namespace EM.Services
         /// <param name="e"></param>
         protected void Application_End(object sender, EventArgs e)
         {
-            _logger?.Information("EM.Services is stopping.");
+            _logger?.Information("EM.Services stopped");
         }
     }
 }

@@ -386,6 +386,9 @@
     <Reference Include="Swashbuckle.Core, Version=1.0.0.0, Culture=neutral, PublicKeyToken=cd1bb07a5ac7c7bc, processorArchitecture=MSIL">
       <HintPath>..\packages\Swashbuckle.Core.5.2.2\lib\net40\Swashbuckle.Core.dll</HintPath>
     </Reference>
+    <Reference Include="Syncfusion.EJ2.SpellChecker, Version=25.1.40.0, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.EJ2.SpellChecker.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.EJ2.SpellChecker.dll</HintPath>
+    </Reference>
     <Reference Include="Syncfusion.Licensing, Version=25.1462.40.0, Culture=neutral, PublicKeyToken=632609b4d040f6b4, processorArchitecture=MSIL">
       <HintPath>..\packages\Syncfusion.Licensing.25.1.40\lib\net462\Syncfusion.Licensing.dll</HintPath>
     </Reference>
@@ -550,6 +553,7 @@
     <Compile Include="App_Start\SwaggerConfig.cs" />
     <Compile Include="App_Start\WebApiConfig.cs" />
     <Compile Include="Attributes\ExceptionLoggingFilter.cs" />
+    <Compile Include="Attributes\ValidationExceptionFilterAttribute.cs" />
     <Compile Include="Attributes\LoggingActionFilter.cs" />
     <Compile Include="Attributes\ModelErrorLoggingFilter.cs" />
     <Compile Include="Attributes\SkipReadOnlyCheckAttribute.cs" />
@@ -560,6 +564,7 @@
     <Compile Include="Controllers\AuditTableController.cs" />
     <Compile Include="Controllers\CapControlsController.cs" />
     <Compile Include="Controllers\ContentSecurityPolicyController.cs" />
+    <Compile Include="Controllers\DocumentEditorController.cs" />
     <Compile Include="Controllers\FileManagerController.cs" />
     <Compile Include="Controllers\CompanyContactController.cs" />
     <Compile Include="Controllers\ConnectorController.cs" />
@@ -604,6 +609,7 @@
     <Compile Include="Helpers\HttpNotFoundActionSelector.cs" />
     <Compile Include="Helpers\HttpNotFoundControllerSelection.cs" />
     <Compile Include="Helpers\HttpResponseExtensions.cs" />
+    <Compile Include="Helpers\SyncfusionHelper.cs" />
     <Compile Include="Helpers\TicketHelper.cs" />
     <Compile Include="Helpers\TokenHelper.cs" />
     <Compile Include="OracleBindByNameConnectionWrapper.cs" />
@@ -670,7 +676,6 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="App_Data\" />
     <Folder Include="Views\FxRate\" />
     <Folder Include="Views\InvestorFirms\" />
   </ItemGroup>
@@ -739,6 +744,10 @@
     <Content Include="app.config">
       <SubType>Designer</SubType>
     </Content>
+    <Content Include="App_Data\SpellCheck\customDict.dic" />
+    <Content Include="App_Data\SpellCheck\en_US.aff" />
+    <Content Include="App_Data\SpellCheck\en_US.dic" />
+    <Content Include="App_Data\SpellCheck\spellcheck.json" />
     <None Include="packages.config">
       <SubType>Designer</SubType>
     </None>
