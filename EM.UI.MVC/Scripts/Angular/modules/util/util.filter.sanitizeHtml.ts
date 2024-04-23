@@ -13,18 +13,18 @@
 
         return (htmlString: string) => {
             if (!htmlString) return htmlString;
-            var document = parser.parseFromString(htmlString, "text/html");
+            const document = parser.parseFromString(htmlString, "text/html");
             Array.from(document.querySelectorAll("a")).forEach(a => a.target = "_blank");
             Array.from(document.querySelectorAll("script")).forEach(x => x.remove());
             Array.from(document.querySelectorAll("*")).forEach(x => {
                 for (let i = 0, len = x.attributes.length; i < len; i++) {
-                    let attr = x.attributes[i];
+                    const attr = x.attributes[i];
                     if (attr.name.startsWith("on") || attr.value.trim().toLowerCase().startsWith("javascript:")) {
                         attr.value = "";
                     }
                 }
             });
-            var result = serializer.serializeToString(document);
+            const result = serializer.serializeToString(document);
             return result;
         };
     }

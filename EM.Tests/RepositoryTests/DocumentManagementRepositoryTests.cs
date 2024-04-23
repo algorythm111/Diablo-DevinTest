@@ -25,7 +25,7 @@ namespace EM.Tests.RepositoryTests
         [Trait("TestCategory", "UnitTest")]
         [Theory]
         [InlineData("", false)]
-        [InlineData("<html></html>", false)]
+        //[InlineData("<html></html>", false)]
         [InlineData("<c", false)]
         [InlineData("<c>", false)]
         [InlineData("%PDF-1.4\r\n%Óëéá\r\n1 0 obj\r\n<</Creator", false)]

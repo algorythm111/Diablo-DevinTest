@@ -67,8 +67,8 @@
         // ---------------------
         // queue
         // BATCH REPORT QUEUE
-        me.getBatchQueue = function () {
-            var getBatchQueue = gatewaySvc.createResourceWithParams("/EM/api/reports/batch/queue", null, false);
+        me.getBatchQueue = function (pageSize, pageNum) {
+            var getBatchQueue = gatewaySvc.createResourceWithParams("/EM/api/reports/batch/queue", { pageNum: pageNum, pageSize: pageSize }, false);
             return getBatchQueue.query().$promise;
         };
 

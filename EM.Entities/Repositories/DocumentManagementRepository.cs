@@ -5169,30 +5169,12 @@ namespace EM.Entities.Repositories
         [Trace]
         private byte[] ConvertHtmlToPdf(string html)
         {
-            //TODO this method hangs on large HTMLs!
-            HtmlToPdfConverter htmlConverter = new HtmlToPdfConverter(HtmlRenderingEngine.Blink);
-
-            BlinkConverterSettings settings = new BlinkConverterSettings();
-
-            //Set Blink path   - BlinkBinaries is copied to bin folder from resolved nuget packages as a post build event. 
-            settings.BlinkPath = Path.Combine(HttpRuntime.BinDirectory, "BlinkBinaries");
-
-
-            //Assign Blink settings to HTML converter
-            htmlConverter.ConverterSettings = settings;
-
-            //Convert HTML string to PDF
-            PdfDocument document = htmlConverter.Convert(html, "");
-
-            var PDFStream = new MemoryStream();
-            document.Save(PDFStream);
-
-            document.Close(true);
-
-            using (StreamReader sr = new StreamReader(PDFStream))
+            HtmlToPdfConverter htmlConverter = new HtmlToPdfConverter();
+            using (PdfDocument document = htmlConverter.Convert(html, string.Empty))
+            using (MemoryStream stream = new MemoryStream())
             {
-                sr.BaseStream.CopyTo(PDFStream);
-                return PDFStream.ToArray();
+                document.Save(stream);
+                return stream.ToArray();
             }
         }
 

@@ -97,7 +97,7 @@
                                                id="proxyEquityholders"
                                                ng-model="ctrl.profileService.proxyEquityholderChoice"
                                                placeholder="search equityholder names"
-                                               uib-typeahead="eq.id as (eq.firstName + ' ' + eq.lastName + ' (' +eq.equityHolderCode+')') for eq in ctrl.profileService.getProxyEquityholderList($viewValue)"
+                                               uib-typeahead="eq.id as (eq.firstName + ' ' + eq.lastName + ' (' + eq.equityHolderCode + ')' | sanitizeString) for eq in ctrl.profileService.getProxyEquityholderList($viewValue)"
                                                typeahead-loading="ctrl.loadingProxyEq"
                                                typeahead-no-results="ctrl.noResultsForProxyEq"
                                                typeahead-wait-ms="500"

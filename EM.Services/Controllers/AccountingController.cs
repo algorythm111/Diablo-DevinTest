@@ -252,7 +252,7 @@ namespace EM.Services.Controllers
         [Route("expectedlives")]
         [ResponseType(typeof(SaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage CreateExpectedLife(PricingTermExpectedLife model)
+        public HttpResponseMessage CreateExpectedLife(PricingTermExpectedLifeDTO model)
         {
             PricingTermExpectedLife expectedLife;
             try
@@ -289,7 +289,7 @@ namespace EM.Services.Controllers
         [Route("expectedlives/{id}")]
         [ResponseType(typeof(SaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage UpdateExpectedLife(PricingTermExpectedLife model, int id)
+        public HttpResponseMessage UpdateExpectedLife(PricingTermExpectedLifeDTO model, int id)
         {
             PricingTermExpectedLife expectedLife;
             try
@@ -481,7 +481,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetVolatilityRates()
         {
             var rates = _accountingRepository.GetVolatilityRatesList(SessionVars.CompanyID);
-            var dtos = Mapper.Map<List<VolatilityRate>>(rates);
+            var dtos = Mapper.Map<List<VolatilityRateDTO>>(rates);
             var response = Request.CreateResponseMessage(dtos);
             return response;
         }
@@ -499,7 +499,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetVolatilityRate(int securityId, DateTime asOfDate)
         {
             var rate = _accountingRepository.GetVolatilityRate(securityId, asOfDate);
-            var dto = Mapper.Map<VolatilityRate>(rate);
+            var dto = Mapper.Map<VolatilityRateDTO>(rate);
             var response = Request.CreateResponse(dto);
             return response;
         }

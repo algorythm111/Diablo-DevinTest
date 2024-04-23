@@ -16,7 +16,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         public ActionResult Index()
         {
             //Admin
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
             var request = new List<KeyValuePair<string, string>>
             {
                     new KeyValuePair<string, string>("Url", HttpContext.Request.Url.ToString()),

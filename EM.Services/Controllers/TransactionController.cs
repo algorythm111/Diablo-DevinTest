@@ -1,12 +1,18 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Web;
 using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
 using EM.BusinessLogic.Awards.Enums;
+using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -22,8 +28,10 @@ using EM.DTO.Transactions;
 using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
-using Newtonsoft.Json;
+using FluentValidation;
 using NewRelic.Api.Agent;
+using Newtonsoft.Json;
+using NHibernate.Util;
 
 namespace EM.Services.Controllers
 {
@@ -40,12 +48,19 @@ namespace EM.Services.Controllers
         private readonly ILongSharesRepository _longsharesRepository;
         private readonly IEquityHolderRepository _eqHolderRepo;
         private readonly IAwardRepository _awardRepository;
+        private readonly HttpConfiguration _httpConfiguration;
 
         /// <summary>
         /// Default ctor that requires dependencies
         /// </summary>
-        public TransactionController(ITransactionRepository transactionRepository, ITransactionValidationRepository transValRepository,
-            IEventRepository eventRepository, ILongSharesRepository longSharesRepository, IEquityHolderRepository equityHolderRepo, IAwardRepository awardRepository)
+        public TransactionController(
+            ITransactionRepository transactionRepository,
+            ITransactionValidationRepository transValRepository,
+            HttpConfiguration httpConfiguration,
+            IEventRepository eventRepository,
+            ILongSharesRepository longSharesRepository,
+            IEquityHolderRepository equityHolderRepo,
+            IAwardRepository awardRepository)
         {
             _transactionRepository = transactionRepository;
             _transValRepository = transValRepository;
@@ -53,6 +68,7 @@ namespace EM.Services.Controllers
             _longsharesRepository = longSharesRepository;
             _eqHolderRepo = equityHolderRepo;
             _awardRepository = awardRepository;
+            _httpConfiguration = httpConfiguration;
         }
 
         #region Exercise
@@ -100,16 +116,16 @@ namespace EM.Services.Controllers
         [Route("exercise")]
         [ResponseType(typeof(MetaData<List<OptionExerciseDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetExercises(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
+        public HttpResponseMessage GetExercises(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
               new Dictionary<string, List<string>>();
-            var exercises = _transactionRepository.GetExercises(SessionVars.CompanyID,pageSize, page,deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? true);
+            var exercises = _transactionRepository.GetExercises(SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? true);
             var count = _transactionRepository.GetExerciseCount(SessionVars.CompanyID, deserializedFilters);
             var dtos = Mapper.Map<List<OptionExerciseDTO>>(exercises);
-            return Request.CreateResponseMessage(dtos,count);
+            return Request.CreateResponseMessage(dtos, count);
         }
 
         /// <summary>
@@ -126,7 +142,7 @@ namespace EM.Services.Controllers
         {
             var bo = Mapper.Map<ExerciseSubmission>(exerciseSubmission);
             var result = bo.CreateExercise(_transactionRepository, _transValRepository, _eqHolderRepo, _awardRepository,
-                _longsharesRepository, SessionVars.CompanyID, SessionVars.UserID,SessionVars.RoleID);
+                _longsharesRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
 
             if (!result.Successful)
             {
@@ -150,7 +166,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage SubmitUpdatedExercise(int id, OptionExerciseDTO exerciseDto)
         {
             var bo = Mapper.Map<OptionExercise>(exerciseDto);
-            var result = bo.Update(_transactionRepository,_transValRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, false);
+            var result = bo.Update(_transactionRepository, _transValRepository, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID, false);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -209,7 +225,7 @@ namespace EM.Services.Controllers
         [Route("exercise/{id:int}/approval")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage UpdateExerciseApproval(int id, [FromBody]bool isApproved)
+        public HttpResponseMessage UpdateExerciseApproval(int id, [FromBody] bool isApproved)
         {
             var result = _transactionRepository.UpdateExerciseApproval(SessionVars.CompanyID, id, isApproved, SessionVars.UserID, SessionVars.RoleID);
             if (!result.Successful)
@@ -294,7 +310,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage AddTaxItemToExercise(int id, SimpleNewTaxForEventDTO newTaxDto)
         {
             var result = _transactionRepository.AddTaxItemToExercise(SessionVars.CompanyID, id, SessionVars.UserID,
-                newTaxDto.IsRate, newTaxDto.RateOrAmount, newTaxDto.TaxItemName, newTaxDto.TaxItemCode, newTaxDto.TaxItemCost, newTaxDto.TaxItemFxRate, newTaxDto.TaxItemAmount);
+                newTaxDto.IsRate, newTaxDto.RateOrAmount, newTaxDto.TaxItemName, newTaxDto.TaxItemCode);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -469,13 +485,13 @@ namespace EM.Services.Controllers
         [Route("securitytransactions")]
         [ResponseType(typeof(MetaData<List<SecurityTransactionDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetSecurityTransactions(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = "{\"sortColumn\":\"issueDate\",\"sortDescending\":true}")
+        public HttpResponseMessage GetSecurityTransactions(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = "{\"sortColumn\":\"issueDate\",\"sortDescending\":true}")
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                           new Dictionary<string, List<string>>();
-            var bos = _transactionRepository.GetSecurityTransactions(SessionVars.CompanyID,pageSize,page, deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? false);
+            var bos = _transactionRepository.GetSecurityTransactions(SessionVars.CompanyID, pageSize, page, deserializedFilters, sortDto?.SortColumn, sortDto?.SortDescending ?? false);
             var dtos = Mapper.Map<List<SecurityTransactionDTO>>(bos);
             var count = _transactionRepository.GetSecurityTransactionsCount(SessionVars.CompanyID);
             return Request.CreateResponseMessage(dtos, count);
@@ -512,7 +528,7 @@ namespace EM.Services.Controllers
         {
             securityTransaction.Id = 0;
             var bo = Mapper.Map<SecurityTransaction>(securityTransaction);
-            var result = bo.Save(_transactionRepository,SessionVars.CompanyID,_transValRepository);
+            var result = bo.Save(_transactionRepository, SessionVars.CompanyID, _transValRepository);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -619,7 +635,7 @@ namespace EM.Services.Controllers
         [Route("securitytransactions/{id}/repurchase")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage RepurchaseSecurityTransaction(int id, [FromBody]RepurchaseDTO repurchase)
+        public HttpResponseMessage RepurchaseSecurityTransaction(int id, [FromBody] RepurchaseDTO repurchase)
         {
             var repurchaseDetails = Mapper.Map<Repurchase>(repurchase);
             repurchaseDetails.OriginalSecurityTransactionId = id;
@@ -642,7 +658,7 @@ namespace EM.Services.Controllers
         [Route("securitytransactions/{id}/transfer")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage TransferSecurityTransaction(int id, [FromBody]List<SecurityTransferDTO> securityTransfers)
+        public HttpResponseMessage TransferSecurityTransaction(int id, [FromBody] List<SecurityTransferDTO> securityTransfers)
         {
             var transferDetails = Mapper.Map<List<SecurityTransfer>>(securityTransfers);
             var masterResult = new SaveResult();
@@ -700,7 +716,7 @@ namespace EM.Services.Controllers
         [Route("rsevents")]
         [ResponseType(typeof(MetaData<List<RestrictedStockEventDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetRestrictedAwardEvents(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
+        public HttpResponseMessage GetRestrictedAwardEvents(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
@@ -763,7 +779,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage UpdateRestrictedAwardEvent(int id, RestrictedStockEventDTO dto)
         {
             var bo = Mapper.Map<RestrictedStockEvent>(dto);
-            var result = bo.Update(_transactionRepository,_transValRepository,SessionVars.CompanyID);
+            var result = bo.Update(_transactionRepository, _transValRepository, SessionVars.CompanyID);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -785,7 +801,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage AddTaxItemToRsEvent(int id, SimpleNewTaxForEventDTO newTaxDto)
         {
             var result = _transactionRepository.AddTaxItemToRSEvent(SessionVars.CompanyID, id, SessionVars.UserID,
-                newTaxDto.IsRate, newTaxDto.RateOrAmount, newTaxDto.TaxItemName, newTaxDto.AnnualSalaryLimit, newTaxDto.Id, newTaxDto.TaxItemCode, newTaxDto.TaxItemCost, newTaxDto.TaxItemFxRate, newTaxDto.TaxItemAmount);
+                newTaxDto.IsRate, newTaxDto.RateOrAmount, newTaxDto.TaxItemName, newTaxDto.AnnualSalaryLimit, newTaxDto.Id, newTaxDto.TaxItemCode);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -848,7 +864,7 @@ namespace EM.Services.Controllers
         [Route("rsevents/awards")]
         [ResponseType(typeof(ProcessInterimAwardDTO))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetRestrictedAwardEvents([FromUri]string eventFilters)
+        public HttpResponseMessage GetRestrictedAwardEvents([FromUri] string eventFilters)
         {
 
             var processEventsFilters = !string.IsNullOrWhiteSpace(eventFilters) ? JsonConvert.DeserializeObject<ProcessEventsFiltersDTO>(eventFilters) : new ProcessEventsFiltersDTO();
@@ -943,7 +959,7 @@ namespace EM.Services.Controllers
         [Route("perfevents/awards")]
         [ResponseType(typeof(ProcessInterimPerformanceAwardDTO))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetPerformanceAwardEvents([FromUri]string processPerfAwardFilters)
+        public HttpResponseMessage GetPerformanceAwardEvents([FromUri] string processPerfAwardFilters)
         {
             var perfAwardFilters = !string.IsNullOrWhiteSpace(processPerfAwardFilters) ? JsonConvert.DeserializeObject<ProcessPerfAwardFiltersDTO>(processPerfAwardFilters) : new ProcessPerfAwardFiltersDTO();
             var bo = Mapper.Map<ProcessPerfAwardFilters>(perfAwardFilters);
@@ -1045,7 +1061,7 @@ namespace EM.Services.Controllers
         [Route("pievents/awards")]
         [ResponseType(typeof(ProcessInterimAwardDTO))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetTimeBasedPiuEvents([FromUri]string eventFilters)
+        public HttpResponseMessage GetTimeBasedPiuEvents([FromUri] string eventFilters)
         {
             var processEventsFilters = !string.IsNullOrWhiteSpace(eventFilters) ? JsonConvert.DeserializeObject<ProcessEventsFiltersDTO>(eventFilters) : new ProcessEventsFiltersDTO();
             var bo = Mapper.Map<ProcessEventsFilters>(processEventsFilters);
@@ -1101,7 +1117,7 @@ namespace EM.Services.Controllers
         [Route("piperfevents/awards")]
         [ResponseType(typeof(ProcessInterimPerformanceAwardDTO))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetPerformanceBasedPiuEvents([FromUri]string processPerfAwardFilters)
+        public HttpResponseMessage GetPerformanceBasedPiuEvents([FromUri] string processPerfAwardFilters)
         {
             var perfAwardFilters = !string.IsNullOrWhiteSpace(processPerfAwardFilters) ? JsonConvert.DeserializeObject<ProcessPiuAwardFiltersDTO>(processPerfAwardFilters) : new ProcessPiuAwardFiltersDTO();
             var bo = Mapper.Map<ProcessPiuAwardFilters>(perfAwardFilters);
@@ -1138,7 +1154,7 @@ namespace EM.Services.Controllers
             }
 
             var result = processAward.ProcessPerformancePiuEvents(_eventRepository, SessionVars.CompanyID,
-                SessionVars.UserID, (PiuEventType) performanceEventType, (PerformanceAwardType?) performanceAwardType,
+                SessionVars.UserID, (PiuEventType)performanceEventType, (PerformanceAwardType?)performanceAwardType,
                 performanceFactor);
 
             var response = Request.CreateResponse(result);
@@ -1159,7 +1175,7 @@ namespace EM.Services.Controllers
         [Route("piurepurchases/awards")]
         [ResponseType(typeof(ProcessInterimAwardDTO))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetPiuAwardsForRepurchase([FromUri]string eventFilters)
+        public HttpResponseMessage GetPiuAwardsForRepurchase([FromUri] string eventFilters)
         {
 
             var processEventsFilters = !string.IsNullOrWhiteSpace(eventFilters) ? JsonConvert.DeserializeObject<ProcessEventsFiltersDTO>(eventFilters) : new ProcessEventsFiltersDTO();
@@ -1218,7 +1234,7 @@ namespace EM.Services.Controllers
         [Route("piurepurchases")]
         [ResponseType(typeof(MetaData<List<PiuRepurchaseEventDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetPiuRepurchaseEvents(int pageSize, int page, [FromUri]string filters = "", [FromUri]string sort = null)
+        public HttpResponseMessage GetPiuRepurchaseEvents(int pageSize, int page, [FromUri] string filters = "", [FromUri] string sort = null)
         {
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
 
@@ -1574,5 +1590,190 @@ namespace EM.Services.Controllers
         }
 
         #endregion Long Shares
+
+        #region TA Letter
+
+        [HttpGet]
+        [Route("taletter/history")]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetTaLetterHistory(int pageSize, int page, string filters = "", string sort = "", CancellationToken ct = default)
+        {
+            var s = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
+            var f = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ?? new Dictionary<string, List<string>>();
+            var (count, list) = await _transactionRepository.GetTaLetterLog(SessionVars.CompanyID, pageSize, page, f, s, ct);
+            List<TaLetterLogDTO> dtos = Mapper.Map<List<TaLetterLogDTO>>(list);
+            return Request.CreateResponseMessage(dtos, count);
+        }
+
+        [HttpGet]
+        [Route("taletter/history/{id:long}/file")]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetTaLetterHistoryFile(long id, CancellationToken ct)
+        {
+            TaLetter document = await _transactionRepository.GetTaLetterLogFile(SessionVars.CompanyID, id, ct);
+            if (document == null || document.Bytes == null || document.Bytes.Length == 0)
+            {
+                return Request.CreateResponse(HttpStatusCode.NotFound);
+            }
+            var response = new HttpResponseMessage();
+            response.Content = new ByteArrayContent(document.Bytes);
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue(document.ContentType);
+            response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
+            {
+                Name = document.LetterName,
+                Size = document.ContentLength,
+            };
+            return response;
+        }
+
+        [HttpGet]
+        [Route("taletter")]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetTaLetters(CancellationToken ct)
+        {
+            List<TaLetter> list = await _transactionRepository.GetTaLetters(SessionVars.CompanyID, ct);
+            List<TaLetterDTO> dtos = Mapper.Map<List<TaLetterDTO>>(list);
+            return Request.CreateResponseMessage(dtos);
+        }
+
+        [HttpGet]
+        [Route("taletter/{id:long}/file")]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetTaLetterFile(long id, CancellationToken ct)
+        {
+            var document = await _transactionRepository.GetTaLetter(SessionVars.CompanyID, id, ct);
+            if (document == null || document.Bytes == null || document.Bytes.Length == 0)
+            {
+                return Request.CreateResponse(HttpStatusCode.NotFound);
+            }
+
+            if (Request.Headers.Accept.Contains(new MediaTypeWithQualityHeaderValue("application/json")))
+            {
+                document = document.ToSyncfusionDocument();
+            }
+
+            var response = new HttpResponseMessage();
+            response.Content = new ByteArrayContent(document.Bytes);
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue(document.ContentType);
+            response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
+            {
+                Name = document.LetterName,
+                FileName = document.FileName,
+                Size = document.ContentLength,
+            };
+            return response;
+        }
+
+        [HttpPost]
+        [Route("taletter")]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> CreateTaLetter(CancellationToken ct)
+        {
+            var formatter = _httpConfiguration.Formatters.JsonFormatter;
+            var json = HttpContext.Current.Request.Form["model"];
+            var dto = JsonConvert.DeserializeObject<TaLetterDTO>(json, formatter.SerializerSettings);
+            var model = Mapper.Map<TaLetter>(dto);
+            model.Id = default;
+
+            var files = HttpContext.Current.Request.Files;
+            if (files.Count > 0)
+            {
+                var file = files[0];
+                using (var reader = new BinaryReader(file.InputStream))
+                {
+                    model.Bytes = reader.ReadBytes(file.ContentLength);
+                }
+                model.FileName = file.FileName;
+                model.ContentType = file.ContentType;
+                model.ContentLength = file.ContentLength;
+            }
+
+            new TaLetterCreateValidator().ValidateAndThrow(model);
+
+            ISaveResult saveResult = await _transactionRepository.CreateTaLetter(SessionVars.CompanyID, model, SessionVars.UserID, ct);
+            return Request.CreateResponse(saveResult);
+        }
+
+        [HttpPut]
+        [Route("taletter/{id:long}")]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> UpdateTaLetter([FromUri] long id, TaLetterDTO dto, CancellationToken ct)
+        {
+            var model = Mapper.Map<TaLetter>(dto);
+            model.Id = (int)id;
+
+            new TaLetterUpdateValidator().ValidateAndThrow(model);
+
+            ISaveResult saveResult = await _transactionRepository.UpdateTaLetter(SessionVars.CompanyID, model, SessionVars.UserID, ct);
+            return Request.CreateResponse(saveResult);
+        }
+
+        [HttpPut]
+        [Route("taletter/{id:long}/file")]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> UpdateTaLetterFile([FromUri] long id, CancellationToken ct)
+        {
+            var formatter = _httpConfiguration.Formatters.JsonFormatter;
+            var json = HttpContext.Current.Request.Form["model"];
+            var dto = JsonConvert.DeserializeObject<TaLetterDTO>(json, formatter.SerializerSettings);
+            var model = Mapper.Map<TaLetter>(dto);
+            model.Id = (int)id;
+
+            var files = HttpContext.Current.Request.Files;
+            if (files == null || files.Count != 1)
+            {
+                Request.CreateResponse(HttpStatusCode.BadRequest);
+            }
+
+            var file = files[0];
+            using (var reader = new BinaryReader(file.InputStream))
+            {
+                model.Bytes = reader.ReadBytes(file.ContentLength);
+            }
+            model.ContentType = file.ContentType;
+            model.ContentLength = file.ContentLength;
+
+            new TaLetterUpdateValidator().ValidateAndThrow(model);
+
+            ISaveResult saveResult = await _transactionRepository.UpdateTaLetter(SessionVars.CompanyID, model, SessionVars.UserID, ct);
+            return Request.CreateResponse(saveResult);
+        }
+
+        [HttpPut]
+        [Route("taletter/{id:long}/controlnumber")]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> UpdateTaLetterControlNumber([FromUri] long id, TaLetterDTO dto, CancellationToken ct = default)
+        {
+            var model = Mapper.Map<TaLetter>(dto);
+            model.Id = (int)id;
+
+            new TaLetterUpdateControlNumberValidator().ValidateAndThrow(model);
+
+            ISaveResult saveResult = await _transactionRepository
+                .UpdateTaLetterControlNumber(SessionVars.CompanyID, model, SessionVars.UserID, ct);
+            var statusCode = saveResult.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest;
+
+            return Request.CreateResponse(statusCode, saveResult);
+        }
+
+        [HttpDelete]
+        [Route("taletter/{id:long}")]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> DeleteTaLetter(long id, CancellationToken ct)
+        {
+            ISaveResult result = await _transactionRepository.DeleteTaLetter(SessionVars.CompanyID, id, ct);
+            return Request.CreateResponse(result);
+        }
+
+        [HttpPost]
+        [Route("taletter/{id:long}/run")]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> RunTaLetter(long id, CancellationToken ct)
+        {
+            ISaveResult result = await _transactionRepository.RunTaLetter(SessionVars.CompanyID, id, ct);
+            return Request.CreateResponse(result);
+        }
+
+        #endregion
     }
 }

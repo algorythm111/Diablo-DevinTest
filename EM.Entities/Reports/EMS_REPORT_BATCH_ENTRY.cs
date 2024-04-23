@@ -49,10 +49,17 @@ namespace EM.Entities.Reports
 
         [Required]
         [StringLength(1)]
+        public string CREATECCSVZIPFLAG { get; set; }
+
+        [Required]
+        [StringLength(1)]
         public string CREATETSVZIPFLAG { get; set; }
 
         [StringLength(100)]
         public string CSVZIPFILENAME { get; set; }
+
+        [StringLength(100)]
+        public string CCSVZIPFILENAME { get; set; }
 
         [StringLength(100)]
         public string TSVZIPFILENAME { get; set; }
