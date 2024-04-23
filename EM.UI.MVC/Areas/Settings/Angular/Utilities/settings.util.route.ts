@@ -108,23 +108,18 @@
             });
 
         $stateProvider.state('TaxItems.Transactions',
-        {
-            url: '/Transactions',
-            views: {
-                "main@TaxItems": {
-                    templateUrl:
-                        '/EM/Areas/Settings/Angular/Utilities/Taxitems/settings.util.taxitems.tmpl.taxitemtransactions.html',
-                    controller: 'settingsUtilTaxItemTransactionsController as ctrl'
+            {
+                url: '/Transactions',
+                views: {
+                    "main@TaxItems": {
+                        templateUrl:
+                            '/EM/Areas/Settings/Angular/Utilities/Taxitems/settings.util.taxitems.tmpl.taxitemtransactions.html',
+                        controller: 'settingsUtilTaxItemTransactionsController as ctrl'
+                    }
+                },
+                onEnter: function () {
+                    currentContext.set('SETTINGS.UTILITIES.TAXITEMS.TRANSACTIONS');
                 }
-            },
-            onEnter: function() {
-                currentContext.set('SETTINGS.UTILITIES.TAXITEMS.TRANSACTIONS');
-            }
-<<<<<<<<< Temporary merge branch 1
-            },
-            onEnter: function() {
-                currentContext.set('SETTINGS.UTILITIES.TAXITEMS.TRANSACTIONS');
-            }
             });
 
         $stateProvider.state('RetirementEligibility', {
@@ -148,7 +143,7 @@
                 onEnter: function () {
                     currentContext.set('SETTINGS.UTILITIES.RETIREMENTELIGIBILITY');
                 }
-         });
+            });
 
         $stateProvider.state('VestingTemplates', {
             url: '/VestingSchedules',
