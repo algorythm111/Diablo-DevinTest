@@ -32,8 +32,7 @@
         me.businessAddressChanged = false;
         me.accountTypeCodeChanged = false;
         me.accountAssociationCodeChanged = false;
-        me.is10b51Changed = false;
-
+        me.is10b51Changed = false;     
         me.register = function(fieldName,fieldValue) {
             if (fieldName === 'compensationSource') {
                 me.compensationSourceChanged = true;
