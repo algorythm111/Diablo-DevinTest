@@ -38,6 +38,12 @@ namespace EM.Services.Controllers
         {
             _filterService = filterService;
         }
+        /// <summary>
+        /// Get the list: of Attributes
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+       
         [HttpGet]
         [Route("getfieldlevelfilterattrlist")]
         [ResponseType(typeof(ParentAttributeCategoryDTO))]
@@ -46,8 +52,14 @@ namespace EM.Services.Controllers
         {
             var attributes = _filterService.GetAttributeCategory(SessionVars.CompanyID);
             var dtos = Mapper.Map<ParentAttributeCategoryDTO>(attributes);
-            return Request.CreateResponseMessage(dtos);
+            return Request.CreateResponse(dtos);
         }
+        /// <summary>
+        /// Get the list:GetFilterAttributeValuesById
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+
         [HttpGet]
         [Route("fieldlevelfilterattrlist/{attributeId:int}")]
         [ResponseType(typeof(List<ParticipantAttributeValuesDTO>))]
@@ -56,8 +68,16 @@ namespace EM.Services.Controllers
         {
             var attributeValues = _filterService.GetParticipantAttributeValues(SessionVars.CompanyID, attributeId);
             var dtos = Mapper.Map<List<ParticipantAttributeValuesDTO>>(attributeValues);
-            return Request.CreateResponseMessage(dtos);
+            return Request.CreateResponse(dtos);
         }
+
+        /// <summary>
+        /// Get the list: GetFilterStaticCategoryValuesById
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
         [HttpGet]
         [Route("fieldlevelfilterstaticattrlist/{staticCategoryId:int}")]
         [ResponseType(typeof(List<StaticAttributeValuesDTO>))]
@@ -66,8 +86,16 @@ namespace EM.Services.Controllers
         {
             var statciCategoryValues = _filterService.GeStaticAttributeValues(SessionVars.CompanyID, staticCategoryId);
             var dtos = Mapper.Map<List<StaticAttributeValuesDTO>>(statciCategoryValues);
-            return Request.CreateResponseMessage(dtos);
+            return Request.CreateResponse(dtos);
         }
+
+        /// <summary>
+        ///Save Filter
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
         [HttpPost]
         [Route("savefieldLevelfilter")]
         [ResponseType(typeof(ISaveResult))]
@@ -79,6 +107,15 @@ namespace EM.Services.Controllers
            
             return Request.CreateResponseMessage(statciCategoryValues);
         }
+
+
+        /// <summary>
+        ///Get Filter By FilterId
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
         [HttpGet]
         [Route("getfilter/{filterId:int}")]
         [ResponseType(typeof(FieldLevelRestrictionFilterDTO))]
@@ -87,8 +124,16 @@ namespace EM.Services.Controllers
         {           
             var filterValues = _filterService.GetFilter(FilterId);
             var filterEntity = Mapper.Map<FieldLevelRestrictionFilterDTO>(filterValues);
-            return Request.CreateResponseMessage(filterEntity);
+            return Request.CreateResponse(filterEntity);
         }
+
+        /// <summary>
+        ///Save Filter
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
         [HttpDelete]
         [Route("deletefilter/{filterId:int}")]
         [ResponseType(typeof(ISaveResult))]
@@ -100,6 +145,13 @@ namespace EM.Services.Controllers
             return CreateResponseFromResult(result);
         }
 
+        /// <summary>
+        ///Save Filter Name
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
         [HttpPost]
         [Route("SaveFilter")]
         [ResponseType(typeof(ISaveResult))]
