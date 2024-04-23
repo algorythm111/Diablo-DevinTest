@@ -1,6 +1,7 @@
 namespace settings.restrictions {
     class FilteringController {
 
+        public lookups: Data = { attrCategory: [], filters: [], staticattrCategory: [] } as Data;
         public selectedattributeCategories: IAttributeCategory[] = [];
         filteringEntities: IFilteringEntity[] = [];
         attributeCategories: IAttributeCategory[] = [];
@@ -209,16 +210,16 @@ namespace settings.restrictions {
 
             this.restrictionSvc.isLoading = true;
             this.filteringSvc.saveFilterEntity(this.newFilterName).then((res) => {
-                if (res.result) {
-                    if (res.result.successful && res.result.errors.length == 0) {
-                        let newId = res.result.createdIds[0];
-                        this.filteringEntities.push({ id: newId, name: this.newFilterName, selected: false });
-                        this.newFilterName = "";
-                    } else {
-                        let msg = res.result.errors.length > 0 ? res.result.errors.join(",") : "Error while saving!";
-                        this.uiAlertsService.createErrorAlert(msg);
-                    }
+                if (res && res.successful) {
+                    let newId = res.createdIds[0];
+                    this.filteringEntities.push({ id: newId, name: this.newFilterName, selected: false });
+                    this.newFilterName = "";
                 }
+                else {
+                    let msg = res.errors.length > 0 ? res.errors.join(",") : "Error while saving!";
+                    this.uiAlertsService.createErrorAlert(msg);
+                }
+
             })
                 .catch((err) => {
                     this.uiAlertsService.createErrorAlert(err);

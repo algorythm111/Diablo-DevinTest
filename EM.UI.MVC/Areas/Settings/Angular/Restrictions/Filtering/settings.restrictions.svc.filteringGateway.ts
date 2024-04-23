@@ -13,13 +13,10 @@ namespace settings.restrictions {
         ) { }
 
         public getFilteringEntities() {
-            const resource = this.gatewaySvc.createResource('/EM/api/fieldlevelrestrictionfilter/getfieldlevelfilterattrlist');
-            const deferredValue = this.$q.defer();
-            const actualPromise = resource.query().$promise;
-            actualPromise.then(function (result) {
-                deferredValue.resolve(result.data);
-            });
-            return deferredValue.promise;
+            return this.gatewaySvc
+                .createResourceWithParams("/em/api/fieldlevelrestrictionfilter/getfieldlevelfilterattrlist")
+                .query()
+                .$promise;
         }
 
         public getFilterAttributeValuesById(attributeId) {
