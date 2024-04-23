@@ -189,6 +189,9 @@ namespace EM.Tests.BusinessObjectTests.Securities
                 });
             }
 
+            var CompanyRepository = NSubstitute.Substitute.For<ICompanyRepository>();
+            CompanyRepository.IsMulticurrencyEnabled(Arg.Any<int>()).ReturnsForAnyArgs(false);
+
             var result = security.Validate(CompanyRepository);
             Assert.Equal(isValid, result.IsValid);
         }

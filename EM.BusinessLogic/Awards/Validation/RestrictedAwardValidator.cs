@@ -23,7 +23,7 @@ namespace EM.BusinessLogic.Awards.Validation
                 .WithMessage("Release Date cannot be earlier than Vesting Start Date");
 
             RuleForEach(x => x.FairValueOverrides)
-                .SetValidator((award, fvo) => new AwardFairValueOverrideValidator(repo.IsFeatureEnabled(FeatureCode.FAS_IFRS_EXPENSE_REWRITE, award.CompanyId)));
+                .SetValidator((award, fvo) => new AwardFairValueOverrideValidator());
         }
 
         [Trace]

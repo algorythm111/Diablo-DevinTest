@@ -918,5 +918,11 @@ namespace EM.Entities.Functions
         {
             throw new NotSupportedException();
         }
+
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_PKG_EJQ_REPORTJOB_PATH")]
+        public static string F_WRAP_PKG_EJQ_REPORTJOB_PATH(decimal jobId, string reportType, string nameOrPath)
+        {
+            throw new NotSupportedException();
+        }
     }
 }

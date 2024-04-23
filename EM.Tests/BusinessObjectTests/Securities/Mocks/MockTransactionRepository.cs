@@ -1,8 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.Common;
+using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Companies.Enums;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
@@ -12,6 +15,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Taxes;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
+using EM.DTO.Common;
 using EM.Utilities.Extensions;
 using LinqKit;
 
@@ -619,6 +623,51 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
         }
 
         public List<Order> GetOrdersForStcOrSdsByExerciseDate(int companyId, int equityHolderId, DateTime exerciseDate)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<(int totalCount, List<TaLetterLog> pageData)> GetTaLetterLog(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort, CancellationToken cancellationToken = default)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<List<TaLetter>> GetTaLetters(int companyId, CancellationToken ct = default)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<TaLetter> GetTaLetterLogFile(int companyId, long id, CancellationToken ct = default)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<TaLetter> GetTaLetter(int companyId, long id, CancellationToken ct = default)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<ISaveResult> CreateTaLetter(int companyId, TaLetter model, int userId, CancellationToken ct = default)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<ISaveResult> UpdateTaLetter(int companyId, TaLetter model, int userId, CancellationToken ct = default)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<ISaveResult> UpdateTaLetterControlNumber(int companyId, TaLetter model, int userId, CancellationToken ct = default)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<ISaveResult> DeleteTaLetter(int companyId, long id, CancellationToken ct = default)
+        {
+            throw new NotImplementedException();
+        }
+
+        public Task<ISaveResult> RunTaLetter(int companyId, long id, CancellationToken ct = default)
         {
             throw new NotImplementedException();
         }

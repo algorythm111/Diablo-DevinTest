@@ -37,6 +37,9 @@ namespace EM.Entities.Importer
         [StringLength(1)]
         public string DELETEDAWARD { get; set; }
 
+        public decimal? FILERECNUM { get; set; }
+
         public virtual IMP_RUNLOG IMP_RUNLOG { get; set; }
     }
 }
+

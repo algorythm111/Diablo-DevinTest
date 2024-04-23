@@ -264,7 +264,7 @@
             {
                 displayName: 'Delete Selected',
                 action: vm.beforeDeleteSelected,
-                disabled: true,
+                disabled: () => !vm.selectedTransactions?.length,
                 safeForReadOnly: false
             },
             {
@@ -290,11 +290,13 @@
             },
             {
                 displayName: "View Participant Record",
-                action: vm.viewRelatedParticipant
+                action: vm.viewRelatedParticipant,
+                disabled: () => vm.selectedTransactions?.length !== 1,
             },
             {
                 displayName: "View Grants",
-                action: vm.viewGrants
+                action: vm.viewGrants,
+                disabled: () => !vm.selectedTransactions?.length,
             }
         ];
 
@@ -366,21 +368,6 @@
                 return deferredValue.promise;
             }
         }
-
-        $scope.$watch(function () {
-            return vm.selectedTransactions;
-        },
-            function (value) {
-                vm.actionList[0].disabled = vm.selectedTransactions.length === 0;
-                vm.actionList.forEach(function (action) {
-                    if (action.displayName === "VIEW PARTICIPANT RECORD") {
-                        action.disabled = vm.selectedTransactions.length !== 1;
-                    }
-                    if (action.displayName === "VIEW GRANTS") {
-                        action.disabled = vm.selectedTransactions.length === 0;
-                    }
-                });
-            });
 
         window.onbeforeunload = clearStorage;
         function clearStorage() {
