@@ -27,9 +27,9 @@ namespace EM.BusinessLogic.Services
         {
             return _fieldLevelRestrictionRepo.GetParticipantAttributeValues(companyId, attributeId);
         }
-        public IList<StaticAttributeValues> GeStaticAttributeValues(int sourceId, int companyId)
+        public IList<StaticAttributeValues> GeStaticAttributeValues(int companyId, int sourceId)
         {
-            return _fieldLevelRestrictionRepo.GetStaticAttributeValues(sourceId, companyId);
+            return _fieldLevelRestrictionRepo.GetStaticAttributeValues(companyId,sourceId);
         }
         public ISaveResult Save(int compnayId, FieldLevelRestrictionFilter entityFieldFilter)
         {

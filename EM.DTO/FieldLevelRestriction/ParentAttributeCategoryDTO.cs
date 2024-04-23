@@ -40,9 +40,8 @@ namespace EM.DTO.FieldLelvelRestriction
     public class StaticAttributeValuesDTO
     {
         public int FieldId { get; set; }
-        public string FieldValues { get; set; }
-        public string ParticpantAttributeValue { get; set; }
-        public string Source { get; set; }
+        public decimal FieldValue { get; set; }
+        public string FieldName { get; set; }
     }
 }
 
