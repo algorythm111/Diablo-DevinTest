@@ -28,6 +28,8 @@ namespace EM.Services.Controllers
         private const string ErrorWhileSaving = "There was an error while saving masking entities.";
         private const string InvalidCreateParam = "Invalid request.";
         private const string InValidMaskEntity = "Invalid Mask Entity.";
+        private const string ErrorEntityNotFound = "Entity not found";
+        private const string ErrorWhileUpdating = "Error while updating";
 
         private readonly IFieldLevelRestrictionMaskingService _fieldLevelRestrictionMaskingService;
 
@@ -65,6 +67,29 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
         }
+
+        [HttpPut]
+        [ResponseType(typeof(MetaData<MaskEntitiesDTO>))]
+        [Route("")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage UpdateMaskEntity([FromBody] MaskEntitiesDTO maskEntitiesDTO, int id)
+        {
+            try
+            {
+                maskEntitiesDTO.CompanyId = SessionVars.CompanyID;
+                maskEntitiesDTO.MaskId = id;
+                var result = _fieldLevelRestrictionMaskingService.UpdateEntity(maskEntitiesDTO, SessionVars.UserID);
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            catch (Exception ex)
+            {
+                    Log.Error(ex, ErrorWhileUpdating);
+                    var errResult = new ResultErrorFactory();
+                    errResult.GetErrorResult(new[] { ErrorWhileUpdating });
+                    return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
 
 
 

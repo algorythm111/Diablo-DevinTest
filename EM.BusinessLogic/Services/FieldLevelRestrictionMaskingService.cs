@@ -42,6 +42,18 @@ namespace EM.BusinessLogic.Services
             var errResult = new ResultErrorFactory();
             return errResult.GetErrorResult(result);
         }
+        public async Task<ISaveResult> UpdateEntity(MaskEntitiesDTO maskEntitiesDTO, int userId)
+        {
+            MaskEntitiesValidator validator = new MaskEntitiesValidator(_maskEntitiesValidationRepository);
+            FluentValidation.Results.ValidationResult result = validator.Validate(maskEntitiesDTO);
+            if (result.IsValid)
+            {
+                return await _fieldLevelRestrictionRepo.UpdateEntity(maskEntitiesDTO, userId);
+            }
+            var errResult = new ResultErrorFactory();
+            return errResult.GetErrorResult(result);
+        }
+
         [Transaction]
         public async Task<IList<MaskEntitiesDTO>> GetMaskEntitiesAsync(int companyId)
         {
