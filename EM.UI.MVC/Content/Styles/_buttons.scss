@@ -55,19 +55,18 @@
         color: $isw-primary-blue;
         border: 1px solid #007ac9;
     }
-    &:hover {
+    &:hover:not(:disabled) {
         border-color: $isw-primary-blue;
         background-color: $isw-state-blue-lighter;
         color: $isw-primary-blue !important;
     }
-    &:active { 
+    &:active:not(:disabled) { 
         border-color: $isw-primary-blue;
         background-color: $isw-state-blue-light;
         color: $isw-primary-blue !important;
     }
     &:disabled {
         background-color:  #f4f6f8;
-        border-color:  #f4f6f8;
         color: #546176;
     }
 }

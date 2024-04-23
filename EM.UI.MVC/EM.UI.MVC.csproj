@@ -39,6 +39,7 @@
     <DefineConstants>DEBUG;TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <NoWarn>CS1685</NoWarn>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
     <DebugType>pdbonly</DebugType>
@@ -47,6 +48,7 @@
     <DefineConstants>TRACE</DefineConstants>
     <ErrorReport>prompt</ErrorReport>
     <WarningLevel>4</WarningLevel>
+    <NoWarn>CS1685</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Antlr3.Runtime, Version=3.5.0.2, Culture=neutral, PublicKeyToken=eb42632606e9261f, processorArchitecture=MSIL">
@@ -436,48 +438,33 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
     <Content Include="Content\newprimary.css">
-        <DependentUpon>newprimary.scss</DependentUpon>
+      <DependentUpon>newprimary.scss</DependentUpon>
     </Content>
     <Content Include="Content\newprimary.min.css">
-        <DependentUpon>newprimary.css</DependentUpon>
+      <DependentUpon>newprimary.css</DependentUpon>
     </Content>
     <Content Include="Content\primary-mustbeless.css">
-        <DependentUpon>primary-mustbeless.less</DependentUpon>
+      <DependentUpon>primary-mustbeless.less</DependentUpon>
     </Content>
     <Content Include="Content\primary-mustbeless.min.css">
-        <DependentUpon>primary-mustbeless.css</DependentUpon>
+      <DependentUpon>primary-mustbeless.css</DependentUpon>
     </Content>
     <Content Include="Content\primary.css">
-        <DependentUpon>primary.scss</DependentUpon>
+      <DependentUpon>primary.scss</DependentUpon>
     </Content>
     <Content Include="Content\primary.min.css">
-        <DependentUpon>primary.css</DependentUpon>
+      <DependentUpon>primary.css</DependentUpon>
     </Content>
-    <Content Include="Content\Styles\Areas\Login\login.css" />
-    <Content Include="Content\Styles\Areas\Login\login.min.css" />
-    <Content Include="Content\Styles\Areas\navs.css">
-        <DependentUpon>navs.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\Areas\navs.min.css">
-        <DependentUpon>navs.css</DependentUpon>
-    </Content>
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\editControlNumber.modal.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\index.d.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.svc.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.setup.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.list.ctrl.ts" />
     <Content Include="Content\Styles\ct-ui-grid.css">
-        <DependentUpon>ct-ui-grid.less</DependentUpon>
+      <DependentUpon>ct-ui-grid.less</DependentUpon>
     </Content>
     <Content Include="Content\Styles\ct-ui-grid.min.css">
-        <DependentUpon>ct-ui-grid.css</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\treasure-overlay-spinner.css" >
-        <DependentUpon>treasure-overlay-spinner.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\treasure-overlay-spinner.min.css" >
-        <DependentUpon>treasure-overlay-spinner.css</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\_buttons.css">
-        <DependentUpon>_buttons.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\_buttons.min.css">
-        <DependentUpon>_buttons.css</DependentUpon>
+      <DependentUpon>ct-ui-grid.css</DependentUpon>
     </Content>
     <Content Include="Views\Angular\Index.cshtml" />
     <Content Include="Views\Angular\_Layout.cshtml" />
@@ -500,6 +487,9 @@
     <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.tmpl.participantAttribute.html" />
     <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.tmpl.rules.html" />
     <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.tmpl.ruledetail.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\TaLetter\editControlNumber.modal.tmpl.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.setup.tmpl.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.list.tmpl.html" />
     <Content Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.tmpl.detail.html" />
     <Content Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.tmpl.list.html" />
     <Content Include="Views\Account\ResetPassword.cshtml" />
@@ -838,7 +828,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.ts" />
     <None Include="Areas\Administration\Content\fileManager.scss" />
     <Content Include="Areas\Administration\Content\fileManager.css">
-        <DependentUpon>fileManager.scss</DependentUpon>
+      <DependentUpon>fileManager.scss</DependentUpon>
     </Content>
     <Content Include="Content\Styles\ui-grid-custom\empty-base-layer\less\emptyBaseLayer.less" />
     <Content Include="Content\Styles\ui-grid-custom\expandable\less\expandable.less" />
@@ -887,6 +877,38 @@
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.plansGateway.js.map" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.plansService.js.map" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.routes.js.map" />
+    <Content Include="Areas\Edit\Views\Document\Index.cshtml" />
+    <Content Include="Areas\Edit\Views\web.config" />
+    <None Include="Content\Styles\Brand\_certent.scss" />
+    <None Include="Content\Styles\Brand\_siebert.scss" />
+    <None Include="Content\Styles\Brand\_baml.scss" />
+    <None Include="Content\Styles\Brand\_easi.scss" />
+    <None Include="Content\Styles\ej2\siebert.scss" />
+    <None Include="Content\Styles\ej2\baml.scss" />
+    <None Include="Content\Styles\ej2\theme\_fabric.scss" />
+    <None Include="Content\Styles\ej2\_siebert.vars.scss" />
+    <None Include="Content\Styles\ej2\_certent.vars.scss" />
+    <None Include="Content\Styles\ej2\certent.scss" />
+    <None Include="Content\Styles\ej2\_baml.vars.scss" />
+    <None Include="Content\Styles\ej2\theme\_fabric.custom.scss" />
+    <Content Include="Content\Styles\ej2\baml.css">
+      <DependentUpon>baml.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\ej2\baml.min.css">
+      <DependentUpon>baml.css</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\ej2\certent.css">
+      <DependentUpon>certent.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\ej2\certent.min.css">
+      <DependentUpon>certent.css</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\ej2\siebert.css">
+      <DependentUpon>siebert.scss</DependentUpon>
+    </Content>
+    <Content Include="Content\Styles\ej2\siebert.min.css">
+      <DependentUpon>siebert.css</DependentUpon>
+    </Content>
     <None Include="compilerconfig.json.bindings">
       <Link>compilerconfig.json.bindings</Link>
     </None>
@@ -899,9 +921,6 @@
     </Content>
     <Content Include="Areas\Settings\Content\Styles\administration.css">
       <DependentUpon>administration.scss</DependentUpon>
-    </Content>
-    <Content Include="Areas\Settings\Content\Styles\administration.min.css">
-      <DependentUpon>administration.css</DependentUpon>
     </Content>
     <Content Include="Content\legacy.css">
       <DependentUpon>legacy.scss</DependentUpon>
@@ -1338,7 +1357,7 @@
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.payments.tmpl.html" />
     <None Include="Areas\Administration\Content\documentManagement.scss" />
     <Content Include="Areas\Administration\Content\documentManagement.css">
-        <DependentUpon>documentManagement.scss</DependentUpon>
+      <DependentUpon>documentManagement.scss</DependentUpon>
     </Content>
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.modal.auditRecordDetails.html" />
     <TypeScriptCompile Include="Areas\Reports\Angular\AuditLogs\reports.audit.routes.ts" />
@@ -2392,10 +2411,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longSharesDetail.ts" />
     <None Include="Content\Styles\Areas\Reports\Loader\loader_v1.scss" />
     <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.css">
-        <DependentUpon>loader_v1.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.min.css">
-        <DependentUpon>loader_v1.css</DependentUpon>
+      <DependentUpon>loader_v1.scss</DependentUpon>
     </Content>
     <Content Include="Areas\Reports\Views\Shared\_AuditHistoryLayout.cshtml" />
     <Content Include="Areas\Reports\Views\ReportBuilder\Index.cshtml" />
@@ -2422,6 +2438,8 @@
     <Content Include="Scripts\jquery.validate.unobtrusive.min.js" />
     <Content Include="Scripts\modernizr-2.8.3.js" />
     <Content Include="Scripts\pendo.io.js" />
+    <TypeScriptCompile Include="Scripts\EditDocument\index.d.ts" />
+    <TypeScriptCompile Include="Scripts\EditDocument\script.ts" />
     <TypeScriptCompile Include="Scripts\totango.ts" />
     <Content Include="Scripts\userProfile.js" />
     <Content Include="Tests\Areas\Administration\participants.service.spec.js" />
@@ -2575,10 +2593,10 @@
     <Content Include="Content\Styles\_type.scss" />
     <None Include="Content\Styles\Areas\Login\login.scss" />
     <Content Include="Content\Styles\Areas\Login\login.css">
-        <DependentUpon>login.scss</DependentUpon>
+      <DependentUpon>login.scss</DependentUpon>
     </Content>
     <Content Include="Content\Styles\Areas\Login\login.min.css">
-        <DependentUpon>login.css</DependentUpon>
+      <DependentUpon>login.css</DependentUpon>
     </Content>
     <Content Include="Content\Styles\Areas\admin.scss" />
     <Content Include="Content\Styles\Areas\header.scss" />
@@ -2602,10 +2620,10 @@
     <Content Include="Content\Styles\Areas\Settings\Utilities\settings.perfcycles.scss" />
     <None Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.scss" />
     <Content Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.css">
-        <DependentUpon>vestingtemplates.scss</DependentUpon>
+      <DependentUpon>vestingtemplates.scss</DependentUpon>
     </Content>
     <Content Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.min.css">
-        <DependentUpon>vestingtemplates.css</DependentUpon>
+      <DependentUpon>vestingtemplates.css</DependentUpon>
     </Content>
     <Content Include="Views\Account\ChangePassword.cshtml" />
     <Content Include="Content\Styles\Areas\Settings\Plans\planStyles.scss" />
@@ -2657,6 +2675,8 @@
     <Compile Include="Areas\DeveloperOperations\Controllers\ToolsController.cs" />
     <Compile Include="Areas\DeveloperOperations\DeveloperOperationsAreaRegistration.cs" />
     <Compile Include="Areas\DmTemplates\DmTemplatesAreaRegistration.cs" />
+    <Compile Include="Areas\Edit\Controllers\EditController.cs" />
+    <Compile Include="Areas\Edit\EditAreaRegistration.cs" />
     <Compile Include="Areas\Navigation\Controllers\NavigationController.cs" />
     <Compile Include="Areas\Navigation\NavigationAreaRegistration.cs" />
     <Compile Include="Areas\Administration\Controllers\CapControlsController.cs" />
@@ -2787,22 +2807,19 @@
     </Content>
   </ItemGroup>
   <ItemGroup>
-    <Folder Include="App_Data\" />
     <Folder Include="Areas\AdminHeader\Controllers\" />
     <Folder Include="Areas\AdminHeader\Models\" />
     <Folder Include="Areas\AdminHeader\Views\Shared\" />
     <Folder Include="Areas\DmTemplates\Controllers\" />
     <Folder Include="Areas\DmTemplates\Models\" />
     <Folder Include="Areas\DmTemplates\Views\Shared\" />
+    <Folder Include="Areas\Edit\Views\Shared\" />
     <Folder Include="Areas\Home\Views\Shared\" />
     <Folder Include="Areas\Navigation\Models\" />
     <Folder Include="Areas\SessionProfile\Views\Shared\" />
     <Folder Include="Areas\StyleGuide\Models\" />
     <Folder Include="Areas\StyleGuide\Views\Shared\" />
-    <Folder Include="bin\" />
     <Folder Include="Content\Styles\Areas\Dashboard\" />
-    <Folder Include="Mappings\FromDTO\" />
-    <Folder Include="Mappings\ToDTO\" />
     <Folder Include="Views\ReportHelper\" />
   </ItemGroup>
   <ItemGroup>
@@ -2856,6 +2873,7 @@
     <Content Include="$(SpaRoot)**" />
     <Content Remove="$(SpaRoot).angular\cache\**" />
     <Content Remove="$(SpaRoot)node_modules\**" />
+    <Content Remove="$(SpaRoot)dist\**" />
   </ItemGroup>
   <ProjectExtensions>
     <VisualStudio>
@@ -2895,12 +2913,34 @@
     <Error Condition="!Exists('..\packages\OctoPack.3.0.71\tools\OctoPack.targets') And ('$(RunOctoPack)' != '' And $(RunOctoPack))" Text="You are trying to build with OctoPack, but the NuGet targets file that OctoPack depends on is not available on this computer. This is probably because the OctoPack package has not been committed to source control, or NuGet Package Restore is not enabled. Please enable NuGet Package Restore to download them. For more information, see http://go.microsoft.com/fwlink/?LinkID=317567." HelpKeyword="BCLBUILD2001" />
     <Error Condition="Exists('..\packages\OctoPack.3.0.71\tools\OctoPack.targets') And ('$(RunOctoPack)' != '' And $(RunOctoPack))" Text="OctoPack cannot be run because NuGet packages were restored prior to the build running, and the targets file was unavailable when the build started. Please build the project again to include these packages in the build. You may also need to make sure that your build server does not delete packages prior to each build. For more information, see http://go.microsoft.com/fwlink/?LinkID=317568." HelpKeyword="BCLBUILD2002" />
   </Target>
+  <!-- The NpmInstall Target only runs when package.json is newer than node_modules/.install-stamp and it touches that
+       file after a successful npm install. This way npm install is only run once after each change to package.json.
+       See: https://learn.microsoft.com/en-us/visualstudio/msbuild/how-to-build-incrementally -->
   <PropertyGroup>
-    <NpmInstallStampFile>Content/node_modules/.install-stamp</NpmInstallStampFile>
+    <NpmInstallStampFile>Content\node_modules\.install-stamp</NpmInstallStampFile>
   </PropertyGroup>
-  <Target Name="NpmInstall" BeforeTargets="BeforeBuild" Inputs="package.json" Outputs="$(NpmInstallStampFile)">
-    <Exec Command="npm install" WorkingDirectory="Content" />
+  <Target Name="NpmInstall" BeforeTargets="BeforeBuild" Inputs="Content\package.json" Outputs="$(NpmInstallStampFile)">
+    <PropertyGroup>
+      <ExecCommand>npm install</ExecCommand>
+    </PropertyGroup>
+    <Message Text="Running command: $(ExecCommand)" Importance="high" />
+    <Exec Command="$(ExecCommand)" WorkingDirectory="Content" />
     <Touch Files="$(NpmInstallStampFile)" AlwaysCreate="true" />
+  </Target>
+  <PropertyGroup>
+    <Ej2LicenseScript>Content\node_modules\@syncfusion\ej2-base\bin\syncfusion-license.js</Ej2LicenseScript>
+  </PropertyGroup>
+  <Target Name="ActivateSyncfusion" AfterTargets="NpmInstall" Condition="Exists($(Ej2LicenseScript))">
+    <PropertyGroup>
+      <ExecCommand>npx syncfusion-license activate</ExecCommand>
+    </PropertyGroup>
+    <!-- Hack! Syncfusion activation script has a bug where the ./global/ej2-base.min.js script is not updated
+         with the license. Patching the script here so that the license is properly applied.
+         TODO: after switching to WebPack the below WriteLinesToFile task and this comment are not needed. -->
+    <Message Text="Patching file: $(MSBuildProjectDirectory)\$(Ej2LicenseScript)" Importance="high" />
+    <WriteLinesToFile File="$(Ej2LicenseScript)" Lines="$([System.IO.File]::ReadAllText($(Ej2LicenseScript)).Replace('./node_modules/@syncfusion/ej2-base/dist/ej2-base.umd.min.js','./node_modules/@syncfusion/ej2-base/dist/global/ej2-base.min.js'))" Overwrite="true" />
+    <Message Text="Running command: $(ExecCommand)" Importance="high" />
+    <Exec Command="$(ExecCommand)" WorkingDirectory="Content" />
   </Target>
   <PropertyGroup>
     <NpmInstallAngularStampFile>Angular/node_modules/.install-stamp</NpmInstallAngularStampFile>
@@ -2910,8 +2950,11 @@
     <Touch Files="$(NpmInstallAngularStampFile)" AlwaysCreate="true" />
   </Target>
   <Target Name="AngularAppBuild" BeforeTargets="BeforeBuild" Inputs="Angular/package.json" Outputs="$(SpaDist)">
+    <ItemGroup>
+      <AngularDistFiles Include="Content/Angular/dist/**/*" />
+    </ItemGroup>
     <Exec Command="npm run build-all-production" WorkingDirectory="Angular" Condition="'$(Configuration)'!='Debug'" />
-    <Exec Command="npm run build-all" WorkingDirectory="Angular" Condition="'$(Configuration)'=='Debug'" />
+    <Exec Command="npm run build-all" WorkingDirectory="Angular" Condition="'$(Configuration)'=='Debug' And '@(AngularDistFiles)' == ''" />
   </Target>
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>

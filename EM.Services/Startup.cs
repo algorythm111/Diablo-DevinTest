@@ -141,15 +141,23 @@ namespace EM.Services
             //app.UseCors(CorsOptions.AllowAll);
 
 
-            _logger.Information("OWIN is starting");
+            _logger.Information("OWIN is starting...");
 
             string sendgridSandboxMode = "";
             // pre-heat EF
             using (var context = new OracleContext())
             {
-                context.Database.Initialize(false);
-                _logger.Information("Entity Framework initialized from OWIN");
-
+                try
+                {
+                    _logger.Information("Entity Framework is initializing from OWIN...");
+                    context.Database.Initialize(false);
+                    _logger.Information("Entity Framework initialized from OWIN");
+                }
+                catch (Exception ex)
+                {
+                    _logger.Fatal(ex, "Entity Framework initialization error");
+                    throw;
+                }
                 sendgridSandboxMode = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "SENDGRID_SANDBOXMODE")?.VALUE;
             }
 
@@ -167,7 +175,7 @@ namespace EM.Services
 
             try
             {
-                _logger.Information("Setting up hangfire");
+                _logger.Information("Setting up Hangfire...");
                 Hangfire.GlobalConfiguration.Configuration.UseLogProvider(new HangfireLogProvider());
                 var storage = FluentNHibernateStorageFactory.For(ProviderTypeEnum.OracleClient10Managed, "OracleContext");
                 Hangfire.GlobalConfiguration.Configuration.UseStorage(storage);
@@ -187,7 +195,7 @@ namespace EM.Services
 
                 if (hangfireProcessing != null && hangfireProcessing.ToBoolean() == true)
                 {
-                    _logger.Information("Setting up hangfire server mode for this instance");
+                    _logger.Information("Setting up Hangfire server mode for this instance");
                     app.UseHangfireDashboard();
                     app.UseHangfireServer();
 
@@ -237,7 +245,7 @@ namespace EM.Services
             }
             catch (Exception e)
             {
-                _logger.Error(e, "This is a hangfire startup execption");
+                _logger.Error(e, "This is a Hangfire startup exception");
             }
 
             // Configure the db context, user manager and signin manager to use a single instance per request
@@ -272,9 +280,8 @@ namespace EM.Services
         [Trace]
         private ServiceProvider GetServiceProvider(HttpConfiguration config, string sendgridSandboxMode)
         {
-            _logger.Debug("Registering IOC");
-
-            var collection = new Microsoft.Extensions.DependencyInjection.ServiceCollection();
+            _logger.Information("Registering IoC...");
+            var collection = new ServiceCollection();
 
             collection.AddHttpClient();
 
@@ -435,6 +442,7 @@ namespace EM.Services
             collection.AddScoped<IFileService, FileService>();
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
             collection.AddScoped<IMergeService, MergeService>();
+            collection.AddScoped<DocumentEditorService, DocumentEditorService>();
             collection.AddScoped<IParticipantAttributeService, ParticipantAttributeService>();
             collection.AddScoped<IParticipantAttributeMappingService, ParticipantAttributeMappingService>();
 
@@ -620,7 +628,10 @@ namespace EM.Services
             collection.AddScoped<ICompanyRuleValidationRepository, CompanyRuleValidationRepository>();
             #endregion
 
-            return collection.BuildServiceProvider(true);
+            var serviceProvider = collection.BuildServiceProvider(true);
+            _logger.Information("IoC registration complete");
+         
+            return serviceProvider;
         }
     }
 

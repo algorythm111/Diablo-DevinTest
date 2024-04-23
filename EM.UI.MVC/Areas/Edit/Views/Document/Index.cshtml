@@ -1,0 +1,45 @@
+﻿@using System.Configuration
+@using EM.UI.MVC.Helpers
+@{
+    var companyName = ConfigurationManager.AppSettings["CompanyName"] ?? "";
+    var isBamlEnv = companyName.ToLower() == "baml";
+    var brandClass = BrandingHelper.GetBrandClass(companyName.ToLower());
+    var faviconPath = @"~/Content/assets/" + brandClass + "/favicon.ico";
+}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Edit Document</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+    <link rel="icon" href="@Url.Content(faviconPath)" />
+</head>
+
+<body style="margin: 0; padding: 0;">
+    <div id="loader" style="height: 100vh; display: flex; justify-content: center; align-items: center; font-family: system-ui; font-size: x-large; ">Loading&mldr;</div>
+    <div id="DocumentEditor"></div>
+
+    @Styles.Render("~/Content/css/ej2")
+    @Scripts.Render("~/bundles/js/ej2")
+    @Scripts.Render("~/bundles/js/ej2-documenteditor")
+    @Scripts.Render("~/bundles/js/EditDocument")
+
+    @* Insert Merge Field modal *@
+    <div id="mergeTagDialog"></div>
+    <div id="mergeTagDialogContent" style="visibility: hidden" class='dialog-content'>
+        <input type="text" id="list" />
+    </div>
+
+    @* Save As modal *@
+    <div id="saveAsDialog"></div>
+    <div id="saveAsDialogContent" style="visibility: hidden" class='dialog-content'>
+        <div class="eee-input-group">
+            <label for="documentName" class="e-label">File Name</label>
+            <input id="documentName" class="e-input" type="text" placeholder="Enter file name..." required maxlength="255" />
+        </div>
+    </div>
+
+</body>
+
+</html>

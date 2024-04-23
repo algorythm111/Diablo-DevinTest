@@ -204,11 +204,17 @@ namespace EM.Entities.Repositories
             if (columns.Count > 0)
             {
                 // Only include columns for which there exists data.
-                var headingsWithData = headings.Where(x => columns[x].HasValue).ToList();
+                var headingsWithData = headings.Where(x => columns[x].HasValue && !x.Equals("FILERECNUM")).ToList();
+                // This boolean variable is used to switch between how errors are tagged to it's parent rows. If the flag is true we use the column FileRecNum in error table to match error
+                bool mapErrorsByFileRecNum = false;
 
                 // Check if there are errors associated with the data, but only if there is a file record number,
                 // by which we will do best effort at matching error to data based on rownum.
                 var errorData = GetUploadErrorLogs(companyId, runlogId);
+
+                if (errorData.All(x => x.FileRecNum != 0 && x.FileRecNum!=null))
+                    mapErrorsByFileRecNum = true;
+
                 var errorColumns = errorData.Any()
                     ? new List<string> { "KEY", "FIELD", "ERROR" }
                     : new List<string>();
@@ -228,13 +234,26 @@ namespace EM.Entities.Repositories
                         Errors = new List<List<string>>()
                     };
                     results.DataRows.Add(dataRow);
+                    var rowNum = string.Empty;
+                    // For error processing, provide an easy lookup by rownum or filerecnum.
+                    if (mapErrorsByFileRecNum)
+                        rowNum = (string)columns["FILERECNUM"].Data[i];
+                    else
+                        rowNum = (string)columns["ROWNUM"].Data[i];
 
-                    // For error processing, provide an easy lookup by rownum.
-                    var rowNum = (string) columns["ROWNUM"].Data[i];
                     dataRowsByRowNum.Add(rowNum, dataRow);
                 }
+                var errorsByRow = new Dictionary<string, List<ImportError>>();
+                if (mapErrorsByFileRecNum)
+                {
+                    errorsByRow = errorData.GroupBy(x => x.FileRecNum.ToString()).ToDictionary(x => x.Key, y => y.ToList());
 
-                var errorsByRow = errorData.GroupBy(x => x.FileRowNumber.ToString()).ToDictionary(x => x.Key, y => y.ToList());
+                }
+                else
+                {
+                    errorsByRow = errorData.GroupBy(x => x.FileRowNumber.ToString()).ToDictionary(x => x.Key, y => y.ToList());
+                }
+
                 if (errorsByRow.Any())
                 {
                     // Match each error to the appropriate data row
@@ -245,59 +264,66 @@ namespace EM.Entities.Repositories
                         var fieldValues = errors.Where(x => !string.IsNullOrEmpty(x.FieldValue)).Select(x => x.FieldValue).ToList();
                         string rowNumKey = null;
 
-                        // First check if the data row that matches the error ROWNO also matches the ClientKeyValue
-                        var dataValues = dataRowsByRowNum.ContainsKey(errorKey) ? dataRowsByRowNum[errorKey].Values : new List<string>();
-                        if (!string.IsNullOrEmpty(clientKeyValue) && dataValues.Any(x => x.Equals(clientKeyValue)))
+                        if (mapErrorsByFileRecNum)
                         {
                             rowNumKey = errorKey;
                         }
                         else
                         {
-                            // Next check if the ClientKeyValue AND all the FieldValues are found in a data row
-                            if (!string.IsNullOrEmpty(clientKeyValue) && fieldValues.Any())
+                            // First check if the data row that matches the error ROWNO also matches the ClientKeyValue
+                            var dataValues = dataRowsByRowNum.ContainsKey(errorKey) ? dataRowsByRowNum[errorKey].Values : new List<string>();
+                            if (!string.IsNullOrEmpty(clientKeyValue) && dataValues.Any(x => x.Equals(clientKeyValue)))
                             {
-                                foreach (var dataRowKey in dataRowsByRowNum.Keys)
-                                {
-                                    dataValues = dataRowsByRowNum[dataRowKey].Values;
-                                    if (dataValues.Any(x => x.Equals(clientKeyValue)) &&
-                                        fieldValues.All(x => dataValues.Any(y => y.Equals(x))))
-                                    {
-                                        rowNumKey = dataRowKey;
-                                        break;
-                                    }
-                                }
+                                rowNumKey = errorKey;
                             }
-
-                            // Next check if just the ClientKeyValue is found in a data row
-                            if (rowNumKey == null && !string.IsNullOrEmpty(clientKeyValue))
+                            else
                             {
-                                foreach (var dataRowKey in dataRowsByRowNum.Keys)
+                                // Next check if the ClientKeyValue AND all the FieldValues are found in a data row
+                                if (!string.IsNullOrEmpty(clientKeyValue) && fieldValues.Any())
                                 {
-                                    dataValues = dataRowsByRowNum[dataRowKey].Values;
-                                    if (dataValues.Any(x => x.Equals(clientKeyValue)))
+                                    foreach (var dataRowKey in dataRowsByRowNum.Keys)
                                     {
-                                        rowNumKey = dataRowKey;
-                                        break;
-                                    }
-                                }
-                            }
-
-                            // Next check if just the FieldValues are found in a data row
-                            if (rowNumKey == null && fieldValues.Any())
-                            {
-                                foreach (var dataRowKey in dataRowsByRowNum.Keys)
-                                {
-                                    dataValues = dataRowsByRowNum[dataRowKey].Values;
-                                    if (fieldValues.All(x => dataValues.Any(y => y.Equals(x))))
-                                    {
-                                        if (rowNumKey != null)
+                                        dataValues = dataRowsByRowNum[dataRowKey].Values;
+                                        if (dataValues.Any(x => x.Equals(clientKeyValue)) &&
+                                            fieldValues.All(x => dataValues.Any(y => y.Equals(x))))
                                         {
-                                            // If multiple data rows have all the field values, we do not have an exact match.
-                                            // We will show the error at the bottom not associated with any one data row.
-                                            rowNumKey = null;
+                                            rowNumKey = dataRowKey;
                                             break;
                                         }
-                                        rowNumKey = dataRowKey;
+                                    }
+                                }
+
+                                // Next check if just the ClientKeyValue is found in a data row
+                                if (rowNumKey == null && !string.IsNullOrEmpty(clientKeyValue))
+                                {
+                                    foreach (var dataRowKey in dataRowsByRowNum.Keys)
+                                    {
+                                        dataValues = dataRowsByRowNum[dataRowKey].Values;
+                                        if (dataValues.Any(x => x.Equals(clientKeyValue)))
+                                        {
+                                            rowNumKey = dataRowKey;
+                                            break;
+                                        }
+                                    }
+                                }
+
+                                // Next check if just the FieldValues are found in a data row
+                                if (rowNumKey == null && fieldValues.Any())
+                                {
+                                    foreach (var dataRowKey in dataRowsByRowNum.Keys)
+                                    {
+                                        dataValues = dataRowsByRowNum[dataRowKey].Values;
+                                        if (fieldValues.All(x => dataValues.Any(y => y.Equals(x))))
+                                        {
+                                            if (rowNumKey != null)
+                                            {
+                                                // If multiple data rows have all the field values, we do not have an exact match.
+                                                // We will show the error at the bottom not associated with any one data row.
+                                                rowNumKey = null;
+                                                break;
+                                            }
+                                            rowNumKey = dataRowKey;
+                                        }
                                     }
                                 }
                             }
@@ -386,7 +412,8 @@ namespace EM.Entities.Repositories
                     x.FIELDVALUE,
                     x.ERRORTYPE,
                     x.ERRMSG,
-                    x.ERRCODE
+                    x.ERRCODE,
+                    x.FILERECNUM
                 })
                 .OrderBy(x => x.ROWNO);
 
@@ -404,7 +431,8 @@ namespace EM.Entities.Repositories
                     FieldValue = entity.FIELDVALUE,
                     ImportErrorType = translator.TranslateImportErrorType(entity.ERRORTYPE),
                     BasicErrorMessage = entity.ERRMSG ?? "",
-                    ErrorCode = entity.ERRCODE.ToInt()
+                    ErrorCode = entity.ERRCODE.ToInt(),
+                    FileRecNum = entity.FILERECNUM.ToInt()
                 };
 
                 errs.Add(err);

@@ -46,6 +46,25 @@
             return promise;
         }
 
+        me.getBatchQueue = function (pageSize = null, pageNum = null) {
+            if (!pageSize) {
+                pageSize = 100;
+            }
+
+            if (!pageNum) {
+                pageNum = 1;
+            }
+
+            var promise = me.gateway.getBatchQueue(pageSize, pageNum);
+            promise.then(function (response) {
+                if (response.data !== null)
+                    me.batchJobs = response.data;
+
+                me.isInitialized.initialized = true;
+            });
+            return promise;
+        }
+
 
         me.getBatchReportDetails = function(id) {
 
