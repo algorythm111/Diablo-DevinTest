@@ -1,0 +1,423 @@
+﻿using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.ParticipantAttribute;
+using EM.Entities;
+using EM.Entities.Equityholders;
+using EM.Entities.ParticipantAttribute;
+using EM.Entities.Repositories;
+using FluentAssertions;
+using NSubstitute;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Xunit;
+
+namespace EM.Tests.RepositoryTests
+{
+    [Trait("TestCategory", "UnitTest")]
+    public class ParticipantAttributeMappingRepositoryTest : BaseTest
+    {
+        private const int COMPANY_ID = 106371; // ABCC Sample Company
+
+        private readonly IOracleContext _dbContextMock;
+        private readonly int _userId;
+
+        public ParticipantAttributeMappingRepositoryTest()
+        {
+            _dbContextMock = Substitute.For<IOracleContext>();
+            _userId = SessionScaffolder.GetUserId("ENGR");
+        }
+
+        [Fact]
+        public void GetAllParticipantAttributesLabels_Test()
+        {
+            //Arrange
+            const int equityHolderId = 4528076;
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE
+            {
+                COMPANYID = COMPANY_ID,
+                DISABLE = "N",
+                DISPLAYORDER = 1,
+                EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS = new List<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING>
+                {
+                    new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+                    {
+                        DISABLE = "N",
+                        EQUITYHOLDERID = equityHolderId,
+                        ASOFDATE = DateTime.Now,
+                        PARTICIPANTATTRIBUTEVALUE = "MockData"
+                    }
+                }
+            });
+
+            //Act
+            var result = sut.GetAllParticipantAttributesLabels(COMPANY_ID, equityHolderId);
+
+            //Assert.
+            result.Should().NotBeNull();
+            result.Should().HaveCount(1);
+        }
+
+        [Fact]
+        public void UpdateParticipantAttribute_DisableAttribute_Test()
+        {
+            //Arrange
+            const int equityHolderId = 4528076;
+            const int attributeId = 1;
+            const string attributeValue = "Mock Data";
+            var equityHolder = new EquityHolder
+            {
+                Id = equityHolderId,
+                ParticipantAttributes = new List<ParticipantAttributeMappingCreate>
+                {
+                    new ParticipantAttributeMappingCreate
+                    {
+                        AttributeId = attributeId
+                    }
+                }
+            };
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+            {
+                COMPANYID = COMPANY_ID,
+                EQUITYHOLDERID = equityHolderId,
+                PARTICIPANTATTRIBUTEID = attributeId,
+                PARTICIPANTATTRIBUTEVALUE = attributeValue,
+                EMS_PARTICIPANT_ATTRIBUTE = new EMS_PARTICIPANT_ATTRIBUTE
+                {
+                    ID = attributeId,
+                    ISTRACKED = "N"
+                }
+            });
+
+            //Act
+            sut.UpdateParticipantAttribute(equityHolder, _userId, COMPANY_ID);
+
+            //Assert.
+            var mockData = _dbContextMock.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.First();
+
+            mockData.DISABLE
+                .Should()
+                .Be("Y");
+        }
+
+        [Fact]
+        public void UpdateParticipantAttribute_Ignore_Invalid_MappingValue_Test()
+        {
+            //Arrange
+            const int equityHolderId = 4528076;
+            const int attributeId = 1;
+            var equityHolder = new EquityHolder
+            {
+                Id = equityHolderId,
+                ParticipantAttributes = new List<ParticipantAttributeMappingCreate>
+                {
+                    new ParticipantAttributeMappingCreate
+                    {
+                        AttributeId = attributeId
+                    }
+                }
+            };
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING());
+
+            //Act
+            sut.UpdateParticipantAttribute(equityHolder, _userId, COMPANY_ID);
+
+            //Assert.
+            var mockMappingData = _dbContextMock.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.First();
+
+            mockMappingData.PARTICIPANTATTRIBUTEVALUE
+                .Should()
+                .BeNull();
+        }
+
+        [Fact]
+        public void UpdateParticipantAttribute_Ignore_Invalid_Company_Attribute_Test()
+        {
+            //Arrange
+            const int equityHolderId = 4528076;
+            const int attributeId = 1;
+            const string attributeValue = "Mock Data";
+            var equityHolder = new EquityHolder
+            {
+                Id = equityHolderId,
+                ParticipantAttributes = new List<ParticipantAttributeMappingCreate>
+                {
+                    new ParticipantAttributeMappingCreate
+                    {
+                        AttributeId = attributeId
+                    }
+                }
+            };
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+            {
+                COMPANYID = COMPANY_ID,
+                PARTICIPANTATTRIBUTEVALUE = attributeValue
+            });
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE
+            {
+                ID = attributeId,
+                ISTRACKED = "N",
+                COMPANYID = 0
+            });
+
+            //Act
+            sut.UpdateParticipantAttribute(equityHolder, _userId, COMPANY_ID);
+
+            //Assert.
+            var mockMappingData = _dbContextMock.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.First();
+            var mockAttributeData = _dbContextMock.EMS_PARTICIPANT_ATTRIBUTE.First();
+
+            mockMappingData.COMPANYID
+                .Should()
+                .NotBe(mockAttributeData.COMPANYID);
+        }
+
+        [Fact]
+        public void UpdateParticipantAttribute_Ignore_Invalid_EquityHolder_Test()
+        {
+            //Arrange
+            const int equityHolderId = 4528076;
+            const int attributeId = 1;
+            const string attributeValue = "Mock Data";
+            var equityHolder = new EquityHolder
+            {
+                Id = equityHolderId,
+                ParticipantAttributes = new List<ParticipantAttributeMappingCreate>
+                {
+                    new ParticipantAttributeMappingCreate
+                    {
+                        AttributeId = attributeId
+                    }
+                }
+            };
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+            {
+                COMPANYID = COMPANY_ID,
+                PARTICIPANTATTRIBUTEVALUE = attributeValue
+            });
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE
+            {
+                ID = attributeId,
+                COMPANYID = COMPANY_ID
+            });
+            _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDERS, new EMS_EQUITYHOLDER
+            {
+                COMPANYID = COMPANY_ID,
+                EQUITYHOLDERID = 0
+            });
+
+            //Act
+            sut.UpdateParticipantAttribute(equityHolder, _userId, COMPANY_ID);
+
+            //Assert.
+            var mockEquityHolderData = _dbContextMock.EMS_EQUITYHOLDERS.First();
+
+            mockEquityHolderData.EQUITYHOLDERID
+                .Should()
+                .NotBe(equityHolder.Id);
+        }
+
+        [Fact]
+        public void UpdateParticipantAttribute_NewAttribute_Test()
+        {
+            //Arrange
+            const int equityHolderId = 4528076;
+            const int attributeId = 1;
+            const string attributeValue = "Mock Data";
+            var attributeData = new EMS_PARTICIPANT_ATTRIBUTE
+            {
+                ID = attributeId,
+                COMPANYID = COMPANY_ID,
+                ISTRACKED = "N"
+            };
+            var equityHolder = new EquityHolder
+            {
+                Id = equityHolderId,
+                ParticipantAttributes = new List<ParticipantAttributeMappingCreate>
+                {
+                    new ParticipantAttributeMappingCreate
+                    {
+                        AttributeId = attributeId
+                    }
+                }
+            };
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+            {
+                COMPANYID = COMPANY_ID,
+                PARTICIPANTATTRIBUTEVALUE = attributeValue,
+                EMS_PARTICIPANT_ATTRIBUTE = attributeData
+            });
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, attributeData);
+            _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDERS, new EMS_EQUITYHOLDER
+            {
+                COMPANYID = COMPANY_ID,
+                EQUITYHOLDERID = equityHolderId
+            });
+
+            //Act
+            sut.UpdateParticipantAttribute(equityHolder, _userId, COMPANY_ID);
+
+            //Assert.
+            var mockMappingData = _dbContextMock.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.First();
+
+            mockMappingData.PARTICIPANTATTRIBUTEVALUE
+                .Should()
+                .Be(attributeValue);
+        }
+
+        [Fact]
+        public void UpdateParticipantAttribute_NewHistory_Test()
+        {
+            //Arrange
+            const int equityHolderId = 4528076;
+            const int attributeId = 1;
+            const int mappingId = 1;
+            const string attributeValue = "Mock Data";
+            var attributeData = new EMS_PARTICIPANT_ATTRIBUTE
+            {
+                ID = attributeId,
+                COMPANYID = COMPANY_ID,
+                ISTRACKED = "N"
+            };
+            var equityHolder = new EquityHolder
+            {
+                Id = equityHolderId,
+                ParticipantAttributes = new List<ParticipantAttributeMappingCreate>
+                {
+                    new ParticipantAttributeMappingCreate
+                    {
+                        AttributeId = attributeId
+                    }
+                }
+            };
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+            {
+                ID = mappingId,
+                PARTICIPANTATTRIBUTEID = attributeId,
+                COMPANYID = COMPANY_ID,
+                EQUITYHOLDERID = equityHolderId,
+                PARTICIPANTATTRIBUTEVALUE = attributeValue,
+                ASOFDATE = DateTime.Now,
+                EMS_PARTICIPANT_ATTRIBUTE = new EMS_PARTICIPANT_ATTRIBUTE
+                {
+                    ID = attributeId,
+                    COMPANYID = COMPANY_ID,
+                    ISTRACKED = "Y"
+                },
+                //EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES = new List<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY>()
+            });
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, attributeData);
+            _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDERS, new EMS_EQUITYHOLDER
+            {
+                COMPANYID = COMPANY_ID,
+                EQUITYHOLDERID = equityHolderId
+            });
+
+            //Act
+            sut.UpdateParticipantAttribute(equityHolder, _userId, COMPANY_ID);
+
+            //Assert.
+            var mockMappingData = _dbContextMock.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.First();
+
+            mockMappingData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.Count
+                .Should()
+                .Be(1);
+        }
+
+        [Fact]
+        public void UpdateParticipantAttribute_UpdateHistory_Test()
+        {
+            //Arrange
+            const int equityHolderId = 4528076;
+            const int attributeId = 1;
+            const int mappingId = 1;
+            const string attributeValue = "Mock Data";
+            var systemDate = DateTime.Now;
+            var attributeData = new EMS_PARTICIPANT_ATTRIBUTE
+            {
+                ID = attributeId,
+                COMPANYID = COMPANY_ID,
+                ISTRACKED = "N"
+            };
+            var equityHolder = new EquityHolder
+            {
+                Id = equityHolderId,
+                ParticipantAttributes = new List<ParticipantAttributeMappingCreate>
+                {
+                    new ParticipantAttributeMappingCreate
+                    {
+                        AttributeId = attributeId
+                    }
+                }
+            };
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+            {
+                ID = mappingId,
+                PARTICIPANTATTRIBUTEID = attributeId,
+                COMPANYID = COMPANY_ID,
+                EQUITYHOLDERID = equityHolderId,
+                PARTICIPANTATTRIBUTEVALUE = attributeValue,
+                ASOFDATE = systemDate,
+                EMS_PARTICIPANT_ATTRIBUTE = new EMS_PARTICIPANT_ATTRIBUTE
+                {
+                    ID = attributeId,
+                    COMPANYID = COMPANY_ID,
+                    ISTRACKED = "Y"
+                },
+                EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES = new List<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY>
+                {
+                    new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+                    {
+                        PARTICIPANTATTRIBUTEMAPPINGID = mappingId,
+                        PARTICIPANTATTRIBUTEVALUE = attributeValue,
+                        ASOFDATE =systemDate
+                    }
+                }
+            });
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, attributeData);
+            _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDERS, new EMS_EQUITYHOLDER
+            {
+                COMPANYID = COMPANY_ID,
+                EQUITYHOLDERID = equityHolderId
+            });
+
+            //Act
+            sut.UpdateParticipantAttribute(equityHolder, _userId, COMPANY_ID);
+
+            //Assert.
+            var mockMappingData = _dbContextMock.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.First();
+
+            mockMappingData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.Count
+                .Should()
+                .Be(1);
+        }
+
+        private static ParticipantAttributeMappingRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)
+        {
+            return new ParticipantAttributeMappingRepository(oracleContext ?? new OracleContext());
+        }
+    }
+}
