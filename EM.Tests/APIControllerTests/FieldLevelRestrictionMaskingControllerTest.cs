@@ -1,36 +1,45 @@
-﻿using EM.BusinessLogic.FieldLevelRestriction;
-using EM.BusinessLogic.Interfaces.Services;
-using EM.DTO.FieldLevelRestriction;
-using EM.Services.Controllers;
+﻿using Xunit;
 using Moq;
-using System;
-using System.Collections.Generic;
-using System.Linq;
 using System.Net;
 using System.Net.Http;
-using System.Text;
 using System.Threading.Tasks;
 using System.Web.Http.Hosting;
 using System.Web.Http;
-using Xunit;
+using EM.BusinessLogic.Interfaces.Services;
+using EM.DTO.FieldLevelRestriction;
+using EM.Services.Controllers;
+using System.Collections.Generic;
+using System;
+using EM.Entities.Results;
 
 namespace EM.Tests.APIControllerTests
 {
     public class FieldLevelRestrictionMaskingControllerTest
     {
+        private Mock<IFieldLevelRestrictionMaskingService> _mockService;
+        private FieldLevelRestrictionMaskingController _controller;
+
+        public FieldLevelRestrictionMaskingControllerTest()
+        {
+            _mockService = new Mock<IFieldLevelRestrictionMaskingService>();
+        }
+
+        private void SetupController()
+        {
+            _controller = new FieldLevelRestrictionMaskingController(_mockService.Object);
+
+            // Mock SessionVars
+            _controller.Request = new HttpRequestMessage();
+            _controller.Request.Properties.Add(HttpPropertyKeys.HttpConfigurationKey, new HttpConfiguration());
+            _controller.Request.Properties[HttpPropertyKeys.HttpConfigurationKey] = new HttpConfiguration();
+        }
+
         [Fact]
         public void CreateMaskEntity_Returns_Ok()
         {
             // Arrange
-            var mockService = new Mock<IFieldLevelRestrictionMaskingService>();
-            var controller = new FieldLevelRestrictionMaskingController(mockService.Object);
+            SetupController();
 
-            // Mock SessionVars
-            controller.Request = new HttpRequestMessage();
-            controller.Request.Properties.Add(HttpPropertyKeys.HttpConfigurationKey, new HttpConfiguration());
-            controller.Request.Properties[HttpPropertyKeys.HttpConfigurationKey] = new HttpConfiguration();
-
-            // Create fake mask entity as needed
             var fakeMaskEntity = new MaskEntitiesDTO
             {
                 MaskId = 1,
@@ -40,7 +49,7 @@ namespace EM.Tests.APIControllerTests
             };
 
             // Act
-            var response = controller.CreateMaskEntity(fakeMaskEntity);
+            var response = _controller.CreateMaskEntity(fakeMaskEntity);
 
             // Assert
             Assert.NotNull(response);
@@ -51,20 +60,15 @@ namespace EM.Tests.APIControllerTests
         public async Task GetMaskEntitiesAsync_Returns_Ok()
         {
             // Arrange
-            var mockService = new Mock<IFieldLevelRestrictionMaskingService>();
-            var controller = new FieldLevelRestrictionMaskingController(mockService.Object);
+            SetupController();
 
-            // Initialize controller's Request property with a new HttpRequestMessage
             var request = new HttpRequestMessage();
             var config = new HttpConfiguration();
-            controller.Request = request;
-            controller.Request.Properties[HttpPropertyKeys.HttpConfigurationKey] = config;
-
-            // Mock successful service call returning an empty list
-            //mockService.Setup(service => service.GetMaskEntitiesAsync(It.IsAny<int>())).ReturnsAsync(new List<MaskEntitiesResult>());
+            _controller.Request = request;
+            _controller.Request.Properties[HttpPropertyKeys.HttpConfigurationKey] = config;
 
             // Act
-            var response = await controller.GetMaskEntitiesAsync();
+            var response = await _controller.GetMaskEntitiesAsync();
 
             // Assert
             Assert.NotNull(response);
@@ -75,41 +79,29 @@ namespace EM.Tests.APIControllerTests
         public async Task GetMaskEntitiesAsync_Returns_BadRequest_On_Service_Failure()
         {
             // Arrange
-            var mockService = new Mock<IFieldLevelRestrictionMaskingService>();
-            var controller = new FieldLevelRestrictionMaskingController(mockService.Object);
-
-            // Initialize controller's Request property with a new HttpRequestMessage
-            var request = new HttpRequestMessage();
-            var config = new HttpConfiguration();
-            controller.Request = request;
-            controller.Request.Properties[HttpPropertyKeys.HttpConfigurationKey] = config;
+            SetupController();
 
             // Mock service call to throw an exception
-            mockService.Setup(service => service.GetMaskEntitiesAsync(It.IsAny<int>())).ThrowsAsync(new Exception("Mock exception"));
+            _mockService.Setup(service => service.GetMaskEntitiesAsync(It.IsAny<int>())).ThrowsAsync(new Exception("Mock exception"));
 
             // Act
-            var response = await controller.GetMaskEntitiesAsync();
+            var response = await _controller.GetMaskEntitiesAsync();
 
             // Assert
             Assert.NotNull(response);
             Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         }
+
         [Fact]
         public async Task GetMaskMembers_Returns_Ok()
         {
             // Arrange
-            var mockService = new Mock<IFieldLevelRestrictionMaskingService>();
-            var controller = new FieldLevelRestrictionMaskingController(mockService.Object);
+            SetupController();
+
             var maskId = 123;
 
-            // Mocking HttpRequestMessage
-            controller.Request = new HttpRequestMessage();
-
-            // Mocking HttpConfiguration
-            controller.Request.Properties[System.Web.Http.Hosting.HttpPropertyKeys.HttpConfigurationKey] = new System.Web.Http.HttpConfiguration();
-
             // Act
-            var response = await controller.GetMaskMembers(maskId);
+            var response = await _controller.GetMaskMembers(maskId);
 
             // Assert
             Assert.NotNull(response);
@@ -120,18 +112,32 @@ namespace EM.Tests.APIControllerTests
         public async Task SaveMasking_Returns_Ok()
         {
             // Arrange
-            var mockService = new Mock<IFieldLevelRestrictionMaskingService>();
-            var controller = new FieldLevelRestrictionMaskingController(mockService.Object);
+            SetupController();
+
             var maskingDTO = new SaveMaskingDTO();
 
-            // Mocking HttpRequestMessage
-            controller.Request = new HttpRequestMessage();
+            // Act
+            var response = await _controller.SaveMasking(maskingDTO);
 
-            // Mocking HttpConfiguration
-            controller.Request.Properties[System.Web.Http.Hosting.HttpPropertyKeys.HttpConfigurationKey] = new System.Web.Http.HttpConfiguration();
+            // Assert
+            Assert.NotNull(response);
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task DeleteMaskEntities_ValidMaskIds_Success()
+        {
+            // Arrange
+            SetupController();
+
+            var maskIds = new List<string> { "1", "2", "3" }; // Valid mask IDs
+            var expectedResult = new SaveResult(); // Assuming success
+
+            _mockService.Setup(x => x.DeleteMaskEntities(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<List<int>>()))
+                       .ReturnsAsync(expectedResult);
 
             // Act
-            var response = await controller.SaveMasking(maskingDTO);
+            var response = await _controller.DeleteMaskEntities(maskIds);
 
             // Assert
             Assert.NotNull(response);

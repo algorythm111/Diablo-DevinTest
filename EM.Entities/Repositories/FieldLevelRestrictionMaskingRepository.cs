@@ -244,6 +244,43 @@ namespace EM.Entities.Repositories
             }
             return result;
         }
+        [Transaction]
+        public async Task<ISaveResult> UpdateEntity(MaskEntitiesDTO maskEntitiesDTO, int userId)
+        {
+            var result = new SaveResult();
+            using (var trans = context.Database.BeginTransaction())
+            {
+                try
+                {
+                    var maskEntityDb = await context.EMS_PARTICIPANT_MASK_ENTITY.FindAsync(maskEntitiesDTO.MaskId);
+                    if (maskEntityDb == null)
+                    {
+                        result.Errors.Add(MaskEntityNotFound);
+                        return result;
+                    }
+
+                    // Update maskEntityDb properties with maskEntitiesDTO values
+                    MapRulesToEntity(maskEntitiesDTO, userId, maskEntityDb);
+
+                    context.Entry(maskEntityDb).State = EntityState.Modified;
+                    result.RecordsChanged = await context.SaveChangesAsync();
+                    context.SaveChanges();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Error updating mask entity");
+                    result.Errors.Add("Error updating mask entity");
+                    trans.Rollback();
+                    return result;
+                }
+
+                result.RecordsChanged += context.SaveChanges();
+                trans.Commit();
+            }
+            return result;
+        }
+
+
 
         private void MapRulesToEntity(MaskEntitiesDTO maskEntitiesDTO, int userId, EMS_PARTICIPANT_MASK_ENTITY maskEntitiesDTOdb)
         {
