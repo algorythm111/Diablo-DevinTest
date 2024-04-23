@@ -1,9 +1,4 @@
-﻿using System.Data;
-using System.Data.Entity;
-using System.Data.Entity.Infrastructure;
-using System.Threading;
-using System.Threading.Tasks;
-using EM.Entities.Accounting;
+﻿using EM.Entities.Accounting;
 using EM.Entities.Analytics;
 using EM.Entities.Audits;
 using EM.Entities.Awards;
@@ -29,6 +24,7 @@ using EM.Entities.Menus;
 using EM.Entities.Metrics;
 using EM.Entities.Migrations;
 using EM.Entities.Notifications;
+using EM.Entities.ParticipantAttribute;
 using EM.Entities.PartnerIntegration;
 using EM.Entities.Plans;
 using EM.Entities.Preclearance;
@@ -42,6 +38,11 @@ using EM.Entities.TransferAgent;
 using EM.Entities.Users;
 using EM.Entities.Views;
 using EM.Entities.Workflow;
+using System.Data;
+using System.Data.Entity;
+using System.Data.Entity.Infrastructure;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EM.Entities
 {
@@ -56,6 +57,10 @@ namespace EM.Entities
         DbSet<TA_LETTER> TA_LETTERS { get; set; }
         DbSet<TA_LETTER_TEMPLATE> TA_LETTER_TEMPLATES { get; set; }
         DbSet<TA_LETTER_LOG> TA_LETTER_LOG { get; set; }
+
+        DbSet<EMS_PARTICIPANT_ATTRIBUTE> EMS_PARTICIPANT_ATTRIBUTE { get; set; }
+        DbSet<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING> EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING { get; set; }
+        DbSet<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
 
         #region Common
         DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
@@ -544,7 +549,7 @@ namespace EM.Entities
         DbSet<DOCUMENT_ENVELOPE_RELEASE_QUEUE> DOCUMENT_ENVELOPE_RELEASE_QUEUE { get; set; }
 
         #endregion
-        
+
         // Company Contact related properties
         #region Company Contact related properties
         DbSet<COMPANY_CONTACT> COMPANY_CONTACT { get; set; }

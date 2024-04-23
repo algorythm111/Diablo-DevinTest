@@ -5,7 +5,10 @@
     //Injection notation needed for proper minification
     svcFn.$inject = ["participantGatewaySvc", "gatewaySvc", "$q", "$localStorage", "roleEnum", "$state", "$rootScope"];
 
+    
+
     function svcFn(participantGatewaySvc, gatewaySvc, $q, $localStorage, roleEnum, $state, $rootScope) {
+
         var me = this;
         me.participantGateway = participantGatewaySvc;
 
@@ -22,6 +25,7 @@
         // data structures of the whole participant
         me.isInitialized = { initialized: false };
         me.equityHolder = {};
+        
         initializeEmptyEquityHolder();
         me.options = {};
         me.currencies = [];
@@ -37,7 +41,7 @@
         me.contactOptions.workAddressStates = [];
         me.contactOptions.workAddressDistricts = [];
         me.contactOptions.workAddressCountries = [];
-
+        me.participantAtributes = [];
         // shared validation context
         me.validationContext = {};
         me.validationContext.activeForm = "Profile"; // which form are we looking at?
@@ -226,6 +230,15 @@
                     me.participantLoadedStatus = me.equityHolder.equityHolderCompanyInfo.status;
                 }
 
+                if (me.equityHolder.participantAttributes) {
+                    me.participantAttributes = me.equityHolder.participantAttributes.map(pa => {
+                        return {
+                            ...pa,
+                            asOfDate: pa.asOfDate !== undefined ? new Date(pa.asOfDate) : '',
+                            isDirty: false
+                        };
+                    });
+                }
                 resetAsOfDates();
 
                 // If there is no user codes labels then defines the default labels
@@ -248,7 +261,7 @@
                 }
 
                 if (angular.isDefined(result.dateOfBirth) && result.dateOfBirth !== null) {
-                    me.equityHolder.dateOfBirth = new Date(result.dateOfBirth);
+                    me.equityHolder.dateOfBirth = new Date(result.dateOfBirth);                  
                 }
                 if (angular.isDefined(result.retirementEligibilityDate) && result.retirementEligibilityDate !== null) {
                     me.equityHolder.retirementEligibilityDate = new Date(result.retirementEligibilityDate);
@@ -263,12 +276,13 @@
                     me.equityHolder.equityHolderCompanyInfo.hireDate = new Date(result.equityHolderCompanyInfo.hireDate);
                     me.equityHolder.equityHolderCompanyInfo.hireDateAsOf = new Date(result.equityHolderCompanyInfo.hireDate);
                 }
-                if (angular.isDefined(result.equityHolderCompanyInfo.terminationDate) && result.equityHolderCompanyInfo.terminationDate !== null) {
+                if (angular.isDefined(result.equityHolderCompanyInfo.terminationDate) && result.equityHolderCompanyInfo.terminationDate !== null) {                   
                     me.equityHolder.equityHolderCompanyInfo.terminationDate = new Date(result.equityHolderCompanyInfo.terminationDate);
                 }
                 if (angular.isDefined(result.equityHolderCompanyInfo.relationshipAsOf) && result.equityHolderCompanyInfo.relationshipAsOf !== null) {
                     me.equityHolder.equityHolderCompanyInfo.relationshipAsOf = new Date(result.equityHolderCompanyInfo.relationshipAsOf);
-                }
+                }                               
+              
                 if (me.equityHolder.equityHolderCompanyInfo.status === "Transferred" || me.equityHolder.equityHolderCompanyInfo.status === "Leave of Absence") {
                     me.equityHolder.equityHolderCompanyInfo.status = "Active";
                 }
@@ -757,7 +771,7 @@
             me.equityHolder.equityHolderCompanyInfo.taxEntityIDAsOf = null;
             me.equityHolder.equityHolderCompanyInfo.experienceGroupAsOf = null;
             me.equityHolder.residentialAddress.asOfDate = null;
-            me.equityHolder.businessAddress.asOfDate = null;
+            me.equityHolder.businessAddress.asOfDate = null;          
         }
 
         function clearOptions() {
@@ -790,7 +804,7 @@
                 accountAssociation: []
             };
         }
-
+   
         function initializeEmptyEquityHolder() {
             me.equityHolder = {
                 id: 0,

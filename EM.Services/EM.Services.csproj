@@ -575,6 +575,8 @@
     <Compile Include="Controllers\FeatureFlagController.cs" />
     <Compile Include="Controllers\InvestorFirmsController.cs" />
     <Compile Include="Controllers\LongSharesController.cs" />
+    <Compile Include="Controllers\ParticipantAttributeMappingController.cs" />
+    <Compile Include="Controllers\ParticipantAttributeController.cs" />
     <Compile Include="Controllers\ParticipantPortalController.cs" />
     <Compile Include="Controllers\PartnerController.cs" />
     <Compile Include="Controllers\PreclearanceController.cs" />
