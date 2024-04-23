@@ -581,7 +581,7 @@
 
         vm.participantTypeAheadDataSource = function (name) {
             if (vm.AutoCompleteResult != null && vm.AutoCompleteResult != undefined) {
-                return vm.AutoCompleteResult.find(x => x.name == name).attributeValues
+                return vm.AutoCompleteResult.find(x => x.name == name)?.attributeValues;
             }
         }
 

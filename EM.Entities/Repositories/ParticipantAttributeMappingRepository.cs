@@ -222,15 +222,18 @@ namespace EM.Entities.Repositories
         [Transaction]
         public async Task<IList<ParticipantAttributeAutoCompleteResult>> GetParticipantAttributeForAutocomplete(int companyId)
         {
-            var result = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
-                .Join(context.EMS_PARTICIPANT_ATTRIBUTE, mapper=> mapper.PARTICIPANTATTRIBUTEID, pa=>pa.ID, (mapper,pa) => new { mapper, pa})
-                //.Join(context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY, r=> r.mapper.ID, his=> his.PARTICIPANTATTRIBUTEMAPPINGID, (r,his)=> new { r,his})
-                .Where(x => x.mapper.COMPANYID == companyId && x.mapper.DISABLE == "N")
-                .GroupBy(
-                p => p.pa.ATTRIBUTENAME,
-                p => p.mapper.PARTICIPANTATTRIBUTEVALUE,
-                (key, g) => new ParticipantAttributeAutoCompleteResult { Name = key, AttributeValues = g.ToList() }).ToListAsync();
-            return result;
+            var res = await(context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+           .Join(context.EMS_PARTICIPANT_ATTRIBUTE, mapper => mapper.PARTICIPANTATTRIBUTEID, pa => pa.ID, (mapper, pa) => new { mapper, pa })
+           .Where(x => x.mapper.COMPANYID == companyId && x.mapper.DISABLE == "N")
+           .Select(x => new { AttributeName = x.pa.ATTRIBUTENAME, AttributeValue = x.mapper.PARTICIPANTATTRIBUTEVALUE })
+           .Union(
+            context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+           .Join(context.EMS_PARTICIPANT_ATTRIBUTE, mapper => mapper.PARTICIPANTATTRIBUTEID, pa => pa.ID, (mapper, pa) => new { mapper, pa })
+           .Join(context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY, r => r.mapper.ID, his => his.PARTICIPANTATTRIBUTEMAPPINGID, (r, his) => new { r, his })
+           .Where(x => x.r.mapper.COMPANYID == companyId && x.r.mapper.DISABLE == "N")
+           .Select(x => new { AttributeName = x.r.pa.ATTRIBUTENAME, AttributeValue = x.his.PARTICIPANTATTRIBUTEVALUE }))
+           .GroupBy(p => p.AttributeName, p => p.AttributeValue, (key, g) => new ParticipantAttributeAutoCompleteResult { Name = key, AttributeValues = g.ToList() }).ToListAsync());
+            return res;
         }
 
         [Trace]
