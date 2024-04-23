@@ -94,6 +94,7 @@ namespace EM.Tests
         public IParticipantAttributeRepository ParticipantAttributeRepository => _scope.ServiceProvider.GetService<IParticipantAttributeRepository>();
         public IParticipantAttributeMappingRepository ParticipantAttributeMappingRepository => _scope.ServiceProvider.GetService<IParticipantAttributeMappingRepository>();
         public IParticipantAttributeService ParticipantAttributeService => _scope.ServiceProvider.GetService<IParticipantAttributeService>();
+        public IParticipantAttributeMappingService ParticipantAttributeMappingService => _scope.ServiceProvider.GetService<IParticipantAttributeMappingService>();
 
         public ICurrencyRatesProvider CurrencyRatesProvider => _scope.ServiceProvider.GetService<ICurrencyRatesProvider>();
         public ILegacyRepository LegacyRepository => _scope.ServiceProvider.GetService<ILegacyRepository>();

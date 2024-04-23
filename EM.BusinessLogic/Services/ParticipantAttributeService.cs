@@ -153,13 +153,6 @@ namespace EM.BusinessLogic.Services
             return attributes;
         }
 
-        /// <inheritdoc cref="IParticipantAttributeService.GetParticipantAttributeValuesByIdAsync"/>
-        [Transaction]
-        public async Task<IList<ParticipantAttributeParticipantMappingResult>> GetParticipantAttributeValuesByIdAsync(decimal participantAttributeId, decimal companyId)
-        {
-            var attributes = await _participantAttributeRepo.GetParticipantAttributeValuesByIdAsync(participantAttributeId, companyId);
-            return attributes;
-        }
 
     }
 }

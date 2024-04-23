@@ -58,12 +58,5 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <returns></returns>
         Task<IList<ParticipantAttributeNameResult>> GetParticipantAttributeNamesAsync(decimal companyId);
 
-        /// <summary>
-        /// Returns all the participant attribute mapping values of a specified participant attribute and company.
-        /// </summary>
-        /// <param name="participantAttributeId"></param>
-        /// <param name="companyId"></param>
-        /// <returns></returns>
-        Task<IList<ParticipantAttributeParticipantMappingResult>> GetParticipantAttributeValuesByIdAsync(decimal participantAttributeId, decimal companyId);
     }
 }

@@ -59,5 +59,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="userId"></param>
         /// <returns></returns>
         Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IEnumerable<decimal> historyIds, int userId);
+
+        /// <summary>
+        /// Returns all the participant attribute mapping values of a specified participant attribute and company.
+        /// </summary>
+        /// <param name="participantAttributeId"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<IList<ParticipantAttributeParticipantMappingResult>> GetParticipantAttributeValuesByIdAsync(decimal participantAttributeId, decimal companyId);
     }
 }

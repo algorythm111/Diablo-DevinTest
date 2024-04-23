@@ -517,34 +517,6 @@ namespace EM.Tests.APIControllerTests
             Assert.Equal(participantAttributes[0].Id, fetchedResults.Data[0].Id);
         }
 
-        [Trait("TestCategory", "IntegrationTest")]
-        [Theory]
-        [InlineData(1)]
-        [InlineData(2)]
-        public async Task GetParticipantAttributeValuesByIdAsync_Test(decimal id)
-        {
-            // Arrange.
-            var participantAttributeValues = new List<ParticipantAttributeParticipantMappingResult>()
-            {
-                new ParticipantAttributeParticipantMappingResult {EquityHolderId = 1,ParticipantAttributeValue = "xyz"},
-                new ParticipantAttributeParticipantMappingResult {EquityHolderId = 2,ParticipantAttributeValue = "abc"}
-            };
-            var sut = GenerateParticipantAttributeController(_participantAttributeService);
-            _participantAttributeService.GetParticipantAttributeValuesByIdAsync(Arg.Any<decimal>(), Arg.Any<decimal>())
-                .Returns(participantAttributeValues);
-
-            //Act.
-            var response = await sut.GetParticipantAttributeValuesByIdAsync(id);
-
-            // Assert.
-            response.Should().BeAssignableTo<HttpResponseMessage>();
-            response.StatusCode.Should().Be(HttpStatusCode.OK);
-            var fetchedResults = JsonConvert.DeserializeObject<List<ParticipantAttributeParticipantMappingGetDto>>(await response.Content.ReadAsStringAsync());
-            fetchedResults.Should().NotBeNull();
-            Assert.Equal(participantAttributeValues[0].EquityHolderId, fetchedResults[0].EquityHolderId);
-            Assert.Equal(participantAttributeValues[0].ParticipantAttributeValue, fetchedResults[0].ParticipantAttributeValue);
-        }
-
         public static IEnumerable<object[]> ParticipantAttributeData()
         {
             var randomNumber = new Random().Next(0, 150);

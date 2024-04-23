@@ -203,31 +203,7 @@ namespace EM.Tests.RepositoryTests
             result.Should().HaveCountGreaterThan(0);
             result.Should().Contain(x => x.Id == 1);
         }
-
-        [Theory]
-        [InlineData(1)]
-        [InlineData(2)]
-        public async Task GetParticipantAttributeValuesByIdAsync_Test(decimal id)
-        {
-            //Mock
-            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
-            {
-                EQUITYHOLDERID = id,
-                COMPANYID = COMPANY_ID,
-                PARTICIPANTATTRIBUTEID = id,
-                PARTICIPANTATTRIBUTEVALUE = "Test",
-                DISABLE = "N"
-            });
-            //Act
-            var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.GetParticipantAttributeValuesByIdAsync(id, COMPANY_ID);
-
-            //Assert.
-            result.Should().NotBeNull();
-            result.Should().HaveCountGreaterThan(0);
-            result.Should().Contain(x => x.EquityHolderId == id);
-        }
-
+       
         public static IEnumerable<object[]> GetCodeAndDisplayOrder()
         {
             return Data().Select(d => new object[] { d });

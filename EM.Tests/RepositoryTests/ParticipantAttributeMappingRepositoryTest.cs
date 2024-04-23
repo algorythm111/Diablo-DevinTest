@@ -9,6 +9,7 @@ using NSubstitute;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
@@ -413,6 +414,30 @@ namespace EM.Tests.RepositoryTests
             mockMappingData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.Count
                 .Should()
                 .Be(1);
+        }
+
+        [Theory]
+        [InlineData(1)]
+        [InlineData(2)]
+        public async Task GetParticipantAttributeValuesByIdAsync_Test(decimal id)
+        {
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+            {
+                EQUITYHOLDERID = id,
+                COMPANYID = COMPANY_ID,
+                PARTICIPANTATTRIBUTEID = id,
+                PARTICIPANTATTRIBUTEVALUE = "Test",
+                DISABLE = "N"
+            });
+            //Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = await sut.GetParticipantAttributeValuesByIdAsync(id, COMPANY_ID);
+
+            //Assert.
+            result.Should().NotBeNull();
+            result.Should().HaveCountGreaterThan(0);
+            result.Should().Contain(x => x.EquityHolderId == id);
         }
 
         private static ParticipantAttributeMappingRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)
