@@ -94,12 +94,6 @@ body .report-table table.table-condensed > thead > tr > th {
     margin-bottom: 4px;
 }
 
-.participant-row {
-    display: flex;
-    align-items: center;
-    padding-bottom: 10px;
-}
-
 .participant-accordion-header-row {
     padding-top: 10px;
 }
