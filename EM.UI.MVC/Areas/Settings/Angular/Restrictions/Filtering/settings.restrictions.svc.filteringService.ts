@@ -15,6 +15,14 @@ namespace settings.restrictions {
             return this.filteringGatewaySvc.getFilteringEntities();
         }
 
+        public getFilterAttributeValuesById(attributeId) {
+            return this.filteringGatewaySvc.getFilterAttributeValuesById(attributeId);
+        }
+
+        public getFilterStaticCategoryValuesById(staticCategoryId) {
+            return this.filteringGatewaySvc.getFilterStaticCategoryValuesById(staticCategoryId);
+        }
+
         public getFilteringEntitiyMembers(filterId) {
             return this.filteringGatewaySvc.getFilteringEntitiyMembers(filterId);
         }

@@ -1,8 +1,10 @@
 namespace settings.restrictions {
     class FilteringController {
 
-
+        public selectedattributeCategories: IAttributeCategory[] = [];
         filteringEntities: IFilteringEntity[] = [];
+        attributeCategories: IAttributeCategory[] = [];
+        staticCategories: IStaticCategory[] = [];
         newFilterName: string = "";
         selectedFilteringIndex: number = -1;
         selectedFilteringId = -1;
@@ -50,6 +52,20 @@ namespace settings.restrictions {
             event.stopPropagation();
         }
 
+        attributeCategoryClick(attributeCategory: IAttributeCategory) {
+            console.log('before attributeCategory');
+            console.log(attributeCategory);
+            this.getFilterAttributeValuesById(attributeCategory.attributeCategoryId);
+            console.log('end attributeCategory');
+        }
+
+        staticCategoryClick(staticCategory: IStaticCategory) {
+            console.log('before staticCategory');
+            console.log(staticCategory);
+            this.getFilterStaticCategoryValuesById(staticCategory.fieldSourceId);
+            console.log('end staticCategory');
+        }
+
         filterEntitySelected(id, ind) {
             if (this.selectedFilteringIndex == ind) return;
             if (this.isTabDirty) {
@@ -95,6 +111,91 @@ namespace settings.restrictions {
                         selected: false
                     }
                 });
+                this.attributeCategories = entities.attrCategory.map(e => {
+                    return {
+                        attributeCategoryId: e.attributeCategoryId,
+                        attributeCategoryName: e.attributeCategoryName
+                    }
+                });
+                this.staticCategories = entities.staticattrCategory.map(e => {
+                    return {
+                        id: e.id,
+                        fieldName: e.fieldName,
+                        fieldType: e.fieldType,
+                        fieldSourceId: e.fieldSourceId
+                    }
+                });
+
+            })
+                .catch((err) => {
+                    this.uiAlertsService.createErrorAlert(err);
+                })
+                .finally(() => {
+                    this.restrictionSvc.isLoading = false;
+                });
+        }
+
+        getFilterAttributeValuesById(attributeId) {
+            this.restrictionSvc.isLoading = true;
+            this.filteringSvc.getFilterAttributeValuesById(attributeId).then((data: any) => {
+                console.log(data);
+                //this.filteringEntities = entities.filters.map(e => {
+                //    return {
+                //        id: e.filterId,
+                //        name: e.filterName,
+                //        selected: false
+                //    }
+                //});
+                //this.attributeCategories = entities.attrCategory.map(e => {
+                //    return {
+                //        attributeCategoryId: e.attributeCategoryId,
+                //        attributeCategoryName: e.attributeCategoryName
+                //    }
+                //});
+                //this.staticCategories = entities.staticattrCategory.map(e => {
+                //    return {
+                //        id: e.id,
+                //        fieldName: e.fieldName,
+                //        fieldType: e.fieldType,
+                //        fieldSourceId: e.fieldSourceId
+                //    }
+                //});
+
+            })
+                .catch((err) => {
+                    this.uiAlertsService.createErrorAlert(err);
+                })
+                .finally(() => {
+                    this.restrictionSvc.isLoading = false;
+                });
+        }
+
+        getFilterStaticCategoryValuesById(staticCategoryId) {
+            this.restrictionSvc.isLoading = true;
+            this.filteringSvc.getFilterStaticCategoryValuesById(staticCategoryId).then((data: any) => {
+                console.log(data);
+                //this.filteringEntities = entities.filters.map(e => {
+                //    return {
+                //        id: e.filterId,
+                //        name: e.filterName,
+                //        selected: false
+                //    }
+                //});
+                //this.attributeCategories = entities.attrCategory.map(e => {
+                //    return {
+                //        attributeCategoryId: e.attributeCategoryId,
+                //        attributeCategoryName: e.attributeCategoryName
+                //    }
+                //});
+                //this.staticCategories = entities.staticattrCategory.map(e => {
+                //    return {
+                //        id: e.id,
+                //        fieldName: e.fieldName,
+                //        fieldType: e.fieldType,
+                //        fieldSourceId: e.fieldSourceId
+                //    }
+                //});
+
             })
                 .catch((err) => {
                     this.uiAlertsService.createErrorAlert(err);
