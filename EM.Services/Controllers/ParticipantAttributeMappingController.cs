@@ -4,6 +4,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ParticipantAttribute;
 using EM.DTO.ParticipantAttribute;
+using EM.Services.Helpers;
 using FluentValidation;
 using NewRelic.Api.Agent;
 using Serilog;
@@ -53,7 +54,7 @@ namespace EM.Services.Controllers
             {
                 var mappingHistories = await _participantAttributeMappingService.GetAllPaMappingForHistoryAsync(SessionVars.CompanyID, equityHolderId, attributeId);
                 var participantAttribute = Mapper.Map<IList<ParticipantAttributeHistoryDto>>(mappingHistories);
-                return Request.CreateResponse(participantAttribute);
+                return Request.CreateResponseMessage(participantAttribute);
             }
             catch (Exception ex)
             {
@@ -114,7 +115,7 @@ namespace EM.Services.Controllers
         [Route("{mappingId:decimal}")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> DeletePaMappingHistoryAsync(decimal mappingId, IEnumerable<decimal> historyIds)
+        public async Task<HttpResponseMessage> DeletePaMappingHistoryAsync([FromUri] decimal[] historyIds, decimal mappingId)
         {
             try
             {

@@ -33,6 +33,11 @@
             return getCompensationSourceResource.query().$promise;
         }
 
+        me.getParticipantAttributeHistory = function (equityHolderId, attributeId) {
+            var getCompensationSourceResource = gatewaySvc.createResourceWithParams('/EM/api/pamapping/:equityHolderId/histories/:attributeId', { equityHolderId: equityHolderId, attributeId: attributeId });
+            return getCompensationSourceResource.query().$promise;
+        }
+
         me.getCitizenHistory = function (equityHolderId) {
             var getCitizenshipResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/citizenship', { id: equityHolderId });
             return getCitizenshipResource.query().$promise;
@@ -171,6 +176,11 @@
         // history updates
 
         me.updateCompensationSourceHistory = function (equityHolderId, asOfDate, identifier) {
+            var updateCompensationSourceResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/compensationsources', { id: equityHolderId, asOfDate: asOfDate, newIdentifier: identifier });
+            return updateCompensationSourceResource.update().$promise;
+        }
+
+        me.updatePAHistory = function (equityHolderId, asOfDate, identifier) {
             var updateCompensationSourceResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/compensationsources', { id: equityHolderId, asOfDate: asOfDate, newIdentifier: identifier });
             return updateCompensationSourceResource.update().$promise;
         }
@@ -319,6 +329,11 @@
 
         me.deleteCompensationSourceHistory = function (equityHolderId, asOfDate) {
             var deleteCompensationSourceResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/compensationsources', { id: equityHolderId, asOfDate: asOfDate });
+            return deleteCompensationSourceResource.delete().$promise;
+        }
+
+        me.deletePAHistory = function (mappingId, historyIds) {
+            var deleteCompensationSourceResource = gatewaySvc.createResourceWithParams('/EM/api/pamapping', { mappingId: mappingId, historyIds: historyIds });
             return deleteCompensationSourceResource.delete().$promise;
         }
 
@@ -524,7 +539,7 @@
             return getTaxItemsResource.query().$promise;
         }
 
-        me.saveTaxWithholding = function (equityHolderId, withholding, columnField ,oldValue) {
+        me.saveTaxWithholding = function (equityHolderId, withholding, columnField, oldValue) {
             var saveResrouce = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/taxwithholding', { id: equityHolderId, columnField: columnField, oldValue: oldValue }, false);
             return saveResrouce.set(withholding).$promise;
         }

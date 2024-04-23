@@ -124,7 +124,7 @@ namespace EM.Entities.Repositories
         public async Task<IList<ParticipantAttributeHistoryResult>> GetAllPaMappingForHistoryAsync(int companyId, decimal equityHolderId, decimal attributeId)
         {
             var mappingData = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
-                .Where(c => c.COMPANYID == companyId && c.DISABLE == "N"
+                .Where(c => c.COMPANYID == companyId
                          && c.PARTICIPANTATTRIBUTEID == attributeId && c.EQUITYHOLDERID == equityHolderId
                          && c.EMS_PARTICIPANT_ATTRIBUTE.DISABLE == "N" && c.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED == "Y")
                 .Select(s => new ParticipantAttributeHistoryResult
