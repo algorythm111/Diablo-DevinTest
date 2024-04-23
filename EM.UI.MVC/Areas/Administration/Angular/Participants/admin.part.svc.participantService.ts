@@ -233,8 +233,7 @@
                         return {
                             ...pa,
                             asOfDate: pa.asOfDate !== undefined ? new Date(pa.asOfDate) : '',
-                            isDirty: false,
-                            isDateDirty: false,
+                            isDirty: false
                         };
                     });
                 }

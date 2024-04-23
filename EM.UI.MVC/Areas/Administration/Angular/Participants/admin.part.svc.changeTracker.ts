@@ -32,35 +32,7 @@
         me.businessAddressChanged = false;
         me.accountTypeCodeChanged = false;
         me.accountAssociationCodeChanged = false;
-        me.is10b51Changed = false;
-
-        me.compensationSourceDateChanged = false;
-        me.citizenshipDateChanged = false;
-        me.homeCountryDateChanged = false;
-        me.hostCountryDateChanged = false;
-        me.relationshipDateChanged = false;
-        me.expatriateTaxStatusDateChanged = false;
-        me.annualSalaryDateChanged = false;
-        me.registerDate = function (fieldName) {
-
-            switch (fieldName) {
-                case 'compensationSource': me.compensationSourceDateChanged = true;
-                    break;
-                case 'citizenship': me.citizenshipDateChanged = true;
-                    break;
-                case 'relationship': me.relationshipDateChanged = true;
-                    break;
-                case 'homeCountry': me.homeCountryDateChanged = true;
-                    break;
-                case 'hostCountry': me.hostCountryDateChanged = true;
-                    break;
-                case 'expatriateTaxStatus': me.expatriateTaxStatusDateChanged = true;
-                    break;
-                case 'annualSalary': me.annualSalaryDateChanged = true;
-                    break;                                  
-            }            
-        }
-
+        me.is10b51Changed = false;     
         me.register = function(fieldName,fieldValue) {
             if (fieldName === 'compensationSource') {
                 me.compensationSourceChanged = true;
