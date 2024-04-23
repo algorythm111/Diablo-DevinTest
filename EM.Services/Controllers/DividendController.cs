@@ -31,6 +31,7 @@ namespace EM.Services.Controllers
         /// Default constructor
         /// </summary>
         /// <param name="dividendRepository"></param>
+        /// <param name="validationRepo"></param>
         public DividendController(IDividendRepository dividendRepository, IDividendValidationRepository validationRepo)
         {
             _dividendRepository = dividendRepository;
@@ -344,7 +345,7 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <param name="id"></param>
         /// <param name="asOfDate"></param>
-        /// <param name="DEVestingSegmentDTO"></param>
+        /// <param name="deuVestingScheduleDetailsDTO"></param>
         /// <returns></returns>
         [HttpPut]
         [Route("{id}/deuvestingscheduledetails")]

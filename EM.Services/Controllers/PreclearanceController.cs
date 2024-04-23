@@ -30,6 +30,7 @@ namespace EM.Services.Controllers
         /// Default ctor with DI 
         /// </summary>
         /// <param name="preclearanceRepository"></param>
+        /// <param name="userRepository"></param>
         public PreclearanceController(IPreclearanceRepository preclearanceRepository, IUserRepository userRepository)
         {
             _preclearanceRepository = preclearanceRepository;

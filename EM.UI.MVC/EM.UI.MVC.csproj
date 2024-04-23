@@ -2599,12 +2599,6 @@
     <Content Include="Content\Styles\Areas\Settings\Securities\securityStyles.scss" />
     <Content Include="Content\Styles\Areas\Settings\Utilities\settings.perfcycles.scss" />
     <None Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.scss" />
-    <Content Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.css">
-      <DependentUpon>vestingtemplates.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.min.css">
-      <DependentUpon>vestingtemplates.css</DependentUpon>
-    </Content>
     <Content Include="Views\Account\ChangePassword.cshtml" />
     <Content Include="Content\Styles\Areas\Settings\Plans\planStyles.scss" />
     <Content Include="Scripts\Angular\modules\util\util.reportPopupSvc.js" />

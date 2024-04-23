@@ -549,7 +549,7 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Cancel batch report job
         /// </summary>
-        /// <param name="batchId"></param>
+        /// <param name="filter"></param>
         /// <returns>HttpResponseMessage</returns>
         [Route("batch/CancelReport")]
         [HttpPost]
@@ -1056,7 +1056,7 @@ namespace EM.Services.Controllers
                                                    
 
                                             }
-                                            catch (Exception ex)
+                                            catch (Exception)
                                             {
                                                 dsReportData.Tables[0].Rows[j][newComputedColumnName] = "";
                                             }

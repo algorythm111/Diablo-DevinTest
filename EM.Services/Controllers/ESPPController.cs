@@ -1680,7 +1680,6 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Get enrollment for a offering period 
         /// </summary>
-        /// <param name="offeringPeriodId"></param>
         /// <param name="enrollmentPeriodId"></param>
         /// <param name="equityHolderId"></param>
         /// <returns></returns>
@@ -1792,6 +1791,7 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Add a new cycle enrollment and election.
         /// </summary>
+        /// <param name="offeringPeriodId"></param>
         /// <param name="equityholderId"></param>
         /// <param name="model"></param>
         /// <param name="isDateChanged"></param>
@@ -2124,7 +2124,6 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Get master purchases for a purchase period
         /// </summary>
-        /// <param name="purchasePeriodId"></param>
         /// <returns></returns>
         [HttpGet]
         [Route("purchaseperiods/masterpurchases")]

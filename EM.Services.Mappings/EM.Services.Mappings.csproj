@@ -924,7 +924,7 @@
   <ItemGroup>
     <None Include="app.config" />
     <None Include="EM.Services.Mappings.nuspec">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="packages.config">
       <SubType>Designer</SubType>
