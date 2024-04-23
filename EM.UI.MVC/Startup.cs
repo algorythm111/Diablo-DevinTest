@@ -1,9 +1,12 @@
 ﻿using EM.UI.MVC;
+using EM.UI.MVC.Helpers;
 using EM.Utilities.Middleware;
 using Microsoft.Owin;
 using NewRelic.Api.Agent;
 using Owin;
 using Serilog;
+using System.Web;
+using System.Web.Mvc;
 
 [assembly: OwinStartup("MVC", typeof(Startup))]
 namespace EM.UI.MVC
@@ -22,6 +25,27 @@ namespace EM.UI.MVC
             _logger.Information("MVC OWIN is starting...");
             ConfigureAuth(app);
             app.Use<LoggingMiddleware>();
+            CSPHelper cspHelper = new CSPHelper();
+
+            app.Use((context, next) =>
+            {
+                if (cspHelper.Active)
+                {
+                    context.Set("ScriptNonce", cspHelper.Nonce);
+                    context.Response.Headers.Add("Content-Security-Policy", new[] { string.Format(cspHelper.GetCSP()) });
+                    context.Response.Headers.Add("Content-Security-Policy-Report-Only", new[] { string.Format(cspHelper.GetCSPRO()) });
+                }
+                return next();
+            });
         }
+    }
+}
+
+public static class NonceHelper
+{
+    public static IHtmlString ScriptNonce(this HtmlHelper helper)
+    {
+        var owinContext = helper.ViewContext.HttpContext.GetOwinContext();
+        return new HtmlString(owinContext.Get<string>("ScriptNonce"));
     }
 }

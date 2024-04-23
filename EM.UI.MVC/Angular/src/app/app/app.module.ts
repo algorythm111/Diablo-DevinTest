@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+import { NgModule, CSP_NONCE } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 
 import { AppRoutingModule } from './app-routing.module';
@@ -11,6 +11,8 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthInterceptor } from '../shared/interceptors/auth.interceptor';
 import { APP_BASE_HREF } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
+
+const nonce = (document.querySelector('meta[name="CSP_NONCE"]') as HTMLMetaElement)?.content;
 
 @NgModule({
   declarations: [
@@ -42,6 +44,11 @@ import { HttpClientModule } from '@angular/common/http';
     },
     {
       provide: APP_BASE_HREF, useValue: '/'
+    },
+    {
+      // TODO add condition
+      provide: CSP_NONCE,
+      useValue: nonce
     }
   ],
   bootstrap: [AppComponent]
