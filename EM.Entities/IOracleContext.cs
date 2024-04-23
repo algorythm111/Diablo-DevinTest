@@ -38,6 +38,7 @@ using EM.Entities.Section16;
 using EM.Entities.Securities;
 using EM.Entities.Taxes;
 using EM.Entities.TokenStore;
+using EM.Entities.TransferAgent;
 using EM.Entities.Users;
 using EM.Entities.Views;
 using EM.Entities.Workflow;
@@ -51,6 +52,10 @@ namespace EM.Entities
     {
 
         void SetSession(int sessionId, int companyId, int userId, int roleId, string ipAddress);
+
+        DbSet<TA_LETTER> TA_LETTERS { get; set; }
+        DbSet<TA_LETTER_TEMPLATE> TA_LETTER_TEMPLATES { get; set; }
+        DbSet<TA_LETTER_LOG> TA_LETTER_LOG { get; set; }
 
         #region Common
         DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }

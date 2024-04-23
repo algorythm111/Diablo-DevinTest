@@ -196,7 +196,24 @@
     <Reference Include="Superpower, Version=1.0.0.0, Culture=neutral, PublicKeyToken=aec39280ded1b3a7, processorArchitecture=MSIL">
       <HintPath>..\packages\Superpower.2.3.0\lib\net45\Superpower.dll</HintPath>
     </Reference>
-    <Reference Include="Syncfusion.DocIO.Base, Version=13.4450.0.53, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL" />
+    <Reference Include="Syncfusion.Compression.Base, Version=25.1450.40.0, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.DocIO.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.Compression.Base.dll</HintPath>
+    </Reference>
+    <Reference Include="Syncfusion.DocIO.Base, Version=25.1450.40.0, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.DocIO.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.DocIO.Base.dll</HintPath>
+    </Reference>
+    <Reference Include="Syncfusion.EJ2.DocumentEditor, Version=25.1.40.0, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.EJ2.WordEditor.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.EJ2.DocumentEditor.dll</HintPath>
+    </Reference>
+    <Reference Include="Syncfusion.EJ2.SpellChecker, Version=25.1.40.0, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.EJ2.SpellChecker.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.EJ2.SpellChecker.dll</HintPath>
+    </Reference>
+    <Reference Include="Syncfusion.Licensing, Version=25.1450.40.0, Culture=neutral, PublicKeyToken=632609b4d040f6b4, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.DocIO.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.Licensing.dll</HintPath>
+    </Reference>
+    <Reference Include="Syncfusion.OfficeChart.Base, Version=25.1450.40.0, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.DocIO.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.OfficeChart.Base.dll</HintPath>
+    </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Buffers.4.5.1\lib\net461\System.Buffers.dll</HintPath>
@@ -345,6 +362,9 @@
     <Compile Include="Interfaces\Validation\ICompanyRuleValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
     <Compile Include="Securities\Validation\IsinValidator.cs" />
+    <Compile Include="Transactions\TaLetterLog.cs" />
+    <Compile Include="Transactions\TaLetter.cs" />
+    <Compile Include="Transactions\Validation\TaLetterValidators.cs" />
     <Compile Include="Services\CompanyPlanRuleService.cs" />
     <Compile Include="Users\Validation\ChangePasswordDtoValidator.cs" />
     <Compile Include="Users\Validation\ResetPasswordDtoValidator.cs" />
@@ -1149,6 +1169,7 @@
     <Compile Include="Interfaces\Services\INotificationService.cs" />
     <Compile Include="Securities\InterestRateSchedule.cs" />
     <Compile Include="Interfaces\Services\IMergeService.cs" />
+    <Compile Include="Services\DocumentEditorService.cs" />
     <Compile Include="Services\FileManagerService.cs" />
     <Compile Include="Services\MergeService.cs" />
     <Compile Include="Services\NotificationService.cs" />
@@ -2143,13 +2164,6 @@
     <Content Include="Libs\Rebex.Ftp.dll" />
     <Content Include="Libs\Rebex.Networking.dll" />
     <Content Include="Libs\Rebex.Sftp.dll" />
-    <Content Include="Libs\Syncfusion.Compression.Base.dll" />
-    <Content Include="Libs\Syncfusion.Core.dll" />
-    <Content Include="Libs\Syncfusion.DocIO.Base.dll" />
-    <Content Include="Libs\Syncfusion.DocToPDFConverter.Base.dll" />
-    <Content Include="Libs\Syncfusion.HtmlConverter.Base.dll" />
-    <Content Include="Libs\Syncfusion.OfficeChart.Base.dll" />
-    <Content Include="Libs\Syncfusion.Pdf.Base.dll" />
     <None Include="Service References\FIXServiceReference\Reference.svcmap">
       <Generator>WCF Proxy Generator</Generator>
       <LastGenOutput>Reference.cs</LastGenOutput>

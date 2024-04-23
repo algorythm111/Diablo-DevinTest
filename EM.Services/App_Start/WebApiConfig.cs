@@ -33,7 +33,7 @@ namespace EM.Services
         [Transaction]
         public static void Register(HttpConfiguration config, IDependencyResolver resolver)
         {
-            log.Debug("WebAPI starting initialization");
+            log.Information("WebAPI starting initialization...");
 
             // Web API routes
             config.MapHttpAttributeRoutes();
@@ -61,7 +61,10 @@ namespace EM.Services
 
             // this will enrich all logs within a request with session values 
             config.Filters.Add(new LoggingActionFilter());
-            
+
+            // this will convert validation exceptions into 400 BadRequest with ISaveResult
+            config.Filters.Add(new ValidationExceptionFilterAttribute());
+
             // this will convert dates passed through url to utc
             config.ParameterBindingRules.Add(typeof(DateTime), des => new DateTimeParameterBinding(des));
             config.ParameterBindingRules.Add(typeof(DateTime?), des => new DateTimeParameterBinding(des));
@@ -80,12 +83,14 @@ namespace EM.Services
             {
                 SwaggerConfig.Register(config);
             }
-            log.Debug("WebAPI initialization complete");
+
             config.Routes.MapHttpRoute(
                 name: "Error404",
                 routeTemplate: "{*url}",
                 defaults: new { controller = "Error", action = "Handle404" }
             );
+
+            log.Information("WebAPI initialization complete");
         }
     }
 }

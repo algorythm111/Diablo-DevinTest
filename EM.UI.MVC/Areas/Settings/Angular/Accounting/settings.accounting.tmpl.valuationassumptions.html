@@ -72,8 +72,9 @@
                                         <div class="form form-group">
                                             <label class="control-label" for="accountingStandard">ACCOUNTING STANDARD</label>
                                             <select id="accountingStandard" ng-model="ctrl.expectedTerm.accountingStandard" class="form-control input-sm"
+                                                    element-modifier="inputValModifier"
+                                                    ng-required="ctrl.fasOrIrsfExpenseRewrite"
                                                     name="accountingStandard">
-                                                <option value=""></option>
                                                 <option value="FAS">FAS</option>
                                                 <option value="IFRS">IFRS</option>
                                             </select>
@@ -147,7 +148,7 @@
 
                                     <div class="col-sm-2">
                                         <div class="form form-group">
-                                            <label class="control-label" for="dividendRate">DIVIDEND YIELD2</label>
+                                            <label class="control-label" for="dividendRate">DIVIDEND YIELD</label>
                                             <input id="dividendRate" ng-model="ctrl.dividendRate.rate" class="form-control input-sm" name="dividendRate" type="number" min="0.0000" element-modifier="inputValModifier" required />
                                         </div>
                                     </div>
@@ -156,8 +157,9 @@
                                         <div class="form form-group">
                                             <label class="control-label" for="dividendRateAccountingStandard">ACCOUNTING STANDARD</label>
                                             <select id="dividendRateAccountingStandard" ng-model="ctrl.dividendRate.accountingStandard" class="form-control input-sm"
+                                                    element-modifier="inputValModifier"
+                                                    ng-required="ctrl.fasOrIrsfExpenseRewrite"
                                                     name="dividendRateAccountingStandard">
-                                                <option value=""></option>
                                                 <option value="FAS">FAS</option>
                                                 <option value="IFRS">IFRS</option>
                                             </select>
@@ -248,8 +250,9 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="volatilityRateAccountingStandard">ACCOUNTING STANDARD</label>
                                         <select id="volatilityRateAccountingStandard" ng-model="ctrl.volatilityRate.accountingStandard" class="form-control input-sm"
+                                                element-modifier="inputValModifier"
+                                                ng-required="ctrl.fasOrIrsfExpenseRewrite"
                                                 name="volatilityRateAccountingStandard">
-                                            <option value=""></option>
                                             <option value="FAS">FAS</option>
                                             <option value="IFRS">IFRS</option>
                                         </select>

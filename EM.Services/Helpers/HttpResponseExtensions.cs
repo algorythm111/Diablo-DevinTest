@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Net;
 using System.Net.Http;
+using System.Text;
 using EM.DTO;
 using NewRelic.Api.Agent;
 
@@ -60,6 +61,14 @@ namespace EM.Services.Helpers
             };
 
             return req.CreateResponse(responseCode, metaData);
+        }
+
+        [Transaction]
+        public static HttpResponseMessage CreateJsonResponse(this HttpRequestMessage req, string json)
+        {
+            HttpResponseMessage response = req.CreateResponse();
+            response.Content = new StringContent(json, Encoding.UTF8, "application/json");
+            return response;
         }
     }
 }
