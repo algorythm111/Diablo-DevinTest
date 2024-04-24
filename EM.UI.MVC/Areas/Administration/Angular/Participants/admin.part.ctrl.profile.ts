@@ -602,16 +602,26 @@
 
                 let mappingId;
                 let historyIds = [];
+                let historyToUpdates = { "histories": [] };
                 result.deletedItems.forEach(function (item) {
                     mappingId = item.mappingId;
                     historyIds.push(item.id);
                 });
-                promises.push(vm.participantGateway.deletePAHistory(mappingId, historyIds));
+                if (_.some(result.deletedItems)) {
+                    promises.push(vm.participantGateway.deletePAHistory(mappingId, historyIds));
+                }
 
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function (item) {
+                    historyToUpdates.histories.push({
+                        id: item.id,
+                        mappingId: item.mappingId,
+                        value: item.value
+                    });
                 });
-                /*promises.push(vm.participantGateway.deletePAHistory(mappingId, historyIds));*/
+                if (_.some(result.changedItems)) {
+                    promises.push(vm.participantGateway.updatePAHistory(historyToUpdates));
+                }
 
                 $q.all(promises).then(function () {
                     deferred.resolve();

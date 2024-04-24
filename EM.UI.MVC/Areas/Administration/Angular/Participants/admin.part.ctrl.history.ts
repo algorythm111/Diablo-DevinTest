@@ -1,7 +1,7 @@
 ﻿(function () {
     angular.module('admin.participants').controller('historyController', editEmployeeInfoControllerFn);
 
-    editEmployeeInfoControllerFn.$inject = ["$uibModalInstance", "$q", "gatewaySvc", "$scope", "historicalItems","availableOptions", "label", "controlType", "forceReadOnly", "$localStorage", "hireDate", "modalAlertService", "participantGatewaySvc", "participantSvc", "uiAlertsService", "$uibModal"];
+    editEmployeeInfoControllerFn.$inject = ["$uibModalInstance", "$q", "gatewaySvc", "$scope", "historicalItems", "availableOptions", "label", "controlType", "forceReadOnly", "$localStorage", "hireDate", "modalAlertService", "participantGatewaySvc", "participantSvc", "uiAlertsService", "$uibModal"];
     function editEmployeeInfoControllerFn($uibModalInstance, $q, gatewaySvc, $scope, historicalItemsPromise, availableOptions, label, controlType, forceReadOnly, $localStorage, hireDate, modalAlertService, participantGatewaySvc, participantSvc, uiAlertsService, $uibModal) {
 
         modalAlertService.clearAlerts();
@@ -69,26 +69,23 @@
         vm.isDropdown = vm.controlType === 'dropdown';
         vm.isCheckbox = vm.controlType === 'checkbox';
         vm.isNumberInput = vm.controlType === 'numberInput';
-        vm.isTextInput = vm.controlType === 'textInput';    
-      
-            $q.when(vm.historicalItemsPromise).then(function (result) {
-                vm.historicalItems = result.data;
-                vm.historicalItems.forEach(function (item) {
-                    // fix the date formatting from .net
-                    item.asOfDate = new Date(item.asOfDate);
-                    if (vm.isDate) {
-                        item.value = new Date(item.value);//.toUTCString().toISOString()).substring(0, 10);
-                    }
-                    if (vm.isNumberInput) {
-                        item.value = parseFloat(item.value);
-                    }
-                    if (vm.isTextInput && (!item.value || item.value === undefined)) {                       
-                            item.value = "";
-                    }
-                    item.isChecked = item.value == 'true';
-                });
-                vm.spinner.active = false;
-            });        
+        vm.isTextInput = vm.controlType === 'textInput';
+
+        $q.when(vm.historicalItemsPromise).then(function (result) {
+            vm.historicalItems = result.data;
+            vm.historicalItems.forEach(function (item) {
+                // fix the date formatting from .net
+                item.asOfDate = new Date(item.asOfDate);
+                if (vm.isDate) {
+                    item.value = new Date(item.value);//.toUTCString().toISOString()).substring(0, 10);
+                }
+                if (vm.isNumberInput) {
+                    item.value = parseFloat(item.value);
+                }
+                item.isChecked = item.value == 'true';
+            });
+            vm.spinner.active = false;
+        });
         var pathArray = window.location.pathname.split('/');
         var equityholderId = pathArray.pop();
 
@@ -106,7 +103,7 @@
                 });
         }
 
-        vm.ok = function() {
+        vm.ok = function () {
             $uibModalInstance.close(null);
         }
 
@@ -123,12 +120,9 @@
                 item.value = item.identifier;
             } else if (vm.isNumberInput) {
                 item.identifier = item.value;
-            }
-            else if (vm.isTextInput) {
-                item.identifier = item.value;           
             } else {
                 var lookupIndex = _.findLastIndex(vm.availableOptions, { value: item.value });
-                item.identifier = vm.availableOptions[lookupIndex].id;
+                item.identifier = vm.availableOptions[lookupIndex]?.id;
             }
 
             if (item.identifier === 'y') { item.identifier = 'Y'; }
@@ -208,9 +202,9 @@
                         vm.changedItems.splice(index, 1);
                     }
                 });
-                
+
                 var result: any;
-                
+
                 result.deletedItems = vm.deletedItems;
                 result.changedItems = _.sortBy(vm.changedItems, 'asOfDate');
                 var allItemsSorted = _.sortBy(vm.historicalItems, 'asOfDate');
@@ -219,7 +213,7 @@
                 result.isoCount = 0;
 
                 if (vm.label === "RELATIONSHIP" && result.currentItem.value === "Non-Employee" && vm.isoCount > 0) {
-	                result.isoCount = vm.isoCount;
+                    result.isoCount = vm.isoCount;
                 }
                 $uibModalInstance.close(result);
             });
@@ -237,15 +231,15 @@
             return (date.getMonth() + 1) + '/' + date.getDate() + '/' + date.getFullYear();
         }
 
-        $scope.$watch(function() {
-                return $scope.historyBodyForm.$valid;
-            },
-            function(newVal) {
+        $scope.$watch(function () {
+            return $scope.historyBodyForm.$valid;
+        },
+            function (newVal) {
                 if (vm.label === "STATUS") {
                     if (newVal) {
-                            vm.historicalItems.forEach(function(item) {
-                                item.class = "";
-                            });
+                        vm.historicalItems.forEach(function (item) {
+                            item.class = "";
+                        });
 
                     }
                 }
