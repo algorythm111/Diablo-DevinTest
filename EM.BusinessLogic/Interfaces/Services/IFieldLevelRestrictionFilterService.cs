@@ -12,11 +12,12 @@ namespace EM.BusinessLogic.Interfaces.Services
     public interface IFieldLevelRestrictionFilterService
     {
         ParentAttributeCategory GetAttributeCategory(int companyId);
-        IList<ParticipantAttributeValues> GetParticipantAttributeValues(int companyId, int attributeId);
-       
+        IList<ParticipantAttributeValues> GetParticipantAttributeValues(int companyId, int attributeId, decimal filterId);
+
+
         ISaveResult Save(int compnayId, FieldLevelRestrictionFilter entityFieldFilter);
-        IList<StaticAttributeValues> GeStaticAttributeValues(int companyId, int sourceId);
-       
+        IList<StaticAttributeValues> GeStaticAttributeValues(int companyId, int sourceId, decimal filterId);
+
         FieldLevelRestrictionFilter GetFilter(int FilterId);
         ISaveResult SaveFieldLevelFilter(string filterName, int companyId, int userId);
         ISaveResult DeleteFilter(int filterId, int companyId);
