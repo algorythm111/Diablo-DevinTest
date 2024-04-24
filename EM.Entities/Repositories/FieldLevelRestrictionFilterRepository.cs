@@ -88,7 +88,7 @@ namespace EM.Entities.Repositories
             }
             else if (sourceId != 6)
             {
-                entityValues= context.BS__LOOKUP_VALUES.Where(a=> a.LOOKUPCATEGORYID == sourceId).Select(a => new StaticAttributeValues
+                entityValues= context.BS__LOOKUP_VALUES.Where(a=> a.LOOKUPCATEGORYID == sourceId && a.COMPANYID == companyId).Select(a => new StaticAttributeValues
                 {
                     FieldId = sourceId,
                     FieldValue = a.LOOKUPID,
@@ -97,7 +97,7 @@ namespace EM.Entities.Repositories
             }
             else
             {
-                entityValues= context.BS__LOOKUP_VALUES.Where(a =>  a.LOOKUPCATEGORYID == sourceId).Select(a => new StaticAttributeValues
+                entityValues= context.BS__LOOKUP_VALUES.Where(a =>  a.LOOKUPCATEGORYID == sourceId &&  a.COMPANYID == companyId).Select(a => new StaticAttributeValues
                 {
                     FieldId = sourceId,
                     FieldValue = a.LOOKUPID,
