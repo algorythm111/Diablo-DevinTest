@@ -132,7 +132,8 @@ namespace EM.Entities.Repositories
                     Id = 0,
                     MappingId = s.ID,
                     Value = s.PARTICIPANTATTRIBUTEVALUE,
-                    AsOfDate = s.ASOFDATE.Value
+                    AsOfDate = s.ASOFDATE.Value,
+                    Disable = s.DISABLE
                 })
                 .FirstOrDefaultAsync();
 
@@ -150,7 +151,8 @@ namespace EM.Entities.Repositories
                 })
                 .ToListAsync();
 
-            mappingHistoryData.Add(mappingData);
+            if (mappingData.Disable.Equals("N", StringComparison.OrdinalIgnoreCase))
+                mappingHistoryData.Add(mappingData);
 
             var materializedData = mappingHistoryData.OrderBy(o => o.AsOfDate);
 

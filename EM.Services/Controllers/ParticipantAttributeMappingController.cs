@@ -115,10 +115,11 @@ namespace EM.Services.Controllers
         [Route("{mappingId:decimal}")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> DeletePaMappingHistoryAsync([FromUri] decimal[] historyIds, decimal mappingId)
+        public async Task<HttpResponseMessage> DeletePaMappingHistoryAsync(decimal mappingId)
         {
             try
             {
+                var historyIds = Request.RequestUri.ParseQueryString();
                 var result = await _participantAttributeMappingService.DeletePaMappingHistoryAsync(mappingId, historyIds, SessionVars.UserID);
                 return CreateResponseFromResult(result);
             }
