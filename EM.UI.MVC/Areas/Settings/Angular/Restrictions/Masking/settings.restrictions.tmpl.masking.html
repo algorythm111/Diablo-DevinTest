@@ -43,8 +43,29 @@
                         <div class="master-body">
                             <div ng-repeat="me in ctrl.maskingEntities">
                                 <div class="master-item" ng-class="{'selected-item': ctrl.selectedMaskingIndex == $index}" ng-click="ctrl.maskEntitySelected(me.id, $index)">
-                                   <input type="checkbox" style="padding-right: 4px;" ng-click="ctrl.checkboxClick($event)" ng-model="me.selected">
-                                   {{me.name}}
+                                    <div ng-if="!me.underEdit">
+                                        <input type="checkbox" style="padding-right: 4px;" ng-click="ctrl.stopClickEvent($event)" ng-model="me.selected">
+                                        {{me.name}}
+                                        <i ng-click="ctrl.editMaskEntity($event, me)" class="fa fa-edit pull-right"></i>
+                                    </div>
+                                    <div ng-if="me.underEdit">
+                                        <div class="row">
+                                            <div class="col-md-8">
+                                                <input type="text" class="form-control" ng-model="me.editName" ng-click="ctrl.stopClickEvent($event)" />
+                                            </div>
+                                            <div class="col-md-1"></div>
+                                            <div class="col-md-1">
+                                                <button type="button" class="input-sm btn" ng-click="ctrl.updateMaskEntity($event, me)" ng-disabled="me.name == me.editName">
+                                                    <i class="fa fa-check-square-o"></i>
+                                                </button>
+                                            </div>
+                                            <div class="col-md-1">
+                                                <button type="button" class="input-sm btn" ng-click="ctrl.cancelEdit($event, me)">
+                                                    <i class="fa fa-close"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>

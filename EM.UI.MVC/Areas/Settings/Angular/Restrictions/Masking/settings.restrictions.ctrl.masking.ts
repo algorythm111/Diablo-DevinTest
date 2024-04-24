@@ -46,7 +46,7 @@ namespace settings.restrictions{
             return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
         }
 
-        checkboxClick(event) {
+        stopClickEvent(event) {
             event.stopPropagation();
         }
 
@@ -62,6 +62,17 @@ namespace settings.restrictions{
             } else {
                 this.loadMaskMembers(id, ind);
             }
+        }
+
+        editMaskEntity(event, mask) {
+            event.stopPropagation();
+            mask.underEdit = true;
+            mask.editName = mask.name;
+        }
+
+        cancelEdit(event, mask) {
+            event.stopPropagation();
+            mask.underEdit = false;
         }
 
         loadMaskMembers(id, ind) {
@@ -113,7 +124,11 @@ namespace settings.restrictions{
                 if (res.result) {
                     if (res.result.successful && res.result.errors.length == 0) {
                         let newId = res.result.createdIds[0];
-                        this.maskingEntities.push({ id: newId, name: this.newMaskName, selected: false });
+                        this.maskingEntities.push({
+                            id: newId,
+                            name: this.newMaskName,
+                            selected: false
+                        });
                         this.newMaskName = "";
                     } else {
                         let msg = res.result.errors.length > 0 ? res.result.errors.join(",") : "Error while saving!";
@@ -122,6 +137,31 @@ namespace settings.restrictions{
                 }
             })
             .catch((err) => {
+                this.uiAlertsService.createErrorAlert(err);
+            })
+            .finally(() => {
+                this.restrictionSvc.isLoading = false;
+            });
+        }
+
+        updateMaskEntity(event, mask) {
+            event.stopPropagation();
+            this.restrictionSvc.isLoading = true;
+            let oldName = mask.name;
+            mask.name = mask.editName;
+            this.maskingSvc.updateMaskEntity(mask).then((res) => {
+                if (res.result) {
+                    if (res.result.successful && res.result.errors.length == 0) {
+                        mask.underEdit = false;
+                    } else {
+                        mask.name = oldName;
+                        let msg = res.result.errors.length > 0 ? res.result.errors.join(",") : "Error while saving!";
+                        this.uiAlertsService.createErrorAlert(msg);
+                    }
+                }
+            })
+            .catch((err) => {
+                mask.name = oldName;
                 this.uiAlertsService.createErrorAlert(err);
             })
             .finally(() => {
