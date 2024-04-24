@@ -26,7 +26,7 @@ namespace EM.Entities.Repositories
                         join mask in context.EMS_PARTICIPANT_MASK_USER_MAPPING
                         on user.USERID equals mask.USERID into usermask
                         from x in usermask.DefaultIfEmpty()
-                        join filter in context.EMS_PARTICIPANT_FILTER_USER_MAPPING
+                        join filter in context.EMS_PARTICIPANT_FILTER_USER_MAPPINGS
                         on user.USERID equals filter.USERID into userfilter
                         from y in userfilter.DefaultIfEmpty()
                         join report in context.EMS_REPORT_RESTRICTION_USER_MAPPING
@@ -51,78 +51,117 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
-                switch (request.restrictionType)
+                foreach (var userId in request.UserIds)
                 {
-                    case RestrictionType.ParticipantFieldMasking:
-                        var existingMaskMappings = context.EMS_PARTICIPANT_MASK_USER_MAPPING
-                            .FirstOrDefault(x => x.USERID == request.UserId);
+                    foreach (var restriction in request.Restrictions)
+                    {
+                        switch (restriction.restrictionType)
+                        {
+                            case RestrictionType.ParticipantFieldMasking:
+                                var existingMaskMappings = context.EMS_PARTICIPANT_MASK_USER_MAPPING
+                                    .FirstOrDefault(x => x.USERID == userId);
 
-                        if (existingMaskMappings == null)
-                        {
-                            context.EMS_PARTICIPANT_MASK_USER_MAPPING.Add(new EMS_PARTICIPANT_MASK_USER_MAPPING()
-                            {
-                                USERID = request.UserId,
-                                MASKID = request.restrictionId,
-                                LASTMODUSERID = currentUserId,
-                                LASTMODDATETIME = DateTime.UtcNow,
-                                USERROLEID = null
-                            });
-                        }
-                        else
-                        {
-                            existingMaskMappings.MASKID = request.restrictionId;
-                            existingMaskMappings.LASTMODUSERID = currentUserId;
-                            existingMaskMappings.LASTMODDATETIME = DateTime.UtcNow;
-                        }
-                        break;
+                                if (existingMaskMappings == null) // Entry Exist
+                                {
+                                    if (restriction.restrictionId == null) // Remove if null
+                                    {
+                                        context.EMS_PARTICIPANT_MASK_USER_MAPPING.Remove(existingMaskMappings);
+                                    }
+                                    else // Else Create
+                                    {
+                                        context.EMS_PARTICIPANT_MASK_USER_MAPPING.Add(new EMS_PARTICIPANT_MASK_USER_MAPPING()
+                                        {
+                                            USERID = userId,
+                                            MASKID = (int)restriction.restrictionId,
+                                            LASTMODUSERID = currentUserId,
+                                            LASTMODDATETIME = DateTime.UtcNow,
+                                            USERROLEID = null
+                                        });
+                                    }
+                                }
+                                else // If Not Exist
+                                {
+                                    if (restriction.restrictionId == null) //Dont add if Null
+                                    {
+                                        continue;
+                                    }
+                                    // else update
+                                    existingMaskMappings.MASKID = (int)restriction.restrictionId;
+                                    existingMaskMappings.LASTMODUSERID = currentUserId;
+                                    existingMaskMappings.LASTMODDATETIME = DateTime.UtcNow;
+                                }
+                                break;
 
-                    case RestrictionType.ParticipantFiltering:
-                        var existingFilterMappings = context.EMS_PARTICIPANT_FILTER_USER_MAPPING
-                            .FirstOrDefault(x => x.USERID == request.UserId);
+                            case RestrictionType.ParticipantFiltering:
+                                var existingFilterMappings = context.EMS_PARTICIPANT_FILTER_USER_MAPPINGS
+                                    .FirstOrDefault(x => x.USERID == userId);
 
-                        if (existingFilterMappings == null)
-                        {
-                            context.EMS_PARTICIPANT_FILTER_USER_MAPPING.Add(new EMS_PARTICIPANT_FILTER_USER_MAPPING()
-                            {
-                                USERID = request.UserId,
-                                FILTERID = request.restrictionId,
-                                LASTMODUSERID = currentUserId,
-                                LASTMODDATETIME = DateTime.UtcNow,
-                                USERROLEID = null
-                            });
-                        }
-                        else
-                        {
-                            existingFilterMappings.FILTERID = request.restrictionId;
-                            existingFilterMappings.LASTMODUSERID = currentUserId;
-                            existingFilterMappings.LASTMODDATETIME = DateTime.UtcNow;
-                        }
-                        break;
+                                if (existingFilterMappings == null)
+                                {
+                                    if (restriction.restrictionId == null)
+                                    {
+                                        context.EMS_PARTICIPANT_FILTER_USER_MAPPINGS.Remove(existingFilterMappings);
+                                    }
+                                    else
+                                    {
+                                        context.EMS_PARTICIPANT_FILTER_USER_MAPPINGS.Add(new EMS_PARTICIPANT_FILTER_USER_MAPPING()
+                                        {
+                                            USERID = userId,
+                                            FILTERID = (int)restriction.restrictionId,
+                                            LASTMODUSERID = currentUserId,
+                                            LASTMODDATETIME = DateTime.UtcNow,
+                                            USERROLEID = null
+                                        });
+                                    }
+                                }
+                                else
+                                {
+                                    if (restriction.restrictionId == null)
+                                    {
+                                        continue;
+                                    }
+                                    existingFilterMappings.FILTERID = (int)restriction.restrictionId;
+                                    existingFilterMappings.LASTMODUSERID = currentUserId;
+                                    existingFilterMappings.LASTMODDATETIME = DateTime.UtcNow;
+                                }
+                                break;
 
-                    case RestrictionType.Report:
-                        var existingMappings = context.EMS_REPORT_RESTRICTION_USER_MAPPING
-                            .FirstOrDefault(x => x.USERID == request.UserId);
+                            case RestrictionType.Report:
+                                var existingMappings = context.EMS_REPORT_RESTRICTION_USER_MAPPING
+                                    .FirstOrDefault(x => x.USERID == userId);
 
-                        if (existingMappings == null)
-                        {
-                            context.EMS_REPORT_RESTRICTION_USER_MAPPING.Add(new EMS_REPORT_RESTRICTION_USER_MAPPING()
-                            {
-                                USERID = request.UserId,
-                                RESTRICTIONID = request.restrictionId,
-                                LASTMODUSERID = currentUserId,
-                                LASTMODDATETIME = DateTime.UtcNow,
-                                USERROLEID = null
-                            });
+                                if (existingMappings == null)
+                                {
+                                    if (restriction.restrictionId == null)
+                                    {
+                                        context.EMS_REPORT_RESTRICTION_USER_MAPPING.Remove(existingMappings);
+                                    }
+                                    else
+                                    {
+                                        context.EMS_REPORT_RESTRICTION_USER_MAPPING.Add(new EMS_REPORT_RESTRICTION_USER_MAPPING()
+                                        {
+                                            USERID = userId,
+                                            RESTRICTIONID = (int)restriction.restrictionId,
+                                            LASTMODUSERID = currentUserId,
+                                            LASTMODDATETIME = DateTime.UtcNow,
+                                            USERROLEID = null
+                                        });
+                                    }
+                                }
+                                else
+                                {
+                                    if (restriction.restrictionId == null)
+                                    {
+                                        continue;
+                                    }
+                                    existingMappings.RESTRICTIONID = (int)restriction.restrictionId;
+                                    existingMappings.LASTMODUSERID = currentUserId;
+                                    existingMappings.LASTMODDATETIME = DateTime.UtcNow;
+                                }
+                                break;
                         }
-                        else
-                        {
-                            existingMappings.RESTRICTIONID = request.restrictionId;
-                            existingMappings.LASTMODUSERID = currentUserId;
-                            existingMappings.LASTMODDATETIME = DateTime.UtcNow;
-                        }
-                        break;
+                    }
                 }
-
                 await context.SaveChangesAsync();
             }
             catch (Exception ex)
