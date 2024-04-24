@@ -192,6 +192,12 @@
 
         $scope.finalAggregateParentStatus = function (aggregation) {
             var result = aggregation.value;
+
+            var file = $scope.aggregateFile;
+            result = $scope.calcAggregateStatusValue($scope.aggregateFileStatuses);
+            $scope.aggregateCompanyStatuses[file] = result;
+            $scope.aggregateFileStatuses = {};
+
             return result;
         };
 
