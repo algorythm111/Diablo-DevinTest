@@ -58,7 +58,12 @@
         return resource.delete().$promise as Promise<ISaveResult>;
     };
 
-    saveTaLetter = (model: TaLetterTemplate) => {
+    /**
+     * Creates a new or updates an existing TA Letter including the template file.
+     * @param model TA Letter with template file in the '$$file' property.
+     * @returns
+     */
+    createOrUpdateTaLetterWithFile = (model: TaLetterTemplate) => {
         let url = '/EM/api/transaction/taletter';
         if (+model.id) url += '/' + model.id + '/file';
         const fd = new FormData();
@@ -71,12 +76,22 @@
         return +model.id ? this.$http.put<ISaveResult>(url, fd, cfg) : this.$http.post<ISaveResult>(url, fd, cfg);
     };
 
+    /**
+     * Updates properties of an existing TA Letter.
+     * @param model
+     * @returns
+     */
     updateTaLetter = (model: TaLetterTemplate) => {
         const url = '/EM/api/transaction/taletter/:id';
         const resource = this.gatewaySvc.createResourceWithParams(url, { id: model.id });
         return resource.update(model).$promise as Promise<ISaveResult>;
     };
 
+    /**
+     * Updates control number and prefix of a TA Letter. Other properties are ignored.
+     * @param model TA Letter with the 'id', 'controlNumber' and 'controlNumberPrefix' properties.
+     * @returns
+     */
     updateControlNumber = (model: TaLetterTemplate) => {
         const url = '/EM/api/transaction/taletter/:id/controlnumber';
         const resource = this.gatewaySvc.createResourceWithParams(url, { id: model.id });
@@ -106,7 +121,7 @@
     /**
      * Queries a template in Syncfusion Document Text (.sfdt) format 
      * suitable for editing in ej2-documenteditor component.
-     * @param id
+     * @param id TA letter id.
      * @returns
      */
     getTemplateAsSfdt = (id: number) => {
@@ -116,6 +131,11 @@
         return resource.query().$promise as Promise<string>;
     };
 
+    /**
+     * Run TA Letter manually right now.
+     * @param id TA letter id.
+     * @returns
+     */
     runTaLetter = (id: number) => {
         const url = '/EM/api/transaction/taletter/:id/run';
         const params = { id: id };

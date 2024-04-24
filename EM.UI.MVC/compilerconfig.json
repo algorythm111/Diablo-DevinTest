@@ -42,20 +42,6 @@
     }
   },
   {
-    "outputFile": "Content/Styles/ct-ui-grid.css",
-    "inputFile": "Content/Styles/ct-ui-grid.less",
-    "minify": {
-      "enabled": false
-    }
-  },
-  {
-    "outputFile": "Content/Styles/_ui-grid-variables.css",
-    "inputFile": "Content/Styles/_ui-grid-variables.less",
-    "minify": {
-      "enabled": false
-    }
-  },
-  {
     "outputFile": "Content/Styles/Areas/Login/login.css",
     "inputFile": "Content/Styles/Areas/Login/login.scss",
     "minify": {
