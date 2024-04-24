@@ -6,6 +6,7 @@ namespace EM.DTO.FieldLevelRestriction
 {
     public class FieldLevelRestrictionFilterDTO
     {
+        //filterid
         public string FilterName { get; set; }
         public decimal CompanyId { get; set; }
         public string IsDeleted { get; set; }

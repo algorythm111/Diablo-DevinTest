@@ -61,12 +61,12 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
 
         [HttpGet]
-        [Route("fieldlevelfilterattrlist/{attributeId:int}")]
+        [Route("fieldlevelfilterattrlist/{attributeId:int}/{filterid:decimal}")]
         [ResponseType(typeof(List<ParticipantAttributeValuesDTO>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetFilterAttributeValuesById(int attributeId)
+        public HttpResponseMessage GetFilterAttributeValuesById(int attributeId, decimal filterId)
         {
-            var attributeValues = _filterService.GetParticipantAttributeValues(SessionVars.CompanyID, attributeId);
+            var attributeValues = _filterService.GetParticipantAttributeValues(SessionVars.CompanyID, attributeId, filterId);
             var dtos = Mapper.Map<List<ParticipantAttributeValuesDTO>>(attributeValues);
             return Request.CreateResponse(dtos);
         }
@@ -79,12 +79,12 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpGet]
-        [Route("fieldlevelfilterstaticattrlist/{staticCategoryId:int}")]
+        [Route("fieldlevelfilterstaticattrlist/{staticCategoryId:int}/{filterid:decimal}")]
         [ResponseType(typeof(List<StaticAttributeValuesDTO>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetFilterStaticCategoryValuesById(int staticCategoryId)
+        public HttpResponseMessage GetFilterStaticCategoryValuesById(int staticCategoryId,decimal filterId)
         {
-            var statciCategoryValues = _filterService.GeStaticAttributeValues(SessionVars.CompanyID, staticCategoryId);
+            var statciCategoryValues = _filterService.GeStaticAttributeValues(SessionVars.CompanyID, staticCategoryId, filterId);
             var dtos = Mapper.Map<List<StaticAttributeValuesDTO>>(statciCategoryValues);
             return Request.CreateResponse(dtos);
         }

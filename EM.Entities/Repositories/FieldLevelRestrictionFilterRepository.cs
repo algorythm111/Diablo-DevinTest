@@ -10,6 +10,7 @@ using EM.Entities.Enums;
 using EM.Entities.FieldLevelRestriction;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
+using Hangfire.Storage.Monitoring;
 using NewRelic.Api.Agent;
 using Serilog;
 using Superpower.Model;
@@ -19,6 +20,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Runtime.Remoting.Contexts;
 
 namespace EM.Entities.Repositories
@@ -58,31 +60,44 @@ namespace EM.Entities.Repositories
             return parentattrCategory;
         }
         [Transaction]
-        public IList<ParticipantAttributeValues> GetParticipantAttributeValues(int companyId, int attributeId)
+        public IList<ParticipantAttributeValues> GetParticipantAttributeValues(int companyId, int attributeId, decimal filterId)
         {
-            var lstParticipantAttributeValue = context.EMS_PARTICIPANT_ATTRIBUTE_MAPPING.Where(a => a.COMPANYID == companyId && a.PARTICIPANTATTRIBUTEID == attributeId).Select(a => new ParticipantAttributeValues
-            {
-                ParticpantAttributeId = a.PARTICIPANTATTRIBUTEID,
-                ParticpantAttributeName = a.PARTICIPANTATTRIBUTEVALUE,
-                Source = a.SOURCE
-            }).ToList();
-            return lstParticipantAttributeValue;
+           
+            var lstParticipantAttributeValue = context.EMS_PARTICIPANT_ATTRIBUTE_MAPPING.Where(x => x.PARTICIPANTATTRIBUTEID == attributeId && x.COMPANYID== companyId).Select(x => new { x.PARTICIPANTATTRIBUTEID, x.PARTICIPANTATTRIBUTEVALUE,x.SOURCE }).ToList();
+            var lstParticipantFieldAttributeValue = context.EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES.Where(x => x.PARTICIPANTATTRIBUTEID == attributeId && x.FILTERID== filterId).Select (x=>new { x.PARTICIPANTATTRIBUTEID,x.PARTICIPANYATTRIBUTEVALUE }).ToList();
+
+            var matchedItems = (from item1 in lstParticipantAttributeValue
+                               join item2 in lstParticipantFieldAttributeValue on new { parid=item1.PARTICIPANTATTRIBUTEID,parval= item1.PARTICIPANTATTRIBUTEVALUE } equals new { parid=item2.PARTICIPANTATTRIBUTEID, parval=item2.PARTICIPANYATTRIBUTEVALUE } into matchingItems
+                               from matchingItem in matchingItems.DefaultIfEmpty()
+                               select new ParticipantAttributeValues
+                               {
+                                   ParticpantAttributeId = item1.PARTICIPANTATTRIBUTEID,
+                                   ParticpantAttributeName = item1.PARTICIPANTATTRIBUTEVALUE,
+                                   IsSelecetd = matchingItem != null,
+                                   Source= item1.SOURCE
+                               }).ToList();
+
+            
+            return matchedItems;
         }
         [Transaction]
-        public IList<StaticAttributeValues> GetStaticAttributeValues(int companyId, int sourceId)
-        {           
+        public IList<StaticAttributeValues> GetStaticAttributeValues(int companyId, int sourceId,decimal  filterId)
+        {
+            var fieldValues = context.EMS_PARTICIPANT_FILTER_FIELD_VALUES.Where(x => x.FILTERID == filterId).ToList();
+            IList<StaticAttributeValues> entityValues = null;
+
             if (sourceId == -1)
             {
-                return context.EMS_TAX_ENTITIES.Where(x => x.COMPANYID == companyId).Select(x => new StaticAttributeValues
+                entityValues= context.EMS_TAX_ENTITIES.Where(x => x.COMPANYID == companyId).Select(x => new StaticAttributeValues
                 {
                     FieldId = sourceId,
                     FieldValue = x.TAXENTITYID,
                     FieldName = x.TAXENTITYDESCRIPTION
                 }).ToList();
             }
-            if (sourceId != 6)
+            else if (sourceId != 6)
             {
-               return context.BS__LOOKUP_VALUES.Where(a => a.COMPANYID == companyId && a.LOOKUPCATEGORYID == sourceId).Select(a => new StaticAttributeValues
+                entityValues= context.BS__LOOKUP_VALUES.Where(a=> a.LOOKUPCATEGORYID == sourceId).Select(a => new StaticAttributeValues
                 {
                     FieldId = sourceId,
                     FieldValue = a.LOOKUPID,
@@ -91,14 +106,26 @@ namespace EM.Entities.Repositories
             }
             else
             {
-                return context.BS__LOOKUP_VALUES.Where(a => a.COMPANYID == companyId && a.LOOKUPCATEGORYID == sourceId).Select(a => new StaticAttributeValues
+                entityValues= context.BS__LOOKUP_VALUES.Where(a =>  a.LOOKUPCATEGORYID == sourceId).Select(a => new StaticAttributeValues
                 {
                     FieldId = sourceId,
                     FieldValue = a.LOOKUPID,
                     FieldName = a.DESCRIPTION
                 }).ToList();
-            }           
-        
+            }
+
+            var matchedItems = (from item1 in entityValues
+                                join item2 in fieldValues on new { catId = item1.FieldId, lookupId = item1.FieldValue } equals new { catId = item2.FIELDID, lookupId = item2.FIELDVALUEID } into matchingItems
+                                from matchingItem in matchingItems.DefaultIfEmpty()
+                                select new StaticAttributeValues
+                                {
+                                    FieldId = item1.FieldId,
+                                    FieldValue = item1.FieldValue,
+                                    IsSelecetd = matchingItem != null,
+                                    FieldName = item1.FieldName
+                                }).ToList();
+            return matchedItems;
+
         }
 
         [Trace]
