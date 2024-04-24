@@ -12,9 +12,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     public interface IFieldLevelRestrictionFilterRepository
     {
         ParentAttributeCategory GetAttributeCategory(int companyId);
-        IList<ParticipantAttributeValues> GetParticipantAttributeValues(int companyId, int attributeId);
+        IList<ParticipantAttributeValues> GetParticipantAttributeValues(int companyId, int attributeId,decimal filterId);
         ISaveResult Save(int compnayId, FieldLevelRestrictionFilter entityFieldFilter);
-        IList<StaticAttributeValues> GetStaticAttributeValues(int companyId , int sourceId);
+        IList<StaticAttributeValues> GetStaticAttributeValues(int companyId, int sourceId, decimal filterId);
         FieldLevelRestrictionFilter GetFilterValuesByFilterId(int FilterId);
         ISaveResult SaveFieldLevelFilter(string filterName, int companyId, int userId);
         ISaveResult DeleteParticipantFilter(int filterId,int companyId);
