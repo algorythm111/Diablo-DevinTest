@@ -1,15 +1,20 @@
-namespace settings.restrictions {
-    export class RouteConfig {
+(function () {
+    'use strict';
 
-        static readonly $inject = ["$stateProvider", "$urlRouterProvider"];
-        constructor(
-            private $stateProvider,
-            private $urlRouterProvider
-        ) { }
+    angular
+        .module('settings.restrictions')
+        .config(routeConfig);
+
+    routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];
+    function routeConfig($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
+        $stateProvider.state("masking",
+            {
+                url: "/masking",
+                templateUrl: '/EM/Areas/Settings/Angular/Restrictions/Masking/settings.restrictions.tmpl.masking.html',
+                controller: "maskingController as ctrl",
+                onEnter: function () {
+                    currentContext.set('SETTINGS.RESTRICTIONS.MASKING');
+                }
+            });
     }
-
-    (function () {
-        angular.module('settings.restrictions')
-            .config(RouteConfig);
-    })();
-}
+})();    

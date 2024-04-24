@@ -1,25 +1,18 @@
-﻿
-using EM.BusinessLogic.Equityholders;
-using EM.BusinessLogic.ESPP;
-using EM.BusinessLogic.FieldLevelRestriction;
+﻿using EM.BusinessLogic.FieldLevelRestriction;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Lookup;
-using EM.BusinessLogic.Users;
 using EM.Entities.Enums;
 using EM.Entities.FieldLevelRestriction;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
+
 using NewRelic.Api.Agent;
 using Serilog;
-using Superpower.Model;
-using Syncfusion.Licensing.util.encoders;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.Numerics;
-using System.Runtime.Remoting.Contexts;
+
 
 namespace EM.Entities.Repositories
 {
@@ -37,7 +30,7 @@ namespace EM.Entities.Repositories
 
 
             decimal decCompanyId = Convert.ToDecimal(companyId);
-            var lstFilters = context.EMS_PARTICIPANT_FILTERS.Where(x => x.COMPANYID == companyId).Select(x => new FieldLevelFilters { FilterId=x.ID,FilterName=x.FILTERNAME }).ToList();
+            var lstFilters = context.EMS_PARTICIPANT_FILTERS.Where(x => x.COMPANYID == companyId).Select(x => new FieldLevelFilters { FilterId = x.ID, FilterName = x.FILTERNAME }).ToList();
 
             var lstAttributeCategory = context.EMS_PARTICIPANT_ATTRIBUTE.Where(a => a.COMPANYID == decCompanyId).Select(a => new PartciapantAttributeCategory
             {
@@ -58,100 +51,74 @@ namespace EM.Entities.Repositories
             return parentattrCategory;
         }
         [Transaction]
-        public IList<ParticipantAttributeValues> GetParticipantAttributeValues(int companyId, int attributeId)
+        public IList<ParticipantAttributeValues> GetParticipantAttributeValues(int companyId, int attributeId, decimal filterId)
         {
-            var lstParticipantAttributeValue = context.EMS_PARTICIPANT_ATTRIBUTE_MAPPING.Where(a => a.COMPANYID == companyId && a.PARTICIPANTATTRIBUTEID == attributeId).Select(a => new ParticipantAttributeValues
-            {
-                ParticpantAttributeId = a.PARTICIPANTATTRIBUTEID,
-                ParticpantAttributeName = a.PARTICIPANTATTRIBUTEVALUE,
-                Source = a.SOURCE
-            }).ToList();
-            return lstParticipantAttributeValue;
+           
+            var lstParticipantAttributeValue = context.EMS_PARTICIPANT_ATTRIBUTE_MAPPING.Where(x => x.PARTICIPANTATTRIBUTEID == attributeId && x.COMPANYID== companyId).Select(x => new { x.PARTICIPANTATTRIBUTEID, x.PARTICIPANTATTRIBUTEVALUE,x.SOURCE }).ToList();
+            var lstParticipantFieldAttributeValue = context.EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES.Where(x => x.PARTICIPANTATTRIBUTEID == attributeId && x.FILTERID== filterId).Select (x=>new { x.PARTICIPANTATTRIBUTEID,x.PARTICIPANYATTRIBUTEVALUE }).ToList();
+
+            var matchedItems = (from item1 in lstParticipantAttributeValue
+                               join item2 in lstParticipantFieldAttributeValue on new { parid=item1.PARTICIPANTATTRIBUTEID,parval= item1.PARTICIPANTATTRIBUTEVALUE } equals new { parid=item2.PARTICIPANTATTRIBUTEID, parval=item2.PARTICIPANYATTRIBUTEVALUE } into matchingItems
+                               from matchingItem in matchingItems.DefaultIfEmpty()
+                               select new ParticipantAttributeValues
+                               {
+                                   ParticpantAttributeId = item1.PARTICIPANTATTRIBUTEID,
+                                   ParticpantAttributeName = item1.PARTICIPANTATTRIBUTEVALUE,
+                                   IsSelecetd = matchingItem != null,
+                                   Source= item1.SOURCE
+                               }).ToList();
+
+            
+            return matchedItems;
         }
         [Transaction]
-        public IList<StaticAttributeValues> GetStaticAttributeValues(int companyId, int sourceId)
+        public IList<StaticAttributeValues> GetStaticAttributeValues(int companyId, int sourceId,decimal  filterId)
         {
-            var lststaticAttributeValue = context.BS__LOOKUP_VALUES.Where(a => a.COMPANYID == companyId && a.LOOKUPCATEGORYID == sourceId).Select(a => new StaticAttributeValues
+            var fieldValues = context.EMS_PARTICIPANT_FILTER_FIELD_VALUES.Where(x => x.FILTERID == filterId).ToList();
+            IList<StaticAttributeValues> entityValues = null;
+
+            if (sourceId == -1)
             {
-                FieldId = sourceId,
-                FieldValue = a.LOOKUPID,
-                FieldName = a.VALUE
-            }).ToList();
-            return lststaticAttributeValue;
-        }
-  
+                entityValues= context.EMS_TAX_ENTITIES.Where(x => x.COMPANYID == companyId).Select(x => new StaticAttributeValues
+                {
+                    FieldId = sourceId,
+                    FieldValue = x.TAXENTITYID,
+                    FieldName = x.TAXENTITYDESCRIPTION
+                }).ToList();
+            }
+            else if (sourceId != 6)
+            {
+                entityValues= context.BS__LOOKUP_VALUES.Where(a=> a.LOOKUPCATEGORYID == sourceId && a.COMPANYID == companyId).Select(a => new StaticAttributeValues
+                {
+                    FieldId = sourceId,
+                    FieldValue = a.LOOKUPID,
+                    FieldName = a.VALUE
+                }).ToList();
+            }
+            else
+            {
+                entityValues= context.BS__LOOKUP_VALUES.Where(a =>  a.LOOKUPCATEGORYID == sourceId &&  a.COMPANYID == companyId).Select(a => new StaticAttributeValues
+                {
+                    FieldId = sourceId,
+                    FieldValue = a.LOOKUPID,
+                    FieldName = a.DESCRIPTION
+                }).ToList();
+            }
 
-        [Trace]
-        private Dictionary<int, string> GetAddressCountries(int companyId)
-        {
-            var data = RetrieveLookup(LookupCategory.Country, false, companyId);
-            return data;
-        }
-        [Trace]
-        private Dictionary<int, string> GetExpatriateTaxStatus()
-        {
-            var lookup = (int)LookupCategory.ExpatriateTaxStatus;
-            var data =
-                context.BS__LOOKUP_VALUES.Where(
-                    x =>
-                        x.LOOKUPCATEGORYID == lookup)
-                    .Select(x => new
-                    {
-                        Id = (int)x.LOOKUPID,
-                        Description = x.DESCRIPTION // not value
-                    }).ToDictionary(x => x.Id, x => x.Description);
-            return data;
-        }
+            var matchedItems = (from item1 in entityValues
+                                join item2 in fieldValues on new { catId = item1.FieldId, lookupId = item1.FieldValue } equals new { catId = item2.FIELDID, lookupId = item2.FIELDVALUEID } into matchingItems
+                                from matchingItem in matchingItems.DefaultIfEmpty()
+                                select new StaticAttributeValues
+                                {
+                                    FieldId = item1.FieldId,
+                                    FieldValue = item1.FieldValue,
+                                    IsSelecetd = matchingItem != null,
+                                    FieldName = item1.FieldName
+                                }).ToList();
+            return matchedItems;
 
-        [Trace]
-        private Dictionary<int, string> GetHomeCountries(int companyId)
-        {
-            var data = RetrieveLookup(LookupCategory.Country, false, companyId);
-            return data;
-        }
-
-        [Trace]
-        private Dictionary<int, string> GetHostCountries(int companyId)
-        {
-            var data = RetrieveLookup(LookupCategory.Country, false, companyId);
-            return data;
         }
 
-        [Trace]
-        private Dictionary<int, string> GetTitles(int companyId)
-        {
-            var data = RetrieveLookup(LookupCategory.JobTitle, true, companyId);
-            return data;
-        }
-
-
-        [Trace]
-        private Dictionary<int, string> GetDepartments(int companyId)
-        {
-            var data = RetrieveLookup(LookupCategory.Department, true, companyId);
-            return data;
-        }
-
-        [Trace]
-        private Dictionary<int, string> GetBranches(int companyId)
-        {
-            var data = RetrieveLookup(LookupCategory.Branch, true, companyId);
-            return data;
-        }
-
-        [Trace]
-        private Dictionary<int, string> GetSections(int companyId)
-        {
-            var data = RetrieveLookup(LookupCategory.Section, true, companyId);
-            return data;
-        }
-
-        [Trace]
-        private Dictionary<int, string> GetSubsidiaries(int companyId)
-        {
-            var data = RetrieveLookup(LookupCategory.SubsidiaryCode, true, companyId);
-            return data;
-        }
         [Trace]
         private Dictionary<int, string> RetrieveLookup(LookupCategory category, bool useValue, int companyId)
         {
@@ -175,7 +142,7 @@ namespace EM.Entities.Repositories
             }).ToDictionary(x => x.Id, x => x.Description);
 
             return raw;
-        }        
+        }
 
         [Trace]
         private Dictionary<int, string> GetExperienceGroups(int companyId)
@@ -194,7 +161,7 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             using (var trans = context.Database.BeginTransaction())
             {
-                
+
                 EMS_PARTICIPANT_FILTERS entity;
                 entity = new EMS_PARTICIPANT_FILTERS();
                 int id = 0;
@@ -207,7 +174,7 @@ namespace EM.Entities.Repositories
                 if (createNew)
                 {
                     try
-                    {                       
+                    {
                         context.EMS_PARTICIPANT_FILTERS.Add(entity);
                         result.RecordsChanged += context.SaveChanges();
                         id = entity.ID.ToInt();
@@ -256,7 +223,7 @@ namespace EM.Entities.Repositories
                         result.RecordsChanged += context.SaveChanges();
                         trans.Commit();
                     }
-                    catch(Exception ex)
+                    catch (Exception ex)
                     {
                         trans.Rollback();
                         result.Errors.Add("Database error while saving Plan related records.");
@@ -353,7 +320,7 @@ namespace EM.Entities.Repositories
             return filterFieldDefitions;
         }
         [Transaction]
-        public ISaveResult DeleteParticipantFilter(int filterId,int companyId)
+        public ISaveResult DeleteParticipantFilter(int filterId, int companyId)
         {
             var result = new SaveResult();
             using (var trans = context.Database.BeginTransaction())
@@ -398,7 +365,7 @@ namespace EM.Entities.Repositories
                 var existingIds = lstFilterPartcipant.Select(x => x.ID).ToList();
                 var lstParticipantAtrrVals = context.EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES.Where(x => existingIds.Contains(x.ID)).ToList();
                 context.EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES.RemoveRange(lstParticipantAtrrVals);
-               
+
             }
             catch (Exception ex)
             {
@@ -417,7 +384,7 @@ namespace EM.Entities.Repositories
                 var existingIds = lstFilterFieldValues.Select(x => x.ID).ToList();
                 var lstFieldVals = context.EMS_PARTICIPANT_FILTER_FIELD_VALUES.Where(x => existingIds.Contains(x.ID)).ToList();
                 context.EMS_PARTICIPANT_FILTER_FIELD_VALUES.RemoveRange(lstFieldVals);
-               
+
             }
             catch (Exception ex)
             {
@@ -428,11 +395,11 @@ namespace EM.Entities.Repositories
             return result;
         }
         [Transaction]
-        public ISaveResult SaveFieldLevelFilter(string filterName,int companyId,int userId)
+        public ISaveResult SaveFieldLevelFilter(string filterName, int companyId, int userId)
         {
-            SaveResult result=new SaveResult();
+            SaveResult result = new SaveResult();
             EMS_PARTICIPANT_FILTERS entity;
-            entity = new EMS_PARTICIPANT_FILTERS();                   
+            entity = new EMS_PARTICIPANT_FILTERS();
             entity.COMPANYID = companyId;
             entity.FILTERNAME = filterName;
             entity.ISDELETED = "N";
@@ -441,7 +408,7 @@ namespace EM.Entities.Repositories
             context.EMS_PARTICIPANT_FILTERS.Add(entity);
             result.RecordsChanged += context.SaveChanges();
             int id = entity.ID.ToInt();
-            result.CreatedIds.Add(id);            
+            result.CreatedIds.Add(id);
             return result;
         }
     }

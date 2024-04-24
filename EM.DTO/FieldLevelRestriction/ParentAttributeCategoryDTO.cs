@@ -35,14 +35,15 @@ namespace EM.DTO.FieldLelvelRestriction
         public string ParticpantAttributeName { get; set; }
         public string ParticpantAttributeValue { get; set; }
         public string Source { get; set; }
+        public bool IsSelecetd { get; set; }
     }
 
     public class StaticAttributeValuesDTO
     {
-        public int FieldId { get; set; }
-        public string FieldValues { get; set; }
-        public string ParticpantAttributeValue { get; set; }
-        public string Source { get; set; }
+        public decimal FieldId { get; set; }
+        public decimal FieldValue { get; set; }
+        public string FieldName { get; set; }
+        public bool IsSelecetd { get; set; }
     }
 }
 

@@ -3,7 +3,7 @@
     Layout = "~/Areas/Settings/Views/Shared/_SettingsLayout.cshtml";
 }
 <div id="settings.restrictions">
-    <div ng-controller="restrictionsPlanController as headerCtrl">
+    <div ng-controller="restrictionsController as headerCtrl">
         <div class="container-fluid title-bar-container" ng-cloak>
             <div class="row title-bar static-first-row">
                 <div class="col-sm-8">
@@ -23,7 +23,9 @@
 
                     <ul class="nav nav-tabs nav-tabs-title" role="tablist">
 
-                        <!-- Tabs goes here -->
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.RESTRICTIONS.MASKING') > 0">
+                            <a href="#" role="tab" ui-sref="masking" ui-sref-active="tab-title-active">Masking</a>
+                        </li>
 
                     </ul>
 
@@ -32,8 +34,8 @@
         </div>
 
         <div class="row-spacer"></div>
-        <div class="container static-header-view-container">
-            <treasure-overlay-spinner active="false">
+        <div class="container-fluid static-header-view-container">
+            <treasure-overlay-spinner active="headerCtrl.restrictionSvc.isLoading">
                 <div class="row">
                     <div class="col-sm-12">
 

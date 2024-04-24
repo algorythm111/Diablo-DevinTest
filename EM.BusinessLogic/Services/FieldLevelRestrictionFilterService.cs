@@ -23,13 +23,13 @@ namespace EM.BusinessLogic.Services
             var attributes = _fieldLevelRestrictionRepo.GetAttributeCategory(companyId);
             return attributes;
         }
-        public IList<ParticipantAttributeValues> GetParticipantAttributeValues(int companyId, int attributeId)
+        public IList<ParticipantAttributeValues> GetParticipantAttributeValues(int companyId, int attributeId,decimal filterId)
         {
-            return _fieldLevelRestrictionRepo.GetParticipantAttributeValues(companyId, attributeId);
+            return _fieldLevelRestrictionRepo.GetParticipantAttributeValues(companyId, attributeId, filterId);
         }
-        public IList<StaticAttributeValues> GeStaticAttributeValues(int sourceId, int companyId)
+        public IList<StaticAttributeValues> GeStaticAttributeValues(int companyId, int sourceId, decimal filterId)
         {
-            return _fieldLevelRestrictionRepo.GetStaticAttributeValues(sourceId, companyId);
+            return _fieldLevelRestrictionRepo.GetStaticAttributeValues(companyId,sourceId, filterId);
         }
         public ISaveResult Save(int compnayId, FieldLevelRestrictionFilter entityFieldFilter)
         {
