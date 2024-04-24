@@ -4621,6 +4621,8 @@ namespace EM.Entities.Repositories
 
                 if ((taxationRetirementEligibleChanged || stockOptionPlanIdChanged || awardDateChanged) && ((model.RuleUid.HasValue || model.TaxationRuleUid.HasValue) || model.RetirementEligibilityDate == null || model.TaxationREDate == null)) //RE RE-Calculate if any of these is changed 
                 {
+                    bool isReblank = false;
+                    bool isTaxReblank = false;
                     var recaldate = _companyPlanRuleRepository.GetCalculatedGrantREDate(model.PlanId, model.Id, true);
                     if (model.RuleUid.HasValue || model.RetirementEligibilityDate == null)
                     {
@@ -4633,7 +4635,7 @@ namespace EM.Entities.Repositories
                         {
                             entity.RETELIGIBILITYDATE = null;
                             entity.RULEUID = null;
-                            result.Warnings.Add("Retirement Eligibility Date is blank.");
+                            isReblank = true;
                         }
                     }
                     if ((model.TaxationRuleUid.HasValue || model.TaxationREDate == null ) && model.TaxationRetirementEligible)
@@ -4647,8 +4649,22 @@ namespace EM.Entities.Repositories
                         {
                             entity.TAXATIONREDATE = null;
                             entity.TAXATIONRULEUID = null;
-                            result.Warnings.Add("Taxation Retirement Eligibility Date is blank.");
+                            isTaxReblank = true;
                         }
+                    }
+
+                    if(isReblank && isTaxReblank)
+                    {
+                        result.Warnings.Add("Retirement Eligibility Date and Taxation Retirement Eligibility Date are blank.");
+
+                    }
+                    else if (isReblank)
+                    {
+                        result.Warnings.Add("Retirement Eligibility Date is blank.");
+                    }
+                    else if (isTaxReblank)
+                    {
+                        result.Warnings.Add("Taxation Retirement Eligibility Date is blank.");
                     }
                 }
 
