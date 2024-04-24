@@ -12,8 +12,6 @@ import { AuthInterceptor } from '../shared/interceptors/auth.interceptor';
 import { APP_BASE_HREF } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
 
-const nonce = (document.querySelector('meta[name="CSP_NONCE"]') as HTMLMetaElement)?.content;
-
 @NgModule({
   declarations: [
     AppComponent,
@@ -44,11 +42,6 @@ const nonce = (document.querySelector('meta[name="CSP_NONCE"]') as HTMLMetaEleme
     },
     {
       provide: APP_BASE_HREF, useValue: '/'
-    },
-    {
-      // TODO add condition
-      provide: CSP_NONCE,
-      useValue: nonce
     }
   ],
   bootstrap: [AppComponent]

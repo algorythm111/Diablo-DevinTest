@@ -27,8 +27,8 @@ namespace EM.UI.MVC.Helpers
         /// </summary>
         public CSPHelper()
         {
-            Nonce = GenerateNonce();
             Active = BrandingHelper.IsBamlBrand();
+            Nonce = Active ? GenerateNonce() : "";
         }
 
         ///<summary>
@@ -69,7 +69,7 @@ namespace EM.UI.MVC.Helpers
                 nonce = Convert.ToBase64String(nonceBytes);
             }
 
-            return $"nonce-{nonce}";
+            return nonce;
         }
 
         /// <summary>
@@ -85,9 +85,9 @@ namespace EM.UI.MVC.Helpers
                    "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com https://maxcdn.bootstrapcdn.com data:;" +
                    "img-src 'self' https://sdr.totango.com https://bam.nr-data.net https://app.pendo.io https://fonts.gstatic.com https://*.googleapis.com data:;" +
                    "style-src 'self' 'unsafe-inline' https://maxcdn.bootstrapcdn.com https://*.googleapis.com;" +
-                   "style-src-elem '" + Nonce + "' 'self' https://uschat1.contivio.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://cdn.pendo.io https://maxcdn.bootstrapcdn.com https://*.googleapis.com;" +
+                   "style-src-elem 'nonce-" + Nonce + "' 'self' https://uschat1.contivio.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://cdn.pendo.io https://maxcdn.bootstrapcdn.com https://*.googleapis.com;" +
                    "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.pendo.io https://app.pendo.io https://tracker.totango.com https://bam.nr-data.net https://js-agent.newrelic.com https://*.googleapis.com;" +
-                   "script-src-elem '" + Nonce + "' 'self' https://js-agent.newrelic.com https://tracker.totango.com https://uschat1.contivio.com https://cdn.pendo.io https://app.pendo.io https://acsbap.com https://acsbapp.com https://js-agent.newrelic.com https://bam.nr-data.net https://madcappulse.certent.com https://cdnjs.cloudflare.com https://*.googleapis.com https://*.acsbapp.com;";
+                   "script-src-elem 'nonce-" + Nonce + "' 'self' https://js-agent.newrelic.com https://tracker.totango.com https://uschat1.contivio.com https://cdn.pendo.io https://app.pendo.io https://acsbap.com https://acsbapp.com https://js-agent.newrelic.com https://bam.nr-data.net https://madcappulse.certent.com https://cdnjs.cloudflare.com https://*.googleapis.com https://*.acsbapp.com;";
         }
     }
 }

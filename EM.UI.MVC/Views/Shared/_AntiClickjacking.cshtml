@@ -9,7 +9,7 @@
 }
 @if (!CorsAllowed)
 {
-    <style id="antiClickJacking">
+    <style id="antiClickJacking" nonce="@Html.ScriptNonce()">
         /*
          * THE STYLE ELEMENT SHOULD BE REMOVED ENTIRELY IF CLICKJACKING SCRIPT BELOW EXECUTES SUCCESSFULLY
          */
@@ -17,7 +17,7 @@
             display: none !important;
         }
     </style>
-    <script>
+    <script nonce="@Html.ScriptNonce()">
         (function () {
             if (self === top) {
                 var acj = document.getElementById("antiClickJacking");
@@ -28,3 +28,7 @@
         })();
     </script>
 }
+@*
+    TODO move it to a better place
+*@
+<meta name="CSP_NONCE" content="@Html.ScriptNonce()">
