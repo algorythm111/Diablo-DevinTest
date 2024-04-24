@@ -68,16 +68,21 @@ namespace EM.Services.Controllers
             }
         }
 
+        /// <summary>
+        /// Updating Mask Entity
+        /// </summary>
+        /// <param name="maskEntitiesDTO"></param>
+        /// <param name="id"></param>
+        /// <returns></returns>
         [HttpPut]
         [ResponseType(typeof(MetaData<MaskEntitiesDTO>))]
         [Route("")]
         [Transaction(Web = true)]
-        public HttpResponseMessage UpdateMaskEntity([FromBody] MaskEntitiesDTO maskEntitiesDTO, int id)
+        public HttpResponseMessage UpdateMaskEntity([FromBody] MaskEntitiesDTO maskEntitiesDTO)
         {
             try
             {
                 maskEntitiesDTO.CompanyId = SessionVars.CompanyID;
-                maskEntitiesDTO.MaskId = id;
                 var result = _fieldLevelRestrictionMaskingService.UpdateEntity(maskEntitiesDTO, SessionVars.UserID);
                 return Request.CreateResponse(HttpStatusCode.OK, result);
             }

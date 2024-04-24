@@ -50,7 +50,7 @@ namespace EM.Entities.Repositories
                     LastModUserId = (int)x.LASTMODUSERID,
                     LastModDateTime = x.LASTMODDATETIME
                 })
-                .OrderBy(x => x.MaskName)
+                .OrderBy(x => x.MaskId)
                 .ToListAsync();
             return entities;
         }
@@ -258,13 +258,8 @@ namespace EM.Entities.Repositories
                         result.Errors.Add(MaskEntityNotFound);
                         return result;
                     }
-
-                    // Update maskEntityDb properties with maskEntitiesDTO values
-                    MapRulesToEntity(maskEntitiesDTO, userId, maskEntityDb);
-
-                    context.Entry(maskEntityDb).State = EntityState.Modified;
+                    maskEntityDb.MASKNAME = maskEntitiesDTO.MaskName;
                     result.RecordsChanged = await context.SaveChangesAsync();
-                    context.SaveChanges();
                 }
                 catch (Exception ex)
                 {
@@ -274,7 +269,6 @@ namespace EM.Entities.Repositories
                     return result;
                 }
 
-                result.RecordsChanged += context.SaveChanges();
                 trans.Commit();
             }
             return result;

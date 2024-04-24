@@ -12,6 +12,7 @@ module uic {
         );
 
         this.initializeTree = () => {
+            this.initSelection.staticList = [];
             for (let n of this.treeSource) {
                 this.initSelection(n);
             }
