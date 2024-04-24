@@ -15,7 +15,7 @@ namespace EM.Entities.FieldLevelRestriction
         public decimal ID { get; set; }
         public decimal FILTERID { get; set; }
         public decimal USERID { get; set; }
-        public decimal USERROLEID { get; set; }
+        public Nullable<decimal> USERROLEID { get; set; }
         public DateTime CREATIONDATE { get; set; }
         public decimal CREATEDBYUSERID { get; set; }
         public DateTime LASTMODDATETIME { get; set; }

@@ -574,6 +574,7 @@
     <Compile Include="Controllers\PartnerController.cs" />
     <Compile Include="Controllers\PreclearanceController.cs" />
     <Compile Include="Controllers\DevOpsController.cs" />
+    <Compile Include="Controllers\RestrictionController.cs" />
     <Compile Include="Controllers\SeedCapitalController.cs" />
     <Compile Include="Controllers\DividendController.cs" />
     <Compile Include="Controllers\DocumentController.cs" />

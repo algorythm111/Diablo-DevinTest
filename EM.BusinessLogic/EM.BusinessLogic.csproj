@@ -349,9 +349,11 @@
     <Compile Include="Interfaces\Persistence\IParticipantAttributeRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionMaskingRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFxRateRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IRestrictionRepository.cs" />
     <Compile Include="Interfaces\Services\IFieldLevelRestrictionFilterService.cs" />
     <Compile Include="Interfaces\Services\IParticipantAttributeService.cs" />
     <Compile Include="Interfaces\Services\IFieldLevelRestrictionMaskingService.cs" />
+    <Compile Include="Interfaces\Services\IRestrictionService.cs" />
     <Compile Include="Interfaces\Validation\IMaskEntitiesValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeBase.cs" />
@@ -363,6 +365,7 @@
     <Compile Include="Services\FieldLevelRestrictionFilterService.cs" />
     <Compile Include="Services\ParticipantAttributeService.cs" />
     <Compile Include="Services\FieldLevelRestrictionMaskingService.cs" />
+    <Compile Include="Services\RestrictionService.cs" />
     <Compile Include="Users\Validation\ChangePasswordDtoValidator.cs" />
     <Compile Include="Users\Validation\ResetPasswordDtoValidator.cs" />
     <Compile Include="Users\Validation\ChangePasswordBaseDtoValidator.cs" />
