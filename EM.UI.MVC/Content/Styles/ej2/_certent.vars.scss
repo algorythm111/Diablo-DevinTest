@@ -34,6 +34,7 @@ $success-bg: brand.$primary-green-lighter;
 $alert-font: brand.$destructive;
 $error-font: brand.$destructive-dark;
 $success-font: brand.$primary-green;
+$shadow: #000 !default;
 
 // Messages
 $msg-success-bg-color: brand.$primary-green-lighter;
@@ -51,7 +52,7 @@ $msg-danger-icon-color-alt1: brand.$destructive-dark;
 $msg-info-bg-color: brand.$blue-10;
 
 // Buttons
-$btn-border-radius: 2px;
+$btn-border-radius: 3px;
 $btn-bgcolor: brand.$neutral-background;
 $btn-border-color: $btn-bgcolor;
 $btn-hover-bgcolor: brand.$neutral-line;
@@ -77,7 +78,24 @@ $btn-flat-active-border-color: brand.$primary-blue;
 $btn-flat-active-color: brand.$primary-blue;
 $btn-flat-disabled-color: brand.$neutral-border;
 
+// Radio button
+$radio-btn-height: 17px;
+$radio-btn-width: 17px;
+$radio-btn-icon-height: 9px;
+$radio-btn-icon-width: 9px;
+$radio-btn-icon-left: 4px;
+$radio-btn-icon-top: 4px;
+
+// Checkbox
+$cbox-border-radius: 3px;
+$cbox-height: 18px;
+$cbox-width: 18px;
+
 // Dialog
+$dialog-border-radius: 7px;
+$header-content-border-radius: $dialog-border-radius;
+$footer-content-border-radius: $dialog-border-radius;
+$dialog-shadow-color: 0 5px 15px rgba($shadow, .5);
 $dialog-header-font-weight: 400;
 $de-par-dlg-hdr-weight: 300;
 
@@ -88,6 +106,7 @@ $input-hover-bg-color: brand.$primary-blue-lighter;
 $input-group-pressed-bg: brand.$primary-blue-light;
 $input-group-border-color-hover: brand.$primary-blue-light;
 $input-group-pressed-color: brand.$neutral-primary;
+$input-box-border-radius: 2px;
 
 // Toolbar
 $tbar-default-font-overlay: brand.$neutral-secondary;
@@ -122,3 +141,5 @@ $de-prpty-btn-bg-clr: $tbar-default-bg;
 $de-ctnr-bg-clr: $tbar-default-bg;
 $de-op-bg-color: $tbar-default-bg;
 $de-ruler-background-color: brand.$neutral-line;
+$de-ruler-indent-hover: brand.$neutral-secondary;
+$de-ruler-indent-active: brand.$neutral-secondary;

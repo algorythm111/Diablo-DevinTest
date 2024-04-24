@@ -27,13 +27,13 @@
                     <div class="row row-spacer-sm" ng-repeat="x in ctrl.templates">
                         <div class="col-sm-7 col-lg-9">
                             <div class="form-group">
-                                <input type="text" class="form-control input-sm" name="name-{{$index}}" id="name-{{$index}}" element-modifier="inputValModifier" ng-model="x.letterName" maxlength="255" required />
+                                <input type="text" class="form-control input-sm" name="name-{{$index}}" id="name-{{$index}}" element-modifier="inputValModifier" ng-model="x.letterName" ng-change="x.isDirty = true" maxlength="255" required />
                             </div>
                         </div>
                         <div class="col-sm-2 col-lg-1">
                             <div class="form-group">
                                 <div class="checkbox checkbox-primary">
-                                    <input type="checkbox" id="scheduled-{{$index}}" ng-model="x.isEnabled" disable-for-readonly />
+                                    <input type="checkbox" id="scheduled-{{$index}}" ng-model="x.isEnabled" ng-change="x.isDirty = true" disable-for-readonly />
                                     <label class="control-label" for="scheduled-{{$index}}"> Enable </label>
                                 </div>
                             </div>
@@ -68,7 +68,7 @@
                             <div class="top-buffer25 bottom-buffer-lg">
                                 <label for="addNewBtn" class="btn btn-primary" style="padding: 1rem 3rem;" ng-disabled="ctrl.maxFiles" disable-for-readonly>
                                     Upload Template
-                                    <input style="display: none;" accept="{{ctrl.acceptAttr}}" id="addNewBtn" name="addNewBtn" type="file" ng-file-model="ctrl.newFiles" emit-message="fileUploaded" multiple disable-for-readonly />
+                                    <input style="display: none;" accept="{{ctrl.acceptAttr}}" id="addNewBtn" name="addNewBtn" type="file" onclick="this.value=null;" ng-file-model="ctrl.newFiles" emit-message="fileUploaded" multiple disable-for-readonly />
                                 </label>
                                 <button class="btn btn-secondary btn-big left-buffer-lg" ng-click="ctrl.createTemplate()" ng-disabled="ctrl.maxFiles">Create Template</button>
                             </div>
