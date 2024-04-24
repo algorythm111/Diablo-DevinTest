@@ -119,9 +119,8 @@ namespace EM.Services.Controllers
         {
             try
             {
-                var attributes = await _participantAttributeMappingService.DeletePaMappingHistoryAsync(mappingId, historyIds, SessionVars.UserID);
-                var participantAttribute = Mapper.Map<ParticipantAttributeGetDto>(attributes);
-                return Request.CreateResponse(participantAttribute);
+                var result = await _participantAttributeMappingService.DeletePaMappingHistoryAsync(mappingId, historyIds, SessionVars.UserID);
+                return CreateResponseFromResult(result);
             }
             catch (Exception ex)
             {
