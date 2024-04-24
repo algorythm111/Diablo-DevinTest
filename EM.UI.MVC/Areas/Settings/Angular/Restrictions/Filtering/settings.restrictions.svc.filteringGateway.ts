@@ -19,9 +19,11 @@ namespace settings.restrictions {
                 .$promise;
         }
 
-        public getFilterAttributeValuesById(attributeId) {
+        public getFilterAttributeValuesById(attributeId, filterId) {
 
-            const resource = this.gatewaySvc.createResourceWithParams('/em/api/fieldlevelrestrictionfilter/fieldlevelfilterattrlist/:attributeId', { attributeId: attributeId });
+            const url = "/em/api/fieldlevelrestrictionfilter/fieldlevelfilterattrlist";
+            const params = { attributeId: attributeId, filterId: filterId };
+            const resource = this.gatewaySvc.createResourceWithParams(url, params);
             const deferredValue = this.$q.defer();
             const actualPromise = resource.query().$promise;
             actualPromise.then(function (result) {
@@ -30,8 +32,11 @@ namespace settings.restrictions {
             return deferredValue.promise;
         }
 
-        public getFilterStaticCategoryValuesById(staticCategoryId) {
-            const resource = this.gatewaySvc.createResourceWithParams('/EM/api/fieldlevelrestrictionfilter/fieldlevelfilterstaticattrlist/:staticCategoryId', { staticCategoryId: staticCategoryId });
+        public getFilterStaticCategoryValuesById(staticCategoryId, filterId) {
+
+            const url = "/em/api/fieldlevelrestrictionfilter/fieldlevelfilterstaticattrlist";
+            const params = { staticCategoryId: staticCategoryId, filterId: filterId };
+            const resource = this.gatewaySvc.createResourceWithParams(url, params);
             const deferredValue = this.$q.defer();
             const actualPromise = resource.query().$promise;
             actualPromise.then(function (result) {

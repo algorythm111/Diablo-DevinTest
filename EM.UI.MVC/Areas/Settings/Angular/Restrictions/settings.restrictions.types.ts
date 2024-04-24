@@ -25,6 +25,9 @@ namespace settings.restrictions {
     export interface IAttributeCategory {
         attributeCategoryId: number
         attributeCategoryName: string
+        values: IParticipantAttributeValue[]
+        selected: IParticipantAttributeValue[]
+
     }
 
     export interface IStaticCategory {
@@ -32,5 +35,22 @@ namespace settings.restrictions {
         fieldName: string
         fieldType: string
         fieldSourceId: number
+        values: IStaticAttributeValue[]
+        selected: IStaticAttributeValue[]
+    }
+
+    export interface IStaticAttributeValue {
+        fieldId: number
+        fieldValue: number
+        fieldName: string
+        isSelecetd: boolean
+    }
+
+    export interface IParticipantAttributeValue {
+        particpantAttributeId: number
+        particpantAttributeName: string
+        particpantAttributeValue: string
+        source: string
+        isSelecetd: boolean
     }
 }

@@ -10,6 +10,8 @@ namespace settings.restrictions {
         newFilterName: string = "";
         selectedFilteringIndex: number = -1;
         selectedFilteringId = -1;
+        selectedAttributeFilteringIndex: number = -1;
+        selectedStaticFilteringIndex: number = -1;
         filterMembers: any = [];
         filterMembersFlat: any = [];
         isTabDirty: boolean = false;
@@ -55,17 +57,19 @@ namespace settings.restrictions {
         }
 
         attributeCategoryClick(attributeCategory: IAttributeCategory, index: number) {
-            console.log('before attributeCategory ' + index);
-            console.log(attributeCategory);
-            this.getFilterAttributeValuesById(attributeCategory);
-            console.log('end attributeCategory');
+
+            this.selectedAttributeFilteringIndex = index;
+            
+            if (attributeCategory.values.length <= 0)
+                this.getFilterAttributeValuesById(attributeCategory, 0);
         }
 
         staticCategoryClick(staticCategory: IStaticCategory, index: number) {
-            console.log('before staticCategory ' + index);
-            console.log(staticCategory);
-            this.getFilterStaticCategoryValuesById(staticCategory);
-            console.log('end staticCategory');
+            this.selectedStaticFilteringIndex = index;
+            
+            if (staticCategory.values.length <= 0)
+                this.getFilterStaticCategoryValuesById(staticCategory, 0);
+
         }
 
         filterEntitySelected(id, ind) {
@@ -116,7 +120,8 @@ namespace settings.restrictions {
                 this.attributeCategories = entities.attrCategory.map(e => {
                     return {
                         attributeCategoryId: e.attributeCategoryId,
-                        attributeCategoryName: e.attributeCategoryName
+                        attributeCategoryName: e.attributeCategoryName,
+                        values: []
                     }
                 });
                 this.staticCategories = entities.staticattrCategory.map(e => {
@@ -124,7 +129,8 @@ namespace settings.restrictions {
                         id: e.id,
                         fieldName: e.fieldName,
                         fieldType: e.fieldType,
-                        fieldSourceId: e.fieldSourceId
+                        fieldSourceId: e.fieldSourceId,
+                        values: []
                     }
                 });
 
@@ -137,49 +143,39 @@ namespace settings.restrictions {
                 });
         }
 
-        getFilterAttributeValuesById(attributeCategory: IAttributeCategory) {
+        getFilterAttributeValuesById(attributeCategory: IAttributeCategory, filterId: number) {
             this.restrictionSvc.isLoading = true;
-            this.filteringSvc.getFilterAttributeValuesById(attributeCategory.attributeCategoryId).then((data: any) => {
-                console.log('data');
-                for (let d of data) {
-                    console.log(d);
-                }
+            this.filteringSvc.getFilterAttributeValuesById(attributeCategory.attributeCategoryId, filterId).then((data: any) => {
+                attributeCategory.values = data.map(e => {
+                    return {
+                        particpantAttributeId: e.particpantAttributeId,
+                        particpantAttributeName: e.particpantAttributeName,
+                        particpantAttributeValue: e.particpantAttributeValue,
+                        source: e.source,
+                        isSelecetd: e.isSelecetd
+                    }
+                });
 
             })
                 .catch((err) => {
                     this.uiAlertsService.createErrorAlert(err);
                 })
                 .finally(() => {
-                    console.log('data end');
                     this.restrictionSvc.isLoading = false;
                 });
         }
 
-        getFilterStaticCategoryValuesById(staticCategory: IStaticCategory) {
+        getFilterStaticCategoryValuesById(staticCategory: IStaticCategory, filterId: number) {
             this.restrictionSvc.isLoading = true;
-            this.filteringSvc.getFilterStaticCategoryValuesById(staticCategory.fieldSourceId).then((data: any) => {
-                console.log(data);
-                //this.filteringEntities = entities.filters.map(e => {
-                //    return {
-                //        id: e.filterId,
-                //        name: e.filterName,
-                //        selected: false
-                //    }
-                //});
-                //this.attributeCategories = entities.attrCategory.map(e => {
-                //    return {
-                //        attributeCategoryId: e.attributeCategoryId,
-                //        attributeCategoryName: e.attributeCategoryName
-                //    }
-                //});
-                //this.staticCategories = entities.staticattrCategory.map(e => {
-                //    return {
-                //        id: e.id,
-                //        fieldName: e.fieldName,
-                //        fieldType: e.fieldType,
-                //        fieldSourceId: e.fieldSourceId
-                //    }
-                //});
+            this.filteringSvc.getFilterStaticCategoryValuesById(staticCategory.fieldSourceId, filterId).then((data: any) => {
+                staticCategory.values = data.map(e => {
+                    return {
+                        fieldId: e.fieldId,
+                        fieldValue: e.fieldValue,
+                        fieldName: e.fieldName,
+                        isSelecetd: e.isSelecetd
+                    }
+                });
 
             })
                 .catch((err) => {

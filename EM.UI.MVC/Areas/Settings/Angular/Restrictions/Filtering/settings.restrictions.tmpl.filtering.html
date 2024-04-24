@@ -64,18 +64,19 @@
                                                 {{attributeCategory.attributeCategoryName}}
                                             </div>
                                             <div class="col-sm-8">
-                                                <!--<multiselect name="dropdown-attributeCategory-{{attributeCategory.attributeCategoryId}}"
+                                                <multiselect name="dropdown-attributeCategory-{{attributeCategory.attributeCategoryId}}"
                                                              id="dropdown-attributeCategory-{{attributeCategory.attributeCategoryId}}"
                                                              class="multiselect"
-                                                             options="item.key as item.attributeCategoryName for item in ctrl.attributeCategories"
+                                                             options="item.key as item.particpantAttributeName for item in attributeCategory.values"
                                                              header="-- Select --"
                                                              selected-header="Selected"
                                                              multiple="true"
                                                              show-all="true"
                                                              complex-models="true"
-                                                             ng-model="ctrl.selectedattributeCategories"
+                                                             ng-model="attributeCategory.selected"
                                                              enable-filter="true"
-                                                             element-modifier="inputValModifier"></multiselect>-->
+                                                             element-modifier="inputValModifier"
+                                                             ng-if="ctrl.selectedAttributeFilteringIndex == $index"></multiselect>
                                             </div>
                                         </div>
 
@@ -89,7 +90,19 @@
                                                 {{staticCategory.fieldName}}
                                             </div>
                                             <div class="col-sm-8">
-
+                                                <multiselect name="dropdown-staticCategory-{{staticCategory.id}}"
+                                                             id="dropdown-staticCategory-{{staticCategory.id}}"
+                                                             class="multiselect"
+                                                             options="item.key as item.fieldName for item in staticCategory.values"
+                                                             header="-- Select --"
+                                                             selected-header="Selected"
+                                                             multiple="true"
+                                                             show-all="true"
+                                                             complex-models="true"
+                                                             ng-model="staticCategory.selected"
+                                                             enable-filter="true"
+                                                             element-modifier="inputValModifier"
+                                                             ng-if="ctrl.selectedStaticFilteringIndex == $index"></multiselect>
                                             </div>
                                         </div>
                                     </uib-accordion-group>
@@ -102,16 +115,3 @@
         </div>
     </div>
 </div>
-
-<!--<multiselect name="dropdown-staticCategory-{{staticCategory.attributeCategoryId}}"
-                 id="dropdown-staticCategory-{{staticCategory.attributeCategoryId}}"
-                 class="multiselect"
-                 options="item.key as item.attributeCategoryName for item in ctrl.attributeCategories"
-                 header="-- Select --"
-                 selected-header="Selected"
-                 multiple="true"
-                 show-all="true"
-                 complex-models="true"
-                 ng-model="ctrl.selectedStaticCategoriess"
-                 enable-filter="true"
-                 element-modifier="inputValModifier"></multiselect>-->
