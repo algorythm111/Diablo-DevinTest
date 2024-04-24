@@ -91,6 +91,8 @@ namespace EM.Tests
         public IFxRateRepository FxRateRepository => _scope.ServiceProvider.GetService<IFxRateRepository>();
         public IParticipantAttributeRepository ParticipantAttributeRepository => _scope.ServiceProvider.GetService<IParticipantAttributeRepository>();
         public IParticipantAttributeService ParticipantAttributeService => _scope.ServiceProvider.GetService<IParticipantAttributeService>();
+        public IReportRestrictionService ReportRestrictionService => _scope.ServiceProvider.GetService<IReportRestrictionService>();
+        public IReportRestrictionRepository ReportRestrictionRepository => _scope.ServiceProvider.GetService<IReportRestrictionRepository>();
 
         public ICurrencyRatesProvider CurrencyRatesProvider => _scope.ServiceProvider.GetService<ICurrencyRatesProvider>();
         public ILegacyRepository LegacyRepository => _scope.ServiceProvider.GetService<ILegacyRepository>();
@@ -240,6 +242,7 @@ namespace EM.Tests
 
             // database mappings
             collection.AddScoped<IParticipantAttributeRepository, ParticipantAttributeRepository>();
+            collection.AddScoped<IReportRestrictionRepository, ReportRestrictionRepository>();
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
@@ -435,6 +438,7 @@ namespace EM.Tests
             collection.AddScoped<PreclearanceEnumTranslator>();
             collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
             collection.AddScoped<IParticipantAttributeService, ParticipantAttributeService>();
+            collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();
 
             // Xignite
             collection.AddScoped<IXignite, Xignite>();

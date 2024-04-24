@@ -1,11 +1,8 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.DomainServices;
-using EM.BusinessLogic.FxRates;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ReportRestriction;
-using EM.BusinessLogic.Services;
-using EM.DTO.FxRates;
 using EM.DTO.ReportRestriction;
 using EM.Services.Helpers;
 using FluentValidation;
@@ -13,7 +10,6 @@ using NewRelic.Api.Agent;
 using Serilog;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -29,10 +25,10 @@ namespace EM.Services.Controllers
     [RoutePrefix("ReportRestriction")]
     public class ReportRestrictionController : BaseController
     {
-        private const string ErrorWhileSaving = "There was an error while saving the report restriction.";
+        private const string ErrorWhileCreate = "There was an error while creating the report restriction.";
         private const string ErrorWhileUpdate = "There was an error while updating the report restriction.";
         private const string ErrorWhileFetching = "There was an error while fetching the report restriction.";
-        private const string ErrorWhileFetchingCategories = "There was an error while fetching the categories of the selected report restriction.";
+        private const string ErrorWhileFetchingCategories = "There was an error while fetching the categories and subcategories of the selected report restriction.";
         private const string ErrorWhileDeleting = "There was an error while deleting the report restriction.";
         private const string InvalidCreateParam = "Invalid request.";
 
@@ -79,31 +75,61 @@ namespace EM.Services.Controllers
             catch (Exception ex)
             {
                 var errResult = new ResultErrorFactory();
-                Log.Error(ex, ErrorWhileSaving);
-                var result = errResult.GetErrorResult(new[] { ErrorWhileSaving });
+                Log.Error(ex, ErrorWhileCreate);
+                var result = errResult.GetErrorResult(new[] { ErrorWhileCreate });
                 return CreateResponseFromResult(result);
             }
         }
 
         /// <summary>
-        /// Update report restriction.
+        /// Update report restriction name.
         /// </summary>
         /// <param name="updateDto"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
-        /// <response code="400">Error(s) while updating the report restriction. See validation results.</response>
+        /// <response code="400">Error(s) while updating the report restriction name. See validation results.</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpPut]
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> UpdateReportRestrictionAsync(ReportRestrictionUpdateDto updateDto)
+        public async Task<HttpResponseMessage> UpdateReportRestrictionNameAsync(ReportRestrictionUpdateDto updateDto)
         {
             try
             {
                 var reportRestrictionToUpdate = Mapper.Map<ReportRestrictionToUpdate>(updateDto);
-                var result = await reportRestrictionToUpdate.UpdateAsync(_reportRestrictionService, SessionVars.CompanyID, SessionVars.UserID);
+                var result = await reportRestrictionToUpdate.UpdateNameAsync(_reportRestrictionService, SessionVars.CompanyID, SessionVars.UserID);
+                return CreateResponseFromResult(result);
+            }
+            catch (Exception ex)
+            {
+                var errResult = new ResultErrorFactory();
+                Log.Error(ex, ErrorWhileUpdate);
+                var result = errResult.GetErrorResult(new[] { ErrorWhileUpdate });
+                return CreateResponseFromResult(result);
+            }
+        }
+
+        /// <summary>
+        /// Update categories and subcategories.
+        /// </summary>
+        /// <param name="updateDto"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Error(s) while updating the categories and subcategories. See validation results.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPut]
+        [Route("")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> UpdateCategoriesAndSubcategoriesAsync(IList<ReportRestrictionCategoriesUpdateDto> updateDto)
+        {
+            try
+            {
+                var reportRestrictionToUpdate = Mapper.Map<IList<ReportRestrictionCategoriesToUpdate>>(updateDto);
+                var result = await _reportRestrictionService.UpdateCategoriesAndSubCategoriesAsync(reportRestrictionToUpdate, SessionVars.CompanyID, SessionVars.UserID);
                 return CreateResponseFromResult(result);
             }
             catch (Exception ex)
@@ -152,7 +178,7 @@ namespace EM.Services.Controllers
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpGet]
         [Route("")]
-        [ResponseType(typeof(IList<ReportRestrictonEntitiesDTO>))]
+        [ResponseType(typeof(IList<ReportRestrictionCategoryDto>))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetReportRestrictionsCategoriesAsync(decimal restrictionId)
         {

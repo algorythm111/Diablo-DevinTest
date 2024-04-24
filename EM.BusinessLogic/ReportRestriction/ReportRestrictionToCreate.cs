@@ -15,7 +15,6 @@ namespace EM.BusinessLogic.ReportRestriction
 {
     public class ReportRestrictionToCreate
     {
-        public decimal RestrictionId { get; set; }
         public string RestrictionName { get; set; }
         public decimal CompanyId { get; set; }
         public string IsDeleted { get; set; }

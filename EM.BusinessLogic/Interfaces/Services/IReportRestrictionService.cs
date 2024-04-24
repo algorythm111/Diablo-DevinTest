@@ -25,7 +25,15 @@ namespace EM.BusinessLogic.Interfaces.Services
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
         /// <param name="reportRestrictionToUpdate"></param>
-        Task<ISaveResult> UpdateReportRestrictionAsync(ReportRestrictionToUpdate reportRestrictionToUpdate, int companyId, int userId);
+        Task<ISaveResult> UpdateReportRestrictionNameAsync(ReportRestrictionToUpdate reportRestrictionToUpdate, int companyId, int userId);
+        
+        /// <summary>
+        /// Validating & processing business operation for updating categories and subcategories.
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="companyId"></param>
+        /// <param name="reportRestrictionToUpdate"></param>
+        Task<ISaveResult> UpdateCategoriesAndSubCategoriesAsync(IList<ReportRestrictionCategoriesToUpdate> reportRestrictionCategoriesToUpdate, int companyId, int userId);
 
         /// <summary>
         /// Returns all the report restrictions.
@@ -44,6 +52,5 @@ namespace EM.BusinessLogic.Interfaces.Services
         /// </summary>
         /// <param name="restrictionIds"></param>
         Task<ISaveResult> DeleteReportRestrictionAsync(decimal[] restrictionIds);
-
     }
 }

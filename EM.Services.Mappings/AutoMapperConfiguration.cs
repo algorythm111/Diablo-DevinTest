@@ -926,6 +926,7 @@ namespace EM.Services.Mappings
                 // Report Restriction
                 config.AddProfile(new FromReportRestrictionCreateDTOProfile());
                 config.AddProfile(new FromReportRestrictionUpdateDtoProfile());
+                config.AddProfile(new FromReportRestrictionCategoriesUpdateDtoProfile());
 
                 // taxes
                 config.AddProfile(new FromTaxPaymentConfigurationDTOProfile());

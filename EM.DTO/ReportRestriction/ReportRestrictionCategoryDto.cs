@@ -7,6 +7,7 @@ namespace EM.DTO.ReportRestriction
     public class ReportRestrictionCategoryDto
     {
         public decimal CategoryId { get; set; }
+        public string CategoryName { get; set; }
         public string IsSelected { get; set; }
         public IList<ReportRestrictionCategoryDto> SubCategories { get; set; }
     }

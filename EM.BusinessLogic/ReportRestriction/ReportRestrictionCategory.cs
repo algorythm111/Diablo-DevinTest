@@ -9,6 +9,7 @@ namespace EM.BusinessLogic.ReportRestriction
     public class ReportRestrictionCategory
     {
         public decimal CategoryId { get; set; }
+        public string CategoryName { get; set; }
         public string IsSelected { get; set; }
         public IList<ReportRestrictionCategory> SubCategories { get; set; }
     }

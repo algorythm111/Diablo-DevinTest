@@ -48,6 +48,7 @@ namespace EM.BusinessLogic.Services
                 return errResult.GetErrorResult(new[] { ex.Message });
             }
         }
+
         /// <inheritdoc cref="IReportRestrictionService.DeleteReportRestrictionAsync"/>
         [Transaction]
         public async Task<ISaveResult> DeleteReportRestrictionAsync(decimal[] restrictionIds)
@@ -71,11 +72,19 @@ namespace EM.BusinessLogic.Services
             return restrictions;
         }
 
-        /// <inheritdoc cref="IReportRestrictionService.UpdateReportRestrictionAsync"/>
+        /// <inheritdoc cref="IReportRestrictionService.UpdateReportRestrictionNameAsync"/>
         [Transaction]
-        public async Task<ISaveResult> UpdateReportRestrictionAsync(ReportRestrictionToUpdate reportRestrictionToUpdate, int companyId, int userId)
+        public async Task<ISaveResult> UpdateReportRestrictionNameAsync(ReportRestrictionToUpdate reportRestrictionToUpdate, int companyId, int userId)
         {
-            var updatedRestrictions = await _reportRestrictionRepo.UpdateReportRestrictionAsync(reportRestrictionToUpdate, companyId, userId);
+            var updatedRestrictions = await _reportRestrictionRepo.UpdateReportRestrictionNameAsync(reportRestrictionToUpdate, companyId, userId);
+            return updatedRestrictions;
+        }
+
+        /// <inheritdoc cref="IReportRestrictionService.UpdateCategoriesAndSubCategoriesAsync"/>
+        [Transaction]
+        public async Task<ISaveResult> UpdateCategoriesAndSubCategoriesAsync(IList<ReportRestrictionCategoriesToUpdate> reportRestrictionCategoriesToUpdate, int companyId, int userId)
+        {
+            var updatedRestrictions = await _reportRestrictionRepo.UpdateCategoriesAndSubCategoriesAsync(reportRestrictionCategoriesToUpdate, companyId, userId);
             return updatedRestrictions;
         }
     }

@@ -361,6 +361,7 @@
     <Compile Include="ParticipantAttribute\ParticipantAttributeToCreate.cs" />
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeValidator.cs" />
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeCreateValidator.cs" />
+    <Compile Include="ReportRestriction\ReportRestrictionCategoriesToUpdate.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionCategory.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionResult.cs" />
     <Compile Include="ReportRestriction\ReportRestrictionToCreate.cs" />

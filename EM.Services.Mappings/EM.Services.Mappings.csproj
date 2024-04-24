@@ -312,6 +312,7 @@
     <Compile Include="FromDTO\Plans\FromTaxElectionTextDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromTerminationConfigurationDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\ReversePlanEnumMapping.cs" />
+    <Compile Include="FromDTO\ReportRestriction\FromReportRestrictionCategoriesUpdateDtoProfile.cs" />
     <Compile Include="FromDTO\ReportRestriction\FromReportRestrictionCreateDTOProfile.cs" />
     <Compile Include="FromDTO\ReportRestriction\FromReportRestrictionUpdateDtoProfile.cs" />
     <Compile Include="FromDTO\Reports\FromBatchReportDTOProfile.cs" />
