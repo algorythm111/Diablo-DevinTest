@@ -245,6 +245,7 @@ namespace EM.Entities.Awards
         public string STRAIGHTLINEMETHOD { get; set; }
 
         public DateTime? GRANTACTIONACCEPTBYDATE { get; set; }
+        public Guid? RULEUID { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 

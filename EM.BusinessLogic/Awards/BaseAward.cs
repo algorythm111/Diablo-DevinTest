@@ -79,6 +79,9 @@ namespace EM.BusinessLogic.Awards
         public List<GeneralCodes> ConnectorKeyValues { get; set; }
         public bool TaxationRetirementEligible { get; set; }
         public bool HasLongSharesLots { get; set; }
+        public Guid? RuleUid { get; set; }
+        public Guid? TaxationRuleUid { get; set; }
+
         public abstract void Forfeit();
         public abstract void Transfer();
         public abstract ISaveResult Delete(IAwardRepository repo, int companyId, int equityHolderId);
@@ -94,6 +97,7 @@ namespace EM.BusinessLogic.Awards
             ServicePeriodOverrides = new List<ServicePeriodOverride>();
             VestingSchedules = new List<VestingSchedule>();
         }
+
 
         [Trace]
         protected void LoadPlanTerminationSettings(IPlanRepository planRepo)

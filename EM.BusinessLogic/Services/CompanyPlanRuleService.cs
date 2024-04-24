@@ -200,7 +200,7 @@ namespace EM.BusinessLogic.Services
         {
             if (planId > 0 && grantOrAwardId > 0)
             {
-                return _companyPlanRuleRepository.GetCalculatedGrantREDate(planId, grantOrAwardId, isAward);
+                return _companyPlanRuleRepository.GetCalculatedGrantREDate(planId, grantOrAwardId, isAward)?.Item1;
             }
             else return null;
         }

@@ -41,14 +41,16 @@ namespace EM.Entities.Repositories
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<AwardRepository>();
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly IFeatureRepository _featureRepository;
+        private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
         private readonly AwardEnumTranslator _awardEnumTranslator;
         private static readonly string truths = "Y|N|true|false";
 
-        public AwardRepository(IOracleContext databaseContext, IEquityHolderRepository equityHolderRepository, IFeatureRepository featureRepository, AwardEnumTranslator awardEnumTranslator) : base(databaseContext)
+        public AwardRepository(IOracleContext databaseContext, IEquityHolderRepository equityHolderRepository, IFeatureRepository featureRepository, AwardEnumTranslator awardEnumTranslator, ICompanyPlanRuleRepository companyPlanRuleRepository) : base(databaseContext)
         {
             _equityHolderRepository = equityHolderRepository;
             _featureRepository = featureRepository;
             _awardEnumTranslator = awardEnumTranslator;
+            _companyPlanRuleRepository = companyPlanRuleRepository;
         }
 
         [Transaction]
@@ -4142,6 +4144,8 @@ namespace EM.Entities.Repositories
 
                 var awardTranslator = new AwardEnumTranslator();
                 var planTranslator = new PlanEnumTranslator();
+                var stockOptionPlanIdChanged = entity.STOCKOPTIONPLANID != model.PlanId;
+                var awardDateChanged = entity.GRANTDATE != model.GrantDate.Date;
 
                 entity.STOCKOPTIONPLANID = model.PlanId;
                 entity.OPTIONTYPECODE = awardTranslator.TranslateAwardType(model.AwardType, "BS__EMS_OPTION_GRANT");
@@ -4263,6 +4267,7 @@ namespace EM.Entities.Repositories
                 entity.ACCELERATEVESTOVERRIDE = model.PlanProvisionOverride.AccelerateVesting ? "Y" : "N";
                 entity.ACCELERATEVESTADDITIONALYEARS = model.PlanProvisionOverride.AccelerateCalendarYears;
                 entity.RETELIGIBILITYDATE = model.RetirementEligibilityDate?.Date;
+                entity.RULEUID = model.RuleUid;
                 entity.GRANTACTIONSETUPCODE = planTranslator.TranslateGrantActionSetup(model.GrantActionSetup);
                 entity.GRANTPACKAGECODEID =
                     context.BS__LOOKUP_VALUES.Where(x => x.VALUE == model.GrantPackageCode && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
@@ -4289,6 +4294,21 @@ namespace EM.Entities.Repositories
                 entity.LASTMODEMPSALESREPID = userId;
                 entity.LASTMODCOMPANYFIRMID = 0;
                 entity.LASTMODDATETIME = DateTime.Now;
+                if (( stockOptionPlanIdChanged || awardDateChanged) && (model.RuleUid.HasValue || model.RetirementEligibilityDate == null)) //RE RE-Calculate if any of these is changed 
+                {
+                    var recaldate = _companyPlanRuleRepository.GetCalculatedGrantREDate(model.PlanId, model.Id, false);
+                    if (recaldate != null)
+                    {
+                        entity.RETELIGIBILITYDATE = recaldate.Item1;
+                        entity.RULEUID = recaldate.Item2;
+                    }
+                    else
+                    {
+                        entity.RETELIGIBILITYDATE = null;
+                        entity.RULEUID = null;
+                        result.Warnings.Add("Retirement Eligibility Date is blank.");
+                    }
+                }
 
                 // ISO specific
                 string taxNQSOFlag = "N";
@@ -4455,6 +4475,7 @@ namespace EM.Entities.Repositories
                 }
 
             }
+           
             return result;
         }
 
@@ -4526,7 +4547,9 @@ namespace EM.Entities.Repositories
                     entity.PARTICIPATEINEARNINGS = model.PlanProvisionOverride.ParticipateInEarnings ? "Y" : "N";
                 }
 
-
+                var taxationRetirementEligibleChanged = entity.TAXATIONRETIREMENTELIGIBLE != (model.TaxationRetirementEligible ? "Y" : "N");
+                var stockOptionPlanIdChanged = entity.STOCKOPTIONPLANID != model.PlanId;
+                var awardDateChanged = entity.AWARDDATE != model.GrantDate.Date;
 
                 if (model.VestingScheduleId > 0)
                 {
@@ -4592,7 +4615,43 @@ namespace EM.Entities.Repositories
                 entity.RESTRICTEDSTOCKTYPECODE = awardCode;
                 entity.TAXATIONRETIREMENTELIGIBLE = model.TaxationRetirementEligible ? "Y" : "N";
                 entity.RETELIGIBILITYDATE = model.RetirementEligibilityDate?.Date;
+                entity.RULEUID = model.RuleUid;
                 entity.TAXATIONREDATE = model.TaxationREDate?.Date;
+                entity.TAXATIONRULEUID = model.TaxationRuleUid;
+
+                if ((taxationRetirementEligibleChanged || stockOptionPlanIdChanged || awardDateChanged) && ((model.RuleUid.HasValue || model.TaxationRuleUid.HasValue) || model.RetirementEligibilityDate == null || model.TaxationREDate == null)) //RE RE-Calculate if any of these is changed 
+                {
+                    var recaldate = _companyPlanRuleRepository.GetCalculatedGrantREDate(model.PlanId, model.Id, true);
+                    if (model.RuleUid.HasValue || model.RetirementEligibilityDate == null)
+                    {
+                        if (recaldate != null)
+                        {
+                            entity.RETELIGIBILITYDATE = recaldate.Item1;
+                            entity.RULEUID = recaldate.Item2;
+                        }
+                        else
+                        {
+                            entity.RETELIGIBILITYDATE = null;
+                            entity.RULEUID = null;
+                            result.Warnings.Add("Retirement Eligibility Date is blank.");
+                        }
+                    }
+                    if ((model.TaxationRuleUid.HasValue || model.TaxationREDate == null ) && model.TaxationRetirementEligible)
+                    {
+                        if(recaldate != null)
+                        {
+                            entity.TAXATIONREDATE = recaldate.Item1;
+                            entity.TAXATIONRULEUID = recaldate.Item2;
+                        }
+                        else
+                        {
+                            entity.TAXATIONREDATE = null;
+                            entity.TAXATIONRULEUID = null;
+                            result.Warnings.Add("Taxation Retirement Eligibility Date is blank.");
+                        }
+                    }
+                }
+
                 entity.ROUNDINGRULETODEFER = planTranslator.TranslateRoundingRule(model.DeferralRoundingRule,
                     "EMS_RS_AWARD");
                 entity.SELLSHARESUPONVESTING = "N"; // not updated in vb code. using default value.
@@ -5049,6 +5108,7 @@ namespace EM.Entities.Repositories
                 CreateDate = x.CREATEDATE,
                 Comment = x.GRANTCOMMENT,
                 RetireEligDate = x.RETELIGIBILITYDATE,
+                Ruleuid = x.RULEUID,
                 ExpenseStartDateFlag = x.EXPENSINGSTARTDATEFLAG,
                 MinPerfFactor =
                 (decimal?)context.EMS_PERF_SEGMENT_METRICS.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID.Value)
@@ -5248,6 +5308,7 @@ namespace EM.Entities.Repositories
                 award.EquityHolder.DateOfBirth = entity.EquityHolder.DATEOFBIRTH?.Date;
                 award.EquityHolder.RetirementEligibilityDate = entity.EquityHolder.RETELIGIBILITYDATE?.Date;
                 award.RetirementEligibilityDate = entity.RetireEligDate?.Date;
+                award.RuleUid = entity.Ruleuid;
                 award.EquityHolder.TransferAgentAccountNumber = entity.EquityHolder.TRANSFERAGENTACCOUNTNUMBER ?? "";
                 award.EquityHolder.Comments = entity.EquityHolder.PARTICIPANTCOMMENT ?? "";
                 award.EquityHolder.UserId = entity.EquityHolder.USERID?.ToInt() ?? 0;
@@ -6173,7 +6234,9 @@ namespace EM.Entities.Repositories
                 ExpenseStartDateFlag = x.EXPENSINGSTARTDATEFLAG,
                 Comment = x.AWARDCOMMENT,
                 RetireEligDate = x.RETELIGIBILITYDATE,
+                Ruleuid = x.RULEUID,
                 TaxationREDate = x.TAXATIONREDATE,
+                TaxationRuleuid = x.TAXATIONRULEUID,
                 SuspensionTypeFlag = x.SUSPENDVESTPROCESS,
                 SuspendEffectiveDate = x.SUSPENDEFFECTDATE,
                 SuspendReleaseDate = x.SUSPENDRELEASEDATE,
@@ -6369,7 +6432,9 @@ namespace EM.Entities.Repositories
                 award.EquityHolder.RetirementEligibilityDate = entity.EquityHolder.RETELIGIBILITYDATE?.Date;
                 award.EquityHolder.TaxationREDate = !award.TaxationRetirementEligible ? null : entity.EquityHolder.TAXATIONREDATE?.Date;
                 award.RetirementEligibilityDate = entity.RetireEligDate?.Date;
+                award.RuleUid = entity.Ruleuid;
                 award.TaxationREDate = entity.TaxationREDate?.Date;
+                award.TaxationRuleUid = entity.TaxationRuleuid;
                 award.EquityHolder.TransferAgentAccountNumber = entity.EquityHolder.TRANSFERAGENTACCOUNTNUMBER ?? "";
                 award.EquityHolder.Comments = entity.EquityHolder.PARTICIPANTCOMMENT ?? "";
                 award.EquityHolder.UserId = entity.EquityHolder.USERID.HasValue
