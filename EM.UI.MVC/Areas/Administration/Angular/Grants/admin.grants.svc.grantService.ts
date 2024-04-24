@@ -901,6 +901,8 @@
         this.grant.piuReq100PctVesting = false;
         this.grant.piuDistributionMethod = "";
         this.grant.taxationRetirementEligible = false;
+        this.grant.ruleUid = null;
+        this.grant.taxationRuleUid = null;
     }
 
     public validateIso422d(grantId) {

@@ -11,6 +11,7 @@ using EM.Utilities.Extensions;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
+using Oracle.ManagedDataAccess.Types;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -756,8 +757,7 @@ namespace EM.Entities.Repositories
             await context.SaveChangesAsync();
             return result;
         }
-
-        public DateTime? GetCalculatedGrantREDate(int planId, int grantOrAwardId, bool isAward)
+        public Tuple<DateTime?, Guid?> GetCalculatedGrantREDate(int planId, int grantOrAwardId, bool isAward)
         {
             var inIsAward = isAward ? 'Y' : 'N';
             var oracleParams = new[]
@@ -765,7 +765,8 @@ namespace EM.Entities.Repositories
                 new OracleParameter("InPlanId", OracleDbType.Decimal) { Value = planId },
                 new OracleParameter("InIsAward", OracleDbType.Varchar2) { Value = inIsAward },
                 new OracleParameter("InGrantId", OracleDbType.Decimal) { Value = grantOrAwardId },
-                new OracleParameter("OutCalculatedREDate", OracleDbType.Date, ParameterDirection.Output)
+                new OracleParameter("OutCalculatedREDate", OracleDbType.Date, ParameterDirection.Output),
+                new OracleParameter("OutRuleId", OracleDbType.Raw, ParameterDirection.Output) { Size = 16 } // Size set to 16 bytes
             };
 
             try
@@ -774,25 +775,28 @@ namespace EM.Entities.Repositories
                                                                     "InPlanId => :InPlanId," +
                                                                     "InIsAward => :InIsAward," +
                                                                     "InGrantId => :InGrantId," +
-                                                                    "OutCalculatedREDate => :OutCalculatedREDate);" +
+                                                                    "OutCalculatedREDate => :OutCalculatedREDate," +
+                                                                    "OutRuleId => :OutRuleId);" +
                                                                     "END;", oracleParams);
-
 
                 var calculatedREDateString = oracleParams[3].Value.ToString();
                 DateTime? calculatedREDate = null;
+                Guid? ruleUid = null;
 
                 if (!string.IsNullOrEmpty(calculatedREDateString))
                 {
                     calculatedREDate = DateTime.ParseExact(calculatedREDateString, "MM/dd/yyyy HH:mm:ss", CultureInfo.InvariantCulture);
+                    OracleBinary oracleBinary = (OracleBinary)oracleParams[4].Value;
+                    byte[] rawBytes = oracleBinary.Value;
+                    ruleUid = new Guid(rawBytes); // Convert raw bytes to Guid
+                    return Tuple.Create(calculatedREDate, ruleUid);
                 }
-
-                return calculatedREDate;
             }
             catch (Exception ex)
             {
-                Console.WriteLine("An error occurred: " + ex.Message);
-                return null;
+                Log.Warning(ex, "Unable to recalculate RE Date.");
             }
+            return null;
         }
 
 
