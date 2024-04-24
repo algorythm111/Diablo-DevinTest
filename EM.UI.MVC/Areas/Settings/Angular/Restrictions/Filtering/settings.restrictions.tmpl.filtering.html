@@ -59,53 +59,37 @@
                                         <uib-accordion-heading>
                                             <span class="card-heading no-border">Participant Attribute</span>
                                         </uib-accordion-heading>
-                                        <div class="row">
-                                            <div class="col">
-                                                <uib-accordion>
-                                                    <uib-accordion-group ng-repeat="attributeCategory in ctrl.attributeCategories" class="card card-default card-section m-2" ng-click="ctrl.attributeCategoryClick(attributeCategory)">
-                                                        <uib-accordion-heading>
-                                                            <span class="card-heading no-border">{{attributeCategory.attributeCategoryName}}</span>
-                                                        </uib-accordion-heading>
-                                                        <div class="row">
-                                                            <div class="col">
-                                                                <div class="form form-group">
-                                                                    <multiselect name="dropdown-attributeCategory-{{attributeCategory.attributeCategoryId}}"
-                                                                                 id="dropdown-attributeCategory-{{attributeCategory.attributeCategoryId}}"
-                                                                                 class="multiselect"
-                                                                                 options="item.key as item.attributeCategoryName for item in ctrl.attributeCategories"
-                                                                                 header="-- Select --"
-                                                                                 selected-header="Selected"
-                                                                                 multiple="true"
-                                                                                 show-all="true"
-                                                                                 complex-models="true"
-                                                                                 ng-model="ctrl.selectedattributeCategories"
-                                                                                 enable-filter="true"
-                                                                                 element-modifier="inputValModifier"></multiselect>
-                                                                    <!--ng-disabled="ctrl.vm.isPackageReleased"-->
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                    </uib-accordion-group>
-                                                </uib-accordion>
+                                        <div class="row" ng-repeat="attributeCategory in ctrl.attributeCategories">
+                                            <div class="col-sm-4" ng-click="ctrl.attributeCategoryClick(attributeCategory, $index)">
+                                                {{attributeCategory.attributeCategoryName}}
+                                            </div>
+                                            <div class="col-sm-8">
+                                                <!--<multiselect name="dropdown-attributeCategory-{{attributeCategory.attributeCategoryId}}"
+                                                             id="dropdown-attributeCategory-{{attributeCategory.attributeCategoryId}}"
+                                                             class="multiselect"
+                                                             options="item.key as item.attributeCategoryName for item in ctrl.attributeCategories"
+                                                             header="-- Select --"
+                                                             selected-header="Selected"
+                                                             multiple="true"
+                                                             show-all="true"
+                                                             complex-models="true"
+                                                             ng-model="ctrl.selectedattributeCategories"
+                                                             enable-filter="true"
+                                                             element-modifier="inputValModifier"></multiselect>-->
                                             </div>
                                         </div>
+
                                     </uib-accordion-group>
                                     <uib-accordion-group class="card card-default card-section">
                                         <uib-accordion-heading>
                                             <span class="card-heading no-border">Others</span>
                                         </uib-accordion-heading>
-                                        <div class="row">
-                                            <div class="col">
-                                                <uib-accordion>
-                                                    <uib-accordion-group ng-repeat="staticCategory in ctrl.staticCategories" class="card card-default card-section m-2" ng-click="ctrl.staticCategoryClick(staticCategory)">
-                                                        <uib-accordion-heading>
-                                                            <span class="card-heading no-border">{{staticCategory.fieldName}}</span>
-                                                        </uib-accordion-heading>
-                                                        <div class="row">
+                                        <div class="row" ng-repeat="staticCategory in ctrl.staticCategories">
+                                            <div class="col-sm-4" ng-click="ctrl.staticCategoryClick(staticCategory, $index)">
+                                                {{staticCategory.fieldName}}
+                                            </div>
+                                            <div class="col-sm-8">
 
-                                                        </div>
-                                                    </uib-accordion-group>
-                                                </uib-accordion>
                                             </div>
                                         </div>
                                     </uib-accordion-group>
@@ -118,3 +102,16 @@
         </div>
     </div>
 </div>
+
+<!--<multiselect name="dropdown-staticCategory-{{staticCategory.attributeCategoryId}}"
+                 id="dropdown-staticCategory-{{staticCategory.attributeCategoryId}}"
+                 class="multiselect"
+                 options="item.key as item.attributeCategoryName for item in ctrl.attributeCategories"
+                 header="-- Select --"
+                 selected-header="Selected"
+                 multiple="true"
+                 show-all="true"
+                 complex-models="true"
+                 ng-model="ctrl.selectedStaticCategoriess"
+                 enable-filter="true"
+                 element-modifier="inputValModifier"></multiselect>-->

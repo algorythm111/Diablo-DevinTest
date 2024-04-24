@@ -20,7 +20,8 @@ namespace settings.restrictions {
         }
 
         public getFilterAttributeValuesById(attributeId) {
-            const resource = this.gatewaySvc.createResourceWithParams('/EM/api/fieldlevelrestrictionfilter/fieldlevelfilterattrlist/:attributeId', { attributeId: attributeId });
+
+            const resource = this.gatewaySvc.createResourceWithParams('/em/api/fieldlevelrestrictionfilter/fieldlevelfilterattrlist/:attributeId', { attributeId: attributeId });
             const deferredValue = this.$q.defer();
             const actualPromise = resource.query().$promise;
             actualPromise.then(function (result) {
