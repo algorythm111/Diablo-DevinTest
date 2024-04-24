@@ -899,7 +899,7 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 
 /EM.UI.MVC/Content/Angular/.vscode
 /EM.UI.MVC/Content/Angular/dist/**/*
-
-
-
-
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.ctrl.Gateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.ctrl.participantAttribute.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.js
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.retirementEligibility.js

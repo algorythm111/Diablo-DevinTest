@@ -50,5 +50,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="id"></param>
         /// <returns></returns>
         Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id);
+
+        /// <summary>
+        /// Returns all the participant attribute names of a specified company.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<IList<ParticipantAttributeNameResult>> GetParticipantAttributeNamesAsync(decimal companyId);
+
     }
 }

@@ -144,5 +144,15 @@ namespace EM.BusinessLogic.Services
                 return errResult.GetErrorResult(new[] { ex.Message });
             }
         }
+
+        /// <inheritdoc cref="IParticipantAttributeService.GetParticipantAttributeNamesAsync"/>
+        [Transaction]
+        public async Task<IList<ParticipantAttributeNameResult>> GetParticipantAttributeNamesAsync(decimal companyId)
+        {
+            var attributes = await _participantAttributeRepo.GetParticipantAttributeNamesAsync(companyId);
+            return attributes;
+        }
+
+
     }
 }

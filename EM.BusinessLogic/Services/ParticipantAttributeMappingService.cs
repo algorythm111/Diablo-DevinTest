@@ -43,5 +43,13 @@ namespace EM.BusinessLogic.Services
             var result = await _participantAttributeMappingRepo.DeletePaMappingHistoryAsync(mappingId, historyIds, userId);
             return result;
         }
+
+        /// <inheritdoc cref="IParticipantAttributeMappingService.GetParticipantAttributeValuesByIdAsync"/>
+        [Transaction]
+        public async Task<IList<ParticipantAttributeParticipantMappingResult>> GetParticipantAttributeValuesByIdAsync(decimal participantAttributeId, decimal companyId)
+        {
+            var attributes = await _participantAttributeMappingRepo.GetParticipantAttributeValuesByIdAsync(participantAttributeId, companyId);
+            return attributes;
+        }
     }
 }

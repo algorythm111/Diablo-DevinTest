@@ -1045,6 +1045,8 @@ namespace EM.Services.Mappings
                 //Participant Attribute
                 config.AddProfile(new ToParticipantAttributeGetDtoProfile());
                 config.AddProfile(new ToParticipantAttributeMappingDtoProfile());
+                config.AddProfile(new ToParticipantAttributeParticipantValuesGetDtoProfile());
+                config.AddProfile(new ToParticipantAttributeNameGetDtoProfile());
                 config.AddProfile(new ToParticipantAttributeMappingHistoryDtoProfile());
 
                 // Merge

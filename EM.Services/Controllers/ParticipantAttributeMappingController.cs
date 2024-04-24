@@ -25,6 +25,7 @@ namespace EM.Services.Controllers
     {
         private const string InvalidRequest = "Invalid Request.";
         private const string ErrorWhileProcessing = "There was an error while processing your request.";
+        private const string ErrorWhileFetching = "There was an error while fetching participant attributes.";
 
         private readonly IParticipantAttributeMappingService _participantAttributeMappingService;
 
@@ -127,6 +128,34 @@ namespace EM.Services.Controllers
                 var errResult = new ResultErrorFactory();
                 Log.Error(ex, ErrorWhileProcessing);
                 errResult.GetErrorResult(new[] { ErrorWhileProcessing });
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
+        /// <summary>
+        /// Gets participant attribute mapping values of a specified participant attribute 
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpGet]
+        [Route("{participantAttributeId:int}/participantValues")]
+        [ResponseType(typeof(IList<ParticipantAttributeParticipantMappingGetDto>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetParticipantAttributeValuesByIdAsync(decimal participantAttributeId)
+        {
+            try
+            {
+                var attributeValues = await _participantAttributeMappingService.GetParticipantAttributeValuesByIdAsync(participantAttributeId, SessionVars.CompanyID);
+                var participantAttributeValues = Mapper.Map<IList<ParticipantAttributeParticipantMappingGetDto>>(attributeValues);
+                return Request.CreateResponse(participantAttributeValues);
+            }
+            catch (Exception ex)
+            {
+                var errResult = new ResultErrorFactory();
+                Log.Error(ex, ErrorWhileFetching);
+                errResult.GetErrorResult(new[] { ErrorWhileFetching });
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
         }

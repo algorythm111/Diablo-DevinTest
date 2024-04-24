@@ -491,6 +491,32 @@ namespace EM.Tests.APIControllerTests
             fetchedPa.Should().NotBeNull();
         }
 
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task GetParticipantAttributeNamesAsync_Test()
+        {
+            // Arrange.
+            var participantAttributes = new List<ParticipantAttributeNameResult>()
+            {
+                new ParticipantAttributeNameResult {Id = 1,Name = "xyz"},
+                new ParticipantAttributeNameResult {Id = 2,Name = "abc"}
+            };
+            var sut = GenerateParticipantAttributeController(_participantAttributeService);
+            _participantAttributeService.GetParticipantAttributeNamesAsync(Arg.Any<decimal>())
+                .Returns(participantAttributes);
+
+            //Act.
+            var response = await sut.GetParticipantAttributeNamesAsync();
+
+            // Assert.
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            var fetchedResults = JsonConvert.DeserializeObject<MetaData<List<ParticipantAttributeNameGetDto>>>(await response.Content.ReadAsStringAsync());
+            fetchedResults.Should().NotBeNull();
+            Assert.Equal(participantAttributes[0].Name, fetchedResults.Data[0].Name);
+            Assert.Equal(participantAttributes[0].Id, fetchedResults.Data[0].Id);
+        }
+
         public static IEnumerable<object[]> ParticipantAttributeData()
         {
             var randomNumber = new Random().Next(0, 150);

@@ -215,6 +215,26 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        /// <inheritdoc cref="ParticipantAttributeParticipantMappingResult.GetParticipantAttributeValuesByIdAsync"/>
+        [Transaction]
+        public async Task<IList<ParticipantAttributeParticipantMappingResult>> GetParticipantAttributeValuesByIdAsync(decimal participantAttributeId, decimal companyId)
+        {
+            var attributeValues = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(a => a.COMPANYID == companyId
+                            && a.PARTICIPANTATTRIBUTEID == participantAttributeId && a.DISABLE == "N")
+                .Select(x => new ParticipantAttributeParticipantMappingResult
+                {
+                    CompanyId = x.COMPANYID,
+                    EquityHolderId = x.EQUITYHOLDERID,
+                    ParticipantAttributeValue = x.PARTICIPANTATTRIBUTEVALUE
+                })
+                .OrderBy(x => x.ParticipantAttributeValue)
+                .ToListAsync();
+            return attributeValues;
+        }
+
         [Trace]
         private static void ParticipantAttributeMappingHistory(int userId, EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING paData)
         {

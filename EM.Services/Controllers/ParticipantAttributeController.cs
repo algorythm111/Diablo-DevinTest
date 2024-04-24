@@ -205,5 +205,34 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
         }
+
+        /// <summary>
+        /// Gets a list of participant attributes names
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpGet]
+        [Route("names")]
+        [ResponseType(typeof(IList<ParticipantAttributeNameGetDto>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetParticipantAttributeNamesAsync()
+        {
+            try
+            {
+                var attributes = await _participantAttributeService.GetParticipantAttributeNamesAsync(SessionVars.CompanyID);
+                var participantAttributes = Mapper.Map<IList<ParticipantAttributeNameGetDto>>(attributes);
+                return Request.CreateResponseMessage(participantAttributes);
+            }
+            catch (Exception ex)
+            {
+                var errResult = new ResultErrorFactory();
+                Log.Error(ex, ErrorWhileFetching);
+                errResult.GetErrorResult(new[] { ErrorWhileFetching });
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
     }
 }

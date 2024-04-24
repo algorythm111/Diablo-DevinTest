@@ -159,6 +159,27 @@ namespace EM.Entities.Repositories
             await context.SaveChangesAsync();
             return result;
         }
+
+        /// <inheritdoc cref="IParticipantAttributeRepository.GetParticipantAttributeNamesAsync"/>
+        [Transaction]
+        public async Task<IList<ParticipantAttributeNameResult>> GetParticipantAttributeNamesAsync(decimal companyId)
+        {
+            var attributes = await context.EMS_PARTICIPANT_ATTRIBUTE
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(a => a.COMPANYID == companyId && 
+                            a.DISABLE=="N")
+                .OrderBy(x=>x.DISPLAYORDER)
+                .Select(x => new ParticipantAttributeNameResult
+                {
+                    Id = x.ID,
+                    Name = x.ATTRIBUTENAME
+                })
+                .ToListAsync();
+            return attributes;
+        }
+
+       
         [Trace]
         private static EMS_PARTICIPANT_ATTRIBUTE CreateNewEntity(int userId, int companyId,
             ParticipantAttributeToCreate newParticipantAttribute)
