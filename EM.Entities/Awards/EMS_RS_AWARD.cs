@@ -229,6 +229,8 @@ namespace EM.Entities.Awards
         public decimal? EXITVESTTRIGGERMULTIPLE { get; set; }
 
         public string TAXATIONRETIREMENTELIGIBLE { get; set; }
+        public Guid? RULEUID { get; set; }
+        public Guid? TAXATIONRULEUID { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 

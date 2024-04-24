@@ -273,6 +273,8 @@
         vestingStartDate: string | Date,
         vestingTemplateId: number | "",
         taxationRetirementEligible: boolean;
+        ruleUid: string;
+        taxationRuleUid: string;
     }
 
     export interface CurrencyInput {
