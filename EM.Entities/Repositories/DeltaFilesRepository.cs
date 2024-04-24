@@ -47,7 +47,16 @@ namespace EM.Entities.Repositories
                                              group by dht.transferqueueid)
                                        and tq.queuestateid = 9 -- select completed transfer queues
                                     )
-                             WHERE rn = 1)
+                             WHERE rn = 1 -- do no remove latest successfully completed transfer queue items
+                             UNION ALL
+                             SELECT transferqueueid
+                             from ems_transfer_queue tq
+                             where tq.transferqueueid in
+                                   (select dht.transferqueueid
+                                      from {deltaHistoryTableName} dht
+                                      group by dht.transferqueueid)
+                               and tq.queuestateid not in (9, 10) -- do not remove items that are still in progress
+                           ) 
                 ")).ToList();
 
                 transaction.Commit();
