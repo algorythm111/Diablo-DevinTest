@@ -144,6 +144,31 @@ namespace settings.restrictions{
             });
         }
 
+        deleteMaskEntities() {
+            let maskIds = this.maskingEntities.filter((m) => m.selected).map((m) => m.id);
+            this.restrictionSvc.isLoading = true;
+            this.maskingSvc.deleteMaskEntities(maskIds).then((res) => {
+                if (res.successful && res.errors.length == 0) {
+                    this.selectedMaskingIndex = -1;
+                    this.selectedMaskingId = -1;
+                    this.maskMembers = [];
+                    this.maskingEntities = [];
+                    this.isTabDirty = false;
+                    this.getMaskingEntities();
+                } else {
+                    let msg = res.errors.length > 0 ? res.errors.join(",") : "Error while saving!";
+                    this.uiAlertsService.createErrorAlert(msg);
+                }   
+            })
+            .catch((err) => {
+                this.uiAlertsService.createErrorAlert(err);
+            })
+            .finally(() => {
+                this.restrictionSvc.isLoading = false;
+            });
+
+        }
+
         updateMaskEntity(event, mask) {
             event.stopPropagation();
             this.restrictionSvc.isLoading = true;

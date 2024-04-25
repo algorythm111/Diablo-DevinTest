@@ -292,10 +292,9 @@ namespace EM.Entities.Repositories
                 foreach (var maskId in maskIds)
                 {
                     var mask = await GetMaskEntityQuery(companyId, maskId).FirstOrDefaultAsync();
-                    if (mask == default)
+                    if (mask == null)
                     {
-                        result.Errors.Add(MaskEntityNotFound);
-                        return result;
+                        result.Errors.Add(mask.MASKNAME+" - "+MaskEntityNotFound);
                     }
 
                     // Check if there are entries in EMS_PARTICIPANT_MASK_USER_MAPPING
@@ -305,8 +304,7 @@ namespace EM.Entities.Repositories
 
                     if (mappings)
                     {
-                        result.Errors.Add("Cannot delete mask entity as it has associated user mappings.");
-                        return result;
+                        result.Errors.Add($"Cannot delete mask entity {mask.MASKNAME} as it has associated user mappings.");
                     }
 
                     mask.ISDELETED = "Y";

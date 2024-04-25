@@ -30,6 +30,10 @@ namespace settings.restrictions {
         public saveMaskMembers(maskId, maskMembers) {
             return this.maskingGatewaySvc.saveMaskMembers(maskId, maskMembers);
         }
+
+        public deleteMaskEntities(maskIds) {
+            return this.maskingGatewaySvc.deleteMaskEntities(maskIds);
+        }
     }
 
     (function () {

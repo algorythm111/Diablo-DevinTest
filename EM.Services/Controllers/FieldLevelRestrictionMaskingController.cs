@@ -186,22 +186,14 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
-        public async Task<HttpResponseMessage> DeleteMaskEntities([FromUri] List<string> maskIds)
+        public async Task<HttpResponseMessage> DeleteMaskEntities([FromUri] List<int> maskIds)
         {
             ISaveResult result;
             try
             {
                 var errResult = new ResultErrorFactory();
-                var ids = new List<int>();
-                foreach (var maskId in maskIds)
-                {
-                    if (!int.TryParse(maskId, out var id))
-                    {
-                        return Request.CreateResponse(HttpStatusCode.BadRequest, errResult.GetErrorResult(new[] { InValidMaskEntity }));
-                    }
-                    ids.Add(id);
-                }
-                result = await _fieldLevelRestrictionMaskingService.DeleteMaskEntities(SessionVars.CompanyID, SessionVars.UserID, ids);
+                result = await _fieldLevelRestrictionMaskingService.DeleteMaskEntities(SessionVars.CompanyID, SessionVars.UserID, maskIds);
+                return Request.CreateResponse(HttpStatusCode.OK, result);
             }
             catch (Exception ex)
             {
@@ -210,9 +202,6 @@ namespace EM.Services.Controllers
                 errResult.Errors.Add("Unexpected error while deleting mask entities.");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
-
-            return CreateResponseFromResult(result);
         }
-
     }
 }

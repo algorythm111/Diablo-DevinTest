@@ -47,6 +47,11 @@ namespace settings.restrictions {
             return createMaskMemberResource.set({ maskId: maskId, maskMembers: maskMembers }).$promise;
         }
 
+        public deleteMaskEntities(maskIds) {
+            const deleteMaskingResource = this.gatewaySvc.createResourceWithParams(`/EM/api/fieldlevelrestrictionmasking`, { maskIds: maskIds });
+            return deleteMaskingResource.delete().$promise;
+        }
+
     }
 
     (function () {
