@@ -2,6 +2,7 @@ namespace settings.restrictions {
     class FilteringController {
 
         public lookups: Data = { attrCategory: [], filters: [], staticattrCategory: [] } as Data;
+        public filterDto: IFieldLevelRestrictionFilter = {} as IFieldLevelRestrictionFilter;
         public selectedattributeCategories: IAttributeCategory[] = [];
         public selectedStaticCategoriess: IStaticCategory[] = [];
         filteringEntities: IFilteringEntity[] = [];
@@ -59,16 +60,26 @@ namespace settings.restrictions {
         attributeCategoryClick(attributeCategory: IAttributeCategory, index: number) {
 
             this.selectedAttributeFilteringIndex = index;
-            
+
             if (attributeCategory.values.length <= 0)
-                this.getFilterAttributeValuesById(attributeCategory, 0);
+                this.getFilterAttributeValuesById(attributeCategory, this.selectedFilteringId);
+        }
+
+        attributeCategoryValueChange() {
+            console.log('attributeCategoryValueChange');
+            this.isTabDirty = true;
+        }
+
+        staticCategoryValueChange() {
+            console.log('staticCategoryValueChange');
+            this.isTabDirty = true;
         }
 
         staticCategoryClick(staticCategory: IStaticCategory, index: number) {
             this.selectedStaticFilteringIndex = index;
-            
+
             if (staticCategory.values.length <= 0)
-                this.getFilterStaticCategoryValuesById(staticCategory, 0);
+                this.getFilterStaticCategoryValuesById(staticCategory, this.selectedFilteringId);
 
         }
 
@@ -89,15 +100,9 @@ namespace settings.restrictions {
         loadFilterMembers(id, ind) {
             this.selectedFilteringIndex = ind;
             this.selectedFilteringId = id;
-            let tempFilterMembers = [{ name: "", nodes: [] }];
-            this.filterMembers = [];
             this.restrictionSvc.isLoading = true;
             this.filteringSvc.getFilteringEntitiyMembers(id).then((data: any) => {
-                if (!data) return;
-                for (let d of data) {
-                    this.constructTree(d, tempFilterMembers[0]);
-                }
-                this.filterMembers = tempFilterMembers[0].nodes;
+                console.log(data);
             })
                 .catch((err) => {
                     this.uiAlertsService.createErrorAlert(err);
@@ -211,17 +216,41 @@ namespace settings.restrictions {
 
         saveFilterSettings(id = null, ind = null) {
             this.restrictionSvc.isLoading = true;
-            this.filterMembersFlat = [];
-            for (let m of this.filterMembers) {
-                this.flattenTree(m);
+            this.filterDto.filterId = this.selectedFilteringId;
+            this.filterDto.filterName = this.filteringEntities.filter(x => x.id === this.filterDto.filterId)[0].name;
+            let lstPartcipantattributeval = [] as IFieldLevelRestrictionFilterParAttributesDTO[];
+            let lstFieldValues = [] as IFieldLevelRestrictionFilterFieldValuesDTO[];
+            for (let attributeCategory of this.attributeCategories) {
+                const value = attributeCategory.selected.map(x => {
+                    return {
+                        id: 0,
+                        participantAttributeId: x.particpantAttributeId,
+                        isSelected: true,
+                        filterId: this.selectedFilteringId,
+                        participanyattributevalue: x.particpantAttributeValue
+                    } as IFieldLevelRestrictionFilterParAttributesDTO;
+                });
+                console.log(value);
+                value.forEach(x => lstPartcipantattributeval.push(x));
             }
-            this.filterMembersFlat = this.filterMembersFlat.filter((m) => {
-                return m.isDirty;
-            }).map((m) => {
-                let { ['isDirty']: _, ...newItem } = m;
-                return newItem;
-            })
-            this.filteringSvc.saveFilterMembers(this.selectedFilteringId, this.filterMembersFlat).then((res) => {
+
+            for (let statiCategory of this.staticCategories) {
+                const value = statiCategory.selected.map(x => {
+                    return {
+                        id: 0,
+                        fieldId: statiCategory.id,
+                        filterId: this.selectedFilteringId,
+                        isSelected: true,
+                        fieldValueId: x.fieldId
+                    } as IFieldLevelRestrictionFilterFieldValuesDTO;
+                });
+                console.log(value);
+                value.forEach(x => lstFieldValues.push(x));
+            }
+
+            this.filterDto.lstPartcipantattributeval = lstPartcipantattributeval;
+            this.filterDto.lstFieldValues = lstFieldValues;
+            this.filteringSvc.saveFilterMembers(this.filterDto).then((res) => {
                 if (res.data.successful) {
                     this.uiAlertsService.addNewAlert({
                         type: 'success',

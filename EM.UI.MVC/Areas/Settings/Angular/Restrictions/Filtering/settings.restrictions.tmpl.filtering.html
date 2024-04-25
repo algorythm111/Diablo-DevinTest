@@ -54,7 +54,7 @@
                         <div class="detail-body">
                             <div class="detail-item">
                                 <br />
-                                <uib-accordion>
+                                <uib-accordion ng-if="ctrl.selectedFilteringId>0">
                                     <uib-accordion-group class="card card-default card-section">
                                         <uib-accordion-heading>
                                             <span class="card-heading no-border">Participant Attribute</span>
@@ -70,6 +70,7 @@
                                                              options="item.key as item.particpantAttributeName for item in attributeCategory.values"
                                                              header="-- Select --"
                                                              selected-header="Selected"
+                                                             ng-change="ctrl.attributeCategoryValueChange()"
                                                              multiple="true"
                                                              show-all="true"
                                                              complex-models="true"
@@ -96,6 +97,7 @@
                                                              options="item.key as item.fieldName for item in staticCategory.values"
                                                              header="-- Select --"
                                                              selected-header="Selected"
+                                                             ng-change="ctrl.staticCategoryValueChange()"
                                                              multiple="true"
                                                              show-all="true"
                                                              complex-models="true"

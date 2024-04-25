@@ -31,8 +31,8 @@ namespace settings.restrictions {
             return this.filteringGatewaySvc.saveFilteringEntity(filterEntityName);
         }
 
-        public saveFilterMembers(filterId, filterMembers) {
-            return this.filteringGatewaySvc.saveFilterMembers(filterId, filterMembers);
+        public saveFilterMembers(filterDTO: IFieldLevelRestrictionFilter) {
+            return this.filteringGatewaySvc.saveFilterMembers(filterDTO);
         }
     }
 

@@ -53,4 +53,27 @@ namespace settings.restrictions {
         source: string
         isSelecetd: boolean
     }
+
+
+    export interface IFieldLevelRestrictionFilter {
+        filterId: number;
+        filterName: string;
+        lstPartcipantattributeval: IFieldLevelRestrictionFilterParAttributesDTO[];
+        lstFieldValues: IFieldLevelRestrictionFilterFieldValuesDTO[];
+    }
+    export interface IFieldLevelRestrictionFilterParAttributesDTO {
+        id: number;
+        participantAttributeId: number;
+        isSelected: boolean;
+        filterId: number;
+        participanyattributevalue: string;
+
+    }
+    export interface IFieldLevelRestrictionFilterFieldValuesDTO {
+        id: number;
+        fieldId: number;
+        filterId: number;
+        isSelected: boolean;
+        fieldValueId: number;
+    }
 }

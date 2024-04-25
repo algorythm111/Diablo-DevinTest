@@ -46,7 +46,7 @@ namespace settings.restrictions {
         }
 
         public getFilteringEntitiyMembers(filterId) {
-            const resource = this.gatewaySvc.createResourceWithParams('/EM/api/fieldlevelrestrictionfilter/getfilter', { filterId: filterId });
+            const resource = this.gatewaySvc.createResourceWithParams('/em/api/fieldlevelrestrictionfilter/getfilter/:filterId', { filterId: filterId });
             const deferredValue = this.$q.defer();
             const actualPromise = resource.query().$promise;
             actualPromise.then(function (result) {
@@ -56,13 +56,13 @@ namespace settings.restrictions {
         }
 
         public saveFilteringEntity(filterName) {
-            const resource = this.gatewaySvc.createResource(`/EM/api/fieldlevelrestrictionfilter/SaveFilter`);
+            const resource = this.gatewaySvc.createResource(`/em/api/fieldlevelrestrictionfilter/SaveFilter`);
             return resource.set({ filterName: filterName }).$promise;
         }
 
-        public saveFilterMembers(filterId, filterMembers) {
-            const resource = this.gatewaySvc.createResource(`/EM/api/fieldlevelrestrictionfilter/savefieldLevelfilter`);
-            return resource.set({ filterId: filterId, filterMembers: filterMembers }).$promise;
+        public saveFilterMembers(filterDTO: IFieldLevelRestrictionFilter) {
+            const resource = this.gatewaySvc.createResource(`/em/api/fieldlevelrestrictionfilter/savefieldLevelfilter`);
+            return resource.set({ filterDTO: filterDTO }).$promise;
         }
 
     }
