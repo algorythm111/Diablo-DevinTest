@@ -69,7 +69,7 @@ namespace EM.Tests.BusinessLogicTests.ReportRestriction
         }
 
         [Theory]
-        [MemberData(nameof(ParticipantAttributeData))]
+        [MemberData(nameof(RestrictionData))]
         public async Task CreateReportRestrictionAsync_Test((decimal restrictionId, string restrictionName, string isDeleted) restrictionData)
         {
             //Arrange.
@@ -114,8 +114,30 @@ namespace EM.Tests.BusinessLogicTests.ReportRestriction
             //Assert
             result.Should().NotBeNull();
         }
+        
+        [Fact]
+        public async Task GetReportRestrictionCategoriesAsync_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_reportRestrictionRepository);
+            //Mock
+            _reportRestrictionRepository.GetAllReportRestrictionsAsync(Arg.Any<int>())
+                .Returns(new List<ReportRestrictionResult>
+        {
+                        new ReportRestrictionResult
+                        {
+                            RestrictionName = "Test",
+                            RestrictionId = 1,
+                            IsDeleted = "N"
+                        }
+        });
+            //Act
+            var result = await sut.GetReportRestrictionCategoriesAsync(1);
+            //Assert
+            result.Should().NotBeNull();
+        }
 
-        public static IEnumerable<object[]> ParticipantAttributeData()
+        public static IEnumerable<object[]> RestrictionData()
         {
             return Data().Select(d => new object[] { d });
             IEnumerable<(decimal, string, string)> Data()

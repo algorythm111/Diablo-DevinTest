@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.ReportRestriction;
 using EM.Entities;
+using EM.Entities.Reports;
 using EM.Entities.Repositories;
 using FluentAssertions;
 using NSubstitute;
@@ -53,7 +54,6 @@ namespace EM.Tests.RepositoryTests
             //Arrange.
             var entityToCreate = new ReportRestrictionToCreate
             {
-                RestrictionId = 1,
                 RestrictionName = "Mock_Restriction",
                 IsDeleted = "N"
             };
@@ -82,7 +82,8 @@ namespace EM.Tests.RepositoryTests
             //Mock
             _dbContextMock.WithMockData(x => x.EMS_REPORT_RESTRICTION_ENTITY, new EMS_REPORT_RESTRICTION_ENTITY
             {
-                COMPANYID = COMPANY_ID
+                COMPANYID = COMPANY_ID,
+                ISDELETED = "N"
             });
             //Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
@@ -92,6 +93,42 @@ namespace EM.Tests.RepositoryTests
             result.Should().NotBeNull();
             result.Should().HaveCountGreaterThan(0);
             result.Should().ContainSingle(x => x.CompanyId == COMPANY_ID);
+
+        }
+
+        [Fact(Skip = "Ignore")]
+        public async Task GetAllReportRestrictionCategoriesAsync_Test()
+        {
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_REPORT_RESTRICTION_CATEGORY_VALUE, new EMS_REPORT_RESTRICTION_CATEGORY_VALUE
+            {
+                RESTRICTIONID = 100,
+                CATEGORYID = 2,
+                ID = 1
+            });
+            _dbContextMock.WithMockData(x => x.EMS_REPORT_CATEGORIES, new EMS_REPORT_CATEGORY
+            {
+                CATEGORYID = 2,
+                CATEGORYNAME = "Test_Category"
+            });
+            _dbContextMock.WithMockData(x => x.EMS_REPORT_SUBCATEGORIES, new EMS_REPORT_SUBCATEGORY
+            {
+                CATEGORYID = 2,
+                SUBCATEGORYID = 1,
+                SUBCATEGORYNAME = "Test_SubCategory"
+            });
+            _dbContextMock.WithMockData(x => x.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE, new EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE
+            {
+                REPORTRESTRICTIONCATEGORYVALUEID = 1,
+                SUBCATEGORYID = 1
+            });
+            //Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = await sut.GetReportRestrictionCategoriesAsync(100);
+
+            //Assert.
+            result.Should().NotBeNull();
+            result.Should().HaveCountGreaterThan(0);
 
         }
 

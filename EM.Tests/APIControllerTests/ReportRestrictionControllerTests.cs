@@ -21,7 +21,7 @@ namespace EM.Tests.APIControllerTests
     public class ReportRestrictionControllerTests : BaseTest
     {
         private readonly IReportRestrictionService _reportRestrictionService;
-        private const int COMPANY_ID = 106371; // ABCC Sample Company
+        private const int COMPANY_ID = 111751; // AAA Demo Company
         private const int ROLE_ID = 1000; // Security Admin - Restrictions
 
         private const string NameAlreadyExists = "Report Restriction Name already exists.";
@@ -86,7 +86,6 @@ namespace EM.Tests.APIControllerTests
             var restriction = restrictions[0];
             var createDto = new ReportRestrictonEntitiesDTO
             {
-                RestrictionId = 1,
                 RestrictionName = restriction.RestrictionName.ToLower(),
                 IsDeleted = "N"
             };
@@ -132,7 +131,6 @@ namespace EM.Tests.APIControllerTests
             var restriction = restrictions[0];
             var createDto = new ReportRestrictonEntitiesDTO
             {
-                RestrictionId = 1,
                 RestrictionName = restriction.RestrictionName.ToUpper(),
                 IsDeleted = "N"
             };
@@ -219,9 +217,30 @@ namespace EM.Tests.APIControllerTests
             response.Should().BeAssignableTo<HttpResponseMessage>();
             response.StatusCode.Should().Be(HttpStatusCode.OK);
 
-            var fetchedRestrictions = JsonConvert.DeserializeObject<MetaData<List<ReportRestrictonEntitiesDTO>>>(await response.Content.ReadAsStringAsync());
+            var fetchedRestrictions = JsonConvert.DeserializeObject<MetaData<IList<ReportRestrictonEntitiesDTO>>>(await response.Content.ReadAsStringAsync());
 
             fetchedRestrictions.Should().NotBeNull();
+        }
+        
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task GetReportRestrictionCategories_Test()
+        {
+            //Arrange.
+            var sut = GenerateReportRestrictionController();
+            var restrictions = await ReportRestrictionService.GetReportRestrictionsAsync(COMPANY_ID);
+            var restrictionId = restrictions[0].RestrictionId;
+
+            //Act
+            var response = await sut.GetReportRestrictionsCategoriesAsync(restrictionId);
+
+            //Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+            var fetchedCategories = JsonConvert.DeserializeObject<MetaData<IList<ReportRestrictionCategoryDto>>>(await response.Content.ReadAsStringAsync());
+
+            fetchedCategories.Should().NotBeNull();
         }
 
         public static IEnumerable<object[]> ReportRestrictionData()
@@ -234,7 +253,6 @@ namespace EM.Tests.APIControllerTests
             {
                 yield return new ReportRestrictonEntitiesDTO
                 {
-                    RestrictionId = 1,
                     RestrictionName = name,
                     IsDeleted = "N"
                 };

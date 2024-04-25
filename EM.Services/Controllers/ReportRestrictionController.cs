@@ -121,7 +121,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpPut]
-        [Route("")]
+        [Route("UpdateCategories")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> UpdateCategoriesAndSubcategoriesAsync(IList<ReportRestrictionCategoriesUpdateDto> updateDto)
@@ -177,7 +177,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpGet]
-        [Route("")]
+        [Route("GetCategories")]
         [ResponseType(typeof(IList<ReportRestrictionCategoryDto>))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetReportRestrictionsCategoriesAsync(decimal restrictionId)

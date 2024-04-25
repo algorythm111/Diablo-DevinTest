@@ -8,6 +8,5 @@ namespace EM.DTO.ReportRestriction
     {
         public string RestrictionId { get; set; }
         public string RestrictionName { get; set; }
-        public ReportRestrictionCategoryDto Categories { get; set; }
     }
 }
