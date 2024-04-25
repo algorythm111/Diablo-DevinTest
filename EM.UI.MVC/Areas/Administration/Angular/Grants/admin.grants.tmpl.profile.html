@@ -399,7 +399,8 @@
                             <!--RETIREMENT ELIGIBILITY DATE-->
                             <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType !== 'PIU'">
                                 <div class="form-group">
-                                    <label class="control-label" for="retEligDate">RETIREMENT ELIGIBILITY DATE</label>
+                                    <label class="control-label" for="retEligDate">RETIREMENT ELIGIBILITY DATE
+                                        <span ng-if="ctrl.grantService.grant.reRuleName">({{ctrl.grantService.grant.reRuleName}})</span> </label>
                                     <div class="row">
                                         <div class="col-xs-11">
                                             <date-picker-input input-id="retEligDate" input-name="retEligDate" date-model="ctrl.grantService.grant.retirementEligibilityDate"></date-picker-input>
@@ -416,7 +417,8 @@
                             <!--TAXATION RE DATE-->
                             <div class="col-sm-3" ng-if="ctrl.isTaxationDateApplicable()">
                                 <div class="form-group">
-                                    <label class="control-label" for="taxationREDate">TAXATION RETIREMENT ELIGIBILITY DATE</label>
+                                    <label class="control-label" for="taxationREDate">TAXATION RETIREMENT ELIGIBILITY DATE
+                                        <span ng-if="ctrl.grantService.grant.taxReRuleName">({{ctrl.grantService.grant.taxReRuleName}}) </span> </label>
                                     <div class="row">
                                         <div class="col-xs-11">
                                             <date-picker-input input-id="taxationREDate" input-name="taxationREDate" date-model="ctrl.grantService.grant.taxationREDate" is-disabled="!ctrl.grantService.grant.taxationRetirementEligible"></date-picker-input>

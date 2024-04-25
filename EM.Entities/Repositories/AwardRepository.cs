@@ -4267,7 +4267,7 @@ namespace EM.Entities.Repositories
                 entity.ACCELERATEVESTOVERRIDE = model.PlanProvisionOverride.AccelerateVesting ? "Y" : "N";
                 entity.ACCELERATEVESTADDITIONALYEARS = model.PlanProvisionOverride.AccelerateCalendarYears;
                 entity.RETELIGIBILITYDATE = model.RetirementEligibilityDate?.Date;
-                entity.RULEUID = model.RuleUid;
+                entity.RULEUID = model.RetirementEligibilityDate?.Date != null ? model.RuleUid : null;
                 entity.GRANTACTIONSETUPCODE = planTranslator.TranslateGrantActionSetup(model.GrantActionSetup);
                 entity.GRANTPACKAGECODEID =
                     context.BS__LOOKUP_VALUES.Where(x => x.VALUE == model.GrantPackageCode && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
@@ -4615,9 +4615,9 @@ namespace EM.Entities.Repositories
                 entity.RESTRICTEDSTOCKTYPECODE = awardCode;
                 entity.TAXATIONRETIREMENTELIGIBLE = model.TaxationRetirementEligible ? "Y" : "N";
                 entity.RETELIGIBILITYDATE = model.RetirementEligibilityDate?.Date;
-                entity.RULEUID = model.RuleUid;
+                entity.RULEUID = model.RetirementEligibilityDate?.Date != null ? model.RuleUid : null;
                 entity.TAXATIONREDATE = model.TaxationREDate?.Date;
-                entity.TAXATIONRULEUID = model.TaxationRuleUid;
+                entity.TAXATIONRULEUID = model.TaxationREDate?.Date != null ? model.TaxationRuleUid : null;
 
                 if ((taxationRetirementEligibleChanged || stockOptionPlanIdChanged || awardDateChanged) && ((model.RuleUid.HasValue || model.TaxationRuleUid.HasValue) || model.RetirementEligibilityDate == null || model.TaxationREDate == null)) //RE RE-Calculate if any of these is changed 
                 {
@@ -5125,6 +5125,7 @@ namespace EM.Entities.Repositories
                 Comment = x.GRANTCOMMENT,
                 RetireEligDate = x.RETELIGIBILITYDATE,
                 Ruleuid = x.RULEUID,
+                ReRuleName = x.RULEUID != null ? context.BS__EMS_Company_Rule.FirstOrDefault(r => r.RULEUID == x.RULEUID).RULEID : null,
                 ExpenseStartDateFlag = x.EXPENSINGSTARTDATEFLAG,
                 MinPerfFactor =
                 (decimal?)context.EMS_PERF_SEGMENT_METRICS.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID.Value)
@@ -5325,6 +5326,7 @@ namespace EM.Entities.Repositories
                 award.EquityHolder.RetirementEligibilityDate = entity.EquityHolder.RETELIGIBILITYDATE?.Date;
                 award.RetirementEligibilityDate = entity.RetireEligDate?.Date;
                 award.RuleUid = entity.Ruleuid;
+                award.ReRuleName = entity.ReRuleName;
                 award.EquityHolder.TransferAgentAccountNumber = entity.EquityHolder.TRANSFERAGENTACCOUNTNUMBER ?? "";
                 award.EquityHolder.Comments = entity.EquityHolder.PARTICIPANTCOMMENT ?? "";
                 award.EquityHolder.UserId = entity.EquityHolder.USERID?.ToInt() ?? 0;
@@ -6251,7 +6253,9 @@ namespace EM.Entities.Repositories
                 Comment = x.AWARDCOMMENT,
                 RetireEligDate = x.RETELIGIBILITYDATE,
                 Ruleuid = x.RULEUID,
+                ReRuleName = x.RULEUID != null ? context.BS__EMS_Company_Rule.FirstOrDefault(r => r.RULEUID == x.RULEUID).RULEID : null,
                 TaxationREDate = x.TAXATIONREDATE,
+                TaxReRuleName = x.TAXATIONRULEUID != null ? context.BS__EMS_Company_Rule.FirstOrDefault(r => r.RULEUID == x.TAXATIONRULEUID).RULEID : null,
                 TaxationRuleuid = x.TAXATIONRULEUID,
                 SuspensionTypeFlag = x.SUSPENDVESTPROCESS,
                 SuspendEffectiveDate = x.SUSPENDEFFECTDATE,
@@ -6451,6 +6455,8 @@ namespace EM.Entities.Repositories
                 award.RuleUid = entity.Ruleuid;
                 award.TaxationREDate = entity.TaxationREDate?.Date;
                 award.TaxationRuleUid = entity.TaxationRuleuid;
+                award.ReRuleName = entity.ReRuleName;
+                award.TaxReRuleName = entity.TaxReRuleName;
                 award.EquityHolder.TransferAgentAccountNumber = entity.EquityHolder.TRANSFERAGENTACCOUNTNUMBER ?? "";
                 award.EquityHolder.Comments = entity.EquityHolder.PARTICIPANTCOMMENT ?? "";
                 award.EquityHolder.UserId = entity.EquityHolder.USERID.HasValue

@@ -84,6 +84,8 @@ namespace EM.BusinessLogic.Awards
         List<GeneralCodes> ConnectorKeyValues { get; set; }
         bool HasLongSharesLots { get; set; }
         bool TaxationRetirementEligible { get; set; }
+        string ReRuleName { get; set; }
+        string TaxReRuleName { get; set; }
 
         void Forfeit();
         void Transfer();

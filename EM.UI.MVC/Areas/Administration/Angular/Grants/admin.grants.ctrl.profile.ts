@@ -336,15 +336,19 @@
             var rePromise = me.grantService.getCalculatedREDate(me.grantService.grantId, me.grantService.grant.planId, me.grantService.grant.awardType);
             rePromise.then(function (result) {
                 if (result) {
-                    let datere = parseDate(result);
-                    me.grantService.retirementEligibilityDateHolder = new Date(datere);
+                    me.grantService.retirementEligibilityDateHolder = result;
+                    
                 }
                 else {
                     me.grantService.retirementEligibilityDateHolder = null;
                 }
 
                 if (me.grantService.retirementEligibilityDateHolder) {
-                    me.grantService.grant.taxationREDate = angular.copy(me.grantService.retirementEligibilityDateHolder);
+                    let datere = parseDate(me.grantService.retirementEligibilityDateHolder.reCalculatedDate);
+                    let recaldate= new Date(datere);
+                    me.grantService.grant.taxationREDate = angular.copy(recaldate);
+                    me.grantService.grant.taxationRuleUid = me.grantService.retirementEligibilityDateHolder.ruleUId;
+                    me.grantService.grant.taxReRuleName = me.grantService.retirementEligibilityDateHolder.ruleName;
                 }
                 else if (this.grant.equityHolder.taxationREDate) {
                     me.grantService.grant.taxationREDate = new Date(this.grant.equityHolder.taxationREDate);
@@ -363,14 +367,17 @@
             var rePromise = me.grantService.getCalculatedREDate(me.grantService.grantId, me.grantService.grant.planId, me.grantService.grant.awardType);
             rePromise.then(function (result) {
                 if (result) {
-                    let datere = parseDate(result);
-                    me.grantService.retirementEligibilityDateHolder = new Date(datere);
+                    me.grantService.retirementEligibilityDateHolder = result;
                 }
                 else {
                 me.grantService.retirementEligibilityDateHolder = null;
                 }
                 if (me.grantService.retirementEligibilityDateHolder) {
-                    me.grantService.grant.retirementEligibilityDate = angular.copy(me.grantService.retirementEligibilityDateHolder);
+                    let datere = parseDate(me.grantService.retirementEligibilityDateHolder.reCalculatedDate);
+                    let recaldate = new Date(datere);
+                    me.grantService.grant.retirementEligibilityDate = angular.copy(recaldate);
+                    me.grantService.grant.ruleUid = me.grantService.retirementEligibilityDateHolder.ruleUId;
+                    me.grantService.grant.reRuleName = me.grantService.retirementEligibilityDateHolder.ruleName;
                 }
                 else if (this.grant.equityHolder.retirementEligibilityDate) {
                     me.grantService.grant.retirementEligibilityDate = new Date(this.grant.equityHolder.retirementEligibilityDate);
