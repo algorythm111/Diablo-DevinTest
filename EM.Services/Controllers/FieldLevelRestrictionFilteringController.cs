@@ -61,10 +61,10 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
 
         [HttpGet]
-        [Route("fieldlevelfilterattrlist/{attributeId:int}/{filterid:decimal}")]
+        [Route("fieldlevelfilterattrlist")]
         [ResponseType(typeof(List<ParticipantAttributeValuesDTO>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetFilterAttributeValuesById(int attributeId, decimal filterId)
+        public HttpResponseMessage GetFilterAttributeValuesById([FromUri] int attributeId, [FromUri]  decimal filterId)
         {
             var attributeValues = _filterService.GetParticipantAttributeValues(SessionVars.CompanyID, attributeId, filterId);
             var dtos = Mapper.Map<List<ParticipantAttributeValuesDTO>>(attributeValues);
@@ -79,10 +79,10 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpGet]
-        [Route("fieldlevelfilterstaticattrlist/{staticCategoryId:int}/{filterid:decimal}")]
+        [Route("fieldlevelfilterstaticattrlist")]
         [ResponseType(typeof(List<StaticAttributeValuesDTO>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetFilterStaticCategoryValuesById(int staticCategoryId,decimal filterId)
+        public HttpResponseMessage GetFilterStaticCategoryValuesById([FromUri]  int staticCategoryId, [FromUri]  decimal filterId)
         {
             var statciCategoryValues = _filterService.GeStaticAttributeValues(SessionVars.CompanyID, staticCategoryId, filterId);
             var dtos = Mapper.Map<List<StaticAttributeValuesDTO>>(statciCategoryValues);
