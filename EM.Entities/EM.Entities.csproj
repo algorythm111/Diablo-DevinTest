@@ -667,6 +667,7 @@
     <Compile Include="Functions\F_EMS_EQH_LAST_VAL_LOOKUP_Convention.cs" />
     <Compile Include="Functions\F_EMS_EQH_LOOKUP_ID_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_SPLIT_FACTOR_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_IS_DEU_PAYMENT_PROCESSED_Convention.cs" />
     <Compile Include="Functions\F_EMS_ROUND_Convention.cs" />
     <Compile Include="Functions\F_EMS_ROUND_VALUE_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_EXERCISABLE_SHARES_Convention.cs" />
