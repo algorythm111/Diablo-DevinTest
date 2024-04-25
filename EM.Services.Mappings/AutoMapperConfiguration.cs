@@ -353,6 +353,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromFieldLevelRestrictionFilterParAttributesDTOProfile());
                 config.AddProfile(new FromFieldLevelRestrictionFilterFieldValuesDTOProfile());
                 config.AddProfile(new ToFieldLevelFiltersDTOProfile());
+                config.AddProfile(new ToFieldLevelRestrictionFilterDTOProfile());
+                config.AddProfile(new ToFieldLevelRestrictionFilterParAttributesDTOProfile());
+                config.AddProfile(new ToFieldLevelRestrictionFilterFieldValuesDTOProfile());
                 
 
 

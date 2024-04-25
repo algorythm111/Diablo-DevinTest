@@ -713,6 +713,9 @@
     <Compile Include="ToDTO\ESPP\ToESPPVolatilityRateOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToPrimitiveDTOProfile.cs" />
     <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToFieldLevelFiltersDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToFieldLevelRestrictionFilterDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToFieldLevelRestrictionFilterFieldValuesDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToFieldLevelRestrictionFilterParAttributesDTOProfile.cs" />
     <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToParentAttributeCategoryDTOProfile.cs" />
     <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToPartciapantAttributeCategoryDTOProfile.cs" />
     <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToParticipantAttributeValuesDTOProfile.cs" />
