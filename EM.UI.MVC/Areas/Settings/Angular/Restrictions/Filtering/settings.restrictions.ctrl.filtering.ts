@@ -98,6 +98,7 @@ namespace settings.restrictions {
             this.$q.all([FilteringEntitiyMembersPromise])
                 .then(p => {
                     this.filterDto = p[0];
+                    console.log(this.filterDto);
                 }).catch((err) => {
                     this.uiAlertsService.createErrorAlert(err);
                 })
@@ -212,17 +213,12 @@ namespace settings.restrictions {
 
         private saveFilterSettings(id = null, ind = null) {
             this.restrictionSvc.isLoading = true;
-            this.filterDto.filterId = this.selectedFilteringId;
-            this.filterDto.filterName = this.filteringEntities.filter(x => x.id === this.filterDto.filterId)[0].name;
             let lstPartcipantattributeval = [] as IFieldLevelRestrictionFilterParAttributesDTO[];
-            let lstFieldValues = [] as IFieldLevelRestrictionFilterFieldValuesDTO[];
+            let fieldValues = [] as IFieldLevelRestrictionFilterFieldValuesDTO[];
             for (let attributeCategory of this.attributeCategories) {
                 for (let selected of attributeCategory.selected) {
-                    const originalItem = this.filterDto.lstPartcipantattributeval.filter(x => x.participantAttributeId === selected.particpantAttributeId
-                        && x.participantAttributeValue === selected.particpantAttributeValue);
-
                     const value = {
-                        id: originalItem ?? originalItem[0].id,
+                        id: 0,
                         participantAttributeId: attributeCategory.attributeCategoryId,
                         isSelected: true,
                         participantAttributeValue: selected.particpantAttributeValue
@@ -233,20 +229,31 @@ namespace settings.restrictions {
 
             for (let statiCategory of this.staticCategories) {
                 for (let selected of statiCategory.selected) {
-                    const originalItem = this.filterDto.lstFieldValues.filter(x => x.fieldId === selected.fieldId
-                        && x.fieldValueId === selected.fieldValue);
+
+
                     const value = {
-                        id: originalItem ?? originalItem[0].id,
+                        id: 0,
                         fieldId: selected.fieldId,
                         isSelected: true,
                         fieldValueId: selected.fieldValue
                     } as IFieldLevelRestrictionFilterFieldValuesDTO;
-                    lstFieldValues.push(value)
+                    fieldValues.push(value)
                 }
             }
 
+            this.filterDto.lstFieldValues.forEach(x => {
+                console.log(x);
+                let selected = fieldValues.find(y => y.fieldId === x.fieldId
+                    && y.fieldValueId === x.fieldValueId);
+                if (selected) {
+                    selected.id = x.id;
+                }
+                else
+                    x.isSelected = false;
+            });
+
             this.filterDto.lstPartcipantattributeval = lstPartcipantattributeval;
-            this.filterDto.lstFieldValues = lstFieldValues;
+            this.filterDto.lstFieldValues = fieldValues;
             this.filteringSvc.saveFilterMembers(this.filterDto).then((res) => {
                 if (res.data.successful) {
                     this.uiAlertsService.addNewAlert({
