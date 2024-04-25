@@ -161,9 +161,7 @@
             const alert: IAlert = {} as IAlert;
             let setREForGrantsPromise = this.grantService.setREForGrants(ids, this.grantService.planId, this.grantService.grantType);
             setREForGrantsPromise.catch((err) => {
-                alert.type = 'warning';
-                alert.message = 'Retirement eligibilty is not applied on ' + ids.length + ' grant(s).';
-                this.uiAlertsService.addNewAlert(alert);
+                this.uiAlertsService.createErrorAlert(err);
             });
         }
 
