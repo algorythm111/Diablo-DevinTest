@@ -1,30 +1,22 @@
 namespace settings.restrictions {
     class FilteringController {
 
-        public lookups: Data = { attrCategory: [], filters: [], staticattrCategory: [] } as Data;
-        public filterDto: IFieldLevelRestrictionFilter = {} as IFieldLevelRestrictionFilter;
-        public selectedattributeCategories: IAttributeCategory[] = [];
-        public selectedStaticCategoriess: IStaticCategory[] = [];
-        filteringEntities: IFilteringEntity[] = [];
-        attributeCategories: IAttributeCategory[] = [];
-        staticCategories: IStaticCategory[] = [];
-        newFilterName: string = "";
-        selectedFilteringIndex: number = -1;
-        selectedFilteringId = -1;
-        selectedAttributeFilteringIndex: number = -1;
-        selectedStaticFilteringIndex: number = -1;
-        filterMembers: any = [];
-        filterMembersFlat: any = [];
-        isTabDirty: boolean = false;
-        actionList: Readonly<uic.types.ICallbackAction[]> = [
+        private filterDto: IFieldLevelRestrictionFilter = {} as IFieldLevelRestrictionFilter;
+        private isTabDirty: boolean = false;
+
+        public filteringEntities: IFilteringEntity[] = [];
+        public attributeCategories: IAttributeCategory[] = [];
+        public staticCategories: IStaticCategory[] = [];
+        public newFilterName: string = "";
+        public selectedFilteringIndex: number = -1;
+        public selectedFilteringId = -1;
+        public selectedAttributeFilteringIndex: number = -1;
+        public selectedStaticFilteringIndex: number = -1;
+        public actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: "Save",
                 action: () => this.saveFilterSettings(),
                 disabled: false,
-            },
-            {
-                displayName: "",
-                action: () => null
             }
         ];
 
@@ -55,37 +47,33 @@ namespace settings.restrictions {
             return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
         }
 
-        checkboxClick(event) {
+        public checkboxClick(event) {
             event.stopPropagation();
         }
 
-        attributeCategoryClick(attributeCategory: IAttributeCategory, index: number) {
+        public attributeCategoryClick(attributeCategory: IAttributeCategory, index: number) {
 
             this.selectedAttributeFilteringIndex = index;
-
             if (attributeCategory.values.length <= 0)
                 this.getFilterAttributeValuesById(attributeCategory, this.selectedFilteringId);
         }
 
-        attributeCategoryValueChange() {
-
+        public attributeCategoryValueChange() {
             this.isTabDirty = true;
         }
 
-        staticCategoryValueChange() {
-
-            this.isTabDirty = true;
-        }
-
-        staticCategoryClick(staticCategory: IStaticCategory, index: number) {
+        public staticCategoryClick(staticCategory: IStaticCategory, index: number) {
             this.selectedStaticFilteringIndex = index;
-
             if (staticCategory.values.length <= 0)
                 this.getFilterStaticCategoryValuesById(staticCategory, this.selectedFilteringId);
 
         }
 
-        filterEntitySelected(id, ind) {
+        public staticCategoryValueChange() {
+            this.isTabDirty = true;
+        }
+
+        public filterEntitySelected(id, ind) {
             if (this.selectedFilteringIndex == ind) return;
             if (this.isTabDirty) {
                 this.$confirm({ text: "Do you want to save the changes?" }, { size: "sm" }).then(() => {
@@ -99,16 +87,17 @@ namespace settings.restrictions {
             }
         }
 
-        loadFilterMembers(id, ind) {
+        private loadFilterMembers(id, ind) {
             this.selectedFilteringIndex = ind;
             this.selectedFilteringId = id;
             this.restrictionSvc.isLoading = true;
+
+
             let FilteringEntitiyMembersPromise = this.filteringSvc.getFilteringEntitiyMembers(id);
 
             this.$q.all([FilteringEntitiyMembersPromise])
                 .then(p => {
-                    this.filterDto = p[0] as IFieldLevelRestrictionFilter;
-                    console.log(this.filterDto);
+                    this.filterDto = p[0];
                 }).catch((err) => {
                     this.uiAlertsService.createErrorAlert(err);
                 })
@@ -117,7 +106,7 @@ namespace settings.restrictions {
                 });
         }
 
-        getFilteringEntities() {
+        private getFilteringEntities() {
             this.restrictionSvc.isLoading = true;
             this.filteringSvc.getFilteringEntities().then((entities: any) => {
                 this.filteringEntities = entities.filters.map(e => {
@@ -155,7 +144,7 @@ namespace settings.restrictions {
                 });
         }
 
-        getFilterAttributeValuesById(attributeCategory: IAttributeCategory, filterId: number) {
+        private getFilterAttributeValuesById(attributeCategory: IAttributeCategory, filterId: number) {
             this.restrictionSvc.isLoading = true;
             this.filteringSvc.getFilterAttributeValuesById(attributeCategory.attributeCategoryId, filterId).then((data: any) => {
                 attributeCategory.values = data.data.map(e => {
@@ -177,7 +166,7 @@ namespace settings.restrictions {
                 });
         }
 
-        getFilterStaticCategoryValuesById(staticCategory: IStaticCategory, filterId: number) {
+        private getFilterStaticCategoryValuesById(staticCategory: IStaticCategory, filterId: number) {
             this.restrictionSvc.isLoading = true;
             this.filteringSvc.getFilterStaticCategoryValuesById(staticCategory.fieldSourceId, filterId).then((data: any) => {
                 staticCategory.values = data.data.map(e => {
@@ -198,7 +187,7 @@ namespace settings.restrictions {
                 });
         }
 
-        saveFilterEntity() {
+        public saveFilterEntity() {
 
             this.restrictionSvc.isLoading = true;
             this.filteringSvc.saveFilterEntity(this.newFilterName).then((res) => {
@@ -221,7 +210,7 @@ namespace settings.restrictions {
                 });
         }
 
-        saveFilterSettings(id = null, ind = null) {
+        private saveFilterSettings(id = null, ind = null) {
             this.restrictionSvc.isLoading = true;
             this.filterDto.filterId = this.selectedFilteringId;
             this.filterDto.filterName = this.filteringEntities.filter(x => x.id === this.filterDto.filterId)[0].name;
@@ -229,8 +218,11 @@ namespace settings.restrictions {
             let lstFieldValues = [] as IFieldLevelRestrictionFilterFieldValuesDTO[];
             for (let attributeCategory of this.attributeCategories) {
                 for (let selected of attributeCategory.selected) {
+                    const originalItem = this.filterDto.lstPartcipantattributeval.filter(x => x.participantAttributeId === selected.particpantAttributeId
+                        && x.participantAttributeValue === selected.particpantAttributeValue);
+
                     const value = {
-                        id: 0,
+                        id: originalItem ?? originalItem[0].id,
                         participantAttributeId: attributeCategory.attributeCategoryId,
                         isSelected: true,
                         participantAttributeValue: selected.particpantAttributeValue
@@ -241,11 +233,13 @@ namespace settings.restrictions {
 
             for (let statiCategory of this.staticCategories) {
                 for (let selected of statiCategory.selected) {
+                    const originalItem = this.filterDto.lstFieldValues.filter(x => x.fieldId === selected.fieldId
+                        && x.fieldValueId === selected.fieldValue);
                     const value = {
-                        id: 0,
-                        fieldId: statiCategory.id,
+                        id: originalItem ?? originalItem[0].id,
+                        fieldId: selected.fieldId,
                         isSelected: true,
-                        fieldValueId: selected.fieldId
+                        fieldValueId: selected.fieldValue
                     } as IFieldLevelRestrictionFilterFieldValuesDTO;
                     lstFieldValues.push(value)
                 }
