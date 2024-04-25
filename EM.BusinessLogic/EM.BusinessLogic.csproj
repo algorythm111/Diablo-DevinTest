@@ -329,6 +329,7 @@
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
     <Compile Include="Awards\CurrencyInput.cs" />
     <Compile Include="Awards\Validation\GrantPriceInputValidator.cs" />
+    <Compile Include="BackgroundJobs\IDeltaFilesBackgroundJobs.cs" />
     <Compile Include="DomainServices\XIgnite\Models\XigniteAdjustmentMethod.cs" />
     <Compile Include="DomainServices\XIgnite\Models\XigniteGlobalHistoricalQuote.cs" />
     <Compile Include="DomainServices\XIgnite\Models\XigniteGlobalHistoricalQuotes.cs" />
@@ -348,6 +349,7 @@
     <Compile Include="FxRates\Validation\FxRateToUpdateValidator.cs" />
     <Compile Include="FxRates\Enums\FxRateProvider.cs" />
     <Compile Include="FxRates\Validation\FxRateValidator.cs" />
+    <Compile Include="Interfaces\IDeltaFilesRepository.cs" />
     <Compile Include="Interfaces\IXigniteClient.cs" />
     <Compile Include="Companies\CurrencySettings.cs" />
     <Compile Include="Companies\CurrencyInfo.cs" />
