@@ -196,11 +196,20 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public DateTime? GetCalculatedGrantREDate(int planId, int grantOrAwardId, bool isAward)
+        public GrantRERecalRuleMappingDTO GetCalculatedGrantREDate(int planId, int grantOrAwardId, bool isAward)
         {
             if (planId > 0 && grantOrAwardId > 0)
             {
-                return _companyPlanRuleRepository.GetCalculatedGrantREDate(planId, grantOrAwardId, isAward)?.Item1;
+                GrantRERecalRuleMappingDTO grantRERecalRule = new GrantRERecalRuleMappingDTO();
+                var caldate =  _companyPlanRuleRepository.GetCalculatedGrantREDate(planId, grantOrAwardId, isAward);
+                if(caldate != null && caldate.Item1 != null && caldate.Item2 != null)
+                {
+                    grantRERecalRule.ReCalculatedDate = caldate.Item1.Value;
+                    grantRERecalRule.RuleUId = caldate.Item2.Value;
+                    grantRERecalRule.RuleName =  _companyPlanRuleRepository.GetRuleId(caldate.Item2.Value);
+                }
+                return grantRERecalRule;
+
             }
             else return null;
         }

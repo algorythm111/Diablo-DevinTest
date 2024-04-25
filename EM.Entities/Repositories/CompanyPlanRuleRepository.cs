@@ -34,6 +34,10 @@ namespace EM.Entities.Repositories
         {
         }
 
+        public string GetRuleId(Guid RuleUid)
+        {
+            return context.BS__EMS_Company_Rule.FirstOrDefault(y => y.RULEUID == RuleUid).RULEID;
+        }
         public List<CompanyRuleDTO> GetRules(int companyID)
         {
             var rules = context.BS__EMS_Company_Rule.Where(a => a.ISDELETED != "Y").OrderBy(x => x.CREATIONDATE).Select(
