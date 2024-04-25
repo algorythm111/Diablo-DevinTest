@@ -9,10 +9,11 @@
 
         if (angular.isDefined(availableOptions)) {
             availableOptions.forEach(function (item) {
-                if (item.id.length === 1 && typeof item.id === "string") {
+                if (item.id && item.id.length === 1 && typeof item.id === "string") {
                     item.id = item.id.toUpperCase();
                 }
             });
+            vm.isRequired = _.first(availableOptions)?.isRequired;
         }
         if (angular.isDefined(forceReadOnly)) {
             vm.forceReadOnly = forceReadOnly;
@@ -50,6 +51,8 @@
         vm.participantGateway = participantGatewaySvc;
         vm.participantService = participantSvc;
         vm.isoCount = 0;
+        vm.inputMaxLength = 100;
+        vm.isRequired = false;
 
         if (vm.participantService &&
             vm.participantService.equityHolder &&
@@ -133,6 +136,8 @@
                 vm.changedItems.splice(index, 1);
             }
             vm.changedItems.push(item);
+
+            vm.isRequired = _.first(availableOptions)?.isRequired;
         }
 
         vm.delete = function (item) {
@@ -222,6 +227,11 @@
         vm.cancel = function () {
             $uibModalInstance.dismiss('cancel');
         }
+
+        vm.limitTo = (event, maxLength) => {
+            if (event.target.value.length === maxLength)
+                event.preventDefault();
+        };
 
         function convertDateToUTC(date) {
             return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds());

@@ -580,7 +580,7 @@
                         return vm.participantGateway.getParticipantAttributeHistory(vm.participantService.equityHolderId, participant.attributeId);
                     },
                     availableOptions: function () {
-                        return [];
+                        return [{ 'isRequired': true }];
                     },
                     label: function () {
                         return participant.name;
