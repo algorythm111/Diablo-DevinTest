@@ -889,7 +889,7 @@ namespace EM.Entities.Repositories
                 Boolean isREDateset = outIsREDateSetParam.Value.ToBool();
                 if (!isREDateset)
                 {
-                    result.Warnings.Add("Retirement Eligibility date is NULL");
+                    result.Warnings.Add("Retirement Eligibility Date is blank");
                 }               
 
                 await Task.WhenAll(queryTask);               
