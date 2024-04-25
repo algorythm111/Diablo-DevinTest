@@ -862,13 +862,16 @@ namespace EM.Entities.Repositories
                     ArrayBindSize = grantIds.ToArray(),
                     ArrayBindStatus = Enumerable.Repeat(OracleParameterStatus.Success, grantIds.Count).ToArray()
                 };
+                var outIsREDateSetParam = new OracleParameter("OutIsREDateSet", OracleDbType.Boolean, ParameterDirection.Output);
+
                 var parameters = new object[]
                 {
                     new OracleParameter("InCompanyId", OracleDbType.Decimal) { Value = companyId },
                     new OracleParameter("InPlanId", OracleDbType.Decimal) { Value = planId },
                     new OracleParameter("InUserId", OracleDbType.Decimal) { Value = userId },
                     new OracleParameter("InIsAward", OracleDbType.Char) { Value = isAwardVal },
-                    inGrantIdsParam
+                    inGrantIdsParam,
+                    outIsREDateSetParam
                 };
                 var queryTask = context.Database.ExecuteSqlCommandAsync("BEGIN " +
                                                                     "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE_PROCESS.SET_RETIREMENT_ELIGIBILITY_FOR_GRANTS(" +
@@ -876,9 +879,16 @@ namespace EM.Entities.Repositories
                                                                     "InPlanId => :InPlanId," +
                                                                     "InUserId => :InUserId," +
                                                                     "InIsAward => :InIsAward," +
-                                                                    "InGrantIds => :InGrantIds);" +
+                                                                    "InGrantIds => :InGrantIds," +
+                                                                    "OutIsREDateSet => :OutIsREDateSet);" +
                                                                     "END;", parameters);
-                await Task.WhenAll(queryTask);
+                Boolean isREDateset = outIsREDateSetParam.Value.ToBool();
+                if (!isREDateset)
+                {
+                    result.Warnings.Add("Retirement Eligibility date is NULL");
+                }               
+
+                await Task.WhenAll(queryTask);               
 
                 return result;
             }

@@ -159,7 +159,14 @@
         }
         private setREForGrants(ids) {
             const alert: IAlert = {} as IAlert;
-            let setREForGrantsPromise = this.grantService.setREForGrants(ids, this.grantService.planId, this.grantService.grantType);
+            let setREForGrantsPromise = this.grantService.setREForGrants(ids, this.grantService.planId, this.grantService.grantType);                      
+            setREForGrantsPromise.then((result) => {
+                if (result.successfulWithWarnings && result.warnings.length>0) {
+                    alert.type = 'warning';
+                    alert.message = " " + result.warnings[0];
+                    this.uiAlertsService.addNewAlert(alert);
+                }                
+            });
             setREForGrantsPromise.catch((err) => {
                 alert.type = 'warning';
                 alert.message = 'Retirement eligibilty is not applied on ' + ids.length + ' grant(s).';
