@@ -148,7 +148,7 @@ namespace settings.restrictions {
         private getFilterAttributeValuesById(attributeCategory: IAttributeCategory, filterId: number) {
             this.restrictionSvc.isLoading = true;
             this.filteringSvc.getFilterAttributeValuesById(attributeCategory.attributeCategoryId, filterId).then((data: any) => {
-                attributeCategory.values = data.data.map(e => {
+                attributeCategory.values = data.map(e => {
                     return {
                         particpantAttributeId: e.particpantAttributeId,
                         particpantAttributeName: e.particpantAttributeName,
@@ -170,7 +170,7 @@ namespace settings.restrictions {
         private getFilterStaticCategoryValuesById(staticCategory: IStaticCategory, filterId: number) {
             this.restrictionSvc.isLoading = true;
             this.filteringSvc.getFilterStaticCategoryValuesById(staticCategory.fieldSourceId, filterId).then((data: any) => {
-                staticCategory.values = data.data.map(e => {
+                staticCategory.values = data.map(e => {
                     return {
                         fieldId: e.fieldId,
                         fieldValue: e.fieldValue,

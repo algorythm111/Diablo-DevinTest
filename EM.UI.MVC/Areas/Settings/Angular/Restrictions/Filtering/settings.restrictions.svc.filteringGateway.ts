@@ -23,18 +23,17 @@ namespace settings.restrictions {
 
             const url = "/em/api/fieldlevelrestrictionfilter/fieldlevelfilterattrlist";
             const params = { attributeId: attributeId, filterId: filterId };
-            const resource = this.gatewaySvc.createResourceWithParams(url, params);
-            const deferredValue = this.$q.defer();
-            const actualPromise = resource.query().$promise;
-            actualPromise.then(function (result) {
-                deferredValue.resolve(result.data);
-            });
-            return deferredValue.promise;
+            return this.gatewaySvc
+                .createResourceWithParams(url, params, true)
+                .query()
+                .$promise;
         }
 
         public getFilterStaticCategoryValuesById(staticCategoryId, filterId) {
+            const url = "/em/api/fieldlevelrestrictionfilter/fieldlevelfilterstaticattrlist";
+            const params = { staticCategoryId: staticCategoryId, filterId: filterId };
             return this.gatewaySvc
-                .createResourceWithParams('/em/api/fieldlevelrestrictionfilter/fieldlevelfilterstaticattrlist', { staticCategoryId: staticCategoryId, filterId: filterId })
+                .createResourceWithParams(url, params, true)
                 .query()
                 .$promise;
         }
