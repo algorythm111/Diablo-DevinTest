@@ -34,7 +34,8 @@ namespace settings.restrictions {
             '$localStorage',
             'uiAlertsService',
             '$timeout',
-            '$confirm'
+            '$confirm',
+            "$q"
         ];
 
         constructor(
@@ -43,7 +44,8 @@ namespace settings.restrictions {
             private $localStorage: LocalStorageService,
             private uiAlertsService: uic.UiAlertsService,
             private $timeout: ng.ITimeoutService,
-            private $confirm
+            private $confirm,
+            private $q: ng.IQService
         ) {
             this.getFilteringEntities();
         }
@@ -66,12 +68,12 @@ namespace settings.restrictions {
         }
 
         attributeCategoryValueChange() {
-            console.log('attributeCategoryValueChange');
+
             this.isTabDirty = true;
         }
 
         staticCategoryValueChange() {
-            console.log('staticCategoryValueChange');
+
             this.isTabDirty = true;
         }
 
@@ -101,10 +103,13 @@ namespace settings.restrictions {
             this.selectedFilteringIndex = ind;
             this.selectedFilteringId = id;
             this.restrictionSvc.isLoading = true;
-            this.filteringSvc.getFilteringEntitiyMembers(id).then((data: any) => {
-                console.log(data);
-            })
-                .catch((err) => {
+            let FilteringEntitiyMembersPromise = this.filteringSvc.getFilteringEntitiyMembers(id);
+
+            this.$q.all([FilteringEntitiyMembersPromise])
+                .then(p => {
+                    this.filterDto = p[0] as IFieldLevelRestrictionFilter;
+                    console.log(this.filterDto);
+                }).catch((err) => {
                     this.uiAlertsService.createErrorAlert(err);
                 })
                 .finally(() => {
@@ -126,7 +131,8 @@ namespace settings.restrictions {
                     return {
                         attributeCategoryId: e.attributeCategoryId,
                         attributeCategoryName: e.attributeCategoryName,
-                        values: []
+                        values: [],
+                        selected: []
                     }
                 });
                 this.staticCategories = entities.staticattrCategory.map(e => {
@@ -135,7 +141,8 @@ namespace settings.restrictions {
                         fieldName: e.fieldName,
                         fieldType: e.fieldType,
                         fieldSourceId: e.fieldSourceId,
-                        values: []
+                        values: [],
+                        selected: []
                     }
                 });
 
@@ -151,7 +158,7 @@ namespace settings.restrictions {
         getFilterAttributeValuesById(attributeCategory: IAttributeCategory, filterId: number) {
             this.restrictionSvc.isLoading = true;
             this.filteringSvc.getFilterAttributeValuesById(attributeCategory.attributeCategoryId, filterId).then((data: any) => {
-                attributeCategory.values = data.map(e => {
+                attributeCategory.values = data.data.map(e => {
                     return {
                         particpantAttributeId: e.particpantAttributeId,
                         particpantAttributeName: e.particpantAttributeName,
@@ -173,7 +180,7 @@ namespace settings.restrictions {
         getFilterStaticCategoryValuesById(staticCategory: IStaticCategory, filterId: number) {
             this.restrictionSvc.isLoading = true;
             this.filteringSvc.getFilterStaticCategoryValuesById(staticCategory.fieldSourceId, filterId).then((data: any) => {
-                staticCategory.values = data.map(e => {
+                staticCategory.values = data.data.map(e => {
                     return {
                         fieldId: e.fieldId,
                         fieldValue: e.fieldValue,
@@ -221,31 +228,27 @@ namespace settings.restrictions {
             let lstPartcipantattributeval = [] as IFieldLevelRestrictionFilterParAttributesDTO[];
             let lstFieldValues = [] as IFieldLevelRestrictionFilterFieldValuesDTO[];
             for (let attributeCategory of this.attributeCategories) {
-                const value = attributeCategory.selected.map(x => {
-                    return {
+                for (let selected of attributeCategory.selected) {
+                    const value = {
                         id: 0,
-                        participantAttributeId: x.particpantAttributeId,
+                        participantAttributeId: attributeCategory.attributeCategoryId,
                         isSelected: true,
-                        filterId: this.selectedFilteringId,
-                        participanyattributevalue: x.particpantAttributeValue
+                        participantAttributeValue: selected.particpantAttributeValue
                     } as IFieldLevelRestrictionFilterParAttributesDTO;
-                });
-                console.log(value);
-                value.forEach(x => lstPartcipantattributeval.push(x));
+                    lstPartcipantattributeval.push(value)
+                }
             }
 
             for (let statiCategory of this.staticCategories) {
-                const value = statiCategory.selected.map(x => {
-                    return {
+                for (let selected of statiCategory.selected) {
+                    const value = {
                         id: 0,
                         fieldId: statiCategory.id,
-                        filterId: this.selectedFilteringId,
                         isSelected: true,
-                        fieldValueId: x.fieldId
+                        fieldValueId: selected.fieldId
                     } as IFieldLevelRestrictionFilterFieldValuesDTO;
-                });
-                console.log(value);
-                value.forEach(x => lstFieldValues.push(x));
+                    lstFieldValues.push(value)
+                }
             }
 
             this.filterDto.lstPartcipantattributeval = lstPartcipantattributeval;
@@ -259,10 +262,6 @@ namespace settings.restrictions {
                     this.isTabDirty = false;
                     if (id && ind) {
                         this.loadFilterMembers(id, ind);
-                    } else {
-                        for (let m of this.filterMembers) {
-                            this.makeUndirty(m);
-                        }
                     }
                 } else {
                     this.uiAlertsService.addNewAlert({
@@ -277,42 +276,6 @@ namespace settings.restrictions {
                 .finally(() => {
                     this.restrictionSvc.isLoading = false;
                 });
-        }
-
-        delimitFilterName() {
-            if (this.newFilterName.length > 50) {
-                this.newFilterName = this.newFilterName.slice(0, 50);
-            }
-        }
-
-        nodeSelected(node) {
-            this.isTabDirty = true;
-            node.isDirty = true;
-        }
-
-        constructTree(newMember, curMember) {
-            let node = { id: newMember.memberId, name: newMember.displayName, type: newMember.memberType, isSelected: newMember.isSelected, isDirty: false, parentId: newMember.parentMemberId, nodes: [] };
-            if (!newMember.parentMemberId || newMember.parentMemberId === curMember.id) {
-                curMember.nodes.push(node);
-            } else {
-                for (let d of curMember.nodes) {
-                    this.constructTree(newMember, d);
-                }
-            }
-        }
-
-        flattenTree(node) {
-            this.filterMembersFlat.push({ memberId: node.id, displayName: node.name, memberType: node.type, isSelected: node.isSelected, isDirty: node.isDirty });
-            for (let n of node.nodes) {
-                this.flattenTree(n);
-            }
-        }
-
-        makeUndirty(node) {
-            node.isDirty = false;
-            for (let n of node.nodes) {
-                this.makeUndirty(n);
-            }
         }
     }
 

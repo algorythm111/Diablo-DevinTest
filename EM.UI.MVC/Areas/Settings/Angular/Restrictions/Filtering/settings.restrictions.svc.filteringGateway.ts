@@ -33,26 +33,17 @@ namespace settings.restrictions {
         }
 
         public getFilterStaticCategoryValuesById(staticCategoryId, filterId) {
-
-            const url = "/em/api/fieldlevelrestrictionfilter/fieldlevelfilterstaticattrlist";
-            const params = { staticCategoryId: staticCategoryId, filterId: filterId };
-            const resource = this.gatewaySvc.createResourceWithParams(url, params);
-            const deferredValue = this.$q.defer();
-            const actualPromise = resource.query().$promise;
-            actualPromise.then(function (result) {
-                deferredValue.resolve(result.data);
-            });
-            return deferredValue.promise;
+            return this.gatewaySvc
+                .createResourceWithParams('/em/api/fieldlevelrestrictionfilter/fieldlevelfilterstaticattrlist', { staticCategoryId: staticCategoryId, filterId: filterId })
+                .query()
+                .$promise;
         }
 
         public getFilteringEntitiyMembers(filterId) {
-            const resource = this.gatewaySvc.createResourceWithParams('/em/api/fieldlevelrestrictionfilter/getfilter/:filterId', { filterId: filterId });
-            const deferredValue = this.$q.defer();
-            const actualPromise = resource.query().$promise;
-            actualPromise.then(function (result) {
-                deferredValue.resolve(result.data);
-            });
-            return deferredValue.promise;
+            return this.gatewaySvc
+                .createResourceWithParams('/em/api/fieldlevelrestrictionfilter/getfilter/:filterId', { filterId: filterId })
+                .query()
+                .$promise;
         }
 
         public saveFilteringEntity(filterName) {
@@ -62,7 +53,7 @@ namespace settings.restrictions {
 
         public saveFilterMembers(filterDTO: IFieldLevelRestrictionFilter) {
             const resource = this.gatewaySvc.createResource(`/em/api/fieldlevelrestrictionfilter/savefieldLevelfilter`);
-            return resource.set({ filterDTO: filterDTO }).$promise;
+            return resource.set(filterDTO).$promise;
         }
 
     }

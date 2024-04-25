@@ -56,24 +56,21 @@ namespace settings.restrictions {
 
 
     export interface IFieldLevelRestrictionFilter {
-        filterId: number;
-        filterName: string;
-        lstPartcipantattributeval: IFieldLevelRestrictionFilterParAttributesDTO[];
-        lstFieldValues: IFieldLevelRestrictionFilterFieldValuesDTO[];
+        filterId: number
+        filterName: string
+        lstPartcipantattributeval: IFieldLevelRestrictionFilterParAttributesDTO[]
+        lstFieldValues: IFieldLevelRestrictionFilterFieldValuesDTO[]
     }
     export interface IFieldLevelRestrictionFilterParAttributesDTO {
-        id: number;
-        participantAttributeId: number;
-        isSelected: boolean;
-        filterId: number;
-        participanyattributevalue: string;
-
+        id: number
+        participantAttributeId: number
+        isSelected: boolean
+        participantAttributeValue: string
     }
     export interface IFieldLevelRestrictionFilterFieldValuesDTO {
-        id: number;
-        fieldId: number;
-        filterId: number;
-        isSelected: boolean;
-        fieldValueId: number;
+        id: number
+        fieldId: number
+        isSelected: boolean
+        fieldValueId: number
     }
 }
