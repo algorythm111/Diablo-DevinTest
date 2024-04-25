@@ -25,7 +25,8 @@ namespace EM.Entities.BackgroundJobs
             {
                 var deleteResult = _deltaFilesRepository.DeleteRedundantNextGenDeltaHistoryRecords();
                 var deletedRecordsAmount = deleteResult.Select(x => $"Table: '{x.Key}' - records deleted: {x.Value}");
-                _logger.LogInformation($"Hangfire: Successfully deleted redundant delta history records. {String.Join(";", deletedRecordsAmount)}");
+                var deletedRecords = String.Join(";", deletedRecordsAmount);
+                _logger.LogInformation("Hangfire: Successfully deleted redundant delta history records. Deleted records: {deletedRecords}", deletedRecords);
             }
             catch (Exception e)
             {

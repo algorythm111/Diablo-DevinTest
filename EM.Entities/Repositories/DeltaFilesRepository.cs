@@ -6,11 +6,6 @@ using Microsoft.Extensions.Logging;
 
 namespace EM.Entities.Repositories
 {
-    public class GetTableNameQueryResult
-    {
-        public string TableName { get; set; }
-    }
-
     public class DeltaFilesRepository : IDeltaFilesRepository
     {
         private readonly IOracleContext _oracleContext;
@@ -30,7 +25,7 @@ namespace EM.Entities.Repositories
                 WHERE owner = '{schema}'
                   and table_name like 'DELTA_EXPORT_NEXTGEN_%'
             ";
-            var nextGenDeltaHistoryTableNames = _oracleContext.Database.SqlQuery<GetTableNameQueryResult>(selectNextGenDeltaHistoryTableNamesQuery).Select(x => x.TableName).ToList();
+            var nextGenDeltaHistoryTableNames = _oracleContext.Database.SqlQuery<string>(selectNextGenDeltaHistoryTableNamesQuery).ToList();
 
             try
             {
@@ -60,7 +55,6 @@ namespace EM.Entities.Repositories
                 ")).ToList();
 
                 transaction.Commit();
-                _oracleContext.SaveChanges();
 
                 var result = new Dictionary<string, int>(nextGenDeltaHistoryTableNames.Count);
                 for (var i = 0; i < nextGenDeltaHistoryTableNames.Count; i++)
