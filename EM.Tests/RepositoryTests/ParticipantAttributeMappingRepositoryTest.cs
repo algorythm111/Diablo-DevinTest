@@ -9,6 +9,7 @@ using NSubstitute;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
@@ -413,6 +414,62 @@ namespace EM.Tests.RepositoryTests
             mockMappingData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.Count
                 .Should()
                 .Be(1);
+        }
+
+        [Fact]
+        public async Task GetParticipantAttributeForAutocomplete_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+            {
+                DISABLE = "N",
+                ID = 21,
+                PARTICIPANTATTRIBUTEID = 1,
+                PARTICIPANTATTRIBUTEVALUE = "MockData",
+                COMPANYID = COMPANY_ID,
+                EMS_PARTICIPANT_ATTRIBUTE = new EMS_PARTICIPANT_ATTRIBUTE
+                {
+                    ID = 1,
+                    ATTRIBUTENAME = "TestAttribute"
+                },
+                EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES = new List<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY>
+                {
+                    new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+                    {
+                        ID = 2,
+                        PARTICIPANTATTRIBUTEMAPPINGID = 21,
+                        PARTICIPANTATTRIBUTEVALUE = "TestHistory"
+                    }
+                }
+
+            });
+            var result = await sut.GetParticipantAttributeForAutocomplete(COMPANY_ID);
+
+            //Assert.
+            result.Should().NotBeNull();
+            result.Should().HaveCount(1);
+        }
+
+        [Fact]
+        public async Task GetParticipantAttributeMappingByParticipantIdAsync_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+            {
+                PARTICIPANTATTRIBUTEID = 1,
+                DISABLE = "N",
+                ASOFDATE = DateTime.Now
+            });
+
+            var result = await sut.GetParticipantAttributeMappingByParticipantIdAsync(1);
+            result.Should().NotBeNull();
+            result.Should().HaveCount(1);
         }
 
         private static ParticipantAttributeMappingRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)

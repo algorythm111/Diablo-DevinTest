@@ -404,6 +404,7 @@
     <Compile Include="APIControllerTests\CompanyControllerTests.cs" />
     <Compile Include="APIControllerTests\CapControlsControllerTests.cs" />
     <Compile Include="APIControllerTests\ParticipantAttributeControllerTest.cs" />
+    <Compile Include="APIControllerTests\ParticipantAttributeMappingControllerTest.cs" />
     <Compile Include="BackgroundJobsTests\LongSharesBackgroundJobsTests.cs" />
     <Compile Include="BusinessLogicTests\DocPackages\Validation\PackageValidationTests.cs" />
     <Compile Include="BusinessLogicTests\DocPackages\Validation\SeedCapitalAcceptancePackageUpdateValidatorTests.cs" />
@@ -420,6 +421,7 @@
     <Compile Include="BusinessLogicTests\Imports\UploadDocumentsTests.cs" />
     <Compile Include="BusinessLogicTests\Imports\ValidateServiceTests.cs" />
     <Compile Include="BusinessLogicTests\Merge\MergeTests.cs" />
+    <Compile Include="BusinessLogicTests\ParticipantAttribute\ParticipantAttributeMappingServiceTest.cs" />
     <Compile Include="BusinessLogicTests\ParticipantAttribute\ParticipantAttributeServiceTest.cs" />
     <Compile Include="BusinessLogicTests\ParticipantAttribute\Validation\ParticipantAttributeCreateValidatorTest.cs" />
     <Compile Include="BusinessLogicTests\ParticipantAttribute\Validation\ParticipantAttributeUpdateValidatorTest.cs" />

@@ -635,14 +635,14 @@
                             </uib-accordion-heading>
                             <div class="col-sm-12">
                                 <div ng-repeat="participant in ctrl.participantService.participantAttributes" ng-if="$index % 2 == 0" class="row; participant-row">
-
                                     <div class="col-sm-6 col-xs-12">
                                         <div class="col-md-6 col-xs-12 form form-group">
-                                            <p class="participant-attribute-name" title={{ctrl.participantService.participantAttributes[$index].description}}>
-                                                {{ctrl.participantService.participantAttributes[$index].name}}
-                                            </p>
-                                            <input type="text" uib-typeahead="group for group in ctrl.participantTypeAheadDataSource(ctrl.participantService.participantAttributes[$index].name) | filter:$viewValue | limitTo:10"  class="form-control input-sm" ng-maxlength="ctrl.participantValueMaxLength" ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.participantService.participantAttributes[$index])" ng-model="ctrl.participantService.participantAttributes[$index].value" />
-                                        </div>
+                                            <p class="participant-attribute-name" title={{ctrl.participantService.participantAttributes[$index].description
+                            }}>
+                            {{ctrl.participantService.participantAttributes[$index].name}}
+                            </p>
+                            <input type="text" uib-typeahead="group for group in ctrl.participantTypeAheadDataSource(ctrl.participantService.participantAttributes[$index].name) | filter:$viewValue | limitTo:10" class="form-control input-sm" ng-maxlength="ctrl.participantValueMaxLength" ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.participantService.participantAttributes[$index])" ng-model="ctrl.participantService.participantAttributes[$index].value" />
+                          </div>
                                         <div class="col-sm-6 col-xs-12">
                                             <div class="form form-group participant-save-as-date" ng-if="ctrl.participantService.participantAttributes[$index].isTracked=='Y'">
                                                 <label class="control-label" for="participantAttributeAsOf">SAVE AS OF</label>

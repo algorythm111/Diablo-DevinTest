@@ -573,10 +573,17 @@
         };
 
         vm.GetAutocompleteValues = function () {
-            vm.datasourcepromise = vm.participantAttributeMappingService.getParticipantAttributesForAutocomplete();
-            vm.datasourcepromise.then((paMapping) => {
-                vm.AutoCompleteResult = paMapping.data;
-            });
+            if (!vm.participantAttributeSection.open) {
+                var deferred = $q.defer();
+                var promises = [];
+                promises.push(vm.participantAttributeMappingService.getParticipantAttributesForAutocomplete());
+                vm.participantService.isInitialized.initialized = false;
+                $q.all(promises).then(function (paMapping) {
+                    vm.participantService.isInitialized.initialized = true;
+                    deferred.resolve();
+                    vm.AutoCompleteResult = paMapping[0].data;
+                });
+            }
         }
 
         vm.participantTypeAheadDataSource = function (name) {
