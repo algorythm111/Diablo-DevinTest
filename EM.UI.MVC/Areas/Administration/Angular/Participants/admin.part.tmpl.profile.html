@@ -648,7 +648,7 @@
                                             <p class="participant-attribute-name" title={{ctrl.participantService.participantAttributes[$index].description}}>
                                                 {{ctrl.participantService.participantAttributes[$index].name}}
                                             </p>
-                                            <input type="text" ng-required="ctrl.participantService.participantAttributes[$index].asOfDate" class="form-control input-sm" ng-maxlength="ctrl.participantValueMaxLength" ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.participantService.participantAttributes[$index])" ng-model="ctrl.participantService.participantAttributes[$index].value" />
+                                            <input type="text" uib-typeahead="group for group in ctrl.participantTypeAheadDataSource(ctrl.participantService.participantAttributes[$index].name) | filter:$viewValue | limitTo:10" ng-required="ctrl.participantService.participantAttributes[$index].asOfDate" class="form-control input-sm" ng-maxlength="ctrl.participantValueMaxLength" ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.participantService.participantAttributes[$index])" ng-model="ctrl.participantService.participantAttributes[$index].value" />
                                         </div>
                                         <div class="col-sm-6">
                                             <div class="form form-group participant-save-as-date" ng-if="ctrl.participantService.participantAttributes[$index].isTracked=='Y'">
