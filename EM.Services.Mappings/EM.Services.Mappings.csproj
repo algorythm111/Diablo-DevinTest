@@ -312,6 +312,9 @@
     <Compile Include="FromDTO\Plans\FromTaxElectionTextDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromTerminationConfigurationDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\ReversePlanEnumMapping.cs" />
+    <Compile Include="FromDTO\ReportRestriction\FromReportRestrictionCategoriesUpdateDTOProfile.cs" />
+    <Compile Include="FromDTO\ReportRestriction\FromReportRestrictionCreateDTOProfile.cs" />
+    <Compile Include="FromDTO\ReportRestriction\FromReportRestrictionUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\Reports\FromBatchReportDTOProfile.cs" />
     <Compile Include="FromDTO\Reports\FromBatchReportEntryDTOProfile.cs" />
     <Compile Include="FromDTO\Reports\FromBatchReportQueueEntryDTOProfile.cs" />
@@ -798,6 +801,8 @@
     <Compile Include="ToDTO\Plans\ToTaxElectionTextDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\ToTerminationConfigurationDTOProfile.cs" />
     <Compile Include="ToDTO\Preclearance\ToPreclearanceRequestDTO.cs" />
+    <Compile Include="ToDTO\ReportRestriction\ToReportRestrictionCategoryDTOProfile.cs" />
+    <Compile Include="ToDTO\ReportRestriction\ToReportRestrictonEntitiesDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\Enums\ToExternalUserFlagEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\Enums\ToFilterTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\Enums\ToFtpFlagEnumDTOProfile.cs" />

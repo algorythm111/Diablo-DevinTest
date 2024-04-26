@@ -20,6 +20,7 @@ using EM.Services.Mappings.FromDTO.Lookup;
 using EM.Services.Mappings.FromDTO.Notifications;
 using EM.Services.Mappings.FromDTO.ParticipantAttribute;
 using EM.Services.Mappings.FromDTO.Plans;
+using EM.Services.Mappings.FromDTO.ReportRestriction;
 using EM.Services.Mappings.FromDTO.Reports;
 using EM.Services.Mappings.FromDTO.Securities;
 using EM.Services.Mappings.FromDTO.Taxes;
@@ -67,6 +68,7 @@ using EM.Services.Mappings.ToDTO.PartnerIntegration;
 using EM.Services.Mappings.ToDTO.Plans;
 using EM.Services.Mappings.ToDTO.Plans.Enums;
 using EM.Services.Mappings.ToDTO.Preclearance;
+using EM.Services.Mappings.ToDTO.ReportRestriction;
 using EM.Services.Mappings.ToDTO.Reports;
 using EM.Services.Mappings.ToDTO.Reports.Enums;
 using EM.Services.Mappings.ToDTO.Section16;
@@ -579,6 +581,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToInteractiveReportDTOProfile());
                 config.AddProfile(new ToInteractiveReportResultDTOProfile());
 
+                // Report Restriction
+                config.AddProfile(new ToReportRestrictonEntitiesDTOProfile());
+                config.AddProfile(new ToReportRestrictionCategoryDTOProfile());
 
                 //cap table analytics
                 config.AddProfile(new ToCapTableInfoDTOProfile());
@@ -920,6 +925,11 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromBatchScheduleEventDTOProfile());
                 config.AddProfile(new FromScheduleBatchOptionsDTOProfile());
                 config.AddProfile(new FromFormReportFilterDTOProfile());
+
+                // Report Restriction
+                config.AddProfile(new FromReportRestrictionCreateDTOProfile());
+                config.AddProfile(new FromReportRestrictionUpdateDTOProfile());
+                config.AddProfile(new FromReportRestrictionCategoriesUpdateDTOProfile());
 
                 // taxes
                 config.AddProfile(new FromTaxPaymentConfigurationDTOProfile());
