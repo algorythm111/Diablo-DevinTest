@@ -19,11 +19,5 @@
         public decimal LASTMODUSERID { get; set; }
 
         public DateTime LASTMODDATETIME { get; set; }
-
-        public virtual BS__EMS_ROLE BS__EMS_ROLE { get; set; }
-
-        public virtual BS__EMS_USER BS__EMS_USER { get; set; }
-
-        public virtual EMS_REPORT_RESTRICTION_ENTITY EMS_REPORT_RESTRICTION_ENTITY { get; set; }
     }
 }

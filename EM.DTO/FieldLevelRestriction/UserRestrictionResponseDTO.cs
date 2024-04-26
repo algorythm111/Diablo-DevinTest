@@ -4,8 +4,8 @@
     {
         public decimal UserId { get; set; }
         public string Name { get; set; }
-        public decimal MaskId { get; set; }
-        public decimal FilterId { get; set; }
-        public decimal ReportRestrictionId { get; set; }
+        public decimal? MaskId { get; set; }
+        public decimal? FilterId { get; set; }
+        public decimal? ReportRestrictionId { get; set; }
     }
 }

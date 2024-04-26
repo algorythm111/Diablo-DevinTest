@@ -37,7 +37,7 @@ namespace EM.Services.Controllers
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
-        [Route("users")]
+        [Route("Users")]
         [ResponseType(typeof(List<UserRestrictionResponseDTO>))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetUsers()

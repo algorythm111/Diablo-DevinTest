@@ -11,7 +11,6 @@ namespace EM.DTO.FieldLevelRestriction
 
     public class RestrictionRequestDTO
     {
-        public int UserId { get; set; }
         public RestrictionType restrictionType { get; set; }
         public int? restrictionId { get; set; }
     }
