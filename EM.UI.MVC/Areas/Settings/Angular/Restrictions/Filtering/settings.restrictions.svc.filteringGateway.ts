@@ -1,25 +1,20 @@
 namespace settings.restrictions {
     export class FilteringGateway {
         static readonly $inject = [
-            "$resource",
-            "gatewaySvc",
-            "$q"
+            "gatewaySvc"
         ];
 
-        constructor(
-            private $resource,
-            private gatewaySvc: GatewayService,
-            private $q: ng.IQService
-        ) { }
+        constructor(private gatewaySvc: GatewayService) { }
 
-        public getFilteringEntities() {
+        getFilteringEntities() {
+            const url = "/em/api/fieldlevelrestrictionfilter/getfieldlevelfilterattrlist";
             return this.gatewaySvc
-                .createResourceWithParams("/em/api/fieldlevelrestrictionfilter/getfieldlevelfilterattrlist")
+                .createResourceWithParams(url)
                 .query()
                 .$promise;
         }
 
-        public getFilterAttributeValuesById(attributeId, filterId) {
+        getFilterAttributeValuesById(attributeId: number, filterId: number) {
 
             const url = "/em/api/fieldlevelrestrictionfilter/fieldlevelfilterattrlist";
             const params = { attributeId: attributeId, filterId: filterId };
@@ -29,7 +24,7 @@ namespace settings.restrictions {
                 .$promise;
         }
 
-        public getFilterStaticCategoryValuesById(staticCategoryId, filterId) {
+        getFilterStaticCategoryValuesById(staticCategoryId: number, filterId: number) {
             const url = "/em/api/fieldlevelrestrictionfilter/fieldlevelfilterstaticattrlist";
             const params = { staticCategoryId: staticCategoryId, filterId: filterId };
             return this.gatewaySvc
@@ -38,20 +33,24 @@ namespace settings.restrictions {
                 .$promise;
         }
 
-        public getFilteringEntitiyMembers(filterId) {
+        getFilteringEntitiyMembers(filterId: number) {
+            const url = "/em/api/fieldlevelrestrictionfilter/getfilter/:filterId";
+            const params = { filterId: filterId };
             return this.gatewaySvc
-                .createResourceWithParams('/em/api/fieldlevelrestrictionfilter/getfilter/:filterId', { filterId: filterId })
+                .createResourceWithParams(url, params)
                 .query()
                 .$promise;
         }
 
-        public saveFilteringEntity(filterName) {
-            const resource = this.gatewaySvc.createResource(`/em/api/fieldlevelrestrictionfilter/SaveFilter`);
+        saveFilteringEntity(filterName: string) {
+            const url = "/em/api/fieldlevelrestrictionfilter/SaveFilter";
+            const resource = this.gatewaySvc.createResource(url);
             return resource.set({ filterName: filterName }).$promise;
         }
 
-        public saveFilterMembers(filterDTO: IFieldLevelRestrictionFilter) {
-            const resource = this.gatewaySvc.createResource(`/em/api/fieldlevelrestrictionfilter/savefieldLevelfilter`);
+        saveFilterMembers(filterDTO: IFieldLevelRestrictionFilter) {
+            const url = "/em/api/fieldlevelrestrictionfilter/savefieldLevelfilter"
+            const resource = this.gatewaySvc.createResource(url);
             return resource.set(filterDTO).$promise;
         }
 

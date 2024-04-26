@@ -11,27 +11,27 @@ namespace settings.restrictions {
             private filteringGatewaySvc: FilteringGateway
         ) { }
 
-        public getFilteringEntities() {
+        getFilteringEntities() {
             return this.filteringGatewaySvc.getFilteringEntities();
         }
 
-        public getFilterAttributeValuesById(attributeId, filterId) {
+        getFilterAttributeValuesById(attributeId: number, filterId: number) {
             return this.filteringGatewaySvc.getFilterAttributeValuesById(attributeId, filterId);
         }
 
-        public getFilterStaticCategoryValuesById(staticCategoryId, filterId) {
+        getFilterStaticCategoryValuesById(staticCategoryId: number, filterId: number) {
             return this.filteringGatewaySvc.getFilterStaticCategoryValuesById(staticCategoryId, filterId);
         }
 
-        public getFilteringEntitiyMembers(filterId) {
+        getFilteringEntitiyMembers(filterId: number) {
             return this.filteringGatewaySvc.getFilteringEntitiyMembers(filterId);
         }
 
-        public saveFilterEntity(filterEntityName) {
-            return this.filteringGatewaySvc.saveFilteringEntity(filterEntityName);
+        saveFilteringEntity(filterName: string) {
+            return this.filteringGatewaySvc.saveFilteringEntity(filterName);
         }
 
-        public saveFilterMembers(filterDTO: IFieldLevelRestrictionFilter) {
+        saveFilterMembers(filterDTO: IFieldLevelRestrictionFilter) {
             return this.filteringGatewaySvc.saveFilterMembers(filterDTO);
         }
     }

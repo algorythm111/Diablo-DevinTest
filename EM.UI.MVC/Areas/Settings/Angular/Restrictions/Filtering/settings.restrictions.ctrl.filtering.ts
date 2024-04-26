@@ -4,15 +4,15 @@ namespace settings.restrictions {
         private filterDto: IFieldLevelRestrictionFilter = {} as IFieldLevelRestrictionFilter;
         private isTabDirty: boolean = false;
 
-        public filteringEntities: IFilteringEntity[] = [];
-        public attributeCategories: IAttributeCategory[] = [];
-        public staticCategories: IStaticCategory[] = [];
-        public newFilterName: string = "";
-        public selectedFilteringIndex: number = -1;
-        public selectedFilteringId = -1;
-        public selectedAttributeFilteringIndex: number = -1;
-        public selectedStaticFilteringIndex: number = -1;
-        public actionList: Readonly<uic.types.ICallbackAction[]> = [
+        filteringEntities: IFilteringEntity[] = [];
+        attributeCategories: IAttributeCategory[] = [];
+        staticCategories: IStaticCategory[] = [];
+        newFilterName: string = "";
+        selectedFilteringIndex: number = -1;
+        selectedFilteringId = -1;
+        selectedAttributeFilteringIndex: number = -1;
+        selectedStaticFilteringIndex: number = -1;
+        actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: "Save",
                 action: () => this.saveFilterSettings(),
@@ -20,12 +20,11 @@ namespace settings.restrictions {
             }
         ];
 
-        public static readonly $inject = [
+        static readonly $inject = [
             "restrictionSvc",
             "filteringSvc",
             '$localStorage',
             'uiAlertsService',
-            '$timeout',
             '$confirm',
             "$q"
         ];
@@ -35,7 +34,6 @@ namespace settings.restrictions {
             private filteringSvc: FilteringService,
             private $localStorage: LocalStorageService,
             private uiAlertsService: uic.UiAlertsService,
-            private $timeout: ng.ITimeoutService,
             private $confirm,
             private $q: ng.IQService
         ) {
@@ -52,7 +50,6 @@ namespace settings.restrictions {
         }
 
         public attributeCategoryClick(attributeCategory: IAttributeCategory, index: number) {
-
             this.selectedAttributeFilteringIndex = index;
             if (attributeCategory.values.length <= 0)
                 this.getFilterAttributeValuesById(attributeCategory, this.selectedFilteringId);
@@ -66,7 +63,6 @@ namespace settings.restrictions {
             this.selectedStaticFilteringIndex = index;
             if (staticCategory.values.length <= 0)
                 this.getFilterStaticCategoryValuesById(staticCategory, this.selectedFilteringId);
-
         }
 
         public staticCategoryValueChange() {
@@ -87,21 +83,40 @@ namespace settings.restrictions {
             }
         }
 
+        public saveFilterEntity() {
+
+            this.restrictionSvc.isLoading = true;
+            this.filteringSvc.saveFilteringEntity(this.newFilterName).then((res) => {
+                if (res && res.successful) {
+                    let newId = res.createdIds[0];
+                    this.filteringEntities.push({ id: newId, name: this.newFilterName, selected: false });
+                    this.newFilterName = "";
+                }
+                else {
+                    let msg = res.errors.length > 0 ? res.errors.join(",") : "Error while saving!";
+                    this.uiAlertsService.createErrorAlert(msg);
+                }
+
+            })
+                .catch((err) => {
+                    this.uiAlertsService.createErrorAlert(err);
+                })
+                .finally(() => {
+                    this.restrictionSvc.isLoading = false;
+                });
+        }
+
         private loadFilterMembers(id, ind) {
             this.selectedFilteringIndex = ind;
             this.selectedFilteringId = id;
             this.restrictionSvc.isLoading = true;
+            let filteringEntitiyMembersPromise = this.filteringSvc.getFilteringEntitiyMembers(id);
 
-
-            let FilteringEntitiyMembersPromise = this.filteringSvc.getFilteringEntitiyMembers(id);
-
-            this.$q.all([FilteringEntitiyMembersPromise])
-                .then(p => {
-                    this.filterDto = p[0];
-                    console.log(this.filterDto);
-                }).catch((err) => {
-                    this.uiAlertsService.createErrorAlert(err);
-                })
+            filteringEntitiyMembersPromise.then(filterDto => {
+                this.filterDto = filterDto;
+            }).catch((err) => {
+                this.uiAlertsService.createErrorAlert(err);
+            })
                 .finally(() => {
                     this.restrictionSvc.isLoading = false;
                 });
@@ -188,29 +203,6 @@ namespace settings.restrictions {
                 });
         }
 
-        public saveFilterEntity() {
-
-            this.restrictionSvc.isLoading = true;
-            this.filteringSvc.saveFilterEntity(this.newFilterName).then((res) => {
-                if (res && res.successful) {
-                    let newId = res.createdIds[0];
-                    this.filteringEntities.push({ id: newId, name: this.newFilterName, selected: false });
-                    this.newFilterName = "";
-                }
-                else {
-                    let msg = res.errors.length > 0 ? res.errors.join(",") : "Error while saving!";
-                    this.uiAlertsService.createErrorAlert(msg);
-                }
-
-            })
-                .catch((err) => {
-                    this.uiAlertsService.createErrorAlert(err);
-                })
-                .finally(() => {
-                    this.restrictionSvc.isLoading = false;
-                });
-        }
-
         private saveFilterSettings(id = null, ind = null) {
             this.restrictionSvc.isLoading = true;
             let lstPartcipantattributeval = [] as IFieldLevelRestrictionFilterParAttributesDTO[];
@@ -242,7 +234,6 @@ namespace settings.restrictions {
             }
 
             this.filterDto.lstFieldValues.forEach(x => {
-                console.log(x);
                 let selected = fieldValues.find(y => y.fieldId === x.fieldId
                     && y.fieldValueId === x.fieldValueId);
                 if (selected) {
@@ -251,6 +242,15 @@ namespace settings.restrictions {
                 else
                     x.isSelected = false;
             });
+
+            this.filterDto.lstPartcipantattributeval.forEach(x => {
+                let selected = lstPartcipantattributeval.find(y => y.participantAttributeId === x.participantAttributeId
+                    && y.participantAttributeValue === x.participantAttributeValue);
+                if (selected)
+                    selected.id = x.id;
+                else
+                    x.isSelected = false;
+            })
 
             this.filterDto.lstPartcipantattributeval = lstPartcipantattributeval;
             this.filterDto.lstFieldValues = fieldValues;
