@@ -27,6 +27,10 @@
                             <a href="#" role="tab" ui-sref="masking" ui-sref-active="tab-title-active">Masking</a>
                         </li>
 
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.RESTRICTIONS.FILTERING') > 0">
+                            <a href="#" role="tab" ui-sref="filtering" ui-sref-active="tab-title-active">Filtering</a>
+                        </li>
+
                     </ul>
 
                 </div>

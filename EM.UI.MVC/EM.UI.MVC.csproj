@@ -435,52 +435,56 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\Grants\admin.comms.tmpl.grantsList.html" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.ctrl.filtering.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.svc.filteringGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.svc.filteringService.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.ctrl.masking.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.svc.maskingGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.svc.maskingService.ts" />
+    <Content Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.tmpl.filtering.html" />
     <Content Include="Content\newprimary.css">
-        <DependentUpon>newprimary.scss</DependentUpon>
+      <DependentUpon>newprimary.scss</DependentUpon>
     </Content>
     <Content Include="Content\newprimary.min.css">
-        <DependentUpon>newprimary.css</DependentUpon>
+      <DependentUpon>newprimary.css</DependentUpon>
     </Content>
     <Content Include="Content\primary-mustbeless.css">
-        <DependentUpon>primary-mustbeless.less</DependentUpon>
+      <DependentUpon>primary-mustbeless.less</DependentUpon>
     </Content>
     <Content Include="Content\primary-mustbeless.min.css">
-        <DependentUpon>primary-mustbeless.css</DependentUpon>
+      <DependentUpon>primary-mustbeless.css</DependentUpon>
     </Content>
     <Content Include="Content\primary.css">
-        <DependentUpon>primary.scss</DependentUpon>
+      <DependentUpon>primary.scss</DependentUpon>
     </Content>
     <Content Include="Content\primary.min.css">
-        <DependentUpon>primary.css</DependentUpon>
+      <DependentUpon>primary.css</DependentUpon>
     </Content>
     <Content Include="Content\Styles\Areas\Login\login.css" />
     <Content Include="Content\Styles\Areas\Login\login.min.css" />
     <Content Include="Content\Styles\Areas\navs.css">
-        <DependentUpon>navs.scss</DependentUpon>
+      <DependentUpon>navs.scss</DependentUpon>
     </Content>
     <Content Include="Content\Styles\Areas\navs.min.css">
-        <DependentUpon>navs.css</DependentUpon>
+      <DependentUpon>navs.css</DependentUpon>
     </Content>
     <Content Include="Content\Styles\ct-ui-grid.css">
-        <DependentUpon>ct-ui-grid.less</DependentUpon>
+      <DependentUpon>ct-ui-grid.less</DependentUpon>
     </Content>
     <Content Include="Content\Styles\ct-ui-grid.min.css">
-        <DependentUpon>ct-ui-grid.css</DependentUpon>
+      <DependentUpon>ct-ui-grid.css</DependentUpon>
     </Content>
-    <Content Include="Content\Styles\treasure-overlay-spinner.css" >
-        <DependentUpon>treasure-overlay-spinner.scss</DependentUpon>
+    <Content Include="Content\Styles\treasure-overlay-spinner.css">
+      <DependentUpon>treasure-overlay-spinner.scss</DependentUpon>
     </Content>
-    <Content Include="Content\Styles\treasure-overlay-spinner.min.css" >
-        <DependentUpon>treasure-overlay-spinner.css</DependentUpon>
+    <Content Include="Content\Styles\treasure-overlay-spinner.min.css">
+      <DependentUpon>treasure-overlay-spinner.css</DependentUpon>
     </Content>
     <Content Include="Content\Styles\_buttons.css">
-        <DependentUpon>_buttons.scss</DependentUpon>
+      <DependentUpon>_buttons.scss</DependentUpon>
     </Content>
     <Content Include="Content\Styles\_buttons.min.css">
-        <DependentUpon>_buttons.css</DependentUpon>
+      <DependentUpon>_buttons.css</DependentUpon>
     </Content>
     <Content Include="Views\Angular\Index.cshtml" />
     <Content Include="Views\Angular\_Layout.cshtml" />
@@ -836,7 +840,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.ts" />
     <None Include="Areas\Administration\Content\fileManager.scss" />
     <Content Include="Areas\Administration\Content\fileManager.css">
-        <DependentUpon>fileManager.scss</DependentUpon>
+      <DependentUpon>fileManager.scss</DependentUpon>
     </Content>
     <Content Include="Content\Styles\ui-grid-custom\empty-base-layer\less\emptyBaseLayer.less" />
     <Content Include="Content\Styles\ui-grid-custom\expandable\less\expandable.less" />
@@ -1338,7 +1342,7 @@
     <Content Include="Areas\Administration\Angular\Transactions\SeedCapital\transaction.payments.tmpl.html" />
     <None Include="Areas\Administration\Content\documentManagement.scss" />
     <Content Include="Areas\Administration\Content\documentManagement.css">
-        <DependentUpon>documentManagement.scss</DependentUpon>
+      <DependentUpon>documentManagement.scss</DependentUpon>
     </Content>
     <Content Include="Areas\Reports\Angular\AuditLogs\reports.audit.modal.auditRecordDetails.html" />
     <TypeScriptCompile Include="Areas\Reports\Angular\AuditLogs\reports.audit.routes.ts" />
@@ -2392,10 +2396,10 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\admin.transactions.longSharesDetail.ts" />
     <None Include="Content\Styles\Areas\Reports\Loader\loader_v1.scss" />
     <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.css">
-        <DependentUpon>loader_v1.scss</DependentUpon>
+      <DependentUpon>loader_v1.scss</DependentUpon>
     </Content>
     <Content Include="Content\Styles\Areas\Reports\Loader\loader_v1.min.css">
-        <DependentUpon>loader_v1.css</DependentUpon>
+      <DependentUpon>loader_v1.css</DependentUpon>
     </Content>
     <Content Include="Areas\Reports\Views\Shared\_AuditHistoryLayout.cshtml" />
     <Content Include="Areas\Reports\Views\ReportBuilder\Index.cshtml" />
@@ -2575,10 +2579,10 @@
     <Content Include="Content\Styles\_type.scss" />
     <None Include="Content\Styles\Areas\Login\login.scss" />
     <Content Include="Content\Styles\Areas\Login\login.css">
-        <DependentUpon>login.scss</DependentUpon>
+      <DependentUpon>login.scss</DependentUpon>
     </Content>
     <Content Include="Content\Styles\Areas\Login\login.min.css">
-        <DependentUpon>login.css</DependentUpon>
+      <DependentUpon>login.css</DependentUpon>
     </Content>
     <Content Include="Content\Styles\Areas\admin.scss" />
     <Content Include="Content\Styles\Areas\header.scss" />
@@ -2602,10 +2606,10 @@
     <Content Include="Content\Styles\Areas\Settings\Utilities\settings.perfcycles.scss" />
     <None Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.scss" />
     <Content Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.css">
-        <DependentUpon>vestingtemplates.scss</DependentUpon>
+      <DependentUpon>vestingtemplates.scss</DependentUpon>
     </Content>
     <Content Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.min.css">
-        <DependentUpon>vestingtemplates.css</DependentUpon>
+      <DependentUpon>vestingtemplates.css</DependentUpon>
     </Content>
     <Content Include="Views\Account\ChangePassword.cshtml" />
     <Content Include="Content\Styles\Areas\Settings\Plans\planStyles.scss" />
