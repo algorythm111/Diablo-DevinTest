@@ -103,7 +103,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage SaveFilter(FieldLevelRestrictionFilterDTO filterDTO)
         {
             var filterEntity = Mapper.Map<FieldLevelRestrictionFilter>(filterDTO);
-            var statciCategoryValues = _filterService.Save(SessionVars.CompanyID,filterEntity);
+            var statciCategoryValues = _filterService.Save(SessionVars.CompanyID,filterEntity, SessionVars.UserID);
            
             return Request.CreateResponseMessage(statciCategoryValues);
         }
