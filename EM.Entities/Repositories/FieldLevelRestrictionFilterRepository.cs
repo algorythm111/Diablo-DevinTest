@@ -234,7 +234,7 @@ namespace EM.Entities.Repositories
             var filter = context.EMS_PARTICIPANT_FILTERS.Where(x => x.ID == FilterId).FirstOrDefault();
             filterValues.FilterId = FilterId;
             filterValues.FilterName = filter.FILTERNAME;
-            filterValues.CompanyId = 2;
+            filterValues.CompanyId =(int) filter.COMPANYID;
             filterValues.LstFieldValues = QueryFieldValues(FilterId);
             filterValues.LstPartcipantattributeval = QueryParticipantFieldValues(FilterId);
             return filterValues;

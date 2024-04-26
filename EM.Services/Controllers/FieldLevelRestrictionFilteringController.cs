@@ -105,7 +105,7 @@ namespace EM.Services.Controllers
             var filterEntity = Mapper.Map<FieldLevelRestrictionFilter>(filterDTO);
             var statciCategoryValues = _filterService.Save(SessionVars.CompanyID,filterEntity, SessionVars.UserID);
            
-            return Request.CreateResponseMessage(statciCategoryValues);
+            return CreateResponseFromResult(statciCategoryValues);
         }
 
 
