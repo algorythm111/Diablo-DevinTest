@@ -50,7 +50,7 @@ namespace EM.Entities.Repositories
                     LastModUserId = (int)x.LASTMODUSERID,
                     LastModDateTime = x.LASTMODDATETIME
                 })
-                .OrderBy(x => x.MaskName)
+                .OrderBy(x => x.MaskId)
                 .ToListAsync();
             return entities;
         }
@@ -258,13 +258,8 @@ namespace EM.Entities.Repositories
                         result.Errors.Add(MaskEntityNotFound);
                         return result;
                     }
-
-                    // Update maskEntityDb properties with maskEntitiesDTO values
-                    MapRulesToEntity(maskEntitiesDTO, userId, maskEntityDb);
-
-                    context.Entry(maskEntityDb).State = EntityState.Modified;
+                    maskEntityDb.MASKNAME = maskEntitiesDTO.MaskName;
                     result.RecordsChanged = await context.SaveChangesAsync();
-                    context.SaveChanges();
                 }
                 catch (Exception ex)
                 {
@@ -274,7 +269,6 @@ namespace EM.Entities.Repositories
                     return result;
                 }
 
-                result.RecordsChanged += context.SaveChanges();
                 trans.Commit();
             }
             return result;
@@ -298,10 +292,9 @@ namespace EM.Entities.Repositories
                 foreach (var maskId in maskIds)
                 {
                     var mask = await GetMaskEntityQuery(companyId, maskId).FirstOrDefaultAsync();
-                    if (mask == default)
+                    if (mask == null)
                     {
-                        result.Errors.Add(MaskEntityNotFound);
-                        return result;
+                        result.Errors.Add(mask.MASKNAME+" - "+MaskEntityNotFound);
                     }
 
                     // Check if there are entries in EMS_PARTICIPANT_MASK_USER_MAPPING
@@ -311,8 +304,7 @@ namespace EM.Entities.Repositories
 
                     if (mappings)
                     {
-                        result.Errors.Add("Cannot delete mask entity as it has associated user mappings.");
-                        return result;
+                        result.Errors.Add($"Cannot delete mask entity {mask.MASKNAME} as it has associated user mappings.");
                     }
 
                     mask.ISDELETED = "Y";
