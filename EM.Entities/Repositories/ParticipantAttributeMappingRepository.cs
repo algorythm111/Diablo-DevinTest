@@ -132,7 +132,7 @@ namespace EM.Entities.Repositories
                     Id = 0,
                     MappingId = s.ID,
                     Value = s.PARTICIPANTATTRIBUTEVALUE,
-                    AsOfDate = s.ASOFDATE.Value,
+                    AsOfDate = s.ASOFDATE,
                     Disable = s.DISABLE
                 })
                 .FirstOrDefaultAsync();
