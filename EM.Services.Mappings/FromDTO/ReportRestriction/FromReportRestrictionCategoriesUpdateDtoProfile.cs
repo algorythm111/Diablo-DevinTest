@@ -10,12 +10,12 @@ using System.Threading.Tasks;
 
 namespace EM.Services.Mappings.FromDTO.ReportRestriction
 {
-    public class FromReportRestrictionCategoriesUpdateDtoProfile : Profile
+    public class FromReportRestrictionCategoriesUpdateDTOProfile : Profile
     {
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<IList<ReportRestrictionCategoriesUpdateDto>, IList<ReportRestrictionCategoriesToUpdate>>();
+            Mapper.CreateMap<IList<ReportRestrictionCategoriesUpdateDTO>, IList<ReportRestrictionCategoriesToUpdate>>();
         }
     }
 }

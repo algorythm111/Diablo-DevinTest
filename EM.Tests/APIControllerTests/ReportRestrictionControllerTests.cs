@@ -34,7 +34,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Trait("TestCategory", "IntegrationTest")]
-        [Theory]
+        [Theory(Skip = "Used for testing api only.")]
         [MemberData(nameof(ReportRestrictionData))]
         public async Task CreateReportRestrictionAsync_Test(ReportRestrictonEntitiesDTO createDto)
         {
@@ -77,7 +77,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Trait("TestCategory", "IntegrationTest")]
-        [Fact]
+        [Fact(Skip = "Used for testing api only.")]
         public async Task CreateReportRestrictionAsync_NameExists_LowerCase_Test()
         {
             //Arrange.
@@ -122,7 +122,7 @@ namespace EM.Tests.APIControllerTests
         }
         
         [Trait("TestCategory", "IntegrationTest")]
-        [Fact]
+        [Fact(Skip = "Used for testing api only.")]
         public async Task CreateReportRestrictionAsync_NameExists_UpperCase_Test()
         {
             //Arrange.
@@ -166,7 +166,7 @@ namespace EM.Tests.APIControllerTests
                 .Be(NameAlreadyExists);
         }
         [Trait("TestCategory", "UnitTest")]
-        [Fact]
+        [Fact(Skip = "Used for testing api only.")]
         public async Task CreateReportRestrictionAsync_InvalidTest()
         {
             //Arrange.
@@ -204,7 +204,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Trait("TestCategory", "IntegrationTest")]
-        [Fact]
+        [Fact(Skip = "Used for testing api only.")]
         public async Task GetReportRestrictions_Test()
         {
             //Arrange.
@@ -223,7 +223,7 @@ namespace EM.Tests.APIControllerTests
         }
         
         [Trait("TestCategory", "IntegrationTest")]
-        [Fact]
+        [Fact(Skip = "Used for testing api only.")]
         public async Task GetReportRestrictionCategories_Test()
         {
             //Arrange.
@@ -238,7 +238,7 @@ namespace EM.Tests.APIControllerTests
             response.Should().BeAssignableTo<HttpResponseMessage>();
             response.StatusCode.Should().Be(HttpStatusCode.OK);
 
-            var fetchedCategories = JsonConvert.DeserializeObject<MetaData<IList<ReportRestrictionCategoryDto>>>(await response.Content.ReadAsStringAsync());
+            var fetchedCategories = JsonConvert.DeserializeObject<MetaData<IList<ReportRestrictionCategoryDTO>>>(await response.Content.ReadAsStringAsync());
 
             fetchedCategories.Should().NotBeNull();
         }

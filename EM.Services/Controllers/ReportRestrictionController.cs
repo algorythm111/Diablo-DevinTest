@@ -94,7 +94,7 @@ namespace EM.Services.Controllers
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> UpdateReportRestrictionNameAsync(ReportRestrictionUpdateDto updateDto)
+        public async Task<HttpResponseMessage> UpdateReportRestrictionNameAsync(ReportRestrictionUpdateDTO updateDto)
         {
             try
             {
@@ -124,7 +124,7 @@ namespace EM.Services.Controllers
         [Route("UpdateCategories")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> UpdateCategoriesAndSubcategoriesAsync(IList<ReportRestrictionCategoriesUpdateDto> updateDto)
+        public async Task<HttpResponseMessage> UpdateCategoriesAndSubcategoriesAsync(IList<ReportRestrictionCategoriesUpdateDTO> updateDto)
         {
             try
             {
@@ -178,14 +178,14 @@ namespace EM.Services.Controllers
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpGet]
         [Route("GetCategories")]
-        [ResponseType(typeof(IList<ReportRestrictionCategoryDto>))]
+        [ResponseType(typeof(IList<ReportRestrictionCategoryDTO>))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetReportRestrictionsCategoriesAsync(decimal restrictionId)
         {
             try
             {
                 var restrictions = await _reportRestrictionService.GetReportRestrictionCategoriesAsync(restrictionId);
-                var reportRestrictions = Mapper.Map<IList<ReportRestrictionCategoryDto>>(restrictions);
+                var reportRestrictions = Mapper.Map<IList<ReportRestrictionCategoryDTO>>(restrictions);
                 return Request.CreateResponseMessage(reportRestrictions);
             }
             catch (Exception ex)

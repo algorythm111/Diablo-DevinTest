@@ -4,7 +4,7 @@ using System.Text;
 
 namespace EM.DTO.ReportRestriction
 {
-    public class ReportRestrictionUpdateDto
+    public class ReportRestrictionUpdateDTO
     {
         public string RestrictionId { get; set; }
         public string RestrictionName { get; set; }

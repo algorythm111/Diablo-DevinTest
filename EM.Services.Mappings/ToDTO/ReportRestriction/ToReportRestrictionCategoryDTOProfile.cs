@@ -15,7 +15,7 @@ namespace EM.Services.Mappings.ToDTO.ReportRestriction
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<ReportRestrictionCategory, ReportRestrictionCategoryDto>();
+            Mapper.CreateMap<ReportRestrictionCategory, ReportRestrictionCategoryDTO>();
         }
     }
 }
