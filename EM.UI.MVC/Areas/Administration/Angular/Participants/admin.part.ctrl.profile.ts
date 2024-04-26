@@ -21,11 +21,10 @@
         vm.eqhCodeBuffer = "";
         vm.taxIdBuffer = "";
         vm.particiantInfoDisabled = false; // this is to disable all the regular fields for the participant info
+        uiAlertsService.clearAlerts();
         vm.datasourcepromise;
         uiAlertsService.clearAlerts();   
         vm.AutoCompleteResult;
-        vm.demoValue = ['Alabama', 'Alaska', 'Arizona', 'Arkansas', 'California'];
-        vm.demoValue1 = ['abc', 'aabc', 'azbd', 'bass', 'dasc'];
 
         if (!vm.participantService.isnewppt && $localStorage.userProfileLocal.hideEqhCode === 'Y' &&
             ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN)) {
@@ -596,7 +595,7 @@
         vm.ParticipantAttributeHistory = function (participant) {
 
             var modalInstance = $uibModal.open({
-                templateUrl: historyTemplate, 
+                templateUrl: historyTemplate,
                 controller: 'historyController',
                 controllerAs: 'ctrl',
                 size: '',
@@ -604,10 +603,10 @@
                 // feed these into the controller
                 resolve: {
                     historicalItems: function () {
-                      return vm.participantGateway.getCompensationSourceHistory(vm.participantService.equityHolderId);
+                        return vm.participantGateway.getParticipantAttributeHistory(vm.participantService.equityHolderId, participant.attributeId);
                     },
                     availableOptions: function () {
-                        return vm.participantService.options.compensationSources;
+                        return [{ 'isRequired': true }];
                     },
                     label: function () {
                         return participant.name;
@@ -626,13 +625,30 @@
                 var deferred = $q.defer();
                 var promises = [];
                 // process deleted items first
+
+                let mappingId;
+                let historyIds = [];
+                let historyToUpdates = { "histories": [] };
                 result.deletedItems.forEach(function (item) {
-                    promises.push(vm.participantGateway.deleteCompensationSourceHistory(vm.participantService.equityHolderId, item.asOfDate));
+                    mappingId = item.mappingId;
+                    historyIds.push(item.id);
                 });
+                if (_.some(result.deletedItems)) {
+                    promises.push(vm.participantGateway.deletePAHistory(mappingId, historyIds));
+                }
+
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function (item) {
-                    promises.push(vm.participantGateway.updateCompensationSourceHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
+                    historyToUpdates.histories.push({
+                        id: item.id,
+                        mappingId: item.mappingId,
+                        value: item.value
+                    });
                 });
+                if (_.some(result.changedItems)) {
+                    promises.push(vm.participantGateway.updatePAHistory(historyToUpdates));
+                }
+
                 $q.all(promises).then(function () {
                     deferred.resolve();
                     vm.participantService.reloadAndReinitializeData();
@@ -933,13 +949,13 @@
                 });
         }
 
-        vm.setDirty=(pa)=>{
+        vm.setDirty = (pa) => {
             pa.isDirty = true;
-        } 
+        }
 
         vm.limitTo = (event) => {
             if (event.target.value.length === vm.participantValueMaxLength)
                 event.preventDefault();
-        };
+        };     
     }
 })();

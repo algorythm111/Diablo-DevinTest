@@ -166,7 +166,9 @@
         private initTinyMce() {
             const options = {
                 selector: '#tinymcetextarea',
-                plugins: 'code fullscreen autoresize fullpage hr image imagetools link advlist lists charmap print searchreplace visualblocks table paste',
+                license_key: 'gpl',
+                promotion: false,
+                plugins: 'code fullscreen autoresize image link advlist lists charmap searchreplace visualblocks table',
                 toolbar: 'undo redo | styleselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image | mergetags',
                 skin_url: '../../Content/node_modules/tinymce/skins/ui/oxide',
                 content_css: '../../Content/node_modules/tinymce/skins/ui/oxide/content.min.css',

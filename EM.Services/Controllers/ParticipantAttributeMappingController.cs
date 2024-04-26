@@ -54,7 +54,7 @@ namespace EM.Services.Controllers
             {
                 var mappingHistories = await _participantAttributeMappingService.GetAllPaMappingForHistoryAsync(SessionVars.CompanyID, equityHolderId, attributeId);
                 var participantAttribute = Mapper.Map<IList<ParticipantAttributeHistoryDto>>(mappingHistories);
-                return Request.CreateResponse(participantAttribute);
+                return Request.CreateResponseMessage(participantAttribute);
             }
             catch (Exception ex)
             {
@@ -115,13 +115,13 @@ namespace EM.Services.Controllers
         [Route("{mappingId:decimal}")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> DeletePaMappingHistoryAsync(decimal mappingId, IEnumerable<decimal> historyIds)
+        public async Task<HttpResponseMessage> DeletePaMappingHistoryAsync(decimal mappingId)
         {
             try
             {
-                var attributes = await _participantAttributeMappingService.DeletePaMappingHistoryAsync(mappingId, historyIds, SessionVars.UserID);
-                var participantAttribute = Mapper.Map<ParticipantAttributeGetDto>(attributes);
-                return Request.CreateResponse(participantAttribute);
+                var historyIds = Request.RequestUri.ParseQueryString();
+                var result = await _participantAttributeMappingService.DeletePaMappingHistoryAsync(mappingId, historyIds, SessionVars.UserID);
+                return CreateResponseFromResult(result);
             }
             catch (Exception ex)
             {
