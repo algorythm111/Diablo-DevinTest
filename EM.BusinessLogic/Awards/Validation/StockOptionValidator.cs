@@ -17,7 +17,7 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.GrantPrice).NotEmpty().WithMessage("Grant price must be greater than zero");
             RuleFor(x => x.GrantPrice).LessThanOrEqualTo(999999);
             RuleForEach(x => x.FairValueOverrides)
-                .SetValidator((stockOpt, fvo) => new OptionFairValueOverrideValidator(repo.IsFeatureEnabled(FeatureCode.FAS_IFRS_EXPENSE_REWRITE, stockOpt.CompanyId)));
+                .SetValidator((stockOpt, fvo) => new OptionFairValueOverrideValidator());
 
             When(x => HasGrantPriceInput(repo, x), () =>
             {

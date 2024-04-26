@@ -27,7 +27,7 @@
                     <input type="radio" id="ToBrokerAndIssuer" name="ToBrokerAndIssuer" ng-model="ctrl.exportType" value="B">
                     <label class="control-label" for="ToBrokerAndIssuer">Send Extract To Both</label>
                 </div>
-                <div class="checkbox checkbox-primary" ng-show="!ctrl.enableBamlExports">
+                <div class="checkbox checkbox-primary" ng-show="!ctrl.hideIncludePreviouslySentRecords">
                     <input type="checkbox" id="includePrevious" ng-model="ctrl.includePrevious">
                     <label class="control-label" for="includePrevious">Include previously sent records</label>
                 </div>

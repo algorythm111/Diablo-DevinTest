@@ -10,6 +10,10 @@ namespace EM.BusinessLogic.Accounting.Validations
             RuleFor(x => x.EffectiveDate).NotEmpty();
             RuleFor(x => x.Rate).GreaterThanOrEqualTo(0);
             RuleFor(x => x.SecurityId).GreaterThan(0).WithMessage("Security cannot be empty");
+
+            RuleFor(x => x.AccountingStandard)
+                .NotEmpty()
+                .WithMessage("Accounting Standard cannot be empty.");
         }
     }
 }

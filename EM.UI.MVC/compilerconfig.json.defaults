@@ -9,11 +9,8 @@
       "rootPath": ""
     },
     "sass": {
-      "indentType": "space",
-      "indentWidth": 2,
-      "outputStyle": "nested",
-      "Precision": 5,
-      "relativeUrls": true
+      "sourceMap": true,
+      "loadPaths": "Content/node_modules/@syncfusion"
     },
     "coffeescript": {
       "bare": false,

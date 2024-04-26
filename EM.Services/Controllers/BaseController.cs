@@ -1,25 +1,24 @@
-﻿using System.Web.Http;
-using EM.BusinessLogic.Users;
-using EM.Services.Helpers;
-using System.Net.Http;
-using System;
-using EM.BusinessLogic.Interfaces;
-using AutoMapper;
-using EM.BusinessLogic.Interfaces.Results;
-using System.Linq;
-using EM.Entities.Results;
-using System.Net;
-using EM.DTO;
+﻿using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Web.Http;
 using System.Web.Http.Results;
-using EM.Utilities.Extensions;
+using AutoMapper;
+using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Users;
+using EM.DTO;
 using EM.Entities.Helpers;
-using Serilog;
-using NewRelic.Api.Agent;
+using EM.Entities.Results;
+using EM.Services.Helpers;
+using EM.Utilities.Extensions;
 using FluentValidation.Results;
+using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
-{   
+{
     /// <summary>
     /// Base controller which all controllers should inherit from. Attributes on this base controller will ensure you are authenticated
     /// and also populate your session variable from Oracle. DO NOT MODIFY THIS CLASS.
@@ -27,7 +26,6 @@ namespace EM.Services.Controllers
     public abstract class BaseController : ApiController
     {
         private SessionValues _sessionValues = null;
-        protected readonly Serilog.ILogger _logger;
 
         ///<summary>
         /// Do not put anything action specific in the ctor as it won't be found
@@ -38,14 +36,6 @@ namespace EM.Services.Controllers
 
         }
 
-        ///<summary>
-        /// Do not put anything action specific in the ctor as it won't be found
-        /// Note: [BaseAuthentication] attribute are enforced as global filters in WebApiConfig.cs
-        /// </summary>
-        protected BaseController(Serilog.ILogger logger = null)
-        {
-            _logger = logger ?? Log.Logger.ForContext<BaseController>();
-        }
         /// <summary>
         /// Dynamically load session values for the currently logged in user on demand.
         /// </summary>
