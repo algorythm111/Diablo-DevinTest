@@ -58,6 +58,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="mappingId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
-        Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IEnumerable<decimal> historyIds, int userId);
+        Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, decimal[] historyIds, int userId);
     }
 }

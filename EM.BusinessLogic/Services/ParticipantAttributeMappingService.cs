@@ -47,7 +47,8 @@ namespace EM.BusinessLogic.Services
 
             var historyIds = keys.Select(s => new { Success = decimal.TryParse(s, out var value), HistoryId = value })
                                                     .Where(c => c.Success)
-                                                    .Select(s => s.HistoryId);
+                                                    .Select(s => s.HistoryId)
+                                                    .ToArray();
             var result = await _participantAttributeMappingRepo.DeletePaMappingHistoryAsync(mappingId, historyIds, userId);
             return result;
         }

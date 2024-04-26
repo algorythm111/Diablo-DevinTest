@@ -9,6 +9,7 @@ using NSubstitute;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
@@ -413,6 +414,57 @@ namespace EM.Tests.RepositoryTests
             mockMappingData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.Count
                 .Should()
                 .Be(1);
+        }
+
+        [Fact]
+        public async Task DeletePaMappingHistoryAsync_Test()
+        {
+            //Arrange
+            var historyIds = new decimal[] { 0, 1, 2 };
+            const int mappingId = 1;
+
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+            {
+                ID = mappingId,
+                EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES = new List<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY>
+                {
+                    new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+                    {
+                        ID = 1
+                    },
+                    new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+                    {
+                        ID = 2
+                    }
+                }
+            });
+
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY, new List<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY>
+            {
+                new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+                {
+                    ID = 1
+                },
+                new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+                {
+                    ID = 2
+                },
+                new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+                {
+                    ID = 3
+                }
+            });
+
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+
+            //Act
+            var result = await sut.DeletePaMappingHistoryAsync(mappingId, historyIds, _userId);
+
+            //Assert.
+            result
+                .Should()
+                .NotBeNull();
         }
 
         private static ParticipantAttributeMappingRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)
