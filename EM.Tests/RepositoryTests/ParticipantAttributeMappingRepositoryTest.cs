@@ -417,6 +417,101 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        public async Task GetEmptyPaMappingHistoryAsync_Test()
+        {
+            //Arrange
+            const int attributeId = 1;
+            const int equityHolderId = 1;
+            const int mappingId = 1;
+
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+            {
+                ID = mappingId,
+                COMPANYID = COMPANY_ID,
+                EQUITYHOLDERID = default,
+                PARTICIPANTATTRIBUTEID = attributeId,
+                DISABLE = "N",
+                EMS_PARTICIPANT_ATTRIBUTE = new EMS_PARTICIPANT_ATTRIBUTE
+                {
+                    ID = attributeId,
+                    DISABLE = "N",
+                    ISTRACKED = "Y"
+                }
+            });
+
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+
+            //Act
+            var result = await sut.GetAllPaMappingForHistoryAsync(COMPANY_ID, equityHolderId, attributeId);
+
+            //Assert.
+            result
+                .Should()
+                .NotBeNull();
+
+            result.Count
+                .Should()
+                .Be(0);
+        }
+
+        [Fact]
+        public async Task GetAllPaMappingForHistoryAsync_Test()
+        {
+            //Arrange
+            const int attributeId = 1;
+            const int equityHolderId = 1;
+            const int mappingId = 1;
+
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+            {
+                ID = mappingId,
+                COMPANYID = COMPANY_ID,
+                EQUITYHOLDERID = equityHolderId,
+                PARTICIPANTATTRIBUTEID = attributeId,
+                DISABLE = "N",
+                EMS_PARTICIPANT_ATTRIBUTE = new EMS_PARTICIPANT_ATTRIBUTE
+                {
+                    ID = attributeId,
+                    DISABLE = "N",
+                    ISTRACKED = "Y"
+                },
+                EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES = new List<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY>
+                {
+                    new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+                    {
+                        ID = 1,
+                        PARTICIPANTATTRIBUTEMAPPINGID = mappingId,
+                        PARTICIPANTATTRIBUTEVALUE = "MockData",
+                        ASOFDATE = DateTime.Now
+                    },
+                    new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+                    {
+                        ID = 2,
+                        PARTICIPANTATTRIBUTEMAPPINGID = mappingId,
+                        PARTICIPANTATTRIBUTEVALUE = "MockData 2",
+                        ASOFDATE = DateTime.Now
+                    }
+                }
+            });
+
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+
+            //Act
+            var result = await sut.GetAllPaMappingForHistoryAsync(COMPANY_ID, equityHolderId, attributeId);
+
+            //Assert.
+            result
+                .Should()
+                .NotBeNull();
+
+            result.Count
+                .Should()
+                .Be(3);
+        }
+
+        [Fact]
         public async Task DeletePaMappingHistoryAsync_Test()
         {
             //Arrange
