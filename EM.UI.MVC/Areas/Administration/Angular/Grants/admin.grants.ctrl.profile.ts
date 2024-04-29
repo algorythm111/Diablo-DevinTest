@@ -357,7 +357,7 @@
                 else {
                     const alert: IAlert = {} as IAlert;
                     alert.type = 'warning';
-                    alert.message = 'Unable to calculate taxation retirement eligibility date.';
+                    alert.message = 'Unable to calculate Taxation Retirement Eligibility date.';
                     uiAlertsService.addNewAlert(alert);
                 }
             });
@@ -392,7 +392,7 @@
                 else {
                     const alert: IAlert = {} as IAlert;
                     alert.type = 'warning';
-                    alert.message = 'Unable to calculate retirement eligibility date.';
+                    alert.message = 'Unable to calculate Retirement Eligibility date.';
                     uiAlertsService.addNewAlert(alert);
                 }
             });
