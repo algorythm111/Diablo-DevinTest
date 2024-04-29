@@ -787,7 +787,7 @@ namespace EM.Entities.Repositories
                 DateTime? calculatedREDate = null;
                 Guid? ruleUid = null;
 
-                if (!string.IsNullOrEmpty(calculatedREDateString))
+                if (!string.IsNullOrEmpty(calculatedREDateString) && calculatedREDateString != "null")
                 {
                     calculatedREDate = DateTime.ParseExact(calculatedREDateString, "MM/dd/yyyy HH:mm:ss", CultureInfo.InvariantCulture);
                     OracleBinary oracleBinary = (OracleBinary)oracleParams[4].Value;
