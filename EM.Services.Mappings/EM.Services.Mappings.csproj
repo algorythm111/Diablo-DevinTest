@@ -294,7 +294,6 @@
     <Compile Include="FromDTO\Lookup\FromLookupValueDTOProfile.cs" />
     <Compile Include="FromDTO\Lookup\FromLookupCategoryValueDTOProfile.cs" />
     <Compile Include="FromDTO\Notifications\FromNotificationTokenDTOProfile.cs" />
-    <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeAutoCompleteDto.cs" />
     <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeCreateDtoProfile.cs" />
     <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeMappingHistoryDtoProfile.cs" />
     <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeMappingDtoProfile.cs" />

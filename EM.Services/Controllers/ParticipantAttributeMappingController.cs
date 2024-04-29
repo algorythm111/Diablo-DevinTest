@@ -26,7 +26,6 @@ namespace EM.Services.Controllers
     {
         private const string InvalidRequest = "Invalid Request.";
         private const string ErrorWhileProcessing = "There was an error while processing your request.";
-        private const string ErrorWhileFetchingAutocomplete = "There was an error while fetching participant attributes mapping for Autocomplete.";
         private readonly IParticipantAttributeMappingService _participantAttributeMappingService;
 
         /// <summary>
@@ -132,6 +131,13 @@ namespace EM.Services.Controllers
             }
         }
 
+        /// <summary>
+        /// Get Values for Autocomplete
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
         [HttpGet]
         [Route("")]
         [ResponseType(typeof(IList<ParticipantAttributeAutocompleteDto>))]
@@ -148,8 +154,8 @@ namespace EM.Services.Controllers
             catch (Exception ex)
             {
                 var errResult = new ResultErrorFactory();
-                Log.Error(ex, ErrorWhileFetchingAutocomplete);
-                errResult.GetErrorResult(new[] { ErrorWhileFetchingAutocomplete });
+                Log.Error(ex, ErrorWhileProcessing);
+                errResult.GetErrorResult(new[] { ErrorWhileProcessing });
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
         }

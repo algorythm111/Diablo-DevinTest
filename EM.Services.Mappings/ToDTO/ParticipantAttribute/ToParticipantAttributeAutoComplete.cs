@@ -10,9 +10,7 @@ namespace EM.Services.Mappings.ToDTO.ParticipantAttribute
         [Trace]
         protected override void Configure()
         {
-            Mapper.AllowNullDestinationValues = true;
-            Mapper.Configuration.AllowNullCollections = true;
-            Mapper.CreateMap<ParticipantAttributeAutoCompleteResult, ParticipantAttributeAutocompleteDto>().ForMember(s=>s.AttributeValues,c=>c.MapFrom(m=>m.AttributeValues));
+            Mapper.CreateMap<ParticipantAttributeAutoCompleteResult, ParticipantAttributeAutocompleteDto>();
         }
     }
 }

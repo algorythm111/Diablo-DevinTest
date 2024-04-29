@@ -13,5 +13,5 @@ namespace admin.participants {
         }
     }
 
-    angular.module('admin.participants').service('participantattributeMappingSvc', ParticipantAttributeMappingService);
+    angular.module('admin.participants').service('participantAttributeMappingSvc', ParticipantAttributeMappingService);
 }
