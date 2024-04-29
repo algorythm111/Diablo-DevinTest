@@ -215,13 +215,17 @@ namespace EM.Entities.Repositories
                 mappingDataToDelete.LASTMODUSERID = userId;
             }
 
-            var historyDataToDelete = mappingDataToDelete?.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES
-                .Where(c => historyIds.Contains(c.ID));
+            var historyDataToDelete = await context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+                .AsExpandable()
+                .Where(c => historyIds.Contains(c.ID))
+                .ToListAsync();
 
-            if (historyDataToDelete != null)
+            if (historyDataToDelete.Any())
                 context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY.RemoveRange(historyDataToDelete);
 
-            result.RecordsChanged = await context.SaveChangesAsync();
+            if (mappingDataToDelete != null || historyDataToDelete.Any())
+                result.RecordsChanged = await context.SaveChangesAsync();
+
             return result;
         }
 

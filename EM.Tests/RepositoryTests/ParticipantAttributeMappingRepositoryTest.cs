@@ -512,6 +512,53 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        public async Task UpdatePaMappingHistoricalDataAsync_Test()
+        {
+            //Arrange
+            const int mappingId = 1;
+            const int historyId = 0;
+
+            var historyToUpdate = new ParticipantAttributeHistoryToUpdate
+            {
+                Histories = new List<ParticipantAttributeHistoryToUpdate.History>
+                {
+                    new ParticipantAttributeHistoryToUpdate.History
+                    {
+                        Id = historyId,
+                        MappingId = mappingId,
+                        Value = "MockData",
+                    },
+                    new ParticipantAttributeHistoryToUpdate.History
+                    {
+                        Id = historyId+1,
+                        MappingId = mappingId,
+                        Value = "MockData 2",
+                    }
+                }
+            };
+
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+            {
+                ID = mappingId,
+            });
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY, new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+            {
+                ID = historyId + 1,
+            });
+
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+
+            //Act
+            var result = await sut.UpdatePaMappingHistoricalDataAsync(_userId, historyToUpdate);
+
+            //Assert.
+            result
+                .Should()
+                .NotBeNull();
+        }
+
+        [Fact]
         public async Task DeletePaMappingHistoryAsync_Test()
         {
             //Arrange
