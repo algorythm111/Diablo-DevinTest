@@ -783,13 +783,12 @@ namespace EM.Entities.Repositories
                                                                     "OutRuleId => :OutRuleId);" +
                                                                     "END;", oracleParams);
 
-                var calculatedREDateString = oracleParams[3].Value.ToString();
                 DateTime? calculatedREDate = null;
                 Guid? ruleUid = null;
 
-                if (!string.IsNullOrEmpty(calculatedREDateString))
+                if (oracleParams[3].Value != null)
                 {
-                    calculatedREDate = DateTime.ParseExact(calculatedREDateString, "MM/dd/yyyy HH:mm:ss", CultureInfo.InvariantCulture);
+                    calculatedREDate = DateTime.ParseExact(oracleParams[3].Value.ToString(), "MM/dd/yyyy HH:mm:ss", CultureInfo.InvariantCulture);
                     OracleBinary oracleBinary = (OracleBinary)oracleParams[4].Value;
                     byte[] rawBytes = oracleBinary.Value;
                     ruleUid = new Guid(rawBytes); // Convert raw bytes to Guid

@@ -4267,7 +4267,7 @@ namespace EM.Entities.Repositories
                 entity.ACCELERATEVESTOVERRIDE = model.PlanProvisionOverride.AccelerateVesting ? "Y" : "N";
                 entity.ACCELERATEVESTADDITIONALYEARS = model.PlanProvisionOverride.AccelerateCalendarYears;
                 entity.RETELIGIBILITYDATE = model.RetirementEligibilityDate?.Date;
-                entity.RULEUID = model.RetirementEligibilityDate?.Date != null ? model.RuleUid : null;
+                entity.RULEUID = model.RetirementEligibilityDate?.Date != null && model.RuleUid != Guid.Empty ? model.RuleUid : null;
                 entity.GRANTACTIONSETUPCODE = planTranslator.TranslateGrantActionSetup(model.GrantActionSetup);
                 entity.GRANTPACKAGECODEID =
                     context.BS__LOOKUP_VALUES.Where(x => x.VALUE == model.GrantPackageCode && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
@@ -4615,9 +4615,9 @@ namespace EM.Entities.Repositories
                 entity.RESTRICTEDSTOCKTYPECODE = awardCode;
                 entity.TAXATIONRETIREMENTELIGIBLE = model.TaxationRetirementEligible ? "Y" : "N";
                 entity.RETELIGIBILITYDATE = model.RetirementEligibilityDate?.Date;
-                entity.RULEUID = model.RetirementEligibilityDate?.Date != null ? model.RuleUid : null;
+                entity.RULEUID = model.RetirementEligibilityDate?.Date != null && model.RuleUid != Guid.Empty ? model.RuleUid : null;
                 entity.TAXATIONREDATE = model.TaxationREDate?.Date;
-                entity.TAXATIONRULEUID = model.TaxationREDate?.Date != null ? model.TaxationRuleUid : null;
+                entity.TAXATIONRULEUID = model.TaxationREDate?.Date != null && model.TaxationRuleUid != Guid.Empty ? model.TaxationRuleUid : null;
 
                 if ((taxationRetirementEligibleChanged || stockOptionPlanIdChanged || awardDateChanged) && ((model.RuleUid.HasValue || model.TaxationRuleUid.HasValue) || model.RetirementEligibilityDate == null || model.TaxationREDate == null)) //RE RE-Calculate if any of these is changed 
                 {

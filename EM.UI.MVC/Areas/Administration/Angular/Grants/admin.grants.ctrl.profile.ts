@@ -336,8 +336,9 @@
             var rePromise = me.grantService.getCalculatedREDate(me.grantService.grantId, me.grantService.grant.planId, me.grantService.grant.awardType);
             rePromise.then(function (result) {
                 if (result) {
-                    me.grantService.retirementEligibilityDateHolder = result;
-                    
+                    if (result.ruleName) {
+                        me.grantService.retirementEligibilityDateHolder = result;
+                    }
                 }
                 else {
                     me.grantService.retirementEligibilityDateHolder = null;
@@ -345,16 +346,20 @@
 
                 if (me.grantService.retirementEligibilityDateHolder) {
                     let datere = parseDate(me.grantService.retirementEligibilityDateHolder.reCalculatedDate);
-                    let recaldate= new Date(datere);
+                    let recaldate = new Date(datere);
                     me.grantService.grant.taxationREDate = angular.copy(recaldate);
                     me.grantService.grant.taxationRuleUid = me.grantService.retirementEligibilityDateHolder.ruleUId;
                     me.grantService.grant.taxReRuleName = me.grantService.retirementEligibilityDateHolder.ruleName;
                 }
-                else if (this.grant.equityHolder.taxationREDate) {
-                    me.grantService.grant.taxationREDate = new Date(this.grant.equityHolder.taxationREDate);
+                else if (me.grantService.grant.equityHolder.taxationREDate) {
+                    me.grantService.grant.taxationREDate = new Date(me.grantService.grant.equityHolder.taxationREDate);
                 }
-               
-                validationService.setFormDirty($scope.detailForm.profileForm);
+                else {
+                    const alert: IAlert = {} as IAlert;
+                    alert.type = 'warning';
+                    alert.message = 'Unable to calculate taxation retirement eligibility date.';
+                    uiAlertsService.addNewAlert(alert);
+                }
             });
         };
 
@@ -367,10 +372,12 @@
             var rePromise = me.grantService.getCalculatedREDate(me.grantService.grantId, me.grantService.grant.planId, me.grantService.grant.awardType);
             rePromise.then(function (result) {
                 if (result) {
-                    me.grantService.retirementEligibilityDateHolder = result;
+                    if (result.ruleName) {
+                        me.grantService.retirementEligibilityDateHolder = result;
+                    }
                 }
                 else {
-                me.grantService.retirementEligibilityDateHolder = null;
+                    me.grantService.retirementEligibilityDateHolder = null;
                 }
                 if (me.grantService.retirementEligibilityDateHolder) {
                     let datere = parseDate(me.grantService.retirementEligibilityDateHolder.reCalculatedDate);
@@ -379,10 +386,15 @@
                     me.grantService.grant.ruleUid = me.grantService.retirementEligibilityDateHolder.ruleUId;
                     me.grantService.grant.reRuleName = me.grantService.retirementEligibilityDateHolder.ruleName;
                 }
-                else if (this.grant.equityHolder.retirementEligibilityDate) {
-                    me.grantService.grant.retirementEligibilityDate = new Date(this.grant.equityHolder.retirementEligibilityDate);
+                else if (me.grantService.grant.equityHolder.retirementEligibilityDate) {
+                    me.grantService.grant.retirementEligibilityDate = new Date(me.grantService.grant.equityHolder.retirementEligibilityDate);
                 }
-                validationService.setFormDirty($scope.detailForm.profileForm);
+                else {
+                    const alert: IAlert = {} as IAlert;
+                    alert.type = 'warning';
+                    alert.message = 'Unable to calculate retirement eligibility date.';
+                    uiAlertsService.addNewAlert(alert);
+                }
             });
         };
 
