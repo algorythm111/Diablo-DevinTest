@@ -1,109 +1,103 @@
 ﻿[
   {
     "outputFile": "Areas/Settings/Content/Styles/administration.css",
-    "inputFile": "Areas/Settings/Content/Styles/administration.scss"
+    "inputFile": "Areas/Settings/Content/Styles/administration.scss",
+    "minify": {
+      "enabled": false
+    }
   },
   {
     "outputFile": "Areas/SessionProfile/Content/Styles/sessionProfile.css",
-    "inputFile": "Areas/SessionProfile/Content/Styles/sessionProfile.scss"
-  },
-  {
-    "outputFile": "Content/Styles/treasure-overlay-spinner.css",
-    "inputFile": "Content/Styles/treasure-overlay-spinner.scss"
+    "inputFile": "Areas/SessionProfile/Content/Styles/sessionProfile.scss",
+    "minify": {
+      "enabled": false
+    }
   },
   {
     "outputFile": "Content/legacy.css",
     "inputFile": "Content/legacy.scss",
     "minify": {
-      "enabled": true
-    },
-    "sourceMap": true,
-    "options": {
-      "sourceMap": true
+      "enabled": false
     }
   },
   {
     "outputFile": "Content/newprimary.css",
     "inputFile": "Content/newprimary.scss",
-    "sourceMap": true
+    "minify": {
+      "enabled": true
+    }
   },
   {
     "outputFile": "Content/primary.css",
     "inputFile": "Content/primary.scss",
     "minify": {
       "enabled": true
-    },
-    "options": {
-      "sourceMap": true
     }
   },
   {
     "outputFile": "Content/primary-mustbeless.css",
     "inputFile": "Content/primary-mustbeless.less",
     "minify": {
-      "enabled": true
-    },
-    "sourceMap": true,
-    "options": {
-      "sourceMap": true
-    }
-  },
-  {
-    "outputFile": "Content/Styles/ct-ui-grid.css",
-    "inputFile": "Content/Styles/ct-ui-grid.less",
-    "minify": {
-      "enabled": true
-    },
-    "sourceMap": true,
-    "options": {
-      "sourceMap": true
-    }
-  },
-  {
-    "outputFile": "Content/Styles/_ui-grid-variables.css",
-    "inputFile": "Content/Styles/_ui-grid-variables.less",
-    "minify": {
-      "enabled": true
-    },
-    "sourceMap": true,
-    "options": {
-      "sourceMap": true
+      "enabled": false
     }
   },
   {
     "outputFile": "Content/Styles/Areas/Login/login.css",
-    "inputFile": "Content/Styles/Areas/Login/login.scss"
-  },
-  {
-    "outputFile": "Content/Styles/Areas/navs.css",
-    "inputFile": "Content/Styles/Areas/navs.scss"
-  },
-  {
-    "outputFile": "Content/Styles/_buttons.css",
-    "inputFile": "Content/Styles/_buttons.scss"
-  },
-  {
-    "outputFile": "Content/Styles/Areas/Settings/Utilities/settings.vestingtemplates.css",
-    "inputFile": "Content/Styles/Areas/Settings/Utilities/settings.vestingtemplates.scss"
+    "inputFile": "Content/Styles/Areas/Login/login.scss",
+    "minify": {
+      "enabled": true
+    }
   },
   {
     "outputFile": "Content/Styles/Areas/Reports/Loader/loader_v1.css",
-    "inputFile": "Content/Styles/Areas/Reports/Loader/loader_v1.scss"
+    "inputFile": "Content/Styles/Areas/Reports/Loader/loader_v1.scss",
+    "minify": {
+      "enabled": false
+    }
   },
   {
     "outputFile": "Content/Styles/tda.css",
-    "inputFile": "Content/Styles/tda.scss"
+    "inputFile": "Content/Styles/tda.scss",
+    "minify": {
+      "enabled": false
+    }
   },
   {
     "outputFile": "Areas/Administration/Content/documentManagement.css",
     "inputFile": "Areas/Administration/Content/documentManagement.scss",
-    "minify": { "enabled": false },
-    "options": { "sourceMap": true }
+    "minify": {
+      "enabled": false
+    }
   },
   {
-    "inputFile": "Areas/Administration/Content/fileManager.scss",
     "outputFile": "Areas/Administration/Content/fileManager.css",
-    "minify": { "enabled": false },
-    "options": { "sourceMap": true }
+    "inputFile": "Areas/Administration/Content/fileManager.scss",
+    "minify": {
+      "enabled": false
+    }
+  },
+  {
+    "outputFile": "Content/Styles/ej2/certent.css",
+    "inputFile": "Content/Styles/ej2/certent.scss",
+    "minify": {
+      "enabled": true,
+      "commentMode": "hacks"
+    }
+  },
+  {
+    "outputFile": "Content/Styles/ej2/baml.css",
+    "inputFile": "Content/Styles/ej2/baml.scss",
+    "minify": {
+      "enabled": true,
+      "commentMode": "hacks"
+    }
+  },
+  {
+    "outputFile": "Content/Styles/ej2/siebert.css",
+    "inputFile": "Content/Styles/ej2/siebert.scss",
+    "minify": {
+      "enabled": true,
+      "commentMode": "hacks"
+    }
   }
 ]

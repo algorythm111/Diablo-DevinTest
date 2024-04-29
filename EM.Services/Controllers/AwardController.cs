@@ -1907,7 +1907,6 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Saves time based profit interest units details 
         /// </summary>
-        /// <param name="id">Award ID</param>
         /// <param name="models">piu dto</param>
         /// <param name="isValidateOnly"></param>
         /// <param name="isCancelReplace"></param>
@@ -2018,7 +2017,6 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Saves performance based profit interest units details 
         /// </summary>
-        /// <param name="id">Award ID</param>
         /// <param name="models">ppiu dto</param>
         /// <param name="isValidateOnly"></param>
         /// <param name="isCancelReplace"></param>

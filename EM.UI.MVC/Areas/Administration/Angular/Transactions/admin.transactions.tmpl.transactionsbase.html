@@ -54,6 +54,9 @@
                             <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.PERFORMANCETRUEUPEVENTS') > -1 && headerCtrl.showPIUTab === true">
                                 <a role="tab" ui-sref="Transactions.PerformanceTrueUpEvents" ui-sref-opts="{reload: true}" ui-sref-active="tab-title-active">PIU Performance True-Up Events</a>
                             </li>
+                            <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.TALETTERLIST') > -1">
+                                <a role="tab" ui-sref="Transactions.TaLetter" ui-sref-opts="{reload: true}" ui-sref-active="tab-title-active">Transfer Agent Letter</a>
+                            </li>
                         </ul>
 
                     </div>

@@ -146,7 +146,7 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             var dto = new ReportPoolingResultDTO();
             _apiPath = HttpContext.GetAPIPath();
             _bearerToken = HttpContext.GetBearerToken();
-            HttpStatusCode status = new HttpStatusCode();
+
             try
             {
                 var api = new API(_apiPath, _bearerToken, HttpContext.Request.Cookies);

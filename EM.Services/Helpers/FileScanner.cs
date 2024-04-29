@@ -33,7 +33,7 @@ namespace EM.Services.Helpers
                 file.SaveAs(targetPath);
                 return ReadLogFile(targetPath);
             }
-            catch (Exception EX)
+            catch
             {
                 return false;
             }
@@ -72,7 +72,7 @@ namespace EM.Services.Helpers
                 File.WriteAllBytes(targetPath, imageAsByteArray);
                 return ReadLogFile(targetPath);
             }
-            catch (Exception EX)
+            catch (Exception)
             {
                 return false;
             }

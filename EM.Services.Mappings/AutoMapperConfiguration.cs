@@ -76,6 +76,7 @@ using EM.Services.Mappings.ToDTO.Securities;
 using EM.Services.Mappings.ToDTO.Securities.Enums;
 using EM.Services.Mappings.ToDTO.Taxes;
 using EM.Services.Mappings.ToDTO.Taxes.Enums;
+using EM.Services.Mappings.ToDTO.Transactions;
 using EM.Services.Mappings.ToDTO.Transasctions;
 using EM.Services.Mappings.ToDTO.Transasctions.Enums;
 using EM.Services.Mappings.ToDTO.Users;
@@ -98,7 +99,8 @@ namespace EM.Services.Mappings
         [Transaction]
         public static void Configure()
         {
-            log.Debug("Automapper is initializing");
+            log.Information("AutoMapper is initializing...");
+
             Mapper.Initialize(config =>
             {
                 //
@@ -663,6 +665,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToLongSharesLotDTOProfile());
                 config.AddProfile(new ToLongSharesLotDetailDTOProfile());
                 config.AddProfile(new ToLongSharesTransactionDTOProfile());
+                config.AddProfile(new ToTaLetterDTOProfile());
+                config.AddProfile(new ToTaLetterLogDTOProfile());
 
                 //user accounts
                 config.AddProfile(new ToUserAccountDTOProfile());
@@ -966,6 +970,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromProcessPiuAwardFiltersDTOProfile());
                 config.AddProfile(new FromFixOrderDTOProfile());
                 config.AddProfile(new FromSeedCapitalIssuanceDtoProfile());
+                config.AddProfile(new FromTaLetterDTOProfile());
+                config.AddProfile(new FromTaLetterLogDTOProfile());
 
                 //user accounts
                 config.AddProfile(new FromUserAccountDTOProfile());
@@ -1121,7 +1127,8 @@ namespace EM.Services.Mappings
                 // Investor View
                 config.AddProfile(new ToInvestorFirmCompanyLinkDtoProfile());
             });
-            log.Debug("Automapper initialization complete");
+
+            log.Information("AutoMapper initialization complete");
         }
     }
 }

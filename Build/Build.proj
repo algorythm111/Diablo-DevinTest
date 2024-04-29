@@ -3,11 +3,11 @@
 
   <UsingTask TaskName="TransformXml" AssemblyFile="$(MSBuildExtensionsPath)\Microsoft\VisualStudio\v16.0\Web\Microsoft.Web.Publishing.Tasks.dll"/>
   <Import Project="$(MSBuildExtensionsPath)\MSBuildCommunityTasks\MSBuild.Community.Tasks.Targets"/>
-  
+
   <PropertyGroup>
     <Configuration Condition=" '$(Configuration)' == '' ">Release</Configuration>
     <Platform Condition=" '$(Platform)' == '' ">Any CPU</Platform>
-    
+
     <!-- Extract App Version from TFS Build Number -->
     <AppVersionStartPos>$([MSBuild]::Add(1,$(BUILD_BUILDNUMBER.LastIndexOf('_'))))</AppVersionStartPos>
     <AppVersion>$(BUILD_BUILDNUMBER.Substring($(AppVersionStartPos)))</AppVersion>
@@ -17,21 +17,21 @@
     <TransformsDir>$(BUILD_SOURCESDIRECTORY)\Build\Transforms</TransformsDir>
     <CustomErrors Condition=" '$(CustomErrors)' == '' ">On</CustomErrors>
     <DeploymentContext Condition=" '$(DeploymentContext)' == '' ">EASI</DeploymentContext>
-  </PropertyGroup>  
+  </PropertyGroup>
 
   <Target Name="BeforeBuild">
-    <CallTarget Targets="SetVersionNumber" />    
+    <CallTarget Targets="SetVersionNumber" />
   </Target>
 
   <ItemGroup>
     <ItemsToBuildForDiablo Include="$(BUILD_SOURCESDIRECTORY)\EM.sln" />
   </ItemGroup>
-  
+
   <Target Name="BuildDiablo">
     <MSBuild Projects="%(ItemsToBuildForDiablo.Identity)" Targets="Build" Properties="Configuration=$(Configuration);Platform=$(Platform);OutDir=$(BUILD_BINARIESDIRECTORY)" />
-
+    <CallTarget Targets="NpmPrune" Condition=" '$(BUILD_SOURCEBRANCHNAME)' != 'merge' " />
+    <CallTarget Targets="CleanSyncfusion" Condition=" '$(BUILD_SOURCEBRANCHNAME)' != 'merge' " />
     <CallTarget Targets="CopyBinariesForPartnerIntegration" Condition=" '$(BUILD_SOURCEBRANCHNAME)' != 'merge' " />
-    <CallTarget Targets="CopyBinariesForSyncFusionBlink" />
   </Target>
 
   <Target Name="SetVersionNumber">
@@ -40,8 +40,8 @@
     </ItemGroup>
 
     <!-- Clear read-only attributes -->
-    <Attrib Files="@(AssemblyInfoFilesToUpdate)" Normal="true" />    
-    
+    <Attrib Files="@(AssemblyInfoFilesToUpdate)" Normal="true" />
+
     <Message Text="%0a[EM.Build] Updating Assembly Version to $(AppVersion)%0a" />
     <FileUpdate Files="@(AssemblyInfoFilesToUpdate)"
             Regex="AssemblyVersion\(&quot;.*&quot;\)"
@@ -50,7 +50,7 @@
     <Message Text="%0a[EM.Build] Updating Assembly File Version to $(AppVersion)%0a" />
     <FileUpdate Files="@(AssemblyInfoFilesToUpdate)"
             Regex="AssemblyFileVersion\(&quot;.*&quot;\)"
-            ReplacementText="AssemblyFileVersion(&quot;$(AppVersion)&quot;)" />    
+            ReplacementText="AssemblyFileVersion(&quot;$(AppVersion)&quot;)" />
   </Target>
 
   <Target Name="CopyBinariesForPartnerIntegration">
@@ -60,29 +60,19 @@
 
     <Copy SourceFiles="@(EMPartnerSharedBinaries)"
           DestinationFolder="$(EMPartnerSharedBinDir)"
-          OverwriteReadOnlyFiles="true" />          
-  </Target>
-
- <Target Name="CopyBinariesForSyncFusionBlink">
-    <ItemGroup>
-      <EMBlinkBinaries Include="$(BUILD_BINARIESDIRECTORY)\BlinkBinaries\**\*" />
-    </ItemGroup>
-
-    <Copy SourceFiles="@(EMBlinkBinaries)"
-          DestinationFolder="$(BUILD_BINARIESDIRECTORY)\_PublishedWebsites\EM.Services\bin\BlinkBinaries\%(RecursiveDir)"
           OverwriteReadOnlyFiles="true" />
   </Target>
   
   <Target Name="TransformConfigs">
-    <ItemGroup>      
+    <ItemGroup>
       <ConfigsToTransform Include="$(BUILD_BINARIESDIRECTORY)\_PublishedWebsites\**\web.config" />
-    </ItemGroup>   
-   
+    </ItemGroup>
+
     <FileUpdate Files="$(TransformsDir)\web.config" Regex="{requireSSL}" ReplacementText="true" />
-    
+
     <FileUpdate Files="$(TransformsDir)\web.config" Regex="{AssemblyVersion}" ReplacementText="$(AppVersion)" />
-    
-    <FileUpdate Files="$(TransformsDir)\web.config" Regex="{DeploymentContext}" ReplacementText="$(DeploymentContext)" />   
+
+    <FileUpdate Files="$(TransformsDir)\web.config" Regex="{DeploymentContext}" ReplacementText="$(DeploymentContext)" />
 
     <Message Text="%0a[EM.Build] Applying transforms on web configs%0a" />
 
@@ -92,4 +82,28 @@
                   StackTrace="true"
                   Condition=" '@(ConfigsToTransform)' != '' " />
   </Target>
+
+  <Target Name="NpmPrune">
+    <!-- Remove packages specified in devDependencies as they are not needed inside build artifact -->
+    <Exec Command="npm prune --production" WorkingDirectory="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content" />
+  </Target>
+
+  <Target Name="CleanSyncfusion">
+    <!-- Remove unused files from @syncfusion npm package to reduce atrifact size. 
+         This operation reduces the size of this folder from 262 MB to 7.3 MB -->
+    <ItemGroup>
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\@syncfusion\**\*.gif" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\@syncfusion\**\*.map" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\@syncfusion\**\*.png" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\@syncfusion\**\*.ts" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\@syncfusion\**\dist\*.js" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\@syncfusion\**\dist\es6\**" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\@syncfusion\**\e2e\**" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\@syncfusion\**\src\**" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\@syncfusion\**\styles\**" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\@syncfusion\*\*.*" />
+    </ItemGroup>
+    <Delete Files="@(FilesToDelete)" />
+  </Target>
+
 </Project>

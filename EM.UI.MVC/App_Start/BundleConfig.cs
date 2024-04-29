@@ -57,23 +57,23 @@ namespace EM.UI.MVC
                     /* ui-grid - Loose modules by feature */
                     "~/Content/node_modules/angular-ui-grid/ui-grid.auto-resize.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.cellnav.js",
-                    
+
                     /* 
                      * original ui-grid core module with customized logic on line #624
                      * in the repositionMenu function
                      */
                     "~/Scripts/Angular/modules/uicomponents/ui-grid-customizations/ui-grid.core.custom.js",
-                    
+
                     "~/Content/node_modules/angular-ui-grid/ui-grid.edit.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.empty-base-layer.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.expandable.js",
-                    
+
                     /* 
                      * original ui-grid exporter module with customized logic in the 
                      * defaultExporterFieldCallback function in the uiGridExporterService
                      */
                     "~/Scripts/Angular/modules/uicomponents/ui-grid-customizations/ui-grid.exporter.custom.js",
-                    
+
                     "~/Content/node_modules/angular-ui-grid/ui-grid.grouping.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.importer.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.infinite-scroll.js",
@@ -178,6 +178,39 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/tinymce/plugins/table/plugin.min.js")
             );
 
+            // Syncfusion Essential JS 2 library.
+            // This is used for DocumentEditor. FileManager should also be added here.
+            // File order does matter!
+            bundles.Add(new ScriptBundle("~/bundles/js/ej2")
+                .Include("~/Content/node_modules/@syncfusion/ej2-base/dist/global/ej2-base.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-data/dist/global/ej2-data.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-svg-base/dist/global/ej2-svg-base.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-file-utils/dist/global/ej2-file-utils.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-compression/dist/global/ej2-compression.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-pdf-export/dist/global/ej2-pdf-export.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-excel-export/dist/global/ej2-excel-export.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-buttons/dist/global/ej2-buttons.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-icons/dist/global/ej2-icons.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-notifications/dist/global/ej2-notifications.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-popups/dist/global/ej2-popups.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-splitbuttons/dist/global/ej2-splitbuttons.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-inputs/dist/global/ej2-inputs.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-lists/dist/global/ej2-lists.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-navigations/dist/global/ej2-navigations.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-dropdowns/dist/global/ej2-dropdowns.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-calendars/dist/global/ej2-calendars.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-charts/dist/global/ej2-charts.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-office-chart/dist/global/ej2-office-chart.min.js")
+            );
+
+            // documenteditor has minification errors.
+            bundles.Add(new Bundle("~/bundles/js/ej2-documenteditor")
+                .Include("~/Content/node_modules/@syncfusion/ej2-documenteditor/dist/global/ej2-documenteditor.min.js"));
+
+            // Custom theme for Syncfusion's EJ2 library. Using Bundle (not StyleBundle) because of minification errors.
+            bundles.Add(new Bundle("~/Content/css/ej2").IncludeDirectory("~/Content/Styles/ej2",
+                BundleTable.EnableOptimizations ? $"{companyName}.min.css" : $"{companyName}.css"));
+
             bundles.Add(new ScriptBundle("~/bundles/js/Hotkeys/")
                 .Include("~/Scripts/jquery.shortcut.2.01.B.js")
                 .Include("~/Scripts/hotkeys.js")
@@ -188,6 +221,7 @@ namespace EM.UI.MVC
                 .Include("~/Scripts/navsearch.js")
             );
 
+            // TODO not used? remove?
             bundles.Add(new StyleBundle("~/Content/css").Include(
                       "~/Content/bootstrap.css",
                       "~/Content/site.css",
@@ -196,14 +230,12 @@ namespace EM.UI.MVC
 
             bundles.Add(new StyleBundle("~/Content/newPrimaryCss")
                 .Include("~/Content/newprimary.min.css")
-                .Include("~/Content/Styles/treasure-overlay-spinner.css")
                 .Include("~/Content/font-awesome.css")
                 .Include("~/Content/Styles/stickyfooter.css")
             );
 
             bundles.Add(new StyleBundle("~/Content/primaryCss")
                 .Include("~/Content/primary.css")
-                .Include("~/Content/Styles/treasure-overlay-spinner.css")
                 .Include("~/Content/Styles/stickyfooter.css")
                 .Include("~/Content/node_modules/nvd3/build/nv.d3.css")
                 .Include("~/Content/node_modules/angularjs-datepicker/src/css/angular-datepicker.css")
@@ -220,16 +252,11 @@ namespace EM.UI.MVC
                 .Include("~/Content/LegacyStyles/stickyfooter.css")
             );
 
+            // TODO not used? remove?
             bundles.Add(new ScriptBundle("~/bundles/angularMenu")
                 .Include("~/Areas/AdminHeader/Angular/AdminHeader.module.js")
                 .IncludeDirectory("~/Areas/AdminHeader/Angular", "*.js")
             );
-
-            BundleTable.EnableOptimizations = true;
-#if DEBUG
-            // force minification even in debug mode
-            BundleTable.EnableOptimizations = false;
-#endif
         }
     }
 }
