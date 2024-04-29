@@ -324,8 +324,7 @@ namespace EM.Tests.RepositoryTests
                     ID = attributeId,
                     COMPANYID = COMPANY_ID,
                     ISTRACKED = "Y"
-                },
-                //EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES = new List<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY>()
+                }
             });
             _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, attributeData);
             _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDERS, new EMS_EQUITYHOLDER
