@@ -61,9 +61,9 @@ namespace EM.Entities.Repositories
             foreach (var pa in equityHolder.ParticipantAttributes)
             {
                 var paData = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
-                    .FirstOrDefault(f => f.EQUITYHOLDERID == equityHolderId
-                                         && f.COMPANYID == companyId
-                                         && f.PARTICIPANTATTRIBUTEID == pa.AttributeId);
+                     .FirstOrDefault(f => f.EQUITYHOLDERID == equityHolderId
+                                          && f.COMPANYID == companyId
+                                          && f.PARTICIPANTATTRIBUTEID == pa.AttributeId);
 
                 if (paData == null)
                 {
@@ -79,23 +79,18 @@ namespace EM.Entities.Repositories
                     {
                         COMPANYID = companyId,
                         EQUITYHOLDERID = equityHolderId,
-                        PARTICIPANTATTRIBUTEID = pa.AttributeId,
-                        DISABLE = "N"
-
+                        PARTICIPANTATTRIBUTEID = pa.AttributeId
                     };
                     context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.Add(paData);
                 }
-
                 paData.DISABLE = "N";
 
                 //Disabling PA mapping entry when no value is provided in update flow.
                 if (!string.IsNullOrWhiteSpace(paData.PARTICIPANTATTRIBUTEVALUE) && string.IsNullOrWhiteSpace(pa.Value))
-                {
                     paData.DISABLE = "Y";
-                }
 
                 //Adding PA history data for tracked entity.
-                ParticipantAttributeMappingHistory(userId, paData);
+                ParticipantAttributeMappingHistory(userId, paData, pa);
 
                 //Updating PA value.
                 paData.PARTICIPANTATTRIBUTEVALUE = string.IsNullOrWhiteSpace(pa.Value) ? " " : pa.Value;
@@ -229,19 +224,20 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+
         [Trace]
-        private static void ParticipantAttributeMappingHistory(int userId, EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING paData)
+        private static void ParticipantAttributeMappingHistory(int userId, EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING paData, ParticipantAttributeMappingCreate paNewValue)
         {
             var paMappingId = paData.ID;
 
             if (paMappingId == 0 || !paData.ASOFDATE.HasValue ||
-                paData.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED.Equals("N", StringComparison.OrdinalIgnoreCase))
+                paData.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED.Equals("N", StringComparison.OrdinalIgnoreCase) ||
+                paData.ASOFDATE.Equals(paNewValue.AsOfDate))
                 return;
 
             var paHistory = paData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES
                 .FirstOrDefault(c => c.PARTICIPANTATTRIBUTEMAPPINGID == paMappingId
-                                     && c.ASOFDATE == paData.ASOFDATE.Value
-                                     && c.PARTICIPANTATTRIBUTEVALUE == paData.PARTICIPANTATTRIBUTEVALUE);
+                                     && c.ASOFDATE == paData.ASOFDATE.Value);
 
             if (paHistory == null)
             {
@@ -249,7 +245,7 @@ namespace EM.Entities.Repositories
                 paHistory = new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
                 {
                     PARTICIPANTATTRIBUTEMAPPINGID = paMappingId,
-                    ASOFDATE = paData.ASOFDATE.Value,
+                    ASOFDATE = paData.ASOFDATE.Value
                 };
 
                 paData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.Add(paHistory);
@@ -259,6 +255,5 @@ namespace EM.Entities.Repositories
             paHistory.LASTMODDATETIME = DateTime.Now;
             paHistory.LASTMODUSERID = userId;
         }
-
     }
 }
