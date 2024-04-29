@@ -126,6 +126,7 @@ namespace settings.restrictions {
         public saveFilterEntity() {
 
             this.restrictionSvc.isLoading = true;
+            this.uiAlertsService.clearAlerts();
             this.filteringSvc.saveFilteringEntity(this.newFilterName).then((res) => {
                 if (res && res.successful) {
                     let newId = res.createdIds[0];
@@ -159,6 +160,7 @@ namespace settings.restrictions {
             filteringEntitiyMembersPromise.then(filterDto => {
                 this.filterDto = filterDto;
             }).catch((err) => {
+                this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createErrorAlert(err);
             })
                 .finally(() => {
@@ -205,6 +207,7 @@ namespace settings.restrictions {
 
             })
                 .catch((err) => {
+                    this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(err);
                 })
                 .finally(() => {
@@ -229,6 +232,7 @@ namespace settings.restrictions {
 
             })
                 .catch((err) => {
+                    this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(err);
                 })
                 .finally(() => {
@@ -250,6 +254,7 @@ namespace settings.restrictions {
                 staticCategory.selected = staticCategory.values.filter(x => x.isSelecetd) ?? [];
             })
                 .catch((err) => {
+                    this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(err);
                 })
                 .finally(() => {
@@ -260,6 +265,7 @@ namespace settings.restrictions {
         private saveFilterSettings(id = null, ind = null) {
             if (!id) return;
             this.restrictionSvc.isLoading = true;
+            this.uiAlertsService.clearAlerts();
             this.filteringSvc.saveFilterMembers(this.filterDto).then((res) => {
                 if (res.successful) {
                     this.uiAlertsService.addNewAlert({
