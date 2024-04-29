@@ -15,7 +15,7 @@ namespace settings.restrictions {
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: "Save",
-                action: () => this.saveFilterSettings(),
+                action: () => this.saveFilterSettings(this.selectedFilteringId, this.selectedFilteringIndex),
                 disabled: false,
             }
         ];
@@ -25,8 +25,7 @@ namespace settings.restrictions {
             "filteringSvc",
             '$localStorage',
             'uiAlertsService',
-            '$confirm',
-            "$q"
+            '$confirm'
         ];
 
         constructor(
@@ -34,12 +33,9 @@ namespace settings.restrictions {
             private filteringSvc: FilteringService,
             private $localStorage: LocalStorageService,
             private uiAlertsService: uic.UiAlertsService,
-            private $confirm,
-            private $q: ng.IQService
-        ) {
+            private $confirm) {
             this.getFilteringEntities();
         }
-
 
         get localStorage() {
             return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
@@ -91,6 +87,10 @@ namespace settings.restrictions {
                     let newId = res.createdIds[0];
                     this.filteringEntities.push({ id: newId, name: this.newFilterName, selected: false });
                     this.newFilterName = "";
+                    this.uiAlertsService.addNewAlert({
+                        type: 'success',
+                        message: 'Save successful'
+                    });
                 }
                 else {
                     let msg = res.errors.length > 0 ? res.errors.join(",") : "Error while saving!";
@@ -119,6 +119,14 @@ namespace settings.restrictions {
             })
                 .finally(() => {
                     this.restrictionSvc.isLoading = false;
+                    this.staticCategories.forEach(x => {
+                        x.values = [];
+                        x.selected = [];
+                    });
+                    this.attributeCategories.forEach(x => {
+                        x.values = [];
+                        x.selected = [];
+                    });
                 });
         }
 
@@ -173,6 +181,8 @@ namespace settings.restrictions {
                     }
                 });
 
+                attributeCategory.selected = attributeCategory.values.filter(x => x.isSelecetd) ?? [];
+
             })
                 .catch((err) => {
                     this.uiAlertsService.createErrorAlert(err);
@@ -193,7 +203,7 @@ namespace settings.restrictions {
                         isSelecetd: e.isSelecetd
                     }
                 });
-
+                staticCategory.selected = staticCategory.values.filter(x => x.isSelecetd) ?? [];
             })
                 .catch((err) => {
                     this.uiAlertsService.createErrorAlert(err);
@@ -204,6 +214,7 @@ namespace settings.restrictions {
         }
 
         private saveFilterSettings(id = null, ind = null) {
+            if (!id) return;
             this.restrictionSvc.isLoading = true;
             let lstPartcipantattributeval = [] as IFieldLevelRestrictionFilterParAttributesDTO[];
             let fieldValues = [] as IFieldLevelRestrictionFilterFieldValuesDTO[];
@@ -213,7 +224,7 @@ namespace settings.restrictions {
                         id: 0,
                         participantAttributeId: attributeCategory.attributeCategoryId,
                         isSelected: true,
-                        participantAttributeValue: selected.particpantAttributeValue
+                        participantAttributeValue: selected.particpantAttributeName
                     } as IFieldLevelRestrictionFilterParAttributesDTO;
                     lstPartcipantattributeval.push(value)
                 }
@@ -221,8 +232,6 @@ namespace settings.restrictions {
 
             for (let statiCategory of this.staticCategories) {
                 for (let selected of statiCategory.selected) {
-
-
                     const value = {
                         id: 0,
                         fieldId: selected.fieldId,
@@ -233,37 +242,45 @@ namespace settings.restrictions {
                 }
             }
 
-            this.filterDto.lstFieldValues.forEach(x => {
-                let selected = fieldValues.find(y => y.fieldId === x.fieldId
-                    && y.fieldValueId === x.fieldValueId);
-                if (selected) {
-                    selected.id = x.id;
-                }
-                else
-                    x.isSelected = false;
-            });
-
             this.filterDto.lstPartcipantattributeval.forEach(x => {
                 let selected = lstPartcipantattributeval.find(y => y.participantAttributeId === x.participantAttributeId
                     && y.participantAttributeValue === x.participantAttributeValue);
-                if (selected)
+                const isModified = this.attributeCategories.find(category => category.attributeCategoryId === x.participantAttributeId);
+                if (selected) {
                     selected.id = x.id;
-                else
+                }
+                else if (isModified && isModified.selected.length > 0) {
                     x.isSelected = false;
+                    lstPartcipantattributeval.push(x);
+                }
             })
+
+
+            this.filterDto.lstFieldValues.forEach(x => {
+                let selected = fieldValues.find(y => y.fieldId === x.fieldId
+                    && y.fieldValueId === x.fieldValueId);
+                const isModified = this.staticCategories.find(category => category.id === x.fieldId);
+                if (selected) {
+                    selected.id = x.id;
+                }
+                else if (isModified && isModified.selected.length > 0) {
+                    x.isSelected = false;
+                    fieldValues.push(x);
+                }
+
+            });
 
             this.filterDto.lstPartcipantattributeval = lstPartcipantattributeval;
             this.filterDto.lstFieldValues = fieldValues;
             this.filteringSvc.saveFilterMembers(this.filterDto).then((res) => {
-                if (res.data.successful) {
+                if (res.successful) {
                     this.uiAlertsService.addNewAlert({
                         type: 'success',
                         message: 'Save successful'
                     });
                     this.isTabDirty = false;
-                    if (id && ind) {
-                        this.loadFilterMembers(id, ind);
-                    }
+                    this.loadFilterMembers(id, ind);
+
                 } else {
                     this.uiAlertsService.addNewAlert({
                         type: 'danger',
