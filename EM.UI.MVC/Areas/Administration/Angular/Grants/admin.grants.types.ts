@@ -275,6 +275,8 @@
         taxationRetirementEligible: boolean;
         ruleUid: string;
         taxationRuleUid: string;
+        reRuleName: string;
+        taxReRuleName: string;
     }
 
     export interface CurrencyInput {

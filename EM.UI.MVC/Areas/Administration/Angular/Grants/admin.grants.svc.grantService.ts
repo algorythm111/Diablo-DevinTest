@@ -418,17 +418,11 @@
                 this.grant.filingDate83b = new Date(this.grant.filingDate83b);
             }
             if (this.grant.retirementEligibilityDate) {
-                //this.retirementEligibilityDateHolder = angular.copy(new Date(this.grant.retirementEligibilityDate));
                 this.grant.retirementEligibilityDate = new Date(this.grant.retirementEligibilityDate);
             }
             if (this.grant.taxationREDate) {
                 this.grant.taxationREDate = new Date(this.grant.taxationREDate);
             }
-            //} else if (vm.grant.equityHolder.retirementEligibilityDate) {
-            //vm.retirementEligibilityDateHolder = angular.copy(new Date(vm.grant.equityHolder.retirementEligibilityDate););
-            //    vm.grant.retirementEligibilityDate = angular
-            //        .copy(new Date(vm.grant.equityHolder.retirementEligibilityDate));
-            //}
             if (this.grant.suspenseEffectiveDate) {
                 this.grant.suspenseEffectiveDate = new Date(this.grant.suspenseEffectiveDate);
             }
