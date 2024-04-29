@@ -202,7 +202,7 @@ namespace EM.Entities.Repositories
 
             var mappingDataToDelete = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
                 .AsExpandable()
-                .FirstOrDefaultAsync(f => f.ID == mappingId);
+                .FirstOrDefaultAsync(f => f.ID == mappingId && historyIds.Contains(0));
 
             if (mappingDataToDelete != null)
             {
