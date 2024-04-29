@@ -219,6 +219,7 @@
                 this.uiAlertsService.createSavingAlert();
                 this.currentScope.ruleDetailForm.$setPristine();
                 let savePromise = this.savePromise();
+                let anyError = false;
                 savePromise.then((result) => {
                     if (result.successful) {
                         this.uiAlertsService.clearAlerts();
@@ -234,10 +235,11 @@
                 savePromise.catch((err) => {
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(err);
+                    anyError = true;
                 });
                 savePromise.finally(() => {
                     this.utilitiesMainService.isInitialized.intialized = true;
-                    if (exitAfterSaving) {
+                    if (exitAfterSaving && !anyError) {
                         this.$state.go("RetirementEligibility", {}, { reload: true });
                     }
                 });
