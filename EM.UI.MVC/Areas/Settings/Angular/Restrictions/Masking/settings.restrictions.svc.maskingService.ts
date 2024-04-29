@@ -23,8 +23,16 @@ namespace settings.restrictions {
             return this.maskingGatewaySvc.saveMaskingEntity(maskEntityName, companyId);
         }
 
+        public updateMaskEntity(mask) {
+            return this.maskingGatewaySvc.updateMaskingEntity(mask);
+        }
+
         public saveMaskMembers(maskId, maskMembers) {
             return this.maskingGatewaySvc.saveMaskMembers(maskId, maskMembers);
+        }
+
+        public deleteMaskEntities(maskIds) {
+            return this.maskingGatewaySvc.deleteMaskEntities(maskIds);
         }
     }
 

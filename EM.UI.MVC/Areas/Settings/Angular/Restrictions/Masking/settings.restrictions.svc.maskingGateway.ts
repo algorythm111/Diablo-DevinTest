@@ -37,9 +37,19 @@ namespace settings.restrictions {
             return createMaskingEntityResource.set({ maskName: maskName, companyId: companyId }).$promise;
         }
 
+        public updateMaskingEntity(mask) {
+            const updateMaskingEntityResource = this.gatewaySvc.createResourceWithParams(`/EM/api/fieldlevelrestrictionmasking`, {});
+            return updateMaskingEntityResource.update({ maskId: mask.id, maskName: mask.name}).$promise;
+        }
+
         public saveMaskMembers(maskId, maskMembers) {
             const createMaskMemberResource = this.gatewaySvc.createResource(`/EM/api/fieldlevelrestrictionmasking/members`);
             return createMaskMemberResource.set({ maskId: maskId, maskMembers: maskMembers }).$promise;
+        }
+
+        public deleteMaskEntities(maskIds) {
+            const deleteMaskingResource = this.gatewaySvc.createResourceWithParams(`/EM/api/fieldlevelrestrictionmasking`, { maskIds: maskIds });
+            return deleteMaskingResource.delete().$promise;
         }
 
     }

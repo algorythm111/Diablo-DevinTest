@@ -130,7 +130,7 @@ namespace EM.Tests.APIControllerTests
             // Arrange
             SetupController();
 
-            var maskIds = new List<string> { "1", "2", "3" }; // Valid mask IDs
+            var maskIds = new List<int> { 1, 2, 3 }; // Valid mask IDs
             var expectedResult = new SaveResult(); // Assuming success
 
             _mockService.Setup(x => x.DeleteMaskEntities(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<List<int>>()))

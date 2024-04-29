@@ -1,0 +1,134 @@
+﻿<div class="tabbedlist" ui-view="main">
+    <div class="row title-bar right-buffer-sm left-buffer-sm">
+        <div class="col-sm-4 pull-left">
+            <h1>Filtering</h1>
+        </div>
+        <div class="col-sm-2 pull-right text-right">
+            <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+        </div>
+    </div>
+    <br />
+    <div class="row title-bar right-buffer-sm left-buffer-sm">
+        <div class="col-md-3">
+            <div class="form form-group">
+                <label class="control-label" for="filterName">NAME</label>
+                <input type="text" class="form-control input-sm" name="filterName" id="filterName" element-modifier="inputValModifier"
+                       ng-model="ctrl.newFilterName" />
+            </div>
+        </div>
+        <div class="col-md-2">
+            <label></label>
+            <div class="form form-group">
+                <button type="button" class="form-control input-sm btn btn-primary" id="addFiltering" ng-click="ctrl.saveFilterEntity()">
+                    ADD NEW
+                </button>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <label></label>
+            <div class="form form-group">
+                <button type="button" class="form-control input-sm btn btn-danger" id="deleteFiltering">
+                    DELETE SELECTED
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-default right-buffer-sm left-buffer-sm top-buffer20">
+        <div class="card-body">
+            <div class="row">
+                <div class="master-detail">
+                    <div class="col-sm-4 master">
+                        <div class="master-header">NAME</div>
+                        <div class="master-body">
+                            <div ng-repeat="me in ctrl.filteringEntities">
+                                <div class="master-item" ng-class="{'selected-item': ctrl.selectedFilteringIndex == $index}" ng-click="ctrl.filterEntitySelected(me.id, $index)">
+                                    <input type="checkbox" style="padding-right: 4px;" ng-click="ctrl.checkboxClick($event)" ng-model="me.selected">
+                                    {{me.name}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-8 detail">
+                        <div class="detail-header">SETTINGS</div>
+                        <div class="detail-body">
+                            <div class="detail-item">
+                                <br />
+                                <uib-accordion ng-if="ctrl.selectedFilteringId>0">
+                                    <uib-accordion-group class="card card-default card-section">
+                                        <uib-accordion-heading>
+                                            <span class="card-heading no-border">Participant Attribute</span>
+                                        </uib-accordion-heading>
+                                        <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;" ng-repeat="attributeCategory in ctrl.attributeCategories">
+                                            <div class="row">
+                                                <div class="col-sm-4" ng-click="ctrl.attributeCategoryClick(attributeCategory, $index)">
+                                                    <div class="form form-group">
+                                                        {{attributeCategory.attributeCategoryName}}
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-8">
+                                                    <div class="form form-group">
+                                                        <multiselect name="dropdown-attributeCategory-{{attributeCategory.attributeCategoryId}}"
+                                                                     id="dropdown-attributeCategory-{{attributeCategory.attributeCategoryId}}"
+                                                                     class="multiselect"
+                                                                     options="item.key as item.particpantAttributeName for item in attributeCategory.values"
+                                                                     header="-- Select --"
+                                                                     selected-header="Selected"
+                                                                     ng-change="ctrl.attributeCategoryValueChange()"
+                                                                     multiple="true"
+                                                                     show-all="true"
+                                                                     complex-models="true"
+                                                                     ng-model="attributeCategory.selected"
+                                                                     enable-filter="true"
+                                                                     element-modifier="inputValModifier"
+                                                                     ng-if="ctrl.selectedAttributeFilteringIndex == $index
+                                                                     && attributeCategory.values.length>0"></multiselect>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+
+                                    </uib-accordion-group>
+                                    <uib-accordion-group class="card card-default card-section">
+                                        <uib-accordion-heading>
+                                            <span class="card-heading no-border">Others</span>
+                                        </uib-accordion-heading>
+                                        <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;" ng-repeat="staticCategory in ctrl.staticCategories">
+                                            <div class="row">
+                                                <div class="col-sm-4" ng-click="ctrl.staticCategoryClick(staticCategory, $index)">
+                                                    <div class="form form-group">
+                                                        {{staticCategory.fieldName}}
+                                                    </div>
+                                                </div>
+                                                <div class="col-sm-8">
+                                                    <div class="form form-group">
+                                                        <multiselect name="dropdown-staticCategory-{{staticCategory.id}}"
+                                                                     id="dropdown-staticCategory-{{staticCategory.id}}"
+                                                                     class="multiselect"
+                                                                     options="item.key as item.fieldName for item in staticCategory.values"
+                                                                     header="-- Select --"
+                                                                     selected-header="Selected"
+                                                                     ng-change="ctrl.staticCategoryValueChange()"
+                                                                     multiple="true"
+                                                                     show-all="true"
+                                                                     complex-models="true"
+                                                                     ng-model="staticCategory.selected"
+                                                                     enable-filter="true"
+                                                                     element-modifier="inputValModifier"
+                                                                     ng-if="ctrl.selectedStaticFilteringIndex == $index
+                                                                     && staticCategory.values.length>0"></multiselect>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </uib-accordion-group>
+                                </uib-accordion>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

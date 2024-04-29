@@ -1,19 +1,18 @@
-﻿using System;
-using System.Collections.Generic;
-using EM.BusinessLogic.Awards;
+﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Dividends;
 using EM.BusinessLogic.Dividends.Enums;
 using EM.BusinessLogic.Interfaces.Results;
+using System;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IDividendRepository
     {
-        List<DividendAndDeu> GetDividendAndDeus(int companyId, int pageSize, int pageNum,
+        (List<DividendAndDeu> dividendsAndDeus, int totalCount) GetDividendsAndDeus(int companyId, int pageSize, int pageNum,
             Dictionary<string, List<string>> filters,
             DateTime asOfDate, string sortColumn = "RecordDate", bool sortDescending = false, bool loadAll = false);
 
-        int GetDividendAndDeuCount(int companyId, Dictionary<string, List<string>> filters);
         List<DividendTransaction> CreateDividendPreview(Dividend dividend, int companyId);
         List<DividendTransaction> CreateDividendEquivalentPreview(DEU dividend, int companyId);
         ISaveResult CreateDividend(Dividend dividend, int companyId, int userId);

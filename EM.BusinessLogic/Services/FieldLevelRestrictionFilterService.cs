@@ -31,9 +31,9 @@ namespace EM.BusinessLogic.Services
         {
             return _fieldLevelRestrictionRepo.GetStaticAttributeValues(companyId,sourceId, filterId);
         }
-        public ISaveResult Save(int compnayId, FieldLevelRestrictionFilter entityFieldFilter)
+        public ISaveResult  Save(int compnayId, FieldLevelRestrictionFilter entityFieldFilter,int userId)
         {
-            return _fieldLevelRestrictionRepo.Save(compnayId, entityFieldFilter);
+            return _fieldLevelRestrictionRepo.Save(compnayId, entityFieldFilter, userId);
         }
         public FieldLevelRestrictionFilter GetFilter(int FilterId)
         {

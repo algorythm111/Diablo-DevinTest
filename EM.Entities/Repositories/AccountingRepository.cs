@@ -27,6 +27,7 @@ using EM.Utilities.Extensions;
 using Oracle.ManagedDataAccess.Client;
 using EM.BusinessLogic.Taxes;
 using NewRelic.Api.Agent;
+using EM.BusinessLogic.Users;
 
 namespace EM.Entities.Repositories
 {
@@ -409,8 +410,17 @@ namespace EM.Entities.Repositories
                         expectedLife.CompanyId).Select(x => x.LOOKUPID).FirstOrDefault();
                 var entity =
                     context.EMS_OPTION_EXPECTED_LIVES.FirstOrDefault(x => x.COMPANYID == expectedLife.CompanyId && x.ASOFDATE == expectedLife.AsOfDate
+                        && x.ACCOUNTINGSTANDARD == expectedLife.AccountingStandard
                         && x.VESTINGYEARS == expectedLife.VestingYears && x.EXPERIENCEGROUPID == (experienceGroupId == 0 ? null : experienceGroupId));
-                result = PersistExpectedLives(expectedLife, entity == null, userId);
+
+                if (entity != null && entity.OPTIONEXPECTEDLIFEID != expectedLife.Id)
+                {
+                    result.Errors.Add("Couldn't save record: The record you're trying to save already exists. You may only edit the existing record.");
+                }
+                else
+                {
+                    result = PersistExpectedLives(expectedLife, entity, userId);
+                }
             }
             catch (Exception ex)
             {
@@ -422,10 +432,10 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private SaveResult PersistExpectedLives(PricingTermExpectedLife expectedLife, bool createNew, int userId)
+        private SaveResult PersistExpectedLives(PricingTermExpectedLife expectedLife, EMS_OPTION_EXPECTED_LIFE entity, int userId)
         {
             var result = new SaveResult();
-            EMS_OPTION_EXPECTED_LIFE entity;
+            var createNew = entity == null;
 
             int? experienceGroupId =
                 _reverseLookup.LookupUsingValue(expectedLife.ExperienceGroup, LookupCategory.ExperienceGroup,
@@ -438,17 +448,6 @@ namespace EM.Entities.Repositories
                 entity.OPTIONEXPECTEDLIFEID = key.ToInt();
                 entity.COMPANYID = expectedLife.CompanyId;
                 result.CreatedIds.Add(key.ToInt());
-            }
-            else
-            {
-                entity =
-                    context.EMS_OPTION_EXPECTED_LIVES.FirstOrDefault(x => x.COMPANYID == expectedLife.CompanyId && x.ASOFDATE == expectedLife.AsOfDate
-                        && x.VESTINGYEARS == expectedLife.VestingYears && x.EXPERIENCEGROUPID == (experienceGroupId == 0 ? null : experienceGroupId));
-                if (entity == null)
-                {
-                    result.Errors.Add("Cannot find the option expected life.");
-                    return result;
-                }
             }
 
             if (string.IsNullOrEmpty(expectedLife.ExperienceGroup))
@@ -659,18 +658,26 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
-                BS__EMS_DIVIDEND entity;
-                entity = context.BS__EMS_DIVIDENDS.FirstOrDefault(x => x.DIVIDENDDATE == dividendRate.AsOfDate && x.SECURITYID == dividendRate.SecurityId);
-                if (entity == null)
+                var entity = context.BS__EMS_DIVIDENDS.FirstOrDefault(x => x.DIVIDENDDATE == dividendRate.AsOfDate && x.SECURITYID == dividendRate.SecurityId
+                                                            && x.ACCOUNTINGSTANDARD == dividendRate.AccountingStandard);
+
+                if (entity != null && entity.SECURITYID != dividendRate.Id)
                 {
-                    entity = new BS__EMS_DIVIDEND();
-                    context.BS__EMS_DIVIDENDS.Add(entity);
-                    entity.SECURITYID = dividendRate.SecurityId;
+                    result.Errors.Add("Couldn't save record: The record you're trying to save already exists. You may only edit the existing record.");
                 }
-                entity.DIVIDENDDATE = dividendRate.AsOfDate;
-                entity.DIVIDENDRATE = dividendRate.Rate;
-                entity.ACCOUNTINGSTANDARD = dividendRate.AccountingStandard;
-                result.RecordsChanged = context.SaveChanges();
+                else
+                {
+                    if (entity == null)
+                    {
+                        entity = new BS__EMS_DIVIDEND();
+                        context.BS__EMS_DIVIDENDS.Add(entity);
+                        entity.SECURITYID = dividendRate.SecurityId;
+                    }
+                    entity.DIVIDENDDATE = dividendRate.AsOfDate;
+                    entity.DIVIDENDRATE = dividendRate.Rate;
+                    entity.ACCOUNTINGSTANDARD = dividendRate.AccountingStandard;
+                    result.RecordsChanged = context.SaveChanges();
+                }
             }
             catch (Exception ex)
             {
@@ -745,7 +752,8 @@ namespace EM.Entities.Repositories
 
                 predicate =
                     predicate.And(
-                        x => x.SECURITYID == volatilityRate.SecurityId && x.VOLATILITYDATE == volatilityRate.EffectiveDate);
+                        x => x.SECURITYID == volatilityRate.SecurityId && x.VOLATILITYDATE == volatilityRate.EffectiveDate
+                        && x.ACCOUNTINGSTANDARD == volatilityRate.AccountingStandard);
                 if (volatilityRate.ExpectedTerm > 0)
                 {
                     predicate = predicate.And(x => x.EXPECTEDLIFE == volatilityRate.ExpectedTerm);
@@ -754,6 +762,7 @@ namespace EM.Entities.Repositories
                 {
                     predicate = predicate.And(x => x.ALLEXPECTEDLIVES == (volatilityRate.AllExpectedTerms ? "Y" : "N"));
                 }
+
                 var entity = context.EMS_VOLATILITY_RATES.AsExpandable().FirstOrDefault(predicate);
                 if (entity != null && entity.VOLATILITYRATEID != volatilityRate.Id)
                 {

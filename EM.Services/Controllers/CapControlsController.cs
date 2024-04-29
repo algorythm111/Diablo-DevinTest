@@ -278,7 +278,6 @@ namespace EM.Services.Controllers
                         string message = "An invalid selection was made";
                         Log.Error(message);
                         return Request.CreateResponse(HttpStatusCode.BadRequest, message);
-                        break;
                 }
 
                 var dto = Mapper.Map<DownloadDataResultDTO>(objects);
