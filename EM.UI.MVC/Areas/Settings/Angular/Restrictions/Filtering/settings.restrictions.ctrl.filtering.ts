@@ -25,8 +25,7 @@ namespace settings.restrictions {
             "filteringSvc",
             '$localStorage',
             'uiAlertsService',
-            '$confirm',
-            "$q"
+            '$confirm'
         ];
 
         constructor(
@@ -34,12 +33,9 @@ namespace settings.restrictions {
             private filteringSvc: FilteringService,
             private $localStorage: LocalStorageService,
             private uiAlertsService: uic.UiAlertsService,
-            private $confirm,
-            private $q: ng.IQService
-        ) {
+            private $confirm) {
             this.getFilteringEntities();
         }
-
 
         get localStorage() {
             return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
@@ -118,7 +114,6 @@ namespace settings.restrictions {
 
             filteringEntitiyMembersPromise.then(filterDto => {
                 this.filterDto = filterDto;
-
             }).catch((err) => {
                 this.uiAlertsService.createErrorAlert(err);
             })
@@ -247,24 +242,33 @@ namespace settings.restrictions {
                 }
             }
 
-            this.filterDto.lstFieldValues.forEach(x => {
-                let selected = fieldValues.find(y => y.fieldId === x.fieldId
-                    && y.fieldValueId === x.fieldValueId);
-                if (selected) {
-                    selected.id = x.id;
-                }
-                else
-                    x.isSelected = false;
-            });
-
             this.filterDto.lstPartcipantattributeval.forEach(x => {
                 let selected = lstPartcipantattributeval.find(y => y.participantAttributeId === x.participantAttributeId
                     && y.participantAttributeValue === x.participantAttributeValue);
-                if (selected)
+                const isModified = this.attributeCategories.find(category => category.attributeCategoryId === x.participantAttributeId);
+                if (selected) {
                     selected.id = x.id;
-                else
+                }
+                else if (isModified && isModified.selected.length > 0) {
                     x.isSelected = false;
+                    lstPartcipantattributeval.push(x);
+                }
             })
+
+
+            this.filterDto.lstFieldValues.forEach(x => {
+                let selected = fieldValues.find(y => y.fieldId === x.fieldId
+                    && y.fieldValueId === x.fieldValueId);
+                const isModified = this.staticCategories.find(category => category.id === x.fieldId);
+                if (selected) {
+                    selected.id = x.id;
+                }
+                else if (isModified && isModified.selected.length > 0) {
+                    x.isSelected = false;
+                    fieldValues.push(x);
+                }
+
+            });
 
             this.filterDto.lstPartcipantattributeval = lstPartcipantattributeval;
             this.filterDto.lstFieldValues = fieldValues;
