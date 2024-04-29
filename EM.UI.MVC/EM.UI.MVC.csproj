@@ -297,10 +297,7 @@
     <Reference Include="System.Diagnostics.EventLog, Version=4.0.2.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Diagnostics.EventLog.4.7.0\lib\net461\System.Diagnostics.EventLog.dll</HintPath>
     </Reference>
-    <Reference Include="System.IO, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.IO.4.3.0\lib\net462\System.IO.dll</HintPath>
-      <Private>True</Private>
-    </Reference>
+    <Reference Include="System.IO" />
     <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
     </Reference>
@@ -446,9 +443,6 @@
     <Content Include="Content\primary-mustbeless.css">
       <DependentUpon>primary-mustbeless.less</DependentUpon>
     </Content>
-    <Content Include="Content\primary-mustbeless.min.css">
-      <DependentUpon>primary-mustbeless.css</DependentUpon>
-    </Content>
     <Content Include="Content\primary.css">
       <DependentUpon>primary.scss</DependentUpon>
     </Content>
@@ -460,12 +454,6 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.svc.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.setup.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.list.ctrl.ts" />
-    <Content Include="Content\Styles\ct-ui-grid.css">
-      <DependentUpon>ct-ui-grid.less</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\ct-ui-grid.min.css">
-      <DependentUpon>ct-ui-grid.css</DependentUpon>
-    </Content>
     <Content Include="Views\Angular\Index.cshtml" />
     <Content Include="Views\Angular\_Layout.cshtml" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.retirementEligibility.ts" />
@@ -916,29 +904,14 @@
     <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.css">
       <DependentUpon>sessionProfile.scss</DependentUpon>
     </Content>
-    <Content Include="Areas\SessionProfile\Content\Styles\sessionProfile.min.css">
-      <DependentUpon>sessionProfile.css</DependentUpon>
-    </Content>
     <Content Include="Areas\Settings\Content\Styles\administration.css">
       <DependentUpon>administration.scss</DependentUpon>
     </Content>
     <Content Include="Content\legacy.css">
       <DependentUpon>legacy.scss</DependentUpon>
     </Content>
-    <Content Include="Content\legacy.min.css">
-      <DependentUpon>legacy.css</DependentUpon>
-    </Content>
     <Content Include="Content\Styles\tda.css">
       <DependentUpon>tda.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\tda.min.css">
-      <DependentUpon>tda.css</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\_ui-grid-variables.css">
-      <DependentUpon>_ui-grid-variables.less</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\_ui-grid-variables.min.css">
-      <DependentUpon>_ui-grid-variables.css</DependentUpon>
     </Content>
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\disableForReadonly.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\datePickerInlineEdit.ts" />
@@ -2069,12 +2042,6 @@
     <Content Include="Content\assets\baml\trans-background.png" />
     <Content Include="Content\Certent\certent-dashboard.png" />
     <Content Include="Content\Certent\vector_409_11_64.png" />
-    <Content Include="Content\Styles\datepicker.css">
-      <DependentUpon>datepicker.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\datepicker.min.css">
-      <DependentUpon>datepicker.css</DependentUpon>
-    </Content>
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.ctrl.changePassword.ts" />
     <Content Include="Scripts\Angular\modules\header\nav.changePassword.ctrl.js" />
     <Content Include="Scripts\Angular\modules\header\nav.modal.changePassword.html" />
@@ -2619,12 +2586,6 @@
     <Content Include="Content\Styles\Areas\Settings\Securities\securityStyles.scss" />
     <Content Include="Content\Styles\Areas\Settings\Utilities\settings.perfcycles.scss" />
     <None Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.scss" />
-    <Content Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.css">
-      <DependentUpon>vestingtemplates.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\Areas\Settings\Utilities\settings.vestingtemplates.min.css">
-      <DependentUpon>vestingtemplates.css</DependentUpon>
-    </Content>
     <Content Include="Views\Account\ChangePassword.cshtml" />
     <Content Include="Content\Styles\Areas\Settings\Plans\planStyles.scss" />
     <Content Include="Scripts\Angular\modules\util\util.reportPopupSvc.js" />
@@ -2926,11 +2887,12 @@
     <Message Text="Running command: $(ExecCommand)" Importance="high" />
     <Exec Command="$(ExecCommand)" WorkingDirectory="Content" />
     <Touch Files="$(NpmInstallStampFile)" AlwaysCreate="true" />
+    <CallTarget Targets="ActivateSyncfusion" />
   </Target>
   <PropertyGroup>
     <Ej2LicenseScript>Content\node_modules\@syncfusion\ej2-base\bin\syncfusion-license.js</Ej2LicenseScript>
   </PropertyGroup>
-  <Target Name="ActivateSyncfusion" AfterTargets="NpmInstall" Condition="Exists($(Ej2LicenseScript))">
+  <Target Name="ActivateSyncfusion" Condition="Exists($(Ej2LicenseScript))">
     <PropertyGroup>
       <ExecCommand>npx syncfusion-license activate</ExecCommand>
     </PropertyGroup>

@@ -271,6 +271,7 @@
                         }
                         vm.volatilityRate.rate =  null;
                         vm.volatilityRate.statisticalVolatilityRate = null;
+                        vm.volatilityRate.accountingStandard = "FAS";
                     }
                 });
                 createPromise.catch(function (err) {

@@ -160,8 +160,6 @@ namespace EM.Services.Controllers
                 errResult.Errors.Add("There was an issue saving the Fx override rate(s).");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
-
-            return CreateResponseFromResult(result);
         }
 
         /// <summary>
@@ -193,8 +191,6 @@ namespace EM.Services.Controllers
                 errResult.Errors.Add("There was an issue updating the Fx override rate(s).");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
-
-            return CreateResponseFromResult(result);
         }
 
         /// <summary>
