@@ -51,8 +51,31 @@ namespace settings.restrictions {
                 this.getFilterAttributeValuesById(attributeCategory, this.selectedFilteringId);
         }
 
-        public attributeCategoryValueChange() {
+        public attributeCategoryValueChange(attributeCategory: IAttributeCategory) {
             this.isTabDirty = true;
+            if (attributeCategory.selected.length <= 0) {
+                this.filterDto.lstPartcipantattributeval.forEach(value => value.isSelected = false);
+            }
+            this.filterDto.lstPartcipantattributeval
+                .filter(filterd => filterd.participantAttributeId === attributeCategory.attributeCategoryId)
+                .forEach(value => {
+                    const item = attributeCategory.selected
+                        .find(x => x.particpantAttributeId === value.participantAttributeId
+                            && x.particpantAttributeValue === value.participantAttributeValue);
+                    value.isSelected = item ? true : false;
+                });
+            attributeCategory.selected.forEach(value => {
+                const item = this.filterDto.lstPartcipantattributeval
+                    .find(x => x.participantAttributeId === value.particpantAttributeId
+                        && x.participantAttributeValue === value.particpantAttributeValue);
+                if (!item)
+                    this.filterDto.lstPartcipantattributeval.push({
+                        id: 0,
+                        participantAttributeId: value.particpantAttributeId,
+                        isSelected: true,
+                        participantAttributeValue: value.particpantAttributeValue
+                    } as IFieldLevelRestrictionFilterParAttributesDTO);
+            });
         }
 
         public staticCategoryClick(staticCategory: IStaticCategory, index: number) {
@@ -61,8 +84,29 @@ namespace settings.restrictions {
                 this.getFilterStaticCategoryValuesById(staticCategory, this.selectedFilteringId);
         }
 
-        public staticCategoryValueChange() {
+        public staticCategoryValueChange(staticCategory: IStaticCategory) {
             this.isTabDirty = true;
+
+            if (staticCategory.selected.length <= 0) {
+                this.filterDto.lstFieldValues.forEach(value => value.isSelected = false);
+            }
+            this.filterDto.lstFieldValues.filter(filtered => filtered.fieldId === staticCategory.id)
+                .forEach(value => {
+                    const item = staticCategory.selected.find(x => x.fieldId === value.fieldId
+                        && x.fieldValue === value.fieldValueId);
+                    value.isSelected = item ? true : false;
+                });
+            staticCategory.selected.forEach(value => {
+                const item = this.filterDto.lstFieldValues.find(x => x.fieldId === value.fieldId
+                    && x.fieldValueId === value.fieldValue);
+                if (!item)
+                    this.filterDto.lstFieldValues.push({
+                        id: 0,
+                        fieldId: value.fieldId,
+                        isSelected: true,
+                        fieldValueId: value.fieldValue
+                    } as IFieldLevelRestrictionFilterFieldValuesDTO);
+            });
         }
 
         public filterEntitySelected(id, ind) {
@@ -175,7 +219,7 @@ namespace settings.restrictions {
                     return {
                         particpantAttributeId: e.particpantAttributeId,
                         particpantAttributeName: e.particpantAttributeName,
-                        particpantAttributeValue: e.particpantAttributeValue,
+                        particpantAttributeValue: e.particpantAttributeName,
                         source: e.source,
                         isSelecetd: e.isSelecetd
                     }
@@ -216,62 +260,6 @@ namespace settings.restrictions {
         private saveFilterSettings(id = null, ind = null) {
             if (!id) return;
             this.restrictionSvc.isLoading = true;
-            let lstPartcipantattributeval = [] as IFieldLevelRestrictionFilterParAttributesDTO[];
-            let fieldValues = [] as IFieldLevelRestrictionFilterFieldValuesDTO[];
-            for (let attributeCategory of this.attributeCategories) {
-                for (let selected of attributeCategory.selected) {
-                    const value = {
-                        id: 0,
-                        participantAttributeId: attributeCategory.attributeCategoryId,
-                        isSelected: true,
-                        participantAttributeValue: selected.particpantAttributeName
-                    } as IFieldLevelRestrictionFilterParAttributesDTO;
-                    lstPartcipantattributeval.push(value)
-                }
-            }
-
-            for (let statiCategory of this.staticCategories) {
-                for (let selected of statiCategory.selected) {
-                    const value = {
-                        id: 0,
-                        fieldId: selected.fieldId,
-                        isSelected: true,
-                        fieldValueId: selected.fieldValue
-                    } as IFieldLevelRestrictionFilterFieldValuesDTO;
-                    fieldValues.push(value)
-                }
-            }
-
-            this.filterDto.lstPartcipantattributeval.forEach(x => {
-                let selected = lstPartcipantattributeval.find(y => y.participantAttributeId === x.participantAttributeId
-                    && y.participantAttributeValue === x.participantAttributeValue);
-                const isModified = this.attributeCategories.find(category => category.attributeCategoryId === x.participantAttributeId);
-                if (selected) {
-                    selected.id = x.id;
-                }
-                else if (isModified && isModified.selected.length > 0) {
-                    x.isSelected = false;
-                    lstPartcipantattributeval.push(x);
-                }
-            })
-
-
-            this.filterDto.lstFieldValues.forEach(x => {
-                let selected = fieldValues.find(y => y.fieldId === x.fieldId
-                    && y.fieldValueId === x.fieldValueId);
-                const isModified = this.staticCategories.find(category => category.id === x.fieldId);
-                if (selected) {
-                    selected.id = x.id;
-                }
-                else if (isModified && isModified.selected.length > 0) {
-                    x.isSelected = false;
-                    fieldValues.push(x);
-                }
-
-            });
-
-            this.filterDto.lstPartcipantattributeval = lstPartcipantattributeval;
-            this.filterDto.lstFieldValues = fieldValues;
             this.filteringSvc.saveFilterMembers(this.filterDto).then((res) => {
                 if (res.successful) {
                     this.uiAlertsService.addNewAlert({
