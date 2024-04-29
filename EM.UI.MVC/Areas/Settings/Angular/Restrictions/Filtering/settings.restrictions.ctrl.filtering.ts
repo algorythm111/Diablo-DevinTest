@@ -53,9 +53,14 @@ namespace settings.restrictions {
 
         public attributeCategoryValueChange(attributeCategory: IAttributeCategory) {
             this.isTabDirty = true;
+
             if (attributeCategory.selected.length <= 0) {
-                this.filterDto.lstPartcipantattributeval.forEach(value => value.isSelected = false);
+                this.filterDto.lstPartcipantattributeval
+                    .filter(filterd => filterd.participantAttributeId === attributeCategory.attributeCategoryId)
+                    .forEach(value => value.isSelected = false);
+                return;
             }
+
             this.filterDto.lstPartcipantattributeval
                 .filter(filterd => filterd.participantAttributeId === attributeCategory.attributeCategoryId)
                 .forEach(value => {
@@ -64,6 +69,7 @@ namespace settings.restrictions {
                             && x.particpantAttributeValue === value.participantAttributeValue);
                     value.isSelected = item ? true : false;
                 });
+
             attributeCategory.selected.forEach(value => {
                 const item = this.filterDto.lstPartcipantattributeval
                     .find(x => x.participantAttributeId === value.particpantAttributeId
@@ -88,14 +94,19 @@ namespace settings.restrictions {
             this.isTabDirty = true;
 
             if (staticCategory.selected.length <= 0) {
-                this.filterDto.lstFieldValues.forEach(value => value.isSelected = false);
+                this.filterDto.lstFieldValues
+                    .filter(filtered => filtered.fieldId === staticCategory.id)
+                    .forEach(value => value.isSelected = false);
+                return;
             }
+
             this.filterDto.lstFieldValues.filter(filtered => filtered.fieldId === staticCategory.id)
                 .forEach(value => {
                     const item = staticCategory.selected.find(x => x.fieldId === value.fieldId
                         && x.fieldValue === value.fieldValueId);
                     value.isSelected = item ? true : false;
                 });
+
             staticCategory.selected.forEach(value => {
                 const item = this.filterDto.lstFieldValues.find(x => x.fieldId === value.fieldId
                     && x.fieldValueId === value.fieldValue);
