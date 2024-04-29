@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ParticipantAttribute;
+using EM.Entities.Extensions;
 using EM.Entities.ParticipantAttribute;
 using EM.Entities.Results;
 using FluentValidation;
@@ -221,6 +222,29 @@ namespace EM.Entities.Repositories
             if (mappingDataToDelete != null || historyDataToDelete.Any())
                 result.RecordsChanged = await context.SaveChangesAsync();
 
+            return result;
+        }
+
+        /// <inheritdoc cref="IParticipantAttributeMappingRepository.GetParticipantAttributeForAutocomplete"/>
+        [Transaction]
+        public async Task<IList<ParticipantAttributeAutoCompleteResult>> GetParticipantAttributeForAutocomplete(int companyId)
+        {
+            var res = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.AsNoTracking()
+                      .AsExpandable()
+                      .Where(x => x.COMPANYID == companyId && x.DISABLE == "N")
+                      .Select(x => new
+                      {
+                          AttributeName = x.EMS_PARTICIPANT_ATTRIBUTE.ATTRIBUTENAME,
+                          AttributeValue = x.PARTICIPANTATTRIBUTEVALUE,
+                          MappingId = x.ID,
+                          History = x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.Select(y => y.PARTICIPANTATTRIBUTEVALUE)
+                      }).ToListAsync();
+
+            var result = res.GroupBy(p => p.AttributeName).Select(grp => new ParticipantAttributeAutoCompleteResult
+            {
+                Name = grp.Key,
+                AttributeValues = grp.SelectMany(x => x.History).Union(grp.Select(x => x.AttributeValue).ToList()).ToList()
+            }).ToList();
             return result;
         }
 

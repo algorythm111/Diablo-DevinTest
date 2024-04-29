@@ -3,12 +3,13 @@
         .controller("adminParticipantProfileController", ctrlFn);
 
     //Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService", "$q", "$sessionStorage", "$confirm"];
-    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q, $sessionStorage, $confirm) {
+    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService", "$q", "$sessionStorage", "$confirm", "participantAttributeMappingSvc"];
+    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q, $sessionStorage, $confirm, participantAttributeMappingSvc) {
         var vm = this;
         vm.valSvc = validationService;
         vm.participantGateway = participantGatewaySvc;
         vm.participantService = participantSvc;
+        vm.participantAttributeMappingService = participantAttributeMappingSvc;
         vm.participantService.validationContext.activeForm = 'Profile';
         vm.ctSvc = pptChangeTrackerSvc;
         vm.taxIdVisible = false;
@@ -20,6 +21,9 @@
         vm.taxIdBuffer = "";
         vm.particiantInfoDisabled = false; // this is to disable all the regular fields for the participant info
         uiAlertsService.clearAlerts();
+        vm.datasourcepromise;
+        uiAlertsService.clearAlerts();   
+        vm.AutoCompleteResult;
 
         if (!vm.participantService.isnewppt && $localStorage.userProfileLocal.hideEqhCode === 'Y' &&
             ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN)) {
@@ -565,6 +569,26 @@
                 });
             });
         };
+
+        vm.GetAutocompleteValues = function () {
+            if (!vm.participantAttributeSection.open) {
+                var deferred = $q.defer();
+                var promises = [];
+                promises.push(vm.participantAttributeMappingService.getParticipantAttributesForAutocomplete());
+                vm.participantService.isInitialized.initialized = false;
+                $q.all(promises).then(function (paMapping) {
+                    vm.participantService.isInitialized.initialized = true;
+                    deferred.resolve();
+                    vm.AutoCompleteResult = paMapping[0].data;
+                });
+            }
+        }
+
+        vm.participantTypeAheadDataSource = function (name) {
+            if (vm.AutoCompleteResult != null && vm.AutoCompleteResult != undefined) {
+                return vm.AutoCompleteResult.find(x => x.name == name)?.attributeValues;
+            }
+        }
 
         vm.ParticipantAttributeHistory = function (participant) {
 

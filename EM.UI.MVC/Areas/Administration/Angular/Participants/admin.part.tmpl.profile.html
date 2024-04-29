@@ -635,10 +635,10 @@
             <div class="row" ng-if="ctrl.participantService.participantAttributes && ctrl.participantService.participantAttributes.length > 0">
                 <div class="col-sm-12">
                     <uib-accordion close-others="false">
-                        <uib-accordion-group class="card card-default card-section participant-accordion-header-row" is-open="ctrl.participantAttributeSection.open">
-                            <uib-accordion-heading>
-                                <span class="card-heading no-border">Participant Attribute</span>
-                                <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.participantAttributeSection.open, 'glyphicon-chevron-right': !ctrl.participantAttributeSection.open}"></i>
+                        <uib-accordion-group class="card card-default card-section participant-accordion-header-row"  is-open="ctrl.participantAttributeSection.open">
+                            <uib-accordion-heading ng-click="ctrl.GetAutocompleteValues()">
+                                <span ng-click="ctrl.GetAutocompleteValues()" class="card-heading no-border">Participant Attribute</span>
+                                <i ng-click="ctrl.GetAutocompleteValues()" class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.participantAttributeSection.open, 'glyphicon-chevron-right': !ctrl.participantAttributeSection.open}"></i>
                             </uib-accordion-heading>
                             <div class="row">
                                 <div ng-repeat="participant in ctrl.participantService.participantAttributes track by $index">
@@ -648,7 +648,7 @@
                                             <label class="control-label" for="participantValue" title={{ctrl.participantService.participantAttributes[$index].description}}>
                                                 {{ctrl.participantService.participantAttributes[$index].name}}
                                             </label>
-                                            <input type="text" input-id="participantValue" input-name="participantValue" ng-required="ctrl.participantService.participantAttributes[$index].asOfDate" class="form-control input-sm" ng-maxlength="ctrl.participantValueMaxLength" 
+                                            <input type="text" input-id="participantValue" uib-typeahead="group for group in ctrl.participantTypeAheadDataSource(ctrl.participantService.participantAttributes[$index].name) | filter:$viewValue | limitTo:10" input-name="participantValue" ng-required="ctrl.participantService.participantAttributes[$index].asOfDate" class="form-control input-sm" ng-maxlength="ctrl.participantValueMaxLength" 
                                                    ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.participantService.participantAttributes[$index])" ng-model="ctrl.participantService.participantAttributes[$index].value" />
                                         </div>
                                         <div class="col-sm-6">
@@ -658,6 +658,8 @@
                                                 <date-picker-input input-id="participantAttributeAsOf" input-name="participantAttributeAsOf" is-required="ctrl.participantService.participantAttributes[$index].value"
                                                                    date-model="ctrl.participantService.participantAttributes[$index].asOfDate"></date-picker-input>
                                             </div>
+
+
                                         </div>
                                     </div>                                  
                                 </div>
