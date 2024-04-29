@@ -707,8 +707,11 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromFxRateToCreateDTOProfile());
                 config.AddProfile(new FromFxRateToUpdateDTOProfile());
 
-				// Participant Attribute
+                // Participant Attribute
                 config.AddProfile(new FromParticipantAttributeCreateDtoProfile());
+                config.AddProfile(new FromParticipantAttributeMappingDtoProfile());
+                config.AddProfile(new FromParticipantAttributeUpdateDtoProfile());
+                config.AddProfile(new FromParticipantAttributeMappingHistoryDtoProfile());
 
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());
@@ -1070,6 +1073,9 @@ namespace EM.Services.Mappings
 
                 //Participant Attribute
                 config.AddProfile(new ToParticipantAttributeGetDtoProfile());
+                config.AddProfile(new ToParticipantAttributeMappingDtoProfile());
+                config.AddProfile(new ToParticipantAttributeAutoComplete());
+                config.AddProfile(new ToParticipantAttributeMappingHistoryDtoProfile());
 
                 // Merge
                 config.AddProfile(new ToTagGroupEnumDTOProfile());

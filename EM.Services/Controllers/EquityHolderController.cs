@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using Certent.EM.Logging;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.Enums;
@@ -14,6 +15,7 @@ using EM.DTO;
 using EM.DTO.Awards;
 using EM.DTO.Common;
 using EM.DTO.Equityholders;
+using EM.DTO.ParticipantAttribute;
 using EM.DTO.Taxes;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
@@ -22,17 +24,16 @@ using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Logging;
+using NewRelic.Api.Agent;
 using Newtonsoft.Json;
 using System;
-using System.Linq;
 using System.Collections.Generic;
 using System.Configuration;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
-using Certent.EM.Logging;
-using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers
 {
@@ -52,6 +53,7 @@ namespace EM.Services.Controllers
         private readonly IFeatureRepository _featureRepository;
         private readonly ILogger<EquityHolderController> _logger;
         private readonly ILongSharesRepository _lsRepo;
+        private readonly IParticipantAttributeMappingRepository _paMappingRepo;
 
         /// <summary>
         /// Default ctor with DI 
@@ -69,7 +71,7 @@ namespace EM.Services.Controllers
         public EquityHolderController(IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, ITaxRepository taxRespository,
             IEquityHolderValidationRepository eqhValidationRepository, IPartnerIntegrationRepository partnerIntegrationRepository, IUserRepository userRepository,
             IEquityHolderGroupRepository equityHolderGroupRepository, IFeatureRepository featureRepository, ILogger<EquityHolderController> logger,
-            ILongSharesRepository lsRepo)
+            ILongSharesRepository lsRepo, IParticipantAttributeMappingRepository paMappingRepo)
         {
             _equityHolderRepository = equityHolderRepository;
             _awardRepository = awardRepository;
@@ -81,6 +83,7 @@ namespace EM.Services.Controllers
             _featureRepository = featureRepository;
             _logger = logger;
             _lsRepo = lsRepo;
+            _paMappingRepo = paMappingRepo;
         }
 
 
@@ -222,6 +225,10 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.NotFound, "Equityholder not found.");
 
             var dto = Mapper.Map<EquityHolderDTO>(equityholder);
+
+            var participantAttributes = _paMappingRepo.GetAllParticipantAttributesLabels(SessionVars.CompanyID, id);
+            var participantAttributesDto = Mapper.Map<IList<ParticipantAttributeMappingDto>>(participantAttributes);
+            dto.ParticipantAttributes = participantAttributesDto;
             var response = Request.CreateResponse(dto);
             return response;
         }
@@ -619,7 +626,7 @@ namespace EM.Services.Controllers
                 return Request.CreateErrorResponse(HttpStatusCode.BadRequest, "Invalid equity holder ids.");
             }
             var results = _equityHolderRepository.DeleteEquityHolders(SessionVars.CompanyID, equityHolderIds);
-            if (results.All(x => x.Successful)) return Request.CreateResponse(HttpStatusCode.OK , results);
+            if (results.All(x => x.Successful)) return Request.CreateResponse(HttpStatusCode.OK, results);
             return Request.CreateResponse(HttpStatusCode.BadRequest, results);
         }
 

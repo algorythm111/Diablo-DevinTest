@@ -6,6 +6,9 @@
         securityMatrixEnabled: string,
         disable: string
     }
+    export interface IParticipantAttributeUpdate extends IParticipantAttributeCreate {
+        id: number
+    }
     export interface IParticipantAttributeGet extends IParticipantAttributeCreate {
         id: number,
         companyId: number,

@@ -309,6 +309,7 @@ namespace EM.Services
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
+            collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
             collection.AddScoped<IParticipantAttributeRepository, ParticipantAttributeRepository>();
             collection.AddScoped<IReportRestrictionRepository, ReportRestrictionRepository>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
@@ -452,6 +453,8 @@ namespace EM.Services
             collection.AddScoped<DocumentEditorService, DocumentEditorService>();
 
             collection.AddScoped<IParticipantAttributeService, ParticipantAttributeService>();
+            collection.AddScoped<IParticipantAttributeMappingService, ParticipantAttributeMappingService>();
+
             collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();
             collection.AddScoped<IFieldLevelRestrictionMaskingService, FieldLevelRestrictionMaskingService>();
             collection.AddScoped<IFieldLevelRestrictionFilterService, FieldLevelRestrictionFilterService>();

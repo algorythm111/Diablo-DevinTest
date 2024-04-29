@@ -1,9 +1,18 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ParticipantAttribute;
+using EM.Entities.Extensions;
+using EM.Entities.ParticipantAttribute;
+using EM.Entities.Results;
 using FluentValidation;
+using LinqKit;
 using NewRelic.Api.Agent;
+using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -42,6 +51,233 @@ namespace EM.Entities.Repositories
                 .ToList();
 
             return attributes;
+        }
+
+        /// <inheritdoc cref="IParticipantAttributeMappingRepository.UpdateParticipantAttribute"/>
+        [Transaction]
+        public void UpdateParticipantAttribute(EquityHolder equityHolder, int userId, int companyId)
+        {
+            var equityHolderId = equityHolder.Id;
+
+            foreach (var pa in equityHolder.ParticipantAttributes)
+            {
+                var paData = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+                     .FirstOrDefault(f => f.EQUITYHOLDERID == equityHolderId
+                                          && f.COMPANYID == companyId
+                                          && f.PARTICIPANTATTRIBUTEID == pa.AttributeId);
+
+                if (paData == null)
+                {
+                    //Ignoring PA mapping date when mapping value is not available for creating new mapping.
+                    //Ignoring PA mapping data for invalid PA & participant for a given company.
+                    if (string.IsNullOrWhiteSpace(pa.Value) ||
+                        !context.EMS_PARTICIPANT_ATTRIBUTE.Any(a => a.ID == pa.AttributeId && a.COMPANYID == companyId) ||
+                        !context.EMS_EQUITYHOLDERS.Any(a => a.EQUITYHOLDERID == equityHolderId && a.COMPANYID == companyId))
+                        continue;
+
+                    //creating new PA mapping when already not exists.
+                    paData = new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING()
+                    {
+                        COMPANYID = companyId,
+                        EQUITYHOLDERID = equityHolderId,
+                        PARTICIPANTATTRIBUTEID = pa.AttributeId
+                    };
+                    context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.Add(paData);
+                }
+                paData.DISABLE = "N";
+
+                //Disabling PA mapping entry when no value is provided in update flow.
+                if (!string.IsNullOrWhiteSpace(paData.PARTICIPANTATTRIBUTEVALUE) && string.IsNullOrWhiteSpace(pa.Value))
+                    paData.DISABLE = "Y";
+
+                //Adding PA history data for tracked entity.
+                ParticipantAttributeMappingHistory(userId, paData, pa);
+
+                //Updating PA value.
+                paData.PARTICIPANTATTRIBUTEVALUE = string.IsNullOrWhiteSpace(pa.Value) ? " " : pa.Value;
+                paData.ASOFDATE = pa.AsOfDate;
+                paData.LASTMODDATETIME = DateTime.Now;
+                paData.LASTMODUSERID = userId;
+            }
+        }
+
+        /// <inheritdoc cref="IParticipantAttributeMappingRepository.GetParticipantAttributeMappingByParticipantIdAsync"/>
+        [Transaction]
+        public async Task<IList<ParticipantAttributeMappingResult>> GetParticipantAttributeMappingByParticipantIdAsync(decimal participantAttributeId)
+        {
+            var paMapping = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.AsNoTracking().AsExpandable().
+                Where(x => x.PARTICIPANTATTRIBUTEID == participantAttributeId && x.DISABLE == "N")
+                .Select(x => new ParticipantAttributeMappingResult
+                {
+                    AttributeId = x.PARTICIPANTATTRIBUTEID,
+                    AsOfDate = x.ASOFDATE
+                }).ToListAsync();
+            return paMapping;
+        }
+
+        /// <inheritdoc cref="IParticipantAttributeMappingRepository.GetAllPaMappingForHistoryAsync"/>
+        [Transaction]
+        public async Task<IList<ParticipantAttributeHistoryResult>> GetAllPaMappingForHistoryAsync(int companyId, decimal equityHolderId, decimal attributeId)
+        {
+            var mappingData = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+                .AsExpandable()
+                .FirstOrDefaultAsync(c => c.COMPANYID == companyId
+                                      && c.PARTICIPANTATTRIBUTEID == attributeId && c.EQUITYHOLDERID == equityHolderId
+                                      && c.EMS_PARTICIPANT_ATTRIBUTE.DISABLE == "N" && c.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED == "Y");
+
+            if (mappingData == null)
+                return new List<ParticipantAttributeHistoryResult>();
+
+            var mappingHistoryData = mappingData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES
+                .Select(s => new ParticipantAttributeHistoryResult
+                {
+                    Id = s.ID,
+                    MappingId = s.PARTICIPANTATTRIBUTEMAPPINGID,
+                    Value = s.PARTICIPANTATTRIBUTEVALUE,
+                    AsOfDate = s.ASOFDATE
+                })
+                .ToList();
+
+            if (mappingData.DISABLE.Equals("N", StringComparison.OrdinalIgnoreCase))
+            {
+                var data = new ParticipantAttributeHistoryResult
+                {
+                    MappingId = mappingData.ID,
+                    Value = mappingData.PARTICIPANTATTRIBUTEVALUE,
+                    AsOfDate = mappingData.ASOFDATE
+                };
+                mappingHistoryData.Add(data);
+            }
+
+
+            var materializedData = mappingHistoryData.OrderBy(o => o.AsOfDate);
+
+            return materializedData.ToList();
+        }
+
+        /// <inheritdoc cref="IParticipantAttributeMappingRepository.UpdatePaMappingHistoricalDataAsync"/>
+        [Transaction]
+        public async Task<ISaveResult> UpdatePaMappingHistoricalDataAsync(int userId, ParticipantAttributeHistoryToUpdate historyToUpdate)
+        {
+            var result = new SaveResult();
+            var systemDate = DateTime.Now;
+
+            var mappingData = historyToUpdate.Histories.FirstOrDefault(c => c.Id == default);
+            if (mappingData != null)
+            {
+                var mappingDataToUpdate = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+                    .AsExpandable()
+                    .FirstOrDefaultAsync(f => f.ID == mappingData.MappingId);
+
+                if (mappingDataToUpdate != null)
+                {
+                    mappingDataToUpdate.PARTICIPANTATTRIBUTEVALUE = mappingData.Value;
+                    mappingDataToUpdate.LASTMODDATETIME = systemDate;
+                    mappingDataToUpdate.LASTMODUSERID = userId;
+                }
+            }
+            var historyData = historyToUpdate.Histories.Where(c => c.Id != default).ToList();
+            var historyIds = historyData.Select(s => s.Id);
+
+            var historyDataToUpdate = context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+                .AsExpandable()
+                .Where(c => historyIds.Contains(c.ID));
+
+            foreach (var history in historyDataToUpdate)
+            {
+                history.PARTICIPANTATTRIBUTEVALUE = historyData.First(f => f.Id == history.ID).Value;
+                history.LASTMODDATETIME = systemDate;
+                history.LASTMODUSERID = userId;
+            }
+
+            result.RecordsChanged = await context.SaveChangesAsync();
+            return result;
+        }
+
+        /// <inheritdoc cref="IParticipantAttributeMappingRepository.DeletePaMappingHistoryAsync"/>
+        [Transaction]
+        public async Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, decimal[] historyIds, int userId)
+        {
+            var result = new SaveResult();
+
+            var mappingDataToDelete = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+                .AsExpandable()
+                .FirstOrDefaultAsync(f => f.ID == mappingId && historyIds.Contains(0));
+
+            if (mappingDataToDelete != null)
+            {
+                mappingDataToDelete.DISABLE = "Y";
+                mappingDataToDelete.LASTMODDATETIME = DateTime.Now;
+                mappingDataToDelete.LASTMODUSERID = userId;
+            }
+
+            var historyDataToDelete = await context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+                .AsExpandable()
+                .Where(c => historyIds.Contains(c.ID))
+                .ToListAsync();
+
+            if (historyDataToDelete.Any())
+                context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY.RemoveRange(historyDataToDelete);
+
+            if (mappingDataToDelete != null || historyDataToDelete.Any())
+                result.RecordsChanged = await context.SaveChangesAsync();
+
+            return result;
+        }
+
+        /// <inheritdoc cref="IParticipantAttributeMappingRepository.GetParticipantAttributeForAutocomplete"/>
+        [Transaction]
+        public async Task<IList<ParticipantAttributeAutoCompleteResult>> GetParticipantAttributeForAutocomplete(int companyId)
+        {
+            var res = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.AsNoTracking()
+                      .AsExpandable()
+                      .Where(x => x.COMPANYID == companyId && x.DISABLE == "N")
+                      .Select(x => new
+                      {
+                          AttributeName = x.EMS_PARTICIPANT_ATTRIBUTE.ATTRIBUTENAME,
+                          AttributeValue = x.PARTICIPANTATTRIBUTEVALUE,
+                          MappingId = x.ID,
+                          History = x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.Select(y => y.PARTICIPANTATTRIBUTEVALUE)
+                      }).ToListAsync();
+
+            var result = res.GroupBy(p => p.AttributeName).Select(grp => new ParticipantAttributeAutoCompleteResult
+            {
+                Name = grp.Key,
+                AttributeValues = grp.SelectMany(x => x.History).Union(grp.Select(x => x.AttributeValue).ToList()).ToList()
+            }).ToList();
+            return result;
+        }
+
+
+        [Trace]
+        private static void ParticipantAttributeMappingHistory(int userId, EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING paData, ParticipantAttributeMappingCreate paNewValue)
+        {
+            var paMappingId = paData.ID;
+
+            if (paMappingId == 0 || !paData.ASOFDATE.HasValue ||
+                paData.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED.Equals("N", StringComparison.OrdinalIgnoreCase) ||
+                paData.ASOFDATE.Equals(paNewValue.AsOfDate))
+                return;
+
+            var paHistory = paData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES
+                .FirstOrDefault(c => c.PARTICIPANTATTRIBUTEMAPPINGID == paMappingId
+                                     && c.ASOFDATE == paData.ASOFDATE.Value);
+
+            if (paHistory == null)
+            {
+                //creating new PA mapping history when already not exists.
+                paHistory = new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+                {
+                    PARTICIPANTATTRIBUTEMAPPINGID = paMappingId,
+                    ASOFDATE = paData.ASOFDATE.Value
+                };
+
+                paData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.Add(paHistory);
+            }
+
+            paHistory.PARTICIPANTATTRIBUTEVALUE = paData.PARTICIPANTATTRIBUTEVALUE;
+            paHistory.LASTMODDATETIME = DateTime.Now;
+            paHistory.LASTMODUSERID = userId;
         }
     }
 }
