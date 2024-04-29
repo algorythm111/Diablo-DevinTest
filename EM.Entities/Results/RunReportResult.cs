@@ -491,22 +491,11 @@ namespace EM.Entities.Results
                         var headerCode = GetHeaderCode(filter.FilterCode);
                         // if we want to print, for example, the COUNTRY and not the abbreviation or code of the country, we need to get the code and make a query into the lookup tables.
                         // this behavior is done in Report_Support.vb line 1111 method GetFilterDisplay()
-                        if (isMultiSelect)
-                        {
-                            string itens = headerCode + "=";
-                            foreach (ReportFilterItem item in filter.ReportFilterItems)
-                            {
-                                itens += filter.ReportFilterItems.LastOrDefault().Value != item.Value ? item.Value + "," : item.Value + ";";
-                            }
-
-                            selectedParameters.Append(itens);
-                        }
-                        else
-                        {
-                            selectedParameters.Append(filter.ReportFilterItems.First().Value != "-- All --"
+                        selectedParameters.Append(!isMultiSelect
+                            ? filter.ReportFilterItems.First().Value != "-- All --"
                                 ? $" {headerCode}={filter.ReportFilterItems.First().Value};"
-                                : "");
-                        }
+                                : ""
+                            : $" {headerCode}=Multiple;");
                     }
 
                     // filter where the value is not -- All --, this do not need to be inserted into the temp tables.

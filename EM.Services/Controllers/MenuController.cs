@@ -31,7 +31,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("menu")]
     public class MenuController : BaseController
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<MenuController>();
+        private static readonly Serilog.ILogger _logger = Serilog.Log.ForContext<MenuController>();
         private readonly ISiteRepository _siteRepository;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IFeatureService _featureService;
@@ -42,9 +42,11 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <param name="siteRepository"></param>
         /// <param name="brokerRepository"></param>
+        /// <param name="featureService"></param>
+        /// <param name="_userRepository"></param>
 
         public MenuController(ISiteRepository siteRepository, IBrokerRepository brokerRepository, IFeatureService featureService, IUserRepository _userRepository) 
-            : base(Log.Logger.ForContext<MenuController>())
+            : base()
         {
             _siteRepository = siteRepository;
             _brokerRepository = brokerRepository;

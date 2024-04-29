@@ -1,301 +1,313 @@
-﻿class AdminTransactionsTaLetterSetupController implements ng.IController {
-
-    public readonly templatesForm: IFormController;
-    public readonly actionList = [
-        {
-            displayName: 'Save',
-            action: () => this.save(),
-            safeForReadOnly: false,
-            disabled: () => !this.templates?.length || this.isLoading,
-        },
-        {
-            displayName: 'Save & Exit',
-            action: () => this.save(true),
-            safeForReadOnly: false,
-            disabled: () => !this.templates?.length || this.isLoading,
-        },
-        {
-            displayName: 'Exit Without Saving',
-            action: () => this.exit(),
-            safeForReadOnly: false,
-        },
-    ] as uic.types.ICallbackAction[];
-
-    public templates = [] as TaLetterTemplate[];
-    public isLoading = false;
-
-    private loginId: string;
-    private readonly maxFileCount = 10;
-    private readonly maxFileSize = 20971520; // = 20 * 1024 * 1024;
-    private readonly acceptContentType = [
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        'application/vnd.openxmlformats-officedocument.wordprocessingml.template',
-        'application/msword',
-    ];
-    public readonly acceptAttr = this.acceptContentType.join();
-
-    private mergeTags = [
-        'ClientCompanyId',
-        'CompanyAddressLine1',
-        'CompanyAddressLine2',
-        'CompanyCellPhone',
-        'CompanyCUSIP',
-        'CompanyEmailAddress',
-        'CompanyName',
-        'ControlNumber',
-        'IssueDate',
-        'PlanName',
-        'PlanNumber',
-        'SecurityTickerSymbol',
-        'SettlementDate',
-        'SharesIssued',
-        'SharesWithheldForTaxes',
-    ];
-
-    static readonly $inject = [
-        '$confirm',
-        '$location',
-        '$state',
-        '$scope',
-        '$uibModal',
-        'downloadFileSvc',
-        'profileState',
-        'taLetterService',
-        'gatewaySvc',
-    ];
-
-    constructor(
-        private readonly $confirm: IConfirmFactory,
-        private readonly $location: ng.ILocationService,
-        private readonly $state: ng.ui.IStateService,
-        private readonly $scope/*: ng.IScope*/,
-        private readonly $uibModal: ng.ui.bootstrap.IModalService,
-        private readonly downloadFileSvc: util.interfaces.IDownloadService,
-        private readonly profileState: ProfileState,
-        private readonly taLetterService: TaLetterService,
-        private readonly gatewaySvc: GatewayService,
-    ) {
-        this.$scope.dropHandler = this.dropHandler.bind(this);
-        this.$scope.dragOverHandler = this.dragOverHandler.bind(this);
-        this.$scope.$on('fileUploaded', this.fileUploaded);
-        window.addEventListener('message', this.receiveMessage);
-
-        this.isLoading = true;
-        Promise.all([
-            this.taLetterService.getTaLetters(),
-            this.profileState.getUserSession(),
-        ]).then(x => {
-            this.templates = x[0].data;
-            this.loginId = x[1].loginId;
-        }).finally(() => this.isLoading = false);
+﻿(() => {
+    interface IScope extends ng.IScope {
+        [key: string]: any;
+        dropHandler: (ev: DragEvent) => void,
+        dragOverHandler: (ev: MouseEvent) => void,
     }
 
-    public get maxFiles() {
-        return this.templates.length >= this.maxFileCount;
-    }
+    class AdminTransactionsTaLetterSetupController implements ng.IController {
 
-    fileUploaded = (event: Event, files: FileList) => {
-        for (let i = 0, len = files.length; i < len; i++) {
-            if (this.maxFiles) break;
-            const file = files[i];
-            if (file.size > this.maxFileSize) continue;
-            if (this.acceptContentType.indexOf(file.type) < 0) continue;
-            const name = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
-            const template = this.getTemplate(name, file);
-            this.templates.push(template);
-        }
-        this.$scope.$apply();
-    };
+        public readonly templatesForm: IFormController;
+        public readonly actionList = [
+            {
+                displayName: 'Save',
+                action: () => this.save(),
+                safeForReadOnly: false,
+                disabled: () => !this.templates?.length || this.isLoading,
+            },
+            {
+                displayName: 'Save & Exit',
+                action: () => this.save(true),
+                safeForReadOnly: false,
+                disabled: () => !this.templates?.length || this.isLoading,
+            },
+            {
+                displayName: 'Exit Without Saving',
+                action: () => this.exit(),
+                safeForReadOnly: false,
+            },
+        ] as uic.types.ICallbackAction[];
 
-    run = (template: TaLetterTemplate) => {
-        template.isRunning = true;
-        this.taLetterService.runTaLetter(template.id).finally(() => delete template.isRunning);
-    };
+        public templates = [] as TaLetterTemplate[];
+        public isLoading = false;
 
-    downloadTemplate = (template: TaLetterTemplate) => {
-        if (template.id) {
+        private loginId: string;
+        private readonly maxFileCount = 10;
+        private readonly maxFileSize = 20971520; // = 20 * 1024 * 1024;
+        private readonly acceptContentType = [
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.template',
+            'application/msword',
+        ];
+        public readonly acceptAttr = this.acceptContentType.join();
+
+        private mergeTags = [
+            'ClientCompanyId',
+            'CompanyAddressLine1',
+            'CompanyAddressLine2',
+            'CompanyCellPhone',
+            'CompanyCUSIP',
+            'CompanyEmailAddress',
+            'CompanyName',
+            'ControlNumber',
+            'IssueDate',
+            'PlanName',
+            'PlanNumber',
+            'SecurityTickerSymbol',
+            'SettlementDate',
+            'SharesIssued',
+            'SharesWithheldForTaxes',
+        ];
+
+        static readonly $inject = [
+            '$confirm',
+            '$location',
+            '$state',
+            '$scope',
+            '$uibModal',
+            'downloadFileSvc',
+            'profileState',
+            'taLetterService',
+            'gatewaySvc',
+        ];
+
+        constructor(
+            private readonly $confirm: IConfirmFactory,
+            private readonly $location: ng.ILocationService,
+            private readonly $state: ng.ui.IStateService,
+            private readonly $scope: IScope,
+            private readonly $uibModal: ng.ui.bootstrap.IModalService,
+            private readonly downloadFileSvc: util.interfaces.IDownloadService,
+            private readonly profileState: ProfileState,
+            private readonly taLetterService: TaLetterService,
+            private readonly gatewaySvc: GatewayService,
+        ) {
+            this.$scope.dropHandler = this.dropHandler.bind(this);
+            this.$scope.dragOverHandler = this.dragOverHandler.bind(this);
+            this.$scope.$on('fileUploaded', this.fileUploaded);
+            window.addEventListener('message', this.receiveMessage);
+
             this.isLoading = true;
-            this.taLetterService.downloadTemplate(template.id).finally(() => this.isLoading = false);
-        } else {
-            this.downloadFileSvc.downloadFile(template.$$file, template.$$file.name, template.$$file.type);
+            Promise.all([
+                this.taLetterService.getTaLetters(),
+                this.profileState.getUserSession(),
+            ]).then(x => {
+                this.templates = x[0].data || [];
+                this.loginId = x[1].loginId;
+            }).finally(() => this.isLoading = false);
         }
-    };
 
-    createTemplate = () => {
-        this.openDocumentEditorWindow();
-    };
-
-    editTemplate = (template: TaLetterTemplate) => {
-        if (template.id) {
-            this.isLoading = true;
-            this.taLetterService.getTemplateAsSfdt(template.id)
-                .finally(() => this.isLoading = false)
-                .then(response => {
-                    const sfdtJson = angular.toJson(response);
-                    this.openDocumentEditorWindow(sfdtJson, template.letterName, template.id);
-                });
-        } else if (template.$$sfdt) {
-            this.openDocumentEditorWindow(template.$$sfdt, template.letterName, (template as any).$$hashKey);
+        public get maxFiles() {
+            return this.templates.length >= this.maxFileCount;
         }
-    };
 
-    deleteTemplate = (index: number) => {
-        if (index < 0 || index >= this.templates.length) return;
+        fileUploaded = (event, files: FileList) => {
+            for (let i = 0, len = files.length; i < len; i++) {
+                if (this.maxFiles) break;
+                const file = files[i];
+                if (file.size > this.maxFileSize) continue;
+                if (this.acceptContentType.indexOf(file.type) < 0) continue;
+                const name = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
+                const template = this.createNewTemplate(name, file);
+                this.templates.push(template);
+            }
+            this.$scope.$apply();
+        };
 
-        const template = this.templates[index];
-        const message = 'Deleting this Transfer Agent Letter template cannot be undone. Continue?';
-        this.$confirm({ text: message, ok: 'Delete Template' }, { size: "sm" }).then(() => {
+        run = (template: TaLetterTemplate) => {
+            template.isRunning = true;
+            this.taLetterService.runTaLetter(template.id).finally(() => delete template.isRunning);
+        };
+
+        downloadTemplate = (template: TaLetterTemplate) => {
             if (template.id) {
                 this.isLoading = true;
-                this.taLetterService.deleteTaLetter(template.id)
-                    .finally(() => this.isLoading = false)
-                    .then(() => {
-                        this.templates.splice(index, 1);
-                    });
+                this.taLetterService.downloadTemplate(template.id).finally(() => this.isLoading = false);
             } else {
-                this.templates.splice(index, 1);
+                this.downloadFileSvc.downloadFile(template.$$file, template.$$file.name, template.$$file.type);
             }
-        });
-    };
-
-    editControlNumber = (template: TaLetterTemplate) => {
-        if (!template?.id) return;
-
-        this.isLoading = true;
-        this.taLetterService.getTaLetters().finally(() => this.isLoading = false).then(x => {
-            const t1 = this.templates.find(t => t.id === template.id);
-            const t2 = x.data.find(t => t.id === template.id);
-            if (!t1 || !t2) return;
-            t1.controlNumber = t2.controlNumber;
-            t1.controlNumberPrefix = t2.controlNumberPrefix;
-            this.$uibModal.open({
-                templateUrl: '/em/Areas/Administration/Angular/Transactions/TaLetter/editControlNumber.modal.tmpl.html',
-                controller: 'adminTransactionsEditControlNumberController',
-                controllerAs: 'ctrl',
-                backdrop: 'static',
-                size: 'md',
-                resolve: { template: t1 }
-            }).result.then((result: TaLetterTemplate) => {
-                const index = this.templates.findIndex(x => x.id == result.id);
-                if (index >= 0) this.templates[index] = result;
-            });
-        });
-    };
-
-    private dropHandler = (ev: DragEvent) => {
-        ev.preventDefault();
-        if (!this.isLoading) this.fileUploaded(ev, ev.dataTransfer.files);
-    };
-
-    private dragOverHandler = (ev: MouseEvent) => {
-        ev.preventDefault();
-    };
-
-    private openDocumentEditorWindow = (data?: string, documentName?: string, documentId?) => {
-        const url = this.getCurrentOrigin() + '/em/Edit/Document';
-        const specs = [
-            'left=20',
-            'top=20',
-            `width=${screen.availWidth - 20}`,
-            `height=${screen.availHeight - 100}`,
-            'resizable',
-            'scrollbars',
-            'menubar',
-            'location=no',
-            'status=no',
-            'toolbar=no',
-        ];
-        const wnd = window.open(url, '_blank', specs.join(','));
-
-        wnd.constructObj = {
-            loginId: this.loginId,
-            mergeTags: this.mergeTags,
-            headers: [this.gatewaySvc.defaultHeaderAuth()],
-            data: data,
-            documentName: documentName,
-            documentId: documentId,
         };
-        wnd.focus();
-    };
 
-    private getCurrentOrigin = () => {
-        const protocol = this.$location.protocol();
-        const host = this.$location.host();
-        return `${protocol}://${host}`;
-    };
+        createTemplate = () => {
+            this.openDocumentEditorWindow();
+        };
 
-    private receiveMessage = (event: MessageEvent<EditDocumentMessage>): any => {
-        if (event.origin !== this.getCurrentOrigin() || !event.data.blob || !event.data.sfdt) return;
+        editTemplate = (template: TaLetterTemplate) => {
+            if (template.id) {
+                this.isLoading = true;
+                this.taLetterService.getTemplateAsSfdt(template.id)
+                    .finally(() => this.isLoading = false)
+                    .then(response => {
+                        const sfdtJson = angular.toJson(response);
+                        this.openDocumentEditorWindow(sfdtJson, template.letterName, template.id);
+                    });
+            } else if (template.$$sfdt) {
+                this.openDocumentEditorWindow(template.$$sfdt, template.letterName, (template as any).$$hashKey);
+            }
+        };
 
-        let template = this.templates.find(x => event.data.documentId
-            && (x.id === event.data.documentId || (x as any).$$hashKey === event.data.documentId));
-        if (template) {
-            template.$$file = new File([event.data.blob], template.letterName);
-            template.$$sfdt = event.data.sfdt;
-            template.isDirty = true;
-        } else {
-            let fileName = event.data.documentName;
-            if (!fileName.toLowerCase().endsWith('.docx')) fileName += '.docx';
-            const file = new File([event.data.blob], fileName);
-            template = this.getTemplate(event.data.documentName, file, event.data.documentId, event.data.sfdt);
-            this.templates.push(template);
-            this.$scope.$apply();
-        }
+        deleteTemplate = (index: number) => {
+            if (index < 0 || index >= this.templates.length) return;
 
-        this.isLoading = true;
-        this.taLetterService.saveTaLetter(template).then(saveResult => {
-            const id = saveResult.data.createdIds[0];
-            this.taLetterService.getTaLetters().then(response => {
-                const t = response.data.find(q => q.id === id);
-                const idx = +template.id
-                    ? this.templates.findIndex(w => w.id === id)
-                    : this.templates.findIndex(w => !+w.id && w.letterName === t.letterName) // TODO need a better way to identify it
-                this.templates[idx] = t;
-            }).finally(() => this.isLoading = false);
-        }).catch(e => this.isLoading = false);
-    };
-
-    private save = (exit?: boolean) => {
-        if (this.templatesForm.$invalid) {
-            this.templatesForm.$setDirty();
-            return;
-        }
-
-        //TODO save only dirty items
-        this.isLoading = true;
-        const createPromises = this.templates.filter(x => !+x.id).map(this.taLetterService.saveTaLetter) as IPromise<any>[];
-        const updatePromises = this.templates.filter(x => +x.id).map(this.taLetterService.updateTaLetter) as IPromise<any>[];
-        Promise.all(createPromises.concat(updatePromises))
-            .catch(e => this.isLoading = false)
-            .then(() => {
-                if (exit) {
-                    this.isLoading = false;
-                    this.exit();
-                }
-                else {
-                    this.taLetterService.getTaLetters()
-                        .then(x => this.templates = x.data)
-                        .finally(() => this.isLoading = false);
+            const template = this.templates[index];
+            const message = 'Deleting this Transfer Agent Letter template cannot be undone. Continue?';
+            this.$confirm({ text: message, ok: 'Delete Template' }, { size: "sm" }).then(() => {
+                if (template.id) {
+                    this.isLoading = true;
+                    this.taLetterService.deleteTaLetter(template.id)
+                        .finally(() => this.isLoading = false)
+                        .then(() => {
+                            this.templates.splice(index, 1);
+                        });
+                } else {
+                    this.templates.splice(index, 1);
                 }
             });
-    };
+        };
 
-    private exit = () => {
-        this.$state.go('Transactions.TaLetter');
-    };
+        editControlNumber = (template: TaLetterTemplate) => {
+            if (!template?.id) return;
 
-    private getTemplate = (name: string, file: File, id?: number | string, sfdt?: string) => {
-        return {
-            id,
-            letterName: name,
-            isEnabled: true,
-            $$file: file,
-            $$sfdt: sfdt,
-            controlNumber: 1,
-            isDirty: true,
-        } as TaLetterTemplate;
-    };
-}
+            this.isLoading = true;
+            this.taLetterService.getTaLetters().finally(() => this.isLoading = false).then(x => {
+                const t1 = this.templates.find(t => t.id === template.id);
+                const t2 = x.data.find(t => t.id === template.id);
+                if (!t1 || !t2) return;
+                t1.controlNumber = t2.controlNumber;
+                t1.controlNumberPrefix = t2.controlNumberPrefix;
+                this.$uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/Transactions/TaLetter/editControlNumber.modal.tmpl.html',
+                    controller: 'adminTransactionsEditControlNumberController',
+                    controllerAs: 'ctrl',
+                    backdrop: 'static',
+                    size: 'md',
+                    resolve: { template: t1 }
+                }).result.then((result: TaLetterTemplate) => {
+                    const index = this.templates.findIndex(x => x.id == result.id);
+                    if (index >= 0) this.templates[index] = result;
+                });
+            });
+        };
 
-angular.module('admin.transactions')
-    .controller('adminTransactionsTaLetterSetupController', AdminTransactionsTaLetterSetupController);
+        private dropHandler = (ev: DragEvent) => {
+            ev.preventDefault();
+            if (!this.isLoading) this.fileUploaded(ev, ev.dataTransfer.files);
+        };
+
+        private dragOverHandler = (ev: MouseEvent) => {
+            ev.preventDefault();
+        };
+
+        private openDocumentEditorWindow = (data?: string, documentName?: string, documentId?) => {
+            const url = this.getCurrentOrigin() + '/em/Edit/Document';
+            const specs = [
+                'left=20',
+                'top=20',
+                `width=${screen.availWidth - 20}`,
+                `height=${screen.availHeight - 100}`,
+                'resizable',
+                'scrollbars',
+                'menubar',
+                'location=no',
+                'status=no',
+                'toolbar=no',
+            ];
+            const wnd = window.open(url, '_blank', specs.join(','));
+
+            wnd.constructObj = {
+                loginId: this.loginId,
+                mergeTags: this.mergeTags,
+                headers: [this.gatewaySvc.defaultHeaderAuth()],
+                data: data,
+                documentName: documentName,
+                documentId: documentId,
+            };
+            wnd.focus();
+        };
+
+        private getCurrentOrigin = () => {
+            const protocol = this.$location.protocol();
+            const host = this.$location.host();
+            return `${protocol}://${host}`;
+        };
+
+        private receiveMessage = (event: MessageEvent<EditDocumentMessage>): any => {
+            if (event.origin !== this.getCurrentOrigin() || !event.data.blob || !event.data.sfdt) return;
+
+            let template = this.templates.find(x => event.data.documentId
+                && (x.id === event.data.documentId || (x as any).$$hashKey === event.data.documentId));
+            if (template) {
+                template.$$file = new File([event.data.blob], template.letterName);
+                template.$$sfdt = event.data.sfdt;
+                template.isDirty = true;
+            } else {
+                let fileName = event.data.documentName;
+                if (!fileName.toLowerCase().endsWith('.docx')) fileName += '.docx';
+                const file = new File([event.data.blob], fileName);
+                template = this.createNewTemplate(event.data.documentName, file, event.data.documentId, event.data.sfdt);
+                this.templates.push(template);
+                this.$scope.$apply();
+            }
+
+            this.isLoading = true;
+            this.taLetterService.createOrUpdateTaLetterWithFile(template).then(saveResult => {
+                const id = saveResult.data.createdIds[0];
+                this.taLetterService.getTaLetters().then(response => {
+                    const t = response.data.find(q => q.id === id);
+                    const idx = +template.id
+                        ? this.templates.findIndex(w => w.id === id)
+                        : this.templates.findIndex(w => !+w.id && w.letterName === t.letterName) // TODO need a better way to identify it
+                    this.templates[idx] = t;
+                }).finally(() => this.isLoading = false);
+            }).catch(e => this.isLoading = false);
+        };
+
+        private save = (exit?: boolean) => {
+            if (this.templatesForm.$invalid) {
+                this.templatesForm.$setDirty();
+                return;
+            }
+
+            const promises = this.templates.map(x => {
+                // save dirty and new items only, but ignore pristine items.
+                if (+x.id && x.isDirty) return this.taLetterService.updateTaLetter(x);
+                if (!+x.id) return this.taLetterService.createOrUpdateTaLetterWithFile(x);
+            });
+
+            this.isLoading = true;
+            Promise.all(promises)
+                .catch(e => this.isLoading = false)
+                .then(() => {
+                    if (exit) {
+                        this.isLoading = false;
+                        this.exit();
+                    }
+                    else {
+                        this.taLetterService.getTaLetters()
+                            .then(x => this.templates = x.data)
+                            .finally(() => this.isLoading = false);
+                    }
+                });
+        };
+
+        private exit = () => {
+            this.$state.go('Transactions.TaLetter');
+        };
+
+        private createNewTemplate = (name: string, file: File, id?: number | string, sfdt?: string) => {
+            return {
+                id,
+                letterName: name,
+                isEnabled: true,
+                $$file: file,
+                $$sfdt: sfdt,
+                controlNumber: 1,
+                isDirty: true,
+            } as TaLetterTemplate;
+        };
+    }
+
+    angular.module('admin.transactions')
+        .controller('adminTransactionsTaLetterSetupController', AdminTransactionsTaLetterSetupController);
+
+})();

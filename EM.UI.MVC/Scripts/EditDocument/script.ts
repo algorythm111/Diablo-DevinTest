@@ -159,7 +159,7 @@
             visible: false,
             buttons: [
                 {
-                    buttonModel: { isPrimary: true, content: 'Insert', disabled: true },
+                    buttonModel: { isPrimary: true, content: 'Insert Field', disabled: true },
                     click: () => {
                         const fieldName = comboBoxObj.value;
                         if (fieldName) insertMergeField(fieldName);
@@ -214,7 +214,7 @@
             visible: false,
             buttons: [
                 {
-                    buttonModel: { isPrimary: true, content: 'Save' },
+                    buttonModel: { isPrimary: true, content: 'Save Document' },
                     click: () => {
                         if (textBoxObj.value) {
                             editor.documentName = textBoxObj.value;
@@ -232,7 +232,7 @@
                 },
             ],
             target: document.querySelector('body'),
-            width: '450px',
+            width: '550px',
             animationSettings: { effect: 'None' },
             beforeOpen: () => {
                 // initialize TextBox component

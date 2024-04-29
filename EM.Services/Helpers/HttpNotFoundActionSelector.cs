@@ -30,7 +30,7 @@ namespace EM.Services.Helpers
             {
                 decriptor = base.SelectAction(controllerContext);
             }
-            catch (HttpResponseException ex)
+            catch (HttpResponseException)
             {
                 throw new NotImplementedException();
             }
