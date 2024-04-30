@@ -33,7 +33,7 @@ namespace EM.Tests.APIControllerTests
 
         [Trait("TestCategory", "UnitTest")]
         [Fact]
-        public async Task GetParticipantAttributeByIdAsync_Test()
+        public async Task GetParticipantAttributeForAutocomplete_Test()
         {
             // Arrange.
             var sut = GenerateParticipantAttributeMappingController(_participantAttributeMappigService);
