@@ -364,8 +364,8 @@ namespace EM.Entities.Repositories
             var lenFilterName = filterName.Length;
             if(filterLists.Any())
             {
-                Log.Error( "Filter Name Alreday Exists.");
-                result.Errors.Add("Filter Name Alreday Exists.");
+                Log.Error("Filter Name already Exists.");
+                result.Errors.Add("Filter Name already Exists.");
             }
             if(lenFilterName>=55)
             {
