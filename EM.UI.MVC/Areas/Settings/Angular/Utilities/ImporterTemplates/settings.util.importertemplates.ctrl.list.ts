@@ -15,7 +15,7 @@
                 enableColumnMenu: false,
                 enableCellEdit: false,
                 width: 150,
-                cellTemplate: "<div class=\"ui-grid-cell-contents\" style=\"white-space: normal text-transform: capitalize\" title=\"{{COL_FIELD}}\">{{COL_FIELD CUSTOM_FILTERS}}</div>",
+                cellTemplate: "<div class=\"ui-grid-cell-contents-normal text-capitalize\" title=\"{{COL_FIELD}}\">{{COL_FIELD CUSTOM_FILTERS}}</div>",
                 filter: { type: 'select' }
             },
             {
@@ -23,7 +23,7 @@
                 displayName: "template name",
                 enableColumnMenu: false,
                 enableCellEdit: false,
-                cellTemplate: "<div class=\"ui-grid-cell-contents\" style=\"white-space: normal text-transform: capitalize\" title=\"TOOLTIP\">{{COL_FIELD CUSTOM_FILTERS}}</div>",
+                cellTemplate: "<div class=\"ui-grid-cell-contents-normal text-capitalize\" title=\"TOOLTIP\">{{COL_FIELD CUSTOM_FILTERS}}</div>",
                 width: 320
             },
             {
@@ -31,7 +31,7 @@
                 displayName: "file name",
                 enableColumnMenu: false,
                 enableCellEdit: false,
-                cellTemplate: "<div class=\"ui-grid-cell-contents\" style=\"white-space: normal text-transform: capitalize\" title=\"{{COL_FIELD}}\">{{COL_FIELD CUSTOM_FILTERS}}</div>",
+                cellTemplate: "<div class=\"ui-grid-cell-contents-normal text-capitalize\" title=\"{{COL_FIELD}}\">{{COL_FIELD CUSTOM_FILTERS}}</div>",
                 width: 150
             },
             {
@@ -39,7 +39,7 @@
                 displayName: "abstract",
                 enableColumnMenu: false,
                 enableCellEdit: false,
-                cellTemplate: "<div class=\"ui-grid-cell-contents\" style=\"white-space: no-wrap text-transform: capitalize\" title=\"{{COL_FIELD}}\">{{COL_FIELD CUSTOM_FILTERS}}</div>"
+                cellTemplate: "<div class=\"ui-grid-cell-contents text-capitalize\" title=\"{{COL_FIELD}}\">{{COL_FIELD CUSTOM_FILTERS}}</div>"
             },
             {
                 field: 'action',
@@ -47,7 +47,7 @@
                 enableColumnMenu: false,
                 enableCellEdit: false,
                 cellTemplate:
-                    '<button ng-click="grid.appScope.rowActionFn()" style="text-transform: capitalize" class="btn btn-primary input-sm">Download</button>',
+                    '<button ng-click="grid.appScope.rowActionFn()" class="btn btn-primary input-sm text-capitalize">Download</button>',
                 enableFiltering: false,
                 width: 100
             }

@@ -25,7 +25,7 @@
         vm.toggleAllText = "Collapse All";
 
         vm.showCurrencySuffixForLimits = () => {
-            return vm.esppPlanService.isMultiCurrencyEnabled() && vm.esppPlanService.esppPlanDetail.security.stockExchangeCurrency;
+            return vm.esppPlanService.isMultiCurrencyEnabled() && vm.esppPlanService.esppPlanDetail.security?.stockExchangeCurrency;
         }
 
 

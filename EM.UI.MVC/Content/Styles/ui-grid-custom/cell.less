@@ -13,18 +13,26 @@
   }
 }
 
-.ui-grid-cell-contents {
+.ui-grid-cell-contents, .ui-grid-cell-contents-normal {
   padding: 5px;
   -moz-box-sizing: border-box;
   -webkit-box-sizing: border-box;
   box-sizing: border-box;
-  white-space: nowrap;
   -ms-text-overflow: ellipsis;
   -o-text-overflow: ellipsis;
   text-overflow: ellipsis;
   overflow: hidden;
   height: 100%;
 }
+
+.ui-grid-cell-contents {
+  white-space: nowrap;
+}
+
+.ui-grid-cell-contents-normal {
+  white-space: normal;
+}
+
 
 .ui-grid-cell-contents-hidden {
   visibility: hidden;
