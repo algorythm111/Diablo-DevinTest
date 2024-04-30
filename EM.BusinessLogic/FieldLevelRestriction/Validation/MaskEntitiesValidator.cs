@@ -12,7 +12,7 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Validation
 {
     public class MaskEntitiesValidator : AbstractValidator<MaskEntitiesDTO>
     {
-        public const string uniqueEntity = "Please add unique name to Entity, this name is already in use";
+        public const string uniqueEntity = "Entity Name already exists";
         public MaskEntitiesValidator(IMaskEntitiesValidationRepository repo)
         {
             RuleFor(x => x.MaskName).NotEmpty().MaximumLength(50);

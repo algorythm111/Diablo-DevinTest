@@ -16,7 +16,7 @@ namespace EM.Entities.Repositories.Validation
         [Transaction]
         public bool IsDuplicateName(string maskName, int companyId)
         {
-            return context.EMS_PARTICIPANT_MASK_ENTITY.Any(x => x.COMPANYID == companyId && x.MASKNAME == maskName.Trim() && x.ISDELETED != "Y");
+            return context.EMS_PARTICIPANT_MASK_ENTITY.Any(x => x.COMPANYID == companyId && x.MASKNAME.ToUpper() == maskName.Trim().ToUpper() && x.ISDELETED != "Y");
         }
     }
 }
