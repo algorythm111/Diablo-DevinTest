@@ -15,6 +15,7 @@
         EnableCapTableAnalytics,
         InvestorFirmsEnabled,
         FileManager,
-        FAS_IFRS_EXPENSE_REWRITE
+        FAS_IFRS_EXPENSE_REWRITE,
+        EnableAdvanceCustomReporting
     }
 }
