@@ -231,19 +231,20 @@ namespace EM.Entities.Repositories
         {
             var res = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.AsNoTracking()
                       .AsExpandable()
-                      .Where(x => x.COMPANYID == companyId && x.DISABLE == "N")
+                      .Where(x => x.COMPANYID == companyId)
                       .Select(x => new
                       {
                           AttributeName = x.EMS_PARTICIPANT_ATTRIBUTE.ATTRIBUTENAME,
                           AttributeValue = x.PARTICIPANTATTRIBUTEVALUE,
                           MappingId = x.ID,
+                          Disable = x.DISABLE,
                           History = x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.Select(y => y.PARTICIPANTATTRIBUTEVALUE)
                       }).ToListAsync();
 
             var result = res.GroupBy(p => p.AttributeName).Select(grp => new ParticipantAttributeAutoCompleteResult
             {
                 Name = grp.Key,
-                AttributeValues = grp.SelectMany(x => x.History).Union(grp.Select(x => x.AttributeValue).ToList()).ToList()
+                AttributeValues = grp.SelectMany(x => x.History).Union(grp.Where(x=>x.Disable == "N").Select(x => x.AttributeValue).ToList()).ToList()
             }).ToList();
             return result;
         }
