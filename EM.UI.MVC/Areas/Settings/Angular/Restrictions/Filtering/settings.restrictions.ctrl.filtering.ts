@@ -234,7 +234,6 @@ namespace settings.restrictions {
                         particpantAttributeId: e.particpantAttributeId,
                         particpantAttributeName: e.particpantAttributeName,
                         particpantAttributeValue: e.particpantAttributeName,
-                        source: e.source,
                         isSelecetd: e.isSelecetd
                     }
                 });

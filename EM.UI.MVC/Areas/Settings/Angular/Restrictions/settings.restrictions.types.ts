@@ -50,7 +50,6 @@ namespace settings.restrictions {
         particpantAttributeId: number
         particpantAttributeName: string
         particpantAttributeValue: string
-        source: string
         isSelecetd: boolean
     }
 
