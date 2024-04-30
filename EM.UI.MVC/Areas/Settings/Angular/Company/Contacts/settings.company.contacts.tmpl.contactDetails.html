@@ -26,7 +26,7 @@
                                        typeahead-select-on-blur="false"
                                        typeahead-focus-first="true"
                                        typeahead-on-select="onSelectEquityHolder($item, $model, $label, $event)"
-                                       uib-typeahead="equityHolder as equityHolder.displayName for equityHolder in getEquityHolders($viewValue)" />
+                                       uib-typeahead="equityHolder as (equityHolder.displayName | sanitizeString) for equityHolder in getEquityHolders($viewValue)" />
                                 <span class="input-group-btn">
                                     <button class="btn btn-secondary" ng-switch="loadingEquityHolders" style="margin-top: 0; height: 40px" ng-click="clearEquityHolder()" disable-animate>
                                         <i ng-switch-when="true" class="ri-lg ri-loader-4-line ri-spin"></i>

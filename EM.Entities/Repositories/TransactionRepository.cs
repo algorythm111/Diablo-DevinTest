@@ -1,7 +1,18 @@
-﻿using EM.BusinessLogic.Awards;
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.IO;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.Brokers;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Helpers;
@@ -13,27 +24,26 @@ using EM.BusinessLogic.Securities;
 using EM.BusinessLogic.Taxes.Enums;
 using EM.BusinessLogic.Transactions;
 using EM.BusinessLogic.Transactions.Enums;
+using EM.DTO.Common;
 using EM.DTO.Documents.Enums;
 using EM.Entities.Awards;
 using EM.Entities.DataAccess.Interfaces;
 using EM.Entities.Exercises;
+using EM.Entities.Extensions;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Entities.Securities;
 using EM.Entities.Taxes;
+using EM.Entities.TransferAgent;
 using EM.Entities.Workflow;
 using EM.Utilities.Extensions;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Text;
+using Syncfusion.DocIO.DLS;
+using Syncfusion.DocToPDFConverter;
+using Syncfusion.Pdf;
 using static EM.Entities.DataAccess.GrantDal;
 
 namespace EM.Entities.Repositories
@@ -53,6 +63,7 @@ namespace EM.Entities.Repositories
         private readonly ILongSharesLotRepository _longSharesLotRepository;
         private readonly IPlanRepository _planRepository;
         private readonly IDocumentManagementRepository _documentManagementRepository;
+        private readonly IOracleFunctions _oracleFunctions;
 
         public TransactionRepository(
             IOracleContext databaseContext,
@@ -66,7 +77,8 @@ namespace EM.Entities.Repositories
             ILongSharesQueryFactory longSharesQuery,
             ILongSharesLotRepository longSharesLotRepository,
             IPlanRepository planRepository,
-            IDocumentManagementRepository documentManagementRepository
+            IDocumentManagementRepository documentManagementRepository,
+            IOracleFunctions oracleFunctions
             ) : base(databaseContext)
         {
             _awardRepo = awardRepo;
@@ -80,6 +92,7 @@ namespace EM.Entities.Repositories
             _longSharesLotRepository = longSharesLotRepository;
             _planRepository = planRepository;
             _documentManagementRepository = documentManagementRepository;
+            _oracleFunctions = oracleFunctions;
         }
 
         /// <summary>
@@ -864,7 +877,7 @@ namespace EM.Entities.Repositories
 
         [Transaction]
         public ISaveResult AddTaxItemToExercise(int companyId, int exerciseId, int userId, bool isRate,
-            decimal rateOrAmount, string taxItemName, string taxItemCode, decimal? taxItemCost, decimal? taxItemFxRate, decimal? taxItemAmount)
+            decimal rateOrAmount, string taxItemName, string taxItemCode)
         {
             var result = new SaveResult();
             var exercise = GetExercise(companyId, exerciseId);
@@ -899,10 +912,7 @@ namespace EM.Entities.Repositories
                 LASTMODDATETIME = DateTime.Now,
                 LASTMODUSERID = userId,
                 ADDITIONALTAX = 0,
-                TAXITEMCODE = code,
-                TAXITEMCOST = taxItemCost ?? 0,
-                TAXITEMFXRATE = taxItemFxRate ?? 0,
-                TAXITEMAMOUNT = taxItemAmount ?? 0
+                TAXITEMCODE = code
             };
             context.EMS_TRANSACTION_TAX_LISTS.Add(newEntry);
 
@@ -1044,7 +1054,7 @@ namespace EM.Entities.Repositories
 
         [Transaction]
         public ISaveResult AddTaxItemToRSEvent(int companyId, int rsEventId, int userId, bool isRate, decimal rateOrAmount,
-            string taxItemName, decimal? annualSalaryLimit, int taxItemId, string taxItemCode, decimal? taxItemCost, decimal? taxItemFxRate, decimal? taxItemAmount)
+            string taxItemName, decimal? annualSalaryLimit, int taxItemId, string taxItemCode)
         {
 
             var p1 = new OracleParameter("intransactionid", rsEventId);
@@ -1056,11 +1066,8 @@ namespace EM.Entities.Repositories
             var p7 = new OracleParameter("inannualsalarylimit", annualSalaryLimit);
             var p8 = new OracleParameter("inuserid", userId);
             var p9 = new OracleParameter("intaxitemcode", taxItemCode);
-            var p10 = new OracleParameter("intaxitemcost", taxItemCost);
-            var p11 = new OracleParameter("infxrate", taxItemFxRate);
-            var p12 = new OracleParameter("intaxitemamount", taxItemAmount);
 
-            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12 };
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9 };
 
             var sql = @"begin
                           -- Call the procedure
@@ -1072,10 +1079,7 @@ namespace EM.Entities.Repositories
                                                                   inrateoramountcode => :inrateoramountcode,
                                                                   inannualsalarylimit => :inannualsalarylimit,
                                                                   inuserid => :inuserid,
-                                                                  intaxitemcode => :intaxitemcode,
-                                                                  intaxitemcost => :intaxitemcost,
-                                                                  intaxitemfxrate => :intaxitemfxrate,
-                                                                  intaxitemamount => :intaxitemamount);
+                                                                  intaxitemcode => :intaxitemcode);
                         end;";
 
             var result = new SaveResult();
@@ -5159,6 +5163,294 @@ namespace EM.Entities.Repositories
                 predicate: predicate);
 
             return repurchaseEvents;
+        }
+
+        public async Task<ISaveResult> CreateTaLetter(int companyId, TaLetter model, int userId, CancellationToken ct = default)
+        {
+            if (model == null) throw new ArgumentNullException(nameof(model));
+
+            if (await context.TA_LETTERS.CountAsync(x => x.TA_LETTER_TEMPLATE.COMPANYID == companyId, ct) >= 10)
+            {
+                return ResultErrorFactory.GetErrorResult("Not more than 10 TA letters are allowed");
+            }
+
+            var taLetter = context.TA_LETTERS.Add(new TA_LETTER()
+            {
+                ENABLED = model.IsEnabled ? "Y" : "N",
+                LETTERNAME = model.LetterName,
+                LASTMODUSERID = userId,
+                CONTROLNUMBER = model.ControlNumber,
+                CONTROLNUMBERPREF = model.ControlNumberPrefix,
+                TA_LETTER_TEMPLATE = new TA_LETTER_TEMPLATE()
+                {
+                    COMPANYID = companyId,
+                    FILENAME = model.FileName,
+                    CONTENTLENGTH = model.ContentLength,
+                    CONTENTTYPE = model.ContentType,
+                    LASTMODUSERID = userId,
+                    TA_LETTER_TEMPLATE_DATA = new TA_LETTER_TEMPLATE_DATA()
+                    {
+                        DATA = model.Bytes,
+                    }
+                }
+            });
+
+            var rc = await context.SaveChangesAsync(ct);
+            return new SaveResult(rc, (int)taLetter.LETTERID);
+        }
+
+        public async Task<ISaveResult> UpdateTaLetter(int companyID, TaLetter model, int userID, CancellationToken ct = default)
+        {
+            var entity = await context.TA_LETTERS
+                .FirstOrDefaultAsync(x => x.TA_LETTER_TEMPLATE.COMPANYID == companyID && x.LETTERID == model.Id, ct);
+
+            if (entity == null) return ResultErrorFactory.GetErrorResult("Entity was not found");
+
+            entity.ENABLED = model.IsEnabled ? "Y" : "N";
+            entity.LETTERNAME = model.LetterName;
+            entity.LASTMODUSERID = userID;
+            entity.LASTMODDATETIME = DateTime.Now;
+
+            if (model.Bytes != null && model.Bytes.Length > 0)
+            {
+                entity.TA_LETTER_TEMPLATE.LASTMODDATETIME = DateTime.Now;
+                entity.TA_LETTER_TEMPLATE.LASTMODUSERID = userID;
+                entity.TA_LETTER_TEMPLATE.CONTENTTYPE = model.ContentType;
+                entity.TA_LETTER_TEMPLATE.CONTENTLENGTH = model.ContentLength;
+                entity.TA_LETTER_TEMPLATE.TA_LETTER_TEMPLATE_DATA.DATA = model.Bytes;
+            }
+
+            int rc = await context.SaveChangesAsync(ct);
+            return new SaveResult(rc);
+        }
+
+        public async Task<ISaveResult> UpdateTaLetterControlNumber(int companyID, TaLetter model, int userID, CancellationToken ct = default)
+        {
+            using (var tr = context.BeginTransaction())
+            {
+                var entity = await context.TA_LETTERS
+                    .FirstOrDefaultAsync(x => x.TA_LETTER_TEMPLATE.COMPANYID == companyID && x.LETTERID == model.Id, ct);
+
+                if (entity == null) return ResultErrorFactory.GetErrorResult("Entity was not found.");
+
+                if (await context.TA_LETTER_LOG.AnyAsync(x => x.LETTERID == model.Id && x.COMPANYID == companyID && x.CONTROLNUMBER == model.ControlNumber, ct))
+                {
+                    long num = await context.TA_LETTER_LOG
+                        .Where(x => x.LETTERID == model.Id && x.COMPANYID == companyID)
+                        .MaxAsync(x => x.CONTROLNUMBER) + 1;
+                    return ResultErrorFactory.GetErrorResult($"This Control Number is already in use. Next available number is {num}.");
+                }
+
+                entity.CONTROLNUMBER = model.ControlNumber;
+                entity.CONTROLNUMBERPREF = model.ControlNumberPrefix;
+                entity.LASTMODUSERID = userID;
+                entity.LASTMODDATETIME = DateTime.Now;
+                int rc = await context.SaveChangesAsync(ct);
+                tr.Commit();
+                return new SaveResult(rc);
+            }
+        }
+
+        public async Task<List<TaLetter>> GetTaLetters(int companyId, CancellationToken ct = default)
+        {
+            var query = context.TA_LETTERS
+                .Where(x => x.TA_LETTER_TEMPLATE.COMPANYID == companyId)
+                .OrderBy(x => x.SYSENTRYDATE)
+                .Select(x => new TaLetter()
+                {
+                    Id = (int)x.LETTERID,
+                    IsEnabled = x.ENABLED == "Y",
+                    LetterName = x.LETTERNAME,
+                    ControlNumber = x.CONTROLNUMBER,
+                    ControlNumberPrefix = x.CONTROLNUMBERPREF,
+                });
+
+            return await query.ToListAsync(ct);
+        }
+
+        public async Task<ISaveResult> DeleteTaLetter(int companyId, long id, CancellationToken ct = default)
+        {
+            using (var tr = context.BeginTransaction())
+            {
+                var query = context.TA_LETTERS
+                    .Where(x => x.TA_LETTER_TEMPLATE.COMPANYID == companyId && x.LETTERID == id);
+
+                context.TA_LETTER_TEMPLATES.RemoveRange(query.Select(x => x.TA_LETTER_TEMPLATE));
+                context.TA_LETTERS.RemoveRange(query);
+
+                var rc = await context.SaveChangesAsync(ct);
+                tr.Commit();
+                return new SaveResult(rc);
+            }
+        }
+
+        public async Task<TaLetter> GetTaLetter(int companyId, long id, CancellationToken ct = default)
+        {
+            var query = context.TA_LETTERS
+                .Where(x => x.LETTERID == id && x.TA_LETTER_TEMPLATE.COMPANYID == companyId)
+                .Select(x => new TaLetter()
+                {
+                    Id = (int)x.LETTERID,
+                    LetterName = x.LETTERNAME,
+                    IsEnabled = x.ENABLED == "Y",
+                    ControlNumber = x.CONTROLNUMBER,
+                    ControlNumberPrefix = x.CONTROLNUMBERPREF,
+                    Bytes = x.TA_LETTER_TEMPLATE.TA_LETTER_TEMPLATE_DATA.DATA,
+                    FileName = x.TA_LETTER_TEMPLATE.FILENAME,
+                    ContentLength = (int)x.TA_LETTER_TEMPLATE.CONTENTLENGTH,
+                    ContentType = x.TA_LETTER_TEMPLATE.CONTENTTYPE,
+                });
+
+            return await query.FirstOrDefaultAsync(ct);
+        }
+
+        public async Task<ISaveResult> RunTaLetter(int companyId, long id, CancellationToken ct = default)
+        {
+            using (var tr = context.BeginTransaction())
+            {
+                // Get TA Letter definition 
+                var letter = await context.TA_LETTERS
+                    .FirstOrDefaultAsync(x => x.TA_LETTER_TEMPLATE.COMPANYID == companyId && x.LETTERID == id, ct);
+
+                if (letter == null) return ResultErrorFactory.GetErrorResult("Entity was not found.");
+
+                // control number
+                var controlNumber = letter.CONTROLNUMBER;
+                var query = context.TA_LETTER_LOG.Where(x => x.LETTERID == id);
+                if (await query.AnyAsync(x => x.CONTROLNUMBER == controlNumber, ct))
+                {
+                    controlNumber = await query.MaxAsync(x => x.CONTROLNUMBER, ct) + 1;
+                }
+                letter.CONTROLNUMBER = controlNumber + 1;
+
+                // get merge data
+                string cn = letter.CONTROLNUMBERPREF + controlNumber;
+                var mergeDataSource = context.BS__EMS_COMPANIES
+                    .Where(x => x.COMPANYID == companyId)
+                    .Select(x => new
+                    {
+                        ClientCompanyId = x.CLIENTCOMPANYID,
+                        CompanyAddressLine1 = x.BS__EMS_CONTACT_INFO.ADDRESSLINE1,
+                        CompanyAddressLine2 = x.BS__EMS_CONTACT_INFO.ADDRESSLINE2,
+                        CompanyCellPhone = x.BS__EMS_CONTACT_INFO.CELLPHONE,
+                        CompanyCUSIP = x.EMS_COMPANY_EXTENDED.CUSIP,
+                        CompanyEmailAddress = x.BS__EMS_CONTACT_INFO.EMAILADDRESS,
+                        CompanyName = x.COMPANYNAME,
+                        ControlNumber = cn,
+                        IssueDate = DateTime.Now,
+                        PlanName = "_Option Plan",
+                        PlanNumber = "_42",
+                        SecurityTickerSymbol = "_CISW",
+                        SettlementDate = DateTime.Now,
+                        SharesIssued = 123,
+                        SharesWithheldForTaxes = 321,
+                    }).ToList();
+
+                // process merge
+                byte[] mergedDoc;
+                using (MemoryStream docStream = new MemoryStream(letter.TA_LETTER_TEMPLATE.TA_LETTER_TEMPLATE_DATA.DATA))
+                {
+                    // open doc template and execute merge fields
+                    var doc = new WordDocument(docStream);
+                    doc.MailMerge.ClearFields = true;
+                    doc.MailMerge.Execute(mergeDataSource);
+
+                    // render as pdf
+                    using (DocToPDFConverter converter = new DocToPDFConverter())
+                    {
+                        converter.Settings.UpdateDocumentFields = true;
+                        converter.Settings.EmbedFonts = true;
+                        using (PdfDocument pdf = converter.ConvertToPDF(doc))
+                        using (MemoryStream pdfStream = new MemoryStream())
+                        {
+                            pdf.Save(pdfStream);
+                            mergedDoc = pdfStream.ToArray();
+                        }
+                    }
+                }
+
+                // Create history record
+                var log = new TA_LETTER_LOG()
+                {
+                    COMPANYID = companyId,
+                    CONTROLNUMBER = controlNumber,
+                    CONTROLNUMBERPREF = letter.CONTROLNUMBERPREF,
+                    CONTENTLENGTH = mergedDoc.LongLength,
+                    CONTENTTYPE = "application/pdf",
+                    TA_LETTER = letter,
+                    LETTERNAME = letter.LETTERNAME,
+                    RUNTYPECODE = "M",
+                    TA_LETTER_LOG_DATA = new TA_LETTER_LOG_DATA() { DATA = mergedDoc },
+                };
+
+                // Add history record
+                log = context.TA_LETTER_LOG.Add(log);
+
+                // Save changes and commit
+                int rc = await context.SaveChangesAsync(ct);
+                tr.Commit();
+
+                return new SaveResult(rc, (int)log.LOGID);
+            }
+        }
+
+        public async Task<(int totalCount, List<TaLetterLog> pageData)> GetTaLetterLog(
+            int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort, CancellationToken ct = default)
+        {
+            var f_concat = _oracleFunctions.F_CONCAT;
+            var f_to_char = _oracleFunctions.F_TO_CHAR;
+
+            // Build queries
+            var baseQuery = context.TA_LETTER_LOG.AsExpandable()
+                .Where(x => x.COMPANYID == companyId)
+                .OrderByDescending(x => x.SYSENTRYDATE)
+                .Select(x => new TaLetterLog()
+                {
+                    Id = (int)x.LOGID,
+                    LetterName = x.LETTERNAME,
+                    SentDate = x.SYSENTRYDATE,
+                    ControlNumber = f_concat.Invoke(x.CONTROLNUMBERPREF, f_to_char.Invoke(x.CONTROLNUMBER, null)),
+                    RunType = x.RUNTYPECODE == "M" ? "Manual" : "Scheduled",
+                    StatusCode = "Success",
+                });
+
+            var filterQuery = baseQuery
+                .Where(x => x.LetterName, x => x.LetterName, filters)
+                .Where(x => x.ControlNumber, x => x.ControlNumber, filters)
+                .Where(x => x.RunType, x => x.RunType, filters)
+                .Where(x => x.StatusCode, x => x.StatusCode, filters)
+                .Where(x => x.SentDate, x => x.SentDate, filters);
+
+            var sortQuery = filterQuery.OrderByDescending(x => x.SentDate)
+                .Sort(x => x.LetterName, x => x.LetterName, sort)
+                .Sort(x => x.ControlNumber, x => x.ControlNumber, sort)
+                .Sort(x => x.RunType, x => x.RunType, sort)
+                .Sort(x => x.StatusCode, x => x.StatusCode, sort)
+                .Sort(x => x.SentDate, x => x.SentDate, sort);
+
+            var query = sortQuery.Skip((page - 1) * pageSize).Take(pageSize);
+
+            // Execute DB requests
+            var totalCount = await filterQuery.CountAsync(ct);
+            var pageData = await query.ToListAsync(ct);
+
+            return (totalCount, pageData);
+        }
+
+        public async Task<TaLetter> GetTaLetterLogFile(int companyID, long id, CancellationToken ct = default)
+        {
+            var query = context.TA_LETTER_LOG
+                .Where(x => x.COMPANYID == companyID && x.LOGID == id)
+                .Select(x => new TaLetter()
+                {
+                    Id = (int)x.LOGID,
+                    Bytes = x.TA_LETTER_LOG_DATA.DATA,
+                    LetterName = x.LETTERNAME,
+                    ContentLength = x.CONTENTLENGTH,
+                    ContentType = x.CONTENTTYPE,
+                });
+
+            return await query.FirstOrDefaultAsync(ct);
         }
     }
 }

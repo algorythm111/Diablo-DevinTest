@@ -24,7 +24,7 @@
                     }
                 </button>
             }
-            
+
             <div class="float-left">
                 <a class="navbar-brand header-branding-logo" href="">
                     @if (isTdaEnv)
@@ -103,11 +103,15 @@
                         {
                             if (Request.Url.ToString().Contains(item.Caption))
                             {
-                                <li>@Html.ActionLink(item.Caption.ToLower(), item.Action, item.Controller, new { Area = item.Area }, new { @class = "navbar-item certent-navbar-active", id = item.ElementId })</li>
+                                <li>
+                                    <a class="navbar-item certent-navbar-active" href="/em/@item.Controller/@item.Action" id="@item.ElementId">@item.Caption.ToLower()</a>
+                                </li>
                             }
                             else
                             {
-                                <li>@Html.ActionLink(item.Caption.ToLower(), item.Action, item.Controller, new { Area = item.Area }, new { @class = "navbar-item", id = item.ElementId })</li>
+                                <li>
+                                    <a class="navbar-item" href="/em/@item.Controller/@item.Action" id="@item.ElementId">@item.Caption.ToLower()</a>
+                                </li>
                             }
                         }
                     }
@@ -121,7 +125,7 @@
             }
 
         </div>
-        
+
 
         @* Fixed menu items on the right *@
         <ul class="nav navbar-nav nav-pills fixed-menu-items hidden-xs" ng-cloak>
@@ -131,7 +135,7 @@
                     <input type="text"
                            ng-model="ctrl.searchText"
                            placeholder=""
-                           uib-typeahead="result.displayValue as result.displayValue for result in ctrl.search($viewValue)"
+                           uib-typeahead="result.displayValue as (result.displayValue | sanitizeString) for result in ctrl.search($viewValue)"
                            typeahead-loading="ctrl.searchSvc.isLoading"
                            typeahead-no-results="ctrl.searchSvc.noResultsFound"
                            typeahead-wait-ms="500"
@@ -160,7 +164,7 @@
                     <input type="text"
                            ng-model="ctrl.searchText"
                            placeholder=""
-                           uib-typeahead="result.displayValue as result.displayValue for result in ctrl.searchSvc.search($viewValue)"
+                           uib-typeahead="result.displayValue as (result.displayValue | sanitizeString) for result in ctrl.searchSvc.search($viewValue)"
                            typeahead-loading="ctrl.searchSvc.isLoading"
                            typeahead-no-results="ctrl.searchSvc.noResultsFound"
                            typeahead-wait-ms="500"
@@ -230,10 +234,10 @@
                         </a>
                     </li>
                     @*<li> comment it out for now for screenshot and video
-                        <a href="" ng-click="ctrl.showTour()">
-                            <span class="icon">Quick Tour</span>
-                        </a>
-                    </li>*@
+                            <a href="" ng-click="ctrl.showTour()">
+                                <span class="icon">Quick Tour</span>
+                            </a>
+                        </li>*@
                     <li ng-if="false">
                         <a href="">
                             <span class="icon">Contact Us</span>
@@ -276,7 +280,7 @@
                     <li>
                         <a ng-click="ctrl.logout()" id="logoutNavLink">
                             <i class="ri-logout-box-line"></i><span class="icon">Logout</span>
-</a>
+                        </a>
 
                     </li>
                 </ul>

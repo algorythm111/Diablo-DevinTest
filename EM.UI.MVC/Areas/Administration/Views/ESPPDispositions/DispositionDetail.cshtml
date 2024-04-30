@@ -37,7 +37,7 @@
                                id="participants"
                                ng-model="ctrl.participantSearchName"
                                placeholder="Search Participant IDs or Names"
-                               uib-typeahead="eq.id as eqhTypeAheadLabel(eq) for eq in ctrl.esppDispositionService.getparticipantList($viewValue)"
+                               uib-typeahead="eq.id as (eqhTypeAheadLabel(eq) | sanitizeString) for eq in ctrl.esppDispositionService.getparticipantList($viewValue)"
                                typeahead-loading="ctrl.loadingparticipant"
                                typeahead-no-results="ctrl.noparticipantFound"
                                typeahead-min-length="1"
@@ -127,21 +127,21 @@
                         <div class="form-group col-sm-3">
                             <label for="participantName" class="form-label">PARTICIPANT NAME</label>
                             <input type="text" name="participantName" id="participantName" class="form-control input-sm" readonly
-                                   ng-value="ctrl.esppDispositionService.esppDispositionDetail.equityHolder.displayName"/>
+                                   ng-value="ctrl.esppDispositionService.esppDispositionDetail.equityHolder.displayName" />
                         </div>
 
 
                         <div class="form-group col-sm-3">
                             <label for="dispSequenceNo" class="form-label">DISPOSITION SEQUENCE NUMBER</label>
                             <input type="text" name="dispSequenceNo" id="dispSequenceNo" class="form-control input-sm" readonly
-                                   ng-value="ctrl.esppDispositionService.esppDispositionDetail.dispositionSequenceNumber"/>
+                                   ng-value="ctrl.esppDispositionService.esppDispositionDetail.dispositionSequenceNumber" />
                         </div>
 
 
                         <div class="form-group col-sm-3">
                             <label for="dispositionNumber" class="form-label">DISPOSITION NUMBER</label>
                             <input type="text" name="dispositionNumber" id="dispositionNumber" class="form-control input-sm" required
-                                   ng-model="ctrl.esppDispositionService.esppDispositionDetail.dispositionNumber" element-modifier="inputValModifier"/>
+                                   ng-model="ctrl.esppDispositionService.esppDispositionDetail.dispositionNumber" element-modifier="inputValModifier" />
                         </div>
                     </div>
 
@@ -165,8 +165,8 @@
 
                         <div class="form-group col-sm-3">
                             <label for="dispositionDate" class="form-label">DISPOSITION DATE</label>
-                            <date-picker-input input-id="dispositionDate" input-name="dispositionDate" 
-                                               date-model="ctrl.esppDispositionService.esppDispositionDetail.dispositionDate" is-required="true" 
+                            <date-picker-input input-id="dispositionDate" input-name="dispositionDate"
+                                               date-model="ctrl.esppDispositionService.esppDispositionDetail.dispositionDate" is-required="true"
                                                is-disabled="!ctrl.isNewDisposition" date-change="ctrl.validateDispositionDt()"></date-picker-input>
                         </div>
 
@@ -174,19 +174,34 @@
                         <div class="form-group col-sm-3">
                             <label for="shares" class="form-label">NUMBER OF SHARES</label>
                             <input type="number" name="shares" id="shares" class="form-control input-sm" required
-                                   ng-model="ctrl.esppDispositionService.esppDispositionDetail.shares" element-modifier="inputValModifier"/>
+                                   ng-model="ctrl.esppDispositionService.esppDispositionDetail.shares" element-modifier="inputValModifier" />
                         </div>
 
 
                         <div class="form-group col-sm-3">
-                            <label for="participantAccountNumber" class="form-label">DISPOSITION PRICE ($)</label>
-                            <input type="text" name="dispositionPrice" id="dispositionPrice" class="form-control input-sm text-right" required ng-disabled="!ctrl.isNewDisposition"
-                                   ng-model="ctrl.esppDispositionService.esppDispositionDetail.dispositionPrice" ng-change="ctrl.calculateOICGandTotals()"  element-modifier="inputValModifier"
-                                   />
+                            <label for="participantAccountNumber" class="form-label">DISPOSITION PRICE 
+                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">($)</span></label>
+                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
+                                <input type="text" name="dispositionPrice" id="dispositionPrice" class="form-control input-sm text-right" required ng-disabled="!ctrl.isNewDisposition"
+                                       ng-model="ctrl.esppDispositionService.esppDispositionDetail.dispositionPrice" ng-change="ctrl.calculateOICGandTotals()" element-modifier="inputValModifier" />
+                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled() && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
+                                      class="input-group-addon">{{ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency}}</span>
+                            </div>
                         </div>
-
-
                     </div>
+
+                    <div class="row" ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled()">
+                        <div class="form-group col-sm-3">
+                            <label class="form-label">DISPOSITION CURRENCY</label>
+                            <select ng-model="ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
+                                    ng-required="ctrl.esppDispositionService.isMultiCurrencyEnabled()"
+                                    class="form-control input-sm"
+                                    element-modifier="inputValModifier"
+                                    ng-change="ctrl.getDispositionLots()"
+                                    ng-options="curr.id as curr.value for curr in ctrl.esppDispositionService.securityCurrencyList"></select>
+                        </div>
+                    </div>
+
                 </div>
 
             </uib-accordion-group>
@@ -205,23 +220,38 @@
                     <div class="row">
 
                         <div class="form-group col-sm-3">
-                            <label for="brokerFee" class="form-label">BROKER FEE ($)</label>
-                            <input type="text" name="brokerFee" id="brokerFee" class="form-control input-sm text-right"
-                                   ng-model="ctrl.esppDispositionService.esppDispositionDetail.brokerFees" ng-change="ctrl.updateTotalFees()" format-numbers/>
+                            <label for="brokerFee" class="form-label">BROKER FEE 
+                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">($)</span></label>
+                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
+                                <input type="text" name="brokerFee" id="brokerFee" class="form-control input-sm text-right"
+                                       ng-model="ctrl.esppDispositionService.esppDispositionDetail.brokerFees" ng-change="ctrl.updateTotalFees()" format-numbers />
+                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled() && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
+                                      class="input-group-addon">{{ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency}}</span>
+                            </div>
                         </div>
 
 
                         <div class="form-group col-sm-3">
-                            <label for="commission" class="form-label">COMMISSION ($)</label>
-                            <input type="text" ng-change="ctrl.updateTotalFees()" name="commission" id="commission" class="form-control input-sm text-right"
-                                   ng-model="ctrl.esppDispositionService.esppDispositionDetail.commission" format-numbers/>
+                            <label for="commission" class="form-label">COMMISSION 
+                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">($)</span></label>
+                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
+                                <input type="text" ng-change="ctrl.updateTotalFees()" name="commission" id="commission" class="form-control input-sm text-right"
+                                       ng-model="ctrl.esppDispositionService.esppDispositionDetail.commission" format-numbers />
+                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled() && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
+                                      class="input-group-addon">{{ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency}}</span>
+                            </div>
                         </div>
 
                         <!-- Status -->
                         <div class="form-group col-sm-3">
-                            <label for="secFee" class="form-label">SEC FEE ($)</label>
-                            <input type="text" name="secFee" id="secFee" class="form-control input-sm text-right"
-                                   ng-model="ctrl.esppDispositionService.esppDispositionDetail.secFee" ng-change="ctrl.updateTotalFees()" format-numbers/>
+                            <label for="secFee" class="form-label">SEC FEE 
+                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">($)</span></label>
+                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
+                                <input type="text" name="secFee" id="secFee" class="form-control input-sm text-right"
+                                       ng-model="ctrl.esppDispositionService.esppDispositionDetail.secFee" ng-change="ctrl.updateTotalFees()" format-numbers />
+                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled() && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
+                                      class="input-group-addon">{{ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency}}</span>
+                            </div>
                         </div>
 
 
@@ -229,22 +259,37 @@
 
                     <div class="row">
                         <div class="form-group col-sm-3">
-                            <label for="shippingFee" class="form-label">SHIPPING & HANDLING FEE ($)</label>
-                            <input type="text" name="shippingFee" id="shippingFee" class="form-control input-sm text-right"
-                                   ng-model="ctrl.esppDispositionService.esppDispositionDetail.shippingAndHandling" ng-change="ctrl.updateTotalFees()" format-numbers/>
+                            <label for="shippingFee" class="form-label">SHIPPING & HANDLING FEE 
+                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">($)</span></label>
+                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
+                                <input type="text" name="shippingFee" id="shippingFee" class="form-control input-sm text-right"
+                                       ng-model="ctrl.esppDispositionService.esppDispositionDetail.shippingAndHandling" ng-change="ctrl.updateTotalFees()" format-numbers />
+                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled() && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
+                                      class="input-group-addon">{{ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency}}</span>
+                            </div>
                         </div>
 
                         <div class="form-group col-sm-3">
-                            <label for="transactionFee" class="form-label">TRANSACTION FEE ($)</label>
-                            <input type="text" name="transactionFee" id="transactionFee" class="form-control input-sm text-right"
-                                   ng-model="ctrl.esppDispositionService.esppDispositionDetail.transactionFees" ng-change="ctrl.updateTotalFees()" format-numbers/>
+                            <label for="transactionFee" class="form-label">TRANSACTION FEE 
+                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">($)</span></label>
+                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
+                                <input type="text" name="transactionFee" id="transactionFee" class="form-control input-sm text-right"
+                                       ng-model="ctrl.esppDispositionService.esppDispositionDetail.transactionFees" ng-change="ctrl.updateTotalFees()" format-numbers />
+                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled() && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
+                                      class="input-group-addon">{{ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency}}</span>
+                            </div>
                         </div>
 
 
                         <div class="form-group col-sm-3">
-                            <label for="totalFees" class="form-label">TOTAL FEES ($)</label>
-                            <input type="text" name="totalFees" id="totalFees" class="form-control input-sm text-right" readonly
-                                   ng-model="ctrl.esppDispositionService.esppDispositionDetail.totalFees" format-numbers/>
+                            <label for="totalFees" class="form-label">TOTAL FEES 
+                            <span ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">($)</span></label>
+                            <div ng-class="{'input-group': ctrl.esppDispositionService.isMultiCurrencyEnabled()}">
+                                <input type="text" name="totalFees" id="totalFees" class="form-control input-sm text-right" readonly
+                                       ng-model="ctrl.esppDispositionService.esppDispositionDetail.totalFees" format-numbers />
+                                <span ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled() && ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency"
+                                      class="input-group-addon">{{ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency}}</span>
+                            </div>
                         </div>
 
                     </div>
@@ -257,8 +302,8 @@
                                 <option value="N">No</option>
                             </select>
                         </div>
+                        
 
-                   
 
                     </div>
                 </div>
@@ -279,13 +324,13 @@
                         <label class="form-label" style="text-align: center; display: block">Purchase date</label>
                     </div>
                     <div class="col-sm-1">
-                        <label class="form-label" style="text-align: center; display: block">Grant Date FMV</label>
+                        <label class="form-label" ng-style="{'text-align': !ctrl.esppDispositionService.isMultiCurrencyEnabled() ? 'center' : 'left'}">Grant Date FMV</label>
                     </div>
                     <div class="col-sm-1">
-                        <label class="form-label" style="text-align: center; display: block">Purchase Date FMV</label>
+                        <label class="form-label" ng-style="{'text-align': !ctrl.esppDispositionService.isMultiCurrencyEnabled() ? 'center' : 'left'}" display: block">Purchase Date FMV</label>
                     </div>
                     <div class="col-sm-1">
-                        <label class="form-label" style="text-align: center; display: block">Purchase Price</label>
+                        <label class="form-label" ng-style="{'text-align': !ctrl.esppDispositionService.isMultiCurrencyEnabled() ? 'center' : 'left'}">Purchase Price</label>
                     </div>
                     <div class="col-sm-1">
                         <label class="form-label" style="text-align: center; display: block">Tax Treatment</label>
@@ -300,13 +345,13 @@
                         <label class="form-label" style="text-align: center; display: block">Shares Disposed</label>
                     </div>
                     <div class="col-sm-1">
-                        <label class="form-label" style="text-align: center; display: block">Tax Price</label>
+                        <label class="form-label" ng-style="{'text-align': !ctrl.esppDispositionService.isMultiCurrencyEnabled() ? 'center' : 'left'}">Tax Price</label>
                     </div>
                     <div class="col-sm-1">
-                        <label class="form-label" style="text-align: center; display: block">Ordinary Income</label>
+                        <label class="form-label" ng-style="{'text-align': !ctrl.esppDispositionService.isMultiCurrencyEnabled() ? 'center' : 'left'}">Ordinary Income</label>
                     </div>
                     <div class="col-sm-1">
-                        <label class="form-label" style="text-align: center; display: block">Capital Gain/Loss</label>
+                        <label class="form-label" ng-style="{'text-align': !ctrl.esppDispositionService.isMultiCurrencyEnabled() ? 'center' : 'left'}">Capital Gain/Loss</label>
                     </div>
                 </div>
                 <div class="row espp-disposition-colWrapper" ng-repeat="purchaseLot in ctrl.esppDispositionService.esppDispositionDetail.dispositionPurchaseLots">
@@ -317,17 +362,32 @@
                     </div>
                     <div class="col-sm-1">
                         <div class="form-group">
-                            <label class="form-label padding-right20">{{::purchaseLot.grantDateFMV | currency}}</label>
+                            <label class="form-label padding-right20" ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">
+                                {{ purchaseLot.grantDateFMV | currency }}
+                            </label>
+                            <label class="form-label" ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled()">
+                                {{purchaseLot.grantDateFMV + (purchaseLot.grantDateFMV !== undefined ? ' ' + purchaseLot.planSecurityCurrency : '')}}
+                            </label>
                         </div>
                     </div>
                     <div class="col-sm-1">
                         <div class="form-group">
-                            <label class="form-label padding-right20">{{::purchaseLot.purchaseDateFMV | currency}}</label>
+                            <label class="form-label padding-right20" ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">
+                                {{ purchaseLot.purchaseDateFMV | currency }}
+                            </label>
+                            <label class="form-label" ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled()">
+                                {{purchaseLot.purchaseDateFMV + (purchaseLot.purchaseDateFMV !== undefined ? ' ' + purchaseLot.planSecurityCurrency : '')}}
+                            </label>
                         </div>
                     </div>
                     <div class="col-sm-1">
                         <div class="form-group">
-                            <label class="form-label padding-right20">{{::purchaseLot.purchasePrice | currency : '$' : 4}}</label>
+                            <label class="form-label padding-right20" ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">
+                                {{ purchaseLot.purchasePrice | currency : '$' : 4 }}
+                            </label>
+                            <label class="form-label" ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled()">
+                                {{(purchaseLot.purchasePrice | number:4)  + ' ' +  ((purchaseLot.purchasePrice | number:4) ? purchaseLot.planSecurityCurrency  : '')}}
+                            </label>
                         </div>
                     </div>
                     <div class="col-sm-1">
@@ -354,17 +414,32 @@
                     </div>
                     <div class="col-sm-1">
                         <div class="form-group">
-                            <label class="form-label padding-right20">{{purchaseLot.taxPrice | currency : '$' : 4}}</label>
+                            <label class="form-label padding-right20" ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">
+                                {{ purchaseLot.taxPrice | currency : '$' : 4 }}
+                            </label>
+                            <label class="form-label" ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled() && purchaseLot.planSecurityCurrency === ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency">
+                                {{(purchaseLot.taxPrice | number:4)  + ' ' +  ((purchaseLot.taxPrice | number:4) ? purchaseLot.planSecurityCurrency  : '')}}
+                            </label>
                         </div>
                     </div>
                     <div class="col-sm-1">
                         <div class="form-group">
-                            <label class="form-label padding-right20">{{purchaseLot.ordinaryIncome | currency : '$' : 4}}</label>
+                            <label class="form-label padding-right20" ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">
+                                {{ purchaseLot.ordinaryIncome | currency : '$' : 4 }}
+                            </label>
+                            <label class="form-label" ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled() && purchaseLot.planSecurityCurrency === ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency">
+                                {{(purchaseLot.ordinaryIncome | number:4)  + ' ' +  ((purchaseLot.ordinaryIncome | number:4) ? purchaseLot.planSecurityCurrency  : '')}}
+                            </label>
                         </div>
                     </div>
                     <div class="col-sm-1">
                         <div class="form-group">
-                            <label class="form-label padding-right20">{{purchaseLot.capitalGain | currency : '$' : 4}}</label>
+                            <label class="form-label padding-right20" ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">
+                                {{ purchaseLot.capitalGain | currency : '$' : 4 }}
+                            </label>
+                            <label class="form-label" ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled() && purchaseLot.planSecurityCurrency === ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency">
+                                {{(purchaseLot.capitalGain | number:4)  + ' ' +  ((purchaseLot.capitalGain | number:4) ? purchaseLot.planSecurityCurrency  : '')}}
+                            </label>
                         </div>
                     </div>
                 </div>
@@ -393,12 +468,22 @@
                     </div>
                     <div class="col-sm-1">
                         <div class="form-group">
-                            <label class="form-label padding-right20">{{ctrl.esppDispositionService.esppDispositionDetail.totalOrdinaryIncome | currency : '$' : 4}}</label>
+                            <label class="form-label padding-right20" ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">
+                                {{ ctrl.esppDispositionService.esppDispositionDetail.totalOrdinaryIncome| currency : '$' : 4 }}
+                            </label>
+                            <label class="form-label" ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled()">
+                                {{(ctrl.esppDispositionService.esppDispositionDetail.totalOrdinaryIncome | number:4)  + ' ' +  ((ctrl.esppDispositionService.esppDispositionDetail.totalOrdinaryIncome | number:4)  ? ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency  : '')}}
+                            </label>
                         </div>
                     </div>
                     <div class="col-sm-1">
                         <div class="form-group">
-                            <label class="form-label padding-right20">{{ctrl.esppDispositionService.esppDispositionDetail.totalCapitalGain | currency : '$' : 4}}</label>
+                            <label class="form-label padding-right20" ng-if="!ctrl.esppDispositionService.isMultiCurrencyEnabled()">
+                                {{ ctrl.esppDispositionService.esppDispositionDetail.totalCapitalGain| currency : '$' : 4 }}
+                            </label>
+                            <label class="form-label" ng-if="ctrl.esppDispositionService.isMultiCurrencyEnabled()">
+                                {{(ctrl.esppDispositionService.esppDispositionDetail.totalCapitalGain | number:4)  + ' ' +  ((ctrl.esppDispositionService.esppDispositionDetail.totalCapitalGain | number:4) ? ctrl.esppDispositionService.esppDispositionDetail.dispositionCurrency  : '')}}
+                            </label>
                         </div>
                     </div>
                 </div>

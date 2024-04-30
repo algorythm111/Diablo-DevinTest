@@ -28,6 +28,7 @@ using System.Net.Http.Formatting;
 using Newtonsoft.Json.Serialization;
 using System.Text.RegularExpressions;
 using NewRelic.Api.Agent;
+using System.Threading.Tasks;
 using System.Web.Script.Serialization;
 
 namespace EM.Services.Controllers
@@ -44,16 +45,21 @@ namespace EM.Services.Controllers
         // Below line added by Shravan 
         private readonly ILegacyRepository _legacyRepository;
         private readonly ICompanyRepository _companyRepository;
+        private readonly IUserRepository _userRepository;
 
         /// <summary>
         /// ctor for DI
         /// </summary>
         /// <param name="reportRepository"></param>
-        public ReportController(IReportRepository reportRepository, ILegacyRepository legacyRepository, ICompanyRepository companyRepository)
+        /// <param name="legacyRepository"></param>
+        /// <param name="companyRepository"></param>
+        /// <param name="userRepository"></param>
+        public ReportController(IReportRepository reportRepository, ILegacyRepository legacyRepository, ICompanyRepository companyRepository, IUserRepository userRepository)
         {
             _reportRepository = reportRepository;
             _legacyRepository = legacyRepository;
             _companyRepository = companyRepository;
+            _userRepository = userRepository;
         }
 
         /// <summary>
@@ -544,7 +550,7 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Cancel batch report job
         /// </summary>
-        /// <param name="batchId"></param>
+        /// <param name="filter"></param>
         /// <returns>HttpResponseMessage</returns>
         [Route("batch/CancelReport")]
         [HttpPost]
@@ -561,8 +567,7 @@ namespace EM.Services.Controllers
         /// <summary>
         /// 
         /// </summary>
-        /// <param name="batchId"></param>
-        /// <param name="reportType"></param>
+        /// <param name="filter"></param>
         /// <returns></returns>
         [Route("batch/runpoolreport")]
         [HttpPost]
@@ -577,6 +582,8 @@ namespace EM.Services.Controllers
 
             var batchJob = _reportRepository.GetBatchReportJobByBatchId(SessionVars.CompanyID, filter.BatchId);
             var dto = new ReportPoolingResultDTO();
+
+            bool showParametersOnReports = _reportRepository.GetParametersOnReport(SessionVars.CompanyID);
 
             dto.RunTime = starttime;
             if (batchJob != null)
@@ -637,15 +644,28 @@ namespace EM.Services.Controllers
                     if (reportType.ToLower() == "pdf")
                         reportFormat = 1;
                     else if (reportType.ToLower() == "csv")
-                        reportFormat = 2;
+                    {
+                        if (showParametersOnReports)
+                            reportFormat = 8;
+                        else
+                            reportFormat = 2;
+                    }
                     else if (reportType.ToLower() == "html")
                         reportFormat = 3;
                     else if (reportType.ToLower() == "xlsx")
                         reportFormat = 4;
                     else if (reportType.ToLower() == "tsv" || reportType.ToLower() == "txt")
-                        reportFormat = 5;
+                    {
+                        if (showParametersOnReports)
+                            reportFormat = 9;
+                        else
+                            reportFormat = 5;
+                    }
                     else if (reportType.ToLower() == "ccsv")
-                        reportFormat = 6;
+                        if (showParametersOnReports)
+                            reportFormat = 10;
+                        else
+                            reportFormat = 6;
                     else if (reportType.ToLower() == "xxlsx")
                         reportFormat = 7;
 
@@ -665,7 +685,8 @@ namespace EM.Services.Controllers
                 dto.JobStatus = "Waiting on print job...";
                 done = true;
             }
-
+            dto.RecordsCount = _reportRepository.GetRecordsProcessedCount(batchJob.Id);
+            dto.TotalRunTimestr = _reportRepository.GetJobRunTime(batchJob.Id);
             dto.RunTime = DateTime.Now;
             var response = Request.CreateResponse(dto);
             return response;
@@ -1036,7 +1057,7 @@ namespace EM.Services.Controllers
                                                    
 
                                             }
-                                            catch (Exception ex)
+                                            catch (Exception)
                                             {
                                                 dsReportData.Tables[0].Rows[j][newComputedColumnName] = "";
                                             }
@@ -1630,7 +1651,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage SaveBatchReportsTypes(int batchReportId, [FromBody]BatchReportTypesDTO dto)
         {
-            ISaveResult result = _reportRepository.SaveBatchReportTypes(batchReportId, dto);
+            ISaveResult result = _reportRepository.SaveBatchReportTypes(batchReportId, dto, SessionVars.CompanyID);
 
             if (!result.Successful)
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -1797,11 +1818,11 @@ namespace EM.Services.Controllers
         [Route("batch/queue")]
         [ResponseType(typeof(MetaData<List<BatchReportQueueEntryDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetBatchQueue()
+        public async Task<HttpResponseMessage> GetBatchQueue(int pageNum, int pageSize)
         {
-            var jobs = _reportRepository.GetBatchQueue(SessionVars.CompanyID, SessionVars.RoleID);
-            var dtos = Mapper.Map<List<BatchReportQueueEntryDTO>>(jobs);
-            var response = Request.CreateResponseMessage(dtos);
+            var (totalRecordsCount, result) = await _reportRepository.GetBatchQueue(SessionVars.CompanyID, SessionVars.RoleID, pageNum, pageSize);
+            var dtos = Mapper.Map<List<BatchReportQueueEntryDTO>>(result);
+            var response = Request.CreateResponseMessage(dtos, totalRecordsCount);
             return response;
         }
 

@@ -29,6 +29,9 @@ namespace EM.BusinessLogic.Reports
             CreateXLSX = report.IsXlsx;
             CreateXXLSX = report.IsXXlsx;
             CreateTSV = report.IsTsv;
+            CreateCSVZip = report.IsCsvZip;
+            CreateCCSVZip = report.IsCcsvZip;
+            CreateTSVZip = report.IsTsvZip;
             PDFFileName = report.PdfFileName;
             CSVFileName = report.CsvFileName;
             CCSVFileName = report.CcsvFileName;
@@ -36,6 +39,9 @@ namespace EM.BusinessLogic.Reports
             XLSXFileName = report.XlsxFileName;
             XXLSXFileName = report.XXlsxFileName;
             TSVFileName = report.TsvFileName;
+            CSVZipFileName = report.CsvZipFileName;
+            CCSVZipFileName = report.CcsvZipFileName;
+            TSVZipFileName = report.TsvZipFileName;
             SummaryOnly = report.IsSummary;
             UserId = report.UserId;
             RoleId = (int)report.Role;
@@ -59,6 +65,9 @@ namespace EM.BusinessLogic.Reports
         public bool CreateXLSX { get; set; }
         public bool CreateXXLSX { get; set; }
         public bool CreateTSV { get; set; }
+        public bool CreateCSVZip { get; set; }
+        public bool CreateCCSVZip { get; set; }
+        public bool CreateTSVZip { get; set; }
 
         public string PDFFileName { get; set; }
         public string CSVFileName { get; set; }
@@ -69,6 +78,9 @@ namespace EM.BusinessLogic.Reports
         public string XLSXFileName { get; set; }
         public string XXLSXFileName { get; set; }
         public string TSVFileName { get; set; }
+        public string CSVZipFileName { get; set; }
+        public string CCSVZipFileName { get; set; }
+        public string TSVZipFileName { get; set; }
 
         public bool SummaryOnly { get; set; }
         public string PrintLayout { get; set; }

@@ -283,7 +283,6 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<ExerciseTaxItem> GetTaxItemsForExercise(int companyId, int transactionId, decimal taxableGain)
         {
-            bool isMulticurrencyEnabled = featureRepository.IsMulticurrencyEnabled(companyId);
             var entities = context.EMS_TRANSACTION_TAX_LISTS
                                   .Where(x => x.COMPANYID == companyId
                                            && x.TRANSACTIONID == transactionId)
@@ -297,10 +296,7 @@ namespace EM.Entities.Repositories
                                       x.RATEORAMOUNTCODE,
                                       ApplyTo = context.EMS_TAX_ITEMS.Where(a=>a.COMPANYID == companyId && a.ITEMNAME == x.TAXITEMNAME).Max(a=>a.APPLYTO),
                                       x.ADDITIONALTAX,
-                                      Cost = OracleFunctions.F_EMS_TRANSACTION_TAXITEM_COST(x.TRANSACTIONID, x.TRANSACTIONTYPECODE, x.SEQUENCENUM, taxableGain),
-                                      TaxItemCost = isMulticurrencyEnabled ? OracleFunctions.F_EMS_TRANSACTION_TAXITEMCOST(x.TRANSACTIONID, x.TRANSACTIONTYPECODE, x.SEQUENCENUM, taxableGain) : null,
-                                      x.TAXITEMFXRATE,
-                                      x.TAXITEMAMOUNT
+                                      Cost = OracleFunctions.F_EMS_TRANSACTION_TAXITEM_COST(x.TRANSACTIONID, x.TRANSACTIONTYPECODE, x.SEQUENCENUM, taxableGain)
                                   });
 
             var trans = new TransactionEnumTranslator();
@@ -317,9 +313,6 @@ namespace EM.Entities.Repositories
                 tax.Cost = entity.Cost ?? 0;
                 tax.AdditionalTax = entity.ADDITIONALTAX ?? 0;
                 tax.SequenceNumber = entity.SEQUENCENUM.ToInt();
-                tax.TaxItemCost = entity.TaxItemCost ?? 0;
-                tax.TaxItemFxRate = entity.TAXITEMFXRATE ?? 0;
-                tax.TaxItemAmount = entity.TAXITEMAMOUNT ?? 0;
 
                 taxItems.Add(tax);
             }
@@ -567,9 +560,6 @@ namespace EM.Entities.Repositories
         [Trace]
         private List<TaxItem> QueryTaxItems(int companyId, int? taxItemId)
         {
-            var isMulticurrencyEnabled = featureRepository.IsMulticurrencyEnabled(companyId);
-            var isoCurrencyCodeQuery = IsoCurrencyCodeQuery(companyId);
-
             var taxItems = new List<TaxItem>();
 
             var predicate = PredicateBuilder.True<EMS_TAX_ITEM>();
@@ -596,10 +586,7 @@ namespace EM.Entities.Repositories
                 MaxAnnualSupplementalCompensation = x.MAXYTDCOMP,
                 MinAnnualSupplementalCompensation = x.MINYTDCOMP,
                 ApplyTo = x.APPLYTO,
-                EffectiveDate = (DateTime?)x.EMS_TAX_ITEM_DETAIL.Max(y => y.EFFECTIVEDATE),
-                IsoCurrencyCode = isMulticurrencyEnabled
-                        ? isoCurrencyCodeQuery.Invoke(x)
-                        : null,
+                EffectiveDate = (DateTime?)x.EMS_TAX_ITEM_DETAIL.Max(y => y.EFFECTIVEDATE)
             }).OrderBy(x => x.Name);
 
             var planTranslator = new PlanEnumTranslator();
@@ -623,8 +610,6 @@ namespace EM.Entities.Repositories
                 item.ApplyTo = string.IsNullOrEmpty(entity.ApplyTo) ? TaxAddressApplication.Residence : taxTranslator.TranslateTaxAddressApplication(entity.ApplyTo);
                 item.Id = entity.TaxItemId.ToInt();
                 item.TaxItemEffectiveDate = entity.EffectiveDate;
-                item.IsoCurrencyCode = !string.IsNullOrEmpty(entity.IsoCurrencyCode) ? entity.IsoCurrencyCode : "";
-
                 if (taxItemId.HasValue)
                 {
                     item.TaxItemRates = GetTaxItemRates(entity.TaxItemId.ToInt());

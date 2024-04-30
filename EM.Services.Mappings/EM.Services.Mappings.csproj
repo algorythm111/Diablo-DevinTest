@@ -375,6 +375,8 @@
     <Compile Include="FromDTO\Transactions\FromSecurityTransactionDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromSecurityTransferDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromSeedCapitalIssuanceDtoProfile.cs" />
+    <Compile Include="FromDTO\Transactions\FromTaLetterLogDTOProfile.cs" />
+    <Compile Include="FromDTO\Transactions\FromTaLetterDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\FromWarrantDTOProfile.cs" />
     <Compile Include="FromDTO\Transactions\ReverseTransactionEnumMapping.cs" />
     <Compile Include="FromDTO\Users\FromFederationMapDTOProfile.cs" />
@@ -869,6 +871,8 @@
     <Compile Include="ToDTO\Transasctions\Enums\ToStockSwapMethodEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\Enums\ToTransactionTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\Enums\ToWarrantStatusEnumDTOProfile.cs" />
+    <Compile Include="ToDTO\Transasctions\ToTaLetterLogDTOProfile.cs" />
+    <Compile Include="ToDTO\Transasctions\ToTaLetterDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToAwardTempDataDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToAwardTempRsuDeferralDTOProfile.cs" />
     <Compile Include="ToDTO\Transasctions\ToAwardTempSecurityIssueDTOProfile.cs" />
@@ -920,7 +924,7 @@
   <ItemGroup>
     <None Include="app.config" />
     <None Include="EM.Services.Mappings.nuspec">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="packages.config">
       <SubType>Designer</SubType>

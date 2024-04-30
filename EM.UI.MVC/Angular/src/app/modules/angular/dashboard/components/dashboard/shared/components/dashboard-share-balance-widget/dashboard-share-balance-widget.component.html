@@ -1,0 +1,33 @@
+<div>
+    <div class="card card-default">
+        <app-loader [loaded]="!!data">
+            <div class="card-heading widget-heading">
+                <i class="ri-bar-chart-grouped-line ri-lg"></i>
+                Shares Allocated
+            </div>
+            <div class="card-body widget-card">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Plan</th>
+                            <th class="text-right">Approved Shares</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of data" id="plan-{{item.id}}">
+                            <td>
+                                <a
+                                    [routerLink]="['/', RouterConst.Portal, RouterConst.Settings.Root, RouterConst.Settings.Plan.Root, RouterConst.Settings.Plan.Detail, item.id]">
+                                    {{item.planName}}
+                                </a>
+                            </td>
+                            <td class="current-reserve-shares" class="text-right">
+                                {{item.currentReserveShares | decimalNumber }}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </app-loader>
+    </div>
+</div>

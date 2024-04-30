@@ -47,7 +47,8 @@ namespace EM.BusinessLogic.Companies
         public int BrokerId { get; set; }
         public int DedicatedFixBrokerId { get; set; }
         public string FiscalYearEnd { get; set; }
-        public string ReportParametersOnCsv { get; set; } 
+        public string ReportParametersOnCsv { get; set; }
+        public bool ShowParametersOnReports { get; set; }
 
         public Address CompanyAddress { get; set; }
         public ContactInfo PrimaryContactInfo { get; set; }

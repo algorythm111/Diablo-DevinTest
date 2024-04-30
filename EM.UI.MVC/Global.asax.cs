@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Configuration;
 using System.IO;
+using System.Linq;
 using System.Net;
 using System.Net.Security;
 using System.Web;
@@ -21,6 +22,7 @@ namespace EM.UI.MVC
         {
             string executingDirectory = Path.Combine(HttpRuntime.BinDirectory, "..");
             string env = ConfigurationManager.AppSettings["Environment"].ToString();
+            string companyName = ConfigurationManager.AppSettings["CompanyName"].ToString();
             EnvironmentType loggingEnvironmentType = (env == "Local") ? EnvironmentType.Local : EnvironmentType.Production;
 
             Log.Logger = SerilogLogBuilder.CreateLogger(
@@ -30,11 +32,21 @@ namespace EM.UI.MVC
 
             _logger = Log.Logger.ForContext<MvcApplication>();
 
-            _logger.Information("EM.UI.MVC is starting");
+            _logger.ForContext("AppSettings", string.Join(", ", ConfigurationManager.AppSettings.AllKeys.Select(key => key + ": " + ConfigurationManager.AppSettings[key])))
+                .Information("EM.UI.MVC is starting...");
+
+
+            BundleTable.EnableOptimizations = true;
+#if DEBUG
+            // force minification even in debug mode
+            BundleTable.EnableOptimizations = false;
+#endif
+            _logger.Information("Bundle optimizations = {EnableOptimizations}", BundleTable.EnableOptimizations);
+
             AreaRegistration.RegisterAllAreas();
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters, _logger);
             RouteConfig.RegisterRoutes(RouteTable.Routes);
-            BundleConfig.RegisterBundles(BundleTable.Bundles);
+            BundleConfig.RegisterBundles(BundleTable.Bundles, companyName);
 
             ServicePointManager.SecurityProtocol = SecurityProtocolType.Tls | SecurityProtocolType.Tls11 | SecurityProtocolType.Tls12;
 
@@ -60,7 +72,6 @@ namespace EM.UI.MVC
             Bootstrapper.Initialize();
 
             System.Web.Helpers.AntiForgeryConfig.SuppressXFrameOptionsHeader = true;
-
         }
 
         protected void Application_BeginRequest()
@@ -81,7 +92,7 @@ namespace EM.UI.MVC
         /// <param name="e"></param>
         protected void Application_End(object sender, EventArgs e)
         {
-            _logger.Information("EM.UI.MVC is stopping.");
+            _logger.Information("EM.UI.MVC stopped");
         }
     }
 }

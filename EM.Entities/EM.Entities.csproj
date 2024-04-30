@@ -164,26 +164,26 @@
     <Reference Include="Superpower, Version=1.0.0.0, Culture=neutral, PublicKeyToken=aec39280ded1b3a7, processorArchitecture=MSIL">
       <HintPath>..\packages\Superpower.2.3.0\lib\net45\Superpower.dll</HintPath>
     </Reference>
-    <Reference Include="Syncfusion.Compression.Base, Version=18.4450.0.30, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
-      <HintPath>..\packages\Syncfusion.HtmlToPdfConverter.Blink.AspNet.Mvc5.18.4.0.30\lib\net45\Syncfusion.Compression.Base.dll</HintPath>
+    <Reference Include="Syncfusion.Compression.Base, Version=25.1450.40.0, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.DocToPdfConverter.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.Compression.Base.dll</HintPath>
     </Reference>
-    <Reference Include="Syncfusion.Core">
-      <HintPath>Libs\Syncfusion.Core.dll</HintPath>
+    <Reference Include="Syncfusion.DocIO.Base, Version=25.1450.40.0, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.DocIO.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.DocIO.Base.dll</HintPath>
     </Reference>
-    <Reference Include="Syncfusion.DocIO.Base">
-      <HintPath>Libs\Syncfusion.DocIO.Base.dll</HintPath>
+    <Reference Include="Syncfusion.DocToPdfConverter.Base, Version=25.1450.40.0, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.DocToPdfConverter.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.DocToPdfConverter.Base.dll</HintPath>
     </Reference>
-    <Reference Include="Syncfusion.DocToPDFConverter.Base">
-      <HintPath>Libs\Syncfusion.DocToPDFConverter.Base.dll</HintPath>
+    <Reference Include="Syncfusion.HtmlConverter.Base, Version=25.1450.40.0, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.HtmlConverter.Base.dll</HintPath>
     </Reference>
-    <Reference Include="Syncfusion.HtmlConverter.Base, Version=18.4450.0.30, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
-      <HintPath>..\packages\Syncfusion.HtmlToPdfConverter.Blink.AspNet.Mvc5.18.4.0.30\lib\net45\Syncfusion.HtmlConverter.Base.dll</HintPath>
+    <Reference Include="Syncfusion.Licensing, Version=25.1450.40.0, Culture=neutral, PublicKeyToken=632609b4d040f6b4, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.DocToPdfConverter.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.Licensing.dll</HintPath>
     </Reference>
-    <Reference Include="Syncfusion.OfficeChart.Base">
-      <HintPath>Libs\Syncfusion.OfficeChart.Base.dll</HintPath>
+    <Reference Include="Syncfusion.OfficeChart.Base, Version=25.1450.40.0, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.DocToPdfConverter.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.OfficeChart.Base.dll</HintPath>
     </Reference>
-    <Reference Include="Syncfusion.Pdf.Base, Version=18.4450.0.30, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
-      <HintPath>..\packages\Syncfusion.HtmlToPdfConverter.Blink.AspNet.Mvc5.18.4.0.30\lib\net45\Syncfusion.Pdf.Base.dll</HintPath>
+    <Reference Include="Syncfusion.Pdf.Base, Version=25.1450.40.0, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.Pdf.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.Pdf.Base.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
@@ -203,7 +203,7 @@
     <Reference Include="System.Drawing" />
     <Reference Include="System.IO, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.IO.4.3.0\lib\net462\System.IO.dll</HintPath>
-      <Private>True</Private>
+      <Private>False</Private>
     </Reference>
     <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
@@ -221,14 +221,14 @@
     </Reference>
     <Reference Include="System.Runtime, Version=4.1.1.1, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Runtime.4.3.1\lib\net462\System.Runtime.dll</HintPath>
-      <Private>True</Private>
+      <Private>False</Private>
     </Reference>
     <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.6.0.0\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
     </Reference>
     <Reference Include="System.Runtime.InteropServices.RuntimeInformation, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Runtime.InteropServices.RuntimeInformation.4.3.0\lib\net45\System.Runtime.InteropServices.RuntimeInformation.dll</HintPath>
-      <Private>True</Private>
+      <Private>False</Private>
     </Reference>
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
@@ -238,15 +238,15 @@
     </Reference>
     <Reference Include="System.Security.Cryptography.Encoding, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Security.Cryptography.Encoding.4.3.0\lib\net46\System.Security.Cryptography.Encoding.dll</HintPath>
-      <Private>True</Private>
+      <Private>False</Private>
     </Reference>
     <Reference Include="System.Security.Cryptography.Primitives, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Security.Cryptography.Primitives.4.3.0\lib\net46\System.Security.Cryptography.Primitives.dll</HintPath>
-      <Private>True</Private>
+      <Private>False</Private>
     </Reference>
     <Reference Include="System.Security.Cryptography.X509Certificates, Version=4.1.1.2, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Security.Cryptography.X509Certificates.4.3.2\lib\net461\System.Security.Cryptography.X509Certificates.dll</HintPath>
-      <Private>True</Private>
+      <Private>False</Private>
     </Reference>
     <Reference Include="System.Text.Encodings.Web, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Text.Encodings.Web.7.0.0\lib\net462\System.Text.Encodings.Web.dll</HintPath>
@@ -256,7 +256,7 @@
     </Reference>
     <Reference Include="System.Text.RegularExpressions, Version=4.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Text.RegularExpressions.4.3.1\lib\net463\System.Text.RegularExpressions.dll</HintPath>
-      <Private>True</Private>
+      <Private>False</Private>
     </Reference>
     <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
@@ -408,6 +408,7 @@
     <Compile Include="Awards\EMS_SERVICE_PERIOD_OVERRIDE.cs" />
     <Compile Include="Awards\EMS_STOCK_REPURCHASE.cs" />
     <Compile Include="Awards\Proposed\Configurations\EMS_PROP_RS_TAX_PMNT_METHOD_Configuration.cs" />
+    <Compile Include="BackgroundJobs\DeltaFilesBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\NotificationBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\LongSharesBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\Models\PartnerCompanies.cs" />
@@ -640,7 +641,6 @@
     <Compile Include="Features\EMS_FEATURE_PARTNER_ISSUER.cs" />
     <Compile Include="Features\EMS_FEATURE_PARTNER.cs" />
     <Compile Include="Features\FEATURE_FILTER.cs" />
-    <Compile Include="Functions\F_EMS_TRANSACTION_TAXITEMCOST_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_NUMBER_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_PREFIX_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_SUFFIX_Convention.cs" />
@@ -667,6 +667,7 @@
     <Compile Include="Functions\F_EMS_EQH_LAST_VAL_LOOKUP_Convention.cs" />
     <Compile Include="Functions\F_EMS_EQH_LOOKUP_ID_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_SPLIT_FACTOR_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_IS_DEU_PAYMENT_PROCESSED_Convention.cs" />
     <Compile Include="Functions\F_EMS_ROUND_Convention.cs" />
     <Compile Include="Functions\F_EMS_ROUND_VALUE_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_EXERCISABLE_SHARES_Convention.cs" />
@@ -709,6 +710,7 @@
     <Compile Include="Functions\F_WRAP_PKG_EXER_SHARES_ISSUED_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PPT_EXER_COST_Convention.cs" />
     <Compile Include="Functions\F_WRAP_TAX_TRANS_TYPE_CODE_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_PKG_EJQ_REPORTJOB_PATH_Convention.cs" />
     <Compile Include="FxRates\Configurations\EMS_FXRATE_Configuration.cs" />
     <Compile Include="FxRates\Configurations\EMS_FXRATE_OVERRIDE_Configuration.cs" />
     <Compile Include="FxRates\EMS_FXRATE_OVERRIDE.cs" />
@@ -1258,6 +1260,7 @@
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
     <Compile Include="Repositories\AnalyticsRepository.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
+    <Compile Include="Repositories\DeltaFilesRepository.cs" />
     <Compile Include="Repositories\FileManagerRepository.cs" />
     <Compile Include="Repositories\CompanyContactRepository.cs" />
     <Compile Include="Repositories\ContactInfoRepository.cs" />
@@ -1366,6 +1369,11 @@
     <Compile Include="Securities\EmsSeedCapital.cs" />
     <Compile Include="Securities\EmsVariableInterestRate.cs" />
     <Compile Include="Notifications\Configurations\NOTIFICATION_TOKEN_Configuration.cs" />
+    <Compile Include="TransferAgent\TA_LETTER_LOG.cs" />
+    <Compile Include="TransferAgent\TA_LETTER.cs" />
+    <Compile Include="TransferAgent\TA_LETTER_LOG_DATA.cs" />
+    <Compile Include="TransferAgent\TA_LETTER_TEMPLATE_DATA.cs" />
+    <Compile Include="TransferAgent\TA_LETTER_TEMPLATE.cs" />
     <Compile Include="TokenStore\Configurations\TOKEN_VALIDITY_Configuration.cs" />
     <Compile Include="TokenStore\Configurations\TOKEN_STORE_Configuration.cs" />
     <Compile Include="Notifications\NOTIFICATION_TOKEN.cs" />
@@ -1624,7 +1632,7 @@
       <SubType>Designer</SubType>
     </None>
     <None Include="EM.Entities.nuspec">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="packages.config">
       <SubType>Designer</SubType>
@@ -1654,17 +1662,15 @@
   <ItemGroup>
     <Compile Include="Results\RunReportResult.cs" />
   </ItemGroup>
-  <ItemGroup>
-    <Content Include="Libs\Syncfusion.Compression.Base.dll" />
-    <Content Include="Libs\Syncfusion.Core.dll" />
-    <Content Include="Libs\Syncfusion.DocIO.Base.dll" />
-    <Content Include="Libs\Syncfusion.DocToPDFConverter.Base.dll" />
-    <Content Include="Libs\Syncfusion.HtmlConverter.Base.dll" />
-    <Content Include="Libs\Syncfusion.OfficeChart.Base.dll" />
-    <Content Include="Libs\Syncfusion.Pdf.Base.dll" />
-  </ItemGroup>
   <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Import Project="..\packages\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.25.1.40\build\net45\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.targets" Condition="Exists('..\packages\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.25.1.40\build\net45\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.targets')" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.25.1.40\build\net45\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.25.1.40\build\net45\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.targets'))" />
+  </Target>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">

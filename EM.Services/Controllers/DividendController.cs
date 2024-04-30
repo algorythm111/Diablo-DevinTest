@@ -31,6 +31,7 @@ namespace EM.Services.Controllers
         /// Default constructor
         /// </summary>
         /// <param name="dividendRepository"></param>
+        /// <param name="validationRepo"></param>
         public DividendController(IDividendRepository dividendRepository, IDividendValidationRepository validationRepo)
         {
             _dividendRepository = dividendRepository;
@@ -59,12 +60,11 @@ namespace EM.Services.Controllers
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                                       new Dictionary<string, List<string>>();
-            var recordCount = _dividendRepository.GetDividendAndDeuCount(SessionVars.CompanyID, deserializedFilters);
-            var dividendsAndDeus = _dividendRepository.GetDividendAndDeus(SessionVars.CompanyID, pageSize, pageNum,
+            var (dividendsAndDeus, totalCount) = _dividendRepository.GetDividendsAndDeus(SessionVars.CompanyID, pageSize, pageNum,
                 deserializedFilters, dataAsOfDate, sortDto.SortColumn, sortDto.SortDescending, loadAll);
 
             var dtos = Mapper.Map<List<DividendAndDeuDTO>>(dividendsAndDeus);
-            var response = Request.CreateResponseMessage(dtos, recordCount);
+            var response = Request.CreateResponseMessage(dtos, totalCount);
             return response;
         }
 
@@ -344,7 +344,7 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <param name="id"></param>
         /// <param name="asOfDate"></param>
-        /// <param name="DEVestingSegmentDTO"></param>
+        /// <param name="deuVestingScheduleDetailsDTO"></param>
         /// <returns></returns>
         [HttpPut]
         [Route("{id}/deuvestingscheduledetails")]

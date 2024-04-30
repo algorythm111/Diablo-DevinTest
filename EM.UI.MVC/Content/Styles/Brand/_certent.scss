@@ -1,0 +1,171 @@
+// Colors and fonts as defined by Insightsoftware Platform Design System 04-2022 V1.1
+
+// Fonts
+
+$font-family: -apple-system, Inter, Poppins, Helvetica, Arial, sans-serif !default;
+
+// Colors
+
+$brand-green: #31AB46; // Usages: primary cta
+$brand-fusia: #C52673; // Usages: empty state item 1
+$brand-purple: #6B4A96; // Usages: empty state item 2
+$brand-orange: #D67043; // Usages: empty state item 3
+$brand-gold: #D7AE49; // Usages: empty state item 4
+
+$primary-dark-navy: #1E2556; //   Usages: modal headers, menus.
+
+$primary-blue: #007AC9; //  Usages: links, certain hover states
+$primary-blue-lighter: #E8F4FC; // Usages: input fields outside border
+$primary-blue-light: #A1D1EF; // Usages: for component focused state
+
+$primary-green: #278838; // Usages: cta, success messages
+$primary-green-darker: #175222; // Usages: CTA pressed
+$primary-green-dark: #1F6D2D; // Usages: CTA hovered
+$primary-green-light: #92C39B; // Usages: CTA disabled
+$primary-green-state: #A0DEAB; // Usages: states differenciation
+$primary-green-lighter: #E8F8EB; // Usages: success backgrounds
+$primary-green-gradient: linear-gradient(180.16deg, $brand-green 0%, $primary-green-darker 100%); //  Usages: Left nav
+
+$destructive: #C31818; // Usages: CTA destructive default
+$destructive-darker: #750E0E; // Usages: CTA destructive pressed
+$destructive-dark: #9C1313; // Usages: CTA destructive hovered
+$destructive-light: #EDBABA; // Usages: CTA destructive disabled
+
+$error: #C7532F; // Usages: Input field error state (border)
+$error-lighter: #FCF3F3; // Usages: Input field error state (fill)
+$error-light: #E7A3A3; // Usages: States differentiation
+
+$neutral-primary: #001737; // Usages: text with main focus
+$neutral-secondary: #546176; // Usages: text with less important focus, icon's default state, empty state item 5
+$neutral-tertiary: #8392A5; // Usages: text with less important focus. Placeholder texts, helper text
+$neutral-border: #B8C5D5; // Usages: button borders
+$neutral-line: #DEE1EA; // Usages: vertical or horizontal lines, pressed states
+$neutral-background: #EDF0F3; // Usages: backgrounds or sections in white containers, 16 grid textures
+$neutral-disabled: #F4F6F8; // Usages: Disabled inputs
+$neutral-background-light: #F8F9FA; // Usages: secondary backgrounds or sections in white containers
+
+$warning: #F2994A; // Usages: warning messages
+$warning-light: #EFC6A2; // Usages: states differentiation
+$warning-lighter: #FEEFE2; // Usages: warning backgrounds
+
+$yellow: #F8E643; // Usages: -
+$yellow-light: #F8EE9D; // Usages: -
+$yellow-lighter: #FFFACF; // Usages: -
+
+// Categorical
+// Variables are those that take on distinct labels without inherent ordering.
+
+// light background
+$cat-light-1: #1B3E6B;
+$cat-light-2: #0E994B;
+$cat-light-3: #71CFFF;
+$cat-light-4: #C9477F;
+$cat-light-5: #CDBD2D;
+$cat-light-6: #D67043;
+$cat-light-7: #6B2344;
+$cat-light-8: #6B4A96;
+$cat-light-9: #8494A8;
+$cat-light-10: #A7ABE5;
+$cat-light-11: #A0DCA6;
+$cat-light-12: #0BA6A6;
+$cat-light-13: #54636B;
+$cat-light-14: #9CCE10;
+
+// dark background
+$cat-dark-1: #1257AF;
+$cat-dark-2: #0E994B;
+$cat-dark-3: #71CFFF;
+$cat-dark-4: #C9477F;
+$cat-dark-5: #CDBD2D;
+$cat-dark-6: #D67043;
+$cat-dark-7: #9B1752;
+$cat-dark-8: #6B4A96;
+$cat-dark-9: #8494A8;
+$cat-dark-10: #A7ABE5;
+$cat-dark-11: #A0DCA6;
+$cat-dark-12: #0BA6A6;
+$cat-dark-13: #54636B;
+$cat-dark-14: #9CCE10;
+
+
+// Sequential
+// Variables are those that take on distinct labels without inherent ordering.
+// Used for branded dashboards, color palette customization
+
+$blue-10: #C1E3FA;
+$blue-20: #9BD3F6;
+$blue-30: #76C2F3;
+$blue-40: #51B1F0;
+$blue-50: #2BA1EC;
+$blue-60: #0690E9;
+$blue-70: #0573BA;
+$blue-80: #04568C;
+$blue-90: #023A5D;
+$blue-100: #011D2F;
+
+
+$navy-10: #C8D3E0;
+$navy-20: #C8D2E0;
+$navy-30: #A7B8CD;
+$navy-40: #869DBA;
+$navy-50: #869DBA;
+$navy-60: #6582A8;
+$navy-70: #456896;
+$navy-80: #254E84;
+$navy-90: #254E84;
+$navy-100: #0F2035;
+
+// Diverging
+// Used for data where both large low and high values are interesting
+// and span a midpoint value (often 0) that should be deemphasized.
+
+$fusia-10: #F1C9DC;
+$tusia-20: #E8A8C7;
+$tusia-30: #DF88B2;
+$tusia-40: #D6679D;
+$tusia-50: #CE4788;
+$tusia-60: #C52673; // main
+$tusia-70: #9E1E5C;
+$tusia-80: #761745;
+$tusia-90: #4F0F2E;
+$tusia-100: #270817;
+
+$trange-10: #FADDCD;
+$trange-20: #F6C9B0;
+$trange-30: #F3B492;
+$trange-40: #F0A074;
+$trange-50: #EC8B57;
+$trange-60: #E97739;
+$trange-70: #BA5F2E;
+$trange-80: #8C4722;
+$trange-90: #5D3017;
+$trange-100: #2F180B;
+
+$teal-10: #C5EAE8;
+$teal-20: #A3DDDA;
+$teal-30: #80D0CC;
+$teal-40: #5EC3BE;
+$teal-50: #3CB7B0;
+$teal-60: #19AAA2;
+$teal-70: #148882;
+$teal-80: #0F6661;
+$teal-90: #0A4441;
+$teal-100: #052220;
+
+// Extended neutral color palette
+
+$grey-1: #FCFCFD; // Interpolated
+$grey-2: #F8F9FA;
+$grey-4: #F4F6F8;
+$grey-6: #EDF0F3;
+$grey-8: #E5E7ED; // Screenshot
+$grey-11: #DEE1EA;
+$grey-22: #B8C5D5;
+$grey-35: #93A3B8; // Interpolated
+$grey-42: #8392A5;
+$grey-50: #6a7a95; // Interpolated
+$grey-60: #546176;
+$grey-74: #38434D; // Interpolated
+$grey-81: #292C39; // Interpolated
+$grey-89: #001737;
+$grey-93: #000f24; // Interpolated

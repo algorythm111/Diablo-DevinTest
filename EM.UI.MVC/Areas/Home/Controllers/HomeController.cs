@@ -42,21 +42,37 @@ namespace EM.UI.MVC.Areas.Home.Controllers
 
             CancellationToken disconnectedToken = Response.ClientDisconnectedToken;
             var sourceToken = CancellationTokenSource.CreateLinkedTokenSource(cancelToken, disconnectedToken);
-            if (sourceToken.IsCancellationRequested) return RedirectToAction("Login", "Account", new { Area = "" });
+            if (sourceToken.IsCancellationRequested)
+            {
+                _logger.Debug("Cancellation requested, redirecting to login");
+                return RedirectToAction("Login", "Account", new { Area = "" });
+            }
 
             _logger.Debug("Loading index for home page");
-            var api = new API(HttpContext.GetAPIPath(),HttpContext.GetBearerToken());
+            var api = new API(HttpContext.GetAPIPath(),HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
             var staleSessionTask = api.PostDataAsync<string>("account");
             var cssHelper = new CustomCSSHelper(api);
             var model = new HomePageViewModel();
 
-            if (UserSession.SUID == null || UserSession.Role == null || string.IsNullOrEmpty(UserSession.SUID)) return RedirectToAction("Login", "Account", new {Area = ""});
+            if (UserSession.SUID == null || UserSession.Role == null || string.IsNullOrEmpty(UserSession.SUID))
+            {
+                _logger.Debug("User session not found, redirecting to login");
+                return RedirectToAction("Login", "Account", new { Area = "" });
+            }
 
             // match up the access token SUID vs SUID cookie
             var suidCookie = LegacySession.ReadEncryptedSUIDCookie(Request);
-            if (suidCookie != UserSession.SUID) return RedirectToAction("Login", "Account", new { Area = "" });
+            if (suidCookie != UserSession.SUID)
+            {
+                _logger.Debug("SUID mismatch, redirecting to login");
+                return RedirectToAction("Login", "Account", new { Area = "" });
+            }
 
-            if (UserSession.Role == null || UserSession.Role.Id == 0) return RedirectToAction("LegacyProfileSetup", "Profile", new { Area = "SessionProfile" });
+            if (UserSession.Role == null || UserSession.Role.Id == 0)
+            {
+                _logger.Debug("User role not found, redirecting to LegacyProfileSetup");
+                return RedirectToAction("LegacyProfileSetup", "Profile", new { Area = "SessionProfile" });
+            }
             model.SUID = UserSession.SUID;
 
             // queue up our async tasks
@@ -103,7 +119,11 @@ namespace EM.UI.MVC.Areas.Home.Controllers
             {
                 StringBuilder alertBuilder = new StringBuilder();
                 var esppAlert = await api.GetDataAsync<string>("espp/validation", cancelToken: sourceToken.Token).ConfigureAwait(false);
-                if (esppAlert == null || esppAlert.Data == null) return RedirectToAction("Login", "Account", new { Area = "" });
+                if (esppAlert == null || esppAlert.Data == null)
+                {
+                    _logger.Debug("ESPP validation failed, redirecting to login");
+                    return RedirectToAction("Login", "Account", new { Area = "" });
+                }
                 if (!string.IsNullOrEmpty(esppAlert.Data)) alertBuilder.Append(esppAlert.Data);
 
                 if (alertBuilder.Length != 0)
@@ -129,8 +149,17 @@ namespace EM.UI.MVC.Areas.Home.Controllers
             //}
             
             var ui = await uiTask;
-            if (ui.StatusCode != HttpStatusCode.OK) return RedirectToAction("Login", "Account", new { Area = "" });
-            if (ui.Data == null) return RedirectToAction("Login", "Account", new { Area = "" });
+            if (ui.StatusCode != HttpStatusCode.OK)
+            {
+                _logger.Debug("Unable to retrieve user profile, status code: {StatusCodeStr}, redirecting to login", ui.StatusCode.ToString());
+                return RedirectToAction("Login", "Account", new { Area = "" });
+            }
+
+            if (ui.Data == null)
+            {
+                _logger.Debug("Unable to retrieve user profile, no data returned, redirecting to login");
+                return RedirectToAction("Login", "Account", new { Area = "" });
+            }
 
             if (Request.UrlReferrer != null)
             {
@@ -139,6 +168,7 @@ namespace EM.UI.MVC.Areas.Home.Controllers
                 {
                     var redirector = new LegacyRedirectHelper(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
                     var redirect = redirector.DetermineRedirect(ui.Data.IsEmployeeOnly,ui.Data.UseLegacyParticipantPortal, Request, ui.Data.SessionID, ui.Data.IsSSOEnabled, ui.Data.HasMultipleRoles);
+                    _logger.Debug("Legacy SSO login, redirecting");
                     return redirect;
                 }
             }
@@ -153,7 +183,8 @@ namespace EM.UI.MVC.Areas.Home.Controllers
                 };
                 var logLogin = await api.PostDataAsync<SaveResult>("account/log", postValues: request, cancelToken: sourceToken.Token).ConfigureAwait(false);
                 
-                return RedirectToAction("Index","Dashboard",new {Area = "Dashboard"});
+                _logger.Debug("Redirecting to Dashboard");
+                return Redirect("/em/Dashboard/Index");
             }
 
             // if we have RETURNURL in SessionVars, redirect to Socious
@@ -166,6 +197,7 @@ namespace EM.UI.MVC.Areas.Home.Controllers
                 host = Request.Url.DnsSafeHost;
                 string payload = ui.Data.SociousReturnURL;
                 redirectUrl = @"https://" + host + "/sys/sso/community/acs.aspx?p=" + payload;
+                _logger.Debug("Redirecting to Socious SSO");
                 return new RedirectResult(redirectUrl, false);
                 //var communityResponse = await api.PostDataAsync<CommunityResponseDTO>("account/sso/community", cancelToken: sourceToken.Token);
                 //if (!string.IsNullOrEmpty(communityResponse.Data.ReturnURL)) return new RedirectResult(communityResponse.Data.ReturnURL, false);
@@ -176,6 +208,7 @@ namespace EM.UI.MVC.Areas.Home.Controllers
             host = Request.Url.DnsSafeHost;
             var protocol = Request.Url.Scheme;
             redirectUrl = Request.Url.Scheme + "://" + host + "/sys/default.aspx?suid=" + UserSession.SUID;
+            _logger.Debug("Redirecting to Legacy");
             return new RedirectResult(redirectUrl, false);
 
         }

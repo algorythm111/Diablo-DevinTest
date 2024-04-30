@@ -1,0 +1,81 @@
+﻿<div class="container-fluid title-bar-container">
+    <div class="row title-bar" style="margin-top: -3px;">
+        <div class="col-sm-9">
+            <h1>
+                <a class="disabled-gray" ui-sref="Transactions.TaLetter" ui-sref-opts="{reload: true}">Transactions</a>
+                <i class="fa fa-angle-right disabled-gray"></i>
+                <span>Transfer Agent Letter</span>
+            </h1>
+        </div>
+        <div class="col-sm-3">
+            <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+        </div>
+    </div>
+</div>
+
+<div class="container row-spacer" ondrop="angular.element(this).scope().dropHandler(event)" ondragover="angular.element(this).scope().dragOverHandler(event)">
+    <treasure-overlay-spinner active="ctrl.isLoading">
+        <div class="card card-default card-section">
+            <div class="card-heading">Templates</div>
+            <div class="card-body">
+                <div ng-form="ctrl.templatesForm">
+                    <div class="row">
+                        <div class="col-sm-7 col-lg-9" ng-if="ctrl.templates.length">
+                            <label class="control-label"> LETTER NAME </label>
+                        </div>
+                    </div>
+                    <div class="row row-spacer-sm" ng-repeat="x in ctrl.templates">
+                        <div class="col-sm-7 col-lg-9">
+                            <div class="form-group">
+                                <input type="text" class="form-control input-sm" name="name-{{$index}}" id="name-{{$index}}" element-modifier="inputValModifier" ng-model="x.letterName" ng-change="x.isDirty = true" maxlength="255" required />
+                            </div>
+                        </div>
+                        <div class="col-sm-2 col-lg-1">
+                            <div class="form-group">
+                                <div class="checkbox checkbox-primary">
+                                    <input type="checkbox" id="scheduled-{{$index}}" ng-model="x.isEnabled" ng-change="x.isDirty = true" disable-for-readonly />
+                                    <label class="control-label" for="scheduled-{{$index}}"> Enable </label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-sm-3 col-lg-2">
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-secondary btn-big" ng-click="ctrl.run(x)" ng-disabled="x.isRunning || !+x.id" disable-for-readonly>Run Manually</button>
+                                <button type="button" class="btn btn-secondary btn-big dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                    <span class="caret"></span>
+                                    <span class="sr-only">Toggle Dropdown</span>
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a role="button" ng-click="ctrl.downloadTemplate(x)">Download Template</a></li>
+                                    <li ng-class="{'disabled': !+x.id && !x.$$sfdt}"><a role="button" ng-click="ctrl.editTemplate(x)" disable-for-readonly>Edit Template</a></li>
+                                    <li ng-class="{'disabled': !+x.id}"><a role="button" ng-click="ctrl.editControlNumber(x)" disable-for-readonly>Edit Control Number</a></li>
+                                    <li role="separator" class="divider"></li>
+                                    <li><a role="button" ng-click="ctrl.deleteTemplate($index)" disable-for-readonly>Delete</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12" ng-class="{'text-center': !ctrl.templates.length}">
+                            <div ng-if="!ctrl.templates.length">
+                                <div ng-if="ctrl.isLoading" style="min-height: 71.8px"></div>
+                                <div ng-if="!ctrl.isLoading" class="bottom-buffer-lg top-buffer">
+                                    <p class="h4">You have no templates</p>
+                                    <p>You have not added any templates yet.</p>
+                                    <p>Start by uploading a template from a file or creating a new template.</p>
+                                </div>
+                            </div>
+                            <div class="top-buffer25 bottom-buffer-lg">
+                                <label for="addNewBtn" class="btn btn-primary" style="padding: 1rem 3rem;" ng-disabled="ctrl.maxFiles" disable-for-readonly>
+                                    Upload Template
+                                    <input style="display: none;" accept="{{ctrl.acceptAttr}}" id="addNewBtn" name="addNewBtn" type="file" onclick="this.value=null;" ng-file-model="ctrl.newFiles" emit-message="fileUploaded" multiple disable-for-readonly />
+                                </label>
+                                <button class="btn btn-secondary btn-big left-buffer-lg" ng-click="ctrl.createTemplate()" ng-disabled="ctrl.maxFiles">Create Template</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>

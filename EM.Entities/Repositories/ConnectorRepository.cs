@@ -153,7 +153,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false)
+        public ISaveResult ExportData(int companyId, ExportType exportType, int connectorId, int brokerId, int userId, DateTime asOfDate, bool includePrevious, DateTime? startDate = null, DateTime? endDate = null, bool isDelta = false, bool includeFilters = true)
         {
             const int exportRestrictTime = 30;
             var now = DateTime.Now;
@@ -205,16 +205,17 @@ namespace EM.Entities.Repositories
                 var p7 = new OracleParameter("in_enddate", endDate);
                 var p8 = new OracleParameter("in_exportsentitems", (includePrevious) ? "Y" : "N");
                 var p9 = new OracleParameter("in_isdelta", isDelta ? "Y" : "N");
-                var p10 = new OracleParameter("out_runid", OracleDbType.Int32);
-                p10.Direction = ParameterDirection.Output;
-                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10 };
+                var p10 = new OracleParameter("in_includeFilters", includeFilters ? "Y" : "N");
+                var p11 = new OracleParameter("out_runid", OracleDbType.Int32);
+                p11.Direction = ParameterDirection.Output;
+                var parameters = new object[] { p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11 };
 
                 context.Database.ExecuteSqlCommand(
-                    "BEGIN pkg_ems_connector_interface.sp_export_now(in_connectorid => :in_connectorid,in_companyid => :in_companyid,in_destinationcode => :in_destinationcode,in_userid => :in_userid,in_asofdate => :in_asofdate,in_begindate => :in_begindate,in_enddate => :in_enddate, in_exportsentitems => :in_exportsentitems, in_isdelta => :in_isdelta, out_runid => :out_runid); END;",
+                    "BEGIN pkg_ems_connector_interface.sp_export_now(in_connectorid => :in_connectorid,in_companyid => :in_companyid,in_destinationcode => :in_destinationcode,in_userid => :in_userid,in_asofdate => :in_asofdate,in_begindate => :in_begindate,in_enddate => :in_enddate, in_exportsentitems => :in_exportsentitems, in_isdelta => :in_isdelta, in_includeFilters => :in_includeFilters, out_runid => :out_runid); END;",
                     parameters);
-                if (p10.Value != null)
+                if (p11.Value != null)
                 {
-                    result.CreatedIds.Add(p10.Value.ToInt());
+                    result.CreatedIds.Add(p11.Value.ToInt());
                     if (result.CreatedIds.First() == 0) result.AddError("Import/Export Operations Currently Pending");
                 }
                 result.RecordsChanged++;
@@ -327,6 +328,9 @@ namespace EM.Entities.Repositories
                         ShowUseBankSharesModelField = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowUseBankSharesModelField" && y.VALUE == "True"),
                         ShowExportFileNamePrefixField = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowExportFileNamePrefixField" && y.VALUE == "True"),
                         ShowEnableDisableExportsModal = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowEnableDisableExportsModal" && y.VALUE == "True"),
+                        EnableDeltaExport = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "EnableDeltaExport" && y.VALUE == "True"),
+                        ShowIncludeFilters = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowIncludeFilters" && y.VALUE == "True"),
+                        HideIncludePreviouslySentRecords = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "HideIncludePreviouslySentRecords" && y.VALUE == "True"),
                         NextAsOfDate = OracleFunctions.F_EMS_GET_NEXT_AS_OF_DATE(now),
                         BrokerImportFileName = OracleFunctions.F_GET_CONNECTOR_COMPANY_PROP(x.CONNECTORID, companyId, "ImportFileName"),
                         ProcessInboundReleases = OracleFunctions.F_GET_CONNECTOR_COMPANY_PROP(x.CONNECTORID, companyId, "ProcessInboundReleases"),
@@ -414,6 +418,9 @@ namespace EM.Entities.Repositories
             profile.BofALEPNumber = entity.BOFALEPNUMBER ?? "";
             profile.BrokerImportFileName = entity.BrokerImportFileName;
             profile.ProcessInboundReleases = entity.ProcessInboundReleases == "Y";
+            profile.EnableDeltaExport = entity.EnableDeltaExport;
+            profile.ShowIncludeFilters = entity.ShowIncludeFilters;
+            profile.HideIncludePreviouslySentRecords = entity.HideIncludePreviouslySentRecords;
 
             var exports =
                 (from cf in context.EMS_CONNECTOR_FILES

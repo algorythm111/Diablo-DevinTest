@@ -1,0 +1,9 @@
+
+<div class="row">
+    <div class="col-sm-12">
+        <div *ngFor="let item of messages" class="{{item.widget}}" [id]="item.widget + '-' + item.id">
+            <div class="col-sm-12" [innerHTML]="item.message">
+            </div>
+        </div>
+    </div>
+</div>

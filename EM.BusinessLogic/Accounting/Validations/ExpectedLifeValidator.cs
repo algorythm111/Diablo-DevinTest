@@ -8,6 +8,10 @@ namespace EM.BusinessLogic.Accounting.Validations
         public ExpectedLifeValidator()
         {
             RuleFor(x => x.AsOfDate).NotEmpty();
+
+            RuleFor(x => x.AccountingStandard)
+                .NotEmpty()
+                .WithMessage("Accounting Standard cannot be empty.");
         }
     }
 }

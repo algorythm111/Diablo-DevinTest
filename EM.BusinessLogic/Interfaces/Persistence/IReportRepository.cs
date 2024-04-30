@@ -5,14 +5,17 @@ using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Reports.Enums;
 using EM.DTO.Reports;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IReportRepository
     {
         // Jobs (Queue)
-        List<BatchReportQueueEntry> GetBatchQueue(int companyId, int roleId);
+        Task<(int totalCount, IList<BatchReportQueueEntry> pageData)> GetBatchQueue(int companyId, int roleId, int pageNum, int pageSize);
+        
         List<BatchReportJob> GetAllBatchJobs(int company);
+        
         List<BatchReportJob> GetBatchReportJobs(int companyId, DateTime startDate, DateTime endDate);
 
         //GetBatchReportJobByBatchId Method added by Shravan 29-Nov-18
@@ -26,7 +29,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<BatchReport> GetAllBatchReports(int companyId, int roleId);
         BatchReport GetBatchReportById(int companyId, int batchReportId);
         ISaveResult PersistBatchReport(BatchReport batchReport);
-        ISaveResult SaveBatchReportTypes(int batchReportId, BatchReportTypesDTO batchReportTypes);
+        ISaveResult SaveBatchReportTypes(int batchReportId, BatchReportTypesDTO batchReportTypes, int companyId);
         ISaveResult DeleteBatchReport(int batchReportId, int userId);
         ISaveResult CopyBatchReport(int batchReportId, int companyId, int userId);
         List<Report> QueryReportsSimple(int companyId, int roleId, int userId);
@@ -93,6 +96,24 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         ReportDetails GetReportDetails(int companyId, int roleId, string reportCode);
         string GenerateCapAnalyticsReportCode(string reportCode);
+        bool GetParametersOnReport(int companyId);
+
+        /// <summary>
+        /// Method to get count of Records processed by BRS.
+        /// Added as part of CEM-28833 - View on Run time and Number of Records (1020)
+        /// </summary>
+        /// <param name="jobId"></param>
+        /// <returns>Records count</returns>
+        int GetRecordsProcessedCount(int jobId);
+
+        /// <summary>
+        /// Method to get Job Total Run Time.
+        /// Added as part of CEM-28833 - View on Run time and Number of Records (1020)
+        /// </summary>
+        /// <param name="jobId"></param>
+        /// <returns></returns>
+        string GetJobRunTime(int jobId);
+
         ISaveResult RunDundasReport(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph, string responseFormat);
     }
 }

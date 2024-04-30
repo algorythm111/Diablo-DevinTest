@@ -1,7 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using System.Threading;
+using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Transactions;
+using EM.DTO.Common;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -19,13 +23,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult UpdateExercise(int companyId, int userId, int roleId, OptionExercise exer, bool recalculate, bool useConnection = false);
         ISaveResult DeleteExercise(int companyId, int exerciseId);
         ISaveResult UpdateExerciseApproval(int companyId, int exerciseId, bool isApproved, int userId, int roleId);
-        List<Order> GetOrders(int companyId); 
-        List<Order> GetOrdersForStcOrSdsByExerciseDate(int companyId, int equityHolderId, DateTime exerciseDate); 
+        List<Order> GetOrders(int companyId);
+        List<Order> GetOrdersForStcOrSdsByExerciseDate(int companyId, int equityHolderId, DateTime exerciseDate);
         Order GetOrder(int companyId, int orderId);
-        ISaveResult AddTaxItemToExercise(int companyId, int exerciseId, int userId, bool isRate, decimal rateOrAmount, string taxItemName, string taxItemCode, decimal? taxItemCost, decimal? taxItemFxRate, decimal? taxItemAmount);
+        ISaveResult AddTaxItemToExercise(int companyId, int exerciseId, int userId, bool isRate, decimal rateOrAmount, string taxItemName, string taxItemCode);
         ISaveResult ReloadTaxesForExercise(int companyId, int exerciseId, int userId);
         ISaveResult DeleteTaxItemFromExercise(int companyId, int exerciseId, int taxSequenceNumber, int userId);
-        ISaveResult AddTaxItemToRSEvent(int companyId, int rsEventId, int userId, bool isRate, decimal rateOrAmount, string taxItemName, decimal? annualSalaryLimit, int taxItemId, string taxItemCode, decimal? taxItemCost, decimal? taxItemFxRate, decimal? taxItemAmount);
+        ISaveResult AddTaxItemToRSEvent(int companyId, int rsEventId, int userId, bool isRate, decimal rateOrAmount, string taxItemName, decimal? annualSalaryLimit, int taxItemId, string taxItemCode);
         ISaveResult ReloadTaxesForRSEvent(int companyId, int rsEventId, int userId);
         ISaveResult DeleteTaxItemFromRSEvent(int companyId, int rsEventId, int taxSequenceNumber, int userId);
         SecurityTransaction GetSecurityTransaction(int companyId, int securityTransactionId);
@@ -99,5 +103,15 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         PiuRepurchaseEvent GetPiuRepurchaseEvent(int companyId, int eventId);
         ISaveResult UpdatePiuRepurchaseEvent(PiuRepurchaseEvent piuRepurchaseEvent, int companyId, int userId);
         List<PiuRepurchaseEvent> GetPiuRepurchaseEventsByAward(int companyId, int awardId);
+
+        Task<List<TaLetter>> GetTaLetters(int companyId, CancellationToken ct = default);
+        Task<(int totalCount, List<TaLetterLog> pageData)> GetTaLetterLog(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters, SortDTO sort, CancellationToken cancellationToken = default);
+        Task<TaLetter> GetTaLetterLogFile(int companyId, long id, CancellationToken ct = default);
+        Task<TaLetter> GetTaLetter(int companyId, long id, CancellationToken ct = default);
+        Task<ISaveResult> CreateTaLetter(int companyId, TaLetter model, int userId, CancellationToken ct = default);
+        Task<ISaveResult> UpdateTaLetter(int companyId, TaLetter model, int userId, CancellationToken ct = default);
+        Task<ISaveResult> UpdateTaLetterControlNumber(int companyId, TaLetter model, int userId, CancellationToken ct = default);
+        Task<ISaveResult> DeleteTaLetter(int companyId, long id, CancellationToken ct = default);
+        Task<ISaveResult> RunTaLetter(int companyId, long id, CancellationToken ct = default);
     }
 }

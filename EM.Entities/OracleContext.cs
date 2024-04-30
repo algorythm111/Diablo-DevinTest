@@ -35,7 +35,6 @@ using EM.Entities.Features.Configurations;
 using EM.Entities.Functions;
 using EM.Entities.FxRates;
 using EM.Entities.FxRates.Configurations;
-using EM.Entities.FxRates;
 using EM.Entities.Home;
 using EM.Entities.Home.Configurations;
 using EM.Entities.Identity;
@@ -73,6 +72,7 @@ using EM.Entities.Section16;
 using EM.Entities.Section16.Configurations;
 using EM.Entities.Securities;
 using EM.Entities.Securities.Configurations;
+using EM.Entities.TransferAgent;
 using EM.Entities.Taxes;
 using EM.Entities.Taxes.Configurations;
 using EM.Entities.TokenStore;
@@ -211,6 +211,10 @@ namespace EM.Entities
             _roleId = roleId;
             _ipAddress = ipAddress;
         }
+
+        public DbSet<TA_LETTER> TA_LETTERS { get; set; }
+        public DbSet<TA_LETTER_TEMPLATE> TA_LETTER_TEMPLATES { get; set; }
+        public DbSet<TA_LETTER_LOG> TA_LETTER_LOG { get; set; }
 
         public DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
         public DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
@@ -932,7 +936,6 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_WRAP_EXER_TAX_AMOUNT_Convention());
             modelBuilder.Conventions.Add(new F_WRAP_EXER_RESIDUAL_AMOUNT_Convention());
             modelBuilder.Conventions.Add(new F_EMS_TRANSACTION_TAXITEM_COST_Convention());
-            modelBuilder.Conventions.Add(new F_EMS_TRANSACTION_TAXITEMCOST_Convention());
             modelBuilder.Conventions.Add(new F_EMS_EQH_LOOKUP_ID_Convention());
             modelBuilder.Conventions.Add(new F_EMS_ROUND_VALUE_Convention());
             modelBuilder.Conventions.Add(new F_EMS_ROUND_Convention());
@@ -969,6 +972,8 @@ namespace EM.Entities
             modelBuilder.Conventions.Add(new F_GET_CONNECTOR_COMPANY_PROP_Convention());
             modelBuilder.Conventions.Add(new F_EMS_GET_NEXT_SCHEDULE_TIME_Convention());
             modelBuilder.Conventions.Add(new F_EMS_TO_NUMBER_Convention());
+            modelBuilder.Conventions.Add(new F_WRAP_PKG_EJQ_REPORTJOB_PATH_Convention());
+            modelBuilder.Conventions.Add(new F_WRAP_IS_DEU_PAYMENT_PROCESSED_Convention());
             #endregion
 
             // Identity specific entities. Needed since we aren't using the standard ASP identity tables.

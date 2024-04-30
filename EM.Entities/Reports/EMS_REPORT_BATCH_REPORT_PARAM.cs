@@ -14,7 +14,7 @@ namespace EM.Entities.Reports
         public string PARAMCODE { get; set; }
 
         [Required]
-        [StringLength(200)]
+        [StringLength(2000)]
         public string PARAMVALUE { get; set; }
 
         public DateTime? LASTMODDATETIME { get; set; }

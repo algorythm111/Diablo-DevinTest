@@ -1239,8 +1239,12 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage ActivatePendingRsAwards([FromBody] int[] ids)
         {
+            if (ids == null || !ids.All(id => int.TryParse(id.ToString(), out _)))
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.BadRequest, "Invalid award ids.");
+            }
             var result = _awardRepository.ActivatePendingRsAwards(ids, SessionVars.CompanyID, SessionVars.UserID);
-            return Request.CreateResponse(result);
+            return Request.CreateResponse(HttpStatusCode.OK, result);
         }
 
         /// <summary>
@@ -1903,7 +1907,6 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Saves time based profit interest units details 
         /// </summary>
-        /// <param name="id">Award ID</param>
         /// <param name="models">piu dto</param>
         /// <param name="isValidateOnly"></param>
         /// <param name="isCancelReplace"></param>
@@ -2014,7 +2017,6 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Saves performance based profit interest units details 
         /// </summary>
-        /// <param name="id">Award ID</param>
         /// <param name="models">ppiu dto</param>
         /// <param name="isValidateOnly"></param>
         /// <param name="isCancelReplace"></param>

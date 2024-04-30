@@ -40,7 +40,6 @@ namespace EM.UI.MVC.Helpers
         {
             _logger.Verbose("Invoking home/getversioninfo from VersionHelper (InfoAsync)");
             var data = await _api.GetDataAsync<string>("home/getversioninfo", cancelToken: cancelToken);
-            _logger.Debug("Response of home/getversioninfo: {data}", data);
             if (data.Data == null) 
             {
                 _logger.Debug("Returned data is null! Returning empty string");

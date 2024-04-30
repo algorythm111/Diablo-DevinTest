@@ -65,6 +65,7 @@ namespace EM.Services.Controllers
         /// <param name="equityHolderGroupRepository"></param>
         /// <param name="featureRepository"></param>
         /// <param name="logger"></param>
+        /// <param name="lsRepo"></param>
         public EquityHolderController(IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, ITaxRepository taxRespository,
             IEquityHolderValidationRepository eqhValidationRepository, IPartnerIntegrationRepository partnerIntegrationRepository, IUserRepository userRepository,
             IEquityHolderGroupRepository equityHolderGroupRepository, IFeatureRepository featureRepository, ILogger<EquityHolderController> logger,
@@ -333,6 +334,7 @@ namespace EM.Services.Controllers
 
         /// <summary>
         /// Gets the tax distributions for an equity holder
+        /// </summary>
         /// <param name="id">EquityholderID</param>
         /// <returns>A list of tax distributions</returns>
         /// <response code="200">OK</response>
@@ -612,8 +614,12 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage DeleteEquityholders([FromBody] int[] equityHolderIds)
         {
+            if (equityHolderIds == null || !equityHolderIds.All(id => int.TryParse(id.ToString(), out _)))
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.BadRequest, "Invalid equity holder ids.");
+            }
             var results = _equityHolderRepository.DeleteEquityHolders(SessionVars.CompanyID, equityHolderIds);
-            if (results.All(x => x.Successful)) return Request.CreateResponse(results);
+            if (results.All(x => x.Successful)) return Request.CreateResponse(HttpStatusCode.OK , results);
             return Request.CreateResponse(HttpStatusCode.BadRequest, results);
         }
 

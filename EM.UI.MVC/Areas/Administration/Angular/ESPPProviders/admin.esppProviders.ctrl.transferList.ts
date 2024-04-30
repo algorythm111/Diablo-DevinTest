@@ -78,8 +78,9 @@
                     priority: 0,
                     direction: 'asc'
                 },
-                customTreeAggregationFinalizerFn: function (aggregation, row) {
-                    aggregation.rendered = $scope.finalAggregateParentCount(aggregation, row);
+                customTreeAggregationFinalizerFn: function (aggregation) {
+                    aggregation.treeLevel = 0;
+                    aggregation.rendered = $scope.finalAggregateParentCount(aggregation);
                 },
                 cellTemplate: '<div><div ng-if="!col.grouping || col.grouping.groupPriority === undefined || col.grouping.groupPriority === null || ( row.groupHeader && col.grouping.groupPriority === row.treeLevel )" class="ui-grid-cell-contents" title="TOOLTIP">{{COL_FIELD CUSTOM_FILTERS}}</div></div>'
             }, {
@@ -93,8 +94,9 @@
                     priority: 1,
                     direction: 'asc'
                 },
-                customTreeAggregationFinalizerFn: function (aggregation, row) {
-                    aggregation.rendered = $scope.finalAggregateParentCount(aggregation, row);
+                customTreeAggregationFinalizerFn: function (aggregation) {
+                    aggregation.treeLevel = 1;
+                    aggregation.rendered = $scope.finalAggregateParentCount(aggregation);
                 },
                 cellTemplate: '<div><div ng-if="!col.grouping || col.grouping.groupPriority === undefined || col.grouping.groupPriority === null || ( row.groupHeader && col.grouping.groupPriority === row.treeLevel )" class="ui-grid-cell-contents" title="TOOLTIP">{{COL_FIELD CUSTOM_FILTERS}}</div></div>'
             }, {
@@ -108,8 +110,9 @@
                     priority: 2,
                     direction: 'asc'
                 },
-                customTreeAggregationFinalizerFn: function (aggregation, row) {
-                    aggregation.rendered = $scope.finalAggregateParentCount(aggregation, row);
+                customTreeAggregationFinalizerFn: function (aggregation) {
+                    aggregation.treeLevel = 2;
+                    aggregation.rendered = $scope.finalAggregateParentCount(aggregation);
                 },
                 cellTemplate: '<div><div ng-if="!col.grouping || col.grouping.groupPriority === undefined || col.grouping.groupPriority === null || ( row.groupHeader && col.grouping.groupPriority === row.treeLevel )" class="ui-grid-cell-contents" title="TOOLTIP">{{COL_FIELD CUSTOM_FILTERS}}</div></div>',
                 cellTooltip: function (row, col) {
@@ -153,8 +156,8 @@
                         $scope.aggregateParentStatus(aggregation, row);
                     }
                 },
-                customTreeAggregationFinalizerFn: function (aggregation, row) {
-                    aggregation.rendered = $scope.finalAggregateParentStatus(aggregation, row);
+                customTreeAggregationFinalizerFn: function (aggregation) {
+                    aggregation.rendered = $scope.finalAggregateParentStatus(aggregation);
                 }
             }, {
                 name: 'retries',
@@ -187,42 +190,30 @@
             $scope.aggregateFileStatuses[row.entity.file] = aggregation.value;
         };
 
-        $scope.finalAggregateParentStatus = function (aggregation, row) {
+        $scope.finalAggregateParentStatus = function (aggregation) {
             var result = aggregation.value;
-            if (row.treeLevel === 0) {
-                result = $scope.calcAggregateStatusValue($scope.aggregateProviderStatuses);
-                $scope.aggregateProviderStatuses = {};
-            }
-            else if (row.treeLevel === 1) {
-                var company = $scope.aggregateCompany;
-                result = $scope.calcAggregateStatusValue($scope.aggregateCompanyStatuses);
-                $scope.aggregateProviderStatuses[company] = result;
-                $scope.aggregateCompanyStatuses = {};
-            }
-            else if (row.treeLevel === 2) {
-                var file = $scope.aggregateFile;
-                result = $scope.calcAggregateStatusValue($scope.aggregateFileStatuses);
-                $scope.aggregateCompanyStatuses[file] = result;
-                $scope.aggregateFileStatuses = {};
-            }
+
+            var file = $scope.aggregateFile;
+            result = $scope.calcAggregateStatusValue($scope.aggregateFileStatuses);
+            $scope.aggregateCompanyStatuses[file] = result;
+            $scope.aggregateFileStatuses = {};
+
             return result;
         };
 
-        $scope.finalAggregateParentCount = function (aggregation, row) {
+        $scope.finalAggregateParentCount = function (aggregation) {
             var result = aggregation.label ? aggregation.label + aggregation.value : aggregation.value;
             
-            if (row.treeLevel === 0) {
-                result = $scope.aggregateProvider +
-                    (row.treeNode.children ? ' (' + row.treeNode.children.length + ')' : '');
+            if (aggregation.treeLevel === 0) {
+                result = $scope.aggregateProvider;
             }
-            else if (row.treeLevel === 1) {
-                result = $scope.aggregateCompany +
-                    (row.treeNode.children ? ' (' + row.treeNode.children.length + ')' : '');
+            else if (aggregation.treeLevel === 1) {
+                result = $scope.aggregateCompany;
             }
-            else if (row.treeLevel === 2) {
-                result = $scope.aggregateFile +
-                    (row.treeNode.children ? ' (' + row.treeNode.children.length + ')' : '');
+            else if (aggregation.treeLevel === 2) {
+                result = $scope.aggregateFile;
             }
+
             return result;
         }
 
