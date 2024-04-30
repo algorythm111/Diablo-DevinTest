@@ -47,7 +47,7 @@ namespace EM.BusinessLogic.FieldLevelRestriction
         public decimal ParticpantAttributeId { get; set; }
         public string ParticpantAttributeName { get; set; }
         public string ParticpantAttributeValue { get; set; }
-        public string Source { get; set; }        
+         
         public bool  IsSelecetd { get; set; }
     }
     public class StaticAttributeValues
