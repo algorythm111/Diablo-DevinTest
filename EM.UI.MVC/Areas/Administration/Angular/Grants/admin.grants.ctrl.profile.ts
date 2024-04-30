@@ -350,6 +350,7 @@
                     me.grantService.grant.taxationREDate = angular.copy(recaldate);
                     me.grantService.grant.taxationRuleUid = me.grantService.retirementEligibilityDateHolder.ruleUId;
                     me.grantService.grant.taxReRuleName = me.grantService.retirementEligibilityDateHolder.ruleName;
+                    me.grantService.retirementEligibilityDateHolder = null;
                 }
                 else if (me.grantService.grant.equityHolder.taxationREDate) {
                     me.grantService.grant.taxationREDate = new Date(me.grantService.grant.equityHolder.taxationREDate);
@@ -358,6 +359,7 @@
                     const alert: IAlert = {} as IAlert;
                     alert.type = 'warning';
                     alert.message = 'Unable to calculate Taxation Retirement Eligibility date.';
+                    uiAlertsService.clearAlerts();
                     uiAlertsService.addNewAlert(alert);
                 }
             });
@@ -385,6 +387,7 @@
                     me.grantService.grant.retirementEligibilityDate = angular.copy(recaldate);
                     me.grantService.grant.ruleUid = me.grantService.retirementEligibilityDateHolder.ruleUId;
                     me.grantService.grant.reRuleName = me.grantService.retirementEligibilityDateHolder.ruleName;
+                    me.grantService.retirementEligibilityDateHolder = null;
                 }
                 else if (me.grantService.grant.equityHolder.retirementEligibilityDate) {
                     me.grantService.grant.retirementEligibilityDate = new Date(me.grantService.grant.equityHolder.retirementEligibilityDate);
@@ -393,6 +396,7 @@
                     const alert: IAlert = {} as IAlert;
                     alert.type = 'warning';
                     alert.message = 'Unable to calculate Retirement Eligibility date.';
+                    uiAlertsService.clearAlerts();
                     uiAlertsService.addNewAlert(alert);
                 }
             });
@@ -412,6 +416,19 @@
             return new Date(dateString);
         }
 
+        me.changeREDate = function () {
+            if (me.grantService.grant.ruleUid && me.grantService.grant.reRuleName) {
+                me.grantService.grant.ruleUid = null;
+                me.grantService.grant.reRuleName = null;
+            }
+        }
+
+        me.changeTaxREDate = function () {
+            if (me.grantService.grant.taxationRuleUid && me.grantService.grant.taxReRuleName) {
+                me.grantService.grant.taxationRuleUid = null;
+                me.grantService.grant.taxReRuleName = null;
+            }
+        }
 
     }
 })();
