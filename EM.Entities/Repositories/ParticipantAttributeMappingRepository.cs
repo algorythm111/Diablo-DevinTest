@@ -244,7 +244,7 @@ namespace EM.Entities.Repositories
             var result = res.GroupBy(p => p.AttributeName).Select(grp => new ParticipantAttributeAutoCompleteResult
             {
                 Name = grp.Key,
-                AttributeValues = grp.SelectMany(x => x.History).Union(grp.Where(x=>x.Disable == "N").Select(x => x.AttributeValue).ToList()).ToList()
+                AttributeValues = grp.SelectMany(x => x.History).Union(grp.Where(x => x.Disable == "N").Select(x => x.AttributeValue).ToList()).ToList()
             }).ToList();
             return result;
         }
