@@ -405,6 +405,7 @@ namespace EM.Services
             collection.AddScoped<IFeature, FileManagerFeature>();
             collection.AddScoped<IFeature, ParticipantUserGroupingFeature>();
             collection.AddScoped<IFeature, NotificationFeature>();
+            collection.AddScoped<IFeature, AdvancedReportingFeature>();
             collection.AddScoped<IFeatureFilterRepository, FeatureFilterRepository>();
             collection.AddScoped<IFeatureDal, FeatureDal>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
