@@ -359,19 +359,39 @@ namespace EM.Entities.Repositories
         [Transaction]
         public ISaveResult SaveFieldLevelFilter(string filterName, int companyId, int userId)
         {
-            SaveResult result = new SaveResult();
-            EMS_PARTICIPANT_FILTERS entity;
-            entity = new EMS_PARTICIPANT_FILTERS();
-            entity.COMPANYID = companyId;
-            entity.FILTERNAME = filterName;
-            entity.ISDELETED = "N";
-            entity.CREATEDBYUSERID = userId;
-            entity.LASTMODUSERID = userId;
-            context.EMS_PARTICIPANT_FILTERS.Add(entity);
-            result.RecordsChanged += context.SaveChanges();
-            int id = entity.ID.ToInt();
-            result.CreatedIds.Add(id);
-            return result;
+            var result = new SaveResult();
+            var filterLists = context.EMS_PARTICIPANT_FILTERS.Where(p => p.FILTERNAME.ToLower().Trim().Contains(filterName.ToLower().Trim()) && p.COMPANYID== companyId).ToList();
+            var lenFilterName = filterName.Length;
+            if(filterLists.Any())
+            {
+                Log.Error( "Filter Name Alreday Exists.");
+                result.Errors.Add("Filter Name Alreday Exists.");
+            }
+            if(lenFilterName>=55)
+            {
+                Log.Error("Filter Name length should not exceed 55 characters.");
+                result.Errors.Add("Filter Name length should not exceed 55 characters.");
+            }
+            if (result.Errors.Count() == 0)
+            {
+
+                EMS_PARTICIPANT_FILTERS entity;
+                entity = new EMS_PARTICIPANT_FILTERS();
+                entity.COMPANYID = companyId;
+                entity.FILTERNAME = filterName;
+                entity.ISDELETED = "N";
+                entity.CREATEDBYUSERID = userId;
+                entity.LASTMODUSERID = userId;
+                context.EMS_PARTICIPANT_FILTERS.Add(entity);
+                result.RecordsChanged += context.SaveChanges();
+                int id = entity.ID.ToInt();
+                result.CreatedIds.Add(id);
+                return result;
+            }
+            else
+            {
+                return result;
+            }
         }
     }
 }
