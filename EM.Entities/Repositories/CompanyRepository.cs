@@ -930,10 +930,7 @@ namespace EM.Entities.Repositories
                         .Distinct()
                         .Count(),
                     EnableAuditUI = c.EMS_COMPANY_EXTENDED.ENABLEAUDITUI == "N",
-                    EnableStatisticalVolatality = context.EMS_COMPANY_EXTENDED
-                        .Where(ce => ce.COMPANYID == c.COMPANYID)
-                        .Select(ce => ce.HIDESTATISTICALVOLATILITY)
-                        .FirstOrDefault() == "N",
+                    EnableStatisticalVolatality = c.EMS_COMPANY_EXTENDED.HIDESTATISTICALVOLATILITY == "N",
                     EsppTradeRestrictionsEnabled = isEsppTradeRestrictionsFeatureEnabled.Invoke(c),
                     ExerciseAgreementType = c.EMS_COMPANY_EXTENDED.EXERCISEAGREEMENTTYPE,
                     FasOrIrsfExpenseRewrite = isFasOrIrsfExpenseRewriteFeatureEnabled.Invoke(c),
