@@ -924,5 +924,11 @@ namespace EM.Entities.Functions
         {
             throw new NotSupportedException();
         }
+
+        [DbFunction("CodeFirstDatabaseSchema", "F_WRAP_IS_DEU_PAYMENT_PROCESSED")]
+        public static string F_WRAP_IS_DEU_PAYMENT_PROCESSED(decimal P_inDeuPaymentId)
+        {
+            throw new NotSupportedException();
+        }
     }
 }

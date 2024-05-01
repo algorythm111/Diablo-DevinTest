@@ -60,12 +60,11 @@ namespace EM.Services.Controllers
             var sortDto = !string.IsNullOrWhiteSpace(sort) ? JsonConvert.DeserializeObject<SortDTO>(sort) : new SortDTO();
             var deserializedFilters = JsonConvert.DeserializeObject<Dictionary<string, List<string>>>(filters) ??
                                       new Dictionary<string, List<string>>();
-            var recordCount = _dividendRepository.GetDividendAndDeuCount(SessionVars.CompanyID, deserializedFilters);
-            var dividendsAndDeus = _dividendRepository.GetDividendAndDeus(SessionVars.CompanyID, pageSize, pageNum,
+            var (dividendsAndDeus, totalCount) = _dividendRepository.GetDividendsAndDeus(SessionVars.CompanyID, pageSize, pageNum,
                 deserializedFilters, dataAsOfDate, sortDto.SortColumn, sortDto.SortDescending, loadAll);
 
             var dtos = Mapper.Map<List<DividendAndDeuDTO>>(dividendsAndDeus);
-            var response = Request.CreateResponseMessage(dtos, recordCount);
+            var response = Request.CreateResponseMessage(dtos, totalCount);
             return response;
         }
 

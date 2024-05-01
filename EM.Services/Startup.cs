@@ -238,6 +238,9 @@ namespace EM.Services
                     // This job is intended to be triggered manually on demand through hangfire dashboard
                     // As defined, it will trigger around 1am every year on Dec 31
                     RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.CompleteUnprocessedSoldLsTransactions(), "0 9 31 12 *");
+
+                    var deleteOldDeltaHistoryRecordsCron = ConfigurationManager.AppSettings["DeltaHistoryRecordsCleanupCron"];
+                    RecurringJob.AddOrUpdate<IDeltaFilesBackgroundJobs>(x => x.DeleteRedundantDeltaHistoryRecords(), deleteOldDeltaHistoryRecordsCron);
                 }
                 else
                 {
@@ -325,6 +328,7 @@ namespace EM.Services
             collection.AddScoped<ISiteRepository, SiteRepository>();
             collection.AddScoped<IESPPRepository, ESPPRepository>();
             collection.AddScoped<IReportRepository, ReportRepository>();
+            collection.AddScoped<IDeltaFilesRepository, DeltaFilesRepository>();
 
             collection.AddScoped<IAccountingRepository, AccountingRepository>();
             collection.AddScoped<IAwardValidationRepository, AwardValidationRepository>();
@@ -412,6 +416,7 @@ namespace EM.Services
             collection.AddScoped<IFeature, FileManagerFeature>();
             collection.AddScoped<IFeature, ParticipantUserGroupingFeature>();
             collection.AddScoped<IFeature, NotificationFeature>();
+            collection.AddScoped<IFeature, AdvancedReportingFeature>();
             collection.AddScoped<IFeatureFilterRepository, FeatureFilterRepository>();
             collection.AddScoped<IFeatureDal, FeatureDal>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
@@ -447,6 +452,7 @@ namespace EM.Services
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
             collection.AddScoped<INotificationBackgroundJobs, NotificationBackgroundJobs>();
+            collection.AddScoped<IDeltaFilesBackgroundJobs, DeltaFilesBackgroundJobs>();
             //collection.AddScoped<IOptionExerciseJobs, OptionExerciseJobs>();
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
