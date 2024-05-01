@@ -908,10 +908,7 @@ namespace EM.Entities.Repositories
             var isPiuFeatureEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.ProfitInterestUnits);
             var isUtxFeatureEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.UniversalTransactionInterface);
 
-
-
-
-            var result = await context.BS__EMS_COMPANIES.AsExpandable().AsNoTracking()
+            return await context.BS__EMS_COMPANIES.AsExpandable().AsNoTracking()
                 .Where(c => c.COMPANYID == companyId)
                 .Select(c => new UserProfileDTO
                 {
@@ -942,8 +939,6 @@ namespace EM.Entities.Repositories
                     UtxEnabled = isUtxFeatureEnabled.Invoke(c)
                 })
                 .FirstOrDefaultAsync(token);
-
-            return result;
         }
 
         [Transaction]
