@@ -34,7 +34,7 @@ namespace EM.DTO.FieldLelvelRestriction
         public decimal ParticpantAttributeId { get; set; }
         public string ParticpantAttributeName { get; set; }
         public string ParticpantAttributeValue { get; set; }
-        public string Source { get; set; }
+      
         public bool IsSelecetd { get; set; }
     }
 

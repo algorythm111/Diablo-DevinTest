@@ -8,6 +8,16 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.FieldLevelRestriction
 {
+    public class FieldLevelRestrictionFilter
+    {
+
+        public Decimal FilterId { get; set; }
+        public string FilterName { get; set; }
+        public int CompanyId { get; set; }
+        public List<FieldLevelRestrictionFilterParticipantAttributes> LstPartcipantattributeval { get; set; }
+        public List<FieldLevelRestrictionFilterFieldValues> LstFieldValues { get; set; }
+
+    }
     public class ParentAttributeCategory
     {
         public List<FieldLevelFilters> Filters { get; set; }
@@ -37,7 +47,7 @@ namespace EM.BusinessLogic.FieldLevelRestriction
         public decimal ParticpantAttributeId { get; set; }
         public string ParticpantAttributeName { get; set; }
         public string ParticpantAttributeValue { get; set; }
-        public string Source { get; set; }        
+         
         public bool  IsSelecetd { get; set; }
     }
     public class StaticAttributeValues

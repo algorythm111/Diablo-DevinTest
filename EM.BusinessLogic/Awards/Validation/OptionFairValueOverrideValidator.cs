@@ -5,7 +5,7 @@ namespace EM.BusinessLogic.Awards.Validation
 {
     public class OptionFairValueOverrideValidator : AbstractValidator<OptionFairValueOverride>
     {
-        public OptionFairValueOverrideValidator(bool fasOrIrsfExpenseRewrite)
+        public OptionFairValueOverrideValidator()
         {
             Include(new BaseOverrideValidator());
 
@@ -33,15 +33,9 @@ namespace EM.BusinessLogic.Awards.Validation
                 .GreaterThanOrEqualTo(0)
                 .WithMessage("Dividend Yield cannot be negative.");
 
-            RuleFor(x => x.AccountingStandard).Must((obj, prop) =>
-            {
-                if (fasOrIrsfExpenseRewrite && string.IsNullOrEmpty(prop))// if flag FeatureCode.FAS_IFRS_EXPENSE_REWRITE is enable
-                {
-                    return false;
-                }
-
-                return true;
-            }).WithMessage("Accounting Standard cannot be empty.");
+            RuleFor(x => x.AccountingStandard)
+                .NotEmpty()
+                .WithMessage("Accounting Standard cannot be empty.");
         }
     }
 }

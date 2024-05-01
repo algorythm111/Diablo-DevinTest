@@ -168,6 +168,7 @@ namespace EM.Services.Controllers
         /// <param name="asOfDate">Data as of a certain day</param>
         /// <param name="includePrevious"></param>
         /// <param name="isDelta">Flag that indicates if export should be as full or delta</param>
+        /// <param name="includeFilters"></param>
         /// <param name="startDate">Begin date range of exported data. Default to As Of Date if omitted.</param>
         /// <param name="endDate">End date range of exported data. Default to As Of Date if omitted.</param>
         [HttpPost]

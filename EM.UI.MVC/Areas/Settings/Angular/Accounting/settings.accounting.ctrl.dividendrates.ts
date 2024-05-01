@@ -11,7 +11,7 @@
 
         var vm = this;
         vm.dividendRate = {};
-        vm.dividendRate.accountingStandard = "";
+        vm.dividendRate.accountingStandard = "FAS";
         vm.addingNew = false;
         vm.selectedDividends = [];
         vm.fasOrIrsfExpenseRewrite = $localStorage.userProfileLocal.fasOrIrsfExpenseRewrite;
@@ -26,11 +26,7 @@
         }
 
         vm.getAccountingStandardGroupOptions = function () {
-            return [
-                {
-                    id: "",
-                    value: ""
-                },
+            return [                
                 {
                     id: "FAS",
                     value: "FAS"

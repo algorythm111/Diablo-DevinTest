@@ -15,7 +15,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         IList<ParticipantAttributeValues> GetParticipantAttributeValues(int companyId, int attributeId, decimal filterId);
 
 
-        ISaveResult Save(int compnayId, FieldLevelRestrictionFilter entityFieldFilter);
+        ISaveResult Save(int compnayId, FieldLevelRestrictionFilter entityFieldFilter, int userId);
         IList<StaticAttributeValues> GeStaticAttributeValues(int companyId, int sourceId, decimal filterId);
 
         FieldLevelRestrictionFilter GetFilter(int FilterId);

@@ -29,7 +29,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("home")]
     public class HomeController : BaseController
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<HomeController>();
+        private static readonly Serilog.ILogger _logger = Serilog.Log.ForContext<HomeController>();
 
         private readonly ISiteRepository _siteRepository;        
         private readonly IUserRepository _userRepository;
@@ -42,7 +42,7 @@ namespace EM.Services.Controllers
         /// <param name="userRepository"></param>
         /// <param name="pathProvider"></param>
         public HomeController(ISiteRepository siteRepository, IUserRepository userRepository, IPathProvider pathProvider)
-            :base(Log.Logger.ForContext<HomeController>())
+            :base()
         {
             _pathProvider = pathProvider;
             _userRepository = userRepository;
@@ -151,7 +151,7 @@ namespace EM.Services.Controllers
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Unable to map dashboard message dto");
+                _logger.Error(ex, "Unable to map dashboard message dto");
                 var errResult = new SaveResult();
                 errResult.Errors.Add("Problem saving dashboard message");
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);

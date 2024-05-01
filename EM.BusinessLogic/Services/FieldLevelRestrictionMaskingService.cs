@@ -49,7 +49,6 @@ namespace EM.BusinessLogic.Services
             FluentValidation.Results.ValidationResult result = validator.Validate(maskEntitiesDTO);
             if (result.IsValid)
             {
-                validator.ValidateAndThrow(maskEntitiesDTO);
                 return await _fieldLevelRestrictionRepo.UpdateEntity(maskEntitiesDTO, userId);
             }
             var errResult = new ResultErrorFactory();

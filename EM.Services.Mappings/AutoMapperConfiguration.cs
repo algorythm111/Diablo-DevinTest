@@ -20,6 +20,7 @@ using EM.Services.Mappings.FromDTO.Lookup;
 using EM.Services.Mappings.FromDTO.Notifications;
 using EM.Services.Mappings.FromDTO.ParticipantAttribute;
 using EM.Services.Mappings.FromDTO.Plans;
+using EM.Services.Mappings.FromDTO.ReportRestriction;
 using EM.Services.Mappings.FromDTO.Reports;
 using EM.Services.Mappings.FromDTO.Securities;
 using EM.Services.Mappings.FromDTO.Taxes;
@@ -67,6 +68,7 @@ using EM.Services.Mappings.ToDTO.PartnerIntegration;
 using EM.Services.Mappings.ToDTO.Plans;
 using EM.Services.Mappings.ToDTO.Plans.Enums;
 using EM.Services.Mappings.ToDTO.Preclearance;
+using EM.Services.Mappings.ToDTO.ReportRestriction;
 using EM.Services.Mappings.ToDTO.Reports;
 using EM.Services.Mappings.ToDTO.Reports.Enums;
 using EM.Services.Mappings.ToDTO.Section16;
@@ -74,6 +76,7 @@ using EM.Services.Mappings.ToDTO.Securities;
 using EM.Services.Mappings.ToDTO.Securities.Enums;
 using EM.Services.Mappings.ToDTO.Taxes;
 using EM.Services.Mappings.ToDTO.Taxes.Enums;
+using EM.Services.Mappings.ToDTO.Transactions;
 using EM.Services.Mappings.ToDTO.Transasctions;
 using EM.Services.Mappings.ToDTO.Transasctions.Enums;
 using EM.Services.Mappings.ToDTO.Users;
@@ -96,7 +99,8 @@ namespace EM.Services.Mappings
         [Transaction]
         public static void Configure()
         {
-            log.Debug("Automapper is initializing");
+            log.Information("AutoMapper is initializing...");
+
             Mapper.Initialize(config =>
             {
                 //
@@ -353,6 +357,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromFieldLevelRestrictionFilterParAttributesDTOProfile());
                 config.AddProfile(new FromFieldLevelRestrictionFilterFieldValuesDTOProfile());
                 config.AddProfile(new ToFieldLevelFiltersDTOProfile());
+                config.AddProfile(new ToFieldLevelRestrictionFilterDTOProfile());
+                config.AddProfile(new ToFieldLevelRestrictionFilterParAttributesDTOProfile());
+                config.AddProfile(new ToFieldLevelRestrictionFilterFieldValuesDTOProfile());
                 
 
 
@@ -576,6 +583,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToInteractiveReportDTOProfile());
                 config.AddProfile(new ToInteractiveReportResultDTOProfile());
 
+                // Report Restriction
+                config.AddProfile(new ToReportRestrictonEntitiesDTOProfile());
+                config.AddProfile(new ToReportRestrictionCategoryDTOProfile());
 
                 //cap table analytics
                 config.AddProfile(new ToCapTableInfoDTOProfile());
@@ -655,6 +665,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToLongSharesLotDTOProfile());
                 config.AddProfile(new ToLongSharesLotDetailDTOProfile());
                 config.AddProfile(new ToLongSharesTransactionDTOProfile());
+                config.AddProfile(new ToTaLetterDTOProfile());
+                config.AddProfile(new ToTaLetterLogDTOProfile());
 
                 //user accounts
                 config.AddProfile(new ToUserAccountDTOProfile());
@@ -695,8 +707,11 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromFxRateToCreateDTOProfile());
                 config.AddProfile(new FromFxRateToUpdateDTOProfile());
 
-				// Participant Attribute
+                // Participant Attribute
                 config.AddProfile(new FromParticipantAttributeCreateDtoProfile());
+                config.AddProfile(new FromParticipantAttributeMappingDtoProfile());
+                config.AddProfile(new FromParticipantAttributeUpdateDtoProfile());
+                config.AddProfile(new FromParticipantAttributeMappingHistoryDtoProfile());
 
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());
@@ -918,6 +933,11 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromScheduleBatchOptionsDTOProfile());
                 config.AddProfile(new FromFormReportFilterDTOProfile());
 
+                // Report Restriction
+                config.AddProfile(new FromReportRestrictionCreateDTOProfile());
+                config.AddProfile(new FromReportRestrictionUpdateDTOProfile());
+                config.AddProfile(new FromReportRestrictionCategoriesUpdateDTOProfile());
+
                 // taxes
                 config.AddProfile(new FromTaxPaymentConfigurationDTOProfile());
                 config.AddProfile(new FromTaxEntityDTOProfile());
@@ -953,6 +973,8 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromProcessPiuAwardFiltersDTOProfile());
                 config.AddProfile(new FromFixOrderDTOProfile());
                 config.AddProfile(new FromSeedCapitalIssuanceDtoProfile());
+                config.AddProfile(new FromTaLetterDTOProfile());
+                config.AddProfile(new FromTaLetterLogDTOProfile());
 
                 //user accounts
                 config.AddProfile(new FromUserAccountDTOProfile());
@@ -1051,6 +1073,9 @@ namespace EM.Services.Mappings
 
                 //Participant Attribute
                 config.AddProfile(new ToParticipantAttributeGetDtoProfile());
+                config.AddProfile(new ToParticipantAttributeMappingDtoProfile());
+                config.AddProfile(new ToParticipantAttributeAutoComplete());
+                config.AddProfile(new ToParticipantAttributeMappingHistoryDtoProfile());
 
                 // Merge
                 config.AddProfile(new ToTagGroupEnumDTOProfile());
@@ -1108,7 +1133,8 @@ namespace EM.Services.Mappings
                 // Investor View
                 config.AddProfile(new ToInvestorFirmCompanyLinkDtoProfile());
             });
-            log.Debug("Automapper initialization complete");
+
+            log.Information("AutoMapper initialization complete");
         }
     }
 }

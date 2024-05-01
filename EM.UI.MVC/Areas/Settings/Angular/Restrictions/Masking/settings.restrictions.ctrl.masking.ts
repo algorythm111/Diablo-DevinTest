@@ -46,7 +46,7 @@ namespace settings.restrictions{
             return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
         }
 
-        checkboxClick(event) {
+        stopClickEvent(event) {
             event.stopPropagation();
         }
 
@@ -62,6 +62,17 @@ namespace settings.restrictions{
             } else {
                 this.loadMaskMembers(id, ind);
             }
+        }
+
+        editMaskEntity(event, mask) {
+            event.stopPropagation();
+            mask.underEdit = true;
+            mask.editName = mask.name;
+        }
+
+        cancelEdit(event, mask) {
+            event.stopPropagation();
+            mask.underEdit = false;
         }
 
         loadMaskMembers(id, ind) {
@@ -105,7 +116,7 @@ namespace settings.restrictions{
         }
 
         saveMaskEntity() {
-
+            this.uiAlertsService.clearAlerts();
             let companyId = this.$localStorage['companyId'];
 
             this.restrictionSvc.isLoading = true;
@@ -113,12 +124,22 @@ namespace settings.restrictions{
                 if (res.result) {
                     if (res.result.successful && res.result.errors.length == 0) {
                         let newId = res.result.createdIds[0];
-                        this.maskingEntities.push({ id: newId, name: this.newMaskName, selected: false });
+                        this.maskingEntities.push({
+                            id: newId,
+                            name: this.newMaskName,
+                            selected: false
+                        });
                         this.newMaskName = "";
+                        this.uiAlertsService.addNewAlert({
+                            type: 'success',
+                            message: 'Create Successful'
+                        });
                     } else {
                         let msg = res.result.errors.length > 0 ? res.result.errors.join(",") : "Error while saving!";
                         this.uiAlertsService.createErrorAlert(msg);
                     }
+
+
                 }
             })
             .catch((err) => {
@@ -129,7 +150,75 @@ namespace settings.restrictions{
             });
         }
 
+        deleteMaskEntities() {
+            this.uiAlertsService.clearAlerts();
+            this.$confirm({ text: "Are you sure you want to delete selected entities?" }, { size: "sm" }).then(() => {
+                let maskIds = this.maskingEntities.filter((m) => m.selected).map((m) => m.id);
+                this.restrictionSvc.isLoading = true;
+                this.maskingSvc.deleteMaskEntities(maskIds).then((res) => {
+                    if (res.successful && res.errors.length == 0) {
+                        this.selectedMaskingIndex = -1;
+                        this.selectedMaskingId = -1;
+                        this.maskMembers = [];
+                        this.maskingEntities = [];
+                        this.isTabDirty = false;
+                        this.getMaskingEntities();
+
+                        this.uiAlertsService.addNewAlert({
+                            type: 'success',
+                            message: 'Delete Successful'
+                        });
+
+                    } else {
+                        let msg = res.errors.length > 0 ? res.errors.join(",") : "Error while saving!";
+                        this.uiAlertsService.createErrorAlert(msg);
+                    }
+
+                })
+                    .catch((err) => {
+                        this.uiAlertsService.createErrorAlert(err);
+                    })
+                    .finally(() => {
+                        this.restrictionSvc.isLoading = false;
+                    });
+            });
+
+        }
+
+        updateMaskEntity(event, mask) {
+            this.uiAlertsService.clearAlerts();
+            event.stopPropagation();
+            this.restrictionSvc.isLoading = true;
+            let oldName = mask.name;
+            mask.name = mask.editName;
+            this.maskingSvc.updateMaskEntity(mask).then((res) => {
+                if (res.result) {
+                    if (res.result.successful && res.result.errors.length == 0) {
+                        mask.underEdit = false;
+
+                        this.uiAlertsService.addNewAlert({
+                            type: 'success',
+                            message: 'Update Successful'
+                        });
+
+                    } else {
+                        mask.name = oldName;
+                        let msg = res.result.errors.length > 0 ? res.result.errors.join(",") : "Error while saving!";
+                        this.uiAlertsService.createErrorAlert(msg);
+                    }
+                }
+            })
+            .catch((err) => {
+                mask.name = oldName;
+                this.uiAlertsService.createErrorAlert(err);
+            })
+            .finally(() => {
+                this.restrictionSvc.isLoading = false;
+            });
+        }
+
         saveMaskSettings(id = null, ind = null) {
+            this.uiAlertsService.clearAlerts();
             this.restrictionSvc.isLoading = true;
             this.maskMembersFlat = [];
             for (let m of this.maskMembers) {
@@ -145,7 +234,7 @@ namespace settings.restrictions{
                 if (res.data.successful) {
                     this.uiAlertsService.addNewAlert({
                         type: 'success',
-                        message: 'Save successful'
+                        message: 'Save Successful'
                     });
                     this.isTabDirty = false;
                     if (id && ind) {

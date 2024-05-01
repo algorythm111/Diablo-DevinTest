@@ -6,13 +6,12 @@ namespace EM.Entities.ParticipantAttribute
     /// <summary>
     /// Defined POCO class for EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY entity type.
     /// </summary>
-    public class EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+    public partial class EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
     {
         public decimal ID { get; set; }
         public decimal PARTICIPANTATTRIBUTEMAPPINGID { get; set; }
         public string PARTICIPANTATTRIBUTEVALUE { get; set; }
         public DateTime ASOFDATE { get; set; }
-        public string DISABLE { get; set; }
         public string SOURCE { get; set; }
 
         public DateTime LASTMODDATETIME { get; set; }

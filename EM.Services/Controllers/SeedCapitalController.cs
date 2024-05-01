@@ -47,7 +47,7 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Intializes a new instance of the <see cref="SeedCapitalController"/> class.
         /// </summary>
-        /// <param name="companyRepositry">An implementation of the <see cref="ISeedCapitalRepository"/>
+        /// <param name="companyRepositry">An implementation of the <see cref="ISeedCapitalRepository"/></param>
         /// <param name="seedCapitalRepository">An implementation of the <see cref="ISeedCapitalRepository"/>
         /// interface used to query and create seed capital records.</param>
         /// <param name="transactionRepository">An implementation of the <see cref="ITransactionRepository"/>

@@ -164,26 +164,26 @@
     <Reference Include="Superpower, Version=1.0.0.0, Culture=neutral, PublicKeyToken=aec39280ded1b3a7, processorArchitecture=MSIL">
       <HintPath>..\packages\Superpower.2.3.0\lib\net45\Superpower.dll</HintPath>
     </Reference>
-    <Reference Include="Syncfusion.Compression.Base, Version=18.4450.0.30, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
-      <HintPath>..\packages\Syncfusion.HtmlToPdfConverter.Blink.AspNet.Mvc5.18.4.0.30\lib\net45\Syncfusion.Compression.Base.dll</HintPath>
+    <Reference Include="Syncfusion.Compression.Base, Version=25.1450.40.0, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.DocToPdfConverter.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.Compression.Base.dll</HintPath>
     </Reference>
-    <Reference Include="Syncfusion.Core">
-      <HintPath>Libs\Syncfusion.Core.dll</HintPath>
+    <Reference Include="Syncfusion.DocIO.Base, Version=25.1450.40.0, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.DocIO.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.DocIO.Base.dll</HintPath>
     </Reference>
-    <Reference Include="Syncfusion.DocIO.Base">
-      <HintPath>Libs\Syncfusion.DocIO.Base.dll</HintPath>
+    <Reference Include="Syncfusion.DocToPdfConverter.Base, Version=25.1450.40.0, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.DocToPdfConverter.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.DocToPdfConverter.Base.dll</HintPath>
     </Reference>
-    <Reference Include="Syncfusion.DocToPDFConverter.Base">
-      <HintPath>Libs\Syncfusion.DocToPDFConverter.Base.dll</HintPath>
+    <Reference Include="Syncfusion.HtmlConverter.Base, Version=25.1450.40.0, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.HtmlConverter.Base.dll</HintPath>
     </Reference>
-    <Reference Include="Syncfusion.HtmlConverter.Base, Version=18.4450.0.30, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
-      <HintPath>..\packages\Syncfusion.HtmlToPdfConverter.Blink.AspNet.Mvc5.18.4.0.30\lib\net45\Syncfusion.HtmlConverter.Base.dll</HintPath>
+    <Reference Include="Syncfusion.Licensing, Version=25.1450.40.0, Culture=neutral, PublicKeyToken=632609b4d040f6b4, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.DocToPdfConverter.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.Licensing.dll</HintPath>
     </Reference>
-    <Reference Include="Syncfusion.OfficeChart.Base">
-      <HintPath>Libs\Syncfusion.OfficeChart.Base.dll</HintPath>
+    <Reference Include="Syncfusion.OfficeChart.Base, Version=25.1450.40.0, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.DocToPdfConverter.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.OfficeChart.Base.dll</HintPath>
     </Reference>
-    <Reference Include="Syncfusion.Pdf.Base, Version=18.4450.0.30, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
-      <HintPath>..\packages\Syncfusion.HtmlToPdfConverter.Blink.AspNet.Mvc5.18.4.0.30\lib\net45\Syncfusion.Pdf.Base.dll</HintPath>
+    <Reference Include="Syncfusion.Pdf.Base, Version=25.1450.40.0, Culture=neutral, PublicKeyToken=3d67ed1f87d44c89, processorArchitecture=MSIL">
+      <HintPath>..\packages\Syncfusion.Pdf.AspNet.Mvc5.25.1.40\lib\net45\Syncfusion.Pdf.Base.dll</HintPath>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Buffers, Version=4.0.3.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
@@ -203,7 +203,7 @@
     <Reference Include="System.Drawing" />
     <Reference Include="System.IO, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.IO.4.3.0\lib\net462\System.IO.dll</HintPath>
-      <Private>True</Private>
+      <Private>False</Private>
     </Reference>
     <Reference Include="System.Memory, Version=4.0.1.2, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Memory.4.5.5\lib\net461\System.Memory.dll</HintPath>
@@ -221,14 +221,14 @@
     </Reference>
     <Reference Include="System.Runtime, Version=4.1.1.1, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Runtime.4.3.1\lib\net462\System.Runtime.dll</HintPath>
-      <Private>True</Private>
+      <Private>False</Private>
     </Reference>
     <Reference Include="System.Runtime.CompilerServices.Unsafe, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Runtime.CompilerServices.Unsafe.6.0.0\lib\net461\System.Runtime.CompilerServices.Unsafe.dll</HintPath>
     </Reference>
     <Reference Include="System.Runtime.InteropServices.RuntimeInformation, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Runtime.InteropServices.RuntimeInformation.4.3.0\lib\net45\System.Runtime.InteropServices.RuntimeInformation.dll</HintPath>
-      <Private>True</Private>
+      <Private>False</Private>
     </Reference>
     <Reference Include="System.Runtime.Serialization" />
     <Reference Include="System.Security" />
@@ -238,15 +238,15 @@
     </Reference>
     <Reference Include="System.Security.Cryptography.Encoding, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Security.Cryptography.Encoding.4.3.0\lib\net46\System.Security.Cryptography.Encoding.dll</HintPath>
-      <Private>True</Private>
+      <Private>False</Private>
     </Reference>
     <Reference Include="System.Security.Cryptography.Primitives, Version=4.0.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Security.Cryptography.Primitives.4.3.0\lib\net46\System.Security.Cryptography.Primitives.dll</HintPath>
-      <Private>True</Private>
+      <Private>False</Private>
     </Reference>
     <Reference Include="System.Security.Cryptography.X509Certificates, Version=4.1.1.2, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Security.Cryptography.X509Certificates.4.3.2\lib\net461\System.Security.Cryptography.X509Certificates.dll</HintPath>
-      <Private>True</Private>
+      <Private>False</Private>
     </Reference>
     <Reference Include="System.Text.Encodings.Web, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Text.Encodings.Web.7.0.0\lib\net462\System.Text.Encodings.Web.dll</HintPath>
@@ -256,7 +256,7 @@
     </Reference>
     <Reference Include="System.Text.RegularExpressions, Version=4.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Text.RegularExpressions.4.3.1\lib\net463\System.Text.RegularExpressions.dll</HintPath>
-      <Private>True</Private>
+      <Private>False</Private>
     </Reference>
     <Reference Include="System.Threading.Tasks.Extensions, Version=4.2.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Threading.Tasks.Extensions.4.5.4\lib\net461\System.Threading.Tasks.Extensions.dll</HintPath>
@@ -408,6 +408,7 @@
     <Compile Include="Awards\EMS_SERVICE_PERIOD_OVERRIDE.cs" />
     <Compile Include="Awards\EMS_STOCK_REPURCHASE.cs" />
     <Compile Include="Awards\Proposed\Configurations\EMS_PROP_RS_TAX_PMNT_METHOD_Configuration.cs" />
+    <Compile Include="BackgroundJobs\DeltaFilesBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\NotificationBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\LongSharesBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\Models\PartnerCompanies.cs" />
@@ -689,6 +690,7 @@
     <Compile Include="Functions\F_EMS_EQH_LAST_VAL_LOOKUP_Convention.cs" />
     <Compile Include="Functions\F_EMS_EQH_LOOKUP_ID_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_SPLIT_FACTOR_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_IS_DEU_PAYMENT_PROCESSED_Convention.cs" />
     <Compile Include="Functions\F_EMS_ROUND_Convention.cs" />
     <Compile Include="Functions\F_EMS_ROUND_VALUE_Convention.cs" />
     <Compile Include="Functions\F_EMS_GET_EXERCISABLE_SHARES_Convention.cs" />
@@ -731,6 +733,7 @@
     <Compile Include="Functions\F_WRAP_PKG_EXER_SHARES_ISSUED_Convention.cs" />
     <Compile Include="Functions\F_WRAP_PPT_EXER_COST_Convention.cs" />
     <Compile Include="Functions\F_WRAP_TAX_TRANS_TYPE_CODE_Convention.cs" />
+    <Compile Include="Functions\F_WRAP_PKG_EJQ_REPORTJOB_PATH_Convention.cs" />
     <Compile Include="FxRates\Configurations\EMS_FXRATE_Configuration.cs" />
     <Compile Include="FxRates\Configurations\EMS_FXRATE_OVERRIDE_Configuration.cs" />
     <Compile Include="FxRates\EMS_FXRATE_OVERRIDE.cs" />
@@ -1294,7 +1297,9 @@
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
     <Compile Include="Repositories\AnalyticsRepository.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
+    <Compile Include="Repositories\DeltaFilesRepository.cs" />
     <Compile Include="Repositories\FieldLevelRestrictionFilterRepository.cs" />
+    <Compile Include="Repositories\ParticipantAttributeMappingRepository.cs" />
     <Compile Include="Repositories\ParticipantAttributeRepository.cs" />
     <Compile Include="Repositories\FieldLevelRestrictionMaskingRepository.cs" />
     <Compile Include="Repositories\FileManagerRepository.cs" />
@@ -1313,6 +1318,7 @@
     <Compile Include="Repositories\InvestorFirmsRepository.cs" />
     <Compile Include="Repositories\NotificationEventRepository.cs" />
     <Compile Include="Repositories\PreclearanceRepository.cs" />
+    <Compile Include="Repositories\ReportRestrictionRepository.cs" />
     <Compile Include="Repositories\RestrictionRepository.cs" />
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Repositories\Validation\ConnectorValidationRepository.cs" />
@@ -1407,6 +1413,11 @@
     <Compile Include="Securities\EmsSeedCapital.cs" />
     <Compile Include="Securities\EmsVariableInterestRate.cs" />
     <Compile Include="Notifications\Configurations\NOTIFICATION_TOKEN_Configuration.cs" />
+    <Compile Include="TransferAgent\TA_LETTER_LOG.cs" />
+    <Compile Include="TransferAgent\TA_LETTER.cs" />
+    <Compile Include="TransferAgent\TA_LETTER_LOG_DATA.cs" />
+    <Compile Include="TransferAgent\TA_LETTER_TEMPLATE_DATA.cs" />
+    <Compile Include="TransferAgent\TA_LETTER_TEMPLATE.cs" />
     <Compile Include="TokenStore\Configurations\TOKEN_VALIDITY_Configuration.cs" />
     <Compile Include="TokenStore\Configurations\TOKEN_STORE_Configuration.cs" />
     <Compile Include="Notifications\NOTIFICATION_TOKEN.cs" />
@@ -1674,7 +1685,7 @@
     <None Include="bin\Debug\EM.Utilities.nuspec" />
     <None Include="bin\Debug\LinqKit.dll.config" />
     <None Include="EM.Entities.nuspec">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
     <None Include="packages.config">
       <SubType>Designer</SubType>
@@ -1704,180 +1715,15 @@
   <ItemGroup>
     <Compile Include="Results\RunReportResult.cs" />
   </ItemGroup>
-  <ItemGroup>
-    <Content Include="bin\Debug\AutoMapper.dll" />
-    <Content Include="bin\Debug\AutoMapper.xml" />
-    <Content Include="bin\Debug\Certent.EM.AppMonitoring.dll" />
-    <Content Include="bin\Debug\Certent.EM.Correlation.Abstractions.dll" />
-    <Content Include="bin\Debug\Certent.EM.DocumentManagement.Abstractions.dll" />
-    <Content Include="bin\Debug\Certent.EM.Logging.Abstractions.dll" />
-    <Content Include="bin\Debug\ComponentSpace.SAML2.dll" />
-    <Content Include="bin\Debug\EM.BusinessLogic.dll" />
-    <Content Include="bin\Debug\EM.BusinessLogic.pdb" />
-    <Content Include="bin\Debug\EM.DTO.dll" />
-    <Content Include="bin\Debug\EM.DTO.pdb" />
-    <Content Include="bin\Debug\EM.Entities.dll" />
-    <Content Include="bin\Debug\EM.Entities.pdb" />
-    <Content Include="bin\Debug\EM.NCalc.dll" />
-    <Content Include="bin\Debug\EM.NCalc.pdb" />
-    <Content Include="bin\Debug\EM.Utilities.dll" />
-    <Content Include="bin\Debug\EM.Utilities.pdb" />
-    <Content Include="bin\Debug\EntityFramework.dll" />
-    <Content Include="bin\Debug\EntityFramework.Functions.dll" />
-    <Content Include="bin\Debug\EntityFramework.SqlServer.dll" />
-    <Content Include="bin\Debug\EntityFramework.SqlServer.xml" />
-    <Content Include="bin\Debug\EntityFramework.xml" />
-    <Content Include="bin\Debug\FluentValidation.dll" />
-    <Content Include="bin\Debug\FluentValidation.xml" />
-    <Content Include="bin\Debug\Hangfire.Core.dll" />
-    <Content Include="bin\Debug\Hangfire.Core.xml" />
-    <Content Include="bin\Debug\HtmlAgilityPack.dll" />
-    <Content Include="bin\Debug\HtmlAgilityPack.pdb" />
-    <Content Include="bin\Debug\HtmlAgilityPack.xml" />
-    <Content Include="bin\Debug\Humanizer.dll" />
-    <Content Include="bin\Debug\Humanizer.xml" />
-    <Content Include="bin\Debug\Isopoh.Cryptography.Argon2.dll" />
-    <Content Include="bin\Debug\Isopoh.Cryptography.Argon2.xml" />
-    <Content Include="bin\Debug\Isopoh.Cryptography.Blake2b.dll" />
-    <Content Include="bin\Debug\Isopoh.Cryptography.Blake2b.xml" />
-    <Content Include="bin\Debug\Isopoh.Cryptography.SecureArray.dll" />
-    <Content Include="bin\Debug\Isopoh.Cryptography.SecureArray.xml" />
-    <Content Include="bin\Debug\Libs\ComponentSpace.SAML2.dll" />
-    <Content Include="bin\Debug\LinqKit.dll" />
-    <Content Include="bin\Debug\LinqKit.pdb" />
-    <Content Include="bin\Debug\LinqKit.xml" />
-    <Content Include="bin\Debug\Microsoft.AspNet.Identity.Core.dll" />
-    <Content Include="bin\Debug\Microsoft.AspNet.Identity.Core.xml" />
-    <Content Include="bin\Debug\Microsoft.AspNet.Identity.EntityFramework.dll" />
-    <Content Include="bin\Debug\Microsoft.AspNet.Identity.EntityFramework.xml" />
-    <Content Include="bin\Debug\Microsoft.Bcl.AsyncInterfaces.dll" />
-    <Content Include="bin\Debug\Microsoft.Bcl.AsyncInterfaces.xml" />
-    <Content Include="bin\Debug\Microsoft.DotNet.PlatformAbstractions.dll" />
-    <Content Include="bin\Debug\Microsoft.Extensions.Configuration.Abstractions.dll" />
-    <Content Include="bin\Debug\Microsoft.Extensions.Configuration.Abstractions.xml" />
-    <Content Include="bin\Debug\Microsoft.Extensions.Configuration.Binder.dll" />
-    <Content Include="bin\Debug\Microsoft.Extensions.Configuration.Binder.xml" />
-    <Content Include="bin\Debug\Microsoft.Extensions.Configuration.dll" />
-    <Content Include="bin\Debug\Microsoft.Extensions.Configuration.xml" />
-    <Content Include="bin\Debug\Microsoft.Extensions.DependencyInjection.Abstractions.dll" />
-    <Content Include="bin\Debug\Microsoft.Extensions.DependencyInjection.Abstractions.xml" />
-    <Content Include="bin\Debug\Microsoft.Extensions.DependencyInjection.dll" />
-    <Content Include="bin\Debug\Microsoft.Extensions.DependencyInjection.xml" />
-    <Content Include="bin\Debug\Microsoft.Extensions.DependencyModel.dll" />
-    <Content Include="bin\Debug\Microsoft.Extensions.DependencyModel.xml" />
-    <Content Include="bin\Debug\Microsoft.Extensions.Logging.Abstractions.dll" />
-    <Content Include="bin\Debug\Microsoft.Extensions.Logging.Abstractions.xml" />
-    <Content Include="bin\Debug\Microsoft.Extensions.Logging.dll" />
-    <Content Include="bin\Debug\Microsoft.Extensions.Logging.xml" />
-    <Content Include="bin\Debug\Microsoft.Extensions.Options.ConfigurationExtensions.dll" />
-    <Content Include="bin\Debug\Microsoft.Extensions.Options.ConfigurationExtensions.xml" />
-    <Content Include="bin\Debug\Microsoft.Extensions.Options.dll" />
-    <Content Include="bin\Debug\Microsoft.Extensions.Options.xml" />
-    <Content Include="bin\Debug\Microsoft.Extensions.Primitives.dll" />
-    <Content Include="bin\Debug\Microsoft.Extensions.Primitives.xml" />
-    <Content Include="bin\Debug\Microsoft.mshtml.dll" />
-    <Content Include="bin\Debug\Microsoft.Owin.dll" />
-    <Content Include="bin\Debug\Microsoft.Owin.xml" />
-    <Content Include="bin\Debug\NewRelic.Api.Agent.dll" />
-    <Content Include="bin\Debug\NewRelic.LogEnrichers.Serilog.dll" />
-    <Content Include="bin\Debug\NewRelic.LogEnrichers.Serilog.xml" />
-    <Content Include="bin\Debug\Newtonsoft.Json.dll" />
-    <Content Include="bin\Debug\Newtonsoft.Json.xml" />
-    <Content Include="bin\Debug\Oracle.ManagedDataAccess.dll" />
-    <Content Include="bin\Debug\Oracle.ManagedDataAccess.EntityFramework.dll" />
-    <Content Include="bin\Debug\Owin.dll" />
-    <Content Include="bin\Debug\PhoneNumbers.dll" />
-    <Content Include="bin\Debug\PhoneNumbers.xml" />
-    <Content Include="bin\Debug\Polly.dll" />
-    <Content Include="bin\Debug\Polly.Extensions.Http.dll" />
-    <Content Include="bin\Debug\Polly.Extensions.Http.xml" />
-    <Content Include="bin\Debug\Polly.xml" />
-    <Content Include="bin\Debug\Rebex.Common.dll" />
-    <Content Include="bin\Debug\Rebex.Ftp.dll" />
-    <Content Include="bin\Debug\Rebex.Networking.dll" />
-    <Content Include="bin\Debug\Rebex.Sftp.dll" />
-    <Content Include="bin\Debug\RestSharp.dll" />
-    <Content Include="bin\Debug\RestSharp.xml" />
-    <Content Include="bin\Debug\SendGrid.dll" />
-    <Content Include="bin\Debug\SendGrid.pdb" />
-    <Content Include="bin\Debug\SendGrid.xml" />
-    <Content Include="bin\Debug\Serilog.dll" />
-    <Content Include="bin\Debug\Serilog.Enrichers.Environment.dll" />
-    <Content Include="bin\Debug\Serilog.Extensions.Logging.dll" />
-    <Content Include="bin\Debug\Serilog.Extensions.Logging.xml" />
-    <Content Include="bin\Debug\Serilog.Filters.Expressions.dll" />
-    <Content Include="bin\Debug\Serilog.Filters.Expressions.xml" />
-    <Content Include="bin\Debug\Serilog.Settings.Configuration.dll" />
-    <Content Include="bin\Debug\Serilog.Settings.Configuration.xml" />
-    <Content Include="bin\Debug\Serilog.Sinks.Async.dll" />
-    <Content Include="bin\Debug\Serilog.Sinks.Async.xml" />
-    <Content Include="bin\Debug\Serilog.Sinks.File.dll" />
-    <Content Include="bin\Debug\Serilog.Sinks.File.pdb" />
-    <Content Include="bin\Debug\Serilog.Sinks.File.xml" />
-    <Content Include="bin\Debug\Serilog.Sinks.PeriodicBatching.dll" />
-    <Content Include="bin\Debug\Serilog.Sinks.PeriodicBatching.xml" />
-    <Content Include="bin\Debug\Serilog.xml" />
-    <Content Include="bin\Debug\StarkbankEcdsa.dll" />
-    <Content Include="bin\Debug\Superpower.dll" />
-    <Content Include="bin\Debug\Superpower.xml" />
-    <Content Include="bin\Debug\Syncfusion.Compression.Base.dll" />
-    <Content Include="bin\Debug\Syncfusion.Compression.Base.xml" />
-    <Content Include="bin\Debug\Syncfusion.Core.dll" />
-    <Content Include="bin\Debug\Syncfusion.DocIO.Base.dll" />
-    <Content Include="bin\Debug\Syncfusion.DocToPDFConverter.Base.dll" />
-    <Content Include="bin\Debug\Syncfusion.HtmlConverter.Base.dll" />
-    <Content Include="bin\Debug\Syncfusion.HtmlConverter.Base.xml" />
-    <Content Include="bin\Debug\Syncfusion.OfficeChart.Base.dll" />
-    <Content Include="bin\Debug\Syncfusion.Pdf.Base.dll" />
-    <Content Include="bin\Debug\Syncfusion.Pdf.Base.xml" />
-    <Content Include="bin\Debug\System.Buffers.dll" />
-    <Content Include="bin\Debug\System.Buffers.xml" />
-    <Content Include="bin\Debug\System.Collections.Immutable.dll" />
-    <Content Include="bin\Debug\System.Collections.Immutable.xml" />
-    <Content Include="bin\Debug\System.ComponentModel.Annotations.dll" />
-    <Content Include="bin\Debug\System.Data.Common.dll" />
-    <Content Include="bin\Debug\System.Diagnostics.DiagnosticSource.dll" />
-    <Content Include="bin\Debug\System.Diagnostics.DiagnosticSource.xml" />
-    <Content Include="bin\Debug\System.Diagnostics.StackTrace.dll" />
-    <Content Include="bin\Debug\System.Diagnostics.Tracing.dll" />
-    <Content Include="bin\Debug\System.Globalization.Extensions.dll" />
-    <Content Include="bin\Debug\System.IO.Compression.dll" />
-    <Content Include="bin\Debug\System.Memory.dll" />
-    <Content Include="bin\Debug\System.Memory.xml" />
-    <Content Include="bin\Debug\System.Net.Http.dll" />
-    <Content Include="bin\Debug\System.Net.Http.Formatting.dll" />
-    <Content Include="bin\Debug\System.Net.Http.Formatting.xml" />
-    <Content Include="bin\Debug\System.Net.Sockets.dll" />
-    <Content Include="bin\Debug\System.Numerics.Vectors.dll" />
-    <Content Include="bin\Debug\System.Numerics.Vectors.xml" />
-    <Content Include="bin\Debug\System.Runtime.CompilerServices.Unsafe.dll" />
-    <Content Include="bin\Debug\System.Runtime.CompilerServices.Unsafe.xml" />
-    <Content Include="bin\Debug\System.Runtime.Serialization.Primitives.dll" />
-    <Content Include="bin\Debug\System.Security.Cryptography.Algorithms.dll" />
-    <Content Include="bin\Debug\System.Security.SecureString.dll" />
-    <Content Include="bin\Debug\System.Text.Encodings.Web.dll" />
-    <Content Include="bin\Debug\System.Text.Encodings.Web.xml" />
-    <Content Include="bin\Debug\System.Text.Json.dll" />
-    <Content Include="bin\Debug\System.Text.Json.xml" />
-    <Content Include="bin\Debug\System.Threading.Overlapped.dll" />
-    <Content Include="bin\Debug\System.Threading.Tasks.Extensions.dll" />
-    <Content Include="bin\Debug\System.Threading.Tasks.Extensions.xml" />
-    <Content Include="bin\Debug\System.ValueTuple.dll" />
-    <Content Include="bin\Debug\System.ValueTuple.xml" />
-    <Content Include="bin\Debug\System.Xml.XPath.XDocument.dll" />
-    <Content Include="bin\Debug\Z.EntityFramework.Plus.EF6.dll" />
-    <Content Include="Libs\Syncfusion.Compression.Base.dll" />
-    <Content Include="Libs\Syncfusion.Core.dll" />
-    <Content Include="Libs\Syncfusion.DocIO.Base.dll" />
-    <Content Include="Libs\Syncfusion.DocToPDFConverter.Base.dll" />
-    <Content Include="Libs\Syncfusion.HtmlConverter.Base.dll" />
-    <Content Include="Libs\Syncfusion.OfficeChart.Base.dll" />
-    <Content Include="Libs\Syncfusion.Pdf.Base.dll" />
-  </ItemGroup>
-  <ItemGroup>
-    <Folder Include="bin\Release\" />
-  </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+  <Import Project="..\packages\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.25.1.40\build\net45\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.targets" Condition="Exists('..\packages\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.25.1.40\build\net45\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.targets')" />
+  <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
+    <PropertyGroup>
+      <ErrorText>This project references NuGet package(s) that are missing on this computer. Use NuGet Package Restore to download them.  For more information, see http://go.microsoft.com/fwlink/?LinkID=322105. The missing file is {0}.</ErrorText>
+    </PropertyGroup>
+    <Error Condition="!Exists('..\packages\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.25.1.40\build\net45\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.targets')" Text="$([System.String]::Format('$(ErrorText)', '..\packages\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.25.1.40\build\net45\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.targets'))" />
+  </Target>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
        Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">
