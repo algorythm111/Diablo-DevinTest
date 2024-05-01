@@ -754,6 +754,7 @@ serilog.local.json
 
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/Services/*.js
 EM.UI.MVC/Scripts/Angular/modules/uicomponents/**/*.js
+!EM.UI.MVC/Scripts/Angular/modules/uicomponents/angular-ui-bootstrap/*
 EM.UI.MVC/Scripts/Angular/decorators/*.js
 
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/simplelistpage.js
