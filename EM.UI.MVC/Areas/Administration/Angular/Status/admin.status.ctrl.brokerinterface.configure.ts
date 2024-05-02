@@ -51,7 +51,9 @@
         admin.grants.GrantStatus.Active,
         admin.grants.GrantStatus.Inactive,
         admin.grants.GrantStatus.Repriced
-    ]
+    ];
+
+    optionsGrantField1 = [];
 
     filterCategoryOptions = [
         { id: 'ParticipantBranch', value: 'Participant - Branch' },
@@ -74,7 +76,8 @@
         { id: 'GrantAwardType', value: 'Grant - Award Type' },
         { id: 'GrantAwardLabel', value: 'Grant - Award Label' },
         { id: 'GrantDateRange', value: 'Grant - Date Range' },
-        { id: 'GrantStatus', value: 'Grant - Status' }
+        { id: 'GrantStatus', value: 'Grant - Status' },
+        { id: 'GrantField1', value: 'Grant - Field 1' }
     ];
 
     optionsGrantAwardLabel = [];
@@ -179,6 +182,9 @@
             var labels = gatewaySvc.propToArray(results[2].awardLabels);
             labels.forEach((item) => this.optionsGrantAwardLabel.push(item.value));
 
+            var grantFields = gatewaySvc.propToArray(results[2].grantFields);
+            this.optionsGrantField1 = grantFields[0].value;
+
             this.initialized = true;
         }).catch(e => {
             this.modalAlertService.clearAlerts();
@@ -252,6 +258,10 @@
 
         if (category === 'GrantStatus') {
             return this.optionsGrantStatus;
+        }
+
+        if (category === 'GrantField1') {
+            return this.optionsGrantField1;
         }
     }
 
