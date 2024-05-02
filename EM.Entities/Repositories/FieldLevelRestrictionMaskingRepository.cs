@@ -67,8 +67,9 @@ namespace EM.Entities.Repositories
                 DisplayName = grp.NAME,
                 MemberType = "S",
                 ParentMemberId = grp.PARENTGROUPID,
+                ShowIndividualFields = grp.SHOWINDIVIDUALFIELDS,
                 Selected = context.EMS_PARTICIPANT_MASK_GROUP_VALUE.Any(gv => gv.MASKID == maskId && gv.GROUPID == grp.GROUPID)
-            }).ToListAsync();
+            }).OrderBy(g => g.Id).ToListAsync();
 
             foreach (var grp in maskGroups)
             {
@@ -78,7 +79,8 @@ namespace EM.Entities.Repositories
                     DisplayName = grp.DisplayName,
                     MemberType = grp.MemberType,
                     ParentMemberId = grp.ParentMemberId,
-                    IsSelected = grp.Selected
+                    IsSelected = grp.Selected,
+                    IsChildrenSelectable = grp.ShowIndividualFields == "Y"
                 };
                 result.Add(g);
             }
@@ -91,7 +93,7 @@ namespace EM.Entities.Repositories
                 MemberType = "F",
                 ParentMemberId = fld.GROUPID,
                 Selected = context.EMS_PARTICIPANT_MASK_FIELD_VALUE.Any(fv => fv.MASKID == maskId && fv.FIELDID == fld.FIELDID)
-            }).ToListAsync();
+            }).OrderBy(f => f.Id).ToListAsync();
 
             foreach (var fld in maskFields)
             {
@@ -101,6 +103,7 @@ namespace EM.Entities.Repositories
                     DisplayName = fld.DisplayName,
                     MemberType = fld.MemberType,
                     ParentMemberId = fld.ParentMemberId,
+                    IsChildrenSelectable = false,
                     IsSelected = fld.Selected
                 };
                 result.Add(f);

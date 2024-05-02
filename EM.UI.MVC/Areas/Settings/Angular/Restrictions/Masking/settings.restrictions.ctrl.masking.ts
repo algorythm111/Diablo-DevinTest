@@ -271,8 +271,11 @@ namespace settings.restrictions{
         }
 
         constructTree(newMember, curMember) {
-            let node = { id: newMember.memberId, name: newMember.displayName, type: newMember.memberType, isSelected: newMember.isSelected, isDirty: false, parentId: newMember.parentMemberId, nodes: [] };
-            if (!newMember.parentMemberId || newMember.parentMemberId === curMember.id) {
+            let node = { id: newMember.memberId, name: newMember.displayName, type: newMember.memberType, isSelected: newMember.isSelected, isDirty: false, parentId: newMember.parentMemberId, preventSelect: false, isChildrenSelectable: newMember.isChildrenSelectable, nodes: [] };
+            if (!newMember.parentMemberId) {
+                curMember.nodes.push(node);
+            } else if (newMember.parentMemberId === curMember.id) {
+                node.preventSelect = !curMember.isChildrenSelectable;
                 curMember.nodes.push(node);
             } else {
                 for (let d of curMember.nodes) {
