@@ -12,7 +12,12 @@
         <div class="col-md-3">
             <div class="form form-group">
                 <label class="control-label" for="filterName">NAME</label>
-                <input type="text" class="form-control input-sm" name="filterName" id="filterName" element-modifier="inputValModifier"
+                <input type="text"
+                       class="form-control input-sm"
+                       name="filterName"
+                       id="filterName"
+                       element-modifier="inputValModifier"
+                       maxlength="50"
                        ng-model="ctrl.newFilterName" />
             </div>
         </div>
@@ -81,8 +86,9 @@
                                                                      ng-model="attributeCategory.selected"
                                                                      enable-filter="true"
                                                                      element-modifier="inputValModifier"
-                                                                     ng-if="ctrl.selectedAttributeFilteringIndex == $index
-                                                                     && attributeCategory.values.length>0"></multiselect>
+                                                                     ng-if="ctrl.selectedAttributeFilteringIndex == $index">
+
+                                                        </multiselect>
                                                     </div>
                                                 </div>
                                             </div>
@@ -116,8 +122,8 @@
                                                                      ng-model="staticCategory.selected"
                                                                      enable-filter="true"
                                                                      element-modifier="inputValModifier"
-                                                                     ng-if="ctrl.selectedStaticFilteringIndex == $index
-                                                                     && staticCategory.values.length>0"></multiselect>
+                                                                     ng-if="ctrl.selectedStaticFilteringIndex == $index">
+                                                        </multiselect>
                                                     </div>
                                                 </div>
                                             </div>

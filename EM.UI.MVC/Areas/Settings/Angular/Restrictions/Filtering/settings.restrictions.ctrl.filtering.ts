@@ -176,6 +176,8 @@ namespace settings.restrictions {
             })
                 .finally(() => {
                     this.restrictionSvc.isLoading = false;
+                    this.selectedAttributeFilteringIndex = -1;
+                    this.selectedStaticFilteringIndex = -1;
                     this.staticCategories.forEach(x => {
                         x.values = [];
                         x.selected = [];
