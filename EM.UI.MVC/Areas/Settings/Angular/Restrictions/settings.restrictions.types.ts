@@ -27,7 +27,7 @@ namespace settings.restrictions {
         attributeCategoryName: string
         values: IParticipantAttributeValue[]
         selected: IParticipantAttributeValue[]
-
+        isAccordianOpen: boolean;
     }
 
     export interface IStaticCategory {
@@ -37,6 +37,7 @@ namespace settings.restrictions {
         fieldSourceId: number
         values: IStaticAttributeValue[]
         selected: IStaticAttributeValue[]
+        isAccordianOpen: boolean;
     }
 
     export interface IStaticAttributeValue {

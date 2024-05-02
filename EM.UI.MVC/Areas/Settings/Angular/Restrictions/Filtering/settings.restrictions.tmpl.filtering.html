@@ -59,75 +59,66 @@
                         <div class="detail-body">
                             <div class="detail-item">
                                 <br />
-                                <uib-accordion ng-if="ctrl.selectedFilteringId>0">
-                                    <uib-accordion-group class="card card-default card-section">
+                                <uib-accordion ng-if="ctrl.selectedFilteringId>0" close-others="false">
+                                    <uib-accordion-group class="card card-default card-section"
+                                                         is-open="ctrl.isAttributeAccordianOpen">
                                         <uib-accordion-heading>
                                             <span class="card-heading no-border">Participant Attribute</span>
                                         </uib-accordion-heading>
-                                        <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;" ng-repeat="attributeCategory in ctrl.attributeCategories">
-                                            <div class="row">
-                                                <div class="col-sm-4" ng-click="ctrl.attributeCategoryClick(attributeCategory, $index)">
-                                                    <div class="form form-group">
-                                                        {{attributeCategory.attributeCategoryName}}
-                                                    </div>
+                                        <uib-accordion close-others="false">
+                                            <uib-accordion-group class="card card-default card-section" ng-repeat="attributeCategory in ctrl.attributeCategories"
+                                                                 is-open="attributeCategory.isAccordianOpen">
+                                                <uib-accordion-heading>
+                                                    <span class="card-heading no-border" ng-click="ctrl.attributeCategoryClick(attributeCategory, $index)">{{attributeCategory.attributeCategoryName}}</span>
+                                                </uib-accordion-heading>
+                                                <div class="form form-group">
+                                                    <multiselect name="dropdown-attributeCategory-{{attributeCategory.attributeCategoryId}}"
+                                                                 id="dropdown-attributeCategory-{{attributeCategory.attributeCategoryId}}"
+                                                                 class="multiselect"
+                                                                 options="item.key as item.particpantAttributeValue for item in attributeCategory.values"
+                                                                 header="-- Select --"
+                                                                 selected-header="Selected"
+                                                                 ng-change="ctrl.attributeCategoryValueChange(attributeCategory)"
+                                                                 multiple="true"
+                                                                 show-all="true"
+                                                                 complex-models="true"
+                                                                 ng-model="attributeCategory.selected"
+                                                                 enable-filter="true"
+                                                                 element-modifier="inputValModifier">
+                                                    </multiselect>
                                                 </div>
-                                                <div class="col-sm-8">
-                                                    <div class="form form-group">
-                                                        <multiselect name="dropdown-attributeCategory-{{attributeCategory.attributeCategoryId}}"
-                                                                     id="dropdown-attributeCategory-{{attributeCategory.attributeCategoryId}}"
-                                                                     class="multiselect"
-                                                                     options="item.key as item.particpantAttributeValue for item in attributeCategory.values"
-                                                                     header="-- Select --"
-                                                                     selected-header="Selected"
-                                                                     ng-change="ctrl.attributeCategoryValueChange(attributeCategory)"
-                                                                     multiple="true"
-                                                                     show-all="true"
-                                                                     complex-models="true"
-                                                                     ng-model="attributeCategory.selected"
-                                                                     enable-filter="true"
-                                                                     element-modifier="inputValModifier"
-                                                                     ng-if="ctrl.selectedAttributeFilteringIndex == $index">
-
-                                                        </multiselect>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-
-
+                                            </uib-accordion-group>
+                                        </uib-accordion>
                                     </uib-accordion-group>
-                                    <uib-accordion-group class="card card-default card-section">
+                                    <uib-accordion-group class="card card-default card-section"
+                                                         is-open="ctrl.isStaticAccordianOpen">
                                         <uib-accordion-heading>
                                             <span class="card-heading no-border">Others</span>
                                         </uib-accordion-heading>
-                                        <div style="border: 1px solid #ccc; padding: 10px; margin-bottom: 10px;" ng-repeat="staticCategory in ctrl.staticCategories">
-                                            <div class="row">
-                                                <div class="col-sm-4" ng-click="ctrl.staticCategoryClick(staticCategory, $index)">
-                                                    <div class="form form-group">
-                                                        {{staticCategory.fieldName}}
-                                                    </div>
+                                        <uib-accordion close-others="false">
+                                            <uib-accordion-group class="card card-default card-section" ng-repeat="staticCategory in ctrl.staticCategories"
+                                                                 is-open="staticCategory.isAccordianOpen">
+                                                <uib-accordion-heading>
+                                                    <span class="card-heading no-border" ng-click="ctrl.staticCategoryClick(staticCategory, $index)">{{staticCategory.fieldName}}</span>
+                                                </uib-accordion-heading>
+                                                <div class="form form-group">
+                                                    <multiselect name="dropdown-staticCategory-{{staticCategory.id}}"
+                                                                 id="dropdown-staticCategory-{{staticCategory.id}}"
+                                                                 class="multiselect"
+                                                                 options="item.key as item.fieldName for item in staticCategory.values"
+                                                                 header="-- Select --"
+                                                                 selected-header="Selected"
+                                                                 ng-change="ctrl.staticCategoryValueChange(staticCategory)"
+                                                                 multiple="true"
+                                                                 show-all="true"
+                                                                 complex-models="true"
+                                                                 ng-model="staticCategory.selected"
+                                                                 enable-filter="true"
+                                                                 element-modifier="inputValModifier">
+                                                    </multiselect>
                                                 </div>
-                                                <div class="col-sm-8">
-                                                    <div class="form form-group">
-                                                        <multiselect name="dropdown-staticCategory-{{staticCategory.id}}"
-                                                                     id="dropdown-staticCategory-{{staticCategory.id}}"
-                                                                     class="multiselect"
-                                                                     options="item.key as item.fieldName for item in staticCategory.values"
-                                                                     header="-- Select --"
-                                                                     selected-header="Selected"
-                                                                     ng-change="ctrl.staticCategoryValueChange(staticCategory)"
-                                                                     multiple="true"
-                                                                     show-all="true"
-                                                                     complex-models="true"
-                                                                     ng-model="staticCategory.selected"
-                                                                     enable-filter="true"
-                                                                     element-modifier="inputValModifier"
-                                                                     ng-if="ctrl.selectedStaticFilteringIndex == $index">
-                                                        </multiselect>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
+                                            </uib-accordion-group>
+                                        </uib-accordion>
                                     </uib-accordion-group>
                                 </uib-accordion>
                             </div>

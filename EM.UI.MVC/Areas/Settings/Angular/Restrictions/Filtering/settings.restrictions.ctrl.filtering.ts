@@ -10,8 +10,8 @@ namespace settings.restrictions {
         newFilterName: string = "";
         selectedFilteringIndex: number = -1;
         selectedFilteringId = -1;
-        selectedAttributeFilteringIndex: number = -1;
-        selectedStaticFilteringIndex: number = -1;
+        isAttributeAccordianOpen: boolean = false;
+        isStaticAccordianOpen: boolean = false;
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: "Save",
@@ -46,7 +46,6 @@ namespace settings.restrictions {
         }
 
         public attributeCategoryClick(attributeCategory: IAttributeCategory, index: number) {
-            this.selectedAttributeFilteringIndex = index;
             if (attributeCategory.values.length <= 0)
                 this.getFilterAttributeValuesById(attributeCategory, this.selectedFilteringId);
         }
@@ -67,7 +66,7 @@ namespace settings.restrictions {
                     const item = attributeCategory.selected
                         .find(x => x.particpantAttributeId === value.participantAttributeId
                             && x.particpantAttributeValue === value.participantAttributeValue);
-                    value.isSelected = item ? true : false;
+                    value.isSelected = !!item;
                 });
 
             attributeCategory.selected.forEach(value => {
@@ -85,7 +84,6 @@ namespace settings.restrictions {
         }
 
         public staticCategoryClick(staticCategory: IStaticCategory, index: number) {
-            this.selectedStaticFilteringIndex = index;
             if (staticCategory.values.length <= 0)
                 this.getFilterStaticCategoryValuesById(staticCategory, this.selectedFilteringId);
         }
@@ -122,6 +120,7 @@ namespace settings.restrictions {
 
         public filterEntitySelected(id, ind) {
             if (this.selectedFilteringIndex == ind) return;
+
             if (this.isTabDirty) {
                 this.$confirm({ text: "Do you want to save the changes?" }, { size: "sm" }).then(() => {
                     this.saveFilterSettings(id, ind);
@@ -132,6 +131,19 @@ namespace settings.restrictions {
             } else {
                 this.loadFilterMembers(id, ind);
             }
+
+            this.isAttributeAccordianOpen = false;
+            this.isStaticAccordianOpen = false;
+            this.staticCategories.forEach(x => {
+                x.isAccordianOpen = false;
+                x.values = [];
+                x.selected = [];
+            });
+            this.attributeCategories.forEach(x => {
+                x.isAccordianOpen = false;
+                x.values = [];
+                x.selected = [];
+            });
         }
 
         public saveFilterEntity() {
@@ -176,16 +188,6 @@ namespace settings.restrictions {
             })
                 .finally(() => {
                     this.restrictionSvc.isLoading = false;
-                    this.selectedAttributeFilteringIndex = -1;
-                    this.selectedStaticFilteringIndex = -1;
-                    this.staticCategories.forEach(x => {
-                        x.values = [];
-                        x.selected = [];
-                    });
-                    this.attributeCategories.forEach(x => {
-                        x.values = [];
-                        x.selected = [];
-                    });
                 });
         }
 
