@@ -1,8 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
-
-namespace EM.DTO.ParticipantAttribute
+﻿namespace EM.DTO.ParticipantAttribute
 {
     public class ParticipantAttributeDisplayOrderUpdateDTO
     {

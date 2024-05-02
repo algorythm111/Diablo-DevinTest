@@ -144,7 +144,7 @@ namespace EM.Services.Controllers
                     throw new ValidationException(InvalidCreateParam);
 
                 var newParticipantAttributeOrders = Mapper.Map<IList<ParticipantAttributeDisplayOrderToUpdate>>(updateOrderDto);
-                var result = await _participantAttributeService.UpdateParticipantAttributeDisplayOrderAsync(newParticipantAttributeOrders, SessionVars.CompanyID,
+                var result = await _participantAttributeService.UpdatePADisplayOrderAsync(newParticipantAttributeOrders, SessionVars.CompanyID,
                      SessionVars.UserID);
                 
                 return CreateResponseFromResult(result);

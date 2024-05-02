@@ -98,22 +98,21 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        /// <inheritdoc cref="IParticipantAttributeRepository.UpdatePADisplayOrderAsync"/>
         [Transaction]
-        public async Task<ISaveResult> UpdateParticipantAttributeDisplayOrderAsync(int userId, int companyId,
-          IList<ParticipantAttributeDisplayOrderToUpdate> newParticipantAttributeDisplayOrders)
+        public async Task<ISaveResult> UpdatePADisplayOrderAsync(IList<ParticipantAttributeDisplayOrderToUpdate> newParticipantAttributeDisplayOrders, int companyId, int userId)
         {
             var result = new SaveResult();                       
-            var displayOrderData = newParticipantAttributeDisplayOrders.Where(c => c.Id != default).ToList();
             
-            var displayOrderIds = displayOrderData.Select(s => s.Id);
+            var attributeIds = newParticipantAttributeDisplayOrders.Select(s => s.Id);
 
             var displayOrderDataToUpdate = context.EMS_PARTICIPANT_ATTRIBUTE
                     .AsExpandable()
-                    .Where(c => displayOrderIds.Contains(c.ID));
+                    .Where(c => attributeIds.Contains(c.ID));
 
             foreach (var participantOrder in displayOrderDataToUpdate)
             {
-                    participantOrder.DISPLAYORDER = displayOrderData.First(f => f.Id == participantOrder.ID).DisplayOrder;
+                    participantOrder.DISPLAYORDER = newParticipantAttributeDisplayOrders.First(f => f.Id == participantOrder.ID).DisplayOrder;
                     participantOrder.LASTMODDATETIME = DateTime.Now;
                     participantOrder.LASTMODUSERID = userId;
             }                           

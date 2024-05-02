@@ -105,9 +105,9 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public async Task<ISaveResult> UpdateParticipantAttributeDisplayOrderAsync(IList<ParticipantAttributeDisplayOrderToUpdate> participantAttributeDisplayOrderToUpdate, int companyId, int userId)
+        public async Task<ISaveResult> UpdatePADisplayOrderAsync(IList<ParticipantAttributeDisplayOrderToUpdate> participantAttributeDisplayOrderToUpdate, int companyId, int userId)
         {
-            var result = await _participantAttributeRepo.UpdateParticipantAttributeDisplayOrderAsync(userId, companyId, participantAttributeDisplayOrderToUpdate);
+            var result = await _participantAttributeRepo.UpdatePADisplayOrderAsync(participantAttributeDisplayOrderToUpdate, companyId, userId);
 
             return result;            
 
