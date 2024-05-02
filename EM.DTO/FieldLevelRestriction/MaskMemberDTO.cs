@@ -11,5 +11,6 @@ namespace EM.DTO.FieldLevelRestriction
         public string MemberType { get; set; } //P - Participant Attribute, S - Section(Tab/Group), F - Field
         public bool IsSelected { get; set; }
         public decimal? ParentMemberId { get; set; }
+        public bool IsChildrenSelectable { get; set; }
     }
 }
