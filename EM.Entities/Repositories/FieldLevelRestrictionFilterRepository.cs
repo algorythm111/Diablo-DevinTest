@@ -363,10 +363,16 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             var filterLists = context.EMS_PARTICIPANT_FILTERS.Where(p => p.FILTERNAME.ToLower().Trim().Contains(filterName.ToLower().Trim()) && p.COMPANYID == companyId).ToList();
             var lenFilterName = filterName.Length;
+
             if (filterLists.Any())
             {
                 Log.Error("Filter Name already Exists.");
                 result.Errors.Add("Filter Name already Exists.");
+            }
+            if(string.IsNullOrEmpty(filterName))
+            {
+                Log.Error("Filter Name should not be empty.");
+                result.Errors.Add("Filter Name should not be empty..");
             }
             if (lenFilterName > 50)
             {
