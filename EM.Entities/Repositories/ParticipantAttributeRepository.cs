@@ -98,6 +98,29 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        [Transaction]
+        public async Task<ISaveResult> UpdateParticipantAttributeDisplayOrderAsync(int userId, int companyId,
+          IList<ParticipantAttributeDisplayOrderToUpdate> newParticipantAttributeDisplayOrders)
+        {
+            var result = new SaveResult();                       
+            var displayOrderData = newParticipantAttributeDisplayOrders.Where(c => c.Id != default).ToList();
+            
+            var displayOrderIds = displayOrderData.Select(s => s.Id);
+
+            var displayOrderDataToUpdate = context.EMS_PARTICIPANT_ATTRIBUTE
+                    .AsExpandable()
+                    .Where(c => displayOrderIds.Contains(c.ID));
+
+            foreach (var participantOrder in displayOrderDataToUpdate)
+            {
+                    participantOrder.DISPLAYORDER = displayOrderData.First(f => f.Id == participantOrder.ID).DisplayOrder;
+                    participantOrder.LASTMODDATETIME = DateTime.Now;
+                    participantOrder.LASTMODUSERID = userId;
+            }                           
+            result.RecordsChanged += await context.SaveChangesAsync();                    
+            return result;
+        }
+
         /// <inheritdoc cref="IParticipantAttributeRepository.GetAllParticipantAttributesAsync"/>
         [Transaction]
         public async Task<IList<ParticipantAttributeResult>> GetAllParticipantAttributesAsync(int companyId)
@@ -154,7 +177,17 @@ namespace EM.Entities.Repositories
             {
                 result.Errors.Add(InvalidParticipantAttributeDefinition);
                 return result;
+            }            
+
+            var companyId = data.COMPANYID;
+            var allParticipantAttributes = context.EMS_PARTICIPANT_ATTRIBUTE.AsExpandable().Where(c => c.COMPANYID == companyId).ToList();
+            
+            var participantAttributesDisplayOrderToUpdate = allParticipantAttributes.Where(x => x.DISPLAYORDER > data.DISPLAYORDER).ToList();
+            foreach(var participantOrder in participantAttributesDisplayOrderToUpdate)
+            {
+                participantOrder.DISPLAYORDER = participantOrder.DISPLAYORDER -1;
             }
+            result.RecordsChanged += await context.SaveChangesAsync();
             context.EMS_PARTICIPANT_ATTRIBUTE.Remove(data);
             await context.SaveChangesAsync();
             return result;

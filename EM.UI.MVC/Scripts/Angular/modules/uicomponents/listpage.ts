@@ -117,6 +117,8 @@
             // external parameter - list page name to display in the upper left
             vm.pagename = $scope.name;
 
+            vm.enabledraggablerows = vm.pagename === "Participant Attributes";
+
             // external parameter - link to an external scope
             vm.appScopeProvider = $scope.appscopeprovider;
 
@@ -250,20 +252,24 @@
                         .forEach((def: UiGridColumnDef) => {
                             def.cellTemplate = vm.getCellTemplateValue(def.cellTemplate, def.field);
                         });
+                }                
+
+                if (vm.enabledraggablerows) {
+                    vm.gridOptions.rowTemplate = '<div grid="grid" ng-click="grid.appScope.onRowClick(row, $event)" class="ui-grid-draggable-row" draggable="true"><div ng-repeat="(colRenderIndex, col) in colContainer.renderedColumns track by col.colDef.name" class="ui-grid-cell" ng-class="{ \'ui-grid-row-header-cell\': col.isRowHeader, \'custom\': true }" ui-grid-cell></div></div>';
                 }
 
-                // always default to enable row onClick if column onClick is not defined, to preserve current dependency on how some pages
-                // rely on the navigation in this component (listpage.js) based on pagesource.
-                vm.gridOptions.rowTemplate = !colOnClickEnabled
-                    ? "<div ng-click=\"grid.appScope.onRowClick(row, $event)\" ng-repeat=\"(colRenderIndex, col) in colContainer.renderedColumns track by col.colDef.name\" "
-                    : "<div ng-repeat=\"(colRenderIndex, col) in colContainer.renderedColumns track by col.colDef.name\" ";
-                vm.gridOptions.rowTemplate +=
-                    "class=\"ui-grid-cell\" " +
-                    "ng-class=\"{ 'ui-grid-row-header-cell': col.isRowHeader }\" " +
-                    "ui-grid-cell >" +
-                    "</div>";
+                else {                    
+                    vm.gridOptions.rowTemplate = !colOnClickEnabled
+                        ? "<div ng-click=\"grid.appScope.onRowClick(row, $event)\" ng-repeat=\"(colRenderIndex, col) in colContainer.renderedColumns track by col.colDef.name\" "
+                        : "<div ng-repeat=\"(colRenderIndex, col) in colContainer.renderedColumns track by col.colDef.name\" ";
+                    vm.gridOptions.rowTemplate +=
+                        "class=\"ui-grid-cell\" " +
+                        "ng-class=\"{ 'ui-grid-row-header-cell': col.isRowHeader }\" " +
+                        "ui-grid-cell >" +
+                        "</div>";
+                }                
             }
-
+           
             if (vm.enableCheckboxRemoved) {
 
                 if (angular.isUndefined(vm.gridOptions.rowTemplate)) {
@@ -283,7 +289,7 @@
                         "ng-class=\"{ 'ui-grid-row-header-cell': col.isRowHeader, 'ui-grid-remove-row-checkbox': row.entity.isCheckboxRemoved }\" ");
                 }
             }
-
+            
             // pre-wire column defs with extra info
             if (angular.isDefined(vm.columnDefs)) {
                 vm.columnDefs.forEach((columnDef: UiGridColumnDef): void => {
@@ -397,6 +403,23 @@
             // done intializing to do any post wire-up
             vm.gridOptions.onRegisterApi = (gridApi: UiGridApi): void => {
                 $scope.gridApi = gridApi;
+                $scope.gridApi.draggableRows.on.rowDropped($scope, function (info, dropTarget)
+                {                    
+                    $scope.data[info.toIndex].displayOrder = info.toIndex + 1;
+                    $scope.data[info.toIndex].isDirty = true;
+                    if (info.fromIndex < info.toIndex) {                      
+                        for (let i = info.fromIndex; i < info.toIndex; i++) {
+                            $scope.data[i].displayOrder -= 1;
+                            $scope.data[i].isDirty = true;
+                        }                        
+                    }
+                    else {
+                        for (let i = info.toIndex+1; i <= info.fromIndex; i++) {
+                            $scope.data[i].displayOrder += 1;
+                            $scope.data[i].isDirty = true;
+                        }                         
+                    }                                        
+                });               
 
                 vm.gridOptions.columnDefs.forEach(col => {
                     if (col.sortingAlgorithm === void 0 && col.type === "number") {
@@ -1632,6 +1655,7 @@
                     enabledatepicker: "=?enabledatepicker", // optional date picker enabled
                     enableReloadButton: "=?enablereloadbutton", // optional reload button enabled
                     enableServerFiltering: "@?enableserverfiltering", // if true, allow server side filtering/sorting if over a certain record level
+                    enableDraggableRows: "@?enabledraggablerows", // if true, enables the grid items to be draggable and reordered
                     excludeexport: "@?excludeexport", // optional for excluding the export button
                     forceserverfilter: "@?forceserverfilter",  // force grid to use data from data pager and use filters from server.
                     hideActionButtons: "@?hideactionbuttons", // optional boolean value showing the action drop down

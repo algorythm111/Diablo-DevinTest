@@ -20,7 +20,8 @@
         "long2know", // this is the multiselect module
         "ngStorage",
         "angular-confirm",
-        "pendo"
+        "pendo",
+        "ui.grid.draggable-rows"
     ];
 
     export const uicModule = angular.module("uic", modules);

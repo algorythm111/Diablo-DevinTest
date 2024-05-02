@@ -88,6 +88,7 @@ namespace EM.UI.MVC
                     "~/Content/node_modules/angular-ui-grid/ui-grid.tree-view.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.validate.js"
                 )
+                .Include("~/Content/node_modules/ui-grid-draggable-rows/js/draggable-rows.js")
                 .Include("~/Content/node_modules/angular-auto-validate/dist/jcs-auto-validate.js")
                 .Include("~/Content/node_modules/angular-local-storage/dist/angular-local-storage.js")
                 .Include("~/Content/node_modules/angular-ui-sortable/src/sortable.js")
