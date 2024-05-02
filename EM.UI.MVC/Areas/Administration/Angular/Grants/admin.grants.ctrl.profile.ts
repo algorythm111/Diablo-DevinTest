@@ -23,6 +23,8 @@
         me.terminationExercisePeriodTypes = ['Days', 'Months'];
         me.terminationActionTypes = ['Forfeit', 'Accelerate', 'Continue Vest'];
         me.oldTaxationREDate = null;
+        me.oldTaxationRuleUid = null;
+        me.oldTaxReRuleName = null;
         if (['PSU', 'PSUM', 'PSUB'].includes(me.grantService.grant.awardType)) {
             me.terminationActionTypes.push('Prorate with Continue Vest');
         }
@@ -219,9 +221,19 @@
             if (!me.grantService.grant.taxationRetirementEligible) {
                 // Clear Taxation RE date fields and store in variable
                 me.oldTaxationREDate = me.grantService.grant.taxationREDate;
+                if (me.grantService.grant.taxationRuleUid && me.grantService.grant.taxReRuleName) {
+                    me.oldTaxationRuleUid = me.grantService.grant.taxationRuleUid;
+                    me.oldTaxReRuleName = me.grantService.grant.taxReRuleName;
+                }
                 me.grantService.grant.taxationREDate = null;
+                me.grantService.grant.taxationRuleUid = null;
+                me.grantService.grant.taxReRuleName = null;
             } else if (me.oldTaxationREDate) {
                 me.grantService.grant.taxationREDate = me.oldTaxationREDate;
+                if (me.oldTaxationRuleUid && me.oldTaxReRuleName) {
+                    me.grantService.grant.taxationRuleUid = me.oldTaxationRuleUid;
+                    me.grantService.grant.taxReRuleName = me.oldTaxReRuleName;
+                }
             }
         };
 
