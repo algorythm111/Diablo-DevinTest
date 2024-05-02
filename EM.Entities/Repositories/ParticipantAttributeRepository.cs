@@ -179,7 +179,7 @@ namespace EM.Entities.Repositories
             }            
 
             var companyId = data.COMPANYID;
-            var allParticipantAttributes = context.EMS_PARTICIPANT_ATTRIBUTE.AsExpandable().Where(c => c.COMPANYID == companyId).ToList();
+            var allParticipantAttributes = await context.EMS_PARTICIPANT_ATTRIBUTE.AsExpandable().Where(c => c.COMPANYID == companyId).ToListAsync();
             
             var participantAttributesDisplayOrderToUpdate = allParticipantAttributes.Where(x => x.DISPLAYORDER > data.DISPLAYORDER).ToList();
             foreach(var participantOrder in participantAttributesDisplayOrderToUpdate)
