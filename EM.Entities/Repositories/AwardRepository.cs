@@ -4581,7 +4581,10 @@ namespace EM.Entities.Repositories
                 entity.AWARDCOMMENT = model.AwardComment;
                 entity.AWARDDATE = model.GrantDate.Date;
                 entity.AWARDNUMBER = model.AwardNumber;
-                context.SaveChanges();
+                if(!createNew)
+                {
+                    context.SaveChanges();
+                }
                 //entity.CANCELLATIONDATE = model; // not updated in vb code
                 //entity.CANCELLEDAWARDFV = model;// not updated in vb code
                 //entity.CANCELLEDAWARDID = model;// not updated in vb code
