@@ -1248,7 +1248,13 @@ namespace EM.Entities.Repositories
         [Transaction]
         public string ForgotPassword(string loginId, string currentUrl)
         {
+            var successMessage = "Your password has been reset successfully. A link has been sent to your email address on file";
             string outMessage;
+
+            // security reasons. do not allow User Enumeration 
+            if (!IsUserExist(loginId))
+                return successMessage;
+
             loginId = loginId.ToUpper();
             var idParam = new OracleParameter(":InLoginID", OracleDbType.Varchar2, ParameterDirection.Input);
             idParam.Value = loginId;
@@ -1291,7 +1297,16 @@ namespace EM.Entities.Repositories
                     "An error occurred resetting your password. Please contact your administrator for further assistance.";
             }
 
+            if (outMessage == string.Empty)
+                outMessage = successMessage;
+
             return outMessage;
+        }
+
+        [Transaction]
+        public bool IsUserExist(string loginId)
+        {
+            return GetUserByLoginId(loginId).Any();
         }
 
         [Transaction]

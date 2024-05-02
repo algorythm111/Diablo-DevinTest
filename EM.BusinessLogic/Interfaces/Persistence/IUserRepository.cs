@@ -5,13 +5,13 @@ using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Users.Enums;
-using EM.DTO.Users;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public interface IUserRepository
     {
         ISaveResult ResetPassword(string loginId, string resetPasswordToken, string newPassword);
+        bool IsUserExist(string loginId);
         RouteSecurity GetRoleAccessLevel(string incomingRoute, int roleId);
         void ClearSessionEntries(string suid);
         Role GetRoleById(int roleId);

@@ -41,7 +41,7 @@ namespace EM.Entities.Repositories.Validation
         [Transaction]
         public bool IsUserExist(string loginId)
         {
-            return GetUserByLoginId(loginId).Any();
+            return _userRepository.IsUserExist(loginId);
         }
 
         [Transaction]
