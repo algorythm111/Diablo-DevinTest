@@ -54,34 +54,35 @@ namespace EM.Entities.Repositories
         [Transaction]
         public IList<ParticipantAttributeValues> GetParticipantAttributeValues(int companyId, int attributeId, decimal filterId)
         {
-           
-            var lstParticipantAttributeValue = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.Where(x => x.PARTICIPANTATTRIBUTEID == attributeId && x.COMPANYID== companyId).Select(x => new { x.PARTICIPANTATTRIBUTEID, x.PARTICIPANTATTRIBUTEVALUE }).ToList();
-            var lstParticipantFieldAttributeValue = context.EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES.Where(x => x.PARTICIPANTATTRIBUTEID == attributeId && x.FILTERID== filterId).Select (x=>new { x.PARTICIPANTATTRIBUTEID,x.PARTICIPANYATTRIBUTEVALUE }).ToList();
+
+
+            var lstParticipantAttributeValue = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.Where(x => x.PARTICIPANTATTRIBUTEID == attributeId && x.COMPANYID == companyId).Select(x => new { x.PARTICIPANTATTRIBUTEID,  x.PARTICIPANTATTRIBUTEVALUE }).ToList();
+            var lstParticipantFieldAttributeValue = context.EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES.Where(x => x.PARTICIPANTATTRIBUTEID == attributeId && x.FILTERID == filterId).Select(x => new { x.PARTICIPANTATTRIBUTEID, x.PARTICIPANYATTRIBUTEVALUE }).ToList();
 
             var matchedItems = (from item1 in lstParticipantAttributeValue
-                               join item2 in lstParticipantFieldAttributeValue on new { parid=item1.PARTICIPANTATTRIBUTEID,parval= item1.PARTICIPANTATTRIBUTEVALUE } equals new { parid=item2.PARTICIPANTATTRIBUTEID, parval=item2.PARTICIPANYATTRIBUTEVALUE } into matchingItems
-                               from matchingItem in matchingItems.DefaultIfEmpty()
-                               select new ParticipantAttributeValues
-                               {
-                                   ParticpantAttributeId = item1.PARTICIPANTATTRIBUTEID,
-                                   ParticpantAttributeName = item1.PARTICIPANTATTRIBUTEVALUE,
-                                   IsSelecetd = matchingItem != null,
-                                  
-                               }).ToList();
+                                join item2 in lstParticipantFieldAttributeValue on new { parid = item1.PARTICIPANTATTRIBUTEID, parval = item1.PARTICIPANTATTRIBUTEVALUE } equals new { parid = item2.PARTICIPANTATTRIBUTEID, parval = item2.PARTICIPANYATTRIBUTEVALUE } into matchingItems
+                                from matchingItem in matchingItems.DefaultIfEmpty()
+                                select new ParticipantAttributeValues
+                                {
+                                    ParticpantAttributeId = item1.PARTICIPANTATTRIBUTEID,
+                                    ParticpantAttributeName = item1.PARTICIPANTATTRIBUTEVALUE,
+                                    IsSelecetd = matchingItem != null,
 
-            
+                                }).ToList();
+
+
             return matchedItems;
         }
         [Transaction]
-        public IList<StaticAttributeValues> GetStaticAttributeValues(int companyId, int sourceId,decimal  filterId)
+        public IList<StaticAttributeValues> GetStaticAttributeValues(int companyId, int sourceId, decimal filterId)
         {
             var fieldValues = context.EMS_PARTICIPANT_FILTER_FIELD_VALUES.Where(x => x.FILTERID == filterId).ToList();
-            var fieldId = context.EMS_PARTICIPANT_FILTER_FIELDS.Where(x => x.FIELDSOURCEID == sourceId).Select(x=>x.ID).FirstOrDefault();
+            var fieldId = context.EMS_PARTICIPANT_FILTER_FIELDS.Where(x => x.FIELDSOURCEID == sourceId).Select(x => x.ID).FirstOrDefault();
             IList<StaticAttributeValues> entityValues = null;
 
             if (sourceId == -1)
             {
-                entityValues= context.EMS_TAX_ENTITIES.Where(x => x.COMPANYID == companyId).Select(x => new StaticAttributeValues
+                entityValues = context.EMS_TAX_ENTITIES.Where(x => x.COMPANYID == companyId).Select(x => new StaticAttributeValues
                 {
                     FieldId = fieldId,
                     FieldValue = x.TAXENTITYID,
@@ -90,7 +91,7 @@ namespace EM.Entities.Repositories
             }
             else if (sourceId != 6)
             {
-                entityValues= context.BS__LOOKUP_VALUES.Where(a=> a.LOOKUPCATEGORYID == sourceId && a.COMPANYID == companyId).Select(a => new StaticAttributeValues
+                entityValues = context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == sourceId && a.COMPANYID == companyId).Select(a => new StaticAttributeValues
                 {
                     FieldId = fieldId,
                     FieldValue = a.LOOKUPID,
@@ -99,7 +100,7 @@ namespace EM.Entities.Repositories
             }
             else
             {
-                entityValues= context.BS__LOOKUP_VALUES.Where(a =>  a.LOOKUPCATEGORYID == sourceId &&  a.COMPANYID == companyId).Select(a => new StaticAttributeValues
+                entityValues = context.BS__LOOKUP_VALUES.Where(a => a.LOOKUPCATEGORYID == sourceId && a.COMPANYID == companyId).Select(a => new StaticAttributeValues
                 {
                     FieldId = fieldId,
                     FieldValue = a.LOOKUPID,
@@ -153,49 +154,49 @@ namespace EM.Entities.Repositories
             return data;
         }
         [Transaction]
-        public ISaveResult Save(int compnayId, FieldLevelRestrictionFilter entityFieldFilter,int userId)
+        public ISaveResult Save(int compnayId, FieldLevelRestrictionFilter entityFieldFilter, int userId)
         {
-            return PersistFieldLevelFilter(compnayId, entityFieldFilter,userId);
+            return PersistFieldLevelFilter(compnayId, entityFieldFilter, userId);
         }
         [Transaction]
-        private ISaveResult PersistFieldLevelFilter(int companyId, FieldLevelRestrictionFilter entityFieldFilter, int  userId)
+        private ISaveResult PersistFieldLevelFilter(int companyId, FieldLevelRestrictionFilter entityFieldFilter, int userId)
         {
             var result = new SaveResult();
             using (var trans = context.Database.BeginTransaction())
-            {                       
-                decimal  filterId = entityFieldFilter.FilterId;               
-              
-                    try
-                    {
-                        var createParEntities = entityFieldFilter.LstPartcipantattributeval.Where(x => x.Id == 0 && x.IsSelected == true).ToList();
-                        if (createParEntities.Any())
-                            CreateParticipantFilterValues(createParEntities, filterId, userId);
+            {
+                decimal filterId = entityFieldFilter.FilterId;
+
+                try
+                {
+                    var createParEntities = entityFieldFilter.LstPartcipantattributeval.Where(x => x.Id == 0 && x.IsSelected == true).ToList();
+                    if (createParEntities.Any())
+                        CreateParticipantFilterValues(createParEntities, filterId, userId);
                     var removepParEntities = entityFieldFilter.LstPartcipantattributeval.Where(x => x.Id > 0 && x.IsSelected == false).ToList();
                     if (removepParEntities.Any())
                         DeleteParticipantFilterAttribute(removepParEntities);
 
-                        var createFieldEntities = entityFieldFilter.LstFieldValues.Where(x => x.Id == 0 && x.ISSelected == true).ToList();
-                        if (createFieldEntities.Any())
-                            CreateFilterFieldvalues(createFieldEntities, filterId, userId);
+                    var createFieldEntities = entityFieldFilter.LstFieldValues.Where(x => x.Id == 0 && x.ISSelected == true).ToList();
+                    if (createFieldEntities.Any())
+                        CreateFilterFieldvalues(createFieldEntities, filterId, userId);
                     var removeFieldEntities = entityFieldFilter.LstFieldValues.Where(x => x.Id > 0 && x.ISSelected == false).ToList();
                     if (removeFieldEntities.Any())
                         DeletetFilterFieldValues(removeFieldEntities);
                     result.RecordsChanged += context.SaveChanges();
-                        trans.Commit();
-                    }
-                    catch (Exception ex)
-                    {
-                        trans.Rollback();
-                        result.Errors.Add("Database error while saving Plan related records.");
-                        Log.Error(ex, "There was an error saving the Field Level restrcition Filter related records");
-                        return result;
-                    }
-                
+                    trans.Commit();
+                }
+                catch (Exception ex)
+                {
+                    trans.Rollback();
+                    result.Errors.Add("Database error while saving Plan related records.");
+                    Log.Error(ex, "There was an error saving the Field Level restrcition Filter related records");
+                    return result;
+                }
+
             }
             return result;
         }
         [Trace]
-        private void CreateParticipantFilterValues(List<FieldLevelRestrictionFilterParticipantAttributes> lstFilterPartcipant, decimal id,int userId)
+        private void CreateParticipantFilterValues(List<FieldLevelRestrictionFilterParticipantAttributes> lstFilterPartcipant, decimal id, int userId)
         {
 
             foreach (var participantFilter in lstFilterPartcipant)
@@ -212,7 +213,7 @@ namespace EM.Entities.Repositories
             }
         }
         [Trace]
-        private void CreateFilterFieldvalues(List<FieldLevelRestrictionFilterFieldValues> lstFilterFiledValues, decimal id,int userId)
+        private void CreateFilterFieldvalues(List<FieldLevelRestrictionFilterFieldValues> lstFilterFiledValues, decimal id, int userId)
         {
             foreach (var filterFieldValue in lstFilterFiledValues)
             {
@@ -234,7 +235,7 @@ namespace EM.Entities.Repositories
             var filter = context.EMS_PARTICIPANT_FILTERS.Where(x => x.ID == FilterId).FirstOrDefault();
             filterValues.FilterId = FilterId;
             filterValues.FilterName = filter.FILTERNAME;
-            filterValues.CompanyId =(int) filter.COMPANYID;
+            filterValues.CompanyId = (int)filter.COMPANYID;
             filterValues.LstFieldValues = QueryFieldValues(FilterId);
             filterValues.LstPartcipantattributeval = QueryParticipantFieldValues(FilterId);
             return filterValues;
@@ -360,17 +361,17 @@ namespace EM.Entities.Repositories
         public ISaveResult SaveFieldLevelFilter(string filterName, int companyId, int userId)
         {
             var result = new SaveResult();
-            var filterLists = context.EMS_PARTICIPANT_FILTERS.Where(p => p.FILTERNAME.ToLower().Trim().Contains(filterName.ToLower().Trim()) && p.COMPANYID== companyId).ToList();
+            var filterLists = context.EMS_PARTICIPANT_FILTERS.Where(p => p.FILTERNAME.ToLower().Trim().Contains(filterName.ToLower().Trim()) && p.COMPANYID == companyId).ToList();
             var lenFilterName = filterName.Length;
-            if(filterLists.Any())
+            if (filterLists.Any())
             {
                 Log.Error("Filter Name already Exists.");
                 result.Errors.Add("Filter Name already Exists.");
             }
-            if(lenFilterName>=55)
+            if (lenFilterName > 50)
             {
-                Log.Error("Filter Name length should not exceed 55 characters.");
-                result.Errors.Add("Filter Name length should not exceed 55 characters.");
+                Log.Error("Filter Name length should not exceed 50 characters.");
+                result.Errors.Add("Filter Name length should not exceed 50 characters.");
             }
             if (result.Errors.Count() == 0)
             {
@@ -382,6 +383,8 @@ namespace EM.Entities.Repositories
                 entity.ISDELETED = "N";
                 entity.CREATEDBYUSERID = userId;
                 entity.LASTMODUSERID = userId;
+                entity.CREATIONDATE = DateTime.Now;
+                entity.LASTMODDATETIME = DateTime.Now;
                 context.EMS_PARTICIPANT_FILTERS.Add(entity);
                 result.RecordsChanged += context.SaveChanges();
                 int id = entity.ID.ToInt();
