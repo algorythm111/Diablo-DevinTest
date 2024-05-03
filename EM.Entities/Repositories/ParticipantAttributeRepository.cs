@@ -178,15 +178,9 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            //update the discplay orders of the Participant Attributes listed after the attribute which is deleted,
-            //to keep the display orders consistent, as the display order is used in dragging functionality
-            var companyId = data.COMPANYID;
-
-            var allParticipantAttributes = await context.EMS_PARTICIPANT_ATTRIBUTE.AsExpandable().Where(c => c.COMPANYID == companyId).ToListAsync();
-
-            var participantAttributesDisplayOrderToUpdate = allParticipantAttributes.Where(x => x.DISPLAYORDER > data.DISPLAYORDER).ToList();
-
-            var paDisplayOrderToUpdate = UpdateDisplayOrderOnDelete(participantAttributesDisplayOrderToUpdate);
+            //update the display orders of the Participant Attributes listed after the attribute which is deleted,
+            //to keep the display orders consistent, as the display order is used in dragging functionality                        
+            await UpdateDisplayOrderOnDelete(data.COMPANYID,data.DISPLAYORDER);
             
             context.EMS_PARTICIPANT_ATTRIBUTE.Remove(data);
             await context.SaveChangesAsync();
@@ -194,14 +188,16 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        //update the display orders of other the Participant Attributes after an attribute is deleted
         [Trace]
-        private static List<EMS_PARTICIPANT_ATTRIBUTE> UpdateDisplayOrderOnDelete(List<EMS_PARTICIPANT_ATTRIBUTE> participantAttributesDisplayOrderToUpdate)
+        private async Task UpdateDisplayOrderOnDelete(decimal companyId, decimal displayOrder)
         {
-           foreach (var participantOrder in participantAttributesDisplayOrderToUpdate)
-           {
-                participantOrder.DISPLAYORDER = participantOrder.DISPLAYORDER - 1;
-           }
-            return participantAttributesDisplayOrderToUpdate;
+            var allParticipantAttributes = await context.EMS_PARTICIPANT_ATTRIBUTE.AsExpandable().Where(c => c.COMPANYID == companyId && c.DISPLAYORDER > displayOrder).ToListAsync();           
+
+            foreach (var participantOrder in allParticipantAttributes)
+            {
+                participantOrder.DISPLAYORDER--;
+            }
         }
 
         [Trace]
