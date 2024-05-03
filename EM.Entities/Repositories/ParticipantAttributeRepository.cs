@@ -176,21 +176,34 @@ namespace EM.Entities.Repositories
             {
                 result.Errors.Add(InvalidParticipantAttributeDefinition);
                 return result;
-            }            
-
-            var companyId = data.COMPANYID;
-            var allParticipantAttributes = await context.EMS_PARTICIPANT_ATTRIBUTE.AsExpandable().Where(c => c.COMPANYID == companyId).ToListAsync();
-            
-            var participantAttributesDisplayOrderToUpdate = allParticipantAttributes.Where(x => x.DISPLAYORDER > data.DISPLAYORDER).ToList();
-            foreach(var participantOrder in participantAttributesDisplayOrderToUpdate)
-            {
-                participantOrder.DISPLAYORDER = participantOrder.DISPLAYORDER -1;
             }
-            result.RecordsChanged += await context.SaveChangesAsync();
+
+            //update the discplay orders of the Participant Attributes listed after the attribute which is deleted,
+            //to keep the display orders consistent, as the display order is used in dragging functionality
+            var companyId = data.COMPANYID;
+
+            var allParticipantAttributes = await context.EMS_PARTICIPANT_ATTRIBUTE.AsExpandable().Where(c => c.COMPANYID == companyId).ToListAsync();
+
+            var participantAttributesDisplayOrderToUpdate = allParticipantAttributes.Where(x => x.DISPLAYORDER > data.DISPLAYORDER).ToList();
+
+            var paDisplayOrderToUpdate = UpdateDisplayOrderOnDelete(participantAttributesDisplayOrderToUpdate);
+            
             context.EMS_PARTICIPANT_ATTRIBUTE.Remove(data);
             await context.SaveChangesAsync();
+
             return result;
         }
+
+        [Trace]
+        private static List<EMS_PARTICIPANT_ATTRIBUTE> UpdateDisplayOrderOnDelete(List<EMS_PARTICIPANT_ATTRIBUTE> participantAttributesDisplayOrderToUpdate)
+        {
+           foreach (var participantOrder in participantAttributesDisplayOrderToUpdate)
+           {
+                participantOrder.DISPLAYORDER = participantOrder.DISPLAYORDER - 1;
+           }
+            return participantAttributesDisplayOrderToUpdate;
+        }
+
         [Trace]
         private static EMS_PARTICIPANT_ATTRIBUTE CreateNewEntity(int userId, int companyId,
             ParticipantAttributeToCreate newParticipantAttribute)
