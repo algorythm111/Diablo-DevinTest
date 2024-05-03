@@ -41,7 +41,6 @@ using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Users.Validation;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
-using Certent.EM.Logging.Standard.Serilog;
 using Serilog;
 
 namespace EM.Services.Controllers

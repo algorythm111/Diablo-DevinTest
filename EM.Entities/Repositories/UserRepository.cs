@@ -23,7 +23,6 @@ using System.Linq.Expressions;
 using NewRelic.Api.Agent;
 using System.Security.Cryptography;
 using System.Web.UI.WebControls;
-using System.Text;
 
 namespace EM.Entities.Repositories
 {
@@ -1248,7 +1247,8 @@ namespace EM.Entities.Repositories
         [Transaction]
         public string ForgotPassword(string loginId, string currentUrl)
         {
-            var successMessage = "Your password has been reset successfully. A link has been sent to your email address on file";
+            // in case of changes change this message change analog in AccountControllerTest as well.
+            var successMessage = "Your password has been reset successfully. A link has been sent to your email address on file.";
             string outMessage;
 
             // security reasons. do not allow User Enumeration 

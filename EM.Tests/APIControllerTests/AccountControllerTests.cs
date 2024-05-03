@@ -23,6 +23,7 @@ namespace EM.Tests.APIControllerTests
         private int testCompany = 106371; // ABCC Sample Company
         private int testRole = 22; // SOA
         private readonly string _weakPassword = "weak-password";
+        private readonly string _resetPasswordSuccessMessage = "Your password has been reset successfully. A link has been sent to your email address on file.";
         private readonly TimeSpan _resetPasswordTTL = TimeSpan.FromHours(24);
 
         public AccountControllerTests()
@@ -753,7 +754,7 @@ namespace EM.Tests.APIControllerTests
             var controller = GenerateAccountController();
 
             string result = controller.ResetPassword("HAARON");
-            Assert.Equal("Your password has been reset successfully. A link has been sent to your email address on file.", result);
+            Assert.Equal(_resetPasswordSuccessMessage, result);
             //Assert.Equal("An error occurred resetting your password. Please contact your administrator for further assistance.",result);
 
             // check to see if it was reset, then set it back
@@ -775,7 +776,7 @@ namespace EM.Tests.APIControllerTests
 
             string result = controller.ResetPassword("Idontexisthahahahaha");
 
-            Assert.Contains("The Login ID you entered does not match any in our records.", result);
+            Assert.Equal(_resetPasswordSuccessMessage, result);
         }
 
         [Fact]
