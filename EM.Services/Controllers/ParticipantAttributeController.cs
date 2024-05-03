@@ -151,6 +151,8 @@ namespace EM.Services.Controllers
             }            
             catch (Exception ex)
             {
+                if (ex is ValidationException)
+                    throw;
                 var errResult = new ResultErrorFactory();
                 Log.Error(ex, ErrorWhileSaving);
                 var result = errResult.GetErrorResult(new[] { ErrorWhileSaving });
