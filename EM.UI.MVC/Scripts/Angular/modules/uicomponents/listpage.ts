@@ -117,7 +117,7 @@
             // external parameter - list page name to display in the upper left
             vm.pagename = $scope.name;
 
-            vm.enabledraggablerows = vm.pagename === "Participant Attributes";
+            vm.enabledraggablerows = !!$scope.enableDraggableRows;                
 
             // external parameter - link to an external scope
             vm.appScopeProvider = $scope.appscopeprovider;
@@ -1655,7 +1655,7 @@
                     enabledatepicker: "=?enabledatepicker", // optional date picker enabled
                     enableReloadButton: "=?enablereloadbutton", // optional reload button enabled
                     enableServerFiltering: "@?enableserverfiltering", // if true, allow server side filtering/sorting if over a certain record level
-                    enableDraggableRows: "@?enabledraggablerows", // if true, enables the grid items to be draggable and reordered
+                    enableDraggableRows: "=?enabledraggablerows", // optional and by default false, when true, enables the grid items to be draggable and reordered 
                     excludeexport: "@?excludeexport", // optional for excluding the export button
                     forceserverfilter: "@?forceserverfilter",  // force grid to use data from data pager and use filters from server.
                     hideActionButtons: "@?hideactionbuttons", // optional boolean value showing the action drop down
