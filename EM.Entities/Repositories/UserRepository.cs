@@ -1297,7 +1297,8 @@ namespace EM.Entities.Repositories
                     "An error occurred resetting your password. Please contact your administrator for further assistance.";
             }
 
-            if (outMessage == string.Empty)
+            // PL SQL return empty string as "null"
+            if (outMessage == string.Empty || outMessage == "null")
                 outMessage = successMessage;
 
             return outMessage;
