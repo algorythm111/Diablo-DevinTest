@@ -933,6 +933,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formselect.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\listpage.types.d.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\datePickerInlineEdit.tmpl.html" />
+    <Content Include="Scripts\Angular\modules\uicomponents\angular-ui-bootstrap\ui-bootstrap-tpls.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\ui-grid-customizations\ui-grid.core.custom.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\ui-grid-customizations\ui-grid.exporter.custom.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\wizard.ts" />
