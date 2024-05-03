@@ -16,13 +16,11 @@ namespace EM.BusinessLogic.FieldLevelRestriction.Validation
         {
             RuleFor(x => x.UserIds)
             .NotNull()
-            .NotEmpty().
-            Must(x => x.Count() > 0);
+            .NotEmpty();
 
             RuleFor(x => x.Restrictions)
             .NotNull()
-            .NotEmpty().
-            Must(x => x.Count() > 0);
+            .NotEmpty();
         }
     }
 }

@@ -4,6 +4,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ReportRestriction.Validation;
 using EM.DTO.FieldLevelRestriction.Enums;
+using FluentValidation;
 using FluentValidation.Results;
 using NewRelic.Api.Agent;
 using System;
@@ -22,20 +23,7 @@ namespace EM.BusinessLogic.FieldLevelRestriction
         [Transaction]
         public virtual async Task<ISaveResult> SaveAsync(IRestrictionService service, int userId)
         {
-            var validationResult = Validate();
-            if (validationResult.IsValid)
-            {
-                return await service.SaveUserRestrictionAsync(this, userId);
-            }
-            var errorFactor = new ResultErrorFactory();
-            return errorFactor.GetErrorResult(validationResult);
-        }
-
-        [Trace]
-        private ValidationResult Validate()
-        {
-            var validator = new UserRestrictionsToSaveValidator();
-            return validator.Validate(this);
+            return await service.SaveUserRestrictionAsync(this, userId);
         }
     }
 

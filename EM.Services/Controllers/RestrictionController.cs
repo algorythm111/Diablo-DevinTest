@@ -17,6 +17,8 @@ using EM.BusinessLogic.FieldLevelRestriction;
 using EM.DTO.ReportRestriction;
 using NHibernate.Criterion;
 using EM.BusinessLogic.Services;
+using EM.BusinessLogic.FieldLevelRestriction.Validation;
+using FluentValidation;
 
 namespace EM.Services.Controllers
 {
@@ -69,6 +71,7 @@ namespace EM.Services.Controllers
             try
             {
                 var userRestrictionsToSave = Mapper.Map<UserRestrictionsToSave>(userRestrictionRequestDTO);
+                new UserRestrictionsToSaveValidator().ValidateAndThrow(userRestrictionsToSave);
                 result = await userRestrictionsToSave.SaveAsync(_restrictionService, SessionVars.UserID);
             }
             catch (Exception)
