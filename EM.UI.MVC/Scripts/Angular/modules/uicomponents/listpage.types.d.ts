@@ -255,6 +255,7 @@ declare module uic {
         enableFiltering?: boolean;
         onClick?: (column: UiGridColumn) => void;
         visible?: boolean;
+        isDirty?: boolean;
     }
 
     interface UiGridColumnDef extends uiGrid.IColumnDef {

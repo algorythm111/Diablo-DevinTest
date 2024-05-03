@@ -52,7 +52,6 @@
                 { field: 'securityMatrixEnabled', displayName: 'SECURITY MATRIX', visible: true },
                 { field: 'disable', displayName: 'DISABLE', visible: true },
                 { field: 'lastModDateTime', displayName: 'Last Modified', cellFilter: "companyDate", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: false },
-                { field: 'isDirty', displayName: '', visible: false, removeFromAvailable: true, exporterSuppressExport: true}
             ];
 
             utilitiesMainSvc.isInitialized.intialized = true;
@@ -90,8 +89,10 @@
                     }
                 });
                 this.partAttributeSvc.updateParticipantAttributeReordering(paData).then((result) => {
-                    if (result.successful)
+                    if (result.successful) {
+                        participantAttributesData.data.map(pa => pa.isDirty = false);
                         this.uiAlertsService.createSavedAlert();
+                    }                        
                 }).catch((error) => {
                     this.uiAlertsService.createErrorAlert(error);
                 });
