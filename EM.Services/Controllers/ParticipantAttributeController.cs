@@ -137,27 +137,11 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> UpdateParticipantDisplayOrderAsync(IList<ParticipantAttributeDisplayOrderUpdateDTO> updateOrderDto)
-        {
-            try
-            {
-                if (updateOrderDto is null)
-                    throw new ValidationException(InvalidCreateParam);
-
+        {                           
                 var newParticipantAttributeOrders = Mapper.Map<IList<ParticipantAttributeDisplayOrderToUpdate>>(updateOrderDto);
                 var result = await _participantAttributeService.UpdatePADisplayOrderAsync(newParticipantAttributeOrders, SessionVars.CompanyID,
-                     SessionVars.UserID);
-                
+                     SessionVars.UserID);                
                 return CreateResponseFromResult(result);
-            }            
-            catch (Exception ex)
-            {
-                if (ex is ValidationException)
-                    throw;
-                var errResult = new ResultErrorFactory();
-                Log.Error(ex, ErrorWhileSaving);
-                var result = errResult.GetErrorResult(new[] { ErrorWhileSaving });
-                return CreateResponseFromResult(result);
-            }
         }
 
         /// <summary>
