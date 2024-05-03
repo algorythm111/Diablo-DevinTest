@@ -586,6 +586,7 @@ namespace EM.Services.Mappings
                 // Report Restriction
                 config.AddProfile(new ToReportRestrictonEntitiesDTOProfile());
                 config.AddProfile(new ToReportRestrictionCategoryDTOProfile());
+                config.AddProfile(new ToUserRestrictionResponseDTOProfile());
 
                 //cap table analytics
                 config.AddProfile(new ToCapTableInfoDTOProfile());
@@ -937,6 +938,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromReportRestrictionCreateDTOProfile());
                 config.AddProfile(new FromReportRestrictionUpdateDTOProfile());
                 config.AddProfile(new FromReportRestrictionCategoriesUpdateDTOProfile());
+                config.AddProfile(new FromUserRestrictionRequestDTOProfile());
 
                 // taxes
                 config.AddProfile(new FromTaxPaymentConfigurationDTOProfile());

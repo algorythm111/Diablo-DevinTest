@@ -18,24 +18,24 @@ namespace EM.Entities.FieldLevelRestriction.Configuration
                 .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity)
                 .IsRequired();
 
-            Property(e => e.MASKID)
-                .HasColumnName("MASKID")
-                .IsRequired();
+            //Property(e => e.MASKID)
+            //    .HasColumnName("MASKID")
+            //    .IsRequired();
 
-            Property(e => e.USERID)
-                .HasColumnName("USERID")
-                .IsRequired();
+            //Property(e => e.USERID)
+            //    .HasColumnName("USERID")
+            //    .IsRequired();
 
-            Property(e => e.USERROLEID)
-                .HasColumnName("USERROLEID");
+            //Property(e => e.USERROLEID)
+            //    .HasColumnName("USERROLEID");
 
-            Property(e => e.LASTMODUSERID)
-                .HasColumnName("LASTMODUSERID")
-                .IsRequired();
+            //Property(e => e.LASTMODUSERID)
+            //    .HasColumnName("LASTMODUSERID")
+            //    .IsRequired();
 
-            Property(e => e.LASTMODDATETIME)
-                .HasColumnName("LASTMODDATETIME")
-                .IsRequired();
+            //Property(e => e.LASTMODDATETIME)
+            //    .HasColumnName("LASTMODDATETIME")
+            //    .IsRequired();
         }
     }
 }

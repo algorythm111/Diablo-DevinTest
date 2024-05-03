@@ -424,6 +424,7 @@
     <Compile Include="APIControllerTests\ParticipantAttributeMappingControllerTest.cs" />
     <Compile Include="APIControllerTests\FieldLevelRestrictionMaskingControllerTest.cs" />
     <Compile Include="APIControllerTests\ReportRestrictionControllerTests.cs" />
+    <Compile Include="APIControllerTests\RestrictionControllerTests.cs" />
     <Compile Include="BackgroundJobsTests\LongSharesBackgroundJobsTests.cs" />
     <Compile Include="BusinessLogicTests\DocPackages\Validation\PackageValidationTests.cs" />
     <Compile Include="BusinessLogicTests\DocPackages\Validation\SeedCapitalAcceptancePackageUpdateValidatorTests.cs" />
@@ -595,6 +596,7 @@
     <Compile Include="RepositoryTests\FeatureRepositoryTests.cs" />
     <Compile Include="RepositoryTests\PlanValidationRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\ReportRestrictionRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\RestrictionRepositoryTests.cs" />
     <Compile Include="RepositoryTests\SeedCapitalRepositoryTests.cs" />
     <Compile Include="RepositoryTests\EnumMapperTests\PlanEnumTranslatorTests.cs" />
     <Compile Include="LegacyBridgeTests\LegacySessionTests.cs" />

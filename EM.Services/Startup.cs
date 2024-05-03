@@ -328,6 +328,7 @@ namespace EM.Services
             collection.AddScoped<IWorkflowRepository, WorkflowRepository>();
             collection.AddScoped<ITransactionRepository, TransactionRepository>();
             collection.AddScoped<ISiteRepository, SiteRepository>();
+            collection.AddScoped<IRestrictionRepository, RestrictionRepository>();
             collection.AddScoped<IFieldLevelRestrictionMaskingRepository, FieldLevelRestrictionMaskingRepository>();
             collection.AddScoped<IFieldLevelRestrictionFilterRepository, FieldLevelRestrictionFilterRepository>();
             collection.AddScoped<IMaskEntitiesValidationRepository, MaskEntitiesValidationRepository>();
@@ -456,6 +457,7 @@ namespace EM.Services
             collection.AddScoped<IParticipantAttributeMappingService, ParticipantAttributeMappingService>();
 
             collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();
+            collection.AddScoped<IRestrictionService, RestrictionService>();
             collection.AddScoped<IFieldLevelRestrictionMaskingService, FieldLevelRestrictionMaskingService>();
             collection.AddScoped<IFieldLevelRestrictionFilterService, FieldLevelRestrictionFilterService>();
             // Register Partner API client and factory

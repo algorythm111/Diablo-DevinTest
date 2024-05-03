@@ -345,11 +345,14 @@
     <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilterFiledValues.cs" />
     <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilterParticipantAttributes.cs" />
     <Compile Include="FieldLevelRestriction\ParentAttributeCategory.cs" />
+    <Compile Include="FieldLevelRestriction\UserRestrictionsToSave.cs" />
+    <Compile Include="FieldLevelRestriction\UserRestrictionsToGet.cs" />
     <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionBase.cs" />
     <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionCreateValidator.cs" />
     <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionToCreate.cs" />
     <Compile Include="FieldLevelRestriction\Validation\MaskEntitiesValidator.cs" />
     <Compile Include="Features\SecurityAdminRestrictionFeature.cs" />
+    <Compile Include="FieldLevelRestriction\Validation\UserRestrictionsToSaveValidator.cs" />
     <Compile Include="FxRates\FxRateViewResult.cs" />
     <Compile Include="FxRates\FxRateBase.cs" />
     <Compile Include="FxRates\FxRateToCreate.cs" />
@@ -370,11 +373,13 @@
     <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionMaskingRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFxRateRepository.cs" />
     <Compile Include="Interfaces\Persistence\IReportRestrictionRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IRestrictionRepository.cs" />
     <Compile Include="Interfaces\Services\IFieldLevelRestrictionFilterService.cs" />
     <Compile Include="Interfaces\Services\IParticipantAttributeMappingService.cs" />
     <Compile Include="Interfaces\Services\IParticipantAttributeService.cs" />
     <Compile Include="Interfaces\Services\IFieldLevelRestrictionMaskingService.cs" />
     <Compile Include="Interfaces\Services\IReportRestrictionService.cs" />
+    <Compile Include="Interfaces\Services\IRestrictionService.cs" />
     <Compile Include="Interfaces\Validation\IMaskEntitiesValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeAutoCompleteResult.cs" />
@@ -407,6 +412,7 @@
     <Compile Include="Services\ParticipantAttributeService.cs" />
     <Compile Include="Services\FieldLevelRestrictionMaskingService.cs" />
     <Compile Include="Services\ReportRestrictionService.cs" />
+    <Compile Include="Services\RestrictionService.cs" />
     <Compile Include="Users\Validation\ChangePasswordDtoValidator.cs" />
     <Compile Include="Users\Validation\ResetPasswordDtoValidator.cs" />
     <Compile Include="Users\Validation\ChangePasswordBaseDtoValidator.cs" />

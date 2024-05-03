@@ -283,6 +283,7 @@
     <Compile Include="FromDTO\FieldLevelRestriction\FromFieldLevelRestrictionFilterDTOProfile.cs" />
     <Compile Include="FromDTO\FieldLevelRestriction\FromFieldLevelRestrictionFilterFieldValuesDTOProfile.cs" />
     <Compile Include="FromDTO\FieldLevelRestriction\FromFieldLevelRestrictionFilterParAttributesDTOProfile.cs" />
+    <Compile Include="FromDTO\FieldLevelRestriction\FromUserRestrictionRequestDTOProfile.cs" />
     <Compile Include="FromDTO\FxRates\FromFxRateToCreateDTOProfile.cs" />
     <Compile Include="FromDTO\FxRates\FromFxRateToUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\Home\FromDashboardMessageDTOProfile.cs" />
@@ -729,6 +730,7 @@
     <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToParticipantAttributeValuesDTOProfile.cs" />
     <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToStatictAttributeCategoryDTOProfile.cs" />
     <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToStatictAttributeCategoryValuesDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToUserRestrictionResponseDTOProfile.cs" />
     <Compile Include="ToDTO\FxRates\ToFxRateViewResultDTOProfile.cs" />
     <Compile Include="ToDTO\Home\Enum\ToWidgetEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Home\ToDashboardMessageDTOProfile.cs" />
