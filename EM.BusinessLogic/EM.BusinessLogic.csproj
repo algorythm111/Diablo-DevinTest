@@ -345,11 +345,14 @@
     <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilterFiledValues.cs" />
     <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilterParticipantAttributes.cs" />
     <Compile Include="FieldLevelRestriction\ParentAttributeCategory.cs" />
+    <Compile Include="FieldLevelRestriction\UserRestrictionsToSave.cs" />
+    <Compile Include="FieldLevelRestriction\UserRestrictionsToGet.cs" />
     <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionBase.cs" />
     <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionCreateValidator.cs" />
     <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionToCreate.cs" />
     <Compile Include="FieldLevelRestriction\Validation\MaskEntitiesValidator.cs" />
     <Compile Include="Features\SecurityAdminRestrictionFeature.cs" />
+    <Compile Include="FieldLevelRestriction\Validation\UserRestrictionsToSaveValidator.cs" />
     <Compile Include="FxRates\FxRateViewResult.cs" />
     <Compile Include="FxRates\FxRateBase.cs" />
     <Compile Include="FxRates\FxRateToCreate.cs" />

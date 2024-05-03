@@ -11,6 +11,12 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.FieldLevelRestriction;
 using EM.Entities.Results;
 using EM.Services.Helpers;
+using AutoMapper;
+using EM.BusinessLogic.ReportRestriction;
+using EM.BusinessLogic.FieldLevelRestriction;
+using EM.DTO.ReportRestriction;
+using NHibernate.Criterion;
+using EM.BusinessLogic.Services;
 
 namespace EM.Services.Controllers
 {
@@ -43,7 +49,8 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> GetUsers()
         {
             var users = await _restrictionService.GetUserRestrictionsAsync(SessionVars.CompanyID);
-            return Request.CreateResponseMessage(users);
+            var response = Mapper.Map<IList<UserRestrictionsToGet>, IList<UserRestrictionResponseDTO>>(users);
+            return Request.CreateResponseMessage(response);
         }
 
         /// <summary>
@@ -61,7 +68,8 @@ namespace EM.Services.Controllers
             ISaveResult result;
             try
             {
-                result = await _restrictionService.SaveUserRestrictionAsync(userRestrictionRequestDTO, SessionVars.UserID);
+                var userRestrictionsToSave = Mapper.Map<UserRestrictionsToSave>(userRestrictionRequestDTO);
+                result = await userRestrictionsToSave.SaveAsync(_restrictionService, SessionVars.UserID);
             }
             catch (Exception)
             {

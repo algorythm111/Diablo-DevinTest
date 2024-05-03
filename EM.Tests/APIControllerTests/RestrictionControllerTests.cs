@@ -14,16 +14,21 @@ using System.Web.Http;
 using Xunit;
 using EM.BusinessLogic.Services;
 using System.Runtime.CompilerServices;
+using EM.BusinessLogic.FieldLevelRestriction;
+using NSubstitute;
+using EM.Tests.Fixtures;
+using EM.Entities.Results;
 
 namespace EM.Tests.APIControllerTests
 {
-    public class RestrictionControllerTests
+    public class RestrictionControllerTests : BaseTest
     {
         private Mock<IRestrictionService> _mockService;
         private RestrictionController _controller;
 
         public RestrictionControllerTests()
         {
+            AutomapperFixture.Initialize();
             _mockService = new Mock<IRestrictionService>();
         }
 
@@ -48,11 +53,14 @@ namespace EM.Tests.APIControllerTests
                 UserIds = new List<int>() { 1 },
                 Restrictions = new List<RestrictionRequestDTO>() {
                     new RestrictionRequestDTO() {
-                        restrictionId = 1,
-                        restrictionType = DTO.FieldLevelRestriction.Enums.RestrictionType.ParticipantFieldMasking
+                        Id = 1,
+                        Type = DTO.FieldLevelRestriction.Enums.RestrictionType.ParticipantFieldMasking
                     }
                 }
             };
+
+            _mockService.Setup(service => service.SaveUserRestrictionAsync(It.IsAny<UserRestrictionsToSave>(), It.IsAny<int>()))
+                .ReturnsAsync(new SaveResult() { RecordsChanged = 1 });
 
             // Act
             var response = await _controller.Save(request);
@@ -60,6 +68,29 @@ namespace EM.Tests.APIControllerTests
             // Assert
             Assert.NotNull(response);
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+
+        [Fact]
+        public async Task Save_Returns_Failure()
+        {
+            // Arrange
+            SetupController();
+
+            var request = new UserRestrictionRequestDTO
+            {
+                UserIds = new List<int>() { },
+                Restrictions = new List<RestrictionRequestDTO>() { }
+            };
+
+            _mockService.Setup(service => service.SaveUserRestrictionAsync(It.IsAny<UserRestrictionsToSave>(), It.IsAny<int>()))
+                .ReturnsAsync(new SaveResult() { RecordsChanged = 1 });
+
+            // Act
+            var response = await _controller.Save(request);
+
+            // Assert
+            Assert.NotNull(response);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         }
 
         [Fact]
@@ -72,6 +103,11 @@ namespace EM.Tests.APIControllerTests
             var config = new HttpConfiguration();
             _controller.Request = request;
             _controller.Request.Properties[HttpPropertyKeys.HttpConfigurationKey] = config;
+
+            var users = new UserRestrictionsToGet() { UserId = 1, Name = "Smith", MaskId = 1, FilterId = 2, ReportRestrictionId = 3 };
+
+            _mockService.Setup(service => service.GetUserRestrictionsAsync(It.IsAny<int>())).ReturnsAsync(new List<UserRestrictionsToGet>() { users });
+            //.ThrowsAsync(new Exception("Mock exception"));
 
             // Act
             var response = await _controller.GetUsers();

@@ -2,7 +2,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using System.Data.Entity;
 using Serilog;
 using NewRelic.Api.Agent;
 using EM.DTO.FieldLevelRestriction.Enums;
@@ -12,6 +11,10 @@ using EM.DTO.FieldLevelRestriction;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.Results;
 using EM.Entities.Companies;
+using System.Data.Entity;
+using EM.BusinessLogic.Users;
+using EM.BusinessLogic.FieldLevelRestriction;
+using Microsoft.AspNet.Identity.EntityFramework;
 
 namespace EM.Entities.Repositories
 {
@@ -21,7 +24,7 @@ namespace EM.Entities.Repositories
         public RestrictionRepository(IOracleContext databaseContext) : base(databaseContext) { }
 
         [Transaction]
-        public async Task<List<UserRestrictionResponseDTO>> GetUsers(int companyId)
+        public async Task<List<UserRestrictionsToGet>> GetUsers(int companyId)
         {
             var users = from user in context.BS__EMS_USERS
                         join info in context.BS__EMS_CONTACT_INFO
@@ -38,7 +41,7 @@ namespace EM.Entities.Repositories
                         on user.USERID equals report.USERID into userreport
                         from z in userreport.DefaultIfEmpty()
                         where mapping.COMPANYID == companyId
-                        select new UserRestrictionResponseDTO()
+                        select new UserRestrictionsToGet()
                         {
                             UserId = user.USERID,
                             Name = info.FIRSTNAME,
@@ -47,11 +50,11 @@ namespace EM.Entities.Repositories
                             ReportRestrictionId = z.RESTRICTIONID
                         };
 
-            return await users.ToListAsync();
+            return await users.Distinct().OrderBy(x => x.Name).ToListAsync();
         }
 
         [Transaction]
-        public async Task<ISaveResult> SaveRestrictions(UserRestrictionRequestDTO request, int currentUserId)
+        public async Task<ISaveResult> SaveRestrictions(UserRestrictionsToSave request, int currentUserId)
         {
             var result = new SaveResult();
             try
@@ -60,7 +63,7 @@ namespace EM.Entities.Repositories
                 {
                     foreach (var restriction in request.Restrictions)
                     {
-                        switch (restriction.restrictionType)
+                        switch (restriction.Type)
                         {
                             case RestrictionType.ParticipantFieldMasking:
                                 var existingMaskMappings = context.EMS_PARTICIPANT_MASK_USER_MAPPING
@@ -68,7 +71,7 @@ namespace EM.Entities.Repositories
 
                                 if (existingMaskMappings == null) // Entry Exist
                                 {
-                                    if (restriction.restrictionId == null) // Remove if null
+                                    if (restriction.Id == null) // Remove if null
                                     {
                                         continue;
                                     }
@@ -77,7 +80,7 @@ namespace EM.Entities.Repositories
                                         context.EMS_PARTICIPANT_MASK_USER_MAPPING.Add(new EMS_PARTICIPANT_MASK_USER_MAPPING()
                                         {
                                             USERID = userId,
-                                            MASKID = (int)restriction.restrictionId,
+                                            MASKID = (int)restriction.Id,
                                             LASTMODUSERID = currentUserId,
                                             LASTMODDATETIME = DateTime.UtcNow,
                                             USERROLEID = null
@@ -86,13 +89,13 @@ namespace EM.Entities.Repositories
                                 }
                                 else // If Not Exist
                                 {
-                                    if (restriction.restrictionId == null) //Dont add if Null
+                                    if (restriction.Id == null) //Dont add if Null
                                     {
                                         context.EMS_PARTICIPANT_MASK_USER_MAPPING.Remove(existingMaskMappings);
                                     }
                                     else // else update
                                     {
-                                        existingMaskMappings.MASKID = (int)restriction.restrictionId;
+                                        existingMaskMappings.MASKID = (int)restriction.Id;
                                         existingMaskMappings.LASTMODUSERID = currentUserId;
                                         existingMaskMappings.LASTMODDATETIME = DateTime.UtcNow;
                                     }
@@ -105,7 +108,7 @@ namespace EM.Entities.Repositories
 
                                 if (existingFilterMappings == null)
                                 {
-                                    if (restriction.restrictionId == null)
+                                    if (restriction.Id == null)
                                     {
                                         continue;
                                     }
@@ -114,7 +117,7 @@ namespace EM.Entities.Repositories
                                         context.EMS_PARTICIPANT_FILTER_USER_MAPPINGS.Add(new EMS_PARTICIPANT_FILTER_USER_MAPPING()
                                         {
                                             USERID = userId,
-                                            FILTERID = (int)restriction.restrictionId,
+                                            FILTERID = (int)restriction.Id,
                                             CREATEDBYUSERID = currentUserId,
                                             CREATIONDATE = DateTime.UtcNow,
                                             LASTMODUSERID = currentUserId,
@@ -125,13 +128,13 @@ namespace EM.Entities.Repositories
                                 }
                                 else
                                 {
-                                    if (restriction.restrictionId == null)
+                                    if (restriction.Id == null)
                                     {
                                         context.EMS_PARTICIPANT_FILTER_USER_MAPPINGS.Remove(existingFilterMappings);
                                     }
                                     else
                                     {
-                                        existingFilterMappings.FILTERID = (int)restriction.restrictionId;
+                                        existingFilterMappings.FILTERID = (int)restriction.Id;
                                         existingFilterMappings.LASTMODUSERID = currentUserId;
                                         existingFilterMappings.LASTMODDATETIME = DateTime.UtcNow;
                                     }
@@ -144,7 +147,7 @@ namespace EM.Entities.Repositories
 
                                 if (existingMappings == null)
                                 {
-                                    if (restriction.restrictionId == null)
+                                    if (restriction.Id == null)
                                     {
                                         continue;
                                     }
@@ -153,7 +156,7 @@ namespace EM.Entities.Repositories
                                         context.EMS_REPORT_RESTRICTION_USER_MAPPING.Add(new EMS_REPORT_RESTRICTION_USER_MAPPING()
                                         {
                                             USERID = userId,
-                                            RESTRICTIONID = (int)restriction.restrictionId,
+                                            RESTRICTIONID = (int)restriction.Id,
                                             LASTMODUSERID = currentUserId,
                                             LASTMODDATETIME = DateTime.UtcNow,
                                             USERROLEID = null
@@ -162,13 +165,13 @@ namespace EM.Entities.Repositories
                                 }
                                 else
                                 {
-                                    if (restriction.restrictionId == null)
+                                    if (restriction.Id == null)
                                     {
                                         context.EMS_REPORT_RESTRICTION_USER_MAPPING.Remove(existingMappings);
                                     }
                                     else
                                     {
-                                        existingMappings.RESTRICTIONID = (int)restriction.restrictionId;
+                                        existingMappings.RESTRICTIONID = (int)restriction.Id;
                                         existingMappings.LASTMODUSERID = currentUserId;
                                         existingMappings.LASTMODDATETIME = DateTime.UtcNow;
                                     }
@@ -177,7 +180,7 @@ namespace EM.Entities.Repositories
                         }
                     }
                 }
-                await context.SaveChangesAsync();                
+                await context.SaveChangesAsync();
             }
             catch (Exception ex)
             {
