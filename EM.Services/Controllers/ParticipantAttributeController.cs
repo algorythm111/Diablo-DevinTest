@@ -148,14 +148,7 @@ namespace EM.Services.Controllers
                      SessionVars.UserID);
                 
                 return CreateResponseFromResult(result);
-            }
-            catch (ValidationException ex)
-            {
-                var errResult = new ResultErrorFactory();
-                var result = errResult.GetErrorResult(new[] { ex.Message });
-                return CreateResponseFromResult(result);
-            }
-
+            }            
             catch (Exception ex)
             {
                 var errResult = new ResultErrorFactory();

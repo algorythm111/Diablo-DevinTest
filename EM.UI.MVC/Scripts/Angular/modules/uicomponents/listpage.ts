@@ -403,7 +403,7 @@
             // done intializing to do any post wire-up
             vm.gridOptions.onRegisterApi = (gridApi: UiGridApi): void => {
                 $scope.gridApi = gridApi;
-                $scope.gridApi.draggableRows.on.rowDropped($scope, function (info, dropTarget)
+                gridApi.draggableRows.on.rowDropped($scope, function (info, dropTarget)
                 {                    
                     $scope.data[info.toIndex].displayOrder = info.toIndex + 1;
                     $scope.data[info.toIndex].isDirty = true;
