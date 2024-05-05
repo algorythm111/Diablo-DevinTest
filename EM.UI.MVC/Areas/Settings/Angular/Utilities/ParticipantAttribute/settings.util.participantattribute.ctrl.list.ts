@@ -12,11 +12,9 @@
         $state: any;
         $localStorage: any;
         refreshAfterDelDirFn: Function;
-        partAttributeSvc: any;  
         uiAlertsService: any;
-        constructor(utilitiesMainSvc, participantAttributeSvc, $state, uiAlertsService, $localStorage) {
-            this.partAttributeSvc = participantAttributeSvc;
-            this.datasourcepromise = this.partAttributeSvc.getParticipantAttributes();
+        constructor(utilitiesMainSvc, private participantAttributeSvc, $state, uiAlertsService, $localStorage) {
+            this.datasourcepromise = this.participantAttributeSvc.getParticipantAttributes();
             this.uiAlertsService = uiAlertsService;
             // Transforming data to show in grid
             this.datasourcepromise.then((participantAttributes) => {
@@ -88,7 +86,7 @@
                         displayOrder: pa.displayOrder
                     }
                 });
-                this.partAttributeSvc.updateParticipantAttributeReordering(paData).then((result) => {
+                this.participantAttributeSvc.updateParticipantAttributeReordering(paData).then((result) => {
                     if (result.successful) {
                         participantAttributesData.data.map(pa => pa.isDirty = false);
                         this.uiAlertsService.createSavedAlert();
