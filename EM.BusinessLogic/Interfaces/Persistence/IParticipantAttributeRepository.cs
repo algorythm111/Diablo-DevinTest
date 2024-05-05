@@ -50,5 +50,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="id"></param>
         /// <returns></returns>
         Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id);
+        Task<ISaveResult> UpdatePADisplayOrderAsync(IList<ParticipantAttributeDisplayOrderToUpdate> newParticipantAttributeDisplayOrders, int companyId, int userId);
     }
 }
