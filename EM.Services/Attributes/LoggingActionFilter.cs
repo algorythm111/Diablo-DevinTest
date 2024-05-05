@@ -14,7 +14,7 @@ namespace EM.Services.Attributes
     /// This filter wraps action execution in a Serilog context with UserId, CompanyId and other session values.
     /// </summary>
     /// <remarks>
-    /// Unlike <see cref="LoggingMiddleware"/>, the filter is called after authentication and can access session values.
+    /// Unlike <see cref="EM.Utilities.Middleware.LoggingMiddleware"/>, the filter is called after authentication and can access session values.
     /// </remarks>
     public class LoggingActionFilter : FilterAttribute, IActionFilter
     {

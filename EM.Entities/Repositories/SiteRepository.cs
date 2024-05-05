@@ -6,6 +6,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Menus;
 using EM.BusinessLogic.Users;
+using EM.DTO.Users;
 using EM.Entities.Companies;
 using EM.Entities.Helpers;
 using EM.Entities.Home;
@@ -21,6 +22,8 @@ using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -28,6 +31,7 @@ namespace EM.Entities.Repositories
     {
         private readonly IUserRepository _userRepository;
         private readonly IFeatureRepository _featureRepository;
+        private readonly ISchemaPropertiesRepository _schemaPropertiesRepository;
 
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<SiteRepository>();
 
@@ -48,11 +52,13 @@ namespace EM.Entities.Repositories
         public SiteRepository(
             IOracleContext databaseContext,
             IUserRepository userRepository,
-            IFeatureRepository featureRepository)
+            IFeatureRepository featureRepository,
+            ISchemaPropertiesRepository schemaPropertiesRepository)
             : base(databaseContext)
         {
             _userRepository = userRepository;
             _featureRepository = featureRepository;
+            _schemaPropertiesRepository = schemaPropertiesRepository;
         }
 
         [Transaction]
@@ -905,6 +911,26 @@ namespace EM.Entities.Repositories
                 context.BS__EMS_COMPANY_ROLES.Where(x => x.ROLEID == roleId && x.COMPANYID == companyId)
                     .Select(x => x.ENABLECLASSICUX).FirstOrDefault();
             return environmentFlag == "ON" && companyLevelFlag == "Y";
+        }
+
+        public async Task<UserProfileDTO> GetSiteProfileInfoAsync(int companyId, int roleId, CancellationToken token = default)
+        {
+            var result = await context.BS__EMS_COMPANY_ROLES.AsNoTracking()
+                .Where(cr => cr.COMPANYID == companyId && cr.ROLEID == roleId)
+                .Select(cr => cr.ENABLECLASSICUX)
+                .FirstOrDefaultAsync(token);
+
+            return new UserProfileDTO
+            {
+                ReadonlyMenusForRole = await context.EMS_VIEW_ROUTE_SECURITY.AsNoTracking()
+                    .Where(x => x.ROLEID == roleId && x.VISIBLE != "N" && x.ISREADONLY == "Y")
+                    .Select(x => x.ROUTE)
+                    .ToListAsync(token),
+                ShowClassicExperienceSwitcher = _schemaPropertiesRepository
+                    .GetSchemaPropertyValueByName("LEGACY_LOGIN_TO_DIABLO_REDIRECT")
+                    .Equals("Y", StringComparison.OrdinalIgnoreCase) &&
+                    result.Equals("ON", StringComparison.OrdinalIgnoreCase)            
+            };
         }
     }
 }

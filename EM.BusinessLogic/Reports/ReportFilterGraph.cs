@@ -21,6 +21,8 @@ namespace EM.BusinessLogic.Reports
         public string EmailAddress { get; set; }
         public bool IsHideFormulasInExcel { get; set; }
         public bool IsCapTableAnalytics { get; set; }
+        public bool ExcludeReportParameters { get; set; }
+        public bool ShowParametersOnReports { get; set; }
 
         public List<ReportFilter> Filters { get; set; }
 

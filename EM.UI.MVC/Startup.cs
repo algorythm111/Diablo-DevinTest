@@ -19,7 +19,7 @@ namespace EM.UI.MVC
         [Transaction]
         public void Configuration(IAppBuilder app)
         {
-            _logger.Information("MVC OWIN is starting");
+            _logger.Information("MVC OWIN is starting...");
             ConfigureAuth(app);
             app.Use<LoggingMiddleware>();
         }

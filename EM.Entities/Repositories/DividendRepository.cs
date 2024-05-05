@@ -39,47 +39,39 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<DividendAndDeu> GetDividendAndDeus(int companyId, int pageSize, int pageNum, Dictionary<string, List<string>> filters,
+        public (List<DividendAndDeu> dividendsAndDeus, int totalCount) GetDividendsAndDeus(int companyId, int pageSize, int pageNum, Dictionary<string, List<string>> filters,
             DateTime asOfDate, string sortColumn = "RecordDate", bool sortDescending = false, bool loadAll = false)
         {
-            var dividendAndDeus = new List<DividendAndDeu>();
+            var dividendsAndDeus = new List<DividendAndDeu>();
 
             var dividends = QueryDividends(companyId, filters);
             var deus = QueryDividendEquivalents(companyId, filters);
 
-            dividendAndDeus.AddRange(dividends);
-            dividendAndDeus.AddRange(deus);
+            dividendsAndDeus.AddRange(dividends);
+            dividendsAndDeus.AddRange(deus);
 
             sortColumn = ParseDividendAndDeuSortColumns(sortColumn);
+            int totalCount = dividendsAndDeus.Count;
 
             if (sortDescending)
             {
-                dividendAndDeus = dividendAndDeus.OrderByDescending(x => ReflectionHelper.GetPropertyValue(x, sortColumn)).ToList();
+                dividendsAndDeus = dividendsAndDeus.OrderByDescending(x => ReflectionHelper.GetPropertyValue(x, sortColumn)).ToList();
             }
             else
             {
-                dividendAndDeus = dividendAndDeus.OrderBy(x => ReflectionHelper.GetPropertyValue(x, sortColumn)).ToList();
+                dividendsAndDeus = dividendsAndDeus.OrderBy(x => ReflectionHelper.GetPropertyValue(x, sortColumn)).ToList();
             }
 
             if (loadAll)
             {
-                dividendAndDeus = dividendAndDeus.ToList();
+                dividendsAndDeus = dividendsAndDeus.ToList();
             }
             else
             {
-                dividendAndDeus = dividendAndDeus.Skip(pageSize * (pageNum - 1)).Take(pageSize).ToList();
+                dividendsAndDeus = dividendsAndDeus.Skip(pageSize * (pageNum - 1)).Take(pageSize).ToList();
             }
 
-            return dividendAndDeus;
-        }
-
-        [Transaction]
-        public int GetDividendAndDeuCount(int companyId, Dictionary<string, List<string>> filters)
-        {
-            var dividends = QueryDividends(companyId, filters);
-            var deus = QueryDividendEquivalents(companyId, filters);
-
-            return dividends.Count + deus.Count;
+            return (dividendsAndDeus, totalCount);
         }
 
         private string ParseDividendAndDeuSortColumns(string sortColumn)
@@ -1824,27 +1816,32 @@ namespace EM.Entities.Repositories
             var dividends = new List<DividendAndDeu>();
             var entities =
                 context.EMS_DIVIDENDS.AsExpandable().Where(divPredicate)
-                    .Select(x => new
-                    {
-                        DividendId = x.DIVIDENDID,
-                        Identifier = x.DIVIDENDIDENTIFIER,
-                        DividendDate = x.DIVIDENDDATE,
-                        FmvForRecordDate = x.MARKETPRICE,
-                        PaymentDate = x.DIVIDENDISSUEDATE,
-                        PaymentMethod = x.DIVIDENDTYPE,
-                        StockOptionPlanId = x.STOCKOPTIONPLANID,
-                        AwardType = x.RESTRICTEDSTOCKTYPECODE,
-                        RecordDate = x.DIVIDENDDATE,
-                        CashPaymentRate = x.CASHPERSHARE,
-                        SharePaymentRate = x.DIVIDENDRATE,
-                        AppliesTo = x.AWARDORSECURITY,
-                        DividendOrDividendEquivalent = DividendOrDividendEquivalent.Dividend,
-                        SecurityTypeId = x.BS__EMS_SECURITIES.SECURITYTYPELOOKUPID,
-                        payout = (Decimal?)x.EMS_DIVIDEND_TRANSACT.Sum(y => y.TOTALDIVIDENDVALUE),
-                        unvestedShares = (Decimal?)x.EMS_DIVIDEND_TRANSACT.Sum(y => y.SHARESHELD),
-                        totalSharesPaid = (Decimal?)x.EMS_DIVIDEND_TRANSACT.Sum(y => y.TOTALSHARESISSUED),
-                        securityCurrency = x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
-                    });
+                .LeftJoin(context.BS__EMS_STOCK_OPTION_PLANS, div => div.STOCKOPTIONPLANID.Value, sop => sop.STOCKOPTIONPLANID, (div, sop) => new { div, sop })
+                .LeftJoin(context.BS__LOOKUP_VALUES, divSop => divSop.div.BS__EMS_SECURITIES.SECURITYTYPELOOKUPID.Value, lv => lv.LOOKUPID, (divSop, lv) => new { divSop, lv })
+                .Where(x => x.lv.LOOKUPCATEGORYID == 11)
+                .Select(x => new
+                {
+                    DividendId = x.divSop.div.DIVIDENDID,
+                    Identifier = x.divSop.div.DIVIDENDIDENTIFIER,
+                    DividendDate = x.divSop.div.DIVIDENDDATE,
+                    FmvForRecordDate = x.divSop.div.MARKETPRICE,
+                    PaymentDate = x.divSop.div.DIVIDENDISSUEDATE,
+                    PaymentMethod = x.divSop.div.DIVIDENDTYPE,
+                    StockOptionPlanId = x.divSop.div.STOCKOPTIONPLANID,
+                    AwardType = x.divSop.div.RESTRICTEDSTOCKTYPECODE,
+                    RecordDate = x.divSop.div.DIVIDENDDATE,
+                    CashPaymentRate = x.divSop.div.CASHPERSHARE,
+                    SharePaymentRate = x.divSop.div.DIVIDENDRATE,
+                    AppliesTo = x.divSop.div.AWARDORSECURITY,
+                    DividendOrDividendEquivalent = DividendOrDividendEquivalent.Dividend,
+                    SecurityTypeId = x.divSop.div.BS__EMS_SECURITIES.SECURITYTYPELOOKUPID,
+                    payout = (Decimal?)x.divSop.div.EMS_DIVIDEND_TRANSACT.Sum(y => y.TOTALDIVIDENDVALUE),
+                    unvestedShares = (Decimal?)x.divSop.div.EMS_DIVIDEND_TRANSACT.Sum(y => y.SHARESHELD),
+                    totalSharesPaid = (Decimal?)x.divSop.div.EMS_DIVIDEND_TRANSACT.Sum(y => y.TOTALSHARESISSUED),
+                    securityCurrency = x.divSop.div.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
+                    planName = x.divSop.sop.STOCKOPTIONPLANNAME,
+                    AwardOrSecurityType = x.lv.VALUE,
+                });
 
             var divs = entities.ToList();
             var multicurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
@@ -1855,14 +1852,7 @@ namespace EM.Entities.Repositories
                 dividend.DividendOrDividendEquivalent = entity.DividendOrDividendEquivalent;
                 dividend.Identifier = entity.Identifier;
                 dividend.StockOptionPlanId = entity.StockOptionPlanId.ToInt();
-                if (entity.StockOptionPlanId.HasValue)
-                {
-                    dividend.PlanName =
-                        context.BS__EMS_STOCK_OPTION_PLANS.Where(
-                            x => x.STOCKOPTIONPLANID == entity.StockOptionPlanId.Value)
-                            .Select(x => x.STOCKOPTIONPLANNAME)
-                            .FirstOrDefault();
-                }
+                dividend.PlanName = entity.planName;
                 if (!string.IsNullOrEmpty(entity.AwardType))
                 {
                     dividend.RestrictedStockTypeCode = awardTranslator.TranslateAwardType(entity.AwardType);
@@ -1870,16 +1860,9 @@ namespace EM.Entities.Repositories
                 dividend.AppliesTo = dividendTranslator.TranslateDividendAppliesTo(entity.AppliesTo);
                 if (dividend.AppliesTo == DividendAppliesTo.Security)
                 {
-                    if (entity.SecurityTypeId.HasValue)
-                    {
-                        dividend.AwardOrSecurityType =
-                            context.BS__LOOKUP_VALUES.Where(
-                                y => y.LOOKUPCATEGORYID == 11 && y.LOOKUPID == entity.SecurityTypeId.Value)
-                                .Select(y => y.VALUE)
-                                .FirstOrDefault();
-                    }
+                    dividend.AwardOrSecurityType = entity.AwardOrSecurityType;
                 }
-                if (dividend.AppliesTo == DividendAppliesTo.Grant && !string.IsNullOrEmpty(entity.AwardType))
+                else if (dividend.AppliesTo == DividendAppliesTo.Grant && !string.IsNullOrEmpty(entity.AwardType))
                 {
                     dividend.AwardOrSecurityType = awardTranslator.TranslateAwardType(entity.AwardType).ToString();
                 }
@@ -2091,7 +2074,8 @@ namespace EM.Entities.Repositories
                         TotalPayment = x.EMS_DIV_EQUIVALENTS.Sum(y => y.DIVIDEND),
                         TotalUnvested = x.EMS_DIV_EQUIVALENTS.Sum(y => y.UNVESTEDUNITS),
                         TotalSharesPaid = x.EMS_DIV_EQUIVALENTS.Sum(y => y.NRSHARES),
-                        SecurityCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY
+                        SecurityCurrency = x.BS__EMS_STOCK_OPTION_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY,
+                        IsProcessed = OracleFunctions.F_WRAP_IS_DEU_PAYMENT_PROCESSED(x.DIVEQUIVPAYMENTID),
                     });
 
             var divEquivs = entities.ToList();
@@ -2121,11 +2105,7 @@ namespace EM.Entities.Repositories
                 dividend.SharesPaid = entity.TotalSharesPaid;
                 var paymentId = new OracleParameter("InDeuPaymentId", OracleDbType.Int64).Value = dividend.Id;
                 var parameter = new[] { paymentId };
-                var isProcessed =
-                    context.Database.SqlQuery<string>(
-                        "SELECT pkg_ems_deu.F_EMS_ISDEUPayment_PROCESSED(:InDeuPaymentId) FROM DUAL", parameter)
-                        .FirstOrDefault();
-                dividend.IsProcessed = isProcessed == "Y";
+                dividend.IsProcessed = entity.IsProcessed == "Y";
                 if (multicurrencyEnabled)
                 {
                     dividend.SecurityCurrency = entity.SecurityCurrency;

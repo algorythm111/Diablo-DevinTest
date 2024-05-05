@@ -550,7 +550,7 @@ namespace EM.UI.MVC.Controllers
             var batchReportList = new NavigationLinkViewModel()
             {
                 Caption = "BATCH REPORTING",
-                SortOrder = 1,
+                SortOrder = 2,
                 IsVisible = whiteList.Contains("REPORTS.BATCHREPORTING"),
                 Area = "Reports",
                 Controller = "BatchReporting",
@@ -572,12 +572,32 @@ namespace EM.UI.MVC.Controllers
             var auditHistory = new NavigationLinkViewModel()
             {
                 Caption = "AUDIT LOGS",
-                SortOrder = 4,
+                SortOrder = 5,
                 IsVisible = whiteList.Contains("REPORTS.AUDITLOGS"),
                 Area = "Reports",
                 Controller = "AuditLogs",
                 Action = "Index",
                 ElementId = "auditLogsNavLink"
+            };
+            var reportGenerate = new NavigationLinkViewModel()
+            {
+                Caption = "GENERATE REPORTS",
+                SortOrder = 1,
+                IsVisible = whiteList.Contains("REPORTS.GENERATEREPORT"),
+                Area = "Reports",
+                Controller = "Reports",
+                Action = "GenerateReportBuilder",
+                ElementId = "generateReportBuilderNavLink"
+            };
+            var reportCustom = new NavigationLinkViewModel()
+            {
+                Caption = "CUSTOM REPORT BUILDER",
+                SortOrder = 4,
+                IsVisible = whiteList.Contains("REPORTS.CUSTOMREPORT"),
+                Area = "Reports",
+                Controller = "Reports",
+                Action = "CustomReportBuilder",
+                ElementId = "customReportBuilderNavLink"
             };
             //var batchReportConsole = new NavigationLinkViewModel()
             //{
@@ -590,9 +610,11 @@ namespace EM.UI.MVC.Controllers
             //    ElementId = "batchReportingConsoleNavItem"
             //};
             reports.SubLinks.Add(all);
+            reports.SubLinks.Add(reportGenerate);
             reports.SubLinks.Add(batchReportList);
             //reports.SubLinks.Add(batchReportConsole);
             reports.SubLinks.Add(reportBuilder);
+            reports.SubLinks.Add(reportCustom);
             reports.SubLinks.Add(auditHistory);
 
             // Settings
