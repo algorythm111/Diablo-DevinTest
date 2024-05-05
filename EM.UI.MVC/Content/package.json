@@ -47,6 +47,7 @@
     "nvd3": "1.8.2",
     "remixicon": "^2.5.0",
     "tinymce": "^7.0.0",
+    "ui-grid-draggable-rows": "^0.3.3",
     "underscore": "1.13.2"
   },
   "devDependencies": {

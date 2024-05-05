@@ -456,6 +456,8 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.list.ctrl.ts" />
     <Content Include="Views\Angular\Index.cshtml" />
     <Content Include="Views\Angular\_Layout.cshtml" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.participantattributemapping.svc.Gateway.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.participantattributemapping.svc.Service.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ctrl.detail.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.svc.Gateway.ts" />

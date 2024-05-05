@@ -38,7 +38,7 @@ namespace EM.Tests.APIControllerTests
         [Trait("TestCategory", "IntegrationTest")]
         [Theory(Skip = "Used for testing api only.")]
         [MemberData(nameof(ParticipantAttributeData))]
-        public async Task CreateParticipantAttributeAsync_Test(ParticipantAttributeCreateDTO createDto)
+        public async Task CreateParticipantAttributeAsync_Test(ParticipantAttributeCreateDto createDto)
         {
             //Arrange.
             var sut = GenerateParticipantAttributeController();
@@ -86,7 +86,7 @@ namespace EM.Tests.APIControllerTests
             var sut = GenerateParticipantAttributeController();
             var participantAttributes = await ParticipantAttributeService.GetParticipantAttributesAsync(COMPANY_ID);
             var participantAttribute = participantAttributes[0];
-            var createDto = new ParticipantAttributeCreateDTO
+            var createDto = new ParticipantAttributeCreateDto
             {
                 Name = participantAttribute.Name,
                 IsTracked = "Y",
@@ -133,7 +133,7 @@ namespace EM.Tests.APIControllerTests
             var sut = GenerateParticipantAttributeController();
             var participantAttributes = await ParticipantAttributeService.GetParticipantAttributesAsync(COMPANY_ID);
             var participantAttribute = participantAttributes[0];
-            var createDto = new ParticipantAttributeCreateDTO
+            var createDto = new ParticipantAttributeCreateDto
             {
                 Name = participantAttribute.Name.ToLower(),
                 IsTracked = "Y",
@@ -180,7 +180,7 @@ namespace EM.Tests.APIControllerTests
             var sut = GenerateParticipantAttributeController();
             var participantAttributes = await ParticipantAttributeService.GetParticipantAttributesAsync(COMPANY_ID);
             var participantAttribute = participantAttributes[0];
-            var createDto = new ParticipantAttributeCreateDTO
+            var createDto = new ParticipantAttributeCreateDto
             {
                 Name = participantAttribute.Name.ToUpper(),
                 IsTracked = "Y",
@@ -497,9 +497,9 @@ namespace EM.Tests.APIControllerTests
             var paName = $"PA_{randomNumber}";
             return Data(paName).Select(d => new object[] { d });
 
-            IEnumerable<ParticipantAttributeCreateDTO> Data(string name)
+            IEnumerable<ParticipantAttributeCreateDto> Data(string name)
             {
-                yield return new ParticipantAttributeCreateDTO
+                yield return new ParticipantAttributeCreateDto
                 {
                     Name = name,
                     Description = default,

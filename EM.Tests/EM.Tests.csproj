@@ -412,6 +412,7 @@
     <Compile Include="APIControllerTests\CompanyControllerTests.cs" />
     <Compile Include="APIControllerTests\CapControlsControllerTests.cs" />
     <Compile Include="APIControllerTests\ParticipantAttributeControllerTest.cs" />
+    <Compile Include="APIControllerTests\ParticipantAttributeMappingControllerTest.cs" />
     <Compile Include="BackgroundJobsTests\LongSharesBackgroundJobsTests.cs" />
     <Compile Include="BusinessLogicTests\DocPackages\Validation\PackageValidationTests.cs" />
     <Compile Include="BusinessLogicTests\DocPackages\Validation\SeedCapitalAcceptancePackageUpdateValidatorTests.cs" />
@@ -428,9 +429,11 @@
     <Compile Include="BusinessLogicTests\Imports\UploadDocumentsTests.cs" />
     <Compile Include="BusinessLogicTests\Imports\ValidateServiceTests.cs" />
     <Compile Include="BusinessLogicTests\Merge\MergeTests.cs" />
+    <Compile Include="BusinessLogicTests\ParticipantAttribute\ParticipantAttributeMappingServiceTest.cs" />
     <Compile Include="BusinessLogicTests\ParticipantAttribute\ParticipantAttributeServiceTest.cs" />
     <Compile Include="BusinessLogicTests\ParticipantAttribute\Validation\ParticipantAttributeCreateValidatorTest.cs" />
     <Compile Include="BusinessLogicTests\ParticipantAttribute\Validation\ParticipantAttributeUpdateValidatorTest.cs" />
+    <Compile Include="BusinessLogicTests\ParticipantAttribute\Validation\ParticipantAttributeMappingValidatorTest.cs" />
     <Compile Include="BusinessLogicTests\ParticipantAttribute\Validation\ParticipantAttributeValidatorTest.cs" />
     <Compile Include="BusinessLogicTests\Services\FileManagerServiceTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\IsinValidatorTests.cs" />
@@ -556,6 +559,7 @@
     <Compile Include="RepositoryTests\AnalyticsRepositoryTests.cs" />
     <Compile Include="RepositoryTests\AwardRepositoryTests.cs" />
     <Compile Include="RepositoryTests\DocumentManagementRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\ParticipantAttributeMappingRepositoryTest.cs" />
     <Compile Include="RepositoryTests\ParticipantAttributeRepositoryTest.cs" />
     <Compile Include="RepositoryTests\ESPPTransactionsMoneyAmountRepositoryUnitTests.cs" />
     <Compile Include="RepositoryTests\ESPPValidationRepositoryUnitTests.cs" />

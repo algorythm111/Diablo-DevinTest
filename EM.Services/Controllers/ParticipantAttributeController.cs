@@ -52,7 +52,7 @@ namespace EM.Services.Controllers
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> CreateParticipantAttributeAsync(ParticipantAttributeCreateDTO createDto)
+        public async Task<HttpResponseMessage> CreateParticipantAttributeAsync(ParticipantAttributeCreateDto createDto)
         {
             try
             {
@@ -121,6 +121,27 @@ namespace EM.Services.Controllers
                 var result = errResult.GetErrorResult(new[] { ErrorWhileSaving });
                 return CreateResponseFromResult(result);
             }
+        }
+
+        /// <summary>
+        /// Update Participant Attribute Display Order
+        /// </summary>
+        /// <param name="updateOrderDto"></param>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Error(s) while updating the participant attribute display order. See validation results.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPut]
+        [Route("displayorder")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> UpdateParticipantDisplayOrderAsync(IList<ParticipantAttributeDisplayOrderUpdateDTO> updateOrderDto)
+        {                           
+                var newParticipantAttributeOrders = Mapper.Map<IList<ParticipantAttributeDisplayOrderToUpdate>>(updateOrderDto);
+                var result = await _participantAttributeService.UpdatePADisplayOrderAsync(newParticipantAttributeOrders, SessionVars.CompanyID,
+                     SessionVars.UserID);                
+                return CreateResponseFromResult(result);
         }
 
         /// <summary>

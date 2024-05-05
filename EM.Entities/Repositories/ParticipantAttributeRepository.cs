@@ -98,6 +98,28 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        /// <inheritdoc cref="IParticipantAttributeRepository.UpdatePADisplayOrderAsync"/>
+        [Transaction]
+        public async Task<ISaveResult> UpdatePADisplayOrderAsync(IList<ParticipantAttributeDisplayOrderToUpdate> newParticipantAttributeDisplayOrders, int companyId, int userId)
+        {
+            var result = new SaveResult();                       
+            
+            var attributeIds = newParticipantAttributeDisplayOrders.Select(s => s.Id);
+
+            var displayOrderDataToUpdate = context.EMS_PARTICIPANT_ATTRIBUTE
+                    .AsExpandable()
+                    .Where(c => attributeIds.Contains(c.ID));
+
+            foreach (var participantOrder in displayOrderDataToUpdate)
+            {
+                    participantOrder.DISPLAYORDER = newParticipantAttributeDisplayOrders.First(f => f.Id == participantOrder.ID).DisplayOrder;
+                    participantOrder.LASTMODDATETIME = DateTime.Now;
+                    participantOrder.LASTMODUSERID = userId;
+            }                           
+            result.RecordsChanged += await context.SaveChangesAsync();                    
+            return result;
+        }
+
         /// <inheritdoc cref="IParticipantAttributeRepository.GetAllParticipantAttributesAsync"/>
         [Transaction]
         public async Task<IList<ParticipantAttributeResult>> GetAllParticipantAttributesAsync(int companyId)
@@ -155,10 +177,29 @@ namespace EM.Entities.Repositories
                 result.Errors.Add(InvalidParticipantAttributeDefinition);
                 return result;
             }
+
+            //update the display orders of the Participant Attributes listed after the attribute which is deleted,
+            //to keep the display orders consistent, as the display order is used in dragging functionality                        
+            await UpdateDisplayOrderOnDelete(data.COMPANYID,data.DISPLAYORDER);
+            
             context.EMS_PARTICIPANT_ATTRIBUTE.Remove(data);
             await context.SaveChangesAsync();
+
             return result;
         }
+
+        //update the display orders of other the Participant Attributes after an attribute is deleted
+        [Trace]
+        private async Task UpdateDisplayOrderOnDelete(decimal companyId, decimal displayOrder)
+        {
+            var allParticipantAttributes = await context.EMS_PARTICIPANT_ATTRIBUTE.AsExpandable().Where(c => c.COMPANYID == companyId && c.DISPLAYORDER > displayOrder).ToListAsync();           
+
+            foreach (var participantOrder in allParticipantAttributes)
+            {
+                participantOrder.DISPLAYORDER--;
+            }
+        }
+
         [Trace]
         private static EMS_PARTICIPANT_ATTRIBUTE CreateNewEntity(int userId, int companyId,
             ParticipantAttributeToCreate newParticipantAttribute)

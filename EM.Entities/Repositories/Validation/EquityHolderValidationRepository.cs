@@ -1,15 +1,13 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using EM.BusinessLogic.Equityholders;
-using EM.BusinessLogic.Features.Enums;
+﻿using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Lookup;
-using EM.BusinessLogic.Users;
 using EM.Entities.Enums;
 using EM.Entities.Helpers;
 using NewRelic.Api.Agent;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace EM.Entities.Repositories.Validation
 {
@@ -168,6 +166,14 @@ namespace EM.Entities.Repositories.Validation
                 .ToList();
 
             return !compensationCurrencies.Except(companyCurrencies).Any();
+        }
+
+        /// <inheritdoc cref="IEquityHolderValidationRepository.IsTrackedEntity"/>
+        [Transaction]
+        public bool IsTrackedEntity(decimal attributeId)
+        {
+            var participantAttribute = context.EMS_PARTICIPANT_ATTRIBUTE.Find(attributeId);
+            return participantAttribute?.ISTRACKED.Equals("Y", StringComparison.OrdinalIgnoreCase) ?? false;
         }
 
         [Trace]

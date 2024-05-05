@@ -40,6 +40,11 @@
             return updateGatewaySvcPromise;
         }
 
+        public updateParticipantAttributeReordering(participantAttributesReorderList) {
+            let updateGatewaySvcPromise = this.participantAttributeGatewaySvc.updateParticipantAttributeReordering(participantAttributesReorderList);
+            return updateGatewaySvcPromise;
+        }
+
         public deleteParticipantAttribute(participantAttributeId) {
             let deletePromise = this.participantAttributeGatewaySvc.deleteParticipantAttribute(participantAttributeId);
             return deletePromise;
