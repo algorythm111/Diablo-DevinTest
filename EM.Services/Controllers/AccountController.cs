@@ -1024,6 +1024,7 @@ namespace EM.Services.Controllers
             dto.ExerciseAgreementType = companyProfile.ExerciseAgreementType;
             dto.UtxEnabled = companyProfile.UtxEnabled;
             dto.SetFMVWithDBJob = companyProfile.SetFMVWithDBJob;
+            dto.FasOrIrsfExpenseRewrite = companyProfile.FasOrIrsfExpenseRewrite;
 
             dto.Company = Mapper.Map<BasicCompanyDTO>(_companyRepo.GetBasicCompanyById(companyId));
 
