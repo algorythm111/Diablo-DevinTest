@@ -358,6 +358,44 @@ namespace EM.Tests.APIControllerTests
                 .Should()
                 .Be(0);
         }
+       
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task UpdateParticipantDisplayOrderAsync_Test()
+        {
+            // Arrange.
+            var sut = GenerateParticipantAttributeController(_participantAttributeService);
+            var updateDto = new List<ParticipantAttributeDisplayOrderUpdateDTO>{
+                new ParticipantAttributeDisplayOrderUpdateDTO()
+                {
+                Id = PARTICIPANTATTRIBUTEID,
+                DisplayOrder = 1
+                },
+                new ParticipantAttributeDisplayOrderUpdateDTO()
+                {
+                Id = PARTICIPANTATTRIBUTEID,
+                DisplayOrder = 2
+                }
+            };
+                        
+            //Act.
+            var response = await sut.UpdateParticipantDisplayOrderAsync(updateDto);
+
+            // Assert.
+            var paUpdate = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            paUpdate
+                .Should()
+                .NotBeNull();
+
+            paUpdate.Successful
+                .Should()
+                .BeTrue();
+
+            paUpdate.Errors.Count
+                .Should()
+                .Be(0);
+        }
 
         [Trait("TestCategory", "UnitTest")]
         [Fact]
