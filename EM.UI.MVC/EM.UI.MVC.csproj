@@ -849,7 +849,7 @@
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.plansGateway.js.map" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.plansService.js.map" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.routes.js.map" />
-    <Content Include="Areas\Reports\Views\ModernizeReportBuilder\Index.cshtml" />
+    <Content Include="Areas\Reports\Views\CustomReportBuilder\Index.cshtml" />
     <Content Include="Areas\Edit\Views\Document\Index.cshtml" />
     <Content Include="Areas\Edit\Views\web.config" />
     <None Include="Content\Styles\Brand\_certent.scss" />
