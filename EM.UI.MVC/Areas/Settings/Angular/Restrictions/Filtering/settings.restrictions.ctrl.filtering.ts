@@ -153,7 +153,7 @@ namespace settings.restrictions {
             this.filteringSvc.saveFilteringEntity(this.newFilterName).then((res) => {
                 if (res && res.successful) {
                     let newId = res.createdIds[0];
-                    this.filteringEntities.push({ id: newId, name: this.newFilterName, selected: false });
+                    this.filteringEntities.unshift({ id: newId, name: this.newFilterName, selected: false });
                     this.newFilterName = "";
                     this.uiAlertsService.addNewAlert({
                         type: 'success',

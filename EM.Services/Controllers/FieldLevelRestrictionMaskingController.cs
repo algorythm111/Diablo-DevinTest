@@ -139,7 +139,7 @@ namespace EM.Services.Controllers
         {
             try
             {
-                var members = await _fieldLevelRestrictionMaskingService.GetMaskMembers(maskId);
+                var members = await _fieldLevelRestrictionMaskingService.GetMaskMembers(maskId, SessionVars.CompanyID);
                 return Request.CreateResponseMessage(members);
             }
             catch(Exception ex)

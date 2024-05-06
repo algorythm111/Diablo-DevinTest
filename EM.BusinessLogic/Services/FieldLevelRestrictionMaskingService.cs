@@ -63,9 +63,9 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public async Task<IList<MaskMemberDTO>> GetMaskMembers(decimal maskId)
+        public async Task<IList<MaskMemberDTO>> GetMaskMembers(decimal maskId, int companyId)
         {
-            return await _fieldLevelRestrictionRepo.GetMaskMembers(maskId);
+            return await _fieldLevelRestrictionRepo.GetMaskMembers(maskId, companyId);
         }
 
         [Transaction]
