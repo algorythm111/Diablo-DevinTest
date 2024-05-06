@@ -124,7 +124,7 @@ namespace settings.restrictions{
                 if (res.result) {
                     if (res.result.successful && res.result.errors.length == 0) {
                         let newId = res.result.createdIds[0];
-                        this.maskingEntities.push({
+                        this.maskingEntities.unshift({
                             id: newId,
                             name: this.newMaskName,
                             selected: false

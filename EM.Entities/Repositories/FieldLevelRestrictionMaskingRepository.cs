@@ -39,7 +39,6 @@ namespace EM.Entities.Repositories
         {
             var entities = await context.EMS_PARTICIPANT_MASK_ENTITY
                 .AsNoTracking()
-                .AsExpandable()
                 .Where(a => a.COMPANYID == companyId && a.ISDELETED == "N") 
                 .Select(x => new MaskEntitiesDTO
                 {
@@ -50,7 +49,7 @@ namespace EM.Entities.Repositories
                     LastModUserId = (int)x.LASTMODUSERID,
                     LastModDateTime = x.LASTMODDATETIME
                 })
-                .OrderBy(x => x.MaskId)
+                .OrderBy(x => x.MaskName)
                 .ToListAsync();
             return entities;
         }
@@ -110,7 +109,7 @@ namespace EM.Entities.Repositories
             }
 
             // Participant Attributes
-            var maskParticipantAttributes = await context.EMS_PARTICIPANT_ATTRIBUTE.Select(pa => new
+            var maskParticipantAttributes = await context.EMS_PARTICIPANT_ATTRIBUTE.Where(pa => pa.SECURITYMATRIXENABLED == "Y").Select(pa => new
             {
                 Id = pa.ID,
                 DisplayName = pa.ATTRIBUTENAME,
