@@ -368,16 +368,16 @@ namespace EM.Tests.APIControllerTests
             var updateDto = new List<ParticipantAttributeDisplayOrderUpdateDTO>{
                 new ParticipantAttributeDisplayOrderUpdateDTO()
                 {
-                Id = PARTICIPANTATTRIBUTEID,
-                DisplayOrder = 1
+                    Id = PARTICIPANTATTRIBUTEID,
+                    DisplayOrder = 1
                 },
                 new ParticipantAttributeDisplayOrderUpdateDTO()
                 {
-                Id = PARTICIPANTATTRIBUTEID,
-                DisplayOrder = 2
+                    Id = PARTICIPANTATTRIBUTEID,
+                    DisplayOrder = 2
                 }
             };
-                        
+
             //Act.
             var response = await sut.UpdateParticipantDisplayOrderAsync(updateDto);
 
