@@ -55,7 +55,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public async Task<IList<MaskMemberDTO>> GetMaskMembers(decimal maskId)
+        public async Task<IList<MaskMemberDTO>> GetMaskMembers(decimal maskId, int companyId)
         {
             List<MaskMemberDTO> result = new List<MaskMemberDTO>();
 
@@ -109,7 +109,7 @@ namespace EM.Entities.Repositories
             }
 
             // Participant Attributes
-            var maskParticipantAttributes = await context.EMS_PARTICIPANT_ATTRIBUTE.Where(pa => pa.SECURITYMATRIXENABLED == "Y").Select(pa => new
+            var maskParticipantAttributes = await context.EMS_PARTICIPANT_ATTRIBUTE.Where(pa => pa.SECURITYMATRIXENABLED == "Y" && pa.COMPANYID == companyId).Select(pa => new
             {
                 Id = pa.ID,
                 DisplayName = pa.ATTRIBUTENAME,
