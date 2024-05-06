@@ -517,6 +517,32 @@
                 onEnter: () => {
                     currentContext.set("ADMINISTRATION.TRANSACTIONS.PERFORMANCETRUEUPEVENTS");
                 }
+            })
+            .state("Transactions.TaLetter", {
+                url: "/TaLetter",
+                views: {
+                    "innerview@Transactions": {
+                        templateUrl:
+                            "/EM/Areas/Administration/Angular/Transactions/TaLetter/taletter.list.tmpl.html",
+                        controller: "adminTransactionsTaLetterListController as ctrl"
+                    }
+                },
+                onEnter: () => {
+                    currentContext.set("ADMINISTRATION.TRANSACTIONS.TALETTERLIST");
+                }
+            })
+            .state("Transactions.TaLetter.Setup", {
+                url: "/Setup",
+                views: {
+                    "main@Transactions": {
+                        templateUrl:
+                            "/EM/Areas/Administration/Angular/Transactions/TaLetter/taletter.setup.tmpl.html",
+                        controller: "adminTransactionsTaLetterSetupController as ctrl"
+                    }
+                },
+                onEnter: () => {
+                    currentContext.set("ADMINISTRATION.TRANSACTIONS.TALETTERSETUP");
+                }
             });
         }
     }

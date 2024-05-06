@@ -10,7 +10,7 @@
         me.profile = profile;
         me.asOfDate = new Date(profile.exportNextAsOfDate);
         me.enableLookahead = profile.enableRsReleaseLookbackAheadExport;
-        me.enableBamlExports = (profile.connectorCompanyName.substr(0, 4) === "BAML");
+        me.hideIncludePreviouslySentRecords = (profile.connectorCompanyName.substr(0, 4) === "BAML") || profile.hideIncludePreviouslySentRecords;
         me.exportType = "K";
         me.isDelta = 'false';
         me.enableDeltaExport = profile.enableDeltaExport;

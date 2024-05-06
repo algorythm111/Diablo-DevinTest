@@ -91,10 +91,11 @@
                         });
                     } else {
                         this.profileChanged = false;
-                        this.state.reload(true);
-                        this.proxyCompanySpinner.active = false;
-                        this.continueButtonSpinner.active = false;
-                        this.isValid = true;
+                        this.state.reload(true).finally(() => {
+                            this.proxyCompanySpinner.active = false;
+                            this.continueButtonSpinner.active = false;
+                            this.isValid = true;
+                        });
                     }
                 }
                 defer.resolve();
@@ -167,10 +168,11 @@
             const promise = this.gateway.setProxyEquityholder(proxyEquityholderId);
             this.continueButtonSpinner.active = true;
             promise.then(() => {
-                this.state.reload(true);
-                this.continueButtonSpinner.active = false;
-                this.isValid = true;
-                this.proxyEquityholderSpinner.active = false;
+                this.state.reload(true).finally(() => {
+                    this.continueButtonSpinner.active = false;
+                    this.isValid = true;
+                    this.proxyEquityholderSpinner.active = false;
+                });
                 defer.resolve();
             });
             promise.catch(err => {

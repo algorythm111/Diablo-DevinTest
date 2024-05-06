@@ -330,6 +330,7 @@ namespace EM.Entities.Repositories
                         ShowEnableDisableExportsModal = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowEnableDisableExportsModal" && y.VALUE == "True"),
                         EnableDeltaExport = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "EnableDeltaExport" && y.VALUE == "True"),
                         ShowIncludeFilters = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "ShowIncludeFilters" && y.VALUE == "True"),
+                        HideIncludePreviouslySentRecords = x.EMS_CONNECTOR.EMS_CONNECTOR_PROPERTY.Any(y => y.KEY == "HideIncludePreviouslySentRecords" && y.VALUE == "True"),
                         NextAsOfDate = OracleFunctions.F_EMS_GET_NEXT_AS_OF_DATE(now),
                         BrokerImportFileName = OracleFunctions.F_GET_CONNECTOR_COMPANY_PROP(x.CONNECTORID, companyId, "ImportFileName"),
                         ProcessInboundReleases = OracleFunctions.F_GET_CONNECTOR_COMPANY_PROP(x.CONNECTORID, companyId, "ProcessInboundReleases"),
@@ -419,6 +420,7 @@ namespace EM.Entities.Repositories
             profile.ProcessInboundReleases = entity.ProcessInboundReleases == "Y";
             profile.EnableDeltaExport = entity.EnableDeltaExport;
             profile.ShowIncludeFilters = entity.ShowIncludeFilters;
+            profile.HideIncludePreviouslySentRecords = entity.HideIncludePreviouslySentRecords;
 
             var exports =
                 (from cf in context.EMS_CONNECTOR_FILES

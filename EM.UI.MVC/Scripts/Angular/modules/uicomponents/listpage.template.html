@@ -143,7 +143,7 @@
 
             <div ng-if="colFilter.type === 'select'">
                 <multiselect class="multiselect" ng-model="colFilter.term"
-                             options="option.value as option.id for option in colFilter.selectOptions"
+                             options="option.value as option.label for option in colFilter.selectOptions"
                              header="-- SELECT --" selected-header="options selected" multiple="true" complex-models="true"
                              enable-filter="true" filter-placeholder="select...">
                 </multiselect>

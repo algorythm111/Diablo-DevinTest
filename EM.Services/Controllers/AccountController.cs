@@ -1,4 +1,34 @@
-﻿using System;
+﻿using AutoMapper;
+using Certent.EM.Logging;
+using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Features.Interface;
+using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Users;
+using EM.BusinessLogic.Users.Enums;
+using EM.BusinessLogic.Users.Validation;
+using EM.DTO;
+using EM.DTO.Companies;
+using EM.DTO.Log;
+using EM.DTO.Users;
+using EM.Identity.Claims;
+using EM.LegacyBridge;
+using EM.Services.Attributes;
+using EM.Services.Helpers;
+using EM.Services.Security;
+using EM.Utilities.Extensions;
+using FluentValidation;
+using Microsoft.Extensions.Logging;
+using Microsoft.Owin.Security;
+using Microsoft.Owin.Security.DataHandler;
+using Microsoft.Owin.Security.OAuth;
+using NewRelic.Api.Agent;
+using Newtonsoft.Json.Linq;
+using Serilog;
+using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Globalization;
@@ -8,41 +38,11 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Reflection;
 using System.Security.Claims;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 using System.Xml;
-using AutoMapper;
-using EM.BusinessLogic.Enums;
-using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Users;
-using EM.BusinessLogic.Users.Enums;
-using EM.DTO;
-using EM.DTO.Companies;
-using EM.DTO.Users;
-using EM.Identity.Claims;
-using EM.LegacyBridge;
-using EM.Services.Attributes;
-using EM.Services.Helpers;
-using EM.Services.Security;
-using EM.Utilities.Extensions;
-using Microsoft.Owin.Security;
-using Microsoft.Owin.Security.DataHandler;
-using Microsoft.Owin.Security.OAuth;
-using Newtonsoft.Json.Linq;
-using EM.BusinessLogic.Interfaces.Results;
-using EM.DTO.Log;
-using EM.DTO.Brokers;
-using EM.BusinessLogic.Features.Interface;
-using Microsoft.Extensions.Logging;
-using Certent.EM.Logging;
-using NewRelic.Api.Agent;
-using EM.BusinessLogic.Features.Enums;
-using EM.BusinessLogic.Users.Validation;
-using EM.BusinessLogic.Interfaces.Validation;
-using FluentValidation;
-using Certent.EM.Logging.Standard.Serilog;
-using Serilog;
 
 namespace EM.Services.Controllers
 {
@@ -977,10 +977,12 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(UserProfileDTO))]
         [SkipURLCheck]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetCurrentProfile()
+        public async Task<HttpResponseMessage> GetCurrentProfile(CancellationToken token)
         {
             var companyId = SessionVars.CompanyID;
             var dto = new UserProfileDTO();
+            var role = _userRepo.GetRoleById(SessionVars.RoleID);
+
             dto.UserId = SessionVars.UserID;
             dto.RoleId = SessionVars.RoleID;
             dto.ProxyCompanyId = SessionVars.ProxyCompanyID;
@@ -988,46 +990,60 @@ namespace EM.Services.Controllers
             dto.Suid = SessionVars.SUID;
             dto.UserName = SessionVars.LoginID;
             dto.BrokerId = SessionVars.BrokerID;
-            dto.Company = Mapper.Map<BasicCompanyDTO>(_companyRepo.GetBasicCompanyById(companyId));
-            dto.ConfigCompanyName = ConfigurationManager.AppSettings["CompanyName"];
-            dto.CompanyCount = _companyRepo.GetAccessCount(SessionVars.UserID);
-            dto.RoleCount = _userRepo.GetRoleCount(dto.UserId);
-            dto.UserEmail = _userRepo.GetUserEmail(dto.UserId);
-            dto.Version = Assembly.GetExecutingAssembly().GetName().Version.ToString();
             dto.SecurityLevel = SessionVars.SecurityLevel;
-            dto.AccessibleMenus = _featureService.FilterAccessibleMenus(companyId, _siteRepo.GetAccessibleMenus(SessionVars.RoleID, this.SessionVars.CompanyID, SessionVars.UserID));
-            dto.ShowClassicExperienceSwitcher = _siteRepo.ShowClassicExperienceSwitcher(companyId, SessionVars.RoleID);
-            dto.ShowChangePasswordLink = !_userRepo.GetSSOProvider(SessionVars.SUID)?.IsSSOEnabled ?? true;
-            dto.ReadonlyMenusForRole = _siteRepo.GetReadonlyMenusForRole(SessionVars.RoleID);
             dto.DefaultSchema = ConfigurationManager.AppSettings["DefaultSchema"];
-            dto.EnablePendo = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PENDO", "ON").Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+            dto.RoleName = role.Name;
+            dto.ConfigCompanyName = ConfigurationManager.AppSettings["CompanyName"];
+            dto.Version = Assembly.GetExecutingAssembly().GetName().Version.ToString();
+
+            var siteProfile = await _siteRepo.GetSiteProfileInfoAsync(companyId, SessionVars.RoleID, token);
+
+            dto.ReadonlyMenusForRole = siteProfile.ReadonlyMenusForRole;
+            dto.ShowClassicExperienceSwitcher = siteProfile.ShowClassicExperienceSwitcher;
+
+            var userProfile = await _userRepo.GetUserProfileInfoAsync(SessionVars.UserID, token);
+
+            dto.CertentSupport = userProfile.CertentSupport;
+            dto.RoleCount = userProfile.RoleCount;
+            dto.UserEmail = userProfile.UserEmail;
+
+            dto.ShowChangePasswordLink = !_userRepo.GetSSOProvider(SessionVars.SUID)?.IsSSOEnabled ?? true;
             dto.CertentEmployee = _userRepo.IsCertentEmployee(SessionVars.UserID);
+
+            var companyProfile = await _companyRepo.GetCompanyProfileInfoAsync(companyId, SessionVars.UserID, token);
+
+            dto.CompanyCount = companyProfile.CompanyCount;
+            dto.EnableAuditUI = companyProfile.EnableAuditUI;
+            dto.SharePrecision = companyProfile.SharePrecision;
+            dto.ShowPIU = companyProfile.ShowPIU;
+            dto.PreClearanceEnabled = companyProfile.PreClearanceEnabled;
+            dto.ForeignExchangeRateEnabled = companyProfile.ForeignExchangeRateEnabled;
+            dto.EsppTradeRestrictionsEnabled = companyProfile.EsppTradeRestrictionsEnabled;
+            dto.EnableStatisticalVolatality = companyProfile.EnableStatisticalVolatality;
+            dto.CapTableAnalyticsEnabled = companyProfile.CapTableAnalyticsEnabled;
+            dto.ExerciseAgreementType = companyProfile.ExerciseAgreementType;
+            dto.UtxEnabled = companyProfile.UtxEnabled;
+            dto.SetFMVWithDBJob = companyProfile.SetFMVWithDBJob;
+
+            dto.Company = Mapper.Map<BasicCompanyDTO>(_companyRepo.GetBasicCompanyById(companyId));
+
+            dto.AccessibleMenus = _featureService.FilterAccessibleMenus(companyId, 
+                _siteRepo.GetAccessibleMenus(SessionVars.RoleID, this.SessionVars.CompanyID, SessionVars.UserID));
+            dto.EnabledFeatures = _featureService.GetUserProfileFeatures(companyId);
+
+            dto.EnablePendo = _schemaPropertiesRepository
+                .GetSchemaPropertyValueByName("ENABLE_PENDO", "ON")
+                .Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             dto.EnableSeedCapital = _schemaPropertiesRepository
                 .GetSchemaPropertyValueByName("ENABLE_SEED_CAPITAL", "ON")
                 .Equals("ON", StringComparison.InvariantCultureIgnoreCase);
             dto.EnableTotango = _schemaPropertiesRepository
                 .GetSchemaPropertyValueByName("ENABLE_TOTANGO", "OFF")
                 .Equals("ON", StringComparison.InvariantCultureIgnoreCase);
-            dto.EnableAuditUI = _companyRepo.IsAuditUIEnabled(companyId);
-            dto.SharePrecision = _companyRepo.GetMaxPlanSharePrecision(companyId);
-            var role = _userRepo.GetRoleById(SessionVars.RoleID);
-            dto.RoleName = role.Name;
-            dto.BrokerPartner = Mapper.Map<BrokerPartnerDTO>(_companyRepo.GetBrokerPartnerByCompanyId(companyId));
-            dto.CertentSupport = _userRepo.IsUserSA(SessionVars.UserID);
-            dto.ShowPIU = _companyRepo.IsPIUEnabled(companyId);
-            dto.PreClearanceEnabled = _companyRepo.IsPreClearanceEnabled(companyId);
-            dto.ForeignExchangeRateEnabled = _companyRepo.IsForeignExchangeRateEnable(companyId);
-            dto.EsppTradeRestrictionsEnabled = _companyRepo.IsEsppTradeRestrictionsEnabled(companyId);
-            dto.EnableStatisticalVolatality = _companyRepo.EnabledStatisticalVolatality(companyId);
-            dto.CapTableAnalyticsEnabled = _companyRepo.IsCapTableAnalyticsEnabled(companyId) && _userRepo.IsCapTableAnalyticsEnabled(dto.UserId);
-            dto.ExerciseAgreementType = _companyRepo.GetExerciseAgreementType(companyId);
-            dto.UtxEnabled = _companyRepo.IsUtxEnabled(companyId);
-            dto.EnabledFeatures = _featureService.GetUserProfileFeatures(companyId);
-            dto.OnBoardingEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.Onboarding, companyId).Enabled;
-            dto.FasOrIrsfExpenseRewrite = _featureRepository.IsFeatureEnabled(FeatureCode.FAS_IFRS_EXPENSE_REWRITE, companyId).Enabled;           
-            dto.EnableDocumentManagement = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", "OFF").Equals("ON", StringComparison.InvariantCultureIgnoreCase) &&
-                                    _featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId).Enabled;
-            dto.SetFMVWithDBJob = _companyRepo.IsSetFMVWithDBJobEnabled(companyId);
+            dto.EnableDocumentManagement = _schemaPropertiesRepository
+                .GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", "OFF")
+                .Equals("ON", StringComparison.InvariantCultureIgnoreCase) &&
+                    _featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId).Enabled;
 
             return Request.CreateResponse(HttpStatusCode.OK, dto);
         }

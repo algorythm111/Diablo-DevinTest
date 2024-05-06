@@ -33,7 +33,7 @@ namespace EM.Services.Helpers
             {
                 decriptor = base.SelectController(request);
             }
-            catch (HttpResponseException ex)
+            catch (HttpResponseException)
             {
                 throw new NotImplementedException();
             }

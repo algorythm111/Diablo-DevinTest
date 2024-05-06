@@ -28,6 +28,7 @@ using System.Net.Http.Formatting;
 using Newtonsoft.Json.Serialization;
 using System.Text.RegularExpressions;
 using NewRelic.Api.Agent;
+using System.Threading.Tasks;
 
 namespace EM.Services.Controllers
 {
@@ -548,7 +549,7 @@ namespace EM.Services.Controllers
         /// <summary>
         /// Cancel batch report job
         /// </summary>
-        /// <param name="batchId"></param>
+        /// <param name="filter"></param>
         /// <returns>HttpResponseMessage</returns>
         [Route("batch/CancelReport")]
         [HttpPost]
@@ -581,7 +582,7 @@ namespace EM.Services.Controllers
             var batchJob = _reportRepository.GetBatchReportJobByBatchId(SessionVars.CompanyID, filter.BatchId);
             var dto = new ReportPoolingResultDTO();
 
-            bool showParametersOnReports = _reportRepository.GetParametersOnReport(SessionVars.CompanyID);
+            bool showParametersOnReports = _reportRepository.GetParametersOnReport(SessionVars.CompanyID, batchJob.Id);
 
             dto.RunTime = starttime;
             if (batchJob != null)
@@ -1055,7 +1056,7 @@ namespace EM.Services.Controllers
                                                    
 
                                             }
-                                            catch (Exception ex)
+                                            catch (Exception)
                                             {
                                                 dsReportData.Tables[0].Rows[j][newComputedColumnName] = "";
                                             }
@@ -1816,11 +1817,11 @@ namespace EM.Services.Controllers
         [Route("batch/queue")]
         [ResponseType(typeof(MetaData<List<BatchReportQueueEntryDTO>>))]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetBatchQueue()
+        public async Task<HttpResponseMessage> GetBatchQueue(int pageNum, int pageSize)
         {
-            var jobs = _reportRepository.GetBatchQueue(SessionVars.CompanyID, SessionVars.RoleID);
-            var dtos = Mapper.Map<List<BatchReportQueueEntryDTO>>(jobs);
-            var response = Request.CreateResponseMessage(dtos);
+            var (totalRecordsCount, result) = await _reportRepository.GetBatchQueue(SessionVars.CompanyID, SessionVars.RoleID, pageNum, pageSize);
+            var dtos = Mapper.Map<List<BatchReportQueueEntryDTO>>(result);
+            var response = Request.CreateResponseMessage(dtos, totalRecordsCount);
             return response;
         }
 

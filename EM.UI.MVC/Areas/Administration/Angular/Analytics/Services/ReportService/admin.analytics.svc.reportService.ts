@@ -20,6 +20,7 @@ namespace admin.analytics {
         public responseAsByteArray = false;
         public criteriaName = '';
         public reportCode = '';
+        public showParametersOnReports = false;
 
         // for form
         public formFilterObj = this.initFormFilterObj();
@@ -233,6 +234,7 @@ namespace admin.analytics {
             getFiltersPromise.then((response) => {
                 this.useLegacyReport = response.useLegacyReport;
                 this.reportFilterObj = response;
+                this.showParametersOnReports = response.ShowParametersOnReports;
 
                 this.reportFilterObj.filters.forEach(filter => {
                     filter.dateSpan = filter.dateSpan.map(dateStr => new Date(dateStr));
