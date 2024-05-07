@@ -810,6 +810,29 @@ div[id="reports.audit"] {
     margin-left: 2rem;
 }
 
+.grid-checkbox-wrap {
+    padding: 0;
+    top: -10px;
+    left: 5px;
+}
+
+.grid-checkbox {
+    top: -15px;
+    -ms-transform: scale(2);
+    -moz-transform: scale(2);
+    -webkit-transform: scale(2);
+}
+
+.ui-grid-input-45 {
+    display: inline !important;
+    width:45% !important;
+}
+
+.ui-grid-input-50 {
+    display: inline !important;
+    width: 50% !important;
+}
+
 /* column chooser */
 .modal-body {
     &.col-chooser {
