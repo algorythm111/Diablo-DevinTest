@@ -7,6 +7,7 @@ using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Users.Enums;
+using EM.DTO.Users;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
