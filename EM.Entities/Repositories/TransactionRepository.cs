@@ -5238,7 +5238,7 @@ namespace EM.Entities.Repositories
                     long num = await context.TA_LETTER_LOG
                         .Where(x => x.LETTERID == model.Id && x.COMPANYID == companyID)
                         .MaxAsync(x => x.CONTROLNUMBER) + 1;
-                    return ResultErrorFactory.GetErrorResult($"This Control Number is already in use. Next available number is {num}.");
+                    return ResultErrorFactory.GetErrorResult($"The Next Number entered has already been used, the next lowest unused number is {num}.");
                 }
 
                 entity.CONTROLNUMBER = model.ControlNumber;
