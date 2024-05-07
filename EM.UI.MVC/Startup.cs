@@ -31,21 +31,12 @@ namespace EM.UI.MVC
             {
                 if (cspHelper.Active)
                 {
-                    context.Set("ScriptNonce", cspHelper.Nonce);
+                    context.Set("CSPNonce", cspHelper.Nonce);
                     context.Response.Headers.Add("Content-Security-Policy", new[] { string.Format(cspHelper.GetCSP()) });
                     context.Response.Headers.Add("Content-Security-Policy-Report-Only", new[] { string.Format(cspHelper.GetCSPRO()) });
                 }
                 return next();
             });
         }
-    }
-}
-
-public static class NonceHelper
-{
-    public static IHtmlString ScriptNonce(this HtmlHelper helper)
-    {
-        var owinContext = helper.ViewContext.HttpContext.GetOwinContext();
-        return new HtmlString(owinContext.Get<string>("ScriptNonce"));
     }
 }

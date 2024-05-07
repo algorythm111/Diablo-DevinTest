@@ -15,7 +15,7 @@
                 enableColumnMenu: false,
                 enableCellEdit: false,
                 width: 150,
-                cellTemplate: "<div class=\"ui-grid-cell-contents-normal text-capitalize\" title=\"{{COL_FIELD}}\">{{COL_FIELD CUSTOM_FILTERS}}</div>",
+                cellTemplate: "<div class=\"ui-grid-cell-contents no-nowrap text-capitalize\" title=\"{{COL_FIELD}}\">{{COL_FIELD CUSTOM_FILTERS}}</div>",
                 filter: { type: 'select' }
             },
             {
@@ -23,7 +23,7 @@
                 displayName: "template name",
                 enableColumnMenu: false,
                 enableCellEdit: false,
-                cellTemplate: "<div class=\"ui-grid-cell-contents-normal text-capitalize\" title=\"TOOLTIP\">{{COL_FIELD CUSTOM_FILTERS}}</div>",
+                cellTemplate: "<div class=\"ui-grid-cell-contents no-nowrap text-capitalize\" title=\"TOOLTIP\">{{COL_FIELD CUSTOM_FILTERS}}</div>",
                 width: 320
             },
             {
@@ -31,7 +31,7 @@
                 displayName: "file name",
                 enableColumnMenu: false,
                 enableCellEdit: false,
-                cellTemplate: "<div class=\"ui-grid-cell-contents-normal text-capitalize\" title=\"{{COL_FIELD}}\">{{COL_FIELD CUSTOM_FILTERS}}</div>",
+                cellTemplate: "<div class=\"ui-grid-cell-contents no-nowrap text-capitalize\" title=\"{{COL_FIELD}}\">{{COL_FIELD CUSTOM_FILTERS}}</div>",
                 width: 150
             },
             {

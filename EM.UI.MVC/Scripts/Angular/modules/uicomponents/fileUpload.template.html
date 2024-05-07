@@ -2,7 +2,7 @@
     <div class="col-sm-12 {{::vm.customClass}}">
         <label class="control-label btn btn-secondary btn-file">
             Choose File
-            <input type="file" style="display: none;" id="file-upload" bind-file ng-model="vm.fileBuffer"/>
+            <input class="hide" type="file" id="file-upload" bind-file ng-model="vm.fileBuffer"/>
         </label>
         <span class="input-sm no-padding-left" ng-show="!vm.loadedFile">{{vm.fileMessage}}</span>
         <span class="input-sm no-padding-left" ng-show="vm.loadedFile">{{vm.fileBuffer.name}}</span>

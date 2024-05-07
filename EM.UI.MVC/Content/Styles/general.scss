@@ -776,14 +776,38 @@ div[id="reports.audit"] {
     border-left: 0;
 }
 
-.padding-top-10 {
+.p-0 {
+    padding: 0;
+}
+.p-top-5 {
+    padding-top: 5px;
+}
+.p-top-10 {
     padding-top: 10px;
 }
-.padding-top-15 {
+.p-top-15 {
     padding-top: 15px;
 }
-.padding-top-25 {
+.p-top-25 {
     padding-top: 25px;
+}
+
+.no-nowrap {
+    white-space: normal;
+}
+
+.w-0 {
+    width: 0;
+}
+.w-200 {
+    width: 200px;
+}
+
+.m-left-1rem {
+    margin-left: 1rem;
+}
+.m-left-2rem {
+    margin-left: 2rem;
 }
 
 /* column chooser */

@@ -24,6 +24,7 @@
     "angular-sanitize": "npm:@xlts.dev/angular-sanitize@1.9.3",
     "angular-touch": "npm:@xlts.dev/angular-touch@1.9.3",
     "angular-treasure-overlay-spinner": "1.1.0",
+    "angular-ui-bootstrap": "1.2",
     "angular-ui-grid": "4.12.2",
     "angular-ui-sortable": "0.13.4",
     "angularjs-datepicker": "2.1.6",

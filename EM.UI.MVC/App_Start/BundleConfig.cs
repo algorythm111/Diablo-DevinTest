@@ -52,7 +52,7 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/ngStorage/ngStorage.js")
                 .Include("~/Content/node_modules/angular-animate/angular-animate.js")
                 .Include("~/Content/node_modules/@uirouter/angularjs/release/angular-ui-router.js")
-                .Include("~/Scripts/Angular/modules/uicomponents/angular-ui-bootstrap/ui-bootstrap-tpls.js")
+                .Include("~/Content/node_modules/angular-ui-bootstrap/dist/ui-bootstrap-tpls.js")
                 .Include("~/Content/node_modules/angular-touch/angular-touch.js")
                 .Include(
                     /* ui-grid - Loose modules by feature */

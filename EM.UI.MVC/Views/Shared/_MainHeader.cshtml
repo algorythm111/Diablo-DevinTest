@@ -11,7 +11,7 @@
     var isTdaEnv = BrandingHelper.IsTdaBrand();
 }
 
-<nav class="navbar navbar-default @colorScheme" ng-app="nav" ngCspNonce="@Html.ScriptNonce()">
+<nav class="navbar navbar-default @colorScheme" ng-app="nav" ngCspNonce="@Html.CSPNonce()">
     <div class="container-fluid" ng-controller="navController as ctrl">
         @* header *@
         <div class="navbar-header">
