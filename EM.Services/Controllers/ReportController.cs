@@ -2213,27 +2213,28 @@ namespace EM.Services.Controllers
 
         private string GetDundasReportId(string reportCode)
         {
-            string dundasReportId = null;
+            string dundasFileId = null;
             if (!string.IsNullOrEmpty(reportCode))
             {
                 switch (reportCode)
                 {
                     case "ADMIN006":
-                        dundasReportId = "ccf2f1dd-110a-4c3a-aab5-00acc27e35d3";
+                        dundasFileId = "ccf2f1dd-110a-4c3a-aab5-00acc27e35d3";
                         break;
                     case "ACT_OPT_GRANTED":
-                        dundasReportId = "a63379ca-06bf-4a96-ab4c-306f7ee8ed3c";
+                        //dundasReportId = "a63379ca-06bf-4a96-ab4c-306f7ee8ed3c";
+                        dundasFileId = "c144f738-e2dc-4558-ad1b-14ff87f2faf5";
                         break;
                     case "SA_Vesting_Detail":
-                        dundasReportId = "adfeb9b5-8c4b-44f9-bfa1-c2fa0d0ba68f";
+                        dundasFileId = "adfeb9b5-8c4b-44f9-bfa1-c2fa0d0ba68f";
                         break;
                     default:
-                        dundasReportId = null;
+                        dundasFileId = null;
                         break;
                 }
-                return dundasReportId;
+                return dundasFileId;
             }
-            return dundasReportId;
+            return dundasFileId;
         }
         #endregion
     }

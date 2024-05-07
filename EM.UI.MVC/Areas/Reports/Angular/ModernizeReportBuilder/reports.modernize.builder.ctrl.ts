@@ -32,10 +32,7 @@
                 fileSystemId: null,
                 logonTokenId: dundasLogonToken,
                 viewOptions: dundas.embed.ViewOptions.NONE,
-                parameterValues: [
-                    new dundas.embed.ParameterValue("SessionId", sessionId),
-                    new dundas.embed.ParameterValue("CompanyId", companyId),
-                ],
+                parameterValues: parmaters,
                 otherUrlParameterOptions: [new dundas.embed.UrlParameterOption("e", "true")],
             };
 

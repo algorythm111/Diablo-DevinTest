@@ -45,7 +45,7 @@
                 parmaters.push(new dundas.embed.ParameterValue("SessionId", sessionId));
             }
             if (isNullAndUndefined(companyId) == "N") {
-                parmaters.push(new dundas.embed.ParameterValue("CompanyId", companyId));
+                parmaters.push(new dundas.embed.ParameterValue("CompanyId", "1."+companyId+"|"));
             }
             if (isNullAndUndefined(beginDate) == "N") {
                 parmaters.push(new dundas.embed.ParameterValue("BeginDate", beginDate));
@@ -56,16 +56,11 @@
 
             var embedOptions = {
                 dundasBIUrl: dundasBIUrl,
-                controllerType: dundas.embed.ControllerType.REPORT,
+                controllerType: dundas.embed.ControllerType.DASHBOARD,//dundas.embed.ControllerType.REPORT,
                 fileSystemId: dundasReportId,
                 logonTokenId: dundasLogonToken,
                 viewOptions: dundas.embed.ViewOptions.VIEW_ONLY,
-                parameterValues: [
-                    new dundas.embed.ParameterValue("SessionId", sessionId),
-                    new dundas.embed.ParameterValue("CompanyId", companyId),
-                    new dundas.embed.ParameterValue("BeginDate", beginDate),
-                    new dundas.embed.ParameterValue("EndDate", endDate),
-                ]
+                parameterValues: parmaters
             };
 
             document.getElementById("title").innerHTML = "Dundas Report" + " - " + reportName;
