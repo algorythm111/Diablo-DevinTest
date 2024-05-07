@@ -48,6 +48,14 @@ namespace EM.BusinessLogic.Interfaces.Services
         /// <param name="id"></param>
         /// <returns></returns>
         Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id);
+
+        /// <summary>
+        /// Processing business operations for update participant attribute display order
+        /// </summary>
+        /// <param name="participantAttributeDisplayOrderToUpdate"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
         Task<ISaveResult> UpdatePADisplayOrderAsync(IList<ParticipantAttributeDisplayOrderToUpdate> participantAttributeDisplayOrderToUpdate, int companyId, int userId);
     }
 }
