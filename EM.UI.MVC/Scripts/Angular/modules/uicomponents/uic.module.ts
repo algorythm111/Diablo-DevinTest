@@ -25,12 +25,6 @@
 
     export const uicModule = angular.module("uic", modules);
 
-    const nonce = (document.querySelector('meta[name="CSP_NONCE"]') as HTMLMetaElement)?.content;
-    if (nonce) {
-        // add current nonce to mdTheme
-        uicModule.config(["$mdThemingProvider", $mdThemingProvider => $mdThemingProvider.setNonce(nonce)]);
-    }
-
     $(() => {
         angular.bootstrap(document.getElementById("uic"), ["uic"]);
     });
