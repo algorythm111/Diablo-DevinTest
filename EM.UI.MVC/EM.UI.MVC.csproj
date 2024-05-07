@@ -434,6 +434,9 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\Grants\admin.comms.tmpl.grantsList.html" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
+    <Content Include="Areas\Dashboard\Angular\dashboard.svc.dashboardGateway.js" />
+    <Content Include="Areas\Dashboard\Angular\dashboard.svc.dashboardService.js" />
+    <Content Include="Areas\Reports\Angular\ModernizeReportBuilder\reports.modernize.builder.ctrl.js" />
     <Content Include="Content\newprimary.css">
       <DependentUpon>newprimary.scss</DependentUpon>
     </Content>
@@ -456,6 +459,9 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.list.ctrl.ts" />
     <Content Include="Views\Angular\Index.cshtml" />
     <Content Include="Views\Angular\_Layout.cshtml" />
+    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardGateway.ts" />
+    <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardService.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\ModernizeReportBuilder\reports.modernize.builder.ctrl.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\editControlNumber.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.setup.tmpl.html" />
@@ -852,6 +858,10 @@
     <Content Include="Areas\Reports\Views\CustomReportBuilder\Index.cshtml" />
     <Content Include="Areas\Edit\Views\Document\Index.cshtml" />
     <Content Include="Areas\Edit\Views\web.config" />
+    <Content Include="Areas\Reports\Angular\ModernizeReportBuilder\reports.modernize.builder.ctrl.js.map" />
+    <Content Include="Areas\Dashboard\Angular\dashboard.svc.dashboardGateway.js.map" />
+    <Content Include="Areas\Dashboard\Angular\dashboard.svc.dashboardService.js.map" />
+    <Content Include="Areas\Dashboard\Views\Dashboard\Index.cshtml" />
     <None Include="Content\Styles\Brand\_certent.scss" />
     <None Include="Content\Styles\Brand\_siebert.scss" />
     <None Include="Content\Styles\Brand\_baml.scss" />

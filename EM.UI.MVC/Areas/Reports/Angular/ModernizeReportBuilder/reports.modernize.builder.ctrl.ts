@@ -18,8 +18,7 @@
         var dundasBIUrl = 'https://emdevfea1.certent.com/PocInstance/';
         document.addEventListener("DOMContentLoaded", function (event) { });
         function listenDundasReport(dundasLogonToken, sessionId, companyId) {
-            var parmaters = [];
-
+            let parmaters = [];
             if (isNullAndUndefined(sessionId) == "N") {
                 parmaters.push(new dundas.embed.ParameterValue("SessionId", sessionId));
             }
@@ -27,9 +26,9 @@
                 parmaters.push(new dundas.embed.ParameterValue("CompanyId", companyId));
             }
 
-            var embedOptions = {
+            let embedOptions = {
                 dundasBIUrl: dundasBIUrl,
-                controllerType: dundas.embed.ControllerType.REPORT,
+                controllerType: dundas.embed.ControllerType.DASHBOARD,
                 fileSystemId: null,
                 logonTokenId: dundasLogonToken,
                 viewOptions: dundas.embed.ViewOptions.NONE,
@@ -40,7 +39,7 @@
                 otherUrlParameterOptions: [new dundas.embed.UrlParameterOption("e", "true")],
             };
 
-            var dundasApp = dundas.embed.create(document.getElementById('DundasBIReport'), embedOptions);
+            let dundasApp = dundas.embed.create(document.getElementById('CustomizeBIReport'), embedOptions);
             dundasApp.load();
         };
         function isNullAndUndefined(value) {
