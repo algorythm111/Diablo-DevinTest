@@ -179,7 +179,7 @@ namespace EM.UI.MVC
             );
 
             // Syncfusion Essential JS 2 library.
-            // This is used for DocumentEditor. FileManager should also be added here.
+            // This is used for DocumentEditor.
             // File order does matter!
             bundles.Add(new ScriptBundle("~/bundles/js/ej2")
                 .Include("~/Content/node_modules/@syncfusion/ej2-base/dist/global/ej2-base.min.js")
@@ -206,6 +206,21 @@ namespace EM.UI.MVC
             // documenteditor has minification errors.
             bundles.Add(new Bundle("~/bundles/js/ej2-documenteditor")
                 .Include("~/Content/node_modules/@syncfusion/ej2-documenteditor/dist/global/ej2-documenteditor.min.js"));
+
+            bundles.Add(new ScriptBundle("~/bundles/js/ej2-filemanager")
+                .Include("~/Content/node_modules/@syncfusion/ej2-base/dist/global/ej2-base.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-layouts/dist/global/ej2-layouts.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-buttons/dist/global/ej2-buttons.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-popups/dist/global/ej2-popups.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-data/dist/global/ej2-data.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-inputs/dist/global/ej2-inputs.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-lists/dist/global/ej2-lists.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-dropdowns/dist/global/ej2-dropdowns.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-splitbuttons/dist/global/ej2-splitbuttons.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-navigations/dist/global/ej2-navigations.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-calendars/dist/global/ej2-calendars.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-grids/dist/global/ej2-grids.min.js")
+                .Include("~/Content/node_modules/@syncfusion/ej2-filemanager/dist/global/ej2-filemanager.min.js"));
 
             // Custom theme for Syncfusion's EJ2 library. Using Bundle (not StyleBundle) because of minification errors.
             bundles.Add(new Bundle("~/Content/css/ej2").IncludeDirectory("~/Content/Styles/ej2",

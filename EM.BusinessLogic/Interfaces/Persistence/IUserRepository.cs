@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
+using System.Threading;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Results;
@@ -123,5 +125,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         bool IsUserSA(int userId);
         bool IsCapTableAnalyticsEnabled(int userId);
+        Task<UserProfileDTO> GetUserProfileInfoAsync(int userId, CancellationToken token = default);
     }
 }

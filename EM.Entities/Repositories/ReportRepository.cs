@@ -9394,10 +9394,16 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         [Transaction]
-        public bool GetParametersOnReport(int companyId)
+        public bool GetParametersOnReport(int companyId, int jobId)
         {
-            return context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)
-                 ?.SHOWPARAMETERSONREPORTS == "Y";
+            var jobQueue =
+                context?.EMS_JOB_QUEUES?.Where(x => x.COMPANYID == companyId && x.JOBID == jobId).Select(x => new
+                {
+                    ExcludeReportParameters = x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE == "ExcludeReportParameters").Select(jp => jp.PARAMVALUE).FirstOrDefault()
+                })?.FirstOrDefault();
+
+            return context?.BS__EMS_COMPANIES?.FirstOrDefault(x => x.COMPANYID == companyId)
+                 ?.SHOWPARAMETERSONREPORTS == "Y" && jobQueue?.ExcludeReportParameters == "N";
         }
     }
 }

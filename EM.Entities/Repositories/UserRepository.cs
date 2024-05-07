@@ -5,6 +5,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Users.Enums;
+using EM.DTO.Users;
 using EM.Entities.Companies;
 using EM.Entities.Functions;
 using EM.Entities.Helpers;
@@ -13,15 +14,18 @@ using EM.Entities.Users;
 using EM.Utilities.Extensions;
 using EM.Utilities.Helpers;
 using LinqKit;
+using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
+using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
-using NewRelic.Api.Agent;
 using System.Security.Cryptography;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Web.UI.WebControls;
 
 namespace EM.Entities.Repositories
@@ -282,6 +286,28 @@ namespace EM.Entities.Repositories
         {
             return context.BS__EMS_COMPANY_ROLE_USERS.Any(x => x.USERID == userId
                 && (x.ROLEID == (int)RoleEnum.Section_16_Filer || x.ROLEID == (int)RoleEnum.Section_16_Setup));
+        }
+
+        public async Task<UserProfileDTO> GetUserProfileInfoAsync(int userId, CancellationToken token = default)
+        {
+            return await context.BS__EMS_USERS.AsExpandable().AsNoTracking()
+                .Where(u => u.USERID == userId)
+                .Select(u => new UserProfileDTO
+                {
+                    CertentSupport = u.BS__EMS_USER_ROLE.Any(ur => ur.ROLEID == (int)RoleEnum.System_Administrator),
+                    RoleCount = u.BS__EMS_USER_ROLE
+                        .Where(ur => ur.BS__EMS_ROLE.COMPANYREQUIRED != "Y")
+                        .Select(ur => ur.ROLEID)
+                        .Distinct()
+                        .Count() +
+                        context.BS__EMS_COMPANY_ROLE_USERS
+                        .Where(cru => cru.USERID == u.USERID)
+                        .Select(cru => cru.ROLEID)
+                        .Distinct()
+                        .Count(),
+                    UserEmail = u.BS__EMS_CONTACT_INFO == null ? null : u.BS__EMS_CONTACT_INFO.EMAILADDRESS,
+                })
+                .FirstOrDefaultAsync(token);
         }
 
         [Transaction]
