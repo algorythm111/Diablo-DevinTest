@@ -419,7 +419,7 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
-                    result = PersistExpectedLives(expectedLife, entity, userId);
+                    result = PersistExpectedLives(expectedLife, userId);
                 }
             }
             catch (Exception ex)
@@ -432,10 +432,11 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private SaveResult PersistExpectedLives(PricingTermExpectedLife expectedLife, EMS_OPTION_EXPECTED_LIFE entity, int userId)
+        private SaveResult PersistExpectedLives(PricingTermExpectedLife expectedLife, int userId)
         {
             var result = new SaveResult();
-            var createNew = entity == null;
+            var createNew = expectedLife.Id == 0;
+            EMS_OPTION_EXPECTED_LIFE entity;
 
             int? experienceGroupId =
                 _reverseLookup.LookupUsingValue(expectedLife.ExperienceGroup, LookupCategory.ExperienceGroup,
@@ -448,6 +449,15 @@ namespace EM.Entities.Repositories
                 entity.OPTIONEXPECTEDLIFEID = key.ToInt();
                 entity.COMPANYID = expectedLife.CompanyId;
                 result.CreatedIds.Add(key.ToInt());
+            }
+            else
+            {
+                entity = context.EMS_OPTION_EXPECTED_LIVES.FirstOrDefault(x => x.OPTIONEXPECTEDLIFEID == expectedLife.Id);
+                if (entity == null)
+                {
+                    result.Errors.Add("Could not find the record to update.");
+                    return result;
+                }
             }
 
             if (string.IsNullOrEmpty(expectedLife.ExperienceGroup))
