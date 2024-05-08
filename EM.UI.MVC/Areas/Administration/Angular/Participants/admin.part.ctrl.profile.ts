@@ -22,7 +22,7 @@
         vm.particiantInfoDisabled = false; // this is to disable all the regular fields for the participant info
         uiAlertsService.clearAlerts();
         vm.datasourcepromise;
-        uiAlertsService.clearAlerts();   
+        uiAlertsService.clearAlerts();
         vm.AutoCompleteResult;
 
         if (!vm.participantService.isnewppt && $localStorage.userProfileLocal.hideEqhCode === 'Y' &&
@@ -604,7 +604,7 @@
                         return vm.participantGateway.getParticipantAttributeHistory(vm.participantService.equityHolderId, participant.attributeId);
                     },
                     availableOptions: function () {
-                        return [{ 'isRequired': true }];
+                        return [{ 'isRequired': true, 'allowDeleteItem': participant.name }];
                     },
                     label: function () {
                         return participant.name;
@@ -954,6 +954,6 @@
         vm.limitTo = (event) => {
             if (event.target.value.length === vm.participantValueMaxLength)
                 event.preventDefault();
-        };     
+        };
     }
 })();
