@@ -1,4 +1,4 @@
 ﻿(function () {
-    angular.module("userprofile", ["gateway", "ngStorage", "ngMaterial"]);
+    angular.module("userprofile", ["gateway", "ngStorage"]);
 })();
 
