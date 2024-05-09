@@ -25,6 +25,7 @@ using System.Linq;
 using System.Security.Cryptography;
 using NewRelic.Api.Agent;
 using System.Data.Entity;
+using EM.BusinessLogic.Communications;
 
 namespace EM.Entities.Repositories
 {
@@ -1068,7 +1069,9 @@ namespace EM.Entities.Repositories
                                 x.EXPORTKEY,
                                 x.ERRORTEXT,
                                 x.SEVERITY,
-                                x.EXPORTTYPE
+                                x.EXPORTTYPE,
+                                x.FILERECNUM,
+                                x.FIELDNAME
                             }).ToList();
 
                 string exportKeyName = "";
@@ -1106,8 +1109,8 @@ namespace EM.Entities.Repositories
                 var errList = new List<TransferJobError>();
                 foreach (var entity in entities)
                 {
-                    var errTexts = entity.ERRORTEXT.Split(',').ToList();
-                    if (!errTexts.Any()) errTexts.Add("This record failed validation");
+                    var errTexts = entity.ERRORTEXT?.Split(',').ToList();
+                    if (!errTexts?.Any() ?? true) errTexts.Add("This record failed validation");
                     var err = new TransferJobError();
                     err.Field = !string.IsNullOrEmpty(exportKeyName)
                         ? exportKeyName
@@ -1115,6 +1118,8 @@ namespace EM.Entities.Repositories
                     err.ErrorType = entity.SEVERITY;
                     err.ErrorKey = entity.EXPORTKEY;
                     err.Message = string.Join(", ", errTexts);
+                    err.FileRecNum = entity.FILERECNUM;
+                    err.FieldName = entity.FIELDNAME;
                     errList.Add(err);
                 }
 
@@ -2407,6 +2412,60 @@ namespace EM.Entities.Repositories
                 transferStatuses.Add(transferStatus);
             });
             return transferStatuses;
+        }
+
+        [Transaction]
+        public Document DownloadFile(int companyId, int transferQueueId)
+        {
+            var document = new Document();
+            //get ftp information
+            var ftpInfo = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => new
+            {
+                ClientCompanyId = x.CLIENTCOMPANYID,
+                FtpPassword = x.FTPPASSWORD
+            }).FirstOrDefault();
+
+            // UNC Path
+            var deploymentInfo =
+            context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftppath").Select(x => new
+            {
+                KeyValue = x.KEYVALUE
+            }).FirstOrDefault();
+            var ftpDomain =
+                context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftpdomain").Select(x => new
+                {
+                    KeyValue = x.KEYVALUE
+                }).FirstOrDefault();
+            var ftpUser = context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftpuser").Select(x => new
+            {
+                KeyValue = x.KEYVALUE
+            }).FirstOrDefault();
+            var ftpPassword =
+                context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftppassword").Select(x => new
+                {
+                    KeyValue = x.KEYVALUE
+                }).FirstOrDefault();
+
+            var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\TransactionImport\\";
+
+            document.FileName = "Rejected_Transaction_" + transferQueueId + ".txt";
+
+            fileName += document.FileName;
+
+            var ic = new ImpersonationContext();
+            using (
+                var input =
+                    new MemoryStream(ic.ReadAllBytes(fileName, ftpDomain.KeyValue, ftpUser.KeyValue,
+                        ftpPassword.KeyValue)))
+            {
+                using (var ms = new MemoryStream())
+                {
+                    input.CopyTo(ms);
+                    document.DocumentData = ms.ToArray();
+                }
+            }
+
+            return document;
         }
     }
 }

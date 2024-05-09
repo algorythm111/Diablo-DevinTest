@@ -17,6 +17,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
@@ -332,6 +333,35 @@ namespace EM.Services.Controllers
                         (ConnectorInterfaceType)Enum.ToObject(typeof(ConnectorInterfaceType), connectorInterfaceTypeId));
 
             return Request.CreateResponseMessage(json);
+        }
+
+        /// <summary>
+        /// Download file
+        /// </summary>
+        /// <param name="transferQueueId"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("downloadfile/{transferQueueId:int}")]
+        [ResponseType(typeof(byte[]))]
+        [Transaction(Web = true)]
+        public HttpResponseMessage DownloadFile(int transferQueueId)
+        {
+            var document = _connectorRepository.DownloadFile(SessionVars.CompanyID, transferQueueId);
+
+            var response = new HttpResponseMessage(HttpStatusCode.OK);
+
+            var fileName = !string.IsNullOrEmpty(document.FileName) ? document.FileName.Replace(" ", "_") : "";
+            var contentType = !string.IsNullOrEmpty(document.ContentType) ? document.ContentType : "application/octet-stream";
+
+            if (!string.IsNullOrEmpty(fileName))
+                contentType = $"{contentType}";
+
+            response.Content = new ByteArrayContent(document.DocumentData);
+            response.Content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
+            response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
+            response.Content.Headers.ContentDisposition.FileName = fileName;
+
+            return response;
         }
 
         #region ESPP Integration Route
