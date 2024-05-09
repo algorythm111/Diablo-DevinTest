@@ -138,6 +138,17 @@ namespace EM.Entities.Repositories
                 })
                 .ToList();
 
+            var mappingFutureData = mappingData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA
+                .Select(s => new ParticipantAttributeHistoryResult
+                {
+                    Id = s.ID,
+                    MappingId = s.PARTICIPANTATTRIBUTEMAPPINGID,
+                    Value = s.PARTICIPANTATTRIBUTEVALUE,
+                    AsOfDate = s.ASOFDATE
+                })
+                .ToList();
+            mappingHistoryData.AddRange(mappingFutureData);
+
             if (mappingData.DISABLE.Equals("N", StringComparison.OrdinalIgnoreCase))
             {
                 var data = new ParticipantAttributeHistoryResult
@@ -206,9 +217,25 @@ namespace EM.Entities.Repositories
 
             if (mappingDataToDelete != null)
             {
-                mappingDataToDelete.DISABLE = "Y";
-                mappingDataToDelete.LASTMODDATETIME = DateTime.Now;
-                mappingDataToDelete.LASTMODUSERID = userId;
+
+                // GET LATEST VALUE FROM HISTORY AND SET IN MAPPING IF ANY
+                var hisRes = await context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY.AsExpandable().OrderByDescending(x => x.ASOFDATE).FirstOrDefaultAsync(x => x.PARTICIPANTATTRIBUTEMAPPINGID == mappingId && !historyIds.Contains(x.ID));
+                if (hisRes != null)
+                {
+                    mappingDataToDelete.PARTICIPANTATTRIBUTEVALUE = hisRes.PARTICIPANTATTRIBUTEVALUE;
+                    mappingDataToDelete.ASOFDATE = hisRes.ASOFDATE;
+                    mappingDataToDelete.DISABLE = "N";
+                    mappingDataToDelete.LASTMODDATETIME = DateTime.Now;
+                    mappingDataToDelete.LASTMODUSERID = userId;
+                    historyIds = historyIds.Concat(new decimal[] { hisRes.ID }).ToArray();
+                }
+                else
+                {
+                    mappingDataToDelete.DISABLE = "Y";
+                    mappingDataToDelete.LASTMODDATETIME = DateTime.Now;
+                    mappingDataToDelete.LASTMODUSERID = userId;
+                }
+
             }
 
             var historyDataToDelete = await context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
@@ -216,10 +243,18 @@ namespace EM.Entities.Repositories
                 .Where(c => historyIds.Contains(c.ID))
                 .ToListAsync();
 
+            var futureDataToDelete = await context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA
+                 .AsExpandable()
+                 .Where(c => historyIds.Contains(c.ID))
+                 .ToListAsync();
+
             if (historyDataToDelete.Any())
                 context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY.RemoveRange(historyDataToDelete);
 
-            if (mappingDataToDelete != null || historyDataToDelete.Any())
+            if (futureDataToDelete.Any())
+                context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.RemoveRange(futureDataToDelete);
+
+            if (mappingDataToDelete != null || historyDataToDelete.Any() || futureDataToDelete.Any())
                 result.RecordsChanged = await context.SaveChangesAsync();
 
             return result;

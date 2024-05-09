@@ -102,6 +102,10 @@ namespace EM.Entities.ParticipantAttribute.Configurations
             HasMany(e => e.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES)
                 .WithRequired(r => r.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING)
                 .HasForeignKey(k => k.PARTICIPANTATTRIBUTEMAPPINGID);
+
+            HasMany(e => e.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA)
+                .WithRequired(r => r.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING)
+                .HasForeignKey(k => k.PARTICIPANTATTRIBUTEMAPPINGID);
         }
     }
 }
