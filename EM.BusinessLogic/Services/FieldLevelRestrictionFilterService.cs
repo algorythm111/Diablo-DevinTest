@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
+using EM.BusinessLogic.Users;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -43,9 +44,9 @@ namespace EM.BusinessLogic.Services
         {
             return _fieldLevelRestrictionRepo.SaveFieldLevelFilter(filterName, companyId, userId, filterId);
         }
-        public ISaveResult DeleteFilter(  int filterId, int companyId)
-        {
-            return _fieldLevelRestrictionRepo.DeleteParticipantFilter(filterId, companyId);
+        public ISaveResult DeleteFilter(int userId, List<int> filterIds)
+        {           
+            return _fieldLevelRestrictionRepo.DeleteParticipantFilter(userId, filterIds);
         }
     }
 }
