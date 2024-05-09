@@ -39,9 +39,9 @@ namespace EM.BusinessLogic.Services
         {
             return _fieldLevelRestrictionRepo.GetFilterValuesByFilterId(FilterId);
         }
-        public ISaveResult SaveFieldLevelFilter(string filterName, int companyId, int userId)
+        public ISaveResult SaveFieldLevelFilter(string filterName, int companyId, int userId, decimal filterId)
         {
-            return _fieldLevelRestrictionRepo.SaveFieldLevelFilter(filterName, companyId, userId);
+            return _fieldLevelRestrictionRepo.SaveFieldLevelFilter(filterName, companyId, userId, filterId);
         }
         public ISaveResult DeleteFilter(  int filterId, int companyId)
         {
