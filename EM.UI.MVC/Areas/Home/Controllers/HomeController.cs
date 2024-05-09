@@ -184,7 +184,7 @@ namespace EM.UI.MVC.Areas.Home.Controllers
                 var logLogin = await api.PostDataAsync<SaveResult>("account/log", postValues: request, cancelToken: sourceToken.Token).ConfigureAwait(false);
                 
                 _logger.Debug("Redirecting to Dashboard");
-                return Redirect("/em/Dashboard/Index");
+                return RedirectToRoute(new { action = "Index", area = string.Empty, controller = "Angular" });
             }
 
             // if we have RETURNURL in SessionVars, redirect to Socious
