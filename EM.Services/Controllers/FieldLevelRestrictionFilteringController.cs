@@ -161,7 +161,7 @@ namespace EM.Services.Controllers
             ISaveResult result;
             try
             {
-                 result = _filterService.SaveFieldLevelFilter(filterDto.FilterName, SessionVars.CompanyID, SessionVars.UserID);
+                 result = _filterService.SaveFieldLevelFilter(filterDto.FilterName, SessionVars.CompanyID, SessionVars.UserID, filterDto.FilterId);
             }
             catch (Exception ex)
             {
@@ -172,5 +172,7 @@ namespace EM.Services.Controllers
             }           
             return CreateResponseFromResult(result);
         }
+       
+        
     }
 }

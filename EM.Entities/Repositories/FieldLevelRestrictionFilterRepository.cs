@@ -9,6 +9,7 @@ using EM.Utilities.Extensions;
 
 using NewRelic.Api.Agent;
 using Serilog;
+using Syncfusion.DocIO.DLS;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -56,7 +57,7 @@ namespace EM.Entities.Repositories
         {
 
 
-            var lstParticipantAttributeValue = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.Where(x => x.PARTICIPANTATTRIBUTEID == attributeId && x.COMPANYID == companyId).Select(x => new { x.PARTICIPANTATTRIBUTEID,  x.PARTICIPANTATTRIBUTEVALUE }).ToList();
+            var lstParticipantAttributeValue = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.Where(x => x.PARTICIPANTATTRIBUTEID == attributeId && x.COMPANYID == companyId).Select(x => new { x.PARTICIPANTATTRIBUTEID, x.PARTICIPANTATTRIBUTEVALUE }).ToList();
             var lstParticipantFieldAttributeValue = context.EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES.Where(x => x.PARTICIPANTATTRIBUTEID == attributeId && x.FILTERID == filterId).Select(x => new { x.PARTICIPANTATTRIBUTEID, x.PARTICIPANYATTRIBUTEVALUE }).ToList();
 
             var matchedItems = (from item1 in lstParticipantAttributeValue
@@ -358,18 +359,18 @@ namespace EM.Entities.Repositories
             return result;
         }
         [Transaction]
-        public ISaveResult SaveFieldLevelFilter(string filterName, int companyId, int userId)
+        public ISaveResult SaveFieldLevelFilter(string filterName, int companyId, int userId, decimal filterId)
         {
             var result = new SaveResult();
             var filterLists = context.EMS_PARTICIPANT_FILTERS.Where(p => p.FILTERNAME.ToLower().Trim().Contains(filterName.ToLower().Trim()) && p.COMPANYID == companyId).ToList();
             var lenFilterName = filterName.Length;
-
+            int id = (int)filterId;
             if (filterLists.Any())
             {
                 Log.Error("Filter Name already Exists.");
                 result.Errors.Add("Filter Name already Exists.");
             }
-            if(string.IsNullOrEmpty(filterName))
+            if (string.IsNullOrEmpty(filterName))
             {
                 Log.Error("Filter Name should not be empty.");
                 result.Errors.Add("Filter Name should not be empty..");
@@ -379,7 +380,7 @@ namespace EM.Entities.Repositories
                 Log.Error("Filter Name length should not exceed 50 characters.");
                 result.Errors.Add("Filter Name length should not exceed 50 characters.");
             }
-            if (result.Errors.Count() == 0)
+            if (result.Errors.Count() == 0 && id == 0)
             {
 
                 EMS_PARTICIPANT_FILTERS entity;
@@ -393,8 +394,18 @@ namespace EM.Entities.Repositories
                 entity.LASTMODDATETIME = DateTime.Now;
                 context.EMS_PARTICIPANT_FILTERS.Add(entity);
                 result.RecordsChanged += context.SaveChanges();
-                int id = entity.ID.ToInt();
-                result.CreatedIds.Add(id);
+                int createdid = entity.ID.ToInt();
+                result.CreatedIds.Add(createdid);
+                return result;
+            }
+            else if (result.Errors.Count() == 0 && id > 0)
+            {
+                var filterEntity = context.EMS_PARTICIPANT_FILTERS.Where(p => p.ID == filterId ).FirstOrDefault();
+                filterEntity.FILTERNAME = filterName;                         
+                filterEntity.LASTMODUSERID = userId;              
+                filterEntity.LASTMODDATETIME = DateTime.Now;
+                result.RecordsChanged += context.SaveChanges();
+                result.CreatedIds.Add((int)filterId);
                 return result;
             }
             else
