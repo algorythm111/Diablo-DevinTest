@@ -319,7 +319,7 @@ namespace EM.Entities.Repositories.Validation
         public bool IsDuplicateGrantNumber(BaseAward baseAward)
         {
 
-            if (baseAward.Id == 0 && string.IsNullOrEmpty(baseAward.AwardNumber)) return false;
+            if (string.IsNullOrEmpty(baseAward.AwardNumber)) return false;
             return context.EMS_RS_AWARDS.Where(x => x.STOCKOPTIONPLANID == baseAward.PlanId).Select(x => x.AWARDNUMBER)
                                        .Union(context.BS__EMS_OPTION_GRANTS.Where(x => x.STOCKOPTIONPLANID == baseAward.PlanId).Select(x => x.GRANTNUMBER))
                                        .Any(x => x == baseAward.AwardNumber);
