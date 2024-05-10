@@ -37,6 +37,7 @@ namespace EM.UI.MVC
 
             bundles.Add(new ScriptBundle("~/bundles/angular")
                 .Include("~/Content/node_modules/jquery/dist/jquery.js")
+                .Include("~/Scripts/jquery-csp-fix.js")
                 .Include("~/Content/node_modules/angular/angular.js")
             );
 
