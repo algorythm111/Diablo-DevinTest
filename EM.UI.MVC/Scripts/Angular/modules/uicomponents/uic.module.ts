@@ -4,6 +4,7 @@
     const modules = [
         "jcs-autoValidate",
         "ngAnimate",
+        "ngMaterial",
         "treasure-overlay-spinner",
         "ui.grid",
         "ui.grid.selection",
