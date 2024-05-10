@@ -597,6 +597,23 @@ namespace EM.Tests.RepositoryTests
                 }
             });
 
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA, new List<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA>
+            {
+                new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA
+                {
+                    ID = 1
+                },
+                new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA
+                {
+                    ID = 2
+                },
+                new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA
+                {
+                    ID = 3
+                }
+            });
+
+
             var sut = CreateSubjectUnderTest(_dbContextMock);
 
             //Act
