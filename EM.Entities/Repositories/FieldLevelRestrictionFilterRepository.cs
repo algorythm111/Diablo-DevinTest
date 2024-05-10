@@ -33,7 +33,7 @@ namespace EM.Entities.Repositories
 
 
             decimal decCompanyId = Convert.ToDecimal(companyId);
-            var lstFilters = context.EMS_PARTICIPANT_FILTERS.Where(x => x.COMPANYID == companyId).Select(x => new FieldLevelFilters { FilterId = x.ID, FilterName = x.FILTERNAME }).OrderBy(f => f.FilterName).ToList();
+            var lstFilters = context.EMS_PARTICIPANT_FILTERS.Where(x => x.COMPANYID == companyId && x.ISDELETED=="N").Select(x => new FieldLevelFilters { FilterId = x.ID, FilterName = x.FILTERNAME }).OrderBy(f => f.FilterName).ToList();
 
             var lstAttributeCategory = context.EMS_PARTICIPANT_ATTRIBUTE.Where(a => a.COMPANYID == decCompanyId && a.SECURITYMATRIXENABLED == "Y").Select(a => new PartciapantAttributeCategory
             {
@@ -285,40 +285,34 @@ namespace EM.Entities.Repositories
             return filterFieldDefitions;
         }
         [Transaction]
-        public ISaveResult DeleteParticipantFilter(int filterId, int companyId)
+        public ISaveResult DeleteParticipantFilter(int userId, List<int> filterIds)
         {
             var result = new SaveResult();
-            using (var trans = context.Database.BeginTransaction())
-            {
+          
                 try
                 {
+                    foreach (var entityId in filterIds)
+                    {
+                        var filter = context.EMS_PARTICIPANT_FILTERS.Where(x => x.ID == entityId).FirstOrDefault();
 
-                    var existingIds = context.EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES.Where(c => c.ID == filterId).Select(x => x.ID).ToList();
-                    var lstParticipantAtrrVals = context.EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES.Where(x => existingIds.Contains(x.ID)).ToList();
-                    context.EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES.RemoveRange(lstParticipantAtrrVals);
-
-                    var existingFieldIds = context.EMS_PARTICIPANT_FILTER_FIELDS.Where(c => c.ID == filterId).Select(x => x.ID).ToList();
-                    var lstfidldAtrrVals = context.EMS_PARTICIPANT_FILTER_FIELDS.Where(x => existingFieldIds.Contains(x.ID)).ToList();
-                    context.EMS_PARTICIPANT_FILTER_FIELDS.RemoveRange(lstfidldAtrrVals);
+                        filter.ISDELETED = "Y";
+                        filter.LASTMODUSERID = userId;
+                        filter.LASTMODDATETIME = DateTime.Now;
+                        
+                    }
                     context.SaveChanges();
-
-                    var filterEntity = context.EMS_PARTICIPANT_FILTERS.Where(c => c.ID == filterId && c.COMPANYID == companyId).FirstOrDefault();
-                    var lstfieldvals = context.EMS_PARTICIPANT_FILTER_FIELDS.Where(c => c.ID == filterId).ToList();
-                    //deleting master records
-                    context.EMS_PARTICIPANT_FILTERS.Remove(filterEntity);
-                    result.RecordsChanged += context.SaveChanges();
-                    trans.Commit();
                 }
 
                 catch (Exception ex)
                 {
-                    trans.Rollback();
+                  
                     Log.Error(ex, "There was an error deleting Participant filter values");
                     result.Errors.Add("There was an error deleting Participant filter values.");
                     return result;
                 }
-            }
-            return result;
+
+                return result;
+            
         }
 
         [Transaction]
@@ -401,12 +395,12 @@ namespace EM.Entities.Repositories
             }
             else if (result.Errors.Count() == 0 && id > 0)
             {
-                var filterEntity = context.EMS_PARTICIPANT_FILTERS.Where(p => p.ID == filterId ).FirstOrDefault();
-                filterEntity.FILTERNAME = filterName;                         
-                filterEntity.LASTMODUSERID = userId;              
+                var filterEntity = context.EMS_PARTICIPANT_FILTERS.Where(p => p.ID == id).FirstOrDefault();
+                filterEntity.FILTERNAME = filterName;
+                filterEntity.LASTMODUSERID = userId;
                 filterEntity.LASTMODDATETIME = DateTime.Now;
                 result.RecordsChanged += context.SaveChanges();
-                result.CreatedIds.Add((int)filterId);
+                result.CreatedIds.Add(id);
                 return result;
             }
             else

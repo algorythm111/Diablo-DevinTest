@@ -20,6 +20,6 @@ namespace EM.BusinessLogic.Interfaces.Services
 
         FieldLevelRestrictionFilter GetFilter(int FilterId);
         ISaveResult SaveFieldLevelFilter(string filterName, int companyId, int userId,decimal filterId);
-        ISaveResult DeleteFilter(int filterId, int companyId);
+        ISaveResult DeleteFilter(int userId, List<int> filterIds);
     }
 }
