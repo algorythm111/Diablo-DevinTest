@@ -25,5 +25,14 @@
                         currentContext.set('SETTINGS.RESTRICTIONS.FILTERING');
                     }
                 });
+        $stateProvider.state("reportRestriction",
+            {
+                url: "/reportRestriction",
+                templateUrl: '/EM/Areas/Settings/Angular/Restrictions/ReportRestriction/settings.restrictions.tmpl.reportRestriction.html',
+                controller: "reportRestrictionController as ctrl",
+                onEnter: function () {
+                    currentContext.set('SETTINGS.RESTRICTIONS.REPORTRESTRICTION');
+                }
+            });
     }
 })();    

@@ -13,7 +13,9 @@ namespace EM.DTO.ReportRestriction
 
         public bool IsSubCategory { get; set; }
         public bool IsSubCategorySelected { get; set; }
+        public bool IncludeAllSubCategories { get; set; }
 
         public decimal CategoryId { get; set; }
+        public decimal SubCategoryId { get; set; }
     }
 }

@@ -12,5 +12,6 @@ namespace EM.BusinessLogic.ReportRestriction
         public string CategoryName { get; set; }
         public string IsSelected { get; set; }
         public IList<ReportRestrictionCategory> SubCategories { get; set; }
+        public decimal ParentId { get; set; }
     }
 }

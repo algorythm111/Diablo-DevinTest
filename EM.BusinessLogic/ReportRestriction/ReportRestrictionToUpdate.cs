@@ -19,12 +19,12 @@ namespace EM.BusinessLogic.ReportRestriction
         public decimal RestrictionId { get; set; }
 
         [Transaction]
-        public virtual async Task<ISaveResult> UpdateNameAsync(IReportRestrictionService service, int companyId, int userId)
+        public virtual async Task<ISaveResult> UpdateNameAsync(IReportRestrictionService service, int userId)
         {
             var validationResult = Validate();
             if (validationResult.IsValid)
             {
-                return await service.UpdateReportRestrictionNameAsync(this, companyId, userId);
+                return await service.UpdateReportRestrictionNameAsync(this, userId);
             }
             var errorFactor = new ResultErrorFactory();
             return errorFactor.GetErrorResult(validationResult);

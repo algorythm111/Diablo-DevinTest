@@ -99,7 +99,7 @@ namespace EM.Services.Controllers
             try
             {
                 var reportRestrictionToUpdate = Mapper.Map<ReportRestrictionToUpdate>(updateDto);
-                var result = await reportRestrictionToUpdate.UpdateNameAsync(_reportRestrictionService, SessionVars.CompanyID, SessionVars.UserID);
+                var result = await reportRestrictionToUpdate.UpdateNameAsync(_reportRestrictionService, SessionVars.UserID);
                 return CreateResponseFromResult(result);
             }
             catch (Exception ex)
@@ -129,7 +129,7 @@ namespace EM.Services.Controllers
             try
             {
                 var reportRestrictionToUpdate = Mapper.Map<IList<ReportRestrictionCategoriesToUpdate>>(updateDto);
-                var result = await _reportRestrictionService.UpdateCategoriesAndSubCategoriesAsync(reportRestrictionToUpdate, SessionVars.CompanyID, SessionVars.UserID);
+                var result = await _reportRestrictionService.UpdateCategoriesAndSubCategoriesAsync(reportRestrictionToUpdate, SessionVars.UserID);
                 return CreateResponseFromResult(result);
             }
             catch (Exception ex)

@@ -74,17 +74,17 @@ namespace EM.BusinessLogic.Services
 
         /// <inheritdoc cref="IReportRestrictionService.UpdateReportRestrictionNameAsync"/>
         [Transaction]
-        public async Task<ISaveResult> UpdateReportRestrictionNameAsync(ReportRestrictionToUpdate reportRestrictionToUpdate, int companyId, int userId)
+        public async Task<ISaveResult> UpdateReportRestrictionNameAsync(ReportRestrictionToUpdate reportRestrictionToUpdate, int userId)
         {
-            var updatedRestrictions = await _reportRestrictionRepo.UpdateReportRestrictionNameAsync(reportRestrictionToUpdate, companyId, userId);
+            var updatedRestrictions = await _reportRestrictionRepo.UpdateReportRestrictionNameAsync(reportRestrictionToUpdate, userId);
             return updatedRestrictions;
         }
 
         /// <inheritdoc cref="IReportRestrictionService.UpdateCategoriesAndSubCategoriesAsync"/>
         [Transaction]
-        public async Task<ISaveResult> UpdateCategoriesAndSubCategoriesAsync(IList<ReportRestrictionCategoriesToUpdate> reportRestrictionCategoriesToUpdate, int companyId, int userId)
+        public async Task<ISaveResult> UpdateCategoriesAndSubCategoriesAsync(IList<ReportRestrictionCategoriesToUpdate> reportRestrictionCategoriesToUpdate, int userId)
         {
-            var updatedRestrictions = await _reportRestrictionRepo.UpdateCategoriesAndSubCategoriesAsync(reportRestrictionCategoriesToUpdate, companyId, userId);
+            var updatedRestrictions = await _reportRestrictionRepo.UpdateCategoriesAndSubCategoriesAsync(reportRestrictionCategoriesToUpdate, userId);
             return updatedRestrictions;
         }
     }

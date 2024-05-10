@@ -31,6 +31,10 @@
                             <a href="#" role="tab" ui-sref="filtering" ui-sref-active="tab-title-active">Filtering</a>
                         </li>
 
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.RESTRICTIONS.REPORTRESTRICTION') > 0">
+                            <a href="#" role="tab" ui-sref="reportRestriction" ui-sref-active="tab-title-active">Report Restriction</a>
+                        </li>
+
                     </ul>
 
                 </div>
