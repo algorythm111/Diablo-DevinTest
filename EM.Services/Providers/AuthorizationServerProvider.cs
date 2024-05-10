@@ -3,7 +3,6 @@ using EM.Entities;
 using EM.Entities.DataAccess;
 using EM.Entities.Helpers;
 using EM.Entities.Repositories;
-using EM.Entities.Repositories.Validation;
 using EM.Identity;
 using EM.Identity.Claims;
 using EM.LegacyBridge;
@@ -126,7 +125,7 @@ namespace EM.Services.Providers
             if (clientIp != "") oAuthIdentity.AddClaim(new Claim(CustomClaimTypes.ClientIP, clientIp));
 
             var session = new Session();
-            session.RegisterOracleSession(suid, context.Request, oAuthIdentity);
+            session.RegisterOracleSession(suid, oAuthIdentity, context.Request.Uri.AbsoluteUri, string.IsNullOrEmpty(clientIp) ? ipAddress : clientIp);
 
             // register ourself in the old system
             var legacySession = new LegacySession();
@@ -243,7 +242,7 @@ namespace EM.Services.Providers
             AuthenticationTicket ticket = new AuthenticationTicket(oAuthIdentity, properties);
             context.Validated(ticket);
             context.Request.Context.Authentication.SignIn(oAuthIdentity);
-            Log.Debug("Token issuance sequence complete for {UserName}", context.UserName);
+            Log.Information("Token issuance sequence complete for {UserName}", context.UserName);
         }
 
 

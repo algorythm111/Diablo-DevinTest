@@ -1,4 +1,7 @@
-﻿using System.Net.Http;
+﻿using System.Linq;
+using System.Net.Http;
+using System.Text.RegularExpressions;
+using System.Web;
 using Microsoft.Owin;
 using NewRelic.Api.Agent;
 
@@ -9,56 +12,99 @@ namespace EM.Utilities.Extensions
     /// </summary>
     public static class HttpRequestMessageExtensions
     {
-        private const string HttpContext = "MS_HttpContext";
-        private const string RemoteEndpointMessage = "System.ServiceModel.Channels.RemoteEndpointMessageProperty";
-        private const string OwinContext = "MS_OwinContext";
+        private const string HttpContextPropertyKey = "MS_HttpContext";
+        private const string OwinContextPropertyKey = "MS_OwinContext";
+        private const string HttpContextBaseEnvironmentKey = "System.Web.HttpContextBase";
 
         /// <summary>
-        /// Depending on the type of HTTP context, the appropriate header will be inspected for an IP address.
+        /// Get the client IP address from the request (if an X-Forwarded-For header is present, it will be used)
         /// </summary>
-        /// <param name="request"></param>
-        /// <returns></returns>
         [Transaction]
         public static string GetClientIpAddress(this HttpRequestMessage request)
         {
-            // Web-hosting. Needs reference to System.Web.dll
-            if (request.Properties.ContainsKey(HttpContext))
+            return request.GetHttpContextBase()?.Request.GetClientIpAddress();
+        }
+        
+        /// <summary>
+        /// Get the client IP address from the request (if an X-Forwarded-For header is present, it will be used)
+        /// </summary>
+        [Transaction]
+        public static string GetClientIpAddress(this IOwinRequest request)
+        {
+            return request.GetHttpContextBase()?.Request.GetClientIpAddress();
+        }
+        
+        /// <summary>
+        /// Get the client IP address from the request (if an X-Forwarded-For header is present, it will be used)
+        /// </summary>
+        [Transaction]
+        public static string GetClientIpAddress(this HttpRequestBase request)
+        {
+            var forwardedForHeader = request.Headers.Get("X-Forwarded-For");
+            if (!string.IsNullOrWhiteSpace(forwardedForHeader))
             {
-                dynamic ctx = request.Properties[HttpContext];
-                if (ctx != null)
+                var forwardedForAddress = forwardedForHeader
+                    .Split(',')
+                    .FirstOrDefault() // The first address is the client's IP address; the rest are proxy addresses
+                    ?.Trim();
+                
+                if (!string.IsNullOrWhiteSpace(forwardedForAddress))
                 {
-                    return ctx.Request.UserHostAddress;
+                    return RemovePortFromIpAddress(forwardedForAddress);
                 }
             }
 
-            // Self-hosting. Needs reference to System.ServiceModel.dll. 
-            if (request.Properties.ContainsKey(RemoteEndpointMessage))
+            return request.UserHostAddress;
+        }
+
+        private static HttpContextBase GetHttpContextBase(this HttpRequestMessage request)
+        {
+            // Web-hosting. Needs reference to System.Web.dll
+            if (request.Properties.TryGetValue(HttpContextPropertyKey, out var httpContextValue))
             {
-                dynamic remoteEndpoint = request.Properties[RemoteEndpointMessage];
-                if (remoteEndpoint != null)
+                if (httpContextValue is HttpContextBase httpContext)
                 {
-                    return remoteEndpoint.Address;
+                    return httpContext;
                 }
             }
 
             // Self-hosting using Owin. Needs reference to Microsoft.Owin.dll. 
-            if (request.Properties.ContainsKey(OwinContext))
+            if (request.Properties.TryGetValue(OwinContextPropertyKey, out var owinContextValue))
             {
-                dynamic owinContext = request.Properties[OwinContext];
-                if (owinContext != null)
+                if (owinContextValue is IOwinContext owinContext)
                 {
-                    return owinContext.Request.RemoteIpAddress;
+                    return owinContext.Request.GetHttpContextBase();
                 }
             }
 
             return null;
         }
 
-        [Transaction]
-        public static string GetClientIpAddress(this IOwinRequest request)
+        private static HttpContextBase GetHttpContextBase(this IOwinRequest request)
         {
-            return request.RemoteIpAddress;
-        }
+            if (request.Environment.TryGetValue(HttpContextBaseEnvironmentKey, out var contextValue))
+            {
+                return contextValue as HttpContextBase;
+            }
 
+            return null;
+        }
+        
+        /// <summary>
+        /// Returns the IP address without the port number
+        /// </summary>
+        /// <example>
+        /// 127.0.0.1 -> 127.0.0.1<br/>
+        /// 127.0.0.1:5000 -> 127.0.0.1<br/>
+        /// ::1 -> ::1<br/>
+        /// [::1] -> ::1<br/>
+        /// [::1]:5000 -> ::1<br/>
+        /// </example>
+        private static string RemovePortFromIpAddress(string ip)
+        {
+            var regex = new Regex(@"^(\[[\w\d%.:]+\]|[\d.]+)(:\d+)?$", RegexOptions.Compiled);
+            var match = regex.Match(ip.Trim());
+            return match.Success ? match.Groups[1].Value.Trim('[', ']') : ip;
+        }
     }
 }
