@@ -6,15 +6,16 @@ using EM.Entities.Enums;
 using EM.Entities.FieldLevelRestriction;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
-
+using LinqKit;
 using NewRelic.Api.Agent;
 using Serilog;
 using Syncfusion.DocIO.DLS;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Diagnostics;
 using System.Linq;
-
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -412,6 +413,15 @@ namespace EM.Entities.Repositories
             {
                 return result;
             }
+        }
+
+        [Transaction]
+        public async Task<IList<string>> GetFilterValuesByParticipantAttributeId(decimal ParticipantAttributeId)
+        {
+            var filtersValue = await context.EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES.AsExpandable()
+                .Where(x=>x.PARTICIPANTATTRIBUTEID == ParticipantAttributeId).Select(x=>x.EMS_PARTICIPANT_FILTERS.FILTERNAME)
+                .ToListAsync();
+            return filtersValue;
         }
     }
 }

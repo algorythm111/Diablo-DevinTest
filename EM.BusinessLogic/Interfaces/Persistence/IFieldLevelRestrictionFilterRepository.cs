@@ -18,5 +18,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         FieldLevelRestrictionFilter GetFilterValuesByFilterId(int FilterId);
         ISaveResult SaveFieldLevelFilter(string filterName, int companyId, int userId, decimal filterId);
         ISaveResult DeleteParticipantFilter(int filterId,int companyId);
+        Task<IList<string>> GetFilterValuesByParticipantAttributeId(decimal ParticipantAttributeId);
     }
 }

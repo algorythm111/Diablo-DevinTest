@@ -23,14 +23,23 @@ namespace EM.BusinessLogic.Services
         private const string InvalidParticipantAttributeDefinition = "Invalid participant attribute definition.";
         private const string ParticipantTracktoUntrack = "The Participant Attribute cannot be updated to untracked as it contains participant tracked data.";
         private const int LimitReached = 150;
+        private const string ParticipantExistInMasking = "Participant Attribute is utilized in Security Admin Masking";
+        private const string ParticipantExistInFiltering = "Participant Attribute is utilized in Security Admin Filtering";
 
         private readonly IParticipantAttributeRepository _participantAttributeRepo;
         private readonly IParticipantAttributeMappingRepository _participantAttributeMappingRepo;
+        private readonly IFieldLevelRestrictionMaskingRepository _fieldLevelRestrictionMaskingRepository;
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
 
-        public ParticipantAttributeService(IParticipantAttributeRepository participantAttributeRepo, IParticipantAttributeMappingRepository participantAttributeMappingRepo)
+        public ParticipantAttributeService(IParticipantAttributeRepository participantAttributeRepo,
+            IParticipantAttributeMappingRepository participantAttributeMappingRepo,
+            IFieldLevelRestrictionMaskingRepository fieldLevelRestrictionMaskingRepository,
+            IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository)
         {
             _participantAttributeRepo = participantAttributeRepo;
             _participantAttributeMappingRepo = participantAttributeMappingRepo;
+            _fieldLevelRestrictionMaskingRepository = fieldLevelRestrictionMaskingRepository;
+            _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
         }
 
         /// <inheritdoc cref="IParticipantAttributeService.CreateParticipantAttributeAsync"/>
@@ -87,6 +96,14 @@ namespace EM.BusinessLogic.Services
                     defaultAsOfDate = true;
                 }
 
+                if (oldParticipantAttribute.SecurityMatrixEnabled == "Y" && newParticipantAttribute.SecurityMatrixEnabled == "N")
+                {
+                    var filteringRes = await _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(newParticipantAttribute.Id);
+                    var errorMsg = ParticipantExistInFiltering + ": " + string.Join(", ", filteringRes.Take(2));
+                    errorMsg = filteringRes.Count > 2 ? errorMsg + "..." : errorMsg;
+                    throw new ValidationException(errorMsg);
+                }
+
                 //Validating if participant attribute name already exists.
                 newParticipantAttribute.Name = newParticipantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
                 if (allParticipants.Any(s => s.Id != newParticipantAttribute.Id && s.Name.Equals(newParticipantAttribute.Name, StringComparison.OrdinalIgnoreCase)))
@@ -129,6 +146,20 @@ namespace EM.BusinessLogic.Services
                 if (paMapping.Any())
                 {
                     throw new ValidationException(ParticipantExistInMapping);
+                }
+                var maskingRes = await _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(id);
+                if (maskingRes.Any())
+                {
+                    var errorMsg = ParticipantExistInMasking + ": " + string.Join(", ", maskingRes.Take(2));
+                    errorMsg = maskingRes.Count > 2 ? errorMsg + "..." : errorMsg;
+                    throw new ValidationException(errorMsg);
+                }
+                var filteringRes = await _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(id);
+                if (filteringRes.Any())
+                {
+                    var errorMsg = ParticipantExistInFiltering + ": " + string.Join(", ", maskingRes.Take(2));
+                    errorMsg = filteringRes.Count > 2 ? errorMsg + "..." : errorMsg;
+                    throw new ValidationException(errorMsg);
                 }
                 var result = await _participantAttributeRepo.DeleteParticipantAttributeAsync(id);
                 return result;
