@@ -38,14 +38,10 @@
     <script type="text/javascript">
         var dundasBIUrl = 'https://emdevfea1.certent.com/PocInstance/';
         document.addEventListener("DOMContentLoaded", function (event) { });
-        function listenDundasReport(dundasLogonToken, dundasReportId, reportName, sessionId, companyId, beginDate, endDate) {
+        function listenDundasReport(dundasLogonToken, dundasReportId, reportName, companyId, beginDate, endDate) {
             var parmaters = [];
-
-            if (isNullAndUndefined(sessionId) == "N") {
-                parmaters.push(new dundas.embed.ParameterValue("SessionId", sessionId));
-            }
             if (isNullAndUndefined(companyId) == "N") {
-                parmaters.push(new dundas.embed.ParameterValue("CompanyId", "1."+companyId+"|"));
+                parmaters.push(new dundas.embed.ParameterValue("CompanyId", companyId));
             }
             if (isNullAndUndefined(beginDate) == "N") {
                 parmaters.push(new dundas.embed.ParameterValue("BeginDate", beginDate));

@@ -299,14 +299,14 @@
                     return;
                 }
             }
-            var isValid = validateFields();
+            let isValid = validateFields();
             if (!isValid) return;
             reportSvc.isInitialized.initialized = false;
             vm.totangoLogging(reportSvc.reportCode);
-            var promise = reportSvc.getDundasReport(reportSvc.reportCode);
+            let promise = reportSvc.getDundasReport(reportSvc.reportCode);
             promise.then(function (response) {
-                var script = "listenDundasReport('" + response.logonToken + "', '" + response.dundasReportId + "', '"
-                    + reportSvc.reportCode + "', '" + response.sessionId + "', '" + response.companyId + "', '"
+                let script = "listenDundasReport('" + response.logonToken + "', '" + response.dundasReportId + "', '"
+                    + reportSvc.reportCode + "', '" + response.companyId + "', '"
                     + response.reportBeginDate + "', '" + response.reportEndDate + "');";
                 reportPopupSvc.popUpPrint("", dundasReportUrl, reportSvc.reportCode, [script]);
                 reportSvc.isInitialized.initialized = true;

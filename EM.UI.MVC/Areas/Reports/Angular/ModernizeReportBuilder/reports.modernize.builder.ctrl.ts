@@ -4,24 +4,21 @@
 
     ctrlFn.$inject = ["reportSvc", "$scope"];
     function ctrlFn(reportSvc, $scope) {
-        var ctrl = this;
+        let ctrl = this;
 
         ctrl.reportService = reportSvc;
         reportSvc.isInitialized.initialized = false;
-        var promise = reportSvc.getCustomizeDundasReport(reportSvc.reportCode);
+        let promise = reportSvc.getCustomizeDundasReport(reportSvc.reportCode);
         promise.then(function (response) {
             reportSvc.isInitialized.initialized = true;
-            listenDundasReport(response.logonToken, response.sessionId, response.companyId);
+            listenDundasReport(response.logonToken, response.companyId);
         });
 
         //Dundas script
-        var dundasBIUrl = 'https://emdevfea1.certent.com/PocInstance/';
+        let dundasBIUrl = 'https://emdevfea1.certent.com/PocInstance/';
         document.addEventListener("DOMContentLoaded", function (event) { });
-        function listenDundasReport(dundasLogonToken, sessionId, companyId) {
+        function listenDundasReport(dundasLogonToken, companyId) {
             let parmaters = [];
-            if (isNullAndUndefined(sessionId) == "N") {
-                parmaters.push(new dundas.embed.ParameterValue("SessionId", sessionId));
-            }
             if (isNullAndUndefined(companyId) == "N") {
                 parmaters.push(new dundas.embed.ParameterValue("CompanyId", companyId));
             }
