@@ -2469,8 +2469,8 @@ namespace EM.Entities.Repositories
                         document.DocumentData = ms.ToArray();
                     }
                 }
-                ic.UndoImpersonation();
             }
+            ic.UndoImpersonation();
             return document;
         }
     }
