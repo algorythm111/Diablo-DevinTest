@@ -348,18 +348,20 @@ namespace EM.Services.Controllers
         {
             var document = _connectorRepository.DownloadFile(SessionVars.CompanyID, transferQueueId);
 
+            if (document == null)
+            {
+                return new HttpResponseMessage(HttpStatusCode.NotFound);
+            }
+
             var response = new HttpResponseMessage(HttpStatusCode.OK);
-
-            var fileName = !string.IsNullOrEmpty(document.FileName) ? document.FileName.Replace(" ", "_") : "";
             var contentType = !string.IsNullOrEmpty(document.ContentType) ? document.ContentType : "application/octet-stream";
-
-            if (!string.IsNullOrEmpty(fileName))
-                contentType = $"{contentType}";
 
             response.Content = new ByteArrayContent(document.DocumentData);
             response.Content.Headers.ContentType = new MediaTypeHeaderValue(contentType);
-            response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
-            response.Content.Headers.ContentDisposition.FileName = fileName;
+            response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
+            {
+                FileName = document.FileName
+            };
 
             return response;
         }

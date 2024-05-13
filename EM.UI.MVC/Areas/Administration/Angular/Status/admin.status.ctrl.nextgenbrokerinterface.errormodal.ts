@@ -2,8 +2,9 @@
     'use strict';
     angular.module("admin.status").controller("statusNextGenBrokerErrModalController", modalCtrl);
 
-    modalCtrl.$inject = ["statusGateway", "$uibModalInstance", "gatewaySvc", "brokerlog", "downloadFileSvc"];
-    function modalCtrl(statusGateway, $uibModalInstance, gatewaySvc, brokerlog, downloadFileSvc) {
+    modalCtrl.$inject = ["statusGateway", "$uibModalInstance", "gatewaySvc", "brokerlog", "downloadFileSvc", "modalAlertService"];
+    function modalCtrl(statusGateway, $uibModalInstance, gatewaySvc, brokerlog, downloadFileSvc, modalAlertService) {
+        modalAlertService.clearAlerts();
         var me = this;
         me.statusGateway = statusGateway;
         me.gateway = gatewaySvc;
@@ -17,6 +18,7 @@
         me.columns.push({ id: -1, value: 'Grant Number' });
         me.columns.push({ id: -1, value: 'Field' });
         me.columns.push({ id: -1, value: 'Message' });
+        me.isDownloadImpRecBtnDisabled = false;
 
         var dataPromise = statusGateway.getTransferErrors(me.transferId, me.connectorFileId);
         dataPromise.then(function (result) {
@@ -47,6 +49,7 @@
         }
 
         me.downloadFile = function () {
+            me.isDownloadImpRecBtnDisabled = true;
             var promise = statusGateway.downloadFile(me.transferId);
             promise.then(function (data) {
                 var headers = data.headers;
@@ -54,6 +57,11 @@
                 var contentType = headers["content-type"];
 
                 me.downloadFileSvc.downloadFile(data.data, fileName, contentType);
+                me.isDownloadImpRecBtnDisabled = false;
+            }).catch(function () {
+                modalAlertService.clearAlerts();
+                var alert = { type: "danger", message: "Unable to download the file." };
+                modalAlertService.addNewAlert(alert);
             });
         };
     }

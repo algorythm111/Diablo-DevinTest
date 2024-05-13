@@ -22,7 +22,6 @@
         me.connectorCompanyId = 0;
         me.connectorInterfaceType = "BDBI";
         me.hideEnableDisableExportsModal = true;
-        me.nextGenBrokerId = 164114;
 
         // Start BAML & Schwab fields
         me.connectorCompanyName = "";
@@ -231,7 +230,7 @@
             if (!row.hasErrors) {
                 return;
             }
-            if (profileState.brokerId == me.nextGenBrokerId && row.fileType == 'Transaction') {
+            if (me.brokerProfile.connectorCompanyName == 'NextGen' && row.fileType == 'Transaction') {
                 var modalInstance = $uibModal.open({
                     templateUrl: nextGenDetailTemplate,
                     controller: 'statusNextGenBrokerErrModalController',

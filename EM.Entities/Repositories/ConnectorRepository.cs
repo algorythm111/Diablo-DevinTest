@@ -2417,7 +2417,7 @@ namespace EM.Entities.Repositories
         [Transaction]
         public Document DownloadFile(int companyId, int transferQueueId)
         {
-            var document = new Document();
+            Document document = null;
             //get ftp information
             var ftpInfo = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => new
             {
@@ -2448,23 +2448,28 @@ namespace EM.Entities.Repositories
 
             var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\TransactionImport\\";
 
-            document.FileName = "Rejected_Transaction_" + transferQueueId + ".txt";
-
-            fileName += document.FileName;
-
-            var ic = new ImpersonationContext();
-            using (
-                var input =
-                    new MemoryStream(ic.ReadAllBytes(fileName, ftpDomain.KeyValue, ftpUser.KeyValue,
-                        ftpPassword.KeyValue)))
+            if (File.Exists(fileName + "Rejected_Transaction_" + transferQueueId + ".txt"))
             {
-                using (var ms = new MemoryStream())
+                document = new Document
                 {
-                    input.CopyTo(ms);
-                    document.DocumentData = ms.ToArray();
+                    FileName = "Rejected_Transaction_" + transferQueueId + ".txt"
+                };
+
+                fileName += document.FileName;
+
+                var ic = new ImpersonationContext();
+                using (
+                    var input =
+                        new MemoryStream(ic.ReadAllBytes(fileName, ftpDomain.KeyValue, ftpUser.KeyValue,
+                            ftpPassword.KeyValue)))
+                {
+                    using (var ms = new MemoryStream())
+                    {
+                        input.CopyTo(ms);
+                        document.DocumentData = ms.ToArray();
+                    }
                 }
             }
-
             return document;
         }
     }
