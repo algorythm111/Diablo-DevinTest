@@ -2446,21 +2446,21 @@ namespace EM.Entities.Repositories
                     KeyValue = x.KEYVALUE
                 }).FirstOrDefault();
 
-            var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\TransactionImport\\";
+            var directory = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\TransactionImport\\";
+            var fileName = "Rejected_Transaction_" + transferQueueId + ".txt";
+            var fullFileName = directory + fileName;
 
-            if (File.Exists(fileName + "Rejected_Transaction_" + transferQueueId + ".txt"))
+            var ic = new ImpersonationContext();
+            if (File.Exists(fullFileName))
             {
                 document = new Document
                 {
-                    FileName = "Rejected_Transaction_" + transferQueueId + ".txt"
+                    FileName = fileName
                 };
 
-                fileName += document.FileName;
-
-                var ic = new ImpersonationContext();
                 using (
                     var input =
-                        new MemoryStream(ic.ReadAllBytes(fileName, ftpDomain.KeyValue, ftpUser.KeyValue,
+                        new MemoryStream(ic.ReadAllBytes(fullFileName, ftpDomain.KeyValue, ftpUser.KeyValue,
                             ftpPassword.KeyValue)))
                 {
                     using (var ms = new MemoryStream())
@@ -2469,6 +2469,7 @@ namespace EM.Entities.Repositories
                         document.DocumentData = ms.ToArray();
                     }
                 }
+                ic.UndoImpersonation();
             }
             return document;
         }

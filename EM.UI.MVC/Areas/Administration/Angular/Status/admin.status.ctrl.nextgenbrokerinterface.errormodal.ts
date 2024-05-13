@@ -57,11 +57,12 @@
                 var contentType = headers["content-type"];
 
                 me.downloadFileSvc.downloadFile(data.data, fileName, contentType);
-                me.isDownloadImpRecBtnDisabled = false;
             }).catch(function () {
                 modalAlertService.clearAlerts();
                 var alert = { type: "danger", message: "Unable to download the file." };
                 modalAlertService.addNewAlert(alert);
+            }).finally(function () {
+                me.isDownloadImpRecBtnDisabled = false;
             });
         };
     }
