@@ -1323,11 +1323,14 @@ namespace EM.Entities.Repositories
                     "An error occurred resetting your password. Please contact your administrator for further assistance.";
             }
 
-            // PL SQL return empty string as "null"
+            // PL SQL return empty string as "null"; empty string = success
             if (outMessage == string.Empty || outMessage == "null")
-                outMessage = successMessage;
+                return successMessage;
 
-            return outMessage;
+            log.Error("Reset password error: {message}", outMessage);
+
+            // Show only secess message; to prevent user enumeration
+            return successMessage;
         }
 
         [Transaction]
