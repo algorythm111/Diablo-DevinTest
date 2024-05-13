@@ -1585,16 +1585,16 @@
     }
 
     public setREForGrants(grantIds, planId, grantType) {
-      
-        let grantRetirementEligibility: admin.grants.IGrantRetirementEligibility = { grantIds: grantIds, planId: planId, isAward: this.getIsAward(grantType)};
+
+        let grantRetirementEligibility: admin.grants.IGrantRetirementEligibility = { grantIds: grantIds, planId: planId, isAward: this.getIsAward(grantType), isTaxRe : false };
 
         const setREForGrantsPromise = this.grantGateway.setREForGrants(grantRetirementEligibility);
         return setREForGrantsPromise;
     }
 
-    public getCalculatedREDate(grantId, planId, grantType) {
+    public getCalculatedREDate(grantId, planId, grantType, isTaxRe) {
         
-        let grantRetirementEligibility: admin.grants.IGrantRetirementEligibility = { grantIds: [grantId], planId: planId, isAward: this.getIsAward(grantType) };
+        let grantRetirementEligibility: admin.grants.IGrantRetirementEligibility = { grantIds: [grantId], planId: planId, isAward: this.getIsAward(grantType), isTaxRe: isTaxRe };
 
         const getREForGrantsPromise = this.grantGateway.getCalculatedGrantREDate(grantRetirementEligibility);
         return getREForGrantsPromise;
