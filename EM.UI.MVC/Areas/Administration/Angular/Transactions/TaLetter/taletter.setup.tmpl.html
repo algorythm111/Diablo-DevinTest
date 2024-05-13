@@ -49,10 +49,10 @@
                                     <li role="menuitem">
                                         <a role="button" ng-click="ctrl.downloadTemplate(x)">Download Template</a>
                                     </li>
-                                    <li role="menuitem" ng-class="{'disabled': !+x.id && !x.$$sfdt}">
+                                    <li role="menuitem" ng-if="!!+x.id || !!x.$$sfdt">
                                         <a role="button" ng-click="ctrl.editTemplate(x)" disable-for-readonly>Edit Template</a>
                                     </li>
-                                    <li role="menuitem" ng-class="{'disabled': !+x.id}">
+                                    <li role="menuitem" ng-if="!!+x.id">
                                         <a role="button" ng-click="ctrl.editControlNumber(x)">Edit Control Number</a>
                                     </li>
                                     <li role="separator" class="divider"></li>
