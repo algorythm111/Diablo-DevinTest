@@ -380,12 +380,12 @@ namespace EM.Tests.RepositoryTests
                 dividend.AsOfDate = asOfDate;
                 dividend.Rate = 1.5M;
                 dividend.SecurityId = securityId;
-                result = AccountingRepository.SaveDividendRate(dividend);
+                result = AccountingRepository.SaveDividendRate(dividend, true);
                 Assert.Equal(1, result.RecordsChanged);
             }
             finally
             {
-                AccountingRepository.DeleteDividendRate(securityId, asOfDate);
+                AccountingRepository.DeleteDividendRate(securityId, asOfDate.Date, "F");
             }
         }
 
@@ -402,15 +402,15 @@ namespace EM.Tests.RepositoryTests
                 dividend.AsOfDate = asOfDate;
                 dividend.SecurityId = securityId;
                 dividend.Rate = 1.5M;
-                result = AccountingRepository.SaveDividendRate(dividend);
+                result = AccountingRepository.SaveDividendRate(dividend, true);
                 dividend.Rate = 2.5M;
-                AccountingRepository.SaveDividendRate(dividend);
+                AccountingRepository.SaveDividendRate(dividend, false);
                 //var updatedDividend = AccountingRepository.GetDividendRate(securityId, asOfDate);
                 //Assert.Equal(2.5M, updatedDividend.Rate);
             }
             finally
             {
-                AccountingRepository.DeleteDividendRate(securityId, asOfDate);
+                AccountingRepository.DeleteDividendRate(securityId, asOfDate, "F");
             }
         }
 
@@ -425,8 +425,8 @@ namespace EM.Tests.RepositoryTests
             dividend.AsOfDate = asOfDate;
             dividend.Rate = 1.5M;
             dividend.SecurityId = securityId;
-            AccountingRepository.SaveDividendRate(dividend);
-            result = AccountingRepository.DeleteDividendRate(securityId, asOfDate);
+            AccountingRepository.SaveDividendRate(dividend, true);
+            result = AccountingRepository.DeleteDividendRate(securityId, asOfDate, "F");
             //var deletedDividend = AccountingRepository.GetDividendRate(securityId, asOfDate);
             //Assert.Equal(1, result.RecordsChanged);
             //Assert.Null(deletedDividend);
