@@ -105,7 +105,7 @@ namespace EM.BusinessLogic.Services
                     {
                         var errMsg = ParticipantExistInFiltering + ": " + string.Join(", ", filteringRes.Take(2));
                         errMsg = filteringRes.Count > 2 ? errMsg + "..." : errMsg;
-                        errorMsg.Add(new ValidationFailure("Filtering Error", errMsg));
+                        errorMsg.Add(new ValidationFailure("Filtering", errMsg));
                     }
 
                     var maskingRes = await _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(newParticipantAttribute.Id);
@@ -113,7 +113,7 @@ namespace EM.BusinessLogic.Services
                     {
                         var errMsg = ParticipantExistInMasking + ": " + string.Join(", ", maskingRes.Take(2));
                         errMsg = maskingRes.Count > 2 ? errMsg + "..." : errMsg;
-                        errorMsg.Add(new ValidationFailure("Masking Error", errMsg));
+                        errorMsg.Add(new ValidationFailure("Masking", errMsg));
                     }
                     if (errorMsg.Any())
                     {
@@ -171,14 +171,14 @@ namespace EM.BusinessLogic.Services
                 {
                     var errMsg = ParticipantExistInMasking + ": " + string.Join(", ", maskingRes.Take(2));
                     errMsg = maskingRes.Count > 2 ? errMsg + "..." : errMsg;
-                    errorMsg.Add(new ValidationFailure("MaskingAlreadyExist",errMsg));
+                    errorMsg.Add(new ValidationFailure("Masking", errMsg));
                 }
                 var filteringRes = await _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(id);
                 if (filteringRes.Any())
                 {
                     var errMsg = ParticipantExistInFiltering + ": " + string.Join(", ", filteringRes.Take(2));
                     errMsg = filteringRes.Count > 2 ? errMsg + "..." : errMsg;
-                    errorMsg.Add(new ValidationFailure("FilteringAlreadyExist", errMsg));
+                    errorMsg.Add(new ValidationFailure("Filtering", errMsg));
                 }
                 if(errorMsg.Count > 0)
                 {
