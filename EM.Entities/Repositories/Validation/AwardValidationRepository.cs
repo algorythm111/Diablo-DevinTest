@@ -320,8 +320,8 @@ namespace EM.Entities.Repositories.Validation
         {
 
             if (string.IsNullOrEmpty(baseAward.AwardNumber)) return false;
-            return context.EMS_RS_AWARDS.Where(x => x.STOCKOPTIONPLANID == baseAward.PlanId).Select(x => x.AWARDNUMBER)
-                                       .Union(context.BS__EMS_OPTION_GRANTS.Where(x => x.STOCKOPTIONPLANID == baseAward.PlanId).Select(x => x.GRANTNUMBER))
+            return context.EMS_RS_AWARDS.Where(x => x.STOCKOPTIONPLANID == baseAward.PlanId && x.RSAWARDID != baseAward.Id).Select(x => x.AWARDNUMBER)
+                                       .Union(context.BS__EMS_OPTION_GRANTS.Where(x => x.STOCKOPTIONPLANID == baseAward.PlanId && x.GRANTID != baseAward.Id).Select(x => x.GRANTNUMBER))
                                        .Any(x => x == baseAward.AwardNumber);
         }
 
