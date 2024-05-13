@@ -136,8 +136,9 @@
             return updateDividendRatePromise.update(dividendRate).$promise;
         }
 
-        me.deleteDividendRatePromise = function (securityId, dividendDate) {
-            var deleteDividendRatePromise = gatewaySvc.createResourceWithParams('/EM/api/accounting/dividendrates', { securityId: securityId, dividendDate: dividendDate });
+        me.deleteDividendRatePromise = function (securityId, dividendDate, accountingStandard) {
+            var deleteDividendRatePromise = gatewaySvc.createResourceWithParams('/EM/api/accounting/dividendrates',
+                { securityId: securityId, dividendDate: dividendDate, accountingStandard: accountingStandard });
             return deleteDividendRatePromise.delete().$promise;
         }
 
