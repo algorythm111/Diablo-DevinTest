@@ -1,12 +1,13 @@
 ﻿class AdminTransactionsEditControlNumberModalController {
     public readonly editControlNumberForm: ng.IFormController;
+
     public isLoading = false;
+    public maxCtrlNum = 0xFFFFFFFF; // 32-bit integer max
     public errorMessage: string;
 
     static readonly $inject = [
         'template',
         '$uibModalInstance',
-        '$timeout',
         'validationService',
         'taLetterService',
     ];
@@ -14,10 +15,12 @@
     constructor(
         public readonly template: TaLetterTemplate,
         private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
-        private readonly $timeout: ng.ITimeoutService,
         private readonly validationService: ValidationService,
         private readonly taLetterService: TaLetterService,
     ) {
+        // ControlNumber is stored as a 64-bit integer (long) in C# and a 19-digit integer (NUMBER(19,0)) in Oracle.
+        // This code prevents users from incrementing the ControlNumber too quickly to avoid reaching the maximum value prematurely.
+        this.maxCtrlNum = Math.min(this.maxCtrlNum + (this.template.controlNumber || 0), Number.MAX_SAFE_INTEGER);
     }
 
     get preview() {
@@ -48,7 +51,7 @@
                 }
             }
 
-            // TODO show other errors?
+            // TODO handle other errors?
         });
     }
 

@@ -812,6 +812,7 @@
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.routes.js.map" />
     <Content Include="Areas\Edit\Views\Document\Index.cshtml" />
     <Content Include="Areas\Edit\Views\web.config" />
+    <Content Include="Areas\Edit\Content\styles.css" />
     <None Include="Content\Styles\Brand\_certent.scss" />
     <None Include="Content\Styles\Brand\_siebert.scss" />
     <None Include="Content\Styles\Brand\_baml.scss" />

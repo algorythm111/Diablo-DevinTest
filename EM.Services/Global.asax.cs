@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Configuration;
 using System.IO;
+using System.Linq;
 using System.Web;
 using Certent.EM.Logging.Standard.Serilog;
 using EM.Services.Helpers;
@@ -36,7 +37,8 @@ namespace EM.Services
 
             _logger = Log.Logger.ForContext<Global>();
 
-            _logger.Information("EM.Services is starting...");
+            _logger.ForContext("AppSettings", string.Join(", ", ConfigurationManager.AppSettings.AllKeys.Select(key => key + ": " + ConfigurationManager.AppSettings[key])))
+                .Information("EM.Services is starting...");
 
             SyncfusionHelper.InitializeDictionaries();
         }

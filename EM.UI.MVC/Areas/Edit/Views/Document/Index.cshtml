@@ -14,10 +14,11 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
     <link rel="icon" href="@Url.Content(faviconPath)" />
+    @Styles.Render("~/Edit/css")
 </head>
 
-<body style="margin: 0; padding: 0;">
-    <div id="loader" style="height: 100vh; display: flex; justify-content: center; align-items: center; font-family: system-ui; font-size: x-large; ">Loading&mldr;</div>
+<body class="m-0 p-0">
+    <div id="loader">Loading&mldr;</div>
     <div id="DocumentEditor"></div>
 
     @Styles.Render("~/Content/css/ej2")
@@ -27,13 +28,13 @@
 
     @* Insert Merge Field modal *@
     <div id="mergeTagDialog"></div>
-    <div id="mergeTagDialogContent" style="visibility: hidden" class='dialog-content'>
+    <div id="mergeTagDialogContent" class='invisible dialog-content'>
         <input type="text" id="list" />
     </div>
 
     @* Save As modal *@
     <div id="saveAsDialog"></div>
-    <div id="saveAsDialogContent" style="visibility: hidden" class='dialog-content'>
+    <div id="saveAsDialogContent" class='invisible dialog-content'>
         <div class="eee-input-group">
             <label for="documentName" class="e-label">Document Name</label>
             <input id="documentName" class="e-input" type="text" required maxlength="255" />

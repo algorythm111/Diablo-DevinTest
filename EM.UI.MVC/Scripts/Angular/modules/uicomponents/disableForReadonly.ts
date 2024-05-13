@@ -18,7 +18,11 @@ namespace uic {
                     this.registered = false;
 
                     const isReadOnly = this.profileState.isReadOnly;
-                    const disabled = isReadOnly || this.$scope.$eval(attr.ngDisabled);
+                    const disabled = isReadOnly || this.$scope.$eval(attr.ngDisabled) as boolean;
+
+                    if (element.parent().attr('role') === 'menuitem') {
+                        element.parent().toggleClass('disabled', disabled);
+                    }
                     attr.$set('disabled', disabled);
                 });
             });
