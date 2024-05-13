@@ -385,7 +385,7 @@ namespace EM.Tests.RepositoryTests
             }
             finally
             {
-                AccountingRepository.DeleteDividendRate(securityId, asOfDate.Date, "F");
+                AccountingRepository.DeleteDividendRate(securityId, asOfDate, "F");
             }
         }
 
