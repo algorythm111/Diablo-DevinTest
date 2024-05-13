@@ -1,10 +1,8 @@
-﻿using EM.BusinessLogic.Accounting.ValuationAssumptions;
-using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Companies;
 using EM.DTO.Plans;
 using EM.Entities.Companies;
-using EM.Entities.Enums;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
@@ -169,9 +167,25 @@ namespace EM.Entities.Repositories
                             AwardTypeId = joinResult.mapping.EMSAWARDTYPEID,
                             AwardTypeValue = joinResult.awardType.SECONDARYCODE
                         })
-                        .ToList()
-
-                }).ToList().FirstOrDefault();
+                        .ToList(),
+                    ParticipantAttributes = context.BS__EMS_Rule_PA_Mapping
+                        .Where(y => y.RULEUID == ruleUID)
+                        .Join(context.EMS_PARTICIPANT_ATTRIBUTE,
+                        paMapping => paMapping.PARTICIPANTATTRIBUTEID,
+                        participantAttribute => participantAttribute.ID,
+                        (paMapping, participantAttribute) => new
+                        {
+                            paMapping,
+                            participantAttribute
+                        })
+                        .GroupBy(joiningResult => joiningResult.paMapping.PARTICIPANTATTRIBUTEID,
+                        (key, group) => new
+                        {
+                            ParticipantAttributeId = key,
+                            ParticipantAttributeName = group.Select(y => y.participantAttribute.ATTRIBUTENAME).FirstOrDefault(),
+                            ParticipantAttributeValues = group.Select(y => y.paMapping.PARTICIPANTATTRIBUTEVALUE).ToList()
+                        }).ToList()
+                }).AsEnumerable().FirstOrDefault();
 
             CompanyRuleDTO companyRuleDTO = new CompanyRuleDTO();
             if (rule != null)
@@ -207,8 +221,21 @@ namespace EM.Entities.Repositories
                     mappingType.RuleUID = ruleUID;
                     companytypemapping.Add(mappingType);
                 }
-
                 companyRuleDTO.CompanyRuleGrantTypeMappings = companytypemapping;
+                var paMapping = new List<ParticipantAttributeDTO>();
+                foreach (var pa in rule.ParticipantAttributes)
+                {
+                    var paType = new ParticipantAttributeDTO();
+                    paType.ParticipantAttributeId = pa.ParticipantAttributeId.ToInt();
+                    paType.ParticipantAttributeName = pa.ParticipantAttributeName;
+                    paType.ParticipantAttributeValues = new List<string>();
+                    foreach (string value in pa.ParticipantAttributeValues)
+                    {
+                        paType.ParticipantAttributeValues.Add(value);
+                    }
+                    paMapping.Add(paType);
+                }
+                companyRuleDTO.ParticipantAttributes = paMapping;
             }
 
             return companyRuleDTO;
@@ -527,7 +554,24 @@ namespace EM.Entities.Repositories
                                 AwardTypeId = joinResult.mapping.EMSAWARDTYPEID,
                                 AwardTypeValue = joinResult.awardType.SECONDARYCODE
                             })
-                            .ToList()
+                            .ToList(),
+                        ParticipantAttributes = context.BS__EMS_Rule_PA_Mapping
+                            .Where(y => y.RULEUID == x.RULEUID)
+                            .Join(context.EMS_PARTICIPANT_ATTRIBUTE,
+                                paMapping => paMapping.PARTICIPANTATTRIBUTEID,
+                                participantAttribute => participantAttribute.ID,
+                                (paMapping, participantAttribute) => new
+                                {
+                                    paMapping,
+                                    participantAttribute
+                                })
+                            .GroupBy(joiningResult => joiningResult.paMapping.PARTICIPANTATTRIBUTEID,
+                                (key, group) => new
+                                {
+                                    ParticipantAttributeId = key,
+                                    ParticipantAttributeName = group.Select(y => y.participantAttribute.ATTRIBUTENAME).FirstOrDefault(),
+                                    ParticipantAttributeValues = group.Select(y => y.paMapping.PARTICIPANTATTRIBUTEVALUE).ToList()
+                                }).ToList()
                     }).ToList();
 
             List<PlanRuleDTO> planRuleDTOs = new List<PlanRuleDTO>();
@@ -568,6 +612,21 @@ namespace EM.Entities.Repositories
                     };
                     companyRuleDTO.CompanyRuleGrantTypeMappings.Add(awd);
                 }
+
+                var paMapping = new List<ParticipantAttributeDTO>();
+                foreach (var pa in rule.ParticipantAttributes)
+                {
+                    var paType = new ParticipantAttributeDTO();
+                    paType.ParticipantAttributeId = pa.ParticipantAttributeId.ToInt();
+                    paType.ParticipantAttributeName = pa.ParticipantAttributeName;
+                    paType.ParticipantAttributeValues = new List<string>();
+                    foreach (var value in pa.ParticipantAttributeValues)
+                    {
+                        paType.ParticipantAttributeValues.Add(value.ToString());
+                    }
+                    paMapping.Add(paType);
+                }
+                companyRuleDTO.ParticipantAttributes = paMapping;
 
                 PlanRuleDTO planRuleDTO = new PlanRuleDTO();
                 planRuleDTO.CompanyRuleDTO = companyRuleDTO;
@@ -889,9 +948,9 @@ namespace EM.Entities.Repositories
                 if (!isREDateset)
                 {
                     result.Warnings.Add("Blank Retirement Eligibility Date for created grants");
-                }               
+                }
 
-                await Task.WhenAll(queryTask);               
+                await Task.WhenAll(queryTask);
 
                 return result;
             }

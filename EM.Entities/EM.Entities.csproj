@@ -432,9 +432,11 @@
     <Compile Include="Companies\BS__EMS_COMPANY_RULE.cs" />
     <Compile Include="Companies\BS__EMS_PLAN_COMPANY_RULE.cs" />
     <Compile Include="Companies\BS__EMS_RULE_GRANT_TYPE_MAPPING.cs" />
+    <Compile Include="Companies\BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING.cs" />
     <Compile Include="Companies\Configurations\BS__EMS_Company_Rule_Configuration.cs" />
     <Compile Include="Companies\Configurations\BS__EMS_Plan_Company_Rule_Configuration.cs" />
     <Compile Include="Companies\Configurations\BS__EMS_Rule_Grant_Type_Mapping_Configuration.cs" />
+    <Compile Include="Companies\Configurations\BS__EMS_Rule_Participant_Attribute_Mapping_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_CURRENCY.cs" />
     <Compile Include="Connectors\CDI_CACHE_TABLE.cs" />
     <Compile Include="Connectors\CDI_CACHE_CONTROL.cs" />

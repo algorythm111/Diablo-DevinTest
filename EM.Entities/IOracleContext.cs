@@ -589,6 +589,7 @@ namespace EM.Entities
         DbSet<BS__EMS_COMPANY_RULE> BS__EMS_Company_Rule { get; set; }
         DbSet<BS__EMS_PLAN_COMPANY_RULE> BS__EMS_Plan_Company_Rule { get; set; }
         DbSet<BS__EMS_RULE_GRANT_TYPE_MAPPING> BS__EMS_Rule_Grant_Type_Mapping { get; set; }
+        DbSet<BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING> BS__EMS_Rule_PA_Mapping { get; set; }
         #endregion
 
 
