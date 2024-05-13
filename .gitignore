@@ -188,6 +188,8 @@ EM.Services/EM.Services.XML
 # Generated Syncfusion css files
 /EM.UI.MVC/Content/Styles/ej2/*.css
 
+/EM.UI.MVC/Content/Styles/angular-ui-grid/*.css
+
 /EM.UI.MVC/Areas/Dashboard/Angular/*.js
 /EM.UI.MVC/Areas/AdminHeader/Angular/*.js
 /EM.UI.MVC/Areas/Home/Angular/*.js
@@ -754,6 +756,7 @@ serilog.local.json
 
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/Services/*.js
 EM.UI.MVC/Scripts/Angular/modules/uicomponents/**/*.js
+!EM.UI.MVC/Scripts/Angular/modules/uicomponents/angular-ui-bootstrap/*
 EM.UI.MVC/Scripts/Angular/decorators/*.js
 
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/simplelistpage.js

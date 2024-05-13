@@ -90,8 +90,7 @@
                                 <div ng-class="{ 'input-group' : ctrl.isMulticurrencyEnabled() && ctrl.dividend.securityCurrency}">
                                     <input type="number" readonly ng-value="ctrl.dividend.paymentAmountPerUnit" class="form-control input-sm text-right" id="cashPerShare" />
                                     <span ng-if="ctrl.isMulticurrencyEnabled() && ctrl.dividend.securityCurrency"
-                                          class="input-group-addon ng-binding ng-scope"
-                                          style="border-left: none;">{{ctrl.dividend.securityCurrency}}</span>
+                                          class="input-group-addon ng-binding ng-scope border-left-0">{{ctrl.dividend.securityCurrency}}</span>
                                 </div>
                             </div>
                         </div>
@@ -109,8 +108,7 @@
                                 <div ng-class="{ 'input-group' : ctrl.isMulticurrencyEnabled() && ctrl.dividend.securityCurrency}">
                                     <input type="number" readonly ng-value="ctrl.dividend.paymentAmountPerUnit" class="form-control input-sm text-right" id="cashPerShare" />
                                     <span ng-if="ctrl.isMulticurrencyEnabled() && ctrl.dividend.securityCurrency"
-                                          class="input-group-addon ng-binding ng-scope"
-                                          style="border-left: none;">{{ctrl.dividend.securityCurrency}}</span>
+                                          class="input-group-addon ng-binding ng-scope border-left-0">{{ctrl.dividend.securityCurrency}}</span>
                                 </div>
                             </div>
                         </div>
@@ -121,8 +119,7 @@
                             <div ng-class="{ 'input-group' : ctrl.isMulticurrencyEnabled() && ctrl.dividend.securityCurrency}">
                                 <input type="text" readonly ng-value="ctrl.dividend.fmvForRecordDate | number" class="form-control input-sm text-right" id="calculationPrice" />
                                 <span ng-if="ctrl.isMulticurrencyEnabled() && ctrl.dividend.securityCurrency"
-                                      class="input-group-addon ng-binding ng-scope"
-                                      style="border-left: none;">{{ctrl.dividend.securityCurrency}}</span>
+                                      class="input-group-addon ng-binding ng-scope border-left-0">{{ctrl.dividend.securityCurrency}}</span>
                             </div>
                         </div>
                     </div>

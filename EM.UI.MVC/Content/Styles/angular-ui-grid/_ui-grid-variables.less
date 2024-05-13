@@ -1,3 +1,4 @@
+@import '../../node_modules/angular-ui-grid/less/variables.less';
 
 /* This file contains variable declarations (do not remove this line) */
 
@@ -18,7 +19,7 @@
 */
 
 /** @description Colors for header gradient */
-@headerBackgroundColor: #FAFAFA;
+@headerBackgroundColor: white;
 @headerGradientStart: white;
 @headerGradientStop: white;
 @headerVerticalBarColor: white;
@@ -29,31 +30,35 @@
 
 /** @description Colors used for row alternation */
 @verticalBarColor: white;
+@rowColorHovered: #f8f9fa;
 @rowColorEven: white;
 @rowColorOdd: white;
 
-// TODO: colors for buttons
+/**
+* @section Grid Menu colors
+*/
+@menuBackgroundColor: #fff;
+@menuHoverColor: #E8F4FC;
+@menuSelectedColor: #A1D1EF;
+@menuTextColor: #001737;
 
 /**
 * @section Sort arrow colors
 */
 
-@sortArrowBackgroundColor: #aaaaaa;
-@sortArrowBorderColor: #777777;
+@sortArrowBackgroundColor: #8392A5;
+@sortArrowBorderColor: #546176;
 
 
 // TODO: color for menu background
-@rowHeaderCell: #F0F0EE;
-@rowSelected: #C9DDE1;
-@rowSavingForeground: #848484;
-@rowErrorForeground: #FF0000;
-@rowDirtyForeground: #610B38;
+@rowHeaderCell: white;
+@rowSelected: #e8f4fc;
+@rowSavingForeground: #8392A5;
+@rowErrorForeground: #C31818;
+@rowDirtyForeground: #750E0E;
 
 // TODO: color for cell selections
 @focusedCell: #b3c4c7;
-
-// Color to use for enabled or selected settings/items/cells, etc. Should probably override the one above
-@selectedColor: #cecece;
 
 /**
 * @section Scrollbar styles
@@ -68,19 +73,18 @@
 @scrollbarBorderScrolling: white;
 
 //Border to be applied to editors when the input value or invalid
-@invalidValueBorder: 1px solid rgb(252, 143, 143);
-@validValueBorder: 1px solid @borderColor;
+@invalidValueBorder: 1px solid #E7A3A3;
+@validValueBorder: none;
 
 //Pagination controls
 @paginationButtonColor: @headerGradientStart;
 @paginationButtonBackgroundColor: @headerBackgroundColor;
-@paginationButtonBorderColor: #ccc;
+@paginationButtonBorderColor: #B8C5D5;
 
 
 /**
 * @section font library path
 */
-@font-path: "fonts/";
-/*@font-path: '../';*/
+@font-path: "../../angular-ui-grid/fonts/";
 
 /*-- END VARIABLES (DO NOT REMOVE THESE COMMENTS) --*/

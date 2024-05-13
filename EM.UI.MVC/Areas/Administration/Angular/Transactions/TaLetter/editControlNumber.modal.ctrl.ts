@@ -1,6 +1,7 @@
 ﻿class AdminTransactionsEditControlNumberModalController {
     public readonly editControlNumberForm: ng.IFormController;
     public isLoading = false;
+    public errorMessage: string;
 
     static readonly $inject = [
         'template',
@@ -32,6 +33,7 @@
         }
 
         this.isLoading = true;
+        this.errorMessage = null;
         this.taLetterService.updateControlNumber(this.template).then(x => {
             this.$uibModalInstance.close(this.template);
         }).catch((e: ng.IHttpResponse<ISaveResult>) => {
@@ -39,17 +41,14 @@
 
             if (e.status == 400 && e.data?.errors?.length === 1) {
                 const errmsg = e.data.errors[0];
-                if (errmsg.startsWith('This Control Number is already in use.')) {
-                    const na = errmsg.match(/\d/g).join('');
-                    if (na) {
-                        const nextnumber = this.editControlNumberForm['nextnumber'] as ng.INgModelController;
-                        nextnumber.$setViewValue(na);
-                        nextnumber.$render();
-                        nextnumber.$setValidity("required", false);
-                        this.$timeout(() => nextnumber.$setValidity("required", true), 1000);
-                    }
+                if (errmsg.startsWith('The Next Number entered has already been used')) {
+                    this.errorMessage = errmsg;
+                    const nextnumber = this.editControlNumberForm['nextnumber'] as ng.INgModelController;
+                    nextnumber.$setValidity("required", false);
                 }
             }
+
+            // TODO show other errors?
         });
     }
 

@@ -45,6 +45,8 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Transactions.Enums;
+using EM.DTO.Brokers;
+using EM.DTO.Users;
 using EM.Entities.Brokers;
 using EM.Entities.Companies;
 using EM.Entities.DataAccess;
@@ -62,12 +64,13 @@ using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel.Design;
 using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -583,6 +586,7 @@ namespace EM.Entities.Repositories
             return "A";
         }
 
+        [Obsolete]
         [Transaction]
         public string GetCompanyName(int companyId)
         {
@@ -598,6 +602,8 @@ namespace EM.Entities.Repositories
                     .Select(x => x.CLIENTCOMPANYID)
                     .FirstOrDefault();
         }
+
+        [Obsolete]
         [Transaction]
         public Address GetCompanyAddress(int companyId)
         {
@@ -841,6 +847,7 @@ namespace EM.Entities.Repositories
             return data;
         }
 
+        [Obsolete]
         [Transaction]
         public int GetMaxPlanSharePrecision(int companyId)
         {
@@ -888,12 +895,60 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
+        public async Task<UserProfileDTO> GetCompanyProfileInfoAsync(int companyId, int userId, CancellationToken token = default)
+        {
+            var isPrivateMarketSchemaPropEnabled = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET")
+                .Equals("ON", StringComparison.OrdinalIgnoreCase);
+            var isCapTableAnalyticsFeatureEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.EnableCapTableAnalytics);
+            var isFasOrIrsfExpenseRewriteFeatureEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.FAS_IFRS_EXPENSE_REWRITE);
+            var isForeignExchangeRateFeatureEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.EnableForeignExchangeRate);
+            var isEsppTradeRestrictionsFeatureEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.EnablePreClearance);
+            var isOnBoardingFeatureEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.Onboarding);
+            var isPreClearanceFeatureEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.EnablePreClearance);
+            var isPiuFeatureEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.ProfitInterestUnits);
+            var isUtxFeatureEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.UniversalTransactionInterface);
+
+            return await context.BS__EMS_COMPANIES.AsExpandable().AsNoTracking()
+                .Where(c => c.COMPANYID == companyId)
+                .Select(c => new UserProfileDTO
+                {
+                    BrokerPartner = context.PARTINT_ISSUERS
+                        .Where(pi => pi.COMPANYID == c.COMPANYID && pi.PARTINT_PARTNER != null)
+                        .Select(pi => new BrokerPartnerDTO
+                            {
+                                CompanyId = pi.PARTINT_PARTNER.COMPANYID,
+                                CompanyName = pi.PARTINT_PARTNER.BS__EMS_COMPANY.COMPANYNAME
+                            })
+                        .FirstOrDefault(),
+                    CapTableAnalyticsEnabled = isCapTableAnalyticsFeatureEnabled.Invoke(c),
+                    CompanyCount = context.BS__EMS_COMPANY_ROLE_USERS
+                        .Where(cru => cru.USERID == userId)
+                        .Select(cru => cru.COMPANYID)
+                        .Distinct()
+                        .Count(),
+                    EnableAuditUI = c.EMS_COMPANY_EXTENDED.ENABLEAUDITUI == "N",
+                    EnableStatisticalVolatality = c.EMS_COMPANY_EXTENDED.HIDESTATISTICALVOLATILITY == "N",
+                    EsppTradeRestrictionsEnabled = isEsppTradeRestrictionsFeatureEnabled.Invoke(c),
+                    ExerciseAgreementType = c.EMS_COMPANY_EXTENDED.EXERCISEAGREEMENTTYPE,
+                    FasOrIrsfExpenseRewrite = isFasOrIrsfExpenseRewriteFeatureEnabled.Invoke(c),
+                    ForeignExchangeRateEnabled = isForeignExchangeRateFeatureEnabled.Invoke(c),
+                    OnBoardingEnabled = isOnBoardingFeatureEnabled.Invoke(c),
+                    PreClearanceEnabled = isPreClearanceFeatureEnabled.Invoke(c),
+                    SetFMVWithDBJob = c.SETFMVWITHDBJOB == "Y",
+                    ShowPIU = isPiuFeatureEnabled.Invoke(c) && isPrivateMarketSchemaPropEnabled,
+                    UtxEnabled = isUtxFeatureEnabled.Invoke(c)
+                })
+                .FirstOrDefaultAsync(token);
+        }
+
+        [Transaction]
         public int GetAccessCount(int userId)
         {
             var count = context.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId).Select(x => x.COMPANYID).Distinct().Count();
             return count;
         }
 
+        [Obsolete]
         [Transaction]
         public bool IsAuditUIEnabled(int companyId)
         {
@@ -901,6 +956,7 @@ namespace EM.Entities.Repositories
             return enableAuditUI?.ToUpper() == "Y";
         }
 
+        [Obsolete]
         [Transaction]
         public bool EnabledStatisticalVolatality(int companyId)
         {
@@ -930,6 +986,7 @@ namespace EM.Entities.Repositories
             return foreignExchangeRateFeature.Enabled;
         }
 
+        [Obsolete]
         [Transaction]
         public bool IsEsppTradeRestrictionsEnabled(int companyId)
         {
@@ -937,6 +994,7 @@ namespace EM.Entities.Repositories
             return feature.Enabled;
         }
 
+        [Obsolete]
         [Transaction]
         public bool IsPreClearanceEnabled(int companyId)
         {
@@ -966,6 +1024,7 @@ namespace EM.Entities.Repositories
                     } : null).FirstOrDefault();
         }
 
+        [Obsolete]
         [Transaction]
         public string GetExerciseAgreementType(int companyId)
         {
@@ -1052,6 +1111,7 @@ namespace EM.Entities.Repositories
                 .ToDictionary(c => c.COMPANYID, c => c.TICKERSYMBOL);
         }
 
+        [Obsolete]
         [Transaction]
         public bool IsUtxEnabled(int companyId)
         {

@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Numerics;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Helpers;
@@ -318,30 +319,10 @@ namespace EM.Entities.Repositories.Validation
         public bool IsDuplicateGrantNumber(BaseAward baseAward)
         {
 
-            if (baseAward.Id == 0) return false;
-
-            var award = baseAward as IRestrictedAward;
-            if (award != null)
-            {
-                var entity =
-                    context.EMS_RS_AWARDS.FirstOrDefault(
-                        a =>
-                            a.COMPANYID == award.CompanyId && a.AWARDNUMBER.Equals(award.AwardNumber) && a.RSAWARDID != award.Id);
-                return entity == null;
-            }
-
-            var option = baseAward as IStockOption;
-            if (option != null)
-            {
-                var awardTrans = new AwardEnumTranslator();
-                var code = awardTrans.TranslateAwardType(option.AwardType, "");
-                var entity =
-                    context.BS__EMS_OPTION_GRANTS.FirstOrDefault(
-                        a => a.COMPANYID == option.CompanyId && a.GRANTNUMBER.Equals(option.AwardNumber) && a.GRANTID != option.Id && a.OPTIONTYPECODE == code);
-
-                return entity == null;
-            }
-            return true;
+            if (string.IsNullOrEmpty(baseAward.AwardNumber)) return false;
+            return context.EMS_RS_AWARDS.Where(x => x.STOCKOPTIONPLANID == baseAward.PlanId).Select(x => x.AWARDNUMBER)
+                                       .Union(context.BS__EMS_OPTION_GRANTS.Where(x => x.STOCKOPTIONPLANID == baseAward.PlanId).Select(x => x.GRANTNUMBER))
+                                       .Any(x => x == baseAward.AwardNumber);
         }
 
         [Transaction]
