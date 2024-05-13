@@ -345,6 +345,13 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                     "Filter2",
                     "Filter3"
                 });
+
+            _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(Arg.Any<decimal>())
+                .Returns(new List<string> {
+                    "Mask1",
+                    "Mask2",
+                    "Mask3"
+                });
             _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
                 .Returns(new List<ParticipantAttributeResult>
                     {
@@ -483,6 +490,34 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                 .Should()
                 .Be(1);
         }
+
+        [Fact]
+        public async Task DeleteParticipantAttribute_MaskingFilteringExist_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo, _fieldLevelRestrictionMaskingRepository, _fieldLevelRestrictionFilterRepository);
+
+            _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(Arg.Any<decimal>())
+                 .Returns(new List<string> {
+                    "Mask1"
+                 });
+
+            _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(Arg.Any<decimal>())
+                 .Returns(new List<string> {
+                    "Filter1"
+                 });
+            //Act
+            var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID);
+            //Assert
+            result.Successful
+               .Should()
+               .BeFalse();
+
+            result.Errors.Count
+                .Should()
+                .Be(1);
+        }
+
 
 
         private static ParticipantAttributeService CreateSubjectUnderTest(IParticipantAttributeRepository participantAttributeRepo = null,

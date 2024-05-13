@@ -4,6 +4,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ParticipantAttribute;
 using FluentValidation;
+using FluentValidation.Results;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
@@ -81,6 +82,7 @@ namespace EM.BusinessLogic.Services
             {
                 var allParticipants = await _participantAttributeRepo.GetAllParticipantAttributesAsync(companyId);
                 bool defaultAsOfDate = false;
+                var errorMsg = new List<ValidationFailure>();
                 var oldParticipantAttribute = allParticipants.FirstOrDefault(s => s.Id == newParticipantAttribute.Id);
                 if (oldParticipantAttribute is null)
                 {
@@ -99,9 +101,25 @@ namespace EM.BusinessLogic.Services
                 if (oldParticipantAttribute.SecurityMatrixEnabled == "Y" && newParticipantAttribute.SecurityMatrixEnabled == "N")
                 {
                     var filteringRes = await _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(newParticipantAttribute.Id);
-                    var errorMsg = ParticipantExistInFiltering + ": " + string.Join(", ", filteringRes.Take(2));
-                    errorMsg = filteringRes.Count > 2 ? errorMsg + "..." : errorMsg;
-                    throw new ValidationException(errorMsg);
+                    if(filteringRes.Any())
+                    {
+                        var errMsg = ParticipantExistInFiltering + ": " + string.Join(", ", filteringRes.Take(2));
+                        errMsg = filteringRes.Count > 2 ? errMsg + "..." : errMsg;
+                        errorMsg.Add(new ValidationFailure("Filtering Error", errMsg));
+                    }
+
+                    var maskingRes = await _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(newParticipantAttribute.Id);
+                    if (maskingRes.Any())
+                    {
+                        var errMsg = ParticipantExistInMasking + ": " + string.Join(", ", maskingRes.Take(2));
+                        errMsg = maskingRes.Count > 2 ? errMsg + "..." : errMsg;
+                        errorMsg.Add(new ValidationFailure("Masking Error", errMsg));
+                    }
+                    if (errorMsg.Any())
+                    {
+                        throw new ValidationException(errorMsg);
+                    }
+
                 }
 
                 //Validating if participant attribute name already exists.
@@ -143,6 +161,7 @@ namespace EM.BusinessLogic.Services
             try
             {
                 var paMapping = await _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(id);
+                var errorMsg = new List<ValidationFailure>();
                 if (paMapping.Any())
                 {
                     throw new ValidationException(ParticipantExistInMapping);
@@ -150,15 +169,19 @@ namespace EM.BusinessLogic.Services
                 var maskingRes = await _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(id);
                 if (maskingRes.Any())
                 {
-                    var errorMsg = ParticipantExistInMasking + ": " + string.Join(", ", maskingRes.Take(2));
-                    errorMsg = maskingRes.Count > 2 ? errorMsg + "..." : errorMsg;
-                    throw new ValidationException(errorMsg);
+                    var errMsg = ParticipantExistInMasking + ": " + string.Join(", ", maskingRes.Take(2));
+                    errMsg = maskingRes.Count > 2 ? errMsg + "..." : errMsg;
+                    errorMsg.Add(new ValidationFailure("MaskingAlreadyExist",errMsg));
                 }
                 var filteringRes = await _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(id);
                 if (filteringRes.Any())
                 {
-                    var errorMsg = ParticipantExistInFiltering + ": " + string.Join(", ", maskingRes.Take(2));
-                    errorMsg = filteringRes.Count > 2 ? errorMsg + "..." : errorMsg;
+                    var errMsg = ParticipantExistInFiltering + ": " + string.Join(", ", filteringRes.Take(2));
+                    errMsg = filteringRes.Count > 2 ? errMsg + "..." : errMsg;
+                    errorMsg.Add(new ValidationFailure("FilteringAlreadyExist", errMsg));
+                }
+                if(errorMsg.Count > 0)
+                {
                     throw new ValidationException(errorMsg);
                 }
                 var result = await _participantAttributeRepo.DeleteParticipantAttributeAsync(id);
