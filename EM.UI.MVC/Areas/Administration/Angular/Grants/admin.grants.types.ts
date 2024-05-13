@@ -301,6 +301,7 @@
         grantIds: number[];
         planId: number;
         isAward: boolean;
+        isTaxRe: boolean;
     }
    
     export const enum GrantActionSetup {
