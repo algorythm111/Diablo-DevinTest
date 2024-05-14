@@ -857,14 +857,16 @@ namespace EM.Entities.Repositories
             await context.SaveChangesAsync();
             return result;
         }
-        public Tuple<DateTime?, Guid?> GetCalculatedGrantREDate(int planId, int grantOrAwardId, bool isAward)
+        public Tuple<DateTime?, Guid?> GetCalculatedGrantREDate(int planId, int grantOrAwardId, bool isAward, bool isTaxRe)
         {
             var inIsAward = isAward ? 'Y' : 'N';
+            var inIsTaxRe = isTaxRe ? 'Y' : 'N';
             var oracleParams = new[]
             {
                 new OracleParameter("InPlanId", OracleDbType.Decimal) { Value = planId },
                 new OracleParameter("InIsAward", OracleDbType.Varchar2) { Value = inIsAward },
                 new OracleParameter("InGrantId", OracleDbType.Decimal) { Value = grantOrAwardId },
+                new OracleParameter("InIsTaxRE", OracleDbType.Varchar2) { Value = inIsTaxRe },
                 new OracleParameter("OutCalculatedREDate", OracleDbType.Date, ParameterDirection.Output),
                 new OracleParameter("OutRuleId", OracleDbType.Raw, ParameterDirection.Output) { Size = 16 } // Size set to 16 bytes
             };
@@ -875,6 +877,7 @@ namespace EM.Entities.Repositories
                                                                     "InPlanId => :InPlanId," +
                                                                     "InIsAward => :InIsAward," +
                                                                     "InGrantId => :InGrantId," +
+                                                                    "InIsTaxRE => :InIsTaxRE," +
                                                                     "OutCalculatedREDate => :OutCalculatedREDate," +
                                                                     "OutRuleId => :OutRuleId);" +
                                                                     "END;", oracleParams);
@@ -882,10 +885,10 @@ namespace EM.Entities.Repositories
                 DateTime? calculatedREDate = null;
                 Guid? ruleUid = null;
 
-                if (oracleParams[3].Value != null)
+                if (oracleParams[4].Value != null)
                 {
-                    calculatedREDate = DateTime.ParseExact(oracleParams[3].Value.ToString(), "MM/dd/yyyy HH:mm:ss", CultureInfo.InvariantCulture);
-                    OracleBinary oracleBinary = (OracleBinary)oracleParams[4].Value;
+                    calculatedREDate = DateTime.ParseExact(oracleParams[4].Value.ToString(), "MM/dd/yyyy HH:mm:ss", CultureInfo.InvariantCulture);
+                    OracleBinary oracleBinary = (OracleBinary)oracleParams[5].Value;
                     byte[] rawBytes = oracleBinary.Value;
                     ruleUid = new Guid(rawBytes); // Convert raw bytes to Guid
                     return Tuple.Create(calculatedREDate, ruleUid);

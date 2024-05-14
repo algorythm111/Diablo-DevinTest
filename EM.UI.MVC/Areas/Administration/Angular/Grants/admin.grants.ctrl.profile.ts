@@ -345,7 +345,7 @@
                 me.loadingTaxationREDate = false;
             }, 1000);
 
-            var rePromise = me.grantService.getCalculatedREDate(me.grantService.grantId, me.grantService.grant.planId, me.grantService.grant.awardType);
+            var rePromise = me.grantService.getCalculatedREDate(me.grantService.grantId, me.grantService.grant.planId, me.grantService.grant.awardType, true);
             rePromise.then(function (result) {
                 if (result) {
                     if (result.ruleName) {
@@ -383,7 +383,7 @@
                 $scope.displayErrorMsg = false;
                 me.loadingREDate = false;
             }, 1000);
-            var rePromise = me.grantService.getCalculatedREDate(me.grantService.grantId, me.grantService.grant.planId, me.grantService.grant.awardType);
+            var rePromise = me.grantService.getCalculatedREDate(me.grantService.grantId, me.grantService.grant.planId, me.grantService.grant.awardType, false);
             rePromise.then(function (result) {
                 if (result) {
                     if (result.ruleName) {
