@@ -11,6 +11,7 @@ using System.Threading.Tasks;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Helpers;
+using EM.BusinessLogic.BackgroundJobs;
 using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
@@ -28,6 +29,7 @@ using EM.DTO.Common;
 using EM.DTO.Documents.Enums;
 using EM.Entities.Awards;
 using EM.Entities.DataAccess.Interfaces;
+using EM.Entities.Enums;
 using EM.Entities.Exercises;
 using EM.Entities.Extensions;
 using EM.Entities.Functions;
@@ -38,6 +40,7 @@ using EM.Entities.Taxes;
 using EM.Entities.TransferAgent;
 using EM.Entities.Workflow;
 using EM.Utilities.Extensions;
+using Hangfire;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
@@ -5176,7 +5179,7 @@ namespace EM.Entities.Repositories
 
             var taLetter = context.TA_LETTERS.Add(new TA_LETTER()
             {
-                ENABLED = model.IsEnabled ? "Y" : "N",
+                SCHEDULE = model.Schedule,
                 LETTERNAME = model.LetterName,
                 LASTMODUSERID = userId,
                 CONTROLNUMBER = model.ControlNumber,
@@ -5206,7 +5209,7 @@ namespace EM.Entities.Repositories
 
             if (entity == null) return ResultErrorFactory.GetErrorResult("Entity was not found");
 
-            entity.ENABLED = model.IsEnabled ? "Y" : "N";
+            entity.SCHEDULE = model.Schedule;
             entity.LETTERNAME = model.LetterName;
             entity.LASTMODUSERID = userID;
             entity.LASTMODDATETIME = DateTime.Now;
@@ -5238,7 +5241,7 @@ namespace EM.Entities.Repositories
                     long num = await context.TA_LETTER_LOG
                         .Where(x => x.LETTERID == model.Id && x.COMPANYID == companyID)
                         .MaxAsync(x => x.CONTROLNUMBER) + 1;
-                    return ResultErrorFactory.GetErrorResult($"This Control Number is already in use. Next available number is {num}.");
+                    return ResultErrorFactory.GetErrorResult($"The Next Number entered has already been used, the next lowest unused number is {num}.");
                 }
 
                 entity.CONTROLNUMBER = model.ControlNumber;
@@ -5259,7 +5262,7 @@ namespace EM.Entities.Repositories
                 .Select(x => new TaLetter()
                 {
                     Id = (int)x.LETTERID,
-                    IsEnabled = x.ENABLED == "Y",
+                    Schedule = x.SCHEDULE,
                     LetterName = x.LETTERNAME,
                     ControlNumber = x.CONTROLNUMBER,
                     ControlNumberPrefix = x.CONTROLNUMBERPREF,
@@ -5292,7 +5295,7 @@ namespace EM.Entities.Repositories
                 {
                     Id = (int)x.LETTERID,
                     LetterName = x.LETTERNAME,
-                    IsEnabled = x.ENABLED == "Y",
+                    Schedule = x.SCHEDULE,
                     ControlNumber = x.CONTROLNUMBER,
                     ControlNumberPrefix = x.CONTROLNUMBERPREF,
                     Bytes = x.TA_LETTER_TEMPLATE.TA_LETTER_TEMPLATE_DATA.DATA,
@@ -5304,10 +5307,22 @@ namespace EM.Entities.Repositories
             return await query.FirstOrDefaultAsync(ct);
         }
 
-        public async Task<ISaveResult> RunTaLetter(int companyId, long id, CancellationToken ct = default)
+        public async Task<ISaveResult> RunTaLetter(int companyId, long id, DateTime date, bool isManual = false, CancellationToken ct = default)
         {
+            DateTime currentDate = date.Date;
             using (var tr = context.BeginTransaction())
             {
+                if (!isManual)
+                {
+                    // Prevent scheduled runs from executing more than one time per day
+                    if (await context.TA_LETTER_LOG.AnyAsync(x => x.LETTERID == id && x.RUNTYPECODE == "A"
+                        && DbFunctions.TruncateTime(x.SYSENTRYDATE) == currentDate
+                        && x.TA_LETTER.TA_LETTER_TEMPLATE.COMPANYID == companyId, ct))
+                    {
+                        return ResultErrorFactory.GetErrorResult("Already executed.");
+                    }
+                }
+
                 // Get TA Letter definition 
                 var letter = await context.TA_LETTERS
                     .FirstOrDefaultAsync(x => x.TA_LETTER_TEMPLATE.COMPANYID == companyId && x.LETTERID == id, ct);
@@ -5324,27 +5339,71 @@ namespace EM.Entities.Repositories
                 letter.CONTROLNUMBER = controlNumber + 1;
 
                 // get merge data
-                string cn = letter.CONTROLNUMBERPREF + controlNumber;
+                string controlNumberWithPrefix = letter.CONTROLNUMBERPREF + controlNumber;
                 var mergeDataSource = context.BS__EMS_COMPANIES
                     .Where(x => x.COMPANYID == companyId)
                     .Select(x => new
                     {
-                        ClientCompanyId = x.CLIENTCOMPANYID,
-                        CompanyAddressLine1 = x.BS__EMS_CONTACT_INFO.ADDRESSLINE1,
-                        CompanyAddressLine2 = x.BS__EMS_CONTACT_INFO.ADDRESSLINE2,
-                        CompanyCellPhone = x.BS__EMS_CONTACT_INFO.CELLPHONE,
-                        CompanyCUSIP = x.EMS_COMPANY_EXTENDED.CUSIP,
-                        CompanyEmailAddress = x.BS__EMS_CONTACT_INFO.EMAILADDRESS,
-                        CompanyName = x.COMPANYNAME,
-                        ControlNumber = cn,
-                        IssueDate = DateTime.Now,
-                        PlanName = "_Option Plan",
-                        PlanNumber = "_42",
-                        SecurityTickerSymbol = "_CISW",
-                        SettlementDate = DateTime.Now,
-                        SharesIssued = 123,
-                        SharesWithheldForTaxes = 321,
+                        company = x,
+                        exercises = x.BS__EMS_OPTION_GRANT
+                            .SelectMany(g => g.BS__EMS_STOCK_OPTION_EXERCISE)
+                            .Where(e => e.EXERCISEDATE == currentDate)
+                            .Where(e => e.STATUS == "T" || e.STATUS == "S"), // Transacted, Settled
+                        rsevents = x.EMS_RS_AWARD
+                            .SelectMany(t => t.EMS_RS_TAXABLE_EVENT)
+                            .Where(t => t.EVENTDATE == currentDate),
+                    })
+                    .Select(x => new
+                    {
+                        // Generic
+                        ControlNumber = controlNumberWithPrefix,
+                        Date = currentDate,
+
+                        // Company
+                        CompanyId = x.company.CLIENTCOMPANYID,
+                        CompanyAddressLine1 = x.company.ADDRESSLINE1,
+                        CompanyAddressLine2 = x.company.ADDRESSLINE2,
+                        CompanyOfficePhone = x.company.BS__EMS_CONTACT_INFO.OFFICEPHONE,
+                        CompanyCUSIP = x.company.EMS_COMPANY_EXTENDED.CUSIP,
+                        CompanyEmailAddress = x.company.BS__EMS_CONTACT_INFO.EMAILADDRESS,
+                        CompanyName = x.company.COMPANYNAME,
+                        CompanyWebsite = x.company.WEBSITEADDRESS,
+                        CompanyCity = x.company.CITY,
+                        CompanyPostalCode = x.company.ZIPCODE,
+                        CompanyState = x.company.BS__LOOKUP_VALUE
+                            .Where(lv => lv.LOOKUPCATEGORYID == (int)LookupCategory.State && lv.VALUE == x.company.STATE)
+                            .Select(l => l.DESCRIPTION).FirstOrDefault(),
+
+                        // Stock option exercises
+                        IssueDate = x.exercises.SelectMany(e => e.BS__EMS_SECURITY_ISSUE)
+                            .GroupBy(e => e.ISSUEDATE).OrderByDescending(e => e.Count())
+                            .Select(e => e.Key).FirstOrDefault(),
+                        NumberOfShares = (decimal?)x.exercises.Sum(e => e.SHARESEXERCISED),
+                        SettlementDate = x.exercises.GroupBy(e => e.SETTLEMENTDATE).OrderByDescending(e => e.Count())
+                            .Select(e => e.Key).FirstOrDefault(),
+                        SharesForTaxes = (decimal?)x.exercises
+                            .Select(e => e.SHARESSOLDTAX + e.SHARESWHTAX + e.SHARESSWAPTAX)
+                            .Sum(e => e),
+
+                        // RS Award events
+                        ReleaseDate = x.rsevents.GroupBy(e => e.EVENTDATE).OrderByDescending(e => e.Count())
+                            .Select(e => e.Key).FirstOrDefault(),
+                        ReleasePrice = x.rsevents.GroupBy(e => e.MARKETPRICEATTAXABLEEVENT)
+                            .OrderByDescending(e => e.Count()).Select(e => e.Key).FirstOrDefault(),
+                        TotalReleased = x.rsevents.Sum(e => e.RSTAXEVENTTYPECODE == "DV" ? 0 : e.SHARESTAXED +
+                            OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0)),
+                        TradeDate = currentDate,
                     }).ToList();
+
+                Log.ForContext("MergeData", mergeDataSource, true)
+                    .Debug("TA letter (ID: {LetterId}, CompanyID: {CompanyId}) merge data resolved", id, companyId);
+
+                if (!isManual && (mergeDataSource.Count == 0 || (mergeDataSource.All(x => x.NumberOfShares == null)
+                    && mergeDataSource.All(x => x.TotalReleased == null))))
+                {
+                    // Do not generate scheduled TA letter when there are no transactions
+                    return ResultErrorFactory.GetErrorResult("No data.");
+                }
 
                 // process merge
                 byte[] mergedDoc;
@@ -5369,6 +5428,9 @@ namespace EM.Entities.Repositories
                     }
                 }
 
+                Log.Debug("TA letter (ID: {LetterId}, CompanyID: {CompanyId}) document generated ({DocumentLength} B)",
+                    id, companyId, mergedDoc.LongLength);
+
                 // Create history record
                 var log = new TA_LETTER_LOG()
                 {
@@ -5379,7 +5441,7 @@ namespace EM.Entities.Repositories
                     CONTENTTYPE = "application/pdf",
                     TA_LETTER = letter,
                     LETTERNAME = letter.LETTERNAME,
-                    RUNTYPECODE = "M",
+                    RUNTYPECODE = isManual ? "M" : "A",
                     TA_LETTER_LOG_DATA = new TA_LETTER_LOG_DATA() { DATA = mergedDoc },
                 };
 
@@ -5389,6 +5451,8 @@ namespace EM.Entities.Repositories
                 // Save changes and commit
                 int rc = await context.SaveChangesAsync(ct);
                 tr.Commit();
+
+                BackgroundJob.Enqueue<ITaLetterBackgroundJobs>(x => x.UploadTaLetter(log.LOGID));
 
                 return new SaveResult(rc, (int)log.LOGID);
             }
@@ -5410,7 +5474,7 @@ namespace EM.Entities.Repositories
                     LetterName = x.LETTERNAME,
                     SentDate = x.SYSENTRYDATE,
                     ControlNumber = f_concat.Invoke(x.CONTROLNUMBERPREF, f_to_char.Invoke(x.CONTROLNUMBER, null)),
-                    RunType = x.RUNTYPECODE == "M" ? "Manual" : "Scheduled",
+                    RunType = x.RUNTYPECODE == "M" ? "Manual" : x.RUNTYPECODE == "A" ? "Scheduled" : "Unknown",
                     StatusCode = "Success",
                 });
 

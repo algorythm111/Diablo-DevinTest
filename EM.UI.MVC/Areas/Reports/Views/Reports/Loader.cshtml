@@ -934,9 +934,24 @@
                             $('img').remove();
                             $('#errors').html('<h3 class="errorhandle">This report has no data.</h3>');
                         }
-                        else
+                        else 
+                        {
+                            var json = JSON.parse(vm.reportData.ReportData, function(key, value) {
+                                if (typeof value != "string")
+                                return value;
+                                return value.replace(/[&<>']/g, function (tag) {
+                                    return ({
+                                        '&': '&amp;',
+                                        '<': '&lt;',
+                                        '>': '&gt;',
+                                        "'": '&#39;'
+                                    }[tag]);
+                            })
+                        });
+                            vm.reportData.ReportData = json;
+                            vm.reportData.StringData = JSON.stringify(json);
                             CustomJQX.initReport({ data: vm.reportData });
-                    }
+                    }}
                     catch (e) {
                         console.log(e);
                         $('.modalbox').hide();

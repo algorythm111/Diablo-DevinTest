@@ -272,8 +272,8 @@
             return updateDividendRatePromise;
         }
 
-        me.deleteDividendRatePromise = function (securityId, dividendDate) {
-            var deleteDividendRatePromise = accountingGatewaySvc.deleteDividendRatePromise(securityId, dividendDate);
+        me.deleteDividendRatePromise = function (securityId, dividendDate, accountingStandard) {
+            var deleteDividendRatePromise = accountingGatewaySvc.deleteDividendRatePromise(securityId, dividendDate, accountingStandard);
             return deleteDividendRatePromise;
         }
 

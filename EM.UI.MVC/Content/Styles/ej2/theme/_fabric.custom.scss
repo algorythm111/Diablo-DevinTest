@@ -1,7 +1,16 @@
-﻿.e-de-op .e-tab .e-tab-header .e-toolbar-item .e-tab-wrap {
+﻿/*! EJ2 Fabric Theme Fixes */
+
+// This file addresses specific bugs and styling issues encountered with the built-in EJ2 Fabric theme.
+// It overrides styles to correct problems.
+// For general theme customization, modify the variables in the corresponding *.vars.scss files.
+// Editing this file is primarily for bug fixes.
+
+// fix tab-bars in document editor options pane
+.e-de-op .e-tab .e-tab-header .e-toolbar-item .e-tab-wrap {
     border: 1px solid $tbar-default-bg !important;
 }
 
+// fix document editor right pane
 .e-de-pane {
     .e-tab .e-tab-header .e-toolbar-item .e-tab-wrap {
         border: 1px solid $tbar-default-bg !important;
@@ -12,10 +21,12 @@
     }
 }
 
+// fix comments input box
 .e-de-review-pane .e-de-cmt-sub-container {
     background-color: #fff;
 }
 
+// fix bullet/numbering list options
 .e-de-list-thumbnail .e-de-list-items {
     border: none !important;
     box-shadow: inset 0 0 0 1px $btn-flat-border-color;
@@ -25,7 +36,7 @@
     }
 }
 
-.e-de-floating-menu.e-de-bullets-menu li.e-de-floating-menuitem-md {
+.e-de-floating-menu.e-de-bullets-menu li.e-de-list-items {
     &:hover {
         box-shadow: inset 0 0 0 1px $btn-flat-border-color;
         border: none !important;

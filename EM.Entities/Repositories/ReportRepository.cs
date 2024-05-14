@@ -520,7 +520,8 @@ namespace EM.Entities.Repositories
                         TSVZipFileName = x.TSVZIPFILENAME,
                         SummaryOnly = x.SUMMARYONLYFLAG == "Y",
                         PrintLayout = x.EMS_REPORT.PRINTLAYOUT,
-                        PaperSize = x.EMS_REPORT.PAPERSIZE
+                        PaperSize = x.EMS_REPORT.PAPERSIZE,
+                        ExcludeReportParameters = x.EXCLUDEREPORTPARAMETERS == "Y",
                     }).OrderBy(x => x.ReportProcessingOrder).ToList();
                 }
                 batchList.Add(br);
@@ -647,7 +648,8 @@ namespace EM.Entities.Repositories
                 TSVZipFileName = x.TSVZIPFILENAME,
                 SummaryOnly = x.SUMMARYONLYFLAG == "Y",
                 PrintLayout = x.EMS_REPORT.PRINTLAYOUT,
-                PaperSize = x.EMS_REPORT.PAPERSIZE
+                PaperSize = x.EMS_REPORT.PAPERSIZE,
+                ExcludeReportParameters = x.EXCLUDEREPORTPARAMETERS == "Y",
             });
 
             var report = entities.FirstOrDefault() ?? new BatchReportEntry();
@@ -835,6 +837,7 @@ namespace EM.Entities.Repositories
             entity.TSVZIPFILENAME = string.IsNullOrEmpty(bre.TSVZipFileName) ? entity.REPORTCODE + "_txt.zip" : bre.TSVZipFileName;
             entity.SUMMARYONLYFLAG = bre.SummaryOnly ? "Y" : "N";
             entity.LASTMODDATETIME = DateTime.Now;
+            entity.EXCLUDEREPORTPARAMETERS = bre.ExcludeReportParameters ? "Y" : "N";
 
             try
             {
@@ -931,6 +934,7 @@ namespace EM.Entities.Repositories
             entity.XLSXFILENAME = batchEntry.XLSXFileName;
             entity.XXLSXFILENAME = batchEntry.XXLSXFileName;
             entity.TSVFILENAME = batchEntry.TSVFileName;
+            entity.EXCLUDEREPORTPARAMETERS = batchEntry.ExcludeReportParameters ? "Y" : "N";
 
             context.EMS_REPORT_BATCH_ENTRY.Add(entity);
 
@@ -2645,6 +2649,8 @@ namespace EM.Entities.Repositories
             var graph = new ReportFilterGraph { ReportCode = reportCode };
 
             graph.Filters = filters.OrderBy(x => x.SortOrder).ToList();
+            graph.ShowParametersOnReports = context?.BS__EMS_COMPANIES?.FirstOrDefault(x => x.COMPANYID == companyId)
+                ?.SHOWPARAMETERSONREPORTS == "Y";
             return graph;
         }
 
@@ -4061,6 +4067,7 @@ namespace EM.Entities.Repositories
             result.Report.CsvZipFileName = $"{result.Report.ReportCode}_csv.zip";
             result.Report.CcsvZipFileName = $"{result.Report.ReportCode}_ccsv.zip";
             result.Report.TsvZipFileName = $"{result.Report.ReportCode}_txt.zip";
+            result.Report.ExcludeReportParameters = filterGraph.ExcludeReportParameters;
 
             result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters, userName: _userRepo.GetFullUserName(userId, companyId));
 
@@ -4313,8 +4320,7 @@ namespace EM.Entities.Repositories
                             }).OrderBy(x => x.ColumnOrder).ToList();
 
                 var featureId = context.EMS_FEATURE_COMPANIES.Where(x => x.COMPANYID == companyId && x.ENABLED == "Y").Select(x => x.FEATUREID).ToList();
-                var countFeature = allColumns.Where(x => (x.FeatureId != null && featureId.Contains((decimal)x.FeatureId))
-                              || (x.CompanyFlag != "Y" && ReflectionHelper.GetPropertyValue(company, x.CompanyFlag).ToString() == "Y")).Count();
+                var countFeature = allColumns.Where(x => x.FeatureId != null || x.CompanyFlag != "Y").Count();
                 allColumns = allColumns.Where(x => (x.FeatureId == null || featureId.Contains((decimal)x.FeatureId))
                               && (x.CompanyFlag == "Y" ? true : ReflectionHelper.GetPropertyValue(company, x.CompanyFlag).ToString() == "Y")).OrderBy(x => x.CSVColumnOrder).ToList();
                 var enableFeature = countFeature > 0;
@@ -4948,6 +4954,8 @@ namespace EM.Entities.Repositories
             result.Report.CsvZipFileName = $"{result.Report.ReportCode}_csv.zip";
             result.Report.CcsvZipFileName = $"{result.Report.ReportCode}_ccsv.zip";
             result.Report.TsvZipFileName = $"{result.Report.ReportCode}_txt.zip";
+            result.Report.ExcludeReportParameters = filterGraph.ExcludeReportParameters;
+
             result.BuildReportResultWithFilterGraph(filterGraph, companyId, validFilters: validFilters, userName: _userRepo.GetFullUserName(userId, companyId));
 
             // create batch report ln 1148 ems_reports_launch_page
@@ -9386,10 +9394,16 @@ namespace EM.Entities.Repositories
         /// </summary>
         /// <param name="companyId"></param>
         [Transaction]
-        public bool GetParametersOnReport(int companyId)
+        public bool GetParametersOnReport(int companyId, int jobId)
         {
-            return context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)
-                 ?.SHOWPARAMETERSONREPORTS == "Y";
+            var jobQueue =
+                context?.EMS_JOB_QUEUES?.Where(x => x.COMPANYID == companyId && x.JOBID == jobId).Select(x => new
+                {
+                    ExcludeReportParameters = x.EMS_JOB_PARMS.Where(jp => jp.PARAMCODE == "ExcludeReportParameters").Select(jp => jp.PARAMVALUE).FirstOrDefault()
+                })?.FirstOrDefault();
+
+            return context?.BS__EMS_COMPANIES?.FirstOrDefault(x => x.COMPANYID == companyId)
+                 ?.SHOWPARAMETERSONREPORTS == "Y" && jobQueue?.ExcludeReportParameters == "N";
         }
     }
 }

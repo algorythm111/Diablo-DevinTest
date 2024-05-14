@@ -54,6 +54,7 @@
         // for form
         me.formFilterObj = initFormFilterObj();
 
+        me.showParametersOnReports = false;
         var resetReport = function () {
             me.report = {};
             me.report.frequency = "";
@@ -72,7 +73,7 @@
             getFiltersPromise.then(function (response) {
                 me.useLegacyReport = response.useLegacyReport;
                 me.reportFilterObj = response;
-
+                me.showParametersOnReports = response.ShowParametersOnReports;
                 me.reportFilterObj.filters.forEach(filter => {
                     filter.dateSpan = filter.dateSpan.map(dateStr => new Date(dateStr));
                 });

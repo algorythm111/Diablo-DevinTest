@@ -18,7 +18,11 @@
             </div>
             <div class="form-group col-sm-6">
                 <label class="control-label" for="nextnumber">NEXT NUMBER</label>
-                <input type="number" min="1" max="9007199254740991" class="form-control input-sm" name="nextnumber" id="nextnumber" ng-model="ctrl.template.controlNumber" ng-pattern="/^[1-9]\d*$/" pattern-err-type="invalidFormat" element-modifier="inputValModifier" required />
+                <input type="number" min="1" max="{{ctrl.maxCtrlNum}}" class="form-control input-sm"
+                       name="nextnumber" id="nextnumber" ng-model="ctrl.template.controlNumber"
+                       ng-pattern="/^[1-9]\d*$/" pattern-err-type="invalidFormat" element-modifier="inputValModifier" required
+                       uib-popover="{{ctrl.errorMessage}}" popover-trigger="'none'" popover-title="Whoops!" popover-append-to-body="true"
+                       popover-is-open="!ctrl.isLoading && !!ctrl.errorMessage && !ctrl.preview && !!ctrl.template.controlNumber" />
             </div>
         </div><div class="row">
             <div class="form-group col-sm-12">

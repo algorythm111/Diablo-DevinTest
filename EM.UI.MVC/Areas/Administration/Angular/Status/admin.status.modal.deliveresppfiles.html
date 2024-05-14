@@ -48,7 +48,7 @@
             </div>
         </div>
     </div>
-    <div class="row" ng-show="ctrl.enableBamlExports">
+    <div class="row" ng-show="ctrl.hideIncludePreviouslySentRecords">
         <div class="col-sm-12">
             <div class="form form-group">
                 <label class="control-label" for="masterpurchase">MASTER PURCHASE</label>
@@ -76,7 +76,7 @@
             </div>
         </div>
     </div>
-    <div class="col-sm-12" ng-show="!ctrl.enableBamlExports">
+    <div class="col-sm-12" ng-show="!ctrl.hideIncludePreviouslySentRecords">
         <div class="form form-group">
             <div class="checkbox checkbox-primary">
                 <input type="checkbox" id="includePrevious" ng-model="ctrl.includePrevious">
@@ -86,7 +86,7 @@
     </div>
 </div>
 <div class="modal-footer">
-    <button class="btn btn-primary" type="button" ng-if="ctrl.loadcomplete && ctrl.esppOptions.offeringPeriodId && ctrl.esppOptions.purchasePeriodId && (ctrl.esppOptions.masterPurchaseId || !ctrl.enableBamlExports)" ng-click="ctrl.ok()">
+    <button class="btn btn-primary" type="button" ng-if="ctrl.loadcomplete && ctrl.esppOptions.offeringPeriodId && ctrl.esppOptions.purchasePeriodId && (ctrl.esppOptions.masterPurchaseId || !ctrl.hideIncludePreviouslySentRecords)" ng-click="ctrl.ok()">
         Submit
     </button>
     <button class="btn btn-secondary" type="button" ng-click="ctrl.cancel()">

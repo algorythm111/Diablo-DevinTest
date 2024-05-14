@@ -8,6 +8,7 @@
             field: 'letterName',
             name: 'letterName',
             displayName: 'Letter Name',
+            cellTooltip: true,
             visible: true,
         },
         {

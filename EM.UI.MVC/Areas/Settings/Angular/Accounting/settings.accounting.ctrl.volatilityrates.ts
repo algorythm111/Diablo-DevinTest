@@ -302,7 +302,7 @@
                 securityId: rowEntity.securityId,
                 rate: rowEntity.rate,
                 statisticalVolatilityRate: rowEntity.statisticalVolatilityRate,
-                allExpectedTerms: rowEntity.expectedTerm === "--ALL--" ? true : false,
+                allExpectedTerms: (rowEntity.expectedTerm === "--ALL--" || rowEntity.expectedTerm == null) ? true : false,
                 accountingStandard: rowEntity.accountingStandard
             }
 

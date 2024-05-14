@@ -145,7 +145,7 @@
                                         <input type="text" class="form-control input-sm text-right" name="grantPrice" id="grantPrice" required element-modifier="inputValModifier"
                                                ng-change="ctrl.calculateExchangeRate(grant)"
                                                ng-model="ctrl.grantService.grant.grantPrice" format-numbers precision="16" valuetype="price" />
-                                        <span ng-if="ctrl.grantService.grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{ctrl.grantService.grant.stockExchangeCurrency}}</span>
+                                        <span ng-if="ctrl.grantService.grant.stockExchangeCurrency" class="input-group-addon border-left-0">{{ctrl.grantService.grant.stockExchangeCurrency}}</span>
                                     </div>
                                 </div>
                             </div>
@@ -163,7 +163,7 @@
                                                ng-readonly="ctrl.grantService.grant.isGrantActionStatusAccepted || ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'ISO' || ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR' || ctrl.grantService.grant.awardType === 'PIU'"
                                                ng-model="ctrl.grantService.grant.marketPriceAtAward"
                                                format-numbers valuetype="price" precision="6" />
-                                        <span ng-if="ctrl.grantService.grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{ctrl.grantService.grant.stockExchangeCurrency}}</span>
+                                        <span ng-if="ctrl.grantService.grant.stockExchangeCurrency" class="input-group-addon border-left-0">{{ctrl.grantService.grant.stockExchangeCurrency}}</span>
                                     </div>
                                 </div>
                             </div>

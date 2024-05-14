@@ -33,7 +33,7 @@
                     <div ng-class="{'input-group': ctrl.isMultiCurrencyEnabled}">
                         <input type="text" class="form-control input-sm" id="purchasePrice" name="purchasePrice" ng-change="change()"
                                ng-model="ctrl.purchase.purchasePrice" format-numbers />
-                        <span ng-if="ctrl.isMultiCurrencyEnabled && ctrl.purchase.planSecurityCurrency" class="input-group-addon" style="border-left: none">{{ctrl.purchase.planSecurityCurrency}}</span>
+                        <span ng-if="ctrl.isMultiCurrencyEnabled && ctrl.purchase.planSecurityCurrency" class="input-group-addon border-left-0">{{ctrl.purchase.planSecurityCurrency}}</span>
                     </div>
                 </div>
             </div>
