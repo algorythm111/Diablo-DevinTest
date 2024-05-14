@@ -75,17 +75,17 @@
     height: 880px;
 }
 
-.grant-grid-lg .ui-grid-viewport {
-    /* row height is 40. Displays max 10 rows */
-    max-height: 880px;
-}
+    .grant-grid-lg .ui-grid-viewport {
+        /* row height is 40. Displays max 10 rows */
+        max-height: 880px;
+    }
 
-.grant-grid-lg .ui-grid-viewport {
-    /* serve like a re-render max-height*/
-    max-height: 880px;
-}
+    .grant-grid-lg .ui-grid-viewport {
+        /* serve like a re-render max-height*/
+        max-height: 880px;
+    }
 
-.grant-grid .ui-grid-canvas{
+.grant-grid .ui-grid-canvas {
     min-height: 0px !important;
 }
 
@@ -123,7 +123,7 @@
     width: 50%;
 }
 
-.modal-grant-new-vestingschedule .modal-dialog{
+.modal-grant-new-vestingschedule .modal-dialog {
     width: 50%;
     height: 100px !important;
 }
@@ -133,13 +133,15 @@
     display: grid;
     z-index: 999;
     width: 100%;
-    .alert-danger {
+}
+
+    .vesting-schedule-modal .alert-danger {
         white-space: normal;
         margin: 0px;
         left: 50%;
         transform: translate(-50%, -18%);
     }
-}
+
 
 .grant-card-header {
     font-size: 14px;
@@ -183,6 +185,7 @@
     font-weight: 400;
     font-family: 'Inter', sans-serif;
 }
+
 .grant-body-market-price-zero-message {
     font-size: 12px;
     /*color: #FF0000;*/
@@ -216,11 +219,11 @@
     text-align: right;
 }
 
-.grants-process-perf-perfFactor .has-success .control-label{
+.grants-process-perf-perfFactor .has-success .control-label {
     color: #8F9CA2;
 }
 
-.grants-process-perf-perfFactor .has-success .form-control{
+.grants-process-perf-perfFactor .has-success .form-control {
     border-color: rgb(169, 169, 169);
 }
 
@@ -236,29 +239,35 @@
 /* shares granted and grant price labels needs to be wider to fit the proper size at large viewport */
 
 @media (min-width: 1200px) {
-.shares-granted-width { 
-    width: 11.333333%;
-    }}
-@media (min-width: 1200px) {
-.grant-price-width { 
-    width: 8.333333%;
-    }}    
-
-    @media (max-width: 1199px) {
-        .grants-new-select-title {
-            width: 7.3333%;
-            margin-bottom: 0px;
-        } }
+    .shares-granted-width {
+        width: 11.333333%;
+    }
+}
 
 @media (min-width: 1200px) {
-.grant-datepicker { 
-    width: 13.333333%;
-    }}
+    .grant-price-width {
+        width: 8.333333%;
+    }
+}
+
+@media (max-width: 1199px) {
+    .grants-new-select-title {
+        width: 7.3333%;
+        margin-bottom: 0px;
+    }
+}
 
 @media (min-width: 1200px) {
-.grant-error-information { 
-    width: 32.333333%;
-    }}
+    .grant-datepicker {
+        width: 13.333333%;
+    }
+}
+
+@media (min-width: 1200px) {
+    .grant-error-information {
+        width: 32.333333%;
+    }
+}
 
 .grant-equityholder-divider {
     margin-bottom: 15px;
@@ -275,8 +284,8 @@
     padding-right: 8px;
 }
 
-.grants-new-longer-input .form-control{
-    padding-right: 0px;    
+.grants-new-longer-input .form-control {
+    padding-right: 0px;
 }
 
 .grants-new-confirm-alert {
@@ -285,19 +294,18 @@
 }
 
 .grant-detail-column-wrap .ui-grid-header-cell .ui-grid-cell-contents {
-     height: 48px;
-     white-space: normal;
-     -ms-text-overflow: clip;
-     -o-text-overflow: clip;
-     text-overflow: clip;
-     overflow: visible;
+    height: 48px;
+    white-space: normal;
+    -ms-text-overflow: clip;
+    -o-text-overflow: clip;
+    text-overflow: clip;
+    overflow: visible;
 }
 
 .grant-expand-icon {
     font-size: 24px;
     color: #93a6af;
     margin-top: 2px;
-
 }
 
 input[type="text"].grants-new-errorinfo {
@@ -311,6 +319,7 @@ input[type="text"].grants-new-errorinfo {
     padding-right: 5px;
     float: left;
 }
+
 .grant-col-sm-1-7 {
     width: 14.861111833333333333333333333333%;
     padding-left: 5px;

@@ -28,19 +28,20 @@
     }
   },
   {
-    "outputFile": "Content/primary.css",
-    "inputFile": "Content/primary.scss",
-    "minify": {
-      "enabled": true
-    }
-  },
-  {
     "outputFile": "Content/Styles/angular-ui-grid/primary-mustbeless.css",
     "inputFile": "Content/Styles/angular-ui-grid/primary-mustbeless.less",
     "minify": {
       "enabled": false
     },
     "options": { "sourceMap": true }
+  },
+  {
+    "outputFile": "Content/primary.css",
+    "inputFile": "Content/primary.scss",
+    "minify": {
+      "enabled": true,
+      "commentMode": "none"
+    }
   },
   {
     "outputFile": "Content/Styles/Areas/Login/login.css",

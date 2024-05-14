@@ -245,13 +245,8 @@ namespace EM.UI.MVC
                 .Include("~/Content/Styles/stickyfooter.css")
             );
 
-            bundles.Add(new StyleBundle("~/Content/primaryCss")
-                .Include("~/Content/primary.css")
-                .Include("~/Content/Styles/stickyfooter.css")
-                .Include("~/Content/node_modules/nvd3/build/nv.d3.css")
-                .Include("~/Content/node_modules/angularjs-datepicker/src/css/angular-datepicker.css")
-                .Include("~/Content/node_modules/angular-material-time-picker/dist/md-time-picker.css")
-                .Include("~/Content/Styles/Areas/Reports/Audit/d3-mitch-tree-theme-default.min.css")
+            bundles.Add(new Bundle("~/Content/primaryCss")
+                .Include(BundleTable.EnableOptimizations ? "~/Content/primary.min.css" : "~/Content/primary.css")
             );
 
             bundles.Add(new StyleBundle("~/Content/legacyCss")
