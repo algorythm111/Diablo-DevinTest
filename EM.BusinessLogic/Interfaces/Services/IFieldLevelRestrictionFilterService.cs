@@ -19,7 +19,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         IList<StaticAttributeValues> GeStaticAttributeValues(int companyId, int sourceId, decimal filterId);
 
         FieldLevelRestrictionFilter GetFilter(int FilterId);
-        ISaveResult SaveFieldLevelFilter(string filterName, int companyId, int userId);
-        ISaveResult DeleteFilter(int filterId, int companyId);
+        ISaveResult SaveFieldLevelFilter(string filterName, int companyId, int userId,decimal filterId);
+        ISaveResult DeleteFilter(int userId, List<int> filterIds);
     }
 }

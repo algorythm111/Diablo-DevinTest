@@ -96,6 +96,16 @@ namespace settings.restrictions {
                     } as IFieldLevelRestrictionFilterParAttributesDTO);
             });
         }
+        editFilterEntity(event, filter) {
+            event.stopPropagation();
+            filter.underEdit = true;
+            filter.editName = filter.name;
+        }
+
+        cancelEdit(event, filter) {
+            event.stopPropagation();
+            filter.underEdit = false;
+        }
 
         public staticCategoryClick(staticCategory: any) {
             if (staticCategory.values.length <= 0)
@@ -284,6 +294,73 @@ namespace settings.restrictions {
             .finally(() => {
                 this.restrictionSvc.isLoading = false;
             });
+        }
+
+        private deleteFilterEntities() {
+            this.uiAlertsService.clearAlerts();
+            this.$confirm({ text: "Are you sure you want to delete selected entities?" }, { size: "sm" }).then(() => {
+                let filterIds = this.filteringEntities.filter((m) => m.selected).map((m) => m.id);
+                this.restrictionSvc.isLoading = true;
+                this.filteringSvc.deleteFilterEntities(filterIds).then((res) => {
+                    if (res.successful && res.errors.length == 0) {
+                        this.selectedFilteringIndex = -1;
+                        this.selectedFilteringId = -1;
+                        this.filteringEntities = [];
+                        this.isTabDirty = false;
+                        this.getFilteringEntities();
+
+                        this.uiAlertsService.addNewAlert({
+                            type: 'success',
+                            message: 'Delete Successful'
+                        });
+
+                    } else {
+                        let msg = res.errors.length > 0 ? res.errors.join(",") : "Error while saving!";
+                        this.uiAlertsService.createErrorAlert(msg);
+                    }
+
+                })
+                    .catch((err) => {
+                        this.uiAlertsService.createErrorAlert(err);
+                    })
+                    .finally(() => {
+                        this.restrictionSvc.isLoading = false;
+                    });
+            });
+
+
+        }
+
+       private updatefilterEntity(event, filter) {
+            this.uiAlertsService.clearAlerts();
+            event.stopPropagation();
+            this.restrictionSvc.isLoading = true;
+           let oldName = filter.name;
+           filter.name = filter.editName;
+           this.filteringSvc.updatefilterEntity(filter).then((res) => {
+                
+                if (res.successful && res.errors.length == 0) {
+                    filter.underEdit = false;
+
+                    this.uiAlertsService.addNewAlert({
+                        type: 'success',
+                        message: 'Update Successful'
+                    });
+
+                } else {
+                    filter.name = oldName;
+                    let msg = res.errors.length > 0 ? res.errors.join(",") : "Error while saving!";
+                    this.uiAlertsService.createErrorAlert(msg);
+                }
+                
+            })
+                .catch((err) => {
+                    filter.name = oldName;
+                    this.uiAlertsService.createErrorAlert(err);
+                })
+                .finally(() => {
+                    this.restrictionSvc.isLoading = false;
+                });
         }
 
         private getFilterAttributeValuesById(attributeCategory: any, filterId: number) {

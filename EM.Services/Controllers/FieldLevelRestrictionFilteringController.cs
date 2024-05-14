@@ -135,14 +135,13 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpDelete]
-        [Route("deletefilter/{filterId:int}")]
+        [Route("deletefilter")]
         [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
-        public HttpResponseMessage DeleteFilter(int FilterId)
+        public HttpResponseMessage DeleteFilter([FromUri] List<int> filterIds)
         {
-            ISaveResult result = null;
-            var filterValues = _filterService.DeleteFilter(FilterId, SessionVars.CompanyID);
-            return CreateResponseFromResult(result);
+          
+            var result = _filterService.DeleteFilter( SessionVars.UserID, filterIds);
+            return Request.CreateResponse(HttpStatusCode.OK, result);
         }
 
         /// <summary>
@@ -161,7 +160,7 @@ namespace EM.Services.Controllers
             ISaveResult result;
             try
             {
-                 result = _filterService.SaveFieldLevelFilter(filterDto.FilterName, SessionVars.CompanyID, SessionVars.UserID);
+                 result = _filterService.SaveFieldLevelFilter(filterDto.FilterName, SessionVars.CompanyID, SessionVars.UserID, filterDto.FilterId);
             }
             catch (Exception ex)
             {
@@ -172,5 +171,7 @@ namespace EM.Services.Controllers
             }           
             return CreateResponseFromResult(result);
         }
+       
+        
     }
 }
