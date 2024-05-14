@@ -82,9 +82,9 @@ namespace EM.BusinessLogic.Services
 
         /// <inheritdoc cref="IReportRestrictionService.UpdateCategoriesAndSubCategoriesAsync"/>
         [Transaction]
-        public async Task<ISaveResult> UpdateCategoriesAndSubCategoriesAsync(IList<ReportRestrictionCategoriesToUpdate> reportRestrictionCategoriesToUpdate, int userId)
+        public async Task<ISaveResult> UpdateCategoriesAndSubCategoriesAsync(IList<ReportRestrictionCategoriesToUpdate> reportRestrictionCategoriesToUpdate, int userId, decimal restrictionId)
         {
-            var updatedRestrictions = await _reportRestrictionRepo.UpdateCategoriesAndSubCategoriesAsync(reportRestrictionCategoriesToUpdate, userId);
+            var updatedRestrictions = await _reportRestrictionRepo.UpdateCategoriesAndSubCategoriesAsync(reportRestrictionCategoriesToUpdate, userId, restrictionId);
             return updatedRestrictions;
         }
     }

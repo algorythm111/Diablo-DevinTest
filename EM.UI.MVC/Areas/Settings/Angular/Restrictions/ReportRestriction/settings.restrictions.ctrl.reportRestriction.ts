@@ -125,7 +125,7 @@
                 let { ['isDirty']: _, ...newItem } = m;
                 return newItem;
             })
-            this.reportRestrictionSvc.saveReportRestrictionMembers(this.reportRestrictionMembersFlat).then((res) => {
+            this.reportRestrictionSvc.saveReportRestrictionMembers(this.reportRestrictionMembersFlat, restrictionId).then((res) => {
                 if (res.successful) {
                     this.uiAlertsService.addNewAlert({
                         type: 'success',
@@ -251,9 +251,11 @@
                     if (d.subCategories) {
                         let nodes = [];
                         for (let s of d.subCategories) {
-                            nodes.push({ id: s.categoryId, name: s.categoryName, isSelected: s.isSelected == "Y" ? true : false, parentId: s.parentId, isDirty: false, nodes:[], isSubCategory: true });
+                            nodes.push({
+                                id: s.categoryId, name: s.categoryName, isSelected: s.isSelected == "Y" ? true : false, parentId: s.parentId, isDirty: false, nodes:[], isSubCategory: true });
                         }
-                        list.push({ id: d.categoryId, name: d.categoryName, isSelected: d.isSelected == "Y" ? true : false, parentId: null, isDirty: false, nodes: nodes, isCategory: true});
+                        list.push({
+                            id: d.categoryId, name: d.categoryName, isSelected: d.includeAllSubCategories == "Y" ? true : d.isSelected == "N" && d.includeAllSubCategories == "N" ? false : null, parentId: null, isDirty: false, nodes: nodes, isCategory: true});
                     }
                 }
 

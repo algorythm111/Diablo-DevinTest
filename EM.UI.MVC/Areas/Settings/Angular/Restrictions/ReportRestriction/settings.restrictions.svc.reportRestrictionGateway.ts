@@ -20,8 +20,8 @@
             return deferredValue.promise;
         }
 
-        public saveReportRestrictionMembers(restrictionMembers) {
-            const updateReportRestrictionResource = this.gatewaySvc.createResourceWithParams(`/EM/api/reportrestriction/updatecategories`, {});
+        public saveReportRestrictionMembers(restrictionMembers, restrictionId) {
+            const updateReportRestrictionResource = this.gatewaySvc.createResourceWithParams(`/EM/api/reportrestriction/updatecategories`, { restrictionId });
             return updateReportRestrictionResource.update(restrictionMembers).$promise;
         }
 

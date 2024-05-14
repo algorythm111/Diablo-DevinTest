@@ -12,8 +12,8 @@
         public saveReportRestriction(reportRestrictionName) {
             return this.reportRestrictionGatewaySvc.saveReportRestriction(reportRestrictionName);
         }
-        public saveReportRestrictionMembers(restrictionMembers) {
-            return this.reportRestrictionGatewaySvc.saveReportRestrictionMembers(restrictionMembers);
+        public saveReportRestrictionMembers(restrictionMembers, restrictionId) {
+            return this.reportRestrictionGatewaySvc.saveReportRestrictionMembers(restrictionMembers, restrictionId);
         }
         public updateReportRestriction(restriction) {
             return this.reportRestrictionGatewaySvc.updateReportRestriction(restriction);

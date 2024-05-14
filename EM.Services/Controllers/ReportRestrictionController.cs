@@ -115,6 +115,7 @@ namespace EM.Services.Controllers
         /// Update categories and subcategories.
         /// </summary>
         /// <param name="updateDto"></param>
+        /// <param name="restrictionId"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="400">Error(s) while updating the categories and subcategories. See validation results.</response>
@@ -124,12 +125,12 @@ namespace EM.Services.Controllers
         [Route("UpdateCategories")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> UpdateCategoriesAndSubcategoriesAsync(IList<ReportRestrictionCategoriesUpdateDTO> updateDto)
+        public async Task<HttpResponseMessage> UpdateCategoriesAndSubcategoriesAsync([FromBody] IList<ReportRestrictionCategoriesUpdateDTO> updateDto, [FromUri] decimal restrictionId)
         {
             try
             {
                 var reportRestrictionToUpdate = Mapper.Map<IList<ReportRestrictionCategoriesToUpdate>>(updateDto);
-                var result = await _reportRestrictionService.UpdateCategoriesAndSubCategoriesAsync(reportRestrictionToUpdate, SessionVars.UserID);
+                var result = await _reportRestrictionService.UpdateCategoriesAndSubCategoriesAsync(reportRestrictionToUpdate, SessionVars.UserID, restrictionId);
                 return CreateResponseFromResult(result);
             }
             catch (Exception ex)

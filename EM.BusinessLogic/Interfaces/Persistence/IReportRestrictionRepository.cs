@@ -35,7 +35,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// </summary>
         /// <param name="userId"></param>
         /// <param name="reportRestrictionCategoriesToUpdate"></param>
-        Task<ISaveResult> UpdateCategoriesAndSubCategoriesAsync(IList<ReportRestrictionCategoriesToUpdate> reportRestrictionCategoriesToUpdate, int userId);
+        /// <param name="restrictionId"></param>
+        Task<ISaveResult> UpdateCategoriesAndSubCategoriesAsync(IList<ReportRestrictionCategoriesToUpdate> reportRestrictionCategoriesToUpdate, int userId, decimal restrictionId);
 
         /// <summary>
         /// Returns all the report restrictions.
