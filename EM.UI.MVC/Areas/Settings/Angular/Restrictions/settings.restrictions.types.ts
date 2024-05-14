@@ -10,6 +10,7 @@ namespace settings.restrictions {
         maskId: number;
         filterId: number;
         reportRestrictionId: number;
+        selected: boolean;
     }
     export interface IMaskingEntity {
         id: number;

@@ -1,6 +1,9 @@
 namespace settings.restrictions {
     class ApplyRestrictionsController {
         RestrictionType = RestrictionType;
+        filterKeyword: string = '';
+        isBulkMode: boolean = false;
+        selectAll: boolean = false;
 
         users: IUserRestriction[] = [];
         filteringEntities: IFilteringEntity[] = [];
@@ -11,6 +14,22 @@ namespace settings.restrictions {
         selectedMaskId: number = null;
         selectedFilterId: number = null;
         selectedReportRestrictionId: number = null;
+
+        actionList: Readonly<uic.types.ICallbackAction[]> = [
+            {
+                displayName: "BULK EDIT MODE",
+                action: () => {
+                    this.isBulkMode = !this.isBulkMode;
+                    this.actionList[0].displayName = (!this.isBulkMode ? "BULK EDIT MODE" : "SINGLE EDIT MODE");
+                    this.selectedUserId = -1;
+                    this.selectedMaskId = null;
+                    this.selectedFilterId = null;
+                    this.selectedReportRestrictionId = null;
+                    this.users.forEach(user => user.selected = false);
+                },
+                disabled: false,
+            }
+        ];
 
         constructor(
             private restrictionSvc: RestrictionService,
@@ -28,8 +47,13 @@ namespace settings.restrictions {
             event.stopPropagation();
         }
 
+        selectAllUsers(event) {
+            this.users.forEach(x => x.selected = this.selectAll);
+        }
+
         userSelected(user: IUserRestriction, ind: number) {
             this.uiAlertsService.clearAlerts();
+            if (this.isBulkMode) return;
             this.selectedUserId = user.userId;
             this.selectedMaskId = user.maskId;
             this.selectedFilterId = user.filterId;
@@ -39,20 +63,32 @@ namespace settings.restrictions {
         restrictionChange(id: number, type: RestrictionType) {
             this.uiAlertsService.clearAlerts();
             this.restrictionSvc.isLoading = true;
-            this.restrictionSvc.saveRestriction([this.selectedUserId], id, type).then((res) => {
+
+            let userIds: number[] = [];
+            if (this.isBulkMode) {
+                this.users.filter(u => u.selected).forEach(u => userIds.push(u.userId));
+            }
+            else {
+                userIds.push(this.selectedUserId);
+            }
+
+            this.restrictionSvc.saveRestriction(userIds, id, type).then((res) => {
                 if (res.successful) {
-                    let user = this.users.find(x => x.userId == this.selectedUserId);
-                    console.log(id);
-                    switch (type) {
-                        case RestrictionType.Masking:
-                            user.maskId = id;
-                            break;
-                        case RestrictionType.Filtering:
-                            user.filterId = id;
-                            break;
-                        case RestrictionType.ReportRestriction:
-                            user.reportRestrictionId = id;
-                            break;                    }
+                    userIds.forEach(selectedUserId => {
+                        let user = this.users.find(x => x.userId == selectedUserId);
+                        console.log(id);
+                        switch (type) {
+                            case RestrictionType.Masking:
+                                user.maskId = id;
+                                break;
+                            case RestrictionType.Filtering:
+                                user.filterId = id;
+                                break;
+                            case RestrictionType.ReportRestriction:
+                                user.reportRestrictionId = id;
+                                break;
+                        }
+                    });
                     this.uiAlertsService.clearAndSuccess('Save Successful');
                 } else {
                     this.uiAlertsService.clearAndError('danger', 'Error while saving');
@@ -66,6 +102,10 @@ namespace settings.restrictions {
 
         hasRestrictions(user: IUserRestriction) {
             return user.maskId > -1 || user.filterId > -1 || user.reportRestrictionId > -1;
+        }
+
+        selectedUserCount() {
+            return this.users.filter(u => u.selected === true).length;
         }
 
         getToolTip(user: IUserRestriction) {
