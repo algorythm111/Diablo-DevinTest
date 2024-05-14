@@ -33,18 +33,21 @@ namespace EM.Entities.Repositories
             decimal decCompanyId = Convert.ToDecimal(companyId);
             var lstFilters = context.EMS_PARTICIPANT_FILTERS.Where(x => x.COMPANYID == companyId).Select(x => new FieldLevelFilters { FilterId = x.ID, FilterName = x.FILTERNAME }).OrderBy(f => f.FilterName).ToList();
 
+            var filterIds = lstFilters.Select(f => f.FilterId).ToList();
+
             var lstAttributeCategory = context.EMS_PARTICIPANT_ATTRIBUTE.Where(a => a.COMPANYID == decCompanyId && a.SECURITYMATRIXENABLED == "Y").Select(a => new PartciapantAttributeCategory
             {
                 AttributeCategoryId = a.ID,
                 AttributeCategoryName = a.ATTRIBUTENAME,
-
+                AttributeFilterIds = context.EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES.Where(f => f.PARTICIPANTATTRIBUTEID == a.ID && filterIds.Contains(f.FILTERID)).Select(f => f.FILTERID).Distinct().ToList()
             }).ToList();
             var lststaticAttributeCategory = context.EMS_PARTICIPANT_FILTER_FIELDS.Select(a => new StatictAttributeCategory
             {
                 Id = a.ID,
                 FieldName = a.FIELDNAME,
                 FieldSourceId = a.FIELDSOURCEID,
-                FieldType = a.FIELDTYPE
+                FieldType = a.FIELDTYPE,
+                FieldFilterIds = context.EMS_PARTICIPANT_FILTER_FIELD_VALUES.Where(f => f.FIELDID == a.ID && filterIds.Contains(f.FILTERID)).Select(f => f.FILTERID).Distinct().ToList()
             }).ToList();
             parentattrCategory.Filters = lstFilters;
             parentattrCategory.AttrCategory = lstAttributeCategory;

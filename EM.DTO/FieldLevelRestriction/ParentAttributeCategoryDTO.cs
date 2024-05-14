@@ -15,6 +15,7 @@ namespace EM.DTO.FieldLelvelRestriction
     {
         public decimal AttributeCategoryId { get; set; }
         public string AttributeCategoryName { get; set; }
+        public List<decimal> AttributeFilterIds { get; set; }
 
     }
     public class FieldLevelFiltersDTO
@@ -28,6 +29,7 @@ namespace EM.DTO.FieldLelvelRestriction
         public string FieldName { get; set; }
         public string FieldType { get; set; }
         public int FieldSourceId { get; set; }
+        public List<decimal> FieldFilterIds { get; set; }
     }
     public class ParticipantAttributeValuesDTO
     {
