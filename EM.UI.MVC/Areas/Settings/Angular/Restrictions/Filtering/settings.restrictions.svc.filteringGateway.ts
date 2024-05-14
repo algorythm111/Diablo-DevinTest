@@ -62,6 +62,16 @@ namespace settings.restrictions {
                 .delete()
                 .$promise;
         }
+
+        updatefilterEntity(filter) {
+            const url = "/em/api/fieldlevelrestrictionfilter/SaveFilter";
+            const params = {
+                FilterId: filter.id,
+                FilterName: filter.name  
+            };
+            return this.gatewaySvc.createResource(url).set(params).$promise;
+        }
+
     }
 
     (function () {
