@@ -3187,12 +3187,23 @@ namespace EM.Entities.Repositories
 
                     originalModel = FindById(entity.EQUITYHOLDERID.ToInt(), companyId, equityHolder.AsOfDate);
                     if (originalModel.EquityHolderCompanyInfo.HireDate.Value.Date != equityHolder.EquityHolderCompanyInfo.HireDate.Value.Date) hireDateChanges = true;
+
                     if ((originalModel.DateOfBirth.HasValue && !equityHolder.DateOfBirth.HasValue)
                         || (!originalModel.DateOfBirth.HasValue && equityHolder.DateOfBirth.HasValue)
                         || (originalModel.DateOfBirth.HasValue && equityHolder.DateOfBirth.HasValue && (originalModel.DateOfBirth.Value != equityHolder.DateOfBirth.Value)))
                     {
                         isDOBChanged = true;
                     }
+
+
+                    isPAValueChanged = originalModel.ParticipantAttributes.Join(equityHolder.ParticipantAttributes,
+                        Ori => Ori.AttributeId,
+                        mod => mod.AttributeId,
+                        (Ori, mod) => new
+                        {
+                            originalValue = Ori.Value,
+                            updatedValue = mod.Value
+                        }).Any(PAM => PAM.originalValue != PAM.updatedValue);
                 }
 
                 int equityHolderId = entity.EQUITYHOLDERID.ToInt();
@@ -3374,9 +3385,9 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             var oracleParams = new[]
             {
-                new OracleParameter("InEquityHolderId", OracleDbType.Int32) { Value = equityHolderId },
-                new OracleParameter("InCompanyId", OracleDbType.Int32) { Value = companyId },
-                new OracleParameter("OutMessage", OracleDbType.Varchar2, ParameterDirection.Output)
+                new OracleParameter("InEquityHolderId", OracleDbType.Decimal) { Value = equityHolderId },
+                new OracleParameter("InCompanyId", OracleDbType.Decimal) { Value = companyId },
+                new OracleParameter("OutMessage", OracleDbType.Varchar2, ParameterDirection.Output){ Size = -1 }
             };
 
             try
