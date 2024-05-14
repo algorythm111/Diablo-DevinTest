@@ -167,7 +167,7 @@ namespace settings.restrictions {
             for (let m of members) {
                 m.selected = [];
                 m.values = [];
-                m.isOpen = false;
+                m.isOpen = true;
                 this.setSelectedMembers(m);
                 if (m.labelSelected) m.labelSelected = false;
                 if (m.nodes && m.nodes.length > 0) this.resetFilterMembers(m.nodes);
