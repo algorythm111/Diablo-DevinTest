@@ -148,8 +148,7 @@
                                         <label class="control-label" for="rregion">COUNTRY</label>
                                         <select name="rcountry" id="rcountry" ng-model="ctrl.participantService.equityHolder.residentialAddress.country" ng-change="ctrl.ctSvc.register('residentialAddress'); ctrl.participantService.updateDropdownsBasedOnSelection()"
                                                 ng-disabled="ctrl.particiantInfoDisabled"
-                                                class="form-control input-sm" element-modifier="inputValModifier" ng-options="item.description as item.description for item in ctrl.participantService.contactOptions.addressCountries | orderBy: 'value'">
-                                            </select>
+                                                class="form-control input-sm" element-modifier="inputValModifier" ng-options="item.description as item.description for item in ctrl.participantService.contactOptions.addressCountries | orderBy: 'value'"></select>
                                     </div>
                                 </div>
                             </div>
