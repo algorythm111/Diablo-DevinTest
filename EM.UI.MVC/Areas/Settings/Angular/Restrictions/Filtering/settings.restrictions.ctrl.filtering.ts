@@ -5,18 +5,23 @@ namespace settings.restrictions {
         private isTabDirty: boolean = false;
 
         filteringEntities: IFilteringEntity[] = [];
-        attributeCategories: IAttributeCategory[] = [];
-        staticCategories: IStaticCategory[] = [];
+        filterMembers: any = [];
+        selectedFilterMemberType: string = '';
         newFilterName: string = "";
         selectedFilteringIndex: number = -1;
         selectedFilteringId = -1;
-        isAttributeAccordianOpen: boolean = false;
-        isStaticAccordianOpen: boolean = false;
+        selectedFilterMemberName: string = ''
+        attributeCategory: IParticipantAttributeValue = null;
+        staticCategory: IStaticAttributeValue = null;
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: "Save",
                 action: () => this.saveFilterSettings(this.selectedFilteringId, this.selectedFilteringIndex),
                 disabled: false,
+            },
+            {
+                displayName: "",
+                action: () => null
             }
         ];
 
@@ -45,23 +50,32 @@ namespace settings.restrictions {
             event.stopPropagation();
         }
 
-        public attributeCategoryClick(attributeCategory: IAttributeCategory, index: number) {
+        public attributeCategoryClick(attributeCategory: any) {
             if (attributeCategory.values.length <= 0)
                 this.getFilterAttributeValuesById(attributeCategory, this.selectedFilteringId);
+            else
+                this.attributeCategory = attributeCategory;
         }
 
-        public attributeCategoryValueChange(attributeCategory: IAttributeCategory) {
+        public attributeCategoryValueChange(attributeCategory: any) {
             this.isTabDirty = true;
+
+            if (attributeCategory.selected.length > 0 && !attributeCategory.attributeFilterIds.includes(this.selectedFilteringId)) {
+                attributeCategory.attributeFilterIds.push(this.selectedFilteringId);
+            } else if (attributeCategory.selected.length == 0 && attributeCategory.attributeFilterIds.includes(this.selectedFilteringId)) {
+                attributeCategory.attributeFilterIds = attributeCategory.attributeFilterIds.filter(i => i != this.selectedFilteringId)
+            }
+            this.setSelectedMembers(attributeCategory);
 
             if (attributeCategory.selected.length <= 0) {
                 this.filterDto.lstPartcipantattributeval
-                    .filter(filterd => filterd.participantAttributeId === attributeCategory.attributeCategoryId)
+                    .filter(filterd => filterd.participantAttributeId === attributeCategory.id)
                     .forEach(value => value.isSelected = false);
                 return;
             }
 
             this.filterDto.lstPartcipantattributeval
-                .filter(filterd => filterd.participantAttributeId === attributeCategory.attributeCategoryId)
+                .filter(filterd => filterd.participantAttributeId === attributeCategory.id)
                 .forEach(value => {
                     const item = attributeCategory.selected
                         .find(x => x.particpantAttributeId === value.participantAttributeId
@@ -93,13 +107,22 @@ namespace settings.restrictions {
             filter.underEdit = false;
         }
 
-        public staticCategoryClick(staticCategory: IStaticCategory, index: number) {
+        public staticCategoryClick(staticCategory: any) {
             if (staticCategory.values.length <= 0)
                 this.getFilterStaticCategoryValuesById(staticCategory, this.selectedFilteringId);
+            else
+                this.staticCategory = staticCategory;
         }
 
-        public staticCategoryValueChange(staticCategory: IStaticCategory) {
+        public staticCategoryValueChange(staticCategory: any) {
             this.isTabDirty = true;
+
+            if (staticCategory.selected.length > 0 && !staticCategory.fieldFilterIds.includes(this.selectedFilteringId)) {
+                staticCategory.fieldFilterIds.push(this.selectedFilteringId);
+            } else if (staticCategory.selected.length == 0 && staticCategory.fieldFilterIds.includes(this.selectedFilteringId)) {
+                staticCategory.fieldFilterIds = staticCategory.fieldFilterIds.filter(i => i != this.selectedFilteringId);
+            }
+            this.setSelectedMembers(staticCategory);
 
             if (staticCategory.selected.length <= 0) {
                 this.filterDto.lstFieldValues
@@ -137,23 +160,38 @@ namespace settings.restrictions {
                 }).catch(() => {
                     this.isTabDirty = false;
                     this.loadFilterMembers(id, ind);
+                    this.attributeCategory = null;
+                    this.staticCategory = null;
                 });
             } else {
                 this.loadFilterMembers(id, ind);
+                this.attributeCategory = null;
+                this.staticCategory = null;
             }
 
-            this.isAttributeAccordianOpen = false;
-            this.isStaticAccordianOpen = false;
-            this.staticCategories.forEach(x => {
-                x.isAccordianOpen = false;
-                x.values = [];
-                x.selected = [];
-            });
-            this.attributeCategories.forEach(x => {
-                x.isAccordianOpen = false;
-                x.values = [];
-                x.selected = [];
-            });
+            this.resetFilterMembers(this.filterMembers);
+            
+        }
+
+        private resetFilterMembers(members) {
+            for (let m of members) {
+                m.selected = [];
+                m.values = [];
+                m.isOpen = true;
+                this.setSelectedMembers(m);
+                if (m.labelSelected) m.labelSelected = false;
+                if (m.nodes && m.nodes.length > 0) this.resetFilterMembers(m.nodes);
+            }
+        }
+
+        private setSelectedMembers(m) {
+            if (m.type == 'SA') {
+                m.isSelected = m.fieldFilterIds.includes(this.selectedFilteringId) ? null : false;
+                m.preventSelect = m.fieldFilterIds.includes(this.selectedFilteringId) ? false : true;
+            } else if (m.type == 'PA') {
+                m.isSelected = m.attributeFilterIds.includes(this.selectedFilteringId) ? null : false;
+                m.preventSelect = m.attributeFilterIds.includes(this.selectedFilteringId) ? false : true;
+            }
         }
 
         public saveFilterEntity() {
@@ -202,6 +240,7 @@ namespace settings.restrictions {
         }
 
         private getFilteringEntities() {
+            this.filterMembers = [];
             this.restrictionSvc.isLoading = true;
             this.filteringSvc.getFilteringEntities().then((entities: any) => {
                 this.filteringEntities = entities.filters.map(e => {
@@ -211,33 +250,50 @@ namespace settings.restrictions {
                         selected: false
                     }
                 });
-                this.attributeCategories = entities.attrCategory.map(e => {
+
+                let attributeCategories = entities.attrCategory.map(e => {
                     return {
-                        attributeCategoryId: e.attributeCategoryId,
-                        attributeCategoryName: e.attributeCategoryName,
+                        id: e.attributeCategoryId,
+                        name: e.attributeCategoryName,
+                        type: 'PA',
+                        isSelected: e.attributeFilterIds.includes(this.selectedFilteringId) ? null : false,
+                        preventSelect: e.attributeFilterIds.includes(this.selectedFilteringId) ? false : true,
+                        labelSelectable: true,
+                        labelSelected: false,
+                        attributeFilterIds: e.attributeFilterIds,
                         values: [],
-                        selected: []
+                        selected: [],
+                        nodes: []
                     }
-                });
-                this.staticCategories = entities.staticattrCategory.map(e => {
+                }).sort((a, b) => a.name.localeCompare(b.name));
+
+                this.filterMembers.push({ id: -1, name: "Participant Attribute", preventSelect: true, nodes: attributeCategories })
+
+                this.filterMembers = [...this.filterMembers, ...entities.staticattrCategory.map(e => {
                     return {
                         id: e.id,
-                        fieldName: e.fieldName,
+                        name: e.fieldName,
+                        type: 'SA',
+                        isSelected: e.fieldFilterIds.includes(this.selectedFilteringId) ? null : false,
+                        preventSelect: e.fieldFilterIds.includes(this.selectedFilteringId) ? false : true,
                         fieldType: e.fieldType,
+                        fieldFilterIds: e.fieldFilterIds,
+                        labelSelectable: true,
+                        labelSelected: false,
                         fieldSourceId: e.fieldSourceId,
                         values: [],
-                        selected: []
+                        selected: [],
+                        nodes: []
                     }
-                });
-
+                }).sort((a, b) => a.name.localeCompare(b.name))];
             })
-                .catch((err) => {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createErrorAlert(err);
-                })
-                .finally(() => {
-                    this.restrictionSvc.isLoading = false;
-                });
+            .catch((err) => {
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert(err);
+            })
+            .finally(() => {
+                this.restrictionSvc.isLoading = false;
+            });
         }
 
         private deleteFilterEntities() {
@@ -307,9 +363,9 @@ namespace settings.restrictions {
                 });
         }
 
-        private getFilterAttributeValuesById(attributeCategory: IAttributeCategory, filterId: number) {
+        private getFilterAttributeValuesById(attributeCategory: any, filterId: number) {
             this.restrictionSvc.isLoading = true;
-            this.filteringSvc.getFilterAttributeValuesById(attributeCategory.attributeCategoryId, filterId).then((data: any) => {
+            this.filteringSvc.getFilterAttributeValuesById(attributeCategory.id, filterId).then((data: any) => {
                 attributeCategory.values = data.map(e => {
                     return {
                         particpantAttributeId: e.particpantAttributeId,
@@ -321,6 +377,8 @@ namespace settings.restrictions {
 
                 attributeCategory.selected = attributeCategory.values.filter(x => x.isSelecetd) ?? [];
 
+                this.attributeCategory = attributeCategory;
+
             })
                 .catch((err) => {
                     this.uiAlertsService.clearAlerts();
@@ -331,7 +389,7 @@ namespace settings.restrictions {
                 });
         }
 
-        private getFilterStaticCategoryValuesById(staticCategory: IStaticCategory, filterId: number) {
+        private getFilterStaticCategoryValuesById(staticCategory: any, filterId: number) {
             this.restrictionSvc.isLoading = true;
             this.filteringSvc.getFilterStaticCategoryValuesById(staticCategory.fieldSourceId, filterId).then((data: any) => {
                 staticCategory.values = data.map(e => {
@@ -343,6 +401,9 @@ namespace settings.restrictions {
                     }
                 });
                 staticCategory.selected = staticCategory.values.filter(x => x.isSelecetd) ?? [];
+
+                this.staticCategory = staticCategory;
+
             })
                 .catch((err) => {
                     this.uiAlertsService.clearAlerts();
@@ -365,7 +426,6 @@ namespace settings.restrictions {
                     });
                     this.isTabDirty = false;
                     this.loadFilterMembers(id, ind);
-
                 } else {
                     this.uiAlertsService.addNewAlert({
                         type: 'danger',
@@ -380,6 +440,19 @@ namespace settings.restrictions {
                     this.restrictionSvc.isLoading = false;
                 });
         }
+
+        private labelSelected = (node) => {
+            this.selectedFilterMemberName = node.name;
+            if (node.type == 'PA') {
+                this.selectedFilterMemberType = 'PA';
+                this.attributeCategoryClick(node);
+            } else {
+                this.selectedFilterMemberType = 'SA';
+                this.staticCategoryClick(node);
+            }
+        }
+
+        private preventDefault = (event, node) => { }
     }
 
     (function () {

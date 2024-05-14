@@ -2,6 +2,8 @@ module uic {
 
     const directiveController = function ($timeout: ng.ITimeoutService, $scope: ng.IScope): void {
 
+        this.selectedLabel = null;
+
         $scope.$watch(
             () => this.treeSource,
             (newVal, oldVal) => {
@@ -32,7 +34,9 @@ module uic {
             for (let n of node.nodes) {
                 this.initSelection(n);
             }
-            
+
+            this.selectedLabel = null;
+
         }
 
         this.toggleAccordion = (item) => {
@@ -40,6 +44,10 @@ module uic {
         }
 
         this.selectNode = (event, data) => {
+            if (this.selectNodeOverride) {
+                this.selectNodeOverride(event, data);
+                return;
+            } 
             data.isSelected = true;
             this.itemSelected(event, data);
         }
@@ -52,6 +60,17 @@ module uic {
                 this.updateChildren(data, data.isSelected);
                 this.updateParent(data);
             }, 0);
+        }
+
+        this.labelSelected = (event, data) => {
+            if (!data.labelSelectable) return;
+            event.stopPropagation();
+            if (this.selectedLabel) {
+                this.selectedLabel.labelSelected = false;
+            }
+            this.selectedLabel = data;
+            data.labelSelected = true;
+            this.labelSelect({ node: data });
         }
 
 
@@ -110,7 +129,9 @@ module uic {
                 restrict: "E",
                 scope: {
                     treeSource: "=",
-                    nodeSelect: "&?"
+                    nodeSelect: "&?",
+                    labelSelect: "&?",
+                    selectNodeOverride: "&?"
                 },
                 templateUrl: "/em/Scripts/Angular/modules/uicomponents/treeView.template.html"
             };
