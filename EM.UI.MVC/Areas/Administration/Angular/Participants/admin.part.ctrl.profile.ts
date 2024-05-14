@@ -3,21 +3,27 @@
         .controller("adminParticipantProfileController", ctrlFn);
 
     //Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService", "$q", "$sessionStorage", "$confirm"];
-    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q, $sessionStorage, $confirm) {
+    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService", "$q", "$sessionStorage", "$confirm", "participantAttributeMappingSvc"];
+    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q, $sessionStorage, $confirm, participantAttributeMappingSvc) {
         var vm = this;
         vm.valSvc = validationService;
         vm.participantGateway = participantGatewaySvc;
         vm.participantService = participantSvc;
+        vm.participantAttributeMappingService = participantAttributeMappingSvc;
         vm.participantService.validationContext.activeForm = 'Profile';
         vm.ctSvc = pptChangeTrackerSvc;
         vm.taxIdVisible = false;
+        vm.participantValueMaxLength = 100;
         vm.latestTaxIdBuffer = "";
         vm.latestEqhCodeBuffer = "";
+        vm.participantAttributeSection = { open: false };
         vm.eqhCodeBuffer = "";
         vm.taxIdBuffer = "";
         vm.particiantInfoDisabled = false; // this is to disable all the regular fields for the participant info
         uiAlertsService.clearAlerts();
+        vm.datasourcepromise;
+        uiAlertsService.clearAlerts();
+        vm.AutoCompleteResult;
 
         if (!vm.participantService.isnewppt && $localStorage.userProfileLocal.hideEqhCode === 'Y' &&
             ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN)) {
@@ -564,6 +570,91 @@
             });
         };
 
+        vm.GetAutocompleteValues = function () {
+            if (!vm.participantAttributeSection.open) {
+                var deferred = $q.defer();
+                var promises = [];
+                promises.push(vm.participantAttributeMappingService.getParticipantAttributesForAutocomplete());
+                vm.participantService.isInitialized.initialized = false;
+                $q.all(promises).then(function (paMapping) {
+                    vm.participantService.isInitialized.initialized = true;
+                    deferred.resolve();
+                    vm.AutoCompleteResult = paMapping[0].data;
+                });
+            }
+        }
+
+        vm.participantTypeAheadDataSource = function (name) {
+            if (vm.AutoCompleteResult != null && vm.AutoCompleteResult != undefined) {
+                return vm.AutoCompleteResult.find(x => x.name == name)?.attributeValues;
+            }
+        }
+
+        vm.ParticipantAttributeHistory = function (participant) {
+
+            var modalInstance = $uibModal.open({
+                templateUrl: historyTemplate,
+                controller: 'historyController',
+                controllerAs: 'ctrl',
+                size: '',
+                scope: $scope,
+                // feed these into the controller
+                resolve: {
+                    historicalItems: function () {
+                        return vm.participantGateway.getParticipantAttributeHistory(vm.participantService.equityHolderId, participant.attributeId);
+                    },
+                    availableOptions: function () {
+                        return [{ 'isRequired': true, 'allowDeleteItem': participant.name }];
+                    },
+                    label: function () {
+                        return participant.name;
+                    },
+                    controlType: function () {
+                        return 'textInput';
+                    },
+                    forceReadOnly: false,
+                    hireDate: function () {
+                        return null;
+                    }
+                }
+            });
+
+            modalInstance.result.then(function (result) {
+                var deferred = $q.defer();
+                var promises = [];
+                // process deleted items first
+
+                let mappingId;
+                let historyIds = [];
+                let historyToUpdates = { "histories": [] };
+                result.deletedItems.forEach(function (item) {
+                    mappingId = item.mappingId;
+                    historyIds.push(item.id);
+                });
+                if (_.some(result.deletedItems)) {
+                    promises.push(vm.participantGateway.deletePAHistory(mappingId, historyIds));
+                }
+
+                // process updates in chronological order (sorted on the modal)
+                result.changedItems.forEach(function (item) {
+                    historyToUpdates.histories.push({
+                        id: item.id,
+                        mappingId: item.mappingId,
+                        value: item.value
+                    });
+                });
+                if (_.some(result.changedItems)) {
+                    promises.push(vm.participantGateway.updatePAHistory(historyToUpdates));
+                }
+
+                $q.all(promises).then(function () {
+                    deferred.resolve();
+                    vm.participantService.reloadAndReinitializeData();
+                    vm.participantService.isInitialized.initialized = false;
+                });
+            });
+        };
+
         vm.citizenshipHistory = function () {
             var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
@@ -855,5 +946,14 @@
                     vm.concealEqhCode();
                 });
         }
+
+        vm.setDirty = (pa) => {
+            pa.isDirty = true;
+        }
+
+        vm.limitTo = (event) => {
+            if (event.target.value.length === vm.participantValueMaxLength)
+                event.preventDefault();
+        };
     }
 })();

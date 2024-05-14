@@ -155,7 +155,9 @@ declare module uic {
         /** optional reload button enabled */
         enableReloadButton?: boolean;
         /** if true, allow server side filtering/sorting if over a certain record level */
-        enableServerFiltering?: boolean;
+        enableServerFiltering?: boolean;       
+        /** optional and by default false, when true, enables the grid items to be draggable and reordered */
+        enableDraggableRows?: boolean;
         /** optional for excluding the export button  */
         excludeexport?: boolean;
         filterTimeout?: ng.IPromise<void>;
@@ -232,15 +234,16 @@ declare module uic {
         dataExportRows?: "selected" | "visible";
         disabled: boolean;
         displayName: string;
-    }
-
+    }   
+   
     interface UiGridApi extends uiGrid.IGridApi {
         core: UiGridCoreApi;
         grid: uiGrid.IGridInstance & UiGrid;
+        draggableRows: any;
         validate: {
             isInvalid: <TEntity = any>(rowEntity: TEntity, columnDef: UiGridColumnDef) => boolean;
-        }
-    }
+        };
+    }      
 
     interface UiGridCoreApi<TEntity = any> extends uiGrid.IGridCoreApi<TEntity> {
         getVisibleRows: () => UiGridRow[];
@@ -252,6 +255,7 @@ declare module uic {
         enableFiltering?: boolean;
         onClick?: (column: UiGridColumn) => void;
         visible?: boolean;
+        isDirty?: boolean;
     }
 
     interface UiGridColumnDef extends uiGrid.IColumnDef {

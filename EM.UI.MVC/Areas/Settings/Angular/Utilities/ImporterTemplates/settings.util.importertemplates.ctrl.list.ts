@@ -469,7 +469,20 @@
                 fileName: "exchangerates.txt",
                 abstract:
                     "Used for adding/updating currency exchange rates."
-            }
+            },
+            {
+                type: "Participant Attribute",
+                templateName: "Define Participant Attribute",
+                fileName: "defineattributes.txt",
+                abstract: "Used to define participant attribute label(s)."
+            },
+            {
+                type: "Participant Attribute",
+                templateName: "Participant Attribute Value",
+                fileName: "pptattributes.txt",
+                abstract: "Used to add/update value(s) for participant attribute label(s)."
+
+            },
         ];
 
         //Validate the multicurrency flag.
