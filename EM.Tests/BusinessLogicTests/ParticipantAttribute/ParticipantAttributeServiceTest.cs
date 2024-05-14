@@ -29,6 +29,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
         private readonly IParticipantAttributeMappingRepository _participantAttributeMappingRepo;
         private readonly ParticipantAttributeToCreate _paToCreate;
         private readonly ParticipantAttributeToUpdate _paToUpdate;
+        private readonly List<ParticipantAttributeDisplayOrderToUpdate> _paOrderToUpdate;
         private readonly int _userId;
 
         public ParticipantAttributeServiceTest()
@@ -141,6 +142,29 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
 
             // Act
             var result = await sut.CreateParticipantAttributeAsync(_paToCreate, COMPANY_ID, _userId);
+
+            // Assert.
+            result.Successful
+                .Should()
+                .BeTrue();
+
+            result.Errors.Count
+                .Should()
+                .Be(0);
+        }
+
+        [Fact]
+        public async Task UpdatePADisplayOrderAsync_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo);
+
+            // Mock           
+            _participantAttributeRepo.UpdatePADisplayOrderAsync(_paOrderToUpdate, COMPANY_ID, _userId)
+                 .Returns(new SaveResult());
+
+            // Act
+            var result = await sut.UpdatePADisplayOrderAsync(_paOrderToUpdate, COMPANY_ID, _userId);
 
             // Assert.
             result.Successful
