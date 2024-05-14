@@ -1,0 +1,107 @@
+namespace settings.restrictions {
+    class ApplyRestrictionsController {
+        RestrictionType = RestrictionType;
+
+        users: IUserRestriction[] = [];
+        filteringEntities: IFilteringEntity[] = [];
+        maskingEntities: IMaskingEntity[] = [];
+        reportRestrictionEntities: IFilteringEntity[] = [];
+
+        selectedUserId: number = -1;
+        selectedMaskId: number = null;
+        selectedFilterId: number = null;
+        selectedReportRestrictionId: number = null;
+
+        constructor(
+            private restrictionSvc: RestrictionService,
+            private maskingSvc: MaskingService,
+            private filteringSvc: FilteringService,
+            private $localStorage: LocalStorageService,
+            private uiAlertsService: uic.UiAlertsService,
+            private $confirm) {
+            this.getUsers();
+            this.getMaskingEntities();
+            this.getFilteringEntities();
+        }
+
+        stopClickEvent(event) {
+            event.stopPropagation();
+        }
+
+        userSelected(user: IUserRestriction, ind: number) {
+            this.uiAlertsService.clearAlerts();
+            this.selectedUserId = user.userId;
+            this.selectedMaskId = user.maskId;
+            this.selectedFilterId = user.filterId;
+            this.selectedReportRestrictionId = user.reportRestrictionId;
+        }
+
+        restrictionChange(id: number, type: RestrictionType) {
+            this.uiAlertsService.clearAlerts();
+            this.restrictionSvc.isLoading = true;
+            this.restrictionSvc.saveRestriction([this.selectedUserId], id, type).then((res) => {
+                if (res.successful) {
+                    this.uiAlertsService.clearAndSuccess('Save Successful');
+                } else {
+                    this.uiAlertsService.clearAndError('danger', 'Error while saving');
+                }
+            }).catch((err) => {
+                this.uiAlertsService.createErrorAlert(err);
+            }).finally(() => {
+                this.restrictionSvc.isLoading = false;
+            });
+        }
+
+        private getUsers() {
+            this.restrictionSvc.isLoading = true;
+            this.restrictionSvc.getUserRestrictions().then((entities: [IUserRestriction]) => {
+                this.users = entities;
+            }).catch((err) => {
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert(err);
+            }).finally(() => {
+                this.restrictionSvc.isLoading = false;
+            });
+        }
+
+        private getMaskingEntities() {
+            this.restrictionSvc.isLoading = true;
+            this.maskingSvc.getMaskingEntities().then((entities: any) => {
+                this.maskingEntities = entities.map(e => {
+                    return {
+                        id: e.maskId,
+                        name: e.maskName,
+                        selected: false
+                    }
+                });
+            }).catch((err) => {
+                this.uiAlertsService.createErrorAlert(err);
+            }).finally(() => {
+                this.restrictionSvc.isLoading = false;
+            });
+        }
+
+        private getFilteringEntities() {
+            this.restrictionSvc.isLoading = true;
+            this.filteringSvc.getFilteringEntities().then((entities: any) => {
+                this.filteringEntities = entities.filters.map(e => {
+                    return {
+                        id: e.filterId,
+                        name: e.filterName,
+                        selected: false
+                    }
+                });
+            }).catch((err) => {
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert(err);
+            }).finally(() => {
+                this.restrictionSvc.isLoading = false;
+            });
+        }
+    }
+
+    (function () {
+        angular.module('settings.restrictions')
+            .controller('applyRestrictionsController', ApplyRestrictionsController);
+    })();
+}

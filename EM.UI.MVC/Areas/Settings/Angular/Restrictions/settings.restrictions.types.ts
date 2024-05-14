@@ -1,4 +1,16 @@
 namespace settings.restrictions {
+    export enum RestrictionType {
+        Masking = 1,
+        Filtering = 2,
+        ReportRestriction = 3
+    }
+    export interface IUserRestriction {
+        userId: number;
+        name: string;
+        maskId: number;
+        filterId: number;
+        reportRestrictionId: number;
+    }
     export interface IMaskingEntity {
         id: number;
         name: string;

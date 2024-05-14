@@ -1,0 +1,60 @@
+﻿<div class="tabbedlist" ui-view="main">
+    <div class="row title-bar right-buffer-sm left-buffer-sm">
+        <div class="col-sm-4 pull-left">
+            <h1>Apply Restrictions</h1>
+        </div>
+    </div>
+    <div class="card card-default right-buffer-sm left-buffer-sm top-buffer20">
+        <div class="card-body">
+            <div class="row">
+                <div class="master-detail">
+                    <div class="col-sm-4 master">
+                        <div class="master-header">USERS</div>
+                        <div class="master-body">
+                            <div ng-repeat="me in ctrl.users">
+                                <div class="master-item" ng-class="{'selected-item': ctrl.selectedUserId == me.userId}" ng-click="ctrl.userSelected(me, $index)">
+                                    <input type="checkbox" style="padding-right: 4px;" ng-click="ctrl.stopClickEvent($event)" ng-model="me.selected">
+                                    {{me.name}}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-8 detail">
+                        <div class="detail-header">RESTRICTIONS</div>
+                        <div class="detail-body" ng-if="ctrl.selectedUserId > -1">
+                            <div class="container card-body">
+                                <div class="row">
+                                    <div class="col-sm-3">
+                                        <label class="control-label" for="masking">Masking</label>
+                                        <select name="masking" ng-model="ctrl.selectedMaskId" class="form-control input-sm"
+                                                id="masking" element-modifier="inputValModifier" ng-change="ctrl.restrictionChange(ctrl.selectedMaskId, ctrl.RestrictionType.Masking)"
+                                                ng-options="item.id as item.name for item in ctrl.maskingEntities">
+                                            <option value="">None</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-3">
+
+                                        <label class="control-label" for="filtering">Filtering</label>
+                                        <select name="filtering" ng-model="ctrl.selectedFilterId" class="form-control input-sm"
+                                                id="filtering" element-modifier="inputValModifier" ng-change="ctrl.restrictionChange(ctrl.selectedFilterId, ctrl.RestrictionType.Filtering)"
+                                                ng-options="item.id as item.name for item in ctrl.filteringEntities">
+                                            <option value="">None</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-sm-3">
+                                        <label class="control-label" for="report-restriction">Report Restriction</label>
+                                        <select name="report-restriction" ng-model="ctrl.selectedReportRestrictionId" class="form-control input-sm"
+                                                id="report-restriction" element-modifier="inputValModifier" ng-change="ctrl.restrictionChange(ctrl.selectedReportRestrictionId, ctrl.RestrictionType.ReportRestriction)"
+                                                ng-options="item.id as item.name for item in ctrl.reportRestrictionEntities">
+                                            <option value="">None</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
