@@ -159,6 +159,7 @@ namespace settings.restrictions {
                     this.saveFilterSettings(id, ind);
                 }).catch(() => {
                     this.isTabDirty = false;
+                    this.getFilteringEntities();
                     this.loadFilterMembers(id, ind);
                     this.attributeCategory = null;
                     this.staticCategory = null;

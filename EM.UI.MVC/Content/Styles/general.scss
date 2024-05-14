@@ -987,3 +987,10 @@ div[id="reports.audit"] {
     }
 
   }
+
+.active-tree-node {
+    padding: 3px;
+    background-color: $isw-primary-green;
+    color: #fff;
+    border-radius: 2px;
+}
