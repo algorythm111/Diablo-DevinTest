@@ -7,6 +7,10 @@
         modalAlertService.clearAlerts();
         var vm = this;
 
+        vm.allowOriginalDeleteItems = [
+            "TITLE", "DEPARTMENT", "BRANCH/LOCATION", "SECTION", "SUBSIDIARY", "TAX ENTITY CODE", "EXPERIENCE GROUP"
+        ];
+
         if (angular.isDefined(availableOptions)) {
             availableOptions.forEach(function (item) {
                 if (item.id && item.id.length === 1 && typeof item.id === "string") {
@@ -14,6 +18,9 @@
                 }
             });
             vm.isRequired = _.first(availableOptions)?.isRequired;
+            let allowDeleteItem = _.first(availableOptions)?.allowDeleteItem;
+            if (allowDeleteItem)
+                vm.allowOriginalDeleteItems.push(allowDeleteItem);
         }
         if (angular.isDefined(forceReadOnly)) {
             vm.forceReadOnly = forceReadOnly;
@@ -21,9 +28,6 @@
             vm.forceReadOnly = false;
         }
 
-        vm.allowOriginalDeleteItems = [
-            "TITLE", "DEPARTMENT", "BRANCH/LOCATION", "SECTION", "SUBSIDIARY", "TAX ENTITY CODE", "EXPERIENCE GROUP"
-        ];
         vm.allowOriginalDelete = false;
         vm.canModifyOriginal = false;
         if ($localStorage.userProfileLocal.roleId === 31) {
