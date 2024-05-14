@@ -41,6 +41,18 @@ namespace settings.restrictions {
             this.restrictionSvc.isLoading = true;
             this.restrictionSvc.saveRestriction([this.selectedUserId], id, type).then((res) => {
                 if (res.successful) {
+                    let user = this.users.find(x => x.userId == this.selectedUserId);
+                    console.log(id);
+                    switch (type) {
+                        case RestrictionType.Masking:
+                            user.maskId = id;
+                            break;
+                        case RestrictionType.Filtering:
+                            user.filterId = id;
+                            break;
+                        case RestrictionType.ReportRestriction:
+                            user.reportRestrictionId = id;
+                            break;                    }
                     this.uiAlertsService.clearAndSuccess('Save Successful');
                 } else {
                     this.uiAlertsService.clearAndError('danger', 'Error while saving');
@@ -50,6 +62,23 @@ namespace settings.restrictions {
             }).finally(() => {
                 this.restrictionSvc.isLoading = false;
             });
+        }
+
+        hasRestrictions(user: IUserRestriction) {
+            return user.maskId > -1 || user.filterId > -1 || user.reportRestrictionId > -1;
+        }
+
+        getToolTip(user: IUserRestriction) {
+            if (!this.hasRestrictions(user)) { return null; }
+
+            return [
+                'Masking: ',
+                this.maskingEntities.find(e => e.id === user.maskId)?.name,
+                '\nFiltering: ',
+                this.filteringEntities.find(e => e.id === user.filterId)?.name,
+                '\nReport:    ',
+                this.reportRestrictionEntities.find(e => e.id === user.reportRestrictionId)?.name
+            ].join('');
         }
 
         private getUsers() {

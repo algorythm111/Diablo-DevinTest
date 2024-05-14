@@ -11,10 +11,11 @@
                     <div class="col-sm-4 master">
                         <div class="master-header">USERS</div>
                         <div class="master-body">
-                            <div ng-repeat="me in ctrl.users">
+                            <div ng-repeat="me in ctrl.users" title="{{ctrl.getToolTip(me)}}">
                                 <div class="master-item" ng-class="{'selected-item': ctrl.selectedUserId == me.userId}" ng-click="ctrl.userSelected(me, $index)">
                                     <input type="checkbox" style="padding-right: 4px;" ng-click="ctrl.stopClickEvent($event)" ng-model="me.selected">
                                     {{me.name}}
+                                    <i ng-if="ctrl.hasRestrictions(me)" class="fa fa-lock pull-right"></i>
                                 </div>
                             </div>
                         </div>
