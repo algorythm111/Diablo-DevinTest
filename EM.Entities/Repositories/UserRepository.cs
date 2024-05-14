@@ -40,7 +40,7 @@ namespace EM.Entities.Repositories
         private readonly string FromEmail = "no-reply@certent.com";
         private readonly string ContactUsEmail = "Investor@certent.com";
         // in case of changes change this message change analog in AccountControllerTest as well.
-        private readonly string ResetPasswordSuccessMessage = "If the information entered is associated with an account in our system, a password reset link will be sent to the email address on file.";
+        private readonly string ResetPasswordSuccessMessage = "A reset password link has been sent to your email address on file.";
 
         private const int CertentCompanyId = 14384; // Certent company ID in production.
         private readonly ICompanyRepository _companyRepository;

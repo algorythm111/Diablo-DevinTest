@@ -25,7 +25,7 @@ namespace EM.Tests.APIControllerTests
         private readonly string _weakPassword = "weak-password";
 
         // in case of changes change this message change analog in AccountController as well.
-        private readonly string _resetPasswordSuccessMessage = "If the information entered is associated with an account in our system, a password reset link will be sent to the email address on file.";
+        private readonly string _resetPasswordSuccessMessage = "A reset password link has been sent to your email address on file.";
         private readonly TimeSpan _resetPasswordTTL = TimeSpan.FromHours(24);
 
         public AccountControllerTests()
