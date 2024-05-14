@@ -203,6 +203,7 @@ namespace settings.restrictions {
                 if (res && res.successful) {
                     let newId = res.createdIds[0];
                     this.filteringEntities.unshift({ id: newId, name: this.newFilterName, selected: false });
+                    if (this.selectedFilteringIndex > 0) this.selectedFilteringIndex += 1;
                     this.newFilterName = "";
                     this.uiAlertsService.addNewAlert({
                         type: 'success',

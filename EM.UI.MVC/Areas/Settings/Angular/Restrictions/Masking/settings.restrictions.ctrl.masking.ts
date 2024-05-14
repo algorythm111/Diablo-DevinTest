@@ -129,6 +129,7 @@ namespace settings.restrictions{
                             name: this.newMaskName,
                             selected: false
                         });
+                        if (this.selectedMaskingIndex > 0) this.selectedMaskingIndex += 1;
                         this.newMaskName = "";
                         this.uiAlertsService.addNewAlert({
                             type: 'success',
