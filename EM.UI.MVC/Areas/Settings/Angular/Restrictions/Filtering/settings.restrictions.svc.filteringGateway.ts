@@ -54,6 +54,14 @@ namespace settings.restrictions {
             return resource.set(filterDTO).$promise;
         }
 
+        deleteFilterEntities(filterIds: number[]) {
+            const url = "/em/api/fieldlevelrestrictionfilter/deletefilter";
+            const params = { filterIds: filterIds };
+            return this.gatewaySvc
+                .createResourceWithParams(url, params)
+                .delete()
+                .$promise;
+        }
     }
 
     (function () {

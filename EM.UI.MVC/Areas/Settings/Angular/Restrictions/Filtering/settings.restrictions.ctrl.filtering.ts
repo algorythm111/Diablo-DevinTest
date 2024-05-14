@@ -82,6 +82,16 @@ namespace settings.restrictions {
                     } as IFieldLevelRestrictionFilterParAttributesDTO);
             });
         }
+        editFilterEntity(event, filter) {
+            event.stopPropagation();
+            filter.underEdit = true;
+            filter.editName = filter.name;
+        }
+
+        cancelEdit(event, filter) {
+            event.stopPropagation();
+            filter.underEdit = false;
+        }
 
         public staticCategoryClick(staticCategory: IStaticCategory, index: number) {
             if (staticCategory.values.length <= 0)
@@ -228,6 +238,41 @@ namespace settings.restrictions {
                 .finally(() => {
                     this.restrictionSvc.isLoading = false;
                 });
+        }
+
+        private deleteFilterEntities() {
+            this.uiAlertsService.clearAlerts();
+            this.$confirm({ text: "Are you sure you want to delete selected entities?" }, { size: "sm" }).then(() => {
+                let filterIds = this.filteringEntities.filter((m) => m.selected).map((m) => m.id);
+                this.restrictionSvc.isLoading = true;
+                this.filteringSvc.deleteFilterEntities(filterIds).then((res) => {
+                    if (res.successful && res.errors.length == 0) {
+                        this.selectedFilteringIndex = -1;
+                        this.selectedFilteringId = -1;
+                        this.filteringEntities = [];
+                        this.isTabDirty = false;
+                        this.getFilteringEntities();
+
+                        this.uiAlertsService.addNewAlert({
+                            type: 'success',
+                            message: 'Delete Successful'
+                        });
+
+                    } else {
+                        let msg = res.errors.length > 0 ? res.errors.join(",") : "Error while saving!";
+                        this.uiAlertsService.createErrorAlert(msg);
+                    }
+
+                })
+                    .catch((err) => {
+                        this.uiAlertsService.createErrorAlert(err);
+                    })
+                    .finally(() => {
+                        this.restrictionSvc.isLoading = false;
+                    });
+            });
+
+
         }
 
         private getFilterAttributeValuesById(attributeCategory: IAttributeCategory, filterId: number) {
