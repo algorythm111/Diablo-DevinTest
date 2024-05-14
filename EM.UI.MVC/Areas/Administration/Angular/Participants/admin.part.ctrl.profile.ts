@@ -629,7 +629,10 @@
                 let historyToUpdates = { "histories": [] };
                 result.deletedItems.forEach(function (item) {
                     mappingId = item.mappingId;
-                    historyIds.push(item.id);
+                    historyIds.push({
+                        id: item.id,
+                        type: item.type
+                    });
                 });
                 if (_.some(result.deletedItems)) {
                     promises.push(vm.participantGateway.deletePAHistory(mappingId, historyIds));
@@ -640,7 +643,8 @@
                     historyToUpdates.histories.push({
                         id: item.id,
                         mappingId: item.mappingId,
-                        value: item.value
+                        value: item.value,
+                        type: item.type
                     });
                 });
                 if (_.some(result.changedItems)) {

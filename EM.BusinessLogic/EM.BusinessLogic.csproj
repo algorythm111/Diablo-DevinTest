@@ -340,6 +340,7 @@
     <Compile Include="DomainServices\XIgnite\Xignite.cs" />
     <Compile Include="DomainServices\XIgnite\XigniteClient.cs" />
     <Compile Include="DomainServices\XIgnite\XigniteConfiguration.cs" />
+    <Compile Include="Enums\ParticipantAttributeValue.cs" />
     <Compile Include="ESPP\Validation\ESPPElectionSettingsValidator.cs" />
     <Compile Include="Features\AdvancedReportingFeature.cs" />
     <Compile Include="FxRates\FxRateViewResult.cs" />
