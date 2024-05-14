@@ -266,6 +266,20 @@ namespace EM.Entities.Repositories
                         context.BS__EMS_Rule_Grant_Type_Mapping.Add(ruleGrantTypeMappingdb);
                         context.SaveChanges();
                     }
+
+                    foreach(var paMapping in CompanyRuleDTO.ParticipantAttributes)
+                    {                       
+                        foreach(var paValue in paMapping.ParticipantAttributeValues)
+                        {
+                            var rulePAMappingDb = new BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING();
+                            rulePAMappingDb.RULEUID = CompanyRuleDTOdb.RULEUID;
+                            rulePAMappingDb.PARTICIPANTATTRIBUTEID = paMapping.ParticipantAttributeId;
+                            rulePAMappingDb.PARTICIPANTATTRIBUTEVALUE = paValue;
+
+                            context.BS__EMS_Rule_PA_Mapping.Add(rulePAMappingDb);
+                            context.SaveChanges();  
+                        }
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -286,7 +300,7 @@ namespace EM.Entities.Repositories
         public async Task<ISaveResult> UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId)
         {
             var result = new SaveResult();
-            if (CompanyRuleDTO != null && CompanyRuleDTO.RuleUID != null)
+            if (CompanyRuleDTO != null && CompanyRuleDTO.RuleUID != Guid.Empty)
             {
                 List<PlanRuleDTO> impactedPlanRulesDTOS = new List<PlanRuleDTO>();
                 using (var trans = context.Database.BeginTransaction())
@@ -310,7 +324,7 @@ namespace EM.Entities.Repositories
                         var typesmapped =
                             context.BS__EMS_Rule_Grant_Type_Mapping.Where(x => x.RULEUID == CompanyRuleDTO.RuleUID);
                         context.BS__EMS_Rule_Grant_Type_Mapping.RemoveRange(typesmapped);
-                        context.SaveChanges();
+                        await context.SaveChangesAsync();
 
                         foreach (var ruleGrantTypeMapping in CompanyRuleDTO.CompanyRuleGrantTypeMappings)
                         {
@@ -319,8 +333,31 @@ namespace EM.Entities.Repositories
                             ruleGrantTypeMappingdb.RULEUID = CompanyRuleDTOdb.RULEUID;
 
                             context.BS__EMS_Rule_Grant_Type_Mapping.Add(ruleGrantTypeMappingdb);
-                            context.SaveChanges();
+                            await context.SaveChangesAsync();
                         }
+
+                        //delete existing values for a specific participantID and RULEUID types and re-add
+                        var paMapped = context.BS__EMS_Rule_PA_Mapping.Where(x => x.RULEUID == CompanyRuleDTO.RuleUID);
+
+                        foreach(var pa in CompanyRuleDTO.ParticipantAttributes)
+                        {
+                            var paMappingsToRemove = paMapped.Where(x => x.PARTICIPANTATTRIBUTEID == pa.ParticipantAttributeId);
+                            context.BS__EMS_Rule_PA_Mapping.RemoveRange(paMappingsToRemove);
+                            await context.SaveChangesAsync();
+                        }
+
+
+                        foreach (var paMapping in CompanyRuleDTO.ParticipantAttributes.SelectMany(mapping => mapping.ParticipantAttributeValues.Select(value => new { Mapping = mapping, Value = value })))
+                        {
+                            var rulePAMappingDb = new BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING();
+                            rulePAMappingDb.RULEUID = CompanyRuleDTO.RuleUID;
+                            rulePAMappingDb.PARTICIPANTATTRIBUTEID = paMapping.Mapping.ParticipantAttributeId;
+                            rulePAMappingDb.PARTICIPANTATTRIBUTEVALUE = paMapping.Value;
+
+                            context.BS__EMS_Rule_PA_Mapping.Add(rulePAMappingDb);
+                        }
+
+                        await context.SaveChangesAsync();
 
                     }
                     catch (Exception ex)
