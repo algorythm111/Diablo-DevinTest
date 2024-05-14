@@ -39,6 +39,11 @@ namespace settings.restrictions {
             return this.filteringGatewaySvc.deleteFilterEntities(filterId);
         }
 
+        updatefilterEntity(filter) {
+            return this.filteringGatewaySvc.updatefilterEntity(filter);
+        }
+
+
     }
 
     (function () {

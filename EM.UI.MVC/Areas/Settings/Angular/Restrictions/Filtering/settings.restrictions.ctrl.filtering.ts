@@ -275,6 +275,38 @@ namespace settings.restrictions {
 
         }
 
+       private updatefilterEntity(event, filter) {
+            this.uiAlertsService.clearAlerts();
+            event.stopPropagation();
+            this.restrictionSvc.isLoading = true;
+           let oldName = filter.name;
+           filter.name = filter.editName;
+           this.filteringSvc.updatefilterEntity(filter).then((res) => {
+                
+                if (res.successful && res.errors.length == 0) {
+                    filter.underEdit = false;
+
+                    this.uiAlertsService.addNewAlert({
+                        type: 'success',
+                        message: 'Update Successful'
+                    });
+
+                } else {
+                    filter.name = oldName;
+                    let msg = res.errors.length > 0 ? res.errors.join(",") : "Error while saving!";
+                    this.uiAlertsService.createErrorAlert(msg);
+                }
+                
+            })
+                .catch((err) => {
+                    filter.name = oldName;
+                    this.uiAlertsService.createErrorAlert(err);
+                })
+                .finally(() => {
+                    this.restrictionSvc.isLoading = false;
+                });
+        }
+
         private getFilterAttributeValuesById(attributeCategory: IAttributeCategory, filterId: number) {
             this.restrictionSvc.isLoading = true;
             this.filteringSvc.getFilterAttributeValuesById(attributeCategory.attributeCategoryId, filterId).then((data: any) => {

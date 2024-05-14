@@ -356,7 +356,7 @@ namespace EM.Entities.Repositories
         public ISaveResult SaveFieldLevelFilter(string filterName, int companyId, int userId, decimal filterId)
         {
             var result = new SaveResult();
-            var filterLists = context.EMS_PARTICIPANT_FILTERS.Where(p => p.FILTERNAME.ToLower().Trim().Contains(filterName.ToLower().Trim()) && p.COMPANYID == companyId).ToList();
+            var filterLists = context.EMS_PARTICIPANT_FILTERS.Where(p => p.FILTERNAME.ToLower().Trim() == (filterName.ToLower().Trim()) && p.ISDELETED == "N" && p.COMPANYID == companyId).ToList();
             var lenFilterName = filterName.Length;
             int id = (int)filterId;
             if (filterLists.Any())
