@@ -159,6 +159,7 @@ namespace settings.restrictions {
                     this.saveFilterSettings(id, ind);
                 }).catch(() => {
                     this.isTabDirty = false;
+                    this.getFilteringEntities();
                     this.loadFilterMembers(id, ind);
                     this.attributeCategory = null;
                     this.staticCategory = null;
@@ -225,6 +226,7 @@ namespace settings.restrictions {
         private loadFilterMembers(id, ind) {
             this.selectedFilteringIndex = ind;
             this.selectedFilteringId = id;
+            this.resetFilterMembers(this.filterMembers);
             this.restrictionSvc.isLoading = true;
             let filteringEntitiyMembersPromise = this.filteringSvc.getFilteringEntitiyMembers(id);
 
@@ -234,9 +236,9 @@ namespace settings.restrictions {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createErrorAlert(err);
             })
-                .finally(() => {
-                    this.restrictionSvc.isLoading = false;
-                });
+            .finally(() => {
+                this.restrictionSvc.isLoading = false;
+            });
         }
 
         private getFilteringEntities() {
