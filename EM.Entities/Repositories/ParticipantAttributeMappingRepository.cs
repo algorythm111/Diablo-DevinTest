@@ -231,6 +231,8 @@ namespace EM.Entities.Repositories
                 }
                 else
                 {
+                    mappingDataToDelete.PARTICIPANTATTRIBUTEVALUE = string.Empty;
+                    mappingDataToDelete.ASOFDATE = null;
                     mappingDataToDelete.DISABLE = "Y";
                     mappingDataToDelete.LASTMODDATETIME = DateTime.Now;
                     mappingDataToDelete.LASTMODUSERID = userId;
