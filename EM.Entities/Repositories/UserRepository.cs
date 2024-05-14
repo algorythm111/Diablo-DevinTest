@@ -39,6 +39,8 @@ namespace EM.Entities.Repositories
         private readonly string LoginLink = "{0}/em/Account/Login";
         private readonly string FromEmail = "no-reply@certent.com";
         private readonly string ContactUsEmail = "Investor@certent.com";
+        // in case of changes change this message change analog in AccountControllerTest as well.
+        private readonly string ResetPasswordSuccessMessage = "If the information entered is associated with an account in our system, a password reset link will be sent to the email address on file.";
 
         private const int CertentCompanyId = 14384; // Certent company ID in production.
         private readonly ICompanyRepository _companyRepository;
@@ -1273,13 +1275,11 @@ namespace EM.Entities.Repositories
         [Transaction]
         public string ForgotPassword(string loginId, string currentUrl)
         {
-            // in case of changes change this message change analog in AccountControllerTest as well.
-            var successMessage = "Your password has been reset successfully. A link has been sent to your email address on file.";
             string outMessage;
 
             // security reasons. do not allow User Enumeration 
             if (!IsUserExist(loginId))
-                return successMessage;
+                return ResetPasswordSuccessMessage;
 
             loginId = loginId.ToUpper();
             var idParam = new OracleParameter(":InLoginID", OracleDbType.Varchar2, ParameterDirection.Input);
@@ -1325,12 +1325,12 @@ namespace EM.Entities.Repositories
 
             // PL SQL return empty string as "null"; empty string = success
             if (outMessage == string.Empty || outMessage == "null")
-                return successMessage;
+                return ResetPasswordSuccessMessage;
 
             log.Error("Reset password error: {message}", outMessage);
 
             // Show only secess message; to prevent user enumeration
-            return successMessage;
+            return ResetPasswordSuccessMessage;
         }
 
         [Transaction]
