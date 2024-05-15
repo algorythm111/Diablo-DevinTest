@@ -8,6 +8,8 @@
         participantAttributesCopy: IParticipantAttributes[];
         participantAttrPopUpEditMode: boolean;
         isCreatingNew: boolean;
+        partAttrJSONPayload: any =[];
+        attributesText: string;
 
         constructor(private retirementEligibilityGatewaySvc: RetirementEligibilityGatewayService) {
             //TODO: Employee Group - Dummy Data only to test GUI will replace once API ready
@@ -19,13 +21,13 @@
             });
         }
 
-        //TODO: Employee Group -  Dummy Data only to test GUI will replace once API ready
-        public getCategoryValues(categoryid) {
-            console.log("xxx");
-            if (categoryid === "Department")
-                return ['USA', 'UK', "INDIA"];
-            else
-                return ['xyz@test.com', 'abc@test.com', 'test@test.com']
+        public convertAttributeToText(attributes: any): string {
+            let result = "";
+            attributes.forEach(function (arrayItem) {
+
+                result += arrayItem.participantAttributeName + " - " + arrayItem.participantAttributeValues.toString() + '\r\n';
+            });
+            return result;
         }
         public setParticipantAttrPopUpMode(data) {
             if (data == 'edit')

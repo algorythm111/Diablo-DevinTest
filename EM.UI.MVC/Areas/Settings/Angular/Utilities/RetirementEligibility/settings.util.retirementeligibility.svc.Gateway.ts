@@ -42,14 +42,10 @@
         }
         getCategoryName = function () {
             let getCategoryNamePromise = this.gatewaySvc.createResource('/EM/api/ParticipantAttribute/names');
-            console.log("from gateway12", getCategoryNamePromise, getCategoryNamePromise.query().$promise);
-
             return getCategoryNamePromise.query().$promise;
         }
         getSelectedCategoryValues = function (categoryid) {
             let getSelectedCategorValuesPromise = this.gatewaySvc.createResourceWithParams('/EM/api/pamapping/:id/participantValues', { id: categoryid }, true);
-            //console.log("from gateway", getSelectedCategorValuesPromise);
-            getSelectedCategorValuesPromise.query({ id: categoryid }).$promise.then(d =>console.log("query",d));
             return getSelectedCategorValuesPromise.query({ id: categoryid }).$promise;
         }
 

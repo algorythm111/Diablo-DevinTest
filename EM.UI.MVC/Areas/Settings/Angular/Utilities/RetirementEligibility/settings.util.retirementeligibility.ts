@@ -10,10 +10,6 @@
         id: number;
         name: string;
     }
-    export interface IParticipantAttributeDropdownValue {
-        equityHolderId: number;
-        participantAttributeValue: string;
-    }
     export interface IRule {
         //Qualification
         ruleUID: string,
@@ -39,7 +35,8 @@
         yearsOfServiceDerivation: number,
         yearsOfServiceTypeDerivation: string,
         grantHoldingPeriodTypeDerivation: string,
-        grantHoldingPeriodDerivation: number
+        grantHoldingPeriodDerivation: number,
+        participantAttributes: IParticipantAttributes[]
       }
     export interface ICompanyRuleGrantTypeMappings {
         emsAwardTypeID: number,

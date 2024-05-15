@@ -26,16 +26,10 @@
                     <td ng-if="ctrl.participantAttrPopUpEditMode">
                         <select class="form-control input-sm" name="category" element-modifier="inputValModifier" ng-click="ctrl.handleCategorySelect($index,data.participantAttributeId)"
                                 ng-model="data.participantAttributeId" ng-options="item.id as item.name for item in data.categoryDetails"></select>
-
-
-                        <!--<input type="text" ng-model="data.category" />-->
                     </td>
                     <td ng-if="!ctrl.participantAttrPopUpEditMode">
                         <input type="text" id="rule.ruleId" name="category" class="input-sm form-control" ng-model="data.participantAttributeName"
                                disabled="disabled" />
-
-
-                        <!--<input type="text" ng-model="data.category" />-->
                     </td>
                     <td ng-if="ctrl.participantAttrPopUpEditMode">
                         <multiselect id="value"
@@ -48,30 +42,27 @@
                                      complex-models="true"
                                      enable-filter="true"
                                      show-all="true"
-                                     selected-header="value selected"
+                                     selected-header="values selected"
                                      filter-placeholder="Search value..."
                                      element-modifier="inputValModifier"
                                      ng-disabled="!data.participantAttributeId || data.participantAttributeId.length == 0"
-                                     ng-change="ctrl.handleCategoryValuesSelected($event)"
                                      required></multiselect>
-                        <!--<input type="text" ng-model="data.value" />-->
                     </td>
                     <td ng-if="!ctrl.participantAttrPopUpEditMode">
                         <multiselect id="value"
                                      name="value"
                                      class="multiselect restrictelementclick"
-                                     [(ng-model)]="data.participantAttributeValues"
-                                     options="item.participantAttributeValue for item in data.participantAttributeDropdownValues"
-                                     header="-- Select Value --"
-                                     multiple="false"
-                                     complex-models="false"
+                                     ng-model="data.participantAttributeValues"
+                                     options="item for item in data.participantAttributeDropdownValues"
+                                     multiple="true"
+                                     complex-models="true"
                                      enable-filter="true"
                                      show-all="true"
+                                     selected-header="values selected"
                                      filter-placeholder="Search value..."
                                      element-modifier="inputValModifier"
-                                     ng-disabled="!data.participantAttributeName || data.participantAttributeName.length == 0"
+                                     ng-disabled="!data.participantAttributeId || data.participantAttributeId.length == 0"
                                      required></multiselect>
-                        <!--<input type="text" ng-model="data.value" />-->
                     </td>
                     <td ng-if="ctrl.participantAttrPopUpEditMode">
                         <div class="background-color-white no-border form-control " ng-click="ctrl.deleteRow($index)">

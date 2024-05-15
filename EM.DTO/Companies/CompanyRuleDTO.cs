@@ -1,6 +1,5 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Security.Cryptography.X509Certificates;
 
 namespace EM.DTO.Companies
 {
@@ -30,14 +29,8 @@ namespace EM.DTO.Companies
         public string YearsOfServiceTypeDerivation { get; set; }
         public int? GrantHoldingPeriodDerivation { get; set; }
         public string GrantHoldingPeriodTypeDerivation { get; set; }
-        public List<ParticipantAttributeDTO> participantAttribute { get; set; }
 
     }
 
-    public class ParticipantAttributeDTO
-    {
-        public string category { get; set; }
-        public List<string> values { get; set; }
-    }
 }
 

@@ -95,4 +95,7 @@
 .multiselect.restrictelementclick .dropdown-menu > li > a{
     pointer-events: none;
 }
+.multiselect.restrictelementclick .btn-link.btn-small{
+    display:none;
+}
 

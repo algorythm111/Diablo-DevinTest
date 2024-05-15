@@ -16,7 +16,6 @@
         ruleUId: string;
         isCreatingNew: boolean;
         attributes: IParticipantAttributes[];
-        attributesText: string;
         validationContext: any = {};
         actionList: Readonly<uic.types.ICallbackAction[]>;
         selectedGrantDateType: IType = this.grantDateTypes[0];
@@ -61,12 +60,7 @@
             uiAlertsService.clearAlerts();
             this.isCreatingNew = this.isNewItem(this.ruleUId);
             this.retirementEligibilitySvc.isCreatingNew = this.isCreatingNew;
-            this.attributes = [{ participantAttributeName: 'TestAttribute1', participantAttributeId: 784, participantAttributeValues: ['abcd', 'xxxx'] },
-            { participantAttributeName: 'TestAttribute2', participantAttributeId: 785, participantAttributeValues: ['3333'] }
-                //{ participantAttributeName: 'PGUPTA117 Del', participantAttributeId: 787, participantAttributeValues: ['abc@test.com'] }
-            ];
-            //this.attributesText = this.convertAttributeToText(this.attributes);
-            let grantTypePromise = this.retirementEligibilitySvc.getGrantTypes();
+             let grantTypePromise = this.retirementEligibilitySvc.getGrantTypes();
             grantTypePromise.then(result => {
                 this.grantTypes = result.data;
             });
@@ -101,6 +95,9 @@
             ///Removing the Delete action button from create flow.
             if (this.isCreatingNew) {
                 this.actionList = this.actionList.filter(f => f.displayName !== "Delete");
+                this.attributes = [];
+                this.retirementEligibilitySvc.participantAttributes = [];
+                this.retirementEligibilitySvc.participantAttributesCopy = [];
             }
         }
 
@@ -117,7 +114,6 @@
         }
        
         private participantAttribute(data) {
-            console.log("vaish icons", data);
             this.retirementEligibilitySvc.setParticipantAttrPopUpMode(data);
             let modalInstance = this.$uibModal.open({
                 templateUrl: "/EM/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.tmpl.participantAttribute.html",
@@ -129,7 +125,6 @@
                 if (result.updatedSuccessful) {
                     //this.attributes = result.attributes;
                     //this.attributesText = this.convertAttributeToText(this.attributes);
-
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createSavedAlert();
                 }
@@ -150,31 +145,27 @@
                 this.applyToFR = this.rule.applyToFRRE;
                 this.applyToTaxation = this.rule.applyToTaxationRE;
                 this.selectedGrantTypes = this.rule.companyRuleGrantTypeMappings;
-                //this.attributes = this.retirementEligibilitySvc.participantAttributes;
+                this.attributes = this.rule.participantAttributes;
                 let categoryNamesPromise = this.retirementEligibilitySvc.getCategoryNames();
-                this.retirementEligibilitySvc.participantAttributesCopy = JSON.parse(JSON.stringify(this.attributes));
                 categoryNamesPromise.then(result => {
-                    console.log("awar", result)
                     this.retirementEligibilitySvc.categories = result.data;
                
-                  this.attributes.forEach(
+                  this.attributes?.forEach(
                     (each) => {
                         each.categoryDetails = this.retirementEligibilitySvc.categories?.filter(r =>
                             !this.retirementEligibilitySvc.participantAttributes?.some(cat => cat.participantAttributeId === r.id && cat.participantAttributeId !== each.participantAttributeId)
                         );
                         let paDropdownValues = this.retirementEligibilitySvc.getSelectedCategoryValues(each.participantAttributeId);
                         paDropdownValues.then(result1 => {
-                            each.participantAttributeDropdownValues = result1.map(x => x.participantAttributeValue);;
-                            let data = result1.map(x => x.participantAttributeValue);
-                            console.log(data);
+                            each.participantAttributeDropdownValues = result1.map(x => x.participantAttributeValue);
                         }).catch((err) => {
                             console.log(err); 
-                        });                           ; 
+                        });                           
                     });
                 });
-                this.attributesText = this.convertAttributeToText(this.attributes);
+                this.retirementEligibilitySvc.attributesText = this.retirementEligibilitySvc.convertAttributeToText(this.attributes);
                 this.retirementEligibilitySvc.participantAttributes = this.attributes;
-                console.log("vaish attr after", this.attributes);
+                this.retirementEligibilitySvc.participantAttributesCopy = JSON.parse(JSON.stringify(this.attributes));
                 if (this.rule.grantDateSelectionType)
                     this.selectedGrantDateType = this.grantDateTypes.filter(i => i.key === this.rule.grantDateSelectionType)[0];
                 if (this.rule.grantDate)
@@ -288,6 +279,7 @@
             this.handleFromAndTo();
             this.rule.applyToFRRE = this.applyToFR;
             this.rule.applyToTaxationRE = this.applyToTaxation;
+            this.rule.participantAttributes = this.retirementEligibilitySvc.partAttrJSONPayload;
             if (this.grantDate)
                 this.rule.grantDateSelectionType = this.selectedGrantDateType.key;
             else {
@@ -347,14 +339,6 @@
         private isNewItem(id) {
             this.utilitiesMainService.isInitialized.intialized = true;
             return !id;
-        }
-        private convertAttributeToText(attributes: any): string {
-            let result = "";
-            attributes.forEach(function (arrayItem) {
-
-                result += arrayItem.participantAttributeName + " - " + arrayItem.participantAttributeValues.toString() + '\r\n';
-            });
-            return result;
         }
 
 
