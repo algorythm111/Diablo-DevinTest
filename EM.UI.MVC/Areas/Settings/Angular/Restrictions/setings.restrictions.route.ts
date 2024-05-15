@@ -24,6 +24,15 @@
                     onEnter: function () {
                         currentContext.set('SETTINGS.RESTRICTIONS.FILTERING');
                     }
+                })
+            .state("apply",
+                {
+                    url: "/apply",
+                    templateUrl: '/EM/Areas/Settings/Angular/Restrictions/ApplyRestrictions/settings.restrictions.tmpl.apply-restrictions.html',
+                    controller: "applyRestrictionsController as ctrl",
+                    onEnter: function () {
+                        currentContext.set('SETTINGS.RESTRICTIONS.APPLY');
+                    }
                 });
         $stateProvider.state("reportRestriction",
             {

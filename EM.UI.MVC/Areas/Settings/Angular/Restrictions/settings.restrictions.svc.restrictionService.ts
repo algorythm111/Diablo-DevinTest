@@ -11,6 +11,13 @@ namespace settings.restrictions {
             private restrictionGatewaySvc: RestrictionGateway
         ) { }
 
+        public getUserRestrictions() {
+            return this.restrictionGatewaySvc.getUserRestrictions();
+        }
+
+        public saveRestriction(userIds: number[], id: number, type: RestrictionType) {
+            return this.restrictionGatewaySvc.saveRestriction(userIds, id, type);
+        }
     }
 
     (function () {

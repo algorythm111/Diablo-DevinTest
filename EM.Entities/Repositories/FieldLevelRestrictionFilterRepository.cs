@@ -291,31 +291,42 @@ namespace EM.Entities.Repositories
         public ISaveResult DeleteParticipantFilter(int userId, List<int> filterIds)
         {
             var result = new SaveResult();
-          
-                try
+
+            try
+            {
+                foreach (var entityId in filterIds)
                 {
-                    foreach (var entityId in filterIds)
+                    var filter = context.EMS_PARTICIPANT_FILTERS.Where(x => x.ID == entityId).FirstOrDefault();
+
+                    // Check if there are entries in EMS_PARTICIPANT_FILTER_USER_MAPPINGS
+                    var mappings = context.EMS_PARTICIPANT_FILTER_USER_MAPPINGS
+                                              .Where(mapping => mapping.FILTERID == entityId)
+                                              .Any();
+
+                    if (mappings)
                     {
-                        var filter = context.EMS_PARTICIPANT_FILTERS.Where(x => x.ID == entityId).FirstOrDefault();
-
-                        filter.ISDELETED = "Y";
-                        filter.LASTMODUSERID = userId;
-                        filter.LASTMODDATETIME = DateTime.Now;
-                        
+                        result.Errors.Add($"Cannot delete filter entity {filter.FILTERNAME} as it has associated user mappings.");
+                        continue;
                     }
-                    context.SaveChanges();
-                }
 
-                catch (Exception ex)
-                {
-                  
-                    Log.Error(ex, "There was an error deleting Participant filter values");
-                    result.Errors.Add("There was an error deleting Participant filter values.");
-                    return result;
-                }
+                    filter.ISDELETED = "Y";
+                    filter.LASTMODUSERID = userId;
+                    filter.LASTMODDATETIME = DateTime.Now;
 
+                }
+                context.SaveChanges();
+            }
+
+            catch (Exception ex)
+            {
+
+                Log.Error(ex, "There was an error deleting Participant filter values");
+                result.Errors.Add("There was an error deleting Participant filter values.");
                 return result;
-            
+            }
+
+            return result;
+
         }
 
         [Transaction]

@@ -301,6 +301,7 @@ namespace EM.Entities.Repositories
                     if (mappings)
                     {
                         result.Errors.Add($"Cannot delete mask entity {mask.MASKNAME} as it has associated user mappings.");
+                        continue;
                     }
 
                     mask.ISDELETED = "Y";
