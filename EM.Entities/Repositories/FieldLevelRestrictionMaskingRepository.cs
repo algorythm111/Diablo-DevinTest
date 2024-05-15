@@ -1,6 +1,4 @@
-﻿using EM.BusinessLogic.FieldLevelRestriction;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.ParticipantAttribute;
+﻿using EM.BusinessLogic.Interfaces.Persistence;
 using LinqKit;
 using EM.BusinessLogic.Interfaces.Results;
 using NewRelic.Api.Agent;
@@ -9,13 +7,9 @@ using System.Linq;
 using System.Threading.Tasks;
 using EM.Entities.FieldLevelRestriction;
 using System.Data.Entity;
-using EM.Entities.Companies;
 using System;
 using EM.DTO.FieldLevelRestriction;
 using EM.Entities.Results;
-using EM.DTO.FieldLevelRestriction;
-using EM.Utilities.Extensions;
-using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.Helpers;
 
 namespace EM.Entities.Repositories
@@ -116,7 +110,7 @@ namespace EM.Entities.Repositories
                 MemberType = "P",
                 ParentMemberId = PARTICIPANT_ATTRIBUTE_GROUP_ID,
                 Selected = context.EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE.Any(pv => pv.MASKID == maskId && pv.PARTICIPANTATTRIBUTEID == pa.ID)
-            }).ToListAsync();
+            }).OrderBy(p => p.DisplayName.ToLower()).ToListAsync();
 
             foreach (var pa in maskParticipantAttributes)
             {
@@ -336,6 +330,15 @@ namespace EM.Entities.Repositories
                 .FirstOrDefaultAsync();
 
             return mask == default ? (0m, string.Empty) : (mask.maskId, string.Join(", ", mask.maskName));
+        }
+
+        [Transaction]
+        public async Task<IList<string>> GetMaskValuesByParticipantAttributeId(decimal participantAttributeId)
+        {
+            var maskNamesResult = await context.EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE.AsExpandable()
+                .Where(x => x.PARTICIPANTATTRIBUTEID == participantAttributeId).Select(x=>x.EMS_PARTICIPANT_MASK_ENTITY.MASKNAME)
+                .ToListAsync();
+            return maskNamesResult;
         }
 
         [Trace]

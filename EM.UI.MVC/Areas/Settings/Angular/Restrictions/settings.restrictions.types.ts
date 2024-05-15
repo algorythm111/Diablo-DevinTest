@@ -86,4 +86,12 @@ namespace settings.restrictions {
         isSelected: boolean
         fieldValueId: number
     }
+
+    export interface IReportRestrictionEntity {
+        id: number;
+        name: string;
+        selected: boolean;
+        isDeleted: string;
+    }
+
 }

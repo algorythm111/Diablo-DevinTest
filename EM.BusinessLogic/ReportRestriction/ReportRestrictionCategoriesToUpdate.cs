@@ -15,10 +15,12 @@ namespace EM.BusinessLogic.ReportRestriction
     {
         public decimal RestrictionId { get; set; }
         public bool IsCategory { get; set; }
-        public bool IsCategorySelected { get; set; }
+        public bool? IsCategorySelected { get; set; }
+        public bool IncludeAllSubCategories { get; set; }
         public bool IsSubCategory { get; set; }
         public bool IsSubCategorySelected { get; set; }
         public decimal CategoryId { get; set; }
+        public decimal SubCategoryId { get; set; }
 
     }
 }

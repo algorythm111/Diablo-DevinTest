@@ -6,15 +6,16 @@ using EM.Entities.Enums;
 using EM.Entities.FieldLevelRestriction;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
-
+using LinqKit;
 using NewRelic.Api.Agent;
 using Serilog;
 using Syncfusion.DocIO.DLS;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Diagnostics;
 using System.Linq;
-
+using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -34,18 +35,21 @@ namespace EM.Entities.Repositories
             decimal decCompanyId = Convert.ToDecimal(companyId);
             var lstFilters = context.EMS_PARTICIPANT_FILTERS.Where(x => x.COMPANYID == companyId && x.ISDELETED=="N").Select(x => new FieldLevelFilters { FilterId = x.ID, FilterName = x.FILTERNAME }).OrderBy(f => f.FilterName).ToList();
 
+            var filterIds = lstFilters.Select(f => f.FilterId).ToList();
+
             var lstAttributeCategory = context.EMS_PARTICIPANT_ATTRIBUTE.Where(a => a.COMPANYID == decCompanyId && a.SECURITYMATRIXENABLED == "Y").Select(a => new PartciapantAttributeCategory
             {
                 AttributeCategoryId = a.ID,
                 AttributeCategoryName = a.ATTRIBUTENAME,
-
+                AttributeFilterIds = context.EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES.Where(f => f.PARTICIPANTATTRIBUTEID == a.ID && filterIds.Contains(f.FILTERID)).Select(f => f.FILTERID).Distinct().ToList()
             }).ToList();
             var lststaticAttributeCategory = context.EMS_PARTICIPANT_FILTER_FIELDS.Select(a => new StatictAttributeCategory
             {
                 Id = a.ID,
                 FieldName = a.FIELDNAME,
                 FieldSourceId = a.FIELDSOURCEID,
-                FieldType = a.FIELDTYPE
+                FieldType = a.FIELDTYPE,
+                FieldFilterIds = context.EMS_PARTICIPANT_FILTER_FIELD_VALUES.Where(f => f.FIELDID == a.ID && filterIds.Contains(f.FILTERID)).Select(f => f.FILTERID).Distinct().ToList()
             }).ToList();
             parentattrCategory.Filters = lstFilters;
             parentattrCategory.AttrCategory = lstAttributeCategory;
@@ -356,7 +360,7 @@ namespace EM.Entities.Repositories
         public ISaveResult SaveFieldLevelFilter(string filterName, int companyId, int userId, decimal filterId)
         {
             var result = new SaveResult();
-            var filterLists = context.EMS_PARTICIPANT_FILTERS.Where(p => p.FILTERNAME.ToLower().Trim().Contains(filterName.ToLower().Trim()) && p.COMPANYID == companyId).ToList();
+            var filterLists = context.EMS_PARTICIPANT_FILTERS.Where(p => p.FILTERNAME.ToLower().Trim() == (filterName.ToLower().Trim()) && p.ISDELETED == "N" && p.COMPANYID == companyId).ToList();
             var lenFilterName = filterName.Length;
             int id = (int)filterId;
             if (filterLists.Any())
@@ -406,6 +410,15 @@ namespace EM.Entities.Repositories
             {
                 return result;
             }
+        }
+
+        [Transaction]
+        public async Task<IList<string>> GetFilterValuesByParticipantAttributeId(decimal ParticipantAttributeId)
+        {
+            var filtersValue = await context.EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES.AsExpandable()
+                .Where(x=>x.PARTICIPANTATTRIBUTEID == ParticipantAttributeId).Select(x=>x.EMS_PARTICIPANT_FILTERS.FILTERNAME)
+                .ToListAsync();
+            return filtersValue;
         }
     }
 }

@@ -4,6 +4,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ParticipantAttribute;
 using FluentValidation;
+using FluentValidation.Results;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
@@ -23,14 +24,23 @@ namespace EM.BusinessLogic.Services
         private const string InvalidParticipantAttributeDefinition = "Invalid participant attribute definition.";
         private const string ParticipantTracktoUntrack = "The Participant Attribute cannot be updated to untracked as it contains participant tracked data.";
         private const int LimitReached = 150;
+        private const string ParticipantExistInMasking = "Participant Attribute is utilized in Security Admin Masking";
+        private const string ParticipantExistInFiltering = "Participant Attribute is utilized in Security Admin Filtering";
 
         private readonly IParticipantAttributeRepository _participantAttributeRepo;
         private readonly IParticipantAttributeMappingRepository _participantAttributeMappingRepo;
+        private readonly IFieldLevelRestrictionMaskingRepository _fieldLevelRestrictionMaskingRepository;
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
 
-        public ParticipantAttributeService(IParticipantAttributeRepository participantAttributeRepo, IParticipantAttributeMappingRepository participantAttributeMappingRepo)
+        public ParticipantAttributeService(IParticipantAttributeRepository participantAttributeRepo,
+            IParticipantAttributeMappingRepository participantAttributeMappingRepo,
+            IFieldLevelRestrictionMaskingRepository fieldLevelRestrictionMaskingRepository,
+            IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository)
         {
             _participantAttributeRepo = participantAttributeRepo;
             _participantAttributeMappingRepo = participantAttributeMappingRepo;
+            _fieldLevelRestrictionMaskingRepository = fieldLevelRestrictionMaskingRepository;
+            _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
         }
 
         /// <inheritdoc cref="IParticipantAttributeService.CreateParticipantAttributeAsync"/>
@@ -72,6 +82,7 @@ namespace EM.BusinessLogic.Services
             {
                 var allParticipants = await _participantAttributeRepo.GetAllParticipantAttributesAsync(companyId);
                 bool defaultAsOfDate = false;
+                var errorMsg = new List<ValidationFailure>();
                 var oldParticipantAttribute = allParticipants.FirstOrDefault(s => s.Id == newParticipantAttribute.Id);
                 if (oldParticipantAttribute is null)
                 {
@@ -85,6 +96,30 @@ namespace EM.BusinessLogic.Services
                 if (oldParticipantAttribute.IsTracked == "N" && newParticipantAttribute.IsTracked == "Y" && !paMapping.Any(x => x.AsOfDate.HasValue))
                 {
                     defaultAsOfDate = true;
+                }
+
+                if (oldParticipantAttribute.SecurityMatrixEnabled == "Y" && newParticipantAttribute.SecurityMatrixEnabled == "N")
+                {
+                    var filteringRes = await _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(newParticipantAttribute.Id);
+                    if(filteringRes.Any())
+                    {
+                        var errMsg = ParticipantExistInFiltering + ": " + string.Join(", ", filteringRes.Take(2));
+                        errMsg = filteringRes.Count > 2 ? errMsg + "..." : errMsg;
+                        errorMsg.Add(new ValidationFailure("Filtering", errMsg));
+                    }
+
+                    var maskingRes = await _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(newParticipantAttribute.Id);
+                    if (maskingRes.Any())
+                    {
+                        var errMsg = ParticipantExistInMasking + ": " + string.Join(", ", maskingRes.Take(2));
+                        errMsg = maskingRes.Count > 2 ? errMsg + "..." : errMsg;
+                        errorMsg.Add(new ValidationFailure("Masking", errMsg));
+                    }
+                    if (errorMsg.Any())
+                    {
+                        throw new ValidationException(errorMsg);
+                    }
+
                 }
 
                 //Validating if participant attribute name already exists.
@@ -126,9 +161,28 @@ namespace EM.BusinessLogic.Services
             try
             {
                 var paMapping = await _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(id);
+                var errorMsg = new List<ValidationFailure>();
                 if (paMapping.Any())
                 {
                     throw new ValidationException(ParticipantExistInMapping);
+                }
+                var maskingRes = await _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(id);
+                if (maskingRes.Any())
+                {
+                    var errMsg = ParticipantExistInMasking + ": " + string.Join(", ", maskingRes.Take(2));
+                    errMsg = maskingRes.Count > 2 ? errMsg + "..." : errMsg;
+                    errorMsg.Add(new ValidationFailure("Masking", errMsg));
+                }
+                var filteringRes = await _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(id);
+                if (filteringRes.Any())
+                {
+                    var errMsg = ParticipantExistInFiltering + ": " + string.Join(", ", filteringRes.Take(2));
+                    errMsg = filteringRes.Count > 2 ? errMsg + "..." : errMsg;
+                    errorMsg.Add(new ValidationFailure("Filtering", errMsg));
+                }
+                if(errorMsg.Count > 0)
+                {
+                    throw new ValidationException(errorMsg);
                 }
                 var result = await _participantAttributeRepo.DeleteParticipantAttributeAsync(id);
                 return result;

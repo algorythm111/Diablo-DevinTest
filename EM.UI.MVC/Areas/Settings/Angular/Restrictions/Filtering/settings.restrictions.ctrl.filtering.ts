@@ -5,18 +5,23 @@ namespace settings.restrictions {
         private isTabDirty: boolean = false;
 
         filteringEntities: IFilteringEntity[] = [];
-        attributeCategories: IAttributeCategory[] = [];
-        staticCategories: IStaticCategory[] = [];
+        filterMembers: any = [];
+        selectedFilterMemberType: string = '';
         newFilterName: string = "";
         selectedFilteringIndex: number = -1;
         selectedFilteringId = -1;
-        isAttributeAccordianOpen: boolean = false;
-        isStaticAccordianOpen: boolean = false;
+        selectedFilterMemberName: string = ''
+        attributeCategory: IParticipantAttributeValue = null;
+        staticCategory: IStaticAttributeValue = null;
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
                 displayName: "Save",
                 action: () => this.saveFilterSettings(this.selectedFilteringId, this.selectedFilteringIndex),
                 disabled: false,
+            },
+            {
+                displayName: "",
+                action: () => null
             }
         ];
 
@@ -45,23 +50,32 @@ namespace settings.restrictions {
             event.stopPropagation();
         }
 
-        public attributeCategoryClick(attributeCategory: IAttributeCategory, index: number) {
+        public attributeCategoryClick(attributeCategory: any) {
             if (attributeCategory.values.length <= 0)
                 this.getFilterAttributeValuesById(attributeCategory, this.selectedFilteringId);
+            else
+                this.attributeCategory = attributeCategory;
         }
 
-        public attributeCategoryValueChange(attributeCategory: IAttributeCategory) {
+        public attributeCategoryValueChange(attributeCategory: any) {
             this.isTabDirty = true;
+
+            if (attributeCategory.selected.length > 0 && !attributeCategory.attributeFilterIds.includes(this.selectedFilteringId)) {
+                attributeCategory.attributeFilterIds.push(this.selectedFilteringId);
+            } else if (attributeCategory.selected.length == 0 && attributeCategory.attributeFilterIds.includes(this.selectedFilteringId)) {
+                attributeCategory.attributeFilterIds = attributeCategory.attributeFilterIds.filter(i => i != this.selectedFilteringId)
+            }
+            this.setSelectedMembers(attributeCategory);
 
             if (attributeCategory.selected.length <= 0) {
                 this.filterDto.lstPartcipantattributeval
-                    .filter(filterd => filterd.participantAttributeId === attributeCategory.attributeCategoryId)
+                    .filter(filterd => filterd.participantAttributeId === attributeCategory.id)
                     .forEach(value => value.isSelected = false);
                 return;
             }
 
             this.filterDto.lstPartcipantattributeval
-                .filter(filterd => filterd.participantAttributeId === attributeCategory.attributeCategoryId)
+                .filter(filterd => filterd.participantAttributeId === attributeCategory.id)
                 .forEach(value => {
                     const item = attributeCategory.selected
                         .find(x => x.particpantAttributeId === value.participantAttributeId
@@ -82,14 +96,33 @@ namespace settings.restrictions {
                     } as IFieldLevelRestrictionFilterParAttributesDTO);
             });
         }
-
-        public staticCategoryClick(staticCategory: IStaticCategory, index: number) {
-            if (staticCategory.values.length <= 0)
-                this.getFilterStaticCategoryValuesById(staticCategory, this.selectedFilteringId);
+        editFilterEntity(event, filter) {
+            event.stopPropagation();
+            filter.underEdit = true;
+            filter.editName = filter.name;
         }
 
-        public staticCategoryValueChange(staticCategory: IStaticCategory) {
+        cancelEdit(event, filter) {
+            event.stopPropagation();
+            filter.underEdit = false;
+        }
+
+        public staticCategoryClick(staticCategory: any) {
+            if (staticCategory.values.length <= 0)
+                this.getFilterStaticCategoryValuesById(staticCategory, this.selectedFilteringId);
+            else
+                this.staticCategory = staticCategory;
+        }
+
+        public staticCategoryValueChange(staticCategory: any) {
             this.isTabDirty = true;
+
+            if (staticCategory.selected.length > 0 && !staticCategory.fieldFilterIds.includes(this.selectedFilteringId)) {
+                staticCategory.fieldFilterIds.push(this.selectedFilteringId);
+            } else if (staticCategory.selected.length == 0 && staticCategory.fieldFilterIds.includes(this.selectedFilteringId)) {
+                staticCategory.fieldFilterIds = staticCategory.fieldFilterIds.filter(i => i != this.selectedFilteringId);
+            }
+            this.setSelectedMembers(staticCategory);
 
             if (staticCategory.selected.length <= 0) {
                 this.filterDto.lstFieldValues
@@ -126,24 +159,40 @@ namespace settings.restrictions {
                     this.saveFilterSettings(id, ind);
                 }).catch(() => {
                     this.isTabDirty = false;
+                    this.getFilteringEntities();
                     this.loadFilterMembers(id, ind);
+                    this.attributeCategory = null;
+                    this.staticCategory = null;
                 });
             } else {
                 this.loadFilterMembers(id, ind);
+                this.attributeCategory = null;
+                this.staticCategory = null;
             }
 
-            this.isAttributeAccordianOpen = false;
-            this.isStaticAccordianOpen = false;
-            this.staticCategories.forEach(x => {
-                x.isAccordianOpen = false;
-                x.values = [];
-                x.selected = [];
-            });
-            this.attributeCategories.forEach(x => {
-                x.isAccordianOpen = false;
-                x.values = [];
-                x.selected = [];
-            });
+            this.resetFilterMembers(this.filterMembers);
+            
+        }
+
+        private resetFilterMembers(members) {
+            for (let m of members) {
+                m.selected = [];
+                m.values = [];
+                m.isOpen = true;
+                this.setSelectedMembers(m);
+                if (m.labelSelected) m.labelSelected = false;
+                if (m.nodes && m.nodes.length > 0) this.resetFilterMembers(m.nodes);
+            }
+        }
+
+        private setSelectedMembers(m) {
+            if (m.type == 'SA') {
+                m.isSelected = m.fieldFilterIds.includes(this.selectedFilteringId) ? null : false;
+                m.preventSelect = m.fieldFilterIds.includes(this.selectedFilteringId) ? false : true;
+            } else if (m.type == 'PA') {
+                m.isSelected = m.attributeFilterIds.includes(this.selectedFilteringId) ? null : false;
+                m.preventSelect = m.attributeFilterIds.includes(this.selectedFilteringId) ? false : true;
+            }
         }
 
         public saveFilterEntity() {
@@ -154,6 +203,7 @@ namespace settings.restrictions {
                 if (res && res.successful) {
                     let newId = res.createdIds[0];
                     this.filteringEntities.unshift({ id: newId, name: this.newFilterName, selected: false });
+                    if (this.selectedFilteringIndex > 0) this.selectedFilteringIndex += 1;
                     this.newFilterName = "";
                     this.uiAlertsService.addNewAlert({
                         type: 'success',
@@ -177,6 +227,7 @@ namespace settings.restrictions {
         private loadFilterMembers(id, ind) {
             this.selectedFilteringIndex = ind;
             this.selectedFilteringId = id;
+            this.resetFilterMembers(this.filterMembers);
             this.restrictionSvc.isLoading = true;
             let filteringEntitiyMembersPromise = this.filteringSvc.getFilteringEntitiyMembers(id);
 
@@ -186,12 +237,13 @@ namespace settings.restrictions {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createErrorAlert(err);
             })
-                .finally(() => {
-                    this.restrictionSvc.isLoading = false;
-                });
+            .finally(() => {
+                this.restrictionSvc.isLoading = false;
+            });
         }
 
         private getFilteringEntities() {
+            this.filterMembers = [];
             this.restrictionSvc.isLoading = true;
             this.filteringSvc.getFilteringEntities().then((entities: any) => {
                 this.filteringEntities = entities.filters.map(e => {
@@ -201,28 +253,112 @@ namespace settings.restrictions {
                         selected: false
                     }
                 });
-                this.attributeCategories = entities.attrCategory.map(e => {
+
+                let attributeCategories = entities.attrCategory.map(e => {
                     return {
-                        attributeCategoryId: e.attributeCategoryId,
-                        attributeCategoryName: e.attributeCategoryName,
+                        id: e.attributeCategoryId,
+                        name: e.attributeCategoryName,
+                        type: 'PA',
+                        isSelected: e.attributeFilterIds.includes(this.selectedFilteringId) ? null : false,
+                        preventSelect: e.attributeFilterIds.includes(this.selectedFilteringId) ? false : true,
+                        labelSelectable: true,
+                        labelSelected: false,
+                        attributeFilterIds: e.attributeFilterIds,
                         values: [],
-                        selected: []
+                        selected: [],
+                        nodes: []
                     }
-                });
-                this.staticCategories = entities.staticattrCategory.map(e => {
+                }).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+
+                this.filterMembers.push({ id: -1, name: "Participant Attribute", preventSelect: true, nodes: attributeCategories })
+
+                this.filterMembers = [...this.filterMembers, ...entities.staticattrCategory.map(e => {
                     return {
                         id: e.id,
-                        fieldName: e.fieldName,
+                        name: e.fieldName,
+                        type: 'SA',
+                        isSelected: e.fieldFilterIds.includes(this.selectedFilteringId) ? null : false,
+                        preventSelect: e.fieldFilterIds.includes(this.selectedFilteringId) ? false : true,
                         fieldType: e.fieldType,
+                        fieldFilterIds: e.fieldFilterIds,
+                        labelSelectable: true,
+                        labelSelected: false,
                         fieldSourceId: e.fieldSourceId,
                         values: [],
-                        selected: []
+                        selected: [],
+                        nodes: []
                     }
-                });
+                }).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))];
+            })
+            .catch((err) => {
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert(err);
+            })
+            .finally(() => {
+                this.restrictionSvc.isLoading = false;
+            });
+        }
 
+        private deleteFilterEntities() {
+            this.uiAlertsService.clearAlerts();
+            this.$confirm({ text: "Are you sure you want to delete selected entities?" }, { size: "sm" }).then(() => {
+                let filterIds = this.filteringEntities.filter((m) => m.selected).map((m) => m.id);
+                this.restrictionSvc.isLoading = true;
+                this.filteringSvc.deleteFilterEntities(filterIds).then((res) => {
+                    if (res.successful && res.errors.length == 0) {
+                        this.selectedFilteringIndex = -1;
+                        this.selectedFilteringId = -1;
+                        this.filteringEntities = [];
+                        this.isTabDirty = false;
+                        this.getFilteringEntities();
+
+                        this.uiAlertsService.addNewAlert({
+                            type: 'success',
+                            message: 'Delete Successful'
+                        });
+
+                    } else {
+                        let msg = res.errors.length > 0 ? res.errors.join(",") : "Error while saving!";
+                        this.uiAlertsService.createErrorAlert(msg);
+                    }
+
+                })
+                    .catch((err) => {
+                        this.uiAlertsService.createErrorAlert(err);
+                    })
+                    .finally(() => {
+                        this.restrictionSvc.isLoading = false;
+                    });
+            });
+
+
+        }
+
+       private updatefilterEntity(event, filter) {
+            this.uiAlertsService.clearAlerts();
+            event.stopPropagation();
+            this.restrictionSvc.isLoading = true;
+           let oldName = filter.name;
+           filter.name = filter.editName;
+           this.filteringSvc.updatefilterEntity(filter).then((res) => {
+                
+                if (res.successful && res.errors.length == 0) {
+                    filter.underEdit = false;
+
+                    this.uiAlertsService.addNewAlert({
+                        type: 'success',
+                        message: 'Update Successful'
+                    });
+
+                } else {
+                    filter.name = oldName;
+                    let msg = res.errors.length > 0 ? res.errors.join(",") : "Error while saving!";
+                    this.uiAlertsService.createErrorAlert(msg);
+                }
+                
             })
                 .catch((err) => {
-                    this.uiAlertsService.clearAlerts();
+                    filter.name = oldName;
                     this.uiAlertsService.createErrorAlert(err);
                 })
                 .finally(() => {
@@ -230,9 +366,9 @@ namespace settings.restrictions {
                 });
         }
 
-        private getFilterAttributeValuesById(attributeCategory: IAttributeCategory, filterId: number) {
+        private getFilterAttributeValuesById(attributeCategory: any, filterId: number) {
             this.restrictionSvc.isLoading = true;
-            this.filteringSvc.getFilterAttributeValuesById(attributeCategory.attributeCategoryId, filterId).then((data: any) => {
+            this.filteringSvc.getFilterAttributeValuesById(attributeCategory.id, filterId).then((data: any) => {
                 attributeCategory.values = data.map(e => {
                     return {
                         particpantAttributeId: e.particpantAttributeId,
@@ -244,6 +380,8 @@ namespace settings.restrictions {
 
                 attributeCategory.selected = attributeCategory.values.filter(x => x.isSelecetd) ?? [];
 
+                this.attributeCategory = attributeCategory;
+
             })
                 .catch((err) => {
                     this.uiAlertsService.clearAlerts();
@@ -254,7 +392,7 @@ namespace settings.restrictions {
                 });
         }
 
-        private getFilterStaticCategoryValuesById(staticCategory: IStaticCategory, filterId: number) {
+        private getFilterStaticCategoryValuesById(staticCategory: any, filterId: number) {
             this.restrictionSvc.isLoading = true;
             this.filteringSvc.getFilterStaticCategoryValuesById(staticCategory.fieldSourceId, filterId).then((data: any) => {
                 staticCategory.values = data.map(e => {
@@ -266,6 +404,9 @@ namespace settings.restrictions {
                     }
                 });
                 staticCategory.selected = staticCategory.values.filter(x => x.isSelecetd) ?? [];
+
+                this.staticCategory = staticCategory;
+
             })
                 .catch((err) => {
                     this.uiAlertsService.clearAlerts();
@@ -288,7 +429,6 @@ namespace settings.restrictions {
                     });
                     this.isTabDirty = false;
                     this.loadFilterMembers(id, ind);
-
                 } else {
                     this.uiAlertsService.addNewAlert({
                         type: 'danger',
@@ -303,6 +443,19 @@ namespace settings.restrictions {
                     this.restrictionSvc.isLoading = false;
                 });
         }
+
+        private labelSelected = (node) => {
+            this.selectedFilterMemberName = node.name;
+            if (node.type == 'PA') {
+                this.selectedFilterMemberType = 'PA';
+                this.attributeCategoryClick(node);
+            } else {
+                this.selectedFilterMemberType = 'SA';
+                this.staticCategoryClick(node);
+            }
+        }
+
+        private preventDefault = (event, node) => { }
     }
 
     (function () {

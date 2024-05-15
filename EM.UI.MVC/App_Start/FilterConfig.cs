@@ -19,9 +19,6 @@ namespace EM.UI.MVC
             // Adds Cors header to the response.
             filters.Add(new CorsFilter(logger));
 
-            // Adds CSP header to the response.
-            filters.Add(new CSPFilter(logger));
-
             // log (but not handle) unhandled exceptions
             filters.Add(new ExceptionLoggingFilter(logger));
         }

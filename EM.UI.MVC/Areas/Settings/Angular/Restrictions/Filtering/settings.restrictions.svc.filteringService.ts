@@ -34,6 +34,16 @@ namespace settings.restrictions {
         saveFilterMembers(filterDTO: IFieldLevelRestrictionFilter) {
             return this.filteringGatewaySvc.saveFilterMembers(filterDTO);
         }
+
+        deleteFilterEntities(filterId: number[]) {
+            return this.filteringGatewaySvc.deleteFilterEntities(filterId);
+        }
+
+        updatefilterEntity(filter) {
+            return this.filteringGatewaySvc.updatefilterEntity(filter);
+        }
+
+
     }
 
     (function () {

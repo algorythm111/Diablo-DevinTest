@@ -85,7 +85,7 @@
                                         <div class="input-group grants-input">
                                             <input type="text" class="form-control input-sm" name="fairMarketValueAtGrant" id="fairMarketValueAtGrant" readonly element-modifier="inputValModifier"
                                                    ng-model="ctrl.purchasePeriod.fairMarketValueAtGrant | customCurrency" />
-                                            <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled()" class="input-group-addon" style="border-left: none">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
+                                            <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled()" class="input-group-addon border-left-0">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
                                             <span ng-if="!ctrl.loadingFMVatGrant" class="input-group-addon grants-input-btn" ng-click="ctrl.loadedFMVatGrant()">
                                                 <span class="glyphicon glyphicon-import" title="Get FMV on Purchase Period Begin Date"></span>
                                             </span>
@@ -103,7 +103,7 @@
                                         <div class="input-group grants-input">
                                             <input type="text" class="form-control input-sm" name="purchaseDateFMV" id="purchaseDateFMV" readonly element-modifier="inputValModifier"
                                                    ng-model="ctrl.purchasePeriod.purchaseDateFMV | customCurrency" />
-                                            <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled()" class="input-group-addon" style="border-left: none">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
+                                            <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled()" class="input-group-addon border-left-0">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
                                             <span ng-if="!ctrl.isloadingPurchaseDateFMV" class="input-group-addon grants-input-btn" ng-click="ctrl.loadingPurchaseDateFMV()">
                                                 <span class="glyphicon glyphicon-import" title="Get FMV on Purchase Date"></span>
                                             </span>

@@ -390,7 +390,7 @@ namespace EM.Services.Controllers
                 return errResponse;
             }
 
-            var result = rate.Save(_accountingRepository);
+            var result = rate.Save(_accountingRepository, true);
 
             if (!result.Successful)
             {
@@ -424,7 +424,7 @@ namespace EM.Services.Controllers
                 return errResponse;
             }
 
-            var result = rate.Save(_accountingRepository);
+            var result = rate.Save(_accountingRepository, false);
 
             if (!result.Successful)
             {
@@ -439,17 +439,18 @@ namespace EM.Services.Controllers
         /// </summary>
         /// <param name="securityId">Security ID</param>
         /// <param name="dividendDate">As Of Date for the dividend</param>
+        /// <param name="accountingStandard">F or I</param>
         /// <returns></returns>
         [HttpDelete]
         [Route("dividendrates")]
         [ResponseType(typeof(SaveResult))]
         [Transaction(Web = true)]
-        public HttpResponseMessage DeleteDividendRate(int securityId, DateTime dividendDate)
+        public HttpResponseMessage DeleteDividendRate(int securityId, DateTime dividendDate, string accountingStandard)
         {
             ISaveResult result;
             try
             {
-                result = _accountingRepository.DeleteDividendRate(securityId, dividendDate);
+                result = _accountingRepository.DeleteDividendRate(securityId, dividendDate, accountingStandard == "IFRS" ? "I" : "F");
             }
             catch (Exception ex)
             {

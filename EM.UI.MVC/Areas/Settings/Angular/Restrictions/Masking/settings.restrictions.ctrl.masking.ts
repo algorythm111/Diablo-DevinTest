@@ -105,7 +105,7 @@ namespace settings.restrictions{
                         name: e.maskName,
                         selected: false
                     }
-                });
+                }).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
             })
             .catch((err) => {
                 this.uiAlertsService.createErrorAlert(err);
@@ -129,6 +129,7 @@ namespace settings.restrictions{
                             name: this.newMaskName,
                             selected: false
                         });
+                        if (this.selectedMaskingIndex > 0) this.selectedMaskingIndex += 1;
                         this.newMaskName = "";
                         this.uiAlertsService.addNewAlert({
                             type: 'success',

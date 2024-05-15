@@ -2,7 +2,6 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
-using EM.BusinessLogic.Users;
 using System;
 using System.Collections.Generic;
 using System.Linq;
