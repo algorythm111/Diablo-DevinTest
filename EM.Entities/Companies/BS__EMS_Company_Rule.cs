@@ -91,5 +91,8 @@ namespace EM.Entities.Companies
         public virtual ICollection<BS__EMS_PLAN_COMPANY_RULE> BS__EMS_PLAN_COMPANY_RULE { get; set; }
 
         public virtual ICollection<BS__EMS_RULE_GRANT_TYPE_MAPPING> BS__EMS_RULE_GRANT_TYPE_MAPPING { get; set; }
+
+        public virtual ICollection<BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING> BS__EMS_RULE_PA_MAPPING { get; set; }
+
     }
 }

@@ -1,10 +1,8 @@
-﻿using EM.BusinessLogic.Accounting.ValuationAssumptions;
-using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Companies;
 using EM.DTO.Plans;
 using EM.Entities.Companies;
-using EM.Entities.Enums;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
@@ -169,9 +167,25 @@ namespace EM.Entities.Repositories
                             AwardTypeId = joinResult.mapping.EMSAWARDTYPEID,
                             AwardTypeValue = joinResult.awardType.SECONDARYCODE
                         })
-                        .ToList()
-
-                }).ToList().FirstOrDefault();
+                        .ToList(),
+                    ParticipantAttributes = context.BS__EMS_Rule_PA_Mapping
+                        .Where(y => y.RULEUID == ruleUID)
+                        .Join(context.EMS_PARTICIPANT_ATTRIBUTE,
+                        paMapping => paMapping.PARTICIPANTATTRIBUTEID,
+                        participantAttribute => participantAttribute.ID,
+                        (paMapping, participantAttribute) => new
+                        {
+                            paMapping,
+                            participantAttribute
+                        })
+                        .GroupBy(joiningResult => joiningResult.paMapping.PARTICIPANTATTRIBUTEID,
+                        (key, group) => new
+                        {
+                            ParticipantAttributeId = key,
+                            ParticipantAttributeName = group.Select(y => y.participantAttribute.ATTRIBUTENAME).FirstOrDefault(),
+                            ParticipantAttributeValues = group.Select(y => y.paMapping.PARTICIPANTATTRIBUTEVALUE).ToList()
+                        }).ToList()
+                }).AsEnumerable().FirstOrDefault();
 
             CompanyRuleDTO companyRuleDTO = new CompanyRuleDTO();
             if (rule != null)
@@ -207,8 +221,21 @@ namespace EM.Entities.Repositories
                     mappingType.RuleUID = ruleUID;
                     companytypemapping.Add(mappingType);
                 }
-
                 companyRuleDTO.CompanyRuleGrantTypeMappings = companytypemapping;
+                var paMapping = new List<ParticipantAttributeDTO>();
+                foreach (var pa in rule.ParticipantAttributes)
+                {
+                    var paType = new ParticipantAttributeDTO();
+                    paType.ParticipantAttributeId = pa.ParticipantAttributeId.ToInt();
+                    paType.ParticipantAttributeName = pa.ParticipantAttributeName;
+                    paType.ParticipantAttributeValues = new List<string>();
+                    foreach (string value in pa.ParticipantAttributeValues)
+                    {
+                        paType.ParticipantAttributeValues.Add(value);
+                    }
+                    paMapping.Add(paType);
+                }
+                companyRuleDTO.ParticipantAttributes = paMapping;
             }
 
             return companyRuleDTO;
@@ -239,6 +266,20 @@ namespace EM.Entities.Repositories
                         context.BS__EMS_Rule_Grant_Type_Mapping.Add(ruleGrantTypeMappingdb);
                         context.SaveChanges();
                     }
+
+                    foreach(var paMapping in CompanyRuleDTO.ParticipantAttributes)
+                    {                       
+                        foreach(var paValue in paMapping.ParticipantAttributeValues)
+                        {
+                            var rulePAMappingDb = new BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING();
+                            rulePAMappingDb.RULEUID = CompanyRuleDTOdb.RULEUID;
+                            rulePAMappingDb.PARTICIPANTATTRIBUTEID = paMapping.ParticipantAttributeId;
+                            rulePAMappingDb.PARTICIPANTATTRIBUTEVALUE = paValue;
+
+                            context.BS__EMS_Rule_PA_Mapping.Add(rulePAMappingDb);
+                            context.SaveChanges();  
+                        }
+                    }
                 }
                 catch (Exception ex)
                 {
@@ -259,7 +300,7 @@ namespace EM.Entities.Repositories
         public async Task<ISaveResult> UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId)
         {
             var result = new SaveResult();
-            if (CompanyRuleDTO != null && CompanyRuleDTO.RuleUID != null)
+            if (CompanyRuleDTO != null && CompanyRuleDTO.RuleUID != Guid.Empty)
             {
                 List<PlanRuleDTO> impactedPlanRulesDTOS = new List<PlanRuleDTO>();
                 using (var trans = context.Database.BeginTransaction())
@@ -283,7 +324,7 @@ namespace EM.Entities.Repositories
                         var typesmapped =
                             context.BS__EMS_Rule_Grant_Type_Mapping.Where(x => x.RULEUID == CompanyRuleDTO.RuleUID);
                         context.BS__EMS_Rule_Grant_Type_Mapping.RemoveRange(typesmapped);
-                        context.SaveChanges();
+                        await context.SaveChangesAsync();
 
                         foreach (var ruleGrantTypeMapping in CompanyRuleDTO.CompanyRuleGrantTypeMappings)
                         {
@@ -292,8 +333,31 @@ namespace EM.Entities.Repositories
                             ruleGrantTypeMappingdb.RULEUID = CompanyRuleDTOdb.RULEUID;
 
                             context.BS__EMS_Rule_Grant_Type_Mapping.Add(ruleGrantTypeMappingdb);
-                            context.SaveChanges();
+                            await context.SaveChangesAsync();
                         }
+
+                        //delete existing values for a specific participantID and RULEUID types and re-add
+                        var paMapped = context.BS__EMS_Rule_PA_Mapping.Where(x => x.RULEUID == CompanyRuleDTO.RuleUID);
+
+                        foreach(var pa in CompanyRuleDTO.ParticipantAttributes)
+                        {
+                            var paMappingsToRemove = paMapped.Where(x => x.PARTICIPANTATTRIBUTEID == pa.ParticipantAttributeId);
+                            context.BS__EMS_Rule_PA_Mapping.RemoveRange(paMappingsToRemove);
+                            await context.SaveChangesAsync();
+                        }
+
+
+                        foreach (var paMapping in CompanyRuleDTO.ParticipantAttributes.SelectMany(mapping => mapping.ParticipantAttributeValues.Select(value => new { Mapping = mapping, Value = value })))
+                        {
+                            var rulePAMappingDb = new BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING();
+                            rulePAMappingDb.RULEUID = CompanyRuleDTO.RuleUID;
+                            rulePAMappingDb.PARTICIPANTATTRIBUTEID = paMapping.Mapping.ParticipantAttributeId;
+                            rulePAMappingDb.PARTICIPANTATTRIBUTEVALUE = paMapping.Value;
+
+                            context.BS__EMS_Rule_PA_Mapping.Add(rulePAMappingDb);
+                        }
+
+                        await context.SaveChangesAsync();
 
                     }
                     catch (Exception ex)
@@ -527,7 +591,24 @@ namespace EM.Entities.Repositories
                                 AwardTypeId = joinResult.mapping.EMSAWARDTYPEID,
                                 AwardTypeValue = joinResult.awardType.SECONDARYCODE
                             })
-                            .ToList()
+                            .ToList(),
+                        ParticipantAttributes = context.BS__EMS_Rule_PA_Mapping
+                            .Where(y => y.RULEUID == x.RULEUID)
+                            .Join(context.EMS_PARTICIPANT_ATTRIBUTE,
+                                paMapping => paMapping.PARTICIPANTATTRIBUTEID,
+                                participantAttribute => participantAttribute.ID,
+                                (paMapping, participantAttribute) => new
+                                {
+                                    paMapping,
+                                    participantAttribute
+                                })
+                            .GroupBy(joiningResult => joiningResult.paMapping.PARTICIPANTATTRIBUTEID,
+                                (key, group) => new
+                                {
+                                    ParticipantAttributeId = key,
+                                    ParticipantAttributeName = group.Select(y => y.participantAttribute.ATTRIBUTENAME).FirstOrDefault(),
+                                    ParticipantAttributeValues = group.Select(y => y.paMapping.PARTICIPANTATTRIBUTEVALUE).ToList()
+                                }).ToList()
                     }).ToList();
 
             List<PlanRuleDTO> planRuleDTOs = new List<PlanRuleDTO>();
@@ -568,6 +649,21 @@ namespace EM.Entities.Repositories
                     };
                     companyRuleDTO.CompanyRuleGrantTypeMappings.Add(awd);
                 }
+
+                var paMapping = new List<ParticipantAttributeDTO>();
+                foreach (var pa in rule.ParticipantAttributes)
+                {
+                    var paType = new ParticipantAttributeDTO();
+                    paType.ParticipantAttributeId = pa.ParticipantAttributeId.ToInt();
+                    paType.ParticipantAttributeName = pa.ParticipantAttributeName;
+                    paType.ParticipantAttributeValues = new List<string>();
+                    foreach (var value in pa.ParticipantAttributeValues)
+                    {
+                        paType.ParticipantAttributeValues.Add(value.ToString());
+                    }
+                    paMapping.Add(paType);
+                }
+                companyRuleDTO.ParticipantAttributes = paMapping;
 
                 PlanRuleDTO planRuleDTO = new PlanRuleDTO();
                 planRuleDTO.CompanyRuleDTO = companyRuleDTO;
@@ -892,9 +988,9 @@ namespace EM.Entities.Repositories
                 if (!isREDateset)
                 {
                     result.Warnings.Add("Blank Retirement Eligibility Date for created grants");
-                }               
+                }
 
-                await Task.WhenAll(queryTask);               
+                await Task.WhenAll(queryTask);
 
                 return result;
             }

@@ -22,6 +22,7 @@ namespace EM.DTO.Companies
         public bool ApplyToFRRE {  get; set; }
         public bool ApplyToTaxationRE { get; set; }
         public List<CompanyRuleGrantTypeMappingDTO> CompanyRuleGrantTypeMappings { get; set; }
+        public List<ParticipantAttributeDTO> ParticipantAttributes { get; set; }
         public int? AgeRangeDerivation { get; set; }
         public string AgeRangeTypeDerivation { get; set; }
         public int? YearsOfServiceDerivation { get; set; }
