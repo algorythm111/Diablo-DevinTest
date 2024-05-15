@@ -440,6 +440,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.ctrl.masking.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.svc.maskingGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.svc.maskingService.ts" />
+    <Content Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.tmpl.reportRestriction.html" />
     <Content Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.tmpl.filtering.html" />
     <Content Include="Content\newprimary.css">
       <DependentUpon>newprimary.scss</DependentUpon>
@@ -463,6 +464,9 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.list.ctrl.ts" />
     <Content Include="Views\Angular\Index.cshtml" />
     <Content Include="Views\Angular\_Layout.cshtml" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.ctrl.reportRestriction.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.svc.reportRestrictionGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.svc.reportRestrictionService.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\setings.restrictions.route.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.module.ts" />

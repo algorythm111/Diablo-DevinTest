@@ -15,7 +15,7 @@ namespace EM.Services.Mappings.FromDTO.ReportRestriction
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<IList<ReportRestrictionCategoriesUpdateDTO>, IList<ReportRestrictionCategoriesToUpdate>>();
+            Mapper.CreateMap<ReportRestrictionCategoriesUpdateDTO, ReportRestrictionCategoriesToUpdate>();
         }
     }
 }

@@ -27,17 +27,16 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// Update report restriction.
         /// </summary>
         /// <param name="userId"></param>
-        /// <param name="companyId"></param>
         /// <param name="reportRestrictionToUpdate"></param>
-        Task<ISaveResult> UpdateReportRestrictionNameAsync(ReportRestrictionToUpdate reportRestrictionToUpdate, int companyId, int userId);
-        
+        Task<ISaveResult> UpdateReportRestrictionNameAsync(ReportRestrictionToUpdate reportRestrictionToUpdate, int userId);
+
         /// <summary>
         /// Update categories and subcategories.
         /// </summary>
         /// <param name="userId"></param>
-        /// <param name="companyId"></param>
-        /// <param name="reportRestrictionToUpdate"></param>
-        Task<ISaveResult> UpdateCategoriesAndSubCategoriesAsync(IList<ReportRestrictionCategoriesToUpdate> reportRestrictionCategoriesToUpdate, int companyId, int userId);
+        /// <param name="reportRestrictionCategoriesToUpdate"></param>
+        /// <param name="restrictionId"></param>
+        Task<ISaveResult> UpdateCategoriesAndSubCategoriesAsync(IList<ReportRestrictionCategoriesToUpdate> reportRestrictionCategoriesToUpdate, int userId, decimal restrictionId);
 
         /// <summary>
         /// Returns all the report restrictions.
@@ -57,7 +56,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// Delete a report restriction.
         /// </summary>
         /// <param name="restrictionIds"></param>
-        /// <param name="companyId"></param>
         Task<ISaveResult> DeleteReportRestrictionAsync(decimal[] restrictionIds);
     }
 }

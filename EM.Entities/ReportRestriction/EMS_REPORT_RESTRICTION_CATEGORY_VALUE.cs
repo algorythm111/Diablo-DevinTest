@@ -31,8 +31,6 @@
 
         public DateTime LASTMODDATETIME { get; set; }
 
-        public virtual BS__EMS_USER BS__EMS_USER { get; set; }
-
         public virtual EMS_REPORT_CATEGORY EMS_REPORT_CATEGORY { get; set; }
 
         public virtual EMS_REPORT_RESTRICTION_ENTITY EMS_REPORT_RESTRICTION_ENTITY { get; set; }
