@@ -39,6 +39,8 @@ namespace EM.Entities.Repositories
         private readonly string LoginLink = "{0}/em/Account/Login";
         private readonly string FromEmail = "no-reply@certent.com";
         private readonly string ContactUsEmail = "Investor@certent.com";
+        // in case of changes change this message change analog in AccountControllerTest as well.
+        private readonly string ResetPasswordSuccessMessage = "A reset password link has been sent to your email address on file.";
 
         private const int CertentCompanyId = 14384; // Certent company ID in production.
         private readonly ICompanyRepository _companyRepository;
@@ -1275,6 +1277,11 @@ namespace EM.Entities.Repositories
         public string ForgotPassword(string loginId, string currentUrl)
         {
             string outMessage;
+
+            // security reasons. do not allow User Enumeration 
+            if (!IsUserExist(loginId))
+                return ResetPasswordSuccessMessage;
+
             loginId = loginId.ToUpper();
             var idParam = new OracleParameter(":InLoginID", OracleDbType.Varchar2, ParameterDirection.Input);
             idParam.Value = loginId;
@@ -1317,7 +1324,20 @@ namespace EM.Entities.Repositories
                     "An error occurred resetting your password. Please contact your administrator for further assistance.";
             }
 
-            return outMessage;
+            // PL SQL return empty string as "null"; empty string = success
+            if (outMessage == string.Empty || outMessage == "null")
+                return ResetPasswordSuccessMessage;
+
+            log.Error("Reset password error: {message}", outMessage);
+
+            // Show only secess message; to prevent user enumeration
+            return ResetPasswordSuccessMessage;
+        }
+
+        [Transaction]
+        public bool IsUserExist(string loginId)
+        {
+            return GetUserByLoginId(loginId).Any();
         }
 
         [Transaction]
