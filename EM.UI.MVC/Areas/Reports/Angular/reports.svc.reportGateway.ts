@@ -131,17 +131,23 @@
         };
 
         me.getDundasReport = function (reportCode, filterGraph) {
-            var getDundasReport = gatewaySvc
+            let getDundasReport = gatewaySvc
                 .createResourceWithParams("/EM/api/reports/dundas/reportId/:code", { code: reportCode }, null, false);
             return getDundasReport.set(filterGraph).$promise;
         };
 
         me.getCustomizeDundasReport = function () {
-            var getDundasReport = gatewaySvc
+            let getDundasReport = gatewaySvc
                 .createResourceWithParams("/EM/api/reports/dundas/customize", null, false);
             return getDundasReport.set().$promise;
         };
 
+        me.getGenerateDundasReport = function () {
+            let getDundasReport = gatewaySvc
+                .createResourceWithParams("/EM/api/reports/dundas/generate", null, false);
+            return getDundasReport.set().$promise;
+        };
+        
     }
 
 })();

@@ -2147,6 +2147,27 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
+        /// Get details for Generate Dundas report
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        [HttpPost]
+        [Route("dundas/generate")]
+        [ResponseType(typeof(string))]
+        [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo       
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetGenerateDundasReport()
+        {
+            DundasReportDTO response = new DundasReportDTO();
+            response.SessionId = SessionVars.SUID;
+            response.CompanyId = SessionVars.CompanyID;
+            response.LogonToken = GetDundasLogonToken();
+            response.DundasReportId = null;
+
+            return Request.CreateResponse(response);
+        }
+
+        /// <summary>
         /// This function calls Dundas API with credential to get Logon Token Id so that Dundas Report can be loaded directly.
         /// </summary>
         /// <returns></returns>
@@ -2223,7 +2244,7 @@ namespace EM.Services.Controllers
                         break;
                     case "ACT_OPT_GRANTED":
                         //dundasReportId = "a63379ca-06bf-4a96-ab4c-306f7ee8ed3c";
-                        dundasFileId = "ddd85c1f-097a-4a34-bd31-0b053a29e7a8";
+                        dundasFileId = "d82dc22f-3e69-4aba-85d8-0f3c7a339544";
                         break;
                     case "SA_Vesting_Detail":
                         dundasFileId = "adfeb9b5-8c4b-44f9-bfa1-c2fa0d0ba68f";

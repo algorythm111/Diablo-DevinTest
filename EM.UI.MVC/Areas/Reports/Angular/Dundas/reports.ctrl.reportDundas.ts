@@ -15,21 +15,5 @@
         }
         vm.reportService = reportSvc;
         vm.reportDundasId = reportSvc.getDundasReport(reportCode);
-
-        //vm.dundasIntegration = function () {
-        //    var dundasBIUrl = 'https://emdevfea1.certent.com/PocInstance/';
-        //    document.addEventListener("DOMContentLoaded", function (event) {
-        //        var embedOptions = {
-        //            dundasBIUrl: dundasBIUrl,
-        //            controllerType: dundas.embed.ControllerType.REPORT,
-        //            fileSystemId: { vm.reportDundasId },
-        //            //'ccf2f1dd-110a-4c3a-aab5-00acc27e35d3',
-        //            viewOptions: dundas.embed.ViewOptions.VIEW_ONLY
-        //        };
-
-        //        var dundasApp = dundas.embed.create(document.getElementById('DundasBIReport'), embedOptions);
-        //        dundasApp.load();
-        //    });
-        //}
     }
 })();;

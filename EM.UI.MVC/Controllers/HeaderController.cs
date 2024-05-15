@@ -586,8 +586,8 @@ namespace EM.UI.MVC.Controllers
                 IsVisible = whiteList.Contains("REPORTS.GENERATEREPORT"),
                 Area = "Reports",
                 Controller = "Reports",
-                Action = "GenerateReportBuilder",
-                ElementId = "generateReportBuilderNavLink"
+                Action = "GenerateReport",
+                ElementId = "generateReportNavLink"
             };
             var reportCustom = new NavigationLinkViewModel()
             {

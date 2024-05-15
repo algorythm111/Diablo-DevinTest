@@ -991,10 +991,10 @@
         }
 
         me.getDundasReport = function (reportCode: any) {
-            var filterObj: any = null;
+            let filterObj: any = null;
             filterObj = getCleanFilters();
 
-            var getDundasReportPromise = me.gateway.getDundasReport(reportCode, filterObj);
+            let getDundasReportPromise = me.gateway.getDundasReport(reportCode, filterObj);
             getDundasReportPromise.then(function (response) {
                 console.log(response); //To Be Deleted when final check-in
             });
@@ -1002,7 +1002,15 @@
         };
 
         me.getCustomizeDundasReport = function () {
-            var getDundasReportPromise = me.gateway.getCustomizeDundasReport();
+            let getDundasReportPromise = me.gateway.getCustomizeDundasReport();
+            getDundasReportPromise.then(function (response) {
+                console.log(response); //To Be Deleted when final check-in
+            });
+            return getDundasReportPromise;
+        };
+
+        me.getGenerateDundasReport = function () {
+            let getDundasReportPromise = me.gateway.getGenerateDundasReport();
             getDundasReportPromise.then(function (response) {
                 console.log(response); //To Be Deleted when final check-in
             });
