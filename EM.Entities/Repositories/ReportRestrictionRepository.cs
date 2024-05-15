@@ -213,7 +213,28 @@ namespace EM.Entities.Repositories
                     .Select(rr => rr.SubCategoryId)
                     .ToList();
 
-                var subCategoriesToBeDeleted = await context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.Where(c => subCategoriesToBeDelete.Contains(c.SUBCATEGORYID)).ToListAsync();
+                var subCategoriesToBeDeleted = await context.EMS_REPORT_SUBCATEGORIES
+                    .LeftJoin(
+                        context.EMS_REPORT_RESTRICTION_CATEGORY_VALUE,
+                        subcategory => subcategory.CATEGORYID,
+                        categoryValue => categoryValue.CATEGORYID,
+                        (subcategory, categoryValue) => new { Subcategory = subcategory, CategoryValue = categoryValue }
+                    )
+                    .LeftJoin(
+                        context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE,
+                        joinResult => joinResult.Subcategory.SUBCATEGORYID,
+                        subcategoryValue => subcategoryValue.SUBCATEGORYID,
+                        (joinResult, subcategoryValue) => new { JoinResult = joinResult, SubcategoryValue = subcategoryValue }
+                    )
+                    .Where(joinResult =>
+                        subCategoriesToBeDelete.Contains(joinResult.JoinResult.Subcategory.SUBCATEGORYID) &&
+                        categoriesToUpdate.Contains(joinResult.JoinResult.CategoryValue.CATEGORYID) &&
+                        joinResult.JoinResult.CategoryValue.RESTRICTIONID == restrictionId
+                    )
+                    .Select(joinResult => joinResult.SubcategoryValue)
+                    .ToListAsync();
+
+
                 context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.RemoveRange(subCategoriesToBeDeleted);
 
                 result.RecordsChanged += await context.SaveChangesAsync();
@@ -296,27 +317,17 @@ namespace EM.Entities.Repositories
         public async Task<ISaveResult> DeleteReportRestrictionAsync(decimal[] restrictionIds)
         {
             var result = new SaveResult();
-            try
+            foreach (var restrictionId in restrictionIds)
             {
-                var restrictions = await GetRestrictionToBeDeleted(restrictionIds);
-                if (restrictions.Count() != restrictionIds.Length)
+                var restriction = context.EMS_REPORT_RESTRICTION_ENTITY.FirstOrDefault(r => r.RESTRICTIONID == restrictionId);
+                if (restriction is null)
                 {
-                    result.Errors.Add(RestrictionNotFound);
+                    result.Errors.Add(ErrorWhileDeleting);
                     return result;
                 }
-                foreach (var restriction in restrictions)
-                {
-                    restriction.ISDELETED = "Y";
-                }
-                //context.EMS_REPORT_RESTRICTION_ENTITY.RemoveRange(restrictions);
-                await context.SaveChangesAsync();
+                restriction.ISDELETED = "Y";
             }
-            catch (Exception ex)
-            {
-                result.Errors.Add(ErrorWhileDeleting);
-                Log.Error(ex, ErrorWhileDeleting);
-                return result;
-            }
+            await context.SaveChangesAsync();
             return result;
         }
 

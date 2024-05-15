@@ -115,7 +115,7 @@
             this.restrictionSvc.isLoading = true;
             this.reportRestrictionMembersFlat = [];
             for (let m of this.restrictionMembers) {
-                if ((m.isCategory && (m.isSelected || m.isSelected == null))) {
+                if (m.isCategory) {
                     this.flattenTree(m);
                 }
             }
