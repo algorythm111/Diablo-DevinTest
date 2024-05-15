@@ -67,7 +67,7 @@
                         selected: false,
                         isDeleted: "N"
                     }
-                });
+                }).sort((a, b) => a.name.localeCompare(b.restrictionName));
             })
                 .catch((err) => {
                     this.uiAlertsService.createErrorAlert(err);
@@ -89,12 +89,13 @@
                 if (res) {
                     if (res.successful && res.errors.length == 0) {
                         let newId = res.createdIds[0];
-                        this.reportRestrictions.push({
+                        this.reportRestrictions.unshift({
                             id: newId,
                             name: this.newReportRestrictionName,
                             selected: false,
                             isDeleted: "N"
                         });
+                        if (this.selectedReportRestrictionIndex > 0) this.selectedReportRestrictionIndex += 1;
                         this.newReportRestrictionName = "";
                     } else {
                         let msg = res.errors.length > 0 ? res.errors.join(",") : "Error while saving!";
