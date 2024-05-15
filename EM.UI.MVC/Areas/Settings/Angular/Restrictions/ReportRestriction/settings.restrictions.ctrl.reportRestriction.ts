@@ -67,7 +67,7 @@
                         selected: false,
                         isDeleted: "N"
                     }
-                }).sort((a, b) => a.name.localeCompare(b.restrictionName));
+                }).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
             })
                 .catch((err) => {
                     this.uiAlertsService.createErrorAlert(err);

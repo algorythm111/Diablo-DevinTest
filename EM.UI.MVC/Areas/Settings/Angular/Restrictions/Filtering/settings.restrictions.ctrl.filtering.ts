@@ -268,7 +268,7 @@ namespace settings.restrictions {
                         selected: [],
                         nodes: []
                     }
-                }).sort((a, b) => a.name.localeCompare(b.name));
+                }).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
 
                 this.filterMembers.push({ id: -1, name: "Participant Attribute", preventSelect: true, nodes: attributeCategories })
 
@@ -288,7 +288,7 @@ namespace settings.restrictions {
                         selected: [],
                         nodes: []
                     }
-                }).sort((a, b) => a.name.localeCompare(b.name))];
+                }).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))];
             })
             .catch((err) => {
                 this.uiAlertsService.clearAlerts();
