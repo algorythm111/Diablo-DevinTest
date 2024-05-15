@@ -120,11 +120,11 @@ namespace EM.Services.Controllers
             try
             {
                 var historyIds = new List<ParticipantAttributeValueType>();
-                for (int i = 0; i< Request.RequestUri.ParseQueryString().Count; i++)
+                for (int i = 0; i < Request.RequestUri.ParseQueryString().Count; i++)
                 {
                     var reqValue = Request.RequestUri.ParseQueryString().Get(i);
                     historyIds.Add(JsonConvert.DeserializeObject<ParticipantAttributeValueType>(reqValue));
-                    
+
                 }
                 var result = await _participantAttributeMappingService.DeletePaMappingHistoryAsync(mappingId, historyIds, SessionVars.UserID);
                 return CreateResponseFromResult(result);

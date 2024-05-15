@@ -591,7 +591,7 @@
         }
 
         vm.ParticipantAttributeHistory = function (participant) {
-
+            var historyResult;
             var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
@@ -601,7 +601,8 @@
                 // feed these into the controller
                 resolve: {
                     historicalItems: function () {
-                        return vm.participantGateway.getParticipantAttributeHistory(vm.participantService.equityHolderId, participant.attributeId);
+                        historyResult = vm.participantGateway.getParticipantAttributeHistory(vm.participantService.equityHolderId, participant.attributeId);
+                        return historyResult;
                     },
                     availableOptions: function () {
                         return [{ 'isRequired': true, 'allowDeleteItem': participant.name }];
@@ -637,9 +638,13 @@
                 if (_.some(result.deletedItems)) {
                     promises.push(vm.participantGateway.deletePAHistory(mappingId, historyIds));
                 }
-
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function (item) {
+                    let isAlreadyExist = historyResult.$$state.value.data.filter(x => x.value.trim().toUpperCase() == item.value.trim().toUpperCase()).length
+                    if (isAlreadyExist > 1) {
+                        uiAlertsService.addNew("error", "", "Duplicate Participant Attribute value is not allowed.");
+                        return;
+                    }
                     historyToUpdates.histories.push({
                         id: item.id,
                         mappingId: item.mappingId,
