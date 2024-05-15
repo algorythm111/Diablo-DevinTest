@@ -3,22 +3,35 @@
         public static readonly $inject = [
             "retirementEligibilityGatewaySvc"
         ];
-        categories: string[];
+        categories: ICategoryDetails[];
         participantAttributes: IParticipantAttributes[];
+        participantAttributesCopy: IParticipantAttributes[];
+        participantAttrPopUpEditMode: boolean;
+        isCreatingNew: boolean;
 
         constructor(private retirementEligibilityGatewaySvc: RetirementEligibilityGatewayService) {
             //TODO: Employee Group - Dummy Data only to test GUI will replace once API ready
-            this.categories = ['Department', 'Alternate Email'];
-            this.participantAttributes = [{ category: 'Department', values: ['USA', 'UK'] },
-            { category: 'Alternate Email', values: ['abc@test.com'] }];
+            //this.categories = ['Department', 'Alternate Email'];            
+            let categoryNamesPromise = this.getCategoryNames();
+            categoryNamesPromise.then(result => {
+                console.log("awar", result)
+                this.categories = result.data;
+            });
         }
 
         //TODO: Employee Group -  Dummy Data only to test GUI will replace once API ready
-        public getCategoryValues(category) {
-            if (category === "Department")
+        public getCategoryValues(categoryid) {
+            console.log("xxx");
+            if (categoryid === "Department")
                 return ['USA', 'UK', "INDIA"];
             else
                 return ['xyz@test.com', 'abc@test.com', 'test@test.com']
+        }
+        public setParticipantAttrPopUpMode(data) {
+            if (data == 'edit')
+                this.participantAttrPopUpEditMode = true;
+            else
+                this.participantAttrPopUpEditMode = false;
         }
         public getGrantTypes() {
             let getGrantTypesPromise = this.retirementEligibilityGatewaySvc.getGrantTypes();
@@ -52,6 +65,16 @@
         public deleteRule(ruleId) {
             let deleteRulePromise = this.retirementEligibilityGatewaySvc.deleteRule(ruleId);
             return deleteRulePromise;
+        }
+
+        public getCategoryNames() {
+            let getCategoryNamesPromise = this.retirementEligibilityGatewaySvc.getCategoryName();
+            return getCategoryNamesPromise;
+        }
+
+        public getSelectedCategoryValues(categoryid) {
+            let getSelectedCategorValuesPromise = this.retirementEligibilityGatewaySvc.getSelectedCategoryValues(categoryid);
+            return getSelectedCategorValuesPromise;
         }
     }
 

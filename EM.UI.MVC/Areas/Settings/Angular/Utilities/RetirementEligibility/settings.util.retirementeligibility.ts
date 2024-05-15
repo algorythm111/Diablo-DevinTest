@@ -1,7 +1,18 @@
 ﻿namespace settings.utilities {
     export interface IParticipantAttributes {
-        category: string,
-        values: string[]
+        participantAttributeName: string,
+        participantAttributeValues: string[],
+        participantAttributeDropdownValues?: string[],
+        participantAttributeId: number,
+        categoryDetails?: ICategoryDetails[];
+    }
+    export interface ICategoryDetails {
+        id: number;
+        name: string;
+    }
+    export interface IParticipantAttributeDropdownValue {
+        equityHolderId: number;
+        participantAttributeValue: string;
     }
     export interface IRule {
         //Qualification

@@ -92,3 +92,7 @@
     text-align: left;
 }
 
+.multiselect.restrictelementclick .dropdown-menu > li > a{
+    pointer-events: none;
+}
+
