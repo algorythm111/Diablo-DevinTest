@@ -181,7 +181,7 @@ namespace EM.Entities.Repositories
                     mappingDataToUpdate.LASTMODUSERID = userId;
                 }
             }
-            var historyData = historyToUpdate.Histories.Where(c => c.Id != default).ToList();
+            var historyData = historyToUpdate.Histories.Where(c => c.Id != default && c.ValueType == ParticipantAttributeValue.Historical).ToList();
             var historyIds = historyData.Select(s => s.Id);
 
             var historyDataToUpdate = context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
@@ -195,25 +195,45 @@ namespace EM.Entities.Repositories
                 history.LASTMODUSERID = userId;
             }
 
+
+            // Update Future Data
+            var futureData = historyToUpdate.Histories.Where(c => c.Id != default && c.ValueType == ParticipantAttributeValue.Future).ToList();
+            var futureIds = futureData.Select(s => s.Id);
+
+            var futureDataToUpdate = context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA
+                .AsExpandable()
+                .Where(c => futureIds.Contains(c.ID));
+
+            foreach (var future in futureDataToUpdate)
+            {
+                future.PARTICIPANTATTRIBUTEVALUE = futureData.First(f => f.Id == future.ID).Value;
+                future.LASTMODDATETIME = systemDate;
+                future.LASTMODUSERID = userId;
+            }
+
             result.RecordsChanged = await context.SaveChangesAsync();
             return result;
         }
 
         /// <inheritdoc cref="IParticipantAttributeMappingRepository.DeletePaMappingHistoryAsync"/>
         [Transaction]
-        public async Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, decimal[] historyIds, int userId)
+        public async Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IList<ParticipantAttributeValueType> historyIds, int userId)
         {
             var result = new SaveResult();
 
+            var isMappingData = historyIds.Select(x => x.Id).Contains(0);
+            var hisIds = historyIds.Where(k => k.ValueType == ParticipantAttributeValue.Historical).Select(y => y.Id).ToList();
+            var futureIds = historyIds.Where(k => k.ValueType == ParticipantAttributeValue.Future).Select(y => y.Id).ToList();
             var mappingDataToDelete = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
                 .AsExpandable()
-                .FirstOrDefaultAsync(f => f.ID == mappingId && historyIds.Contains(0));
+                .FirstOrDefaultAsync(f => f.ID == mappingId && isMappingData);
 
             if (mappingDataToDelete != null)
             {
 
                 // GET LATEST VALUE FROM HISTORY AND SET IN MAPPING IF ANY
-                var hisRes = await context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY.AsExpandable().OrderByDescending(x => x.ASOFDATE).FirstOrDefaultAsync(x => x.PARTICIPANTATTRIBUTEMAPPINGID == mappingId && !historyIds.Contains(x.ID));
+               
+                var hisRes = await context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY.AsExpandable().OrderByDescending(x => x.ASOFDATE).FirstOrDefaultAsync(x => x.PARTICIPANTATTRIBUTEMAPPINGID == mappingId && !hisIds.Contains(x.ID));
                 if (hisRes != null)
                 {
                     mappingDataToDelete.PARTICIPANTATTRIBUTEVALUE = hisRes.PARTICIPANTATTRIBUTEVALUE;
@@ -221,12 +241,12 @@ namespace EM.Entities.Repositories
                     mappingDataToDelete.DISABLE = "N";
                     mappingDataToDelete.LASTMODDATETIME = DateTime.Now;
                     mappingDataToDelete.LASTMODUSERID = userId;
-                    historyIds = historyIds.Concat(new decimal[] { hisRes.ID }).ToArray();
+                    hisIds.Add(hisRes.ID);
                 }
                 else
                 {
                     //GET FUTURE DATA AND SET IT IN MAPPING
-                    var futureData = await context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.AsExpandable().OrderBy(x => x.ASOFDATE).FirstOrDefaultAsync(x => x.PARTICIPANTATTRIBUTEMAPPINGID == mappingId && !historyIds.Contains(x.ID));
+                    var futureData = await context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.AsExpandable().OrderBy(x => x.ASOFDATE).FirstOrDefaultAsync(x => x.PARTICIPANTATTRIBUTEMAPPINGID == mappingId && !futureIds.Contains(x.ID));
                     if (futureData != null)
                     {
                         mappingDataToDelete.PARTICIPANTATTRIBUTEVALUE = futureData.PARTICIPANTATTRIBUTEVALUE;
@@ -234,7 +254,7 @@ namespace EM.Entities.Repositories
                         mappingDataToDelete.DISABLE = "N";
                         mappingDataToDelete.LASTMODDATETIME = DateTime.Now;
                         mappingDataToDelete.LASTMODUSERID = userId;
-                        historyIds = historyIds.Concat(new decimal[] { futureData.ID }).ToArray();
+                        futureIds.Add(futureData.ID);
                     }
                     else
                     {
@@ -250,12 +270,12 @@ namespace EM.Entities.Repositories
 
             var historyDataToDelete = await context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
                 .AsExpandable()
-                .Where(c => historyIds.Contains(c.ID))
+                .Where(c => hisIds.Contains(c.ID))
                 .ToListAsync();
 
             var futureDataToDelete = await context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA
                  .AsExpandable()
-                 .Where(c => historyIds.Contains(c.ID))
+                 .Where(c => futureIds.Contains(c.ID))
                  .ToListAsync();
 
             if (historyDataToDelete.Any())
@@ -296,10 +316,10 @@ namespace EM.Entities.Repositories
 
 
         [Trace]
-        private async Task ParticipantAttributeMappingHistory(int userId, EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING paData, ParticipantAttributeMappingCreate paNewValue)
+        private void ParticipantAttributeMappingHistory(int userId, EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING paData, ParticipantAttributeMappingCreate paNewValue)
         {
-            await context.Database.ExecuteSqlCommandAsync("BEGIN EmployeePackage.UpdateEmployee(:p0, :p1, :p2, :p3, :p4, :p5, :p6); END;",
-               paData.EQUITYHOLDERID, paData.COMPANYID, paNewValue.AttributeId, paNewValue.Value, paNewValue.AsOfDate, "USER", userId);
+            context.Database.ExecuteSqlCommand("BEGIN PKG_PARTICIPANT_ATTRIBUTE.UPDATE_TRACKED_ATTR(:p0, :p1, :p2, :p3, :p4, :p5, :p6); END;",
+                paData.EQUITYHOLDERID, paData.COMPANYID, paNewValue.AttributeId, paNewValue.Value, paNewValue.AsOfDate, "USER", userId);
         }
     }
 }

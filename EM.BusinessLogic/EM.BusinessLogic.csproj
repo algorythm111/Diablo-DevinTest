@@ -372,6 +372,7 @@
     <Compile Include="ParticipantAttribute\ParticipantAttributeMappingResult.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeResult.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeToCreate.cs" />
+    <Compile Include="ParticipantAttribute\ParticipantAttributeValueType.cs" />
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeHistoryValidator.cs" />
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeMappingValidator.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeToUpdate.cs" />

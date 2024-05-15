@@ -631,7 +631,7 @@
                     mappingId = item.mappingId;
                     historyIds.push({
                         id: item.id,
-                        type: item.type
+                        valueType: item.valueType
                     });
                 });
                 if (_.some(result.deletedItems)) {
@@ -644,7 +644,7 @@
                         id: item.id,
                         mappingId: item.mappingId,
                         value: item.value,
-                        type: item.type
+                        valueType: item.valueType
                     });
                 });
                 if (_.some(result.changedItems)) {
