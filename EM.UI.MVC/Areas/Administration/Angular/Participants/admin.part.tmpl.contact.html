@@ -138,7 +138,9 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="rregion">DISTRICT/REGION</label>
                                         <select name="rregion" id="rregion" ng-model="ctrl.participantService.equityHolder.residentialAddress.district" ng-change="ctrl.ctSvc.register('residentialAddress')" ng-disabled="ctrl.participantService.contactOptions.addressDistricts.length === 0 || ctrl.particiantInfoDisabled"
-                                                class="form-control input-sm" element-modifier="inputValModifier" ng-options="item.value as item.value for item in ctrl.participantService.contactOptions.addressDistricts | orderBy: 'value'"></select>
+                                                class="form-control input-sm" element-modifier="inputValModifier" ng-options="item.value as item.value for item in ctrl.participantService.contactOptions.addressDistricts | orderBy: 'value'">
+                                                <option value=""></option>
+                                            </select>
                                     </div>
                                 </div>
                                 <div class="col-sm-6">
@@ -226,7 +228,9 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="bregion">REGION</label>
                                         <select name="bregion" id="bregion" ng-model="ctrl.participantService.equityHolder.businessAddress.district" ng-change="ctrl.ctSvc.register('businessAddress')" ng-disabled="ctrl.participantService.contactOptions.workAddressDistricts.length === 0 || ctrl.particiantInfoDisabled"
-                                                class="form-control input-sm" element-modifier="inputValModifier" ng-options="item.value as item.value for item in ctrl.participantService.contactOptions.workAddressDistricts | orderBy: 'value'"></select>
+                                                class="form-control input-sm" element-modifier="inputValModifier" ng-options="item.value as item.value for item in ctrl.participantService.contactOptions.workAddressDistricts | orderBy: 'value'">
+                                                <option value=""></option>
+                                            </select>
                                     </div>
                                 </div>
                                 <div class="col-sm-6">
