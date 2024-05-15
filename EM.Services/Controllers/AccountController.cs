@@ -1020,10 +1020,12 @@ namespace EM.Services.Controllers
             dto.ForeignExchangeRateEnabled = companyProfile.ForeignExchangeRateEnabled;
             dto.EsppTradeRestrictionsEnabled = companyProfile.EsppTradeRestrictionsEnabled;
             dto.EnableStatisticalVolatality = companyProfile.EnableStatisticalVolatality;
-            dto.CapTableAnalyticsEnabled = companyProfile.CapTableAnalyticsEnabled;
+            dto.CapTableAnalyticsEnabled = companyProfile.CapTableAnalyticsEnabled && 
+                userProfile.CapTableAnalyticsEnabled;
             dto.ExerciseAgreementType = companyProfile.ExerciseAgreementType;
             dto.UtxEnabled = companyProfile.UtxEnabled;
             dto.SetFMVWithDBJob = companyProfile.SetFMVWithDBJob;
+            dto.FasOrIrsfExpenseRewrite = companyProfile.FasOrIrsfExpenseRewrite;
 
             dto.Company = Mapper.Map<BasicCompanyDTO>(_companyRepo.GetBasicCompanyById(companyId));
 

@@ -18,8 +18,8 @@ namespace EM.Entities.TransferAgent
         [StringLength(255)]
         public string LETTERNAME { get; set; }
 
-        [StringLength(1)]
-        public string ENABLED { get; set; }
+        [StringLength(3)]
+        public string SCHEDULE { get; set; }
 
         [Required]
         public long CONTROLNUMBER { get; set; }

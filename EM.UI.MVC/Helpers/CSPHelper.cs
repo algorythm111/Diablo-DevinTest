@@ -1,9 +1,15 @@
 ﻿using NewRelic.Api.Agent;
+using System;
+using System.Security.Cryptography;
 
 namespace EM.UI.MVC.Helpers
 {
+
+
     public class CSPHelper
     {
+        public string Nonce { get; }
+        public bool Active { get; }
         private const string BAML_CSP = "default-src 'self';" +
                                         "base-uri 'self';" +
                                         "connect-src 'self' https://bam.nr-data.net https://app.pendo.io https://*.acsbapp.com;" +
@@ -16,14 +22,23 @@ namespace EM.UI.MVC.Helpers
                                         "script-src-elem 'self' 'unsafe-inline' 'unsafe-eval' https://js-agent.newrelic.com https://tracker.totango.com https://uschat1.contivio.com https://cdn.pendo.io https://app.pendo.io https://acsbap.com https://acsbapp.com https://js-agent.newrelic.com https://bam.nr-data.net https://madcappulse.certent.com https://cdnjs.cloudflare.com https://*.googleapis.com https://*.acsbapp.com;";
         private const string RO = "report-uri /em/api/csp/CSPErrorReport;";
 
+        /// <summary>
+        /// constructor
+        /// </summary>
+        public CSPHelper()
+        {
+            Active = BrandingHelper.IsBamlBrand();
+            Nonce = Active ? GenerateNonce() : "";
+        }
+
         ///<summary>
         ///Get Content Security Policy for BAML only, string empty for other branding name.
         ///</summary>
         /// <returns>String of Content Security Policy depending on branding</returns>
         [Transaction]
-        public static string GetCSP()
+        public string GetCSP()
         {
-            if (BrandingHelper.IsBamlBrand())
+            if (Active)
                 return BAML_CSP;
             return string.Empty;
         }
@@ -33,11 +48,46 @@ namespace EM.UI.MVC.Helpers
         ///</summary>
         /// <returns>String of Content Security Policy Report Only depending on branding</returns>
         [Transaction]
-        public static string GetCSPRO()
+        public string GetCSPRO()
         {
-            if (BrandingHelper.IsBamlBrand())
-                return $"{BAML_CSP}{RO}";
+            if (Active)
+                return $"{GetCSPWithNonce()}{RO}";
             return string.Empty;
+        }
+
+        /// <summary>
+        /// Generates a random nonce
+        /// </summary>
+        /// [Transaction]
+        private string GenerateNonce()
+        {
+            string nonce = null;
+            using (var rng = RandomNumberGenerator.Create())
+            {
+                var nonceBytes = new byte[32];
+                rng.GetBytes(nonceBytes);
+                nonce = Convert.ToBase64String(nonceBytes);
+            }
+
+            return nonce;
+        }
+
+        /// <summary>
+        /// Generates a random nonce
+        /// </summary>
+        /// [Transaction]
+        private string GetCSPWithNonce()
+        {
+            return "default-src 'self';" +
+                   "base-uri 'self';" +
+                   "connect-src 'self' https://bam.nr-data.net https://app.pendo.io https://*.acsbapp.com;" +
+                   "form-action 'self' https://uschat1.contivio.com https://help.insightsoftware.com;" +
+                   "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com https://maxcdn.bootstrapcdn.com data:;" +
+                   "img-src 'self' https://sdr.totango.com https://bam.nr-data.net https://app.pendo.io https://fonts.gstatic.com https://*.googleapis.com data:;" +
+                   "style-src 'nonce-" + Nonce + "' 'self' https://maxcdn.bootstrapcdn.com https://*.googleapis.com;" +
+                   "style-src-elem 'nonce-" + Nonce + "' 'self' https://uschat1.contivio.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://cdn.pendo.io https://maxcdn.bootstrapcdn.com https://*.googleapis.com;" +
+                   "script-src 'self' 'nonce-" + Nonce + "' https://cdn.pendo.io https://app.pendo.io https://tracker.totango.com https://bam.nr-data.net https://js-agent.newrelic.com https://*.googleapis.com;" +
+                   "script-src-elem 'nonce-" + Nonce + "' 'self' https://js-agent.newrelic.com https://tracker.totango.com https://uschat1.contivio.com https://cdn.pendo.io https://app.pendo.io https://acsbap.com https://acsbapp.com https://js-agent.newrelic.com https://bam.nr-data.net https://madcappulse.certent.com https://cdnjs.cloudflare.com https://*.googleapis.com https://*.acsbapp.com;";
         }
     }
 }

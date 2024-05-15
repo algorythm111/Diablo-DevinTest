@@ -667,7 +667,7 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
             throw new NotImplementedException();
         }
 
-        public Task<ISaveResult> RunTaLetter(int companyId, long id, CancellationToken ct = default)
+        public Task<ISaveResult> RunTaLetter(int companyId, long id, DateTime date, bool isManual = false, CancellationToken ct = default)
         {
             throw new NotImplementedException();
         }

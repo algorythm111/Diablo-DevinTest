@@ -2,9 +2,9 @@ interface TaLetterTemplate {
     $$file: File;
     $$sfdt: string;
     controlNumber: number;
-    controlNumberPrefix: string;
+    controlNumberPrefix?: string;
     id: number;
-    isEnabled: boolean;
+    schedule: 'N' | 'T17' | 'T19' | 'T22';
     letterName: string;
     isRunning: boolean;
     isDirty: boolean;

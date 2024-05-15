@@ -294,6 +294,7 @@ namespace EM.Entities.Repositories
                 .Where(u => u.USERID == userId)
                 .Select(u => new UserProfileDTO
                 {
+                    CapTableAnalyticsEnabled = u.ENABLECAPTABLEANALYTICS == "Y",
                     CertentSupport = u.BS__EMS_USER_ROLE.Any(ur => ur.ROLEID == (int)RoleEnum.System_Administrator),
                     RoleCount = u.BS__EMS_USER_ROLE
                         .Where(ur => ur.BS__EMS_ROLE.COMPANYREQUIRED != "Y")

@@ -104,7 +104,7 @@
                             <div class="input-group grants-input">
                                 <input type="number" step="any" class="form-control input-sm text-right" id="grantPrice" name="grantPrice"
                                        ng-model="ctrl.grantService.grant.grantPrice" element-modifier="inputValModifier" required />
-                                <span ng-if="ctrl.grantService.grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{ctrl.grantService.grant.stockExchangeCurrency}}</span>
+                                <span ng-if="ctrl.grantService.grant.stockExchangeCurrency" class="input-group-addon border-left-0">{{ctrl.grantService.grant.stockExchangeCurrency}}</span>
                             </div>
                         </div>
                     </div>
@@ -123,7 +123,7 @@
                             <div class="input-group grants-input">
                                 <input type="number" step="any" class="form-control input-sm text-right" id="marketPriceAtAward" name="marketPriceAtAward"
                                        ng-model="ctrl.grantService.grant.marketPriceAtAward" element-modifier="inputValModifier" required />
-                                <span ng-if="ctrl.grantService.grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{ctrl.grantService.grant.stockExchangeCurrency}}</span>
+                                <span ng-if="ctrl.grantService.grant.stockExchangeCurrency" class="input-group-addon border-left-0">{{ctrl.grantService.grant.stockExchangeCurrency}}</span>
                                 <span ng-if="!ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn" ng-click="ctrl.loadMarketPrice()">
                                     <span class="glyphicon glyphicon-import" title="Load Market Price"></span>
                                 </span>
@@ -250,7 +250,7 @@
                                        ng-disabled="ctrl.grantService.useMulticurrencyLayout && (ctrl.loadingRate || ctrl.loadingMarketPrice)"
                                        element-modifier="inputValModifier"
                                        required />
-                                <span ng-if="ctrl.grantService.grant.stockExchangeCurrency" class="input-group-addon" style="border-left: none">{{ctrl.grantService.grant.stockExchangeCurrency}}</span>
+                                <span ng-if="ctrl.grantService.grant.stockExchangeCurrency" class="input-group-addon border-left-0">{{ctrl.grantService.grant.stockExchangeCurrency}}</span>
                                 <span class="input-group-addon grants-input-btn"
                                       ng-if="!ctrl.grantService.useMulticurrencyLayout"
                                       ng-click="ctrl.loadMarketPrice()">

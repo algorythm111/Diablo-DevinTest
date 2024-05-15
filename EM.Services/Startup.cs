@@ -60,7 +60,6 @@ using EM.Imports.UploadDocuments.Services;
 using EM.Imports.UploadDocuments.Services.Interfaces;
 using EM.Services.Adatpers;
 using EM.Services.Background;
-using EM.Services.HangfireLogging;
 using EM.Services.Mappings;
 using EM.Services.Providers;
 using EM.Services.Providers.CurrencyRates;
@@ -71,8 +70,6 @@ using EM.Utilities.Extensions;
 using EM.Utilities.Interfaces;
 using EM.Utilities.Middleware;
 using Hangfire;
-using Hangfire.FluentNHibernateStorage;
-using Hangfire.Storage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -86,9 +83,7 @@ using Newtonsoft.Json.Converters;
 using Owin;
 using Polly;
 using Serilog;
-using Snork.FluentNHibernateTools;
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -120,6 +115,21 @@ namespace EM.Services
         [Transaction]
         public virtual void Configuration(IAppBuilder app)
         {
+            _logger.Information("OWIN is starting...");
+            try
+            {
+                ConfigurationInternal(app);
+            }
+            catch (Exception ex)
+            {
+                _logger.Fatal(ex, "OWIN failed to start");
+                throw;
+            }
+            _logger.Information("OWIN started");
+        }
+
+        private void ConfigurationInternal(IAppBuilder app)
+        {
             // This must happen FIRST otherwise CORS will not work.
             //var policy = new CorsPolicy()
             //{
@@ -141,23 +151,14 @@ namespace EM.Services
             //app.UseCors(CorsOptions.AllowAll);
 
 
-            _logger.Information("OWIN is starting...");
-
             string sendgridSandboxMode = "";
             // pre-heat EF
             using (var context = new OracleContext())
             {
-                try
-                {
-                    _logger.Information("Entity Framework is initializing from OWIN...");
-                    context.Database.Initialize(false);
-                    _logger.Information("Entity Framework initialized from OWIN");
-                }
-                catch (Exception ex)
-                {
-                    _logger.Fatal(ex, "Entity Framework initialization error");
-                    throw;
-                }
+                _logger.Information("Entity Framework is initializing from OWIN...");
+                context.Database.Initialize(false);
+                _logger.Information("Entity Framework initialized from OWIN");
+
                 sendgridSandboxMode = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "SENDGRID_SANDBOXMODE")?.VALUE;
             }
 
@@ -171,85 +172,7 @@ namespace EM.Services
             var serviceProvider = this.GetServiceProvider(config, sendgridSandboxMode);
             WebApiConfig.Register(config, new DependencyResolver(serviceProvider));
 
-            string hangfireProcessing = ConfigurationManager.AppSettings["hangfireProcessing"];
-
-            try
-            {
-                _logger.Information("Setting up Hangfire...");
-                Hangfire.GlobalConfiguration.Configuration.UseLogProvider(new HangfireLogProvider());
-                var storage = FluentNHibernateStorageFactory.For(ProviderTypeEnum.OracleClient10Managed, "OracleContext");
-                Hangfire.GlobalConfiguration.Configuration.UseStorage(storage);
-                Hangfire.GlobalConfiguration.Configuration.UseActivator(new ContainerJobActivator(serviceProvider));
-                GlobalJobFilters.Filters.Add(new AutomaticRetryAttribute { Attempts = 5 });
-                GlobalJobFilters.Filters.Add(new LogJobAttribute());
-                // Disable concurrency to avoid race conditions
-                GlobalJobFilters.Filters.Add(new DisableConcurrentExecutionAttribute(timeoutInSeconds: 25 * 60));
-                var captureCultureFilter = GlobalJobFilters.Filters
-                    .Where(x => x.Instance is CaptureCultureAttribute)
-                    .Select(x => x.Instance)
-                    .FirstOrDefault();
-                if (captureCultureFilter != null)
-                {
-                    GlobalJobFilters.Filters.Remove(captureCultureFilter);
-                }
-
-                if (hangfireProcessing != null && hangfireProcessing.ToBoolean() == true)
-                {
-                    _logger.Information("Setting up Hangfire server mode for this instance");
-                    app.UseHangfireDashboard();
-                    app.UseHangfireServer();
-
-                    //Remove all jobs before job registrations to eliminate duplicate job registrations 
-                    using (var connection = JobStorage.Current.GetConnection())
-                    {
-                        foreach (var recurringJob in connection.GetRecurringJobs())
-                        {
-                            RecurringJob.RemoveIfExists(recurringJob.Id);
-                        }
-                    }
-                    // cron cheat sheet
-                    // * * * * *    -> minute hour day month weekday
-                    // */15 * * * * -> every 15 minutes
-                    // 0 * * * *    -> every hour
-                    // 0 1 * * *    -> every day at 1am
-                    // Default timezone: UTC
-                    RecurringJob.AddOrUpdate<INotificationRepository>(x => x.QueueItemsForProcessing(), "*/15 * * * *");
-                    RecurringJob.AddOrUpdate<INotificationRepository>(x => x.ChangeQueueStatusOfItemsReadyToBeProcessed(), "*/3 * * * *");
-                    RecurringJob.AddOrUpdate<INotificationBackgroundJobs>(x => x.ProcessNotificationQueueItems(), "*/5 * * * *");
-                    RecurringJob.AddOrUpdate<IDocumentManagementService>(x => x.ProcessEnvelopeEvents(), "*/1 * * * *");
-                    RecurringJob.AddOrUpdate<IDocumentManagementService>(x => x.ProcessEnvelopeReleaseQueue(), Cron.Hourly());
-                    //@TODO: **** FIX BELOW JOB. See job class OptionExerciseJobs for description of issue. ****
-                    //RecurringJob.AddOrUpdate<IOptionExerciseJobs>(x => x.ProcessDeletingModeledExercises(), Cron.Hourly());
-
-                    // TODO migrate LSRepo jobs to LongSharesBackgroundJobs
-                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.QueueLotsForProcessing(), "*/5 * * * *");
-                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.CheckOrderAndUpdateSaleStatus(), "*/1 * * * *");
-                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.QueueBatchedLotsForProcessing(), "45 12 * * *"); // every day at 12:45 PM UTC or 5:45 AM PDT/PST
-                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.LotSaleOrdersSplitDayAndCancelExpired(), "30 22 * * *"); // every day at 330pm PT
-                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.ProcessImportedLots(), "*/10 * * * *"); // every 10 minutes per Brad 01/22/2020
-                    var enableQueuedLotTransactionProcessing = ConfigurationManager.AppSettings["enableQueuedLotTransactionProcessing"];
-                    if (enableQueuedLotTransactionProcessing != null && enableQueuedLotTransactionProcessing.ToBoolean() == true)
-                    {
-                        RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
-                    }
-                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.CancelPendingBlackoutOrders(), "0 9 * * *"); // every day at 2am PT
-                    RecurringJob.AddOrUpdate<IDocumentManagementMigrationRepository>(x => x.MigrateCompanies(), (ConfigurationManager.GetSection("coreStyleConfiguration") as Hashtable)["DocumentManagementMigrationCron"].ToString());
-                    // This job is intended to be triggered manually on demand through hangfire dashboard
-                    // As defined, it will trigger around 1am every year on Dec 31
-                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.CompleteUnprocessedSoldLsTransactions(), "0 9 31 12 *");
-
-                    var deleteOldDeltaHistoryRecordsCron = ConfigurationManager.AppSettings["DeltaHistoryRecordsCleanupCron"];
-                    RecurringJob.AddOrUpdate<IDeltaFilesBackgroundJobs>(x => x.DeleteRedundantDeltaHistoryRecords(), deleteOldDeltaHistoryRecordsCron);
-                }
-                else
-                {
-                    _logger.Information("Hangfire server mode is turned off for this instance");
-                }
-            }
-            catch (Exception e)
-            {
-                _logger.Error(e, "This is a Hangfire startup exception");
-            }
+            app.RegisterHangfire(serviceProvider);
 
             // Configure the db context, user manager and signin manager to use a single instance per request
             app.CreatePerOwinContext(OracleContext.Create);
@@ -457,6 +380,7 @@ namespace EM.Services
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
             collection.AddScoped<INotificationBackgroundJobs, NotificationBackgroundJobs>();
             collection.AddScoped<IDeltaFilesBackgroundJobs, DeltaFilesBackgroundJobs>();
+            collection.AddScoped<ITaLetterBackgroundJobs, TaLetterBackgroundJobs>();
             //collection.AddScoped<IOptionExerciseJobs, OptionExerciseJobs>();
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
             collection.AddScoped<IEquityHolderGroupRepository, EquityHolderGroupRepository>();
@@ -621,7 +545,7 @@ namespace EM.Services
 
             #endregion
 
-            #region File Manger
+            #region File Manager
 
             collection.AddScoped<IPhysicalFileProviderBase, PhysicalFileProvider>();
             collection.AddScoped<IFileManagerService, FileManagerService>();
@@ -630,7 +554,7 @@ namespace EM.Services
 
             var serviceProvider = collection.BuildServiceProvider(true);
             _logger.Information("IoC registration complete");
-         
+
             return serviceProvider;
         }
     }
