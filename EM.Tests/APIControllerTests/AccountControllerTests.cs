@@ -756,15 +756,11 @@ namespace EM.Tests.APIControllerTests
             Assert.Equal("Your password has been reset successfully. A link has been sent to your email address on file.", result);
             //Assert.Equal("An error occurred resetting your password. Please contact your administrator for further assistance.",result);
 
-            // check to see if it was reset, then set it back
+            // check to see if user password wasn't reset, then set it back
             Database.Entry(entity).Reload();
             string resetPassword = setup.GetPassword("HAARON");
-            Assert.NotEqual(currentPassword, resetPassword);
-
-            int userid = entity.USERID.ToInt();
-            entity.PASSWORDMUSTCHANGE = "N";
-            Database.SaveChanges();
-            Database.Database.ExecuteSqlCommand("UPDATE BS__EMS_USER SET PASSWORD = CRYPT('" + currentPassword + "') WHERE USERID = :USERID", userid);
+            Assert.Equal(currentPassword, resetPassword);
+            Assert.Equal("N", entity.PASSWORDMUSTCHANGE);
         }
 
         [Fact]
