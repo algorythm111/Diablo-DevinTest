@@ -110,7 +110,7 @@ namespace EM.Entities.Repositories
                 MemberType = "P",
                 ParentMemberId = PARTICIPANT_ATTRIBUTE_GROUP_ID,
                 Selected = context.EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE.Any(pv => pv.MASKID == maskId && pv.PARTICIPANTATTRIBUTEID == pa.ID)
-            }).ToListAsync();
+            }).OrderBy(p => p.DisplayName.ToLower()).ToListAsync();
 
             foreach (var pa in maskParticipantAttributes)
             {

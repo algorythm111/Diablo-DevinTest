@@ -105,7 +105,7 @@ namespace settings.restrictions{
                         name: e.maskName,
                         selected: false
                     }
-                });
+                }).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
             })
             .catch((err) => {
                 this.uiAlertsService.createErrorAlert(err);
