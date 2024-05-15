@@ -39,7 +39,7 @@ namespace EM.UI.MVC.Helpers
         public string GetCSP()
         {
             if (Active)
-                return BAML_CSP;
+                return GetCSPWithNonce();
             return string.Empty;
         }
 
