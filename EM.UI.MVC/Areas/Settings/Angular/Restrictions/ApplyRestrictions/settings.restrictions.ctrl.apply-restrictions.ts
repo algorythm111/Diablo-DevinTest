@@ -8,7 +8,7 @@ namespace settings.restrictions {
         users: IUserRestriction[] = [];
         filteringEntities: IFilteringEntity[] = [];
         maskingEntities: IMaskingEntity[] = [];
-        reportRestrictionEntities: IFilteringEntity[] = [];
+        reportRestrictionEntities: IReportRestrictionEntity[] = [];
 
         selectedUserId: number = -1;
         selectedMaskId: number = null;
@@ -35,12 +35,14 @@ namespace settings.restrictions {
             private restrictionSvc: RestrictionService,
             private maskingSvc: MaskingService,
             private filteringSvc: FilteringService,
+            private reportRestrictionSvc: ReportRestrictionService,
             private $localStorage: LocalStorageService,
             private uiAlertsService: uic.UiAlertsService,
             private $confirm) {
             this.getUsers();
             this.getMaskingEntities();
             this.getFilteringEntities();
+            this.getReportRestrictions();
         }
 
         stopClickEvent(event) {
@@ -162,6 +164,24 @@ namespace settings.restrictions {
                 });
             }).catch((err) => {
                 this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert(err);
+            }).finally(() => {
+                this.restrictionSvc.isLoading = false;
+            });
+        }
+
+        private getReportRestrictions() {
+            this.restrictionSvc.isLoading = true;
+            this.reportRestrictionSvc.getReportRestrictions().then((entities: any) => {
+                this.reportRestrictionEntities = entities.map(e => {
+                    return {
+                        id: e.restrictionId,
+                        name: e.restrictionName,
+                        selected: false,
+                        isDeleted: "N"
+                    }
+                }).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+            }).catch((err) => {
                 this.uiAlertsService.createErrorAlert(err);
             }).finally(() => {
                 this.restrictionSvc.isLoading = false;

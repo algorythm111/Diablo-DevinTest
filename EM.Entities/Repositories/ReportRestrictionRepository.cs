@@ -325,6 +325,18 @@ namespace EM.Entities.Repositories
                     result.Errors.Add(ErrorWhileDeleting);
                     return result;
                 }
+
+                // Check if there are entries in EMS_REPORT_RESTRICTION_USER_MAPPING
+                var mappings = await context.EMS_REPORT_RESTRICTION_USER_MAPPING
+                                          .Where(mapping => mapping.RESTRICTIONID == restrictionId)
+                                          .AnyAsync();
+
+                if (mappings)
+                {
+                    result.Errors.Add($"Cannot delete report restriction entity {restriction.RESTRICTIONNAME} as it has associated user mappings.");
+                    continue;
+                }
+
                 restriction.ISDELETED = "Y";
             }
             await context.SaveChangesAsync();
