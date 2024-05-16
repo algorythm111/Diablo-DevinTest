@@ -11,7 +11,7 @@
         categories: ICategoryDetails[];
         values: string[];
         isLoading: boolean = false;
-        attributes: IParticipantAttributes[]=[];
+        attributes: IParticipantAttributes[] = [];
         alerts = [];
         participantAttrPopUpEditMode: boolean;
         get currentScope() {
@@ -25,7 +25,7 @@
         ) {
             this.isLoading = false;
             this.categories = this.retirementEligibilitySvc.categories;
-            this.attributes = this.retirementEligibilitySvc.participantAttributes;
+            this.attributes = JSON.parse(JSON.stringify(this.retirementEligibilitySvc.participantAttributes));
             this.participantAttrPopUpEditMode = this.retirementEligibilitySvc.participantAttrPopUpEditMode;
         }
 
@@ -41,9 +41,10 @@
 
         private handleCategorySelect(i, paID) {
             let x = this.attributes[i];
-            if (paID) {
-                let selectedPA = this.retirementEligibilitySvc.categories.find(cat => cat.id === paID);
+            let selectedPA = this.retirementEligibilitySvc.categories.find(cat => cat.id === paID);
+            if (paID && selectedPA.name !== x.participantAttributeName) {
                 x.participantAttributeName = selectedPA.name;
+                if (x.participantAttributeValues !== undefined) { x.participantAttributeValues= [] };
                 let paDropdownValues = this.retirementEligibilitySvc.getSelectedCategoryValues(paID);
                 paDropdownValues.then(result1 => {
                     x.participantAttributeDropdownValues = result1.map(x => x.participantAttributeValue);
@@ -58,7 +59,6 @@
                         );
                     });
             }
-            console.log("vaish add handleCategorySelect->", this.attributes)
 
         }
 
@@ -74,14 +74,21 @@
 
         private saveAndClose() {
             let partAttrJSONPayload = [];
+
+            this.attributes=this.attributes.filter((eachAttr) => 
+               eachAttr.participantAttributeId !== undefined
+                    && eachAttr.participantAttributeValues !== undefined
+                    && eachAttr.participantAttributeValues?.length > 0
+            );
             if (this.retirementEligibilitySvc.isCreatingNew) {
                 this.attributes.forEach((eachAttr) => {
-                    let payload = { participantAttributeId: 0, participantAttributeValues: [] };
-                    payload.participantAttributeId = eachAttr.participantAttributeId;
-                    payload.participantAttributeValues = eachAttr.participantAttributeValues;
-                    partAttrJSONPayload.push(payload);
+                      let payload = { participantAttributeId: 0, participantAttributeValues: [] };
+                      payload.participantAttributeId = eachAttr.participantAttributeId;
+                      payload.participantAttributeValues = eachAttr.participantAttributeValues;
+                      partAttrJSONPayload.push(payload);
                 });
-            } else {
+            }
+            else {
                 this.attributes.forEach(updatedItem => {
                     const existingItem = this.retirementEligibilitySvc.participantAttributesCopy.find(item => item.participantAttributeId === updatedItem.participantAttributeId);
 
@@ -90,21 +97,28 @@
 
                         if (updatedValues.length > 0) {
                             partAttrJSONPayload.push({ participantAttributeId: updatedItem.participantAttributeId, participantAttributeValues: updatedValues });
+                        } else if (updatedItem.participantAttributeValues.length !== existingItem.participantAttributeValues.length) {
+                            partAttrJSONPayload.push({ participantAttributeId: updatedItem.participantAttributeId, participantAttributeValues: updatedItem.participantAttributeValues });
                         }
                     } else {
                         partAttrJSONPayload.push({ participantAttributeId: updatedItem.participantAttributeId, participantAttributeValues: updatedItem.participantAttributeValues });
                     }
+
                 });
+                this.retirementEligibilitySvc.participantAttributesCopy?.map(val => {
+                    if (this.attributes.find(item => item.participantAttributeId === val.participantAttributeId) === undefined) {
+                        partAttrJSONPayload.push({ participantAttributeId: val.participantAttributeId, participantAttributeValues: [] });
+                    }
+                });                    
             }
             this.retirementEligibilitySvc.partAttrJSONPayload = partAttrJSONPayload;
             this.retirementEligibilitySvc.attributesText = this.retirementEligibilitySvc.convertAttributeToText(this.attributes);
-            this.$uibModalInstance.close({ attributes: this.attributes, updatedSuccessful: true });
+            this.retirementEligibilitySvc.participantAttributes = this.attributes;
+            this.$uibModalInstance.close({ attributes: this.attributes});
         }
 
         private cancel() {
-            this.attributes = this.retirementEligibilitySvc.participantAttributesCopy;
-            this.retirementEligibilitySvc.attributesText = this.retirementEligibilitySvc.convertAttributeToText(this.attributes);
-            this.$uibModalInstance.dismiss('cancel');
+           this.$uibModalInstance.dismiss('cancel');
         }
     }
 

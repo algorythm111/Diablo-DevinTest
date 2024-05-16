@@ -11,12 +11,9 @@
         partAttrJSONPayload: any =[];
         attributesText: string;
 
-        constructor(private retirementEligibilityGatewaySvc: RetirementEligibilityGatewayService) {
-            //TODO: Employee Group - Dummy Data only to test GUI will replace once API ready
-            //this.categories = ['Department', 'Alternate Email'];            
+        constructor(private retirementEligibilityGatewaySvc: RetirementEligibilityGatewayService) {           
             let categoryNamesPromise = this.getCategoryNames();
             categoryNamesPromise.then(result => {
-                console.log("awar", result)
                 this.categories = result.data;
             });
         }

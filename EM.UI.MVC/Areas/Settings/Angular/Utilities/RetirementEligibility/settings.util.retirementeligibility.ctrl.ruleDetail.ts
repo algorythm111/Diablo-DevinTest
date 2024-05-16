@@ -123,8 +123,6 @@
             });
             modalInstance.result.then(result => {
                 if (result.updatedSuccessful) {
-                    //this.attributes = result.attributes;
-                    //this.attributesText = this.convertAttributeToText(this.attributes);
                     this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createSavedAlert();
                 }
@@ -147,9 +145,9 @@
                 this.selectedGrantTypes = this.rule.companyRuleGrantTypeMappings;
                 this.attributes = this.rule.participantAttributes;
                 let categoryNamesPromise = this.retirementEligibilitySvc.getCategoryNames();
+
                 categoryNamesPromise.then(result => {
-                    this.retirementEligibilitySvc.categories = result.data;
-               
+                  this.retirementEligibilitySvc.categories = result.data;               
                   this.attributes?.forEach(
                     (each) => {
                         each.categoryDetails = this.retirementEligibilitySvc.categories?.filter(r =>
@@ -169,7 +167,7 @@
                 if (this.rule.grantDateSelectionType)
                     this.selectedGrantDateType = this.grantDateTypes.filter(i => i.key === this.rule.grantDateSelectionType)[0];
                 if (this.rule.grantDate)
-                    this.grantDate = new Date(this.rule.grantDate);
+                    this.grantDate = new Date(this.rule.grantDate); 
             });
             getRetirementEligibilityPromise.finally(() => {
                 this.utilitiesMainService.isInitialized.intialized = true;
