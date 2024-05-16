@@ -456,6 +456,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.list.ctrl.ts" />
     <Content Include="Views\Angular\Index.cshtml" />
     <Content Include="Views\Angular\_Layout.cshtml" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.nextgenbrokerinterface.errormodal.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\editControlNumber.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.setup.tmpl.html" />
@@ -2559,6 +2560,7 @@
     <Compile Include="App_Start\Startup.Auth.cs" />
     <Compile Include="Areas\AdminHeader\AdminHeaderAreaRegistration.cs" />
     <Compile Include="Areas\Administration\AdministrationAreaRegistration.cs" />
+    <Content Include="Areas\Administration\Angular\Status\admin.status.modal.nextgenbrokererrordetail.html" />
     <Compile Include="Areas\Administration\Controllers\AnalyticsController.cs" />
     <Compile Include="Areas\Administration\Controllers\CommunicationsController.cs" />
     <Compile Include="Areas\Administration\Controllers\DocumentManagementController.cs" />

@@ -217,6 +217,7 @@
         var protocol = $location.protocol();
         var host = $location.host();
         var detailTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.brokererrordetail.html";
+        var nextGenDetailTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.nextgenbrokererrordetail.html";
         var exportTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.brokerexport.html";
         var importTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.brokerimport.html";
         var configureTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.configureinterface.html";
@@ -229,20 +230,38 @@
             if (!row.hasErrors) {
                 return;
             }
-            var modalInstance = $uibModal.open({
-                templateUrl: detailTemplate,
-                controller: 'statusBrokerErrModalController',
-                controllerAs: 'ctrl',
-                size: 'bulk-edit',
-                scope: $scope,
-                // feed these into the controller
-                resolve: {
-                    brokerlog: row
-                }
-            });
-            modalInstance.result.then(function (result) {
-                return;
-            });
+            if (me.brokerProfile.connectorCompanyName == 'NextGen' && row.fileType == 'Transaction') {
+                var modalInstance = $uibModal.open({
+                    templateUrl: nextGenDetailTemplate,
+                    controller: 'statusNextGenBrokerErrModalController',
+                    controllerAs: 'ctrl',
+                    size: 'bulk-edit',
+                    scope: $scope,
+                    // feed these into the controller
+                    resolve: {
+                        brokerlog: row
+                    }
+                });
+                modalInstance.result.then(function (result) {
+                    return;
+                });
+            }
+            else {
+                var modalInstance = $uibModal.open({
+                    templateUrl: detailTemplate,
+                    controller: 'statusBrokerErrModalController',
+                    controllerAs: 'ctrl',
+                    size: 'bulk-edit',
+                    scope: $scope,
+                    // feed these into the controller
+                    resolve: {
+                        brokerlog: row
+                    }
+                });
+                modalInstance.result.then(function (result) {
+                    return;
+                });
+            }
         }
 
         me.exportNow = function () {
