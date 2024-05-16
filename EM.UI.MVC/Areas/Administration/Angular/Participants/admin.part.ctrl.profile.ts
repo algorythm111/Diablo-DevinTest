@@ -591,7 +591,8 @@
         }
 
         vm.ParticipantAttributeHistory = function (participant) {
-            var historyResult;
+            let historyResult;
+            let isAlreadyExist = 0;
             var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
@@ -640,9 +641,9 @@
                 }
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function (item) {
-                    let isAlreadyExist = historyResult.$$state.value.data.filter(x => x.value.trim().toUpperCase() == item.value.trim().toUpperCase()).length
+                    isAlreadyExist = historyResult.$$state.value.data.filter(x => x.value.trim().toUpperCase() == item.value.trim().toUpperCase()).length
                     if (isAlreadyExist > 1) {
-                        uiAlertsService.addNew("error", "", "Duplicate Participant Attribute value is not allowed.");
+                        uiAlertsService.createErrorAlert("Duplicate Participant Attribute value is not allowed.");
                         return;
                     }
                     historyToUpdates.histories.push({
@@ -652,15 +653,18 @@
                         valueType: item.valueType
                     });
                 });
-                if (_.some(result.changedItems)) {
-                    promises.push(vm.participantGateway.updatePAHistory(historyToUpdates));
-                }
 
-                $q.all(promises).then(function () {
-                    deferred.resolve();
-                    vm.participantService.reloadAndReinitializeData();
-                    vm.participantService.isInitialized.initialized = false;
-                });
+                if (isAlreadyExist <= 1) {
+                    if (_.some(result.changedItems)) {
+                        promises.push(vm.participantGateway.updatePAHistory(historyToUpdates));
+                    }
+
+                    $q.all(promises).then(function () {
+                        deferred.resolve();
+                        vm.participantService.reloadAndReinitializeData();
+                        vm.participantService.isInitialized.initialized = false;
+                    });
+                }
             });
         };
 
