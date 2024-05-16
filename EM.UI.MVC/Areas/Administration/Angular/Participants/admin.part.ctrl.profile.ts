@@ -591,7 +591,8 @@
         }
 
         vm.ParticipantAttributeHistory = function (participant) {
-
+            let historyResult;
+            let isAlreadyExist = 0;
             var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
@@ -601,7 +602,8 @@
                 // feed these into the controller
                 resolve: {
                     historicalItems: function () {
-                        return vm.participantGateway.getParticipantAttributeHistory(vm.participantService.equityHolderId, participant.attributeId);
+                        historyResult = vm.participantGateway.getParticipantAttributeHistory(vm.participantService.equityHolderId, participant.attributeId);
+                        return historyResult;
                     },
                     availableOptions: function () {
                         return [{ 'isRequired': true, 'allowDeleteItem': participant.name }];
@@ -629,29 +631,40 @@
                 let historyToUpdates = { "histories": [] };
                 result.deletedItems.forEach(function (item) {
                     mappingId = item.mappingId;
-                    historyIds.push(item.id);
+                    historyIds.push({
+                        id: item.id,
+                        valueType: item.valueType
+                    });
                 });
                 if (_.some(result.deletedItems)) {
                     promises.push(vm.participantGateway.deletePAHistory(mappingId, historyIds));
                 }
-
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function (item) {
+                    isAlreadyExist = historyResult.$$state.value.data.filter(x => x.value.trim().toUpperCase() == item.value.trim().toUpperCase()).length
+                    if (isAlreadyExist > 1) {
+                        uiAlertsService.createErrorAlert("Duplicate Participant Attribute value is not allowed.");
+                        return;
+                    }
                     historyToUpdates.histories.push({
                         id: item.id,
                         mappingId: item.mappingId,
-                        value: item.value
+                        value: item.value,
+                        valueType: item.valueType
                     });
                 });
-                if (_.some(result.changedItems)) {
-                    promises.push(vm.participantGateway.updatePAHistory(historyToUpdates));
-                }
 
-                $q.all(promises).then(function () {
-                    deferred.resolve();
-                    vm.participantService.reloadAndReinitializeData();
-                    vm.participantService.isInitialized.initialized = false;
-                });
+                if (isAlreadyExist <= 1) {
+                    if (_.some(result.changedItems)) {
+                        promises.push(vm.participantGateway.updatePAHistory(historyToUpdates));
+                    }
+
+                    $q.all(promises).then(function () {
+                        deferred.resolve();
+                        vm.participantService.reloadAndReinitializeData();
+                        vm.participantService.isInitialized.initialized = false;
+                    });
+                }
             });
         };
 

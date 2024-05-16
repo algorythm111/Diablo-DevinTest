@@ -7,6 +7,7 @@ using EM.DTO.ParticipantAttribute;
 using EM.Services.Helpers;
 using FluentValidation;
 using NewRelic.Api.Agent;
+using Newtonsoft.Json;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -118,7 +119,13 @@ namespace EM.Services.Controllers
         {
             try
             {
-                var historyIds = Request.RequestUri.ParseQueryString();
+                var historyIds = new List<ParticipantAttributeValueType>();
+                for (int i = 0; i < Request.RequestUri.ParseQueryString().Count; i++)
+                {
+                    var reqValue = Request.RequestUri.ParseQueryString().Get(i);
+                    historyIds.Add(JsonConvert.DeserializeObject<ParticipantAttributeValueType>(reqValue));
+
+                }
                 var result = await _participantAttributeMappingService.DeletePaMappingHistoryAsync(mappingId, historyIds, SessionVars.UserID);
                 return CreateResponseFromResult(result);
             }
