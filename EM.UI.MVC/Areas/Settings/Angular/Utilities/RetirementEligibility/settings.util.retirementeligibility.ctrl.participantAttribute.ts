@@ -27,6 +27,7 @@
             this.categories = this.retirementEligibilitySvc.categories;
             this.attributes = JSON.parse(JSON.stringify(this.retirementEligibilitySvc.participantAttributes));
             this.participantAttrPopUpEditMode = this.retirementEligibilitySvc.participantAttrPopUpEditMode;
+            if (this.attributes?.length === 0) { this.add(); }
         }
 
         private add() {

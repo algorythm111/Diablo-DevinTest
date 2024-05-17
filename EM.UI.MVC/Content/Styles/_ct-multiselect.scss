@@ -98,4 +98,11 @@
 .multiselect.restrictelementclick .btn-link.btn-small{
     display:none;
 }
-
+.multiselect.company-rule-table .dropdown-menu {
+    width: 100% !important;
+}
+@media (min-width: 320px) {
+    multiselect.company-rule-table .dropdown-menu {
+        left: 0px !important;
+    }
+}
