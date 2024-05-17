@@ -12,6 +12,10 @@
         download(data: any): angular.IHttpPromise<string> {
             return this.gateway.download(data);
         }
+
+        checkForMultipleCompanyAccess() {
+            return this.gateway.checkForMultipleCompanyAccess();
+        }
     }
 
     (function () {

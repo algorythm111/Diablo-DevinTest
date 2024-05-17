@@ -792,6 +792,7 @@
     <Content Include="Content\Styles\intl-tel-input.scss" />
     <Content Include="Areas\Administration\Views\FileManager\Index.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.ctrl.uploadFileConfirmation.ts" />
     <None Include="Areas\Administration\Content\fileManager.scss" />
     <Content Include="Areas\Administration\Content\fileManager.css">
       <DependentUpon>fileManager.scss</DependentUpon>
@@ -2559,6 +2560,7 @@
     <Compile Include="App_Start\Startup.Auth.cs" />
     <Compile Include="Areas\AdminHeader\AdminHeaderAreaRegistration.cs" />
     <Compile Include="Areas\Administration\AdministrationAreaRegistration.cs" />
+    <Content Include="Areas\Administration\Angular\FileManager\admin.fileManager.modal.uploadFileConfirmation.html" />
     <Compile Include="Areas\Administration\Controllers\AnalyticsController.cs" />
     <Compile Include="Areas\Administration\Controllers\CommunicationsController.cs" />
     <Compile Include="Areas\Administration\Controllers\DocumentManagementController.cs" />

@@ -15,6 +15,11 @@
             const promise = downloadRequest.set(data).$promise;
             return promise;
         }
+
+        checkForMultipleCompanyAccess() {
+            const request = this.gatewaySvc.createResource("/EM/api/account/checkForMultipleCompanyAccess");
+            return request.query().$promise;
+        }
     }
     (() => {
         angular.module("admin.fileManager")
