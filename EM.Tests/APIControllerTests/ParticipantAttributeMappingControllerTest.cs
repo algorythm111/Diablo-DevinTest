@@ -96,8 +96,8 @@ namespace EM.Tests.APIControllerTests
                 new ParticipantAttributeParticipantMappingResult {EquityHolderId = 1,ParticipantAttributeValue = "xyz"},
                 new ParticipantAttributeParticipantMappingResult {EquityHolderId = 2,ParticipantAttributeValue = "abc"}
             };
-            var sut = GenerateParticipantAttributeMappingController(_participantAttributeMappingService);
-            _participantAttributeMappingService.GetParticipantAttributeValuesByIdAsync(Arg.Any<decimal>(), Arg.Any<decimal>())
+            var sut = GenerateParticipantAttributeMappingController(_participantAttributeMappigService);
+            _participantAttributeMappigService.GetParticipantAttributeValuesByIdAsync(Arg.Any<decimal>(), Arg.Any<decimal>())
                 .Returns(participantAttributeValues);
 
             //Act.
