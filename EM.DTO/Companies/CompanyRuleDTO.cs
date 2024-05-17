@@ -29,7 +29,7 @@ namespace EM.DTO.Companies
         public string YearsOfServiceTypeDerivation { get; set; }
         public int? GrantHoldingPeriodDerivation { get; set; }
         public string GrantHoldingPeriodTypeDerivation { get; set; }
-    }
 
+    }
 }
 
