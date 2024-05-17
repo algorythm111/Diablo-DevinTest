@@ -29,7 +29,7 @@
 
         <treasure-overlay-spinner>
 
-            <div class="row" style="padding-top: 100px;" ng-show="ctrl.isNewDisposition">
+            <div class="row p-top-100" ng-show="ctrl.isNewDisposition">
                 <div class="col-sm-3 ">
                     <div class="form-group">
                         <label class="control-label profile-label" for="participants">SELECT PARTICIPANT:</label>
@@ -321,7 +321,7 @@
                 </uib-accordion-heading>
                 <div class="row">
                     <div class="col-sm-1">
-                        <label class="form-label" style="text-align: center; display: block">Purchase date</label>
+                        <label class="form-label d-block text-center">Purchase date</label>
                     </div>
                     <div class="col-sm-1">
                         <label class="form-label" ng-style="{'text-align': !ctrl.esppDispositionService.isMultiCurrencyEnabled() ? 'center' : 'left'}">Grant Date FMV</label>
@@ -333,16 +333,16 @@
                         <label class="form-label" ng-style="{'text-align': !ctrl.esppDispositionService.isMultiCurrencyEnabled() ? 'center' : 'left'}">Purchase Price</label>
                     </div>
                     <div class="col-sm-1">
-                        <label class="form-label" style="text-align: center; display: block">Tax Treatment</label>
+                        <label class="form-label d-block text-center">Tax Treatment</label>
                     </div>
                     <div class="col-sm-1">
-                        <label class="form-label" style="text-align: center; display: block">Purchased Shares</label>
+                        <label class="form-label d-block text-center">Purchased Shares</label>
                     </div>
                     <div class="col-sm-1">
-                        <label class="form-label" style="text-align: center; display: block">Shares Available to Dispose</label>
+                        <label class="form-label d-block text-center">Shares Available to Dispose</label>
                     </div>
                     <div class="col-sm-1">
-                        <label class="form-label" style="text-align: center; display: block">Shares Disposed</label>
+                        <label class="form-label d-block text-center">Shares Disposed</label>
                     </div>
                     <div class="col-sm-1">
                         <label class="form-label" ng-style="{'text-align': !ctrl.esppDispositionService.isMultiCurrencyEnabled() ? 'center' : 'left'}">Tax Price</label>
@@ -357,7 +357,7 @@
                 <div class="row espp-disposition-colWrapper" ng-repeat="purchaseLot in ctrl.esppDispositionService.esppDispositionDetail.dispositionPurchaseLots">
                     <div class="col-sm-1">
                         <div class="form-group">
-                            <label class="form-label" style="text-align: center; display: block">{{::purchaseLot.purchaseDate | datetimeformat}}</label>
+                            <label class="form-label d-block text-center">{{::purchaseLot.purchaseDate | datetimeformat}}</label>
                         </div>
                     </div>
                     <div class="col-sm-1">
