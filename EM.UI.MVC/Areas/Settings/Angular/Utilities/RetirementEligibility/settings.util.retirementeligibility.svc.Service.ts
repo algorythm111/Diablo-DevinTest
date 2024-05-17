@@ -21,9 +21,15 @@
         public convertAttributeToText(attributes: any): string {
             let result = "";
             attributes.forEach(function (arrayItem) {
-
-                result += arrayItem.participantAttributeName + " - " + arrayItem.participantAttributeValues.toString() + '\r\n';
+                result += arrayItem.participantAttributeName + " - ";
+                for (let i = 0; i < arrayItem.participantAttributeValues.length; i++) {
+                    result += arrayItem.participantAttributeValues[i];
+                    if (i != arrayItem.participantAttributeValues.length - 1)
+                        result += ", ";
+                }
+                result += '\r\n';
             });
+
             return result;
         }
         public setParticipantAttrPopUpMode(data) {
