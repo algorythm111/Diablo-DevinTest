@@ -50,7 +50,10 @@
                                 <div class="master-item" ng-class="{'selected-item': ctrl.selectedFilteringIndex == $index}" ng-click="ctrl.filterEntitySelected(me.id, $index)">
                                     <div ng-if="!me.underEdit">
                                         <input type="checkbox" style="padding-right: 4px;" ng-click="ctrl.stopClickEvent($event)" ng-model="me.selected">
-                                        {{me.name}}
+                                        <span title="{{me.name}}"
+                                              tooltip-bottom>
+                                            {{me.name}}
+                                        </span>
                                         <i ng-click="ctrl.editFilterEntity($event, me)" class="fa fa-edit pull-right"></i>
                                     </div>
                                     <div ng-if="me.underEdit">

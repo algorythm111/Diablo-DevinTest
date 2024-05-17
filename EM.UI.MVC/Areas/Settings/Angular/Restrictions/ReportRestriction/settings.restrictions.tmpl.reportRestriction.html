@@ -45,7 +45,10 @@
                                 <div class="master-item" ng-class="{'selected-item': ctrl.selectedReportRestrictionIndex == $index}" ng-click="ctrl.reportRestrictionSelected(me.id, $index)">
                                     <div ng-if="!me.underEdit">
                                         <input type="checkbox" style="padding-right: 4px;" ng-click="ctrl.stopClickEvent($event)" ng-model="me.selected">
-                                        {{me.name}}
+                                        <span title="{{me.name}}"
+                                              tooltip-bottom>
+                                            {{me.name}}
+                                        </span>
                                         <i ng-click="ctrl.editReportRestriction($event, me)" class="fa fa-edit pull-right"></i>
                                     </div>
                                     <div ng-if="me.underEdit">
