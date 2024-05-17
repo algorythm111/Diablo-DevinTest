@@ -24,8 +24,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ISaveResult DeletePricingTermExpectedLife(int expectedLifeId);
 
         List<DividendRate> GetDividendRates(int companyId);
-        ISaveResult SaveDividendRate(DividendRate dividendRate);
-        ISaveResult DeleteDividendRate(int securityId, DateTime asOfDate);
+        ISaveResult SaveDividendRate(DividendRate dividendRate, bool createNew);
+        ISaveResult DeleteDividendRate(int securityId, DateTime asOfDate, string accountingStandard);
 
         List<VolatilityRate> GetVolatilityRatesList(int companyId);
         VolatilityRate GetVolatilityRate(int securityId, DateTime asOfDate);

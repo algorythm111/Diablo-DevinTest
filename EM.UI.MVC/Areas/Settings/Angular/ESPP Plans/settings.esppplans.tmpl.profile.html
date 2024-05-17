@@ -321,7 +321,7 @@
                                 <span id="totalCashContribLimit" title="Limits the total amount of contributions an employee may apply to any Single Purchase." tooltip-bottom ng-class="{'input-group': ctrl.showCurrencySuffixForLimits()}">
                                     <input type="number" class="form-control input-sm text-right" name="totalCashContribLimit" id="totalCashContribLimit" element-modifier="inputValModifier"
                                            ng-model="ctrl.esppPlanService.esppPlanDetail.totalCashContributionLimit" ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
-                                    <span ng-if="ctrl.showCurrencySuffixForLimits()" class="input-group-addon" style="border-left: none">{{ctrl.esppPlanService.esppPlanDetail.security.stockExchangeCurrency}}</span>
+                                    <span ng-if="ctrl.showCurrencySuffixForLimits()" class="input-group-addon border-left-0">{{ctrl.esppPlanService.esppPlanDetail.security.stockExchangeCurrency}}</span>
                                 </span>
                              </div>
                         </div>
@@ -331,7 +331,7 @@
                                 <span id="singleCashContribLimit" title="Limits the single cash contribution amount, either from Payroll or Lumpsum." tooltip-bottom ng-class="{'input-group': ctrl.showCurrencySuffixForLimits()}">
                                     <input type="number" class="form-control input-sm text-right" id="singleCashContribLimit" ng-model="ctrl.esppPlanService.esppPlanDetail.singleContributionLimit"
                                            ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
-                                    <span ng-if="ctrl.showCurrencySuffixForLimits()" class="input-group-addon" style="border-left: none">{{ctrl.esppPlanService.esppPlanDetail.security.stockExchangeCurrency}}</span>
+                                    <span ng-if="ctrl.showCurrencySuffixForLimits()" class="input-group-addon border-left-0">{{ctrl.esppPlanService.esppPlanDetail.security.stockExchangeCurrency}}</span>
                                 </span>
                             </div>
                         </div>
@@ -341,7 +341,7 @@
                                 <span id="annualContribLimit" title="Limits the contribution amount used for purchase during a fiscal year as specified by the annual limit start date" tooltip-bottom ng-class="{'input-group': ctrl.showCurrencySuffixForLimits()}">
                                     <input type="number" class="form-control input-sm text-right" id="annualContribLimit" ng-model="ctrl.esppPlanService.esppPlanDetail.annualCashContributionLimit"
                                            ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
-                                    <span ng-if="ctrl.showCurrencySuffixForLimits()" class="input-group-addon" style="border-left: none">{{ctrl.esppPlanService.esppPlanDetail.security.stockExchangeCurrency}}</span>
+                                    <span ng-if="ctrl.showCurrencySuffixForLimits()" class="input-group-addon border-left-0">{{ctrl.esppPlanService.esppPlanDetail.security.stockExchangeCurrency}}</span>
                                 </span>
                             </div>
                         </div>

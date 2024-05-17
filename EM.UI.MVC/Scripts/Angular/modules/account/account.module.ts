@@ -13,6 +13,7 @@
             "ui.bootstrap",
             "userprofile",
             "util",
+            "uic",
             "ui.router"
         ])
         .config([

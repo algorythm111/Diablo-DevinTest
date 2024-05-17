@@ -1620,7 +1620,6 @@ namespace EM.Services.Controllers
             response.Content.Headers.ContentType = new MediaTypeHeaderValue(document.ContentType);
             response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
             {
-                Name = document.LetterName,
                 Size = document.ContentLength,
             };
             return response;
@@ -1657,7 +1656,6 @@ namespace EM.Services.Controllers
             response.Content.Headers.ContentType = new MediaTypeHeaderValue(document.ContentType);
             response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment")
             {
-                Name = document.LetterName,
                 FileName = document.FileName,
                 Size = document.ContentLength,
             };
@@ -1770,7 +1768,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> RunTaLetter(long id, CancellationToken ct)
         {
-            ISaveResult result = await _transactionRepository.RunTaLetter(SessionVars.CompanyID, id, ct);
+            ISaveResult result = await _transactionRepository.RunTaLetter(SessionVars.CompanyID, id, DateTime.Now.Date, true, ct);
             return Request.CreateResponse(result);
         }
 

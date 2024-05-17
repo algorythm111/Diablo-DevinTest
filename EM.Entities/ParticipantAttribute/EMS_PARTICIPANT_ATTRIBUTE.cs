@@ -21,7 +21,7 @@ namespace EM.Entities.ParticipantAttribute
         public string SOURCE { get; set; }
 
         public DateTime LASTMODDATETIME { get; set; }
-        public decimal LASTMODUSERID { get; set; }
+        public decimal? LASTMODUSERID { get; set; }
 
         public EMS_PARTICIPANT_ATTRIBUTE()
         {

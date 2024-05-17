@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.Transactions
     public class TaLetter : BaseEntity
     {
         public string LetterName { get; set; }
-        public bool IsEnabled { get; set; }
+        public string Schedule { get; set; }
         public long ControlNumber { get; set; }
         public string ControlNumberPrefix { get; set; }
         public string FileName { get; set; }
@@ -37,7 +37,7 @@ namespace EM.BusinessLogic.Transactions
                     ContentType = "application/json",
                     ContentLength = bytes.LongLength,
                     Id = Id,
-                    IsEnabled = IsEnabled,
+                    Schedule = Schedule,
                     ControlNumber = ControlNumber,
                     ControlNumberPrefix = ControlNumberPrefix,
                 };

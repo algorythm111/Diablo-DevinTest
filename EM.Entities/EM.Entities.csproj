@@ -408,6 +408,7 @@
     <Compile Include="Awards\EMS_SERVICE_PERIOD_OVERRIDE.cs" />
     <Compile Include="Awards\EMS_STOCK_REPURCHASE.cs" />
     <Compile Include="Awards\Proposed\Configurations\EMS_PROP_RS_TAX_PMNT_METHOD_Configuration.cs" />
+    <Compile Include="BackgroundJobs\TaLetterBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\DeltaFilesBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\NotificationBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\LongSharesBackgroundJobs.cs" />
@@ -1169,9 +1170,11 @@
     <Compile Include="Notifications\NOTIFICATION_TYPE_TEMPLATE.cs" />
     <Compile Include="OracleFunctionsProxy.cs" />
     <Compile Include="OracleTransaction.cs" />
+    <Compile Include="ParticipantAttribute\Configurations\EmsParticipantAttributeFutureDataConfiguration.cs" />
     <Compile Include="ParticipantAttribute\Configurations\EmsParticipantAttributeHistoryConfiguration.cs" />
     <Compile Include="ParticipantAttribute\Configurations\EmsParticipantAttributeMappingConfiguration.cs" />
     <Compile Include="ParticipantAttribute\Configurations\EmsParticipantAttributeConfiguration.cs" />
+    <Compile Include="ParticipantAttribute\EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.cs" />
     <Compile Include="ParticipantAttribute\EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY.cs" />
     <Compile Include="ParticipantAttribute\EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.cs" />
     <Compile Include="ParticipantAttribute\EMS_PARTICIPANT_ATTRIBUTE.cs" />

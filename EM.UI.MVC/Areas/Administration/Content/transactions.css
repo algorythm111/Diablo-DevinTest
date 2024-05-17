@@ -31,7 +31,7 @@
     padding-left: 72px;
 }
 
-.transaction-dividend-detail-grid{
+.transaction-dividend-detail-grid {
     height: 468px !important;
 }
 
@@ -57,7 +57,9 @@
         padding: 0 7.5px;
     }
 
-    .md-text-center { text-align: center; }
+    .md-text-center {
+        text-align: center;
+    }
 }
 
 .transaction-div-de-cash-accrual-distribution-information {
@@ -66,4 +68,22 @@
     font-weight: 400;
     font-family: 'Inter', sans-serif;
     text-align: center;
+}
+
+.px-3rem {
+    padding-left: 3rem;
+    padding-right: 3rem;
+}
+
+.py-1rem {
+    padding-top: 1rem;
+    padding-bottom: 1rem;
+}
+
+.mt--3px {
+    margin-top: -3px;
+}
+
+.taletter-loader-spacer {
+    min-height: 71.8px;
 }

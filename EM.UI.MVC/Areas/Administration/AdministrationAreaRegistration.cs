@@ -84,9 +84,6 @@ namespace EM.UI.MVC.Areas.Administration
             bundles.Add(
                 new StyleBundle("~/Administration/css").IncludeDirectory("~/Areas/Administration/Content/", "*.css",
                     true));
-
-            //File Manager JS
-            bundles.Add(new ScriptBundle("~/bundles/js/syncFusion").Include("~/Scripts/FileManager/ej2.js"));
         }
     }
 }

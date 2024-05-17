@@ -120,21 +120,22 @@ namespace EM.Tests.RepositoryTests
             //Assert.
             result.Should().NotBeNull();
 
-        }
+        }        
 
         [Fact]
         public async Task DeleteParticipantAttributeAsync_Test()
-        {
+        {            
             //Mock
-            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE { ID = PARTICIPANTATTRIBUTEID });
-            
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE,
+                new EMS_PARTICIPANT_ATTRIBUTE { ID = PARTICIPANTATTRIBUTEID, DISPLAYORDER = 1, COMPANYID = COMPANY_ID });
+
             //Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
             var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID);
 
             //Assert
             result.Errors.Count().Should().Be(0);
-        }
+        }       
 
         [Fact]
         public async Task UpdateParticipantAttributeAsync_Test()
@@ -204,6 +205,45 @@ namespace EM.Tests.RepositoryTests
             result.Should().Contain(x => x.Id == 1);
         }
        
+        [Fact]
+        public async Task UpdatePADisplayOrderAsync_Test()
+        {
+            //Arrange.
+            const decimal displayOrder = 1;
+            var entityToUpdate = new List<ParticipantAttributeDisplayOrderToUpdate>
+            {
+                new ParticipantAttributeDisplayOrderToUpdate{
+                Id = PARTICIPANTATTRIBUTEID,
+                DisplayOrder = displayOrder
+                },
+                new ParticipantAttributeDisplayOrderToUpdate{
+                Id = PARTICIPANTATTRIBUTEID + 1,
+                DisplayOrder = displayOrder +1
+                }
+            };
+            
+            //Mock.
+            _dbContextMock.WithMockData(x =>
+                x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE
+                {
+                    ID = PARTICIPANTATTRIBUTEID,
+                    DISPLAYORDER = displayOrder                    
+                });
+
+            // Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = await sut.UpdatePADisplayOrderAsync(entityToUpdate, COMPANY_ID, _userId);
+
+            //Assert.
+            result.Successful
+                .Should()
+                .BeTrue();
+
+            result.Errors.Count
+                .Should()
+                .Be(0);
+        }
+
         public static IEnumerable<object[]> GetCodeAndDisplayOrder()
         {
             return Data().Select(d => new object[] { d });

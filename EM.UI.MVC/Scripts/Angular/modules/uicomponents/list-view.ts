@@ -153,9 +153,9 @@
       if (angular.isDefined(columnDef.type)) {
         if (columnDef.type === 'date') {
           columnDef.filterHeaderTemplate = `
-            <div class="ui-grid-filter-container"><input style="display:inline; width:45%" placeholder="From"
-              class="ui-grid-filter-input" type="text" ng-model="col.filters[0].term"/>
-              <input style="display:inline; width:50%" placeholder="To" class="ui-grid-filter-input"
+            <div class="ui-grid-filter-container"><input placeholder="From"
+              class="ui-grid-filter-input ui-grid-input-45" type="text" ng-model="col.filters[0].term"/>
+              <input placeholder="To" class="ui-grid-filter-input ui-grid-input-50"
                 type="text" ng-model="col.filters[1].term"/>
             </div>
           `,

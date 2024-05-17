@@ -13,7 +13,7 @@ namespace EM.Entities
         public Expression<Func<string, string, string>> F_CONCAT { get; } = (first, second) => OracleFunctions.F_CONCAT(first, second);
         public Expression<Func<decimal, string, DateTime, DateTime?>> F_EMS_EQH_MOST_RECENT_STAT_CHG { get; } = (eqhId, statusCode, asOfDate) => OracleFunctions.F_EMS_EQH_MOST_RECENT_STAT_CHG(eqhId, statusCode, asOfDate);
         public Expression<Func<decimal, DateTime, DateTime?>> F_WRAP_PKG_EQH_TERM_DATE { get; } = (eqhId, asOfDate) => OracleFunctions.F_WRAP_PKG_EQH_TERM_DATE(eqhId, asOfDate);
-        public Expression<Func<decimal, string, string>> F_TO_CHAR { get; } = (v, format) => OracleFunctions.F_TO_CHAR((int)v, format);
+        public Expression<Func<decimal, string, string>> F_TO_CHAR { get; } = (v, format) => OracleFunctions.F_TO_CHAR(v, format);
         public Expression<Func<string, string, decimal?>> F_REGEXP_INSTR
         {
             get

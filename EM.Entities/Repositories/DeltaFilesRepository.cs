@@ -1,8 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using EM.BusinessLogic.Interfaces;
+using Microsoft.Extensions.Logging;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
-using EM.BusinessLogic.Interfaces;
-using Microsoft.Extensions.Logging;
 
 namespace EM.Entities.Repositories
 {
@@ -21,9 +21,11 @@ namespace EM.Entities.Repositories
             var schema = ConfigurationManager.AppSettings["DefaultSchema"];
             var selectNextGenDeltaHistoryTableNamesQuery = $@"
                 SELECT DISTINCT table_name as TableName
-                FROM all_tables
+                FROM all_tab_columns
                 WHERE owner = '{schema}'
-                  and table_name like 'DELTA_EXPORT_NEXTGEN_%'
+                AND (table_name like 'DELTA_EXPORT_NEXTGEN_%'
+                    OR table_name like 'CDI_SIEBERT_%')
+                AND lower(column_name) = 'transferqueueid'
             ";
             var nextGenDeltaHistoryTableNames = _oracleContext.Database.SqlQuery<string>(selectNextGenDeltaHistoryTableNamesQuery).ToList();
 

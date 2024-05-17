@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Merge.Abstractions;
 using EM.BusinessLogic.Merge.Tags;
 using EM.BusinessLogic.Notifications;
+using EM.Utilities.Helpers;
 using NewRelic.Api.Agent;
 using Syncfusion.DocIO;
 using Syncfusion.DocIO.DLS;
@@ -116,7 +117,7 @@ namespace EM.BusinessLogic.Merge
                     {
                         const string template = "<img alt=\"{0}\" src=\"cid:{1}\"/>";
                         string id = Guid.NewGuid().ToString().ToUpper().Replace("-", ".");
-                        string fileName = RemoveInvalidFileNameChars(StripMarkers(match.Value)) + ".png";
+                        string fileName = PathHelper.SanitizeFileName(StripMarkers(match.Value)) + ".png";
                         string contentId = fileName + "@" + id;
 
                         var attachment = attachments.FirstOrDefault(x => x.Content.SequenceEqual(value.ImageBytes));
@@ -282,12 +283,6 @@ namespace EM.BusinessLogic.Merge
             if (token.StartsWith(beginMarker)) token = token.Substring(beginMarker.Length);
             if (token.EndsWith(endMarker)) token = token.Substring(0, token.Length - endMarker.Length);
             return token;
-        }
-
-        [Trace]
-        private static string RemoveInvalidFileNameChars(string filename)
-        {
-            return string.Concat(filename.Split(Path.GetInvalidFileNameChars()));
         }
 
         [Trace]

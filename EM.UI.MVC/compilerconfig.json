@@ -35,11 +35,12 @@
     }
   },
   {
-    "outputFile": "Content/primary-mustbeless.css",
-    "inputFile": "Content/primary-mustbeless.less",
+    "outputFile": "Content/Styles/angular-ui-grid/primary-mustbeless.css",
+    "inputFile": "Content/Styles/angular-ui-grid/primary-mustbeless.less",
     "minify": {
       "enabled": false
-    }
+    },
+    "options": { "sourceMap": true }
   },
   {
     "outputFile": "Content/Styles/Areas/Login/login.css",

@@ -96,7 +96,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         ReportDetails GetReportDetails(int companyId, int roleId, string reportCode);
         string GenerateCapAnalyticsReportCode(string reportCode);
-        bool GetParametersOnReport(int companyId);
+        bool GetParametersOnReport(int companyId, int jobId);
 
         /// <summary>
         /// Method to get count of Records processed by BRS.

@@ -687,6 +687,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromParticipantAttributeCreateDtoProfile());
                 config.AddProfile(new FromParticipantAttributeMappingDtoProfile());
                 config.AddProfile(new FromParticipantAttributeUpdateDtoProfile());
+                config.AddProfile(new FromParticipantAttributeDisplayOrderUpdateDtoProfile());
                 config.AddProfile(new FromParticipantAttributeMappingHistoryDtoProfile());
 
                 // analytics
@@ -1047,6 +1048,7 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToParticipantAttributeMappingDtoProfile());
                 config.AddProfile(new ToParticipantAttributeParticipantValuesGetDtoProfile());
                 config.AddProfile(new ToParticipantAttributeNameGetDtoProfile());
+                config.AddProfile(new ToParticipantAttributeAutoComplete());
                 config.AddProfile(new ToParticipantAttributeMappingHistoryDtoProfile());
 
                 // Merge

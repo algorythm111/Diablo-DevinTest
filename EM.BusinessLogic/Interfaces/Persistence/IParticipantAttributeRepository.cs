@@ -50,6 +50,15 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="id"></param>
         /// <returns></returns>
         Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id);
+        
+        /// <summary>
+        /// Update participant attribute display order
+        /// </summary>
+        /// <param name="newParticipantAttributeDisplayOrders"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdatePADisplayOrderAsync(IList<ParticipantAttributeDisplayOrderToUpdate> newParticipantAttributeDisplayOrders, int companyId, int userId);
 
         /// <summary>
         /// Returns all the participant attribute names of a specified company.

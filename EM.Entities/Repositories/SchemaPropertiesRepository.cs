@@ -1,15 +1,19 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.SchemaProperties;
 using NewRelic.Api.Agent;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace EM.Entities.Repositories
 {
     public class SchemaPropertiesRepository : SessionInfoRepository, ISchemaPropertiesRepository
     {
-        public SchemaPropertiesRepository(IOracleContext dbContext) : base(dbContext)
+        private readonly Lazy<IDictionary<string, string>> _schemaProperties;
+
+        public SchemaPropertiesRepository(IOracleContext dbContext) : base(dbContext) 
         {
+            _schemaProperties = new Lazy<IDictionary<string, string>>(InitializeSchemaPropertyCache, true);
         }
 
         [Transaction]
@@ -64,15 +68,21 @@ namespace EM.Entities.Repositories
         [Transaction]
         public string GetSchemaPropertyValueByName(string name)
         {
-            var prop = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME == name);
-            return prop == null ? "OFF" : prop.VALUE;
+            return GetSchemaPropertyValueByName(name, "OFF");
         }
 
         [Transaction]
         public string GetSchemaPropertyValueByName(string name, string defaultValue)
         {
-            var prop = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME == name);
-            return prop == null ? defaultValue : prop.VALUE;
+            return _schemaProperties.Value.TryGetValue(name, out var value)
+                ? value
+                : defaultValue;
+        }
+
+        private IDictionary<string, string> InitializeSchemaPropertyCache()
+        {
+            return context.EMS_SCHEMA_PROPERTIES.AsNoTracking()
+                .ToDictionary(sp => sp.NAME, sp => sp.VALUE);
         }
     }
 }

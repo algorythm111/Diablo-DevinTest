@@ -23,6 +23,11 @@
             return updateParticipantAttributePromise.update(participantAttribute).$promise;
         }
 
+        updateParticipantAttributeReordering = function (participantAttributeReorderList) {
+            let updateParticipantAttributePromise = this.gatewaySvc.createResourceWithParams(this.participantAttributeUrl + "/displayorder");
+            return updateParticipantAttributePromise.update(participantAttributeReorderList).$promise;
+        }
+
         getParticipantAttribute(participantAttributeId) {
             let getParticipantAttributePromise = this.gatewaySvc.createResourceWithParams(this.participantAttributeUrl + "/:id", { id: participantAttributeId });
             return getParticipantAttributePromise.query().$promise;

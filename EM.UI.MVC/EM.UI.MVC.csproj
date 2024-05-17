@@ -440,7 +440,7 @@
     <Content Include="Content\newprimary.min.css">
       <DependentUpon>newprimary.css</DependentUpon>
     </Content>
-    <Content Include="Content\primary-mustbeless.css">
+    <Content Include="Content\Styles\angular-ui-grid\primary-mustbeless.css">
       <DependentUpon>primary-mustbeless.less</DependentUpon>
     </Content>
     <Content Include="Content\primary.css">
@@ -463,6 +463,8 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Service.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.ruleList.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.participantattributemapping.svc.Gateway.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.participantattributemapping.svc.Service.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ctrl.detail.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.svc.Gateway.ts" />
@@ -783,7 +785,6 @@
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.release.list.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.modal.html" />
     <Content Include="Areas\DeveloperOperations\Angular\Tools\devops.tools.email.list.html" />
-    <Content Include="Areas\Administration\Content\material.css" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.espplans.ctrl.list.js" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.accounting.js" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.electionsettings.js" />
@@ -811,46 +812,12 @@
     <Content Include="Content\assets\siebert\logo.png" />
     <Content Include="Content\assets\siebert\trans-background.png" />
     <Content Include="Content\Styles\intl-tel-input.scss" />
-    <Content Include="Content\Styles\ui-grid-custom\edit\less\edit.less" />
     <Content Include="Areas\Administration\Views\FileManager\Index.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.ts" />
     <None Include="Areas\Administration\Content\fileManager.scss" />
     <Content Include="Areas\Administration\Content\fileManager.css">
       <DependentUpon>fileManager.scss</DependentUpon>
     </Content>
-    <Content Include="Content\Styles\ui-grid-custom\empty-base-layer\less\emptyBaseLayer.less" />
-    <Content Include="Content\Styles\ui-grid-custom\expandable\less\expandable.less" />
-    <Content Include="Content\Styles\ui-grid-custom\exporter\less\exporter.less" />
-    <Content Include="Content\Styles\ui-grid-custom\fonts\ui-grid.svg" />
-    <Content Include="Content\Styles\ui-grid-custom\grouping\less\grouping.less" />
-    <Content Include="Content\Styles\ui-grid-custom\importer\less\importer.less" />
-    <Content Include="Content\Styles\ui-grid-custom\main.less" />
-    <Content Include="Content\Styles\ui-grid-custom\move-columns\less\colMovable.less" />
-    <Content Include="Content\Styles\ui-grid-custom\pagination\less\pagination.less" />
-    <Content Include="Content\Styles\ui-grid-custom\pinning\less\pinning.less" />
-    <Content Include="Content\Styles\ui-grid-custom\resize-columns\less\column-resizer.less" />
-    <Content Include="Content\Styles\ui-grid-custom\row-edit\less\rowEdit.less" />
-    <Content Include="Content\Styles\ui-grid-custom\selection\less\selection.less" />
-    <Content Include="Content\Styles\ui-grid-custom\tree-base\less\tree-base.less" />
-    <Content Include="Content\Styles\ui-grid-custom\tree-view\less\tree-view.less" />
-    <Content Include="Content\Styles\ui-grid-custom\cellnav\less\cellNav.less" />
-    <Content Include="Content\Styles\ui-grid-custom\core.less" />
-    <Content Include="Content\Styles\ui-grid-custom\variables.less" />
-    <Content Include="Content\Styles\ui-grid-custom\animation.less" />
-    <Content Include="Content\Styles\ui-grid-custom\body.less" />
-    <Content Include="Content\Styles\ui-grid-custom\cell.less" />
-    <Content Include="Content\Styles\ui-grid-custom\elements.less" />
-    <Content Include="Content\Styles\ui-grid-custom\footer.less" />
-    <Content Include="Content\Styles\ui-grid-custom\grid.less" />
-    <Content Include="Content\Styles\ui-grid-custom\header.less" />
-    <Content Include="Content\Styles\ui-grid-custom\icons.less" />
-    <Content Include="Content\Styles\ui-grid-custom\menu.less" />
-    <Content Include="Content\Styles\ui-grid-custom\rtl.less" />
-    <Content Include="Content\Styles\ui-grid-custom\sorting.less" />
-    <Content Include="Content\Styles\ui-grid-custom\validate\less\validate.less" />
-    <Content Include="Content\Styles\ui-grid-custom\fonts\ui-grid.eot" />
-    <Content Include="Content\Styles\ui-grid-custom\fonts\ui-grid.ttf" />
-    <Content Include="Content\Styles\ui-grid-custom\fonts\ui-grid.woff" />
     <Content Include="Content\.npmrc" />
     <Content Include="Content\Fonts\NeueHaasDisplayLight.ttf" />
     <Content Include="Content\Styles\siebert.scss" />
@@ -867,6 +834,7 @@
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.routes.js.map" />
     <Content Include="Areas\Edit\Views\Document\Index.cshtml" />
     <Content Include="Areas\Edit\Views\web.config" />
+    <Content Include="Areas\Edit\Content\styles.css" />
     <None Include="Content\Styles\Brand\_certent.scss" />
     <None Include="Content\Styles\Brand\_siebert.scss" />
     <None Include="Content\Styles\Brand\_baml.scss" />
@@ -938,7 +906,6 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDateTime.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.drtv.disable-animate.ts" />
     <Content Include="Scripts\Angular\modules\util\util.drtv.require-non-empty.js" />
-    <Content Include="Scripts\FileManager\ej2.js" />
     <Content Include="Scripts\jquery-3.6.0.js" />
     <Content Include="Scripts\jquery-3.6.0.min.js" />
     <Content Include="Scripts\jquery-3.6.0.slim.js" />
@@ -2285,7 +2252,7 @@
     <Content Include="Scripts\Angular\modules\uicomponents\modalAlerts.svc.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\uiAlerts.svc.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\uic.run.templateloader.js" />
-    <None Include="Content\primary-mustbeless.less" />
+    <None Include="Content\Styles\angular-ui-grid\primary-mustbeless.less" />
     <Content Include="Areas\Settings\Views\Utilities\Index.cshtml" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.svc.companyService.ts" />
     <Content Include="Areas\Settings\Views\Securities\SecurityDetail.cshtml" />
@@ -2294,8 +2261,8 @@
     <None Include="Areas\Settings\Content\Styles\administration.scss" />
     <Content Include="Areas\Administration\Views\Grants\Detail.cshtml" />
     <Content Include="Content\Styles\Areas\Accounting\accountingstyles.scss" />
-    <None Include="Content\Styles\ct-ui-grid.less" />
-    <Content Include="Content\Styles\less_vars.less" />
+    <None Include="Content\Styles\angular-ui-grid\ct-ui-grid.less" />
+    <None Include="Content\Styles\angular-ui-grid\less_vars.less" />
     <Content Include="Content\Styles\Mixins\_inverse-button.scss" />
     <Content Include="Content\Styles\general.scss" />
     <Content Include="Content\Styles\Mixins\_v-align.scss" />
@@ -2573,7 +2540,7 @@
     <Content Include="Content\Styles\_form.scss" />
     <Content Include="Content\Styles\_scrollbar.scss" />
     <None Include="Content\Styles\_buttons.scss" />
-    <None Include="Content\Styles\_ui-grid-variables.less" />
+    <None Include="Content\Styles\angular-ui-grid\_ui-grid-variables.less" />
     <Content Include="Content\Styles\_dropdowns.scss" />
     <Content Include="Content\Styles\_ct-multiselect.scss" />
     <Content Include="Content\Styles\_ct-tour.scss" />
@@ -2661,7 +2628,6 @@
     <Compile Include="Controllers\DocumentResultController.cs" />
     <Compile Include="Controllers\HeaderController.cs" />
     <Compile Include="Controllers\HelpController.cs" />
-    <Compile Include="Filters\CSPFilter.cs" />
     <Compile Include="Helpers\BrandingHelper.cs" />
     <Compile Include="Filters\CorsFilter.cs" />
     <Compile Include="Helpers\CorsHelper.cs" />
@@ -2670,6 +2636,7 @@
     <Compile Include="Helpers\HelpSystemHandler.cs" />
     <Compile Include="Helpers\LegacyRedirectHelper.cs" />
     <Compile Include="Helpers\NgRouteHelper.cs" />
+    <Compile Include="CustomHtmlHelper\CustomHtmlHelper.cs" />
     <Compile Include="Models\Common\ApiMessages.cs" />
     <Compile Include="Models\Common\SaveResult.cs" />
     <Compile Include="Models\Menus\CompanyViewModel.cs" />
