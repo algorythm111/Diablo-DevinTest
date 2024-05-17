@@ -656,7 +656,7 @@
                                                 <label class="control-label" for="participantAttributeAsOf">SAVE AS OF</label>
                                                 <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="ParticipantAttributeHistory" ng-click="ctrl.ParticipantAttributeHistory(ctrl.participantService.participantAttributes[$index])" title="View History" tooltip></span>
                                                 <date-picker-input input-id="participantAttributeAsOf" input-name="participantAttributeAsOf" is-required="ctrl.participantService.participantAttributes[$index].value"
-                                                                   date-model="ctrl.participantService.participantAttributes[$index].asOfDate"></date-picker-input>
+                                                                   date-model="ctrl.participantService.participantAttributes[$index].asOfDate" date-change="ctrl.setDirty(ctrl.participantService.participantAttributes[$index])"></date-picker-input>
                                             </div>
 
 
