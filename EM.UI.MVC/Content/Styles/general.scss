@@ -841,6 +841,11 @@ div[id="reports.audit"] {
     width: 50% !important;
 }
 
+.custom-columns {
+    height: 80vh;
+    overflow: scroll;
+}
+
 /* column chooser */
 .modal-body {
     &.col-chooser {
