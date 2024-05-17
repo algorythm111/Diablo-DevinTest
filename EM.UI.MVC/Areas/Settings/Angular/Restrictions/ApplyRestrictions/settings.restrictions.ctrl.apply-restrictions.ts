@@ -31,6 +31,16 @@ namespace settings.restrictions {
             }
         ];
 
+        static readonly $inject = [
+            "restrictionSvc",
+            "maskingSvc",
+            "filteringSvc",
+            "reportRestrictionSvc",
+            '$localStorage',
+            'uiAlertsService',
+            '$confirm'
+        ];
+
         constructor(
             private restrictionSvc: RestrictionService,
             private maskingSvc: MaskingService,
