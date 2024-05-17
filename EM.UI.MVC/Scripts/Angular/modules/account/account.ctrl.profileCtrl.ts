@@ -24,7 +24,6 @@
                 this.profileService.errMessage = "Invalid role";
                 return;
             }
-            this.clearLocalStorageBeforeLogin()
             this.profileService.redirect();
         };
 
@@ -54,6 +53,7 @@
             this.profileService.selectedRole = this.profileService.roleList[0];
             this.profileService.selectedCompany = this.profileService.companyList[0];
             this.profileService.selectedProxyCompany = this.profileService.proxyCompanyList[0];
+            this.clearLocalStorageBeforeLogin()
         };
     };
 
