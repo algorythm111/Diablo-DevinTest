@@ -1,4 +1,15 @@
-﻿using EM.BusinessLogic.Companies;
+﻿using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Security.Cryptography;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Web.UI.WebControls;
+using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
@@ -16,17 +27,6 @@ using EM.Utilities.Helpers;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
-using System;
-using System.Collections.Generic;
-using System.Configuration;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Security.Cryptography;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Web.UI.WebControls;
 
 namespace EM.Entities.Repositories
 {
@@ -271,6 +271,7 @@ namespace EM.Entities.Repositories
             return false;
         }
 
+        [Obsolete]
         [Transaction]
         public bool HasInvestorRole(int userId)
         {
@@ -283,6 +284,7 @@ namespace EM.Entities.Repositories
             );
         }
 
+        [Obsolete]
         [Transaction]
         public bool HasSection16Role(int userId)
         {
@@ -480,6 +482,7 @@ namespace EM.Entities.Repositories
             return session;
         }
 
+        [Obsolete]
         [Transaction]
         public UserSession FindUserSessionFullDetailBySUID(string suid, bool includeInnerObjects = false)
         {
@@ -501,7 +504,6 @@ namespace EM.Entities.Repositories
                         .FirstOrDefault()
                 }).FirstOrDefault();
             if (websiteSession == null || !websiteSession.UserId.HasValue) return session;
-
             // the rest of the session properties are loaded on demand
             session.Id = websiteSession.SessionId.ToInt();
             session.UserId = websiteSession.UserId.Value.ToInt();
@@ -509,13 +511,82 @@ namespace EM.Entities.Repositories
             session.PasswordMustChange = websiteSession.PasswordMustchange;
             session.IsSSOEnabled = CheckSSO(session.LoginId);
             session.SociousReturnURL = websiteSession.SociousReturnUrl;
-
             if (!includeInnerObjects)
                 return session;
-
             session.Company = new Company() { Id = (int)websiteSession.CompanyId };
             session.Role = new Role(this) { Id = (int)websiteSession.RoleId };
             return session;
+        }
+
+        [Transaction]
+        public UserSessionUIDetailDTO GetAccountUI(string suid, int roleId, int companyId)
+        {
+            var query = context.BS__EMS_WEB_SITE_SESSIONS
+                .Where(x => x.SUID == suid && x.BS__EMS_USER.LOGINID != null)
+                .Select(x => new UserSessionUIDetailDTO()
+                {
+                    SUID = x.SUID,
+                    SessionID = (int)x.SESSIONID,
+
+                    IsEmployeeOnly = context.BS__EMS_COMPANY_ROLE_USERS
+                        .Where(x1 => x1.USERID == x.USERID)
+                        .Select(x2 => x2.COMPANYID)
+                        .Distinct()
+                        .Count() == 1
+                        && context.BS__EMS_COMPANY_ROLE_USERS
+                        .Where(x1 => x1.USERID == x.USERID)
+                        .Select(x1 => x1.ROLEID)
+                        .Distinct()
+                        .Count() == 1
+                        && context.BS__EMS_COMPANY_ROLE_USERS
+                        .Where(x1 => x1.USERID == x.USERID)
+                        .Select(x1 => x1.ROLEID)
+                        .Distinct()
+                        .FirstOrDefault() == (int)RoleEnum.Employee,
+
+                    HasMultipleRoles = context.BS__EMS_COMPANY_ROLE_USERS
+                        .Where(x1 => x1.USERID == x.USERID)
+                        .Select(x1 => x1.ROLEID)
+                        .Union(context.BS__EMS_USER_ROLES
+                            .Where(x1 => x1.USERID == x.USERID && x1.BS__EMS_ROLE.COMPANYREQUIRED != "Y")
+                            .Select(x1 => x1.ROLEID))
+                        .Distinct()
+                        .Count() > 1,
+
+                    HasMultipleCompanies = context.BS__EMS_COMPANY_ROLE_USERS
+                        .Count(x1 => x1.USERID == x.USERID) > 1,
+
+                    HasInvestorViewRole = context.BS__EMS_USER_ROLES.Any(x1 => x1.USERID == x.USERID
+                        && (x1.ROLEID == (int)RoleEnum.InvestorAdmin
+                         || x1.ROLEID == (int)RoleEnum.InvestorPartner
+                         || x1.ROLEID == (int)RoleEnum.InvestorSysAdmin
+                         || x1.ROLEID == (int)RoleEnum.InvestorAssociate)),
+
+                    HasSection16Role = context.BS__EMS_COMPANY_ROLE_USERS.Any(x1 => x1.USERID == x.USERID
+                        && (x1.ROLEID == (int)RoleEnum.Section_16_Filer
+                         || x1.ROLEID == (int)RoleEnum.Section_16_Setup)),
+
+                    SociousReturnURL = x.BS__EMS_WEB_SITE_SESSION_VAR
+                        .Where(v => v.KEY == "RETURNURL")
+                        .Select(v => v.VALUE)
+                        .FirstOrDefault(),
+
+                    IsUXFlagSet = roleId == (int)RoleEnum.DEVELOPER_OPERATIONS
+                               || roleId == (int)RoleEnum.SA_FOR_USER_MANAGEMENT
+                               || roleId == (int)RoleEnum.ESPP_INTEGRATOR
+                               || roleId == (int)RoleEnum.DashboardEditor
+                               || context.BS__EMS_COMPANY_ROLES.Any(
+                                   r => r.COMPANYID == companyId
+                                     && r.ROLEID == roleId
+                                     && r.USENEWUX.ToUpper() == "Y"),
+
+                    IsSSOEnabled = x.BS__EMS_USER.SSOENABLED.ToUpper() == "Y",
+                    PasswordMustChange = x.BS__EMS_USER.PASSWORDMUSTCHANGE.ToUpper() == "Y",
+                    UseLegacyParticipantPortal = false,
+                });
+
+            var result = query.FirstOrDefault();
+            return result;
         }
 
         [Transaction]
@@ -1412,6 +1483,7 @@ namespace EM.Entities.Repositories
             return false;
         }
 
+        [Obsolete]
         [Transaction]
         public bool IsUXFlagSet(int roleId, int CompanyId)
         {
@@ -1419,7 +1491,6 @@ namespace EM.Entities.Repositories
             if (roleId != 0)
             {
                 var role = context.BS__EMS_ROLES.FirstOrDefault(a => a.ROLEID == roleId);
-
                 if (role != null && new[] { "Developer Operations", "SA For User Management", "ESPP Integrator", "Dashboard Editor" }.Contains(role.ROLENAME))
                     return true;
             }
@@ -1469,6 +1540,7 @@ namespace EM.Entities.Repositories
             }
         }
 
+        [Obsolete]
         [Transaction]
         public List<int> GetCompanies(int userId)
         {
@@ -1778,23 +1850,23 @@ namespace EM.Entities.Repositories
                 return equityHolder.FirstName + " " + equityHolder.LastName;
 
             var entity = (from u in context.BS__EMS_USERS
-                from c in context.BS__EMS_CONTACT_INFO
-                where u.CONTACTINFOID == c.CONTACTINFOID
-                      && u.USERID == userId
-                select new
-                {
-                    c.FIRSTNAME,
-                    c.LASTNAME
-                }).FirstOrDefault();
+                          from c in context.BS__EMS_CONTACT_INFO
+                          where u.CONTACTINFOID == c.CONTACTINFOID
+                                && u.USERID == userId
+                          select new
+                          {
+                              c.FIRSTNAME,
+                              c.LASTNAME
+                          }).FirstOrDefault();
             if (entity != null)
                 return entity.FIRSTNAME + " " + entity.LASTNAME;
-            
+
             var entityUser = (from u in context.BS__EMS_USERS
-                where u.USERID == userId
-                select new
-                {
-                    u.LOGINID
-                }).FirstOrDefault();
+                              where u.USERID == userId
+                              select new
+                              {
+                                  u.LOGINID
+                              }).FirstOrDefault();
 
             return entityUser != null ? entityUser.LOGINID : userId.ToString();
         }
@@ -2256,7 +2328,7 @@ namespace EM.Entities.Repositories
             var options = new UserAccountOptions
             {
                 NotificationTarget = GetNotificationTarget()//,
-                //StatusFilter = GetStatusFilter()
+                                                            //StatusFilter = GetStatusFilter()
             };
 
             //return options
@@ -2294,7 +2366,7 @@ namespace EM.Entities.Repositories
             string emailBody,
             string targetGroup,
             string currentUrl
-)
+        )
         {
             var result = new SaveResult();
 
@@ -2920,13 +2992,13 @@ namespace EM.Entities.Repositories
             var loginId = user.LOGINID.ToUpper();
             context.Database.ExecuteSqlCommand(
                 "INSERT INTO BS__EMS_USER_PASSWORDS (USERID, PASSWORDDATE, PASSWORD) VALUES ( (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID), SYSDATE, CRYPT(:NEWPASSWORD))",
-                loginId, 
+                loginId,
                 newPassword
             );
 
             context.Database.ExecuteSqlCommand(
                 "DELETE FROM BS__EMS_USER_PASSWORDS WHERE (USERID, PASSWORDDATE) NOT IN (SELECT USERID, PASSWORDDATE FROM (SELECT * FROM BS__EMS_USER_PASSWORDS WHERE USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID) ORDER BY PASSWORDDATE DESC) WHERE ROWNUM <= :ROWNUMBER) AND USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID) ",
-                loginId, 
+                loginId,
                 maxPasswords
             );
 

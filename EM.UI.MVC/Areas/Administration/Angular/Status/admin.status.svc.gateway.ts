@@ -187,6 +187,14 @@
             return brokerResource.query().$promise;
         };
 
+        me.downloadFile = function (transferQueueId) {
+            var downloadFile = gatewaySvc
+                .createResourceWithParams('/em/api/connector/downloadfile/:transferQueueId',
+                    { transferQueueId: transferQueueId },
+                    false, false, true);
+            return downloadFile.query().$promise;
+        };
+
         me.getParticipantLookupOptions = function() {
             var lookupResource = gatewaySvc.createResource('/em/api/equityholder/options');
             return lookupResource.query().$promise;
