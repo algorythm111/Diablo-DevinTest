@@ -1,16 +1,23 @@
 ﻿[
   {
-    "outputFile": "Areas/Settings/Content/Styles/administration.css",
-    "inputFile": "Areas/Settings/Content/Styles/administration.scss",
+    "outputFile": "Content/Styles/angular-ui-grid/index.css",
+    "inputFile": "Content/Styles/angular-ui-grid/index.less",
     "minify": {
       "enabled": false
+    },
+    "options": {
+      "sourceMap": true
     }
   },
   {
-    "outputFile": "Areas/SessionProfile/Content/Styles/sessionProfile.css",
-    "inputFile": "Areas/SessionProfile/Content/Styles/sessionProfile.scss",
+    "outputFile": "Content/Styles/remixicon/index.css",
+    "inputFile": "Content/Styles/remixicon/index.less",
     "minify": {
       "enabled": false
+    },
+    "options": {
+      "relativeUrls": false,
+      "rootPath": "/em/Content/node_modules/remixicon/fonts/"
     }
   },
   {
@@ -26,14 +33,6 @@
     "minify": {
       "enabled": true
     }
-  },
-  {
-    "outputFile": "Content/Styles/angular-ui-grid/primary-mustbeless.css",
-    "inputFile": "Content/Styles/angular-ui-grid/primary-mustbeless.less",
-    "minify": {
-      "enabled": false
-    },
-    "options": { "sourceMap": true }
   },
   {
     "outputFile": "Content/primary.css",
@@ -65,20 +64,6 @@
     }
   },
   {
-    "outputFile": "Areas/Administration/Content/documentManagement.css",
-    "inputFile": "Areas/Administration/Content/documentManagement.scss",
-    "minify": {
-      "enabled": false
-    }
-  },
-  {
-    "outputFile": "Areas/Administration/Content/fileManager.css",
-    "inputFile": "Areas/Administration/Content/fileManager.scss",
-    "minify": {
-      "enabled": false
-    }
-  },
-  {
     "outputFile": "Content/Styles/ej2/certent.css",
     "inputFile": "Content/Styles/ej2/certent.scss",
     "minify": {
@@ -100,6 +85,27 @@
     "minify": {
       "enabled": true,
       "commentMode": "hacks"
+    }
+  },
+  {
+    "outputFile": "Areas/Administration/Content/styles.css",
+    "inputFile": "Areas/Administration/Content/styles.scss",
+    "minify": {
+      "enabled": false
+    }
+  },
+  {
+    "outputFile": "Areas/Settings/Content/styles.css",
+    "inputFile": "Areas/Settings/Content/styles.scss",
+    "minify": {
+      "enabled": false
+    }
+  },
+  {
+    "outputFile": "Areas/Reports/Content/styles.css",
+    "inputFile": "Areas/Reports/Content/styles.scss",
+    "minify": {
+      "enabled": false
     }
   }
 ]
