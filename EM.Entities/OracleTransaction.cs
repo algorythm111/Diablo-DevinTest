@@ -29,7 +29,7 @@ namespace EM.Entities
         [Transaction]
         public void Dispose()
         {
-            _transaction.Dispose();
+            _transaction?.Dispose();
         }
 
         [Transaction]

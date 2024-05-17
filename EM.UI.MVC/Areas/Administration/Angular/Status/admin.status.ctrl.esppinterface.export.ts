@@ -10,13 +10,13 @@
         me.profile = profile;
         me.asOfDate = new Date(profile.exportNextAsOfDate);
         me.enableLookahead = profile.enableRsReleaseLookbackAheadExport;
-        me.enableBamlExports = (profile.connectorCompanyName.substr(0, 4) === "BAML");
+        me.hideIncludePreviouslySentRecords = (profile.connectorCompanyName.substr(0, 4) === "BAML") || profile.hideIncludePreviouslySentRecords;
         me.exportType = "K";
         me.deliverTo = "K";
         me.useDates = "defaultDates";
         me.includePrevious = false;
         me.esppOptions = {};
-        me.loadcomplete = !me.enableBamlExports;
+        me.loadcomplete = !me.hideIncludePreviouslySentRecords;
 
         me.esppExportFileActiveCount = 0;
         me.exportAllFiles = true;
@@ -151,7 +151,7 @@
             }
         }
 
-        if (me.enableBamlExports) {
+        if (me.hideIncludePreviouslySentRecords) {
             me.loadFilterData();
         }
 
@@ -168,7 +168,7 @@
                 destinationCode: me.deliverTo,
             };
 
-            if (me.enableBamlExports) {
+            if (me.hideIncludePreviouslySentRecords) {
                 const tempObj = {
                     ConnectorFileId: me.esppOptions.fileType,
                     EsppPlanId: me.esppOptions.esppPlanId,

@@ -14,7 +14,7 @@
             </button>
             <ul ng-show="!vm.disabledBtnClass" class="dropdown-menu pull-right actions-dropdown-menu">
                 <li ng-repeat="(i,actionObj) in vm.actionList">
-                    <a ng-if="!vm.isHide(actionObj) && !vm.isDisabled(actionObj)" class="pull-left" ng-click="actionObj.action()">
+                    <a ng-if="!vm.isHide(actionObj) && !vm.isDisabled(actionObj)" class="pull-left" role="button" ng-click="actionObj.action()">
                         {{actionObj.displayName}}
                     </a>
                     <a ng-if="vm.isDisabled(actionObj) && !vm.isHide(actionObj)" class="pull-left"

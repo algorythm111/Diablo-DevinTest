@@ -295,6 +295,7 @@
     <Compile Include="FromDTO\Lookup\FromLookupCategoryValueDTOProfile.cs" />
     <Compile Include="FromDTO\Notifications\FromNotificationTokenDTOProfile.cs" />
     <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeCreateDtoProfile.cs" />
+    <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeDisplayOrderUpdateDtoProfile.cs" />
     <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeMappingHistoryDtoProfile.cs" />
     <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeMappingDtoProfile.cs" />
     <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeUpdateDtoProfile.cs" />
@@ -755,6 +756,7 @@
     <Compile Include="ToDTO\Notifications\ToNotificationTokenAttemptResultDTOProfile.cs" />
     <Compile Include="ToDTO\ParticipantAttribute\ToParticipantAttributeNameGetDtoProfile.cs" />
     <Compile Include="ToDTO\ParticipantAttribute\ToParticipantAttributeParticipantValuesGetDtoProfile.cs" />
+    <Compile Include="ToDTO\ParticipantAttribute\ToParticipantAttributeAutoComplete.cs" />
     <Compile Include="ToDTO\ParticipantAttribute\ToParticipantAttributeGetDtoProfile.cs" />
     <Compile Include="ToDTO\ParticipantAttribute\ToParticipantAttributeMappingHistoryDtoProfile.cs" />
     <Compile Include="ToDTO\ParticipantAttribute\ToParticipantAttributeMappingDtoProfile.cs" />

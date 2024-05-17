@@ -144,8 +144,8 @@
                     if (columnDef.type === "date") {
                         columnDef.filterHeaderTemplate =
                             '<div class="ui-grid-filter-container">' +
-                            '<input class="ui-grid-filter-input" ng-model="col.filters[0].term" placeholder="From" style="display: inline; width: 45%" type="text" /> ' +
-                            '<input class="ui-grid-filter-input" ng-model="col.filters[1].term" placeholder="To" style="display: inline; width: 50%" type="text" />' +
+                            '<input class="ui-grid-filter-input ui-grid-input-45" ng-model="col.filters[0].term" placeholder="From" type="text" /> ' +
+                            '<input class="ui-grid-filter-input ui-grid-input-50" ng-model="col.filters[1].term" placeholder="To" type="text" />' +
                             '</div>';
                         columnDef.filters = [{ condition: checkStart }, { condition: checkEnd }];
                     }

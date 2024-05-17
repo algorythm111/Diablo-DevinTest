@@ -28,6 +28,9 @@ namespace EM.BusinessLogic.ParticipantAttribute.Validation
                     .NotEmpty()
                     .MaximumLength(ValueMaxLength)
                     .WithMessage(InvalidValueMessage);
+
+                RuleFor(x => x.ValueType)
+                    .IsInEnum();
             }
         }
     }

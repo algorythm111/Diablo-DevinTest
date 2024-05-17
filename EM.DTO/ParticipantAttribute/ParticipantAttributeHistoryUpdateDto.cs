@@ -10,6 +10,7 @@ namespace EM.DTO.ParticipantAttribute
             public decimal Id { get; set; }
             public decimal MappingId { get; set; }
             public string Value { get; set; }
+            public int ValueType { get; set; }
         }
     }
 }

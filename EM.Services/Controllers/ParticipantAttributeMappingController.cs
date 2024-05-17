@@ -4,8 +4,10 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ParticipantAttribute;
 using EM.DTO.ParticipantAttribute;
+using EM.Services.Helpers;
 using FluentValidation;
 using NewRelic.Api.Agent;
+using Newtonsoft.Json;
 using Serilog;
 using System;
 using System.Collections.Generic;
@@ -54,7 +56,7 @@ namespace EM.Services.Controllers
             {
                 var mappingHistories = await _participantAttributeMappingService.GetAllPaMappingForHistoryAsync(SessionVars.CompanyID, equityHolderId, attributeId);
                 var participantAttribute = Mapper.Map<IList<ParticipantAttributeHistoryDto>>(mappingHistories);
-                return Request.CreateResponse(participantAttribute);
+                return Request.CreateResponseMessage(participantAttribute);
             }
             catch (Exception ex)
             {
@@ -115,13 +117,48 @@ namespace EM.Services.Controllers
         [Route("{mappingId:decimal}")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> DeletePaMappingHistoryAsync(decimal mappingId, IEnumerable<decimal> historyIds)
+        public async Task<HttpResponseMessage> DeletePaMappingHistoryAsync(decimal mappingId)
         {
             try
             {
-                var attributes = await _participantAttributeMappingService.DeletePaMappingHistoryAsync(mappingId, historyIds, SessionVars.UserID);
-                var participantAttribute = Mapper.Map<ParticipantAttributeGetDto>(attributes);
-                return Request.CreateResponse(participantAttribute);
+                var historyIds = new List<ParticipantAttributeValueType>();
+                for (int i = 0; i < Request.RequestUri.ParseQueryString().Count; i++)
+                {
+                    var reqValue = Request.RequestUri.ParseQueryString().Get(i);
+                    historyIds.Add(JsonConvert.DeserializeObject<ParticipantAttributeValueType>(reqValue));
+
+                }
+                var result = await _participantAttributeMappingService.DeletePaMappingHistoryAsync(mappingId, historyIds, SessionVars.UserID);
+                return CreateResponseFromResult(result);
+            }
+            catch (Exception ex)
+            {
+                var errResult = new ResultErrorFactory();
+                Log.Error(ex, ErrorWhileProcessing);
+                errResult.GetErrorResult(new[] { ErrorWhileProcessing });
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
+            }
+        }
+
+        /// <summary>
+        /// Get Values for Autocomplete
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpGet]
+        [Route("")]
+        [ResponseType(typeof(IList<ParticipantAttributeAutocompleteDto>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetParticipantAttributeForAutocomplete()
+        {
+            try
+            {
+                var pa = await _participantAttributeMappingService.GetParticipantAttributeForAutocomplete(SessionVars.CompanyID);
+                var result = Mapper.Map<IList<ParticipantAttributeAutocompleteDto>>(pa);
+                var res = Request.CreateResponseMessage(result);
+                return res;
             }
             catch (Exception ex)
             {

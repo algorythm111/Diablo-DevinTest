@@ -1,0 +1,112 @@
+﻿using System;
+using System.Collections;
+using System.Configuration;
+using System.Linq;
+using EM.BusinessLogic.BackgroundJobs;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Services;
+using EM.Services.Background;
+using EM.Services.HangfireLogging;
+using EM.Utilities.Extensions;
+using Hangfire;
+using Hangfire.FluentNHibernateStorage;
+using Hangfire.Storage;
+using NewRelic.Api.Agent;
+using Owin;
+using Snork.FluentNHibernateTools;
+
+namespace EM.Services
+{
+    public static class HangfireConfig
+    {
+        private static readonly Serilog.ILogger Logger = Serilog.Log.ForContext(typeof(HangfireConfig));
+        private static readonly TimeZoneInfo easternTimeZone = TimeZoneInfo.FindSystemTimeZoneById("Eastern Standard Time"); // "America/New_York"
+
+        [Transaction]
+        public static IAppBuilder RegisterHangfire(this IAppBuilder app, IServiceProvider serviceProvider)
+        {
+            var hangfireProcessing = ConfigurationManager.AppSettings["hangfireProcessing"]?.ToBoolean() == true;
+
+            Logger.Information("Setting up Hangfire... (Server Mode = {HangfireProcessing})", hangfireProcessing);
+
+            try
+            {
+                GlobalConfiguration.Configuration.UseLogProvider(new HangfireLogProvider());
+                var storage = FluentNHibernateStorageFactory.For(ProviderTypeEnum.OracleClient10Managed, "OracleContext");
+                GlobalConfiguration.Configuration.UseStorage(storage);
+                GlobalConfiguration.Configuration.UseActivator(new ContainerJobActivator(serviceProvider));
+                GlobalJobFilters.Filters.Add(new AutomaticRetryAttribute { Attempts = 5 });
+                GlobalJobFilters.Filters.Add(new LogJobAttribute());
+                // Disable concurrency to avoid race conditions
+                GlobalJobFilters.Filters.Add(new DisableConcurrentExecutionAttribute(timeoutInSeconds: 25 * 60));
+                var captureCultureFilter = GlobalJobFilters.Filters
+                    .Where(x => x.Instance is CaptureCultureAttribute)
+                    .Select(x => x.Instance)
+                    .FirstOrDefault();
+                if (captureCultureFilter != null)
+                {
+                    GlobalJobFilters.Filters.Remove(captureCultureFilter);
+                }
+
+                if (hangfireProcessing)
+                {
+                    Logger.Information("Setting up Hangfire server mode for this instance...");
+                    app.UseHangfireDashboard();
+                    app.UseHangfireServer();
+
+                    //Remove all jobs before job registrations to eliminate duplicate job registrations 
+                    using (var connection = JobStorage.Current.GetConnection())
+                    {
+                        foreach (var recurringJob in connection.GetRecurringJobs())
+                        {
+                            RecurringJob.RemoveIfExists(recurringJob.Id);
+                        }
+                    }
+                    // cron cheat sheet
+                    // * * * * *    -> minute hour day month weekday
+                    // */15 * * * * -> every 15 minutes
+                    // 0 * * * *    -> every hour
+                    // 0 1 * * *    -> every day at 1am
+                    // Default timezone: UTC
+                    RecurringJob.AddOrUpdate<ITaLetterBackgroundJobs>(x => x.EnqueueTaLetters(easternTimeZone), "0 17,19,22 * * *", easternTimeZone); // 5pm, 7pm, 10pm ET
+                    RecurringJob.AddOrUpdate<INotificationRepository>(x => x.QueueItemsForProcessing(), "*/15 * * * *");
+                    RecurringJob.AddOrUpdate<INotificationRepository>(x => x.ChangeQueueStatusOfItemsReadyToBeProcessed(), "*/3 * * * *");
+                    RecurringJob.AddOrUpdate<INotificationBackgroundJobs>(x => x.ProcessNotificationQueueItems(), "*/5 * * * *");
+                    RecurringJob.AddOrUpdate<IDocumentManagementService>(x => x.ProcessEnvelopeEvents(), "*/1 * * * *");
+                    RecurringJob.AddOrUpdate<IDocumentManagementService>(x => x.ProcessEnvelopeReleaseQueue(), Cron.Hourly());
+                    //@TODO: **** FIX BELOW JOB. See job class OptionExerciseJobs for description of issue. ****
+                    //RecurringJob.AddOrUpdate<IOptionExerciseJobs>(x => x.ProcessDeletingModeledExercises(), Cron.Hourly());
+
+                    // TODO migrate LSRepo jobs to LongSharesBackgroundJobs
+                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.QueueLotsForProcessing(), "*/5 * * * *");
+                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.CheckOrderAndUpdateSaleStatus(), "*/1 * * * *");
+                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.QueueBatchedLotsForProcessing(), "45 12 * * *"); // every day at 12:45 PM UTC or 5:45 AM PDT/PST
+                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.LotSaleOrdersSplitDayAndCancelExpired(), "30 22 * * *"); // every day at 330pm PT
+                    RecurringJob.AddOrUpdate<ILongSharesRepository>(x => x.ProcessImportedLots(), "*/10 * * * *"); // every 10 minutes per Brad 01/22/2020
+                    var enableQueuedLotTransactionProcessing = ConfigurationManager.AppSettings["enableQueuedLotTransactionProcessing"];
+                    if (enableQueuedLotTransactionProcessing != null && enableQueuedLotTransactionProcessing.ToBoolean() == true)
+                    {
+                        RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.ProcessQueuedLotTransactions(), "*/30 * * * *");
+                    }
+                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.CancelPendingBlackoutOrders(), "0 9 * * *"); // every day at 2am PT
+                    RecurringJob.AddOrUpdate<IDocumentManagementMigrationRepository>(x => x.MigrateCompanies(), (ConfigurationManager.GetSection("coreStyleConfiguration") as Hashtable)["DocumentManagementMigrationCron"].ToString());
+                    // This job is intended to be triggered manually on demand through hangfire dashboard
+                    // As defined, it will trigger around 1am every year on Dec 31
+                    RecurringJob.AddOrUpdate<ILongSharesBackgroundJobs>(x => x.CompleteUnprocessedSoldLsTransactions(), "0 9 31 12 *");
+
+                    var deleteOldDeltaHistoryRecordsCron = ConfigurationManager.AppSettings["DeltaHistoryRecordsCleanupCron"];
+                    if (deleteOldDeltaHistoryRecordsCron != null)
+                        RecurringJob.AddOrUpdate<IDeltaFilesBackgroundJobs>(x => x.DeleteRedundantDeltaHistoryRecords(), deleteOldDeltaHistoryRecordsCron);
+
+                    Logger.Information("Hangfire setup complete");
+                }
+            }
+            catch (Exception e)
+            {
+                Logger.Error(e, "This is a Hangfire startup exception");
+            }
+
+            return app;
+        }
+    }
+}
