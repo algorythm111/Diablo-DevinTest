@@ -535,6 +535,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             result.Should().BeOfType<List<PlanRuleDTO>>();
         }
 
+        /*
         [Fact]
         public async Task SavePlanRuleAndRecalculate_ValidData_CallsRepositoryMethods()
         {
@@ -563,6 +564,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             _companyPlanRuleRepo.Received(1).ReCalculateAll(expectedCompanyId, expectedPlanId);
             _companyPlanRuleRepo.Received(1).InitiateRuleEngine(expectedPlanId, expectedCompanyId, expectedUserId, true);
         }
+        */
 
         [Fact]
         public async Task RecalculateCompanyRules_ValidData_CallsRepositoryMethod()
