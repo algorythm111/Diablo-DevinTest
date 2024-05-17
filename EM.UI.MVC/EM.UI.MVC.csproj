@@ -434,6 +434,7 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\Grants\admin.comms.tmpl.grantsList.html" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
+    <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.participantAttributePopUp.html" />
     <Content Include="Content\newprimary.css">
       <DependentUpon>newprimary.scss</DependentUpon>
     </Content>
@@ -456,6 +457,7 @@
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.list.ctrl.ts" />
     <Content Include="Views\Angular\Index.cshtml" />
     <Content Include="Views\Angular\_Layout.cshtml" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.participantAttributePopUp.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.retirementEligibility.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.participantAttribute.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.ruleDetail.ts" />
@@ -741,7 +743,9 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.rounding.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.dir.isin.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.ctrl.resetPassword.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.term.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.term.ts">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </TypeScriptCompile>
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.module.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.authshares.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.blackoutperiodgroups.ts" />

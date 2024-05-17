@@ -76,7 +76,9 @@
         updatedRules = [] as IUpdatedRule[];
         planRulesCopy = [] as IPlanRule[];
         planRules = [] as IPlanRule[];
-
+        participantAttributes = [] as IParticipantAttributes[];
+        attributesText = '' as String;
+        allRuleDetails = [] as IPlanRule[];
         //RecalculateRE flag
         toRecalculateRE = false;
 
@@ -106,7 +108,7 @@
             private $localStorage: LocalStorageService
         )
         {
-            
+
         }
 
         formatShareNumber() {
@@ -703,6 +705,7 @@
                     });
                 }
                 this.rules = res;
+                this.allRuleDetails = result;
             });
             return promise;
         }
@@ -713,6 +716,16 @@
             promise.then((result: any[]) => {
                 let res = [];
                 for (let rule of result) {
+                    let attributes = rule.companyRuleDTO?.participantAttributes;
+                        attributes?.forEach(
+                            (each) => {
+                                let paDropdownValues = this.getSelectedCategoryValues(each.participantAttributeId);
+                                paDropdownValues.then(result1 => {
+                                    each.participantAttributeDropdownValues = result1.map(x => x.participantAttributeValue);
+                                }).catch((err) => {
+                                    console.log(err);
+                                });
+                            });
                     res.push({
                         ruleUID: rule.ruleUId,
                         ruleId: rule.companyRuleDTO?.ruleId,
@@ -725,7 +738,10 @@
                         applicableGrantTypes: (!rule.companyRuleDTO?.companyRuleGrantTypeMappings) ? '' : rule.companyRuleDTO?.companyRuleGrantTypeMappings.map(y => y.awardTypeName).sort().join(', '),
                         ageDerivation: (!rule.companyRuleDTO?.ageRangeDerivation) ? '' : rule.companyRuleDTO?.ageRangeDerivation + (rule.companyRuleDTO?.ageRangeTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.ageRangeTypeDerivation == 'M' ? ' Months' : ' Days')),
                         yearsOfServiceDerivation: (!rule.companyRuleDTO?.yearsOfServiceDerivation) ? '' : rule.companyRuleDTO?.yearsOfServiceDerivation + (rule.companyRuleDTO?.yearsOfServiceTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.yearsOfServiceTypeDerivation == 'M' ? ' Months' : ' Days')),
-                        grantHoldingPeriodDerivation: (!rule.companyRuleDTO?.ageRangeFrom) ? '' : rule.companyRuleDTO?.grantHoldingPeriodDerivation + (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days'))
+                        grantHoldingPeriodDerivation: (!rule.companyRuleDTO?.ageRangeFrom) ? '' : rule.companyRuleDTO?.grantHoldingPeriodDerivation + (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days')),
+                        participantAttributes: attributes,
+                        attributesText: this.convertAttributeToText(attributes)
+                        
                     });
                 }
                 this.planRules = res;
@@ -914,6 +930,20 @@
                 { fairMarketValueType: { valueType: 'PIU Gross Cash Value', fairMarketValueCategory: FmvCategory.ProfitInterest }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior },
                 { fairMarketValueType: { valueType: 'Performance PIU Gross Cash Value', fairMarketValueCategory: FmvCategory.ProfitInterest }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior }
             ];
+        }
+
+        public getSelectedCategoryValues(categoryid) {
+            let getSelectedCategorValuesPromise = this.planGatewaySvc.getSelectedCategoryValues(categoryid);
+            return getSelectedCategorValuesPromise;
+        }
+
+        public convertAttributeToText(attributes: any): string {
+            let result = "";
+            attributes.forEach(function (arrayItem) {
+
+                result += arrayItem.participantAttributeName + " - " + arrayItem.participantAttributeValues.toString() + '\r\n';
+            });
+            return result;
         }
     }
 
