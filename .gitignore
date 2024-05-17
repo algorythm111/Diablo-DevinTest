@@ -839,6 +839,7 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Administration/Angular/FileManager/admin.fileManager.module.js
 /EM.UI.MVC/Areas/Administration/Angular/FileManager/admin.fileManager.svc.fileManagerGateway.js
 /EM.UI.MVC/Areas/Administration/Angular/FileManager/admin.fileManager.svc.fileManagerService.js
+/EM.UI.MVC/Areas/Administration/Angular/FileManager/admin.fileManager.ctrl.uploadFileConfirmation.js
 # Reports
 /EM.UI.MVC/Areas/Reports/Angular/reports.module.js
 /EM.UI.MVC/Areas/Reports/Angular/reports.routes.js
