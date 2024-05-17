@@ -215,7 +215,28 @@ namespace EM.Tests.APIControllerTests
                 .BeTrue();
         }
 
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public void GetDetail_Valid_Test()
+        {
+            //Arrange
+            var ruleUID = "89DA641C753E3F488ACA370AE8BAB7ED";
+            var companyPlanRuleService = Substitute.For<ICompanyPlanRuleService>();
+            var sut = GenerateCompanyPlanRuleController(companyPlanRuleService);
 
+            //Act
+            var response = sut.Detail(ruleUID);
+
+            //Assert
+            response
+                .Should()
+                .BeAssignableTo<HttpResponseMessage>();
+
+            response.StatusCode
+                .Should()
+                .Be(HttpStatusCode.OK);
+        }
+        
         [Trait("TestCategory", "IntegrationTest")]
         [Fact]
         public async Task SetGrantRetirementEligibilityAsync_Invalid_Test()
