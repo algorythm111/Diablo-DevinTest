@@ -1,5 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Services;
 using EM.DTO.Awards;
+using EM.DTO.Companies;
+using EM.DTO.Plans;
 using EM.Entities.Results;
 using EM.Services.Controllers;
 using EM.Tests.Fixtures;
@@ -31,10 +33,12 @@ namespace EM.Tests.APIControllerTests
         private const int ROLE_ID = 22; // SOA
 
         private readonly CompanyPlanRuleController _sut;
+        private Random _random;
         public CompanyPlanRuleControllerTests()
         {
             AutomapperFixture.Initialize();
             _sut = GenerateCompanyPlanRuleController();
+            _random = new Random();
         }
 
         [Trait("TestCategory", "UnitTest")]
@@ -109,7 +113,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Trait("TestCategory", "IntegrationTest")]
-        [Fact(Skip = "Create RE rule integration test is missing.")]
+        [Fact]
         public async Task DeleteCompanyLevelPlanRuleAsync_AssociatedWithPlan_Test()
         {
             //Arrange.
@@ -151,7 +155,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         [Trait("TestCategory", "IntegrationTest")]
-        [Fact(Skip = "Create RE rule integration test is missing.")]
+        [Fact]
         public async Task DeleteCompanyLevelPlanRuleAsyncTest()
         {
             //Arrange.
@@ -189,7 +193,7 @@ namespace EM.Tests.APIControllerTests
             var sut = GenerateCompanyPlanRuleController(companyPlanRuleService);
 
             // Mock
-            companyPlanRuleService.SetGrantRetirementEligibilityAsync(Arg.Any<List<int>>(), Arg.Any<int>(),Arg.Any<bool>(), Arg.Any<int>(), Arg.Any<int>())
+            companyPlanRuleService.SetGrantRetirementEligibilityAsync(Arg.Any<List<int>>(), Arg.Any<int>(), Arg.Any<bool>(), Arg.Any<int>(), Arg.Any<int>())
                 .Returns(new SaveResult());
 
             //Act.
@@ -211,6 +215,27 @@ namespace EM.Tests.APIControllerTests
                 .BeTrue();
         }
 
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public void GetDetail_Valid_Test()
+        {
+            //Arrange
+            var ruleUID = "89DA641C753E3F488ACA370AE8BAB7ED";
+            var companyPlanRuleService = Substitute.For<ICompanyPlanRuleService>();
+            var sut = GenerateCompanyPlanRuleController(companyPlanRuleService);
+
+            //Act
+            var response = sut.Detail(ruleUID);
+
+            //Assert
+            response
+                .Should()
+                .BeAssignableTo<HttpResponseMessage>();
+
+            response.StatusCode
+                .Should()
+                .Be(HttpStatusCode.OK);
+        }
         
         [Trait("TestCategory", "IntegrationTest")]
         [Fact]
@@ -299,5 +324,164 @@ namespace EM.Tests.APIControllerTests
                 yield return default;
             }
         }
+
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task GetCalculatedGrantREDate_Test()
+        {
+            // Arrange
+            var grantRetirementEligibility = new GrantRetirementEligibilityDto
+            {
+                GrantIds = new List<int> { 9465203 },
+                IsAward = false,
+                PlanId = 22038
+            };
+
+            // Act
+            var response = await _sut.GetCalculatedGrantREDate(grantRetirementEligibility);
+
+            // Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task GetGrantTypes_Test()
+        {
+            // Act
+            var response = _sut.GetGrantTypes();
+
+            // Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task GetRules_Test()
+        {
+            // Act
+            var response = _sut.GetRules();
+
+            // Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task GetPlanRules_Test()
+        {
+            // Arrange
+            int planId = 22038;
+
+            // Act
+            var response = _sut.GetPlanRules(planId);
+
+            // Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task SavePlanRule_Test()
+        {
+            // Arrange
+            var savePlanRuleDto = new SavePlanRuleDTO
+            {
+                IsTriggerReport = false,
+                IsToRecalculate = true,
+                StockOptionPlanId = 22038
+
+            };
+
+            // Act
+            var response = await _sut.SavePlanRule(savePlanRuleDto);
+
+            // Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task RecalculateCompanyRules_Test()
+        {
+            // Arrange
+            var ruleUids = new Guid[] { Guid.Parse("4E7D27DF6CB2E845BA26A39ED7F94E42") };
+
+            // Act
+            var response = await _sut.RecalculateCompanyRules(ruleUids);
+
+            // Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task CreateRule_Test()
+        {
+            // Arrange
+            var companyRuleDto = new CompanyRuleDTO
+            {
+                CompanyId = COMPANY_ID,
+                RuleId = "test" + _random.Next(0, 100),
+                ApplyToFRRE = true,
+                ApplyToTaxationRE = true,
+                AgeRangeTo = 80,
+                AgeRangeFrom = 0,
+                AgeRangeDerivation = 20,
+                AgeRangeType = "Y",
+                AgeRangeTypeDerivation = "Y"
+            };
+
+            // Act
+            var response = _sut.CreateRule(companyRuleDto);
+
+            // Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        }
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task UpdateRule_Test()
+        {
+            // Arrange
+            var companyRuleDto = new CompanyRuleDTO
+            {
+                CompanyId = COMPANY_ID,
+                RuleUID = Guid.Parse("4E7D27DF6CB2E845BA26A39ED7F94E42"),
+                RuleId = "test" + _random.Next(0, 100),
+                ApplyToFRRE = true,
+                ApplyToTaxationRE = true,
+                AgeRangeTo = 80,
+                AgeRangeFrom = 0,
+                AgeRangeDerivation = 20,
+                AgeRangeType = "Y",
+                AgeRangeTypeDerivation = "Y"
+            };
+
+            // Act
+            var response = await _sut.UpdateRule(companyRuleDto);
+
+            // Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+
+        }
     }
 }
+
+
+

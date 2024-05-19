@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ParticipantAttribute;
 using System.Collections.Generic;
+using System.Collections.Specialized;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Services
@@ -35,8 +36,14 @@ namespace EM.BusinessLogic.Interfaces.Services
         /// <param name="historyIds"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
-        Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IEnumerable<decimal> historyIds, int userId);
+        Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IList<ParticipantAttributeValueType> historyIds, int userId);
 
+        /// <summary>
+        /// Get Participant attribute for the autocomplete
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<IList<ParticipantAttributeAutoCompleteResult>> GetParticipantAttributeForAutocomplete(int companyId);
         /// <summary>
         /// Returns all the participant attribute mapping values of a specified participant attribute and company.
         /// </summary>

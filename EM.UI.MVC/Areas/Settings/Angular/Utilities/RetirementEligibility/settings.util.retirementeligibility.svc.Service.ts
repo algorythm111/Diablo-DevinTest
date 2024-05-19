@@ -3,22 +3,34 @@
         public static readonly $inject = [
             "retirementEligibilityGatewaySvc"
         ];
-        categories: string[];
+        categories: ICategoryDetails[];
         participantAttributes: IParticipantAttributes[];
+        participantAttributesCopy: IParticipantAttributes[];
+        participantAttrPopUpEditMode: boolean;
+        isCreatingNew: boolean;
+        partAttrJSONPayload: any =[];
+        attributesText: string;
 
-        constructor(private retirementEligibilityGatewaySvc: RetirementEligibilityGatewayService) {
-            //TODO: Employee Group - Dummy Data only to test GUI will replace once API ready
-            this.categories = ['Department', 'Alternate Email'];
-            this.participantAttributes = [{ category: 'Department', values: ['USA', 'UK'] },
-            { category: 'Alternate Email', values: ['abc@test.com'] }];
+        constructor(private retirementEligibilityGatewaySvc: RetirementEligibilityGatewayService) {           
+            let categoryNamesPromise = this.getCategoryNames();
+            categoryNamesPromise.then(result => {
+                this.categories = result.data;
+            });
         }
 
-        //TODO: Employee Group -  Dummy Data only to test GUI will replace once API ready
-        public getCategoryValues(category) {
-            if (category === "Department")
-                return ['USA', 'UK', "INDIA"];
+        public convertAttributeToText(attributes: any): string {
+            let result = "";
+            attributes.forEach(function (arrayItem) {
+
+                result += arrayItem.participantAttributeName + " - " + arrayItem.participantAttributeValues.toString() + '\r\n';
+            });
+            return result;
+        }
+        public setParticipantAttrPopUpMode(data) {
+            if (data == 'edit')
+                this.participantAttrPopUpEditMode = true;
             else
-                return ['xyz@test.com', 'abc@test.com', 'test@test.com']
+                this.participantAttrPopUpEditMode = false;
         }
         public getGrantTypes() {
             let getGrantTypesPromise = this.retirementEligibilityGatewaySvc.getGrantTypes();
@@ -52,6 +64,16 @@
         public deleteRule(ruleId) {
             let deleteRulePromise = this.retirementEligibilityGatewaySvc.deleteRule(ruleId);
             return deleteRulePromise;
+        }
+
+        public getCategoryNames() {
+            let getCategoryNamesPromise = this.retirementEligibilityGatewaySvc.getCategoryName();
+            return getCategoryNamesPromise;
+        }
+
+        public getSelectedCategoryValues(categoryid) {
+            let getSelectedCategorValuesPromise = this.retirementEligibilityGatewaySvc.getSelectedCategoryValues(categoryid);
+            return getSelectedCategorValuesPromise;
         }
     }
 

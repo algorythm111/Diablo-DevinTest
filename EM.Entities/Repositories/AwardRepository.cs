@@ -4294,7 +4294,7 @@ namespace EM.Entities.Repositories
                 entity.LASTMODEMPSALESREPID = userId;
                 entity.LASTMODCOMPANYFIRMID = 0;
                 entity.LASTMODDATETIME = DateTime.Now;
-                var recaldate = _companyPlanRuleRepository.GetCalculatedGrantREDate(model.PlanId, model.Id, false);
+                var recaldate = _companyPlanRuleRepository.GetCalculatedGrantREDate(model.PlanId, model.Id, false, false);
                 bool isReblank = false;
 
                 if (( stockOptionPlanIdChanged || awardDateChanged) && (model.RuleUid.HasValue || model.RetirementEligibilityDate == null)) //RE RE-Calculate if any of these is changed 
@@ -4635,7 +4635,8 @@ namespace EM.Entities.Repositories
                 entity.RULEUID = model.RetirementEligibilityDate?.Date != null && model.RuleUid != Guid.Empty ? model.RuleUid : null;
                 entity.TAXATIONREDATE = model.TaxationRetirementEligible ?  model.TaxationREDate?.Date : null;
                 entity.TAXATIONRULEUID = model.TaxationREDate?.Date != null && model.TaxationRuleUid != Guid.Empty ? model.TaxationRuleUid : null;
-                var recaldate = _companyPlanRuleRepository.GetCalculatedGrantREDate(model.PlanId, model.Id, true);
+                var recaldate = _companyPlanRuleRepository.GetCalculatedGrantREDate(model.PlanId, model.Id, true, false);
+                var taxrecaldate = _companyPlanRuleRepository.GetCalculatedGrantREDate(model.PlanId, model.Id, true, true);
                 bool isReblank = false;
                 bool isTaxReblank = false;
 
@@ -4658,10 +4659,10 @@ namespace EM.Entities.Repositories
                     }
                     if ((model.TaxationRuleUid.HasValue || model.TaxationREDate == null ) && model.TaxationRetirementEligible)
                     {
-                        if(recaldate != null)
+                        if(taxrecaldate != null)
                         {
-                            entity.TAXATIONREDATE = recaldate.Item1;
-                            entity.TAXATIONRULEUID = recaldate.Item2;
+                            entity.TAXATIONREDATE = taxrecaldate.Item1;
+                            entity.TAXATIONRULEUID = taxrecaldate.Item2;
                         }
                         else
                         {

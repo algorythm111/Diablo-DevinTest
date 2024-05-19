@@ -40,6 +40,14 @@
             let deleteRulePromise = this.gatewaySvc.createResourceWithParams(this.reRuleUrl, { ruleId: ruleId.toUpperCase() });
             return deleteRulePromise.delete().$promise;
         }
+        getCategoryName = function () {
+            let getCategoryNamePromise = this.gatewaySvc.createResource('/EM/api/ParticipantAttribute/names');
+            return getCategoryNamePromise.query().$promise;
+        }
+        getSelectedCategoryValues = function (categoryid) {
+            let getSelectedCategorValuesPromise = this.gatewaySvc.createResourceWithParams('/EM/api/pamapping/:id/participantValues', { id: categoryid }, true);
+            return getSelectedCategorValuesPromise.query({ id: categoryid }).$promise;
+        }
 
     }
     angular.module('settings.util')

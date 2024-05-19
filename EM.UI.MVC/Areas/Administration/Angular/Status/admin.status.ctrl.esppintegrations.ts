@@ -385,7 +385,7 @@
             {
                 displayName: 'Export Allocation',
                 action: vm.exportAllocation,
-                hide: !vm.enableBamlExports
+                hide: !vm.hideIncludePreviouslySentRecords
             },
             {
                 displayName: 'Configure Interface',
@@ -404,7 +404,7 @@
         }, function () {
             vm.actionList[0].hide = vm.esppProfileLoading;
             vm.actionList[1].hide = vm.esppProfileLoading;
-            vm.actionList[2].hide = vm.esppProfileLoading && !vm.enableBamlExports;
+            vm.actionList[2].hide = vm.esppProfileLoading && !vm.hideIncludePreviouslySentRecords;
             vm.actionList[4].hide = vm.esppProfileLoading;
             vm.actionList[0].disabled = (vm.esppProfile.importCount <= 0) || (vm.esppProfile.queueCount > 0);
             vm.actionList[1].disabled = (vm.esppProfile.exportCount <= 0) || (vm.esppProfile.queueCount > 0);

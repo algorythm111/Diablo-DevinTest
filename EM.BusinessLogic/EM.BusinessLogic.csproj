@@ -331,6 +331,7 @@
     <Compile Include="Awards\Validation\GrantPriceInputValidator.cs" />
     <Compile Include="Companies\Validation\CompanyRuleValidator.cs" />
     <Compile Include="DomainServices\ErrorResultGeneric.cs" />
+    <Compile Include="BackgroundJobs\ITaLetterBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\IDeltaFilesBackgroundJobs.cs" />
     <Compile Include="DomainServices\XIgnite\Models\XigniteAdjustmentMethod.cs" />
     <Compile Include="DomainServices\XIgnite\Models\XigniteGlobalHistoricalQuote.cs" />
@@ -342,7 +343,9 @@
     <Compile Include="DomainServices\XIgnite\Xignite.cs" />
     <Compile Include="DomainServices\XIgnite\XigniteClient.cs" />
     <Compile Include="DomainServices\XIgnite\XigniteConfiguration.cs" />
+    <Compile Include="Enums\ParticipantAttributeValue.cs" />
     <Compile Include="ESPP\Validation\ESPPElectionSettingsValidator.cs" />
+    <Compile Include="Features\AdvancedReportingFeature.cs" />
     <Compile Include="FxRates\FxRateViewResult.cs" />
     <Compile Include="FxRates\FxRateBase.cs" />
     <Compile Include="FxRates\FxRateToCreate.cs" />
@@ -369,7 +372,9 @@
     <Compile Include="Interfaces\Services\IParticipantAttributeMappingService.cs" />
     <Compile Include="Interfaces\Services\IParticipantAttributeService.cs" />
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
+    <Compile Include="ParticipantAttribute\ParticipantAttributeAutoCompleteResult.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeBase.cs" />
+    <Compile Include="ParticipantAttribute\ParticipantAttributeDisplayOrderToUpdate.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeMappingCreate.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeHistoryToUpdate.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeHistoryResult.cs" />
@@ -378,6 +383,7 @@
     <Compile Include="ParticipantAttribute\ParticipantAttributeParticipantMappingResult.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeResult.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeToCreate.cs" />
+    <Compile Include="ParticipantAttribute\ParticipantAttributeValueType.cs" />
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeHistoryValidator.cs" />
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeMappingValidator.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeToUpdate.cs" />
@@ -385,6 +391,8 @@
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeValidator.cs" />
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeCreateValidator.cs" />
     <Compile Include="Securities\Validation\IsinValidator.cs" />
+    <Compile Include="Services\ParticipantAttributeMappingService.cs" />
+    <Compile Include="Services\ParticipantAttributeService.cs" />
     <Compile Include="Transactions\TaLetterLog.cs" />
     <Compile Include="Transactions\TaLetter.cs" />
     <Compile Include="Transactions\Validation\TaLetterValidators.cs" />

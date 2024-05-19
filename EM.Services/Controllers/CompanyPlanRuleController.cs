@@ -136,7 +136,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetCalculatedGrantREDate(GrantRetirementEligibilityDto grantReDto)
         {
-            var result =  _companyPlanRuleService.GetCalculatedGrantREDate(grantReDto.PlanId, grantReDto.GrantIds.FirstOrDefault(), grantReDto.IsAward);
+            var result =  _companyPlanRuleService.GetCalculatedGrantREDate(grantReDto.PlanId, grantReDto.GrantIds.FirstOrDefault(), grantReDto.IsAward, grantReDto.IsTaxRe);
             if (result == null)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);

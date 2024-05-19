@@ -14,6 +14,7 @@
         companyId: number,
         displayOrder: number,
         lastModDateTime: Date,
-        lasModUserId: number
+        lasModUserId: number,
+        isDirty: boolean
     }
 }

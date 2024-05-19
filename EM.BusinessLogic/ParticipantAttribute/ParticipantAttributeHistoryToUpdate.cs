@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ParticipantAttribute.Validation;
@@ -22,6 +23,7 @@ namespace EM.BusinessLogic.ParticipantAttribute
             public decimal Id { get; set; }
             public decimal MappingId { get; set; }
             public string Value { get; set; }
+            public ParticipantAttributeValue ValueType { get; set; }
         }
 
         [Transaction]

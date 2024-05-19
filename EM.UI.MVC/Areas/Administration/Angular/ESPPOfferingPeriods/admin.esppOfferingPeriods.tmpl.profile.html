@@ -127,7 +127,7 @@
                                                    id="fmvOnBeginDate" required disabled="true"
                                                    element-modifier="inputValModifier"
                                                    ng-value="ctrl.offeringPeriodsSvc.offeringPeriod.fairMarketValueAtGrant |customCurrency" />
-                                            <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency" class="input-group-addon" style="border-left: none">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
+                                            <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency" class="input-group-addon border-left-0">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
                                             <span ng-if="!ctrl.loadingFMVatGrant" class="input-group-addon grants-input-btn"
                                                   ng-click="ctrl.loadedFMVatGrant()">
                                                 <span class="glyphicon glyphicon-import"
@@ -398,7 +398,7 @@
                                                element-modifier="inputValModifier"
                                                ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.purchaseTotalCashLimit"
                                                ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
-                                        <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency" class="input-group-addon" style="border-left: none">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
+                                        <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency" class="input-group-addon border-left-0">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
                                     </span>
                                 </div>
                             </div>
@@ -417,7 +417,7 @@
                                                element-modifier="inputValModifier"
                                                ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.singleCashContributionLimit"
                                                ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
-                                        <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency" class="input-group-addon" style="border-left: none">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
+                                        <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency" class="input-group-addon border-left-0">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
                                     </span>
                                 </div>
                             </div>
@@ -443,7 +443,7 @@
                                                id="annualContribLimit"
                                                ng-model="ctrl.offeringPeriodsSvc.offeringPeriod.purchasesAndContributions.annualCashContributionLimit"
                                                ng-blur="ctrl.roundToNearestWholeNumber()" step="0.00001" />
-                                        <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency" class="input-group-addon" style="border-left: none">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
+                                        <span ng-if="ctrl.offeringPeriodsSvc.getIsMulticurrencyEnabled() && ctrl.offeringPeriodsSvc.planSecurityCurrency" class="input-group-addon border-left-0">{{ctrl.offeringPeriodsSvc.planSecurityCurrency}}</span>
                                     </span>
                                 </div>
                             </div>

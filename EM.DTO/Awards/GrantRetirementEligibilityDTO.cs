@@ -8,5 +8,6 @@ namespace EM.DTO.Awards
         public List<int> GrantIds { get; set; }
         public int PlanId { get; set; }
         public bool IsAward { get; set; }
+        public bool IsTaxRe { get; set; }
     }
 }

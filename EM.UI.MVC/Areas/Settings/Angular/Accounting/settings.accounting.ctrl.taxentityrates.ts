@@ -29,9 +29,9 @@
                                  '<label></label>' +
                               '</div>',
                 editableCellTemplate:
-            "<div style=\"padding: 0;\"><form name=\"inputForm\">" +
-                "<div class=\"checkbox\" style=\"padding: 0; top: -10px; left: 5px;\">" +
-                "<input type=\"checkbox\" style=\"top: -15px;-ms-transform: scale(2);-moz-transform: scale(2);-webkit-transform: scale(2);\" ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown " +
+            "<div class=\"p-0\"><form name=\"inputForm\">" +
+                "<div class=\"checkbox grid-checkbox-wrap\">" +
+                "<input class=\"grid-checkbox\" type=\"checkbox\" ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown " +
                 "ng-model=\"MODEL_COL_FIELD\">" +
                 "<label></label>" +
                 "</form>" +
@@ -49,9 +49,9 @@
                 field: 'nolPosition', name: 'nolPosition', displayName: 'NOL Position', enableColumnMenu: false, enableCellEdit: true,
                 cellClass: 'grid-align-center',
                 editableCellTemplate:
-                            "<div style=\"padding: 0;\"><form name=\"inputForm\">" +
-                                "<div class=\"checkbox\" style=\"padding: 0; top: -10px; left: 5px;\">" +
-                                "<input type=\"checkbox\" style=\"top: -15px;-ms-transform: scale(2);-moz-transform: scale(2);-webkit-transform: scale(2);\" ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown " +
+                            "<div class=\"p-0\"><form name=\"inputForm\">" +
+                                "<div class=\"checkbox grid-checkbox-wrap\">" +
+                                "<input class=\"grid-checkbox\" type=\"checkbox\" ng-class=\"'colt' + col.uid\" ui-grid-edit-dropdown " +
                                 "ng-model=\"MODEL_COL_FIELD\">" +
                                 "<label></label>" +
                                 "</form>" +

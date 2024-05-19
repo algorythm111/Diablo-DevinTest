@@ -2,8 +2,11 @@
     ViewBag.Title = "File Manager";
     Layout = "~/Areas/Administration/Views/Shared/_AdminLayout.cshtml";
 }
-@section AddScripts {
-    @Scripts.Render("~/bundles/js/syncFusion")
+@section AddStyles {
+    @Styles.Render("~/Content/css/ej2")
+}
+@section AddHeadScripts {
+    @Scripts.Render("~/bundles/js/ej2-filemanager")
 }
 <div id="admin.fileManager">
     <div ng-controller="adminFileManagerController as ctrl">

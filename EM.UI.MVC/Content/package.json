@@ -7,6 +7,7 @@
   "dependencies": {
     "@babel/polyfill": "^7.7.0",
     "@syncfusion/ej2-documenteditor": "^25.1.40",
+    "@syncfusion/ej2-filemanager": "^25.1.40",
     "@uirouter/angularjs": "0.2.18",
     "angular": "npm:@xlts.dev/angular@1.9.3",
     "angular-animate": "npm:@xlts.dev/angular-animate@1.9.3",
@@ -24,7 +25,7 @@
     "angular-sanitize": "npm:@xlts.dev/angular-sanitize@1.9.3",
     "angular-touch": "npm:@xlts.dev/angular-touch@1.9.3",
     "angular-treasure-overlay-spinner": "1.1.0",
-    "angular-ui-bootstrap": "1.1.2",
+    "angular-ui-bootstrap": "1.2",
     "angular-ui-grid": "4.12.2",
     "angular-ui-sortable": "0.13.4",
     "angularjs-datepicker": "2.1.6",
@@ -47,6 +48,7 @@
     "nvd3": "1.8.2",
     "remixicon": "^2.5.0",
     "tinymce": "^7.0.0",
+    "ui-grid-draggable-rows": "^0.3.3",
     "underscore": "1.13.2"
   },
   "devDependencies": {

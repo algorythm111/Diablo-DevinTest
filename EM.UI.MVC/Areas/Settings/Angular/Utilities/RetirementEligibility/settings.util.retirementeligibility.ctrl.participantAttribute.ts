@@ -8,11 +8,12 @@
             "validationService"
         ];
 
-        categories: string[];
+        categories: ICategoryDetails[];
         values: string[];
         isLoading: boolean = false;
-        attributes: IParticipantAttributes[];
+        attributes: IParticipantAttributes[] = [];
         alerts = [];
+        participantAttrPopUpEditMode: boolean;
         get currentScope() {
             return this.$scope as any;
         }
@@ -24,25 +25,113 @@
         ) {
             this.isLoading = false;
             this.categories = this.retirementEligibilitySvc.categories;
-            this.attributes = this.retirementEligibilitySvc.participantAttributes;
+            this.attributes = JSON.parse(JSON.stringify(this.retirementEligibilitySvc.participantAttributes));
+            this.participantAttrPopUpEditMode = this.retirementEligibilitySvc.participantAttrPopUpEditMode;
+            if (this.attributes?.length === 0) { this.add(); }
         }
 
         private add() {
             let participantAttribute: any = {};
-            participantAttribute.categories = this.categories;
+            participantAttribute.categoryDetails = this.categories?.filter(r =>
+                !this.attributes?.some(cat => cat.participantAttributeId === r.id )
+            );
+            if (this.attributes === undefined)
+                this.attributes = [];
             this.attributes.push(participantAttribute);
         };
 
+        private handleCategorySelect(index, participantAttributeID) {
+            let selectedPA = this.attributes[index];
+            let selectedCat = this.retirementEligibilitySvc.categories.find(cat => cat.id === participantAttributeID);
+            if (participantAttributeID && selectedCat.name !== selectedPA.participantAttributeName) {
+                selectedPA.participantAttributeName = selectedCat.name;
+                if (selectedPA.participantAttributeValues !== undefined) { selectedPA.participantAttributeValues= [] };
+                let paDropdownValues = this.retirementEligibilitySvc.getSelectedCategoryValues(participantAttributeID);
+                paDropdownValues.then(eachItem => {
+                    selectedPA.participantAttributeDropdownValues = eachItem.map(eachval => eachval.participantAttributeValue);
+                }).catch((err) => {
+                    console.log(err);
+                });
+
+                this.attributes.forEach(
+                    (each) => {
+                        each.categoryDetails = this.retirementEligibilitySvc.categories?.filter(r =>
+                            !this.attributes?.some(cat => cat.participantAttributeId === r.id && cat.participantAttributeId !== each.participantAttributeId)
+                        );
+                    });
+            }
+
+        }
+
         private deleteRow(i) {
             this.attributes.splice(i, 1);
+            this.attributes.forEach(
+                (each) => {
+                    each.categoryDetails = this.retirementEligibilitySvc.categories?.filter(r =>
+                        !this.attributes?.some(cat => cat.participantAttributeId === r.id && cat.participantAttributeId !== each.participantAttributeId)
+                    );
+                });
         };
 
         private saveAndClose() {
-            this.$uibModalInstance.close({ attributes: this.attributes, updatedSuccessful: true });
+            let partAttrJSONPayload = [];
+
+            this.attributes=this.attributes.filter((eachAttr) => 
+               eachAttr.participantAttributeId !== undefined
+                    && eachAttr.participantAttributeValues !== undefined
+                    && eachAttr.participantAttributeValues?.length > 0
+            );
+            if (this.retirementEligibilitySvc.isCreatingNew) {
+                partAttrJSONPayload = this.saveNewRulePADetails();
+            }
+            else {
+                partAttrJSONPayload = this.saveExistingRulePADetails();
+            }
+            this.retirementEligibilitySvc.partAttrJSONPayload = partAttrJSONPayload;
+            this.retirementEligibilitySvc.attributesText = this.retirementEligibilitySvc.convertAttributeToText(this.attributes);
+            this.retirementEligibilitySvc.participantAttributes = this.attributes;
+            this.$uibModalInstance.close({ attributes: this.attributes});
+        }
+
+        private saveNewRulePADetails() {
+            let partAttrJSONPayload = [];
+            this.attributes.forEach((eachAttr) => {
+                let payload = { participantAttributeId: 0, participantAttributeValues: [] };
+                payload.participantAttributeId = eachAttr.participantAttributeId;
+                payload.participantAttributeValues = eachAttr.participantAttributeValues;
+                partAttrJSONPayload.push(payload);
+            });
+            return partAttrJSONPayload;
+        }
+
+        private saveExistingRulePADetails() {
+            let partAttrJSONPayload = [];
+            this.attributes.forEach(updatedItem => {
+                const existingItem = this.retirementEligibilitySvc.participantAttributesCopy.find(item => item.participantAttributeId === updatedItem.participantAttributeId);
+
+                if (existingItem) {
+                    const updatedValues = updatedItem.participantAttributeValues.filter(value => !existingItem.participantAttributeValues.includes(value));
+
+                    if (updatedValues.length > 0) {
+                        partAttrJSONPayload.push({ participantAttributeId: updatedItem.participantAttributeId, participantAttributeValues: updatedValues });
+                    } else if (updatedItem.participantAttributeValues.length !== existingItem.participantAttributeValues.length) {
+                        partAttrJSONPayload.push({ participantAttributeId: updatedItem.participantAttributeId, participantAttributeValues: updatedItem.participantAttributeValues });
+                    }
+                } else {
+                    partAttrJSONPayload.push({ participantAttributeId: updatedItem.participantAttributeId, participantAttributeValues: updatedItem.participantAttributeValues });
+                }
+
+            });
+            this.retirementEligibilitySvc.participantAttributesCopy?.map(val => {
+                if (this.attributes.find(item => item.participantAttributeId === val.participantAttributeId) === undefined) {
+                    partAttrJSONPayload.push({ participantAttributeId: val.participantAttributeId, participantAttributeValues: [] });
+                }
+            });  
+            return partAttrJSONPayload;
         }
 
         private cancel() {
-            this.$uibModalInstance.dismiss('cancel');
+           this.$uibModalInstance.dismiss('cancel');
         }
     }
 

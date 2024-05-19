@@ -87,7 +87,7 @@
                 if (!isoSymbol)
                     return false;
 
-                return this.companySvc.options.currencySymbolsInUse.includes(isoSymbol.toUpperCase())
+                return this.companySvc.options.currencySymbolsInUse?.includes(isoSymbol.toUpperCase())
                     || this.isBaselineCurrency(isoSymbol);
             }
 

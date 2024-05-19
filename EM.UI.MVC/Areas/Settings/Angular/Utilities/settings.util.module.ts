@@ -12,6 +12,7 @@
             "account",
             "ngAria",
             "util",
+            "uic",
             "checklist-model",
             "jcs-autoValidate",
             "navigation",

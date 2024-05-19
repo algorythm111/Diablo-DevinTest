@@ -62,6 +62,8 @@ namespace EM.Entities
         DbSet<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING> EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING { get; set; }
         DbSet<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
 
+        DbSet<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
+
         #region Common
         DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
         DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
@@ -589,6 +591,7 @@ namespace EM.Entities
         DbSet<BS__EMS_COMPANY_RULE> BS__EMS_Company_Rule { get; set; }
         DbSet<BS__EMS_PLAN_COMPANY_RULE> BS__EMS_Plan_Company_Rule { get; set; }
         DbSet<BS__EMS_RULE_GRANT_TYPE_MAPPING> BS__EMS_Rule_Grant_Type_Mapping { get; set; }
+        DbSet<BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING> BS__EMS_Rule_PA_Mapping { get; set; }
         #endregion
 
 

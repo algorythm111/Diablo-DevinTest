@@ -221,6 +221,7 @@ namespace EM.Entities
         public DbSet<EMS_PARTICIPANT_ATTRIBUTE> EMS_PARTICIPANT_ATTRIBUTE { get; set; }
         public DbSet<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING> EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING { get; set; }
         public DbSet<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
+        public DbSet<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
 
         public DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
         public DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
@@ -882,6 +883,9 @@ namespace EM.Entities
         public DbSet<BS__EMS_COMPANY_RULE> BS__EMS_Company_Rule { get; set; }
         public DbSet<BS__EMS_PLAN_COMPANY_RULE> BS__EMS_Plan_Company_Rule { get; set; }
         public DbSet<BS__EMS_RULE_GRANT_TYPE_MAPPING> BS__EMS_Rule_Grant_Type_Mapping { get; set; }
+
+        public DbSet<BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING> BS__EMS_Rule_PA_Mapping { get; set; }
+
         #endregion
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
@@ -896,6 +900,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EmsParticipantAttributeConfiguration());
             modelBuilder.Configurations.Add(new EmsParticipantAttributeMappingConfiguration());
             modelBuilder.Configurations.Add(new EmsParticipantAttributeHistoryConfiguration());
+            modelBuilder.Configurations.Add(new EmsParticipantAttributeFutureDataConfiguration());
 
             // Wrapper functions
             #region Wrapper functions

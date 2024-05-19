@@ -1,11 +1,11 @@
 ﻿@import "_bootstrapvariables.scss";
 
-.dropdown li > a:hover {
-    background-color: $isw-state-blue-lighter;
-}
-
 .dropdown li {
     width: 100%;
+
+    &.disabled {
+        pointer-events: none; // prevent disabled menu items from being clicked
+    }
 
     a {
         width: 100%;
@@ -15,10 +15,6 @@
 .dropdown li > span {
     padding: 3px 10px;
     cursor: default;
-}
-
-.actions-dropdown-menu a {
-    cursor: pointer;
 }
 
 button[class~='btn-lg'] + ul[class~='actions-dropdown-menu'] {
@@ -36,18 +32,8 @@ button[class~='btn-lg'] + ul[class~='actions-dropdown-menu'] {
     padding: 6px 60px 6px 20px;
 }
 
-.dropdown-menu > .active > a,
-.dropdown-menu > .active > a:hover,
-.dropdown-menu > .active > a:focus,
-.dropdown-menu > li > a:hover,
-.dropdown-menu > li > a:focus {
-    color: $isw-primary;
-    background-color: $isw-state-blue-lighter;
-}
-
 .dropdown-menu {
-    border-color: $isw-border-gray;
-    border-radius: 5px;
+    border-radius: 5px; // TODO instead of overriding it here, set value for var $border-radius-base in _bootstrapvariables.scss
 }
 
 .caret {

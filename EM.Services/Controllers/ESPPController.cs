@@ -2305,7 +2305,7 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Create and update a new purcahse
+        /// Create and update a new purchase.
         /// </summary>
         /// <param name="planId"></param>
         /// <param name="offeringPeriodId"></param>
@@ -2313,6 +2313,8 @@ namespace EM.Services.Controllers
         /// <param name="purchaseDate"></param>
         /// <param name="purchasePrice"></param>
         /// <param name="isTrial"></param>
+        /// <param name="settlementDate"></param>
+        /// <param name="availableForSaleDate"></param>
         /// <param name="pageNum"></param>
         /// <param name="pageSize"></param>
         /// <param name="filters"></param>

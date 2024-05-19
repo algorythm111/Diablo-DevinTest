@@ -40,7 +40,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<ISaveResult> RecalculateCompanyRules(int companyId, int userId, Guid[] ruleUids);
         Task<ISaveResult> SetGrantRetirementEligibilityAsync(List<int> grantIds, int planId, bool isAward, int companyId, int userId);
         Task ReCalculateAll(int companyId, int stockOptionPlanId);
-        Tuple<DateTime?, Guid?> GetCalculatedGrantREDate(int planId, int grantOrAwardId, bool isAward);
+        Tuple<DateTime?, Guid?> GetCalculatedGrantREDate(int planId, int grantOrAwardId, bool isAward, bool isTaxRe);
         string GetRuleId(Guid RuleUid);
     }
 }
