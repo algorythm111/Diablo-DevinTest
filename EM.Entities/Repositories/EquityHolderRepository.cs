@@ -3292,9 +3292,18 @@ namespace EM.Entities.Repositories
 
                 if (isDOBChanged || hireDateChanges || isPAValueChanged)
                 {
-                    string failedGrantsWarning = GrantUpdateRETaxREDate(equityHolderId, companyId);
-                    if (!string.IsNullOrWhiteSpace(failedGrantsWarning))
-                        result.Warnings.Add(failedGrantsWarning);
+                    string failedGrants = GrantUpdateRETaxREDate(equityHolderId, companyId);
+                    if (!string.IsNullOrWhiteSpace(failedGrants))
+                    {
+                        if (failedGrants.Contains(","))
+                        {
+                            result.Warnings.Add("Blank Retirement Eligibility Date for grants : " + failedGrants + "...");
+                        }
+                        else
+                        {
+                            result.Warnings.Add("Blank Retirement Eligibility Date for grant : " + failedGrants);
+                        }
+                    }
                 }
 
                 try
