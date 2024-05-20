@@ -3194,16 +3194,6 @@ namespace EM.Entities.Repositories
                     {
                         isDOBChanged = true;
                     }
-
-
-                    isPAValueChanged = originalModel.ParticipantAttributes.Join(equityHolder.ParticipantAttributes,
-                        Ori => Ori.AttributeId,
-                        mod => mod.AttributeId,
-                        (Ori, mod) => new
-                        {
-                            originalValue = Ori.Value,
-                            updatedValue = mod.Value
-                        }).Any(PAM => PAM.originalValue != PAM.updatedValue);
                 }
 
                 int equityHolderId = entity.EQUITYHOLDERID.ToInt();
@@ -3290,18 +3280,31 @@ namespace EM.Entities.Repositories
                     UpdateCompensationHistory(comp, companyId, equityHolderId);
                 }
 
+
+                var updatedModel = FindById(entity.EQUITYHOLDERID.ToInt(), companyId, equityHolder.AsOfDate);
+
+                isPAValueChanged = originalModel.ParticipantAttributes.Join(updatedModel.ParticipantAttributes,
+                       Ori => Ori.AttributeId,
+                       mod => mod.AttributeId,
+                       (Ori, mod) => new
+                       {
+                           originalValue = Ori.Value,
+                           updatedValue = mod.Value
+                       }).Any(PAM => PAM.originalValue != PAM.updatedValue);
+
                 if (isDOBChanged || hireDateChanges || isPAValueChanged)
                 {
                     string failedGrants = GrantUpdateRETaxREDate(equityHolderId, companyId);
                     if (!string.IsNullOrWhiteSpace(failedGrants))
                     {
-                        if (failedGrants.Contains(","))
+                        var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
+                        if (failedGrantsArr.Length > 2)
                         {
-                            result.Warnings.Add("Blank Retirement Eligibility Date for grants : " + failedGrants + "...");
+                            result.Warnings.Add("Blank Retirement Eligibility Date for grants : " + failedGrantsArr[0] + ", " + failedGrantsArr[1] + "...");
                         }
                         else
                         {
-                            result.Warnings.Add("Blank Retirement Eligibility Date for grant : " + failedGrants);
+                            result.Warnings.Add("Blank Retirement Eligibility Date for grant : " + string.Join(", ", failedGrantsArr));
                         }
                     }
                 }
@@ -3396,7 +3399,7 @@ namespace EM.Entities.Repositories
             {
                 new OracleParameter("InEquityHolderId", OracleDbType.Decimal) { Value = equityHolderId },
                 new OracleParameter("InCompanyId", OracleDbType.Decimal) { Value = companyId },
-                new OracleParameter("OutMessage", OracleDbType.Varchar2, ParameterDirection.Output){ Size = -1 }
+                new OracleParameter("OutMessage", OracleDbType.Varchar2, ParameterDirection.Output){ Size = 300 }
             };
 
             try
@@ -3407,7 +3410,7 @@ namespace EM.Entities.Repositories
                                                                     "OutMessage => :OutMessage);" +
                                                                     "END;", oracleParams);
 
-                if (oracleParams[2].Value != null)
+                if (!((Oracle.ManagedDataAccess.Types.OracleString)oracleParams[2].Value).IsNull)
                 {
                     return oracleParams[2].Value.ToString();
                 }
