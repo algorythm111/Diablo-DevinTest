@@ -4303,6 +4303,7 @@ namespace EM.Entities.Repositories
                     {
                         entity.RETELIGIBILITYDATE = recaldate.Item1;
                         entity.RULEUID = recaldate.Item2;
+                        entity.RULEUIDLASTMODDATETIME = DateTime.Now;
                     }
                     else
                     {
@@ -4649,6 +4650,7 @@ namespace EM.Entities.Repositories
                         {
                             entity.RETELIGIBILITYDATE = recaldate.Item1;
                             entity.RULEUID = recaldate.Item2;
+                            entity.RULEUIDLASTMODDATETIME = DateTime.Now;
                         }
                         else
                         {
@@ -4663,6 +4665,7 @@ namespace EM.Entities.Repositories
                         {
                             entity.TAXATIONREDATE = taxrecaldate.Item1;
                             entity.TAXATIONRULEUID = taxrecaldate.Item2;
+                            entity.TAXATIONRULEUIDLASTMODDATETIME = DateTime.Now;
                         }
                         else
                         {

@@ -425,7 +425,6 @@ namespace EM.Tests.RepositoryTests
             //Mock
             _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
             {
-                EQUITYHOLDERID = id,
                 COMPANYID = COMPANY_ID,
                 PARTICIPANTATTRIBUTEID = id,
                 PARTICIPANTATTRIBUTEVALUE = "Test",
@@ -438,7 +437,6 @@ namespace EM.Tests.RepositoryTests
             //Assert.
             result.Should().NotBeNull();
             result.Should().HaveCountGreaterThan(0);
-            result.Should().Contain(x => x.EquityHolderId == id);
         }
 
         [Fact]

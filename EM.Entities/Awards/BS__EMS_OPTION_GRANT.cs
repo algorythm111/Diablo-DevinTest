@@ -246,6 +246,7 @@ namespace EM.Entities.Awards
 
         public DateTime? GRANTACTIONACCEPTBYDATE { get; set; }
         public Guid? RULEUID { get; set; }
+        public DateTime? RULEUIDLASTMODDATETIME { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
