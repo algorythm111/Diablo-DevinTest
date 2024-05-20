@@ -1910,7 +1910,6 @@ namespace EM.Entities.Repositories
                                     FirstName = ci.FIRSTNAME,
                                     LastName = ci.LASTNAME,
                                     MiddleInitial = ci.MIDDLEINITIAL,
-                                    Password = u.PASSWORD,
                                     LastLogin = u.LASTLOGIN,
                                     RoleName = r.ROLENAME,
                                     RoleId = cru.ROLEID,
@@ -1942,7 +1941,6 @@ namespace EM.Entities.Repositories
                                     FirstName = "",
                                     LastName = "",
                                     MiddleInitial = "",
-                                    Password = u.PASSWORD,
                                     LastLogin = u.LASTLOGIN,
                                     RoleName = r.ROLENAME,
                                     RoleId = cru.ROLEID,
@@ -1978,8 +1976,6 @@ namespace EM.Entities.Repositories
                     FullName = string.IsNullOrWhiteSpace(ua.FullName) ?
                         $"{ua.LastName}, {ua.FirstName}{(string.IsNullOrEmpty(ua.MiddleInitial) || string.IsNullOrWhiteSpace(ua.MiddleInitial.Trim()) ? string.Empty : $" {ua.MiddleInitial}.")}" :
                         ua.FullName,
-                    PasswordByte = ua.Password,
-                    Password = !ua.PasswordModifiedDate.HasValue ? GetPassword(ua.LoginId) : "********",
                     LastLogin = ua.LastLogin,
                     RoleName = ua.RoleName,
                     RoleId = ua.RoleId,

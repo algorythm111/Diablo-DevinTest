@@ -8,7 +8,6 @@ namespace EM.DTO.Users
         public string LoginId { get; set; }
         public string DisplayLoginId { get; set; }
         public string Name { get; set; }
-        public string Password { get; set; }
         public bool NotUserAtLarge { get; set; }
         public string RoleName { get; set; }
         public string SecurityLevel { get; set; }
