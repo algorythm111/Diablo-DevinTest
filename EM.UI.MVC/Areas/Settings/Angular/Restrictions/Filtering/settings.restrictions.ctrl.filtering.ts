@@ -271,7 +271,7 @@ namespace settings.restrictions {
                     }
                 }).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
 
-                this.filterMembers.push({ id: -1, name: "Participant Attribute", preventSelect: true, nodes: attributeCategories })
+                this.filterMembers.push({ id: -1, name: "Participant Attributes", preventSelect: true, nodes: attributeCategories })
 
                 this.filterMembers = [...this.filterMembers, ...entities.staticattrCategory.map(e => {
                     return {
