@@ -5,23 +5,24 @@
     vertical-align: middle;
     float: none;
 }
-label.dbl_height_label{
-    height:$input-height-base;
-    vertical-align:bottom;
+
+label.dbl_height_label {
+    height: $input-height-base;
+    vertical-align: bottom;
     display: table-cell;
 }
 
-.checkbox label, .radio label{
-    margin-bottom:0;
+.checkbox label, .radio label {
+    margin-bottom: 0;
     padding-left: 2px;
     margin-top: 3px;
 }
 
-.form-group button{
+.form-group button {
     margin-top: 5px;
 }
 
-.checkbox label::after, .checkbox label::before, .radio label::after, .radio label::before{
+.checkbox label::after, .checkbox label::before, .radio label::after, .radio label::before {
     margin-top: -3px;
 }
 
@@ -48,19 +49,19 @@ label.dbl_height_label{
     border-color: $isw-state-blue-light;
 }
 
-.checkbox-primary input[type=checkbox]:hover + label::before, .checkbox-primary input[type=radio]:hover + label::before{
+.checkbox-primary input[type=checkbox]:hover + label::before, .checkbox-primary input[type=radio]:hover + label::before {
     border-color: $isw-primary-blue;
     // background-color: #007ac9;
     border-radius: 3px;
 }
 
-.checkbox-primary input[type=checkbox]:disabled + label::before, .checkbox-primary input[type=radio]:disabled + label::before{
+.checkbox-primary input[type=checkbox]:disabled + label::before, .checkbox-primary input[type=radio]:disabled + label::before {
     background-color: transparent;
     outline: none;
     border-color: #8392a5;
 }
 
-.checkbox-primary input[type=checkbox]:disabled:hover + label::before, .checkbox-primary input[type=radio]:disabled:hover + label::before{
+.checkbox-primary input[type=checkbox]:disabled:hover + label::before, .checkbox-primary input[type=radio]:disabled:hover + label::before {
     background-color: transparent;
     outline: none;
     border-color: #8392a5;
@@ -81,22 +82,22 @@ label.dbl_height_label{
     background-color: transparent;
 }
 
-label{
+label {
     font-family: 'Inter', sans-serif;
     font-size: .9em;
     color: $certent-text-light;
     font-weight: 500;
 }
 
-label.row_leader{
-    height:$input-height-base;
-    vertical-align:bottom;
+label.row_leader {
+    height: $input-height-base;
+    vertical-align: bottom;
     display: table-cell;
 }
 
 //bootstrap sets width to auto with the form-control class and disregards the col-sm-1 width percentage.
 //this should en-force the col-sm-1 width
-.form-control.col-sm-1{
+.form-control.col-sm-1 {
     width: 8.3333%;
 }
 
@@ -150,7 +151,7 @@ input.input-sm, select.input-sm {
     background-color: $isw-primary-blue;
 }
 
-// forms formatting: 
+// forms formatting:
 .form-control {
     display: block;
     width: 100%;
@@ -164,7 +165,6 @@ input.input-sm, select.input-sm {
     // border: 1px solid #b8c5d5;
     border-radius: 2px;
     box-shadow: none;
-
 }
 
 .form-control[disabled], .form-control[readonly], fieldset[disabled] .form-control {
@@ -172,6 +172,7 @@ input.input-sm, select.input-sm {
     opacity: 1;
     border: 1px solid #b8c5d5;
     outline: none;
+
     &:focus {
         border: 1px solid #b8c5d5;
         outline: none;
@@ -191,7 +192,7 @@ input.input-sm, select.input-sm {
 }
 
 .has-error .form-control:focus {
-    border-color: #c7532f;;
+    border-color: #c7532f;
     -webkit-box-shadow: inset 0 1px 1px rgb(0 0 0 / 8%), 0 0 6px #c38685;
     box-shadow: inset 0 1px 1px rgb(0 0 0 / 8%), 0 0 6px #c38685;
     outline: 2px solid #edbaba;
@@ -209,6 +210,7 @@ input.input-sm, select.input-sm {
     -webkit-box-shadow: inset 0 1px 1px rgb(0 0 0 / 8%);
     box-shadow: inset 0 1px 1px rgb(0 0 0 / 8%);
 }
+
 .has-success .form-control:focus {
     border-color: $isw-primary-blue;
     -webkit-box-shadow: inset 0 1px 1px rgb(0 0 0 / 8%), 0 0 6px #86a588;

@@ -11,18 +11,21 @@
     -webkit-box-shadow: 0 4px 8px rgb(0 0 0 / 8%);
     box-shadow: 0 4px 8px rgb(0 0 0 / 8%);
 }
+
 $card-padding: 1rem;
-.card-header, .card-heading{
-  @include txt-section-title;
-  border-bottom-width:1px;
-  border-bottom-color:$isw-line-gray;
-  border-bottom-style:solid;
-  padding:$card-padding;
-  padding-top: 2rem;
-  padding-bottom: 2rem;
-  > i {
-      color: $certent-primary;
-  }
+
+.card-header, .card-heading {
+    @include txt-section-title;
+    border-bottom-width: 1px;
+    border-bottom-color: $isw-line-gray;
+    border-bottom-style: solid;
+    padding: $card-padding;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
+
+    > i {
+        color: $certent-primary;
+    }
 }
 
 /*
@@ -49,14 +52,15 @@ $card-padding: 1rem;
         padding-right: 0 !important;
     }
 }*/
-.card-body{
-  padding:$card-padding;
-  .list-group-item {
-      width: 100%;
-      margin-bottom: 10px;
-      list-style: none;
-      box-shadow: 0 0 2px 3px $certent-background;
-  }
+.card-body {
+    padding: $card-padding;
+
+    .list-group-item {
+        width: 100%;
+        margin-bottom: 10px;
+        list-style: none;
+        box-shadow: 0 0 2px 3px $certent-background;
+    }
 }
 
 .card-heading .dropdown-menu {
@@ -66,4 +70,3 @@ $card-padding: 1rem;
 .card-body-top {
     padding-top: 150px;
 }
-

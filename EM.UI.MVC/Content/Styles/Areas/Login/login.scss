@@ -105,11 +105,13 @@ body {
 
     @media(max-width: 450px) {
         padding: 25px 45px;
+
         .login-form-logo {
             width: 100%;
         }
     }
 }
+
 .login-error {
     color: $isw-destructive-red;
     margin-top: 20px;
@@ -164,6 +166,6 @@ body {
     margin-top: 20px;
 }
 
-#changePasswordBox{
-    margin-top:20px;
+#changePasswordBox {
+    margin-top: 20px;
 }

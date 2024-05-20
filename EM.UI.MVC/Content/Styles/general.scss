@@ -768,24 +768,31 @@ div[id="reports.audit"] {
 .p-0 {
     padding: 0;
 }
+
 .p-top-5 {
     padding-top: 5px;
 }
+
 .p-top-10 {
     padding-top: 10px;
 }
+
 .p-top-15 {
     padding-top: 15px;
 }
+
 .p-top-25 {
     padding-top: 25px;
 }
+
 .p-top-100 {
     padding-top: 100px;
 }
+
 .p-left-20 {
     padding-left: 20px;
 }
+
 .p-bottom-5 {
     padding-bottom: 5px;
 }
@@ -797,6 +804,7 @@ div[id="reports.audit"] {
 .w-0 {
     width: 0;
 }
+
 .w-200 {
     width: 200px;
 }
@@ -804,6 +812,7 @@ div[id="reports.audit"] {
 .m-left-1rem {
     margin-left: 1rem;
 }
+
 .m-left-2rem {
     margin-left: 2rem;
 }
@@ -818,12 +827,14 @@ div[id="reports.audit"] {
     padding-top: 5px;
     left: -10px;
 }
+
 .ui-data-range-2 {
     line-height: 30px;
     font-size: 12px;
     padding-left: 15px;
     padding-top: 5px;
 }
+
 .grid-checkbox-wrap {
     padding: 0;
     top: -10px;
@@ -839,7 +850,7 @@ div[id="reports.audit"] {
 
 .ui-grid-input-45 {
     display: inline !important;
-    width:45% !important;
+    width: 45% !important;
 }
 
 .ui-grid-input-50 {
@@ -1066,7 +1077,7 @@ div[id="reports.audit"] {
     }
 }
 
-// Restore default line height in popover. A global style (most likely with a multiplier of 1) causing the line height 
+// Restore default line height in popover. A global style (most likely with a multiplier of 1) causing the line height
 // to appear too condensed. This code changes the line height back to its normal value for the popover specifically.
 .popover {
     line-height: normal;

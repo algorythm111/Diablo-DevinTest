@@ -144,13 +144,15 @@
 
 .date-picker-btn-readonly {
     cursor: default;
+
     & > span[role="button"]:hover {
-       cursor: default;
+        cursor: default;
     }
 }
 
 .date-picker-btn-disabled {
     cursor: not-allowed;
+
     & > span[role="button"]:hover {
         cursor: not-allowed;
     }
@@ -174,4 +176,3 @@
 .release-term-selection {
     position: inherit;
 }
-

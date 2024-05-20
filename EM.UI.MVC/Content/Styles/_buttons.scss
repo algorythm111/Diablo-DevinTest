@@ -2,13 +2,13 @@
 @import "Mixins/_inverse-button.scss";
 
 
-.btn{
-    font-size:12px;
+.btn {
+    font-size: 12px;
     font-weight: 500;
     border-radius: 3px;
 }
 
-.btn:focus, 
+.btn:focus,
 .btn.focus {
     outline: none;
     // color: inherit;
@@ -27,13 +27,13 @@
     height: 35px;
 }
 
-.form-control[disabled].btn-primary{
+.form-control[disabled].btn-primary {
     background-color: #92c39b;
     color: white;
 }
 
 .btn-primary-inverse {
-  @include button-inverse($certent-btn-primary, #fff, darken($btn-primary-bg, 5%),lighten($certent-btn-primary,10%));
+    @include button-inverse($certent-btn-primary, #fff, darken($btn-primary-bg, 5%),lighten($certent-btn-primary,10%));
 }
 
 .form-group .multiselect button.btn {
@@ -55,25 +55,28 @@
         color: $isw-primary-blue;
         border: 1px solid #007ac9;
     }
+
     &:hover:not(:disabled) {
         border-color: $isw-primary-blue;
         background-color: $isw-state-blue-lighter;
         color: $isw-primary-blue !important;
     }
-    &:active:not(:disabled) { 
+
+    &:active:not(:disabled) {
         border-color: $isw-primary-blue;
         background-color: $isw-state-blue-light;
         color: $isw-primary-blue !important;
     }
+
     &:disabled {
-        background-color:  #f4f6f8;
+        background-color: #f4f6f8;
         color: #546176;
     }
 }
 
 .btn-destructive {
     border-color: #c31818;
-    background-color:#c31818;
+    background-color: #c31818;
     color: #fff;
 
     &:hover {
@@ -81,17 +84,18 @@
         background-color: #9c1313;
         border-color: #9c1313;
     }
+
     &:active {
         color: #fff;
         background-color: #750e0e;
         border-color: #750e0e;
     }
+
     &:disabled {
         border-color: #edbaba;
-        background-color:#edbaba;
+        background-color: #edbaba;
         color: #fff;
     }
-    
 }
 
 .btn-ghost {
@@ -101,16 +105,19 @@
     &:focus {
         color: $isw-primary-blue;
     }
+
     &:hover {
         border: 1px solid $isw-primary-blue;
         background-color: $isw-state-blue-lighter;
         color: $isw-primary-blue;
     }
+
     &:active {
         border: 1px solid $isw-primary-blue;
         background-color: $isw-state-blue-light;
         color: $isw-primary-blue;
     }
+
     &:disabled {
         background-color: transparent;
         border: none;
