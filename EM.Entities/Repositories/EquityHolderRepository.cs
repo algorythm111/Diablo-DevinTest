@@ -1,5 +1,4 @@
-﻿using EM.BusinessLogic.Awards;
-using EM.BusinessLogic.Awards.Enums;
+﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.Enums;
@@ -30,8 +29,6 @@ using LinqKit;
 using NewRelic.Api.Agent;
 using Newtonsoft.Json;
 using Oracle.ManagedDataAccess.Client;
-using Oracle.ManagedDataAccess.Types;
-using Superpower.Model;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -39,7 +36,6 @@ using System.Data.Entity;
 using System.Globalization;
 using System.Linq;
 using System.Linq.Expressions;
-using System.Numerics;
 using System.Text;
 using Z.EntityFramework.Plus;
 
