@@ -253,7 +253,7 @@ namespace settings.restrictions {
                         name: e.filterName,
                         selected: false
                     }
-                });
+                }).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
 
                 let attributeCategories = entities.attrCategory.map(e => {
                     return {
