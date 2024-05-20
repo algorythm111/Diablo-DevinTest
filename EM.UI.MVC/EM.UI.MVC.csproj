@@ -743,9 +743,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.rounding.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.dir.isin.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\account\account.ctrl.resetPassword.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.term.ts">
-      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
-    </TypeScriptCompile>
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.term.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.module.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.authshares.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Securities\settings.securities.ctrl.blackoutperiodgroups.ts" />
