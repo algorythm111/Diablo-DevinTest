@@ -45,6 +45,11 @@ img.loading {
 .font-size-12 {
     font-size: 12px;
 }
+
+.re-pa-textContent{
+    padding: 10px;
+    line-height: 1.4;
+}
 /*Todo: Multiselect issue on required. Its just a hack. It should be fix from element-modifier to handle multiselect*/
 .multiselect .btn.has-error {
     border: 1px solid #c7532f !important;
