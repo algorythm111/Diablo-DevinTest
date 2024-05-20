@@ -1,13 +1,18 @@
 ﻿using NewRelic.Api.Agent;
+using Serilog;
 using System.Web.Optimization;
 
 namespace EM.UI.MVC
 {
     public class BundleConfig
     {
+        private static readonly ILogger Log = Serilog.Log.Logger.ForContext<BundleConfig>();
+
         [Transaction]
         public static void RegisterBundles(BundleCollection bundles, string companyName)
         {
+            Log.Information("Registering bundles for {CompanyName} brand...", companyName);
+
             bundles.IgnoreList.Ignore("*.spec.js");
 
             bundles.Add(new Bundle("~/bundles/AngularApp")
@@ -98,7 +103,7 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/angular-treasure-overlay-spinner/src/treasure-overlay-spinner.js")
                 .Include("~/Content/node_modules/underscore/underscore.js")
                 .Include("~/Content/node_modules/checklist-model/checklist-model.js")
-                .Include("~/Scripts/d3-mitch-tree.min.js")
+                .Include("~/Content/node_modules/d3-mitch-tree/dist/js/d3-mitch-tree.js")
                 .Include("~/Content/node_modules/bluebird/js/browser/bluebird.js")
                 .Include("~/Content/node_modules/angular-input-masks/releases/angular-input-masks-standalone.js")
                 .IncludeDirectory("~/Areas/Globals", "*.js")
@@ -199,7 +204,7 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/@syncfusion/ej2-office-chart/dist/global/ej2-office-chart.min.js")
             );
 
-            // documenteditor has minification errors.
+            // Using Bundle class because ScriptBundle produces minify errors.
             bundles.Add(new Bundle("~/bundles/js/ej2-documenteditor")
                 .Include("~/Content/node_modules/@syncfusion/ej2-documenteditor/dist/global/ej2-documenteditor.min.js"));
 
@@ -218,9 +223,10 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/@syncfusion/ej2-grids/dist/global/ej2-grids.min.js")
                 .Include("~/Content/node_modules/@syncfusion/ej2-filemanager/dist/global/ej2-filemanager.min.js"));
 
-            // Custom theme for Syncfusion's EJ2 library. Using Bundle (not StyleBundle) because of minification errors.
-            bundles.Add(new Bundle("~/Content/css/ej2").IncludeDirectory("~/Content/Styles/ej2",
-                BundleTable.EnableOptimizations ? $"{companyName}.min.css" : $"{companyName}.css"));
+            // Custom theme for Syncfusion's EJ2 library.
+            // Using Bundle class because StyleBundle produces minify errors.
+            // Minified file certent.min.css, baml.min.css, etc, is used automatically when EnableOptimizations = true.
+            bundles.Add(new Bundle("~/Content/css/ej2").IncludeDirectory("~/Content/Styles/ej2", $"{companyName}.css"));
 
             bundles.Add(new ScriptBundle("~/bundles/js/Hotkeys/")
                 .Include("~/Scripts/jquery.shortcut.2.01.B.js")
@@ -245,14 +251,9 @@ namespace EM.UI.MVC
                 .Include("~/Content/Styles/stickyfooter.css")
             );
 
-            bundles.Add(new StyleBundle("~/Content/primaryCss")
-                .Include("~/Content/primary.css")
-                .Include("~/Content/Styles/stickyfooter.css")
-                .Include("~/Content/node_modules/nvd3/build/nv.d3.css")
-                .Include("~/Content/node_modules/angularjs-datepicker/src/css/angular-datepicker.css")
-                .Include("~/Content/node_modules/angular-material-time-picker/dist/md-time-picker.css")
-                .Include("~/Content/Styles/Areas/Reports/Audit/d3-mitch-tree-theme-default.min.css")
-            );
+            // Using Bundle class because StyleBundle produces minify errors.
+            // Minified file primary.min.css is used automatically when EnableOptimizations = true.
+            bundles.Add(new Bundle("~/Content/primaryCss").Include("~/Content/primary.css"));
 
             bundles.Add(new StyleBundle("~/Content/legacyCss")
                 .Include("~/Content/LegacyStyles/treasure-overlay-spinner-legacy.css")
@@ -268,6 +269,14 @@ namespace EM.UI.MVC
                 .Include("~/Areas/AdminHeader/Angular/AdminHeader.module.js")
                 .IncludeDirectory("~/Areas/AdminHeader/Angular", "*.js")
             );
+
+            BundleTable.EnableOptimizations = true;
+#if DEBUG
+            // force minification even in debug mode
+            BundleTable.EnableOptimizations = false;
+#endif
+            Log.Information("{Count} bundles registered. Optimizations = {EnableOptimizations}",
+                bundles.Count, BundleTable.EnableOptimizations);
         }
     }
 }

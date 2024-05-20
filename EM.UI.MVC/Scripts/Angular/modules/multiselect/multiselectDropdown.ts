@@ -738,7 +738,7 @@
         .run([
             "$templateCache", function ($templateCache: ng.ITemplateCacheService) {
                 $templateCache.put("template/multiselect/multiselectPopup.html",
-                    "<div class=\"btn-group btn-group-adjusted\" ng-class=\"{ dropup: dropup, single: !multiple, 'multiselect-not-empty': anyChecked(items) }\">" +
+                    "<div class=\"btn-group\" ng-class=\"{ dropup: dropup, single: !multiple, 'multiselect-not-empty': anyChecked(items) }\">" +
                     "<button class=\"btn btn-secondary dropdown-toggle\" ng-click=\"toggleSelect()\" ng-disabled=\"disabled\" ng-class=\"{'has-error': !valid()}\">" +
                     "<span class=\"pull-left multiselect-filter\" ng-bind=\"header\"></span>" +
                     "<span class=\"caret pull-right\"></span>" +

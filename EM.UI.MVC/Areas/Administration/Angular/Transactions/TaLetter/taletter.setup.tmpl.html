@@ -1,5 +1,5 @@
 ﻿<div class="container-fluid title-bar-container">
-    <div class="row title-bar" style="margin-top: -3px;">
+    <div class="row title-bar mt--3px">
         <div class="col-sm-9">
             <h1>
                 <a class="disabled-gray" ui-sref="Transactions.TaLetter" ui-sref-opts="{reload: true}">Transactions</a>
@@ -19,38 +19,46 @@
             <div class="card-heading">Templates</div>
             <div class="card-body">
                 <div ng-form="ctrl.templatesForm">
-                    <div class="row">
-                        <div class="col-sm-7 col-lg-9" ng-if="ctrl.templates.length">
+                    <div class="row" ng-if="ctrl.templates.length">
+                        <div class="col-sm-6 col-lg-8">
                             <label class="control-label"> LETTER NAME </label>
+                        </div>
+                        <div class="col-sm-3 col-lg-2">
+                            <label class="control-label"> SCHEDULE </label>
                         </div>
                     </div>
                     <div class="row row-spacer-sm" ng-repeat="x in ctrl.templates">
-                        <div class="col-sm-7 col-lg-9">
+                        <div class="col-sm-6 col-lg-8">
                             <div class="form-group">
                                 <input type="text" class="form-control input-sm" name="name-{{$index}}" id="name-{{$index}}" element-modifier="inputValModifier" ng-model="x.letterName" ng-change="x.isDirty = true" maxlength="255" required />
                             </div>
                         </div>
-                        <div class="col-sm-2 col-lg-1">
+                        <div class="col-sm-3 col-lg-2">
                             <div class="form-group">
-                                <div class="checkbox checkbox-primary">
-                                    <input type="checkbox" id="scheduled-{{$index}}" ng-model="x.isEnabled" ng-change="x.isDirty = true" disable-for-readonly />
-                                    <label class="control-label" for="scheduled-{{$index}}"> Enable </label>
-                                </div>
+                                <select id="schedule-{{$index}}" class="form-control input-sm" ng-options="item.id as item.label for item in ctrl.scheduleOptions" ng-model="x.schedule" ng-change="x.isDirty = true" disable-for-readonly></select>
                             </div>
                         </div>
                         <div class="col-sm-3 col-lg-2">
-                            <div class="btn-group">
+                            <div class="btn-group" uib-dropdown>
                                 <button type="button" class="btn btn-secondary btn-big" ng-click="ctrl.run(x)" ng-disabled="x.isRunning || !+x.id" disable-for-readonly>Run Manually</button>
-                                <button type="button" class="btn btn-secondary btn-big dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                <button type="button" class="btn btn-secondary btn-big" id="template-actions-btn" uib-dropdown-toggle>
                                     <span class="caret"></span>
                                     <span class="sr-only">Toggle Dropdown</span>
                                 </button>
-                                <ul class="dropdown-menu">
-                                    <li><a role="button" ng-click="ctrl.downloadTemplate(x)">Download Template</a></li>
-                                    <li ng-class="{'disabled': !+x.id && !x.$$sfdt}"><a role="button" ng-click="ctrl.editTemplate(x)" disable-for-readonly>Edit Template</a></li>
-                                    <li ng-class="{'disabled': !+x.id}"><a role="button" ng-click="ctrl.editControlNumber(x)" disable-for-readonly>Edit Control Number</a></li>
+                                <ul class="dropdown-menu" uib-dropdown-menu role="menu" aria-labelledby="template-actions-btn">
+                                    <li role="menuitem">
+                                        <a role="button" ng-click="ctrl.downloadTemplate(x)">Download Template</a>
+                                    </li>
+                                    <li role="menuitem" ng-if="!!+x.id || !!x.$$sfdt">
+                                        <a role="button" ng-click="ctrl.editTemplate(x)" disable-for-readonly>Edit Template</a>
+                                    </li>
+                                    <li role="menuitem" ng-if="!!+x.id">
+                                        <a role="button" ng-click="ctrl.editControlNumber(x)">Edit Control Number</a>
+                                    </li>
                                     <li role="separator" class="divider"></li>
-                                    <li><a role="button" ng-click="ctrl.deleteTemplate($index)" disable-for-readonly>Delete</a></li>
+                                    <li role="menuitem">
+                                        <a role="button" ng-click="ctrl.deleteTemplate($index)" disable-for-readonly>Delete</a>
+                                    </li>
                                 </ul>
                             </div>
                         </div>
@@ -58,7 +66,7 @@
                     <div class="row">
                         <div class="col-sm-12" ng-class="{'text-center': !ctrl.templates.length}">
                             <div ng-if="!ctrl.templates.length">
-                                <div ng-if="ctrl.isLoading" style="min-height: 71.8px"></div>
+                                <div ng-if="ctrl.isLoading" class="taletter-loader-spacer"></div>
                                 <div ng-if="!ctrl.isLoading" class="bottom-buffer-lg top-buffer">
                                     <p class="h4">You have no templates</p>
                                     <p>You have not added any templates yet.</p>
@@ -66,11 +74,11 @@
                                 </div>
                             </div>
                             <div class="top-buffer25 bottom-buffer-lg">
-                                <label for="addNewBtn" class="btn btn-primary" style="padding: 1rem 3rem;" ng-disabled="ctrl.maxFiles" disable-for-readonly>
+                                <label for="addNewBtn" class="btn btn-primary btn-big px-3rem py-1rem" ng-disabled="ctrl.maxFiles" disable-for-readonly>
                                     Upload Template
-                                    <input style="display: none;" accept="{{ctrl.acceptAttr}}" id="addNewBtn" name="addNewBtn" type="file" onclick="this.value=null;" ng-file-model="ctrl.newFiles" emit-message="fileUploaded" multiple disable-for-readonly />
+                                    <input class="hidden" accept="{{ctrl.acceptAttr}}" id="addNewBtn" name="addNewBtn" type="file" onclick="this.value=null;" ng-file-model="ctrl.newFiles" emit-message="fileUploaded" multiple disable-for-readonly />
                                 </label>
-                                <button class="btn btn-secondary btn-big left-buffer-lg" ng-click="ctrl.createTemplate()" ng-disabled="ctrl.maxFiles">Create Template</button>
+                                <button class="btn btn-secondary btn-big left-buffer-lg" ng-click="ctrl.createTemplate()" ng-disabled="ctrl.maxFiles" disable-for-readonly>Create Template</button>
                             </div>
                         </div>
                     </div>
@@ -78,5 +86,5 @@
             </div>
         </div>
     </treasure-overlay-spinner>
+    <p class="text-center text-muted">Also, you can drag and drop up to 10 <i>.docx</i>, <i>dotx</i>, <i>.doc</i>, or <i>.dot</i> files (max 20 MB each) to upload above.</p>
 </div>
-<p class="text-center text-muted">You can also drag and drop above up to 10 <i>.docx</i>, <i>dotx</i>, <i>.doc</i>, or <i>.dot</i> files (max 20 MB each) to upload.</p>

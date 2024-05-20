@@ -125,17 +125,31 @@
 
             //Override keyboard shortcut inside `keyDown` event.
             editor.keyDown = function (args/*: DocumentEditorKeyDownEventArgs*/) {
-                const keyCode: number = args.event.which || args.event.keyCode;
-                const isCtrlKey: boolean = args.event.ctrlKey || args.event.metaKey || keyCode === 17;
-                const isAltKey: boolean = args.event.altKey || keyCode === 18;
-                const isShiftKey: boolean = args.event.shiftKey || keyCode === 16;
+                const event = args.event as KeyboardEvent;
+                const keyCode: number = event.which || event.keyCode;
+                const isCtrlKey: boolean = event.ctrlKey || event.metaKey || keyCode === 17;
+                const isAltKey: boolean = event.altKey || keyCode === 18;
+                const isShiftKey: boolean = event.shiftKey || keyCode === 16;
 
-                // 120 is the character code for 'F9'
-                if (isCtrlKey && !isAltKey && !isShiftKey && keyCode === 120 /*F9*/) {
-                    //To prevent default save operation, set the isHandled property to true
+                // Ctrl + F9: open Insert Merge Field dialog (same as in winword)
+                if (isCtrlKey && !isAltKey && !isShiftKey && keyCode === 120 /* F9 */) {
                     args.isHandled = true;
                     openMergeFieldDialog();
-                    args.event.preventDefault();
+                    event.preventDefault();
+                }
+
+                // Alt + Shift + D: Insert current date field (same as in winword)
+                if (!isCtrlKey && isAltKey && isShiftKey && keyCode === 68 /* D */) {
+                    args.isHandled = true;
+                    editor.editor.insertField('DATE \\@ "dd/MM/yyyy"', new Date().toLocaleDateString());
+                    event.preventDefault();
+                }
+
+                // Alt + Shift + T: Insert current time field (same as in winword)
+                if (!isCtrlKey && isAltKey && isShiftKey && keyCode === 84 /* T */) {
+                    args.isHandled = true;
+                    editor.editor.insertField('TIME \\@ "h:mm am/pm"', new Date().toLocaleTimeString());
+                    event.preventDefault();
                 }
             }
 
@@ -299,7 +313,12 @@
 
         function insertMergeField(fieldName: string) {
             const fileName = fieldName.replace(/\n/g, '').replace(/\r/g, '').replace(/\r\n/g, '');
-            const fieldCode = 'MERGEFIELD  ' + fileName + '  \\* MERGEFORMAT ';
+            let fieldCode = ' MERGEFIELD  ' + fileName + '  \\* MERGEFORMAT ';
+
+            if (fieldName.indexOf('Date') > -1) {
+                fieldCode += '\\@ MM/dd/yyyy '; // hardcoded date format, but user can change in winword
+            }
+
             // Tip: '\u00AB' and '\u00BB' are Double Angle Quotation Marks, MS Word uses these symbols for merge fields
             editor.editor.insertField(fieldCode, '\u00AB' + fieldName + '\u00BB');
         }

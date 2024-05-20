@@ -1,8 +1,5 @@
-$icon-font-path: "/em/Content/node_modules/bootstrap-sass/assets/fonts/bootstrap/";
-$fa-font-path: "/em/Content/node_modules/font-awesome/fonts";
-
 @import "node_modules/angular-material/angular-material.scss";
-@import "node_modules/material-icons/iconfont/material-icons.scss";
+@import "Styles/material-icons";
 // Unset this from angular-material because it adversely affects other diablo UI elements
 html, body {
     height: unset;
@@ -11,12 +8,11 @@ html, body {
 
 @import "Styles/bootstrapvariables";
 @import "node_modules/bootstrap-sass/assets/stylesheets/bootstrap/mixins";
-@import "node_modules/font-awesome/scss/_variables.scss";
+@import "Styles/font-awesome";
 @import "node_modules/awesome-bootstrap-checkbox/awesome-bootstrap-checkbox.scss";
 
 @import "node_modules/bootstrap-sass/assets/stylesheets/_bootstrap.scss";
-@import "node_modules/font-awesome/scss/font-awesome.scss";
-@import 'node_modules/remixicon/fonts/remixicon.css';
+@import 'Styles/remixicon';
 
 @import "Styles/Mixins/_radius.scss";
 @import "Styles/Mixins/_v-align.scss";
@@ -32,14 +28,13 @@ html, body {
 @import "Styles/_scrollbar.scss";
 @import "Styles/_dropdowns.scss";
 @import "Styles/_modals.scss";
-@import "Styles/_report-builder.scss";
 @import "Styles/datepicker.scss";
-@import "Styles/intl-tel-input.scss";
+@import "Styles/intl-tel-input";
 
 @import "Styles/Areas/admin.scss";
 @import "Styles/Areas/header.scss";
 
-@import "Styles/angular-ui-grid/primary-mustbeless.css";
+@import "Styles/angular-ui-grid";
 
 @import "Styles/Areas/navs.scss";
 @import "Styles/general.scss";
@@ -47,16 +42,15 @@ html, body {
 @import "Styles/_alerts.scss";
 
 @import "Styles/Areas/Accounting/accountingstyles.scss";
-@import "Styles/Areas/Administration/Status/uploadStatus.scss";
-@import "Styles/Areas/Settings/Securities/securityStyles.scss";
-@import "Styles/Areas/Settings/Utilities/settings.perfcycles.scss";
-@import "Styles/Areas/Settings/Utilities/settings.vestingtemplates.scss";
-@import "Styles/Areas/Settings/Plans/planStyles.scss";
-@import "Styles/Areas/Settings/Utilities/settings.userGroups.scss";
 @import "Styles/baml.scss";
 @import "Styles/tda.scss";
 @import "Styles/overlap.scss";
-@import "Styles/intl-tel-input.scss";
 @import "Styles/siebert.scss";
 
 @import "Styles/treasure-overlay-spinner";
+
+@import "Styles/stickyfooter";
+@import "node_modules/nvd3/build/nv.d3";
+@import "node_modules/angularjs-datepicker/src/css/angular-datepicker";
+@import "node_modules/angular-material-time-picker/dist/md-time-picker";
+@import "node_modules/d3-mitch-tree/dist/css/d3-mitch-tree-theme-default";

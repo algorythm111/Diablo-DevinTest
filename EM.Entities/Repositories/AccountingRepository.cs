@@ -663,7 +663,7 @@ namespace EM.Entities.Repositories
 
         #region Dividend Rates
         [Transaction]
-        public ISaveResult SaveDividendRate(DividendRate dividendRate)
+        public ISaveResult SaveDividendRate(DividendRate dividendRate, bool createNew)
         {
             var result = new SaveResult();
             try
@@ -671,7 +671,7 @@ namespace EM.Entities.Repositories
                 var entity = context.BS__EMS_DIVIDENDS.FirstOrDefault(x => x.DIVIDENDDATE == dividendRate.AsOfDate && x.SECURITYID == dividendRate.SecurityId
                                                             && x.ACCOUNTINGSTANDARD == dividendRate.AccountingStandard);
 
-                if (entity != null && entity.SECURITYID != dividendRate.Id)
+                if (entity != null && createNew)
                 {
                     result.Errors.Add("Couldn't save record: The record you're trying to save already exists. You may only edit the existing record.");
                 }
@@ -698,12 +698,13 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult DeleteDividendRate(int securityId, DateTime asOfDate)
+        public ISaveResult DeleteDividendRate(int securityId, DateTime asOfDate, string accountingStandard)
         {
             var result = new SaveResult();
             try
             {
-                var entity = context.BS__EMS_DIVIDENDS.FirstOrDefault(x => x.SECURITYID == securityId && x.DIVIDENDDATE == asOfDate);
+                var entity = context.BS__EMS_DIVIDENDS.FirstOrDefault(x => x.SECURITYID == securityId && x.DIVIDENDDATE == asOfDate 
+                                                                                                      && x.ACCOUNTINGSTANDARD == accountingStandard);
                 if (entity != null)
                 {
                     context.BS__EMS_DIVIDENDS.Remove(entity);

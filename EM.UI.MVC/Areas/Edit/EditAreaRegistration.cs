@@ -19,6 +19,9 @@ namespace EM.UI.MVC.Areas.Edit
         {
             bundles.Add(new ScriptBundle("~/bundles/js/EditDocument")
                 .IncludeDirectory("~/Scripts/EditDocument", "*.js", true));
+
+            bundles.Add(new StyleBundle("~/Edit/css")
+                .IncludeDirectory("~/Areas/Edit/Content/", "*.css", true));
         }
     }
 }

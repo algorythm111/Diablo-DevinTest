@@ -561,8 +561,7 @@ namespace EM.Entities.Functions
         }
 
         /// <summary>
-        /// Gets the rounded value depending on rouding scope
-        /// valid InRoundingPurposeCode for the the process
+        /// Gets the rounded value depending on rounding scope valid InRoundingPurposeCode for the the process
         ///   1 - Grant Price Payment Withheld
         ///   2 - Grant Price Payment Swapped
         ///   3 - RES Tax Payment Withheld
@@ -886,7 +885,7 @@ namespace EM.Entities.Functions
         }
 
         [DbFunction("CodeFirstDatabaseSchema", "F_TO_CHAR")]
-        public static string F_TO_CHAR(int value, string format)
+        public static string F_TO_CHAR(decimal value, string format)
         {
             throw new NotImplementedException();
         }

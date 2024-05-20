@@ -1,11 +1,11 @@
 ﻿
 <div class="row">
 
-    <div class="col-sm-1" style="line-height: 30px; font-size: 12px; padding-top: 5px; left: -10px;">{{::vm.leftText}}</div>
+    <div class="col-sm-1 ui-data-range-1">{{::vm.leftText}}</div>
     <div class="col-sm-5">
         <date-picker-input input-id="{{::vm.fromId}}" input-name="{{::vm.fromName}}" date-model="vm.fromDate" is-required="vm.isRequired || vm.toDate" is-disabled="vm.isDisabled" is-readonly="vm.isReadonly"></date-picker-input>
     </div>
-    <div class="col-sm-1" style="line-height: 30px; font-size: 12px; padding-left: 15px; padding-top: 5px;">{{::vm.rightText}}</div>
+    <div class="col-sm-1 ui-data-range-2">{{::vm.rightText}}</div>
     <div class="col-sm-5 pull-left">
         <date-picker-input input-id="{{::vm.toId}}" input-name="{{::vm.toName}}" date-model="vm.toDate" is-required="vm.isRequired || vm.fromDate" is-disabled="vm.isDisabled" is-readonly="vm.isReadonly"></date-picker-input>
     </div>

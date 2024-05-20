@@ -14,6 +14,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     public interface IUserRepository
     {
         ISaveResult ResetPassword(string loginId, string resetPasswordToken, string newPassword);
+        bool IsUserExist(string loginId);
         RouteSecurity GetRoleAccessLevel(string incomingRoute, int roleId);
         void ClearSessionEntries(string suid);
         Role GetRoleById(int roleId);
@@ -34,7 +35,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool ResetUserRole(string suid);
         bool AssignRoleToUser(string suid, int roleId);
         UserSession FindUserSessionDetailBySUID(string suid);
+        [Obsolete]
         UserSession FindUserSessionFullDetailBySUID(string suid, bool includeInnerObjects = false);
+        UserSessionUIDetailDTO GetAccountUI(string suid, int roleId, int companyId);
         ICollection<Company> GetAvailableCompanies(int userId, int roleId);
         bool IsCompanyAvailable(int userId, int roleId, int companyId);
         CompanyAccessResult GetCompanyAccess(int userId, int roleId, string tickerSymbol, out int companyId);
@@ -82,14 +85,18 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<string> AllowableIPAddresses(int roleId, int companyId);
         bool IsSessionExpired(string suid);
         bool IsUXFlagSet(string suid);
+        [Obsolete]
         bool IsUXFlagSet(int roleId, int CompanyId);
         void LogoutOtherSessions(string suid, string loginId);
         void UpdateSessionTimestamp(string suid);
+        [Obsolete]
         List<int> GetCompanies(int userId);
         ISaveResult LogLogin(SessionValues suid, string url, string browserinfo, string reportCode);
         bool IsCertentEmployee(int userId);
 
+        [Obsolete]
         bool HasInvestorRole(int userId);
+        [Obsolete]
         bool HasSection16Role(int userId);
         List<UserAccount> GetUserAccounts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "UserId", bool sortDescending = false);
         int CountAllUserAccounts(int companyId, Dictionary<string, List<string>> filters);
@@ -102,7 +109,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool IsSalesforceSamlSSOEnabled(int userID);
         List<EquityHolder> GetAvailableProxyEquityHoldersByBroker(int companyId, int proxyCompanyId, int userId, string searchTerm, int limit);
         List<EquityHolder> GetAvailableProxyEquityHoldersByCompany(int proxyCompanyId, string searchTerm, int limit);
-        void LogSsoUpdate( int ID,
+        void LogSsoUpdate(int ID,
                            String Provider = "",
                            int? ProviderID = null,
                            int? CompanyID = null,

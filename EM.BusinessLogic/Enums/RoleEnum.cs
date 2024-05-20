@@ -71,6 +71,7 @@
         ESPP_Plan_Admin_AS = 30741,  // Inactive
         SA_FOR_USER_MANAGEMENT = 30761,
         ESPP_INTEGRATOR = 30762,
+        DashboardEditor = 30765,
         ESPP_REPORTS_ONLY = 550792,
         ESPP_ACCOUNTING_ANONYMOUS = 550793,
         ESPP_ACCOUNTING_ADMIN = 550794

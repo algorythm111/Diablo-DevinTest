@@ -21,9 +21,6 @@ namespace EM.BusinessLogic.Users
         public string Name => UalUserId == 0 ? FullName.Trim().Length > 40 ? FullName.Trim().Substring(0, 39) : FullName.Trim() : "******";
         public string UpperName => FullName.ToUpper();
 
-        public byte[] PasswordByte { get; set; }
-        public string Password { get; set; }
-
         public DateTime? LastLogin { get; set; }
         public string RoleName { get; set; }
         public decimal RoleId { get; set; }
