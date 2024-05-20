@@ -41,6 +41,10 @@ namespace settings.restrictions {
             return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
         }
 
+        stopClickEvent(event) {
+            event.stopPropagation();
+        }
+
         public checkboxClick(event) {
             event.stopPropagation();
         }
