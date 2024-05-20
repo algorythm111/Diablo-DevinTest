@@ -149,6 +149,7 @@ namespace settings.restrictions {
                         fieldValueId: value.fieldValue
                     } as IFieldLevelRestrictionFilterFieldValuesDTO);
             });
+
         }
 
         public filterEntitySelected(id, ind) {
@@ -207,7 +208,7 @@ namespace settings.restrictions {
                     this.newFilterName = "";
                     this.uiAlertsService.addNewAlert({
                         type: 'success',
-                        message: 'Save successful'
+                        message: 'Create successful'
                     });
                 }
                 else {
@@ -252,7 +253,7 @@ namespace settings.restrictions {
                         name: e.filterName,
                         selected: false
                     }
-                });
+                }).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
 
                 let attributeCategories = entities.attrCategory.map(e => {
                     return {
@@ -270,7 +271,7 @@ namespace settings.restrictions {
                     }
                 }).sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
 
-                this.filterMembers.push({ id: -1, name: "Participant Attribute", preventSelect: true, nodes: attributeCategories })
+                this.filterMembers.push({ id: -1, name: "Participant Attributes", preventSelect: true, nodes: attributeCategories })
 
                 this.filterMembers = [...this.filterMembers, ...entities.staticattrCategory.map(e => {
                     return {
@@ -394,7 +395,7 @@ namespace settings.restrictions {
 
         private getFilterStaticCategoryValuesById(staticCategory: any, filterId: number) {
             this.restrictionSvc.isLoading = true;
-            this.filteringSvc.getFilterStaticCategoryValuesById(staticCategory.fieldSourceId, filterId).then((data: any) => {
+            this.filteringSvc.getFilterStaticCategoryValuesById(staticCategory.id, filterId).then((data: any) => {
                 staticCategory.values = data.map(e => {
                     return {
                         fieldId: e.fieldId,
@@ -403,7 +404,10 @@ namespace settings.restrictions {
                         isSelecetd: e.isSelecetd
                     }
                 });
-                staticCategory.selected = staticCategory.values.filter(x => x.isSelecetd) ?? [];
+
+                let selectedValues = this.filterDto.lstFieldValues.filter(v => v.fieldId == staticCategory.id).map(v => v.fieldValueId);
+
+                staticCategory.selected = staticCategory.values.filter(x => selectedValues.includes(x.fieldValue)) ?? [];
 
                 this.staticCategory = staticCategory;
 
