@@ -2909,19 +2909,14 @@ namespace EM.Entities.Repositories
         public async Task<bool> CheckForMultipleCompanyAccess(int userId, int roleId)
         {
             var result =
-                await context.BS__EMS_COMPANY_ROLE_USERS.Where(
-                    x =>
-                        x.ROLEID == roleId && x.USERID == userId &&
-                        x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.CLIENTCOMPANYID != null)
-                    .Select(x => new
-                    {
-                        Id = x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.COMPANYID,
-                        Name = x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.COMPANYNAME,
-                        ClientCompanyId = x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.CLIENTCOMPANYID,
-                        TickerSymbol = x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.TICKERSYMBOL
-                    }).Take(2).CountAsync();
+                await context.BS__EMS_COMPANY_ROLE_USERS
+                    .Where(
+                        x =>
+                            x.ROLEID == roleId && x.USERID == userId &&
+                            x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.CLIENTCOMPANYID != null)
+                    .OrderBy(x => x.USERID).Skip(1).AnyAsync();
 
-            return result > 1;
+            return result;
         }
 
         [Trace]
