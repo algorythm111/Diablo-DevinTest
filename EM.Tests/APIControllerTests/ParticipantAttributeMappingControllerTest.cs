@@ -33,6 +33,34 @@ namespace EM.Tests.APIControllerTests
             _participantAttributeMappigService = Substitute.For<IParticipantAttributeMappingService>();
         }
 
+
+        [Trait("TestCategory", "IntegrationTest")]
+        [Theory]
+        [InlineData(1)]
+        [InlineData(2)]
+        public async Task GetParticipantAttributeValuesByIdAsync_Test(decimal id)
+        {
+            // Arrange.
+            var participantAttributeValues = new List<ParticipantAttributeParticipantMappingResult>()
+                        {
+                new ParticipantAttributeParticipantMappingResult {ParticipantAttributeValue = "xyz"},
+                new ParticipantAttributeParticipantMappingResult {ParticipantAttributeValue = "abc"}
+            };
+            var sut = GenerateParticipantAttributeMappingController(_participantAttributeMappigService);
+            _participantAttributeMappigService.GetParticipantAttributeValuesByIdAsync(Arg.Any<decimal>(), Arg.Any<decimal>())
+                .Returns(participantAttributeValues);
+
+            //Act.
+            var response = await sut.GetParticipantAttributeValuesByIdAsync(id);
+
+            // Assert.
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            var fetchedResults = JsonConvert.DeserializeObject<List<ParticipantAttributeParticipantMappingGetDto>>(await response.Content.ReadAsStringAsync());
+            fetchedResults.Should().NotBeNull();
+            Assert.Equal(participantAttributeValues[0].ParticipantAttributeValue, fetchedResults[0].ParticipantAttributeValue);
+        }
+
         [Trait("TestCategory", "UnitTest")]
         [Fact]
         public async Task GetParticipantAttributeForAutocomplete_Test()
@@ -84,33 +112,5 @@ namespace EM.Tests.APIControllerTests
 
             return controller;
         }
-        [Trait("TestCategory", "IntegrationTest")]
-        [Theory]
-        [InlineData(1)]
-        [InlineData(2)]
-        public async Task GetParticipantAttributeValuesByIdAsync_Test(decimal id)
-        {
-            // Arrange.
-            var participantAttributeValues = new List<ParticipantAttributeParticipantMappingResult>()
-            {
-                new ParticipantAttributeParticipantMappingResult {EquityHolderId = 1,ParticipantAttributeValue = "xyz"},
-                new ParticipantAttributeParticipantMappingResult {EquityHolderId = 2,ParticipantAttributeValue = "abc"}
-            };
-            var sut = GenerateParticipantAttributeMappingController(_participantAttributeMappigService);
-            _participantAttributeMappigService.GetParticipantAttributeValuesByIdAsync(Arg.Any<decimal>(), Arg.Any<decimal>())
-                .Returns(participantAttributeValues);
-
-            //Act.
-            var response = await sut.GetParticipantAttributeValuesByIdAsync(id);
-
-            // Assert.
-            response.Should().BeAssignableTo<HttpResponseMessage>();
-            response.StatusCode.Should().Be(HttpStatusCode.OK);
-            var fetchedResults = JsonConvert.DeserializeObject<List<ParticipantAttributeParticipantMappingGetDto>>(await response.Content.ReadAsStringAsync());
-            fetchedResults.Should().NotBeNull();
-            Assert.Equal(participantAttributeValues[0].EquityHolderId, fetchedResults[0].EquityHolderId);
-            Assert.Equal(participantAttributeValues[0].ParticipantAttributeValue, fetchedResults[0].ParticipantAttributeValue);
-        }
-
     }
 }
