@@ -559,6 +559,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage CancelReport(ReportPoolingtFilterDTO filter)
         {
             var batchJob = _reportRepository.GetBatchReportJobByBatchId(SessionVars.CompanyID, filter.BatchId);
+            if (batchJob == null) return Request.CreateResponse(HttpStatusCode.NotFound);
             var result = _reportRepository.CancelBatchReportJob(batchJob.Id);
             return Request.CreateResponse(result);
         }
@@ -582,12 +583,15 @@ namespace EM.Services.Controllers
             var batchJob = _reportRepository.GetBatchReportJobByBatchId(SessionVars.CompanyID, filter.BatchId);
             var dto = new ReportPoolingResultDTO();
 
-            bool showParametersOnReports = _reportRepository.GetParametersOnReport(SessionVars.CompanyID, batchJob.Id);
-
             dto.RunTime = starttime;
             if (batchJob != null)
             {
-                switch (batchJob.JobStatusCode)
+                var batchId = batchJob.Id;
+                var jobStatusCode = batchJob.JobStatusCode;
+
+                bool showParametersOnReports = _reportRepository.GetParametersOnReport(SessionVars.CompanyID, batchId);
+
+                switch (jobStatusCode)
                 {
                     case "P":
                         dto.JobStatus = "Preparing print request...";
@@ -636,7 +640,7 @@ namespace EM.Services.Controllers
                         dto.JobStatus = "Loading...";
                         break;
                 }
-                if (batchJob.JobStatusCode == "C" || batchJob.JobStatusCode == "CE") //Completed job
+                if (jobStatusCode == "C" || jobStatusCode == "CE") //Completed job
                 {
                     int reportFormat = 0;
 
@@ -668,7 +672,7 @@ namespace EM.Services.Controllers
                     else if (reportType.ToLower() == "xxlsx")
                         reportFormat = 7;
 
-                    var reportFile = _reportRepository.DownloadFile(SessionVars.CompanyID, batchJob.Id, reportFormat);
+                    var reportFile = _reportRepository.DownloadFile(SessionVars.CompanyID, batchId, reportFormat);
                     dto = Mapper.Map<ReportPoolingResultDTO>(reportFile);
                     dto.IsJobCompleted = true;
 
@@ -676,6 +680,8 @@ namespace EM.Services.Controllers
                 else if (done)
                 {
                     dto.IsJobCompleted = true;
+                    dto.RecordsCount = _reportRepository.GetRecordsProcessedCount(batchId);
+                    dto.TotalRunTimestr = _reportRepository.GetJobRunTime(batchId);
                 }
                 else
                     dto.IsJobCompleted = false;
@@ -684,13 +690,11 @@ namespace EM.Services.Controllers
                 dto.JobStatus = "Waiting on print job...";
                 done = true;
             }
-            dto.RecordsCount = _reportRepository.GetRecordsProcessedCount(batchJob.Id);
-            dto.TotalRunTimestr = _reportRepository.GetJobRunTime(batchJob.Id);
             dto.RunTime = DateTime.Now;
             var response = Request.CreateResponse(dto);
             return response;
-            
-        }
+
+            }
 
 
         /// <summary>

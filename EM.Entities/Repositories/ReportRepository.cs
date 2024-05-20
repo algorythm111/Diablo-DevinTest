@@ -1969,10 +1969,18 @@ namespace EM.Entities.Repositories
         /// <returns></returns>
         public string GetJobRunTime(int jobId)
         {
-            var jobDetails = context.EMS_JOB_QUEUES.Where(x => x.JOBID == jobId).FirstOrDefault();
-            TimeSpan timeDifference = (TimeSpan)(jobDetails.JOBCOMPLETEDATE - jobDetails.JOBSUBMITDATE);
-            string formattedTimeDifference = $"{timeDifference.Hours:00}:{timeDifference.Minutes:00}:{timeDifference.Seconds:00}";
-            return formattedTimeDifference;
+            try
+            {
+                var jobDetails = context.EMS_JOB_QUEUES.Where(x => x.JOBID == jobId).FirstOrDefault();
+                if (jobDetails == null) return "00:00:00";
+                TimeSpan timeDifference = (TimeSpan)(jobDetails.JOBCOMPLETEDATE - jobDetails.JOBSUBMITDATE);
+                string formattedTimeDifference = $"{timeDifference.Hours:00}:{timeDifference.Minutes:00}:{timeDifference.Seconds:00}";
+                return formattedTimeDifference;
+            }
+            catch (Exception e)
+            {
+                return "00:00:00";
+            }
         }
 
         /// <summary>
