@@ -810,10 +810,6 @@
     <Content Include="Areas\Administration\Views\FileManager\Index.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.ctrl.uploadFileConfirmation.ts" />
-    <None Include="Areas\Administration\Content\fileManager.scss" />
-    <Content Include="Areas\Administration\Content\fileManager.css">
-      <DependentUpon>fileManager.scss</DependentUpon>
-    </Content>
     <None Include="Areas\Administration\Content\_fileManager.scss" />
     <Content Include="Content\.npmrc" />
     <Content Include="Content\Fonts\NeueHaasDisplayLight.ttf" />
