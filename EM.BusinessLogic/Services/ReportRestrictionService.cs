@@ -74,10 +74,24 @@ namespace EM.BusinessLogic.Services
 
         /// <inheritdoc cref="IReportRestrictionService.UpdateReportRestrictionNameAsync"/>
         [Transaction]
-        public async Task<ISaveResult> UpdateReportRestrictionNameAsync(ReportRestrictionToUpdate reportRestrictionToUpdate, int userId)
+        public async Task<ISaveResult> UpdateReportRestrictionNameAsync(ReportRestrictionToUpdate reportRestrictionToUpdate, int userId, int companyId)
         {
-            var updatedRestrictions = await _reportRestrictionRepo.UpdateReportRestrictionNameAsync(reportRestrictionToUpdate, userId);
-            return updatedRestrictions;
+            try
+            {
+                var allNamedReportRestrictions = await _reportRestrictionRepo.GetAllReportRestrictionsAsync(companyId);
+
+                //Validating if named restriction already exists.
+                if (allNamedReportRestrictions.Any(s => s.RestrictionName.Equals(reportRestrictionToUpdate.RestrictionName.Trim(), StringComparison.OrdinalIgnoreCase)))
+                    throw new ValidationException(NameAlreadyExists);
+
+                var updatedRestrictions = await _reportRestrictionRepo.UpdateReportRestrictionNameAsync(reportRestrictionToUpdate, userId);
+                return updatedRestrictions;
+            }
+            catch (ValidationException ex)
+            {
+                var errResult = new ResultErrorFactory();
+                return errResult.GetErrorResult(new[] { ex.Message });
+            }
         }
 
         /// <inheritdoc cref="IReportRestrictionService.UpdateCategoriesAndSubCategoriesAsync"/>

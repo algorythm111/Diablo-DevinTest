@@ -99,7 +99,7 @@ namespace EM.Services.Controllers
             try
             {
                 var reportRestrictionToUpdate = Mapper.Map<ReportRestrictionToUpdate>(updateDto);
-                var result = await reportRestrictionToUpdate.UpdateNameAsync(_reportRestrictionService, SessionVars.UserID);
+                var result = await reportRestrictionToUpdate.UpdateNameAsync(_reportRestrictionService, SessionVars.UserID, SessionVars.CompanyID);
                 return CreateResponseFromResult(result);
             }
             catch (Exception ex)
