@@ -325,6 +325,26 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        /// <inheritdoc cref="ParticipantAttributeParticipantMappingResult.GetParticipantAttributeValuesByIdAsync"/>
+        [Transaction]
+        public async Task<IList<ParticipantAttributeParticipantMappingResult>> GetParticipantAttributeValuesByIdAsync(decimal participantAttributeId, decimal companyId)
+        {
+            var attributeValues = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(a => a.COMPANYID == companyId
+                            && a.PARTICIPANTATTRIBUTEID == participantAttributeId && a.DISABLE == "N")
+                .Select(x => new ParticipantAttributeParticipantMappingResult
+                {
+                    CompanyId = x.COMPANYID,
+                    ParticipantAttributeValue = x.PARTICIPANTATTRIBUTEVALUE
+                })
+                .Distinct()
+                .OrderBy(x => x.ParticipantAttributeValue)
+                .ToListAsync();
+            return attributeValues;
+        }
+
         /// <inheritdoc cref="IParticipantAttributeMappingRepository.GetParticipantAttributeForAutocomplete"/>
         [Transaction]
         public async Task<IList<ParticipantAttributeAutoCompleteResult>> GetParticipantAttributeForAutocomplete(int companyId)
@@ -355,26 +375,6 @@ namespace EM.Entities.Repositories
         {
             context.Database.ExecuteSqlCommand("BEGIN PKG_PARTICIPANT_ATTRIBUTE.UPDATE_TRACKED_ATTR(:p0, :p1, :p2, :p3, :p4, :p5, :p6); END;",
                 paData.EQUITYHOLDERID, paData.COMPANYID, paNewValue.AttributeId, paNewValue.Value, paNewValue.AsOfDate, "USER", userId);
-        }
-
-        /// <inheritdoc cref="ParticipantAttributeParticipantMappingResult.GetParticipantAttributeValuesByIdAsync"/>
-        [Transaction]
-        public async Task<IList<ParticipantAttributeParticipantMappingResult>> GetParticipantAttributeValuesByIdAsync(decimal participantAttributeId, decimal companyId)
-        {
-            var attributeValues = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
-                .AsNoTracking()
-                .AsExpandable()
-                .Where(a => a.COMPANYID == companyId
-                            && a.PARTICIPANTATTRIBUTEID == participantAttributeId && a.DISABLE == "N")
-                .Select(x => new ParticipantAttributeParticipantMappingResult
-                {
-                    CompanyId = x.COMPANYID,
-                    EquityHolderId = x.EQUITYHOLDERID,
-                    ParticipantAttributeValue = x.PARTICIPANTATTRIBUTEVALUE
-                })
-                .OrderBy(x => x.ParticipantAttributeValue)
-                .ToListAsync();
-            return attributeValues;
         }
 
         [Trace]
