@@ -75,7 +75,7 @@ namespace settings.plans {
                     });
                 });
             this.newRule.participantAttributes = attributes;
-            this.newRule.attributesText = this.planService.convertAttributeToText(attributes);
+            this.newRule.attributesText = this.planService.formattAttributeToText(attributes);
             this.planService.planRules.push({
                 ...this.newRule,
                 priority: -1

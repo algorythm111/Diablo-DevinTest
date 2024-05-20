@@ -740,7 +740,7 @@
                         yearsOfServiceDerivation: (!rule.companyRuleDTO?.yearsOfServiceDerivation) ? '' : rule.companyRuleDTO?.yearsOfServiceDerivation + (rule.companyRuleDTO?.yearsOfServiceTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.yearsOfServiceTypeDerivation == 'M' ? ' Months' : ' Days')),
                         grantHoldingPeriodDerivation: (!rule.companyRuleDTO?.ageRangeFrom) ? '' : rule.companyRuleDTO?.grantHoldingPeriodDerivation + (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days')),
                         participantAttributes: attributes,
-                        attributesText: this.convertAttributeToText(attributes)
+                        attributesText: this.formattAttributeToText(attributes)
                         
                     });
                 }
@@ -937,11 +937,17 @@
             return getSelectedCategorValuesPromise;
         }
 
-        public convertAttributeToText(attributes: any): string {
+        public formattAttributeToText(attributes: any): string {
             let result = "";
             attributes.forEach(function (arrayItem) {
 
-                result += arrayItem.participantAttributeName + " - " + arrayItem.participantAttributeValues.toString() + '\r\n';
+                result = `${result} ${arrayItem?.participantAttributeName} - `;
+                for (let i = 0; i < arrayItem.participantAttributeValues.length; i++) {
+                    result += arrayItem.participantAttributeValues[i];
+                    if (i != arrayItem.participantAttributeValues.length - 1)
+                        result = `${result}, `;
+                }
+                result = `${ result } \r\n`;
             });
             return result;
         }

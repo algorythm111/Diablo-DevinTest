@@ -9,12 +9,12 @@
             return this.planSvc;
         }
         constructor(
-            private $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
+            private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
             private planSvc: PlanService
-
         ) {
             this.isLoading = false;
         }
+
         private cancel() {
             this.$uibModalInstance.dismiss('cancel');
         }

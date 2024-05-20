@@ -285,6 +285,7 @@
         participantAttributes?: IParticipantAttributes[],
         attributesText?: string 
     }
+
     export interface IParticipantAttributes {
         participantAttributeName: string,
         participantAttributeValues: string[],

@@ -155,7 +155,7 @@
             return savePlanRuleResource.set({ newRules: newRules, updatedRules: updatedRules, removedRules: removedRules, isTriggerReport: triggerReport, IsToRecalculate: toRecalculateRE, StockOptionPlanId: planId }).$promise;
         }
         getSelectedCategoryValues = function (categoryid) {
-            let getSelectedCategorValuesPromise = this.gatewaySvc.createResourceWithParams('/EM/api/pamapping/:id/participantValues', { id: categoryid }, true);
+            const getSelectedCategorValuesPromise = this.gatewaySvc.createResourceWithParams('/EM/api/pamapping/:id/participantValues', { id: categoryid }, true);
             return getSelectedCategorValuesPromise.query({ id: categoryid }).$promise;
         }
     }
