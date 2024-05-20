@@ -84,6 +84,7 @@
         }
 
         saveReportRestriction() {
+            this.uiAlertsService.clearAlerts();
             this.restrictionSvc.isLoading = true;
             this.reportRestrictionSvc.saveReportRestriction(this.newReportRestrictionName).then((res) => {
                 if (res) {
@@ -112,7 +113,7 @@
         }
 
         saveReportRestrictionMembers(id = null, ind = null) {
-            var restrictionId = id ? id : this.selectedReportRestrictionId;
+            this.uiAlertsService.clearAlerts();
             this.restrictionSvc.isLoading = true;
             this.reportRestrictionMembersFlat = [];
             for (let m of this.restrictionMembers) {
@@ -126,11 +127,11 @@
                 let { ['isDirty']: _, ...newItem } = m;
                 return newItem;
             })
-            this.reportRestrictionSvc.saveReportRestrictionMembers(this.reportRestrictionMembersFlat, restrictionId).then((res) => {
+            this.reportRestrictionSvc.saveReportRestrictionMembers(this.reportRestrictionMembersFlat, this.selectedReportRestrictionId).then((res) => {
                 if (res.successful) {
                     this.uiAlertsService.addNewAlert({
                         type: 'success',
-                        message: 'Save successful'
+                        message: 'Saved Successfully'
                     });
                     this.isTabDirty = false;
                     if (id && ind) {
@@ -156,6 +157,7 @@
         }
 
         deleteReportRestrictions() {
+            this.uiAlertsService.clearAlerts();
             let reportRestrictionIds = this.reportRestrictions.filter((m) => m.selected).map((m) => m.id);
             this.restrictionSvc.isLoading = true;
             this.reportRestrictionSvc.deleteReportRestrictions(reportRestrictionIds).then((res) => {
@@ -181,6 +183,7 @@
         }
 
         updateReportRestriction(event, restriction) {
+            this.uiAlertsService.clearAlerts();
             event.stopPropagation();
             this.restrictionSvc.isLoading = true;
             let oldName = restriction.name;

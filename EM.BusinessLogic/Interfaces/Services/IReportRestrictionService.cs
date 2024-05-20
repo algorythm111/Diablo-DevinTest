@@ -24,7 +24,8 @@ namespace EM.BusinessLogic.Interfaces.Services
         /// </summary>
         /// <param name="userId"></param>
         /// <param name="reportRestrictionToUpdate"></param>
-        Task<ISaveResult> UpdateReportRestrictionNameAsync(ReportRestrictionToUpdate reportRestrictionToUpdate, int userId);
+        /// <param name="companyId"></param>
+        Task<ISaveResult> UpdateReportRestrictionNameAsync(ReportRestrictionToUpdate reportRestrictionToUpdate, int userId, int companyId);
         
         /// <summary>
         /// Validating & processing business operation for updating categories and subcategories.

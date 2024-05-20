@@ -127,7 +127,7 @@ namespace EM.Entities.Repositories
                     .Select(rr => rr.CategoryId)
                     .ToList();
 
-                var categoriesToBeDeleted = await context.EMS_REPORT_RESTRICTION_CATEGORY_VALUE.Where(c => categoriesToDelete.Contains(c.CATEGORYID)).ToListAsync();
+                var categoriesToBeDeleted = await context.EMS_REPORT_RESTRICTION_CATEGORY_VALUE.Where(c => categoriesToDelete.Contains(c.CATEGORYID) && c.RESTRICTIONID == restrictionId).ToListAsync();
                 context.EMS_REPORT_RESTRICTION_CATEGORY_VALUE.RemoveRange(categoriesToBeDeleted);
 
                 var categoriesWithSubToBeUpdate = reportRestrictionCategoriesToUpdate
