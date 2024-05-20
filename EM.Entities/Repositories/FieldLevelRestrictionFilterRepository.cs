@@ -79,10 +79,10 @@ namespace EM.Entities.Repositories
             return matchedItems;
         }
         [Transaction]
-        public IList<StaticAttributeValues> GetStaticAttributeValues(int companyId, int sourceId, decimal filterId)
+        public IList<StaticAttributeValues> GetStaticAttributeValues(int companyId, int fieldId, decimal filterId)
         {
             var fieldValues = context.EMS_PARTICIPANT_FILTER_FIELD_VALUES.Where(x => x.FILTERID == filterId).ToList();
-            var fieldId = context.EMS_PARTICIPANT_FILTER_FIELDS.Where(x => x.FIELDSOURCEID == sourceId).Select(x => x.ID).FirstOrDefault();
+            var sourceId = context.EMS_PARTICIPANT_FILTER_FIELDS.Where(x => x.ID == fieldId).Select(x => x.FIELDSOURCEID).FirstOrDefault();
             IList<StaticAttributeValues> entityValues = null;
 
             if (sourceId == -1)
@@ -113,17 +113,7 @@ namespace EM.Entities.Repositories
                 }).ToList();
             }
 
-            var matchedItems = (from item1 in entityValues
-                                join item2 in fieldValues on new { catId = item1.FieldId, lookupId = item1.FieldValue } equals new { catId = item2.FIELDID, lookupId = item2.FIELDVALUEID } into matchingItems
-                                from matchingItem in matchingItems.DefaultIfEmpty()
-                                select new StaticAttributeValues
-                                {
-                                    FieldId = item1.FieldId,
-                                    FieldValue = item1.FieldValue,
-                                    IsSelecetd = matchingItem != null,
-                                    FieldName = item1.FieldName
-                                }).ToList();
-            return matchedItems;
+            return entityValues;
 
         }
 

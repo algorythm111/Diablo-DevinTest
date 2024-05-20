@@ -57,6 +57,5 @@ namespace EM.BusinessLogic.FieldLevelRestriction
         public decimal FieldId { get; set; }
         public decimal FieldValue { get; set; }
         public string FieldName { get; set; }
-        public bool IsSelecetd { get; set; }
     }
 }
