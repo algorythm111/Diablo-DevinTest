@@ -154,6 +154,10 @@
             const savePlanRuleResource = this.gatewaySvc.createResourceWithParams(`/EM/api/RetirementEligibility/rules/Plan/AddRule`, {}, false);
             return savePlanRuleResource.set({ newRules: newRules, updatedRules: updatedRules, removedRules: removedRules, isTriggerReport: triggerReport, IsToRecalculate: toRecalculateRE, StockOptionPlanId: planId }).$promise;
         }
+        getSelectedCategoryValues = function (categoryid) {
+            const getSelectedCategorValuesPromise = this.gatewaySvc.createResourceWithParams('/EM/api/pamapping/:id/participantValues', { id: categoryid }, true);
+            return getSelectedCategorValuesPromise.query({ id: categoryid }).$promise;
+        }
     }
 
     (function () {

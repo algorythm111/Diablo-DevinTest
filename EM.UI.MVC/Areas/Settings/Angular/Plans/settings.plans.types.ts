@@ -282,6 +282,15 @@
         ageDerivation?: string,
         yearsOfServiceDerivation?: string,
         grantHoldingPeriodDerivation?: string,
+        participantAttributes?: IParticipantAttributes[],
+        attributesText?: string 
+    }
+
+    export interface IParticipantAttributes {
+        participantAttributeName: string,
+        participantAttributeValues: string[],
+        participantAttributeDropdownValues?: string[],
+        participantAttributeId: number,
     }
 
     export interface IRemovedRule {

@@ -77,7 +77,24 @@ namespace EM.Entities.Repositories
                             AwardTypeId = joinResult.mapping.EMSAWARDTYPEID,
                             AwardTypeValue = joinResult.awardType.SECONDARYCODE
                         })
-                        .ToList()
+                        .ToList(),
+                    ParticipantAttributes = context.BS__EMS_Rule_PA_Mapping
+                        .Where(y => y.RULEUID == x.RULEUID)
+                        .Join(context.EMS_PARTICIPANT_ATTRIBUTE,
+                        paMapping => paMapping.PARTICIPANTATTRIBUTEID,
+                        participantAttribute => participantAttribute.ID,
+                        (paMapping, participantAttribute) => new
+                        {
+                            paMapping,
+                            participantAttribute
+                        })
+                        .GroupBy(joiningResult => joiningResult.paMapping.PARTICIPANTATTRIBUTEID,
+                        (key, group) => new
+                        {
+                            ParticipantAttributeId = key,
+                            ParticipantAttributeName = group.Select(y => y.participantAttribute.ATTRIBUTENAME).FirstOrDefault(),
+                            ParticipantAttributeValues = group.Select(y => y.paMapping.PARTICIPANTATTRIBUTEVALUE).ToList()
+                        }).ToList()
                 }).ToList();
 
             List<CompanyRuleDTO> companyRuleDTOs = new List<CompanyRuleDTO>();
@@ -118,14 +135,23 @@ namespace EM.Entities.Repositories
                     };
                     companyRuleDTO.CompanyRuleGrantTypeMappings.Add(awd);
                 }
+                var paMapping = rule.ParticipantAttributes
+                    .Select(pa => new ParticipantAttributeDTO
+                    {
+                        ParticipantAttributeId = pa.ParticipantAttributeId.ToInt(),
+                        ParticipantAttributeName = pa.ParticipantAttributeName,
+                        ParticipantAttributeValues = new List<string>(pa.ParticipantAttributeValues)
+                    })
+                    .ToList();
+                companyRuleDTO.ParticipantAttributes = paMapping;
 
                 companyRuleDTOs.Add(companyRuleDTO);
             }
 
             return companyRuleDTOs;
-        }
+        }       
 
-        public CompanyRuleDTO GetRule(Guid ruleUID)
+            public CompanyRuleDTO GetRule(Guid ruleUID)
         {
             var rule = context.BS__EMS_Company_Rule.Where(a => a.ISDELETED != "Y" && a.RULEUID == ruleUID).Select(x =>
                 new
