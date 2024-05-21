@@ -5,6 +5,7 @@ adroll_pix_id = "AXTJUQBPRRE5LE4YPQRCVK";
     window.onload = function () {
         __adroll_loaded = true;
         var scr = document.createElement("script");
+        if (window.CSP_NONCE) scr.setAttribute("nonce", window.CSP_NONCE);
         var host = (("https:" == document.location.protocol) ? "https://s.adroll.com" : "http://a.adroll.com");
         scr.setAttribute('async', 'true');
         scr.type = "text/javascript";

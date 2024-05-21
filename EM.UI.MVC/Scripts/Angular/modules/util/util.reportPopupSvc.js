@@ -1,7 +1,5 @@
 ﻿(function () {
 	angular.module("util").factory('reportPopupSvc', printPopupSvcFunc);
-    var meta = document.querySelector('meta[name="CSP_NONCE"]');
-	var nonce = meta && meta.content;
 	function printPopupSvcFunc() {
 		return {
 			popUpPrint: function (data, standardLaunchUrl, reportName, scripts) {
@@ -35,7 +33,7 @@
 				var script = w.document.createElement("script");
 				script.setAttribute("type", "text/javascript");
 				script.text = scriptText;
-				if (nonce) script.setAttribute("nonce", nonce);
+				if (window.CSP_NONCE) script.setAttribute("nonce", window.CSP_NONCE);
 
 				if (ie) {
 					w.onload = new function () {
@@ -52,6 +50,7 @@
 							    scripts.forEach(function (oneScript) {
 							        var bodyScript = w.document.createElement("script");
 							        bodyScript.setAttribute("type", "text/javascript");
+									if (window.CSP_NONCE) bodyScript.setAttribute("nonce", window.CSP_NONCE);
 							        bodyScript.text = oneScript;
 							        doc.body.appendChild(bodyScript);
 							    });
@@ -71,7 +70,7 @@
 						    scripts.forEach(function (oneScript) {
 						        var bodyScript = w.document.createElement("script");
 						        bodyScript.setAttribute("type", "text/javascript");
-								if (nonce) bodyScript.setAttribute("nonce", nonce);
+								if (window.CSP_NONCE) bodyScript.setAttribute("nonce", window.CSP_NONCE);
 						        bodyScript.text = oneScript;
 						        doc.body.appendChild(bodyScript);
 						    });
