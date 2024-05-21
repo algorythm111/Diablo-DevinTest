@@ -21,7 +21,7 @@ namespace EM.Tests.APIControllerTests
 {
     public class ParticipantAttributeMappingControllerTest : BaseTest
     {
-        private const string InvalidRequest = "Invalid Request.";
+        private const string INVALID_REQUEST = "Invalid Request.";
 
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const int ROLE_ID = 22; // SOA
@@ -146,7 +146,7 @@ namespace EM.Tests.APIControllerTests
 
             results.Errors[0]
                 .Should()
-                .Be(InvalidRequest);
+                .Be(INVALID_REQUEST);
         }
 
         [Trait("TestCategory", "UnitTest")]
