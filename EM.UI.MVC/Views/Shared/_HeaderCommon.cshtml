@@ -8,4 +8,5 @@
 }
 
 <meta name="CSP_NONCE" content="@Nonce" ng-csp="no-unsafe-eval">
+<script nonce="@Nonce">window.CSP_NONCE = "@Nonce" || null;</script>
 @Html.Partial("_AntiClickjacking")

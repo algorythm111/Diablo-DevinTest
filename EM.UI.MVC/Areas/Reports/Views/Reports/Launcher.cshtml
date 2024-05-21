@@ -648,6 +648,7 @@
 
         function nodeScriptClone(node){
             var script  = document.createElement("script");
+            if (window.CSP_NONCE) script.setAttribute("nonce", window.CSP_NONCE);
             script.text = node.innerHTML;
 
             var i = -1, attrs = node.attributes, attr;
