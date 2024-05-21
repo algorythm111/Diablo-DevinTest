@@ -98,7 +98,7 @@
                 this.attributes = [];
                 this.retirementEligibilitySvc.participantAttributes = [];
                 this.retirementEligibilitySvc.participantAttributesCopy = [];
-                this.retirementEligibilitySvc.attributesText = this.retirementEligibilitySvc.convertAttributeToText(this.attributes);
+                this.retirementEligibilitySvc.attributesText = this.retirementEligibilitySvc.formattAttributeToText(this.attributes);
             }
         }
 
