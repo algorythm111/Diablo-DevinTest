@@ -11,6 +11,7 @@ using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Users.Enums;
 using EM.BusinessLogic.Users.Validation;
 using EM.DTO;
+using EM.DTO.Common;
 using EM.DTO.Companies;
 using EM.DTO.Log;
 using EM.DTO.Users;
@@ -1074,6 +1075,30 @@ namespace EM.Services.Controllers
         {
             var expired = _userRepo.IsSessionExpired(SessionVars.SUID);
             return Request.CreateResponse(HttpStatusCode.OK, expired);
+        }
+
+        /// <summary>
+        /// Checks if a user has access to multiple companies
+        /// </summary>
+        /// <returns></returns>
+        [Route("checkForMultipleCompanyAccess")]
+        [HttpGet]
+        [ResponseType(typeof(bool))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> CheckForMultipleCompanyAccess()
+        {
+            try
+            {
+                var value = await _userRepo.CheckForMultipleCompanyAccess(SessionVars.UserID, SessionVars.RoleID);
+                var result = new PrimitiveDTO { Value = value };
+
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to check if a user with userId = {userId} and roleId = {roleId} has access to multiple companies", SessionVars.UserID, SessionVars.RoleID);
+                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Something went wrong. Please try again after some time.");
+            }
         }
 
         private IAuthenticationManager Authentication

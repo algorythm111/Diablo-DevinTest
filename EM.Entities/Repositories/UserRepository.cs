@@ -2902,6 +2902,20 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public async Task<bool> CheckForMultipleCompanyAccess(int userId, int roleId)
+        {
+            var result =
+                await context.BS__EMS_COMPANY_ROLE_USERS
+                    .Where(
+                        x =>
+                            x.ROLEID == roleId && x.USERID == userId &&
+                            x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.CLIENTCOMPANYID != null)
+                    .OrderBy(x => x.USERID).Skip(1).AnyAsync();
+
+            return result;
+        }
+
+        [Trace]
         private IQueryable<BS__EMS_USER> GetUserByLoginId(string loginId)
         {
             return context.BS__EMS_USERS.Where(u => u.LOGINID.ToLower() == loginId.ToLower());

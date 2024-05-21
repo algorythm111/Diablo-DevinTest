@@ -809,6 +809,7 @@
     <Content Include="Content\Styles\intl-tel-input\index.scss" />
     <Content Include="Areas\Administration\Views\FileManager\Index.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.ctrl.uploadFileConfirmation.ts" />
     <None Include="Areas\Administration\Content\_fileManager.scss" />
     <Content Include="Content\.npmrc" />
     <Content Include="Content\Fonts\NeueHaasDisplayLight.ttf" />
@@ -2556,6 +2557,7 @@
     <Compile Include="App_Start\Startup.Auth.cs" />
     <Compile Include="Areas\AdminHeader\AdminHeaderAreaRegistration.cs" />
     <Compile Include="Areas\Administration\AdministrationAreaRegistration.cs" />
+    <Content Include="Areas\Administration\Angular\FileManager\admin.fileManager.modal.uploadFileConfirmation.html" />
     <Content Include="Areas\Administration\Angular\Status\admin.status.modal.nextgenbrokererrordetail.html" />
     <Compile Include="Areas\Administration\Controllers\AnalyticsController.cs" />
     <Compile Include="Areas\Administration\Controllers\CommunicationsController.cs" />
