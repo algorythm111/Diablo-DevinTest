@@ -11,7 +11,6 @@ using Newtonsoft.Json;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
-using System.Collections.Specialized;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -162,7 +161,8 @@ namespace EM.Tests.APIControllerTests
                     {
                         Id = 1,
                         MappingId = 2,
-                        Value = "MockData"
+                        Value = "MockData",
+                        ValueType = 1
                     }
                 }
             };
@@ -204,7 +204,7 @@ namespace EM.Tests.APIControllerTests
             var sut = GenerateParticipantAttributeMappingController(_participantAttributeMappigService);
 
             // Mock.
-            _participantAttributeMappigService.DeletePaMappingHistoryAsync(Arg.Any<decimal>(), Arg.Any<NameValueCollection>(), Arg.Any<int>())
+            _participantAttributeMappigService.DeletePaMappingHistoryAsync(Arg.Any<decimal>(), Arg.Any<IList<ParticipantAttributeValueType>>(), Arg.Any<int>())
                 .Returns(new SaveResult());
 
             //Act.

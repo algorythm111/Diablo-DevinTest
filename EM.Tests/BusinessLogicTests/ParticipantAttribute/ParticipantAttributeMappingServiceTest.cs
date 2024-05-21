@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.ParticipantAttribute;
 using EM.BusinessLogic.Services;
 using EM.Entities.Results;
@@ -8,7 +9,6 @@ using FluentAssertions;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
-using System.Collections.Specialized;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -105,18 +105,19 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
         {
             //Arrange
             const int mappingId = 1;
-            var historyIdsFromRoute = new NameValueCollection
+            var historyIdsFromRoute = new List<ParticipantAttributeValueType>
             {
-                { "key1", "value1" },
-                { "key2", "" } ,
-                { "key3", "0" },
-                { "key4", "1" }
+                new ParticipantAttributeValueType
+                {
+                    Id = 0,
+                    ValueType = ParticipantAttributeValue.Current
+                }
             };
 
             var sut = CreateSubjectUnderTest(_participantAttributeMappingRepo);
 
             // Mock.
-            _participantAttributeMappingRepo.DeletePaMappingHistoryAsync(Arg.Any<decimal>(), Arg.Any<decimal[]>(), Arg.Any<int>())
+            _participantAttributeMappingRepo.DeletePaMappingHistoryAsync(Arg.Any<decimal>(), Arg.Any<IList<ParticipantAttributeValueType>>(), Arg.Any<int>())
                 .Returns(new SaveResult());
 
             //Act
