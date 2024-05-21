@@ -4,6 +4,7 @@
 }
 
 @section AddStyles {
+    @Html.Partial("_HeaderCommon")
     @Styles.Render("~/Reports/css")
     @RenderSection("AddStyles", required: false)
 }

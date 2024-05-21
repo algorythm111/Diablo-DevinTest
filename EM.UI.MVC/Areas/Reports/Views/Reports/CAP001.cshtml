@@ -4,8 +4,9 @@
 <!DOCTYPE html>
 <html>
 <head>
+    @Html.Partial("_HeaderCommon")
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
-    <style type="text/css">
+    <style type="text/css" nonce="@Html.CSPNonce()">
         .report-table {
             font-size: 10px;
         }

@@ -3,11 +3,12 @@
 
 <html>
 <head>
+    @Html.Partial("_HeaderCommon")
     <meta name="viewport" content="width=device-width" />
     <meta http-equiv="X-UA-Compatible" content="IE=EmulateIE10" />
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
     <title>Loader</title>
-    <style>
+    <script nonce="@Html.CSPNonce()">
         .btn-primary {
             color: #fff;
             background-color: #FF7130;
@@ -31,8 +32,8 @@
     
     
     </style>
-    <script type="text/javascript" language="javascript" src="@Html.Raw(ViewBag.ActuateJsApiUrl)"></script>
-    <script type="text/javascript">
+    <script type="text/javascript"  language="javascript" src="@Html.Raw(ViewBag.ActuateJsApiUrl)"></script>
+    <script type="text/javascript" nonce="@Html.CSPNonce()">
         var viewer = [];
         var xmlHttp;
         var requestURL = window.location.href;

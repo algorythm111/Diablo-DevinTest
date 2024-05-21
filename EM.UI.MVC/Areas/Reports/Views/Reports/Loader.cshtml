@@ -9,6 +9,7 @@
 
 <html>
 <head>
+    @Html.Partial("_HeaderCommon")
     <meta name="viewport" content="width=device-width" />
     <meta http-equiv="X-UA-Compatible" content="IE=EmulateIE11" />
     <meta charset="utf-8" />
@@ -254,14 +255,14 @@
     @Scripts.Render("~/bundles/js/Reports/JQWidgets/")
     @if(isBamlEnv)
     {
-    <script type="text/javascript">
+    <script type="text/javascript" nonce="@Html.CSPNonce()">
         function getBackgroundColor() {
             return '#012169';
         }
     </script>
     }
 
-        <script type="text/javascript">
+        <script type="text/javascript" nonce="@Html.CSPNonce()">
             function linkReport(reportCodeLinked, value, valueId, rowIndex) {
                 var protocol = location.protocol;
                 var host = location.host;
@@ -398,7 +399,7 @@
             }
 </script>
 
-    <script type="text/javascript">
+    <script type="text/javascript" nonce="@Html.CSPNonce()">
         function linkReport(reportCodeLinked, value, valueId, rowIndex) {
             var protocol = location.protocol;
             var host = location.host;
@@ -535,7 +536,7 @@
         }
     </script>
 
-<script type="text/javascript">
+<script type="text/javascript" nonce="@Html.CSPNonce()">
         var viewer = [];
         var xmlHttp;
         var requestURL = window.location.href;
@@ -1096,7 +1097,7 @@
         // interactiveReport.checkReportAvailability();
 
     </script>
-<script type="text/javascript">
+<script type="text/javascript" nonce="@Html.CSPNonce()">
         (function () {
             var lsConstructObj = sessionStorage.getItem("InteractiveReport-Construct");
             if (lsConstructObj) {
