@@ -135,28 +135,23 @@ namespace EM.Entities.Repositories
                     };
                     companyRuleDTO.CompanyRuleGrantTypeMappings.Add(awd);
                 }
-                var paMapping = new List<ParticipantAttributeDTO>();
-                foreach (var pa in rule.ParticipantAttributes)
-                {
-                    var paType = new ParticipantAttributeDTO();
-                    paType.ParticipantAttributeId = pa.ParticipantAttributeId.ToInt();
-                    paType.ParticipantAttributeName = pa.ParticipantAttributeName;
-                    paType.ParticipantAttributeValues = new List<string>();
-                    foreach (string value in pa.ParticipantAttributeValues)
+                var paMapping = rule.ParticipantAttributes
+                    .Select(pa => new ParticipantAttributeDTO
                     {
-                        paType.ParticipantAttributeValues.Add(value);
-                    }
-                    paMapping.Add(paType);
-                }
+                        ParticipantAttributeId = pa.ParticipantAttributeId.ToInt(),
+                        ParticipantAttributeName = pa.ParticipantAttributeName,
+                        ParticipantAttributeValues = new List<string>(pa.ParticipantAttributeValues)
+                    })
+                    .ToList();
                 companyRuleDTO.ParticipantAttributes = paMapping;
 
                 companyRuleDTOs.Add(companyRuleDTO);
             }
 
             return companyRuleDTOs;
-        }
+        }       
 
-        public CompanyRuleDTO GetRule(Guid ruleUID)
+            public CompanyRuleDTO GetRule(Guid ruleUID)
         {
             var rule = context.BS__EMS_Company_Rule.Where(a => a.ISDELETED != "Y" && a.RULEUID == ruleUID).Select(x =>
                 new

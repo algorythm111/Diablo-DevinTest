@@ -939,9 +939,9 @@
 
         public formattAttributeToText(attributes: any): string {
             let result = "";
-            attributes.forEach(function (arrayItem) {
+            attributes?.forEach(function (arrayItem) {
 
-                result = `${result} ${arrayItem?.participantAttributeName} - `;
+                result = `${result} ${arrayItem.participantAttributeName} - `;
                 for (let i = 0; i < arrayItem.participantAttributeValues.length; i++) {
                     result += arrayItem.participantAttributeValues[i];
                     if (i != arrayItem.participantAttributeValues.length - 1)
