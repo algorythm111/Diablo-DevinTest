@@ -162,7 +162,7 @@
                         });                           
                     });
                 });
-                this.retirementEligibilitySvc.attributesText = this.retirementEligibilitySvc.convertAttributeToText(this.attributes);
+                this.retirementEligibilitySvc.attributesText = this.retirementEligibilitySvc.formattAttributeToText(this.attributes);
                 this.retirementEligibilitySvc.participantAttributes = this.attributes;
                 this.retirementEligibilitySvc.participantAttributesCopy = JSON.parse(JSON.stringify(this.attributes));
                 if (this.rule.grantDateSelectionType)
