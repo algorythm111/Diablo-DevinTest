@@ -63,7 +63,7 @@ namespace EM.Tests.RepositoryTests
             result.Should().HaveCount(1);
         }
 
-        [Fact(Skip = "Validation required for SP")]
+        [Fact]
         public void UpdateParticipantAttribute_DisableAttribute_Test()
         {
             //Arrange
