@@ -2451,26 +2451,29 @@ namespace EM.Entities.Repositories
             var fullFileName = directory + fileName;
 
             var ic = new ImpersonationContext();
-            if (File.Exists(fullFileName))
+            if (ic.ImpersonateValidUser(ftpUser.KeyValue, ftpDomain.KeyValue, ftpPassword.KeyValue))
             {
-                document = new Document
+                if (File.Exists(fullFileName))
                 {
-                    FileName = fileName
-                };
-
-                using (
-                    var input =
-                        new MemoryStream(ic.ReadAllBytes(fullFileName, ftpDomain.KeyValue, ftpUser.KeyValue,
-                            ftpPassword.KeyValue)))
-                {
-                    using (var ms = new MemoryStream())
+                    document = new Document
                     {
-                        input.CopyTo(ms);
-                        document.DocumentData = ms.ToArray();
+                        FileName = fileName
+                    };
+
+                    using (
+                        var input =
+                            new MemoryStream(ic.ReadAllBytes(fullFileName, ftpDomain.KeyValue, ftpUser.KeyValue,
+                                ftpPassword.KeyValue)))
+                    {
+                        using (var ms = new MemoryStream())
+                        {
+                            input.CopyTo(ms);
+                            document.DocumentData = ms.ToArray();
+                        }
                     }
                 }
+                ic.UndoImpersonation();
             }
-            ic.UndoImpersonation();
             return document;
         }
     }
