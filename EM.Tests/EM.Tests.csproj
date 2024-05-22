@@ -432,6 +432,7 @@
     <Compile Include="BusinessLogicTests\ParticipantAttribute\ParticipantAttributeMappingServiceTest.cs" />
     <Compile Include="BusinessLogicTests\ParticipantAttribute\ParticipantAttributeServiceTest.cs" />
     <Compile Include="BusinessLogicTests\ParticipantAttribute\Validation\ParticipantAttributeCreateValidatorTest.cs" />
+    <Compile Include="BusinessLogicTests\ParticipantAttribute\Validation\ParticipantAttributeHistoriesValidatorTest.cs" />
     <Compile Include="BusinessLogicTests\ParticipantAttribute\Validation\ParticipantAttributeUpdateValidatorTest.cs" />
     <Compile Include="BusinessLogicTests\ParticipantAttribute\Validation\ParticipantAttributeMappingValidatorTest.cs" />
     <Compile Include="BusinessLogicTests\ParticipantAttribute\Validation\ParticipantAttributeValidatorTest.cs" />
