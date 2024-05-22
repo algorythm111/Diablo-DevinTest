@@ -44,14 +44,15 @@
             let selectedPA = this.attributes[index];
             let selectedCat = this.retirementEligibilitySvc.categories.find(cat => cat.id === participantAttributeID);
             if (participantAttributeID && selectedCat.name !== selectedPA.participantAttributeName) {
+                this.isLoading = true;
                 selectedPA.participantAttributeName = selectedCat.name;
-                if (selectedPA.participantAttributeValues !== undefined) { selectedPA.participantAttributeValues= [] };
+                if (selectedPA.participantAttributeValues !== undefined) { selectedPA.participantAttributeValues = [] };
                 let paDropdownValues = this.retirementEligibilitySvc.getSelectedCategoryValues(participantAttributeID);
                 paDropdownValues.then(eachItem => {
                     selectedPA.participantAttributeDropdownValues = eachItem.map(eachval => eachval.participantAttributeValue);
                 }).catch((err) => {
                     console.log(err);
-                });
+                }).finally(() => this.isLoading = false);
 
                 this.attributes.forEach(
                     (each) => {
@@ -88,7 +89,7 @@
                 partAttrJSONPayload = this.saveExistingRulePADetails();
             }
             this.retirementEligibilitySvc.partAttrJSONPayload = partAttrJSONPayload;
-            this.retirementEligibilitySvc.attributesText = this.retirementEligibilitySvc.convertAttributeToText(this.attributes);
+            this.retirementEligibilitySvc.attributesText = this.retirementEligibilitySvc.formattAttributeToText(this.attributes);
             this.retirementEligibilitySvc.participantAttributes = this.attributes;
             this.$uibModalInstance.close({ attributes: this.attributes});
         }
