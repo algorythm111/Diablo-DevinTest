@@ -161,6 +161,7 @@
                         <label for="sharesExercised" class="form-label">SHARES EXERCISED</label>
                         <input type="text" name="sharesExercised" id="sharesExercised"
                             class="form-control input-sm text-right"
+                            element-modifier="inputValModifier"
                             ng-disabled="ctrl.transactionSvc.exercise.transaction.lockField"
                             ng-model="ctrl.transactionSvc.exercise.transaction.sharesExercised" valuetype="shares"
                             format-numbers />

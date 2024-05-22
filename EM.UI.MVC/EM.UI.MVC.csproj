@@ -829,6 +829,7 @@
     <Content Include="Areas\Edit\Views\web.config" />
     <Content Include="Areas\Edit\Content\styles.css" />
     <None Include="Areas\Administration\Content\styles.scss" />
+    <None Include="Content\Styles\awesome-bootstrap-checkbox\index.scss" />
     <None Include="Content\Styles\Brand\_certent.scss" />
     <None Include="Content\Styles\Brand\_siebert.scss" />
     <None Include="Content\Styles\Brand\_baml.scss" />

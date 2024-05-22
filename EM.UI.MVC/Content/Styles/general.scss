@@ -422,6 +422,7 @@ input[type="number"]::-webkit-inner-spin-button {
     margin: 0;
 }
 
+// TODO use 'text-danger' class instead of `color-red`
 .color-red {
     color: red;
 }
@@ -850,10 +851,6 @@ div[id="reports.audit"] {
     margin-left: 2rem;
 }
 
-.color-red {
-    color: red
-}
-
 .ui-data-range-1 {
     line-height: 30px;
     font-size: 12px;
@@ -1014,59 +1011,6 @@ div[id="reports.audit"] {
 .modal-footer {
     background-color: #ffffff;
     border-radius: 0px 0px 7px 7px;
-
-    .btn-default {
-        border-color: $isw-border-gray;
-        background-color: #ffffff;
-        color: $isw-secondary;
-
-        &:hover {
-            border-color: $isw-primary-blue;
-            background-color: $isw-state-blue-lighter;
-            color: $isw-primary-blue !important;
-        }
-
-        &:active {
-            border-color: $isw-primary-blue;
-            background-color: $isw-state-blue-light;
-            color: $isw-primary-blue !important;
-        }
-
-        &:disabled {
-            background-color: #f4f6f8;
-            border-color: #f4f6f8;
-            color: #546176;
-        }
-    }
-
-    .modal-footer {
-        background-color: #ffffff;
-        border-radius: 0px 0px 7px 7px;
-
-        .btn-default {
-            border-color: $isw-border-gray;
-            background-color: #ffffff;
-            color: $isw-secondary;
-
-            &:hover {
-                border-color: $isw-primary-blue;
-                background-color: $isw-state-blue-lighter;
-                color: $isw-primary-blue !important;
-            }
-
-            &:active {
-                border-color: $isw-primary-blue;
-                background-color: $isw-state-blue-light;
-                color: $isw-primary-blue !important;
-            }
-
-            &:disabled {
-                background-color: #f4f6f8;
-                border-color: #f4f6f8;
-                color: #546176;
-            }
-        }
-    }
 }
 
 .list-group {

@@ -98,11 +98,6 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
     color: $isw-secondary;
 }
 
-.navbar-nav > li > ul > li > a:before {
-    position: relative;
-    top: 6px;
-}
-
 /* Administration */
 .navbar-nav > li > ul > li.ri-participants > a:before { content: "\ede2"; }  
 .navbar-nav > li > ul > li.ri-offering > a:before { content: "\ee52"; }  

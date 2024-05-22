@@ -84,11 +84,11 @@ $gray:                   lighten($gray-base, 33.5%) !default; // #555
 $gray-light:             $isw-tertiary !default;
 $gray-lighter:           lighten($gray-base, 93.5%) !default; // #eee
 
-$brand-primary: $isw-brand-green !default;
-$brand-success: $isw-success-green!default;
-$brand-info: $isw-primary-blue !default;
-$brand-warning: $isw-warning-orange !default;
-$brand-danger: $isw-error-red !default;
+$brand-primary:          $isw-brand-green !default;
+$brand-success:          $isw-success-green !default;
+$brand-info:             $isw-primary-blue !default;
+$brand-warning:          $isw-warning-orange !default;
+$brand-danger:           $isw-error-red !default;
 
 
 //== Scaffolding
@@ -179,9 +179,9 @@ $padding-xs-horizontal:     5px !default;
 $line-height-large:         1.3333333 !default; // extra decimals for Win 8.1 Chrome
 $line-height-small:         1.5 !default;
 
-$border-radius-base:        2px !default;
-$border-radius-large:       3px !default;
-$border-radius-small:       1px !default;
+$border-radius-base:        5px !default;
+$border-radius-large:       6px !default;
+$border-radius-small:       3px !default;
 
 //** Global color for active items (e.g., navs or dropdowns).
 $component-active-color:    #fff !default;
@@ -206,24 +206,24 @@ $table-condensed-cell-padding:  5px !default;
 //** Default background color used for all tables.
 $table-bg:                      transparent !default;
 //** Background color used for `.table-striped`.
-$table-bg-accent:               #f9f9f9 !default;
+$table-bg-accent:               $isw-background-light-gray !default;
 //** Background color used for `.table-hover`.
 $table-bg-hover:                #f5f5f5 !default;
 $table-bg-active:               $table-bg-hover !default;
 
 //** Border color for table and cell borders.
-$table-border-color:            #ddd !default;
+$table-border-color:            $isw-line-gray !default;
 
 
 //== Buttons
 //
 //## For each of Bootstrap's buttons, define text, background and border color.
 
-$btn-font-weight:                bold !default;
+$btn-font-weight:                500 !default;
 
-$btn-default-color:              #fff !default;
-$btn-default-bg:                 $certent-btn-secondary !default;
-$btn-default-border:             darken($btn-default-color, 20%) !default;
+$btn-default-color:              $isw-secondary !default;
+$btn-default-bg:                 #fff !default;
+$btn-default-border:             $isw-border-gray !default;
 
 $btn-primary-color:              #fff !default;
 $btn-primary-bg:                 $brand-primary !default;
@@ -248,9 +248,9 @@ $btn-danger-border:              darken($btn-danger-bg, 5%) !default;
 $btn-link-disabled-color:        $gray-light !default;
 
 // Allows for customizing button radius independently from global border radius
-$btn-border-radius-base:         $border-radius-base !default;
-$btn-border-radius-large:        $border-radius-large !default;
-$btn-border-radius-small:        $border-radius-small !default;
+$btn-border-radius-base:         3px !default;
+$btn-border-radius-large:        3px !default;
+$btn-border-radius-small:        3px !default;
 
 
 //== Forms
@@ -263,24 +263,24 @@ $input-bg:                       #fff !default;
 $input-bg-disabled:              $isw-disabled-gray !default;
 
 //** Text color for `<input>`s
-$input-color:                    $gray !default;
+$input-color:                    $isw-primary !default;
 //** `<input>` border color
-$input-border: $isw-border-gray;
+$input-border:                   $isw-border-gray;
 
 // TODO: Rename `$input-border-radius` to `$input-border-radius-base` in v4
 //** Default `.form-control` border radius
 // This has no effect on `<select>`s in some browsers, due to the limited stylability of `<select>`s in CSS.
-$input-border-radius:            $border-radius-base !default;
+$input-border-radius:            3px !default;
 //** Large `.form-control` border radius
 $input-border-radius-large:      $border-radius-large !default;
 //** Small `.form-control` border radius
-$input-border-radius-small:      $border-radius-small !default;
+$input-border-radius-small:      2px !default;
 
 //** Border color for inputs on focus
-$input-border-focus:             #66afe9 !default;
+$input-border-focus:             $isw-primary-blue !default;
 
 //** Placeholder text color
-$input-color-placeholder:        #999 !default;
+$input-color-placeholder:        $isw-tertiary !default;
 
 //** Default `.form-control` height
 $input-height-base:              ($line-height-computed + ($padding-base-vertical * 2) + 2) !default;
@@ -293,7 +293,7 @@ $input-height-small:             (floor($font-size-small * $line-height-small) +
 $form-group-margin-bottom:       15px !default;
 
 $legend-color:                   $gray-dark !default;
-$legend-border-color:            #e5e5e5 !default;
+$legend-border-color:            $isw-line-gray !default;
 
 //** Background color for textual input addons
 $input-group-addon-bg:           $isw-disabled-gray !default;
@@ -315,7 +315,7 @@ $dropdown-border:                $isw-border-gray !default;
 //** Dropdown menu `border-color` **for IE8**.
 $dropdown-fallback-border:       #ccc !default;
 //** Divider color for between dropdown items.
-$dropdown-divider-bg:            #e5e5e5 !default;
+$dropdown-divider-bg:            $isw-line-gray !default;
 
 //** Dropdown link text color.
 $dropdown-link-color:            $isw-primary !default;
@@ -516,7 +516,7 @@ $nav-tabs-justified-link-border-color:            #ddd !default;
 $nav-tabs-justified-active-link-border-color:     $body-bg !default;
 
 //== Pills
-$nav-pills-border-radius:                   $border-radius-base !default;
+$nav-pills-border-radius:                   2px !default;
 $nav-pills-active-link-hover-bg:            $component-active-bg !default;
 $nav-pills-active-link-hover-color:         $component-active-color !default;
 
@@ -527,11 +527,11 @@ $nav-pills-active-link-hover-color:         $component-active-color !default;
 
 $pagination-color:                     $link-color !default;
 $pagination-bg:                        #fff !default;
-$pagination-border:                    #ddd !default;
+$pagination-border:                    $isw-line-gray !default;
 
 $pagination-hover-color:               $link-hover-color !default;
 $pagination-hover-bg:                  $gray-lighter !default;
-$pagination-hover-border:              #ddd !default;
+$pagination-hover-border:              $isw-line-gray !default;
 
 $pagination-active-color:              #fff !default;
 $pagination-active-bg:                 $brand-primary !default;
@@ -539,7 +539,7 @@ $pagination-active-border:             $brand-primary !default;
 
 $pagination-disabled-color:            $gray-light !default;
 $pagination-disabled-bg:               #fff !default;
-$pagination-disabled-border:           #ddd !default;
+$pagination-disabled-border:           $isw-line-gray !default;
 
 
 //== Pager
@@ -574,20 +574,20 @@ $jumbotron-heading-font-size:    ceil(($font-size-base * 4.5)) !default;
 //
 //## Define colors for form feedback states and, by default, alerts.
 
-$state-success-text:             #547156 !default;
-$state-success-bg:               #98E5BA !default;
+$state-success-text:             #0573BA !default;
+$state-success-bg:               $isw-state-blue-lighter !default;
 $state-success-border:           darken(adjust-hue($state-success-bg, -10), 5%) !default;
 
-$state-info-text:                #31708f !default;
-$state-info-bg:                  #d9edf7 !default;
+$state-info-text:                $isw-state-blue !default;
+$state-info-bg:                  $isw-state-blue-lighter !default;
 $state-info-border:              darken(adjust-hue($state-info-bg, -10), 7%) !default;
 
-$state-warning-text:             #756227 !default;
-$state-warning-bg:               #FFEDA5 !default;
+$state-warning-text:             $isw-warning-orange !default;
+$state-warning-bg:               $isw-warning-lighter !default;
 $state-warning-border:           darken(adjust-hue($state-warning-bg, -10), 5%) !default;
 
-$state-danger-text:              #984C4A !default;
-$state-danger-bg:                #FEB0AE !default;
+$state-danger-text:              $isw-error-red !default;
+$state-danger-bg:                $isw-error-lighter !default;
 $state-danger-border:            darken(adjust-hue($state-danger-bg, -10), 5%) !default;
 
 
@@ -685,7 +685,7 @@ $modal-backdrop-bg:           #000 !default;
 //** Modal backdrop opacity
 $modal-backdrop-opacity:      .5 !default;
 //** Modal header border color
-$modal-header-border-color:   #e5e5e5 !default;
+$modal-header-border-color:   $isw-line-gray !default;
 //** Modal footer border color
 $modal-footer-border-color:   $modal-header-border-color !default;
 
@@ -702,21 +702,21 @@ $alert-padding:               5px !default;
 $alert-border-radius:         40px !default;
 $alert-link-font-weight:      bold !default;
 
-$alert-success-bg:            $state-success-bg !default;
-$alert-success-text:          $state-success-text !default;
-$alert-success-border:        $state-success-border !default;
+$alert-success-bg:            #fff !default;
+$alert-success-text:          $isw-success-green !default;
+$alert-success-border:        $isw-success-green !default;
 
-$alert-info-bg:               $state-info-bg !default;
-$alert-info-text:             $state-info-text !default;
-$alert-info-border:           $state-info-border !default;
+$alert-info-bg:               #fff !default;
+$alert-info-text:             $isw-state-blue !default;
+$alert-info-border:           $isw-state-blue !default;
 
-$alert-warning-bg:            $state-warning-bg !default;
-$alert-warning-text:          $state-warning-text !default;
-$alert-warning-border:        $state-warning-border !default;
+$alert-warning-bg:            #fff !default;
+$alert-warning-text:          $isw-warning-orange !default;
+$alert-warning-border:        $isw-warning-orange !default;
 
-$alert-danger-bg:             $state-danger-bg !default;
-$alert-danger-text:           $state-danger-text !default;
-$alert-danger-border:         $state-danger-border !default;
+$alert-danger-bg:             #fff !default;
+$alert-danger-text:           $isw-error-red !default;
+$alert-danger-border:         $isw-error-red !default;
 
 
 //== Progress bars
@@ -728,7 +728,7 @@ $progress-bg:                 #f5f5f5 !default;
 //** Progress bar text color
 $progress-bar-color:          #fff !default;
 //** Variable for setting rounded corners on progress bar.
-$progress-border-radius:      $border-radius-base !default;
+$progress-border-radius:      2px !default;
 
 //** Default progress bar color
 $progress-bar-bg:             $brand-primary !default;
@@ -749,9 +749,9 @@ $progress-bar-info-bg:        $brand-info !default;
 //** Background color on `.list-group-item`
 $list-group-bg:                 #fff !default;
 //** `.list-group-item` border color
-$list-group-border:             #ddd !default;
+$list-group-border:             $isw-line-gray !default;
 //** List group border radius
-$list-group-border-radius:      $border-radius-base !default;
+$list-group-border-radius:      2px !default;
 
 //** Background color of single list items on hover
 $list-group-hover-bg:           #f5f5f5 !default;
@@ -784,14 +784,14 @@ $panel-bg:                    #fff !default;
 $panel-body-padding:          15px !default;
 $panel-heading-padding:       10px 15px !default;
 $panel-footer-padding:        $panel-heading-padding !default;
-$panel-border-radius:         $border-radius-base !default;
+$panel-border-radius:         2px !default;
 
 //** Border color for elements within panels
-$panel-inner-border:          #ddd !default;
+$panel-inner-border:          $isw-line-gray !default;
 $panel-footer-bg:             #f5f5f5 !default;
 
 $panel-default-text:          $gray-dark !default;
-$panel-default-border:        #ddd !default;
+$panel-default-border:        $isw-line-gray !default;
 $panel-default-heading-bg:    #FFFFFF !default;
 
 $panel-primary-text:          #fff !default;
@@ -824,9 +824,9 @@ $thumbnail-padding:           4px !default;
 //** Thumbnail background color
 $thumbnail-bg:                $body-bg !default;
 //** Thumbnail border color
-$thumbnail-border:            #ddd !default;
+$thumbnail-border:            $isw-line-gray !default;
 //** Thumbnail border radius
-$thumbnail-border-radius:     $border-radius-base !default;
+$thumbnail-border-radius:     2px !default;
 
 //** Custom text color for thumbnail captions
 $thumbnail-caption-color:     $text-color !default;
@@ -838,7 +838,7 @@ $thumbnail-caption-padding:   9px !default;
 //
 //##
 
-$well-bg:                     #f5f5f5 !default;
+$well-bg:                     $isw-disabled-gray !default;
 $well-border:                 darken($well-bg, 7%) !default;
 
 
@@ -870,7 +870,7 @@ $breadcrumb-padding-horizontal: 0px!important;
 //** Breadcrumb background color
 $breadcrumb-bg:                 transparent !default;
 //** Breadcrumb text color
-$breadcrumb-color:              #ccc;
+$breadcrumb-color:              $isw-border-gray;
 //** Text color of current page in the breadcrumb
 $breadcrumb-active-color:       $certent-contrast !default;
 //** Textual separator for between breadcrumb elements
@@ -912,9 +912,9 @@ $code-bg:                     #f9f2f4 !default;
 $kbd-color:                   #fff !default;
 $kbd-bg:                      #333 !default;
 
-$pre-bg:                      #f5f5f5 !default;
+$pre-bg:                      $isw-disabled-gray !default;
 $pre-color:                   $gray-dark !default;
-$pre-border-color:            #ccc !default;
+$pre-border-color:            darken($pre-bg, 7%) !default;
 $pre-scrollable-max-height:   340px !default;
 
 
