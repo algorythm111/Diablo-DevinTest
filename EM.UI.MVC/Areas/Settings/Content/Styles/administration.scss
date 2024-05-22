@@ -51,6 +51,24 @@ img.loading {
     line-height: 1.4;
 }
 
+.re-pa-tableContent {
+    table-layout: fixed
+}
+
+.re-pa-tableContent th:nth-child(1),
+.re-pa-tableContent td:nth-child(1),
+.re-pa-tableContent th:nth-child(2),
+.re-pa-tableContent td:nth-child(2) 
+{
+    width: 45% !important;
+}
+
+.re-pa-tableContent th:nth-child(3),
+.re-pa-tableContent td:nth-child(3)
+{
+    width: 10% !important;
+}
+
 .company-ruleDetail-resize-Container {
     overflow: hidden;
 }
