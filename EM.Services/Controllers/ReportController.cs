@@ -584,6 +584,10 @@ namespace EM.Services.Controllers
             var dto = new ReportPoolingResultDTO();
 
             dto.RunTime = starttime;
+            dto.RecordsCount = 0;
+            dto.TotalRunTimestr = "00:00:00";
+
+
             if (batchJob != null)
             {
                 var batchId = batchJob.Id;
