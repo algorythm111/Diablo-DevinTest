@@ -161,9 +161,9 @@
                                 let allDropdownValuesFromAPI = [];
                                 let unavailableSelectedValues = [];
                                 let selectedValuesfromAPI = [];
-                                result1.forEach(x => {
+                                result1.forEach(eachVal => {
                                     allDropdownValuesFromAPI.push({
-                                        participantAttributeValue: x.participantAttributeValue,
+                                        participantAttributeValue: eachVal.participantAttributeValue,
                                         disabled: false
                                     })
                                 });

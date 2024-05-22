@@ -126,7 +126,7 @@
                         existingVal.participantAttributeValue === value.participantAttributeValue));
                     let disabledValues = eachItem.participantAttributeValues.filter(value => value.disabled);
 
-                    if (updatedValues.length > 0 || (eachItem.participantAttributeValues.length !==
+                    if (updatedValues.length > 0 || disabledValues?.length > 0 || (eachItem.participantAttributeValues.length !==
                         existingItem.participantAttributeValues.length))
                     {
                         partAttrJSONPayload.push({
@@ -134,14 +134,6 @@
                             participantAttributeValues: eachItem.participantAttributeValues.filter(eachval =>
                                                             !eachval.disabled).map(item => item.participantAttributeValue)
                         });
-                    }
-                    else {
-                        if (disabledValues?.length > 0) {
-                            partAttrJSONPayload.push({
-                                participantAttributeId: eachItem.participantAttributeId,
-                                participantAttributeValues: eachItem.participantAttributeValues.filter(value =>
-                                                            !value.disabled).map(item => item.participantAttributeValue)
-                            });
                         }
                     }
                     if (disabledValues.length === eachItem.participantAttributeValues.length) {

@@ -2,7 +2,7 @@
     export interface IParticipantAttributes {
         participantAttributeName: string,
         participantAttributeValues: any[],
-        participantAttributeDropdownValues?: IPAD2[];
+        participantAttributeDropdownValues?: IParticipantAttributeValueDetails[];
         participantAttributeId: number,
         categoryDetails?: ICategoryDetails[];
     }
@@ -10,7 +10,7 @@
         id: number;
         name: string;
     }
-    export interface IPAD2 {
+    export interface IParticipantAttributeValueDetails {
         disabled: boolean;
         participantAttributeValue: string;
     }
