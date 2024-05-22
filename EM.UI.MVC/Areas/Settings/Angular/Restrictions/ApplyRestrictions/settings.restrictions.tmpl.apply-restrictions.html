@@ -33,9 +33,9 @@
                     <div class="col-sm-8 detail">
                         <div class="detail-header">RESTRICTIONS</div>
                         <div class="detail-body" ng-if="ctrl.selectedUserId > -1 || ctrl.selectedUserCount() > 0">
-                            <div class="container card-body">
-                                <div class="row">
-                                    <div class="col-sm-3">
+                            <div class="card-body">
+                                <div>
+                                    <div class="col-sm-4">
                                         <label class="control-label" for="masking">Masking</label>
                                         <select name="masking" ng-model="ctrl.selectedMaskId" class="form-control input-sm"
                                                 id="masking" element-modifier="inputValModifier" ng-change="ctrl.restrictionChange(ctrl.selectedMaskId, ctrl.RestrictionType.Masking)"
@@ -43,7 +43,7 @@
                                             <option value="">None</option>
                                         </select>
                                     </div>
-                                    <div class="col-sm-3">
+                                    <div class="col-sm-4">
 
                                         <label class="control-label" for="filtering">Filtering</label>
                                         <select name="filtering" ng-model="ctrl.selectedFilterId" class="form-control input-sm"
@@ -52,7 +52,7 @@
                                             <option value="">None</option>
                                         </select>
                                     </div>
-                                    <div class="col-sm-3">
+                                    <div class="col-sm-4">
                                         <label class="control-label" for="report-restriction">Report Restriction</label>
                                         <select name="report-restriction" ng-model="ctrl.selectedReportRestrictionId" class="form-control input-sm"
                                                 id="report-restriction" element-modifier="inputValModifier" ng-change="ctrl.restrictionChange(ctrl.selectedReportRestrictionId, ctrl.RestrictionType.ReportRestriction)"

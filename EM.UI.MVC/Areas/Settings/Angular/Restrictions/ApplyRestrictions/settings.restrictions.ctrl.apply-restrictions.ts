@@ -22,9 +22,10 @@ namespace settings.restrictions {
                     this.isBulkMode = !this.isBulkMode;
                     this.actionList[0].displayName = (!this.isBulkMode ? "BULK EDIT MODE" : "SINGLE EDIT MODE");
                     this.selectedUserId = -1;
-                    this.selectedMaskId = null;
-                    this.selectedFilterId = null;
-                    this.selectedReportRestrictionId = null;
+                    this.selectedMaskId = (this.isBulkMode ? -1 : null);
+                    this.selectedFilterId = (this.isBulkMode ? -1 : null);
+                    this.selectedReportRestrictionId = (this.isBulkMode ? -1 : null);
+                    this.selectAll = false;
                     this.users.forEach(user => user.selected = false);
                 },
                 disabled: false,
@@ -56,11 +57,19 @@ namespace settings.restrictions {
         }
 
         stopClickEvent(event) {
+            this.resetRestricitons();
             event.stopPropagation();
         }
 
         selectAllUsers(event) {
+            this.resetRestricitons();
             this.users.forEach(x => x.selected = this.selectAll);
+        }
+
+        resetRestricitons() {
+            this.selectedMaskId = -1;
+            this.selectedFilterId = -1;
+            this.selectedReportRestrictionId = -1;
         }
 
         userSelected(user: IUserRestriction, ind: number) {
@@ -73,6 +82,8 @@ namespace settings.restrictions {
         }
 
         restrictionChange(id: number, type: RestrictionType) {
+            if (id == -1) { return; }
+
             this.uiAlertsService.clearAlerts();
             this.restrictionSvc.isLoading = true;
 
@@ -113,7 +124,7 @@ namespace settings.restrictions {
         }
 
         hasRestrictions(user: IUserRestriction) {
-            return user.maskId > -1 || user.filterId > -1 || user.reportRestrictionId > -1;
+            return user.maskId || user.filterId || user.reportRestrictionId;
         }
 
         selectedUserCount() {
