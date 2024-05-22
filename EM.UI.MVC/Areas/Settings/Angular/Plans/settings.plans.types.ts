@@ -289,8 +289,12 @@
     export interface IParticipantAttributes {
         participantAttributeName: string,
         participantAttributeValues: string[],
-        participantAttributeDropdownValues?: string[],
+        participantAttributeDropdownValues?: IParticipantAttributeValueDetails[],
         participantAttributeId: number,
+    }
+    export interface IParticipantAttributeValueDetails {
+        disabled: boolean;
+        participantAttributeValue: string;
     }
 
     export interface IRemovedRule {

@@ -715,17 +715,60 @@
             this.planRules = [];
             promise.then((result: any[]) => {
                 let res = [];
-                for (let rule of result) {
+                result.forEach((rule, index) => {
+                    let apiresponse = 0;
                     let attributes = rule.companyRuleDTO?.participantAttributes;
-                        attributes?.forEach(
-                            (each) => {
-                                let paDropdownValues = this.getSelectedCategoryValues(each.participantAttributeId);
-                                paDropdownValues.then(result1 => {
-                                    each.participantAttributeDropdownValues = result1.map(x => x.participantAttributeValue);
-                                }).catch((err) => {
-                                    console.log(err);
+                    attributes?.forEach(
+                        (each) => {
+                            let paDropdownValues = this.getSelectedCategoryValues(each.participantAttributeId);
+                            paDropdownValues.then(result1 => {
+                                apiresponse++;
+                                let allDropdownValuesFromAPI = [];
+                                let unavailableSelectedValues = [];
+                                let selectedValuesfromAPI = [];
+                                result1.forEach(each => {
+                                    allDropdownValuesFromAPI.push({
+                                        participantAttributeValue: each.participantAttributeValue,
+                                        disabled: false
+                                    })
                                 });
+                                let unavailableValues = each.participantAttributeValues.filter(selectedValue =>
+                                    !allDropdownValuesFromAPI.some(val =>
+                                        val.participantAttributeValue === selectedValue));
+                                unavailableValues.forEach(eachDelVal => {
+                                    unavailableSelectedValues.push({
+                                        participantAttributeValue: eachDelVal,
+                                        disabled: true
+                                    })
+                                });
+                                each.participantAttributeDropdownValues = [...allDropdownValuesFromAPI, ...unavailableSelectedValues];
+                                each.participantAttributeValues.filter(selectedValue => {
+                                    let valueAvailable = allDropdownValuesFromAPI.find(val => val.participantAttributeValue === selectedValue);
+                                    if (valueAvailable) {
+                                        selectedValuesfromAPI.push({
+                                            participantAttributeValue: valueAvailable.participantAttributeValue,
+                                            disabled: false
+                                        });
+                                    } else {
+                                        selectedValuesfromAPI.push({
+                                            participantAttributeValue: selectedValue,
+                                            disabled: true
+                                        });
+                                    }
+                                });
+                                each.participantAttributeValues = selectedValuesfromAPI;
+                            })
+                            .catch((err) => {
+                               apiresponse++;
+                               console.log(err);
                             });
+                            paDropdownValues.finally(() => {
+                                if (apiresponse === attributes.length) {
+                                    res[index].participantAttributes = attributes;
+                                    res[index].attributesText = this.formattAttributeToText(attributes);
+                                }
+                            });
+                        });
                     res.push({
                         ruleUID: rule.ruleUId,
                         ruleId: rule.companyRuleDTO?.ruleId,
@@ -741,9 +784,9 @@
                         grantHoldingPeriodDerivation: (!rule.companyRuleDTO?.ageRangeFrom) ? '' : rule.companyRuleDTO?.grantHoldingPeriodDerivation + (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days')),
                         participantAttributes: attributes,
                         attributesText: this.formattAttributeToText(attributes)
-                        
+
                     });
-                }
+                });
                 this.planRules = res;
                 this.planRulesCopy = JSON.parse(JSON.stringify(this.planRules));
             });
@@ -943,11 +986,11 @@
 
                 result = `${result} ${arrayItem.participantAttributeName} - `;
                 for (let i = 0; i < arrayItem.participantAttributeValues.length; i++) {
-                    result += arrayItem.participantAttributeValues[i];
+                    result = `${result} ${arrayItem.participantAttributeValues[i].participantAttributeValue}`;
                     if (i != arrayItem.participantAttributeValues.length - 1)
                         result = `${result}, `;
                 }
-                result = `${ result } \r\n`;
+                result = `${result} \r\n`;
             });
             return result;
         }
