@@ -1741,6 +1741,9 @@ namespace EM.Entities.Repositories
                 case ConnectorFilterCategory.GrantStatus:
                     entity.GRANTSTATUSES = parsedValues;
                     break;
+                case ConnectorFilterCategory.GrantField1:
+                    entity.GRANTFIELD1 = parsedValues;
+                    break;
             }
         }
 
@@ -1823,6 +1826,9 @@ namespace EM.Entities.Repositories
                         break;
                     case ConnectorFilterCategory.GrantStatus:
                         filter.SelectedValues = ParseFilterValues(entity.GRANTSTATUSES);
+                        break;
+                    case ConnectorFilterCategory.GrantField1:
+                        filter.SelectedValues = ParseFilterValues(entity.GRANTFIELD1);
                         break;
                 }
 

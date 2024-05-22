@@ -75,5 +75,7 @@ namespace EM.Entities.Companies
         public string AWARDLABELS { get; set; }
 
         public string GRANTSTATUSES { get; set; }
+
+        public string GRANTFIELD1 { get; set; }
     }
 }
