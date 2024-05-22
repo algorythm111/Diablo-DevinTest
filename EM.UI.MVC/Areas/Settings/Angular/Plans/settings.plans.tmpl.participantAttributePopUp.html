@@ -11,7 +11,7 @@
 <div class="modal-body" ng-form="planparticipateAttributeForm">
     <treasure-overlay-spinner active="ctrl.isLoading">
 
-        <table class="table table-stripe">
+        <table class="table table-stripe re-pa-tableContent">
             <thead>
                 <tr>
                     <th>Categories</th>
@@ -27,7 +27,7 @@
                     <td>
                         <multiselect id="value"
                                      name="value"
-                                     class="multiselect restrictelementclick"
+                                     class="multiselect restrictelementclick company-rule-table"
                                      ng-model="data.participantAttributeValues"
                                      options="item.key as item.participantAttributeValue disable when item.disabled for item in data.participantAttributeDropdownValues track by item.participantAttributeValue "
                                      multiple="true"
