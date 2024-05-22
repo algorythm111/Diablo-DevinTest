@@ -134,7 +134,6 @@
                             participantAttributeValues: eachItem.participantAttributeValues.filter(eachval =>
                                                             !eachval.disabled).map(item => item.participantAttributeValue)
                         });
-                        }
                     }
                     if (disabledValues.length === eachItem.participantAttributeValues.length) {
                         deletedAttr.push(index);
