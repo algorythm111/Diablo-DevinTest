@@ -49,7 +49,15 @@
                 if (selectedPA.participantAttributeValues !== undefined) { selectedPA.participantAttributeValues = [] };
                 let paDropdownValues = this.retirementEligibilitySvc.getSelectedCategoryValues(participantAttributeID);
                 paDropdownValues.then(eachItem => {
-                    selectedPA.participantAttributeDropdownValues = eachItem.map(eachval => eachval.participantAttributeValue);
+                    let allDropdownValuesFromAPI = [];
+                    eachItem.map(eachval =>
+                        allDropdownValuesFromAPI.push({
+                            participantAttributeValue: eachval.participantAttributeValue,
+                            disabled: false
+                        })
+                    );
+
+                    selectedPA.participantAttributeDropdownValues = allDropdownValuesFromAPI;
                 }).catch((err) => {
                     console.log(err);
                 }).finally(() => this.isLoading = false);
@@ -76,8 +84,8 @@
 
         private saveAndClose() {
             let partAttrJSONPayload = [];
-
-            this.attributes=this.attributes.filter((eachAttr) => 
+            
+            this.attributes= this.attributes.filter((eachAttr) => 
                eachAttr.participantAttributeId !== undefined
                     && eachAttr.participantAttributeValues !== undefined
                     && eachAttr.participantAttributeValues?.length > 0
@@ -91,7 +99,7 @@
             this.retirementEligibilitySvc.partAttrJSONPayload = partAttrJSONPayload;
             this.retirementEligibilitySvc.attributesText = this.retirementEligibilitySvc.formattAttributeToText(this.attributes);
             this.retirementEligibilitySvc.participantAttributes = this.attributes;
-            this.$uibModalInstance.close({ attributes: this.attributes});
+            this.$uibModalInstance.close({ attributes: this.attributes });
         }
 
         private saveNewRulePADetails() {
@@ -99,7 +107,7 @@
             this.attributes.forEach((eachAttr) => {
                 let payload = { participantAttributeId: 0, participantAttributeValues: [] };
                 payload.participantAttributeId = eachAttr.participantAttributeId;
-                payload.participantAttributeValues = eachAttr.participantAttributeValues;
+                payload.participantAttributeValues = eachAttr.participantAttributeValues.map(eachval => eachval.participantAttributeValue);
                 partAttrJSONPayload.push(payload);
             });
             return partAttrJSONPayload;
@@ -107,27 +115,55 @@
 
         private saveExistingRulePADetails() {
             let partAttrJSONPayload = [];
-            this.attributes.forEach(updatedItem => {
-                const existingItem = this.retirementEligibilitySvc.participantAttributesCopy.find(item => item.participantAttributeId === updatedItem.participantAttributeId);
+            let deletedAttr = [];
+            this.attributes.forEach((eachItem, index) => {
+                const existingItem = this.retirementEligibilitySvc.participantAttributesCopy.find(item =>
+                                        item.participantAttributeId === eachItem.participantAttributeId);
 
                 if (existingItem) {
-                    const updatedValues = updatedItem.participantAttributeValues.filter(value => !existingItem.participantAttributeValues.includes(value));
+                    const updatedValues = eachItem.participantAttributeValues.filter(value => 
+                        !existingItem.participantAttributeValues.some(existingVal =>
+                        existingVal.participantAttributeValue === value.participantAttributeValue));
+                    let disabledValues = eachItem.participantAttributeValues.filter(value => value.disabled);
 
-                    if (updatedValues.length > 0) {
-                        partAttrJSONPayload.push({ participantAttributeId: updatedItem.participantAttributeId, participantAttributeValues: updatedValues });
-                    } else if (updatedItem.participantAttributeValues.length !== existingItem.participantAttributeValues.length) {
-                        partAttrJSONPayload.push({ participantAttributeId: updatedItem.participantAttributeId, participantAttributeValues: updatedItem.participantAttributeValues });
+                    if (updatedValues.length > 0 || (eachItem.participantAttributeValues.length !==
+                        existingItem.participantAttributeValues.length))
+                    {
+                        partAttrJSONPayload.push({
+                            participantAttributeId: eachItem.participantAttributeId,
+                            participantAttributeValues: eachItem.participantAttributeValues.filter(eachval =>
+                                                            !eachval.disabled).map(item => item.participantAttributeValue)
+                        });
+                    }
+                    else {
+                        if (disabledValues?.length > 0) {
+                            partAttrJSONPayload.push({
+                                participantAttributeId: eachItem.participantAttributeId,
+                                participantAttributeValues: eachItem.participantAttributeValues.filter(value =>
+                                                            !value.disabled).map(item => item.participantAttributeValue)
+                            });
+                        }
+                    }
+                    if (disabledValues.length === eachItem.participantAttributeValues.length) {
+                        deletedAttr.push(index);
                     }
                 } else {
-                    partAttrJSONPayload.push({ participantAttributeId: updatedItem.participantAttributeId, participantAttributeValues: updatedItem.participantAttributeValues });
+                    partAttrJSONPayload.push({
+                        participantAttributeId: eachItem.participantAttributeId,
+                        participantAttributeValues: eachItem.participantAttributeValues.filter(eachval =>
+                                                        !eachval.disabled).map(item => item.participantAttributeValue)
+                    });
                 }
+                eachItem.participantAttributeValues = eachItem.participantAttributeValues.filter(value => !value.disabled);
 
             });
             this.retirementEligibilitySvc.participantAttributesCopy?.map(val => {
                 if (this.attributes.find(item => item.participantAttributeId === val.participantAttributeId) === undefined) {
                     partAttrJSONPayload.push({ participantAttributeId: val.participantAttributeId, participantAttributeValues: [] });
                 }
-            });  
+            });
+            deletedAttr.sort();
+            deletedAttr.forEach((x,i) => this.deleteRow(x-i))
             return partAttrJSONPayload;
         }
 

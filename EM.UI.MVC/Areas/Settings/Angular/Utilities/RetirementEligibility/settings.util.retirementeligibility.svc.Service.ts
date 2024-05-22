@@ -24,7 +24,7 @@
 
                 result = `${result} ${arrayItem.participantAttributeName} - `;
                 for (let i = 0; i < arrayItem.participantAttributeValues.length; i++) {
-                    result += arrayItem.participantAttributeValues[i];
+                    result = `${result} ${arrayItem.participantAttributeValues[i].participantAttributeValue}`;
                     if (i != arrayItem.participantAttributeValues.length - 1)
                         result = `${result}, `;
                 }

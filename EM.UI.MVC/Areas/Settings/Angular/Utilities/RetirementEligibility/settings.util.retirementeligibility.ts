@@ -1,14 +1,18 @@
 ﻿namespace settings.utilities {
     export interface IParticipantAttributes {
         participantAttributeName: string,
-        participantAttributeValues: string[],
-        participantAttributeDropdownValues?: string[],
+        participantAttributeValues: any[],
+        participantAttributeDropdownValues?: IPAD2[];
         participantAttributeId: number,
         categoryDetails?: ICategoryDetails[];
     }
     export interface ICategoryDetails {
         id: number;
         name: string;
+    }
+    export interface IPAD2 {
+        disabled: boolean;
+        participantAttributeValue: string;
     }
     export interface IRule {
         //Qualification
