@@ -66,15 +66,8 @@ namespace EM.Entities.Repositories
                                           && f.COMPANYID == companyId
                                           && f.PARTICIPANTATTRIBUTEID == pa.AttributeId);
 
-                if (paData == null)
+                if (paData == null && !InvalidMappingData(companyId, pa, equityHolderId))
                 {
-                    //Ignoring PA mapping date when mapping value is not available for creating new mapping.
-                    //Ignoring PA mapping data for invalid PA & participant for a given company.
-                    if (string.IsNullOrWhiteSpace(pa.Value) ||
-                        !context.EMS_PARTICIPANT_ATTRIBUTE.Any(a => a.ID == pa.AttributeId && a.COMPANYID == companyId) ||
-                        !context.EMS_EQUITYHOLDERS.Any(a => a.EQUITYHOLDERID == equityHolderId && a.COMPANYID == companyId))
-                        continue;
-
                     //creating new PA mapping when already not exists.
                     paData = new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING()
                     {
@@ -89,42 +82,53 @@ namespace EM.Entities.Repositories
                     };
                     context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.Add(paData);
                 }
-                else if (paData.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED == "Y" && paData.DISABLE == "N" && !string.IsNullOrWhiteSpace(pa.Value))
+                else if (paData?.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED == "Y")
                 {
-                    //Adding PA history data for tracked entity.
-                    ParticipantAttributeMappingHistory(userId, paData, pa);
+                    TrackedEntityUpdate(userId, pa, paData);
                 }
-                else
+                else if (paData != null)
                 {
-
-                    //Disabling PA mapping entry when no value is provided in update flow for track entity.
-                    if (!string.IsNullOrWhiteSpace(paData.PARTICIPANTATTRIBUTEVALUE) && string.IsNullOrWhiteSpace(pa.Value) && paData.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED == "Y")
-                    {
-                        List<ParticipantAttributeValueType> historyIds = new List<ParticipantAttributeValueType> {
-                            new ParticipantAttributeValueType
-                            {
-                                Id = 0,
-                                ValueType = ParticipantAttributeValue.Current
-                            }
-                        };
-                        DeletePaMappingHistoryAsync(paData.ID, historyIds, userId);
-                    }
-                    else
-                    {
-                        //Updating PA value for non track entity.
-                        paData.PARTICIPANTATTRIBUTEVALUE = string.IsNullOrWhiteSpace(pa.Value) ? " " : pa.Value;
-                        paData.ASOFDATE = pa.AsOfDate;
-                        paData.LASTMODDATETIME = DateTime.Now;
-                        paData.LASTMODUSERID = userId;
-                        paData.DISABLE = "N";
-                        //Disabling PA mapping entry when no value is provided in update flow.
-                        if (!string.IsNullOrWhiteSpace(paData.PARTICIPANTATTRIBUTEVALUE) && string.IsNullOrWhiteSpace(pa.Value))
-                            paData.DISABLE = "Y";
-                    }
+                    paData.DISABLE = "N";
+                    //Disabling PA mapping entry when no value is provided in update flow.
+                    if (!string.IsNullOrWhiteSpace(paData.PARTICIPANTATTRIBUTEVALUE) && string.IsNullOrWhiteSpace(pa.Value))
+                        paData.DISABLE = "Y";
+                    //Updating PA value for non track entity.
+                    paData.PARTICIPANTATTRIBUTEVALUE = string.IsNullOrWhiteSpace(pa.Value) ? " " : pa.Value;
+                    paData.LASTMODDATETIME = DateTime.Now;
+                    paData.LASTMODUSERID = userId;  
                 }
-
-
             }
+        }
+        private void TrackedEntityUpdate(int userId, ParticipantAttributeMappingCreate pa,
+            EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING paData)
+        {
+            //Disabling PA mapping entry when no value is provided in update flow for track entity.
+            if (string.IsNullOrWhiteSpace(pa.Value))
+            {
+                var objectToDelete = new List<ParticipantAttributeValueType>
+                {
+                    new ParticipantAttributeValueType
+                    {
+                        Id = 0,
+                        ValueType = ParticipantAttributeValue.Current
+                    }
+                };
+                DeletePaMappingHistoryAsync(paData.ID, objectToDelete, userId).ConfigureAwait(false);
+            }
+            else
+            {
+                //Adding PA history data for tracked entity.
+                ParticipantAttributeMappingHistory(userId, paData, pa);
+            }
+        }
+
+        private bool InvalidMappingData(int companyId, ParticipantAttributeMappingCreate pa, int equityHolderId)
+        {
+            //Ignoring PA mapping date when mapping value is not available for creating new mapping.
+            //Ignoring PA mapping data for invalid PA & participant for a given company.
+            return string.IsNullOrWhiteSpace(pa.Value) ||
+                   !context.EMS_PARTICIPANT_ATTRIBUTE.Any(a => a.ID == pa.AttributeId && a.COMPANYID == companyId) ||
+                   !context.EMS_EQUITYHOLDERS.Any(a => a.EQUITYHOLDERID == equityHolderId && a.COMPANYID == companyId);
         }
 
         /// <inheritdoc cref="IParticipantAttributeMappingRepository.GetParticipantAttributeMappingByParticipantIdAsync"/>

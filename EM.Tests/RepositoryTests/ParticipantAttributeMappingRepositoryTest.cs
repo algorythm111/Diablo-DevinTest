@@ -63,7 +63,7 @@ namespace EM.Tests.RepositoryTests
             result.Should().HaveCount(1);
         }
 
-        [Fact(Skip = "Validation required for SP")]
+        [Fact]
         public void UpdateParticipantAttribute_DisableAttribute_Test()
         {
             //Arrange
@@ -285,7 +285,7 @@ namespace EM.Tests.RepositoryTests
                 .Be(attributeValue);
         }
 
-        [Fact(Skip = "Validation required for SP")]
+        [Fact]
         public void UpdateParticipantAttribute_NewHistory_Test()
         {
             //Arrange
@@ -313,6 +313,13 @@ namespace EM.Tests.RepositoryTests
             var sut = CreateSubjectUnderTest(_dbContextMock);
 
             //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY, new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+            {
+                ID = 1,
+                PARTICIPANTATTRIBUTEMAPPINGID = mappingId,
+                PARTICIPANTATTRIBUTEVALUE = attributeValue
+            });
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA, new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { });
             _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
             {
                 ID = mappingId,
@@ -343,10 +350,10 @@ namespace EM.Tests.RepositoryTests
 
             mockMappingData.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.Count
                 .Should()
-                .Be(1);
+                .Be(0);
         }
 
-        [Fact(Skip = "Validation required for SP")]
+        [Fact]
         public void UpdateParticipantAttribute_UpdateHistory_Test()
         {
             //Arrange
@@ -375,6 +382,13 @@ namespace EM.Tests.RepositoryTests
             var sut = CreateSubjectUnderTest(_dbContextMock);
 
             //Mock
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY, new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+            {
+                ID = 1,
+                PARTICIPANTATTRIBUTEMAPPINGID = mappingId,
+                PARTICIPANTATTRIBUTEVALUE = attributeValue
+            });
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA, new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { });
             _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
             {
                 ID = mappingId,
@@ -512,12 +526,13 @@ namespace EM.Tests.RepositoryTests
                 .Be(3);
         }
 
-        [Fact(Skip = "Validation required for SP")]
+        [Fact]
         public async Task UpdatePaMappingHistoricalDataAsync_Test()
         {
             //Arrange
             const int mappingId = 1;
             const int historyId = 0;
+            const int futureId = 1;
 
             var historyToUpdate = new ParticipantAttributeHistoryToUpdate
             {
@@ -548,6 +563,10 @@ namespace EM.Tests.RepositoryTests
                 ID = historyId + 1,
             });
 
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA, new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA
+            {
+                ID = futureId,
+            });
             var sut = CreateSubjectUnderTest(_dbContextMock);
 
             //Act
