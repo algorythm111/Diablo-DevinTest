@@ -7,6 +7,7 @@
 <html>
 <head>
     @Html.Partial("_HeaderCommon")
+    @Html.Partial("_ReportEventListeners")
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
     <style type="text/css" nonce="@Html.CSPNonce()">
         .report-table {
@@ -117,11 +118,11 @@
             <div class="non-printable">
                 <div class="row">
                     <div class="col-sm-3">
-                        <a href="#" onclick="window.close()">
-                            <span class="glyphicon glyphicon-remove">Close</span>
+                        <a href="#">
+                            <span class="glyphicon glyphicon-remove" data-fn-close>Close</span>
                         </a>&nbsp; - &nbsp;
-                        <a href="#" onclick="window.print()">
-                            <span class="glyphicon glyphicon-print">Print</span>
+                        <a href="#">
+                            <span class="glyphicon glyphicon-print" data-fn-print>Print</span>
                         </a>
                     </div>
                 </div>

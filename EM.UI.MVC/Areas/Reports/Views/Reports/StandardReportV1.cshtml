@@ -29,11 +29,11 @@
         <div class="non-printable">
             <div class="row">
                 <div class="col-xs-12">
-                    <a class="rptLnk" href="javascript:;" onclick="window.close()">
-                        <span class="glyphicon glyphicon-remove">&thinsp;Close</span>
+                    <a class="rptLnk" href="#">
+                        <span class="glyphicon glyphicon-remove" data-fn-close>&thinsp;Close</span>
                     </a>&nbsp;&nbsp;
-                    <a class="rptLnk" href="javascript:;" onclick="window.print()">
-                        <span class="glyphicon glyphicon-print">&thinsp;Print</span>
+                    <a class="rptLnk" href="#">
+                        <span class="glyphicon glyphicon-print" data-fn-print>&thinsp;Print</span>
                     </a>
                     @if(Model.Warnings.Any()){
                         var strSpace = "&nbsp;";

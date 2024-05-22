@@ -6,6 +6,7 @@
 <html>
 <head>
     @Html.Partial("_HeaderCommon")
+    @Html.Partial("_ReportEventListeners")
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
     <style type="text/css" nonce="@Html.CSPNonce()">
         .report-table {
@@ -106,6 +107,30 @@
             vertical-align: middle;
             font-size: 11px;
         }
+        .w-11 {
+            width: 11%;
+        }
+        .w-12 {
+            width: 12%;
+        }
+        .w-56 {
+            width: 56%;
+        }
+        .w-67 {
+            width: 67%;
+        }
+        .w-89 {
+            width: 89%;
+        }
+        .b-bottom {
+            border-bottom: 1px solid black;
+        }
+        .b-top {
+            border-top: 1px solid black;
+        }
+        .page-break-after-always {
+            page-break-after: always;
+        }
     </style>
 </head>
 <body>
@@ -120,11 +145,11 @@
                     <div class="non-printable">
                         <div class="row">
                             <div class="col-sm-3">
-                                <a href="#" onclick="window.close()">
-                                    <span class="glyphicon glyphicon-remove">Close</span>
+                                <a href="#">
+                                    <span class="glyphicon glyphicon-remove" data-fn-close>Close</span>
                                 </a>&nbsp; - &nbsp;
-                                <a href="#" onclick="window.print()">
-                                    <span class="glyphicon glyphicon-print">Print</span>
+                                <a href="#">
+                                    <span class="glyphicon glyphicon-print" data-fn-print>Print</span>
                                 </a>
                             </div>
                         </div>
@@ -156,7 +181,6 @@
                 {
 
                     // Each datatable represents a single participant in this model
-                    const string lineAbove = "border - top: 1px solid black";
                     var tables = Model.DataSetFromJSON.Tables;
                     var currencySymbol = Model.Report.CurrencySymbol;
                     bool firstPage = true;
@@ -168,7 +192,7 @@
                         }
                         else
                         {
-                            <div style="page-break-after: always"></div>
+                            <div class="page-break-after-always"></div>
                         }
                         // Start with the Header information
                         var fromDate = Convert.ToDateTime(Model.Report.ReportFromDate);
@@ -342,13 +366,13 @@
                                     </tr>
                                 </thead>
                                 <tr>
-                                    <td style="border-bottom:1px solid black"></td>
-                                    <td style="border-bottom:1px solid black" align="center">Tax Type</td>
-                                    <td style="border-bottom:1px solid black" align="center">Withholding %</td>
-                                    <td style="border-bottom:1px solid black" align="center">Additional Tax Amount</td>
-                                    <td style="border-bottom:1px solid black" align="center">Tax Withholding Amount</td>
-                                    <td style="border-bottom:1px solid black" align="center"></td>
-                                    <td style="border-bottom:1px solid black" align="center">Capped</td>
+                                    <td class="b-bottom"></td>
+                                    <td class="b-bottom" align="center">Tax Type</td>
+                                    <td class="b-bottom" align="center">Withholding %</td>
+                                    <td class="b-bottom" align="center">Additional Tax Amount</td>
+                                    <td class="b-bottom" align="center">Tax Withholding Amount</td>
+                                    <td class="b-bottom" align="center"></td>
+                                    <td class="b-bottom" align="center">Capped</td>
                                 </tr>
                                 foreach (var row in TaxInfo)
                                 {
@@ -373,7 +397,7 @@
                                 </tr>
                                 }
 
-                                <tr style="@lineAbove">
+                                <tr class="b-top">
                                     <td></td>
                                     <td></td>
                                     <td></td>
@@ -401,43 +425,43 @@
                                     <td class="header4" colspan="9"><b>Settlement:</b></td>
                                 </tr>
                                 <tr> 
-                                    <td style="width:11%"></td>
-                                    <td style="width:89%" class='text-left' colspan="8"><b><u>Amount Owed to Company:</u></b> </td>
+                                    <td class="w-11"></td>
+                                    <td class='text-left w-89' colspan="8"><b><u>Amount Owed to Company:</u></b> </td>
                                 </tr>
                                 <tr>
-                                    <td style="width:11%"></td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="center">Grant Price Payment</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="center">Total Tax Owed</td>
-                                    <td style="width:67%" colspan="6"></td>
+                                    <td class="w-11"></td>
+                                    <td class="b-bottom w-11" align="center">Grant Price Payment</td>
+                                    <td class="b-bottom w-11" align="center">Total Tax Owed</td>
+                                    <td class="w-67" colspan="6"></td>
                                 </tr>
                                 <tr >
-                                    <td style="width:11%"></td>
+                                    <td class="w-11"></td>
                                     @if (OptionType == "CSAR" || OptionType == "SSAR")
                                     {
-                                    <td style="width:11%">N/A</td>
+                                    <td class="w-11">N/A</td>
                                     }
                                     else
                                     {
-                                        <td style="width:11%" align="right">@ReportHelper.GetDisplay(aggregategrantcost, ReportHelper.DisplayType.Currency, currencySymbol)</td>
+                                        <td class="w-11" align="right">@ReportHelper.GetDisplay(aggregategrantcost, ReportHelper.DisplayType.Currency, currencySymbol)</td>
                                     }
-                                    <td style="width:11%" align="right">@ReportHelper.GetDisplay(totaltaxesnoadditional,ReportHelper.DisplayType.Currency, currencySymbol)</td>
-                                    <td style="width:11%" align="right">@ReportHelper.GetDisplay(total,ReportHelper.DisplayType.Currency, currencySymbol)</td>
-                                    <td style="width:56%" colspan = "5" align="left">&nbsp; &nbsp;Amount Owed</td>
+                                    <td class="w-11" align="right">@ReportHelper.GetDisplay(totaltaxesnoadditional,ReportHelper.DisplayType.Currency, currencySymbol)</td>
+                                    <td class="w-11" align="right">@ReportHelper.GetDisplay(total,ReportHelper.DisplayType.Currency, currencySymbol)</td>
+                                    <td class="w-56" colspan = "5" align="left">&nbsp; &nbsp;Amount Owed</td>
                                 </tr>
                                 <tr>
-                                    <td style="width:11%"></td>
-                                    <td style="width:89%" colspan="8"><b><u>Payments to Company:</u></b></td>
+                                    <td class="w-11"></td>
+                                    <td class="w-89" colspan="8"><b><u>Payments to Company:</u></b></td>
                                 </tr>
                                 <tr>
-                                    <td style="width:11%"></td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="center">Cash Payment<br>Amount</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="center" >Cash Payment<br>Type</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="center" >Share Payment<br>Amount</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="center" >Share Payment<br>Type</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="center" >Share Payment<br>FMV</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="center" >Value of Shares</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="center" >Fractional Share<br>Residual Paid</td>
-                                    <td style="width:12%; border-bottom:1px solid black" align="center" >Total Payment<br>to Company</td>
+                                    <td class="w-11"></td>
+                                    <td class="w-11 b-bottom"align="center">Cash Payment<br>Amount</td>
+                                    <td class="w-11 b-bottom"align="center" >Cash Payment<br>Type</td>
+                                    <td class="w-11 b-bottom"align="center" >Share Payment<br>Amount</td>
+                                    <td class="w-11 b-bottom"align="center" >Share Payment<br>Type</td>
+                                    <td class="w-11 b-bottom"align="center" >Share Payment<br>FMV</td>
+                                    <td class="w-11 b-bottom"align="center" >Value of Shares</td>
+                                    <td class="w-11 b-bottom"align="center" >Fractional Share<br>Residual Paid</td>
+                                    <td class="w-11 b-bottom"align="center" >Total Payment<br>to Company</td>
                                 </tr>
                                 <tr>
                                     <td width="11%" align="right">Grant Price</td>
@@ -460,14 +484,14 @@
                                 </tr>
                                 <tr>
                                     <td width="11%" align="right">Taxes</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "TAX_CashPayment", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td class="w-11 border-botom" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "TAX_CashPayment", ReportHelper.DisplayType.Currency, currencySymbol))</td>
                                     <td width="11%" align="center">@(ReportHelper.GetField<string>(SettlementInfo, "TAX_CashPaymentType"))</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "TAX_SharePayment", ReportHelper.DisplayType.Decimal, "#,##0.0000"))</td>
+                                    <td class="w-11 border-botom" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "TAX_SharePayment", ReportHelper.DisplayType.Decimal, "#,##0.0000"))</td>
                                     <td width="11%" align="center">@(ReportHelper.GetField<string>(SettlementInfo, "TAX_SharePaymentType"))</td>
                                     <td width="11%" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "TAX_SharePaymentFMV", ReportHelper.DisplayType.Currency, currencySymbol))</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="right">--</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="right">--</td>
-                                    <td style="width:12%; border-bottom:1px solid black" align="right">--</td>
+                                    <td class="b-bottom w-11" align="right">--</td>
+                                    <td class="b-bottom w-11" align="right">--</td>
+                                    <td class="b-bottom w-12" align="right">--</td>
                                 </tr>
                                 <tr>
                                     <td width="11%" align="right">Total</td>
@@ -486,13 +510,13 @@
                                 </tr>
                                 <tr>
                                     <td width="11%" align="right"></td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="center">Broker Fees</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="center">Commission</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="center">SEC Fee</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="center">Transaction Fees</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="right">Shipping & Handling Fee</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="right">Other Fees</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="right">Total Transaction Cost</td>
+                                    <td class="b-bottom w-11" align="center">Broker Fees</td>
+                                    <td class="b-bottom w-11" align="center">Commission</td>
+                                    <td class="b-bottom w-11" align="center">SEC Fee</td>
+                                    <td class="b-bottom w-11" align="center">Transaction Fees</td>
+                                    <td class="b-bottom w-11" align="right">Shipping & Handling Fee</td>
+                                    <td class="b-bottom w-11" align="right">Other Fees</td>
+                                    <td class="b-bottom w-11" align="right">Total Transaction Cost</td>
                                     <td width="12%" align="left"></td>
                                 </tr>
                                 <tr>
@@ -514,9 +538,9 @@
                                     <td width="11%" align="left"></td>
                                     <td width="11%" align="left"><u>Cash Distribution</u></td>
                                     <td width="11%" align="left"></td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="center" >Amount Distributed</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="center" >Value per Share</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="center" >Underlying Shares</td>
+                                    <td class="w-11 border-botom" align="center" >Amount Distributed</td>
+                                    <td class="w-11 border-botom" align="center" >Value per Share</td>
+                                    <td class="w-11 border-botom" align="center" >Underlying Shares</td>
                                     <td width="34%" align="center" colspan="3"></td>
                                 </tr>
                                 <tr>
@@ -542,7 +566,7 @@
                                 </tr>
                                 <tr>
                                     <td width="33%" align="right" colspan="3">Fractional Share Residual Distributed:</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "TotalResidualPaid", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                    <td class="w-11 border-botom" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "TotalResidualPaid", ReportHelper.DisplayType.Currency, currencySymbol))</td>
                                     <td width="11%" align="right">N/A</td>
                                     <td width="11%" align="right">N/A</td>
                                     <td width="34%" align="right" colspan="3"></td>
@@ -567,7 +591,7 @@
                                 </tr>
                                 <tr>
                                     <td width="33%" align="right" colspan="3">Swap Surrender Left-Over:</td>
-                                    <td style="width:11%; border-bottom:1px solid black" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "SwapSurLeftOver", ReportHelper.DisplayType.Integer))</td>
+                                    <td class="w-11 border-botom" align="right">@(ReportHelper.GetDisplay(SettlementInfo, "SwapSurLeftOver", ReportHelper.DisplayType.Integer))</td>
                                     <td width="11%" align="right"></td>
                                     <td width="11%" align="right"></td>
                                     <td width="34%" align="right" colspan="3"></td>
@@ -582,7 +606,7 @@
                             }
                         </table>
                     </div>
-<!--                    <div style="page-break-after: always"></div>-->
+<!--                    <div class="page-break-after-always"></div>-->
                     }
                 }
               </div>

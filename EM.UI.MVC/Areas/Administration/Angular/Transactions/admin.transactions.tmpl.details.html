@@ -107,8 +107,10 @@
                                         ng-model="ctrl.transactionSvc.exercise.grant.grantPrice" format-numbers
                                         valuetype="price" element-modifier="inputValModifier" precision="25" />
                                     <span ng-if="ctrl.transactionSvc.exercise.grant.stockExchangeCurrency"
-                                        class="input-group-addon"
-                                        style="border-left: none">{{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}</span>
+                                        class="input-group-addon b-left-none"
+                                    >
+                                        {{ctrl.transactionSvc.exercise.grant.stockExchangeCurrency}}
+                                    </span>
                                 </div>
                         </div>
                         <div class="form-group col-sm-3">

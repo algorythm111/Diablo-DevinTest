@@ -1,0 +1,16 @@
+﻿<script nonce="@Html.CSPNonce()">
+    document.addEventListener("DOMContentLoaded", () => {
+        document.addEventListener("click", (event) => {
+            var element = event.target;
+            if (!element) return;
+
+            if(element.hasAttribute("data-fn-print")) {
+                window.print();
+            }
+
+            if(element.hasAttribute("data-fn-close")) {
+                window.close();
+            }
+        });
+    });
+</script>

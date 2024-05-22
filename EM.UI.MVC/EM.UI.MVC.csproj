@@ -2539,6 +2539,7 @@
     <Content Include="Content\Styles\baml.scss" />
     <Content Include="Views\Account\LoggedOff.cshtml" />
     <Content Include="Views\Shared\_AntiClickjacking.cshtml" />
+    <Content Include="Views\Shared\_ReportEventListeners.cshtml" />
     <Content Include="Views\Shared\_HeaderCommon.cshtml" />
     <Content Include="Content\package-lock.json" />
     <Content Include="Content\package.json" />
