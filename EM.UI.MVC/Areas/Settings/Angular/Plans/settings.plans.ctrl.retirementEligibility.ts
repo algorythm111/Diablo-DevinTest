@@ -60,6 +60,7 @@ namespace settings.plans {
 
         addRule = () => {
             this.uiAlertsService.clearAlerts();
+            let apiresponse = 0;
             if (!this.newRule) {
                 this.uiAlertsService.addDanger("No Rule is selected");
                 return;
@@ -69,18 +70,59 @@ namespace settings.plans {
                 (each) => {
                     let paDropdownValues = this.planService.getSelectedCategoryValues(each.participantAttributeId);
                     paDropdownValues.then(result1 => {
-                        each.participantAttributeDropdownValues = result1.map(x => x.participantAttributeValue);
-                    }).catch((err) => {
+                        apiresponse++;
+                        let allDropdownValuesFromAPI = [];
+                        let unavailableSelectedValues = [];
+                        let selectedValuesfromAPI = [];
+                        result1.forEach(each => {
+                            allDropdownValuesFromAPI.push({
+                                participantAttributeValue: each.participantAttributeValue,
+                                disabled: false
+                            })
+                        });
+                        let unavailableValues = each.participantAttributeValues.filter(selectedValue =>
+                            !allDropdownValuesFromAPI.some(val =>
+                                val.participantAttributeValue === selectedValue));
+                        unavailableValues.forEach(eachDelVal => {
+                            unavailableSelectedValues.push({
+                                participantAttributeValue: eachDelVal,
+                                disabled: true
+                            })
+                        });
+                        each.participantAttributeDropdownValues = [...allDropdownValuesFromAPI, ...unavailableSelectedValues];
+                        each.participantAttributeValues.filter(selectedValue => {
+                            let valueAvailable = allDropdownValuesFromAPI.find(val => val.participantAttributeValue === selectedValue);
+                            if (valueAvailable) {
+                                selectedValuesfromAPI.push({
+                                    participantAttributeValue: valueAvailable.participantAttributeValue,
+                                    disabled: false
+                                });
+                            } else {
+                                selectedValuesfromAPI.push({
+                                    participantAttributeValue: selectedValue,
+                                    disabled: true
+                                });
+                            }
+                        });
+                        each.participantAttributeValues = selectedValuesfromAPI;
+                    })
+                    .catch((err) => {
+                        apiresponse++;
                         console.log(err);
                     });
+                    paDropdownValues.finally(() => {
+                        if (apiresponse === attributes.length) {
+                            this.newRule.participantAttributes = attributes;
+                            this.newRule.attributesText = this.planService.formattAttributeToText(attributes);
+                            this.planService.planRules.push({
+                                ...this.newRule,
+                                priority: -1
+                            });
+                            this.newRule = null;
+                        }
+                    });
                 });
-            this.newRule.participantAttributes = attributes;
-            this.newRule.attributesText = this.planService.formattAttributeToText(attributes);
-            this.planService.planRules.push({
-                ...this.newRule,
-                priority: -1
-            });
-            this.newRule = null;
+            
         }
 
         removeRule = (ruleUID) => {
