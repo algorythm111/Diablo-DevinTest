@@ -194,6 +194,102 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        public void GetRules_Test()
+        {
+            //Arrange
+            var ruleUID = Guid.Parse("1c64da89-3e75-483f-8aca-370ae8bab7ed");
+            _dbContextMock.WithMockData(x =>
+                x.BS__EMS_Company_Rule, new BS__EMS_COMPANY_RULE
+                {
+                    RULEUID = ruleUID,
+                    ISDELETED = "N",
+                    COMPANYID = COMPANY_ID,
+                    RULEID = "validrule3",
+                    AGERANGETYPE = "Y",
+                    AGERANGEFROM = 20,
+                    AGERANGETO = 60,
+                    GRANTDATE = DateTime.Now,
+                    YEARSOFSERVICETYPE = "D",
+                    YEARSOFSERVICEFROM = 1,
+                    YEARSOFSERVICETO = 99,
+                    GRANTHOLDINGPERIODTYPE = "D",
+                    GRANTHOLDINGPERIODFROM = 1,
+                    GRANTHOLDINGPERIODTO = 999,
+                    APPLYTOFRRE = "true",
+                    APPLYTOTAXATIONRE = "true",
+                    BS__EMS_RULE_GRANT_TYPE_MAPPING = new List<BS__EMS_RULE_GRANT_TYPE_MAPPING>
+                {
+                    new BS__EMS_RULE_GRANT_TYPE_MAPPING
+                    {
+
+                        EMSAWARDTYPEID = 1,
+                        RULEUID = ruleUID
+                    }
+                },
+                    BS__EMS_RULE_PA_MAPPING = new List<BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING>
+                {
+                    new BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING
+                    {
+                        PARTICIPANTATTRIBUTEID = 784,
+                        PARTICIPANTATTRIBUTEVALUE = "Test"
+                    }
+                },
+                    AGERANGEDERIVATION = 65,
+                    AGERANGETYPEDERIVATION = "Y",
+                    YEARSOFSERVICEDERIVATION = 35,
+                    YEARSOFSERVICETYPEDERIVATION = "Y",
+                    GRANTHOLDINGPERIODDERIVATION = 35,
+                    GRANTHOLDINGPERIODTYPEDERIVATION = "Y",
+                    GRANTDATESELECTIONTYPE = null
+                });
+
+            _dbContextMock.WithMockData(x =>
+                x.BS__EMS_Rule_Grant_Type_Mapping, new List<BS__EMS_RULE_GRANT_TYPE_MAPPING>
+                {
+                    new BS__EMS_RULE_GRANT_TYPE_MAPPING
+                    {
+
+                        EMSAWARDTYPEID = 1,
+                        RULEUID = ruleUID
+                    }
+                });
+
+            _dbContextMock.WithMockData(x =>
+                x.BS__EMS_Rule_PA_Mapping, new List<BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING>
+                {
+                    new BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING
+                    {
+                        PARTICIPANTATTRIBUTEID = 784,
+                        PARTICIPANTATTRIBUTEVALUE = "Test"
+                    }
+                });
+
+            _dbContextMock.WithMockData(x =>
+            x.EMS_AWARD_TYPES, new List<EMS_AWARD_TYPE>
+            {
+                new EMS_AWARD_TYPE
+                {
+                    EMSAWARDTYPEID = 1,
+                    SECONDARYCODE = "Test"
+                }
+            });
+
+            _dbContextMock.WithMockData(x =>
+            x.EMS_PARTICIPANT_ATTRIBUTE, new Entities.ParticipantAttribute.EMS_PARTICIPANT_ATTRIBUTE
+            {
+                ID = 784,
+                ATTRIBUTENAME = "TestName",
+            });
+
+            // Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = sut.GetRules(COMPANY_ID);
+
+            // Assert.
+            result.Should().NotBeNull();
+        }
+
+        [Fact]
         public void CreateRule_Test()
         {
             //Arrange
