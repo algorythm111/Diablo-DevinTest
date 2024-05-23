@@ -133,7 +133,7 @@ namespace settings.restrictions{
                         this.newMaskName = "";
                         this.uiAlertsService.addNewAlert({
                             type: 'success',
-                            message: 'Create Successful'
+                            message: 'Created Successfully'
                         });
                     } else {
                         let msg = res.result.errors.length > 0 ? res.result.errors.join(",") : "Error while saving!";
@@ -167,7 +167,7 @@ namespace settings.restrictions{
 
                         this.uiAlertsService.addNewAlert({
                             type: 'success',
-                            message: 'Delete Successful'
+                            message: 'Deleted Successfully'
                         });
 
                     } else {
@@ -199,7 +199,7 @@ namespace settings.restrictions{
 
                         this.uiAlertsService.addNewAlert({
                             type: 'success',
-                            message: 'Update Successful'
+                            message: 'Updated Successfully'
                         });
 
                     } else {
@@ -235,7 +235,7 @@ namespace settings.restrictions{
                 if (res.data.successful) {
                     this.uiAlertsService.addNewAlert({
                         type: 'success',
-                        message: 'Save Successful'
+                        message: 'Updated Successfully'
                     });
                     this.isTabDirty = false;
                     if (id && ind) {

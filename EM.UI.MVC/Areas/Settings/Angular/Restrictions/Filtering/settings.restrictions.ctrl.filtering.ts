@@ -212,7 +212,7 @@ namespace settings.restrictions {
                     this.newFilterName = "";
                     this.uiAlertsService.addNewAlert({
                         type: 'success',
-                        message: 'Create successful'
+                        message: 'Created successfully'
                     });
                 }
                 else {
@@ -319,7 +319,7 @@ namespace settings.restrictions {
 
                         this.uiAlertsService.addNewAlert({
                             type: 'success',
-                            message: 'Delete Successful'
+                            message: 'Deleted Successfully'
                         });
 
                     } else {
@@ -352,7 +352,7 @@ namespace settings.restrictions {
 
                     this.uiAlertsService.addNewAlert({
                         type: 'success',
-                        message: 'Update Successful'
+                        message: 'Updated Successfully'
                     });
 
                 } else {
@@ -433,7 +433,7 @@ namespace settings.restrictions {
                 if (res.successful) {
                     this.uiAlertsService.addNewAlert({
                         type: 'success',
-                        message: 'Save successful'
+                        message: 'Updated successfully'
                     });
                     this.isTabDirty = false;
                     this.loadFilterMembers(id, ind);
