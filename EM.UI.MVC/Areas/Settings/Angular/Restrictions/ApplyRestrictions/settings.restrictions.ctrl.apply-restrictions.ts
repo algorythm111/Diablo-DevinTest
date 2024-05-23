@@ -112,7 +112,7 @@ namespace settings.restrictions {
                                 break;
                         }
                     });
-                    this.uiAlertsService.clearAndSuccess('Save Successful');
+                    this.uiAlertsService.clearAndSuccess('Restriction');
                 } else {
                     this.uiAlertsService.clearAndError('danger', 'Error while saving');
                 }
