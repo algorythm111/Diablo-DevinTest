@@ -66,62 +66,72 @@ namespace settings.plans {
                 return;
             }
             let attributes = this.planService.allRuleDetails.filter(eachRule => eachRule.ruleUID === this.newRule.ruleUID)[0]?.participantAttributes;
-            attributes?.forEach(
-                (each) => {
-                    let paDropdownValues = this.planService.getSelectedCategoryValues(each.participantAttributeId);
-                    paDropdownValues.then(result1 => {
-                        apiresponse++;
-                        let allDropdownValuesFromAPI = [];
-                        let unavailableSelectedValues = [];
-                        let selectedValuesfromAPI = [];
-                        result1.forEach(each => {
-                            allDropdownValuesFromAPI.push({
-                                participantAttributeValue: each.participantAttributeValue,
-                                disabled: false
-                            })
-                        });
-                        let unavailableValues = each.participantAttributeValues.filter(selectedValue =>
-                            !allDropdownValuesFromAPI.some(val =>
-                                val.participantAttributeValue === selectedValue));
-                        unavailableValues.forEach(eachDelVal => {
-                            unavailableSelectedValues.push({
-                                participantAttributeValue: eachDelVal,
-                                disabled: true
-                            })
-                        });
-                        each.participantAttributeDropdownValues = [...allDropdownValuesFromAPI, ...unavailableSelectedValues];
-                        each.participantAttributeValues.filter(selectedValue => {
-                            let valueAvailable = allDropdownValuesFromAPI.find(val => val.participantAttributeValue === selectedValue);
-                            if (valueAvailable) {
-                                selectedValuesfromAPI.push({
-                                    participantAttributeValue: valueAvailable.participantAttributeValue,
+            if (attributes?.length === 0) {
+                this.newRule.participantAttributes = attributes;
+                this.newRule.attributesText = this.planService.formattAttributeToText(attributes);
+                this.planService.planRules.push({
+                    ...this.newRule,
+                    priority: -1
+                });
+                this.newRule = null;
+            } else {
+                attributes?.forEach(
+                    (each) => {
+                        let paDropdownValues = this.planService.getSelectedCategoryValues(each.participantAttributeId);
+                        paDropdownValues.then(result1 => {
+                            apiresponse++;
+                            let allDropdownValuesFromAPI = [];
+                            let unavailableSelectedValues = [];
+                            let selectedValuesfromAPI = [];
+                            result1.forEach(each => {
+                                allDropdownValuesFromAPI.push({
+                                    participantAttributeValue: each.participantAttributeValue,
                                     disabled: false
-                                });
-                            } else {
-                                selectedValuesfromAPI.push({
-                                    participantAttributeValue: selectedValue,
+                                })
+                            });
+                            let unavailableValues = each.participantAttributeValues.filter(selectedValue =>
+                                !allDropdownValuesFromAPI.some(val =>
+                                    val.participantAttributeValue === selectedValue));
+                            unavailableValues.forEach(eachDelVal => {
+                                unavailableSelectedValues.push({
+                                    participantAttributeValue: eachDelVal,
                                     disabled: true
+                                })
+                            });
+                            each.participantAttributeDropdownValues = [...allDropdownValuesFromAPI, ...unavailableSelectedValues];
+                            each.participantAttributeValues.filter(selectedValue => {
+                                let valueAvailable = allDropdownValuesFromAPI.find(val => val.participantAttributeValue === selectedValue);
+                                if (valueAvailable) {
+                                    selectedValuesfromAPI.push({
+                                        participantAttributeValue: valueAvailable.participantAttributeValue,
+                                        disabled: false
+                                    });
+                                } else {
+                                    selectedValuesfromAPI.push({
+                                        participantAttributeValue: selectedValue,
+                                        disabled: true
+                                    });
+                                }
+                            });
+                            each.participantAttributeValues = selectedValuesfromAPI;
+                        })
+                            .catch((err) => {
+                                apiresponse++;
+                                console.log(err);
+                            });
+                        paDropdownValues.finally(() => {
+                            if (apiresponse === attributes.length) {
+                                this.newRule.participantAttributes = attributes;
+                                this.newRule.attributesText = this.planService.formattAttributeToText(attributes);
+                                this.planService.planRules.push({
+                                    ...this.newRule,
+                                    priority: -1
                                 });
+                                this.newRule = null;
                             }
                         });
-                        each.participantAttributeValues = selectedValuesfromAPI;
-                    })
-                    .catch((err) => {
-                        apiresponse++;
-                        console.log(err);
                     });
-                    paDropdownValues.finally(() => {
-                        if (apiresponse === attributes.length) {
-                            this.newRule.participantAttributes = attributes;
-                            this.newRule.attributesText = this.planService.formattAttributeToText(attributes);
-                            this.planService.planRules.push({
-                                ...this.newRule,
-                                priority: -1
-                            });
-                            this.newRule = null;
-                        }
-                    });
-                });
+            }
             
         }
 
