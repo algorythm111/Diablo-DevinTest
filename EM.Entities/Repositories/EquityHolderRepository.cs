@@ -3281,39 +3281,42 @@ namespace EM.Entities.Repositories
                     UpdateCompensationHistory(comp, companyId, equityHolderId);
                 }
 
-                if (!createNew)
-                {
-                    updatedPAM = _paMappingRepo.GetAllParticipantAttributesLabels(companyId, equityHolderId);
-
-                    isPAValueChanged = originalPAM.Join(updatedPAM,
-                           Ori => Ori.AttributeId,
-                           mod => mod.AttributeId,
-                           (Ori, mod) => new
-                           {
-                               originalValue = Ori.Value,
-                               updatedValue = mod.Value
-                           }).Any(PAM => PAM.originalValue != PAM.updatedValue);
-
-                    if (isDOBChanged || hireDateChanges || isPAValueChanged)
-                    {
-                        string failedGrants = GrantUpdateRETaxREDate(equityHolderId, companyId);
-                        if (!string.IsNullOrWhiteSpace(failedGrants))
-                        {
-                            var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
-                            if (failedGrantsArr.Length > 2)
-                            {
-                                result.Warnings.Add("Blank Retirement Eligibility Date for grants : " + failedGrantsArr[0] + ", " + failedGrantsArr[1] + "...");
-                            }
-                            else
-                            {
-                                result.Warnings.Add("Blank Retirement Eligibility Date for grant : " + string.Join(", ", failedGrantsArr));
-                            }
-                        }
-                    }
-                }
+                
 
                 try
                 {
+                    result.RecordsChanged += context.SaveChanges();
+
+                    if (!createNew)
+                    {
+                        updatedPAM = _paMappingRepo.GetAllParticipantAttributesLabels(companyId, equityHolderId);
+
+                        isPAValueChanged = originalPAM.Join(updatedPAM,
+                               Ori => Ori.AttributeId,
+                               mod => mod.AttributeId,
+                               (Ori, mod) => new
+                               {
+                                   originalValue = Ori.Value,
+                                   updatedValue = mod.Value
+                               }).Any(PAM => PAM.originalValue != PAM.updatedValue);
+
+                        if (isDOBChanged || hireDateChanges || isPAValueChanged)
+                        {
+                            string failedGrants = GrantUpdateRETaxREDate(equityHolderId, companyId);
+                            if (!string.IsNullOrWhiteSpace(failedGrants))
+                            {
+                                var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
+                                if (failedGrantsArr.Length > 2)
+                                {
+                                    result.Warnings.Add("Blank Retirement Eligibility Date for grants : " + failedGrantsArr[0] + ", " + failedGrantsArr[1] + "...");
+                                }
+                                else
+                                {
+                                    result.Warnings.Add("Blank Retirement Eligibility Date for grant : " + string.Join(", ", failedGrantsArr));
+                                }
+                            }
+                        }
+                    }
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
 
