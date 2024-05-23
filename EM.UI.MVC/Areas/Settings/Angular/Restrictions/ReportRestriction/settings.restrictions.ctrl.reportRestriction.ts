@@ -98,10 +98,7 @@
                         });
                         if (this.selectedReportRestrictionIndex > 0) this.selectedReportRestrictionIndex += 1;
                         this.newReportRestrictionName = "";
-                        this.uiAlertsService.addNewAlert({
-                            type: 'success',
-                            message: 'Created Successfully'
-                        });
+                        this.uiAlertsService.success(`Created Successfully`);
                     } else {
                         let msg = res.errors.length > 0 ? res.errors.join(",") : "Error while saving!";
                         this.uiAlertsService.createErrorAlert(msg);
@@ -173,10 +170,7 @@
                     this.reportRestrictions = [];
                     this.isTabDirty = false;
                     this.getReportRestrictions();
-                    this.uiAlertsService.addNewAlert({
-                        type: 'success',
-                        message: 'Deleted Successfully'
-                    });
+                    this.uiAlertsService.success(`Deleted Successfully`);
                 } else {
                     let msg = res.errors.length > 0 ? res.errors.join(",") : "Error while saving!";
                     this.uiAlertsService.createErrorAlert(msg);
@@ -201,10 +195,7 @@
                 if (res) {
                     if (res.successful && res.errors.length == 0) {
                         restriction.underEdit = false;
-                        this.uiAlertsService.addNewAlert({
-                            type: 'success',
-                            message: 'Updated Successfully'
-                        });
+                        this.uiAlertsService.success(`Updated Successfully`);
                     } else {
                         restriction.name = oldName;
                         let msg = res.errors.length > 0 ? res.errors.join(",") : "Error while saving!";
