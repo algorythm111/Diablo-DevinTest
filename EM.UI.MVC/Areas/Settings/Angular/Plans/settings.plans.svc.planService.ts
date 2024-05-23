@@ -718,11 +718,7 @@
                 result.forEach((rule, index) => {
                     let apiresponse = 0;
                     let attributes = rule.companyRuleDTO?.participantAttributes;
-                    if (attributes?.length === 0) {
-                        res[index].participantAttributes = attributes;
-                        res[index].attributesText = this.formattAttributeToText(attributes);
-                    }
-                    else {
+                    if (attributes?.length > 0) {
                         attributes?.forEach(
                             (each) => {
                                 let paDropdownValues = this.getSelectedCategoryValues(each.participantAttributeId);
