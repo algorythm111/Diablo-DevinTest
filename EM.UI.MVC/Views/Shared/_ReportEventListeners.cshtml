@@ -1,16 +1,18 @@
 ﻿<script nonce="@Html.CSPNonce()">
-    document.addEventListener("DOMContentLoaded", () => {
-        document.addEventListener("click", (event) => {
-            var element = event.target;
-            if (!element) return;
+    // add listeners to report functions as CSP blocks inline handlers
+    if (!window.domLoadedReportListner) {
+        window.domLoadedReportListner = document.addEventListener("DOMContentLoaded", () => {
+            document.addEventListener("click", (event) => {
+                var element = event.target;
+                var dataFn = element ? element.getAttribute("data-fn") : null;
+                if (!dataFn) return;
 
-            if(element.hasAttribute("data-fn-print")) {
-                window.print();
-            }
+                var [ fn, ...params ] = dataFn.split(',');
+                if (!['print', 'close', 'linkReport'].includes(fn)) return false;
 
-            if(element.hasAttribute("data-fn-close")) {
-                window.close();
-            }
+                event.preventDefault();
+                window[fn].apply(null, params);
+            });
         });
-    });
+    }
 </script>

@@ -71,6 +71,19 @@
         body .report-table table.table-condensed > tbody > tr.is-summary > td:first-child {
             border: none;
         }
+
+        .text-center {
+            text-align: center;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .text-left {
+            text-align: left;
+        }
+        .b-bottom {
+            border-bottom: 1px solid black;
+        }
     </style>
 </head>
 <body>
@@ -303,17 +316,17 @@
                                     summations[heading] += shareValue;
                                     break;
                             }
-                            <td style="text-align:@textSide">@rowValue</td>
+                            <td class="text-@textSide">@rowValue</td>
                         }
                     </tr>
                 }
-                <tr style="border-bottom:1px solid black" />
+                <tr class="b-bottom" />
                 <tr>
                     @foreach (var heading in columnHeadings)
                     {
                         if (heading == columnHeadings.First())
                         {
-                            <td style="text-align:left">Total</td>
+                            <td class="text-left">Total</td>
                         }
                         else
                         {
@@ -322,7 +335,7 @@
                             {
                                 columnSum = summations[heading].ToString("N0");
                             }
-                            <td style="text-align:right">@columnSum</td>
+                            <td class="text-right">@columnSum</td>
                         }
 
                     }

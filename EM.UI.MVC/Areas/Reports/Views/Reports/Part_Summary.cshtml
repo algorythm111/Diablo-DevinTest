@@ -105,6 +105,17 @@
             border-top: 1px solid #777;
         }
 
+        .b-bottom-4 {
+            border-bottom: 4px solid #ccc;
+        }
+
+        .page-break-after-always {
+            page-break-after: always;
+        }
+
+        .w-600 {
+            width:600px
+        }
     </style>
 </head>
 <body>
@@ -166,7 +177,7 @@
                     }
                     else
                     {
-                        <div style="page-break-after: always"></div>
+                        <div class="page-break-after-always"></div>
                     }
 
                     <div class="printable">
@@ -202,7 +213,7 @@
 
                     // Print out the participant's information
                     var participantRow = dt.Rows[0];
-                    <table style="width:600px" class="table table-condensed">
+                    <table class="table table-condensed w-600">
                         <tbody>
                             <tr>
                                 <td><b>Name:</b></td>
@@ -447,7 +458,7 @@
                         </table>
                     }
 
-                    <div style="border-bottom:4px solid #ccc"></div>
+                    <div class="b-bottom-4"></div>
                     <br />
                     <br />
                 }

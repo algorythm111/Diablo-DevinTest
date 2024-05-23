@@ -9,19 +9,19 @@
     <meta http-equiv="X-UA-Compatible" content="IE=EmulateIE10" />
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
     <title>Loader</title>
-    <script nonce="@Html.CSPNonce()">
+    <style nonce="@Html.CSPNonce()">
         .btn-primary {
             color: #fff;
             background-color: #FF7130;
             border-color: #ff6017;
             text-transform:uppercase;
         }
-            .btn-primary:hover, .btn-primary:active {
-                color: #fff;
-                background-color: #fc4f00;
-                border-color: #d84400;
-                text-transform:uppercase;
-            }
+        .btn-primary:hover, .btn-primary:active {
+            color: #fff;
+            background-color: #fc4f00;
+            border-color: #d84400;
+            text-transform:uppercase;
+        }
         .actuate-window {
             width: auto !important;
             height:auto !important;
@@ -30,7 +30,10 @@
             width: auto !important;
             height:auto !important;
         }
-    
+        #actuate-container {
+            border-width: 1px;
+            border-style: solid;
+        }
     
     </style>
     <script type="text/javascript"  language="javascript" src="@Html.Raw(ViewBag.ActuateJsApiUrl)"></script>
@@ -483,7 +486,7 @@
                     </div>
                 </div>
             </div>
-            <div id="actuate-container" style="border-width: 1px; border-style: solid;"></div>
+            <div id="actuate-container"></div>
 
         </div>
 

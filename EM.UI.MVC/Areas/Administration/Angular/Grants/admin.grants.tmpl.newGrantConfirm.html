@@ -145,7 +145,7 @@
                                     <input type="text" name="grantPrice-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.grantPrice" required element-modifier="inputValModifier"
                                            ng-change="ctrl.calculateExchangeRate(grant, $index)"
                                            format-numbers precision="16" valuetype="price" />
-                                    <span ng-if="grant.stockExchangeCurrency" class="input-group-addon border-left-0" style="border-left: none">{{grant.stockExchangeCurrency}}</span>
+                                    <span ng-if="grant.stockExchangeCurrency" class="input-group-addon border-left-0">{{grant.stockExchangeCurrency}}</span>
                                 </div>
                             </div>
 

@@ -101,7 +101,7 @@
                                     NEXT CERTIFICATE NUMBER
                                 </label>
                                 <input type="number" class="form-control input-sm" min="0"
-                                       onkeypress="return (event.charCode == 8 || event.charCode == 0) ? null : event.charCode >= 48 && event.charCode <= 57"
+                                       ng-keypress="ctrl.keypressOnlyNumbers($event)"
                                        ng-model="ctrl.securitySvc.securityDetail.nextCertificateNumber" />
                             </div>
                         </div>
