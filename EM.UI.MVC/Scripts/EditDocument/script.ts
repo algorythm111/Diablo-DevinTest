@@ -103,7 +103,7 @@
                 container.toolbar.enableItems(0, true);
             }
 
-            var menuItems = [
+            const menuItems = [
                 {
                     text: 'Insert Field...',
                     id: 'insert_tag',
@@ -114,10 +114,8 @@
             editor.contextMenu.addCustomMenu(menuItems, false);
 
             editor.customContextMenuSelect = function (args) {
-                var item = args.id;
-                var id = editor.element.id;
-                switch (item) {
-                    case id + 'insert_tag':
+                switch (args.id) {
+                    case editor.element.id + 'insert_tag':
                         openMergeFieldDialog();
                         break;
                 }
@@ -200,7 +198,7 @@
                     filterType: 'Contains',
                     noRecordsTemplate: '',
                     sortOrder: 'Ascending',
-                    placeholder: 'Type of select a merge field...',
+                    placeholder: 'Type or select a merge field...',
                     change: () => {
                         const btn = dialogObj.getButtons(0);
                         if (btn) btn.disabled = !comboBoxObj.value;
@@ -334,7 +332,7 @@
 
         function autoResize() {
             const resize = () => {
-                var h = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0) - 1;
+                const h = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
                 container.height = h;
                 // see also container.resize(w, h);
             }
