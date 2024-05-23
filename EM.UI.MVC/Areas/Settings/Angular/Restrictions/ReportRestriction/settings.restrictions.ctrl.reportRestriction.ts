@@ -98,6 +98,10 @@
                         });
                         if (this.selectedReportRestrictionIndex > 0) this.selectedReportRestrictionIndex += 1;
                         this.newReportRestrictionName = "";
+                        this.uiAlertsService.addNewAlert({
+                            type: 'success',
+                            message: 'Created Successfully'
+                        });
                     } else {
                         let msg = res.errors.length > 0 ? res.errors.join(",") : "Error while saving!";
                         this.uiAlertsService.createErrorAlert(msg);
@@ -158,6 +162,7 @@
 
         deleteReportRestrictions() {
             this.uiAlertsService.clearAlerts();
+            this.$confirm({ text: "Are you sure you want to delete selected restrictions?" }, { size: "sm" }).then(() => {
             let reportRestrictionIds = this.reportRestrictions.filter((m) => m.selected).map((m) => m.id);
             this.restrictionSvc.isLoading = true;
             this.reportRestrictionSvc.deleteReportRestrictions(reportRestrictionIds).then((res) => {
@@ -168,6 +173,10 @@
                     this.reportRestrictions = [];
                     this.isTabDirty = false;
                     this.getReportRestrictions();
+                    this.uiAlertsService.addNewAlert({
+                        type: 'success',
+                        message: 'Deleted Successfully'
+                    });
                 } else {
                     let msg = res.errors.length > 0 ? res.errors.join(",") : "Error while saving!";
                     this.uiAlertsService.createErrorAlert(msg);
@@ -179,7 +188,7 @@
                 .finally(() => {
                     this.restrictionSvc.isLoading = false;
                 });
-
+            });
         }
 
         updateReportRestriction(event, restriction) {
@@ -192,6 +201,10 @@
                 if (res) {
                     if (res.successful && res.errors.length == 0) {
                         restriction.underEdit = false;
+                        this.uiAlertsService.addNewAlert({
+                            type: 'success',
+                            message: 'Updated Successfully'
+                        });
                     } else {
                         restriction.name = oldName;
                         let msg = res.errors.length > 0 ? res.errors.join(",") : "Error while saving!";
