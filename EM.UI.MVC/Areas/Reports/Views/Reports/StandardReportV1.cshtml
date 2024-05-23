@@ -4,6 +4,18 @@
 @model EM.DTO.Reports.ReportResultDTO
 
 <div>
+    @Html.Partial("_ReportEventListeners")
+    <style type="text/css" nonce="@Html.CSPNonce()">
+        .text-center {
+            text-align: center;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .text-left {
+            text-align: left;
+        }
+    </style>
     <div class="container-fluid">
         @{
             var pageSize = Model.Report.PrintLayout == "L" ? 39 : 59;
@@ -30,10 +42,10 @@
             <div class="row">
                 <div class="col-xs-12">
                     <a class="rptLnk" href="#">
-                        <span class="glyphicon glyphicon-remove" data-fn-close>&thinsp;Close</span>
+                        <span class="glyphicon glyphicon-remove" data-fn="close">&thinsp;Close</span>
                     </a>&nbsp;&nbsp;
                     <a class="rptLnk" href="#">
-                        <span class="glyphicon glyphicon-print" data-fn-print>&thinsp;Print</span>
+                        <span class="glyphicon glyphicon-print" data-fn="print">&thinsp;Print</span>
                     </a>
                     @if(Model.Warnings.Any()){
                         var strSpace = "&nbsp;";
@@ -149,7 +161,7 @@
                     foreach (var col in includedColumns)
                     {
                         var alignment = col.ColumnAlignmentCode;
-                        <td style="text-align: @(alignment == "L" ? "left" : alignment == "C" ? "center" : "right")">
+                        <td class="text-@(alignment == "L" ? "left" : alignment == "C" ? "center" : "right")">
                             @{
                                 var value = dr[col.SqlColumnName] as string;
                                 var reportCodeLinked = col.LinkUrl;

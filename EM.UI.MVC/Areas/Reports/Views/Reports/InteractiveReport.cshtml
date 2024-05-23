@@ -4,6 +4,18 @@
 @model EM.DTO.Reports.ReportResultDTO
 
 <div>
+    @Html.Partial("_ReportEventListeners")
+    <style type="text/css" nonce="@Html.CSPNonce()">
+        .text-center {
+            text-align: center;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .text-left {
+            text-align: left;
+        }
+    </style>
     <div class="container-fluid">
         @{
             var pageSize = Model.Report.PrintLayout == "L" ? 39 : 59;
@@ -151,7 +163,7 @@
                     foreach (var col in includedColumns)
                     {
                         var alignment = col.ColumnAlignmentCode;
-                        <td style="text-align: @(alignment == "L" ? "left" : alignment == "C" ? "center" : "right")">
+                        <td class="text-@(alignment == "L" ? "left" : alignment == "C" ? "center" : "right")">
                             @{
                                 var value = dr[col.SqlColumnName] as string;
                                 var reportCodeLinked = col.LinkUrl;
@@ -169,7 +181,7 @@
                                             if (dr[col.LinkUrlParam] != null)
                                             {
                                                 var valueId = dr[col.LinkUrlParam].ToString();
-                                                value = "<a class='rptLink reportLink' href='#' onclick='linkReport(\"" + reportCodeLinked + "\",\"" + value + "\",\"" + valueId + "\",\"" + tableRowCount + "\")'>" + value + "</a>";
+                                                value = "<a class='rptLink reportLink' href='#' data-fn='linkReport," + reportCodeLinked + "," + value + "," + valueId + "," + tableRowCount + "'>" + value + "</a>";
                                             }
                                         }
                                     }

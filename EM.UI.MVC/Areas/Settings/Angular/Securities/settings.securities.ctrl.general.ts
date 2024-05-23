@@ -137,6 +137,10 @@
             }
         };
 
+        vm.keypressOnlyNumbers = function (event) {
+            return (event.charCode == 8 || event.charCode == 0) ? null : event.charCode >= 48 && event.charCode <= 57;
+        };
+
         function setCapAnalyticsParameterDefaults() {
             vm.capAnalyticsParameterDefaults = {
                 closedDate: null,
