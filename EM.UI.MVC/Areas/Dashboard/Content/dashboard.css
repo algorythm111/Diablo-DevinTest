@@ -43,3 +43,11 @@
 .upcoming-row-message {
     margin-top: 10px;
 }
+
+.border-none {
+  border: none;
+}
+
+.v-align-middle {
+  vertical-align: middle;
+}
