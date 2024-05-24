@@ -212,7 +212,7 @@ namespace settings.restrictions {
                     this.newFilterName = "";
                     this.uiAlertsService.addNewAlert({
                         type: 'success',
-                        message: 'Created successfully'
+                        message: 'Created Successfully'
                     });
                 }
                 else {
@@ -433,7 +433,7 @@ namespace settings.restrictions {
                 if (res.successful) {
                     this.uiAlertsService.addNewAlert({
                         type: 'success',
-                        message: 'Updated successfully'
+                        message: 'Updated Successfully'
                     });
                     this.isTabDirty = false;
                     this.loadFilterMembers(id, ind);
