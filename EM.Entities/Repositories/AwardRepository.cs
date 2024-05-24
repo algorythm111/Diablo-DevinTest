@@ -4692,7 +4692,7 @@ namespace EM.Entities.Repositories
                 //check if dates and rules are correct
                 if (entity.TAXATIONREDATE != null && entity.TAXATIONRULEUID != null && model.TaxationRetirementEligible)
                 {
-                    if (recaldate == null || (recaldate != null && entity.TAXATIONREDATE.Value.Date != recaldate.Item1.Value.Date && entity.TAXATIONRULEUID != recaldate.Item2))
+                    if (taxrecaldate == null || (taxrecaldate != null && entity.TAXATIONREDATE.Value.Date != taxrecaldate.Item1.Value.Date && entity.TAXATIONRULEUID != taxrecaldate.Item2))
                     {
                         entity.TAXATIONREDATE = null;
                         entity.TAXATIONRULEUID = null;
