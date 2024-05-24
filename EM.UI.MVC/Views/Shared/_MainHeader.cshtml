@@ -103,15 +103,11 @@
                         {
                             if (Request.Url.ToString().Contains(item.Caption))
                             {
-                                <li>
-                                    <a class="navbar-item certent-navbar-active" href="/em/@item.Controller/@item.Action" id="@item.ElementId">@item.Caption.ToLower()</a>
-                                </li>
+                              <li>@Html.ActionLink(item.Caption.ToLower(), item.Action, item.Controller, new { Area = item.Area }, new { @class = "navbar-item certent-navbar-active", id = item.ElementId })</li>
                             }
                             else
                             {
-                                <li>
-                                    <a class="navbar-item" href="/em/@item.Controller/@item.Action" id="@item.ElementId">@item.Caption.ToLower()</a>
-                                </li>
+                              <li>@Html.ActionLink(item.Caption.ToLower(), item.Action, item.Controller, new { Area = item.Area }, new { @class = "navbar-item", id = item.ElementId })</li>
                             }
                         }
                     }
