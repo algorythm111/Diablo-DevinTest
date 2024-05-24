@@ -132,7 +132,7 @@
                 if (res.successful) {
                     this.uiAlertsService.addNewAlert({
                         type: 'success',
-                        message: 'Saved Successfully'
+                        message: 'Updated Successfully'
                     });
                     this.isTabDirty = false;
                     if (id && ind) {
