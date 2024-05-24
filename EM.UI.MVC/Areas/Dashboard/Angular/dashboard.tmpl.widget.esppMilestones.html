@@ -1,0 +1,28 @@
+﻿<div>
+    <treasure-overlay-spinner active="vm.isLoading">
+        <div class="card card-default">
+            <div class="card-heading widget-heading">
+                <i class="ri-flag-fill ri-lg" aria-hidden="true"></i>
+                Milestones
+                <!--<i class="pull-right fa fa-ellipsis-h"></i>-->
+            </div>
+            <div class="card-body widget-card">
+                <table class="table" >
+                    <tbody>
+                        <tr ng-repeat="item in vm.data" >
+                                <td width="20%" style="border:none;" align="center" >
+                                    <a href="{{item.url}}">
+                                        {{item.milestoneDate}}
+                                        
+                                    </a>
+                                </td>
+                                <td width="80%" style="border:none;vertical-align:middle;" class="text-left;">
+                                   {{item.name}}
+                                </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>

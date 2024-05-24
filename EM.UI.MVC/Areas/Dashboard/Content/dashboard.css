@@ -1,0 +1,45 @@
+﻿.widget-heading {
+    /*padding-top: 10px;*/
+}
+
+.widget-card {
+    height:260px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    line-height: 16px;
+}
+
+.icon-white-background {
+    background-color:white;
+}
+
+.dashboard-bullet {
+    margin-bottom: 10px;
+}
+
+.annoucement-image {
+    height: 100%;
+    width: 100%;
+}
+
+.upcoming-row {
+    height: 55px;
+    margin-bottom: 0 !important;
+    box-shadow: none !important;
+}
+
+.upcoming-date-day {
+    font-size: 20px;
+    color: #FF7130;
+    display: block;
+}
+
+.upcoming-date-month {
+    font-size: 14px;
+    color: #8F9CA2;
+    display: block;
+}
+
+.upcoming-row-message {
+    margin-top: 10px;
+}
