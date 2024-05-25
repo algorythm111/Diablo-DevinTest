@@ -56,7 +56,7 @@
             display: block;
             margin-left: 5px;
         }
-        .visibility-hidden {
+        .invisible {
             visibility: hidden;
         }
         .m-8 {
@@ -139,8 +139,8 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">CLOSE</button>
-                    <button type="submit" class="btn btn-primary" data-dismiss="modal" onclick="interactiveReport.saveReport(false)" id="btnSaveAs">SAVE</button>
-                    <button type="submit" class="btn btn-primary" data-dismiss="modal" onclick="interactiveReport.saveReport(true)" id="btnSaveAsNew">SAVE AS NEW</button>
+                    <button type="submit" class="btn btn-primary saveReportFalse" data-dismiss="modal" id="btnSaveAs">SAVE</button>
+                    <button type="submit" class="btn btn-primary saveReportTrue" data-dismiss="modal" id="btnSaveAsNew">SAVE AS NEW</button>
                 </div>
             </div>
         </div>
@@ -149,15 +149,15 @@
     <div class="modal-body hidden" id="rptFooter">
         <div class="row form-group" id="soaControls">
             <div class="col-sm-12 text-right">
-                <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReportClick()" id="btnSave">SAVE REPORT</button>
-                <button class="btn btn-destructive" type="button" onclick="interactiveReport.deleteReport()" id="btnDelete">DELETE REPORT</button>
+                <button class="btn btn-primary saveReportClick" type="button" id="btnSave">SAVE REPORT</button>
+                <button class="btn btn-destructive deleteReport" type="button" id="btnDelete">DELETE REPORT</button>
             </div>
         </div>
     </div>
 
     <div id="errors"></div>
 
-    <div id='jqxWidget' onclick="interactiveReport.keepAlive()">
+    <div id='jqxWidget' class="keepAlive">
         <div id="grid">
         </div>
     </div>
@@ -172,7 +172,7 @@
     </div>
 
     @*Customize Columns popup*@
-    <div class="visibility-hidden" id="jqxWidgetpopup">
+    <div class="invisible" id="jqxWidgetpopup">
         <div id="dc_window">
             <div>Customize Columns</div>
             <div class="window-content">
@@ -1187,7 +1187,16 @@
         })();
 
         // interactiveReport.checkReportAvailability();
-
+        function addEvent(className, fn) {
+            var elem = document.querySelector(className);
+            if (!elem) return false;
+            elem.addEventListener('click', fn);
+        }
+        addEvent('.saveReportFalse', () => interactiveReport.saveReport(false));
+        addEvent('.saveReportTrue', () => interactiveReport.saveReport(true));
+        addEvent('.saveReportClick', () => interactiveReport.saveReportClick());
+        addEvent('.deleteReport', () =>  interactiveReport.deleteReport());
+        addEvent('.keepAlive', () =>  interactiveReport.keepAlive());
     </script>
 <script type="text/javascript" nonce="@Html.CSPNonce()">
         (function () {
