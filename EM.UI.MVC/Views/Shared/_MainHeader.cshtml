@@ -89,7 +89,7 @@
                                         else
                                         {
                                             <li class="ri-@childItem.Caption.ToLower().Split(' ')[0]">
-                                                @Html.ActionLink(childItem.Caption.ToLower(), childItem.Action, childItem.Controller, new { Area = childItem.Area }, new { id = childItem.ElementId })
+                                                @Html.ActionLink(childItem.Caption.ToLower(), childItem.Action, childItem.Controller, new { Area = childItem.Area }, new { id = childItem.ElementId, onclick = "location.reload();" })
                                             </li>
                                         }
                                     }
