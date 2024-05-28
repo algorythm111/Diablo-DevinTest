@@ -35,18 +35,18 @@
         private readonly maxFileCount = 10;
         private readonly maxFileSize = 20971520; // = 20 * 1024 * 1024;
         private readonly acceptContentType = [
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.template',
-            'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document', // .docx
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.template', // .dotx
+            'application/msword', // .doc, .dot
         ];
         public readonly acceptAttr = this.acceptContentType.join();
 
         public readonly scheduleOptions = [
             { id: 'N', label: 'None' },
-            { id: 'T17', label: '5 p.m. ET' },
+            { id: 'T17', label: '5 p.m. ET' }, // per Briant, display Eastern Time regardless of the user's local time zone.
             { id: 'T19', label: '7 p.m. ET' },
             { id: 'T22', label: '10 p.m. ET' },
-            //{ id: 'F', label: 'Transact File' },
+            { id: 'F', label: 'Transact File' },
         ]
 
         private mergeTags = [
