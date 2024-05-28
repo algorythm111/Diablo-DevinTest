@@ -169,11 +169,12 @@
                 alertDiv.setAttribute('class', 'ng-cloak');
 
                 alertDiv.innerHTML = '<div class="alert alert-' + alert.type + '">' +
-                                '<a class="close" data-dismiss="alert" aria-label="close" onclick="interactiveReport.clearAlerts();">&times;</a>' +
+                                '<a class="close clearAlerts" data-dismiss="alert" aria-label="close">&times;</a>' +
                                 '<i class="fa fa-' + alert.type + '" aria-hidden="true"></i>' + alert.message +
                                 '</div>';
 
                 container.appendChild(alertDiv);
+                addEvent('.clearAlerts', () => interactiveReport.clearAlerts())
             };
 
             me.clearAlerts = function () {
@@ -529,14 +530,23 @@
                 </div>
                 <div class="row">
                     <div class="col-sm-offset-8 col-sm-4">
-                        <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(false)" id="btnSaveAs">Save</button>
+                        <button class="btn btn-primary saveReportFalse" type="button" id="btnSaveAs">Save</button>
                         <span>&nbsp;&nbsp;</span>
-                        <button class="btn btn-primary-inverse" type="button" onclick="interactiveReport.saveReport(true)" id="btnSaveAsNew">Save as new</button>
+                        <button class="btn btn-primary-inverse saveReportTrue" type="button" id="btnSaveAsNew">Save as new</button>
                     </div>
                 </div>
             </div>
 
         </div>
     </div>
+    <script nonce="@Html.CSPNonce()">
+        function addEvent(className, fn) {
+            var elem = document.querySelector(className);
+            if (!elem) return false;
+            elem.addEventListener('click', fn);
+        }
+        addEvent('.saveReportFalse', () => interactiveReport.saveReport(false));
+        addEvent('.saveReportTrue', () => interactiveReport.saveReport(true));
+    </script>
 </body>
 </html>

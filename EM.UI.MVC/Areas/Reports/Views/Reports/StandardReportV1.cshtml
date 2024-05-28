@@ -58,7 +58,7 @@
                             {                    
                                 message = message.Length == 0 ? msg : string.Format("{0}linebreak{1}", message, msg);
                             }
-                            @:<a class="rptLnk" href="#" id="viewErrors" onclick="window.navigator.msSaveOrOpenBlob(new Blob(['@message'.replace('linebreak','\r\n')], { type: 'text/plain;charset=utf-8;' }), 'Errors_.txt');">View Errors</a>
+                            @:<a class="rptLnk msSaveOrOpenBlob" data-message="@message" href="#" id="viewErrors">View Errors</a>
                         }
                         else
                         {
@@ -179,7 +179,7 @@
                                             if (dr[col.LinkUrlParam] != null)
                                             {
                                                 var valueId = dr[col.LinkUrlParam].ToString();
-                                                value = "<a class='rptLink reportLink' href='#' onclick='linkReport(\"" + reportCodeLinked + "\",\"" + value + "\",\"" + valueId + "\",\"" + tableRowCount + "\")'>" + value + "</a>";
+                                                value = "<a class='rptLink reportLink' href='#' data-fn='linkReport," + reportCodeLinked + "," + value + "," + valueId + "," + tableRowCount + "'>" + value + "</a>";
                                             }
                                         }
                                     }
@@ -215,4 +215,13 @@
             }
         }
 </div>
+<script nonce="@Html.CSPNonce()">
+    var elem = document.querySelector('.msSaveOrOpenBlob');
+    if (!elem) return false;
+
+    elem.addEventListener('click', function(e) {
+        const message = element.getAttribute("data-message");
+        window.navigator.msSaveOrOpenBlob(new Blob([message.replace('linebreak','\r\n')], { type: 'text/plain;charset=utf-8;' }), 'Errors_.txt');
+    });
+</script>
 </div>
