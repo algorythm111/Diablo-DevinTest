@@ -76,11 +76,22 @@
             // clear errors
             uiAlertsService.clearAlerts();
 
+
             // check validation            
             var isValid = vm.participantService.validationContext.isValid();
 
             if (isValid) {
 
+                if (vm.participantService.participantAttributes) {
+                    vm.participantService.equityHolder.participantAttributes = vm.participantService.participantAttributes.filter(pa => pa.isDirty).map(pa => {
+                        return {
+                            attributeId: pa.attributeId,
+                            value: pa.value,
+                            asOfDate: pa.asOfDate === "" ? null : pa.asOfDate
+                        };
+                    });
+                }
+                
                 if (vm.isNewParticipant) {
                     vm.participantService.equityHolder.residentialAddress.addressType = 'residential';
                     vm.participantService.equityHolder.businessAddress.addressType = 'work';

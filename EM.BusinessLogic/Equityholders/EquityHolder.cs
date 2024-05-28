@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using EM.BusinessLogic.Common;
+﻿using EM.BusinessLogic.Common;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders.Enums;
@@ -10,10 +7,14 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.ParticipantAttribute;
 using EM.BusinessLogic.Taxes;
 using EM.Utilities;
 using FluentValidation.Results;
 using NewRelic.Api.Agent;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace EM.BusinessLogic.Equityholders
 {
@@ -72,6 +73,7 @@ namespace EM.BusinessLogic.Equityholders
         public DateTime AsOfDate { get; set; }
 
         public EquityHolderBrokerData EquityHolderBrokerData { get; set; }
+        public IList<ParticipantAttributeMappingCreate> ParticipantAttributes { get; set; }
         public string PayrollSiteId { get; set; }
         public string PayrollLocation { get; set; }
         public string AccActivationSetting { get; set; }
@@ -86,6 +88,7 @@ namespace EM.BusinessLogic.Equityholders
             CompensationHistory = new List<CompensationEntry>();
             Beneficiaries = new List<EquityHolderBeneficiary>();
             ParticipantAdvisor = new ParticipantAdvisor();
+            ParticipantAttributes = new List<ParticipantAttributeMappingCreate>();
         }
 
 
