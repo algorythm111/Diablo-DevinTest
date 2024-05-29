@@ -45,7 +45,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         /// Returns the categories and subcategories of the selected report restrictions.
         /// </summary>
         /// <param name="restrictionId"></param>
-        Task<IList<ReportRestrictionCategory>> GetReportRestrictionCategoriesAsync(decimal restrictionId);
+        Task<IList<ReportRestrictionCategory>> GetReportRestrictionCategoriesAsync(decimal restrictionId, int companyId);
 
         /// <summary>
         /// Delete a report restriction.

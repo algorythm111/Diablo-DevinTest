@@ -237,6 +237,47 @@ namespace EM.Entities.Repositories
 
                 context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.RemoveRange(subCategoriesToBeDeleted);
 
+
+                var reportsToBeUpdated = reportRestrictionCategoriesToUpdate
+                    .Where(rr =>
+                        !rr.IsCategory &&
+                        !rr.IsSubCategory &&
+                        !string.IsNullOrWhiteSpace(rr.ReportCode) &&
+                        rr.IsReportSelected)
+                    .Select(rr => new { rr.CategoryId, rr.SubCategoryId, rr.ReportCode })
+                    .ToList();
+
+                foreach(var r in reportsToBeUpdated)
+                {
+                    var isIncludeAll = reportRestrictionCategoriesToUpdate.Where(rr => rr.CategoryId == r.CategoryId && rr.SubCategoryId == r.SubCategoryId && rr.IsSubCategory).Select(rr => rr.IncludeAllReports).FirstOrDefault();
+                    if(!isIncludeAll)
+                    {
+                        var reportValue = new EMS_REPORT_RESTRICTION_REPORT_VALUE
+                        {
+                            RESTRICTIONID = restrictionId,
+                            REPORTCODE = r.ReportCode,
+                            LASTMODDATETIME = DateTime.Now,
+                            LASTMODUSERID = userId
+                        };
+                        context.EMS_REPORT_RESTRICTION_REPORT_VALUE.Add(reportValue);
+                    }
+                }
+
+                var reportsToBeDeleted = reportRestrictionCategoriesToUpdate
+                    .Where(rr =>
+                        !rr.IsCategory &&
+                        !rr.IsSubCategory &&
+                        !string.IsNullOrWhiteSpace(rr.ReportCode) &&
+                        !rr.IsReportSelected)
+                    .Select(rr => rr.ReportCode )
+                    .ToList();
+
+                foreach (var r in reportsToBeDeleted)
+                {
+                    var reportValue = context.EMS_REPORT_RESTRICTION_REPORT_VALUE.Where(rv => rv.REPORTCODE == r && rv.RESTRICTIONID == restrictionId).FirstOrDefault();
+                    context.EMS_REPORT_RESTRICTION_REPORT_VALUE.Remove(reportValue);
+                }
+
                 result.RecordsChanged += await context.SaveChangesAsync();
             }
             catch (Exception ex)
@@ -272,7 +313,7 @@ namespace EM.Entities.Repositories
 
         ///  <inheritdoc cref="=IReportRestrictionRepository.GetReportRestrictionCategoriesAsync"/>
         [Transaction]
-        public async Task<IList<ReportRestrictionCategory>> GetReportRestrictionCategoriesAsync(decimal restrictionId)
+        public async Task<IList<ReportRestrictionCategory>> GetReportRestrictionCategoriesAsync(decimal restrictionId, int companyId)
         {
             var categories = await context.EMS_REPORT_CATEGORIES
                 .Select(c => new
@@ -292,6 +333,9 @@ namespace EM.Entities.Repositories
                 })
                 .ToListAsync();
 
+            var reports = await context.EMS_REPORTS.Where(r => (r.EMS_REPORT_COMPANY.Any(rc => rc.COMPANYID == 0 || rc.COMPANYID == companyId))).ToListAsync();
+            var reportValues = await context.EMS_REPORT_RESTRICTION_REPORT_VALUE.Where(rv => rv.RESTRICTIONID == restrictionId).ToListAsync() ;
+
             var reportRestrictionCategories = categories.Select(c => new ReportRestrictionCategory
             {
                 CategoryName = c.Category.CATEGORYNAME,
@@ -302,7 +346,8 @@ namespace EM.Entities.Repositories
                     CategoryName = s.Subcategory.SUBCATEGORYNAME,
                     CategoryId = s.Subcategory.SUBCATEGORYID,
                     IsSelected = s.IsSelected,
-                    ParentId = c.Category.CATEGORYID
+                    ParentId = c.Category.CATEGORYID,
+                    SubCategories = GetRespectiveReports(reports, reportValues, c.Category.CATEGORYID, s.Subcategory.SUBCATEGORYID)
                 })
                 .OrderBy(x => x.CategoryName)
                 .ToList()
@@ -397,6 +442,28 @@ namespace EM.Entities.Repositories
             }
             var restrictions = await context.EMS_REPORT_RESTRICTION_ENTITY.AsExpandable().Where(predicate).ToListAsync();
             return restrictions;
+        }
+
+        [Trace]
+        private IList<ReportRestrictionCategory> GetRespectiveReports(List<EMS_REPORT> reports, List<EMS_REPORT_RESTRICTION_REPORT_VALUE> reportValues, decimal categoryId, decimal subCategoryId)
+        {
+            var result = new List<ReportRestrictionCategory>();
+            var requiredReports = reports.Where(r => r.CATEGORYID == categoryId && r.SUBCATEGORYID == subCategoryId);
+            foreach(var r in requiredReports)
+            {
+                result.Add(
+                    new ReportRestrictionCategory
+                    {
+                        CategoryId = categoryId,
+                        CategoryName = r.REPORTNAME,
+                        ReportCode = r.REPORTCODE,
+                        IsSelected = reportValues.Any(rv => rv.REPORTCODE == r.REPORTCODE) ? "Y" : "N",
+                        ParentId = subCategoryId
+                    }
+                );
+            }
+
+            return result;
         }
        
     }

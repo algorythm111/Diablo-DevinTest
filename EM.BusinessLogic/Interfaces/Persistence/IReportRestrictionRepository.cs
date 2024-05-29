@@ -50,7 +50,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// </summary>
         /// <param name="restrictionId"></param>
         /// <returns></returns>
-        Task<IList<ReportRestrictionCategory>> GetReportRestrictionCategoriesAsync(decimal restrictionId);
+        Task<IList<ReportRestrictionCategory>> GetReportRestrictionCategoriesAsync(decimal restrictionId, int companyId);
 
         /// <summary>
         /// Delete a report restriction.

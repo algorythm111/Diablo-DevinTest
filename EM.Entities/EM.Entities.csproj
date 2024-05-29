@@ -1280,10 +1280,12 @@
     <Compile Include="Preclearance\PRECLEARANCE_REQUEST.cs" />
     <Compile Include="ReportRestriction\Configurations\EmsReportRestrictionEntityConfiguration.cs" />
     <Compile Include="ReportRestriction\Configurations\EmsReportRestrictionCategoryValueConfiguration.cs" />
+    <Compile Include="ReportRestriction\Configurations\EmsReportRestrictionReportValueConfiguration.cs" />
     <Compile Include="ReportRestriction\Configurations\EmsReportRestrictionSubcategoryValueConfiguration.cs" />
     <Compile Include="ReportRestriction\Configurations\EmsReportRestrictionUserMappingConfiguration.cs" />
     <Compile Include="ReportRestriction\EMS_REPORT_RESTRICTION_CATEGORY_VALUE.cs" />
     <Compile Include="ReportRestriction\EMS_REPORT_RESTRICTION_ENTITY.cs" />
+    <Compile Include="ReportRestriction\EMS_REPORT_RESTRICTION_REPORT_VALUE.cs" />
     <Compile Include="ReportRestriction\EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.cs" />
     <Compile Include="ReportRestriction\EMS_REPORT_RESTRICTION_USER_MAPPING.cs" />
     <Compile Include="Reports\Configurations\EMS_EMPLOYEE_FORM_Configuration.cs" />

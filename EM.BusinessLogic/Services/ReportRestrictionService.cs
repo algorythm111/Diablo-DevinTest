@@ -66,9 +66,9 @@ namespace EM.BusinessLogic.Services
         
         /// <inheritdoc cref="IReportRestrictionService.GetReportRestrictionCategoriesAsync"/>
         [Transaction]
-        public async Task<IList<ReportRestrictionCategory>> GetReportRestrictionCategoriesAsync(decimal restrictionId)
+        public async Task<IList<ReportRestrictionCategory>> GetReportRestrictionCategoriesAsync(decimal restrictionId, int companyId)
         {
-            var restrictions = await _reportRestrictionRepo.GetReportRestrictionCategoriesAsync(restrictionId);
+            var restrictions = await _reportRestrictionRepo.GetReportRestrictionCategoriesAsync(restrictionId, companyId);
             return restrictions;
         }
 
