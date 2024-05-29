@@ -38,7 +38,7 @@ namespace EM.Entities.Repositories
         }
         public List<CompanyRuleDTO> GetRules(int companyID)
         {
-            var rules = context.BS__EMS_Company_Rule.Where(a => a.ISDELETED != "Y").OrderBy(x => x.CREATIONDATE).Select(
+            var rules = context.BS__EMS_Company_Rule.Where(a => a.ISDELETED != "Y" && a.COMPANYID == companyID).OrderBy(x => x.CREATIONDATE).Select(
                 x => new
                 {
                     RuleUID = x.RULEUID,
