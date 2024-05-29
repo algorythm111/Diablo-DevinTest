@@ -769,6 +769,7 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.documents.js
 /EM.UI.MVC/Areas/Administration/Angular/Transactions/admin.transactions.ctrl.longshares.batch.notification.js
 /EM.Tests/Files/MergeTags-merged.docx
+/EM.Tests/Files/MergeTags-fields.docx
 
 # Settings - Investor Firms
 /EM.UI.MVC/Areas/Settings/Angular/InvestorFirms/**/*.js

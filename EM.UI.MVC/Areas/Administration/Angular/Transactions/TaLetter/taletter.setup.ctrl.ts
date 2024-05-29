@@ -61,6 +61,7 @@
             'CompanyWebsite',
             'CompanyPostalCode',
             'CompanyState',
+            'Image:CompanyLogo',
             'ControlNumber',
             'Date',
             'IssueDate',
