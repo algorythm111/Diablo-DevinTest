@@ -54,12 +54,6 @@
                         possibleStates.push(state);
                     }
                 });
-                if (allowMutliCurrency) {
-                    setCountryCurrency(currentCountry);
-                    if (!isNewItem(vm.taxItemId) && selectedCompmay !== currentCountry) {
-                        uiAlertsService.warning("Update in country will update existing tax item currency without any currency conversion.");
-                    }
-                }
             }
 
             if (currentState) {
