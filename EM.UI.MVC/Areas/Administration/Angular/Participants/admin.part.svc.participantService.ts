@@ -534,10 +534,6 @@
                 var addressCountries = _.sortBy(results[1].data.lookupValues, 'description');
                 var addressDistricts = _.sortBy(results[2].data.lookupValues, 'value');
 
-                addressStates.unshift({ id: 0, value: "", description: "" });
-                addressCountries.unshift({ id: 0, value: "", description: "" });
-                addressDistricts.unshift({ id: 0, value: "", description: "" });
-
                 me.options.addressStates = angular.copy(addressStates);
                 me.options.addressDistricts = angular.copy(addressDistricts);
                 me.options.addressCountries = angular.copy(addressCountries);
@@ -816,10 +812,10 @@
                     addressLine3: '',
                     addressLine4: '',
                     city: '',
-                    state: '',
-                    district: '',
+                    state: null,
+                    district: null,
                     postalCode: '',
-                    country: '',
+                    country: null,
                     phone: '',
                     fax: '',
                     addressType: 'residential',
@@ -830,10 +826,10 @@
                     addressLine2: '',
                     addressLine3: '',
                     city: '',
-                    state: '',
-                    district: '',
+                    state: null,
+                    district: null,
                     postalCode: '',
-                    country: '',
+                    country: null,
                     phone: '',
                     fax: '',
                     addressType: 'work',

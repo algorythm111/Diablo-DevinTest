@@ -123,7 +123,9 @@
                                         <label class="control-label" for="rstate">STATE</label>
                                         <select name="rstate" id="rstate" ng-model="ctrl.participantService.equityHolder.residentialAddress.state" class="form-control input-sm"
                                                 ng-change="ctrl.ctSvc.register('residentialAddress'); ctrl.participantService.updateDropdownsBasedOnSelection()" ng-disabled="ctrl.participantService.contactOptions.addressStates.length === 0 || ctrl.particiantInfoDisabled"
-                                                element-modifier="inputValModifier" ng-options="item.description as item.description for item in ctrl.participantService.contactOptions.addressStates | orderBy: 'value'"></select>
+                                                element-modifier="inputValModifier" ng-options="item.description as item.description for item in ctrl.participantService.contactOptions.addressStates | orderBy: 'value'">
+                                                <option value=""></option>
+                                            </select>
                                     </div>
                                 </div>
                                 <div class="col-sm-3">
@@ -148,7 +150,9 @@
                                         <label class="control-label" for="rregion">COUNTRY</label>
                                         <select name="rcountry" id="rcountry" ng-model="ctrl.participantService.equityHolder.residentialAddress.country" ng-change="ctrl.ctSvc.register('residentialAddress'); ctrl.participantService.updateDropdownsBasedOnSelection()"
                                                 ng-disabled="ctrl.particiantInfoDisabled"
-                                                class="form-control input-sm" element-modifier="inputValModifier" ng-options="item.description as item.description for item in ctrl.participantService.contactOptions.addressCountries | orderBy: 'value'"></select>
+                                                class="form-control input-sm" element-modifier="inputValModifier" ng-options="item.description as item.description for item in ctrl.participantService.contactOptions.addressCountries | orderBy: 'value'">
+                                            <option value=""></option>
+                                            </select>
                                     </div>
                                 </div>
                             </div>
@@ -212,7 +216,9 @@
                                     <div class="form form-group">
                                         <label class="control-label" for="bstate">STATE</label>
                                         <select name="bstate" id="bstate" ng-model="ctrl.participantService.equityHolder.businessAddress.state" ng-change="ctrl.ctSvc.register('businessAddress'); ctrl.participantService.updateWorkAddressDropdowns()" ng-disabled="ctrl.participantService.contactOptions.workAddressStates.length === 0 || ctrl.particiantInfoDisabled"
-                                                class="form-control input-sm" element-modifier="inputValModifier" ng-options="item.description as item.description for item in ctrl.participantService.contactOptions.workAddressStates | orderBy: 'value'"></select>
+                                                class="form-control input-sm" element-modifier="inputValModifier" ng-options="item.description as item.description for item in ctrl.participantService.contactOptions.workAddressStates | orderBy: 'value'">
+                                                <option value=""></option>
+                                            </select>
                                     </div>
                                 </div>
                                 <div class="col-sm-3">
@@ -238,7 +244,9 @@
                                         <label class="control-label" for="bcountry">COUNTRY</label>
                                         <select name="bcountry" id="bcountry" ng-model="ctrl.participantService.equityHolder.businessAddress.country" ng-change="ctrl.ctSvc.register('businessAddress'); ctrl.participantService.updateWorkAddressDropdowns()"
                                                 ng-disabled="ctrl.particiantInfoDisabled"
-                                                class="form-control input-sm" element-modifier="inputValModifier" ng-options="item.description as item.description for item in ctrl.participantService.contactOptions.workAddressCountries | orderBy: 'value'"></select>
+                                                class="form-control input-sm" element-modifier="inputValModifier" ng-options="item.description as item.description for item in ctrl.participantService.contactOptions.workAddressCountries | orderBy: 'value'">
+                                                <option value=""></option>
+                                            </select>
                                     </div>
                                 </div>
                             </div>
