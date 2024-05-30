@@ -87,8 +87,8 @@ namespace EM.UI.MVC.Helpers
             if (useNewLook)
             {
                 RouteValueDictionary newRouting = new RouteValueDictionary();
-                newRouting.Add("Area", string.Empty);
-                newRouting.Add("Controller", "Angular");
+                newRouting.Add("Area", "Dashboard");
+                newRouting.Add("Controller", "Dashboard");
                 newRouting.Add("Action", "Index");
                 return new RedirectToRouteResult(newRouting);
             }
@@ -180,8 +180,8 @@ namespace EM.UI.MVC.Helpers
                                     
                                     RouteValueDictionary newRouting = new RouteValueDictionary
                                     {
-                                        {"Area", string.Empty},
-                                        {"Controller", "Angular"},
+                                        {"Area", "Dashboard"},
+                                        {"Controller", "Dashboard"},
                                         {"Action", "Index"}
                                     };
                                     return new RedirectToRouteResult(newRouting);
@@ -218,8 +218,8 @@ namespace EM.UI.MVC.Helpers
             {
                 RouteValueDictionary newRouting = new RouteValueDictionary
                 {
-                    {"Area", string.Empty},
-                    {"Controller", "Angular"},
+                    {"Area", "Dashboard"},
+                    {"Controller", "Dashboard"},
                     {"Action", "Index"}
                 };
                 return new RedirectToRouteResult(newRouting);

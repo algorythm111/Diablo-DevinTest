@@ -103,15 +103,11 @@
                         {
                             if (Request.Url.ToString().Contains(item.Caption))
                             {
-                                <li>
-                                    <a class="navbar-item certent-navbar-active" href="/em/@item.Controller/@item.Action" id="@item.ElementId">@item.Caption.ToLower()</a>
-                                </li>
+                              <li>@Html.ActionLink(item.Caption.ToLower(), item.Action, item.Controller, new { Area = item.Area }, new { @class = "navbar-item certent-navbar-active", id = item.ElementId })</li>
                             }
                             else
                             {
-                                <li>
-                                    <a class="navbar-item" href="/em/@item.Controller/@item.Action" id="@item.ElementId">@item.Caption.ToLower()</a>
-                                </li>
+                              <li>@Html.ActionLink(item.Caption.ToLower(), item.Action, item.Controller, new { Area = item.Area }, new { @class = "navbar-item", id = item.ElementId })</li>
                             }
                         }
                     }
@@ -193,12 +189,12 @@
                 <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" ng-if="ctrl.pendingApprovals > 0 || ctrl.showPreclearanceNotification()">
                     <li ng-if="ctrl.pendingApprovals > 0">
                         <a href="/em/Administration/Status/Index">
-                            <span class="icon">You have exercises requiring approval</span>
+                            <span>You have exercises requiring approval</span>
                         </a>
                     </li>
                     <li ng-if="ctrl.showPreclearanceNotification()">
                         <a href="/em/Administration/Status/Index#/PreclearanceRequests">
-                            <span class="icon">You have preclearance requests pending</span>
+                            <span>You have preclearance requests pending</span>
                         </a>
                     </li>
                 </ul>
@@ -212,35 +208,35 @@
                 <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" aria-labelledby="simple-dropdown" id="helpMenuBox">
                     <li ng-if="[250].indexOf(ctrl.profileState.storage.roleId) <= -1">
                         <a ng-click="ctrl.currentContextHelp();" id="currentContextHelpNavLink" rel="noopener">
-                            <i class="ri-question-fill"></i><span class="icon">Help</span>
+                            <i class="ri-question-fill"></i><span>Help</span>
                         </a>
                     </li>
                     @if (companyName.ToLower() != "baml")
                     {
                         <li>
                             <a id="openSupportCaseNavLink" ng-click="ctrl.showHelp('@Url.Action("OpenCase", "Header")', '@ConfigurationManager.AppSettings["ColorScheme"].ToLower()')">
-                                <i class="ri-user-voice-fill"></i><span class="icon">Support</span>
+                                <i class="ri-user-voice-fill"></i><span>Support</span>
                             </a>
                         </li>
                     }
                     <li ng-if="false">
                         <a href="">
-                            <span class="icon">Training</span>
+                            <span>Training</span>
                         </a>
                     </li>
                     <li ng-if="false">
                         <a href="">
-                            <span class="icon">Community</span>
+                            <span>Community</span>
                         </a>
                     </li>
                     @*<li> comment it out for now for screenshot and video
                             <a href="" ng-click="ctrl.showTour()">
-                                <span class="icon">Quick Tour</span>
+                                <span>Quick Tour</span>
                             </a>
                         </li>*@
                     <li ng-if="false">
                         <a href="">
-                            <span class="icon">Contact Us</span>
+                            <span>Contact Us</span>
                         </a>
                     </li>
                 </ul>
@@ -254,32 +250,32 @@
                 <ul class="dropdown-menu pull-right dropdown-menu-custom dropdown-menu-custom-rightarrow" aria-labelledby="simple-dropdown" id="userMenuBox">
                     <li ng-if="false">
                         <a href="">
-                            <span class="icon">Notification Settings</span>
+                            <span>Notification Settings</span>
                         </a>
                     </li>
                     <li ng-if="ctrl.multiples.hasMultipleRoles || ctrl.multiples.hasMultipleCompanies" ng-cloak>
                         <a href="@Url.Action("SignInProfile", "Account", new {area = ""})" id="switchProfileNavLink">
-                            <i class="ri-user-received-fill"></i><span class="icon">Switch Profile</span>
+                            <i class="ri-user-received-fill"></i><span>Switch Profile</span>
                         </a>
                     </li>
                     <li ng-if="false" ng-cloak>
                         <a href="@Url.Action("SignInProfile", "Account", new {area = ""})#/companySelection" id="switchCompanyNavLink">
-                            <i class="ri-building-fill"></i><span class="icon">Switch Company</span>
+                            <i class="ri-building-fill"></i><span>Switch Company</span>
                         </a>
                     </li>
                     <li ng-if="ctrl.showChangePasswordLink">
                         <a ng-click="ctrl.showChangePassword()" id="changePasswordNavLink">
-                            <i class="ri-lock-unlock-fill"></i><span class="icon">Change Password</span>
+                            <i class="ri-lock-unlock-fill"></i><span>Change Password</span>
                         </a>
                     </li>
                     <li ng-if="ctrl.showClassicExperienceSwitcher">
                         <a ng-click="ctrl.goToLegacy()" id="goToLegacyNavLink">
-                            <i class="ri-terminal-window-fill"></i><span class="icon">Classic Experience</span>
+                            <i class="ri-terminal-window-fill"></i><span>Classic Experience</span>
                         </a>
                     </li>
                     <li>
                         <a ng-click="ctrl.logout()" id="logoutNavLink">
-                            <i class="ri-logout-box-line"></i><span class="icon">Logout</span>
+                            <i class="ri-logout-box-line"></i><span>Logout</span>
                         </a>
 
                     </li>

@@ -1969,10 +1969,18 @@ namespace EM.Entities.Repositories
         /// <returns></returns>
         public string GetJobRunTime(int jobId)
         {
-            var jobDetails = context.EMS_JOB_QUEUES.Where(x => x.JOBID == jobId).FirstOrDefault();
-            TimeSpan timeDifference = (TimeSpan)(jobDetails.JOBCOMPLETEDATE - jobDetails.JOBSUBMITDATE);
-            string formattedTimeDifference = $"{timeDifference.Hours:00}:{timeDifference.Minutes:00}:{timeDifference.Seconds:00}";
-            return formattedTimeDifference;
+            try
+            {
+                var jobDetails = context.EMS_JOB_QUEUES.Where(x => x.JOBID == jobId).FirstOrDefault();
+                if (jobDetails == null) return "00:00:00";
+                TimeSpan timeDifference = (TimeSpan)(jobDetails.JOBCOMPLETEDATE - jobDetails.JOBSUBMITDATE);
+                string formattedTimeDifference = $"{timeDifference.Hours:00}:{timeDifference.Minutes:00}:{timeDifference.Seconds:00}";
+                return formattedTimeDifference;
+            }
+            catch (Exception e)
+            {
+                return "00:00:00";
+            }
         }
 
         /// <summary>
@@ -6075,7 +6083,15 @@ namespace EM.Entities.Repositories
                         break;
                     case "acctstandard":
                         code = "Accounting Standard";
-                        value = value.Equals("F") ? "FAS" : value;
+                        switch (value)
+                        {
+                            case "F":
+                                value = "FAS";
+                                break;
+                            case "I":
+                                value = "IFRS";
+                                break;
+                        }
                         break;
                     case "reportfromdate":
                         code = "Report From Date";

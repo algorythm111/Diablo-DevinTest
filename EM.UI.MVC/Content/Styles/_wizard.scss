@@ -1,7 +1,7 @@
 @import '_type.scss';
 @import '_bootstrapvariables.scss';
 
-$certent-wizard:      #E4E4E4 !default;
+$certent-wizard: #E4E4E4 !default;
 $card-padding: 1rem;
 
 .wizard {
@@ -63,6 +63,7 @@ $card-padding: 1rem;
         border-top: 1px solid $certent-card;
         padding: 2rem $card-padding;
     }
+
     .list-group-item {
         position: relative;
         display: block;
@@ -70,7 +71,7 @@ $card-padding: 1rem;
         margin-bottom: -1px;
         background-color: #fff;
         border: 1px solid #ddd;
-    
+
         i {
             position: relative;
             bottom: 1px;
@@ -78,7 +79,7 @@ $card-padding: 1rem;
             cursor: grab;
         }
     }
-    
+
     .list-group-item.active, .list-group-item.active:hover, .list-group-item.active:focus {
         // z-index: 2;
         border-color: #007ac9;
@@ -86,4 +87,3 @@ $card-padding: 1rem;
         color: #007ac9;
     }
 }
-

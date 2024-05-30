@@ -11,6 +11,7 @@ using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Users.Enums;
 using EM.BusinessLogic.Users.Validation;
 using EM.DTO;
+using EM.DTO.Common;
 using EM.DTO.Companies;
 using EM.DTO.Log;
 using EM.DTO.Users;
@@ -910,20 +911,14 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetAccountUI()
         {
             _logger.LogDebug("Checking UI settings");
-            var user = _userRepo.FindUserSessionFullDetailBySUID(SessionVars.SUID);
-            if (string.IsNullOrEmpty(user.LoginId)) return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Cannot retrieve user");
-            var dto = Mapper.Map<UserSessionUIDetailDTO>(user);
-            dto.SessionID = SessionVars.SessionID;
-            dto.IsEmployeeOnly = _userRepo.CheckEmployeeOnlyRole(SessionVars.UserID);
-            dto.IsUXFlagSet = SessionVars.AdvisorCompanyId > 0
-                ? _userRepo.IsUXFlagSet(SessionVars.RoleID, SessionVars.AdvisorCompanyId)
-                : _userRepo.IsUXFlagSet(SessionVars.RoleID, SessionVars.CompanyID);
-            var roleCount = _userRepo.GetRoleCount(SessionVars.UserID);
-            dto.HasMultipleRoles = roleCount > 1;
-            var companies = _userRepo.GetCompanies(SessionVars.UserID);
-            dto.HasInvestorViewRole = _userRepo.HasInvestorRole(SessionVars.UserID);
-            dto.HasSection16Role = _userRepo.HasSection16Role(SessionVars.UserID);
-            dto.HasMultipleCompanies = companies.Count > 1;
+
+            var companyId = SessionVars.AdvisorCompanyId > 0 ? SessionVars.AdvisorCompanyId : SessionVars.CompanyID;
+            var dto = _userRepo.GetAccountUI(SessionVars.SUID, SessionVars.RoleID, companyId);
+            if (dto == null)
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Cannot retrieve user");
+            }
+
 #if DEBUG
             dto.InvestorViewUrl = "https://localhost:44334/investor/account/SignInWithEmToken";
             dto.Section16PortalUrl = "https://localhost:44334/section16/account/SignInWithEmToken";
@@ -1080,6 +1075,30 @@ namespace EM.Services.Controllers
         {
             var expired = _userRepo.IsSessionExpired(SessionVars.SUID);
             return Request.CreateResponse(HttpStatusCode.OK, expired);
+        }
+
+        /// <summary>
+        /// Checks if a user has access to multiple companies
+        /// </summary>
+        /// <returns></returns>
+        [Route("checkForMultipleCompanyAccess")]
+        [HttpGet]
+        [ResponseType(typeof(bool))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> CheckForMultipleCompanyAccess()
+        {
+            try
+            {
+                var value = await _userRepo.CheckForMultipleCompanyAccess(SessionVars.UserID, SessionVars.RoleID);
+                var result = new PrimitiveDTO { Value = value };
+
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to check if a user with userId = {userId} and roleId = {roleId} has access to multiple companies", SessionVars.UserID, SessionVars.RoleID);
+                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Something went wrong. Please try again after some time.");
+            }
         }
 
         private IAuthenticationManager Authentication

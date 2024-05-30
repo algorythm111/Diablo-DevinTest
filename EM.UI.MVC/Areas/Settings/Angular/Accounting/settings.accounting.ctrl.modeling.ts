@@ -194,6 +194,7 @@
             $(w.document.body).html(data);
             const script = document.createElement("script");
             script.setAttribute("type", "text/javascript");
+            if (window.CSP_NONCE) script.setAttribute("nonce", window.CSP_NONCE);
             script.text = "var textFile = null; " +
                 "var createTextFile = function(text){ " +
                 "    var textData = text.replace(/\\n/g, '\\r\\n');" +

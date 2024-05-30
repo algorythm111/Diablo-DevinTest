@@ -3,23 +3,25 @@
 
 <html>
 <head>
+    @Html.Partial("_HeaderCommon")
+    @Html.Partial("_ReportEventListeners")
     <meta name="viewport" content="width=device-width" />
     <meta http-equiv="X-UA-Compatible" content="IE=EmulateIE10" />
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
     <title>Loader</title>
-    <style>
+    <style nonce="@Html.CSPNonce()">
         .btn-primary {
             color: #fff;
             background-color: #FF7130;
             border-color: #ff6017;
             text-transform:uppercase;
         }
-            .btn-primary:hover, .btn-primary:active {
-                color: #fff;
-                background-color: #fc4f00;
-                border-color: #d84400;
-                text-transform:uppercase;
-            }
+        .btn-primary:hover, .btn-primary:active {
+            color: #fff;
+            background-color: #fc4f00;
+            border-color: #d84400;
+            text-transform:uppercase;
+        }
         .actuate-window {
             width: auto !important;
             height:auto !important;
@@ -28,11 +30,14 @@
             width: auto !important;
             height:auto !important;
         }
-    
+        #actuate-container {
+            border-width: 1px;
+            border-style: solid;
+        }
     
     </style>
-    <script type="text/javascript" language="javascript" src="@Html.Raw(ViewBag.ActuateJsApiUrl)"></script>
-    <script type="text/javascript">
+    <script type="text/javascript"  language="javascript" src="@Html.Raw(ViewBag.ActuateJsApiUrl)"></script>
+    <script type="text/javascript" nonce="@Html.CSPNonce()">
         var viewer = [];
         var xmlHttp;
         var requestURL = window.location.href;
@@ -164,11 +169,12 @@
                 alertDiv.setAttribute('class', 'ng-cloak');
 
                 alertDiv.innerHTML = '<div class="alert alert-' + alert.type + '">' +
-                                '<a class="close" data-dismiss="alert" aria-label="close" onclick="interactiveReport.clearAlerts();">&times;</a>' +
+                                '<a class="close clearAlerts" data-dismiss="alert" aria-label="close">&times;</a>' +
                                 '<i class="fa fa-' + alert.type + '" aria-hidden="true"></i>' + alert.message +
                                 '</div>';
 
                 container.appendChild(alertDiv);
+                addEvent('.clearAlerts', () => interactiveReport.clearAlerts())
             };
 
             me.clearAlerts = function () {
@@ -481,7 +487,7 @@
                     </div>
                 </div>
             </div>
-            <div id="actuate-container" style="border-width: 1px; border-style: solid;"></div>
+            <div id="actuate-container"></div>
 
         </div>
 
@@ -524,14 +530,23 @@
                 </div>
                 <div class="row">
                     <div class="col-sm-offset-8 col-sm-4">
-                        <button class="btn btn-primary" type="button" onclick="interactiveReport.saveReport(false)" id="btnSaveAs">Save</button>
+                        <button class="btn btn-primary saveReportFalse" type="button" id="btnSaveAs">Save</button>
                         <span>&nbsp;&nbsp;</span>
-                        <button class="btn btn-primary-inverse" type="button" onclick="interactiveReport.saveReport(true)" id="btnSaveAsNew">Save as new</button>
+                        <button class="btn btn-primary-inverse saveReportTrue" type="button" id="btnSaveAsNew">Save as new</button>
                     </div>
                 </div>
             </div>
 
         </div>
     </div>
+    <script nonce="@Html.CSPNonce()">
+        function addEvent(className, fn) {
+            var elem = document.querySelector(className);
+            if (!elem) return false;
+            elem.addEventListener('click', fn);
+        }
+        addEvent('.saveReportFalse', () => interactiveReport.saveReport(false));
+        addEvent('.saveReportTrue', () => interactiveReport.saveReport(true));
+    </script>
 </body>
 </html>

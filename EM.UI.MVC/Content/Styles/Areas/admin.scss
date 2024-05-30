@@ -1,22 +1,22 @@
 @import "../_bootstrapvariables.scss";
 
 .page-title-block {
-  background-color: #FFF;
-  display: block;
-  height: 80px;
-  line-height: 80px;
-  padding: 0 30px;
-  position: relative;
+    background-color: #FFF;
+    display: block;
+    height: 80px;
+    line-height: 80px;
+    padding: 0 30px;
+    position: relative;
 }
 
 
 .page-title, .page-title-inactive {
-  color: $certent-contrast;
-  font-size: 18px;
-  line-height: 80px;
-  margin: 0;
-  padding: 0;
-  vertical-align: middle;
+    color: $certent-contrast;
+    font-size: 18px;
+    line-height: 80px;
+    margin: 0;
+    padding: 0;
+    vertical-align: middle;
 }
 
 
@@ -28,26 +28,26 @@
 
 
 .breadcrumb {
-	padding: 0px;
-	margin-bottom: 0px;
-	list-style: none;
-	background-color: $breadcrumb-bg;
-	border-radius: $border-radius-base;
+    padding: 0px;
+    margin-bottom: 0px;
+    list-style: none;
+    background-color: $breadcrumb-bg;
+    border-radius: $border-radius-base;
 
-	> li {
-		display: inline-block;
+    > li {
+        display: inline-block;
 
-		+ li:before {
-			// content: "#{$breadcrumb-separator}\00a0"; // Unicode space added since inline-block means non-collapsing white-space
-			content: $breadcrumb-separator + "\00a0";
-			padding: 0 5px;
-			color: $breadcrumb-color;
-		}
-	}
+        + li:before {
+            // content: "#{$breadcrumb-separator}\00a0"; // Unicode space added since inline-block means non-collapsing white-space
+            content: $breadcrumb-separator + "\00a0";
+            padding: 0 5px;
+            color: $breadcrumb-color;
+        }
+    }
 
-	> .active {
-		color: $breadcrumb-active-color;
-	}
+    > .active {
+        color: $breadcrumb-active-color;
+    }
 }
 
 .admin-grid {

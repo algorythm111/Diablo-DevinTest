@@ -16,12 +16,6 @@ namespace EM.UI.MVC
             routes.IgnoreRoute("help/{*pathInfo}");
 
             routes.MapRoute(
-                name: "Angular",
-                url: "Dashboard/{*.}",
-                defaults: new { controller = "Angular", action = "Index" }
-            );
-
-            routes.MapRoute(
                 name: "Default",
                 url: "{controller}/{action}/{id}",
                 defaults: new { controller = "Home", action = "Index", id = UrlParameter.Optional }

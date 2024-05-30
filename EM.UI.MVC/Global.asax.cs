@@ -35,14 +35,6 @@ namespace EM.UI.MVC
             _logger.ForContext("AppSettings", string.Join(", ", ConfigurationManager.AppSettings.AllKeys.Select(key => key + ": " + ConfigurationManager.AppSettings[key])))
                 .Information("EM.UI.MVC is starting...");
 
-
-            BundleTable.EnableOptimizations = true;
-#if DEBUG
-            // force minification even in debug mode
-            BundleTable.EnableOptimizations = false;
-#endif
-            _logger.Information("Bundle optimizations = {EnableOptimizations}", BundleTable.EnableOptimizations);
-
             AreaRegistration.RegisterAllAreas();
             FilterConfig.RegisterGlobalFilters(GlobalFilters.Filters, _logger);
             RouteConfig.RegisterRoutes(RouteTable.Routes);

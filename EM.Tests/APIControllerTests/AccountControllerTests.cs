@@ -23,6 +23,9 @@ namespace EM.Tests.APIControllerTests
         private int testCompany = 106371; // ABCC Sample Company
         private int testRole = 22; // SOA
         private readonly string _weakPassword = "weak-password";
+
+        // in case of changes change this message change analog in AccountController as well.
+        private readonly string _resetPasswordSuccessMessage = "A reset password link has been sent to your email address on file.";
         private readonly TimeSpan _resetPasswordTTL = TimeSpan.FromHours(24);
 
         public AccountControllerTests()
@@ -753,18 +756,14 @@ namespace EM.Tests.APIControllerTests
             var controller = GenerateAccountController();
 
             string result = controller.ResetPassword("HAARON");
-            Assert.Equal("Your password has been reset successfully. A link has been sent to your email address on file.", result);
+            Assert.Equal(_resetPasswordSuccessMessage, result);
             //Assert.Equal("An error occurred resetting your password. Please contact your administrator for further assistance.",result);
 
-            // check to see if it was reset, then set it back
+            // check to see if user password wasn't reset, then set it back
             Database.Entry(entity).Reload();
             string resetPassword = setup.GetPassword("HAARON");
-            Assert.NotEqual(currentPassword, resetPassword);
-
-            int userid = entity.USERID.ToInt();
-            entity.PASSWORDMUSTCHANGE = "N";
-            Database.SaveChanges();
-            Database.Database.ExecuteSqlCommand("UPDATE BS__EMS_USER SET PASSWORD = CRYPT('" + currentPassword + "') WHERE USERID = :USERID", userid);
+            Assert.Equal(currentPassword, resetPassword);
+            Assert.Equal("N", entity.PASSWORDMUSTCHANGE);
         }
 
         [Fact]
@@ -775,7 +774,7 @@ namespace EM.Tests.APIControllerTests
 
             string result = controller.ResetPassword("Idontexisthahahahaha");
 
-            Assert.Contains("The Login ID you entered does not match any in our records.", result);
+            Assert.Equal(_resetPasswordSuccessMessage, result);
         }
 
         [Fact]
@@ -795,7 +794,7 @@ namespace EM.Tests.APIControllerTests
             entity.ALLOWPASSWORDRESETONPPTPORTAL = "Y";
             Database.SaveChanges();
 
-            Assert.Contains("Your password cannot be reset because your company doesn't allow it.", result);
+            Assert.Contains(_resetPasswordSuccessMessage, result);
         }
 
         [Fact]
@@ -921,7 +920,7 @@ namespace EM.Tests.APIControllerTests
 
             string result = controller.ResetPassword("KEVANS79");
 
-            Assert.Contains("Your password cannot be reset because we cannot determine which company you are associated with.", result);
+            Assert.Contains(_resetPasswordSuccessMessage, result);
         }
 
         [Fact]
@@ -942,7 +941,7 @@ namespace EM.Tests.APIControllerTests
                 var controller = GenerateAccountController();
 
                 string result = controller.ResetPassword("HAARON");
-                Assert.Equal("If you normally login to the Certent site via your broker's website or your employer's intranet site, you are not permitted to login via the Certent site directly.  Please contact your Stock Plan Administrator or Broker for assistance.", result);
+                Assert.Equal(_resetPasswordSuccessMessage, result);
 
                 // check to see if it was reset, then set it back
                 Database.Entry(entity).Reload();

@@ -1,73 +1,81 @@
 @import "_bootstrapvariables.scss";
+
 @mixin txt-page-title {
-  font-size:$font-size-large;
-  color:$certent-text;
-  font-weight: $font-weight-base;
-  font-family: 'Inter', sans-serif;
+    font-size: $font-size-large;
+    color: $certent-text;
+    font-weight: $font-weight-base;
+    font-family: 'Inter', sans-serif;
 }
+
 .txt-page-title {
-  @include txt-page-title;
+    @include txt-page-title;
 }
 
 
 @mixin txt-page-title-inactive {
-  font-size:$font-size-large;
-  color:$certent-text-lighter;
-  font-family: 'Inter', sans-serif;
+    font-size: $font-size-large;
+    color: $certent-text-lighter;
+    font-family: 'Inter', sans-serif;
 }
+
 .txt-page-title-inactive {
-  @include txt-page-title-inactive;
+    @include txt-page-title-inactive;
 }
 
 @mixin txt-section-title {
-  font-size:$font-size-largish;
-  color:$certent-text;
-  font-weight: $font-weight-bold;
-  font-family: 'Inter', sans-serif;
+    font-size: $font-size-largish;
+    color: $certent-text;
+    font-weight: $font-weight-bold;
+    font-family: 'Inter', sans-serif;
 }
-.txt-section-title,.section-header{
-  @include txt-section-title
+
+.txt-section-title, .section-header {
+    @include txt-section-title
 }
 
 
-@mixin txt_tab_title_active{
-  font-size:$font-size-base;
-  color:$certent-text;
-  font-weight: 500;
-  font-family: 'Inter', sans-serif;
+@mixin txt_tab_title_active {
+    font-size: $font-size-base;
+    color: $certent-text;
+    font-weight: 500;
+    font-family: 'Inter', sans-serif;
 }
+
 .txt_tab_title_active {
-  @include txt_tab_title_active;
+    @include txt_tab_title_active;
 }
 
-.txt_section_sub_title,.sub-section-header {
-  @include txt_tab_title_active;
+.txt_section_sub_title, .sub-section-header {
+    @include txt_tab_title_active;
 }
 
 @mixin txt-tab-title-inactive {
-  font-size:$font-size-base;
-  color:$certent-text-light;
-  font-weight: $font-weight-base;
-  font-family: 'Inter', sans-serif;
+    font-size: $font-size-base;
+    color: $certent-text-light;
+    font-weight: $font-weight-base;
+    font-family: 'Inter', sans-serif;
 }
+
 .txt-tab-title-inactive {
-  @include txt-tab-title-inactive;
+    @include txt-tab-title-inactive;
 }
 
-@mixin txt-field-label{
-	font-size:12px;
-	color:$certent-text-light;
+@mixin txt-field-label {
+    font-size: 12px;
+    color: $certent-text-light;
 }
-.txt-field-label{
-	@include txt-field-label;
+
+.txt-field-label {
+    @include txt-field-label;
 }
-label{
-	@include txt-field-label;
+
+label {
+    @include txt-field-label;
 }
 
 
 
-h1{
-    margin-top:0;
-    margin-bottom:0;
+h1 {
+    margin-top: 0;
+    margin-bottom: 0;
 }

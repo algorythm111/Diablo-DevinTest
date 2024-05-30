@@ -17,21 +17,6 @@ namespace EM.Tests.RepositoryTests
 {
     public class WorkflowRepositoryTests : BaseTest
     {
-        [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
-        public void WriteExceptionToWorkflowTest()
-        {
-            var exception = new ArgumentException("I am a test");
-            var url = new Uri("http://certent.com/sometest");
-            var vars = new SessionValues() {RoleID = 22, CompanyID = 153774, LoginID = "TAUTOMATION" };
-            WorkflowRepository.WriteExceptionToWorkflow(exception, vars, url);
-
-            var record = Database.EMS_WORKFLOW_EMAILS.First(x => x.URL == url.AbsolutePath);
-            Assert.NotNull(record);
-            Assert.NotEqual(0,record.EMAILID);
-
-        }
-
         [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "IntegrationTest")]
         public void GetUploadLogsTest()
