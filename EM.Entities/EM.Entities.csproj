@@ -1273,7 +1273,6 @@
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
     <Compile Include="Repositories\AnalyticsRepository.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
-    <Compile Include="Repositories\GrantAttributeRepository.cs" />
     <Compile Include="Repositories\ParticipantAttributeMappingRepository.cs" />
     <Compile Include="Repositories\ParticipantAttributeRepository.cs" />
     <Compile Include="Repositories\DeltaFilesRepository.cs" />
