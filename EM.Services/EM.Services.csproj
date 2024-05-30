@@ -679,7 +679,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Views\FxRate\" />
-    <Folder Include="Views\GrantAttribute\" />
     <Folder Include="Views\InvestorFirms\" />
   </ItemGroup>
   <ItemGroup>
