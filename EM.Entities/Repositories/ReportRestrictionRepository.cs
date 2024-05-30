@@ -160,6 +160,7 @@ namespace EM.Entities.Repositories
                     .Select(joinResult => new
                     {
                         SUBCATEGORYID = joinResult.Subcategory.SUBCATEGORYID,
+                        CATEGORYID = joinResult.CategoryValue.CATEGORYID,
                         REPORTRESTRICTIONCATEGORYVALUEID = (decimal)joinResult.CategoryValue.ID
                     })
                     .ToListAsync();
@@ -171,7 +172,8 @@ namespace EM.Entities.Repositories
                         SUBCATEGORYID = subCategory.SUBCATEGORYID,
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = userId,
-                        REPORTRESTRICTIONCATEGORYVALUEID = subCategory.REPORTRESTRICTIONCATEGORYVALUEID
+                        REPORTRESTRICTIONCATEGORYVALUEID = subCategory.REPORTRESTRICTIONCATEGORYVALUEID,
+                        INCLUDEALLREPORTS = reportRestrictionCategoriesToUpdate.Where(rr => rr.CategoryId == subCategory.CATEGORYID && rr.SubCategoryId == subCategory.SUBCATEGORYID && rr.IsSubCategory).Select(rr => rr.IncludeAllReports).FirstOrDefault() ? "Y" : "N"
                     };
                     context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.Add(restrictionSubCategory);
                 }

@@ -12,6 +12,8 @@
 
         public decimal REPORTRESTRICTIONCATEGORYVALUEID { get; set; }
 
+        public string INCLUDEALLREPORTS { get; set; }
+
         public decimal SUBCATEGORYID { get; set; }
 
         public decimal LASTMODUSERID { get; set; }
