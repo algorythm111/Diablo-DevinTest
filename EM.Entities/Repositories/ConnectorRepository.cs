@@ -1937,12 +1937,20 @@ namespace EM.Entities.Repositories
         [Trace]
         private bool ImportFileCopy(string source, string destination, string file)
         {
-            var domain = context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME == "SECUREFTPDOMAIN").Select(x => x.KEYVALUE).FirstOrDefault() ?? "";
-            var user = context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME == "SECUREFTPUSER").Select(x => x.KEYVALUE).FirstOrDefault() ?? "";
-            var pass = context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME == "SECUREFTPPASSWORD").Select(x => x.KEYVALUE).FirstOrDefault() ?? "";
+            if (!Directory.Exists(destination))
+            {
+                throw new ArgumentException("Cannot find client location.");
+            }
 
-            var impersonation = new ImpersonationContext();
-            return impersonation.FileCopy(domain, user, pass, source, destination, file);
+            try
+            {
+                File.Copy(source, file, true);
+                return true;
+            } catch (SystemException exception)
+            {
+                Log.Error(exception, "An error occurred during an import file copy operation");
+                return false;
+            }
         }
 
         [Trace]
