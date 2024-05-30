@@ -207,7 +207,7 @@
                     allowFiltering: true,
                     filterType: 'Contains',
                     noRecordsTemplate: '',
-                    sortOrder: 'Ascending',
+                    //sortOrder: 'Ascending',
                     placeholder: 'Type or select a merge field...',
                     change: () => {
                         const btn = dialogObj.getButtons(0);
@@ -315,7 +315,8 @@
         }
 
         function insertAllTags() {
-            mergeTags.forEach(tag => {
+            mergeTags.filter(x => x.indexOf(':') < 0).forEach(tag => {
+                editor.editor.insertText(tag + ': ');
                 insertMergeField(tag);
                 editor.editor.insertText('\n');
             });
@@ -334,7 +335,7 @@
             if (fieldName.indexOf('Date') > -1) {
                 fieldCode += '\\@ MM/dd/yyyy ';
             } else if (fieldName.indexOf('Shares') > -1) {
-                fieldCode += '\\# #,### ';
+                fieldCode += '\\# #,##0 ';
             }
 
             // Tip: '\u00AB' and '\u00BB' are Double Angle Quotation Marks, MS Word uses these symbols for merge fields

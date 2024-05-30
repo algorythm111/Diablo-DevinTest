@@ -81,7 +81,7 @@ namespace EM.BusinessLogic.Transactions
                         }
                         else if (fieldName.Contains("Shares"))
                         {
-                            fieldOptions = " \\# #,###";
+                            fieldOptions = " \\# #,##0";
                         }
 
                         var text = fieldName + fieldOptions + "  \\* MERGEFORMAT ";

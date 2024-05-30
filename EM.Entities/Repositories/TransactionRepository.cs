@@ -5351,11 +5351,43 @@ namespace EM.Entities.Repositories
                         company = x,
                         exercises = x.BS__EMS_OPTION_GRANT
                             .SelectMany(g => g.BS__EMS_STOCK_OPTION_EXERCISE)
-                            .Where(e => e.EXERCISEDATE == currentDate)
+                            .Where(e => DbFunctions.TruncateTime(e.EXERCISEDATE) == currentDate)
                             .Where(e => e.STATUS == "T" || e.STATUS == "S"), // Transacted, Settled
                         rsevents = x.EMS_RS_AWARD
                             .SelectMany(t => t.EMS_RS_TAXABLE_EVENT)
-                            .Where(t => t.EVENTDATE == currentDate),
+                            .Where(t => DbFunctions.TruncateTime(t.EVENTDATE) == currentDate),
+                    })
+                    .Select(x => new
+                    {
+                        x.company,
+                        x.exercises,
+                        x.rsevents,
+                        PlanExercises = x.exercises.GroupBy(e => e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN)
+                            .Select(g => new
+                            {
+                                g.Key.STOCKOPTIONPLANID,
+                                PlanName = g.Key.STOCKOPTIONPLANNAME,
+                                PlanClientId = g.Key.CLIENTOPTIONPLANID,
+                                PlanSequenceNum = g.Key.SEQUENCENUM,
+                                SharesExercised = (decimal?)g.Sum(e => e.SHARESEXERCISED) ?? 0,
+                                SharesForTaxes = (decimal?)g.Sum(e => e.SHARESSOLDTAX + e.SHARESWHTAX + e.SHARESSWAPTAX) ?? 0,
+                                NetSharesIssued = (decimal?)g.Sum(e =>
+                                    e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == "CSAR" || e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == "SSAR"
+                                       ? e.SARAPPRECIATIONSHARES
+                                       : e.SHARESEXERCISED - e.SHARESSWAPTOTAL - e.SHARESWHTOTAL) ?? 0,
+                            }),
+                        PlanRsEvents = x.rsevents.GroupBy(e => e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN)
+                            .Select(g => new
+                            {
+                                g.Key.STOCKOPTIONPLANID,
+                                PlanClientId = g.Key.CLIENTOPTIONPLANID,
+                                PlanSequenceNum = g.Key.SEQUENCENUM,
+                                PlanName = g.Key.STOCKOPTIONPLANNAME,
+                                TotalReleased = g.Sum(e => e.RSTAXEVENTTYPECODE == "DV" ? 0 : e.SHARESTAXED +
+                                    OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0)) ?? 0,
+                            }),
+                        FirstPlan = x.exercises.Select(e => e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN).FirstOrDefault()
+                                 ?? x.rsevents.Select(e => e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN).FirstOrDefault(),
                     })
                     .Select(x => new
                     {
@@ -5379,35 +5411,54 @@ namespace EM.Entities.Repositories
                             .Select(l => l.DESCRIPTION).FirstOrDefault(),
                         CompanyLogo = x.company.COMPANYLOGO,
 
-                        // Stock option exercises
-                        IssueDate = x.exercises.SelectMany(e => e.BS__EMS_SECURITY_ISSUE)
-                            .GroupBy(e => e.ISSUEDATE).OrderByDescending(e => e.Count())
-                            .Select(e => e.Key).FirstOrDefault(),
-                        NumberOfShares = (decimal?)x.exercises.Sum(e => e.SHARESEXERCISED),
+                        PlanName = x.FirstPlan.STOCKOPTIONPLANNAME,
+                        PlanClientId = x.FirstPlan.CLIENTOPTIONPLANID,
+                        PlanSequenceNum = x.FirstPlan.SEQUENCENUM,
+
+                        // Stock option exercises. See proc "SP_EMS_RPT_ACT_OPT_DTR"
+                        IssueDate = x.exercises.SelectMany(e => e.BS__EMS_SECURITY_ISSUE).GroupBy(e => e.ISSUEDATE)
+                            .OrderByDescending(e => e.Count()).Select(e => e.Key).FirstOrDefault(),
+                        SharesExercised = (decimal?)x.exercises.Sum(e => e.SHARESEXERCISED) ?? 0,
                         SettlementDate = x.exercises.GroupBy(e => e.SETTLEMENTDATE).OrderByDescending(e => e.Count())
                             .Select(e => e.Key).FirstOrDefault(),
                         SharesForTaxes = (decimal?)x.exercises
-                            .Select(e => e.SHARESSOLDTAX + e.SHARESWHTAX + e.SHARESSWAPTAX)
-                            .Sum(e => e),
+                            .Sum(e => e.SHARESSOLDTAX + e.SHARESWHTAX + e.SHARESSWAPTAX) ?? 0,
+                        NetSharesIssued = (decimal?)x.exercises.Sum(
+                            e => e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == "CSAR" || e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == "SSAR"
+                                ? e.SARAPPRECIATIONSHARES
+                                : e.SHARESEXERCISED - e.SHARESSWAPTOTAL - e.SHARESWHTOTAL) ?? 0,
 
-                        // RS Award events
+                        // RS Award events. See proc "SP_EMS_RPT_ACT_RS_DTR"
                         ReleaseDate = x.rsevents.GroupBy(e => e.EVENTDATE).OrderByDescending(e => e.Count())
                             .Select(e => e.Key).FirstOrDefault(),
-                        ReleasePrice = x.rsevents.GroupBy(e => e.MARKETPRICEATTAXABLEEVENT)
-                            .OrderByDescending(e => e.Count()).Select(e => e.Key).FirstOrDefault(),
                         TotalReleased = x.rsevents.Sum(e => e.RSTAXEVENTTYPECODE == "DV" ? 0 : e.SHARESTAXED +
-                            OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0)),
+                            OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0)) ?? 0,
                         TradeDate = currentDate,
+
+                        Plan = x.PlanExercises.SelectMany(
+                            o => x.PlanRsEvents.Where(i => i.STOCKOPTIONPLANID == o.STOCKOPTIONPLANID).DefaultIfEmpty(),
+                            (a, b) => new
+                            {
+                                PlanName = a.PlanName ?? b.PlanName,
+                                PlanClientId = a.PlanClientId ?? b.PlanClientId,
+                                PlanSequenceNum = a.PlanSequenceNum ?? b.PlanSequenceNum,
+                                SharesExercised = (decimal?)a.SharesExercised ?? 0,
+                                SharesForTaxes = (decimal?)a.SharesForTaxes ?? 0,
+                                NetSharesIssued = (decimal?)a.NetSharesIssued ?? 0,
+                                TotalReleased = (decimal?)b.TotalReleased ?? 0,
+                            }),
                     }).ToList();
 
-                Log.ForContext("MergeData", mergeDataSource, true)
-                    .Debug("TA letter (ID: {LetterId}, CompanyID: {CompanyId}) merge data resolved", id, companyId);
+                Log
+                  // .ForContext("MergeData.ControlNumber", mergeDataSource, true)
+                  // .ForContext("MergeData.Plan", mergeDataSource.FirstOrDefault()?.Plan, true)
+                   .Debug("TA letter (ID: {LetterId}, CompanyID: {CompanyId}) merge data resolved", id, companyId);
 
-                if (!isManual && (mergeDataSource.Count == 0 || (mergeDataSource.All(x => x.NumberOfShares == null)
-                    && mergeDataSource.All(x => x.TotalReleased == null))))
+                if (!isManual && (mergeDataSource.Count == 0
+                    || !mergeDataSource.Any(x => x.SharesExercised != default || x.TotalReleased != default)))
                 {
                     // Do not generate scheduled TA letter when there are no transactions
-                    return ResultErrorFactory.GetErrorResult("No data.");
+                    return ResultErrorFactory.GetErrorResult("Scheduled TA letter aborted: no data.");
                 }
 
                 // process merge
@@ -5417,6 +5468,7 @@ namespace EM.Entities.Repositories
                     // open doc template and execute merge fields
                     var doc = new WordDocument(docStream);
                     doc.MailMerge.ClearFields = true;
+                    doc.MailMerge.ExecuteGroup(new MailMergeDataTable("Plan", mergeDataSource.FirstOrDefault()?.Plan));
                     doc.MailMerge.Execute(mergeDataSource);
 
                     // render as pdf
