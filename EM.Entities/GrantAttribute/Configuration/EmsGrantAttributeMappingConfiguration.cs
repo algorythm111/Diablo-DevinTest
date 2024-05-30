@@ -12,87 +12,74 @@ namespace EM.Entities.GrantAttribute.Configuration
         private const string DefaultTableName = "EMS_GRANT_ATTRIBUTE_GRANT_MAPPING";
         private const string Id = "ID";
         private const string CompanyId = "COMPANYID";
-        private const string EquityHolderId = "EQUITYHOLDERID";
+        private const string GrantId = "GRANTID";
         private const string AttributeId = "GRANTATTRIBUTEID";
         private const string AttributeValue = "GRANTATTRIBUTEVALUE";
-        private const string Disable = "DISABLE";
         private const string LastModDateTime = "LASTMODDATETIME";
         private const string LastModUserId = "LASTMODUSERID";
 
-        private const string UniqueConstraintName = "EMS_GRANT_ATTRIBUTE_GRANT_MAPPING_COMPANY_EQUITYHOLDER_GA_UK";
+        private const string UniqueConstraintName = "EMS_GRANT_ATTRIBUTE_GRANT_MAPPING_COMPANY_GRANT_GA_UK";
 
         public EmsGrantAttributeMappingConfiguration(string tableName = DefaultTableName)
         {
             // Table and key mappings
             ToTable(tableName)
-                .HasKey(k => k.ID)
-                .HasIndex(u => new { u.COMPANYID, u.EQUITYHOLDERID, u.GRANTATTRIBUTEID }).IsUnique().HasName(UniqueConstraintName);
+                .HasKey(k => k.Id)
+                .HasIndex(u => new { u.CompanyId, u.GrantId, u.GrantAttributeId }).IsUnique().HasName(UniqueConstraintName);
 
             //Property Mappings
-            Property(e => e.ID)
+            Property(e => e.Id)
                 .HasColumnName(Id)
                 .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
-            Property(v => v.COMPANYID)
+            Property(v => v.CompanyId)
                 .HasColumnName(CompanyId)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
-            Property(v => v.EQUITYHOLDERID)
-                .HasColumnName(EquityHolderId)
+            Property(v => v.GrantId)
+                .HasColumnName(GrantId)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
-            Property(v => v.GRANTATTRIBUTEID)
+            Property(v => v.GrantAttributeId)
                 .HasColumnName(AttributeId)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
-            Property(v => v.GRANTATTRIBUTEVALUE)
+            Property(v => v.GrantAttributeValue)
                 .HasColumnName(AttributeValue)
                 .HasMaxLength(100)
                 .IsFixedLength()
                 .IsUnicode(false)
                 .IsRequired();
 
-            Property(v => v.DISABLE)
-                .HasColumnName(Disable)
-                .HasMaxLength(1)
-                .IsFixedLength()
-                .IsUnicode(false)
-                .IsRequired();
+            Ignore(i => i.Source);
 
-            Ignore(i => i.SOURCE);
-
-            Property(v => v.LASTMODDATETIME)
+            Property(v => v.LastModDateTime)
                 .HasColumnName(LastModDateTime)
                 .IsRequired();
 
-            Property(v => v.LASTMODUSERID)
+            Property(v => v.LastModUserId)
                 .HasColumnName(LastModUserId)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
             HasRequired(e => e.BS__EMS_COMPANY)
                 .WithMany()
-                .HasForeignKey(e => e.COMPANYID)
+                .HasForeignKey(e => e.CompanyId)
                 .WillCascadeOnDelete(true);
 
             HasRequired(e => e.BS__EMS_USER)
                 .WithMany()
-                .HasForeignKey(e => e.LASTMODUSERID)
-                .WillCascadeOnDelete(true);
-
-            HasRequired(e => e.EMS_EQUITYHOLDER)
-                .WithMany()
-                .HasForeignKey(e => e.EQUITYHOLDERID)
+                .HasForeignKey(e => e.LastModUserId)
                 .WillCascadeOnDelete(true);
 
             HasRequired(e => e.EMS_GRANT_ATTRIBUTE)
                 .WithMany()
-                .HasForeignKey(e => e.GRANTATTRIBUTEID)
+                .HasForeignKey(e => e.GrantAttributeId)
                 .WillCascadeOnDelete(true);
         }
     }

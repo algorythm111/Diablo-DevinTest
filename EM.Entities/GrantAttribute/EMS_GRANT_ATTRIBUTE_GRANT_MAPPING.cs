@@ -10,19 +10,17 @@ namespace EM.Entities.GrantAttribute
     /// </summary>
     public class EMS_GRANT_ATTRIBUTE_GRANT_MAPPING
     {
-        public decimal ID { get; set; }
-        public decimal COMPANYID { get; set; }
-        public decimal EQUITYHOLDERID { get; set; }
-        public decimal GRANTATTRIBUTEID { get; set; }
-        public string GRANTATTRIBUTEVALUE { get; set; }
-        public string DISABLE { get; set; }
-        public string SOURCE { get; set; }
+        public decimal Id { get; set; }
+        public decimal CompanyId { get; set; }
+        public decimal GrantId { get; set; }
+        public decimal GrantAttributeId { get; set; }
+        public string GrantAttributeValue { get; set; }
+        public string Source { get; set; }
 
-        public DateTime LASTMODDATETIME { get; set; }
-        public decimal LASTMODUSERID { get; set; }
+        public DateTime LastModDateTime { get; set; }
+        public decimal LastModUserId { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
-        public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
         public virtual EMS_GRANT_ATTRIBUTE EMS_GRANT_ATTRIBUTE { get; set; }
         public virtual BS__EMS_USER BS__EMS_USER { get; set; }
     }

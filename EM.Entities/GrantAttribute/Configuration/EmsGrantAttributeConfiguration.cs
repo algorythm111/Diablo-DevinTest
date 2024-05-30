@@ -10,7 +10,7 @@ namespace EM.Entities.GrantAttribute.Configuration
     public class EmsGrantAttributeConfiguration : EntityTypeConfiguration<EMS_GRANT_ATTRIBUTE>
     {
         private const string DefaultTableName = "EMS_GRANT_ATTRIBUTE";
-        private const string Id = "ID";
+        private const string Id = "GRANTATTRIBUTEID";
         private const string CompanyId = "COMPANYID";
         private const string AttributeName = "ATTRIBUTENAME";
         private const string Description = "DESCRIPTION";
@@ -25,69 +25,69 @@ namespace EM.Entities.GrantAttribute.Configuration
         {
             // Table and key mappings
             ToTable(tableName)
-                .HasKey(k => k.ID)
-                .HasIndex(u => new { u.COMPANYID, u.ATTRIBUTENAME }).IsUnique().HasName(UniqueConstraintName);
+                .HasKey(k => k.Id)
+                .HasIndex(u => new { u.CompanyId, u.AttributeName }).IsUnique().HasName(UniqueConstraintName);
 
             //Property Mappings
-            Property(e => e.ID)
+            Property(e => e.Id)
                 .HasColumnName(Id)
                 .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
-            Property(v => v.COMPANYID)
+            Property(v => v.CompanyId)
                 .HasColumnName(CompanyId)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
-            Property(v => v.ATTRIBUTENAME)
+            Property(v => v.AttributeName)
                 .HasColumnName(AttributeName)
                 .HasMaxLength(50)
                 .IsFixedLength()
                 .IsUnicode(false)
                 .IsRequired();
 
-            Property(v => v.DESCRIPTION)
+            Property(v => v.Description)
                 .HasColumnName(Description)
                 .HasMaxLength(100)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            Property(v => v.DISPLAYORDER)
+            Property(v => v.DisplayOrder)
                 .HasColumnName(DisplayOrder)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
-            Property(v => v.DISABLE)
+            Property(v => v.Disable)
                 .HasColumnName(Disable)
                 .HasMaxLength(1)
                 .IsFixedLength()
                 .IsUnicode(false);
 
-            Ignore(i => i.SOURCE);
+            Ignore(i => i.Source);
 
-            Property(v => v.LASTMODDATETIME)
+            Property(v => v.LastModDateTime)
                 .HasColumnName(LastModDateTime)
                 .IsRequired();
 
-            Property(v => v.LASTMODUSERID)
+            Property(v => v.LastModUserId)
                 .HasColumnName(LastModUserId)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
             HasRequired(e => e.BS__EMS_COMPANY)
                 .WithMany()
-                .HasForeignKey(e => e.COMPANYID)
+                .HasForeignKey(e => e.CompanyId)
                 .WillCascadeOnDelete(true);
 
             HasRequired(e => e.BS__EMS_USER)
                 .WithMany()
-                .HasForeignKey(e => e.LASTMODUSERID)
+                .HasForeignKey(e => e.LastModUserId)
                 .WillCascadeOnDelete(true);
 
             HasMany(e => e.EMS_GRANT_ATTRIBUTE_GRANT_MAPPING)
                 .WithRequired(r => r.EMS_GRANT_ATTRIBUTE)
-                .HasForeignKey(k => k.GRANTATTRIBUTEID);
+                .HasForeignKey(k => k.GrantAttributeId);
         }
     }
 }
