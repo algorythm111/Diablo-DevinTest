@@ -64,8 +64,7 @@ namespace EM.Entities.GrantAttribute.Configuration
 
             Property(v => v.LastModUserId)
                 .HasColumnName(LastModUserId)
-                .HasPrecision(38, 0)
-                .IsRequired();
+                .HasPrecision(38, 0);
 
             HasRequired(e => e.BS__EMS_COMPANY)
                 .WithMany()
@@ -75,7 +74,7 @@ namespace EM.Entities.GrantAttribute.Configuration
             HasRequired(e => e.BS__EMS_USER)
                 .WithMany()
                 .HasForeignKey(e => e.LastModUserId)
-                .WillCascadeOnDelete(true);
+                .WillCascadeOnDelete(false);
 
             HasRequired(e => e.EMS_GRANT_ATTRIBUTE)
                 .WithMany()

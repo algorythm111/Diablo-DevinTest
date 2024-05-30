@@ -62,7 +62,8 @@ namespace EM.Entities.GrantAttribute.Configuration
                 .HasColumnName(Disable)
                 .HasMaxLength(1)
                 .IsFixedLength()
-                .IsUnicode(false);
+                .IsUnicode(false)
+                .IsRequired();
 
             Ignore(i => i.Source);
 
@@ -72,8 +73,7 @@ namespace EM.Entities.GrantAttribute.Configuration
 
             Property(v => v.LastModUserId)
                 .HasColumnName(LastModUserId)
-                .HasPrecision(38, 0)
-                .IsRequired();
+                .HasPrecision(38, 0);
 
             HasRequired(e => e.BS__EMS_COMPANY)
                 .WithMany()
@@ -83,7 +83,7 @@ namespace EM.Entities.GrantAttribute.Configuration
             HasRequired(e => e.BS__EMS_USER)
                 .WithMany()
                 .HasForeignKey(e => e.LastModUserId)
-                .WillCascadeOnDelete(true);
+                .WillCascadeOnDelete(false);
 
             HasMany(e => e.EMS_GRANT_ATTRIBUTE_GRANT_MAPPING)
                 .WithRequired(r => r.EMS_GRANT_ATTRIBUTE)
