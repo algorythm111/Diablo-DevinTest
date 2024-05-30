@@ -106,8 +106,7 @@
             var statesPromise = taxItemsSvc.getLookUpCategoryValues(1);
             var countriesPromise = taxItemsSvc.getLookUpCategoryValues(6);
             var districtsPromise = taxItemsSvc.getLookUpCategoryValues(22);
-            var countryCurrencyPromise = taxItemsSvc.getLookUpCategoryValues(21);//Getting the country currency data.
-            $q.all([statesPromise, countriesPromise, districtsPromise, countryCurrencyPromise])
+            $q.all([statesPromise, countriesPromise, districtsPromise])
                 .then(function (results) {
                     vm.taxItemOptions.states = _.sortBy(results[0].data.lookupValues, 'description');
                     vm.taxItemOptions.countries = _.sortBy(results[1].data.lookupValues, 'description');
@@ -115,7 +114,6 @@
                     vm.districtOptions = angular.copy(vm.taxItemOptions.districts);
                     vm.stateOptions = angular.copy(vm.taxItemOptions.states);
                     vm.countryOptions = angular.copy(vm.taxItemOptions.countries);
-                    vm.countryCurrencyOptions = _.sortBy(results[3].data.lookupValues, 'description');
                     vm.utilitiesMainService.isInitialized.intialized = true;
                     vm.updateDropdownsBasedOnSelection();
                 }, function () {
@@ -393,6 +391,7 @@
             });
         }
 
+        // TO DO : We can refrence this function again when we enable support for tax item country currency
         function setCountryCurrency(currentCountry: string) {
             vm.countryCurrency = '';
             let countryCode = vm.countryOptions.find(f => f.description === currentCountry).value;
