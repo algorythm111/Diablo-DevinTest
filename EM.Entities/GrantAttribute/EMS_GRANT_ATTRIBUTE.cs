@@ -21,8 +21,13 @@ namespace EM.Entities.GrantAttribute
         public DateTime LASTMODDATETIME { get; set; }
         public decimal LASTMODUSERID { get; set; }
 
+        public EMS_GRANT_ATTRIBUTE()
+        {
+            EMS_GRANT_ATTRIBUTE_GRANT_MAPPING = new HashSet<EMS_GRANT_ATTRIBUTE_GRANT_MAPPING>();
+        }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
         public virtual BS__EMS_USER BS__EMS_USER { get; set; }
+        public virtual ICollection<EMS_GRANT_ATTRIBUTE_GRANT_MAPPING> EMS_GRANT_ATTRIBUTE_GRANT_MAPPING { get; set; }
     }
 }

@@ -226,6 +226,7 @@ namespace EM.Entities
         public DbSet<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
 
         public DbSet<EMS_GRANT_ATTRIBUTE> EMS_GRANT_ATTRIBUTE { get; set; }
+        public DbSet<EMS_GRANT_ATTRIBUTE_GRANT_MAPPING> EMS_GRANT_ATTRIBUTE_GRANT_MAPPING { get; set; }
 
         public DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
         public DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
@@ -897,8 +898,8 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EmsParticipantAttributeMappingConfiguration());
             modelBuilder.Configurations.Add(new EmsParticipantAttributeHistoryConfiguration());
             modelBuilder.Configurations.Add(new EmsParticipantAttributeFutureDataConfiguration());
-
             modelBuilder.Configurations.Add(new EmsGrantAttributeConfiguration());
+            modelBuilder.Configurations.Add(new EmsGrantAttributeMappingConfiguration());
 
             // Wrapper functions
             #region Wrapper functions
