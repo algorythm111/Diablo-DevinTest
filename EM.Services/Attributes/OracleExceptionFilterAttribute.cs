@@ -1,0 +1,33 @@
+﻿using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Web.Http.Filters;
+using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.Entities.Results;
+using FluentValidation;
+using FluentValidation.Results;
+using Oracle.ManagedDataAccess.Client;
+namespace EM.Services.Attributes
+{
+    /// <summary>
+    /// An exception filter that is executed when a controller method throws a user-defined
+    /// exception and converts it into HTTP status code 400 with a <see cref="ISaveResult"/> object in the response. 
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://learn.microsoft.com/en-us/aspnet/web-api/overview/error-handling/exception-handling#exception-filters">Read more.</see>
+    /// </remarks>
+    public class OracleExceptionFilterAttribute : ExceptionFilterAttribute
+    {
+        /// <inheritdoc/>
+        public override void OnException(HttpActionExecutedContext context)
+        {
+            if (context.Exception is OracleException e)
+            {
+                var errorResult = new SaveResult { Errors = e.Errors.ToArray().Cast<OracleError>().Select(a => a.Message).ToList() };
+                context.Response = context.Request.CreateResponse(HttpStatusCode.BadRequest, errorResult);
+                base.OnException(context);
+            }
+        }
+    }
+}
