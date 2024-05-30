@@ -10,7 +10,7 @@ namespace EM.Entities.GrantAttribute.Configuration
     public class EmsGrantAttributeConfiguration : EntityTypeConfiguration<EMS_GRANT_ATTRIBUTE>
     {
         private const string DefaultTableName = "EMS_GRANT_ATTRIBUTE";
-        private const string Id = "ID";
+        private const string Id = "GRANTATTRIBUTEID";
         private const string CompanyId = "COMPANYID";
         private const string AttributeName = "ATTRIBUTENAME";
         private const string Description = "DESCRIPTION";
@@ -84,10 +84,6 @@ namespace EM.Entities.GrantAttribute.Configuration
                 .WithMany()
                 .HasForeignKey(e => e.LASTMODUSERID)
                 .WillCascadeOnDelete(true);
-
-            HasMany(e => e.EMS_GRANT_ATTRIBUTE_GRANT_MAPPING)
-                .WithRequired(r => r.EMS_GRANT_ATTRIBUTE)
-                .HasForeignKey(k => k.GRANTATTRIBUTEID);
         }
     }
 }
