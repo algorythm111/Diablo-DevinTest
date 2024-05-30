@@ -222,8 +222,9 @@
             promise.catch(function (errors) {
                 vm.offeringPeriodsSvc.previewPurchaseAPICompleted = true;
                 modalAlertService.clearAlerts();
-                var errorAlertMessage = errors.data.exceptionMessage;
-                if (errorAlertMessage.includes('ORA-20020')) {
+                // throw user error when prices are missing
+                var fmvMissing = errors.data.errors?.some(error => error.includes('ORA-20020'));
+                if (fmvMissing) {
                     $uibModalInstance.dismiss();
                     uiAlertsService.clearAlerts();
                     uiAlertsService.addNewAlert({
@@ -231,7 +232,7 @@
                         message: 'The Grant Date FMV is missing. Enter the price in the Securities screen, then within the Offering Period click Actions > Add Grant Date and Grant Date FMV, then refresh the FMV fields on the Offering Period and Purchase Period profiles'
                     });
                 } else {
-                    modalAlertService.createErrorAlert(errorAlertMessage);
+                    modalAlertService.createErrorAlert(errors.data.exceptionMessage);
                 }
             });
             promise.finally(function () {
