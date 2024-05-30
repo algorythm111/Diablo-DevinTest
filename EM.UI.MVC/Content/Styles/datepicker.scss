@@ -60,12 +60,12 @@
 
     & thead {
         background-color: transparent;
-        color: $isw-primary;
+        color: $input-color;
 
         .btn-default {
             &, &:hover, &:active {
                 background-color: #ffffff;
-                color: $isw-primary;
+                color: $input-color;
             }
         }
 
@@ -109,7 +109,7 @@
 
     & button.btn.btn-default.active {
         background-color: $isw-primary-blue;
-        color: white;
+        color: white !important;
     }
 
     & button.btn.btn-default.active span.text-info {
@@ -144,13 +144,15 @@
 
 .date-picker-btn-readonly {
     cursor: default;
+
     & > span[role="button"]:hover {
-       cursor: default;
+        cursor: default;
     }
 }
 
 .date-picker-btn-disabled {
     cursor: not-allowed;
+
     & > span[role="button"]:hover {
         cursor: not-allowed;
     }
@@ -174,4 +176,3 @@
 .release-term-selection {
     position: inherit;
 }
-

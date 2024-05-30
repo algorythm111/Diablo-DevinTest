@@ -39,7 +39,7 @@
                                 </div>
                             </div>
 
-                            <div class="col-sm-3" ng-show="!ctrl.isNewSalary && ctrl.finished" style="text-align: left;">
+                            <div class="col-sm-3 align-left" ng-show="!ctrl.isNewSalary && ctrl.finished">
                                 <div class="form form-group">
                                     <span class="ng-cloak">{{ctrl.salary.equityholder.displayName}}</span>
                                 </div>
@@ -60,15 +60,14 @@
                                            typeahead-on-select="ctrl.pickparticipant($item, $model, $label, $event)"
                                            typeahead-input-formatter="ctrl.participantTypeAheadFormat($model)"
                                            ng-focus="ctrl.isOnFocus = true"
-                                           class="form-control"
+                                           class="form-control h-40"
                                            tabindex="1"
                                            typeahead-wait-ms="500"
-                                           autofocus
-                                           style="height: 40px;">
+                                           autofocus>
 
                                 </div>
                             </div>
-                            <div class="col-sm-3" style="text-align: left; padding: 0px;">
+                            <div class="col-sm-3 align-left p-0">
                                 <div ng-show="ctrl.isOnFocus && ctrl.loadingparticipant">
                                     <i class="fa fa-circle-o-notch fa-spin"></i> Searching For Employee...
                                 </div>

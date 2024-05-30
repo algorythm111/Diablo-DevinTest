@@ -1,0 +1,19 @@
+﻿<div>
+    <treasure-overlay-spinner active="vm.isLoading">
+        <div class="card card-default">
+            <div class="card-heading widget-heading">
+                <i class="fa fa-line-chart" aria-hidden="true"></i>
+                Prices
+
+                <!--<i class="pull-right fa fa-ellipsis-h"></i>-->
+            </div>
+            <div class="card-body widget-card">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <nvd3 options="options" data="data" xAxisTickFormat="xAxisTickFormatDateFormat()"></nvd3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </treasure-overlay-spinner>
+</div>

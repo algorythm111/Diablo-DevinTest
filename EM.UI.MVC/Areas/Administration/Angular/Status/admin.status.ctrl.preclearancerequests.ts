@@ -176,7 +176,7 @@
                 visible: true,
                 enableCellEdit: true,
                 cellTemplate: `
-                    <div class="form form-group" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" style="padding: 0 8px">
+                    <div class="form form-group p-0-8" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'">
                         <date-picker-inline-edit input-id="{{row.uid}}-approvedEndDate" input-name="{{row.uid}}-approvedEndDate"
                             date-model="row.entity.approvedEndDate"
                             is-readonly="row.entity.status !== 'Pending' || !row.entity.shouldApprove"
@@ -199,7 +199,7 @@
                 enableCellEdit: true,
                 enableSorting: false,
                 cellTemplate: `
-                    <div class="input input-primary" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'" style="padding: 0 8px" >
+                    <div class="input input-primary p-0-8" ng-if="row.entity.status === 'Pending' || row.entity.status === 'Approved'">
                         <input id="{{row.uid}}-sharesApproved"
                             class="form-control"
                             type="number"

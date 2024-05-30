@@ -32,10 +32,6 @@ button[class~='btn-lg'] + ul[class~='actions-dropdown-menu'] {
     padding: 6px 60px 6px 20px;
 }
 
-.dropdown-menu {
-    border-radius: 5px; // TODO instead of overriding it here, set value for var $border-radius-base in _bootstrapvariables.scss
-}
-
 .caret {
     width: auto;
     height: auto;
@@ -62,24 +58,9 @@ button[class~='btn-lg'] + ul[class~='actions-dropdown-menu'] {
 }
 
 .input-group-addon-dropdown {
-    // something is wrong bootstrap setup, patch here as temp solution
-    border-left: none;
+    border-left: none; // something is wrong bootstrap setup, patch here as temp solution
 
-    &:focus {
-        border-color: $input-group-addon-border-color;
-    }
-
-    @at-root {
-        .has-success #{&} {
-            border-color: $brand-success;
-        }
-
-        .has-error #{&} {
-            border-color: $brand-danger;
-        }
-    }
-    // patch the caret as the global one feels too big
-    .caret {
+    .caret { // patch the caret as the global one feels too big
         font-size: 1.2rem;
         margin-right: -1.1rem;
 

@@ -101,7 +101,7 @@
                                     NEXT CERTIFICATE NUMBER
                                 </label>
                                 <input type="number" class="form-control input-sm" min="0"
-                                       onkeypress="return (event.charCode == 8 || event.charCode == 0) ? null : event.charCode >= 48 && event.charCode <= 57"
+                                       ng-keypress="ctrl.keypressOnlyNumbers($event)"
                                        ng-model="ctrl.securitySvc.securityDetail.nextCertificateNumber" />
                             </div>
                         </div>
@@ -131,9 +131,9 @@
                                 </label>
                                 <input type="text" class="form-control input-sm text-right"
                                        min="0"
-                                       pattern="^([\d+[,\d]+([.])?(\d{1,6})?)$" custom-error="This field is required and can only have maximum 6 decimals"
+                                       pattern="^(\d+[,\d]+([.])?(\d{1,6})?)$" custom-error="This field is required and can only have maximum 6 decimals"
                                        ng-model="ctrl.securitySvc.securityDetail.originalPrice" required element-modifier="inputValModifier"
-                                       oninput="this.value = this.value.replace(/[^\d,.]+/g, '')"
+                                       only-numbers
                                        ng-disabled="['Common Stock'].indexOf(ctrl.securitySvc.securityDetail.securityType) >= 0 && ctrl.securitySvc.securityId > 0"
                                        valuetype="price"
                                        format-numbers precision="6"
@@ -158,11 +158,11 @@
                                     CONVERSION PRICE
                                 </label>
                                 <input type="text" class="form-control input-sm text-right"
-                                       pattern="^([\d+[,\d]+([.])?(\d{1,6})?)$" custom-error="This field must be greater than '0' and can only have maximum 6 decimals"
+                                       pattern="^(\d+[,\d]+([.])?(\d{1,6})?)$" custom-error="This field must be greater than '0' and can only have maximum 6 decimals"
                                        min="{{ctrl.securitySvc.securityDetail.minConversionPrice}}"
                                        ng-model="ctrl.securitySvc.securityDetail.conversionPrice" element-modifier="inputValModifier"
                                        name="conversionPrice"
-                                       oninput="this.value = this.value.replace(/[^\d,.]+/g, '')"
+                                       only-numbers
                                        ng-disabled="['Common Stock', 'Preferred Stock - Nonconvertible'].indexOf(ctrl.securitySvc.securityDetail.securityType) >= 0"
                                        valuetype="price"
                                        format-numbers precision="6"
@@ -209,9 +209,9 @@
                                     CONVERSION SHARES
                                 </label>
                                 <input type="text" class="form-control input-sm text-right"
-                                       pattern="^([\d+[,\d]+([.])?(\d{1,6})?)$" custom-error="This field can only have maximum 6 decimals"
+                                       pattern="^(\d+[,\d]+([.])?(\d{1,6})?)$" custom-error="This field can only have maximum 6 decimals"
                                        ng-model="ctrl.securitySvc.securityDetail.conversionShares" element-modifier="inputValModifier"
-                                       oninput="this.value = this.value.replace(/[^\d,.]+/g, '')"
+                                       only-numbers
                                        ng-disabled="['Common Stock', 'Preferred Stock - Nonconvertible', 'Preferred Stock - Convertible'].indexOf(ctrl.securitySvc.securityDetail.securityType) >= 0"
                                        ng-change="ctrl.computeShares()" valuetype="price" format-numbers precision="6" />
                             </div>

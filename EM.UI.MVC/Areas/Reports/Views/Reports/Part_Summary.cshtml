@@ -6,8 +6,10 @@
 <!DOCTYPE html>
 <html>
 <head>
+    @Html.Partial("_HeaderCommon")
+    @Html.Partial("_ReportEventListeners")
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
-    <style type="text/css">
+    <style type="text/css" nonce="@Html.CSPNonce()">
         .report-table {
             font-size: 10px;
         }
@@ -103,6 +105,17 @@
             border-top: 1px solid #777;
         }
 
+        .b-bottom-4 {
+            border-bottom: 4px solid #ccc;
+        }
+
+        .page-break-after-always {
+            page-break-after: always;
+        }
+
+        .w-600 {
+            width:600px
+        }
     </style>
 </head>
 <body>
@@ -116,11 +129,11 @@
             <div class="non-printable">
                 <div class="row">
                     <div class="col-sm-3">
-                        <a href="#" onclick="window.close()">
-                            <span class="glyphicon glyphicon-remove">Close</span>
+                        <a href="#">
+                            <span class="glyphicon glyphicon-remove" data-fn-close>Close</span>
                         </a>&nbsp; - &nbsp;
-                        <a href="#" onclick="window.print()">
-                            <span class="glyphicon glyphicon-print">Print</span>
+                        <a href="#">
+                            <span class="glyphicon glyphicon-print" data-fn-print>Print</span>
                         </a>
                     </div>
                 </div>
@@ -164,7 +177,7 @@
                     }
                     else
                     {
-                        <div style="page-break-after: always"></div>
+                        <div class="page-break-after-always"></div>
                     }
 
                     <div class="printable">
@@ -200,7 +213,7 @@
 
                     // Print out the participant's information
                     var participantRow = dt.Rows[0];
-                    <table style="width:600px" class="table table-condensed">
+                    <table class="table table-condensed w-600">
                         <tbody>
                             <tr>
                                 <td><b>Name:</b></td>
@@ -445,7 +458,7 @@
                         </table>
                     }
 
-                    <div style="border-bottom:4px solid #ccc"></div>
+                    <div class="b-bottom-4"></div>
                     <br />
                     <br />
                 }

@@ -1,0 +1,21 @@
+﻿.espp-providers-schedule-text {
+    line-height: 70px;
+    margin-left: 15px;
+}
+
+.animate-show-hide.ng-hide {
+    opacity: 0;
+}
+
+.animate-show-hide.ng-hide-add,
+.animate-show-hide.ng-hide-remove {
+    transition: all 0.5s ease-in-out;
+}
+
+.md-dialog-container {
+     z-index: 1200;
+ }
+
+.md-select-menu-container {
+    z-index: 1200;
+}
