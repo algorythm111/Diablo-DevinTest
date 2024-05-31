@@ -22,10 +22,11 @@ namespace EM.Services.Attributes
         /// <inheritdoc/>
         public override void OnException(HttpActionExecutedContext context)
         {
-            if (context.Exception is OracleException e)
+            if (context.Exception is OracleException e && 20000 <= e.Number && e.Number <= 20999)
             {
-                var errorResult = new SaveResult { Errors = e.Errors.ToArray().Cast<OracleError>().Select(a => a.Message).ToList() };
-                context.Response = context.Request.CreateResponse(HttpStatusCode.BadRequest, errorResult);
+                var exceptionString = "ORA-" + e.Number.ToString() + ": ";
+                var errorMessage = e.Message.Split('\n')[0]?.Replace(exceptionString, "");
+                context.Response = context.Request.CreateResponse(HttpStatusCode.BadRequest, ResultErrorFactory.GetErrorResult(errorMessage));
                 base.OnException(context);
             }
         }

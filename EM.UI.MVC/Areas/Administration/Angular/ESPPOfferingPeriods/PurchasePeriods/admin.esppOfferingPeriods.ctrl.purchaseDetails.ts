@@ -223,7 +223,7 @@
                 vm.offeringPeriodsSvc.previewPurchaseAPICompleted = true;
                 modalAlertService.clearAlerts();
                 // throw user error when prices are missing
-                var fmvMissing = errors.data.errors?.some(error => error.includes('ORA-20020'));
+                var fmvMissing = errors.data.errors?.some(error => error.includes('Grant Date FMV is missing'));
                 if (fmvMissing) {
                     $uibModalInstance.dismiss();
                     uiAlertsService.clearAlerts();
