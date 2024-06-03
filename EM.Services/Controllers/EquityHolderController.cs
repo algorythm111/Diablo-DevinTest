@@ -2276,7 +2276,7 @@ namespace EM.Services.Controllers
                 errorResult.Errors.AddRange(errorMessages);
                 return Request.CreateResponse(errorResult);
             }
-            var result = participantAdvisor.Save(_equityHolderRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID); ;
+            var result = participantAdvisor.Save(_equityHolderRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID);
             var response = Request.CreateResponse(result);
             return response;
         }
@@ -2336,7 +2336,7 @@ namespace EM.Services.Controllers
                 errorResult.Errors.AddRange(errorMessages);
                 return Request.CreateResponse(errorResult);
             }
-            var result = participantAdvisor.SaveAdvisor(_equityHolderRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID); ;
+            var result = participantAdvisor.SaveAdvisor(_equityHolderRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID);
             var response = Request.CreateResponse(result);
             return response;
         }
@@ -2389,7 +2389,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage UpdateLongSharesInformation(int equityHolderId, ParticipantLongSharesDataDTO model)
         {
             var longSharesData = Mapper.Map<ParticipantLongSharesData>(model);
-            var result = longSharesData.Save(_equityHolderRepository, equityHolderId, SessionVars.CompanyID, SessionVars.UserID); ;
+            var result = longSharesData.Save(_equityHolderRepository, equityHolderId, SessionVars.CompanyID, SessionVars.UserID);
             var response = Request.CreateResponse(result);
             return response;
         }

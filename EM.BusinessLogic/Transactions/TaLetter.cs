@@ -88,7 +88,7 @@ namespace EM.BusinessLogic.Transactions
                         }
                         else if (fieldName.Contains("Shares"))
                         {
-                            fieldOptions = " \\# #,##0"; // TODO creates trailing spaces, find out how to fix
+                            fieldOptions = " \\# #,0";
                         }
 
                         var text = fieldName + fieldOptions + "  \\* MERGEFORMAT ";

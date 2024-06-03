@@ -7348,7 +7348,7 @@ namespace EM.Entities.Repositories
                                      && (vestDate == null || t.deu1.VESTDATE == vestDate))
                                      .Select(t => (decimal?)t.deu1.SHARESCANCELLED).Sum();
 
-                    manualCancelledDEUs = sumCancelledDEUs == null ? 0 : (decimal)sumCancelledDEUs; ;
+                    manualCancelledDEUs = sumCancelledDEUs == null ? 0 : (decimal)sumCancelledDEUs;
 
                     var targetDEUsRemainingSum = entities.Where(x => (x.CycleId > id)
                                                                      && (x.CycleId <= lastCycle || countCycle <= 1)).Sum(x => x.DEUTargetShares);

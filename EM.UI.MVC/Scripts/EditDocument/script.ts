@@ -47,9 +47,9 @@
             id: "InsertTag",
         };
 
-        //Initialize Document Editor component
+        // Initialize Document Editor component
         // https://ej2.syncfusion.com/documentation/api/document-editor-container/
-        const container = new ej.documenteditor.DocumentEditorContainer({
+        const container/*: DocumentEditorContainer*/ = new ej.documenteditor.DocumentEditorContainer({
             enableToolbar: true,
             enableComment: true,
             // restrictEditing: true,
@@ -103,6 +103,7 @@
                 container.toolbar.enableItems(0, true);
             }
 
+            // Add custom right-click menu options.
             const menuItems = [
                 {
                     text: 'Insert Field...',
@@ -117,7 +118,6 @@
                 { separator: true }
             ];
 
-            // adding custom options
             editor.contextMenu.addCustomMenu(menuItems, false);
 
             editor.customContextMenuSelect = function (args) {
@@ -131,7 +131,7 @@
                 }
             };
 
-            //Override keyboard shortcut inside `keyDown` event.
+            // Add keyboard shortcut.
             editor.keyDown = function (args/*: DocumentEditorKeyDownEventArgs*/) {
                 const event = args.event as KeyboardEvent;
                 const keyCode: number = event.which || event.keyCode;
@@ -161,17 +161,24 @@
                 }
             }
 
+            // Set spell check options.
             editor.enableSpellCheck = true;
-            editor.spellChecker.languageID = 1033;
+            editor.spellChecker.languageID = 1033; // 1033 for English (United States)
             editor.spellChecker.removeUnderline = false;
             editor.spellChecker.allowSpellCheckAndSuggestion = true;
             editor.spellChecker.enableOptimizedSpellCheck = true;
+
+            // Clean spellChecker's data when closing window
+            window.addEventListener('beforeunload', e => {
+                localStorage.removeItem(editor.spellChecker.uniqueKey);
+            });
         };
 
-        // Render Document Editor component.
+        // Render Document Editor component and remove loader.
         container.appendTo('#DocumentEditor');
         document.getElementById('loader').remove();
 
+        // Init the 'Insert Merge Field' dialog.
         let comboBoxObj;
         const dialogObj/*: Dialog*/ = new ej.popups.Dialog({
             header: 'Merge Field',
@@ -201,7 +208,7 @@
             width: '450px',
             animationSettings: { effect: 'None' },
             beforeOpen: () => {
-                // initialize ComboBox component
+                // Init ComboBox with merge fields.
                 comboBoxObj = new ej.dropdowns.ComboBox({
                     dataSource: mergeTags,
                     allowFiltering: true,
@@ -227,6 +234,7 @@
         });
         dialogObj.appendTo('#mergeTagDialog');
 
+        // Init the 'Save As' dialog.
         let textBoxObj;
         const saveAsdialogObj/*: Dialog*/ = new ej.popups.Dialog({
             header: 'Save As',
@@ -257,7 +265,7 @@
             width: '550px',
             animationSettings: { effect: 'None' },
             beforeOpen: () => {
-                // initialize TextBox component
+                // Init TextBox for document name input field
                 textBoxObj = new ej.inputs.TextBox();
                 textBoxObj.appendTo('#documentName');
                 document.getElementById('saveAsDialogContent').style.visibility = 'visible';
@@ -280,6 +288,7 @@
             }
         }
 
+        /** Send the document to the opener. */
         function postDocumentToOpener() {
             const sfdt = editor.serialize();
             const promise = editor.saveAsBlob('Docx') as Promise<Blob>;
@@ -308,12 +317,15 @@
             });
         }
 
+        /** Download current document as a .docx file. */
         function download() {
             const fileName = editor.documentName ?? 'Untitled';
             const format = 'Docx'; // FormatType: 'Docx', Html', 'Txt' 'Sfdt', 'Dotx', 'Rtf'
             editor.save(fileName, format);
         }
 
+        /** Insert all known merge fields (except for Image, Table or Group) separated by new line 
+         *  into current cursor position. */
         function insertAllTags() {
             mergeTags.filter(x => x.indexOf(':') < 0).forEach(tag => {
                 editor.editor.insertText(tag + ': ');
@@ -328,15 +340,16 @@
         }
 
         function insertMergeField(fieldName: string) {
-            const fileName = fieldName.replace(/\n/g, '').replace(/\r/g, '').replace(/\r\n/g, '');
-            let fieldCode = ' MERGEFIELD  ' + fileName + '  \\* MERGEFORMAT ';
+            let fieldCode = ' MERGEFIELD  ' + fieldName.replace(/[\r\n]+/g, '');
 
-            // date and number format; user can change it in winword
+            // date and number format; user can change it in MS Word: open .docx file, press Alt+F9, edit merge fields
             if (fieldName.indexOf('Date') > -1) {
-                fieldCode += '\\@ MM/dd/yyyy ';
+                fieldCode += ' \\@ MM/dd/yyyy'; // month and day with leading zeros: 01/31/2000
             } else if (fieldName.indexOf('Shares') > -1) {
-                fieldCode += '\\# #,##0 ';
+                fieldCode += ' \\# #,0'; // whole number with comma thousand separator: 123456.78 -> 123,457
             }
+
+            fieldCode += '  \\* MERGEFORMAT ';
 
             // Tip: '\u00AB' and '\u00BB' are Double Angle Quotation Marks, MS Word uses these symbols for merge fields
             editor.editor.insertField(fieldCode, '\u00AB' + fieldName + '\u00BB');
@@ -346,11 +359,13 @@
             editor.print();
         }
 
+        /** Warns the user about unsaved changes. */
         function beforeUnloadHandler(event: BeforeUnloadEvent) {
             event.preventDefault();
             event.returnValue = true;
         }
 
+        /** Update DocumentEditorContainer's dimensions based on the current browser window size. */
         function autoResize() {
             const resize = () => {
                 const h = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);

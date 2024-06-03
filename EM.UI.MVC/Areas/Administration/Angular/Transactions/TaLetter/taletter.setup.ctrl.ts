@@ -46,7 +46,6 @@
             { id: 'T17', label: '5 p.m. ET' }, // per Briant, display Eastern Time regardless of the user's local time zone.
             { id: 'T19', label: '7 p.m. ET' },
             { id: 'T22', label: '10 p.m. ET' },
-            { id: 'F', label: 'Transact File' },
         ]
 
         private mergeTags = [
@@ -67,13 +66,15 @@
             'PlanName',
             'PlanSequenceNum',
             'Date',
-            'IssueDate',
             'NetSharesIssued',
             'ReleaseDate',
             'SettlementDate',
             'SharesExercised',
             'SharesForTaxes',
-            'TotalReleased',
+            'SharesReleased',
+            'SharesTaxed',
+            'SharesWithheldForTaxes',
+            'NetShares',
             'TradeDate',
             'TableStart:Plan',
             'TableEnd:Plan',
@@ -107,15 +108,24 @@
             this.$scope.dropHandler = this.dropHandler.bind(this);
             this.$scope.dragOverHandler = this.dragOverHandler.bind(this);
             this.$scope.$on('fileUploaded', this.fileUploaded);
+
             window.addEventListener('message', this.receiveMessage);
+            this.$scope.$on("$destroy", _ => window.removeEventListener('message', this.receiveMessage));
 
             this.isLoading = true;
             Promise.all([
                 this.taLetterService.getTaLetters(),
                 this.profileState.getUserSession(),
+                this.taLetterService.hasTransactionImport(),
             ]).then(x => {
                 this.templates = x[0].data || [];
                 this.loginId = x[1].loginId;
+
+                const hasTransactionImport = !!x[2].value;
+                if (hasTransactionImport && !this.scheduleOptions.some(o => o.id === 'F')) {
+                    // only show the 'Transact File' option when BDBI transaction import is setup for a company 
+                    this.scheduleOptions.push({ id: 'F', label: 'Transact File' });
+                }
             }).finally(() => this.isLoading = false);
         }
 
