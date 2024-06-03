@@ -83,9 +83,16 @@ module uic {
         }
 
         this.updateParent = (node, isInit = false) => {
-            let parent = this.findParentById(node.parentId, this.treeSource);
+            let parent = null;
+            if (node.parent) {
+                parent = node.parent;
+            }
+            else if(node.parentId) {
+                parent = this.findParentById(node.parentId, this.treeSource);
+            }
+
             if (parent) {
-                if(!isInit) parent.isDirty = true;
+                if (!isInit) parent.isDirty = true;
 
                 if (parent.nodes.every(n => n.isSelected)) {
                     parent.isSelected = true;
