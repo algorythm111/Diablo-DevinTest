@@ -12,10 +12,11 @@
         me.initialized = false;
         me.transferId = brokerlog.id;
         me.connectorFileId = brokerlog.connectorFileId;
+        me.fileType = brokerlog.fileType;
         me.data = [];
         me.columns = [];
         me.columns.push({ id: -1, value: 'Row number' });
-        me.columns.push({ id: -1, value: 'Grant Number' });
+        me.columns.push({ id: -1, value: getHeaderName(brokerlog.fileType) });
         me.columns.push({ id: -1, value: 'Field' });
         me.columns.push({ id: -1, value: 'Message' });
         me.isDownloadImpRecBtnDisabled = false;
@@ -29,7 +30,6 @@
         me.ok = function () {
             $uibModalInstance.close(null);
         }
-
         me.getExportData = function () {
             var exportData = [];
             me.data.forEach(function (item) {
@@ -45,9 +45,9 @@
         }
 
         me.getExportHeader = function () {
-            return ["RowNumber", "GrantNumber", "Field", "Message"];
+            return ["RowNumber", getHeaderName(me.fileType), "Field", "Message"];
         }
-
+        
         me.downloadFile = function () {
             me.isDownloadImpRecBtnDisabled = true;
             var promise = statusGateway.downloadFile(me.transferId);
@@ -67,3 +67,14 @@
         };
     }
 })();
+
+function getHeaderName(fileType: string): string {
+    switch (fileType) {
+        case 'Transaction':
+            return 'Grant Number';
+        case 'Participant':
+            return 'Participant Id';
+        default:
+            return 'Unique Id';
+    }
+}
