@@ -251,18 +251,15 @@ namespace EM.Entities.Repositories
 
                 foreach(var r in reportsToBeUpdated)
                 {
-                    var isIncludeAll = reportRestrictionCategoriesToUpdate.Where(rr => rr.CategoryId == r.CategoryId && rr.SubCategoryId == r.SubCategoryId && rr.IsSubCategory).Select(rr => rr.IncludeAllReports).FirstOrDefault();
-                    if(!isIncludeAll)
+                    var reportValue = new EMS_REPORT_RESTRICTION_REPORT_VALUE
                     {
-                        var reportValue = new EMS_REPORT_RESTRICTION_REPORT_VALUE
-                        {
-                            RESTRICTIONID = restrictionId,
-                            REPORTCODE = r.ReportCode,
-                            LASTMODDATETIME = DateTime.Now,
-                            LASTMODUSERID = userId
-                        };
-                        context.EMS_REPORT_RESTRICTION_REPORT_VALUE.Add(reportValue);
-                    }
+                        RESTRICTIONID = restrictionId,
+                        REPORTCODE = r.ReportCode,
+                        LASTMODDATETIME = DateTime.Now,
+                        LASTMODUSERID = userId
+                    };
+                    context.EMS_REPORT_RESTRICTION_REPORT_VALUE.Add(reportValue);
+                    
                 }
 
                 var reportsToBeDeleted = reportRestrictionCategoriesToUpdate
