@@ -294,7 +294,7 @@
                                 <label class="control-label" for="compensationSource">COMPENSATION SOURCE</label>
                                 <select name="compensationSource" id="compensationSource" class="form-control input-sm" element-modifier="inputValModifier"
                                         ng-disabled="ctrl.particiantInfoDisabled"
-                                        ng-model="ctrl.participantService.equityHolder.equityHolderInfo.compensationSource" ng-change="ctrl.ctSvc.register('compensationSource'); ctrl.changeCompensationCurrency(ctrl.participantService.equityHolder.equityHolderInfo.compensationSource, '{{ctrl.participantService.equityHolder.equityHolderInfo.compensationSource}}')"
+                                        ng-model="ctrl.participantService.equityHolder.equityHolderInfo.compensationSource" ng-change="ctrl.ctSvc.register('compensationSource');"
                                         ng-options="item.value as item.value for item in ctrl.participantService.options.compensationSources | orderBy: 'value'"></select>
                             </div>
                         </div>
@@ -525,14 +525,9 @@
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="control-label" for="annualSalaryAsOf">ANNUAL SALARY</label>
-                                <div ng-class="{ 'input-group' : ctrl.isMulticurrencyEnabled() && ctrl.participantService.compensationCurrency}">
                                     <input type="text" class="form-control input-sm" name="annualSalary" element-modifier="inputValModifier" ng-change="ctrl.ctSvc.register('annualSalary')"
                                            ng-disabled="ctrl.particiantInfoDisabled"
                                            ng-model="ctrl.participantService.equityHolder.equityHolderInfo.annualSalary" id="annualSalary" format-numbers />
-
-                                    <span ng-if="ctrl.isMulticurrencyEnabled() && ctrl.participantService.compensationCurrency"
-                                          class="input-group-addon ng-binding ng-scope border-left-0">{{ctrl.participantService.compensationCurrency}}</span>
-                                </div>
                             </div>
                         </div>
                         <div class="col-sm-3">
