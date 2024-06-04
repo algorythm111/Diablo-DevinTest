@@ -35,42 +35,51 @@
         private readonly maxFileCount = 10;
         private readonly maxFileSize = 20971520; // = 20 * 1024 * 1024;
         private readonly acceptContentType = [
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.template',
-            'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document', // .docx
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.template', // .dotx
+            'application/msword', // .doc, .dot
         ];
         public readonly acceptAttr = this.acceptContentType.join();
 
         public readonly scheduleOptions = [
             { id: 'N', label: 'None' },
-            { id: 'T17', label: '5 p.m. ET' },
+            { id: 'T17', label: '5 p.m. ET' }, // per Briant, display Eastern Time regardless of the user's local time zone.
             { id: 'T19', label: '7 p.m. ET' },
             { id: 'T22', label: '10 p.m. ET' },
-            //{ id: 'F', label: 'Transact File' },
         ]
 
         private mergeTags = [
-            'CompanyId',
             'CompanyAddressLine1',
             'CompanyAddressLine2',
-            'CompanyOfficePhone',
+            'CompanyCity',
             'CompanyCUSIP',
             'CompanyEmailAddress',
+            'CompanyId',
             'CompanyName',
-            'CompanyCity',
-            'CompanyWebsite',
+            'CompanyOfficePhone',
             'CompanyPostalCode',
             'CompanyState',
+            'CompanyWebsite',
             'ControlNumber',
+            'Image:CompanyLogo',
+            'PlanClientId',
+            'PlanName',
+            'PlanSequenceNum',
             'Date',
-            'IssueDate',
-            'NumberOfShares',
+            'NetSharesIssued',
             'ReleaseDate',
-            'ReleasePrice',
             'SettlementDate',
+            'SharesExercised',
             'SharesForTaxes',
-            'TotalReleased',
+            'SharesReleased',
+            'SharesTaxed',
+            'SharesWithheldForTaxes',
+            'NetShares',
             'TradeDate',
+            'TableStart:Plan',
+            'TableEnd:Plan',
+            'BeginGroup:Plan',
+            'EndGroup:Plan',
         ];
 
         static readonly $inject = [
@@ -99,15 +108,24 @@
             this.$scope.dropHandler = this.dropHandler.bind(this);
             this.$scope.dragOverHandler = this.dragOverHandler.bind(this);
             this.$scope.$on('fileUploaded', this.fileUploaded);
+
             window.addEventListener('message', this.receiveMessage);
+            this.$scope.$on("$destroy", _ => window.removeEventListener('message', this.receiveMessage));
 
             this.isLoading = true;
             Promise.all([
                 this.taLetterService.getTaLetters(),
                 this.profileState.getUserSession(),
+                this.taLetterService.hasTransactionImport(),
             ]).then(x => {
                 this.templates = x[0].data || [];
                 this.loginId = x[1].loginId;
+
+                const hasTransactionImport = !!x[2].value;
+                if (hasTransactionImport && !this.scheduleOptions.some(o => o.id === 'F')) {
+                    // only show the 'Transact File' option when BDBI transaction import is setup for a company 
+                    this.scheduleOptions.push({ id: 'F', label: 'Transact File' });
+                }
             }).finally(() => this.isLoading = false);
         }
 

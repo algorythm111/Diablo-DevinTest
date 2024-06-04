@@ -142,6 +142,7 @@ label.label-disabled {
     color: #8F9CA2 !important;
 }
 
+// TODO use 'text-muted' class from bootstrap instead of 'disabled-gray'
 // used in the detail pages header
 .disabled-gray {
     color: gray !important;

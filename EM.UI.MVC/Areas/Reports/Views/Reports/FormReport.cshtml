@@ -9,9 +9,20 @@
     var isSOA = Model.FormReport.IsSOA;
     var isESPP = Model.FormReport.IsESPP;
 }
+<style type="text/css" nonce="@Html.CSPNonce()">
+    .text-center {
+        text-align: center;
+    }
+    .font-16 {
+        font-size: 16px;
+    }
+    .page-break-after-always {
+        page-break-after: always;
+    }
+</style>
 @if (Model.FormReport.FormReportGraphs.Count == 0)
 {
-    <div style="text-align: center; font-size: 16px;">This report has no data.</div>
+    <div class="text-center font-16">This report has no data.</div>
 }
 @foreach (var formReportGraph in Model.FormReport.FormReportGraphs)
 {
@@ -53,7 +64,7 @@
 
         @Html.Raw(formReportGraph.FooterSection)
 
-        <p style="page-break-after: always">&nbsp;</p>
+        <p class="page-break-after-always">&nbsp;</p>
     }
     if (isESPP)
     {
@@ -104,6 +115,6 @@
 
         @Html.Raw(formReportGraph.FooterSection)
 
-        <p style="page-break-after: always">&nbsp;</p>
+        <p class="page-break-after-always">&nbsp;</p>
     }
 }

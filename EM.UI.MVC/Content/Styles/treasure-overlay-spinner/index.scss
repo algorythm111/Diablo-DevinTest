@@ -1,0 +1,135 @@
+@import '../bootstrapvariables';
+
+@-webkit-keyframes rotate-forever {
+    0% {
+        -webkit-transform: rotate(0deg);
+        -moz-transform: rotate(0deg);
+        -ms-transform: rotate(0deg);
+        -o-transform: rotate(0deg);
+        transform: rotate(0deg);
+    }
+
+    100% {
+        -webkit-transform: rotate(360deg);
+        -moz-transform: rotate(360deg);
+        -ms-transform: rotate(360deg);
+        -o-transform: rotate(360deg);
+        transform: rotate(360deg);
+    }
+}
+
+@-moz-keyframes rotate-forever {
+    0% {
+        -webkit-transform: rotate(0deg);
+        -moz-transform: rotate(0deg);
+        -ms-transform: rotate(0deg);
+        -o-transform: rotate(0deg);
+        transform: rotate(0deg);
+    }
+
+    100% {
+        -webkit-transform: rotate(360deg);
+        -moz-transform: rotate(360deg);
+        -ms-transform: rotate(360deg);
+        -o-transform: rotate(360deg);
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes rotate-forever {
+    0% {
+        -webkit-transform: rotate(0deg);
+        -moz-transform: rotate(0deg);
+        -ms-transform: rotate(0deg);
+        -o-transform: rotate(0deg);
+        transform: rotate(0deg);
+    }
+
+    100% {
+        -webkit-transform: rotate(360deg);
+        -moz-transform: rotate(360deg);
+        -ms-transform: rotate(360deg);
+        -o-transform: rotate(360deg);
+        transform: rotate(360deg);
+    }
+}
+
+/* spinner */
+.treasure-overlay-spinner-active .treasure-overlay-spinner {
+    -webkit-animation-duration: 0.75s;
+    -moz-animation-duration: 0.75s;
+    animation-duration: 0.75s;
+    -webkit-animation-iteration-count: infinite;
+    -moz-animation-iteration-count: infinite;
+    animation-iteration-count: infinite;
+    -webkit-animation-name: rotate-forever;
+    -moz-animation-name: rotate-forever;
+    animation-name: rotate-forever;
+    -webkit-animation-timing-function: linear;
+    -moz-animation-timing-function: linear;
+    animation-timing-function: linear;
+    height: 30px;
+    width: 30px;
+    border: 4px solid $isw-line-gray;
+    border-top-color: $isw-primary-blue;
+    display: inline-block;
+}
+
+.treasure-overlay-spinner-active .treasure-overlay-spinner,
+.treasure-overlay-spinner-active .treasure-overlay-spinner:after {
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+}
+
+.treasure-overlay-spinner {
+    position: absolute;
+    z-index: 3;
+    top: 50%;
+    left: 50%;
+    margin: -15px 0 0 -15px;
+    width: 30px;
+    height: 30px;
+}
+
+/* container */
+treasure-overlay-spinner.treasure-overlay-spinner-active-remove {
+    transition: all 400ms ease-in-out;
+}
+
+
+.treasure-overlay-spinner-container {
+    position: absolute;
+    min-height: 50px;
+    min-width: 50px;
+    z-index: 3;
+    top: -9999999px;
+    left: -9999999px;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(69,90,100,.35);
+    opacity: 0;
+    transition: opacity 400ms ease-in-out;
+}
+
+
+.treasure-overlay-spinner-active .treasure-overlay-spinner-container,
+.treasure-overlay-spinner-active-add .treasure-overlay-spinner-container,
+.treasure-overlay-spinner-active-add-active .treasure-overlay-spinner-container {
+    top: 0;
+    left: 0;
+    opacity: 1;
+}
+
+.treasure-overlay-spinner-active-remove .treasure-overlay-spinner-container,
+.treasure-overlay-spinner-active-remove-active .treasure-overlay-spinner-container {
+    top: 0;
+    left: 0;
+    opacity: 0;
+}
+
+
+/* content */
+.treasure-overlay-spinner-content {
+    position: relative;
+}

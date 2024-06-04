@@ -2636,7 +2636,7 @@ namespace EM.Tests.RepositoryTests
         public void GetEquityholderReportForTerminated()
         {
             int companyId = 104131; // 10ADtestCompany  
-            var reportResult = EquityHolderRepository.GetEquityholderReport(companyId, 3720890, DateTime.Now.Date) as ReportResult; ;
+            var reportResult = EquityHolderRepository.GetEquityholderReport(companyId, 3720890, DateTime.Now.Date) as ReportResult;
 
             Assert.True(reportResult.Successful);
             Assert.Empty(reportResult.Messages);
@@ -2649,7 +2649,7 @@ namespace EM.Tests.RepositoryTests
         public void GetEquityholderReportForNonTerminated()
         {
             int companyId = 104131; // 10ADtestCompany  
-            var reportResult = EquityHolderRepository.GetEquityholderReport(companyId, 3720890, DateTime.Now.Date) as ReportResult; ;
+            var reportResult = EquityHolderRepository.GetEquityholderReport(companyId, 3720890, DateTime.Now.Date) as ReportResult;
 
             Assert.True(reportResult.Successful);
             Assert.Empty(reportResult.Messages);

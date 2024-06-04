@@ -81,9 +81,8 @@ namespace EM.UI.MVC.Areas.Administration
                 .IncludeDirectory("~/Areas/Administration/Angular/FileManager", "*.js", true));
 
             // CSS needed for this area
-            bundles.Add(
-                new StyleBundle("~/Administration/css").IncludeDirectory("~/Areas/Administration/Content/", "*.css",
-                    true));
+            bundles.Add(new StyleBundle("~/Administration/css")
+                .IncludeDirectory("~/Areas/Administration/Content", "*.css", true));
         }
     }
 }

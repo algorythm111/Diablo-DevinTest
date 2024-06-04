@@ -6,6 +6,7 @@ using Certent.EM.Logging;
 using EM.BusinessLogic.BackgroundJobs;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
+using EM.Entities.TransferAgent;
 using EM.Utilities.Helpers;
 using Hangfire;
 using Microsoft.Extensions.Logging;
@@ -14,12 +15,21 @@ using Serilog;
 
 namespace EM.Entities.BackgroundJobs
 {
+    /// <summary>
+    /// Hosts background job methods related to Transfer Agent letter functionality.
+    /// </summary>
     public class TaLetterBackgroundJobs : ITaLetterBackgroundJobs
     {
         private readonly IOracleContext _oracleContext;
         private readonly ITransactionRepository _transactionRepository;
         private readonly ILogger<TaLetterBackgroundJobs> _logger;
 
+        /// <summary>
+        /// Creates a new instance of <see cref="TaLetterBackgroundJobs"/> class.
+        /// </summary>
+        /// <param name="oracleContext"></param>
+        /// <param name="transactionRepository"></param>
+        /// <param name="logger"></param>
         public TaLetterBackgroundJobs(
             IOracleContext oracleContext,
             ITransactionRepository transactionRepository,
@@ -30,18 +40,49 @@ namespace EM.Entities.BackgroundJobs
             _logger = logger;
         }
 
+        // TODO Upgrade Hangfire to version 1.6+ and make methods async.
+
         [Transaction]
         public void EnqueueTaLetters(TimeZoneInfo timeZoneInfo)
         {
-            DateTime now = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZoneInfo);
-            DateTime date = now.Date;
-            int hour = now.Hour;
-            var codes = new[] { "T17", "T19", "T22" }.Where(x => int.TryParse(x.Substring(1), out int h) && h <= hour);
+            if (timeZoneInfo == null) throw new ArgumentNullException(nameof(timeZoneInfo));
 
-            _logger.LogInformation("Enqueueing TA letters {Codes} as of {Date}...", codes, date);
+            DateTime now = TimeZoneInfo.ConvertTimeFromUtc(DateTime.UtcNow, timeZoneInfo);
+            var codes = new[] { "T17", "T19", "T22" }.Where(x => int.TryParse(x.Substring(1), out int h) && h <= now.Hour);
 
             // Query TA letter entities
-            var entitiesToProcess = _oracleContext.TA_LETTERS.Where(x => codes.Contains(x.SCHEDULE)).AsEnumerable();
+            var entitiesToProcess = _oracleContext.TA_LETTERS
+                .Where(x => codes.Contains(x.SCHEDULE))
+                .AsEnumerable();
+
+            _logger.LogInformation("Enqueueing TA letters {Codes} as of {Date}...", codes, now.Date);
+
+            EnqueueTaLetters(now.Date, entitiesToProcess);
+        }
+
+        [Transaction]
+        public void EnqueueTaLetters(int companyId)
+        {
+            if (companyId <= 0) throw new ArgumentException("CompanyId must be greater than 0.", nameof(companyId));
+
+            DateTime date = DateTime.Now.Date;
+            string code = "F";
+
+            // Query TA letter entities
+            var entitiesToProcess = _oracleContext.TA_LETTERS
+                .Where(x => x.TA_LETTER_TEMPLATE.COMPANYID == companyId && x.SCHEDULE == code)
+                .AsEnumerable();
+
+            _logger.LogInformation("Enqueueing TA letters {Codes} for company {CompanyId} as of {Date}...", code, companyId, date);
+
+            EnqueueTaLetters(date, entitiesToProcess);
+        }
+
+        [Transaction]
+        private void EnqueueTaLetters(DateTime date, IEnumerable<TA_LETTER> entitiesToProcess)
+        {
+            if (date == null) throw new ArgumentNullException(nameof(date));
+            if (entitiesToProcess == null) throw new ArgumentNullException(nameof(entitiesToProcess));
 
             var jobIds = new List<string>();
             foreach (var taLetter in entitiesToProcess)
@@ -57,23 +98,31 @@ namespace EM.Entities.BackgroundJobs
             }
         }
 
-        // TODO Upgrade Hangfire to version 1.6+ and make this method async.
         [Transaction]
         public void RunTaLetter(decimal companyId, long letterId, DateTime date)
         {
+            if (companyId <= 0) throw new ArgumentException("CompanyId must be greater than 0.", nameof(companyId));
+            if (letterId <= 0) throw new ArgumentException("LetterId must be greater than 0.", nameof(letterId));
+            if (date == null) throw new ArgumentNullException(nameof(date));
+
             try
             {
-                _transactionRepository.RunTaLetter((int)companyId, letterId, date).Wait();
+                var result = _transactionRepository.RunTaLetter((int)companyId, letterId, date).Result;
+                _logger.LogDebug("TA letter (ID: {LetterId}, CompanyID: {CompanyId}) scheduled run completed: {@Result}",
+                    letterId, companyId, result);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error running scheduled TA Letter {LetterId}, company {CompanyId}", letterId, companyId);
+                _logger.LogError(ex, "Error running scheduled TA Letter {LetterId}, company {CompanyId}",
+                    letterId, companyId);
             }
         }
 
         [Transaction]
         public void UploadTaLetter(long logId)
         {
+            if (logId <= 0) throw new ArgumentException("LogId must be greater than 0.", nameof(logId));
+
             // Get file and data
             var item = _oracleContext.TA_LETTER_LOG
                 .Where(x => x.LOGID == logId)
@@ -113,12 +162,13 @@ namespace EM.Entities.BackgroundJobs
                 _logger.LogError("TA letter (logId: {LogId}) upload error: invalid APP_DEPLOYMENT", logId);
                 using (_logger.CreateContext(c => c.WithPii()))
                 {
+                    // Calling WithPii() because of FTP password
                     _logger.LogError("TA letter (logId: {LogId}) upload error: invalid APP_DEPLOYMENT: {@AppDeployment}", logId, ad);
                 }
                 return;
             }
 
-            // build file name
+            // Build file name
             string dir = Path.Combine(sftpPath, item.CLIENTCOMPANYID, "TaLetter");
             string name = PathHelper.SanitizeFileName(item.LETTERNAME);
             if (string.IsNullOrEmpty(name) || dir.Length + name.Length > 254) name = logId.ToString();
@@ -148,7 +198,7 @@ namespace EM.Entities.BackgroundJobs
             catch (Exception ex)
             {
                 Log.Error(ex, "TA letter (logId: {LogId}) upload error", logId);
-                throw; // throw so that Hangfire reties
+                throw; // throw so that Hangfire retries
             }
             finally
             {

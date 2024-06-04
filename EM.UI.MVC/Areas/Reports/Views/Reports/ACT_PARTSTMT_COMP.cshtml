@@ -5,8 +5,10 @@
 <!DOCTYPE html>
 <html>
 <head>
+    @Html.Partial("_HeaderCommon")
+    @Html.Partial("_ReportEventListeners")
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
-    <style type="text/css">
+    <style type="text/css" nonce="@Html.CSPNonce()">
         .report-table {
             font-size: 10px;
         }
@@ -92,6 +94,19 @@
             border-bottom: 1px solid black;
             font-size: 13px;
         }
+
+        .b-bottom {
+            border-bottom: 1px solid black;
+        }
+        .b-top {
+            border-top: 1px solid black;
+        }
+        .page-break-after-always {
+            page-break-after: always;
+        }
+        .text-center {
+            text-align: center;
+        }
     </style>
 </head>
 <body>
@@ -108,11 +123,11 @@
                 <div class="non-printable">
                     <div class="row">
                         <div class="col-sm-3">
-                            <a href="#" onclick="window.close()">
-                                <span class="glyphicon glyphicon-remove">Close</span>
+                            <a href="#">
+                                <span class="glyphicon glyphicon-remove" data-fn-close>Close</span>
                             </a>&nbsp; - &nbsp;
-                            <a href="#" onclick="window.print()">
-                                <span class="glyphicon glyphicon-print">Print</span>
+                            <a href="#">
+                                <span class="glyphicon glyphicon-print" data-fn-print>Print</span>
                             </a>
                         </div>
                     </div>
@@ -144,7 +159,6 @@
             else
             {
                 // Each datatable represents a single participant in this model
-                const string lineAbove = "border - top: 1px solid black";
                 var tables = Model.DataSetFromJSON.Tables;
                 var currencySymbol = Model.Report.CurrencySymbol;
                 bool firstPage = true;
@@ -156,7 +170,7 @@
                     }
                     else
                     {
-                        <div style="page-break-after: always"></div>
+                        <div class="page-break-after-always"></div>
                     }
 
                     <div class="printable">
@@ -275,7 +289,7 @@
                             <td />
                             <td />
                             <td />
-                            <td style="@lineAbove">@(ReportHelper.GetDisplay(aggregateCostBasis, ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                            <td class="b-top">@(ReportHelper.GetDisplay(aggregateCostBasis, ReportHelper.DisplayType.Currency, currencySymbol))</td>
                             <td>@(ReportHelper.GetDisplay(aggregateMarketValue, ReportHelper.DisplayType.Currency, currencySymbol))</td>
                             <td>@(ReportHelper.GetDisplay(aggregateUnrealizedGain, ReportHelper.DisplayType.Currency, currencySymbol))</td>
                             <td>@(ReportHelper.GetDisplay(aggregateOptExBalance, ReportHelper.DisplayType.Integer))</td>
@@ -448,7 +462,7 @@
                                 }
 
                                 // Summation row
-                                <tr style="@lineAbove">
+                                <tr class="b-top">
                                     <td>Total:</td>
                                     <td></td>
                                     <td></td>
@@ -478,14 +492,14 @@
                             <td>@(ReportHelper.GetDisplay(totalSharesDelivered, ReportHelper.DisplayType.Integer))</td>
                         </tr>
                     </table>
-                    <!--<div style="page-break-after: always"></div>-->
+                    <!--<div class="page-break-after-always"></div>-->
 
                     // Options section
                     var options = tables["GET_EQH_OPTION"].Rows.Cast<DataRow>()
                         .Where(row => ReportHelper.GetField<decimal>(row, "equityHolderId") == equityHolderId).ToList();
                     foreach (var option in options)
                     {
-                        <div style="page-break-after: always"></div>
+                        <div class="page-break-after-always"></div>
 
                         var grantId = ReportHelper.GetField<decimal>(option, "grantId");
                         <div class="header1">Stock Options / SARs</div>
@@ -584,7 +598,7 @@
                             </tr>
                             <tr>
                                 <td></td>
-                                <td style="text-align: center;">Total:</td>
+                                <td class="text-center">Total:</td>
                                 <td>@(ReportHelper.GetDisplay(sharesExercisedRepurchased + sharesExercisedUnvested + sharesExercisedVested, ReportHelper.DisplayType.Integer))</td>
                                 <td>@(ReportHelper.GetDisplay(((optionType != "SSAR" && optionType != "CSAR") ? (dCostBasisDec + dVestedCostBasisDec).ToString() : "N/A"), ReportHelper.DisplayType.Currency, currencySymbol))</td>
                                 <td>@(ReportHelper.GetDisplay(((optionType != "SSAR" && optionType != "CSAR") ? ((unvOutBal + optExBalance) * marketPrice).ToString() : "N/A"), ReportHelper.DisplayType.Currency, currencySymbol))</td>
@@ -740,7 +754,7 @@
                                 }
                             </table>
                         }
-                        <!--<div style="page-break-after: always"></div>-->
+                        <!--<div class="page-break-after-always"></div>-->
                     }
 
                     // RS AWARDS
@@ -748,7 +762,7 @@
                         .Where(row => ReportHelper.GetField<decimal>(row, "equityHolderId") == equityHolderId).ToList();
                     foreach (var rsAward in rsAwards)
                     {
-                        <div style="page-break-after: always"></div>
+                        <div class="page-break-after-always"></div>
                                 var awardId = ReportHelper.GetField<decimal>(rsAward, "rsAwardId");
                                 var awardType = ReportHelper.GetField<string>(rsAward, "rsType");
                                 var grantedQuantity = ReportHelper.GetField<decimal>(rsAward, "grantedQty");
@@ -900,7 +914,7 @@
                                     </tr>
                                 }
 
-                                <tr style="@lineAbove">
+                                <tr class="b-top">
                                     <td />
                                     <td />
                                     <td />
@@ -1015,7 +1029,7 @@
                                 }
                             </table>
                         }
-                        <!--            <div style="page-break-after: always"></div>-->
+                        <!--            <div class="page-break-after-always"></div>-->
                     }
 
                     bool firstSeedCaptital = true;
@@ -1024,7 +1038,7 @@
                     .Where(row => ReportHelper.GetField<decimal>(row, "equityHolderId") == equityHolderId).ToList();
                     foreach (var convertibleDebt in convertibleDebts)
                     {
-                        <div style="page-break-after: always"></div>
+                        <div class="page-break-after-always"></div>
 
                         if (firstSeedCaptital)
                         {
@@ -1084,7 +1098,7 @@
                     .Where(row => ReportHelper.GetField<decimal>(row, "equityHolderId") == equityHolderId).ToList();
                     foreach (var safe in safes)
                     {
-                        <div style="page-break-after: always"></div>
+                        <div class="page-break-after-always"></div>
 
                         if (firstSeedCaptital)
                         {

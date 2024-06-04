@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Collections.Specialized;
+using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.Connectors;
 using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.ESPPProvider;
@@ -38,5 +39,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         string GetConnectorCompanies(ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType);
         List<ESPPTransferFile> GetConnectorCompanyTransferFiles(ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int? companyId, DateTime? fromDate, DateTime? toDate);
         List<ESPPTransferStatusEvent> GetConnectorCompanyTransferStatus(ConnectorType connectorType, ConnectorInterfaceType connectorInterfaceType, int? companyId, int? fileId, DateTime? fromDate, DateTime? toDate);
+        Document DownloadFile(int companyID, int transferQueueId);
     }
 }

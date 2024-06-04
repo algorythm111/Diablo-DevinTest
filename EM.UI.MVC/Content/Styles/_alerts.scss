@@ -1,51 +1,13 @@
-@import '_type.scss';
-@import '_bootstrapvariables.scss';
-
 .alert {
     padding: 15px;
     border-radius: 1px;
     margin: 15px;
+    box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
+    border-width: 0 0 0 5px;
 }
 
 // alerts (overridden from bootstrap)
 .alert-danger {
-    color: #c7532f;
     vertical-align: middle;
-    background-color: white;
-    border-left: 5px solid #c7532f;
-    border-right: #fcf3f3;
-    border-bottom: #fcf3f3;
-    border-top: #fcf3f3;
     white-space: pre-wrap;
-    box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
-}
-
-.alert-success {
-    color: #278838;
-    background-color: white;
-    border-left: 5px solid #278838;
-    border-right: #e8f8eb;
-    border-bottom: #e8f8eb;
-    border-top: #e8f8eb;
-    box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
-}
-
-.alert-info {
-    color: #007ac9;
-    background-color: white;
-    border-left: 5px solid #007ac9;
-    border-right: #e8f4fc;
-    border-bottom: #e8f4fc;
-    border-top: #e8f4fc;
-    box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
-}
-
-.alert-warning {
-    color: #f2994a;
-    background-color: white;
-    border-left: 5px solid #f2994a;
-    border-right: #feefe2;
-    border-bottom: #feefe2;
-    border-top: #feefe2;
-    box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
 }

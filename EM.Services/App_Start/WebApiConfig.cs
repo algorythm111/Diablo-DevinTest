@@ -65,6 +65,9 @@ namespace EM.Services
             // this will convert validation exceptions into 400 BadRequest with ISaveResult
             config.Filters.Add(new ValidationExceptionFilterAttribute());
 
+            // this will convert user defined oracle exceptions into 400 BadRequest with SaveResult
+            config.Filters.Add(new OracleExceptionFilterAttribute());
+
             // this will convert dates passed through url to utc
             config.ParameterBindingRules.Add(typeof(DateTime), des => new DateTimeParameterBinding(des));
             config.ParameterBindingRules.Add(typeof(DateTime?), des => new DateTimeParameterBinding(des));

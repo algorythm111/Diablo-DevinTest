@@ -30,7 +30,7 @@
     }
 
     <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
-    @Html.Partial("_AntiClickjacking")
+    @Html.Partial("_HeaderCommon")
     @Styles.Render("~/Content/primaryCss")
     @Scripts.Render("~/bundles/angular")
     @Scripts.Render("~/bundles/angularLibraries")

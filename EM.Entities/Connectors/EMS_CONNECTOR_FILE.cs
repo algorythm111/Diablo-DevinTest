@@ -27,6 +27,8 @@ namespace EM.Entities.Connectors
         [StringLength(1)]
         public string TRANSFERTYPECODE { get; set; }
 
+        public decimal TRANSFERTYPEID { get; set; }
+
         [StringLength(250)]
         public string TEMPLATEFILENAME { get; set; }
 

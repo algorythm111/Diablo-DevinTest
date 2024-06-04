@@ -2255,6 +2255,8 @@ namespace EM.Entities.Repositories
                     .Select(x => x.VALUE)
                     .ToList();
 
+            options.GrantFields = GetGrantFields(companyId);
+
             return options;
         }
 
@@ -2923,6 +2925,18 @@ namespace EM.Entities.Repositories
                     .Select(x => OracleFunctions.F_EMS_GET_EXERCISABLE_SHARES(awardId, asOfDate, "N"))
                     .FirstOrDefault();
             return entity ?? 0;
+        }
+
+        [Trace]
+        private Dictionary<int, List<string>> GetGrantFields(int companyId)
+        {
+            var result = new Dictionary<int, List<string>>();
+
+            result.Add(1, (from code in context.EMS_AWARD_GRANT_CODES
+                           where code.GRANTCODE1 != null && code.COMPANYID == companyId
+                           select code.GRANTCODE1).Distinct().ToList());
+
+            return result;
         }
 
         [Trace]
@@ -7475,7 +7489,7 @@ namespace EM.Entities.Repositories
                                      && (vestDate == null || t.deu1.VESTDATE == vestDate))
                                      .Select(t => (decimal?)t.deu1.SHARESCANCELLED).Sum();
 
-                    manualCancelledDEUs = sumCancelledDEUs == null ? 0 : (decimal)sumCancelledDEUs; ;
+                    manualCancelledDEUs = sumCancelledDEUs == null ? 0 : (decimal)sumCancelledDEUs;
 
                     var targetDEUsRemainingSum = entities.Where(x => (x.CycleId > id)
                                                                      && (x.CycleId <= lastCycle || countCycle <= 1)).Sum(x => x.DEUTargetShares);

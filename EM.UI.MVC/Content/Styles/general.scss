@@ -139,6 +139,14 @@ input.no-border-input {
     height: 100vh;
 }
 
+.h-40 {
+    height: 40px;
+}
+
+.h-58vh {
+    height: 58vh;
+}
+
 .master-detail {
     width: 100%;
 
@@ -422,6 +430,7 @@ input[type="number"]::-webkit-inner-spin-button {
     margin: 0;
 }
 
+// TODO use 'text-danger' class instead of `color-red`
 .color-red {
     color: red;
 }
@@ -768,20 +777,70 @@ div[id="reports.audit"] {
 .p-0 {
     padding: 0;
 }
+
 .p-top-5 {
     padding-top: 5px;
 }
+
 .p-top-10 {
     padding-top: 10px;
 }
+
 .p-top-15 {
     padding-top: 15px;
 }
+
 .p-top-25 {
     padding-top: 25px;
 }
+
+.p-top-100 {
+    padding-top: 100px;
+}
+
+.p-left-20 {
+    padding-left: 20px;
+}
+
 .p-bottom-5 {
     padding-bottom: 5px;
+}
+
+.m-top-2rem {
+    margin-top: 2rem;
+}
+
+.m-top-20 {
+    margin-top: 20px;
+}
+
+.m-top-18 {
+    margin-top: 18px;
+}
+
+.b-left-none {
+    border-left: none;
+}
+
+.resize-none {
+    resize: none;
+}
+
+.min-height-200 {
+    min-height: 200px;
+}
+
+.list-square {
+    list-style-type: square;
+}
+
+.p-0-8 {
+    padding: 0 8px;
+}
+
+.top-76-left-15 {
+    top: 76px;
+    left: 15px;
 }
 
 .no-nowrap {
@@ -791,6 +850,7 @@ div[id="reports.audit"] {
 .w-0 {
     width: 0;
 }
+
 .w-200 {
     width: 200px;
 }
@@ -798,8 +858,43 @@ div[id="reports.audit"] {
 .m-left-1rem {
     margin-left: 1rem;
 }
+
 .m-left-2rem {
     margin-left: 2rem;
+}
+
+.h-0 {
+    height: 0px;
+}
+
+.h-10 {
+    height: 10px;
+}
+
+.overflow-scroll {
+    overflow: scroll;
+}
+
+.actuate-container-border {
+    border-width: 1px;
+    border-style: solid;
+}
+.visibility-hidden {
+    visibility: hidden;
+}
+
+.ui-data-range-1 {
+    line-height: 30px;
+    font-size: 12px;
+    padding-top: 5px;
+    left: -10px;
+}
+
+.ui-data-range-2 {
+    line-height: 30px;
+    font-size: 12px;
+    padding-left: 15px;
+    padding-top: 5px;
 }
 
 .grid-checkbox-wrap {
@@ -817,12 +912,17 @@ div[id="reports.audit"] {
 
 .ui-grid-input-45 {
     display: inline !important;
-    width:45% !important;
+    width: 45% !important;
 }
 
 .ui-grid-input-50 {
     display: inline !important;
     width: 50% !important;
+}
+
+.custom-columns {
+    height: 80vh;
+    overflow: scroll;
 }
 
 /* column chooser */
@@ -943,59 +1043,6 @@ div[id="reports.audit"] {
 .modal-footer {
     background-color: #ffffff;
     border-radius: 0px 0px 7px 7px;
-
-    .btn-default {
-        border-color: $isw-border-gray;
-        background-color: #ffffff;
-        color: $isw-secondary;
-
-        &:hover {
-            border-color: $isw-primary-blue;
-            background-color: $isw-state-blue-lighter;
-            color: $isw-primary-blue !important;
-        }
-
-        &:active {
-            border-color: $isw-primary-blue;
-            background-color: $isw-state-blue-light;
-            color: $isw-primary-blue !important;
-        }
-
-        &:disabled {
-            background-color: #f4f6f8;
-            border-color: #f4f6f8;
-            color: #546176;
-        }
-    }
-
-    .modal-footer {
-        background-color: #ffffff;
-        border-radius: 0px 0px 7px 7px;
-
-        .btn-default {
-            border-color: $isw-border-gray;
-            background-color: #ffffff;
-            color: $isw-secondary;
-
-            &:hover {
-                border-color: $isw-primary-blue;
-                background-color: $isw-state-blue-lighter;
-                color: $isw-primary-blue !important;
-            }
-
-            &:active {
-                border-color: $isw-primary-blue;
-                background-color: $isw-state-blue-light;
-                color: $isw-primary-blue !important;
-            }
-
-            &:disabled {
-                background-color: #f4f6f8;
-                border-color: #f4f6f8;
-                color: #546176;
-            }
-        }
-    }
 }
 
 .list-group {
@@ -1039,8 +1086,26 @@ div[id="reports.audit"] {
     }
 }
 
-// Restore default line height in popover. A global style (most likely with a multiplier of 1) causing the line height 
+// Restore default line height in popover. A global style (most likely with a multiplier of 1) causing the line height
 // to appear too condensed. This code changes the line height back to its normal value for the popover specifically.
 .popover {
     line-height: normal;
+}
+
+.h-10 {
+    height: 10px;
+}
+
+.overflow-scroll {
+    overflow: scroll;
+}
+
+.actuate-container-border {
+    border-width: 1px;
+    border-style: solid;
+}
+
+.font-grey-1-2 {
+    color: #37474F;
+    font-size: 1.2em;
 }

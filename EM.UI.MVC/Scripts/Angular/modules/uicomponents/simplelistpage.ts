@@ -237,7 +237,7 @@
                     return false;
                 }
                 if (term) {
-                    if (moment(term).isBefore(now, 'day')) return false;;
+                    if (moment(term).isBefore(now, 'day')) return false;
                 }
                 return true;
             }

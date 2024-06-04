@@ -30,7 +30,6 @@ namespace EM.BusinessLogic.Companies.Validation
             }).Otherwise(() =>
             {
                 RuleFor(x => x.Currencies)
-                    .NotEmpty()
                     .Custom((currencies, context) =>
                     {
                         var baselineCurrencySymbol = repo.GetBaselineCurrencySymbol(company.Id, company.Currency);

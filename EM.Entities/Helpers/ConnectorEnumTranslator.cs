@@ -132,6 +132,7 @@ namespace EM.Entities.Helpers
             if (code == "Grant - Stock Option Plan") return ConnectorFilterCategory.StockOptionPlan;
             if (code == "Grant - Date Range") return ConnectorFilterCategory.GrantDateRange;
             if (code == "Grant - Status") return ConnectorFilterCategory.GrantStatus;
+            if (code == "Grant - Field 1") return ConnectorFilterCategory.GrantField1;
             throw new ArgumentException("Unsupported value for " + code);
         }
 
@@ -159,6 +160,7 @@ namespace EM.Entities.Helpers
             if (code == ConnectorFilterCategory.StockOptionPlan) return "Grant - Stock Option Plan";
             if (code == ConnectorFilterCategory.GrantDateRange) return "Grant - Date Range";
             if (code == ConnectorFilterCategory.GrantStatus) return "Grant - Status";
+            if (code == ConnectorFilterCategory.GrantField1) return "Grant - Field 1";
             throw new ArgumentException("Unsupported value for " + code);
         }
     }
