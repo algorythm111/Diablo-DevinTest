@@ -11,6 +11,8 @@ import { HTTP_INTERCEPTORS } from '@angular/common/http';
 import { AuthInterceptor } from '../shared/interceptors/auth.interceptor';
 import { APP_BASE_HREF } from '@angular/common';
 import { HttpClientModule } from '@angular/common/http';
+import { UrlSerializer } from '@angular/router';
+import { LowerCaseUrlSerializer } from '../shared/sanitizers/LowerCaseUrlSanitizer';
 
 @NgModule({
   declarations: [
@@ -33,6 +35,10 @@ import { HttpClientModule } from '@angular/common/http';
     {
       provide: '$scope',
       useExisting: '$rootScope',
+    },
+    {
+      provide: UrlSerializer,
+      useClass: LowerCaseUrlSerializer
     },
     {
       provide: HTTP_INTERCEPTORS, useClass: ApiInterceptor, multi: true

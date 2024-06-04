@@ -6,16 +6,16 @@
 
 /* TODO: Refactor image references for clients spriting tool of choice (TBD). */
 
-$icon-sm-height:24px;
+$icon-sm-height: 24px;
 
 /**
  * Icons: Defaults
  */
 .icon {
-  display: inline-block;
-  overflow: hidden;
-  background-position: left bottom;
-  background-repeat: no-repeat;
+    display: inline-block;
+    overflow: hidden;
+    background-position: left bottom;
+    background-repeat: no-repeat;
 }
 
 .icon-xs {
@@ -24,23 +24,23 @@ $icon-sm-height:24px;
 }
 
 .icon-sm {
-  width: 24px;
-  height: 24px;
+    width: 24px;
+    height: 24px;
 }
 
 .icon-med {
-  width: 32px;
-  height: 32px;
+    width: 32px;
+    height: 32px;
 }
 
 .icon-lg {
-  width: 64px;
-  height: 64px;
+    width: 64px;
+    height: 64px;
 }
 
 .icon-dashboard {
-  width: 28px;
-  height: 28px;
+    width: 28px;
+    height: 28px;
 }
 
 
@@ -60,10 +60,21 @@ $icon-sm-height:24px;
 /**
  * Icons: Small
   */
-.icon-sm.icon-notification-alert { background-image: url(assets/certent/icon-notication-alert.png); }
-.icon-sm.icon-close { background-image: url(assets/certent/icon-close.png); }
-.icon-sm.icon-title-separator { background-image: url(assets/certent/icon-page-title-separator.png); }
-.icon-sm.icon-grip-vertical { background-image: url(assets/certent/grip.png);}
+.icon-sm.icon-notification-alert {
+    background-image: url(assets/certent/icon-notication-alert.png);
+}
+
+.icon-sm.icon-close {
+    background-image: url(assets/certent/icon-close.png);
+}
+
+.icon-sm.icon-title-separator {
+    background-image: url(assets/certent/icon-page-title-separator.png);
+}
+
+.icon-sm.icon-grip-vertical {
+    background-image: url(assets/certent/grip.png);
+}
 
 
 
@@ -72,37 +83,92 @@ $icon-sm-height:24px;
  */
 
 /* Alert Icons */
-.icon-sm.icon-alert-error { background-image: url(assets/certent/icon-error.png); }
+.icon-sm.icon-alert-error {
+    background-image: url(assets/certent/icon-error.png);
+}
 
 /* Parent Level Icons */
-.icon-sm.icon-search { background-image: url(assets/certent/search.png); }
-.icon-sm.icon-help { background-image: url(assets/certent/help.png); }
-.icon-sm.icon-user { background-image: url(assets/certent/user.png); }
+.icon-sm.icon-search {
+    background-image: url(assets/certent/search.png);
+}
+
+.icon-sm.icon-help {
+    background-image: url(assets/certent/help.png);
+}
+
+.icon-sm.icon-user {
+    background-image: url(assets/certent/user.png);
+}
 
 
 /* User Sub-Menu Icons */
-.icon-sm.icon-user-notifications { background-image: url(assets/certent/user-notification.png); }
-.icon-sm.icon-user-switch-user { background-image: url(assets/certent/user-switch-user.png); }
-.icon-sm.icon-user-switch-company { background-image: url(assets/certent/user-switch-company.png); }
-.icon-sm.icon-user-change-password { background-image: url(assets/certent/user-change-password.png); }
-.icon-sm.icon-user-log-out { background-image: url(assets/certent/user-log-out.png); }
+.icon-sm.icon-user-notifications {
+    background-image: url(assets/certent/user-notification.png);
+}
+
+.icon-sm.icon-user-switch-user {
+    background-image: url(assets/certent/user-switch-user.png);
+}
+
+.icon-sm.icon-user-switch-company {
+    background-image: url(assets/certent/user-switch-company.png);
+}
+
+.icon-sm.icon-user-change-password {
+    background-image: url(assets/certent/user-change-password.png);
+}
+
+.icon-sm.icon-user-log-out {
+    background-image: url(assets/certent/user-log-out.png);
+}
 
 
 /* Help Sub-Menu Icons */
-.icon-sm.icon-help-help { background-image: url(assets/certent/help-icon-help.png); }
-.icon-sm.icon-help-support { background-image: url(assets/certent/help-icon-support.png); }
-.icon-sm.icon-help-training { background-image: url(assets/certent/help-icon-training.png); }
-.icon-sm.icon-help-community { background-image: url(assets/certent/help-icon-community.png); }
-.icon-sm.icon-help-tour { background-image: url(assets/certent/help-icon-tour.png); }
-.icon-sm.icon-help-contact-us { background-image: url(assets/certent/help-icon-contact.png); }
+.icon-sm.icon-help-help {
+    background-image: url(assets/certent/help-icon-help.png);
+}
+
+.icon-sm.icon-help-support {
+    background-image: url(assets/certent/help-icon-support.png);
+}
+
+.icon-sm.icon-help-training {
+    background-image: url(assets/certent/help-icon-training.png);
+}
+
+.icon-sm.icon-help-community {
+    background-image: url(assets/certent/help-icon-community.png);
+}
+
+.icon-sm.icon-help-tour {
+    background-image: url(assets/certent/help-icon-tour.png);
+}
+
+.icon-sm.icon-help-contact-us {
+    background-image: url(assets/certent/help-icon-contact.png);
+}
 
 /* END - Icons: Small - Global Header Secondary Nav and Sub-Menu Icons */
 
-.icon-sm.icon-custom-cols {background-image: url(assets/certent/icon-customize-columns.png); }
-.icon-sm.icon-calendar{ background-image: url(assets/certent/icon-calendar.png); }
-.icon-sm.icon-bar-chart { background-image: url(assets/certent/icon-bar-chart.png); }
-.icon-sm.icon-stacked-chart { background-image: url(assets/certent/icon-stacked-chart.png); }
-.icon-sm.icon-company { background-image: url(assets/certent/icon-company.png); }
+.icon-sm.icon-custom-cols {
+    background-image: url(assets/certent/icon-customize-columns.png);
+}
+
+.icon-sm.icon-calendar {
+    background-image: url(assets/certent/icon-calendar.png);
+}
+
+.icon-sm.icon-bar-chart {
+    background-image: url(assets/certent/icon-bar-chart.png);
+}
+
+.icon-sm.icon-stacked-chart {
+    background-image: url(assets/certent/icon-stacked-chart.png);
+}
+
+.icon-sm.icon-company {
+    background-image: url(assets/certent/icon-company.png);
+}
 
 /* END - Icons: Small */
 
@@ -110,17 +176,45 @@ $icon-sm-height:24px;
 /**
  * Icons: Medium
  */
-.icon-med.icon-participant { background-image: url(assets/certent/participant.png); }
-.icon-med.icon-exercise { background-image: url(assets/certent/exercise.png); }
-.icon-med.icon-grant { background-image: url(assets/certent/grant.png); }
-.icon-med.icon-report { background-image: url(assets/certent/report.png); }
+.icon-med.icon-participant {
+    background-image: url(assets/certent/participant.png);
+}
 
-.icon-med.icon-custom-cols{ background-image: url(assets/certent/icon-customize-columns.png); }
-.icon-med.icon-calendar{ background-image: url(assets/certent/icon-calendar.png); }
-.icon-med.icon-bar-chart { background-image: url(assets/certent/icon-bar-chart.png); }
-.icon-med.icon-stacked-chart { background-image: url(assets/certent/icon-stacked-chart.png); }
-.icon-med.icon-company { background-image: url(assets/certent/icon-company.png); }
-.icon-med.icon-circle-loop { background-image: url(assets/certent/circle-loop.png);}
+.icon-med.icon-exercise {
+    background-image: url(assets/certent/exercise.png);
+}
+
+.icon-med.icon-grant {
+    background-image: url(assets/certent/grant.png);
+}
+
+.icon-med.icon-report {
+    background-image: url(assets/certent/report.png);
+}
+
+.icon-med.icon-custom-cols {
+    background-image: url(assets/certent/icon-customize-columns.png);
+}
+
+.icon-med.icon-calendar {
+    background-image: url(assets/certent/icon-calendar.png);
+}
+
+.icon-med.icon-bar-chart {
+    background-image: url(assets/certent/icon-bar-chart.png);
+}
+
+.icon-med.icon-stacked-chart {
+    background-image: url(assets/certent/icon-stacked-chart.png);
+}
+
+.icon-med.icon-company {
+    background-image: url(assets/certent/icon-company.png);
+}
+
+.icon-med.icon-circle-loop {
+    background-image: url(assets/certent/circle-loop.png);
+}
 
 /* END - Icons: Medium */
 
@@ -129,15 +223,22 @@ $icon-sm-height:24px;
  * Icons: Large
  */
 
-.icon-lg.icon-announcement { background-image: url(assets/certent/announcement.png); }
-.icon-lg.icon-add-file { background-image: url(assets/certent/add-file.png);}
+.icon-lg.icon-announcement {
+    background-image: url(assets/certent/announcement.png);
+}
+
+.icon-lg.icon-add-file {
+    background-image: url(assets/certent/add-file.png);
+}
 /* END - Icons: Large */
 
 /**
  * Icons: Dashboard
  */
 
-.icon-dashboard.icon-calendar{ background-image: url(assets/certent/icon-calendar.png); }
+.icon-dashboard.icon-calendar {
+    background-image: url(assets/certent/icon-calendar.png);
+}
 
 /* END - Icons: Dashboard */
 
@@ -158,7 +259,7 @@ $icon-sm-height:24px;
 
 
 .fa-icon-orange {
-    color:$certent-primary;
+    color: $certent-primary;
 }
 
 /* FontAwesome 4.5 overrides & additions */
@@ -187,11 +288,12 @@ $icon-sm-height:24px;
 }
 
 .card-heading.widget-heading {
-  display: flex;
-  [class^=ri-] {
-      padding-left: 1rem;
-      padding-right: 1rem;
-  }
+    display: flex;
+
+    [class^=ri-] {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
 }
 
 
@@ -206,36 +308,38 @@ $icon-sm-height:24px;
 }
 
 .fa-exclamation-triangle:before {
-  content: "\eca0";
-  font-size: large;
-  padding: .25em;
-  font-family: 'remixicon' !important;
-  font-style: normal;
+    content: "\eca0";
+    font-size: large;
+    padding: .25em;
+    font-family: 'remixicon' !important;
+    font-style: normal;
     -webkit-font-smoothing: antialiased;
 }
 
 .fa-check:before {
-  content: "\eb80";
-  padding: .25em;
-  font-size: large;
-  font-family: 'remixicon' !important;
-  font-style: normal;
+    content: "\eb80";
+    padding: .25em;
+    font-size: large;
+    font-family: 'remixicon' !important;
+    font-style: normal;
     -webkit-font-smoothing: antialiased;
 }
 
 .fa {
-  vertical-align: middle;
+    vertical-align: middle;
 }
 
 .help-icons {
-  padding-top: .2em;
-  color: #1e2556; 
+    padding-top: .2em;
+    color: #1e2556;
 }
+
 .help-icons:hover {
-  color: #31ab46;
+    color: #31ab46;
 }
+
 .help-icons:active {
-  color: #1f6d2d;
+    color: #1f6d2d;
 }
 
 /*
@@ -273,5 +377,5 @@ $icon-sm-height:24px;
 }
 
 .glyphicon.glyphicon-eye-open.glyp {
-  font-size: 15px;
+    font-size: 15px;
 }

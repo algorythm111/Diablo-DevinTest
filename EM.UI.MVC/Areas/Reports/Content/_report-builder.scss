@@ -1,0 +1,74 @@
+@import '../../../Content/Styles/bootstrapvariables';
+
+$report-builder-border-color: #E4E4E4;
+
+%report-builder__col-card {
+    border: 1px solid $report-builder-border-color;
+    border-radius: 5px;
+}
+
+.report-builder {
+    &-columns {
+        @extend %report-builder__col-card;
+        padding: 2rem;
+
+        &__row {
+            display: flex;
+
+            &:not(:first-child) {
+                margin-top: 1rem;
+            }
+        }
+
+        &__col {
+            flex: 1;
+            @extend %report-builder__col-card;
+            padding: 1rem;
+        }
+
+        &__title {
+            font-size: 18px;
+            margin-top: 0.9rem;
+            margin-bottom: 0.9rem;
+        }
+
+        &__list {
+            @extend %report-builder__col-card;
+
+            .list-group {
+                margin: 0;
+                height: calc(100vh - 490px);
+                min-height: 300px;
+                overflow: auto;
+            }
+        }
+
+        &__buttons {
+            display: flex;
+            flex-direction: column;
+            padding: 2rem;
+            margin-top: 100px;
+
+            .btn {
+                margin-top: 0.5rem;
+            }
+        }
+    }
+
+    &-final {
+        display: flex;
+        align-items: center;
+        flex-flow: column;
+
+        &__text {
+            font-size: 2rem;
+            font-weight: 500;
+            margin-top: 7rem;
+        }
+
+        &__button {
+            text-transform: uppercase;
+            margin-top: 2rem;
+        }
+    }
+}

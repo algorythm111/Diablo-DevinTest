@@ -124,7 +124,8 @@
                 {
                     field: 'ytdAmount',
                     displayName: 'YTD Amount',
-                    cellFilter: 'customCurrency:2 | suffix : row.entity.taxItem.isoCurrencyCode',
+                    cellFilter: 'customCurrency:2',
+                    /*cellFilter: 'customCurrency:2 | suffix : row.entity.taxItem.isoCurrencyCode',*/
                     enableColumnMenu: false,
                     type: 'number',
                     headerCellClass: 'part-grid-align-number-right',

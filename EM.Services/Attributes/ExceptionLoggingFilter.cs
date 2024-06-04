@@ -1,9 +1,6 @@
-﻿using System;
-using System.Reflection;
-using System.Web.Http.Filters;
+﻿using System.Web.Http.Filters;
+using Certent.EM.Logging;
 using EM.BusinessLogic.Users;
-using EM.Entities;
-using EM.Entities.Repositories;
 using EM.Services.Helpers;
 using NewRelic.Api.Agent;
 
@@ -15,7 +12,7 @@ namespace EM.Services.Attributes
     /// </summary>
     public class ExceptionLoggingFilter : ExceptionFilterAttribute
     {
-        private static readonly Serilog.ILogger log = Serilog.Log.ForContext<ExceptionLoggingFilter>();
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ExceptionLoggingFilter>();
 
         /// <summary>
         /// Automatic exception logging
@@ -25,26 +22,23 @@ namespace EM.Services.Attributes
         public override void OnException(HttpActionExecutedContext actionExecutedContext)
         {
             // ignore cancellation errors as these fire when a browser moves on without waiting for a response
-            if (actionExecutedContext.Exception.Message != "The operation was canceled.")
+            if (actionExecutedContext.Exception.Message == "The operation was canceled.") return;
+            var action = actionExecutedContext.ActionContext.ActionDescriptor.ActionName;
+            var sessionVars = actionExecutedContext.Request.LoadSessionValues() ?? new SessionValues();
+            var companyId = sessionVars.CompanyID;
+            var roleId = sessionVars.RoleID;
+            var userId = sessionVars.UserID;
+            var uri = actionExecutedContext.Request.RequestUri;
+            using (Log.CreateContext(contextBuilder =>
+                       contextBuilder.WithProperty("IsUnhandledException", true)
+                           .WithProperty("companyId", companyId).WithProperty("roleId", roleId)
+                           .WithProperty("userId", userId)
+                           .WithProperty("url", uri == null ? string.Empty : uri.AbsolutePath)))
             {
-                string action = actionExecutedContext.ActionContext.ActionDescriptor.ActionName;
-                log.Error(actionExecutedContext.Exception, "Unhandled exception detected in WebAPI action: {action}", action);
-                // write to the Oracle workflow table for email generation
-                try
-                {
-                    var sessionVars = actionExecutedContext.Request.LoadSessionValues() ?? new SessionValues();
-                    using (var repo = new WorkflowRepository(new OracleContext()))
-                    {
-                        repo.WriteExceptionToWorkflow(actionExecutedContext.Exception, sessionVars, actionExecutedContext.Request.RequestUri);
-                    }
-                }
-                catch (Exception ex)
-                {
-                    log.Error(ex, "Cannot write exception to Workflow table");
-                }
-
-                base.OnException(actionExecutedContext);
+                Log.Error(actionExecutedContext.Exception,
+                    "Unhandled exception detected in WebAPI action: {action}", action);
             }
+            base.OnException(actionExecutedContext);
         }
     }
 }

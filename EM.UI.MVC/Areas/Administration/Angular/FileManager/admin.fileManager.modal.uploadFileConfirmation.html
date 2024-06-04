@@ -1,0 +1,24 @@
+﻿<div class="modal-body">
+    <div class="row">
+        <div class="col-sm-12">
+            <h2>
+                You are managing files for <strong>{{ctrl.companyName}}</strong>.
+                Please ensure that the files you upload only contain data relating to this company.
+            </h2>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="form form-group">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="warningToggle" ng-model="ctrl.warningToggle">
+                    <label class="control-label" for="warningToggle">Do not warn me again in this session</label>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.continue()">Continue</button>
+    <button class="btn btn-secondary" type="button" ng-click="$dismiss()">Cancel</button>
+</div>

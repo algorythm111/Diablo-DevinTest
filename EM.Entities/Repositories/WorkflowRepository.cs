@@ -464,62 +464,6 @@ namespace EM.Entities.Repositories
             return retVals;
         }
 
-        [Transaction]
-        public void WriteExceptionToWorkflow(Exception ex, SessionValues sessionVars, Uri url)
-        {
-            var workflowItem = new EMS_WORKFLOW_EMAIL();
-            StringBuilder message = new StringBuilder();
-
-            if (sessionVars != null)
-            {
-                workflowItem.COMPANYID = sessionVars.CompanyID;
-                workflowItem.ROLEID = sessionVars.RoleID;
-                workflowItem.USERID = sessionVars.UserID;
-
-                var companyEntity = context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == sessionVars.CompanyID);
-                if (companyEntity != null)
-                {
-                    message.AppendLine("COMPANYID: " + sessionVars.CompanyID + "(" + companyEntity.COMPANYNAME + ")");
-                }
-                var roleEntity = context.BS__EMS_ROLES.FirstOrDefault(x => x.ROLEID == sessionVars.RoleID);
-                if (roleEntity != null)
-                {
-                    message.AppendLine("ROLEID: " + sessionVars.RoleID + "(" + roleEntity.ROLENAME + ")");
-                }
-                var userEntity = context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == sessionVars.UserID);
-                if (userEntity != null)
-                {
-                    message.AppendLine("USERID: " + sessionVars.UserID + "(" + userEntity.LOGINID + ")");
-                }
-            }
-            message.AppendLine("STACK TRACE: " + ex.Message);
-
-            var id = context.Database.SqlQuery<long>("SELECT SEQ_EMS_WORKFLOW_EMAIL.NEXTVAL FROM DUAL").First();
-            if (id == 0) return;
-
-            workflowItem.EMAILID = id;
-            workflowItem.EMAILTO = "dev@easiadmin.com";
-            workflowItem.EMAILFROM = "error@easiadmin.com";
-            workflowItem.EMAILSUBJECT = "Application Error";
-            workflowItem.EMAILBODYHTML = message.ToString();
-            workflowItem.EMAILBODYTEXT = message.ToString();
-            workflowItem.LASTMODDATETIME = DateTime.Now;
-            workflowItem.SMTPHOSTNAME =
-                context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME == "SMTPHOSTNAME")
-                    .Select(x => x.KEYVALUE)
-                    .FirstOrDefault();
-            workflowItem.SMTPPORTNUM = "25";
-            workflowItem.STATUSCODE = "A";
-            workflowItem.HASBEENREAD = "N";
-            workflowItem.URL = url == null ? "null" : url.AbsolutePath;
-            workflowItem.MESSAGETYPEID = 1; // email only
-            workflowItem.SENDATTEMPTS = 0;
-
-            context.EMS_WORKFLOW_EMAILS.Add(workflowItem);
-            context.SaveChanges();
-
-        }
-
         [Trace]
         private bool NotEmpty(object obj)
         {

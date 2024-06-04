@@ -36,11 +36,6 @@ namespace settings.utilities {
                 visible: true
             },
             {
-                field: nameof<UserAccount>("password"),
-                displayName: 'PASSWORD',
-                visible: true
-            },
-            {
                 field: nameof<UserAccount>("roleName"),
                 displayName: 'ROLE',
                 visible: true
@@ -128,12 +123,6 @@ namespace settings.utilities {
                 action: () => this.sendNotification(),
                 safeForReadOnly: false,
                 disabled: false,
-            },
-            {
-                displayName: 'REVEAL PASSWORDS',
-                action: () => this.revealPasswords(),
-                safeForReadOnly: true,
-                disabled: false
             }
         ];
 
@@ -335,14 +324,6 @@ namespace settings.utilities {
             });
 
         };
-
-        public revealPasswords() {
-            this.selectedItems.forEach((user) => {
-                if (user.passwordMustChange === "Yes" && user.actualPassword) {
-                    user.password = user.actualPassword;
-                }
-            });
-        }
 
         //set the data source
         public dataPager(pageSize, pageNum, asOfDate, filters, sort) {

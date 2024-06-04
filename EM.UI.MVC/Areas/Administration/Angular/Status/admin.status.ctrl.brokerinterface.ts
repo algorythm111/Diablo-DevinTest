@@ -210,13 +210,14 @@
             { field: 'status', width: 150, displayName: 'STATUS', visible: true },
             { field: 'retries', width: 100, displayName: 'RETRIES', visible: true, type: 'number' },
             { field: 'lastAttemptedTime', width: 200, displayName: 'LAST ATTEMPTED TIME', visible: true, cellFilter: 'date:"MM/dd/yyyy hh:mm a"', type: 'date', filterCellFiltered: true, cellClass: 'grid-align-center', headerCellClass: 'grid-align-center' },
-            { field: 'message', displayName: 'MESSAGE', visible: true, minWidth: 500, cellTemplate: '<div class="ui-grid-cell-contents" title="{{row.entity.message}}"><a href="" ng-if="row.entity.hasErrors">{{row.entity.message}} &nbsp;&nbsp; <b style="color:red;">See Validation Log</b></a><span ng-if="!row.entity.hasErrors">{{row.entity.message}}</span></div>' }
+            { field: 'message', displayName: 'MESSAGE', visible: true, minWidth: 500, cellTemplate: '<div class="ui-grid-cell-contents" title="{{row.entity.message}}"><a href="" ng-if="row.entity.hasErrors">{{row.entity.message}} &nbsp;&nbsp; <b class="color-red">See Validation Log</b></a><span ng-if="!row.entity.hasErrors">{{row.entity.message}}</span></div>' }
         ];
 
         // template locator
         var protocol = $location.protocol();
         var host = $location.host();
         var detailTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.brokererrordetail.html";
+        var nextGenDetailTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.nextgenbrokererrordetail.html";
         var exportTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.brokerexport.html";
         var importTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.brokerimport.html";
         var configureTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.configureinterface.html";
@@ -229,20 +230,38 @@
             if (!row.hasErrors) {
                 return;
             }
-            var modalInstance = $uibModal.open({
-                templateUrl: detailTemplate,
-                controller: 'statusBrokerErrModalController',
-                controllerAs: 'ctrl',
-                size: 'bulk-edit',
-                scope: $scope,
-                // feed these into the controller
-                resolve: {
-                    brokerlog: row
-                }
-            });
-            modalInstance.result.then(function (result) {
-                return;
-            });
+            if (me.brokerProfile.connectorCompanyName == 'NextGen' && row.fileType == 'Transaction') {
+                var modalInstance = $uibModal.open({
+                    templateUrl: nextGenDetailTemplate,
+                    controller: 'statusNextGenBrokerErrModalController',
+                    controllerAs: 'ctrl',
+                    size: 'bulk-edit',
+                    scope: $scope,
+                    // feed these into the controller
+                    resolve: {
+                        brokerlog: row
+                    }
+                });
+                modalInstance.result.then(function (result) {
+                    return;
+                });
+            }
+            else {
+                var modalInstance = $uibModal.open({
+                    templateUrl: detailTemplate,
+                    controller: 'statusBrokerErrModalController',
+                    controllerAs: 'ctrl',
+                    size: 'bulk-edit',
+                    scope: $scope,
+                    // feed these into the controller
+                    resolve: {
+                        brokerlog: row
+                    }
+                });
+                modalInstance.result.then(function (result) {
+                    return;
+                });
+            }
         }
 
         me.exportNow = function () {

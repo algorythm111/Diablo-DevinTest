@@ -671,5 +671,10 @@ namespace EM.Tests.BusinessObjectTests.Securities.Mocks
         {
             throw new NotImplementedException();
         }
+
+        public Task<bool> HasTransactionImport(int companyId, CancellationToken ct = default)
+        {
+            throw new NotImplementedException();
+        }
     }
 }

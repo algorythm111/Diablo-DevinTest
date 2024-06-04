@@ -809,7 +809,7 @@ namespace EM.Entities.Repositories
                 var appVersion = context.EMS_APP_VERSIONS.FirstOrDefault(a => a.RECTYPE == "B"
                     && a.INSTALL_DATE == context.EMS_APP_VERSIONS.Where(c => c.RECTYPE == "B" && !c.RELEASE_VERSION.ToUpper().Contains("AHMODS")).Max(b => b.INSTALL_DATE));
 
-                var result = appVersion == null ? string.Empty : appVersion.RELEASE_VERSION; ;
+                var result = appVersion == null ? string.Empty : appVersion.RELEASE_VERSION;
                 Logger.Debug("Retrieved version info {result}", result);
 
                 return result;
@@ -915,21 +915,19 @@ namespace EM.Entities.Repositories
 
         public async Task<UserProfileDTO> GetSiteProfileInfoAsync(int companyId, int roleId, CancellationToken token = default)
         {
-            var result = await context.BS__EMS_COMPANY_ROLES.AsNoTracking()
-                .Where(cr => cr.COMPANYID == companyId && cr.ROLEID == roleId)
-                .Select(cr => cr.ENABLECLASSICUX)
-                .FirstOrDefaultAsync(token);
-
+            var enableClassicQuery = context.BS__EMS_COMPANY_ROLES.AsNoTracking()
+                .Where(cr => cr.COMPANYID == companyId && cr.ROLEID == roleId);
             return new UserProfileDTO
             {
                 ReadonlyMenusForRole = await context.EMS_VIEW_ROUTE_SECURITY.AsNoTracking()
                     .Where(x => x.ROLEID == roleId && x.VISIBLE != "N" && x.ISREADONLY == "Y")
                     .Select(x => x.ROUTE)
                     .ToListAsync(token),
-                ShowClassicExperienceSwitcher = _schemaPropertiesRepository
-                    .GetSchemaPropertyValueByName("LEGACY_LOGIN_TO_DIABLO_REDIRECT")
-                    .Equals("Y", StringComparison.OrdinalIgnoreCase) &&
-                    result.Equals("ON", StringComparison.OrdinalIgnoreCase)            
+                ShowClassicExperienceSwitcher = await enableClassicQuery.AnyAsync(token) && 
+                                                (await enableClassicQuery.Select(cr => cr.ENABLECLASSICUX).FirstAsync(token))
+                                                    .Equals("Y", StringComparison.OrdinalIgnoreCase) && 
+                                                _schemaPropertiesRepository.GetSchemaPropertyValueByName("LEGACY_LOGIN_TO_DIABLO_REDIRECT")
+                                                    .Equals("ON", StringComparison.OrdinalIgnoreCase)
             };
         }
     }

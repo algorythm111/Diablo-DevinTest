@@ -13,7 +13,7 @@
             if (isNaN(date.getTime())) {
                 date = input;
             }
-            return filterDate(input, format);
+            return filterDate(date, format);
         };
     }
 

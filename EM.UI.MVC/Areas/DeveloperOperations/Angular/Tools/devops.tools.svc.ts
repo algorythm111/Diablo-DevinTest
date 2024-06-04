@@ -19,7 +19,7 @@
         const url = '/em/api/devops/notificationEmailSandbox/:id';
         const params = { id };
         var resource = this.gatewaySvc.createResourceWithParams(url, params);
-        return resource.query().$promise;;
+        return resource.query().$promise;
     }
 
     public getActiveReleases(): Promise<IReleaseQueueItem[]> {

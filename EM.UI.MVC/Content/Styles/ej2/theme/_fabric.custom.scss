@@ -53,3 +53,13 @@ li.e-de-floating-menuitem.e-de-floating-menuitem-md.e-de-list-items.e-de-list-it
 li.e-de-floating-menuitem.e-de-floating-bullet-menuitem-md.e-de-list-items.e-de-list-item-size.de-list-item-selected {
     padding: 4px !important;
 }
+
+// add outline to focused inputs
+.e-input-focus, :not(.e-input-group) > .e-input:focus:not(.e-mention), .e-input-group:has(> input:focus) {
+    outline: 2px solid $input-group-pressed-bg !important;
+}
+
+// fix active input style for: DocumentEditor > Search > Search for
+.e-input-group:has(> input:focus) {
+    border: 1px solid $input-active-border-color !important;
+}

@@ -1687,6 +1687,7 @@ namespace EM.Services.Controllers
             }
 
             new TaLetterCreateValidator().ValidateAndThrow(model);
+            model = model.ConvertTagsToMergeFields();
 
             ISaveResult saveResult = await _transactionRepository.CreateTaLetter(SessionVars.CompanyID, model, SessionVars.UserID, ct);
             return Request.CreateResponse(saveResult);
@@ -1732,6 +1733,7 @@ namespace EM.Services.Controllers
             model.ContentLength = file.ContentLength;
 
             new TaLetterUpdateValidator().ValidateAndThrow(model);
+            model = model.ConvertTagsToMergeFields();
 
             ISaveResult saveResult = await _transactionRepository.UpdateTaLetter(SessionVars.CompanyID, model, SessionVars.UserID, ct);
             return Request.CreateResponse(saveResult);
@@ -1770,6 +1772,15 @@ namespace EM.Services.Controllers
         {
             ISaveResult result = await _transactionRepository.RunTaLetter(SessionVars.CompanyID, id, DateTime.Now.Date, true, ct);
             return Request.CreateResponse(result);
+        }
+
+        [HttpGet]
+        [Route("taletter/hastransactionimport")]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> HasTransactionImport(CancellationToken ct)
+        {
+            var result = await _transactionRepository.HasTransactionImport(SessionVars.CompanyID, ct);
+            return Request.CreateResponse(new PrimitiveDTO() { Value = result });
         }
 
         #endregion
