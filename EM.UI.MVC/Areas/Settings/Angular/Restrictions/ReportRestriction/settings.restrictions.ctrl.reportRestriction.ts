@@ -118,9 +118,7 @@
             this.restrictionSvc.isLoading = true;
             this.reportRestrictionMembersFlat = [];
             for (let m of this.restrictionMembers) {
-                if (m.isCategory) {
-                    this.flattenTree(m);
-                }
+                this.flattenTree(m);
             }
             this.reportRestrictionMembersFlat = this.reportRestrictionMembersFlat.filter((m) => {
                 return m.isDirty;
@@ -230,12 +228,11 @@
                 isDirty: node.isDirty,
                 reportCode: node.reportCode,
                 isReportSelected: !node.isCategory && !node.isSubCategory && (node.isSelected || node.isSelected == null),
-                includeAllSubCategories: node.isCategory && node.isSelected
+                includeAllSubCategories: node.isCategory && node.isSelected,
+                includeAllReports: node.isSubCategory && node.isSelected
             });
-            if (!(node.isCategory && node.isSelected)) {
-                for (let n of node.nodes) {
-                    this.flattenTree(n);
-                }
+            for (let n of node.nodes) {
+                this.flattenTree(n);
             }
         }
 
@@ -273,7 +270,7 @@
                         let nodes = [];
                         let category = {
                             id: d.categoryId, name: d.categoryName, parentId: null, parent: null, isDirty: false, nodes: null, isCategory: true,
-                            isSelected: d.includeAllSubCategories == "Y" ? true : d.isSelected == "N" && d.includeAllSubCategories == "N" ? false : null
+                            isSelected: false
                         };
                         for (let s of d.subCategories) {
                             let reports = [];

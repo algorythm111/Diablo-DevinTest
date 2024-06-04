@@ -13,5 +13,6 @@ namespace EM.DTO.ReportRestriction
         public string IncludeAllSubCategories { get; set; }
         public int ParentId { get; set; }
         public IList<ReportRestrictionCategoryDTO> SubCategories { get; set; }
+        public string IncludeAllReports { get; set; }
     }
 }

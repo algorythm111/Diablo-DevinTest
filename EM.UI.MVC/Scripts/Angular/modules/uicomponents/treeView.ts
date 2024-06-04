@@ -22,13 +22,8 @@ module uic {
 
         this.initSelection = (node) => {
 
-            if (typeof this.initSelection.staticList === 'undefined') {
-                this.initSelection.staticList = [];
-            }
-
-            if (node.nodes.length == 0 && !this.initSelection.staticList.some(n => n == node.parentId)) {
+            if (node.nodes.length == 0) {
                 this.updateParent(node, true);
-                this.initSelection.staticList.push(node.parentId);
             }
 
             for (let n of node.nodes) {

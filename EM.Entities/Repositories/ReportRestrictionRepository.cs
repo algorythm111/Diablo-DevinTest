@@ -144,6 +144,19 @@ namespace EM.Entities.Repositories
                             categoryToDelete.INCLUDEALLSUBCATEGORIES = "N";
                             var subCategoriesRemoved = subCategoriesToBeUpdate.Where(s => !s.IsSubCategorySelected).Select(s => s.SubCategoryId);
                             var subCategoriesInserted = await context.EMS_REPORT_SUBCATEGORIES.Where(s => s.CATEGORYID == category.CategoryId).ToListAsync();
+                            var subCategoriesReportUpdated = subCategoriesToBeUpdate.Where(s => s.IsSubCategorySelected && !s.IncludeAllReports).Select(s => s.SubCategoryId);
+                            foreach(var updatedSub in subCategoriesReportUpdated)
+                            {
+                                var entity = new EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE
+                                {
+                                    SUBCATEGORYID = updatedSub,
+                                    LASTMODDATETIME = date,
+                                    LASTMODUSERID = userId,
+                                    REPORTRESTRICTIONCATEGORYVALUEID = categoryToDelete.ID,
+                                    INCLUDEALLREPORTS = "N"
+                                };
+                                context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.Add(entity);
+                            }
                             var res = subCategoriesInserted.Where(s => !subCategoriesRemoved.Contains(s.SUBCATEGORYID)).Select(s => s.SUBCATEGORYID);
                             foreach (var sub in res)
                             {
@@ -152,20 +165,13 @@ namespace EM.Entities.Repositories
                                     SUBCATEGORYID = sub,
                                     LASTMODDATETIME = date,
                                     LASTMODUSERID = userId,
-                                    REPORTRESTRICTIONCATEGORYVALUEID = categoryToDelete.ID
+                                    REPORTRESTRICTIONCATEGORYVALUEID = categoryToDelete.ID,
+                                    INCLUDEALLREPORTS = "Y"
                                 };
                                 context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.Add(restrictionSubCategory);
                             }
                         }
-                        else
-                        {
-                            var subCategoriesToDelete = subCategoriesToBeUpdate.Where(s => !s.IsSubCategorySelected).Select(s => s.SubCategoryId);
-                            var subCategoriesToInsert = subCategoriesToBeUpdate.Where(s => s.IsSubCategorySelected).Select(s => s.SubCategoryId);
-                            var subCategoriesToDeleted = await context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.Where(c => subCategoriesToDelete.Contains(c.SUBCATEGORYID) && c.REPORTRESTRICTIONCATEGORYVALUEID == categoryToDelete.ID).ToListAsync();
-                            var subCategoriesToInserted = await context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.Where(c => subCategoriesToInsert.Contains(c.SUBCATEGORYID) && c.REPORTRESTRICTIONCATEGORYVALUEID == categoryToDelete.ID).ToListAsync();
-                            context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.RemoveRange(subCategoriesToDeleted);
-                            context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.AddRange(subCategoriesToInserted);
-                        }
+
                     }
                     await context.SaveChangesAsync();
                 }
@@ -173,16 +179,26 @@ namespace EM.Entities.Repositories
                 var selectedSubs = subCategoriesToBeUpdate.Where(s => s.IsSubCategorySelected);
                 foreach (var s in selectedSubs)
                 {
-                    var categoryValueId = updatedCategories.Where(c => c.CATEGORYID == s.CategoryId).Select(c => c.ID).FirstOrDefault();
+                    var categoryValue = updatedCategories.FirstOrDefault(c => c.CATEGORYID == s.CategoryId);
+                    if (categoryValue?.INCLUDEALLSUBCATEGORIES == "Y") continue;
                     var subCat = new EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE
                     {
                         SUBCATEGORYID = s.SubCategoryId,
                         LASTMODDATETIME = date,
                         LASTMODUSERID = userId,
-                        REPORTRESTRICTIONCATEGORYVALUEID = categoryValueId
+                        REPORTRESTRICTIONCATEGORYVALUEID = categoryValue.ID,
+                        INCLUDEALLREPORTS = s.IncludeAllReports ? "Y" : "N"
                     };
                     context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.Add(subCat);
                 }
+                var subCategoriesToDelete = subCategoriesToBeUpdate.Where(s => !s.IsSubCategorySelected);
+                foreach(var sub in subCategoriesToDelete)
+                {
+                    var categoryValueId = updatedCategories.Where(c => c.CATEGORYID == sub.CategoryId).Select(c => c.ID).FirstOrDefault();
+                    var entity = await context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.Where(s => s.SUBCATEGORYID == sub.SubCategoryId && s.REPORTRESTRICTIONCATEGORYVALUEID == categoryValueId).FirstOrDefaultAsync();
+                    if(entity != null) context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.Remove(entity);
+                }
+
                 var categoriesToDelete = reportRestrictionCategoriesToUpdate
                     .Where(rr =>
                         rr.IsCategory &&
@@ -228,7 +244,7 @@ namespace EM.Entities.Repositories
                 foreach (var r in reportsToBeDeleted)
                 {
                     var reportValue = context.EMS_REPORT_RESTRICTION_REPORT_VALUE.Where(rv => rv.REPORTCODE == r && rv.RESTRICTIONID == restrictionId).FirstOrDefault();
-                    context.EMS_REPORT_RESTRICTION_REPORT_VALUE.Remove(reportValue);
+                    if(reportValue != null) context.EMS_REPORT_RESTRICTION_REPORT_VALUE.Remove(reportValue);
                 }
 
                 result.RecordsChanged += await context.SaveChangesAsync();
@@ -272,6 +288,7 @@ namespace EM.Entities.Repositories
                 .Select(c => new
                 {
                     Category = c,
+                    IncludeAllSubCategories = context.EMS_REPORT_RESTRICTION_CATEGORY_VALUE.Any(cv => cv.RESTRICTIONID == restrictionId && cv.CATEGORYID == c.CATEGORYID && cv.INCLUDEALLSUBCATEGORIES == "Y") ? "Y" : "N",
                     Subcategories = context.EMS_REPORT_SUBCATEGORIES
                         .Where(s => s.CATEGORYID == c.CATEGORYID)
                         .Select(s => new
@@ -279,9 +296,8 @@ namespace EM.Entities.Repositories
                             Subcategory = s,
                             IsSelected = context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE
                                 .Any(rs => rs.SUBCATEGORYID == s.SUBCATEGORYID && context.EMS_REPORT_RESTRICTION_CATEGORY_VALUE
-                                    .Any(rc => rc.RESTRICTIONID == restrictionId && rs.REPORTRESTRICTIONCATEGORYVALUEID == rc.ID && s.CATEGORYID == rc.CATEGORYID || rc.INCLUDEALLSUBCATEGORIES == "Y"))
-                                    ? "Y" : "N",
-                            IncludeAllSubCategories = context.EMS_REPORT_RESTRICTION_CATEGORY_VALUE.Any(cv => cv.RESTRICTIONID == restrictionId && cv.CATEGORYID == c.CATEGORYID && cv.INCLUDEALLSUBCATEGORIES == "Y") ? "Y" : "N",
+                                    .Any(rc => (rc.RESTRICTIONID == restrictionId && rs.REPORTRESTRICTIONCATEGORYVALUEID == rc.ID && s.CATEGORYID == rc.CATEGORYID)))
+                                    ? "Y" : "N"
                         })
                         .ToList()
                 })
@@ -299,10 +315,9 @@ namespace EM.Entities.Repositories
                 {
                     CategoryName = s.Subcategory.SUBCATEGORYNAME,
                     CategoryId = s.Subcategory.SUBCATEGORYID,
-                    IsSelected = s.IsSelected,
                     ParentId = c.Category.CATEGORYID,
                     SubCategories = GetRespectiveReports(reports, reportValues, c.Category.CATEGORYID, s.Subcategory.SUBCATEGORYID),
-                    IncludeAllSubCategories = s.IncludeAllSubCategories
+                    IsSelected = (s.IsSelected == "Y" || c.IncludeAllSubCategories == "Y") ? "Y" : "N"
                 })
                 .OrderBy(x => x.CategoryName)
                 .ToList()
