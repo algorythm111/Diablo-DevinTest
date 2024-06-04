@@ -106,7 +106,7 @@
             // Add custom right-click menu options.
             const menuItems = [
                 {
-                    text: 'Insert Field...',
+                    text: 'Insert/Edit Field...',
                     id: 'insert_tag',
                     iconCss: 'e-icons e-de-cnt-track',
                 },
@@ -186,6 +186,7 @@
             showCloseIcon: true,
             allowDragging: true,
             visible: false,
+            isModal: true,
             buttons: [
                 {
                     buttonModel: { isPrimary: true, content: 'Insert Field', disabled: true },
@@ -205,7 +206,7 @@
                 },
             ],
             target: document.querySelector('body'),
-            width: '450px',
+            width: '550px',
             animationSettings: { effect: 'None' },
             beforeOpen: () => {
                 // Init ComboBox with merge fields.
@@ -222,7 +223,7 @@
                     },
                 });
                 comboBoxObj.appendTo('#list');
-                document.getElementById('mergeTagDialogContent').style.visibility = 'visible';
+                document.getElementById('mergeTagDialogContent').classList.remove('invisible');
                 setTimeout(() => comboBoxObj.focusIn());
             },
             beforeClose: () => {
@@ -234,6 +235,61 @@
         });
         dialogObj.appendTo('#mergeTagDialog');
 
+        // Init the 'Edit Merge Field' dialog.
+        let editFieldObj;
+        const editFieldDialogObj/*: Dialog*/ = new ej.popups.Dialog({
+            header: 'Edit Merge Field',
+            content: document.getElementById("editMergeFieldDialogContent"),
+            showCloseIcon: true,
+            allowDragging: true,
+            visible: false,
+            isModal: true,
+            buttons: [
+                {
+                    buttonModel: { isPrimary: true, content: 'Change Field' },
+                    click: () => {
+                        const fieldCode = editFieldObj.value;
+                        const a = /(?<=MERGEFIELD)\s+([A-Za-z][A-Za-z0-9]*)/.exec(fieldCode);
+                        if (a && a[1]) {
+                            editor.editor.setFieldInfo({ code: fieldCode, result: '\u00AB' + a[1] + '\u00BB' });
+                            editFieldDialogObj.hide();
+                            editor.focusIn();
+                        }
+                    }
+                },
+                {
+                    buttonModel: { isPrimary: false, content: 'Cancel' },
+                    click: () => {
+                        editFieldDialogObj.hide();
+                        editor.focusIn();
+                    },
+                },
+            ],
+            target: document.querySelector('body'),
+            width: '550px',
+            animationSettings: { effect: 'None' },
+            beforeOpen: () => {
+                const fieldInfo/*: FieldInfo*/ = editor.selection.getFieldInfo();
+                editFieldObj = new ej.inputs.TextBox({
+                    value: fieldInfo.code,
+                    enablePersistence: false,
+                });
+                editFieldObj.appendTo('#editField');
+                setTimeout(() => editFieldObj.focusIn());
+                document.getElementById('editMergeFieldDialogContent').classList.remove('invisible');
+            },
+            beforeClose: () => {
+                editFieldObj?.destroy();
+
+                const endOffset = editor.selection.endOffset;
+                if (endOffset) editor.selection.select(endOffset, endOffset);
+            },
+            close: () => {
+                setTimeout(() => editor.focusIn());
+            }
+        });
+        editFieldDialogObj.appendTo('#editMergeFieldDialog');
+
         // Init the 'Save As' dialog.
         let textBoxObj;
         const saveAsdialogObj/*: Dialog*/ = new ej.popups.Dialog({
@@ -242,6 +298,7 @@
             showCloseIcon: true,
             allowDragging: true,
             visible: false,
+            isModal: true,
             buttons: [
                 {
                     buttonModel: { isPrimary: true, content: 'Save Document' },
@@ -268,7 +325,7 @@
                 // Init TextBox for document name input field
                 textBoxObj = new ej.inputs.TextBox();
                 textBoxObj.appendTo('#documentName');
-                document.getElementById('saveAsDialogContent').style.visibility = 'visible';
+                document.getElementById('saveAsDialogContent').classList.remove('invisible');
                 setTimeout(() => textBoxObj.focusIn());
             },
             beforeClose: () => {
@@ -327,16 +384,44 @@
         /** Insert all known merge fields (except for Image, Table or Group) separated by new line 
          *  into current cursor position. */
         function insertAllTags() {
+            editor.focusIn();
+
+            // move curosor to the next whitespace if we're inside a merge field
+            if (editor.selection.isInField) {
+                // Iterate to find word end
+                let endOffset = editor.selection.startOffset + 1;
+                let currentChar;
+                while (endOffset < editor.documentLength) {
+                    currentChar = editor.getText([endOffset, endOffset + 1]);
+                    if (/\s/.test(currentChar) && !editor.selection.isInField) {
+                        break;
+                    }
+                    endOffset++;
+                }
+
+                // Set cursor position to end of word
+                editor.selection.select(endOffset, endOffset);
+            }
+
+            // insert all fields
+            editor.editorHistory.beginUndoAction();
             mergeTags.filter(x => x.indexOf(':') < 0).forEach(tag => {
                 editor.editor.insertText(tag + ': ');
                 insertMergeField(tag);
                 editor.editor.insertText('\n');
             });
+            editor.editorHistory.endUndoAction();
         }
 
         function openMergeFieldDialog() {
             editor.focusIn();
-            dialogObj.show();
+
+            if (editor.selection.isInField) {
+                editor.selection.selectField();
+                editFieldDialogObj.show();
+            } else {
+                dialogObj.show();
+            }
         }
 
         function insertMergeField(fieldName: string) {
@@ -350,9 +435,11 @@
             }
 
             fieldCode += '  \\* MERGEFORMAT ';
-
+            editor.editorHistory.beginUndoAction();
             // Tip: '\u00AB' and '\u00BB' are Double Angle Quotation Marks, MS Word uses these symbols for merge fields
             editor.editor.insertField(fieldCode, '\u00AB' + fieldName + '\u00BB');
+            editor.editor.insertText(' ');
+            editor.editorHistory.endUndoAction();
         }
 
         function print() {
