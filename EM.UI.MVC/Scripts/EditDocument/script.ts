@@ -13,6 +13,7 @@
 
         const documentName = constructObj?.documentName;
         const loginId = constructObj?.loginId || 'Guest user';
+        const isReadOnly = !!constructObj?.isReadOnly;
         const mergeTags = Array.from((constructObj?.mergeTags || []));
 
         // https://ej2.syncfusion.com/documentation/api/document-editor
@@ -45,14 +46,16 @@
             tooltipText: "Insert Merge Field (Ctrl+F9)",
             text: "Merge Field",
             id: "InsertTag",
+            disabled: isReadOnly,
         };
 
-        // Initialize Document Editor component
+        // Initialize Document Editor component.
         // https://ej2.syncfusion.com/documentation/api/document-editor-container/
         const container/*: DocumentEditorContainer*/ = new ej.documenteditor.DocumentEditorContainer({
+            enableCsp: true, // Enables the rendering with strict Content Security policy. (but does not resolve all CSP issues...)
             enableToolbar: true,
             enableComment: true,
-            // restrictEditing: true,
+            restrictEditing: isReadOnly,
             serviceUrl: '/em/api/documenteditor/',
             headers: constructObj?.headers,
             documentEditorSettings: { showRuler: true },
@@ -93,85 +96,87 @@
                 editor.open(constructObj.data);
             }
 
-            editor.contentChange = (args) => {
-                window.addEventListener('beforeunload', beforeUnloadHandler);
-                container.toolbar.enableItems(0, true);
-            };
+            if (!isReadOnly) {
+                editor.contentChange = (args) => {
+                    window.addEventListener('beforeunload', beforeUnloadHandler);
+                    container.toolbar.enableItems(0, true);
+                };
 
-            editor.beforeFileOpen = (args) => {
-                window.addEventListener('beforeunload', beforeUnloadHandler);
-                container.toolbar.enableItems(0, true);
-            }
+                editor.beforeFileOpen = (args) => {
+                    window.addEventListener('beforeunload', beforeUnloadHandler);
+                    container.toolbar.enableItems(0, true);
+                }
 
-            // Add custom right-click menu options.
-            const menuItems = [
-                {
-                    text: 'Insert/Edit Field...',
-                    id: 'insert_tag',
-                    iconCss: 'e-icons e-de-cnt-track',
-                },
-                {
-                    text: 'Insert All Fields...',
-                    id: 'insert_all_tags',
-                    iconCss: 'e-icons e-de-cnt-track',
-                },
-                { separator: true }
-            ];
+                // Add custom right-click menu options.
+                const menuItems = [
+                    {
+                        text: 'Insert/Edit Field...',
+                        id: 'insert_tag',
+                        iconCss: 'e-icons e-de-cnt-track',
+                    },
+                    {
+                        text: 'Insert All Fields...',
+                        id: 'insert_all_tags',
+                        iconCss: 'e-icons e-de-cnt-track',
+                    },
+                    { separator: true }
+                ];
 
-            editor.contextMenu.addCustomMenu(menuItems, false);
+                editor.contextMenu.addCustomMenu(menuItems, false);
 
-            editor.customContextMenuSelect = function (args) {
-                switch (args.id) {
-                    case editor.element.id + 'insert_tag':
+                editor.customContextMenuSelect = function (args) {
+                    switch (args.id) {
+                        case editor.element.id + 'insert_tag':
+                            openMergeFieldDialog();
+                            break;
+                        case editor.element.id + 'insert_all_tags':
+                            insertAllTags();
+                            break;
+                    }
+                };
+
+                // Add keyboard shortcut.
+                editor.keyDown = function (args/*: DocumentEditorKeyDownEventArgs*/) {
+                    const event = args.event as KeyboardEvent;
+                    const keyCode: number = event.which || event.keyCode;
+                    const isCtrlKey: boolean = event.ctrlKey || event.metaKey || keyCode === 17;
+                    const isAltKey: boolean = event.altKey || keyCode === 18;
+                    const isShiftKey: boolean = event.shiftKey || keyCode === 16;
+
+                    // Ctrl + F9: open Insert Merge Field dialog (same as in winword)
+                    if (isCtrlKey && !isAltKey && !isShiftKey && keyCode === 120 /* F9 */) {
+                        args.isHandled = true;
                         openMergeFieldDialog();
-                        break;
-                    case editor.element.id + 'insert_all_tags':
-                        insertAllTags();
-                        break;
-                }
-            };
+                        event.preventDefault();
+                    }
 
-            // Add keyboard shortcut.
-            editor.keyDown = function (args/*: DocumentEditorKeyDownEventArgs*/) {
-                const event = args.event as KeyboardEvent;
-                const keyCode: number = event.which || event.keyCode;
-                const isCtrlKey: boolean = event.ctrlKey || event.metaKey || keyCode === 17;
-                const isAltKey: boolean = event.altKey || keyCode === 18;
-                const isShiftKey: boolean = event.shiftKey || keyCode === 16;
+                    // Alt + Shift + D: Insert current date field (same as in winword)
+                    if (!isCtrlKey && isAltKey && isShiftKey && keyCode === 68 /* D */) {
+                        args.isHandled = true;
+                        editor.editor.insertField('DATE \\@ "dd/MM/yyyy"', new Date().toLocaleDateString());
+                        event.preventDefault();
+                    }
 
-                // Ctrl + F9: open Insert Merge Field dialog (same as in winword)
-                if (isCtrlKey && !isAltKey && !isShiftKey && keyCode === 120 /* F9 */) {
-                    args.isHandled = true;
-                    openMergeFieldDialog();
-                    event.preventDefault();
+                    // Alt + Shift + T: Insert current time field (same as in winword)
+                    if (!isCtrlKey && isAltKey && isShiftKey && keyCode === 84 /* T */) {
+                        args.isHandled = true;
+                        editor.editor.insertField('TIME \\@ "h:mm am/pm"', new Date().toLocaleTimeString());
+                        event.preventDefault();
+                    }
                 }
 
-                // Alt + Shift + D: Insert current date field (same as in winword)
-                if (!isCtrlKey && isAltKey && isShiftKey && keyCode === 68 /* D */) {
-                    args.isHandled = true;
-                    editor.editor.insertField('DATE \\@ "dd/MM/yyyy"', new Date().toLocaleDateString());
-                    event.preventDefault();
-                }
+                // Set spell check options.
+                editor.enableSpellCheck = true;
+                editor.spellChecker.languageID = 1033; // 1033 for English (United States)
+                editor.spellChecker.removeUnderline = false;
+                editor.spellChecker.allowSpellCheckAndSuggestion = true;
+                editor.spellChecker.enableOptimizedSpellCheck = true;
 
-                // Alt + Shift + T: Insert current time field (same as in winword)
-                if (!isCtrlKey && isAltKey && isShiftKey && keyCode === 84 /* T */) {
-                    args.isHandled = true;
-                    editor.editor.insertField('TIME \\@ "h:mm am/pm"', new Date().toLocaleTimeString());
-                    event.preventDefault();
-                }
+                // Clean spellChecker's data when closing window
+                window.addEventListener('beforeunload', e => {
+                    localStorage.removeItem(editor.spellChecker.uniqueKey);
+                });
             }
-
-            // Set spell check options.
-            editor.enableSpellCheck = true;
-            editor.spellChecker.languageID = 1033; // 1033 for English (United States)
-            editor.spellChecker.removeUnderline = false;
-            editor.spellChecker.allowSpellCheckAndSuggestion = true;
-            editor.spellChecker.enableOptimizedSpellCheck = true;
-
-            // Clean spellChecker's data when closing window
-            window.addEventListener('beforeunload', e => {
-                localStorage.removeItem(editor.spellChecker.uniqueKey);
-            });
         };
 
         // Render Document Editor component and remove loader.

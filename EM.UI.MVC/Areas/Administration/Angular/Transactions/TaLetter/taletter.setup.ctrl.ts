@@ -248,6 +248,7 @@
 
             wnd.constructObj = {
                 loginId: this.loginId,
+                isReadOnly: this.profileState.isReadOnly,
                 mergeTags: this.mergeTags,
                 headers: [this.gatewaySvc.defaultHeaderAuth()],
                 data: data,

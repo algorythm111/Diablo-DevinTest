@@ -3,6 +3,7 @@ interface EditDocumentConstructObj {
     documentName?: string;
     documentId?: number | string;
     loginId?: string;
+    isReadOnly?: boolean;
     mergeTags?: string[];
     headers?: { [key: string]: string }[];
 }
