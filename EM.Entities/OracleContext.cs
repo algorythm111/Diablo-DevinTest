@@ -879,6 +879,12 @@ namespace EM.Entities
 
         #endregion
 
+
+        public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
+        public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PARTITION> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PARTITION { get; set; }
+        public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT { get; set; }
+        public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS { get; set; }
+
         #region Company Plan Rules
         public DbSet<BS__EMS_COMPANY_RULE> BS__EMS_Company_Rule { get; set; }
         public DbSet<BS__EMS_PLAN_COMPANY_RULE> BS__EMS_Plan_Company_Rule { get; set; }

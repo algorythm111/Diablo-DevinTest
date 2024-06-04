@@ -588,6 +588,10 @@
     <Compile Include="Documents\DocumentPackageRecipientLinkPlan.cs" />
     <Compile Include="Documents\DocumentPackageRecipientLinkStockOption.cs" />
     <Compile Include="Documents\DocumentPackageStandAlone.cs" />
+    <Compile Include="Documents\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT.cs" />
+    <Compile Include="Documents\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS.cs" />
+    <Compile Include="Documents\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PARTITION.cs" />
+    <Compile Include="Documents\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE_DOCUMENT.cs" />
     <Compile Include="Documents\DOCUMENT_ENVELOPE_MESSAGE.cs" />
