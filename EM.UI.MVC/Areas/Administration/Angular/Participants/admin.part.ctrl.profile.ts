@@ -66,31 +66,6 @@
                 && $localStorage.userProfileLocal.companyCurrencySettings?.currencies?.length > 0;
         }
 
-        //vm.changeCompensationCurrency = function (newCountryName, oldCountryName) {
-        //    if (vm.isMulticurrencyEnabled()) {
-        //        if (newCountryName) {
-        //            //if (vm.participantService.isnewppt || !oldCountryName) {
-        //                vm.participantService.setCompensationCurrency(newCountryName, vm.participantService.currencies);
-        //            //}
-        //            //else {
-        //            //    $confirm({ text: 'Compensation Source country will requires update in Annual Salary.' }, { size: 'sm' })
-        //            //        .then(() => {
-        //            //            vm.participantService.setCompensationCurrency(newCountryName, vm.participantService.currencies);
-        //            //        })
-        //            //        .catch(() => {
-        //            //            vm.participantService.equityHolder.equityHolderInfo.compensationSource = oldCountryName;
-        //            //        });
-        //            //}
-        //        }
-        //        else {
-        //            vm.participantService.compensationCurrency = "";
-        //        }
-        //    }
-        //    else {
-        //        vm.participantService.compensationCurrency = "";
-        //    }
-        //};
-
         vm.viewGrants = function () {
             console.log('not implemented');
         };
