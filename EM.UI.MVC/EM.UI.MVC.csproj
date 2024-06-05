@@ -501,8 +501,6 @@
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.module.ts" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardGateway.ts" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardService.ts" />
-    <Content Include="Views\Angular\Index.cshtml" />
-    <Content Include="Views\Angular\_Layout.cshtml" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.participantAttributePopUp.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.retirementEligibility.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.participantAttribute.ts" />
