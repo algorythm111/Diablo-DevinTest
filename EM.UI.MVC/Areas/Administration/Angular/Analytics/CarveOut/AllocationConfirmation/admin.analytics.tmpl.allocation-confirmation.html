@@ -63,7 +63,7 @@
                     <!-- ERROR MESSAGE -->
                     <div class="form-group col-sm-4">
                         <input type="text" name="errorMessage-{{::$index}}" class="form-control input-sm grants-new-errorinfo"
-                            ng-model="allocation.validationMessage" data-toggle="tooltip" data-placement="top" title={{allocation.validationMessage}}
+                            ng-model="allocation.validationMessage" data-placement="top" uib-tooltip={{allocation.validationMessage}}
                             readonly />
                     </div>
                 </div>

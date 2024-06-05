@@ -4,30 +4,30 @@
     There is an alternate login sequence with a new UI that will be released Summer 2016 *@
 
 <link href="/sys/css/easi.navisearch.css?12.12.3" type="text/css" rel="stylesheet" />
-<nav class="navbar-default navbar-static-top">
+<nav class="navbar navbar-expand-lg navbar-default navbar-static-top">
 
     <div class="container-fluid">
         <!-- header -->
         <div class="navbar-header">
-            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
+            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="navbarContent">
                 @foreach (var item in Model.Menus)
                 {
-                    <span class="icon-bar"></span>
+                    <span class="navbar-toggler-icon"></span>
                 }
             </button>          
         </div>
 
         <!-- actual nav items. -->
-        <div class="navbar-collapse collapse">
+        <div class="navbar-collapse collapse" id="navbarContent">
             <ul class="nav navbar-nav nav-pills">
 
                 @foreach (var item in Model.Menus)
                 {
                     if (item.Children.Count > 0)
                     {
-                        <li class="dropdown">
-                            <a href="#" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">@item.Caption<span class="caret"></span></a>
-                            <ul class="dropdown-menu">
+                        <li uib-dropdown>
+                            <a href="#" class="navbar-item" role="button" uib-dropdown-toggle>@item.Caption<span class="caret"></span></a>
+                            <ul class="dropdown-menu" uib-dropdown-menu>
                                 @foreach (var childItem in item.Children)
                                 {
                                     if (childItem.UseOldSite)
