@@ -9,7 +9,7 @@
 
 <html>
 <head>
-    @Html.Partial("_HeaderCommon")
+    @Html.Partial("_HeaderCommon", new ViewDataDictionary { { "skipAntiClickjacking", true } })
     @Html.Partial("_ReportEventListeners")
     <meta name="viewport" content="width=device-width" />
     <meta http-equiv="X-UA-Compatible" content="IE=EmulateIE11" />
@@ -28,23 +28,23 @@
             float: left;
         }
         .modalbox-inner {
-             z-index: 9999999;
-             margin-left: -66px;
-             left: 50%;
-             top: 50%;
-             margin-top: -24px;
-             position: relative;
-             width: 100px;
-             height: 33px;
-             padding: 5px;
-             font-family: verdana;
-             font-size: 12px;
-             color: #768676;
-             border-color: #898989;
-             border-width: 1px;
-             border-style: solid;
-             background: #f6f6f6;
-             border-collapse: collapse;
+            z-index: 9999999;
+            margin-left: -66px;
+            left: 50%;
+            top: 50%;
+            margin-top: -24px;
+            position: relative;
+            width: 100px;
+            height: 33px;
+            padding: 5px;
+            font-family: verdana;
+            font-size: 12px;
+            color: #768676;
+            border-color: #898989;
+            border-width: 1px;
+            border-style: solid;
+            background: #f6f6f6;
+            border-collapse: collapse;
         }
         .modalbox-inner-2 {
             overflow: hidden;

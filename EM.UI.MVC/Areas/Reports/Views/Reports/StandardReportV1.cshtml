@@ -4,7 +4,7 @@
 @model EM.DTO.Reports.ReportResultDTO
 
 <div>
-    @Html.Partial("_ReportEventListeners")
+    @Html.Partial("_HeaderCommon", new ViewDataDictionary { { "skipAntiClickjacking", true } })
     <style type="text/css" nonce="@Html.CSPNonce()">
         .text-center {
             text-align: center;
@@ -38,40 +38,40 @@
                 Model.Warnings.Any() ? "<h6 class='modal-title title-error'>REPORT GENERATED WITH ERRORS</h6>" : "",
                 Model.SelectedParameters.Length - 1 == Model.SelectedParameters.LastIndexOf(";", StringComparison.Ordinal) ? Model.SelectedParameters.Substring(0, Model.SelectedParameters.Length - 1) : Model.SelectedParameters,
                 Model.Report.ReportCode);
-        <div class="non-printable">
-            <div class="row">
-                <div class="col-xs-12">
-                    <a class="rptLnk" href="#">
-                        <span class="glyphicon glyphicon-remove" data-fn="close">&thinsp;Close</span>
-                    </a>&nbsp;&nbsp;
-                    <a class="rptLnk" href="#">
-                        <span class="glyphicon glyphicon-print" data-fn="print">&thinsp;Print</span>
-                    </a>
+            <div class="non-printable">
+                <div class="row">
+                    <div class="col-xs-12">
+                        <a class="rptLnk" href="#">
+                            <span class="glyphicon glyphicon-remove" data-fn="close">&thinsp;Close</span>
+                        </a>&nbsp;&nbsp;
+                        <a class="rptLnk" href="#">
+                            <span class="glyphicon glyphicon-print" data-fn="print">&thinsp;Print</span>
+                        </a>
                     @if(Model.Warnings.Any()){
-                        var strSpace = "&nbsp;";
-                        @Html.Raw(strSpace)
-                        @Html.Raw(strSpace)
-                        var message = "";
-                        if (Request.Browser.Browser == "InternetExplorer")
-                        {
-                            foreach (var msg in Model.Warnings)
-                            {                    
-                                message = message.Length == 0 ? msg : string.Format("{0}linebreak{1}", message, msg);
-                            }
-                            @:<a class="rptLnk msSaveOrOpenBlob" data-message="@message" href="#" id="viewErrors">View Errors</a>
-                        }
-                        else
-                        {
-                            foreach (var msg in Model.Warnings)
+                            var strSpace = "&nbsp;";
+                            @Html.Raw(strSpace)
+                            @Html.Raw(strSpace)
+                            var message = "";
+                            if (Request.Browser.Browser == "InternetExplorer")
                             {
-                                message = message.Length == 0 ? msg : string.Format("{0}%0D%0A{1}", message, msg);
+                                foreach (var msg in Model.Warnings)
+                                {
+                                    message = message.Length == 0 ? msg : string.Format("{0}linebreak{1}", message, msg);
+                                }
+                                @:<a class="rptLnk msSaveOrOpenBlob" data-message="@message" href="#" id="viewErrors">View Errors</a>
                             }
-                            @:<a class="rptLnk" download="Errors_.txt" id="viewErrors" href="data:text/plain;charset=utf-8,@message">View Errors</a>
+                            else
+                            {
+                                foreach (var msg in Model.Warnings)
+                                {
+                                    message = message.Length == 0 ? msg : string.Format("{0}%0D%0A{1}", message, msg);
+                                }
+                                @:<a class="rptLnk" download="Errors_.txt" id="viewErrors" href="data:text/plain;charset=utf-8,@message">View Errors</a>
+                            }
                         }
-                    }
+                    </div>
                 </div>
             </div>
-        </div>
         }
     </div>
 </div>
