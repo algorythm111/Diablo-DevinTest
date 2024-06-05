@@ -85,4 +85,21 @@ namespace EM.Utilities.Extensions
             return Math.Round(days / 365, 4);
         }
     }
+
+    public static class DateTimeUtils
+    {
+        /// <summary>
+        /// Create DateTime Object with provided date, kind and time(hours, minutes, seconds) set to 0
+        /// </summary>
+        /// <param name="year"></param>
+        /// <param name="month"></param>
+        /// <param name="day"></param>
+        /// <param name="kind"></param>
+        /// <returns>DateTime Object created using the paramerters</returns>
+        [Transaction]
+        public static DateTime CreateDateTime(int year, int month, int day, DateTimeKind kind)
+        {
+            return new DateTime(year, month, day, 0, 0, 0, kind);
+        }
+    }
 }
