@@ -4,13 +4,15 @@ namespace settings.plans {
 
         newRule: IRule;
         toggleAllText: string;
+        currentProfileSecurityLevel: number;
 
         dummy = '' as string;
 
         public static readonly $inject = [
             'planSvc',
             'uiAlertsService',
-            '$uibModal'
+            '$uibModal',
+            '$localStorage'
         ];
 
         get planService() {
@@ -21,9 +23,15 @@ namespace settings.plans {
             private planSvc: PlanService,
             private uiAlertsService: uic.UiAlertsService,
             private $uibModal: ng.ui.bootstrap.IModalService,
+            private $localStorage: LocalStorageService,
         ) {
             this.planService.validationContext.activeForm = 'RetirementEligibility';
             this.toggleAllText = 'Expand All';
+            this.currentProfileSecurityLevel = this.localStorage.securityLevel;
+        }
+
+        get localStorage() {
+            return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
         }
 
         private participantAttribute(index) {

@@ -13,12 +13,12 @@
             {
                 displayName: 'Save',
                 action: () => this.savePlan(),
-                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin
+                safeForReadOnly: false
             },
             {
                 displayName: 'Save & Exit',
                 action: () => this.savePlanAndExit(),
-                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin
+                safeForReadOnly: false
             },
             {
                 displayName: 'Save & Trigger',
