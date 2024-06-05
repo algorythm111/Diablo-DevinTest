@@ -125,3 +125,12 @@ input.input-sm, select.input-sm {
         }
     }
 }
+.has-success .input-group-addon {
+    color: #0573ba;
+    background-color: #e8f4fc;
+    border-color: #0573ba;
+}
+
+.has-success .input-group-addon-dropdown {
+    border-color: #0573ba;
+}

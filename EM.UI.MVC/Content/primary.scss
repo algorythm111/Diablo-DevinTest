@@ -6,6 +6,16 @@ html, body {
     position: unset;
 }
 
+.has-success .input-group-addon {
+    color: #0573ba;
+    background-color: #e8f4fc;
+    border-color: #0573ba;
+}
+
+.has-success .input-group-addon-dropdown {
+    border-color: #0573ba;
+}
+
 @import "Styles/bootstrapvariables";
 @import "node_modules/bootstrap-sass/assets/stylesheets/bootstrap/mixins";
 @import "Styles/font-awesome";
