@@ -6,7 +6,7 @@
         public string ErrorType { get; set; }
         public string ErrorKey { get; set; }
         public string Message { get; set; }
-        public decimal FileRecNum { get; set; }
+        public decimal? FileRecNum { get; set; }
         public string FieldName { get; set; }
     }
 }
