@@ -4,21 +4,21 @@
     There is an alternate login sequence with a new UI that will be released Summer 2016 *@
 
 <link href="/sys/css/easi.navisearch.css?12.12.3" type="text/css" rel="stylesheet" />
-<nav class="navbar navbar-expand-lg navbar-default navbar-static-top">
+<nav class="navbar-default navbar-static-top">
 
     <div class="container-fluid">
         <!-- header -->
         <div class="navbar-header">
-            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target="navbarContent">
+            <button type="button" class="navbar-toggle" data-toggle="collapse" data-target=".navbar-collapse">
                 @foreach (var item in Model.Menus)
                 {
-                    <span class="navbar-toggler-icon"></span>
+                    <span class="icon-bar"></span>
                 }
             </button>          
         </div>
 
         <!-- actual nav items. -->
-        <div class="navbar-collapse collapse" id="navbarContent">
+        <div class="navbar-collapse collapse">
             <ul class="nav navbar-nav nav-pills">
 
                 @foreach (var item in Model.Menus)
