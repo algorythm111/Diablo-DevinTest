@@ -46,8 +46,8 @@ namespace EM.Tests.BusinessObjectTests.Securities
             const AccrualDaysType daysInYear = AccrualDaysType.ThreeSixtyFive;
             const InterestCalculationFrequencyType interestCalculationFrequency =
                 InterestCalculationFrequencyType.Quarterly;
-            var endDate = new DateTime(2018, 2, 20);
-            var startDate = new DateTime(2019, 1, 1);
+            var endDate = new DateTime(2018, 2, 20, 0, 0, 0, DateTimeKind.Local);
+            var startDate = new DateTime(2019, 1, 1, 0, 0, 0, DateTimeKind.Local);
 
             // Act/Assert
             var exception = Assert.Throws<ArgumentException>(() => CalculatorService
@@ -69,8 +69,8 @@ namespace EM.Tests.BusinessObjectTests.Securities
             const AccrualDaysType daysInYear = AccrualDaysType.ThreeSixtyFive;
             const InterestCalculationFrequencyType interestCalculationFrequency =
                 InterestCalculationFrequencyType.Quarterly;
-            var endDate = new DateTime(2019, 2, 20);
-            var startDate = new DateTime(2018, 1, 1);
+            var endDate = new DateTime(2019, 2, 20, 0, 0, 0, DateTimeKind.Local);
+            var startDate = new DateTime(2018, 1, 1, 0, 0, 0, DateTimeKind.Local);
 
             // Act/Assert
             var exception = Assert.Throws<ArgumentException>(() => CalculatorService
@@ -92,8 +92,8 @@ namespace EM.Tests.BusinessObjectTests.Securities
             const AccrualDaysType daysInYear = AccrualDaysType.ThreeSixtyFive;
             const InterestCalculationFrequencyType interestCalculationFrequency =
                 InterestCalculationFrequencyType.Quarterly;
-            var endDate = new DateTime(2019, 2, 20);
-            var startDate = new DateTime(2018, 1, 1);
+            var endDate = new DateTime(2019, 2, 20, 0, 0, 0, DateTimeKind.Local);
+            var startDate = new DateTime(2018, 1, 1, 0, 0, 0, DateTimeKind.Local);
 
             // Act/Assert
             var exception = Assert.Throws<ArgumentException>(() => CalculatorService
@@ -115,8 +115,8 @@ namespace EM.Tests.BusinessObjectTests.Securities
             const AccrualDaysType daysInYear = AccrualDaysType.Unknown;
             const InterestCalculationFrequencyType interestCalculationFrequency =
                 InterestCalculationFrequencyType.Quarterly;
-            var endDate = new DateTime(2019, 2, 20);
-            var startDate = new DateTime(2018, 1, 1);
+            var endDate = new DateTime(2019, 2, 20, 0, 0, 0, DateTimeKind.Local);
+            var startDate = new DateTime(2018, 1, 1, 0, 0, 0, DateTimeKind.Local);
 
             // Act/Assert
             var exception = Assert.Throws<ArgumentException>(() => CalculatorService
@@ -138,8 +138,8 @@ namespace EM.Tests.BusinessObjectTests.Securities
             const AccrualDaysType daysInYear = AccrualDaysType.ThreeSixtyFive;
             const InterestCalculationFrequencyType interestCalculationFrequency =
                 InterestCalculationFrequencyType.Unknown;
-            var endDate = new DateTime(2019, 2, 20);
-            var startDate = new DateTime(2018, 1, 1);
+            var endDate = new DateTime(2019, 2, 20, 0, 0, 0, DateTimeKind.Local);
+            var startDate = new DateTime(2018, 1, 1, 0, 0, 0, DateTimeKind.Local);
 
             // Act/Assert
             var exception = Assert.Throws<ArgumentException>(() => CalculatorService
@@ -169,8 +169,8 @@ namespace EM.Tests.BusinessObjectTests.Securities
             const decimal interestRate = 0.035m;
             const AccrualDaysType daysInYear = AccrualDaysType.ThreeSixtyFive;
 
-            var interestToDate = new DateTime(2019, 2, 22);
-            var startDate = new DateTime(2018, 1, 1);
+            var interestToDate = new DateTime(2019, 2, 23, 0, 0, 0, DateTimeKind.Local);
+            var startDate = new DateTime(2018, 1, 1, 0, 0, 0, DateTimeKind.Local);
 
             // Act
             var annualInterestToDate = CalculatorService.CalculateCompoundingInterestAccruedToDate(initialPrincipal,
@@ -227,8 +227,8 @@ namespace EM.Tests.BusinessObjectTests.Securities
             const decimal interestRate = 0.035m;
             const AccrualDaysType daysInYear = AccrualDaysType.ThreeSixtyFive;
 
-            var interestToDate = new DateTime(2018, 12, 31);
-            var startDate = new DateTime(2018, 1, 1);
+            var interestToDate = new DateTime(2019, 1, 1, 0, 0, 0, DateTimeKind.Local);
+            var startDate = new DateTime(2018, 1, 1, 0, 0, 0, DateTimeKind.Local);
 
             // Act
             var annualInterestToDate = CalculatorService.CalculateCompoundingInterestAccruedToDate(initialPrincipal,
@@ -278,9 +278,9 @@ namespace EM.Tests.BusinessObjectTests.Securities
             const AccrualDaysType daysInYear = AccrualDaysType.ThreeSixtyFive;
             const InterestCalculationFrequencyType interestCalculationFrequency =
                 InterestCalculationFrequencyType.Quarterly;
-            var debtMaturityDate = new DateTime(2022, 12, 31);
-            var endDate = new DateTime(2018, 12, 31);
-            var startDate = new DateTime(2018, 1, 1);
+            var debtMaturityDate = new DateTime(2022, 12, 31, 0, 0, 0, DateTimeKind.Local);
+            var endDate = new DateTime(2019, 1, 1, 0, 0, 0, DateTimeKind.Local);
+            var startDate = new DateTime(2018, 1, 1, 0, 0, 0, DateTimeKind.Local);
 
             var issuance = new SeedCapitalIssuance
             {
@@ -323,9 +323,9 @@ namespace EM.Tests.BusinessObjectTests.Securities
             const AccrualDaysType daysInYear = AccrualDaysType.ThreeSixty;
             const InterestCalculationFrequencyType interestCalculationFrequency =
                 InterestCalculationFrequencyType.Annually;
-            var debtMaturityDate = new DateTime(2022, 12, 31);
-            var endDate = new DateTime(2019, 2, 27);
-            var startDate = new DateTime(2019, 1, 1);
+            var debtMaturityDate = new DateTime(2022, 12, 31, 0, 0, 0, DateTimeKind.Local);
+            var endDate = new DateTime(2019, 2, 28, 0, 0, 0, DateTimeKind.Local);
+            var startDate = new DateTime(2019, 1, 1, 0, 0, 0, DateTimeKind.Local);
 
             var issuance = new SeedCapitalIssuance
             {
@@ -367,9 +367,9 @@ namespace EM.Tests.BusinessObjectTests.Securities
             const AccrualDaysType daysInYear = AccrualDaysType.ThreeSixtyFive;
             const InterestCalculationFrequencyType interestCalculationFrequency =
                 InterestCalculationFrequencyType.Annually;
-            var debtMaturityDate = new DateTime(2022, 12, 31);
-            var endDate = new DateTime(2019, 2, 27);
-            var startDate = new DateTime(2019, 1, 1);
+            var debtMaturityDate = new DateTime(2022, 12, 31, 0, 0, 0, DateTimeKind.Local);
+            var endDate = new DateTime(2019, 2, 28, 0, 0, 0, DateTimeKind.Local);
+            var startDate = new DateTime(2019, 1, 1, 0, 0, 0, DateTimeKind.Local);
 
             var issuance = new SeedCapitalIssuance
             {
@@ -411,9 +411,9 @@ namespace EM.Tests.BusinessObjectTests.Securities
             const AccrualDaysType daysInYear = AccrualDaysType.ThreeSixty;
             const InterestCalculationFrequencyType interestCalculationFrequency =
                 InterestCalculationFrequencyType.Monthly;
-            var debtMaturityDate = new DateTime(2022, 12, 31);
-            var endDate = new DateTime(2019, 2, 27);
-            var startDate = new DateTime(2019, 1, 1);
+            var debtMaturityDate = new DateTime(2022, 12, 31, 0, 0, 0, DateTimeKind.Local);
+            var endDate = new DateTime(2019, 2, 28, 0, 0, 0, DateTimeKind.Local);
+            var startDate = new DateTime(2019, 1, 1, 0, 0, 0, DateTimeKind.Local);
 
             var issuance = new SeedCapitalIssuance
             {
@@ -456,9 +456,9 @@ namespace EM.Tests.BusinessObjectTests.Securities
             const AccrualDaysType daysInYear = AccrualDaysType.ThreeSixtyFive;
             const InterestCalculationFrequencyType interestCalculationFrequency =
                 InterestCalculationFrequencyType.Monthly;
-            var debtMaturityDate = new DateTime(2022, 12, 31);
-            var endDate = new DateTime(2019, 2, 27);
-            var startDate = new DateTime(2019, 1, 1);
+            var debtMaturityDate = new DateTime(2022, 12, 31, 0, 0, 0, DateTimeKind.Local);
+            var endDate = new DateTime(2019, 2, 28, 0, 0, 0, DateTimeKind.Local);
+            var startDate = new DateTime(2019, 1, 1, 0, 0, 0, DateTimeKind.Local);
 
             var issuance = new SeedCapitalIssuance
             {
@@ -507,9 +507,9 @@ namespace EM.Tests.BusinessObjectTests.Securities
             const AccrualDaysType daysInYear = AccrualDaysType.ThreeSixtyFive;
             const InterestCalculationFrequencyType interestCalculationFrequency =
                 InterestCalculationFrequencyType.Monthly;
-            var debtMaturityDate = new DateTime(2022, 12, 31);
-            var endDate = new DateTime(2019, 2, 27);
-            var startDate = new DateTime(2019, 1, 1);
+            var debtMaturityDate = new DateTime(2022, 12, 31, 0, 0, 0, DateTimeKind.Local);
+            var endDate = new DateTime(2019, 2, 28, 0, 0, 0, DateTimeKind.Local);
+            var startDate = new DateTime(2019, 1, 1, 0, 0, 0, DateTimeKind.Local);
 
             var issuance = new SeedCapitalIssuance
             {
@@ -558,9 +558,9 @@ namespace EM.Tests.BusinessObjectTests.Securities
             const AccrualDaysType daysInYear = AccrualDaysType.ThreeSixty;
             const InterestCalculationFrequencyType interestCalculationFrequency =
                 InterestCalculationFrequencyType.Quarterly;
-            var debtMaturityDate = new DateTime(2022, 12, 31);
-            var endDate = new DateTime(2019, 2, 27);
-            var startDate = new DateTime(2019, 1, 1);
+            var debtMaturityDate = new DateTime(2022, 12, 31, 0, 0, 0, DateTimeKind.Local);
+            var endDate = new DateTime(2019, 2, 28, 0, 0, 0, DateTimeKind.Local);
+            var startDate = new DateTime(2019, 1, 1, 0, 0, 0, DateTimeKind.Local);
 
             var issuance = new SeedCapitalIssuance
             {
@@ -601,9 +601,9 @@ namespace EM.Tests.BusinessObjectTests.Securities
             const AccrualDaysType daysInYear = AccrualDaysType.ThreeSixtyFive;
             const InterestCalculationFrequencyType interestCalculationFrequency =
                 InterestCalculationFrequencyType.Quarterly;
-            var debtMaturityDate = new DateTime(2022, 12, 31);
-            var endDate = new DateTime(2019, 2, 27);
-            var startDate = new DateTime(2019, 1, 1);
+            var debtMaturityDate = new DateTime(2022, 12, 31, 0, 0, 0, DateTimeKind.Local);
+            var endDate = new DateTime(2019, 2, 28, 0, 0, 0, DateTimeKind.Local);
+            var startDate = new DateTime(2019, 1, 1, 0, 0, 0, DateTimeKind.Local);
 
             var issuance = new SeedCapitalIssuance
             {
@@ -644,9 +644,9 @@ namespace EM.Tests.BusinessObjectTests.Securities
             const AccrualDaysType daysInYear = AccrualDaysType.ThreeSixty;
             const InterestCalculationFrequencyType interestCalculationFrequency =
                 InterestCalculationFrequencyType.SemiAnnually;
-            var debtMaturityDate = new DateTime(2022, 12, 31);
-            var endDate = new DateTime(2019, 2, 27);
-            var startDate = new DateTime(2019, 1, 1);
+            var debtMaturityDate = new DateTime(2022, 12, 31, 0, 0, 0, DateTimeKind.Local);
+            var endDate = new DateTime(2019, 2, 28, 0, 0, 0, DateTimeKind.Local);
+            var startDate = new DateTime(2019, 1, 1, 0, 0, 0, DateTimeKind.Local);
 
             var issuance = new SeedCapitalIssuance
             {
@@ -687,9 +687,9 @@ namespace EM.Tests.BusinessObjectTests.Securities
             const AccrualDaysType daysInYear = AccrualDaysType.ThreeSixtyFive;
             const InterestCalculationFrequencyType interestCalculationFrequency =
                 InterestCalculationFrequencyType.SemiAnnually;
-            var debtMaturityDate = new DateTime(2022, 12, 31);
-            var endDate = new DateTime(2019, 2, 27);
-            var startDate = new DateTime(2019, 1, 1);
+            var debtMaturityDate = new DateTime(2022, 12, 31, 0, 0, 0, DateTimeKind.Local);
+            var endDate = new DateTime(2019, 2, 28, 0, 0, 0, DateTimeKind.Local);
+            var startDate = new DateTime(2019, 1, 1, 0, 0, 0, DateTimeKind.Local);
 
             var issuance = new SeedCapitalIssuance
             {

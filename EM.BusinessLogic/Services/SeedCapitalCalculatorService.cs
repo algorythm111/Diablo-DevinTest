@@ -372,7 +372,6 @@ namespace EM.BusinessLogic.Services
         private static int GetCompoundingPeriods(DateTime startDate, DateTime endDate, int monthsPerPeriod,
             out int overflowDays)
         {
-            endDate = endDate.AddDays(1);
             var totalMonths   = GetTotalMonthsForDateRange(startDate, endDate);
             var periodEndDate = startDate.AddMonths(totalMonths / monthsPerPeriod * monthsPerPeriod);
 
