@@ -85,7 +85,11 @@ namespace EM.Entities.GrantAttribute.Configuration
                 .HasForeignKey(e => e.LastModUserId)
                 .WillCascadeOnDelete(false);
 
-            HasMany(e => e.EMS_GRANT_ATTRIBUTE_GRANT_MAPPING)
+            HasMany(e => e.EMS_GRANT_ATTRIBUTE_OPTION_MAPPING)
+                .WithRequired(r => r.EMS_GRANT_ATTRIBUTE)
+                .HasForeignKey(k => k.GrantAttributeId);
+
+            HasMany(e => e.EMS_GRANT_ATTRIBUTE_AWARD_MAPPING)
                 .WithRequired(r => r.EMS_GRANT_ATTRIBUTE)
                 .HasForeignKey(k => k.GrantAttributeId);
         }
