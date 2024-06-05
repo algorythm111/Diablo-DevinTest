@@ -218,9 +218,11 @@ namespace EM.Entities.Repositories
                         rr.IsReportSelected)
                     .Select(rr => new { rr.CategoryId, rr.SubCategoryId, rr.ReportCode })
                     .ToList();
-
+                var reportExists = await context.EMS_REPORT_RESTRICTION_REPORT_VALUE.Where(r => r.RESTRICTIONID == restrictionId).Select(r => r.REPORTCODE).ToListAsync();
                 foreach(var r in reportsToBeUpdated)
                 {
+                    if (reportExists.Contains(r.ReportCode))
+                        continue;
                     var reportValue = new EMS_REPORT_RESTRICTION_REPORT_VALUE
                     {
                         RESTRICTIONID = restrictionId,
