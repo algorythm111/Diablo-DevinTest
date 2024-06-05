@@ -197,7 +197,12 @@ namespace EM.Services
             };
 
             // Token Generation
-            app.UseOAuthBearerTokens(OAuthOptions);
+            app.UseOAuthAuthorizationServer(OAuthOptions);
+            app.UseOAuthBearerAuthentication(new OAuthBearerAuthenticationOptions
+            {
+                AccessTokenFormat = OAuthOptions.AccessTokenFormat,
+                Provider = new BearerAuthenticationProvider(),
+            });
 
             app.Use<LoggingMiddleware>();
             app.UseWebApi(config);

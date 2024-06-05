@@ -13,6 +13,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Web;
+using EM.UI.MVC.Helpers;
 
 namespace EM.UI.MVC.Security
 {
@@ -155,7 +156,7 @@ namespace EM.UI.MVC.Security
             var authCookie = new HttpCookie(CookieTypes.Access);
             authCookie.Values.Add(CookieValues.AccessToken, accessToken);
             authCookie.Values.Add(CookieValues.Expires, tokenExpiration.ToString(CultureInfo.InvariantCulture));
-            authCookie.HttpOnly = false;
+            authCookie.HttpOnly = true;
             //authCookie.Expires = tokenExpiration.AddSeconds(ConfigurationManager.AppSettings["RefreshTokenBuffer"].ToInt() * -1);
             authCookie.Secure = true;
 #if DEBUG
@@ -179,6 +180,19 @@ namespace EM.UI.MVC.Security
             cookies.Add(refreshCookie);
 
             return cookies;
+        }
+
+        public static string GetAntiForgeryToken(HttpContextBase request)
+        {
+            var bearerToken = request.GetBearerToken();
+            if (!string.IsNullOrEmpty(bearerToken))
+            {
+                var api = new API(request.GetAPIPath(), bearerToken, request.Request.Cookies);
+                var res = api.GetData<string>("account/antiForgeryToken", null, out var code);
+                if (code == HttpStatusCode.OK)
+                    return res;
+            }
+            return string.Empty;
         }
     }
 }

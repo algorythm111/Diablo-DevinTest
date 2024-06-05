@@ -1,0 +1,14 @@
+﻿@using EM.UI.MVC.Security
+
+<head>
+
+    @functions
+
+    {
+        public string TokenHeaderValue()
+        {
+            return TokenGenerator.GetAntiForgeryToken(Context);
+        }
+    }
+    <meta name="csrf-token" content="@TokenHeaderValue()" />
+</head>

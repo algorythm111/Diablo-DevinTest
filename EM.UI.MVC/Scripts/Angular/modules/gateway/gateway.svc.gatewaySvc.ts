@@ -234,7 +234,7 @@ class GatewayService {
   }
 
   defaultHeaderAuth() {
-    return { 'Authorization': this.defaultHeaderAuthStr() } as any;
+    return { /* 'Authorization': this.defaultHeaderAuthStr() */ } as any;
   }
 
   defaultHeaderAuthStr() {
