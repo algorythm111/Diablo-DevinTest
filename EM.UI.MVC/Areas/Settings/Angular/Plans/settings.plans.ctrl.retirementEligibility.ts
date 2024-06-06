@@ -4,7 +4,7 @@ namespace settings.plans {
 
         newRule: IRule;
         toggleAllText: string;
-        currentProfileSecurityLevel: number;
+        isCurrentProfileReadOnly: boolean;
 
         dummy = '' as string;
 
@@ -27,7 +27,7 @@ namespace settings.plans {
         ) {
             this.planService.validationContext.activeForm = 'RetirementEligibility';
             this.toggleAllText = 'Expand All';
-            this.currentProfileSecurityLevel = this.localStorage.securityLevel;
+            this.isCurrentProfileReadOnly = this.localStorage.securityLevel === 1;
         }
 
         get localStorage() {

@@ -444,7 +444,7 @@ namespace EM.Entities.Repositories
 
                             if (ruleuids.Count > 0)
                             {
-                                await InitiateRuleEngine((int)planId, companyId, userId, false);
+                                await InitiateRuleEngine((int)planId, companyId, userId);
                             }
                         }
                     }
@@ -929,7 +929,7 @@ namespace EM.Entities.Repositories
 
 
 
-        public async Task<ISaveResult> InitiateRuleEngine(int planId, int companyId, int userId, bool isTriggerReport)
+        public async Task<ISaveResult> InitiateRuleEngine(int planId, int companyId, int userId)
         {
             var result = new SaveResult();
             try
@@ -939,7 +939,7 @@ namespace EM.Entities.Repositories
                     new OracleParameter("InCompanyId", OracleDbType.Decimal) { Value = companyId },
                     new OracleParameter("InPlanId", OracleDbType.Decimal) { Value = planId },
                     new OracleParameter("InUserId", OracleDbType.Decimal) { Value = userId },
-                    new OracleParameter("InTriggerReport", OracleDbType.Char) { Value = isTriggerReport ? 'Y' : 'N' }
+                    //new OracleParameter("InTriggerReport", OracleDbType.Char) { Value = isTriggerReport ? 'Y' : 'N' }
                 };
 
                 //for awards
