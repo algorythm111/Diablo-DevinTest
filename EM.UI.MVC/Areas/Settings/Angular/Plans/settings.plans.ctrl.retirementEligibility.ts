@@ -42,7 +42,7 @@ namespace settings.plans {
         }
 
         get showToggleAll() {
-            return this.planService.planRules?.length > 1; 
+            return this.planService.planRules?.length > 1;
         }
 
         get unassignedRules() {
@@ -139,7 +139,7 @@ namespace settings.plans {
                         });
                     });
             }
-            
+
         }
 
         removeRule = (ruleUID) => {
