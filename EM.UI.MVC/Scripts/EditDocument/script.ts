@@ -197,7 +197,11 @@
                     buttonModel: { isPrimary: true, content: 'Insert Field', disabled: true },
                     click: () => {
                         const fieldName = comboBoxObj.value;
-                        if (fieldName) insertMergeField(fieldName);
+                        if (fieldName) {
+                            editor.editorHistory.beginUndoAction();
+                            insertMergeField(fieldName);
+                            editor.editorHistory.endUndoAction();
+                        }
                         dialogObj.hide();
                         editor.focusIn();
                     }
@@ -217,10 +221,10 @@
                 // Init ComboBox with merge fields.
                 comboBoxObj = new ej.dropdowns.ComboBox({
                     dataSource: mergeTags,
+                    fields: { groupBy: 'category', text: 'field', value: 'field' },
                     allowFiltering: true,
                     filterType: 'Contains',
                     noRecordsTemplate: '',
-                    //sortOrder: 'Ascending',
                     placeholder: 'Type or select a merge field...',
                     change: () => {
                         const btn = dialogObj.getButtons(0);
@@ -229,6 +233,8 @@
                 });
                 comboBoxObj.appendTo('#list');
                 document.getElementById('mergeTagDialogContent').classList.remove('invisible');
+                const btn = dialogObj.getButtons(0);
+                if (btn) btn.disabled = !comboBoxObj.value;
                 setTimeout(() => comboBoxObj.focusIn());
             },
             beforeClose: () => {
@@ -410,9 +416,9 @@
 
             // insert all fields
             editor.editorHistory.beginUndoAction();
-            mergeTags.filter(x => x.indexOf(':') < 0).forEach(tag => {
-                editor.editor.insertText(tag + ': ');
-                insertMergeField(tag);
+            mergeTags.filter(x => x.field.indexOf(':') < 0).forEach(tag => {
+                editor.editor.insertText(tag.field + ': ');
+                insertMergeField(tag.field);
                 editor.editor.insertText('\n');
             });
             editor.editorHistory.endUndoAction();
@@ -440,11 +446,10 @@
             }
 
             fieldCode += '  \\* MERGEFORMAT ';
-            editor.editorHistory.beginUndoAction();
+
             // Tip: '\u00AB' and '\u00BB' are Double Angle Quotation Marks, MS Word uses these symbols for merge fields
             editor.editor.insertField(fieldCode, '\u00AB' + fieldName + '\u00BB');
             editor.editor.insertText(' ');
-            editor.editorHistory.endUndoAction();
         }
 
         function print() {
