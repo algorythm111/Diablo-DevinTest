@@ -24,12 +24,12 @@ namespace EM.Entities.GrantAttribute
         public EMS_GRANT_ATTRIBUTE()
         {
             EMS_GRANT_ATTRIBUTE_OPTION_MAPPING = new HashSet<EMS_GRANT_ATTRIBUTE_OPTION_MAPPING>();
-            EMS_GRANT_ATTRIBUTE_AWARD_MAPPING = new HashSet<EMS_GRANT_ATTRIBUTE_AWARD_MAPPING>();
+            EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING = new HashSet<EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING>();
         }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
         public virtual BS__EMS_USER BS__EMS_USER { get; set; }
         public virtual ICollection<EMS_GRANT_ATTRIBUTE_OPTION_MAPPING> EMS_GRANT_ATTRIBUTE_OPTION_MAPPING { get; set; }
-        public virtual ICollection<EMS_GRANT_ATTRIBUTE_AWARD_MAPPING> EMS_GRANT_ATTRIBUTE_AWARD_MAPPING { get; set; }
+        public virtual ICollection<EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING> EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING { get; set; }
     }
 }

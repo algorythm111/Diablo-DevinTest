@@ -227,7 +227,7 @@ namespace EM.Entities
 
         public DbSet<EMS_GRANT_ATTRIBUTE> EMS_GRANT_ATTRIBUTE { get; set; }
         public DbSet<EMS_GRANT_ATTRIBUTE_OPTION_MAPPING> EMS_GRANT_ATTRIBUTE_OPTION_MAPPING { get; set; }
-        public DbSet<EMS_GRANT_ATTRIBUTE_AWARD_MAPPING> EMS_GRANT_ATTRIBUTE_AWARD_MAPPING { get; set; }
+        public DbSet<EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING> EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING { get; set; }
 
         public DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
         public DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
@@ -902,7 +902,7 @@ namespace EM.Entities
 
             modelBuilder.Configurations.Add(new EmsGrantAttributeConfiguration());
             modelBuilder.Configurations.Add(new EmsGrantAttributeOptionMappingConfiguration());
-            modelBuilder.Configurations.Add(new EmsGrantAttributeAwardMappingConfiguration());
+            modelBuilder.Configurations.Add(new EmsGrantAttributeRSAwardMappingConfiguration());
 
             // Wrapper functions
             #region Wrapper functions

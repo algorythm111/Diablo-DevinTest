@@ -4,28 +4,28 @@ using System.Data.Entity.ModelConfiguration;
 namespace EM.Entities.GrantAttribute.Configuration
 {
     /// <summary>
-    /// Allows configuration to be performed on the <see cref="EMS_GRANT_ATTRIBUTE_AWARD_MAPPING"/> type.    
+    /// Allows configuration to be performed on the <see cref="EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING"/> type.    
     /// </summary>
     /// <inheritdoc cref="EntityTypeConfiguration{TEntityType}" />
-    public class EmsGrantAttributeAwardMappingConfiguration : EntityTypeConfiguration<EMS_GRANT_ATTRIBUTE_AWARD_MAPPING>
+    public class EmsGrantAttributeRSAwardMappingConfiguration : EntityTypeConfiguration<EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING>
     {
-        private const string DefaultTableName = "EMS_GRANT_ATTRIBUTE_AWARD_MAPPING";
+        private const string DefaultTableName = "EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING";
         private const string Id = "ID";
         private const string CompanyId = "COMPANYID";
-        private const string AwardId = "AwardId";
+        private const string RSAwardId = "RSAwardId";
         private const string AttributeId = "GRANTATTRIBUTEID";
         private const string AttributeValue = "GRANTATTRIBUTEVALUE";
         private const string LastModDateTime = "LASTMODDATETIME";
         private const string LastModUserId = "LASTMODUSERID";
 
-        private const string UniqueConstraintName = "EMS_GRANT_ATTRIBUTE_AWARD_MAPPING_COMPANY_GRANT_GA_UK";
+        private const string UniqueConstraintName = "EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING_COMPANY_GRANT_GA_UK";
 
-        public EmsGrantAttributeAwardMappingConfiguration(string tableName = DefaultTableName)
+        public EmsGrantAttributeRSAwardMappingConfiguration(string tableName = DefaultTableName)
         {
             // Table and key mappings
             ToTable(tableName)
                 .HasKey(k => k.Id)
-                .HasIndex(u => new { u.CompanyId, u.AwardId, u.GrantAttributeId }).IsUnique().HasName(UniqueConstraintName);
+                .HasIndex(u => new { u.CompanyId, u.RSAwardId, u.GrantAttributeId }).IsUnique().HasName(UniqueConstraintName);
 
             //Property Mappings
             Property(e => e.Id)
@@ -39,8 +39,8 @@ namespace EM.Entities.GrantAttribute.Configuration
                 .HasPrecision(38, 0)
                 .IsRequired();
 
-            Property(v => v.AwardId)
-                .HasColumnName(AwardId)
+            Property(v => v.RSAwardId)
+                .HasColumnName(RSAwardId)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
@@ -71,9 +71,9 @@ namespace EM.Entities.GrantAttribute.Configuration
                 .HasForeignKey(e => e.CompanyId)
                 .WillCascadeOnDelete(true);
 
-            HasRequired(e => e.EMS_AWARD)
+            HasRequired(e => e.EMS_RS_AWARD)
                 .WithMany()
-                .HasForeignKey(e => e.AwardId)
+                .HasForeignKey(e => e.RSAwardId)
                 .WillCascadeOnDelete(true);
 
             HasRequired(e => e.BS__EMS_USER)

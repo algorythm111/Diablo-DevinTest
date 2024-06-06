@@ -10,13 +10,13 @@ using System.Threading.Tasks;
 namespace EM.Entities.GrantAttribute
 {
     /// <summary>
-    /// Defined POCO class for EMS_GRANT_ATTRIBUTE_AWARD_MAPPING entity type.
+    /// Defined POCO class for EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING entity type.
     /// </summary>
-    public class EMS_GRANT_ATTRIBUTE_AWARD_MAPPING
+    public class EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING
     {
         public decimal Id { get; set; }
         public decimal CompanyId { get; set; }
-        public decimal AwardId { get; set; }
+        public decimal RSAwardId { get; set; }
         public decimal GrantAttributeId { get; set; }
         public string GrantAttributeValue { get; set; }
         public string Source { get; set; }
@@ -28,6 +28,6 @@ namespace EM.Entities.GrantAttribute
         public virtual EMS_GRANT_ATTRIBUTE EMS_GRANT_ATTRIBUTE { get; set; }
         public virtual BS__EMS_USER BS__EMS_USER { get; set; }
 
-        public virtual EMS_AWARD EMS_AWARD { get; set; }
+        public virtual EMS_RS_AWARD EMS_RS_AWARD { get; set; }
     }
 }
