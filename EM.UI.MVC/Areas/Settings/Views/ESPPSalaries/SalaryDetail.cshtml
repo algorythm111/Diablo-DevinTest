@@ -104,18 +104,18 @@
                                 </div>
                             </div>
                             <div class="col-sm-3" ng-if="ctrl.allowMulticurrency">
-                                <div  class="form form-group input-group">
+                                <div  class="form form-group input-group" uib-dropdown>
                                     <input id="annualSalary" ng-model="ctrl.salary.annualSalary" class="form-control input-sm text-right" type="text" min="0"
                                            element-modifier="inputValModifier" required="required" format-numbers />
                                     <span  role="button"
                                           class="input-group-addon input-group-addon-dropdown"
                                           tabindex="0"
-                                          data-toggle="dropdown"
+                                          uib-dropdown-toggle
                                           aria-haspopup="true"
                                           aria-expanded="false">
                                         {{ctrl.salary.annualSalaryCurrency}} <span class="caret"></span>
                                     </span>
-                                    <ul class="dropdown-menu dropdown-menu-right dropdown-menu-short" required="required">
+                                    <ul class="dropdown-menu dropdown-menu-right dropdown-menu-short" uib-dropdown-menu role="menu" aria-labelledby="annualSalary" required="required">
                                         <li ng-repeat="x in ctrl.currencies">
                                             <a role="button"
                                                href=""

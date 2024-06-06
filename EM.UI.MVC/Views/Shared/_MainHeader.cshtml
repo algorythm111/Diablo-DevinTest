@@ -58,37 +58,37 @@
                 {
                     if (item.SubLinks.Count > 0)
                     {
-                        <li class="dropdown">
+                        <li uib-dropdown>
                             @if (Request.Url.ToString().Contains(item.Caption))
                             {
-                                <a href="" class="navbar-item dropdown-toggle certent-navbar-active" role="button" data-toggle="dropdown" id="@item.ElementId">
+                                <a href="" class="navbar-item certent-navbar-active" role="button" uib-dropdown-toggle id="@item.ElementId">
                                     @item.Caption.ToLower() <span class="caret"></span>
                                 </a>
                             }
                             else
                             {
-                                <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown" id="@item.ElementId">
+                                <a href="" class="navbar-item" role="button" uib-dropdown-toggle id="@item.ElementId">
                                     @item.Caption.ToLower() <span class="caret"></span>
                                 </a>
                             }
-                            <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow">
+                            <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" uib-dropdown-menu aria-labelledby="@item.ElementId">
                                 @foreach (var childItem in item.SubLinks.Where(x => x.IsVisible))
                                 {
                                     if (childItem.IsExternal)
                                     {
-                                        <li class="ri-@childItem.Caption.ToLower().Split(' ')[0]"><a href="@childItem.ExternalURL" id="@childItem.ElementId" target="_blank">@childItem.Caption.ToLower()</a></li>
+                                        <li role="menuitem" class="ri-@childItem.Caption.ToLower().Split(' ')[0]"><a href="@childItem.ExternalURL" id="@childItem.ElementId" target="_blank">@childItem.Caption.ToLower()</a></li>
                                     }
                                     else
                                     {
                                         if (Request.Url.ToString().ToUpper().Contains("/" + childItem.Caption.ToUpper() + "/"))
                                         {
-                                            <li class="ri-@childItem.Caption.ToLower().Split(' ')[0]">
+                                            <li role="menuitem" class="ri-@childItem.Caption.ToLower().Split(' ')[0]">
                                                 <a href='@string.Format("/em/{0}/{1}/{2}{3}", childItem.Area, childItem.Controller, childItem.Action, NgRouteHelper.AddNgLanding(childItem.Controller, Model.RoleId, Model.RoleName))' id="@childItem.ElementId">@childItem.Caption.ToLower()</a>
                                             </li>
                                         }
                                         else
                                         {
-                                            <li class="ri-@childItem.Caption.ToLower().Split(' ')[0]">
+                                            <li role="menuitem" class="ri-@childItem.Caption.ToLower().Split(' ')[0]">
                                                 @Html.ActionLink(childItem.Caption.ToLower(), childItem.Action, childItem.Controller, new { Area = childItem.Area }, new { id = childItem.ElementId })
                                             </li>
                                         }
@@ -181,18 +181,18 @@
             </li>
 
             @* Notifications *@
-            <li class="dropdown">
-                <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">
+            <li uib-dropdown>
+                <a href="" id="notifications-toggle" class="navbar-item" role="button" uib-dropdown-toggle>
                     <img ng-if="ctrl.pendingApprovals &gt; 0 || ctrl.showPreclearanceNotification()" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert-copy-white.svg" alt="alert-on" />
                     <img ng-if="ctrl.pendingApprovals === 0 && !ctrl.showPreclearanceNotification()" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-alert-hover.svg" alt="alert-normal" />
                 </a>
-                <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" ng-if="ctrl.pendingApprovals > 0 || ctrl.showPreclearanceNotification()">
-                    <li ng-if="ctrl.pendingApprovals > 0">
+                <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" ng-if="ctrl.pendingApprovals > 0 || ctrl.showPreclearanceNotification()" uib-dropdown-menu aria-labelledby="notifications-toggle">
+                    <li ng-if="ctrl.pendingApprovals > 0" role="menuitem">
                         <a href="/em/Administration/Status/Index">
                             <span>You have exercises requiring approval</span>
                         </a>
                     </li>
-                    <li ng-if="ctrl.showPreclearanceNotification()">
+                    <li ng-if="ctrl.showPreclearanceNotification()" role="menuitem">
                         <a href="/em/Administration/Status/Index#/PreclearanceRequests">
                             <span>You have preclearance requests pending</span>
                         </a>
@@ -201,30 +201,30 @@
             </li>
 
             @* Help *@
-            <li class="dropdown">
-                <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">
+            <li uib-dropdown>
+                <a href="" id="help-toggle" class="navbar-item dropdown-toggle" role="button" uib-dropdown-toggle>
                     <img src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-help-on.svg" alt="help" />
                 </a>
-                <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" aria-labelledby="simple-dropdown" id="helpMenuBox">
-                    <li ng-if="[250].indexOf(ctrl.profileState.storage.roleId) <= -1">
+                <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" aria-labelledby="help-toggle" id="helpMenuBox" uib-dropdown-menu>
+                    <li role="menuitem" ng-if="[250].indexOf(ctrl.profileState.storage.roleId) <= -1">
                         <a ng-click="ctrl.currentContextHelp();" id="currentContextHelpNavLink" rel="noopener">
                             <i class="ri-question-fill"></i><span>Help</span>
                         </a>
                     </li>
                     @if (companyName.ToLower() != "baml")
                     {
-                        <li>
+                        <li role="menuitem">
                             <a id="openSupportCaseNavLink" ng-click="ctrl.showHelp('@Url.Action("OpenCase", "Header")', '@ConfigurationManager.AppSettings["ColorScheme"].ToLower()')">
                                 <i class="ri-user-voice-fill"></i><span>Support</span>
                             </a>
                         </li>
                     }
-                    <li ng-if="false">
+                    <li ng-if="false" role="menuitem">
                         <a href="">
                             <span>Training</span>
                         </a>
                     </li>
-                    <li ng-if="false">
+                    <li ng-if="false" role="menuitem">
                         <a href="">
                             <span>Community</span>
                         </a>
@@ -234,7 +234,7 @@
                                 <span>Quick Tour</span>
                             </a>
                         </li>*@
-                    <li ng-if="false">
+                    <li ng-if="false" role="menuitem">
                         <a href="">
                             <span>Contact Us</span>
                         </a>
@@ -243,41 +243,40 @@
             </li>
 
             @* Account *@
-            <li class="dropdown">
-                <a href="" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">
+            <li uib-dropdown>
+                <a href="" id="account-toggle" class="navbar-item dropdown-toggle" role="button" uib-dropdown-toggle>
                     <img src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-user-on.svg" alt="user" />
                 </a>
-                <ul class="dropdown-menu pull-right dropdown-menu-custom dropdown-menu-custom-rightarrow" aria-labelledby="simple-dropdown" id="userMenuBox">
-                    <li ng-if="false">
+                <ul class="dropdown-menu pull-right dropdown-menu-custom dropdown-menu-custom-rightarrow" uib-dropdown-menu aria-labelledby="account-toggle" id="userMenuBox">
+                    <li ng-if="false" role="menuitem">
                         <a href="">
                             <span>Notification Settings</span>
                         </a>
                     </li>
-                    <li ng-if="ctrl.multiples.hasMultipleRoles || ctrl.multiples.hasMultipleCompanies" ng-cloak>
+                    <li role="menuitem" ng-if="ctrl.multiples.hasMultipleRoles || ctrl.multiples.hasMultipleCompanies" ng-cloak>
                         <a href="@Url.Action("SignInProfile", "Account", new {area = ""})" id="switchProfileNavLink">
                             <i class="ri-user-received-fill"></i><span>Switch Profile</span>
                         </a>
                     </li>
-                    <li ng-if="false" ng-cloak>
+                    <li role="menuitem" ng-if="false" ng-cloak>
                         <a href="@Url.Action("SignInProfile", "Account", new {area = ""})#/companySelection" id="switchCompanyNavLink">
                             <i class="ri-building-fill"></i><span>Switch Company</span>
                         </a>
                     </li>
-                    <li ng-if="ctrl.showChangePasswordLink">
+                    <li role="menuitem" ng-if="ctrl.showChangePasswordLink">
                         <a ng-click="ctrl.showChangePassword()" id="changePasswordNavLink">
                             <i class="ri-lock-unlock-fill"></i><span>Change Password</span>
                         </a>
                     </li>
-                    <li ng-if="ctrl.showClassicExperienceSwitcher">
+                    <li role="menuitem" ng-if="ctrl.showClassicExperienceSwitcher">
                         <a ng-click="ctrl.goToLegacy()" id="goToLegacyNavLink">
                             <i class="ri-terminal-window-fill"></i><span>Classic Experience</span>
                         </a>
                     </li>
-                    <li>
+                    <li role="menuitem">
                         <a ng-click="ctrl.logout()" id="logoutNavLink">
                             <i class="ri-logout-box-line"></i><span>Logout</span>
                         </a>
-
                     </li>
                 </ul>
 
@@ -286,8 +285,6 @@
             <li ng-cloak>
                 <div class="navbar-company-name">
                     <p>{{::ctrl.companyName}}</p>
-
-
                 </div>
             </li>
 
