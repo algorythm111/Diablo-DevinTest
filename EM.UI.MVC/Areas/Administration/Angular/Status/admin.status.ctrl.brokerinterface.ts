@@ -230,7 +230,8 @@
             if (!row.hasErrors) {
                 return;
             }
-            if (me.brokerProfile.connectorCompanyName == 'NextGen' && row.fileType == 'Transaction') {
+            var fileTypes = ['Transaction', 'Participant Information Data - OS'];
+            if (me.brokerProfile.connectorCompanyName == 'NextGen' && (fileTypes.includes(row.fileType))) {
                 var modalInstance = $uibModal.open({
                     templateUrl: nextGenDetailTemplate,
                     controller: 'statusNextGenBrokerErrModalController',
