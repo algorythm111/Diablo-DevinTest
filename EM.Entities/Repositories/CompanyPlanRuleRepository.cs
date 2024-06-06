@@ -946,16 +946,14 @@ namespace EM.Entities.Repositories
                                                                     "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE_PROCESS.CALCULATE_RETIREMENT_ELIGIBILITY_WITH_PLANRULES(" +
                                                                     "InCompanyId => :InCompanyId," +
                                                                     "InPlanId => :InPlanId," +
-                                                                    "InUserId => :InUserId," +
-                                                                    "InTriggerReport => :InTriggerReport);" +
+                                                                    "InUserId => :InUserId);" +
                                                                     "END;", parameters);
                 //for options
                 var task2 = context.Database.ExecuteSqlCommandAsync("BEGIN " +
                                                                     "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE_PROCESS.CALCULATE_RETIREMENT_ELIGIBILITY_WITH_PLANRULES_GRANTS(" +
                                                                     "InCompanyId => :InCompanyId," +
                                                                     "InPlanId => :InPlanId," +
-                                                                    "InUserId => :InUserId," +
-                                                                    "InTriggerReport => :InTriggerReport);" +
+                                                                    "InUserId => :InUserId);" +
                                                                     "END;", parameters);
 
                 await Task.WhenAll(task1, task2);
