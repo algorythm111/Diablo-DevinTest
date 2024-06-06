@@ -5,7 +5,8 @@
             "$scope",
             "$uibModalInstance",
             "retirementEligibilitySvc",
-            "validationService"
+            "validationService",
+            '$localStorage'
         ];
 
         categories: ICategoryDetails[];
@@ -14,6 +15,7 @@
         attributes: IParticipantAttributes[] = [];
         alerts = [];
         participantAttrPopUpEditMode: boolean;
+        currentProfileSecurityLevel: number;
         get currentScope() {
             return this.$scope as any;
         }
@@ -22,12 +24,17 @@
             private $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
             private retirementEligibilitySvc: utilities.RetirementEligibilityService,
             private validationService: ValidationService,
+            private $localStorage: LocalStorageService,
         ) {
             this.isLoading = false;
             this.categories = this.retirementEligibilitySvc.categories;
             this.attributes = JSON.parse(JSON.stringify(this.retirementEligibilitySvc.participantAttributes));
             this.participantAttrPopUpEditMode = this.retirementEligibilitySvc.participantAttrPopUpEditMode;
             if (this.attributes?.length === 0) { this.add(); }
+            this.currentProfileSecurityLevel = this.localStorage.securityLevel;
+        }
+        get localStorage() {
+            return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
         }
 
         private add() {

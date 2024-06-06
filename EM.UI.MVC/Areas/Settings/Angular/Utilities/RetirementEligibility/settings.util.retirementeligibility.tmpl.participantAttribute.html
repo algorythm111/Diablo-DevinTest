@@ -11,7 +11,7 @@
 </div>
 <div class="modal-body" ng-form="participateAttributeForm">
     <treasure-overlay-spinner active="ctrl.isLoading">
-        <button class="btn btn-primary pull-right" ng-click="ctrl.add()" ng-if="ctrl.participantAttrPopUpEditMode"> Add </button>
+        <button ng-disabled="ctrl.currentProfileSecurityLevel == 1" class="btn btn-primary pull-right" ng-click="ctrl.add()" ng-if="ctrl.participantAttrPopUpEditMode"> Add </button>
 
         <table class="table table-stripe re-pa-tableContent">
             <thead>
@@ -65,8 +65,10 @@
                                      required></multiselect>
                     </td>
                     <td ng-if="ctrl.participantAttrPopUpEditMode">
-                        <div class="background-color-white no-border form-control " ng-click="ctrl.deleteRow($index)">
-                            <span class="glyphicon glyphicon-trash" aria-hidden="true"></span>
+                        <div class="background-color-white no-border form-control " ng-click="ctrl.currentProfileSecurityLevel != 1 && ctrl.deleteRow($index)">
+                            <span class="glyphicon glyphicon-trash" aria-hidden="true"
+                                  ng-style="{'cursor': ctrl.currentProfileSecurityLevel == 1 &&  'not-allowed','opacity': ctrl.currentProfileSecurityLevel == 1 && 0.5  }"
+                            ></span>
                         </div>
                     </td>
                 </tr>
@@ -76,7 +78,7 @@
 
 </div>
 <div class="modal-footer">
-    <button type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" ng-if="ctrl.participantAttrPopUpEditMode">
+    <button ng-disabled="ctrl.currentProfileSecurityLevel == 1" type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" ng-if="ctrl.participantAttrPopUpEditMode">
         Save
     </button>
     <button type="button" class="btn btn-secondary" ng-click="ctrl.cancel()">
