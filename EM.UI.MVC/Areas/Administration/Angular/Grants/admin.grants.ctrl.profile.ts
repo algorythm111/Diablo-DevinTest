@@ -62,8 +62,7 @@
         me.grantActionSetups = ["None", "Acknowledgement", "Acceptance Requested", "Acceptance Required"];
         me.grantActionStatuses = ["None", "Pending", "Acknowledged", "Accepted", "Declined"];
         me.capTableAnalyticsEnabled = $localStorage["userProfileLocal"].capTableAnalyticsEnabled;
-        me.currentProfileSecurityLevel = $localStorage["userProfileLocal"].securityLevel;
-
+        me.isCurrentProfileReadOnly = $localStorage["userProfileLocal"].securityLevel === 1;
         me.settingPerformanceCycleForMultiplier = function () {
             if (me.grantService.grant.performanceAwardType === 'Multiplier') {
                 me.grantService.grant.performanceScheduleId = me.grantService.grant.vestingTemplateId;
