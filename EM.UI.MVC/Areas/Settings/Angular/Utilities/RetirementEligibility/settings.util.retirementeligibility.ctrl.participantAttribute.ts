@@ -15,7 +15,7 @@
         attributes: IParticipantAttributes[] = [];
         alerts = [];
         participantAttrPopUpEditMode: boolean;
-        currentProfileSecurityLevel: number;
+        isCurrentProfileReadOnly: boolean;
         get currentScope() {
             return this.$scope as any;
         }
@@ -31,8 +31,9 @@
             this.attributes = JSON.parse(JSON.stringify(this.retirementEligibilitySvc.participantAttributes));
             this.participantAttrPopUpEditMode = this.retirementEligibilitySvc.participantAttrPopUpEditMode;
             if (this.attributes?.length === 0) { this.add(); }
-            this.currentProfileSecurityLevel = this.localStorage.securityLevel;
+            this.isCurrentProfileReadOnly = this.localStorage.securityLevel === 1;
         }
+
         get localStorage() {
             return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
         }
