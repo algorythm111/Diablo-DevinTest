@@ -486,7 +486,7 @@
             {
                 type: "Grant Attribute",
                 templateName: "Define Grant Attribute",
-                fileName: "definegrantattributes.txt",
+                fileName: "definegrantattribute.txt",
                 abstract: "Used to define grant attribute label(s)."
 
             }
