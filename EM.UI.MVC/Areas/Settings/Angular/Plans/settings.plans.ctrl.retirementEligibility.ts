@@ -4,10 +4,9 @@ namespace settings.plans {
 
         newRule: IRule;
         toggleAllText: string;
-        isCurrentProfileReadOnly: boolean;
 
         dummy = '' as string;
-
+        userProfile: UserProfileLocalStorage;
         public static readonly $inject = [
             'planSvc',
             'uiAlertsService',
@@ -27,11 +26,7 @@ namespace settings.plans {
         ) {
             this.planService.validationContext.activeForm = 'RetirementEligibility';
             this.toggleAllText = 'Expand All';
-            this.isCurrentProfileReadOnly = this.localStorage.securityLevel === 1;
-        }
-
-        get localStorage() {
-            return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
+            this.userProfile = (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
         }
 
         private participantAttribute(index) {
@@ -47,13 +42,17 @@ namespace settings.plans {
         }
 
         get showToggleAll() {
-            return this.planService.planRules?.length > 1; 
+            return this.planService.planRules?.length > 1;
         }
 
         get unassignedRules() {
             return this.planService.rules?.filter(r => {
                 return !this.planService.planRules?.map(rule => rule.ruleUID).includes(r.ruleUID);
             });
+        }
+
+        get isUserRoleReadOnly() {
+            return (this.userProfile && this.userProfile.securityLevel === 1) ? true : false
         }
 
         toggleAll = () => {
@@ -140,7 +139,7 @@ namespace settings.plans {
                         });
                     });
             }
-            
+
         }
 
         removeRule = (ruleUID) => {

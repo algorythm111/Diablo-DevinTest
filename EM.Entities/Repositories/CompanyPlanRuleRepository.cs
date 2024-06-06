@@ -939,7 +939,6 @@ namespace EM.Entities.Repositories
                     new OracleParameter("InCompanyId", OracleDbType.Decimal) { Value = companyId },
                     new OracleParameter("InPlanId", OracleDbType.Decimal) { Value = planId },
                     new OracleParameter("InUserId", OracleDbType.Decimal) { Value = userId },
-                    //new OracleParameter("InTriggerReport", OracleDbType.Char) { Value = isTriggerReport ? 'Y' : 'N' }
                 };
 
                 //for awards
