@@ -1028,5 +1028,14 @@ namespace EM.Entities.Repositories
                 return errorResult;
             }
         }
+
+        [Transaction]
+        public async Task<IList<string>> GetRERuleByParticipantAttributeId(decimal ParticipantAttributeId)
+        {
+            var filtersValue = await context.BS__EMS_Rule_PA_Mapping.AsExpandable()
+                .Where(x => x.PARTICIPANTATTRIBUTEID == ParticipantAttributeId).Select(x => x.BS__EMS_Company_Rule.RULEID)
+                .ToListAsync();
+            return filtersValue;
+        }
     }
 }

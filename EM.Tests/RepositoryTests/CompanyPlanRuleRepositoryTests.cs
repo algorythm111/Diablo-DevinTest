@@ -20,7 +20,7 @@ namespace EM.Tests.RepositoryTests
     {
         private const string RuleNotFound = "Could not find the rule to delete.";
         private const int COMPANY_ID = 106371; // ABCC Sample Company
-
+        private const decimal PARTICIPANTATTRIBUTEID = 1;
         private readonly IOracleContext _dbContextMock;
         private readonly int _userId;
         private readonly ICompanyPlanRuleRepository _companyPlanRuleRepositoryMock;
@@ -444,7 +444,28 @@ namespace EM.Tests.RepositoryTests
             _companyPlanRuleRepositoryMock.Received(1).UpdateRule(CompanyRuleDto, _userId);
         }
 
+        [Fact]
+        public async Task GetRERuleByParticipantAttributeId_Test()
+        {
+            //Arrange
+            _dbContextMock.WithMockData(x =>
+                x.BS__EMS_Rule_PA_Mapping, new BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING {
+                    PARTICIPANTATTRIBUTEID = PARTICIPANTATTRIBUTEID,
+                    BS__EMS_Company_Rule = new BS__EMS_COMPANY_RULE()
+                    {
+                        RULEID = "Rule1"
+                    }
+                });
 
+            // Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = await sut.GetRERuleByParticipantAttributeId(PARTICIPANTATTRIBUTEID);
+
+            // Assert.
+            result.Count
+                .Should()
+                .BeGreaterThan(0);
+        }
         private static CompanyPlanRuleRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)
         {
             return new CompanyPlanRuleRepository(oracleContext);

@@ -22,15 +22,20 @@ namespace EM.BusinessLogic.Services
         private const string ParticipantExistInMapping = "The Participant Attribute cannot be deleted as it contains participant data.";
         private const string InvalidParticipantAttributeDefinition = "Invalid participant attribute definition.";
         private const string ParticipantTracktoUntrack = "The Participant Attribute cannot be updated to untracked as it contains participant tracked data.";
+        private const string ParticipantExistInRE = "Participant Attribute is utilized in RE Rule";
         private const int LimitReached = 150;
 
         private readonly IParticipantAttributeRepository _participantAttributeRepo;
         private readonly IParticipantAttributeMappingRepository _participantAttributeMappingRepo;
+        private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
 
-        public ParticipantAttributeService(IParticipantAttributeRepository participantAttributeRepo, IParticipantAttributeMappingRepository participantAttributeMappingRepo)
+        public ParticipantAttributeService(IParticipantAttributeRepository participantAttributeRepo,
+                                           IParticipantAttributeMappingRepository participantAttributeMappingRepo,
+                                           ICompanyPlanRuleRepository companyPlanRuleRepository)
         {
             _participantAttributeRepo = participantAttributeRepo;
             _participantAttributeMappingRepo = participantAttributeMappingRepo;
+            _companyPlanRuleRepository = companyPlanRuleRepository;
         }
 
         /// <inheritdoc cref="IParticipantAttributeService.CreateParticipantAttributeAsync"/>
@@ -109,7 +114,7 @@ namespace EM.BusinessLogic.Services
         {
             var result = await _participantAttributeRepo.UpdatePADisplayOrderAsync(participantAttributeDisplayOrderToUpdate, companyId, userId);
 
-            return result;            
+            return result;
 
         }
 
@@ -138,6 +143,14 @@ namespace EM.BusinessLogic.Services
                 if (paMapping.Any())
                 {
                     throw new ValidationException(ParticipantExistInMapping);
+                }
+
+                var reRuleExist = await _companyPlanRuleRepository.GetRERuleByParticipantAttributeId(id);
+                if (reRuleExist.Any())
+                {
+                    var errMsg = ParticipantExistInRE + ": " + string.Join(", ", reRuleExist.Take(2));
+                    errMsg = reRuleExist.Count > 2 ? errMsg + "..." : errMsg;
+                    throw new ValidationException(errMsg);
                 }
                 var result = await _participantAttributeRepo.DeleteParticipantAttributeAsync(id);
                 return result;
