@@ -72,7 +72,7 @@ function getHeaderName(fileType: string): string {
     switch (fileType) {
         case 'Transaction':
             return 'Grant Number';
-        case 'Participant':
+        case 'Participant Information Data - OS':
             return 'Participant Id';
         default:
             return 'Unique Id';
