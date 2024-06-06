@@ -28,14 +28,14 @@ namespace settings.plans {
 
         private participantAttribute(index) {
             this.planService.participantAttributes = this.planService.planRules[index].participantAttributes;
-            let modalInstance = this.$uibModal.open({
+            let modalInstance =this.$uibModal.open({
                 templateUrl: '/em/Areas/Settings/Angular/Plans/settings.plans.tmpl.participantAttributePopUp.html',
                 controller: 'settingsplanREParticipantAttributeController',
                 controllerAs: 'ctrl',
                 size: 'lg'
             });
             modalInstance.result.then(result => console.log("result", result)
-                , reason => console.log("reason", reason));
+                ,reason => console.log("reason", reason));
         }
 
         get showToggleAll() {
