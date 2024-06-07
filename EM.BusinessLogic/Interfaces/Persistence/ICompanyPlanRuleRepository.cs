@@ -42,5 +42,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task ReCalculateAll(int companyId, int stockOptionPlanId);
         Tuple<DateTime?, Guid?> GetCalculatedGrantREDate(int planId, int grantOrAwardId, bool isAward, bool isTaxRe);
         string GetRuleId(Guid RuleUid);
+        Task<IList<string>> GetRERuleByParticipantAttributeId(decimal ParticipantAttributeId);
     }
 }
