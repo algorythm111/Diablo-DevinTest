@@ -132,7 +132,7 @@ namespace EM.Tests.BusinessLogicTests.ReportRestriction
                         }
         });
             //Act
-            var result = await sut.GetReportRestrictionCategoriesAsync(1);
+            var result = await sut.GetReportRestrictionCategoriesAsync(1,1);
             //Assert
             result.Should().NotBeNull();
         }

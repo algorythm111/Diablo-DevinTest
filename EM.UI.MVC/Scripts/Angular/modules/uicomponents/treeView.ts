@@ -22,13 +22,8 @@ module uic {
 
         this.initSelection = (node) => {
 
-            if (typeof this.initSelection.staticList === 'undefined') {
-                this.initSelection.staticList = [];
-            }
-
-            if (node.nodes.length == 0 && !this.initSelection.staticList.some(n => n == node.parentId)) {
+            if (node.nodes.length == 0) {
                 this.updateParent(node, true);
-                this.initSelection.staticList.push(node.parentId);
             }
 
             for (let n of node.nodes) {
@@ -83,9 +78,16 @@ module uic {
         }
 
         this.updateParent = (node, isInit = false) => {
-            let parent = this.findParentById(node.parentId, this.treeSource);
+            let parent = null;
+            if (node.parent) {
+                parent = node.parent;
+            }
+            else if(node.parentId) {
+                parent = this.findParentById(node.parentId, this.treeSource);
+            }
+
             if (parent) {
-                if(!isInit) parent.isDirty = true;
+                if (!isInit) parent.isDirty = true;
 
                 if (parent.nodes.every(n => n.isSelected)) {
                     parent.isSelected = true;

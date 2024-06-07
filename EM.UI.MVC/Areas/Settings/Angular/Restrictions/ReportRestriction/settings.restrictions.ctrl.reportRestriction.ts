@@ -118,9 +118,7 @@
             this.restrictionSvc.isLoading = true;
             this.reportRestrictionMembersFlat = [];
             for (let m of this.restrictionMembers) {
-                if (m.isCategory) {
-                    this.flattenTree(m);
-                }
+                this.flattenTree(m);
             }
             this.reportRestrictionMembersFlat = this.reportRestrictionMembersFlat.filter((m) => {
                 return m.isDirty;
@@ -218,11 +216,23 @@
         }
 
         flattenTree(node) {
-            this.reportRestrictionMembersFlat.push({ restrictionId: this.selectedReportRestrictionId, isCategory: node.isCategory, isSubCategory: node.isSubCategory, isCategorySelected: node.isCategory && (node.isSelected || node.isSelected == null), isSubCategorySelected: node.isSubCategory && node.isSelected, categoryId: node.isCategory ? node.id : null, subCategoryId: node.isSubCategory ? node.id : null, parentId: node.parentId, isDirty: node.isDirty, includeAllSubCategories: node.isCategory && node.isSelected });
-            if (!(node.isCategory && node.isSelected)) {
-                for (let n of node.nodes) {
-                    this.flattenTree(n);
-                }
+            this.reportRestrictionMembersFlat.push({
+                restrictionId: this.selectedReportRestrictionId,
+                isCategory: node.isCategory,
+                isSubCategory: node.isSubCategory,
+                isCategorySelected: node.isCategory && (node.isSelected || node.isSelected == null),
+                isSubCategorySelected: node.isSubCategory && node.isSelected,
+                categoryId: node.isCategory ? node.id : node.parentId,
+                subCategoryId: node.isSubCategory ? node.id : node.parentId,
+                parentId: node.parentId,
+                isDirty: node.isDirty,
+                reportCode: node.reportCode,
+                isReportSelected: !node.isCategory && !node.isSubCategory && (node.isSelected || node.isSelected == null),
+                includeAllSubCategories: node.isCategory && node.isSelected,
+                includeAllReports: node.isSubCategory && node.isSelected
+            });
+            for (let n of node.nodes) {
+                this.flattenTree(n);
             }
         }
 
@@ -258,12 +268,28 @@
                 for (let d of data) {
                     if (d.subCategories) {
                         let nodes = [];
+                        let category = {
+                            id: d.categoryId, name: d.categoryName, parentId: null, parent: null, isDirty: false, nodes: null, isCategory: true,
+                            isSelected: false
+                        };
                         for (let s of d.subCategories) {
-                            nodes.push({
-                                id: s.categoryId, name: s.categoryName, isSelected: s.isSelected == "Y" ? true : false, parentId: s.parentId, isDirty: false, nodes:[], isSubCategory: true });
+                            let reports = [];
+                            let subcategory = {
+                                id: s.categoryId, name: s.categoryName, parent: category, parentId: s.parentId, isDirty: false, nodes: null, isSubCategory: true,
+                                isSelected: s.isSelected == "Y" ? true : false
+                            };
+                            if (s.subCategories) {
+                                for (let r of s.subCategories) {
+                                    reports.push({
+                                        id: r.reportCode, reportCode: r.reportCode, name: r.categoryName, isSelected: r.isSelected == "Y" ? true : false, parent: subcategory, parentId: r.parentId, isDirty: false, nodes: []
+                                    });
+                                }
+                            }
+                            subcategory.nodes = reports;
+                            nodes.push(subcategory);
                         }
-                        list.push({
-                            id: d.categoryId, name: d.categoryName, isSelected: d.includeAllSubCategories == "Y" ? true : d.isSelected == "N" && d.includeAllSubCategories == "N" ? false : null, parentId: null, isDirty: false, nodes: nodes, isCategory: true});
+                        category.nodes = nodes;
+                        list.push(category);
                     }
                 }
 

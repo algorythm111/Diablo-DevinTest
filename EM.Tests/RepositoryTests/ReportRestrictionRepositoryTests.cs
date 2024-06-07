@@ -124,7 +124,7 @@ namespace EM.Tests.RepositoryTests
             });
             //Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.GetReportRestrictionCategoriesAsync(100);
+            var result = await sut.GetReportRestrictionCategoriesAsync(100,1);
 
             //Assert.
             result.Should().NotBeNull();

@@ -185,7 +185,7 @@ namespace EM.Services.Controllers
         {
             try
             {
-                var restrictions = await _reportRestrictionService.GetReportRestrictionCategoriesAsync(restrictionId);
+                var restrictions = await _reportRestrictionService.GetReportRestrictionCategoriesAsync(restrictionId, SessionVars.CompanyID);
                 var reportRestrictions = Mapper.Map<IList<ReportRestrictionCategoryDTO>>(restrictions);
                 return Request.CreateResponseMessage(reportRestrictions);
             }
