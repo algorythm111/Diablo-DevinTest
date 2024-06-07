@@ -48,7 +48,7 @@
             { id: 'T22', label: '10 p.m. ET' },
         ]
 
-        private mergeTags = [
+        private mergeFields = [
             { field: 'CompanyAddressLine1', category: 'Company' },
             { field: 'CompanyAddressLine2', category: 'Company' },
             { field: 'CompanyCity', category: 'Company' },
@@ -249,7 +249,7 @@
             wnd.constructObj = {
                 loginId: this.loginId,
                 isReadOnly: this.profileState.isReadOnly,
-                mergeTags: this.mergeTags,
+                mergeFields: this.mergeFields,
                 headers: [this.gatewaySvc.defaultHeaderAuth()],
                 data: data,
                 documentName: documentName,

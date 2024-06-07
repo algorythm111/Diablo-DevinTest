@@ -4,7 +4,7 @@ interface EditDocumentConstructObj {
     documentId?: number | string;
     loginId?: string;
     isReadOnly?: boolean;
-    mergeTags?: MergeFieldModel[];
+    mergeFields?: MergeFieldModel[];
     headers?: { [key: string]: string }[];
 }
 

@@ -1,6 +1,6 @@
 (() => {
     document.addEventListener("DOMContentLoaded", (event) => {
-        const targetWindow = window.opener as Window;
+        const openerWindow = window.opener as Window;
         let constructObj = window.constructObj as EditDocumentConstructObj;
 
         // handle page refresh
@@ -14,40 +14,69 @@
         const documentName = constructObj?.documentName;
         const loginId = constructObj?.loginId || 'Guest user';
         const isReadOnly = !!constructObj?.isReadOnly;
-        const mergeTags = Array.from((constructObj?.mergeTags || []));
+        const mergeFields = Array.isArray(constructObj?.mergeFields) && !!constructObj?.mergeFields.length
+            ? Array.from(constructObj?.mergeFields) : null;
 
-        // https://ej2.syncfusion.com/documentation/api/document-editor
-        let editor/*: DocumentEditor*/;
+        const toolbarItems/*: CustomToolbarItemModel*/ = [
+            {
+                prefixIcon: "e-de-ctnr-upload",
+                tooltipText: "Save the document and return to the main window (Ctrl+S)",
+                text: "Save & Close",
+                id: "SaveAndClose",
+                disabled: true,
+            }, {
+                prefixIcon: "e-de-ctnr-download",
+                tooltipText: "Download the document",
+                text: "Download",
+                id: "Download",
+                disabled: false,
+            }, {
+                prefixIcon: "e-de-ctnr-print",
+                tooltipText: "Print the document (Ctrl+P)",
+                text: "Print",
+                id: "Print",
+                disabled: false,
+            },
+            'Open',
+            'Separator',
+            'Undo',
+            'Redo',
+            'Separator',
+            {
+                prefixIcon: "e-de-cnt-track",
+                tooltipText: "Insert Merge Field (Ctrl+F9)",
+                text: "Merge Field",
+                id: "InsertTag",
+                disabled: isReadOnly,
+            },
+            'Image',
+            'Table',
+            'Hyperlink',
+            'Bookmark',
+            'TableOfContents',
+            'Separator',
+            'Header',
+            'Footer',
+            'PageSetup',
+            'PageNumber',
+            'Break',
+            'InsertFootnote',
+            'InsertEndnote',
+            'Separator',
+            'Find',
+            'Separator',
+            'LocalClipboard',
+        ];
 
-        const saveToolbarItem/*: CustomToolbarItemModel*/ = {
-            prefixIcon: "e-de-ctnr-upload",
-            tooltipText: "Save the document and return to the main window",
-            text: "Save & Close",
-            id: "SaveAndClose",
-            disabled: true,
-        };
+        if (!openerWindow) {
+            const idx = toolbarItems.findIndex(x => x['id'] === "SaveAndClose");
+            if (idx > -1) toolbarItems.splice(idx, 1);
+        }
 
-        const downloadToolbarItem/*: CustomToolbarItemModel*/ = {
-            prefixIcon: "e-de-ctnr-download",
-            tooltipText: "Download the document",
-            text: "Download",
-            id: "Download",
-        };
-
-        const printToolbarItem/*: CustomToolbarItemModel*/ = {
-            prefixIcon: "e-de-ctnr-print",
-            tooltipText: "Print the document",
-            text: "Print",
-            id: "Print",
-        };
-
-        const insertTagToolbarItem/*: CustomToolbarItemModel*/ = {
-            prefixIcon: "e-de-cnt-track",
-            tooltipText: "Insert Merge Field (Ctrl+F9)",
-            text: "Merge Field",
-            id: "InsertTag",
-            disabled: isReadOnly,
-        };
+        if (!mergeFields) {
+            const idx = toolbarItems.findIndex(x => x['id'] === "InsertTag");
+            if (idx > -1) toolbarItems.splice(idx, 1);
+        }
 
         // Initialize Document Editor component.
         // https://ej2.syncfusion.com/documentation/api/document-editor-container/
@@ -59,7 +88,7 @@
             serviceUrl: '/em/api/documenteditor/',
             headers: constructObj?.headers,
             documentEditorSettings: { showRuler: true },
-            toolbarItems: [saveToolbarItem, printToolbarItem, downloadToolbarItem, 'Open', 'Separator', 'Undo', 'Redo', 'Separator', insertTagToolbarItem, 'Image', 'Table', 'Hyperlink', 'Bookmark', 'TableOfContents', 'Separator', 'Header', 'Footer', 'PageSetup', 'PageNumber', 'Break', 'InsertFootnote', 'InsertEndnote', 'Separator', 'Find', 'Separator', 'LocalClipboard'],
+            toolbarItems: toolbarItems,
         });
 
         container.toolbarClick = (args/*: ClickEventArgs*/): void => {
@@ -78,6 +107,9 @@
                     break;
             }
         };
+
+        // https://ej2.syncfusion.com/documentation/api/document-editor
+        let editor/*: DocumentEditor*/;
 
         container.created = () => {
             autoResize();
@@ -108,32 +140,34 @@
                 }
 
                 // Add custom right-click menu options.
-                const menuItems = [
-                    {
-                        text: 'Insert/Edit Field...',
-                        id: 'insert_tag',
-                        iconCss: 'e-icons e-de-cnt-track',
-                    },
-                    {
-                        text: 'Insert All Fields...',
-                        id: 'insert_all_tags',
-                        iconCss: 'e-icons e-de-cnt-track',
-                    },
-                    { separator: true }
-                ];
+                if (!!mergeFields) {
+                    const menuItems = [
+                        {
+                            text: 'Insert/Edit Field...',
+                            id: 'insert_tag',
+                            iconCss: 'e-icons e-de-cnt-track',
+                        },
+                        {
+                            text: 'Insert All Fields...',
+                            id: 'insert_all_tags',
+                            iconCss: 'e-icons e-de-cnt-track',
+                        },
+                        { separator: true }
+                    ];
 
-                editor.contextMenu.addCustomMenu(menuItems, false);
+                    editor.contextMenu.addCustomMenu(menuItems, false);
 
-                editor.customContextMenuSelect = function (args) {
-                    switch (args.id) {
-                        case editor.element.id + 'insert_tag':
-                            openMergeFieldDialog();
-                            break;
-                        case editor.element.id + 'insert_all_tags':
-                            insertAllTags();
-                            break;
-                    }
-                };
+                    editor.customContextMenuSelect = function (args) {
+                        switch (args.id) {
+                            case editor.element.id + 'insert_tag':
+                                openMergeFieldDialog();
+                                break;
+                            case editor.element.id + 'insert_all_tags':
+                                insertAllTags();
+                                break;
+                        }
+                    };
+                }
 
                 // Add keyboard shortcut.
                 editor.keyDown = function (args/*: DocumentEditorKeyDownEventArgs*/) {
@@ -143,8 +177,15 @@
                     const isAltKey: boolean = event.altKey || keyCode === 18;
                     const isShiftKey: boolean = event.shiftKey || keyCode === 16;
 
+                    // Ctrl + S: Save
+                    if (isCtrlKey && !isAltKey && !isShiftKey && keyCode === 83 /* S */) {
+                        args.isHandled = true;
+                        if (openerWindow) save(); else download();
+                        event.preventDefault();
+                    }
+
                     // Ctrl + F9: open Insert Merge Field dialog (same as in winword)
-                    if (isCtrlKey && !isAltKey && !isShiftKey && keyCode === 120 /* F9 */) {
+                    if (!!mergeFields && isCtrlKey && !isAltKey && !isShiftKey && keyCode === 120 /* F9 */) {
                         args.isHandled = true;
                         openMergeFieldDialog();
                         event.preventDefault();
@@ -220,7 +261,7 @@
             beforeOpen: () => {
                 // Init ComboBox with merge fields.
                 comboBoxObj = new ej.dropdowns.ComboBox({
-                    dataSource: mergeTags,
+                    dataSource: mergeFields,
                     fields: { groupBy: 'category', text: 'field', value: 'field' },
                     allowFiltering: true,
                     filterType: 'Contains',
@@ -369,7 +410,7 @@
                 };
 
                 try {
-                    targetWindow.postMessage(message);
+                    openerWindow.postMessage(message);
                     window.removeEventListener('beforeunload', beforeUnloadHandler);
                     window.close();
                 } catch {
@@ -416,7 +457,7 @@
 
             // insert all fields
             editor.editorHistory.beginUndoAction();
-            mergeTags.filter(x => x.field.indexOf(':') < 0).forEach(tag => {
+            mergeFields.filter(x => x.field.indexOf(':') < 0).forEach(tag => {
                 editor.editor.insertText(tag.field + ': ');
                 insertMergeField(tag.field);
                 editor.editor.insertText('\n');
