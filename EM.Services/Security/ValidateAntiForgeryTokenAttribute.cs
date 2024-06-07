@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using Serilog;
+using System.Linq;
 using System.Web.Helpers;
 using System.Web.Http;
 using System.Web.Http.Controllers;
@@ -9,9 +10,11 @@ namespace EM.Services.Security
     /// <inheritdoc />
     public sealed class ValidateAntiForgeryTokenAttribute: AuthorizeAttribute
     {
+        private static readonly ILogger Log = Serilog.Log.ForContext<ValidateAntiForgeryTokenAttribute>();
         /// <inheritdoc/>
         protected override bool IsAuthorized(HttpActionContext context)
-        { 
+        {
+            Log.Verbose("Validating Anti Forgery Token");
             var headers = context.Request.Headers;
             if (!headers.Contains("Authorization"))
             { 
@@ -31,15 +34,19 @@ namespace EM.Services.Security
                         }
                         else
                         {
+                            Log.Information("Invalid Anti Forgery Token");
                             return false;
                         }
                     }
                 }
                 else
                 {
+                    Log.Information("Missing Anti Forgery Token");
                     return false;
                 }
                 AntiForgery.Validate(cookieToken, formToken);
+                Log.Information("Anti Forgery Token Validated");
+
             }
             return true;
         }

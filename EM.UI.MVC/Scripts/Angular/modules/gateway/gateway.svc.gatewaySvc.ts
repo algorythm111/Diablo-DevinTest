@@ -235,7 +235,11 @@ class GatewayService {
 
   defaultHeaderAuth() {
     return { /* 'Authorization': this.defaultHeaderAuthStr() */ } as any;
-  }
+    }
+
+    defaultCsrfAuth() {
+        return { 'csrf-token':document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')}
+    }
 
   defaultHeaderAuthStr() {
     return 'Bearer ' + this.tokenSvc.getToken();

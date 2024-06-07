@@ -10,6 +10,12 @@
             return authHeader.Authorization;
         }
 
+        getCsrfToken(): string {
+            let authHeader = this.gatewaySvc.defaultCsrfAuth();
+            return authHeader["csrf-token"];
+        }
+
+
         download(data: any): angular.IHttpPromise<string> {
             const downloadRequest = this.gatewaySvc.createResourceWithParams("/EM/api/filemanager/Download", {}, false, false, true);
             const promise = downloadRequest.set(data).$promise;
