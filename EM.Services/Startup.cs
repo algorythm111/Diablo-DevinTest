@@ -235,6 +235,11 @@ namespace EM.Services
             collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
             collection.AddScoped<IParticipantAttributeRepository, ParticipantAttributeRepository>();
             collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
+
+            collection.AddScoped<IGrantAttributeRepository, GrantAttributeRepository>();
+
+
+
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<IUserValidationRepository, UserValidationRepository>();
@@ -373,6 +378,7 @@ namespace EM.Services
             collection.AddScoped<DocumentEditorService, DocumentEditorService>();
             collection.AddScoped<IParticipantAttributeService, ParticipantAttributeService>();
             collection.AddScoped<IParticipantAttributeMappingService, ParticipantAttributeMappingService>();
+            collection.AddScoped<IGrantAttributeService, GrantAttributeService>();
 
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
