@@ -6,11 +6,12 @@ namespace settings.plans {
         toggleAllText: string;
 
         dummy = '' as string;
-
+        userProfile: UserProfileLocalStorage;
         public static readonly $inject = [
             'planSvc',
             'uiAlertsService',
-            '$uibModal'
+            '$uibModal',
+            '$localStorage'
         ];
 
         get planService() {
@@ -21,9 +22,11 @@ namespace settings.plans {
             private planSvc: PlanService,
             private uiAlertsService: uic.UiAlertsService,
             private $uibModal: ng.ui.bootstrap.IModalService,
+            private $localStorage: LocalStorageService, 
         ) {
             this.planService.validationContext.activeForm = 'RetirementEligibility';
             this.toggleAllText = 'Expand All';
+            this.userProfile = (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
         }
 
         private participantAttribute(index) {
@@ -39,13 +42,17 @@ namespace settings.plans {
         }
 
         get showToggleAll() {
-            return this.planService.planRules?.length > 1; 
+            return this.planService.planRules?.length > 1;
         }
 
         get unassignedRules() {
             return this.planService.rules?.filter(r => {
                 return !this.planService.planRules?.map(rule => rule.ruleUID).includes(r.ruleUID);
             });
+        }
+
+        get isUserRoleReadOnly() {
+            return (this.userProfile && this.userProfile.securityLevel === 1) ? true : false
         }
 
         toggleAll = () => {
@@ -132,7 +139,7 @@ namespace settings.plans {
                         });
                     });
             }
-            
+
         }
 
         removeRule = (ruleUID) => {

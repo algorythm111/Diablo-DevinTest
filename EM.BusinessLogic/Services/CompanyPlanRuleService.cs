@@ -136,7 +136,7 @@ namespace EM.BusinessLogic.Services
                 {
                     await _companyPlanRuleRepository.ReCalculateAll(companyId, planId);
                 }
-                return await _companyPlanRuleRepository.InitiateRuleEngine(planId, companyId, userId, savePlanRuleDTO.IsTriggerReport);
+                return await _companyPlanRuleRepository.InitiateRuleEngine(planId, companyId, userId);
             }
             else
             {

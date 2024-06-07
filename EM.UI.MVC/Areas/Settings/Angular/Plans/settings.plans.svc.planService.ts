@@ -214,8 +214,8 @@
             return getPlanRulesPromise;
         }
 
-        savePlanRules(triggerReport) {
-            const savePlanRulesPromise = this.planGatewaySvc.savePlanRule(this.newRules, this.updatedRules, this.removedRules, triggerReport, this.toRecalculateRE, this.planId);
+        savePlanRules() {
+            const savePlanRulesPromise = this.planGatewaySvc.savePlanRule(this.newRules, this.updatedRules, this.removedRules, this.toRecalculateRE, this.planId);
             return savePlanRulesPromise;
         }
 

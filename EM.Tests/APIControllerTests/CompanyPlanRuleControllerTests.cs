@@ -396,7 +396,6 @@ namespace EM.Tests.APIControllerTests
             // Arrange
             var savePlanRuleDto = new SavePlanRuleDTO
             {
-                IsTriggerReport = false,
                 IsToRecalculate = true,
                 StockOptionPlanId = 22038
 

@@ -13,16 +13,12 @@
             {
                 displayName: 'Save',
                 action: () => this.savePlan(),
-                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin
+                safeForReadOnly: false
             },
             {
                 displayName: 'Save & Exit',
                 action: () => this.savePlanAndExit(),
-                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin
-            },
-            {
-                displayName: 'Save & Trigger',
-                action: () => this.savePlanAndTrigger()
+                safeForReadOnly: false
             },
             {
                 displayName: 'Exit without Saving',
@@ -159,7 +155,7 @@
             this.uiAlertsService.closeAlert(index);
         };
 
-        persistPlanRules(triggerReport) {
+        persistPlanRules() {
             this.planService.planRules = this.planService.planRules.map((rule, index) => ({
                 ...rule,
                 priority: index + 1,
@@ -196,7 +192,7 @@
 
             if (this.planService.newRules.length === 0 && this.planService.updatedRules.length === 0 && this.planService.removedRules.length === 0 && this.planSvc.toRecalculateRE == false ) return;
 
-            const promise = this.planSvc.savePlanRules(triggerReport);
+            const promise = this.planSvc.savePlanRules();
             this.uiAlertsService.addNewAlert({
                 type: 'info',
                 message: this.planSvc.toRecalculateRE
@@ -228,7 +224,7 @@
             });
         }
 
-        persistPlan(shouldExit, triggerReport) {
+        persistPlan(shouldExit) {
             this.uiAlertsService.clearAlerts();
 
             // check validation
@@ -267,7 +263,7 @@
                     this.createPlan();
                 } else {
                     this.updatePlan();
-                    this.persistPlanRules(triggerReport);
+                    this.persistPlanRules();
                 }
 
             } else {
@@ -408,15 +404,11 @@
         }
 
         savePlan() {
-            this.persistPlan(false, false);
+            this.persistPlan(false);
         }
 
         savePlanAndExit() {
-            this.persistPlan(true, false);
-        }
-
-        savePlanAndTrigger() {
-            this.persistPlan(false, true);
+            this.persistPlan(true);
         }
 
         exit() {
