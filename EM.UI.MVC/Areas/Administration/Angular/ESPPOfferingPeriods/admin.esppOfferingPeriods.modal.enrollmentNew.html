@@ -103,18 +103,18 @@
                 <div class="form-group">
                     <label for="electionAmount" class="form-label">ELECTION AMOUNT</label>
 
-                    <div ng-class="{'input-group': ctrl.enrollment.payrollElections[0].electionContributionMethod==='Dollar' && ctrl.isMulticurrencyEnabled}">
+                    <div ng-class="{'input-group': ctrl.enrollment.payrollElections[0].electionContributionMethod==='Dollar' && ctrl.isMulticurrencyEnabled}" uib-dropdown>
                         <input type="number" class="form-control input-sm" id="electionAmount" name="electionAmount" element-modifier="inputValModifier" required ng-model="ctrl.enrollment.payrollElections[0].electionAmount" max="ctrl.enrollment.payrollElections[0].electionContributionMethod=='Percentage'?100" min="0" />
 
                         <span role="button"
                               class="input-group-addon input-group-addon-dropdown"
                               tabindex="0"
-                              data-toggle="dropdown"
+                              uib-dropdown-toggle                              
                               aria-haspopup="true"
                               aria-expanded="false" ng-if="ctrl.enrollment.payrollElections[0].electionContributionMethod==='Dollar' && ctrl.isMulticurrencyEnabled">
                             {{ctrl.enrollment.payrollElections[0].enrollmentCurrency}} <span class="caret"></span>
                         </span>
-                        <ul class="dropdown-menu dropdown-menu-right dropdown-menu-short">
+                        <ul class="dropdown-menu dropdown-menu-right dropdown-menu-short" uib-dropdown-menu role="menu" aria-labelledby="electionAmount">
                             <li ng-repeat="x in ctrl.enrollmentCurrencies">
                                 <a role="button"
                                    href=""

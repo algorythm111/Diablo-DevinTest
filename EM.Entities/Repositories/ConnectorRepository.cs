@@ -787,7 +787,7 @@ namespace EM.Entities.Repositories
                 var connectorKeyId = context.EMS_CONNECTOR_KEYS
                     .SingleOrDefault(k => k.CONNECTORID == connectorId && k.EMS_CONNECTOR_KEYNAME.KEYNAME == key)
                     ?.CONNECTORKEYID;
-                
+
                 if (connectorKeyId != null)
                 {
                     context.EMS_CONNECTOR_COMPANY_PROP.Add(new EMS_CONNECTOR_COMPANY_PROP
@@ -890,7 +890,7 @@ namespace EM.Entities.Repositories
         public ISaveResult ImportFile(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file)
         {
             var result = new SaveResult();
-           // Combines path of the user's temporary folder and the rendom file name to create the full path
+            // Combines path of the user's temporary folder and the rendom file name to create the full path
             var randomfilefullpath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
             try
             {
@@ -1113,7 +1113,13 @@ namespace EM.Entities.Repositories
                 foreach (var entity in entities)
                 {
                     var errTexts = entity.ERRORTEXT?.Split(',').ToList();
-                    if (!errTexts?.Any() ?? true) errTexts.Add("This record failed validation");
+                    if (!errTexts?.Any() ?? true)
+                    {
+                        errTexts = new List<string>
+                        {
+                            "This record failed validation"
+                        };
+                    }
                     var err = new TransferJobError();
                     err.Field = !string.IsNullOrEmpty(exportKeyName)
                         ? exportKeyName
@@ -2454,9 +2460,14 @@ namespace EM.Entities.Repositories
                 {
                     KeyValue = x.KEYVALUE
                 }).FirstOrDefault();
-
-            var directory = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\TransactionImport\\";
-            var fileName = "Rejected_Transaction_" + transferQueueId + ".txt";
+            var transferName = (from tq in context.EMS_TRANSFER_QUEUE
+                                join ccf in context.EMS_CONNECTOR_COMPANY_FILES on tq.CONNECTORCOMPANYFILEID equals ccf.CONNECTORCOMPANYFILEID
+                                join cf in context.EMS_CONNECTOR_FILES on ccf.CONNECTORFILEID equals cf.CONNECTORFILEID
+                                where tq.TRANSFERQUEUEID == transferQueueId
+                                select cf.NAME).FirstOrDefault();
+            if (string.IsNullOrEmpty(transferName)) return document;
+            var directory = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\RejectedImportRecords\\{transferName}\\";
+            var fileName = $"Rejected_{transferName}_" + transferQueueId + ".txt";
             var fullFileName = directory + fileName;
 
             var ic = new ImpersonationContext();

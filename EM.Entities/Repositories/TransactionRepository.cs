@@ -5369,10 +5369,12 @@ namespace EM.Entities.Repositories
                                 PlanName = g.Key.STOCKOPTIONPLANNAME,
                                 PlanClientId = g.Key.CLIENTOPTIONPLANID,
                                 PlanSequenceNum = g.Key.SEQUENCENUM,
-                                SharesExercised = (decimal?)g.Sum(e => e.SHARESEXERCISED) ?? 0,
-                                SharesForTaxes = (decimal?)g.Sum(e => e.SHARESSOLDTAX + e.SHARESWHTAX + e.SHARESSWAPTAX) ?? 0,
-                                NetSharesIssued = (decimal?)g.Sum(e =>
-                                    e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == "CSAR" || e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == "SSAR"
+                                SharesExercised = (decimal?)g.Sum(
+                                    e => e.SHARESEXERCISED) ?? 0,
+                                SharesForTaxes = (decimal?)g.Sum(
+                                    e => e.SHARESSOLDTAX + e.SHARESWHTAX + e.SHARESSWAPTAX) ?? 0,
+                                NetSharesIssued = (decimal?)g.Sum(
+                                    e => e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == "CSAR" || e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == "SSAR"
                                        ? e.SARAPPRECIATIONSHARES
                                        : e.SHARESEXERCISED - e.SHARESSWAPTOTAL - e.SHARESWHTOTAL) ?? 0,
                             }),
@@ -5383,12 +5385,15 @@ namespace EM.Entities.Repositories
                                 PlanClientId = g.Key.CLIENTOPTIONPLANID,
                                 PlanSequenceNum = g.Key.SEQUENCENUM,
                                 PlanName = g.Key.STOCKOPTIONPLANNAME,
-                                SharesReleased = g.Sum(e => e.RSTAXEVENTTYPECODE == "DV" ? 0 : e.SHARESTAXED + OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0)) ?? 0,
-                                SharesTaxed = g.Sum(e => e.SHARESTAXED + OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0)) ?? 0,
-                                SharesWithheldForTaxes = g.Sum(e => e.SHARESWITHHELDFORTAXES) ?? 0,
-                                NetShares = g.Sum(e => e.RSTAXEVENTTYPECODE == "DV" || e.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE == "CPSU" || e.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE == "CRSU"
-                                    ? 0 : e.SHARESTAXED + OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0) - (e.SHARESWITHHELDFORTAXES ?? 0)) ?? 0,
-
+                                SharesReleased = g.Sum(
+                                    e => e.RSTAXEVENTTYPECODE == "DV" ? 0 : e.SHARESTAXED + OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0)) ?? 0,
+                                SharesTaxed = g.Sum(
+                                    e => e.SHARESTAXED + OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0)) ?? 0,
+                                SharesWithheldForTaxes = g.Sum(
+                                    e => e.SHARESWITHHELDFORTAXES) ?? 0,
+                                NetShares = g.Sum(
+                                    e => e.RSTAXEVENTTYPECODE == "DV" || e.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE == "CPSU" || e.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE == "CRSU" ? 0 
+                                       : e.SHARESTAXED + OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0) - (e.SHARESWITHHELDFORTAXES ?? 0)) ?? 0,
                             }),
                         FirstPlan = x.exercises.Select(e => e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN).FirstOrDefault()
                                  ?? x.rsevents.Select(e => e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN).FirstOrDefault(),
@@ -5420,23 +5425,27 @@ namespace EM.Entities.Repositories
                         PlanSequenceNum = x.FirstPlan.SEQUENCENUM,
 
                         // Stock option exercises. See proc "SP_EMS_RPT_ACT_OPT_DTR"
-                        SharesExercised = (decimal?)x.exercises.Sum(e => e.SHARESEXERCISED) ?? 0,
-                        //SettlementDate = x.exercises.GroupBy(e => e.SETTLEMENTDATE).OrderByDescending(e => e.Count())
-                        //    .Select(e => e.Key).FirstOrDefault(), 
-                        SettlementDate = currentDate, // TODO Current Date +1 business day
-                        SharesForTaxes = (decimal?)x.exercises
-                            .Sum(e => e.SHARESSOLDTAX + e.SHARESWHTAX + e.SHARESSWAPTAX) ?? 0,
+                        SharesExercised = (decimal?)x.exercises.Sum(
+                            e => e.SHARESEXERCISED) ?? 0,
+                        SharesForTaxes = (decimal?)x.exercises.Sum(
+                            e => e.SHARESSOLDTAX + e.SHARESWHTAX + e.SHARESSWAPTAX) ?? 0,
                         NetSharesIssued = (decimal?)x.exercises.Sum(
                             e => e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == "CSAR" || e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == "SSAR"
-                                ? e.SARAPPRECIATIONSHARES
-                                : e.SHARESEXERCISED - e.SHARESSWAPTOTAL - e.SHARESWHTOTAL) ?? 0,
+                               ? e.SARAPPRECIATIONSHARES
+                               : e.SHARESEXERCISED - e.SHARESSWAPTOTAL - e.SHARESWHTOTAL) ?? 0,
+                        SettlementDate = OracleFunctions.F_EMS_GET_NEXT_AS_OF_DATE(DbFunctions.AddDays(currentDate, 1)), // T + 1
 
                         // RS Events. See proc "SP_EMS_RPT_ACT_RS_DTR"
-                        SharesReleased = x.rsevents.Sum(e => e.RSTAXEVENTTYPECODE == "DV" ? 0 : e.SHARESTAXED + OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0)) ?? 0,
-                        SharesTaxed = x.rsevents.Sum(e => e.SHARESTAXED + OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0)) ?? 0,
-                        SharesWithheldForTaxes = x.rsevents.Sum(e => e.SHARESWITHHELDFORTAXES) ?? 0,
-                        NetShares = x.rsevents.Sum(e => e.RSTAXEVENTTYPECODE == "DV" || e.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE == "CPSU" || e.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE == "CRSU"
-                            ? 0 : e.SHARESTAXED + OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0) - (e.SHARESWITHHELDFORTAXES ?? 0)) ?? 0,
+                        SharesReleased = x.rsevents.Sum(
+                            e => e.RSTAXEVENTTYPECODE == "DV" ? 0
+                               : e.SHARESTAXED + OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0)) ?? 0,
+                        SharesTaxed = x.rsevents.Sum(
+                            e => e.SHARESTAXED + OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0)) ?? 0,
+                        SharesWithheldForTaxes = x.rsevents.Sum(
+                            e => e.SHARESWITHHELDFORTAXES) ?? 0,
+                        NetShares = x.rsevents.Sum(
+                            e => e.RSTAXEVENTTYPECODE == "DV" || e.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE == "CPSU" || e.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE == "CRSU" ? 0
+                               : e.SHARESTAXED + OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0) - (e.SHARESWITHHELDFORTAXES ?? 0)) ?? 0,
                         TradeDate = currentDate,
                         ReleaseDate = x.rsevents.GroupBy(e => e.EVENTDATE).OrderByDescending(e => e.Count())
                             .Select(e => e.Key).FirstOrDefault() ?? currentDate, // TODO how to aggregate?

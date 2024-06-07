@@ -22,12 +22,7 @@ namespace EM.UI.MVC
 
             bundles.Add(new ScriptBundle("~/bundles/jqueryval").Include(
                  "~/Scripts/jquery.validate*")
-            );
-
-            bundles.Add(new ScriptBundle("~/bundles/bootstrap").Include(
-                "~/Content/node_modules/bootstrap/dist/js/bootstrap.js",
-                "~/Scripts/respond.js")
-            );
+            );           
 
             bundles.Add(new ScriptBundle("~/bundles/angular")
                 .Include("~/Content/node_modules/jquery/dist/jquery.js")
@@ -229,7 +224,6 @@ namespace EM.UI.MVC
 
             // TODO not used? remove?
             bundles.Add(new StyleBundle("~/Content/css").Include(
-                      "~/Content/bootstrap.css",
                       "~/Content/site.css",
                       "~/Content/Styles/primary.min.css")
             );
