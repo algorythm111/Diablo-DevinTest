@@ -10,7 +10,7 @@ namespace EM.Entities.GrantAttribute.Configuration
     public class EmsGrantAttributeConfiguration : EntityTypeConfiguration<EMS_GRANT_ATTRIBUTE>
     {
         private const string DefaultTableName = "EMS_GRANT_ATTRIBUTE";
-        private const string Id = "ID";
+        private const string Id = "GRANTATTRIBUTEID";
         private const string CompanyId = "COMPANYID";
         private const string AttributeName = "ATTRIBUTENAME";
         private const string Description = "DESCRIPTION";

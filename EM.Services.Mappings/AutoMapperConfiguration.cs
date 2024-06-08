@@ -12,6 +12,7 @@ using EM.Services.Mappings.FromDTO.Equityholders;
 using EM.Services.Mappings.FromDTO.ESPP;
 using EM.Services.Mappings.FromDTO.ESPPProvider;
 using EM.Services.Mappings.FromDTO.FxRates;
+using EM.Services.Mappings.FromDTO.GrantAttribute;
 using EM.Services.Mappings.FromDTO.Home;
 using EM.Services.Mappings.FromDTO.LongShares;
 using EM.Services.Mappings.FromDTO.Lookup;
@@ -49,6 +50,7 @@ using EM.Services.Mappings.ToDTO.ESPP;
 using EM.Services.Mappings.ToDTO.ESPP.Enums;
 using EM.Services.Mappings.ToDTO.ESPPProvider;
 using EM.Services.Mappings.ToDTO.FxRates;
+using EM.Services.Mappings.ToDTO.GrantAttribute;
 using EM.Services.Mappings.ToDTO.Home;
 using EM.Services.Mappings.ToDTO.Home.Enum;
 using EM.Services.Mappings.ToDTO.Integrations;
@@ -689,6 +691,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromParticipantAttributeUpdateDtoProfile());
                 config.AddProfile(new FromParticipantAttributeDisplayOrderUpdateDtoProfile());
                 config.AddProfile(new FromParticipantAttributeMappingHistoryDtoProfile());
+                
+                // Grant Attribute
+                config.AddProfile(new FromGrantAttributeCreateDtoProfile());
 
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());
@@ -1048,6 +1053,9 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToParticipantAttributeMappingDtoProfile());
                 config.AddProfile(new ToParticipantAttributeAutoComplete());
                 config.AddProfile(new ToParticipantAttributeMappingHistoryDtoProfile());
+
+                // Grant Attribute
+                config.AddProfile(new ToGrantAttributeGetDtoProfile());
 
                 // Merge
                 config.AddProfile(new ToTagGroupEnumDTOProfile());
