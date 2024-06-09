@@ -1102,9 +1102,6 @@ namespace EM.Entities.Repositories
                     case 34:
                         exportKeyName = "ParticipantID";
                         break;
-                    case 8156:
-                        exportKeyName = "ParticipantID";
-                        break;
                 }
 
                 var exportKeyNames = GetExportKeyNames();
