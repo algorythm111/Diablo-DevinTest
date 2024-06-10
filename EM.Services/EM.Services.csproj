@@ -698,7 +698,7 @@
       <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
       <Name>EM.Utilities</Name>
     </ProjectReference>
-    <ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
+    <ProjectReference Include="$(SolutionDir)\EM.BusinessLogic\EM.BusinessLogic.csproj">
       <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
       <Name>EM.BusinessLogic</Name>
     </ProjectReference>
