@@ -13,6 +13,7 @@ using EM.Entities.ESPP;
 using EM.Entities.Exercises;
 using EM.Entities.Features;
 using EM.Entities.FxRates;
+using EM.Entities.GrantAttribute;
 using EM.Entities.Home;
 using EM.Entities.Importer;
 using EM.Entities.Integrations;
@@ -61,8 +62,14 @@ namespace EM.Entities
         DbSet<EMS_PARTICIPANT_ATTRIBUTE> EMS_PARTICIPANT_ATTRIBUTE { get; set; }
         DbSet<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING> EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING { get; set; }
         DbSet<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
-
         DbSet<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
+        
+        DbSet<EMS_GRANT_ATTRIBUTE> EMS_GRANT_ATTRIBUTE { get; set; }
+        DbSet<EMS_GRANT_ATTRIBUTE_OPTION_MAPPING> EMS_GRANT_ATTRIBUTE_OPTION_MAPPING { get; set; }
+        DbSet<EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING> EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING { get; set; }
+
+
+
 
         #region Common
         DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
