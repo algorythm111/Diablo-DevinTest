@@ -88,19 +88,19 @@
                         <input type="number" class="form-control input-sm" id="electionAmount" name="electionAmount" element-modifier="inputValModifier" required ng-model="ctrl.payrollElection.electionAmount" />
                     </div>
                     <div ng-if="ctrl.allowMulticurrency">
-                        <div ng-class="{'input-group': ctrl.payrollElection.enrollmentCurrency, 'dollar-selected': ctrl.payrollElection.electionContributionMethod === 'Dollar'}">
+                        <div ng-class="{'input-group': ctrl.payrollElection.enrollmentCurrency, 'dollar-selected': ctrl.payrollElection.electionContributionMethod === 'Dollar'}" uib-dropdown>
                             <input type="number" class="form-control input-sm" id="electionAmount" name="electionAmount" element-modifier="inputValModifier" required ng-model="ctrl.payrollElection.electionAmount" />
 
                             <span role="button"
                                   class="input-group-addon input-group-addon-dropdown"
                                   tabindex="0"
-                                  data-toggle="dropdown"
+                                  uib-dropdown-toggle
                                   aria-haspopup="true"
                                   aria-expanded="false"
                                   ng-if="ctrl.payrollElection.electionContributionMethod === 'Dollar'">
                                 {{ctrl.payrollElection.enrollmentCurrency}} <span class="caret"></span>
                             </span>
-                            <ul class="dropdown-menu dropdown-menu-right dropdown-menu-short" ng-if="ctrl.payrollElection.electionContributionMethod === 'Dollar'">
+                            <ul class="dropdown-menu dropdown-menu-right dropdown-menu-short" uib-dropdown-menu role="menu" aria-labelledby="electionAmount" ng-if="ctrl.payrollElection.electionContributionMethod === 'Dollar'">
                                 <li ng-repeat="x in ctrl.enrollmentCurrencies">
                                     <a role="button"
                                        href=""

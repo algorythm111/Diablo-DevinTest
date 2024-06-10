@@ -103,7 +103,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         string GetFullUserName(string loginId, int companyId);
         string GetFullUserName(int userId, int companyId);
         ISaveResult UpdateUserAccounts(List<SimpleUserAccount> userAccounts, int companyId, int lastModifiedUserId);
-        ISaveResult ResetUserAccountPassword(List<SimpleUserAccount> userAccounts, int companyId, int lastModifiedUserId, int lastModifiedRoleId);
         ISaveResult SendNotification(List<int> filterUserIds, int companyId, string fromEmailAddress, string subject, string emailBody, string targetGroup, string currentUrl);
         UserAccountOptions GetUserAccountOptions(int comapnyId);
         bool IsSalesforceSamlSSOEnabled(int userID);

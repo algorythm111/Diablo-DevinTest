@@ -7,18 +7,18 @@
                 ng-disabled="vm.isDisabled(vm.actionList[0])">
             {{vm.actionList[0].displayName}}
         </button>
-        <div class="dropdown" ng-show="vm.actionList.length != 1">
-            <button type="button" ng-disabled="vm.isActionsButtonDisabled" ng-class="[vm.btnSzClass, vm.disabledBtnClass]" class="btn btn-primary dropdown-toggle" data-toggle="dropdown">
+        <div uib-dropdown keyboard-nav ng-show="vm.actionList.length != 1">
+            <button type="button" id="actions-button" ng-disabled="vm.isActionsButtonDisabled" ng-class="[vm.btnSzClass, vm.disabledBtnClass]" class="btn btn-primary" uib-dropdown-toggle>
                 {{vm.actionMenuName || 'Actions'}}
                 <span class="caret"></span>
             </button>
-            <ul ng-show="!vm.disabledBtnClass" class="dropdown-menu pull-right actions-dropdown-menu">
-                <li ng-repeat="(i,actionObj) in vm.actionList">
-                    <a ng-if="!vm.isHide(actionObj) && !vm.isDisabled(actionObj)" class="pull-left" role="button" ng-click="actionObj.action()">
+            <ul ng-show="!vm.disabledBtnClass" class="dropdown-menu pull-right actions-dropdown-menu" uib-dropdown-menu role="menu" aria-labelledby="actions-button">
+                <li role="menuitem" ng-repeat="(i,actionObj) in vm.actionList" ng-class="{'disabled' : vm.isDisabled(actionObj)}">
+                    <a ng-if="!vm.isHide(actionObj) && !vm.isDisabled(actionObj)" class="pull-left" role="button" ng-click="actionObj.action()" tabindex="0">
                         {{actionObj.displayName}}
                     </a>
                     <a ng-if="vm.isDisabled(actionObj) && !vm.isHide(actionObj)" class="pull-left"
-                       title="{{actionObj.title}}" ng-style="vm.isDisabled(actionObj) ? {cursor: 'not-allowed', opacity: '0.5'} : {}">
+                       title="{{actionObj.title}}">
                         {{actionObj.displayName}}
                     </a>
                 </li>

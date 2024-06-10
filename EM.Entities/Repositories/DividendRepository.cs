@@ -2281,7 +2281,8 @@ namespace EM.Entities.Repositories
                 taxableComp = x.TAXABLECOMP,
                 sharesIssued = x.TOTALSHARESISSUED,
                 securityCurrency = multicurrencyEnabled ? x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY : null
-            }).OrderBy(x => x.equityHolderId).Skip(pageSize * (page - 1)).Take(page).ToList();
+            }).OrderBy(x => x.equityHolderId).Skip(pageSize * (page - 1)).Take(pageSize).ToList();
+
             foreach (var entity in entities)
             {
                 var transaction = new DividendTransaction();

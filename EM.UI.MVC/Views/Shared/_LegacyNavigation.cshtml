@@ -25,9 +25,9 @@
                 {
                     if (item.Children.Count > 0)
                     {
-                        <li class="dropdown">
-                            <a href="#" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">@item.Caption<span class="caret"></span></a>
-                            <ul class="dropdown-menu">
+                        <li uib-dropdown>
+                            <a href="#" class="navbar-item" role="button" uib-dropdown-toggle>@item.Caption<span class="caret"></span></a>
+                            <ul class="dropdown-menu" uib-dropdown-menu>
                                 @foreach (var childItem in item.Children)
                                 {
                                     if (childItem.UseOldSite)

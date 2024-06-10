@@ -2261,58 +2261,6 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// reset user accounts password. This will auto generate a new password
-        /// </summary>
-        /// <param name="userAccounts"></param>
-        /// <param name="companyId"></param>
-        /// <param name="lastModifiedUserId"></param>
-        /// <param name="lastModifiedRoleId"></param>
-        /// <returns></returns>
-        [Transaction]
-        public ISaveResult ResetUserAccountPassword(List<SimpleUserAccount> userAccounts, int companyId, int lastModifiedUserId, int lastModifiedRoleId)
-        {
-            //initizlise save result object
-            var result = new SaveResult();
-
-
-            if (!userAccounts.Any())
-            {
-                //catch and log exception
-                log.Error("No users selected");
-                result.Errors.Add("No users selected.");
-                return result;
-            }
-
-            var sql =
-                "BEGIN SP_EMS_RESET_USER_PASSWORD(InUserID => :inUserID, InModUserID => :inModUserID, InModRoleID => :inModRoleID); END;";
-
-            userAccounts.ForEach(u =>
-            {
-                var userId = new OracleParameter("inUserID", OracleDbType.Int16, ParameterDirection.Input) { Value = u.Id };
-                var modifiedByUser = new OracleParameter("inModUserID", OracleDbType.Int16, ParameterDirection.Input) { Value = lastModifiedUserId };
-                var modifiedByUserRole = new OracleParameter("inModRoleID", OracleDbType.Int16, ParameterDirection.Input) { Value = lastModifiedRoleId };
-
-                try
-                {
-                    //initialize user accounts parameter
-                    context.Database.ExecuteSqlCommand(sql, userId, modifiedByUser, modifiedByUserRole);
-                    result.RecordsChanged += 1;
-
-                }
-                catch (Exception ex)
-                {
-                    //catch and log exception
-                    log.Error(ex, "Error executing procedure to reset password");
-                    result.Errors.Add("Error executing procedure to reset password");
-                }
-
-
-            });
-
-            return result;
-        }
-
-        /// <summary>
         /// get user account target
         /// </summary>
         /// <param name="comapnyId"></param>

@@ -198,7 +198,7 @@ namespace EM.Entities.BackgroundJobs
             catch (Exception ex)
             {
                 Log.Error(ex, "TA letter (logId: {LogId}) upload error", logId);
-                throw; // throw so that Hangfire reties
+                throw; // throw so that Hangfire retries
             }
             finally
             {

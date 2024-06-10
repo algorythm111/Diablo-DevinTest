@@ -12,16 +12,16 @@
                     </div>
                 </div>
                 <div class="col-sm-6">
-                    <div ng-if="item.contact.id" class="dropdown  pull-right">
-                        <button class="btn btn-ghost dropdown-toggle"
+                    <div ng-if="item.contact.id" class="pull-right" uib-dropdown>
+                        <button class="btn btn-ghost"
+                                uib-dropdown-toggle
                                 type="button"
-                                id="beneficiary-menu-{{$index}}"
-                                data-toggle="dropdown"
+                                id="beneficiary-menu-{{$index}}"                                
                                 aria-haspopup="true"
                                 aria-expanded="true">
                             <i class="ri-more-2-fill h4"></i>
                         </button>
-                        <ul class="dropdown-menu" aria-labelledby="beneficiary-menu-{{$index}}">
+                        <ul class="dropdown-menu" uib-dropdown-menu aria-labelledby="beneficiary-menu-{{$index}}">
                             <li><a href="/em/Settings/Company/CompanyContactDetails/{{item.contact.id}}">View Contact</a></li>
                             <li><a role="button" ng-click="ctrl.deleteContact(item)">Delete</a></li>
                         </ul>

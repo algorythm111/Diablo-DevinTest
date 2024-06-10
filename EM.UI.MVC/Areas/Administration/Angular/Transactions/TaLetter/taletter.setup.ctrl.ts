@@ -46,33 +46,41 @@
             { id: 'T17', label: '5 p.m. ET' }, // per Briant, display Eastern Time regardless of the user's local time zone.
             { id: 'T19', label: '7 p.m. ET' },
             { id: 'T22', label: '10 p.m. ET' },
-            { id: 'F', label: 'Transact File' },
         ]
 
-        private mergeTags = [
-            'CompanyId',
-            'CompanyAddressLine1',
-            'CompanyAddressLine2',
-            'CompanyOfficePhone',
-            'CompanyCUSIP',
-            'CompanyEmailAddress',
-            'CompanyName',
-            'CompanyCity',
-            'CompanyWebsite',
-            'CompanyPostalCode',
-            'CompanyState',
-            'Image:CompanyLogo',
-            'ControlNumber',
-            'Date',
-            'IssueDate',
-            'NumberOfShares',
-            'ReleaseDate',
-            'ReleasePrice',
-            'SettlementDate',
-            'SharesForTaxes',
-            'TotalReleased',
-            'TradeDate',
-        ];
+        private mergeFields = [
+            { field: 'CompanyAddressLine1', category: 'Company' },
+            { field: 'CompanyAddressLine2', category: 'Company' },
+            { field: 'CompanyCity', category: 'Company' },
+            { field: 'CompanyCUSIP', category: 'Company' },
+            { field: 'CompanyEmailAddress', category: 'Company' },
+            { field: 'CompanyId', category: 'Company' },
+            { field: 'CompanyName', category: 'Company' },
+            { field: 'CompanyOfficePhone', category: 'Company' },
+            { field: 'CompanyPostalCode', category: 'Company' },
+            { field: 'CompanyState', category: 'Company' },
+            { field: 'CompanyWebsite', category: 'Company' },
+            { field: 'Image:CompanyLogo', category: 'Company' },
+            { field: 'PlanClientId', category: 'Stock Incentive Plan' },
+            { field: 'PlanName', category: 'Stock Incentive Plan' },
+            { field: 'PlanSequenceNum', category: 'Stock Incentive Plan' },
+            { field: 'NetSharesIssued', category: 'Stock Option Transaction' },
+            { field: 'ReleaseDate', category: 'Stock Option Transaction' },
+            { field: 'SettlementDate', category: 'Stock Option Transaction' },
+            { field: 'SharesExercised', category: 'Stock Option Transaction' },
+            { field: 'SharesForTaxes', category: 'Stock Option Transaction' },
+            { field: 'SharesReleased', category: 'Restricted Stock Transaction' },
+            { field: 'SharesTaxed', category: 'Restricted Stock Transaction' },
+            { field: 'SharesWithheldForTaxes', category: 'Restricted Stock Transaction' },
+            { field: 'NetShares', category: 'Restricted Stock Transaction' },
+            { field: 'TradeDate', category: 'Restricted Stock Transaction' },
+            { field: 'ControlNumber', category: 'Letter' },
+            { field: 'Date', category: 'Letter' },
+            { field: 'TableStart:Plan', category: 'Letter' },
+            { field: 'TableEnd:Plan', category: 'Letter' },
+            { field: 'BeginGroup:Plan', category: 'Letter' },
+            { field: 'EndGroup:Plan', category: 'Letter' },
+        ] as MergeFieldModel[];
 
         static readonly $inject = [
             '$confirm',
@@ -100,15 +108,24 @@
             this.$scope.dropHandler = this.dropHandler.bind(this);
             this.$scope.dragOverHandler = this.dragOverHandler.bind(this);
             this.$scope.$on('fileUploaded', this.fileUploaded);
+
             window.addEventListener('message', this.receiveMessage);
+            this.$scope.$on("$destroy", _ => window.removeEventListener('message', this.receiveMessage));
 
             this.isLoading = true;
             Promise.all([
                 this.taLetterService.getTaLetters(),
                 this.profileState.getUserSession(),
+                this.taLetterService.hasTransactionImport(),
             ]).then(x => {
                 this.templates = x[0].data || [];
                 this.loginId = x[1].loginId;
+
+                const hasTransactionImport = !!x[2].value;
+                if (hasTransactionImport && !this.scheduleOptions.some(o => o.id === 'F')) {
+                    // only show the 'Transact File' option when BDBI transaction import is setup for a company 
+                    this.scheduleOptions.push({ id: 'F', label: 'Transact File' });
+                }
             }).finally(() => this.isLoading = false);
         }
 
@@ -231,12 +248,14 @@
 
             wnd.constructObj = {
                 loginId: this.loginId,
-                mergeTags: this.mergeTags,
+                isReadOnly: this.profileState.isReadOnly,
+                mergeFields: this.mergeFields,
                 headers: [this.gatewaySvc.defaultHeaderAuth()],
                 data: data,
                 documentName: documentName,
                 documentId: documentId,
-            };
+            } as EditDocumentConstructObj;
+
             wnd.focus();
         };
 
