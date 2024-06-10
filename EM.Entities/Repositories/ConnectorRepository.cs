@@ -1937,16 +1937,17 @@ namespace EM.Entities.Repositories
         [Trace]
         private bool ImportFileCopy(string source, string destination, string file)
         {
-            if (!Directory.Exists(destination))
-            {
-                throw new ArgumentException("Cannot find client location.");
-            }
-
             try
             {
+                if (!Directory.Exists(destination))
+                {
+                    Directory.CreateDirectory(destination);
+                }
+
                 File.Copy(source, file, true);
                 return true;
-            } catch (SystemException exception)
+            }
+            catch (SystemException exception)
             {
                 Log.Error(exception, "An error occurred during an import file copy operation");
                 return false;
