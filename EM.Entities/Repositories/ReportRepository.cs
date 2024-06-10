@@ -6083,7 +6083,15 @@ namespace EM.Entities.Repositories
                         break;
                     case "acctstandard":
                         code = "Accounting Standard";
-                        value = value.Equals("F") ? "FAS" : value;
+                        switch (value)
+                        {
+                            case "F":
+                                value = "FAS";
+                                break;
+                            case "I":
+                                value = "IFRS";
+                                break;
+                        }
                         break;
                     case "reportfromdate":
                         code = "Report From Date";

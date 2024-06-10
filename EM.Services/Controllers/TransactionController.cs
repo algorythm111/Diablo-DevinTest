@@ -1687,6 +1687,7 @@ namespace EM.Services.Controllers
             }
 
             new TaLetterCreateValidator().ValidateAndThrow(model);
+            model = model.ConvertTagsToMergeFields();
 
             ISaveResult saveResult = await _transactionRepository.CreateTaLetter(SessionVars.CompanyID, model, SessionVars.UserID, ct);
             return Request.CreateResponse(saveResult);
@@ -1732,6 +1733,7 @@ namespace EM.Services.Controllers
             model.ContentLength = file.ContentLength;
 
             new TaLetterUpdateValidator().ValidateAndThrow(model);
+            model = model.ConvertTagsToMergeFields();
 
             ISaveResult saveResult = await _transactionRepository.UpdateTaLetter(SessionVars.CompanyID, model, SessionVars.UserID, ct);
             return Request.CreateResponse(saveResult);

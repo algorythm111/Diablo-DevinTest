@@ -5172,34 +5172,38 @@ namespace EM.Entities.Repositories
         {
             if (model == null) throw new ArgumentNullException(nameof(model));
 
-            if (await context.TA_LETTERS.CountAsync(x => x.TA_LETTER_TEMPLATE.COMPANYID == companyId, ct) >= 10)
+            using (var tr = context.BeginTransaction())
             {
-                return ResultErrorFactory.GetErrorResult("Not more than 10 TA letters are allowed");
-            }
-
-            var taLetter = context.TA_LETTERS.Add(new TA_LETTER()
-            {
-                SCHEDULE = model.Schedule,
-                LETTERNAME = model.LetterName,
-                LASTMODUSERID = userId,
-                CONTROLNUMBER = model.ControlNumber,
-                CONTROLNUMBERPREF = model.ControlNumberPrefix,
-                TA_LETTER_TEMPLATE = new TA_LETTER_TEMPLATE()
+                if (await context.TA_LETTERS.CountAsync(x => x.TA_LETTER_TEMPLATE.COMPANYID == companyId, ct) >= 10)
                 {
-                    COMPANYID = companyId,
-                    FILENAME = model.FileName,
-                    CONTENTLENGTH = model.ContentLength,
-                    CONTENTTYPE = model.ContentType,
-                    LASTMODUSERID = userId,
-                    TA_LETTER_TEMPLATE_DATA = new TA_LETTER_TEMPLATE_DATA()
-                    {
-                        DATA = model.Bytes,
-                    }
+                    return ResultErrorFactory.GetErrorResult("Not more than 10 TA letters are allowed");
                 }
-            });
 
-            var rc = await context.SaveChangesAsync(ct);
-            return new SaveResult(rc, (int)taLetter.LETTERID);
+                var taLetter = context.TA_LETTERS.Add(new TA_LETTER()
+                {
+                    SCHEDULE = model.Schedule,
+                    LETTERNAME = model.LetterName,
+                    LASTMODUSERID = userId,
+                    CONTROLNUMBER = model.ControlNumber,
+                    CONTROLNUMBERPREF = model.ControlNumberPrefix,
+                    TA_LETTER_TEMPLATE = new TA_LETTER_TEMPLATE()
+                    {
+                        COMPANYID = companyId,
+                        FILENAME = model.FileName,
+                        CONTENTLENGTH = model.ContentLength,
+                        CONTENTTYPE = model.ContentType,
+                        LASTMODUSERID = userId,
+                        TA_LETTER_TEMPLATE_DATA = new TA_LETTER_TEMPLATE_DATA()
+                        {
+                            DATA = model.Bytes,
+                        }
+                    }
+                });
+
+                var rc = await context.SaveChangesAsync(ct);
+                tr.Commit();
+                return new SaveResult(rc, (int)taLetter.LETTERID);
+            }
         }
 
         public async Task<ISaveResult> UpdateTaLetter(int companyID, TaLetter model, int userID, CancellationToken ct = default)
@@ -5373,6 +5377,7 @@ namespace EM.Entities.Repositories
                         CompanyState = x.company.BS__LOOKUP_VALUE
                             .Where(lv => lv.LOOKUPCATEGORYID == (int)LookupCategory.State && lv.VALUE == x.company.STATE)
                             .Select(l => l.DESCRIPTION).FirstOrDefault(),
+                        CompanyLogo = x.company.COMPANYLOGO,
 
                         // Stock option exercises
                         IssueDate = x.exercises.SelectMany(e => e.BS__EMS_SECURITY_ISSUE)

@@ -97,13 +97,13 @@ namespace EM.Services
                     var deleteOldDeltaHistoryRecordsCron = ConfigurationManager.AppSettings["DeltaHistoryRecordsCleanupCron"];
                     if (deleteOldDeltaHistoryRecordsCron != null)
                         RecurringJob.AddOrUpdate<IDeltaFilesBackgroundJobs>(x => x.DeleteRedundantDeltaHistoryRecords(), deleteOldDeltaHistoryRecordsCron);
-
-                    Logger.Information("Hangfire setup complete");
                 }
+
+                Logger.Information("Hangfire setup complete");
             }
             catch (Exception e)
             {
-                Logger.Error(e, "This is a Hangfire startup exception");
+                Logger.Error(e, "Hangfire setup exception: {Message}", e.Message);
             }
 
             return app;

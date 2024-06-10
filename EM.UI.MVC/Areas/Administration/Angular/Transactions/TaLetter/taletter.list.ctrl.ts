@@ -15,7 +15,7 @@
             field: 'controlNumber',
             name: 'controlNumber',
             displayName: 'Control Number',
-            visible: false,
+            visible: true,
         },
         {
             field: 'runType',

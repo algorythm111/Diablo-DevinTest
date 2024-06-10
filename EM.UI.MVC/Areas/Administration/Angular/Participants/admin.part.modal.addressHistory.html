@@ -23,7 +23,9 @@
                                 <label class="control-label" for="state">STATE</label>
                                 <select name="state" id="state" ng-model="item.state" class="form-control input-sm" element-modifier="inputValModifier" ng-change="ctrl.onChange(item); ctrl.updateDropdownsBasedOnSelection($index)"
                                         ng-disabled="item.contactOptions.addressStates.length === 0"
-                                        ng-options="item.description as item.description for item in item.contactOptions.addressStates | orderBy: 'value'"></select>
+                                        ng-options="item.description as item.description for item in item.contactOptions.addressStates | orderBy: 'value'">
+                                        <option value=""></option>
+                                    </select>
                             </div>
                         </div>
                     </div>
@@ -64,6 +66,7 @@
                                 <label class="control-label" for="region">COUNTRY</label>
                                 <select name="country" id="country" ng-model="item.country" class="form-control input-sm" element-modifier="inputValModifier" ng-change="ctrl.onChange(item); ctrl.updateDropdownsBasedOnSelection($index)"
                                         ng-options="item.description as item.description for item in item.contactOptions.addressCountries | orderBy: 'value'">
+                                        <option value=""></option>
                                     </select>
                             </div>
                         </div>

@@ -108,7 +108,14 @@
                     text: 'Insert Field...',
                     id: 'insert_tag',
                     iconCss: 'e-icons e-de-cnt-track',
-                }, { separator: true }];
+                },
+                {
+                    text: 'Insert All Fields...',
+                    id: 'insert_all_tags',
+                    iconCss: 'e-icons e-de-cnt-track',
+                },
+                { separator: true }
+            ];
 
             // adding custom options
             editor.contextMenu.addCustomMenu(menuItems, false);
@@ -117,6 +124,9 @@
                 switch (args.id) {
                     case editor.element.id + 'insert_tag':
                         openMergeFieldDialog();
+                        break;
+                    case editor.element.id + 'insert_all_tags':
+                        insertAllTags();
                         break;
                 }
             };
@@ -304,6 +314,13 @@
             editor.save(fileName, format);
         }
 
+        function insertAllTags() {
+            mergeTags.forEach(tag => {
+                insertMergeField(tag);
+                editor.editor.insertText('\n');
+            });
+        }
+
         function openMergeFieldDialog() {
             editor.focusIn();
             dialogObj.show();
@@ -313,8 +330,11 @@
             const fileName = fieldName.replace(/\n/g, '').replace(/\r/g, '').replace(/\r\n/g, '');
             let fieldCode = ' MERGEFIELD  ' + fileName + '  \\* MERGEFORMAT ';
 
+            // date and number format; user can change it in winword
             if (fieldName.indexOf('Date') > -1) {
-                fieldCode += '\\@ MM/dd/yyyy '; // hardcoded date format, but user can change in winword
+                fieldCode += '\\@ MM/dd/yyyy ';
+            } else if (fieldName.indexOf('Shares') > -1) {
+                fieldCode += '\\# #,### ';
             }
 
             // Tip: '\u00AB' and '\u00BB' are Double Angle Quotation Marks, MS Word uses these symbols for merge fields
