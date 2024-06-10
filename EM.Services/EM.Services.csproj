@@ -574,6 +574,7 @@
     <Compile Include="Controllers\CurrencyController.cs" />
     <Compile Include="Controllers\DocumentManagementController.cs" />
     <Compile Include="Controllers\FeatureFlagController.cs" />
+    <Compile Include="Controllers\GrantAttributeController.cs" />
     <Compile Include="Controllers\InvestorFirmsController.cs" />
     <Compile Include="Controllers\LongSharesController.cs" />
     <Compile Include="Controllers\ParticipantAttributeMappingController.cs" />
@@ -680,6 +681,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Views\FxRate\" />
+    <Folder Include="Views\GrantAttribute\" />
     <Folder Include="Views\InvestorFirms\" />
   </ItemGroup>
   <ItemGroup>

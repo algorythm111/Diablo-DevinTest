@@ -352,6 +352,13 @@
     <Compile Include="FxRates\Validation\FxRateToUpdateValidator.cs" />
     <Compile Include="FxRates\Enums\FxRateProvider.cs" />
     <Compile Include="FxRates\Validation\FxRateValidator.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeBase.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeResult.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeToCreate.cs" />
+    <Compile Include="GrantAttribute\Validation\GrantAttributeCreateValidator.cs" />
+    <Compile Include="GrantAttribute\Validation\GrantAttributeValidator.cs" />
+    <Compile Include="Interfaces\IGrantAttributeRepository.cs" />
+    <Compile Include="Interfaces\IGrantAttributeService.cs" />
     <Compile Include="Interfaces\IDeltaFilesRepository.cs" />
     <Compile Include="Interfaces\IXigniteClient.cs" />
     <Compile Include="Companies\CurrencySettings.cs" />
@@ -381,6 +388,7 @@
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeValidator.cs" />
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeCreateValidator.cs" />
     <Compile Include="Securities\Validation\IsinValidator.cs" />
+    <Compile Include="Services\GrantAttributeService.cs" />
     <Compile Include="Services\ParticipantAttributeMappingService.cs" />
     <Compile Include="Services\ParticipantAttributeService.cs" />
     <Compile Include="Transactions\TaLetterLog.cs" />

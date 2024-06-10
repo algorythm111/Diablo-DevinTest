@@ -411,6 +411,7 @@
     <Compile Include="APIControllerTests\AwardControllerTests.cs" />
     <Compile Include="APIControllerTests\CompanyControllerTests.cs" />
     <Compile Include="APIControllerTests\CapControlsControllerTests.cs" />
+    <Compile Include="APIControllerTests\GrantAttributeControllerTest.cs" />
     <Compile Include="APIControllerTests\ParticipantAttributeControllerTest.cs" />
     <Compile Include="APIControllerTests\ParticipantAttributeMappingControllerTest.cs" />
     <Compile Include="BackgroundJobsTests\LongSharesBackgroundJobsTests.cs" />
@@ -424,6 +425,9 @@
     <Compile Include="BusinessLogicTests\Documents\Envelopes\Validation\EnvelopeEventValidatorTests.cs" />
     <Compile Include="BusinessLogicTests\Features\DocumentManagementFeatureTests.cs" />
     <Compile Include="BusinessLogicTests\Features\FeatureServiceTests.cs" />
+    <Compile Include="BusinessLogicTests\GrantAttribute\GrantAttributeServiceTest.cs" />
+    <Compile Include="BusinessLogicTests\GrantAttribute\Validation\GrantAttributeCreateValidatorTest.cs" />
+    <Compile Include="BusinessLogicTests\GrantAttribute\Validation\GrantAttributeValidatorTest.cs" />
     <Compile Include="BusinessLogicTests\Imports\ImportsIntegrationTests.cs" />
     <Compile Include="BusinessLogicTests\Imports\LsSalesImportTests.cs" />
     <Compile Include="BusinessLogicTests\Imports\UploadDocumentsTests.cs" />
@@ -439,6 +443,7 @@
     <Compile Include="BusinessLogicTests\Merge\TaLetterTests.cs" />
     <Compile Include="BusinessLogicTests\Services\FileManagerServiceTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\IsinValidatorTests.cs" />
+    <Compile Include="GrantAttributeRepositoryTest.cs" />
     <Compile Include="HelperTests\MathHelperTests.cs" />
     <Compile Include="BusinessLogicTests\Services\FileServiceTests.cs" />
     <Compile Include="BusinessObjectTests\Securities\ConversionCalculatorTests.cs" />
