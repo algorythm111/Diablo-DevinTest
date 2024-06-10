@@ -863,6 +863,26 @@ div[id="reports.audit"] {
     margin-left: 2rem;
 }
 
+.h-0 {
+    height: 0px;
+}
+
+.h-10 {
+    height: 10px;
+}
+
+.overflow-scroll {
+    overflow: scroll;
+}
+
+.actuate-container-border {
+    border-width: 1px;
+    border-style: solid;
+}
+.visibility-hidden {
+    visibility: hidden;
+}
+
 .ui-data-range-1 {
     line-height: 30px;
     font-size: 12px;
@@ -1070,4 +1090,22 @@ div[id="reports.audit"] {
 // to appear too condensed. This code changes the line height back to its normal value for the popover specifically.
 .popover {
     line-height: normal;
+}
+
+.h-10 {
+    height: 10px;
+}
+
+.overflow-scroll {
+    overflow: scroll;
+}
+
+.actuate-container-border {
+    border-width: 1px;
+    border-style: solid;
+}
+
+.font-grey-1-2 {
+    color: #37474F;
+    font-size: 1.2em;
 }

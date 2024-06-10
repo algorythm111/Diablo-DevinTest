@@ -17,6 +17,11 @@
         vm.securitySvc.validationContext.activeForm = "General";
         vm.valSvc = validationService;
         vm.securitySvc.securityDetail.minConversionPrice = 0.000001;
+        $scope.$on('$viewContentLoaded', function(){
+            $('[only-numbers]').on('input', (e: any) => {
+                if (e && e.target) e.target.value = e.target.value?.replace(/[^\d,.]+/g, '');
+            });
+        });
         vm.printstuff = function (stuff) {
             console.log(stuff);
         };

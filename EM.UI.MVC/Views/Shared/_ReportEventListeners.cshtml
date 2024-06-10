@@ -8,7 +8,7 @@
                 if (!dataFn) return;
 
                 var [ fn, ...params ] = dataFn.split(',');
-                if (!['print', 'close', 'linkReport'].includes(fn)) return false;
+                if (!['print', 'close', 'linkReport', 'cancelReport'].includes(fn)) return false;
 
                 event.preventDefault();
                 window[fn].apply(null, params);

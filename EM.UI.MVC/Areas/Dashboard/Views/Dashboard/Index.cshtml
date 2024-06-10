@@ -10,10 +10,10 @@
             <div class="row title-bar">
                 <div class="col-sm-5 pull-left" ng-cloak>
                     <h1 ng-if="!headerCtrl.state.companyName">
-                        <a style="color: #37474F; font-size: 1.2em;" href="@Url.Action("Index", "Dashboard")">Dashboard</a>
+                        <a class="font-grey-1-2" href="@Url.Action("Index", "Dashboard")">Dashboard</a>
                     </h1>
                     <h1 ng-if="headerCtrl.state.companyName">
-                        <a style="color: #37474F; font-size: 1.2em;" href="@Url.Action("Index", "Dashboard")">Dashboard - {{headerCtrl.state.companyName}}</a>
+                        <a class="font-grey-1-2" href="@Url.Action("Index", "Dashboard")">Dashboard - {{headerCtrl.state.companyName}}</a>
                     </h1>
                 </div>
             </div>
