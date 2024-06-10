@@ -1,0 +1,87 @@
+﻿@import "../bootstrapvariables";
+
+.dropdown li {
+    width: 100%;
+
+    &.disabled {
+        pointer-events: none; // prevent disabled menu items from being clicked
+    }
+
+    a {
+        width: 100%;
+    }
+}
+
+.dropdown li > span {
+    padding: 3px 10px;
+    cursor: default;
+}
+
+button[class~='btn-lg'] + ul[class~='actions-dropdown-menu'] {
+    top: 35px;
+    margin-top: 12px;
+}
+
+[uib-typeahead-popup].dropdown-menu {
+    overflow: scroll;
+    max-height: 420px;
+    max-width: 420px;
+}
+
+.dropdown-menu > li > a {
+    padding: 6px 60px 6px 20px;
+}
+
+.caret {
+    width: auto;
+    height: auto;
+    margin-left: 0;
+    vertical-align: middle;
+    border-width: 0 !important;
+}
+
+.caret:before {
+    content: "\ea4e";
+    font-family: 'remixicon' !important;
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-size: 1.4em;
+    font-weight: 600;
+}
+
+.dropdown-item-checked::before {
+    position: absolute;
+    left: .4rem;
+    content: '✓';
+    font-weight: 600;
+}
+
+.input-group-addon-dropdown {
+    border-left: none; // something is wrong bootstrap setup, patch here as temp solution
+
+    .caret { // patch the caret as the global one feels too big
+        font-size: 1.2rem;
+        margin-right: -1.1rem;
+
+        &:before {
+            font-weight: 400;
+        }
+    }
+}
+
+.dropdown-menu-short {
+    height: auto;
+    max-height: 220px;
+    overflow-x: hidden;
+    min-width: initial;
+
+    &::-webkit-scrollbar {
+        background-color: $dropdown-bg;
+        -webkit-border-radius: 5px;
+    }
+
+    &::-webkit-scrollbar-track {
+        border-left: 2px solid $dropdown-bg;
+    }
+}
