@@ -130,5 +130,6 @@ namespace EM.Entities.Users
         public virtual ICollection<EMS_EQUITYHOLDER_GROUP> EMS_EQUITYHOLDER_GROUPS_CREATED { get; set; }
         public virtual ICollection<EMS_EQUITYHOLDER_GROUP> EMS_EQUITYHOLDER_GROUPS_LAST_MODIFIED { get; set; }
         public virtual ICollection<EMS_CARVE_OUT> EMS_CARVE_OUT { get; set; }
+        public virtual ICollection<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
     }
 }

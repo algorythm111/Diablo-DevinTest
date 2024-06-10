@@ -693,6 +693,7 @@ namespace EM.Entities.Companies
         public virtual ICollection<EMS_COMPANY_CURRENCY> EMS_COMPANY_CURRENCIES { get; set; }
         public virtual ICollection<EMS_FEATURE_COMPANY> EMS_FEATURE_COMPANY { get; set; }
         public virtual ICollection<BS__EMS_COMPANY_RULE> BS__EMS_COMPANY_RULE { get; set; }
+        public virtual ICollection<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
 
 
     }

@@ -1653,6 +1653,11 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_CARVE_OUT_ALLOCATION_Configuration());
             #endregion
 
+            modelBuilder.Configurations.Add(new BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS_Configuration());
+            modelBuilder.Configurations.Add(new BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PARTITION_Configuration());
+            modelBuilder.Configurations.Add(new BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT_Configuration());
+            modelBuilder.Configurations.Add(new BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS_Configuration());
+
             // Migration
             modelBuilder.Configurations.Add(new MIG_MIGRATION_SCHEDULE_Configuration());
             modelBuilder.Configurations.Add(new MIG_MIGRATED_DATA_Configuration());
