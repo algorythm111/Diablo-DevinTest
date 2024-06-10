@@ -8,7 +8,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    @Html.Partial("_HeaderCommon")
+    @Html.Partial("_HeaderCommon", new ViewDataDictionary { { "skipAntiClickjacking", true } })
     @Html.Partial("_ReportEventListeners")
     <meta name="viewport" content="width=device-width" />
     <meta charset="utf-8" />
@@ -179,7 +179,6 @@
             left: 50%;
             transform: translate(-50%, -50%);
         }
-
     </style>
 </head>
 <body class="@companytype">

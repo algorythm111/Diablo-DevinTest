@@ -161,7 +161,7 @@
                 },
                 onExit: () => {
                     //if tinymce editor is loaded, remove it on exit
-                    tinymce.remove("#tinymcetextarea");;
+                    tinymce.remove("#tinymcetextarea");
                 }
             });
 

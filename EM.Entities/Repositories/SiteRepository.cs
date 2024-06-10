@@ -809,7 +809,7 @@ namespace EM.Entities.Repositories
                 var appVersion = context.EMS_APP_VERSIONS.FirstOrDefault(a => a.RECTYPE == "B"
                     && a.INSTALL_DATE == context.EMS_APP_VERSIONS.Where(c => c.RECTYPE == "B" && !c.RELEASE_VERSION.ToUpper().Contains("AHMODS")).Max(b => b.INSTALL_DATE));
 
-                var result = appVersion == null ? string.Empty : appVersion.RELEASE_VERSION; ;
+                var result = appVersion == null ? string.Empty : appVersion.RELEASE_VERSION;
                 Logger.Debug("Retrieved version info {result}", result);
 
                 return result;

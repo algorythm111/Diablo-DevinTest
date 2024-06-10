@@ -414,7 +414,7 @@ namespace EM.Tests.BusinessLogicTests.Documents
                         var documents = env.Documents.Select(x =>
                         {
                             var doc = Substitute.For<ISendDocumentResult>();
-                            doc.Index = x.Index; ;
+                            doc.Index = x.Index;
                             return doc;
                         }).ToList();
 

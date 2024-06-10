@@ -36,12 +36,6 @@
             return promise;
         };
 
-        //rest user account password
-        me.resetUserAccountPassword = function(dto) {
-            var promise = userAccountGatewaySvc.resetUserAccountPasswordPromise(dto);
-            return promise;
-        };
-
         //get user account options
         me.getOptions = function () {
             var getOptionsPromise = userAccountGatewaySvc.getOptions();

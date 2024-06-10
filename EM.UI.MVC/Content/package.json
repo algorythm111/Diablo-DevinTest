@@ -50,7 +50,7 @@
     "remixicon": "^4.2.0",
     "tinymce": "^7.0.0",
     "ui-grid-draggable-rows": "^0.3.3",
-    "underscore": "1.13.2"
+    "underscore": "1.13.6"
   },
   "devDependencies": {
     "@types/angular": "1.8.4",

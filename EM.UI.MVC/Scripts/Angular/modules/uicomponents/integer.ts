@@ -7,7 +7,7 @@
                 errorMessages['integer'] = 'Please enter a valid integer.';
             });
         }
-    ]);;
+    ]);
 
 
 

@@ -1507,7 +1507,7 @@ namespace EM.Entities.Repositories
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Unable to manually queue lot {LOTID} for processing", lot.LOTID);
-                    result.AddError($"Unable to manually queue lot {lot.LOTID} for processing"); ;
+                    result.AddError($"Unable to manually queue lot {lot.LOTID} for processing");
                 };
             }
 

@@ -1774,6 +1774,15 @@ namespace EM.Services.Controllers
             return Request.CreateResponse(result);
         }
 
+        [HttpGet]
+        [Route("taletter/hastransactionimport")]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> HasTransactionImport(CancellationToken ct)
+        {
+            var result = await _transactionRepository.HasTransactionImport(SessionVars.CompanyID, ct);
+            return Request.CreateResponse(new PrimitiveDTO() { Value = result });
+        }
+
         #endregion
     }
 }

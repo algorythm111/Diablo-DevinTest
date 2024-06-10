@@ -157,7 +157,7 @@ namespace EM.Services.Controllers
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
             }
 
-            var result = _siteRepository.SaveDashboardMessage(item); ;
+            var result = _siteRepository.SaveDashboardMessage(item);
             if (!result.Successful)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
