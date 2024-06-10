@@ -86,7 +86,7 @@ namespace EM.Tests
             //Mock
             _dbContextMock.WithMockData(x => x.EMS_GRANT_ATTRIBUTE, new EMS_GRANT_ATTRIBUTE
             {
-                COMPANYID = COMPANY_ID
+                CompanyId = COMPANY_ID
             });
             //Act
             var sut = CreateSubjectUnderTest(_dbContextMock);

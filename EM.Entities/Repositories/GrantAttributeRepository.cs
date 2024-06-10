@@ -43,7 +43,7 @@ namespace EM.Entities.Repositories
                 var entity = CreateNewEntity(userId, companyId, newGrantAttribute);
                 context.EMS_GRANT_ATTRIBUTE.Add(entity);
                 result.RecordsChanged += await context.SaveChangesAsync();
-                result.CreatedIds.Add((int)entity.ID);
+                result.CreatedIds.Add((int)entity.Id);
             }
             catch (ValidationException validationException)
             {
@@ -67,16 +67,16 @@ namespace EM.Entities.Repositories
             var attributes = await context.EMS_GRANT_ATTRIBUTE
                 .AsNoTracking()
                 .AsExpandable()
-                .Where(a => a.COMPANYID == companyId)
+                .Where(a => a.CompanyId == companyId)
                 .Select(x => new GrantAttributeResult
                 {
-                    Id = x.ID,
-                    CompanyId = x.COMPANYID,
-                    Name = x.ATTRIBUTENAME,
-                    Description = x.DESCRIPTION,
-                    DisplayOrder = x.DISPLAYORDER,
-                    Disable = x.DISABLE,
-                    LastModDateTime = x.LASTMODDATETIME
+                    Id = x.Id,
+                    CompanyId = x.CompanyId,
+                    Name = x.AttributeName,
+                    Description = x.Description,
+                    DisplayOrder = x.DisplayOrder,
+                    Disable = x.Disable,
+                    LastModDateTime = x.LastModDateTime
                 })
                 .OrderBy(x => x.DisplayOrder)
                 .ToListAsync();
@@ -89,13 +89,13 @@ namespace EM.Entities.Repositories
         {
             return new EMS_GRANT_ATTRIBUTE
             {
-                COMPANYID = companyId,
-                ATTRIBUTENAME = newGrantAttribute.Name,
-                DESCRIPTION = newGrantAttribute.Description,
-                DISPLAYORDER = newGrantAttribute.DisplayOrder,
-                DISABLE = newGrantAttribute.Disable,
-                LASTMODUSERID = userId,
-                LASTMODDATETIME = DateTime.Now
+                CompanyId = companyId,
+                AttributeName = newGrantAttribute.Name,
+                Description = newGrantAttribute.Description,
+                DisplayOrder = newGrantAttribute.DisplayOrder,
+                Disable = newGrantAttribute.Disable,
+                LastModUserId = userId,
+                LastModDateTime = DateTime.Now
             };
         }
     }
