@@ -42,7 +42,8 @@ namespace EM.BusinessLogic.Services
             if (allGrants.Any(s => s.Name.Equals(newGrantAttribute.Name, StringComparison.OrdinalIgnoreCase)))
                 throw new ValidationException(NameAlreadyExists);
 
-            newGrantAttribute.Description = newGrantAttribute.Description.Trim();//Trimming description to maintain uniqueness.
+            if (!string.IsNullOrWhiteSpace(newGrantAttribute.Description))
+                newGrantAttribute.Description = newGrantAttribute.Description.Trim();//Trimming description to maintain uniqueness.
             var displayOrder = allGrants.Select(s => s.DisplayOrder).ToList();
             newGrantAttribute.DisplayOrder = displayOrder.Any() ? displayOrder.Max() + 1 : 1;
 
