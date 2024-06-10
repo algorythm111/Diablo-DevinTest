@@ -20,13 +20,18 @@ namespace EM.Entities.Analytics.Configurations
             Property(x => x.BATCHNO)
                 .IsRequired();
 
-            Property(x => x.RETRYNUMBER);
+            Property(x => x.RETRYNUMBER)
+                .IsOptional();
 
-            Property(x => x.GRANTNO);
+            Property(x => x.GRANTNO)
+                .IsOptional();
 
-            Property(x => x.ERRORDETAILS);
+            Property(x => x.ERRORDETAILS)
+                .HasMaxLength(4000)
+                .IsOptional();
 
-            Property(x => x.TIMESTAMP);
+            Property(x => x.TIMESTAMP)
+                .IsOptional();
 
             HasRequired(x => x.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS)
                 .WithMany(x => x.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS)
