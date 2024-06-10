@@ -50,7 +50,7 @@ namespace EM.Entities.Connectors.Configurations
             HasMany(e => e.EMS_BROKER_VALIDATION_KEYNAME)
                 .WithOptional(e => e.EMS_CONNECTOR_FILE)
                 .HasForeignKey(x => x.CONNECTORFILEID)
-                .WillCascadeOnDelete(false);
+                .WillCascadeOnDelete(true);
         }
     }
 }
