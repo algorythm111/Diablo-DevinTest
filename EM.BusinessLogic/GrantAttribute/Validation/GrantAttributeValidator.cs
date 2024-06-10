@@ -17,7 +17,6 @@ namespace EM.BusinessLogic.GrantAttribute.Validation
         public GrantAttributeValidator()
         {
             RuleFor(x => x.Name)
-                    .NotNull()
                     .NotEmpty()
                     .MaximumLength(NameMaxLength);
 
@@ -25,7 +24,6 @@ namespace EM.BusinessLogic.GrantAttribute.Validation
                 .MaximumLength(DescriptionMaxLength);
 
             RuleFor(x => x.Disable)
-                .NotNull()
                 .NotEmpty()
                 .Length(1)
                 .Custom((disable, context) =>
