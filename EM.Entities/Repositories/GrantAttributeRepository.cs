@@ -35,28 +35,13 @@ namespace EM.Entities.Repositories
             GrantAttributeToCreate newGrantAttribute)
         {
             var result = new SaveResult();
-            try
-            {
-                if (newGrantAttribute is null)
-                    throw new ValidationException(InvalidGrantAttributeDefinition);
+            if (newGrantAttribute is null)
+                throw new ValidationException(InvalidGrantAttributeDefinition);
 
-                var entity = CreateNewEntity(userId, companyId, newGrantAttribute);
-                context.EMS_GRANT_ATTRIBUTE.Add(entity);
-                result.RecordsChanged += await context.SaveChangesAsync();
-                result.CreatedIds.Add((int)entity.Id);
-            }
-            catch (ValidationException validationException)
-            {
-                result.Errors.Add(validationException.Message);
-                Log.Error(validationException, ErrorWhileSaving);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                result.Errors.Add(ErrorWhileSaving);
-                Log.Error(ex, ErrorWhileSaving);
-                return result;
-            }
+            var entity = CreateNewEntity(userId, companyId, newGrantAttribute);
+            context.EMS_GRANT_ATTRIBUTE.Add(entity);
+            result.RecordsChanged += await context.SaveChangesAsync();
+            result.CreatedIds.Add((int)entity.Id);
             return result;
         }
 

@@ -53,31 +53,14 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> CreateGrantAttributeAsync(GrantAttributeCreateDto createDto)
         {
-            try
-            {
-                if (createDto is null)
-                    throw new ValidationException(InvalidCreateParam);
+            if (createDto is null)
+                throw new ValidationException(InvalidCreateParam);
 
-                var newGrantAttribute = Mapper.Map<GrantAttributeToCreate>(createDto);
-                var result = await newGrantAttribute.SaveAsync(_grantAttributeService, SessionVars.CompanyID,
-                     SessionVars.UserID);
+            var newGrantAttribute = Mapper.Map<GrantAttributeToCreate>(createDto);
+            var result = await newGrantAttribute.SaveAsync(_grantAttributeService, SessionVars.CompanyID,
+                 SessionVars.UserID);
 
-                return CreateResponseFromResult(result);
-            }
-            catch (ValidationException ex)
-            {
-                var errResult = new ResultErrorFactory();
-                var result = errResult.GetErrorResult(new[] { ex.Message });
-                return CreateResponseFromResult(result);
-            }
-
-            catch (Exception ex)
-            {
-                var errResult = new ResultErrorFactory();
-                Log.Error(ex, ErrorWhileSaving);
-                var result = errResult.GetErrorResult(new[] { ErrorWhileSaving });
-                return CreateResponseFromResult(result);
-            }
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>
@@ -93,19 +76,9 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetGrantAttributesAsync()
         {
-            try
-            {
-                var attributes = await _grantAttributeService.GetGrantAttributesAsync(SessionVars.CompanyID);
-                var grantAttributes = Mapper.Map<IList<GrantAttributeGetDto>>(attributes);
-                return Request.CreateResponseMessage(grantAttributes);
-            }
-            catch (Exception ex)
-            {
-                var errResult = new ResultErrorFactory();
-                Log.Error(ex, ErrorWhileFetching);
-                errResult.GetErrorResult(new[] { ErrorWhileFetching });
-                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
-            }
+            var attributes = await _grantAttributeService.GetGrantAttributesAsync(SessionVars.CompanyID);
+            var grantAttributes = Mapper.Map<IList<GrantAttributeGetDto>>(attributes);
+            return Request.CreateResponseMessage(grantAttributes);
         }
     }
 }
