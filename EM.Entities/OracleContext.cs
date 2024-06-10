@@ -29,6 +29,8 @@ using EM.Entities.Features.Configurations;
 using EM.Entities.Functions;
 using EM.Entities.FxRates;
 using EM.Entities.FxRates.Configurations;
+using EM.Entities.GrantAttribute;
+using EM.Entities.GrantAttribute.Configuration;
 using EM.Entities.Home;
 using EM.Entities.Home.Configurations;
 using EM.Entities.Identity;
@@ -222,6 +224,10 @@ namespace EM.Entities
         public DbSet<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING> EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING { get; set; }
         public DbSet<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
         public DbSet<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
+
+        public DbSet<EMS_GRANT_ATTRIBUTE> EMS_GRANT_ATTRIBUTE { get; set; }
+        public DbSet<EMS_GRANT_ATTRIBUTE_OPTION_MAPPING> EMS_GRANT_ATTRIBUTE_OPTION_MAPPING { get; set; }
+        public DbSet<EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING> EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING { get; set; }
 
         public DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
         public DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
@@ -893,6 +899,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EmsParticipantAttributeMappingConfiguration());
             modelBuilder.Configurations.Add(new EmsParticipantAttributeHistoryConfiguration());
             modelBuilder.Configurations.Add(new EmsParticipantAttributeFutureDataConfiguration());
+
+            modelBuilder.Configurations.Add(new EmsGrantAttributeConfiguration());
+            modelBuilder.Configurations.Add(new EmsGrantAttributeOptionMappingConfiguration());
+            modelBuilder.Configurations.Add(new EmsGrantAttributeRSAwardMappingConfiguration());
 
             // Wrapper functions
             #region Wrapper functions
