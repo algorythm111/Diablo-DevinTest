@@ -19,7 +19,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
             Mapper.CreateMap<PNQDTO, PNQ>()
                 .ForMember(dest => dest.AwardType,
                     src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapAwardType(x.AwardType)))
-                    .IncludeBase<PerformanceStockOptionDTO, PerformanceStockOption>(); ;
+                    .IncludeBase<PerformanceStockOptionDTO, PerformanceStockOption>();
         }
     }
 }

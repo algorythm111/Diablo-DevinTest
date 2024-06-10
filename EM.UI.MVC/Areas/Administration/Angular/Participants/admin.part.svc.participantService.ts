@@ -282,9 +282,6 @@
                     me.equityHolder.equityHolderCompanyInfo.status = "Active";
                 }
 
-                if (me.equityHolder.residentialAddress.state == null) { me.equityHolder.residentialAddress.state = '' }
-                if (me.equityHolder.businessAddress.state == null) { me.equityHolder.businessAddress.state = '' }
-
                 // set status as of date (dates here are not nullable, so we can check the for empty string of the status)
                 if (result.equityHolderInfo.compensationSource) {
                     me.equityHolder.equityHolderInfo.compensationSourceAsOf = new Date(result.equityHolderInfo.compensationSourceAsOf);

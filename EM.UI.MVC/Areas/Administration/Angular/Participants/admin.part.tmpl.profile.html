@@ -323,7 +323,7 @@
                         <div class="col-sm-3" ng-if="!ctrl.participantService.isnewppt && ctrl.participantService.equityHolder.equityHolderCompanyInfo.status !== 'Terminated'">
                             <div class="form form-group">
                                 <label class="control-label" for="statusAsOf">HIRE DATE</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="statusHistory" ng-click="ctrl.statusHistory()" title="View History" tooltip></span>
+                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="statusHistory" ng-click="ctrl.statusHistory()" title="View History"></span>
                                 <date-picker-input input-id="statusAsOf" input-name="statusAsOf" is-required="true"
                                                    is-disabled="ctrl.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf && ctrl.participantService.equityHolder.equityHolderCompanyInfo.status === 'Active' && ctrl.participantService.neverBeTerminated || ctrl.particiantInfoDisabled"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf"></date-picker-input>
@@ -333,7 +333,7 @@
                         <div class="col-sm-3" ng-if="!ctrl.participantService.isnewppt && ctrl.participantService.equityHolder.equityHolderCompanyInfo.status === 'Terminated'">
                             <div class="form form-group">
                                 <label class="control-label" for="statusAsOf">TERMINATION DATE</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="statusHistory" ng-click="ctrl.statusHistory()" title="View History" tooltip></span>
+                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="statusHistory" ng-click="ctrl.statusHistory()" title="View History"></span>
                                 <date-picker-input input-id="statusAsOf" input-name="statusAsOf" is-required="true"
                                                    is-disabled="ctrl.particiantInfoDisabled || ctrl.participantService.hasTerminated || ctrl.hasTerminated"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.statusAsOf"></date-picker-input>
@@ -380,7 +380,7 @@
                         <div class="col-sm-3">
                             <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
                                 <label class="control-label" for="terminationType">TERMINATION REASON</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="terminationTypeHistory" ng-click="ctrl.terminationTypeHistory()" title="View History" tooltip></span>
+                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="terminationTypeHistory" ng-click="ctrl.terminationTypeHistory()" title="View History"></span>
                                 <select name="terminationType" id="terminationType" class="form-control input-sm" element-modifier="inputValModifier"
                                         ng-model="ctrl.participantService.equityHolder.equityHolderCompanyInfo.terminationType" ng-change="ctrl.ctSvc.register('terminationType')"
                                         ng-options="item.value as item.value for item in ctrl.participantService.options.terminationTypes | orderBy: 'value'"
@@ -407,7 +407,7 @@
                         <div class="col-sm-3">
                             <div class="form form-group" ng-if="!ctrl.participantService.isnewppt">
                                 <label class="control-label" for="exerciseTaxTreatmentAsOf">SAVE AS OF</label>
-                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="exerciseTaxTreatmentHistory" ng-click="ctrl.exerciseTaxTreatmentHistory()" title="View History" tooltip></span>
+                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="exerciseTaxTreatmentHistory" ng-click="ctrl.exerciseTaxTreatmentHistory()" title="View History"></span>
                                 <date-picker-input input-id="exerciseTaxTreatmentAsOf" input-name="exerciseTaxTreatmentAsOf" is-required="ctrl.ctSvc.exerciseTaxTreatmentChanged"
                                                    is-disabled="ctrl.particiantInfoDisabled"
                                                    date-model="ctrl.participantService.equityHolder.equityHolderInfo.exerciseTaxTreatmentAsOf"></date-picker-input>
@@ -531,15 +531,10 @@
                         <div class="col-sm-3">
                             <div class="form form-group">
                                 <label class="control-label" for="annualSalaryAsOf">ANNUAL SALARY</label>
-                                <div ng-class="{ 'input-group' : ctrl.isMulticurrencyEnabled() && ctrl.participantService.compensationCurrency}">
                                     <input type="text" class="form-control input-sm" name="annualSalary" element-modifier="inputValModifier" ng-change="ctrl.ctSvc.register('annualSalary')"
                                            ng-disabled="ctrl.particiantInfoDisabled"
                                            ng-required="ctrl.participantService.equityHolder.equityHolderInfo.annualSalaryAsOf"
                                            ng-model="ctrl.participantService.equityHolder.equityHolderInfo.annualSalary" id="annualSalary" format-numbers />
-
-                                    <span ng-if="ctrl.isMulticurrencyEnabled() && ctrl.participantService.compensationCurrency"
-                                          class="input-group-addon ng-binding ng-scope border-left-0">{{ctrl.participantService.compensationCurrency}}</span>
-                                </div>
                             </div>
                         </div>
                         <div class="col-sm-3">

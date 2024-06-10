@@ -7,7 +7,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    @Html.Partial("_HeaderCommon")
+    @Html.Partial("_HeaderCommon", new ViewDataDictionary { { "skipAntiClickjacking", true } })
     @Html.Partial("_ReportEventListeners")
     <meta name="viewport" content="width=device-width" />
     <meta charset="utf-8" />

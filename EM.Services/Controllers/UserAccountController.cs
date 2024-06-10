@@ -106,26 +106,6 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Get user accounts for the compnay id
-        /// </summary>
-        /// <returns></returns>
-        /// <response code="200">OK</response>
-        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [HttpPost]
-        [Route("reset")]
-        [ResponseType(typeof(ISaveResult))]
-        [Transaction(Web = true)]
-        public HttpResponseMessage ResetUserAccountPassword(List<UserAccountDTO> dtos)
-        {
-            //map dto object to bo object
-            var bo = Mapper.Map<List<SimpleUserAccount>>(dtos);
-
-            //reset user account password
-            var result = _userRepository.ResetUserAccountPassword(bo, SessionVars.CompanyID, SessionVars.UserID, SessionVars.RoleID);
-            return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
-        }
-
-        /// <summary>
         /// Gets the possible options for equityholder details
         /// </summary>
         /// <returns>List of historical items</returns>

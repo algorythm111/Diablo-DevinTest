@@ -113,5 +113,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<ISaveResult> UpdateTaLetterControlNumber(int companyId, TaLetter model, int userId, CancellationToken ct = default);
         Task<ISaveResult> DeleteTaLetter(int companyId, long id, CancellationToken ct = default);
         Task<ISaveResult> RunTaLetter(int companyId, long id, DateTime date, bool isManual = false, CancellationToken ct = default);
+        Task<bool> HasTransactionImport(int companyId, CancellationToken ct = default);
     }
 }

@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.Transactions
 {
     public class TaLetter : BaseEntity
     {
-        private static readonly Regex mergeTagRegex = new Regex("\\[\\[([a-zA-Z0-9:]+)\\]\\]");
+        private static readonly Regex mergeTagRegex = new Regex("\\[\\[([a-zA-Z0-9:]+)\\]\\]"); // e.g. [[Date]]
 
         public string LetterName { get; set; }
         public string Schedule { get; set; }
@@ -58,6 +58,11 @@ namespace EM.BusinessLogic.Transactions
             }
         }
 
+        /// <summary>
+        /// Convert Certent-style merge tags to mail merge fields.
+        /// [[Date]] --> { MERGEFIELD Date \@ MM/dd/yyyy \* MERGEFORMAT }
+        /// </summary>
+        /// <returns></returns>
         public TaLetter ConvertTagsToMergeFields()
         {
             using (Stream stream = new MemoryStream(Bytes))
@@ -70,8 +75,10 @@ namespace EM.BusinessLogic.Transactions
                 {
                     foreach (var textSelection in textSelections)
                     {
-                        //Gets the found text as single text range and sets highlight color
                         var textRange = textSelection.GetAsOneRange();
+
+                        if (textRange == null) continue; // happens when it is already replaced
+
                         var fieldName = textRange.Text.TrimStart('[').TrimEnd(']');
                         var fieldOptions = "";
 
@@ -81,7 +88,7 @@ namespace EM.BusinessLogic.Transactions
                         }
                         else if (fieldName.Contains("Shares"))
                         {
-                            fieldOptions = " \\# #,###";
+                            fieldOptions = " \\# #,0";
                         }
 
                         var text = fieldName + fieldOptions + "  \\* MERGEFORMAT ";
@@ -92,6 +99,7 @@ namespace EM.BusinessLogic.Transactions
                         var bodyPart = new TextBodyPart(document);
                         bodyPart.BodyItems.Add(paragraph);
 
+                        // TODO find out how to replace current occurrence only, not all of them in the whole document
                         document.Replace(textSelection.SelectedText, bodyPart, false, false);
                     }
                 }
