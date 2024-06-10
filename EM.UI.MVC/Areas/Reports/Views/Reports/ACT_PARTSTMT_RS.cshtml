@@ -6,7 +6,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    @Html.Partial("_HeaderCommon")
+    @Html.Partial("_HeaderCommon", new ViewDataDictionary { { "skipAntiClickjacking", true } })
     @Html.Partial("_ReportEventListeners")
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
     <style type="text/css" nonce="@Html.CSPNonce()">
@@ -70,9 +70,9 @@
             border-top: 1px solid black;
         }
 
-        body .report-table table.table-condensed > tbody > tr.is-summary > td:first-child {
-            border: none;
-        }
+            body .report-table table.table-condensed > tbody > tr.is-summary > td:first-child {
+                border: none;
+            }
 
         td {
             width: 100px;
@@ -120,7 +120,6 @@
                 font-size: 11px;
             }
         }
-
     </style>
 
     @functions{

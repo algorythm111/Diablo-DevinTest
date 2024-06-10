@@ -7,15 +7,12 @@ html, body {
 }
 
 @import "Styles/bootstrapvariables";
-@import "node_modules/bootstrap-sass/assets/stylesheets/bootstrap/mixins";
 @import "Styles/font-awesome";
 @import "Styles/awesome-bootstrap-checkbox";
 
 @import "node_modules/bootstrap-sass/assets/stylesheets/_bootstrap.scss";
 @import 'Styles/remixicon';
 
-@import "Styles/Mixins/_radius.scss";
-@import "Styles/Mixins/_v-align.scss";
 @import "Styles/_ct-multiselect.scss";
 @import "Styles/_ct-tour.scss";
 @import "Styles/_card.scss";

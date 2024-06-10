@@ -23,12 +23,6 @@
             return promise.set(dto).$promise;
         }
 
-        //update user account details - gateway
-        me.resetUserAccountPasswordPromise = function (dto) {
-            var promise = gatewaySvc.createResource('/em/api/useraccounts/reset');
-            return promise.set(dto).$promise;
-        }
-
         //get user accounts options - gateway
         me.getOptions = function () {
             var getOptionsResource = gatewaySvc.createResource('/EM/api/useraccounts/options');

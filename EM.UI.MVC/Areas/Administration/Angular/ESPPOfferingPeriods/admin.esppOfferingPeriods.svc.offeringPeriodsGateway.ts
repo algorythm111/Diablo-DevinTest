@@ -378,7 +378,7 @@
         me.getSharesAvailable = function (offeringPeriodId, purchasePeriodId, esppPlanId, purchaseDate) {
             var resource = gatewaySvc.createResourceWithParams('/em/api/espp/offeringperiods/:offeringPeriodId/purchaseperiods/:purchasePeriodId/purchases/validatesharesavailable',
                 { offeringPeriodId: offeringPeriodId, purchasePeriodId: purchasePeriodId, esppPlanId: esppPlanId, purchaseDate: purchaseDate }, false);
-            return resource.query().$promise;;
+            return resource.query().$promise;
         };
 
         me.residualsUsedInNextPurchase = function (purchasePeriodId) {
@@ -391,7 +391,7 @@
         me.getFiscalCalendarYear = function (offeringPeriodId, purchaseDate) {
             var resource = gatewaySvc.createResourceWithParams('/em/api/espp/offeringperiods/:offeringPeriodId/purchases/validateFiscalCalendarYear',
                 { offeringPeriodId: offeringPeriodId, purchaseDate: purchaseDate }, false);
-            return resource.query().$promise;;
+            return resource.query().$promise;
         };
 
         me.getEquityHolderForPurchases = function (purchasePeriodId) {

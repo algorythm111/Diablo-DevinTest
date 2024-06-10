@@ -4815,27 +4815,27 @@ namespace EM.Entities.Repositories
             }
             if (filters.ContainsKey("ownerName") && filters["ownerName"].Count > 0)
             {
-                var searchItem = filters["ownerName"].FirstOrDefault()?.ToLower(); ;
+                var searchItem = filters["ownerName"].FirstOrDefault()?.ToLower();
                 //predicate = predicate.And(x => x.OWNERNAME.ToLower().Contains(searchItem));
             }
             if (filters.ContainsKey("displayName") && filters["displayName"].Count > 0)
             {
-                var searchItem = filters["displayName"].FirstOrDefault()?.ToLower(); ;
+                var searchItem = filters["displayName"].FirstOrDefault()?.ToLower();
                 //predicate = predicate.And(x => x.FIRSTNAME.ToLower().Contains(searchItem) || x.MIDDLENAME.ToLower().Contains(searchItem) || x.LASTNAME.ToLower().Contains(searchItem));
             }
             if (filters.ContainsKey("nickName") && filters["nickName"].Count > 0)
             {
-                var searchItem = filters["nickName"].FirstOrDefault()?.ToLower(); ;
+                var searchItem = filters["nickName"].FirstOrDefault()?.ToLower();
                 //predicate = predicate.And(x => x.NICKNAME.ToLower().Contains(searchItem));
             }
             if (filters.ContainsKey("emailAddress") && filters["emailAddress"].Count > 0)
             {
-                var searchItem = filters["emailAddress"].FirstOrDefault()?.ToLower(); ;
+                var searchItem = filters["emailAddress"].FirstOrDefault()?.ToLower();
                 //predicate = predicate.And(x => x.EMAILADDRESS.ToLower().Contains(searchItem));
             }
             if (filters.ContainsKey("referenceField") && filters["referenceField"].Count > 0)
             {
-                var searchItem = filters["referenceField"].FirstOrDefault()?.ToLower(); ;
+                var searchItem = filters["referenceField"].FirstOrDefault()?.ToLower();
                 //predicate = predicate.And(x => x.REFERENCEFIELD.ToLower().Contains(searchItem));
             }
             if (filters.ContainsKey("dateOfBirth") && filters["dateOfBirth"].Count == 2)
@@ -5306,17 +5306,17 @@ namespace EM.Entities.Repositories
             }
             if (filters.ContainsKey("nickName") && filters["nickName"].Count > 0)
             {
-                var searchItem = filters["nickName"].FirstOrDefault()?.ToLower(); ;
+                var searchItem = filters["nickName"].FirstOrDefault()?.ToLower();
                 predicate = predicate.And(x => x.NICKNAME.ToLower().Contains(searchItem));
             }
             if (filters.ContainsKey("emailAddress") && filters["emailAddress"].Count > 0)
             {
-                var searchItem = filters["emailAddress"].FirstOrDefault()?.ToLower(); ;
+                var searchItem = filters["emailAddress"].FirstOrDefault()?.ToLower();
                 predicate = predicate.And(x => x.EMAILADDRESS.ToLower().Contains(searchItem));
             }
             if (filters.ContainsKey("referenceField") && filters["referenceField"].Count > 0)
             {
-                var searchItem = filters["referenceField"].FirstOrDefault()?.ToLower(); ;
+                var searchItem = filters["referenceField"].FirstOrDefault()?.ToLower();
                 predicate = predicate.And(x => x.REFERENCEFIELD.ToLower().Contains(searchItem));
             }
             if (filters.ContainsKey("dateOfBirth") && filters["dateOfBirth"].Count == 2)
@@ -8543,7 +8543,7 @@ namespace EM.Entities.Repositories
 
             try
             {
-                entity.PROHIBITESPPLONGSHARES = participantLongSharesData.ProhibitEsppLongShares ? "Y" : "N"; ;
+                entity.PROHIBITESPPLONGSHARES = participantLongSharesData.ProhibitEsppLongShares ? "Y" : "N";
                 entity.PROHIBITOPTIONLONGSHARES = participantLongSharesData.ProhibitOptionLongShares ? "Y" : "N";
                 entity.PROHIBITRSLONGSHARES = participantLongSharesData.ProhibitRsLongShares ? "Y" : "N";
 

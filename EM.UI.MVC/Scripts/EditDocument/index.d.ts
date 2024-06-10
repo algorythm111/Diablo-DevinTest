@@ -3,7 +3,8 @@ interface EditDocumentConstructObj {
     documentName?: string;
     documentId?: number | string;
     loginId?: string;
-    mergeTags?: string[];
+    isReadOnly?: boolean;
+    mergeFields?: MergeFieldModel[];
     headers?: { [key: string]: string }[];
 }
 
@@ -12,4 +13,9 @@ interface EditDocumentMessage {
     blob: Blob,
     documentId: number | string,
     documentName: string,
+}
+
+interface MergeFieldModel {
+    field: string;
+    category: string;
 }

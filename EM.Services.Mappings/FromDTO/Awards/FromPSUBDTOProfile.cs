@@ -19,7 +19,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
             Mapper.CreateMap<PSUBDTO, PSUB>()
                 .ForMember(dest => dest.AwardType, src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapAwardType(x.AwardType)))
                 .ForMember(dest => dest.DividendEquivalentType, src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapDividendEquivalentType(x.DividendEquivalentType)))
-                .IncludeBase<PerformanceRestrictedAwardDTO, PerformanceRestrictedAward>(); ;
+                .IncludeBase<PerformanceRestrictedAwardDTO, PerformanceRestrictedAward>();
         }
     }
 }

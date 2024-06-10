@@ -135,7 +135,7 @@ namespace EM.Tests.EntityTests.Repositories
                         TIMESTAMP = DateTimeOffset.Now,
                         USERID = null,
                         USER_MESSAGE = null
-                    }, c => c.Excluding(x => x.TIMESTAMP)); ;
+                    }, c => c.Excluding(x => x.TIMESTAMP));
             }
         }
 

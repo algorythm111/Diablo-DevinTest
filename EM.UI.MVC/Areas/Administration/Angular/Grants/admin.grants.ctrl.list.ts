@@ -538,7 +538,7 @@
                 if (item.displayName === 'DELETE SELECTED') {
                     item.disabled = $scope.selectedGrants.length === 0 || $scope.selectedGrants.some(function (element) {
                         return element.awardType === "ISO" && element.relatedISOSplitGrantPresent && !$scope.selectedGrants.find(x => x.id === element.isO422ID);
-                    });;
+                    });
                 }
                 if (item.displayName === 'ACTIVATE SELECTED PENDING') {
                     item.disabled = $scope.selectedGrants.length === 0;

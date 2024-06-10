@@ -52,6 +52,12 @@
         return resource.query().$promise as Promise<any>;
     };
 
+    hasTransactionImport = () => {
+        const url = '/EM/api/transaction/taletter/hastransactionimport';
+        const resource = this.gatewaySvc.createResource(url);
+        return resource.query().$promise as Promise<any>;
+    };
+
     deleteTaLetter = (id: number) => {
         const url = '/EM/api/transaction/taletter/:id';
         const resource = this.gatewaySvc.createResourceWithParams(url, { id: id });
