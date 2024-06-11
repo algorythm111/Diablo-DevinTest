@@ -61,7 +61,6 @@ namespace settings.utilities {
             if (grantAttribute.disable) grantAttribute.disable = grantAttribute.disable == 'Y' ? "Yes" : "No";
             if (grantAttribute.lastModDateTime) grantAttribute.lastModDateTime = this.formatDate(new Date(grantAttribute.lastModDateTime));
         }
-
         addNew = () => {
             this.$state.go("GrantAttribute.Details");
         }
