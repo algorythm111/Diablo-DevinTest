@@ -5,12 +5,8 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.GrantAttribute;
 using EM.Services.Helpers;
-using FluentValidation;
 using NewRelic.Api.Agent;
-using Serilog;
-using System;
 using System.Collections.Generic;
-using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
@@ -24,8 +20,6 @@ namespace EM.Services.Controllers
     [RoutePrefix("GrantAttribute")]
     public class GrantAttributeController : BaseController
     {
-        private const string ErrorWhileSaving = "There was an error while saving grant attribute.";
-        private const string ErrorWhileFetching = "There was an error while fetching grant attributes.";
         private const string InvalidCreateParam = "Invalid request.";
 
         private readonly IGrantAttributeService _grantAttributeService;
@@ -53,30 +47,15 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> CreateGrantAttributeAsync(GrantAttributeCreateDto createDto)
         {
-            try
+            if (createDto is null)
             {
-                if (createDto is null)
-                    throw new ValidationException(InvalidCreateParam);
-
-                var newGrantAttribute = Mapper.Map<GrantAttributeToCreate>(createDto);
-                var result = await newGrantAttribute.SaveAsync(_grantAttributeService, SessionVars.CompanyID,
-                     SessionVars.UserID);
-                return CreateResponseFromResult(result);
-            }
-            catch (ValidationException ex)
-            {
-                var errResult = new ResultErrorFactory();
-                var result = errResult.GetErrorResult(new[] { ex.Message });
-                return CreateResponseFromResult(result);
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidCreateParam));
             }
 
-            catch (Exception ex)
-            {
-                var errResult = new ResultErrorFactory();
-                Log.Error(ex, ErrorWhileSaving);
-                var result = errResult.GetErrorResult(new[] { ErrorWhileSaving });
-                return CreateResponseFromResult(result);
-            }
+            var newGrantAttribute = Mapper.Map<GrantAttributeToCreate>(createDto);
+            var result = await newGrantAttribute.SaveAsync(_grantAttributeService, SessionVars.CompanyID,
+                 SessionVars.UserID);
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>

@@ -2,7 +2,6 @@
 using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Results;
-using FluentValidation;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
@@ -31,34 +30,25 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public async Task<ISaveResult> CreateGrantAttributeAsync(GrantAttributeToCreate newGrantAttribute, int companyId, int userId)
         {
-            try
-            {
-                var allGrants = await _grantAttributeRepo.GetAllGrantAttributesAsync(companyId);
+            var allGrants = await _grantAttributeRepo.GetAllGrantAttributesAsync(companyId);
 
-                //Validating if grant attribute limit reached.
-                if (allGrants.Count >= LimitReached)
-                    throw new ValidationException(LimitReachedMessage);
+            //Validating if grant attribute limit reached.
+            if (allGrants.Count >= LimitReached)
+                return ResultErrorFactory.GetErrorResult(LimitReachedMessage);
 
-                //Validating if grant attribute name already exists.
-                newGrantAttribute.Name = newGrantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
-                if (allGrants.Any(s => s.Name.Equals(newGrantAttribute.Name, StringComparison.OrdinalIgnoreCase)))
-                    throw new ValidationException(NameAlreadyExists);
+            //Validating if grant attribute name already exists.
+            newGrantAttribute.Name = newGrantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
+            if (allGrants.Any(s => s.Name.Equals(newGrantAttribute.Name, StringComparison.OrdinalIgnoreCase)))
+                return ResultErrorFactory.GetErrorResult(NameAlreadyExists);
 
-                if (!string.IsNullOrWhiteSpace(newGrantAttribute.Description))
-                    newGrantAttribute.Description = newGrantAttribute.Description.Trim();//Trimming description to maintain uniqueness.
-                var displayOrder = allGrants.Select(s => s.DisplayOrder).ToList();
-                newGrantAttribute.DisplayOrder = displayOrder.Any() ? displayOrder.Max() + 1 : 1;
+            if (!string.IsNullOrWhiteSpace(newGrantAttribute.Description))
+                newGrantAttribute.Description = newGrantAttribute.Description.Trim();//Trimming description to maintain uniqueness.
+            var displayOrder = allGrants.Select(s => s.DisplayOrder).ToList();
+            newGrantAttribute.DisplayOrder = displayOrder.Any() ? displayOrder.Max() + 1 : 1;
 
-                var result = await _grantAttributeRepo.CreateGrantAttributeAsync(userId, companyId, newGrantAttribute);
+            var result = await _grantAttributeRepo.CreateGrantAttributeAsync(userId, companyId, newGrantAttribute);
 
-                return result;
-            }
-            catch (ValidationException ex)
-            {
-                var errResult = new ResultErrorFactory();
-                return errResult.GetErrorResult(new[] { ex.Message });
-            }
-
+            return result;
         }
 
         /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributesAsync"/>

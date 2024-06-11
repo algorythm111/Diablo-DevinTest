@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.GrantAttribute;
+﻿using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.GrantAttribute;
@@ -19,10 +20,7 @@ namespace EM.Entities.Repositories
     /// </summary>
     public class GrantAttributeRepository : SessionInfoRepository, IGrantAttributeRepository
     {
-        private const string ErrorWhileSaving = "There was an error while saving grant attribute.";
         private const string InvalidGrantAttributeDefinition = "Invalid grant attribute definition.";
-
-        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<GrantAttributeRepository>();
 
         public GrantAttributeRepository(IOracleContext dbContext) : base(dbContext)
         {
@@ -35,29 +33,14 @@ namespace EM.Entities.Repositories
             GrantAttributeToCreate newGrantAttribute)
         {
             var result = new SaveResult();
-            try
-            {
-                if (newGrantAttribute is null)
-                    throw new ValidationException(InvalidGrantAttributeDefinition);
+            if (newGrantAttribute is null)
+                return ResultErrorFactory.GetErrorResult(InvalidGrantAttributeDefinition);
 
-                var entity = CreateNewEntity(userId, companyId, newGrantAttribute);
-                context.EMS_GRANT_ATTRIBUTE.Add(entity);
-                result.RecordsChanged += await context.SaveChangesAsync();
-                result.CreatedIds.Add((int)entity.Id);
+            var entity = CreateNewEntity(userId, companyId, newGrantAttribute);
+            context.EMS_GRANT_ATTRIBUTE.Add(entity);
+            result.RecordsChanged += await context.SaveChangesAsync();
+            result.CreatedIds.Add((int)entity.Id);
 
-            }
-            catch (ValidationException validationException)
-            {
-                result.Errors.Add(validationException.Message);
-                Log.Error(validationException, ErrorWhileSaving);
-                return result;
-            }
-            catch (Exception ex)
-            {
-                result.Errors.Add(ErrorWhileSaving);
-                Log.Error(ex, ErrorWhileSaving);
-                return result;
-            }
             return result;
         }
 
