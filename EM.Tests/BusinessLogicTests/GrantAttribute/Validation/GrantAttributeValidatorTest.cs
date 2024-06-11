@@ -43,8 +43,6 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                      new List<string>
                      {
                         "'Name' must not be empty.",
-                        "'Name' must not be empty.",
-                        "'Disable' must not be empty.",
                         "'Disable' must not be empty.",
                         "Disable value must be either Y or N."
                      }

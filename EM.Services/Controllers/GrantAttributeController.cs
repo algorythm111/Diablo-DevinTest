@@ -53,14 +53,30 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> CreateGrantAttributeAsync(GrantAttributeCreateDto createDto)
         {
-            if (createDto is null)
-                throw new ValidationException(InvalidCreateParam);
+            try
+            {
+                if (createDto is null)
+                    throw new ValidationException(InvalidCreateParam);
 
-            var newGrantAttribute = Mapper.Map<GrantAttributeToCreate>(createDto);
-            var result = await newGrantAttribute.SaveAsync(_grantAttributeService, SessionVars.CompanyID,
-                 SessionVars.UserID);
+                var newGrantAttribute = Mapper.Map<GrantAttributeToCreate>(createDto);
+                var result = await newGrantAttribute.SaveAsync(_grantAttributeService, SessionVars.CompanyID,
+                     SessionVars.UserID);
+                return CreateResponseFromResult(result);
+            }
+            catch (ValidationException ex)
+            {
+                var errResult = new ResultErrorFactory();
+                var result = errResult.GetErrorResult(new[] { ex.Message });
+                return CreateResponseFromResult(result);
+            }
 
-            return CreateResponseFromResult(result);
+            catch (Exception ex)
+            {
+                var errResult = new ResultErrorFactory();
+                Log.Error(ex, ErrorWhileSaving);
+                var result = errResult.GetErrorResult(new[] { ErrorWhileSaving });
+                return CreateResponseFromResult(result);
+            }
         }
 
         /// <summary>
