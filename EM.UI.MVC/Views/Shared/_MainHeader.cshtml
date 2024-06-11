@@ -11,7 +11,7 @@
     var isTdaEnv = BrandingHelper.IsTdaBrand();
 }
 
-<nav class="navbar navbar-default @colorScheme" ng-app="nav" ngCspNonce="@Html.CSPNonce()">
+<nav class="navbar navbar-default @colorScheme" role="navigation" ng-app="nav" ngCspNonce="@Html.CSPNonce()">
     <div class="container-fluid" ng-controller="navController as ctrl">
         @* header *@
         <div class="navbar-header">
@@ -37,7 +37,7 @@
                     }
                     else
                     {
-                        <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo.png" data-toggle="collapse" data-target=".navbar-collapse" />
+                        <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo.png" data-toggle="collapse" data-target=".navbar-collapse" ng-click="isNavCollapsed = !isNavCollapsed"/>
                     }
                 </a>
 
@@ -50,7 +50,7 @@
 
         @* actual nav items. *@
 
-        <div class="navbar-collapse collapse responsive-nav">
+        <div class="navbar-collapse collapse responsive-nav" uib-collapse="isNavCollapsed">
 
             @* Dynamic menu items *@
             <ul class="nav navbar-nav">
