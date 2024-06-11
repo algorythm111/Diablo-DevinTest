@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.GrantAttribute;
+﻿using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.GrantAttribute;
@@ -19,10 +20,7 @@ namespace EM.Entities.Repositories
     /// </summary>
     public class GrantAttributeRepository : SessionInfoRepository, IGrantAttributeRepository
     {
-        private const string ErrorWhileSaving = "There was an error while saving grant attribute.";
         private const string InvalidGrantAttributeDefinition = "Invalid grant attribute definition.";
-
-        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<GrantAttributeRepository>();
 
         public GrantAttributeRepository(IOracleContext dbContext) : base(dbContext)
         {
@@ -36,12 +34,13 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveResult();
             if (newGrantAttribute is null)
-                throw new ValidationException(InvalidGrantAttributeDefinition);
+                return ResultErrorFactory.GetErrorResult(InvalidGrantAttributeDefinition);
 
             var entity = CreateNewEntity(userId, companyId, newGrantAttribute);
             context.EMS_GRANT_ATTRIBUTE.Add(entity);
             result.RecordsChanged += await context.SaveChangesAsync();
             result.CreatedIds.Add((int)entity.Id);
+
             return result;
         }
 

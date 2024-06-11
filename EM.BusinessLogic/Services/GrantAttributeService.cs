@@ -2,7 +2,6 @@
 using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Results;
-using FluentValidation;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
@@ -35,12 +34,12 @@ namespace EM.BusinessLogic.Services
 
             //Validating if grant attribute limit reached.
             if (allGrants.Count >= LimitReached)
-                throw new ValidationException(LimitReachedMessage);
+                return ResultErrorFactory.GetErrorResult(LimitReachedMessage);
 
             //Validating if grant attribute name already exists.
             newGrantAttribute.Name = newGrantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
             if (allGrants.Any(s => s.Name.Equals(newGrantAttribute.Name, StringComparison.OrdinalIgnoreCase)))
-                throw new ValidationException(NameAlreadyExists);
+                return ResultErrorFactory.GetErrorResult(NameAlreadyExists);
 
             if (!string.IsNullOrWhiteSpace(newGrantAttribute.Description))
                 newGrantAttribute.Description = newGrantAttribute.Description.Trim();//Trimming description to maintain uniqueness.
@@ -50,7 +49,6 @@ namespace EM.BusinessLogic.Services
             var result = await _grantAttributeRepo.CreateGrantAttributeAsync(userId, companyId, newGrantAttribute);
 
             return result;
-
         }
 
         /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributesAsync"/>
