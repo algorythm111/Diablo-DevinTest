@@ -195,9 +195,7 @@
             const promise = this.planSvc.savePlanRules();
             this.uiAlertsService.addNewAlert({
                 type: 'info',
-                message: this.planSvc.toRecalculateRE
-                            ? 'Saving RE Rules and Recalculating Grant RE dates...'
-                            : 'Saving RE Rules...'
+                message: 'Saving RE Rules...'
             });
             promise.then(() => {
                 this.planService.newRules = [];
@@ -208,7 +206,7 @@
                     this.uiAlertsService.addNewAlert({
                         type: 'success',
                         message: this.planSvc.toRecalculateRE
-                                    ? 'Grant RE Dates processed successfully!'
+                            ? 'Job has been submitted successfully!'
                                     : 'Rules updated successfully!'
                     });
                 });   
