@@ -128,7 +128,7 @@ namespace settings.utilities {
         }
         savePromise = () => {
             let savePromise;
-            this.grantAttribute.disable = this.grantAttributeSvc.getCheckboxValue(this.disable);
+            this.grantAttribute.disable = this.disable ? 'Y' : 'N';
             if (this.isCreatingNew) {
                 savePromise = this.grantAttributeSvc.createGrantAttribute(this.grantAttribute);
             }

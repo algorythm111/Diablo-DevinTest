@@ -30,20 +30,6 @@ namespace settings.utilities {
             let deletePromise = this.grantAttributeGatewaySvc.deleteGrantAttribute(grantAttributeId);
             return deletePromise;
         }
-
-
-        public getCheckboxValue(val) {
-            if (val)
-                return 'Y';
-            else
-                return 'N';
-        }
-        public getCheckboxBoolean(val) {
-            if (val === 'Y')
-                return true;
-            else
-                return false;
-        }
     }
 
     angular.module('settings.util').service('grantAttributeSvc', GrantAttributeService);
