@@ -17,7 +17,7 @@
         <div class="navbar-header">
             @if (isTdaEnv || isBamlEnv)
             {
-                <button ng-cloak type="button" class="navbar-toggle float-left top-buffer5" data-toggle="collapse" data-target=".navbar-collapse">
+                <button ng-cloak type="button" class="navbar-toggle float-left top-buffer5">
                     @foreach (var item in Model.NavigationLinks)
                     {
                         <span class="icon-bar"></span>
@@ -37,7 +37,7 @@
                     }
                     else
                     {
-                        <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo.png" data-toggle="collapse" data-target=".navbar-collapse" ng-click="isNavCollapsed = !isNavCollapsed"/>
+                        <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo.png" ng-click="isNavCollapsed = !isNavCollapsed"/>
                     }
                 </a>
 

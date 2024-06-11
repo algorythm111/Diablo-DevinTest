@@ -4,7 +4,7 @@
     ctrlFn.$inject = ["$uibModal", "$location", "searchSvc", "$window", "searchGatewaySvc", "profileState", "$scope", "$sessionStorage", "$localStorage", "$timeout"];
     function ctrlFn($uibModal, $location, searchSvc, $window, searchGatewaySvc, profileState, $scope, $sessionStorage, $localStorage, $timeout) {
         var vm = this;
-        $scope.navController = true;
+        $scope.isNavCollapsed = true;
         vm.isSmallWindow = false;
         vm.shouldShowInputBox = false;
         vm.searchBoxVisible = false;
