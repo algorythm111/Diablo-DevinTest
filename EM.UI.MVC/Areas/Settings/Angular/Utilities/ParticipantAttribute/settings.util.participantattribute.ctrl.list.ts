@@ -32,7 +32,8 @@
                 {
                     displayName: "Save",
                     action: this.saveReordering,
-                    safeForReadOnly: false
+                    safeForReadOnly: false,
+                    disabled: true
                 },
                 {
                     displayName: "Create New",
@@ -90,6 +91,10 @@
                     if (result.successful) {
                         participantAttributesData.data.map(pa => pa.isDirty = false);
                         this.uiAlertsService.createSavedAlert();
+                        let saveButton = _.find(this.actionList, { displayName: "SAVE" });
+                        if (angular.isDefined(saveButton)) {
+                            saveButton.disabled = true;
+                        }
                     }                        
                 }).catch((error) => {
                     this.uiAlertsService.createErrorAlert(error);

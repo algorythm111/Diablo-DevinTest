@@ -454,6 +454,8 @@
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
     <Content Include="Areas\SessionProfile\Content\styles.css" />
+    <Content Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.tmpl.detail.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.tmpl.list.html" />
     <Content Include="Areas\Settings\Content\styles.css">
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
@@ -507,6 +509,11 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.svc.Gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.svc.Service.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.ctrl.detail.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.svc.Gateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.svc.Service.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\editControlNumber.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.setup.tmpl.html" />

@@ -1,0 +1,50 @@
+﻿<div class="card card-section" ng-form="grantAttributeDetailForm">
+    <div class="card-header">
+        <div class="row">
+            <div class="col-sm-5 top-buffer10">
+                <a ui-sref="GrantAttribute" ui-sref-opts="{ reload: true }" class="disabled-gray">GRANT ATTRIBUTE</a> <i class="fa fa-angle-right disabled-gray"></i>
+                {{ctrl.isCreatingNew ? "CREATE GRANT ATTRIBUTE" : ctrl.grantAttribute.name}}
+            </div>
+            <div class="col-sm-7 pull-right">
+                <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card-body">
+        <div class="row">
+
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label text-uppercase">
+                        Name
+                    </label>
+                    <input type="text" id="grantAttribute.name" name="grantAttribute.name" class="input-sm form-control" maxlength="50" ng-model="ctrl.grantAttribute.name" required="required" title="{{ctrl.grantAttribute.name}}" element-modifier="inputValModifier" />
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label text-uppercase">
+                        Description
+                    </label>
+                    <input type="text" id="grantAttribute.description" name="grantAttribute.description" class="input-sm form-control" ng-model="ctrl.grantAttribute.description" maxlength="100" title="{{ctrl.grantAttribute.description}}" element-modifier="inputValModifier" />
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-sm-5">
+                <div class="form-group col-sm-3">
+                    <div class="checkbox checkbox-primary">
+                        <input type="checkbox" id="disable" ng-model="ctrl.disable" />
+                        <label for="disable" class="form-label text-uppercase">Disable</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
