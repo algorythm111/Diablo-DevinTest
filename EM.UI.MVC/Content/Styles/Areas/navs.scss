@@ -192,6 +192,7 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
         &:focus {
             color: white;
             background-color: $isw-green-dark;
+            outline: none;
         }
     }
 
