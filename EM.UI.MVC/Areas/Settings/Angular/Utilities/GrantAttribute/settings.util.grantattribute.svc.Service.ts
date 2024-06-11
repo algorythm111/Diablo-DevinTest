@@ -19,13 +19,11 @@ namespace settings.utilities {
         }
 
         public getGrantAttribute(grantAttributeId) {
-            //let getDetailPromise = this.participantAttributeGatewaySvc.getParticipantAttribute(participantAttributeId);
-            //return getDetailPromise;
+            // TODOL Implement code for Insert
         }
 
         public updateGrantAttribute(grantAttribute) {
-            //let updateGatewaySvcPromise = this.participantAttributeGatewaySvc.updateParticipantAttribute(participantAttribute);
-            //return updateGatewaySvcPromise;
+            // TODO: Implemet code for Update
         }
 
         public deleteGrantAttribute(grantAttributeId) {

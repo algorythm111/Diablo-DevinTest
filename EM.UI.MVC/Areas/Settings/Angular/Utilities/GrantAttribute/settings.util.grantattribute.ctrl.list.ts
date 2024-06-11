@@ -30,12 +30,6 @@ namespace settings.utilities {
             this.selectedGrantAttributes = [];
             this.actionList = [
                 {
-                    displayName: "Save",
-                    action: this.saveReordering,
-                    safeForReadOnly: false,
-                    disabled: true
-                },
-                {
                     displayName: "Create New",
                     action: this.addNew,
                     safeForReadOnly: false
@@ -66,7 +60,6 @@ namespace settings.utilities {
         dataTransformOnGrid(grantAttribute: IGrantAttributeGet) {
             if (grantAttribute.disable) grantAttribute.disable = grantAttribute.disable == 'Y' ? "Yes" : "No";
             if (grantAttribute.lastModDateTime) grantAttribute.lastModDateTime = this.formatDate(new Date(grantAttribute.lastModDateTime));
-            if (grantAttribute.isDirty) grantAttribute.isDirty = false;
         }
 
         addNew = () => {
@@ -83,18 +76,6 @@ namespace settings.utilities {
                         displayOrder: pa.displayOrder
                     }
                 });
-                //this.grantAttributeSvc.updateParticipantAttributeReordering(paData).then((result) => {
-                //    if (result.successful) {
-                //        participantAttributesData.data.map(pa => pa.isDirty = false);
-                //        this.uiAlertsService.createSavedAlert();
-                //        let saveButton = _.find(this.actionList, { displayName: "SAVE" });
-                //        if (angular.isDefined(saveButton)) {
-                //            saveButton.disabled = true;
-                //        }
-                //    }
-                //}).catch((error) => {
-                //    this.uiAlertsService.createErrorAlert(error);
-                //});
             });
         }
 

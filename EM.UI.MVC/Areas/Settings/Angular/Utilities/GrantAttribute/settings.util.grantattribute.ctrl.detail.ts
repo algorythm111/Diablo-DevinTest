@@ -2,8 +2,6 @@ namespace settings.utilities {
     class GrantAttributeDetailController {
 
         grantAttribute: IGrantAttributeCreate;
-        isTracked: boolean = false;
-        securityMatrixEnabled: boolean = false;
         disable: boolean = false;
         grantAttributeId: number;
         isCreatingNew: boolean;
@@ -55,11 +53,6 @@ namespace settings.utilities {
                 {
                     displayName: "Exit Without Saving",
                     action: this.exitWithoutSaving
-                },
-                {
-                    displayName: "Delete",
-                    action: this.deleteGrantAttribute,
-                    safeForReadOnly: false
                 }
 
             ];
@@ -85,16 +78,7 @@ namespace settings.utilities {
         }
 
         private loadData(grantAttributeId) {
-            //this.utilitiesMainService.isInitialized.intialized = false;
-            //let getgrantAttributePromise = this.grantAttributeSvc.getGrantAttribute(grantAttributeId);
-
-            //getgrantAttributePromise.then(result => {
-            //    this.grantAttribute = result;
-            //    this.disable = this.grantAttributeSvc.getCheckboxBoolean(result.disable);
-            //});
-            //getgrantAttributePromise.finally(() => {
-            //    this.utilitiesMainService.isInitialized.intialized = true;
-            //});
+            // TODO: Load data after deleting grant attribute
         }
 
         saveChanges = () => {
@@ -110,7 +94,6 @@ namespace settings.utilities {
 
         private persistGrantAttribute(exitAfterSaving) {
             let isValid = this.isValid();
-            const alert = {} as IAlert;
             if (isValid) {
                 this.utilitiesMainService.isInitialized.intialized = false;
                 this.uiAlertsService.createSavingAlert();
@@ -139,9 +122,7 @@ namespace settings.utilities {
 
             } else {
                 this.uiAlertsService.clearAlerts();
-                alert.type = "danger";
-                alert.message = "There are fields missing required for save. See the field(s) indicated below."
-                this.uiAlertsService.addNewAlert(alert);
+                this.uiAlertsService.createErrorAlert("There are fields missing required for save. See the field(s) indicated below.")
                 this.$scope.$broadcast("manualValidation", true);
             };
         }
@@ -152,13 +133,11 @@ namespace settings.utilities {
                 savePromise = this.grantAttributeSvc.createGrantAttribute(this.grantAttribute);
             }
             else {
-                this.grantAttributeUpdate = {
-                    description: this.grantAttributeUpdate.description, disable: this.grantAttributeUpdate.disable,
-                    id: this.grantAttributeId, name: this.grantAttribute.name,
-                    
-                };
+                    this.grantAttributeUpdate = {
+                        description: this.grantAttributeUpdate.description, disable: this.grantAttributeUpdate.disable,
+                        id: this.grantAttributeId, name: this.grantAttribute.name,
 
-                //savePromise = this.grantAttributeSvc.updateGrantAttribute(this.grantAttributeUpdate);
+                    };
             }
             return savePromise;
         }
