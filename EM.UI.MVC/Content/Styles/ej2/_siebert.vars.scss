@@ -8,7 +8,6 @@
 // Set variable value only if its default value is unsuitable.
 // Please do NOT override colors with CSS selectors whenever possible!
 
-@use 'sass:color';
 @use "../Brand/siebert" as brand;
 
 // General
@@ -24,7 +23,6 @@ $shadow: brand.$neutral-primary !default;
 // Buttons
 $btn-border-radius: 3px;
 $btn-font-weight: 500;
-//$btn-flat-bgcolor: #fff;
 
 
 // Radio button
