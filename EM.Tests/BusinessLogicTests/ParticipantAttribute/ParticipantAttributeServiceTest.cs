@@ -27,6 +27,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
 
         private readonly IParticipantAttributeRepository _participantAttributeRepo;
         private readonly IParticipantAttributeMappingRepository _participantAttributeMappingRepo;
+        private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
         private readonly ParticipantAttributeToCreate _paToCreate;
         private readonly ParticipantAttributeToUpdate _paToUpdate;
         private readonly List<ParticipantAttributeDisplayOrderToUpdate> _paOrderToUpdate;
@@ -37,6 +38,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             AutomapperFixture.Initialize();
             _participantAttributeRepo = Substitute.For<IParticipantAttributeRepository>();
             _participantAttributeMappingRepo = Substitute.For<IParticipantAttributeMappingRepository>();
+            _companyPlanRuleRepository = Substitute.For<ICompanyPlanRuleRepository>();
             _paToCreate = Substitute.For<ParticipantAttributeToCreate>();
             _paToUpdate = Substitute.For<ParticipantAttributeToUpdate>();
             _userId = SessionScaffolder.GetUserId("ENGR");
@@ -368,7 +370,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
         public async Task DeleteParticipantAttribute_Test()
         {
             //Arrange
-            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo, _companyPlanRuleRepository);
 
             _participantAttributeRepo.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID)
                  .Returns(new SaveResult());
@@ -384,7 +386,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
         public async Task DeleteParticipantAttribute_MappingExist_Test()
         {
             //Arrange
-            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo, _companyPlanRuleRepository);
 
             _participantAttributeRepo.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID)
                  .Returns(new SaveResult());
@@ -413,10 +415,36 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                 .Be(ParticipantExistInMapping);
         }
 
-        private static ParticipantAttributeService CreateSubjectUnderTest(IParticipantAttributeRepository participantAttributeRepo = null,
-            IParticipantAttributeMappingRepository participantAttributeMappingRepo = null)
+        [Fact]
+        public async Task DeleteParticipantAttribute_RERuleExist_Test()
         {
-            return new ParticipantAttributeService(participantAttributeRepo, participantAttributeMappingRepo);
+            //Arrange
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo, _companyPlanRuleRepository);
+
+            _participantAttributeRepo.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID)
+                 .Returns(new SaveResult());
+           
+            _companyPlanRuleRepository.GetRERuleByParticipantAttributeId(PARTICIPANTATTRIBUTEID)
+                .Returns(new List<string> {
+                    "RERule1",
+                    "RERule2"
+                });
+            //Act
+            var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID);
+            //Assert
+            result.Successful
+               .Should()
+               .BeFalse();
+
+            result.Errors.Count
+                .Should()
+                .Be(1);
+        }
+
+        private static ParticipantAttributeService CreateSubjectUnderTest(IParticipantAttributeRepository participantAttributeRepo = null,
+            IParticipantAttributeMappingRepository participantAttributeMappingRepo = null, ICompanyPlanRuleRepository companyPlanRuleRepository = null)
+        {
+            return new ParticipantAttributeService(participantAttributeRepo, participantAttributeMappingRepo, companyPlanRuleRepository);
         }
     }
 }
