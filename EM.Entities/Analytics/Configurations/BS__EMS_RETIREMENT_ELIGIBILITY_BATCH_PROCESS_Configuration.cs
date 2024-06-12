@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.CapControls.Enum;
 using EM.Entities.ParticipantAttribute;
+using EM.Utilities.Extensions;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity.ModelConfiguration;
@@ -14,9 +15,20 @@ namespace EM.Entities.Analytics.Configurations
         public BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS_Configuration()
         {
             // Table and key mappings
-            //ToTable("BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS")
+            ToTable("BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS")
+                .HasKey(x => x.BATCHNO);
 
             Property(x => x.BATCHNO)
+                .HasPrecision(38, 0)
+                .IsRequired();
+
+            Property(x => x.TRIGGEREDBY)
+                .IsOptional();
+
+            Property(x => x.COMPANYID)
+                .IsRequired();
+
+            Property(x => x.PLANID)
                 .IsRequired();
 
             Property(x => x.STATUSREMARKS)
@@ -26,12 +38,8 @@ namespace EM.Entities.Analytics.Configurations
             Property(x => x.STATUS)
                 .IsOptional();
 
-            HasKey(x => x.BATCHNO);
-
-            HasRequired(x => x.BS__EMS_USER)
-                .WithMany(u => u.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS)
-                .HasForeignKey(x => x.TRIGGEREDBY)
-                .WillCascadeOnDelete(false);
+            Property(x => x.PARTITIONSIZE)
+                .IsOptional();
 
             HasRequired(x => x.BS__EMS_COMPANY)
                 .WithMany(u => u.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS)
@@ -42,21 +50,6 @@ namespace EM.Entities.Analytics.Configurations
                 .WithMany(u => u.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS)
                 .HasForeignKey(x => x.PLANID)
                 .WillCascadeOnDelete(true);
-
-            //HasMany(x => x.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PARTITION)
-            //    .WithOptional(u => u.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS)
-            //    .HasForeignKey(x => x.BATCHNO)
-            //    .WillCascadeOnDelete(true);
-
-            //HasMany(x => x.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT)
-            //    .WithOptional(u => u.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS)
-            //   // .HasForeignKey(k => k.BATCHNO)
-            //    .WillCascadeOnDelete();
-
-            //HasMany(x => x.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS)
-            //    .WithOptional(u => u.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS)
-            //   // .HasForeignKey(k => k.BATCHNO)
-            //    .WillCascadeOnDelete();
         }
     }
 }

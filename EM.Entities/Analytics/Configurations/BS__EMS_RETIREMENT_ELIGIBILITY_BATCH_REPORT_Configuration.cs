@@ -14,14 +14,14 @@ namespace EM.Entities.Analytics.Configurations
         public BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT_Configuration()
         {
             //Table and key mappings
-            ToTable("BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT")
-                .HasKey(x => x.BATCHNO);
+            ToTable("BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT");
 
             Property(x => x.BATCHNO)
+                .HasPrecision(38, 0)
                 .IsRequired();
 
             Property(x => x.GRANTNO)
-                .IsOptional();
+                .IsRequired();
 
             Property(x => x.REDATE)
                 .IsOptional();
@@ -53,7 +53,7 @@ namespace EM.Entities.Analytics.Configurations
                 .HasForeignKey(x => x.RULEID)
                 .WillCascadeOnDelete(false);
 
-            HasRequired(x => x.BS__EMS_COMPANY_RULE)
+            HasRequired(x => x.BS__EMS_COMPANY_RULE2)
                 .WithMany(u => u.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT)
                 .HasForeignKey(x => x.TAXATIONRULEID)
                 .WillCascadeOnDelete(false);

@@ -16,8 +16,11 @@ namespace EM.Entities.Analytics
     public partial class BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT
     {
         [Key]
-        public int BATCHNO { get; set; }
+        [Column(Order = 0)]
+        public decimal BATCHNO { get; set; }
 
+        [Key]
+        [Column(Order = 1)]
         public int GRANTNO { get; set; }
 
         public DateTime REDATE { get; set; }
@@ -29,6 +32,7 @@ namespace EM.Entities.Analytics
         public Guid RULEID { get; set; }
 
         public Guid TAXATIONRULEID { get; set; }
+
         [ForeignKey("BATCHNO")]
         public virtual BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
 

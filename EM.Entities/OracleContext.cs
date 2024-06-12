@@ -881,7 +881,6 @@ namespace EM.Entities
 
 
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
-        public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PARTITION> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PARTITION { get; set; }
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT { get; set; }
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS { get; set; }
 
@@ -1654,7 +1653,6 @@ namespace EM.Entities
             #endregion
 
             modelBuilder.Configurations.Add(new BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS_Configuration());
-            modelBuilder.Configurations.Add(new BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PARTITION_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT_Configuration());
             modelBuilder.Configurations.Add(new BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS_Configuration());
 

@@ -15,9 +15,13 @@ namespace EM.Entities.Analytics.Configurations
         {
             // Table and key mappings
             ToTable("BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS")
-                .HasKey(x => x.BATCHNO);
+                .HasKey(x => x.ID);
+
+            Property(x => x.ID)
+                .IsRequired();
 
             Property(x => x.BATCHNO)
+                .HasPrecision(38, 0)
                 .IsRequired();
 
             Property(x => x.RETRYNUMBER)

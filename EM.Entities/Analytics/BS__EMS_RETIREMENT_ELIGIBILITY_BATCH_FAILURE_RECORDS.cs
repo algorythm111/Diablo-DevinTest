@@ -15,7 +15,9 @@ namespace EM.Entities.Analytics
     public partial class BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS
     {
         [Key]
-        public int BATCHNO { get; set; }
+        public int ID { get; set; }
+
+        public decimal BATCHNO { get; set; }
 
         public int RETRYNUMBER { get; set; }
 
