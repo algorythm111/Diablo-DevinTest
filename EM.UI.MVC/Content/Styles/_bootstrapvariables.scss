@@ -325,9 +325,9 @@ $dropdown-link-hover-color:      darken($dropdown-link-color, 5%) !default;
 $dropdown-link-hover-bg:         $isw-state-blue-lighter !default;
 
 //** Active dropdown menu item text color.
-$dropdown-link-active-color:     $component-active-color !default;
+$dropdown-link-active-color:     $text-color !default;
 //** Active dropdown menu item background color.
-$dropdown-link-active-bg:        $component-active-bg !default;
+$dropdown-link-active-bg:        $isw-state-blue-lighter !default;
 
 //** Disabled dropdown menu item background color.
 $dropdown-link-disabled-color:   $gray-light !default;
