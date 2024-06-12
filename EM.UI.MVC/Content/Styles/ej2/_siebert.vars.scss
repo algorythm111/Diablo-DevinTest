@@ -1,5 +1,5 @@
 ﻿// This file maps Siebert brand colors to Synfusion theme variables, e.g.:
-// $syncfusion-theme-var: brand.insightsoftware-theme-var;
+// $syncfusion-theme-var: brand.siebert-theme-var;
 //
 // If you need to customize the appearance of a Syncfusion component, use SASS variables:
 //  - Find the base theme under node_modules\@syncfusion folder;
@@ -8,118 +8,61 @@
 // Set variable value only if its default value is unsuitable.
 // Please do NOT override colors with CSS selectors whenever possible!
 
-@use "../Brand/certent" as brand; // TODO change to /Brand/siebert
+@use 'sass:color';
+@use "../Brand/siebert" as brand;
 
 // General
 $font-family: brand.$font-family;
 $theme-primary: brand.$primary-blue;
-$base-font: brand.$neutral-primary;
-$message-font: brand.$neutral-primary;
-$theme-light-font: brand.$neutral-primary;
-$neutral-light-font: brand.$neutral-primary;
+$base-font: brand.$neutral-text;
+$message-font: $base-font;
+$theme-light-font: $base-font;
+$neutral-light-font: $base-font;
+$shadow: brand.$neutral-primary !default;
 
-$neutral-lighter-alt: brand.$neutral-background-light;
-$neutral-lighter: brand.$neutral-background;
-$neutral-light: brand.$grey-8;
-$neutral-quintenaryalt: brand.$neutral-line;
-$neutral-quintenary: brand.$neutral-border;
-$neutral-tertiary-alt: brand.$grey-35;
-$neutral-tertiary: brand.$neutral-tertiary;
-$neutral-secondary-alt: brand.$grey-50;
-$neutral-secondary: brand.$neutral-secondary;
-$neutral-dark: brand.$grey-93;
-$alert-bg: brand.$primary-blue-lighter;
-$error-bg: brand.$error-lighter;
-$success-bg: brand.$primary-green-lighter;
-$alert-font: brand.$destructive;
-$error-font: brand.$destructive-dark;
-$success-font: brand.$primary-green;
-
-// Messages
-$msg-success-bg-color: brand.$primary-green-lighter;
-$msg-success-border-color: brand.$primary-green-lighter;
-$msg-success-color-alt1: $success-font;
-$msg-success-icon-color: $success-font;
-$msg-success-icon-color-alt1: $success-font;
-$msg-warning-bg-color: brand.$warning-lighter;
-$msg-danger-bg-color: brand.$error-lighter;
-$msg-danger-color-alt1: brand.$destructive-dark;
-$msg-danger-border-color-alt1: brand.$destructive-dark;
-$msg-danger-bg-color-alt2: brand.$destructive-dark;
-$msg-danger-icon-color: brand.$destructive-dark;
-$msg-danger-icon-color-alt1: brand.$destructive-dark;
-$msg-info-bg-color: brand.$blue-10;
 
 // Buttons
-$btn-border-radius: 2px;
-$btn-bgcolor: brand.$neutral-background;
-$btn-border-color: $btn-bgcolor;
-$btn-hover-bgcolor: brand.$neutral-line;
-$btn-hover-border-color: $btn-hover-bgcolor;
-$btn-active-bgcolor: brand.$primary-blue-light;
-$btn-active-border-color: $btn-active-bgcolor;
-$btn-focus-bgcolor: brand.$primary-blue;
-$btn-focus-border-color: $btn-focus-bgcolor;
+$btn-border-radius: 3px;
 $btn-font-weight: 500;
+//$btn-flat-bgcolor: #fff;
 
-$btn-primary-bgcolor: brand.$primary-green;
-$btn-primary-border-color: $btn-primary-bgcolor;
-$btn-primary-hover-bgcolor: brand.$primary-green-dark;
-$btn-primary-active-bgcolor: brand.$primary-green-darker;
 
-$btn-flat-bgcolor: #fff;
-$btn-flat-border-color: brand.$neutral-border;
-$btn-flat-hover-color: brand.$primary-blue;
-$btn-flat-hover-bgcolor: brand.$primary-blue-lighter;
-$btn-flat-hover-border-color: brand.$primary-blue;
-$btn-flat-active-bgcolor: brand.$primary-blue-light;
-$btn-flat-active-border-color: brand.$primary-blue;
-$btn-flat-active-color: brand.$primary-blue;
-$btn-flat-disabled-color: brand.$neutral-border;
+// Radio button
+$radio-btn-height: 17px;
+$radio-btn-width: 17px;
+$radio-btn-icon-height: 9px;
+$radio-btn-icon-width: 9px;
+$radio-btn-icon-left: 4px;
+$radio-btn-icon-top: 4px;
+
+
+// Checkbox
+$cbox-border-radius: 3px;
+$cbox-height: 18px;
+$cbox-width: 18px;
+
 
 // Dialog
+$dialog-border-radius: 5px;
+$dialog-content-padding-top: .5rem;
+$header-content-border-radius: $dialog-border-radius;
+$footer-content-border-radius: $dialog-border-radius;
+$dialog-shadow-color: 0 5px 15px rgba($shadow, .5);
 $dialog-header-font-weight: 400;
 $dialog-overlay-opacity: 0;
 $de-par-dlg-hdr-weight: 300;
 
 
 // Input
-$input-group-full-border-color: brand.$neutral-border;
-$input-hover-bg-color: brand.$primary-blue-lighter;
-$input-group-pressed-bg: brand.$primary-blue-light;
-$input-group-border-color-hover: brand.$primary-blue-light;
-$input-group-pressed-color: brand.$neutral-primary;
+$input-box-border-radius: 2px;
+$input-group-pressed-bg: transparent;
+
 
 // Toolbar
-$tbar-default-font-overlay: brand.$neutral-secondary;
-$tbar-default-icon-overlay: brand.$neutral-secondary;
-$tbar-btn-text-color: brand.$neutral-primary;
-$tbar-btn-text-focus-color: brand.$neutral-primary;
-$tbar-hover-bg: brand.$primary-blue-lighter;
-$tbar-default-bg: brand.$neutral-background-light;
 $tbar-border-size: 0px;
 $border-size: 0px;
 
-// Menu
-$cmenu-li-bgcolor: brand.$primary-blue-lighter;
-$cmenu-li-hover-outline: brand.$primary-blue-lighter;
-$cmenu-disable-text: brand.$neutral-border;
-$cmenu-icon-disabled-color: brand.$neutral-border;
-
-// Listview
-$listview-item-hover-bg: brand.$primary-blue-lighter;
-
-// dropdown list
-$ddl-list-hover-bg-color: brand.$primary-blue-lighter;
-$ddl-list-hover-border-color: $ddl-list-hover-bg-color;
-
-$drop-down-btn-li-bgcolor: brand.$primary-blue-lighter;
 
 // Document Editor
 $de-background: brand.$neutral-background;
-$de-toggle-bg-color: brand.$blue-40;
-$de-toggle-btn-outline: brand.$primary-blue-light;
-$de-prpty-btn-bg-clr: $tbar-default-bg;
-$de-ctnr-bg-clr: $tbar-default-bg;
-$de-op-bg-color: $tbar-default-bg;
 $de-ruler-background-color: brand.$neutral-line;
