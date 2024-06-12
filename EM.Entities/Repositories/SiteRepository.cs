@@ -74,6 +74,7 @@ namespace EM.Entities.Repositories
             }
 
             // this path is only for 'United Technologies Corporation' but we don't have a CompanyId field in the DB
+            // TODO this company does not exist any more? remove?
             if (companyId != 113271)
             {
                 var itemToRemove = paths.SingleOrDefault(p => p == "SETTINGS.ACCOUNTING.RECHARGEDETAILS");

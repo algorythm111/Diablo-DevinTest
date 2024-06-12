@@ -1,0 +1,123 @@
+﻿@import "../bootstrapvariables";
+@import "../Mixins/_inverse-button.scss";
+
+
+.btn {
+    font-size: 12px;
+
+    &, &:active, &.active {
+        &:focus, &.focus {
+            outline: none;
+        }
+    }
+}
+
+.btn:hover, .btn.focus {
+    text-decoration: none;
+    text-decoration-line: none;
+    text-decoration-thickness: initial;
+    text-decoration-style: initial;
+    text-decoration-color: initial;
+}
+
+.btn-big {
+    height: 35px;
+}
+
+.form-control[disabled].btn-primary {
+    background-color: #92c39b;
+    color: #fff;
+}
+
+.btn-primary-inverse {
+    @include button-inverse($certent-btn-primary, #fff, darken($btn-primary-bg, 5%),lighten($certent-btn-primary,10%));
+}
+
+.form-group .multiselect button.btn {
+    margin-top: 0px;
+}
+
+.btn-default, .btn-secondary {
+    border-color: $btn-default-border;
+    background-color: #fff;
+    color: $isw-secondary;
+
+    &:not(:disabled) {
+        &:active, &:focus, &:hover {
+            border-color: $input-border-focus;
+            color: $input-border-focus !important;
+        }
+
+        &:focus, &:hover {
+            background-color: $isw-state-blue-lighter;
+        }
+
+        &:active {
+            background-color: $isw-state-blue-light;
+        }
+    }
+
+    &:disabled {
+        background-color: $input-bg-disabled !important;
+        color: $btn-default-color;
+        border-color: $btn-default-border !important;
+    }
+}
+
+.btn-destructive {
+    border-color: $isw-destructive-red;
+    background-color: $isw-destructive-red;
+    color: #fff;
+
+    &:not(:disabled) {
+        &:focus, &:hover {
+            color: #fff;
+            background-color: $isw-destructive-dark;
+            border-color: $isw-destructive-dark;
+        }
+
+        &:active {
+            color: #fff;
+            background-color: $isw-destructive-darker;
+            border-color: $isw-destructive-darker;
+        }
+    }
+
+    &:disabled {
+        border-color: $isw-destructive-light;
+        background-color: $isw-destructive-light;
+        color: #fff;
+    }
+}
+
+.btn-ghost {
+    background-color: transparent;
+    color: $btn-default-color;
+
+    &:focus {
+        color: $input-border-focus;
+    }
+
+    &:hover {
+        border: 1px solid $input-border-focus;
+        background-color: $isw-state-blue-lighter;
+        color: $input-border-focus;
+    }
+
+    &:active {
+        border: 1px solid $input-border-focus;
+        background-color: $isw-state-blue-light;
+        color: $input-border-focus;
+    }
+
+    &:disabled {
+        background-color: transparent;
+        border-color: transparent;
+        color: $btn-default-color;
+    }
+}
+
+.btn.btn-secondary.pull-right {
+    z-index: 5;
+    position: sticky;
+}
