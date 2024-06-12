@@ -41,10 +41,10 @@ namespace EM.Entities.Analytics
         public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
 
         [ForeignKey("RULEID")]
-        public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE { get; set; }
+        public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE_RE { get; set; }
 
         [ForeignKey("TAXATIONRULEID")]
-        public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE2 { get; set; }
+        public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE_TAXRE { get; set; }
 
     }
 }
