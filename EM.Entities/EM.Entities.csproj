@@ -320,6 +320,12 @@
     <Compile Include="Accounting\EMS_RECHARGE_EXER_MARKET_VAL.cs" />
     <Compile Include="Accounting\EMS_RECHARGE_ENTITY.cs" />
     <Compile Include="Accounting\EMS_VOLATILITY_RATE.cs" />
+    <Compile Include="Analytics\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS.cs" />
+    <Compile Include="Analytics\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS.cs" />
+    <Compile Include="Analytics\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT.cs" />
+    <Compile Include="Analytics\Configurations\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS_Configuration.cs" />
+    <Compile Include="Analytics\Configurations\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS_Configuration.cs" />
+    <Compile Include="Analytics\Configurations\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT_Configuration.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_ALLOCATION_Configuration.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_Configuration.cs" />
     <Compile Include="Analytics\Configurations\EMS_CARVE_OUT_VALUE_DETAIL_Configuration.cs" />
