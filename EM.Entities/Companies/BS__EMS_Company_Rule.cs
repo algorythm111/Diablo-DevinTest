@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Collections.Generic;
 using EM.Entities.Awards;
 using EM.Entities.Plans;
+using EM.Entities.Analytics;
 
 namespace EM.Entities.Companies
 {
@@ -93,6 +94,9 @@ namespace EM.Entities.Companies
         public virtual ICollection<BS__EMS_RULE_GRANT_TYPE_MAPPING> BS__EMS_RULE_GRANT_TYPE_MAPPING { get; set; }
 
         public virtual ICollection<BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING> BS__EMS_RULE_PA_MAPPING { get; set; }
+        
+        public virtual ICollection<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT { get; set; }
+
 
     }
 }
