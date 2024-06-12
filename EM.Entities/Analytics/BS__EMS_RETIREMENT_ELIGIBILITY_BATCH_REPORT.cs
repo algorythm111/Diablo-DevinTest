@@ -44,7 +44,7 @@ namespace EM.Entities.Analytics
         public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE_RE { get; set; }
 
         [ForeignKey("TAXATIONRULEID")]
-        public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE_TaxRE { get; set; }
+        public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE_TAXRE { get; set; }
 
     }
 }
