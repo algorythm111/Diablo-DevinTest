@@ -105,7 +105,6 @@
                 partAttrJSONPayload = this.saveExistingRulePADetails();
             }
             this.retirementEligibilitySvc.partAttrJSONPayload = partAttrJSONPayload;
-            this.retirementEligibilitySvc.attributesText = this.retirementEligibilitySvc.formattAttributeToText(this.attributes);
             this.retirementEligibilitySvc.participantAttributes = this.attributes;
             this.$uibModalInstance.close({ attributes: this.attributes });
         }

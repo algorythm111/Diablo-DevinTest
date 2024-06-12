@@ -22,7 +22,7 @@ namespace settings.plans {
             private planSvc: PlanService,
             private uiAlertsService: uic.UiAlertsService,
             private $uibModal: ng.ui.bootstrap.IModalService,
-            private $localStorage: LocalStorageService, 
+            private $localStorage: LocalStorageService,
         ) {
             this.planService.validationContext.activeForm = 'RetirementEligibility';
             this.toggleAllText = 'Expand All';
@@ -75,7 +75,6 @@ namespace settings.plans {
             let attributes = this.planService.allRuleDetails.filter(eachRule => eachRule.ruleUID === this.newRule.ruleUID)[0]?.participantAttributes;
             if (attributes?.length === 0) {
                 this.newRule.participantAttributes = attributes;
-                this.newRule.attributesText = this.planService.formattAttributeToText(attributes);
                 this.planService.planRules.push({
                     ...this.newRule,
                     priority: -1
@@ -129,7 +128,6 @@ namespace settings.plans {
                         paDropdownValues.finally(() => {
                             if (apiresponse === attributes.length) {
                                 this.newRule.participantAttributes = attributes;
-                                this.newRule.attributesText = this.planService.formattAttributeToText(attributes);
                                 this.planService.planRules.push({
                                     ...this.newRule,
                                     priority: -1

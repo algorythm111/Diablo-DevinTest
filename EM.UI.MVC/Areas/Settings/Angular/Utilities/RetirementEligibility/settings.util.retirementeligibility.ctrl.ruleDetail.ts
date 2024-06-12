@@ -98,7 +98,6 @@
                 this.attributes = [];
                 this.retirementEligibilitySvc.participantAttributes = [];
                 this.retirementEligibilitySvc.participantAttributesCopy = [];
-                this.retirementEligibilitySvc.attributesText = this.retirementEligibilitySvc.formattAttributeToText(this.attributes);
             }
         }
 
@@ -147,7 +146,6 @@
                 this.attributes = this.rule.participantAttributes;
 
                 if (this.attributes?.length === 0) {
-                    this.retirementEligibilitySvc.attributesText = this.retirementEligibilitySvc.formattAttributeToText(this.attributes);
                     this.retirementEligibilitySvc.participantAttributes = this.attributes;
                     this.retirementEligibilitySvc.participantAttributesCopy = JSON.parse(JSON.stringify(this.attributes));
                     this.utilitiesMainService.isInitialized.intialized = true;
@@ -206,7 +204,6 @@
                                 });
                                 paDropdownValues.finally(() => {
                                     if (apiresponse === this.attributes.length) {
-                                        this.retirementEligibilitySvc.attributesText = this.retirementEligibilitySvc.formattAttributeToText(this.attributes);
                                         this.retirementEligibilitySvc.participantAttributes = this.attributes;
                                         this.retirementEligibilitySvc.participantAttributesCopy = JSON.parse(JSON.stringify(this.attributes));
                                         this.utilitiesMainService.isInitialized.intialized = true;

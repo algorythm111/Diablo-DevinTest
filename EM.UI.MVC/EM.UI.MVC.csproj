@@ -944,6 +944,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\util\index.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDeu.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyShare.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.formatText.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.suffix.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDate.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.sanitizeHtml.ts" />
