@@ -19,7 +19,7 @@ namespace EM.Entities.Analytics
 
         public DateTime STARTTIME { get; set; }
 
-        public DateTime ENDTIME { get; set; }
+        public DateTime? ENDTIME { get; set; }
 
         public decimal TRIGGEREDBY { get; set; }
 

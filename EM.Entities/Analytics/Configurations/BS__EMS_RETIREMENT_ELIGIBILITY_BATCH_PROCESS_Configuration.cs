@@ -22,6 +22,9 @@ namespace EM.Entities.Analytics.Configurations
                 .HasPrecision(38, 0)
                 .IsRequired();
 
+            Property(x => x.ENDTIME)
+                .IsOptional();
+
             Property(x => x.TRIGGEREDBY)
                 .IsOptional();
 
