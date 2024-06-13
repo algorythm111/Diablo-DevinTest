@@ -17,7 +17,7 @@
         <div class="navbar-header">
             @if (isTdaEnv || isBamlEnv)
             {
-                <button ng-cloak type="button" class="navbar-toggle float-left top-buffer5">
+                <button ng-cloak type="button" class="navbar-toggle float-left top-buffer5" ng-click="isNavCollapsed = !isNavCollapsed">
                     @foreach (var item in Model.NavigationLinks)
                     {
                         <span class="icon-bar"></span>
