@@ -48,13 +48,13 @@ namespace EM.Entities.Analytics.Configurations
                 .HasForeignKey(x => x.PARTICIPANTID)
                 .WillCascadeOnDelete(true);
 
-            HasRequired(x => x.BS__EMS_COMPANY_RULE)
-                .WithMany(u => u.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT)
+            HasRequired(x => x.BS__EMS_COMPANY_RULE_RE)
+                .WithMany(u => u.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT_RE)
                 .HasForeignKey(x => x.RULEID)
                 .WillCascadeOnDelete(false);
 
-            HasRequired(x => x.BS__EMS_COMPANY_RULE2)
-                .WithMany(u => u.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT)
+            HasRequired(x => x.BS__EMS_COMPANY_RULE_TAXRE)
+                .WithMany(u => u.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT_TAXRE)
                 .HasForeignKey(x => x.TAXATIONRULEID)
                 .WillCascadeOnDelete(false);
         }
