@@ -5482,7 +5482,7 @@ namespace EM.Entities.Repositories
                    .Debug("TA letter (ID: {LetterId}, CompanyID: {CompanyId}) merge data resolved", id, companyId);
 
                 if (!isManual && (mergeData.Count == 0
-                    || !mergeData.Any(x => x.SharesExercised != default || x.SharesReleased != default)))
+                    || !mergeData.Any(x => x.SharesExercised != default || x.SharesReleased != default || x.SharesPurchased != default)))
                 {
                     // Do not generate scheduled TA letter when there are no transactions
                     return ResultErrorFactory.GetErrorResult("Scheduled TA letter aborted: no data.");
