@@ -40,7 +40,6 @@
             "validationService",
             "$stateParams",
             "uiAlertsService",
-            "$uibModal",
             "$state",
             "$confirm"
         ];
@@ -51,7 +50,6 @@
             private validationService: ValidationService,
             private stateParams: IStateParams,
             private uiAlertsService: uic.UiAlertsService,
-            private $uibModal: ng.ui.bootstrap.IModalService,
             private $state: ng.ui.IStateService,
             private $confirm: IConfirmFactory
         ) {
@@ -113,21 +111,6 @@
 
         }
        
-        private participantAttribute(data) {
-            this.retirementEligibilitySvc.setParticipantAttrPopUpMode(data);
-            let modalInstance = this.$uibModal.open({
-                templateUrl: "/EM/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.tmpl.participantAttribute.html",
-                controller: "settingsUtilParticpantAttributeController",
-                controllerAs: 'ctrl',
-                size: 'lg',
-            });
-            modalInstance.result.then(result => {
-                if (result.updatedSuccessful) {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createSavedAlert();
-                }
-            });
-        }
         private loadData(ruleUId) {
             this.utilitiesMainService.isInitialized.intialized = false;
             let getRetirementEligibilityPromise = this.retirementEligibilitySvc.getRuleDetails(ruleUId);

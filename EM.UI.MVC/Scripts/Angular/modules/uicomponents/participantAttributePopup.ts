@@ -1,61 +1,51 @@
-﻿namespace settings.utilities {
-    class ParticpantAttributeController implements ng.IController {
+(function () {
+    angular.module("uic")
+        .controller("settingsUtilParticpantAttributeControllerDir", ParticpantAttributeControllerDir);
 
-        public static readonly $inject = [
-            "$scope",
-            "$uibModalInstance",
-            "retirementEligibilitySvc",
-            "validationService",
-            '$localStorage'
-        ];
+    ParticpantAttributeControllerDir.$inject = [
+        "$scope",
+        "$uibModalInstance",
+        "validationService",
+        '$localStorage',
+        'attributeslist', 'participantAttrPopUpEditMode', 'categories', 'isCreatingNew', 'participantAttributesCopy','getselectedcategoryvalues',
+        '$rootScope'
+    ];
 
-        categories: ICategoryDetails[];
-        values: string[];
-        isLoading: boolean = false;
-        attributes: IParticipantAttributes[] = [];
-        alerts = [];
-        participantAttrPopUpEditMode: boolean;
-        isCurrentProfileReadOnly: boolean;
-        get currentScope() {
-            return this.$scope as any;
-        }
-        constructor(
-            private $scope: ng.IScope,
-            private $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
-            private retirementEligibilitySvc: utilities.RetirementEligibilityService,
-            private validationService: ValidationService,
-            private $localStorage: LocalStorageService,
-        ) {
+    function ParticpantAttributeControllerDir($scope, $uibModalInstance, validationService, $localStorage,
+        attributeslist, participantAttrPopUpEditMode, categories, isCreatingNew, participantAttributesCopy, getselectedcategoryvalues,
+        $rootScope) {
+
+        this.isCurrentProfileReadOnly = $localStorage.userProfileLocal.securityLevel === 1;
+        this.attributes = JSON.parse(JSON.stringify(attributeslist));
+        this.participantAttrPopUpEditMode = participantAttrPopUpEditMode;
+        this.categories = categories;
+        this.isCreatingNew = isCreatingNew;
+        this.participantAttributesCopy = participantAttributesCopy;
+        this.getSelectedCategoryValues = getselectedcategoryvalues;
+        
+        this.$onInit = (): void => {
             this.isLoading = false;
-            this.categories = this.retirementEligibilitySvc.categories;
-            this.attributes = JSON.parse(JSON.stringify(this.retirementEligibilitySvc.participantAttributes));
-            this.participantAttrPopUpEditMode = this.retirementEligibilitySvc.participantAttrPopUpEditMode;
-            if (this.attributes?.length === 0) { this.add(); }
-            this.isCurrentProfileReadOnly = this.localStorage.securityLevel === 1;
+            if (this.participantAttrPopUpEditMode && this.attributes?.length === 0) { this.add(); }
         }
 
-        get localStorage() {
-            return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
-        }
-
-        private add() {
+        this.add = () => {
             let participantAttribute: any = {};
             participantAttribute.categoryDetails = this.categories?.filter(r =>
-                !this.attributes?.some(cat => cat.participantAttributeId === r.id )
+                !this.attributes?.some(cat => cat.participantAttributeId === r.id)
             );
             if (this.attributes === undefined)
                 this.attributes = [];
             this.attributes.push(participantAttribute);
         };
 
-        private handleCategorySelect(index, participantAttributeID) {
+        this.handleCategorySelect = (index, participantAttributeID) => {
             let selectedPA = this.attributes[index];
-            let selectedCat = this.retirementEligibilitySvc.categories.find(cat => cat.id === participantAttributeID);
+            let selectedCat = this.categories.find(cat => cat.id === participantAttributeID);
             if (participantAttributeID && selectedCat.name !== selectedPA.participantAttributeName) {
                 this.isLoading = true;
                 selectedPA.participantAttributeName = selectedCat.name;
                 if (selectedPA.participantAttributeValues !== undefined) { selectedPA.participantAttributeValues = [] };
-                let paDropdownValues = this.retirementEligibilitySvc.getSelectedCategoryValues(participantAttributeID);
+                let paDropdownValues = this.getSelectedCategoryValues({ id: participantAttributeID });
                 paDropdownValues.then(eachItem => {
                     let allDropdownValuesFromAPI = [];
                     eachItem.map(eachval =>
@@ -72,7 +62,7 @@
 
                 this.attributes.forEach(
                     (each) => {
-                        each.categoryDetails = this.retirementEligibilitySvc.categories?.filter(r =>
+                        each.categoryDetails = this.categories?.filter(r =>
                             !this.attributes?.some(cat => cat.participantAttributeId === r.id && cat.participantAttributeId !== each.participantAttributeId)
                         );
                     });
@@ -80,36 +70,34 @@
 
         }
 
-        private deleteRow(i) {
+        this.deleteRow = (i) => {
             this.attributes.splice(i, 1);
             this.attributes.forEach(
                 (each) => {
-                    each.categoryDetails = this.retirementEligibilitySvc.categories?.filter(r =>
+                    each.categoryDetails = this.categories?.filter(r =>
                         !this.attributes?.some(cat => cat.participantAttributeId === r.id && cat.participantAttributeId !== each.participantAttributeId)
                     );
                 });
         };
 
-        private saveAndClose() {
+        this.saveAndClose = () => {
             let partAttrJSONPayload = [];
-            
-            this.attributes= this.attributes.filter((eachAttr) => 
-               eachAttr.participantAttributeId !== undefined
-                    && eachAttr.participantAttributeValues !== undefined
-                    && eachAttr.participantAttributeValues?.length > 0
+
+            this.attributes = this.attributes.filter((eachAttr) =>
+                eachAttr.participantAttributeId !== undefined
+                && eachAttr.participantAttributeValues !== undefined
+                && eachAttr.participantAttributeValues?.length > 0
             );
-            if (this.retirementEligibilitySvc.isCreatingNew) {
+            if (this.isCreatingNew) {
                 partAttrJSONPayload = this.saveNewRulePADetails();
             }
             else {
                 partAttrJSONPayload = this.saveExistingRulePADetails();
             }
-            this.retirementEligibilitySvc.partAttrJSONPayload = partAttrJSONPayload;
-            this.retirementEligibilitySvc.participantAttributes = this.attributes;
-            this.$uibModalInstance.close({ attributes: this.attributes });
+            $uibModalInstance.close({ partAttrJSONPayload: partAttrJSONPayload, participantAttributes : this.attributes});
         }
 
-        private saveNewRulePADetails() {
+        this.saveNewRulePADetails = () => {
             let partAttrJSONPayload = [];
             this.attributes.forEach((eachAttr) => {
                 let payload = { participantAttributeId: 0, participantAttributeValues: [] };
@@ -120,26 +108,25 @@
             return partAttrJSONPayload;
         }
 
-        private saveExistingRulePADetails() {
+        this.saveExistingRulePADetails = () => {
             let partAttrJSONPayload = [];
             let deletedAttr = [];
             this.attributes.forEach((eachItem, index) => {
-                const existingItem = this.retirementEligibilitySvc.participantAttributesCopy.find(item =>
-                                        item.participantAttributeId === eachItem.participantAttributeId);
+                const existingItem = this.participantAttributesCopy.find(item =>
+                    item.participantAttributeId === eachItem.participantAttributeId);
 
                 if (existingItem) {
-                    const updatedValues = eachItem.participantAttributeValues.filter(value => 
+                    const updatedValues = eachItem.participantAttributeValues.filter(value =>
                         !existingItem.participantAttributeValues.some(existingVal =>
-                        existingVal.participantAttributeValue === value.participantAttributeValue));
+                            existingVal.participantAttributeValue === value.participantAttributeValue));
                     let disabledValues = eachItem.participantAttributeValues.filter(value => value.disabled);
 
                     if (updatedValues.length > 0 || disabledValues?.length > 0 || (eachItem.participantAttributeValues.length !==
-                        existingItem.participantAttributeValues.length))
-                    {
+                        existingItem.participantAttributeValues.length)) {
                         partAttrJSONPayload.push({
                             participantAttributeId: eachItem.participantAttributeId,
                             participantAttributeValues: eachItem.participantAttributeValues.filter(eachval =>
-                                                            !eachval.disabled).map(item => item.participantAttributeValue)
+                                !eachval.disabled).map(item => item.participantAttributeValue)
                         });
                     }
                     if (disabledValues.length === eachItem.participantAttributeValues.length) {
@@ -149,27 +136,24 @@
                     partAttrJSONPayload.push({
                         participantAttributeId: eachItem.participantAttributeId,
                         participantAttributeValues: eachItem.participantAttributeValues.filter(eachval =>
-                                                        !eachval.disabled).map(item => item.participantAttributeValue)
+                            !eachval.disabled).map(item => item.participantAttributeValue)
                     });
                 }
                 eachItem.participantAttributeValues = eachItem.participantAttributeValues.filter(value => !value.disabled);
 
             });
-            this.retirementEligibilitySvc.participantAttributesCopy?.map(val => {
+            this.participantAttributesCopy?.map(val => {
                 if (this.attributes.find(item => item.participantAttributeId === val.participantAttributeId) === undefined) {
                     partAttrJSONPayload.push({ participantAttributeId: val.participantAttributeId, participantAttributeValues: [] });
                 }
             });
             deletedAttr.sort();
-            deletedAttr.forEach((x,i) => this.deleteRow(x-i))
+            deletedAttr.forEach((x, i) => this.deleteRow(x - i))
             return partAttrJSONPayload;
         }
 
-        private cancel() {
-           this.$uibModalInstance.dismiss('cancel');
+        this.cancel = () => {
+            $uibModalInstance.dismiss('cancel');
         }
     }
-
-    angular.module("settings.util")
-        .controller("settingsUtilParticpantAttributeController", ParticpantAttributeController);
-}
+})();

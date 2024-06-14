@@ -782,7 +782,7 @@
                         ageDerivation: (!rule.companyRuleDTO?.ageRangeDerivation) ? '' : rule.companyRuleDTO?.ageRangeDerivation + (rule.companyRuleDTO?.ageRangeTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.ageRangeTypeDerivation == 'M' ? ' Months' : ' Days')),
                         yearsOfServiceDerivation: (!rule.companyRuleDTO?.yearsOfServiceDerivation) ? '' : rule.companyRuleDTO?.yearsOfServiceDerivation + (rule.companyRuleDTO?.yearsOfServiceTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.yearsOfServiceTypeDerivation == 'M' ? ' Months' : ' Days')),
                         grantHoldingPeriodDerivation: (!rule.companyRuleDTO?.ageRangeFrom) ? '' : rule.companyRuleDTO?.grantHoldingPeriodDerivation + (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days')),
-                        participantAttributes: attributes,
+                        participantAttributes: attributes
 
                     });
                 });
