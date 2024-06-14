@@ -5,6 +5,8 @@
 @import 'userGroups';
 @import 'vestingtemplates';
 
+/* Recoverd these changes from administration.scss which was removed while merge */
+
 .priority-style {
     margin: 2px;
     margin-left: 8px;
@@ -16,4 +18,48 @@
 
 .priority-style::before {
     content: 'Priority: ';
+}
+
+.inside-form-inline {
+    line-height: 30px;
+    font-size: 12px;
+    padding-top: 5px;
+    left: -10px;
+}
+
+.inside-margin-left {
+    margin-left: 3.33%;
+}
+
+.inside-input-width {
+    width: 20% !important;
+}
+
+.font-size-12 {
+    font-size: 12px;
+}
+
+.re-pa-textContent {
+    padding: 10px;
+    line-height: 1.4;
+}
+
+.re-pa-tableContent {
+    table-layout: fixed
+}
+
+.re-pa-tableContent th:nth-child(1),
+.re-pa-tableContent td:nth-child(1),
+.re-pa-tableContent th:nth-child(2),
+.re-pa-tableContent td:nth-child(2) {
+    width: 45% !important;
+}
+
+.re-pa-tableContent th:nth-child(3),
+.re-pa-tableContent td:nth-child(3) {
+    width: 10% !important;
+}
+
+.re-pa-Textbox-Resize {
+    overflow-x: auto;
 }
