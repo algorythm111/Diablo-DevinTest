@@ -5,13 +5,12 @@
     ParticpantAttributeControllerDir.$inject = [
         "$scope",
         "$uibModalInstance",
-        "validationService",
         '$localStorage',
         'attributeslist', 'participantAttrPopUpEditMode', 'categories', 'isCreatingNew', 'participantAttributesCopy','getselectedcategoryvalues',
         '$rootScope'
     ];
 
-    function ParticpantAttributeControllerDir($scope, $uibModalInstance, validationService, $localStorage,
+    function ParticpantAttributeControllerDir($scope, $uibModalInstance, $localStorage,
         attributeslist, participantAttrPopUpEditMode, categories, isCreatingNew, participantAttributesCopy, getselectedcategoryvalues,
         $rootScope) {
 
