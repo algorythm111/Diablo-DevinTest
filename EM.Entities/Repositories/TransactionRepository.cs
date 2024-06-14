@@ -13,6 +13,7 @@ using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.BackgroundJobs;
 using EM.BusinessLogic.Brokers;
+using EM.BusinessLogic.Connectors.Enums;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
@@ -29,7 +30,6 @@ using EM.DTO.Common;
 using EM.DTO.Documents.Enums;
 using EM.Entities.Awards;
 using EM.Entities.DataAccess.Interfaces;
-using EM.Entities.Enums;
 using EM.Entities.Exercises;
 using EM.Entities.Extensions;
 using EM.Entities.Functions;
@@ -5603,14 +5603,25 @@ namespace EM.Entities.Repositories
             return await query.FirstOrDefaultAsync(ct);
         }
 
+        /// <summary>
+        /// Checks if a company with the provided ID has a Transaction import configured for the NextGen broker
+        /// using the BDBI connector interface.
+        /// </summary>
+        /// <param name="companyId">The ID of the company to check.</param>
+        /// <param name="ct">A cancellation token (optional).</param>
+        /// <returns>True if the company has a Transaction import configured for NextGen using BDBI, False otherwise.</returns>
         public async Task<bool> HasTransactionImport(int companyId, CancellationToken ct = default)
         {
-            return await context.EMS_CONNECTOR_COMPANY.AnyAsync(
-                x => x.COMPANYID == companyId
-                  && x.EMS_CONNECTOR.EMS_CONNECTOR_INTERFACE_TYPE.CONNECTORINTERFACETYPECODE.ToUpper() == "BDBI"
-                  && x.EMS_CONNECTOR.EMS_CONNECTOR_FILE_TYPE.Any(
-                      nft => nft.EMS_CONNECTOR_FILE.Any(nf => nf.NAME == "Transaction" && nf.TRANSFERTYPEID == 2)), // 2 = Import
-                ct);
+            const int ImportTransferTypeId = 2; // Named constant for import type
+            string BDBI = new ConnectorEnumTranslator().TranslateConnectorInterfaceType(ConnectorInterfaceType.BDBI);
+
+            return await context.EMS_CONNECTOR_COMPANY_FILES
+                .Where(ncf => ncf.COMPANYID == companyId
+                    && ncf.EMS_CONNECTOR_FILE.TRANSFERTYPEID == ImportTransferTypeId
+                    && ncf.EMS_CONNECTOR_FILE.NAME.Equals("Transaction")
+                    && ncf.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.EMS_CONNECTOR_INTERFACE_TYPE.CONNECTORINTERFACETYPECODE.Equals(BDBI)
+                    && ncf.EMS_CONNECTOR_FILE.EMS_CONNECTOR_FILE_TYPE.EMS_CONNECTOR.BS__EMS_COMPANY.CLIENTCOMPANYID.Equals("NEXTGEN111111"))
+                .AnyAsync(ct);
         }
     }
 }
