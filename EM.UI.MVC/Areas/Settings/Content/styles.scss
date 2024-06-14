@@ -63,3 +63,26 @@
 .re-pa-Textbox-Resize {
     overflow-x: auto;
 }
+
+/*Todo: Multiselect issue on required. Its just a hack. It should be fix from element-modifier to handle multiselect*/
+.multiselect .btn.has-error {
+    border: 1px solid #c7532f !important;
+    color: #c7532f !important;
+}
+
+/*For long menu list */
+.nav-flex-menu {
+    display: flex;
+    align-items: center;
+    text-align: center;
+}
+
+.nav-flex-menu > li {
+    flex-basis: auto;
+}
+
+@media (max-width: 991px) {
+    .nav-flex-menu {
+        flex-wrap: wrap;
+    }
+}
