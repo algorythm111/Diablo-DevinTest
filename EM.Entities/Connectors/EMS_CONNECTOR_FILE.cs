@@ -1,4 +1,5 @@
-﻿using System;
+﻿using EM.Entities.Brokers;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -69,5 +70,7 @@ namespace EM.Entities.Connectors
         public virtual ICollection<EMS_CONNECTOR_FILE_DEPENDENCY> EMS_CONNECTOR_FILE_DEPENDENCY { get; set; }
 
         public virtual ICollection<EMS_CONNECTOR_FILE_DEPENDENCY> EMS_CONNECTOR_FILE_DEPENDENCY1 { get; set; }
+
+        public virtual ICollection<EMS_BROKER_VALIDATION_KEYNAME> EMS_BROKER_VALIDATION_KEYNAME { get; set; }
     }
 }

@@ -48,39 +48,46 @@
             { id: 'T22', label: '10 p.m. ET' },
         ]
 
-        private mergeTags = [
-            'CompanyAddressLine1',
-            'CompanyAddressLine2',
-            'CompanyCity',
-            'CompanyCUSIP',
-            'CompanyEmailAddress',
-            'CompanyId',
-            'CompanyName',
-            'CompanyOfficePhone',
-            'CompanyPostalCode',
-            'CompanyState',
-            'CompanyWebsite',
-            'ControlNumber',
-            'Image:CompanyLogo',
-            'PlanClientId',
-            'PlanName',
-            'PlanSequenceNum',
-            'Date',
-            'NetSharesIssued',
-            'ReleaseDate',
-            'SettlementDate',
-            'SharesExercised',
-            'SharesForTaxes',
-            'SharesReleased',
-            'SharesTaxed',
-            'SharesWithheldForTaxes',
-            'NetShares',
-            'TradeDate',
-            'TableStart:Plan',
-            'TableEnd:Plan',
-            'BeginGroup:Plan',
-            'EndGroup:Plan',
-        ];
+        private mergeFields = [
+            // Company
+            { field: 'CompanyCUSIP', category: 'Company' },
+            { field: 'Image:CompanyLogo', category: 'Company' },
+
+            // Plan
+            { field: 'PlanName', category: 'Plan' },
+            { field: 'EsppPlanName', category: 'Plan' },
+
+            // ESPP
+            { field: 'SharesPurchased', category: 'ESPP' },
+
+            // Options
+            { field: 'ReleaseDate', category: 'Stock Option Transaction' },
+            { field: 'SettlementDate', category: 'Stock Option Transaction' },
+            { field: 'SharesExercised', category: 'Stock Option Transaction' },
+            { field: 'NetSharesIssued', category: 'Stock Option Transaction' }, // NetExercisedshares
+            { field: 'SharesForTaxesOptions', category: 'Stock Option Transaction' },
+
+            // Releases
+            { field: 'TradeDate', category: 'Restricted Stock Transaction' },
+            { field: 'SharesReleased', category: 'Restricted Stock Transaction' }, // ReleasedShares
+            { field: 'SharesTaxed', category: 'Restricted Stock Transaction' }, // remove?
+            { field: 'NetShares', category: 'Restricted Stock Transaction' }, // NetReleasedshares
+            { field: 'SharesForTaxesRelease', category: 'Restricted Stock Transaction' },
+
+            // Letter: Generic
+            { field: 'ControlNumber', category: 'Letter' },
+            { field: 'Date', category: 'Letter' },
+
+            // Letter: Grouping
+            { field: 'TableStart:Plan', category: 'Letter' },
+            { field: 'TableEnd:Plan', category: 'Letter' },
+            { field: 'BeginGroup:Plan', category: 'Letter' },
+            { field: 'EndGroup:Plan', category: 'Letter' },
+            { field: 'TableStart:EsppPlan', category: 'Letter' },
+            { field: 'TableEnd:EsppPlan', category: 'Letter' },
+            { field: 'BeginGroup:EsppPlan', category: 'Letter' },
+            { field: 'EndGroup:EsppPlan', category: 'Letter' },
+        ] as MergeFieldModel[];
 
         static readonly $inject = [
             '$confirm',
@@ -248,12 +255,14 @@
 
             wnd.constructObj = {
                 loginId: this.loginId,
-                mergeTags: this.mergeTags,
+                isReadOnly: this.profileState.isReadOnly,
+                mergeFields: this.mergeFields,
                 headers: [this.gatewaySvc.defaultHeaderAuth()],
                 data: data,
                 documentName: documentName,
                 documentId: documentId,
-            };
+            } as EditDocumentConstructObj;
+
             wnd.focus();
         };
 

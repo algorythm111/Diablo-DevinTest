@@ -36,10 +36,10 @@ namespace EM.UI.MVC.Helpers
         ///</summary>
         /// <returns>String of Content Security Policy depending on branding</returns>
         [Transaction]
-        public string GetCSP()
+        public string GetCSP(bool allowInlineStyles)
         {
             if (Active)
-                return GetCSPWithNonce();
+                return GetCSPWithNonce(allowInlineStyles);
             return string.Empty;
         }
 
@@ -48,10 +48,10 @@ namespace EM.UI.MVC.Helpers
         ///</summary>
         /// <returns>String of Content Security Policy Report Only depending on branding</returns>
         [Transaction]
-        public string GetCSPRO()
+        public string GetCSPRO(bool allowInlineStyles)
         {
             if (Active)
-                return $"{GetCSPWithNonce()}{RO}";
+                return $"{GetCSPWithNonce(allowInlineStyles)}{RO}";
             return string.Empty;
         }
 
@@ -76,7 +76,7 @@ namespace EM.UI.MVC.Helpers
         /// Generates a random nonce
         /// </summary>
         /// [Transaction]
-        private string GetCSPWithNonce()
+        private string GetCSPWithNonce(bool allowInlineStyles)
         {
             return "default-src 'self';" +
                    "base-uri 'self';" +
@@ -84,7 +84,7 @@ namespace EM.UI.MVC.Helpers
                    "form-action 'self' https://uschat1.contivio.com https://help.insightsoftware.com;" +
                    "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com https://maxcdn.bootstrapcdn.com data:;" +
                    "img-src 'self' https://sdr.totango.com https://bam.nr-data.net https://app.pendo.io https://fonts.gstatic.com https://*.googleapis.com data:;" +
-                   "style-src 'nonce-" + Nonce + "' 'self' https://maxcdn.bootstrapcdn.com https://*.googleapis.com;" +
+                   "style-src " + (allowInlineStyles ? "'unsafe-inline" : "'nonce-" + Nonce) + "' 'self' https://maxcdn.bootstrapcdn.com https://*.googleapis.com;" +
                    "style-src-elem 'nonce-" + Nonce + "' 'self' https://uschat1.contivio.com https://cdnjs.cloudflare.com https://fonts.googleapis.com https://cdn.pendo.io https://maxcdn.bootstrapcdn.com https://*.googleapis.com;" +
                    "script-src 'self' 'nonce-" + Nonce + "' https://cdn.pendo.io https://app.pendo.io https://tracker.totango.com https://bam.nr-data.net https://js-agent.newrelic.com https://*.googleapis.com;" +
                    "script-src-elem 'nonce-" + Nonce + "' 'self' https://js-agent.newrelic.com https://tracker.totango.com https://uschat1.contivio.com https://cdn.pendo.io https://app.pendo.io https://acsbap.com https://acsbapp.com https://js-agent.newrelic.com https://bam.nr-data.net https://madcappulse.certent.com https://cdnjs.cloudflare.com https://*.googleapis.com https://*.acsbapp.com;";

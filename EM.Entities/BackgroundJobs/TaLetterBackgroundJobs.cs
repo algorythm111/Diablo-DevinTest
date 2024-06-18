@@ -177,6 +177,7 @@ namespace EM.Entities.BackgroundJobs
             _logger.LogDebug("Uploading TA letter (logId: {LogId}) to {Path}", logId, path);
 
             // Upload file
+            // TODO ImpersonationContext won't work in Azure cloud.
             ImpersonationContext ic = new ImpersonationContext();
             bool imp = false;
             try
