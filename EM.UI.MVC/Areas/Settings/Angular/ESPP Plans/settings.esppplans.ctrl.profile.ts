@@ -66,6 +66,9 @@
             }
         }
 
+        vm.grantDateDefinitionOptionsFiltered = vm.grantDateDefinitionOptions.filter(function(option) {
+            return option !== "Beginning of Purchase Period";
+        });
 
         // validation
         $scope.$watch('profileForm.$valid', function (value) {
