@@ -107,12 +107,6 @@ namespace settings.utilities {
                 safeForReadOnly: false
             },
             {
-                displayName: 'Reset Passwords',
-                action: () => this.resetAccounts(),
-                disabled: true,
-                safeForReadOnly: false
-            },
-            {
                 displayName: 'Revert SSO to Standard Login',
                 action: () => this.revertSSO(),
                 disabled: true,
@@ -206,11 +200,6 @@ namespace settings.utilities {
         public toggleDisableAccounts = (toggle: boolean): void => {
             this.selectedItems.forEach((user) => user.accountPermanentDisabled = toggle ? "Yes" : "No");
             this.userActionHandler(this.userAccountService.updateUserAccounts);
-        };
-
-        //function to reset passwords
-        public resetAccounts = () => {
-            this.userActionHandler(this.userAccountService.resetUserAccountPassword);
         };
 
         //function to revert sso to standard login

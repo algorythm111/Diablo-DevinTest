@@ -34,7 +34,7 @@ namespace EM.UI.MVC.Controllers
         {
             try
             {
-                _logger.Verbose("Intializing login sequence");
+                _logger.Verbose("Initializing login sequence");
                 CancellationToken disconnectedToken = Response.ClientDisconnectedToken;
                 var sourceToken = CancellationTokenSource.CreateLinkedTokenSource(cancelToken, disconnectedToken);
                 if (sourceToken.IsCancellationRequested)

@@ -1,0 +1,5 @@
+// Restore default line height in popover. A global style (most likely with a multiplier of 1) causing the line height
+// to appear too condensed. This code changes the line height back to its normal value for the popover specifically.
+.popover {
+    line-height: normal;
+}

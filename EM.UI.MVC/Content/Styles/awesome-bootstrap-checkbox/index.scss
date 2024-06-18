@@ -1,4 +1,5 @@
 @import "../bootstrapvariables";
+@import "../../node_modules/bootstrap-sass/assets/stylesheets/bootstrap/mixins";
 @import "../../node_modules/awesome-bootstrap-checkbox/awesome-bootstrap-checkbox";
 
 @include checkbox-variant('.checkbox-primary', $brand-info);

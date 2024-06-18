@@ -1,11 +1,5 @@
-﻿@using System.Configuration
-@using EM.UI.MVC.Helpers
-@{
-    var companyName = ConfigurationManager.AppSettings["CompanyName"] ?? "";
-    var isBamlEnv = companyName.ToLower() == "baml";
-    var brandClass = BrandingHelper.GetBrandClass(companyName.ToLower());
-    var faviconPath = @"~/Content/assets/" + brandClass + "/favicon.ico";
-}
+﻿@using EM.UI.MVC.CustomHtmlHelper
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -13,7 +7,7 @@
     <title>Edit Document</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-    <link rel="icon" href="@Url.Content(faviconPath)" />
+    @Html.RenderBrandedFavicon()
     @Styles.Render("~/Edit/css")
 </head>
 
@@ -30,6 +24,15 @@
     <div id="mergeTagDialog"></div>
     <div id="mergeTagDialogContent" class='invisible dialog-content'>
         <input type="text" id="list" />
+    </div>
+
+    @* Edit Merge Field modal *@
+    <div id="editMergeFieldDialog"></div>
+    <div id="editMergeFieldDialogContent" class='invisible dialog-content'>
+        <div class="eee-input-group">
+            <label for="editField" class="e-label">Field Code</label>
+            <input id="editField" type="text" class="e-input" required />
+        </div>
     </div>
 
     @* Save As modal *@
