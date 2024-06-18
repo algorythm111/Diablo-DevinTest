@@ -55,10 +55,8 @@ $siebert-border: #4141411D;
         }
     }
 
-    button.btn-primary,
-    button.btn-primary-inverse,
-    input.btn-primary,
-    input.btn-primary-inverse {
+    .btn-primary,
+    .btn-primary-inverse {
         background-color: $siebert-blue-4 !important;
         border-color: $siebert-blue-3 !important;
         color: #ffffff;

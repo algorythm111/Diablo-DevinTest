@@ -17,5 +17,9 @@ namespace EM.Entities.Brokers
         [Required]
         [StringLength(200)]
         public string EXPORTKEYNAME { get; set; }
+
+        public decimal? CONNECTORFILEID { get; set; }
+
+        public virtual EMS_CONNECTOR_FILE EMS_CONNECTOR_FILE { get; set; }
     }
 }

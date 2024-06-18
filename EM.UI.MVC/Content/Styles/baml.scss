@@ -316,6 +316,16 @@ body.baml {
         color: $baml-text1;
     }
 
+    // Disabled state
+    // Gray out text and ensure the hover/focus state remains gray
+    .dropdown-menu > .disabled > a {
+        &,
+        &:hover,
+        &:focus {
+            color: lighten($baml-text1, 75.3%);
+        }
+    }
+
     .master-detail .master .master-body .master-item:hover {
         background-color: $baml-3;
     }

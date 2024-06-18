@@ -1,0 +1,14 @@
+// TODO angular-material, angular-material-time-picker and material-icons packages
+// are only used in a few places in the app: for time picker in ESPP.
+// Consider replacing the material time picker with a bootstrap-based lib and remove these material libs.
+
+
+@import "variables";
+@import "../../node_modules/angular-material/angular-material.scss";
+@import "../../node_modules/angular-material-time-picker/dist/md-time-picker";
+
+// Unset this from angular-material because it adversely affects other diablo UI elements
+html, body {
+    height: unset;
+    position: unset;
+}

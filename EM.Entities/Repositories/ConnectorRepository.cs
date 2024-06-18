@@ -26,6 +26,7 @@ using System.Security.Cryptography;
 using NewRelic.Api.Agent;
 using System.Data.Entity;
 using EM.BusinessLogic.Communications;
+using EM.Entities.Brokers;
 
 namespace EM.Entities.Repositories
 {
@@ -1118,9 +1119,12 @@ namespace EM.Entities.Repositories
                         };
                     }
                     var err = new TransferJobError();
-                    err.Field = !string.IsNullOrEmpty(exportKeyName)
-                        ? exportKeyName
-                        : exportKeyNames.TryGetValue(entity.EXPORTTYPE, out var exportKeyNameFromTable) ? exportKeyNameFromTable : "";
+
+                    var validationKeyname = String.IsNullOrEmpty(exportKeyName)
+                        ? exportKeyNames.FirstOrDefault(x => x.CONNECTORFILEID == connectorFileId || x.EXPORTTYPE == entity.EXPORTTYPE)
+                        : null;
+                    err.Field = validationKeyname?.EXPORTKEYNAME ?? exportKeyName;
+
                     err.ErrorType = entity.SEVERITY;
                     err.ErrorKey = entity.EXPORTKEY;
                     err.Message = string.Join(", ", errTexts);
@@ -1133,10 +1137,9 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private Dictionary<string, string> GetExportKeyNames()
+        private List<EMS_BROKER_VALIDATION_KEYNAME> GetExportKeyNames()
         {
-            return context.EMS_BROKER_VALIDATION_KEYNAME
-                .ToDictionary(x => x.EXPORTTYPE, x => x.EXPORTKEYNAME);
+            return context.EMS_BROKER_VALIDATION_KEYNAME.ToList();
         }
 
         [Transaction]
