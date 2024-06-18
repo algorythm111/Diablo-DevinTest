@@ -66,6 +66,7 @@
             }
         }
 
+        //Temporarily hide/filter setting due to it not working correctly CEM-48282
         vm.grantDateDefinitionOptionsFiltered = vm.grantDateDefinitionOptions.filter(function(option) {
             return option !== "Beginning of Purchase Period";
         });
