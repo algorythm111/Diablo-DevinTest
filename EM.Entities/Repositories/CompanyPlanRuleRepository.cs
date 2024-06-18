@@ -948,18 +948,22 @@ namespace EM.Entities.Repositories
 
                 var parameters = new[]
                 {
-                new OracleParameter("InCompanyId", OracleDbType.Decimal) { Value = companyId },
-                new OracleParameter("InPlanId", OracleDbType.Decimal) { Value = planId },
-                new OracleParameter("InUserId", OracleDbType.Decimal) { Value = userId }
+                    new OracleParameter("InCompanyId", OracleDbType.Decimal) { Value = companyId },
+                    new OracleParameter("InPlanId", OracleDbType.Decimal) { Value = planId },
+                    new OracleParameter("InUserId", OracleDbType.Decimal) { Value = userId }
                 };
 
-                var count = await context.Database.SqlQuery<int>(sqlQuery, parameters).FirstOrDefaultAsync();
-
-                if (count > 0)
+                // Using a new context for the query to ensure up-to-date data
+                using (var queryContext = new OracleContext())
                 {
-                    return result; // Return success without doing anything
-                }
+                    var count = await queryContext.Database.SqlQuery<int>(sqlQuery, parameters).FirstOrDefaultAsync();
 
+                    if (count > 0)
+                    {
+                        return result; // Return success without doing anything
+                    }
+                }
+               
                 // Generate a new PK
                 ISequence seq = context.GetSequence("BATCH_SEQ");
                 decimal primaryKey = seq.GetNextVal();
@@ -986,14 +990,19 @@ namespace EM.Entities.Repositories
                         new OracleParameter("InBatchNo", OracleDbType.Decimal) { Value = entity.BATCHNO },
                         new OracleParameter("InTriggeredBy", OracleDbType.Decimal) { Value = entity.TRIGGEREDBY }
                     };
+
                     // Fire and forget batch process
-                    FireAndForget(async () =>
+                    _ = Task.Run(() =>
                     {
-                        await context.Database.ExecuteSqlCommandAsync("BEGIN " +
-                                                                      "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE_PROCESS.PROCESS_BATCH(" +
-                                                                      "InBatchNo => :InBatchNo," +
-                                                                      "InTriggeredBy => :InTriggeredBy);" +
-                                                                      "END;", batchParameters);
+                        using (var contextTask = new OracleContext())
+                        {
+                            contextTask.Database.ExecuteSqlCommand("BEGIN " +
+                                                                     "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE_PROCESS.PROCESS_BATCH(" +
+                                                                     "InBatchNo => :InBatchNo," +
+                                                                     "InTriggeredBy => :InTriggeredBy);" +
+                                                                     "END;", batchParameters);
+                        }
+                           
                     });
                 }
 
@@ -1007,18 +1016,6 @@ namespace EM.Entities.Repositories
                 return errorResult;
             }
 
-        }
-
-        private void FireAndForget(Func<Task> func)
-        {
-            func().ContinueWith(t =>
-            {
-                if (t.Exception != null)
-                {
-                    // Log exception
-                    Log.Error(t.Exception, "Error in fire-and-forget PROCESS_BATCH task.");
-                }
-            }, TaskScheduler.Default);
         }
 
         public async Task<ISaveResult> SetGrantRetirementEligibilityAsync(List<int> grantIds, int planId, bool isAward,
