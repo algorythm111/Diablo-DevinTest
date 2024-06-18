@@ -103,11 +103,6 @@
     background-color: #F0F0F0;
 }
 
-// overriding Bootstrap's bottom
-.alert {
-    margin-bottom: 0;
-}
-
 .v-align {
     @include v-align;
 }

@@ -1,0 +1,11 @@
+.alert {
+    margin: 15px;
+    box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
+    border-width: 0 0 0 5px;
+}
+
+// alerts (overridden from bootstrap)
+.alert-danger {
+    vertical-align: middle;
+    white-space: pre-wrap;
+}
