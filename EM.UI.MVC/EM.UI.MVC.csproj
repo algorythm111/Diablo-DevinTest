@@ -465,7 +465,6 @@
     <None Include="Areas\Settings\Content\styles.scss" />
     <Content Include="Areas\Settings\Content\_accounting.scss" />
     <None Include="Areas\Settings\Content\_company.scss" />
-    <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.participantAttributePopUp.html" />
     <Content Include="Content\newprimary.css">
       <DependentUpon>newprimary.scss</DependentUpon>
     </Content>
@@ -503,9 +502,7 @@
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.module.ts" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardGateway.ts" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardService.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.participantAttributePopUp.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.retirementEligibility.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.participantAttribute.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.ruleDetail.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Service.ts" />
@@ -522,7 +519,6 @@
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.retirementEligibility.html" />
     <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\ruledetails.partials\settings.util.retirementeligibility.tmpl.qualification.html" />
     <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\ruledetails.partials\settings.util.retirementeligibility.tmpl.derivation.html" />
-    <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.tmpl.participantAttribute.html" />
     <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.tmpl.rules.html" />
     <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.tmpl.ruledetail.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\editControlNumber.modal.tmpl.html" />
@@ -530,6 +526,8 @@
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.list.tmpl.html" />
     <Content Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.tmpl.detail.html" />
     <Content Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.tmpl.list.html" />
+    <Content Include="Scripts\Angular\modules\uicomponents\participantAttributeData.html" />
+    <Content Include="Scripts\Angular\modules\uicomponents\participantAttributePopUp.html" />
     <Content Include="Views\Account\ResetPassword.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.ctrl.notificationcenter.ts" />
@@ -945,11 +943,14 @@
     <Content Include="Scripts\Angular\modules\uicomponents\datePickerInlineEdit.tmpl.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\ui-grid-customizations\ui-grid.core.custom.js" />
     <Content Include="Scripts\jquery-csp-fix.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributeData.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributePopup.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\ui-grid-customizations\ui-grid.exporter.custom.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\wizard.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\index.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDeu.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyShare.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.formatText.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.suffix.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDate.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.sanitizeHtml.ts" />

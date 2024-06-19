@@ -9,7 +9,6 @@
         participantAttrPopUpEditMode: boolean;
         isCreatingNew: boolean;
         partAttrJSONPayload: any =[];
-        attributesText: string;
 
         constructor(private retirementEligibilityGatewaySvc: RetirementEligibilityGatewayService) {           
             let categoryNamesPromise = this.getCategoryNames();
@@ -18,21 +17,6 @@
             });
         }
 
-        public formattAttributeToText(attributes: any): string {
-            let result = "";
-            attributes?.forEach(function (arrayItem) {
-
-                result = `${result} ${arrayItem.participantAttributeName} - `;
-                for (let i = 0; i < arrayItem.participantAttributeValues.length; i++) {
-                    result = `${result} ${arrayItem.participantAttributeValues[i].participantAttributeValue}`;
-                    if (i != arrayItem.participantAttributeValues.length - 1)
-                        result = `${result}, `;
-                }
-                result = `${result} \r\n`;
-            });
-
-            return result;
-        }
         public setParticipantAttrPopUpMode(data) {
             if (data == 'edit')
                 this.participantAttrPopUpEditMode = true;

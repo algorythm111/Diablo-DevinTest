@@ -101,17 +101,13 @@
                                                         </div>
                                                     </div>
                                                 </div><br />
-                                                <div class="row">
-                                                    <div class="col-sm-12">
-                                                        <label class="control-label" for="employeeGroup-{{rule.ruleUID}}">Participant Attribute</label>
-                                                        <div class="input-group">
-                                                            <textarea class="form-control input-sm re-pa-textContent" id="employeeGroup-{{rule.ruleUID}}" ng-model="rule.attributesText" rows="4" style="resize: none;" disabled></textarea>
-                                                            <div class="input-group-addon background-color-white no-border" id="partAttr-{{rule.ruleUID}}" ng-click="ctrl.participantAttribute($index)">
-                                                                <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div><br />
+                                                <div>
+                                                    <participant-attributedata attributeslist="rule.participantAttributes"
+                                                                               enablepopupeditview="false"
+                                                                               textboxrows="4"
+                                                                               toresize="false"
+                                                                               ruleuid="rule.ruleUID" />
+                                                 </div>
                                                 <h2>Derivation</h2>
                                                 <hr />
                                                 <div class="row">

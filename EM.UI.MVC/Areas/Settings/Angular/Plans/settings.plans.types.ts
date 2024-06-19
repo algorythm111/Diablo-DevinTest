@@ -282,8 +282,7 @@
         ageDerivation?: string,
         yearsOfServiceDerivation?: string,
         grantHoldingPeriodDerivation?: string,
-        participantAttributes?: IParticipantAttributes[],
-        attributesText?: string 
+        participantAttributes?: IParticipantAttributes[]
     }
 
     export interface IParticipantAttributes {
