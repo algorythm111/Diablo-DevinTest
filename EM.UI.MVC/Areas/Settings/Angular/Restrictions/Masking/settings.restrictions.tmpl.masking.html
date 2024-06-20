@@ -54,7 +54,7 @@
                                     <div ng-if="me.underEdit">
                                         <div class="row">
                                             <div class="col-md-8">
-                                                <input type="text" class="form-control" ng-model="me.editName" ng-click="ctrl.stopClickEvent($event)" />
+                                                <input type="text" class="form-control" ng-model="me.editName" maxlength="50" ng-click="ctrl.stopClickEvent($event)" />
                                             </div>
                                             <div class="col-md-2">
                                                 <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.updateMaskEntity($event, me)" ng-disabled="me.name == me.editName">
