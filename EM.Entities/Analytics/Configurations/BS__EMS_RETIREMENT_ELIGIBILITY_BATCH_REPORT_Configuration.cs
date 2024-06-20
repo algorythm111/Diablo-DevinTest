@@ -26,17 +26,17 @@ namespace EM.Entities.Analytics.Configurations
             Property(x => x.REDATE)
                 .IsOptional();
 
-            Property(x => x.TAXATIONRE)
+            Property(x => x.TAXATIONREDATE)
                 .IsOptional();
 
             Property(x => x.ISAWARD)
                 .IsOptional()
                 .HasMaxLength(1);
 
-            Property(x => x.RULEID)
+            Property(x => x.RULEUID)
                 .IsOptional();
 
-            Property(x => x.TAXATIONRULEID)
+            Property(x => x.TAXATIONRULEUID)
                 .IsOptional();
 
             HasRequired(x => x.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS)
@@ -46,12 +46,12 @@ namespace EM.Entities.Analytics.Configurations
 
             HasRequired(x => x.BS__EMS_COMPANY_RULE_RE)
                 .WithMany(u => u.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT_RE)
-                .HasForeignKey(x => x.RULEID)
+                .HasForeignKey(x => x.RULEUID)
                 .WillCascadeOnDelete(false);
 
             HasRequired(x => x.BS__EMS_COMPANY_RULE_TAXRE)
                 .WithMany(u => u.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT_TAXRE)
-                .HasForeignKey(x => x.TAXATIONRULEID)
+                .HasForeignKey(x => x.TAXATIONRULEUID)
                 .WillCascadeOnDelete(false);
         }
     }

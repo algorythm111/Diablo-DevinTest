@@ -42,9 +42,15 @@ namespace EM.Entities.Connectors.Configurations
                 .WithRequired(e => e.EMS_CONNECTOR_FILE)
                 .HasForeignKey(e => e.PARENTFILEID);
            
-                HasMany(e => e.EMS_CONNECTOR_FILE_DEPENDENCY1)
-                .WithRequired(e => e.EMS_CONNECTOR_FILE1)
-                .HasForeignKey(e => e.DEPENDENTFILEID);
+            HasMany(e => e.EMS_CONNECTOR_FILE_DEPENDENCY1)
+            .WithRequired(e => e.EMS_CONNECTOR_FILE1)
+            .HasForeignKey(e => e.DEPENDENTFILEID);
+
+
+            HasMany(e => e.EMS_BROKER_VALIDATION_KEYNAME)
+                .WithOptional(e => e.EMS_CONNECTOR_FILE)
+                .HasForeignKey(x => x.CONNECTORFILEID)
+                .WillCascadeOnDelete(true);
         }
     }
 }

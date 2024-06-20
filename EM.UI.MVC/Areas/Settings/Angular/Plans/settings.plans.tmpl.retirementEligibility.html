@@ -7,7 +7,7 @@
                     <div class="row">
                         <div class="col-sm-4">
                             <div class="form form-group">
-                                <label class="control-label" for="ruleId">RULE ID</label>
+                                <label for="ruleId">RULE ID</label>
                                 <select class="form-control input-sm" id="ruleId"
                                         ng-model="ctrl.newRule"
                                         ng-options="option as option.ruleId for option in ctrl.unassignedRules">
@@ -22,7 +22,7 @@
                                 <label>&nbsp;</label>
                                 <div class="checkbox checkbox-primary">
                                     <input id="recalculate-{{ctrl.planService.planId}}" type="checkbox" ng-model="ctrl.planService.toRecalculateRE">
-                                    <label class="control-label" for="recalculate-{{ctrl.planService.planId}}">
+                                    <label for="recalculate-{{ctrl.planService.planId}}">
                                         Recalculate
                                     </label>
                                 </div>
@@ -101,17 +101,13 @@
                                                         </div>
                                                     </div>
                                                 </div><br />
-                                                <div class="row">
-                                                    <div class="col-sm-12">
-                                                        <label class="control-label" for="employeeGroup-{{rule.ruleUID}}">Participant Attribute</label>
-                                                        <div class="input-group">
-                                                            <textarea class="form-control input-sm re-pa-textContent" id="employeeGroup-{{rule.ruleUID}}" ng-model="rule.attributesText" rows="4" style="resize: none;" disabled></textarea>
-                                                            <div class="input-group-addon background-color-white no-border" id="partAttr-{{rule.ruleUID}}" ng-click="ctrl.participantAttribute($index)">
-                                                                <span class="glyphicon glyphicon-eye-open" aria-hidden="true"></span>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </div><br />
+                                                <div>
+                                                    <participant-attributedata attributeslist="rule.participantAttributes"
+                                                                               enablepopupeditview="false"
+                                                                               textboxrows="4"
+                                                                               toresize="false"
+                                                                               ruleuid="rule.ruleUID" />
+                                                 </div>
                                                 <h2>Derivation</h2>
                                                 <hr />
                                                 <div class="row">

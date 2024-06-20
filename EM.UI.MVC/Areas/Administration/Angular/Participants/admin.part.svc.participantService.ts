@@ -562,6 +562,7 @@
                 me.contactOptions.workAddressDistricts = angular.copy(addressDistricts);
                 me.contactOptions.workAddressCountries = angular.copy(addressCountries);
                 me.updateDropdownsBasedOnSelection();
+                me.updateWorkAddressDropdowns();
 
                 deferred.resolve();
                 return deferred.promise;

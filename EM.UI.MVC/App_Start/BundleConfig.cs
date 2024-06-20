@@ -22,12 +22,7 @@ namespace EM.UI.MVC
 
             bundles.Add(new ScriptBundle("~/bundles/jqueryval").Include(
                  "~/Scripts/jquery.validate*")
-            );
-
-            bundles.Add(new ScriptBundle("~/bundles/bootstrap").Include(
-                "~/Content/node_modules/bootstrap/dist/js/bootstrap.js",
-                "~/Scripts/respond.js")
-            );
+            );           
 
             bundles.Add(new ScriptBundle("~/bundles/angular")
                 .Include("~/Content/node_modules/jquery/dist/jquery.js")
@@ -86,7 +81,6 @@ namespace EM.UI.MVC
                 .Include("~/Content/node_modules/ng-csv/build/ng-csv.js")
                 .Include("~/Content/node_modules/d3/d3.js")
                 .Include("~/Content/node_modules/nvd3/build/nv.d3.js")
-                .Include("~/Content/node_modules/angularjs-datepicker/src/js/angular-datepicker.js")
                 .Include("~/Content/node_modules/angular-messages/angular-messages.js")
                 .Include("~/Content/node_modules/angular-material/angular-material.js")
                 .Include("~/Content/node_modules/angular-material-time-picker/dist/md-time-picker.js")
@@ -230,7 +224,6 @@ namespace EM.UI.MVC
 
             // TODO not used? remove?
             bundles.Add(new StyleBundle("~/Content/css").Include(
-                      "~/Content/bootstrap.css",
                       "~/Content/site.css",
                       "~/Content/Styles/primary.min.css")
             );

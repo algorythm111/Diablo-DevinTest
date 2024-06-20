@@ -21,14 +21,11 @@
         vm.HasSeedCapital = false;
         vm.EnableLongShares = vm.localStorage.enableLongShares === true;
 
-        var promises = {
-            seedCapOptions: vm.transactionSvc.getSeedCapOptions()
-    };
-        $q.all(promises).then(function(results) {
-            var data = results.seedCapOptions.seedCapitalSecurities;
-            if (data.length > 0 && vm.localStorage.enableSeedCapital) {
-                vm.HasSeedCapital = true;
-            }
-        });
+        if (vm.localStorage.enableSeedCapital && vm.accessibleMenus.indexOf('ADMINISTRATION.TRANSACTIONS.SEEDCAPITAL') > -1) {
+            // TODO this code causes the Seed Capital tab to flash, must fix
+            vm.transactionSvc.getSeedCapOptions().then((result) => {
+                vm.HasSeedCapital = !!result.seedCapitalSecurities?.length;
+            });
+        }
     }
 })();

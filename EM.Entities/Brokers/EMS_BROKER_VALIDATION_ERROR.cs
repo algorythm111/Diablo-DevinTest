@@ -40,7 +40,7 @@ namespace EM.Entities.Brokers
         [StringLength(20)]
         public string SEVERITY { get; set; }
 
-        public decimal FILERECNUM { get; set; }
+        public decimal? FILERECNUM { get; set; }
 
         [StringLength(100)]
         public string FIELDNAME { get; set; }

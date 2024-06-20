@@ -25,14 +25,14 @@ namespace EM.Entities.Analytics
 
         public DateTime REDATE { get; set; }
 
-        public DateTime TAXATIONRE { get; set; }
+        public DateTime? TAXATIONREDATE { get; set; }
 
         [StringLength(1)]
         public string ISAWARD { get; set; }
 
-        public Guid RULEID { get; set; }
+        public Guid RULEUID { get; set; }
 
-        public Guid TAXATIONRULEID { get; set; }
+        public Guid? TAXATIONRULEUID { get; set; }
 
         [ForeignKey("BATCHNO")]
         public virtual BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }

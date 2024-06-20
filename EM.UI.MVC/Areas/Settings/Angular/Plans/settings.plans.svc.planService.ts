@@ -77,7 +77,6 @@
         planRulesCopy = [] as IPlanRule[];
         planRules = [] as IPlanRule[];
         participantAttributes = [] as IParticipantAttributes[];
-        attributesText = '' as String;
         allRuleDetails = [] as IPlanRule[];
         //RecalculateRE flag
         toRecalculateRE = false;
@@ -766,7 +765,6 @@
                                 paDropdownValues.finally(() => {
                                     if (apiresponse === attributes.length) {
                                         res[index].participantAttributes = attributes;
-                                        res[index].attributesText = this.formattAttributeToText(attributes);
                                     }
                                 });
                             });
@@ -784,8 +782,7 @@
                         ageDerivation: (!rule.companyRuleDTO?.ageRangeDerivation) ? '' : rule.companyRuleDTO?.ageRangeDerivation + (rule.companyRuleDTO?.ageRangeTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.ageRangeTypeDerivation == 'M' ? ' Months' : ' Days')),
                         yearsOfServiceDerivation: (!rule.companyRuleDTO?.yearsOfServiceDerivation) ? '' : rule.companyRuleDTO?.yearsOfServiceDerivation + (rule.companyRuleDTO?.yearsOfServiceTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.yearsOfServiceTypeDerivation == 'M' ? ' Months' : ' Days')),
                         grantHoldingPeriodDerivation: (!rule.companyRuleDTO?.ageRangeFrom) ? '' : rule.companyRuleDTO?.grantHoldingPeriodDerivation + (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days')),
-                        participantAttributes: attributes,
-                        attributesText: this.formattAttributeToText(attributes)
+                        participantAttributes: attributes
 
                     });
                 });
@@ -982,20 +979,6 @@
             return getSelectedCategorValuesPromise;
         }
 
-        public formattAttributeToText(attributes: any): string {
-            let result = "";
-            attributes?.forEach(function (arrayItem) {
-
-                result = `${result} ${arrayItem.participantAttributeName} - `;
-                for (let i = 0; i < arrayItem.participantAttributeValues.length; i++) {
-                    result = `${result} ${arrayItem.participantAttributeValues[i].participantAttributeValue}`;
-                    if (i != arrayItem.participantAttributeValues.length - 1)
-                        result = `${result}, `;
-                }
-                result = `${result} \r\n`;
-            });
-            return result;
-        }
     }
 
     (function () {

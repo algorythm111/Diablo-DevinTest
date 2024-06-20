@@ -40,7 +40,6 @@
             "validationService",
             "$stateParams",
             "uiAlertsService",
-            "$uibModal",
             "$state",
             "$confirm"
         ];
@@ -51,7 +50,6 @@
             private validationService: ValidationService,
             private stateParams: IStateParams,
             private uiAlertsService: uic.UiAlertsService,
-            private $uibModal: ng.ui.bootstrap.IModalService,
             private $state: ng.ui.IStateService,
             private $confirm: IConfirmFactory
         ) {
@@ -98,7 +96,6 @@
                 this.attributes = [];
                 this.retirementEligibilitySvc.participantAttributes = [];
                 this.retirementEligibilitySvc.participantAttributesCopy = [];
-                this.retirementEligibilitySvc.attributesText = this.retirementEligibilitySvc.formattAttributeToText(this.attributes);
             }
         }
 
@@ -114,21 +111,6 @@
 
         }
        
-        private participantAttribute(data) {
-            this.retirementEligibilitySvc.setParticipantAttrPopUpMode(data);
-            let modalInstance = this.$uibModal.open({
-                templateUrl: "/EM/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.tmpl.participantAttribute.html",
-                controller: "settingsUtilParticpantAttributeController",
-                controllerAs: 'ctrl',
-                size: 'lg',
-            });
-            modalInstance.result.then(result => {
-                if (result.updatedSuccessful) {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createSavedAlert();
-                }
-            });
-        }
         private loadData(ruleUId) {
             this.utilitiesMainService.isInitialized.intialized = false;
             let getRetirementEligibilityPromise = this.retirementEligibilitySvc.getRuleDetails(ruleUId);
@@ -147,7 +129,6 @@
                 this.attributes = this.rule.participantAttributes;
 
                 if (this.attributes?.length === 0) {
-                    this.retirementEligibilitySvc.attributesText = this.retirementEligibilitySvc.formattAttributeToText(this.attributes);
                     this.retirementEligibilitySvc.participantAttributes = this.attributes;
                     this.retirementEligibilitySvc.participantAttributesCopy = JSON.parse(JSON.stringify(this.attributes));
                     this.utilitiesMainService.isInitialized.intialized = true;
@@ -206,7 +187,6 @@
                                 });
                                 paDropdownValues.finally(() => {
                                     if (apiresponse === this.attributes.length) {
-                                        this.retirementEligibilitySvc.attributesText = this.retirementEligibilitySvc.formattAttributeToText(this.attributes);
                                         this.retirementEligibilitySvc.participantAttributes = this.attributes;
                                         this.retirementEligibilitySvc.participantAttributesCopy = JSON.parse(JSON.stringify(this.attributes));
                                         this.utilitiesMainService.isInitialized.intialized = true;

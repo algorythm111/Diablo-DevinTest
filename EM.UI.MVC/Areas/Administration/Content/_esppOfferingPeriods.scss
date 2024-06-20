@@ -1,0 +1,18 @@
+.activate-grid {
+    width: 1100px;
+    height: 250px;
+
+    .ui-grid-viewport .ui-grid-cell-contents {
+        word-wrap: break-word;
+        white-space: normal !important;
+    }
+
+    .ui-grid-row, .ui-grid-cell {
+        height: auto !important;
+    }
+
+    .ui-grid-row div[role=row] {
+        display: flex;
+        align-content: stretch;
+    }
+}
