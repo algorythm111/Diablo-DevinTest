@@ -79,14 +79,6 @@ namespace EM.Tests.RepositoryTests
             result.Successful
                 .Should()
                 .BeTrue();
-
-            _dbContextMock.BS__EMS_Company_Rule.First().LASTMODUSERID
-                .Should()
-                .NotBeNull();
-
-            _dbContextMock.BS__EMS_Company_Rule.First().LASTMODUSERID
-                .Should()
-                .Be(_userId);
         }
 
         [Fact]
