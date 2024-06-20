@@ -57,9 +57,6 @@ namespace EM.Tests.RepositoryTests
                 .Should()
                 .BeEquivalentTo(RuleNotFound);
 
-            _dbContextMock.BS__EMS_Company_Rule.First().ISDELETED
-                .Should()
-                .BeNull();
         }
 
         [Fact]
@@ -71,8 +68,7 @@ namespace EM.Tests.RepositoryTests
                 x.BS__EMS_Company_Rule, new BS__EMS_COMPANY_RULE
                 {
                     RULEUID = companyPlanRuleId,
-                    COMPANYID = COMPANY_ID,
-                    ISDELETED = "N"
+                    COMPANYID = COMPANY_ID
                 });
 
             // Act
@@ -83,10 +79,6 @@ namespace EM.Tests.RepositoryTests
             result.Successful
                 .Should()
                 .BeTrue();
-
-            _dbContextMock.BS__EMS_Company_Rule.First().ISDELETED
-                .Should()
-                .BeEquivalentTo("Y");
 
             _dbContextMock.BS__EMS_Company_Rule.First().LASTMODUSERID
                 .Should()
@@ -106,7 +98,6 @@ namespace EM.Tests.RepositoryTests
                 x.BS__EMS_Company_Rule, new BS__EMS_COMPANY_RULE
                 {
                     RULEUID = ruleUID,
-                    ISDELETED = "N",
                     COMPANYID = COMPANY_ID,
                     RULEID = "validrule3",
                     AGERANGETYPE = "Y",
@@ -202,7 +193,6 @@ namespace EM.Tests.RepositoryTests
                 x.BS__EMS_Company_Rule, new BS__EMS_COMPANY_RULE
                 {
                     RULEUID = ruleUID,
-                    ISDELETED = "N",
                     COMPANYID = COMPANY_ID,
                     RULEID = "validrule3",
                     AGERANGETYPE = "Y",

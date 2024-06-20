@@ -272,7 +272,7 @@ namespace EM.Tests.APIControllerTests
         private async Task<Guid> GetCompanyLevelPlanRuleAsync()
         {
             var ruleId = await Database.BS__EMS_Company_Rule
-                .Where(x => x.COMPANYID == COMPANY_ID && x.ISDELETED == "N" && !x.BS__EMS_PLAN_COMPANY_RULE.Any())
+                .Where(x => x.COMPANYID == COMPANY_ID && !x.BS__EMS_PLAN_COMPANY_RULE.Any())
                 .Select(s => s.RULEUID)
                 .FirstOrDefaultAsync();
 
@@ -282,7 +282,7 @@ namespace EM.Tests.APIControllerTests
         private async Task<(Guid, string)> GetCompanyLevelPlanRuleWithPlanAsync()
         {
             var data = await Database.BS__EMS_Company_Rule
-                .Where(x => x.COMPANYID == COMPANY_ID && x.ISDELETED == "N" && x.BS__EMS_PLAN_COMPANY_RULE.Any())
+                .Where(x => x.COMPANYID == COMPANY_ID && x.BS__EMS_PLAN_COMPANY_RULE.Any())
                 .Select(s => new { ruleId = s.RULEUID, planNames = s.BS__EMS_PLAN_COMPANY_RULE.Select(x => x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME) })
                 .FirstOrDefaultAsync();
 

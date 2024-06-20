@@ -15,10 +15,6 @@ namespace EM.Entities.Companies.Configurations
             Property(e => e.PRIORITYOFRULE)
                 .IsRequired();
 
-            Property(e => e.ISDELETED)
-                .IsRequired()
-                .HasMaxLength(1);
-
             Property(e => e.CREATIONDATE)
                 .IsRequired();
 
