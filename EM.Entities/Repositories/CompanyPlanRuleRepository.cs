@@ -929,7 +929,13 @@ namespace EM.Entities.Repositories
         }
 
 
-
+        /// <summary>
+        /// This calls rule engine for planid and company id
+        /// </summary>
+        /// <param name="planId"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
         public async Task<ISaveResult> InitiateRuleEngine(int planId, int companyId, int userId)
         {
             var result = new SaveResult();
@@ -960,7 +966,7 @@ namespace EM.Entities.Repositories
 
                     if (count > 0)
                     {
-                        return result; // Return success without doing anything
+                        return result; // return because If already one job is pending to run with status as 0 then that job will handle all the scenarios which new job will do, Hence new job becomes unnecessary if it been triggered by same user for same plan and company id. 
                     }
                 }
                
