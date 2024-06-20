@@ -64,10 +64,6 @@ namespace EM.Entities.Companies.Configurations
                 .IsRequired()
                 .HasMaxLength(1);
 
-            Property(e => e.ISDELETED)
-                .IsRequired()
-                .HasMaxLength(1);
-
             Property(e => e.CREATIONDATE)
                 .IsRequired();
 

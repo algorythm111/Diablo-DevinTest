@@ -38,7 +38,7 @@ namespace EM.Entities.Repositories
         }
         public List<CompanyRuleDTO> GetRules(int companyID)
         {
-            var rules = context.BS__EMS_Company_Rule.Where(a => a.ISDELETED != "Y" && a.COMPANYID == companyID).OrderBy(x => x.CREATIONDATE).Select(
+            var rules = context.BS__EMS_Company_Rule.Where(a => a.COMPANYID == companyID).OrderBy(x => x.CREATIONDATE).Select(
                 x => new
                 {
                     RuleUID = x.RULEUID,
@@ -153,7 +153,7 @@ namespace EM.Entities.Repositories
 
             public CompanyRuleDTO GetRule(Guid ruleUID)
         {
-            var rule = context.BS__EMS_Company_Rule.Where(a => a.ISDELETED != "Y" && a.RULEUID == ruleUID).Select(x =>
+            var rule = context.BS__EMS_Company_Rule.Where(a => a.RULEUID == ruleUID).Select(x =>
                 new
                 {
                     RuleUID = x.RULEUID,
@@ -277,7 +277,6 @@ namespace EM.Entities.Repositories
                 {
                     var CompanyRuleDTOdb = new BS__EMS_COMPANY_RULE();
                     CompanyRuleDTOdb.RULEUID = Guid.NewGuid();
-                    CompanyRuleDTOdb.ISDELETED = "N";
                     MapRulesToEntity(CompanyRuleDTO, userId, CompanyRuleDTOdb);
                     context.BS__EMS_Company_Rule.Add(CompanyRuleDTOdb);
                     result.RecordsChanged = context.SaveChanges();
@@ -335,14 +334,13 @@ namespace EM.Entities.Repositories
                     {
                         var CompanyRuleDTOdb =
                             context.BS__EMS_Company_Rule.FirstOrDefault(
-                                x => x.RULEUID == CompanyRuleDTO.RuleUID && x.ISDELETED == "N");
+                                x => x.RULEUID == CompanyRuleDTO.RuleUID);
                         if (CompanyRuleDTOdb == null)
                         {
                             result.AddError("Cannot find company rule");
                             return result;
                         }
 
-                        CompanyRuleDTOdb.ISDELETED = "N";
                         MapRulesToEntity(CompanyRuleDTO, userId, CompanyRuleDTOdb);
                         result.RecordsChanged = context.SaveChanges();
 
@@ -524,11 +522,8 @@ namespace EM.Entities.Repositories
                     return result;
                 }
 
-                rule.ISDELETED = "Y";
-                rule.LASTMODUSERID = userId;
-                rule.LASTMODDATETIME = DateTime.Now;
-
-                await context.SaveChangesAsync();
+                    context.BS__EMS_Company_Rule.Remove(rule);
+                    await context.SaveChangesAsync();                
             }
             catch (Exception ex)
             {
@@ -568,7 +563,6 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<BS__EMS_COMPANY_RULE>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
             predicate = predicate.And(x => x.RULEUID == ruleId);
-            predicate = predicate.And(x => x.ISDELETED == "N");
             return context.BS__EMS_Company_Rule.AsExpandable()
                 .Where(predicate);
         }
@@ -576,7 +570,7 @@ namespace EM.Entities.Repositories
         public List<PlanRuleDTO> GetPlanRules(int planId)
         {
             var rules = context.BS__EMS_Plan_Company_Rule
-                .Where(a => a.ISDELETED != "Y" && a.STOCKOPTIONPLANID == planId).OrderBy(x => x.PRIORITYOFRULE).Select(
+                .Where(a => a.STOCKOPTIONPLANID == planId).OrderBy(x => x.PRIORITYOFRULE).Select(
                     x => new
                     {
                         RuleUID = x.RULEUID,
@@ -713,11 +707,10 @@ namespace EM.Entities.Repositories
                     {
                         var planRuleDb = context.BS__EMS_Plan_Company_Rule.FirstOrDefault(
                             x => x.RULEUID == planRuleDTO.RuleUId &&
-                                 x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId && x.ISDELETED == "Y");
+                                 x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId);
                         if (planRuleDb != null)
                         {
                             planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
-                            planRuleDb.ISDELETED = "N";
                             planRuleDb.LASTMODUSERID = userId;
                             context.SaveChanges();
                         }
@@ -727,7 +720,6 @@ namespace EM.Entities.Repositories
                             planRuleDb.RULEUID = planRuleDTO.RuleUId;
                             planRuleDb.STOCKOPTIONPLANID = planRuleDTO.StockOptionPlanId;
                             planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
-                            planRuleDb.ISDELETED = "N";
                             planRuleDb.CREATEDBYUSERID = userId;
                             planRuleDb.LASTMODUSERID = userId;
                             context.BS__EMS_Plan_Company_Rule.Add(planRuleDb);
@@ -828,8 +820,7 @@ namespace EM.Entities.Repositories
             try
             {
                 var planRuleDb = context.BS__EMS_Plan_Company_Rule.FirstOrDefault(
-                    x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId &&
-                         x.ISDELETED == "N");
+                    x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId);
                 if (planRuleDb == null)
                 {
                     result.AddError("Cannot find plan rule");
@@ -838,7 +829,6 @@ namespace EM.Entities.Repositories
                 }
 
                 planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
-                planRuleDb.ISDELETED = "N";
                 planRuleDb.LASTMODUSERID = userId;
                 await context.SaveChangesAsync();
 
@@ -860,18 +850,16 @@ namespace EM.Entities.Repositories
             try
             {
                 var planRuleDb = context.BS__EMS_Plan_Company_Rule.FirstOrDefault(
-                    x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId &&
-                         x.ISDELETED == "N");
+                    x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId);
                 if (planRuleDb == null)
                 {
                     result.AddError("Cannot find plan rule to remove.");
                     return result;
                 }
-
-                planRuleDb.ISDELETED = "Y";
-                planRuleDb.LASTMODUSERID = userId;
-                await context.SaveChangesAsync();
-
+                
+                    context.BS__EMS_Plan_Company_Rule.Remove(planRuleDb);
+                    await context.SaveChangesAsync();
+                
             }
             catch (Exception ex)
             {

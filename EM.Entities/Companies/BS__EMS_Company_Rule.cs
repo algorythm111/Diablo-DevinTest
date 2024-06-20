@@ -56,10 +56,6 @@ namespace EM.Entities.Companies
         public string APPLYTOFRRE { get; set; }
 
         [Required]
-        [StringLength(1)]
-        public string ISDELETED { get; set; }
-
-        [Required]
         public DateTime CREATIONDATE { get; set; } = DateTime.Now;
 
         [Required]

@@ -22,10 +22,6 @@ namespace EM.Entities.Companies
         public decimal PRIORITYOFRULE { get; set; }
 
         [Required]
-        [StringLength(1)]
-        public string ISDELETED { get; set; }
-
-        [Required]
         public DateTime CREATIONDATE { get; set; } = DateTime.Now;
 
         [Required]
