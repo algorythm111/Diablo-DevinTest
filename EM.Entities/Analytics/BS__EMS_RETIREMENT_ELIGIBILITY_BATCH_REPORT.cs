@@ -34,12 +34,9 @@ namespace EM.Entities.Analytics
 
         public Guid? TAXATIONRULEUID { get; set; }
 
+        // Navigation properties
         [ForeignKey("BATCHNO")]
         public virtual BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
-
-        // Navigation properties
-        [ForeignKey("PARTICIPANTID")]
-        public virtual EMS_EQUITYHOLDER EMS_EQUITYHOLDER { get; set; }
 
         [ForeignKey("RULEID")]
         public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE_RE { get; set; }
