@@ -27,7 +27,8 @@ namespace EM.Entities.Analytics
 
         public DateTime? TAXATIONREDATE { get; set; }
 
-        public decimal? PARTICIPANTID { get; set; }
+        [StringLength(1)]
+        public string ISAWARD { get; set; }
 
         public Guid RULEUID { get; set; }
 

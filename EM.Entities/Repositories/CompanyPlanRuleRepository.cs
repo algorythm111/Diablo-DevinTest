@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Companies;
 using EM.DTO.Plans;
+using EM.Entities.Analytics;
 using EM.Entities.Companies;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
@@ -916,12 +917,29 @@ namespace EM.Entities.Repositories
         }
 
 
-
+        /// <summary>
+        /// This calls rule engine for planid and company id
+        /// </summary>
+        /// <param name="planId"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
         public async Task<ISaveResult> InitiateRuleEngine(int planId, int companyId, int userId)
         {
             var result = new SaveResult();
             try
             {
+
+                var today = DateTime.Today;
+
+                var sqlQuery = @"SELECT COUNT(*)
+                         FROM BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS
+                         WHERE TRIGGEREDBY = :InUserId
+                         AND COMPANYID = :InCompanyId
+                         AND PLANID = :InPlanId
+                         AND STATUS = 0
+                         AND TRUNC(STARTTIME) = TRUNC(SYSDATE)";
+
                 var parameters = new[]
                 {
                     new OracleParameter("InCompanyId", OracleDbType.Decimal) { Value = companyId },
@@ -929,24 +947,60 @@ namespace EM.Entities.Repositories
                     new OracleParameter("InUserId", OracleDbType.Decimal) { Value = userId }
                 };
 
-                //for awards
-                var task1 = context.Database.ExecuteSqlCommandAsync("BEGIN " +
-                                                                    "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE_PROCESS.CALCULATE_RETIREMENT_ELIGIBILITY_WITH_PLANRULES(" +
-                                                                    "InCompanyId => :InCompanyId," +
-                                                                    "InPlanId => :InPlanId," +
-                                                                    "InUserId => :InUserId);" +
-                                                                    "END;", parameters);
-                //for options
-                var task2 = context.Database.ExecuteSqlCommandAsync("BEGIN " +
-                                                                    "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE_PROCESS.CALCULATE_RETIREMENT_ELIGIBILITY_WITH_PLANRULES_GRANTS(" +
-                                                                    "InCompanyId => :InCompanyId," +
-                                                                    "InPlanId => :InPlanId," +
-                                                                    "InUserId => :InUserId);" +
-                                                                    "END;", parameters);
+                // Using a new context for the query to ensure up-to-date data
+                using (var queryContext = new OracleContext())
+                {
+                    var count = await queryContext.Database.SqlQuery<int>(sqlQuery, parameters).FirstOrDefaultAsync();
 
-                await Task.WhenAll(task1, task2);
+                    if (count > 0)
+                    {
+                        return result; // return because If already one job is pending to run with status as 0 then that job will handle all the scenarios which new job will do, Hence new job becomes unnecessary if it been triggered by same user for same plan and company id. 
+                    }
+                }
+               
+                // Generate a new PK
+                ISequence seq = context.GetSequence("BATCH_SEQ");
+                decimal primaryKey = seq.GetNextVal();
 
-                return result;
+                var entity = new BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS
+                {
+                    BATCHNO = primaryKey,
+                    STARTTIME = DateTime.Now,
+                    ENDTIME = null,
+                    TRIGGEREDBY = userId,
+                    COMPANYID = companyId,
+                    PLANID = planId,
+                    STATUS = 0
+                };
+                context.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS.Add(entity);
+                result.RecordsChanged += await context.SaveChangesAsync();
+
+
+                if (result.RecordsChanged > 0)
+                {
+                    //Batch Parameters
+                    var batchParameters = new[]
+                    {
+                        new OracleParameter("InBatchNo", OracleDbType.Decimal) { Value = entity.BATCHNO },
+                        new OracleParameter("InTriggeredBy", OracleDbType.Decimal) { Value = entity.TRIGGEREDBY }
+                    };
+
+                    // Fire and forget batch process
+                    _ = Task.Run(() =>
+                    {
+                        using (var contextTask = new OracleContext())
+                        {
+                            contextTask.Database.ExecuteSqlCommand("BEGIN " +
+                                                                     "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE_PROCESS.PROCESS_BATCH(" +
+                                                                     "InBatchNo => :InBatchNo," +
+                                                                     "InTriggeredBy => :InTriggeredBy);" +
+                                                                     "END;", batchParameters);
+                        }
+                           
+                    });
+                }
+
+                    return result;
             }
             catch (Exception ex)
             {
@@ -955,6 +1009,7 @@ namespace EM.Entities.Repositories
                 errorResult.Errors.Add("Error applying rule based RE date.");
                 return errorResult;
             }
+
         }
 
         public async Task<ISaveResult> SetGrantRetirementEligibilityAsync(List<int> grantIds, int planId, bool isAward,
