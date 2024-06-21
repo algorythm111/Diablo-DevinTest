@@ -27,7 +27,7 @@
         <div class="col-md-2">
             <label></label>
             <div class="form form-group">
-                <button type="button" class="form-control input-sm btn btn-danger" id="deletereportRestriction" ng-click="ctrl.deleteReportRestrictions()">
+                <button type="button" class="form-control input-sm btn btn-destructive" id="deletereportRestriction" ng-click="ctrl.deleteReportRestrictions()" ng-disabled="(ctrl.reportRestrictions|filter:{selected:true}).length == 0">
                     DELETE SELECTED
                 </button>
             </div>
