@@ -5356,9 +5356,9 @@ namespace EM.Entities.Repositories
                         rsevents = x.EMS_RS_AWARD
                             .SelectMany(t => t.EMS_RS_TAXABLE_EVENT)
                             .Where(t => DbFunctions.TruncateTime(t.EVENTDATE) == currentDate),
-                        purchases = x.ESPP_ENROLLMENT_PERIOD
-                            .Select(p => p.ESPP_PURCHASE_PERIOD)
-                            .SelectMany(p => p.ESPP_EMPLOYEE_TRANSACTION)
+                        purchases = context.ESPP_EMPLOYEE_TRANSACTIONS
+                            .Where(t => t.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.COMPANYID == companyId)
+                            .Where(t => t.TRANSACTIONTYPECODE == "PURCHASE")
                             .Where(t => DbFunctions.TruncateTime(t.TRANSACTIONDATE) == currentDate),
                     })
                     .Select(x => new
