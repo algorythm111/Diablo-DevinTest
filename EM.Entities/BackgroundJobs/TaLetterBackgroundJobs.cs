@@ -11,7 +11,6 @@ using EM.Utilities.Helpers;
 using Hangfire;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
-using Serilog;
 
 namespace EM.Entities.BackgroundJobs
 {
@@ -113,8 +112,8 @@ namespace EM.Entities.BackgroundJobs
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error running scheduled TA Letter {LetterId}, company {CompanyId}",
-                    letterId, companyId);
+                _logger.LogError(ex, "Error running scheduled TA Letter (ID: {LetterId}, CompanyID: {CompanyId}): {Message}",
+                    letterId, companyId, ex.Message);
             }
         }
 
@@ -130,14 +129,17 @@ namespace EM.Entities.BackgroundJobs
                 {
                     x.TA_LETTER_LOG_DATA.DATA,
                     x.BS__EMS_COMPANY.CLIENTCOMPANYID,
+                    x.BS__EMS_COMPANY.COMPANYID,
                     x.TA_LETTER.LETTERNAME,
+                    x.TA_LETTER.LETTERID,
                     x.SYSENTRYDATE,
                 })
                 .FirstOrDefault();
 
             if (item == null || item.DATA == null || item.CLIENTCOMPANYID == null)
             {
-                _logger.LogError("TA letter (logId: {LogId}) upload error: no data", logId);
+                _logger.LogError("TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}) upload error: no data",
+                    item.LETTERID, item.COMPANYID, logId);
                 return;
             }
 
@@ -149,7 +151,8 @@ namespace EM.Entities.BackgroundJobs
                   || x.KEYNAME.ToUpper() == "SECUREFTPPASSWORD")
                 .ToDictionary(x => x.KEYNAME.ToUpper(), x => x.KEYVALUE);
 
-            _logger.LogDebug("TA letter (logId: {LogId}): retrieved App Deployment config.", logId);
+            _logger.LogDebug("TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}): retrieved App Deployment config.",
+                item.LETTERID, item.COMPANYID, logId);
 
             ad.TryGetValue("SECUREFTPPATH", out string sftpPath);
             ad.TryGetValue("SECUREFTPDOMAIN", out string ftpDomain);
@@ -159,11 +162,13 @@ namespace EM.Entities.BackgroundJobs
             if (string.IsNullOrWhiteSpace(sftpPath) || string.IsNullOrWhiteSpace(ftpDomain)
                 || string.IsNullOrWhiteSpace(ftpUser) || string.IsNullOrWhiteSpace(sftpPassword))
             {
-                _logger.LogError("TA letter (logId: {LogId}) upload error: invalid APP_DEPLOYMENT", logId);
+                _logger.LogError("TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}) upload error: invalid APP_DEPLOYMENT",
+                    item.LETTERID, item.COMPANYID, logId);
                 using (_logger.CreateContext(c => c.WithPii()))
                 {
                     // Calling WithPii() because of FTP password
-                    _logger.LogError("TA letter (logId: {LogId}) upload error: invalid APP_DEPLOYMENT: {@AppDeployment}", logId, ad);
+                    _logger.LogError("TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}) upload error: invalid APP_DEPLOYMENT: {@AppDeployment}",
+                        item.LETTERID, item.COMPANYID, logId, ad);
                 }
                 return;
             }
@@ -174,7 +179,8 @@ namespace EM.Entities.BackgroundJobs
             if (string.IsNullOrEmpty(name) || dir.Length + name.Length > 254) name = logId.ToString();
             string path = Path.Combine(dir, $"{name}.pdf");
 
-            _logger.LogDebug("Uploading TA letter (logId: {LogId}) to {Path}", logId, path);
+            _logger.LogDebug("Uploading TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}) to {Path}",
+                item.LETTERID, item.COMPANYID, logId, path);
 
             // Upload file
             // TODO ImpersonationContext won't work in Azure cloud.
@@ -187,18 +193,21 @@ namespace EM.Entities.BackgroundJobs
 
                 if (File.GetCreationTime(path) > item.SYSENTRYDATE)
                 {
-                    _logger.LogWarning("TA letter (logId: {LogId}) not uploaded because a newer destination file already exists at {Path}", logId, path);
+                    _logger.LogWarning("TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}) not uploaded because a newer destination file already exists at {Path}",
+                        item.LETTERID, item.COMPANYID, logId, path);
                     return;
                 }
 
                 Directory.CreateDirectory(dir);
                 File.WriteAllBytes(path, item.DATA);
 
-                _logger.LogDebug("TA letter (logId: {LogId}) uploaded", logId);
+                _logger.LogDebug("TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}) uploaded",
+                    item.LETTERID, item.COMPANYID, logId);
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "TA letter (logId: {LogId}) upload error", logId);
+                _logger.LogError(ex, "TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}) upload error: {Message}",
+                    item.LETTERID, item.COMPANYID, logId, ex.Message);
                 throw; // throw so that Hangfire retries
             }
             finally
