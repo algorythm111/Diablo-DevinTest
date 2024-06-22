@@ -130,10 +130,14 @@
 
                 const hasTransactionImport = !!x[2].value;
                 if (hasTransactionImport && !this.scheduleOptions.some(o => o.id === 'F')) {
-                    // only show the 'Transact File' option when BDBI transaction import is setup for a company 
+                    // only show the 'Transact File' option when a Transaction import 
+                    // configured for the NextGen broker using the BDBI connector interface.
                     this.scheduleOptions.push({ id: 'F', label: 'Transact File' });
                 }
-            }).finally(() => this.isLoading = false);
+            }).finally(() => {
+                this.isLoading = false;
+                this.$scope.$apply();
+            });
         }
 
         public get maxFiles() {
@@ -181,7 +185,7 @@
                         this.openDocumentEditorWindow(sfdtJson, template.letterName, template.id);
                     });
             } else if (template.$$sfdt) {
-                this.openDocumentEditorWindow(template.$$sfdt, template.letterName, (template as any).$$hashKey);
+                this.openDocumentEditorWindow(template.$$sfdt, template.letterName, template.$$hashKey);
             }
         };
 
@@ -276,7 +280,7 @@
             if (event.origin !== this.getCurrentOrigin() || !event.data.blob || !event.data.sfdt) return;
 
             let template = this.templates.find(x => event.data.documentId
-                && (x.id === event.data.documentId || (x as any).$$hashKey === event.data.documentId));
+                && (x.id === event.data.documentId || x.$$hashKey === event.data.documentId));
             if (template) {
                 template.$$file = new File([event.data.blob], template.letterName);
                 template.$$sfdt = event.data.sfdt;
