@@ -523,6 +523,7 @@
     <Compile Include="DataAccess\NotificationQualifierDal.cs" />
     <Compile Include="DataAccess\GrantDal.cs" />
     <Compile Include="DataAccess\TransactionDal.cs" />
+    <Compile Include="DataAccess\UserDal.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageDistribution_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientDynamic_Configuration.cs" />
     <Compile Include="Documents\Configurations\DocumentPackageRecipientLinkBeneficiary_Configuration.cs" />
