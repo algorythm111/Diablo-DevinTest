@@ -64,7 +64,7 @@ namespace EM.UI.MVC.Controllers
                 }
                 catch (Exception ex)
                 {
-                    _logger.Warning(ex, "Unable to retreive user session from MVC side.");
+                    _logger.Warning(ex, "Unable to retrieve user session from MVC side.");
                     throw;
                 }
 
