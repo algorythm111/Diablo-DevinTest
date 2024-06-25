@@ -4,7 +4,7 @@ using System;
 namespace EM.Entities.GrantAttribute
 {
     /// <summary>
-    /// Defined POCO class for EMS_GRANT_ATTRIBUTE entity type.
+    /// Defined POCO class for EMS_GRANT_ATTRIBUTE_DATATYPE entity type.
     /// </summary>
     public partial class EMS_GRANT_ATTRIBUTE_DATATYPE
     {

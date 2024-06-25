@@ -15,12 +15,14 @@ namespace EM.Entities.GrantAttribute.Configuration
         private const string Value = "VALUE";
         private const string LastModDateTime = "LASTMODDATETIME";
         private const string LastModUserId = "LASTMODUSERID";
+        private const string UniqueConstraintName = "EMS_GRANT_ATTRIBUTE_LIST_VALUE_GRANT_ATTRIBUTE_VALUE_UK";
 
         public EmsGrantAttributeListValueConfiguration(string tableName = DefaultTableName)
         {
             // Table and key mappings
             ToTable(tableName)
-                .HasKey(k => k.Id);
+                .HasKey(k => k.Id)
+                .HasIndex(u => new { u.GrantAttributeId, u.Value }).IsUnique().HasName(UniqueConstraintName);
 
             //Property Mappings
             Property(e => e.Id)
