@@ -41,21 +41,12 @@ $isw-yellow-orange: #f8e643;
 $isw-yellow-light: #f8ee9d;
 $isw-yellow-lighter: #fffacf;
 
-$bootstrap-sass-asset-helper: false !default;
-//
-// Variables
-// --------------------------------------------------
 
 // == Certent Colors
 $certent-primary:       $isw-dark-navy;
 $certent-secondary:     $isw-primary-green;
 $certent-contrast:      $isw-primary !default;
 $certent-background:    $isw-background-light-gray !default;
-
-$certent-chart-1:       #FF7934 !default;
-$certent-chart-2:       #FFBF62 !default;
-$certent-chart-3:       #3E5887 !default;
-$certent-chart-4:       #81B2CA !default;
 
 $certent-btn-primary: $isw-success-green;
 $certent-btn-primary-hover: $isw-green-dark;
@@ -71,7 +62,13 @@ $certent-text-lighter:  #C6CFD4 !default;
 
 $certent-card: $isw-line-gray !default;
 
-$certent-field-label: #B9C2C7;
+
+$bootstrap-sass-asset-helper: false !default;
+@use "sass:math";
+//
+// Variables
+// --------------------------------------------------
+
 
 //== Colors
 //
@@ -84,11 +81,11 @@ $gray:                   lighten($gray-base, 33.5%) !default; // #555
 $gray-light:             $isw-tertiary !default;
 $gray-lighter:           lighten($gray-base, 93.5%) !default; // #eee
 
-$brand-primary:          $isw-brand-green !default;
-$brand-success:          $isw-success-green !default;
-$brand-info:             $isw-primary-blue !default;
-$brand-warning:          $isw-warning-orange !default;
-$brand-danger:           $isw-error-red !default;
+$brand-primary:         $isw-brand-green !default;
+$brand-success:         $isw-success-green !default;
+$brand-info:            $isw-primary-blue !default;
+$brand-warning:         $isw-warning-orange !default;
+$brand-danger:          $isw-error-red !default;
 
 
 //== Scaffolding
@@ -132,7 +129,7 @@ $font-size-h2:            14px !default; // ~30px
 $font-size-h3:            ceil(($font-size-base * 1.7)) !default; // ~24px
 $font-size-h4:            ceil(($font-size-base * 1.25)) !default; // ~18px
 $font-size-h5:            $font-size-base !default;
-$font-size-h6:            ceil(($font-size-base * 0.85)) !default; // ~12px
+$font-size-h6:            ceil(($font-size-base * .85)) !default; // ~12px
 
 //** Unit-less `line-height` for use in components like buttons.
 $line-height-base:        1 !default; // 20/14
@@ -188,7 +185,7 @@ $component-active-color:    #fff !default;
 //** Global background color for active items (e.g., navs or dropdowns).
 $component-active-bg:       $brand-primary !default;
 
-//** Width of the `border` for generating carets that indicator dropdowns.
+//** Width of the `border` for generating carets that indicate dropdowns.
 $caret-width-base:          4px !default;
 //** Carets increase slightly in size for larger components.
 $caret-width-large:         5px !default;
@@ -865,14 +862,14 @@ $badge-border-radius:         10px !default;
 //
 //##
 
-$breadcrumb-padding-vertical:   0px!important;
-$breadcrumb-padding-horizontal: 0px!important;
+$breadcrumb-padding-vertical:   8px !default;
+$breadcrumb-padding-horizontal: 15px !default;
 //** Breadcrumb background color
 $breadcrumb-bg:                 transparent !default;
 //** Breadcrumb text color
-$breadcrumb-color:              $isw-border-gray;
+$breadcrumb-color:              $gray-light;
 //** Text color of current page in the breadcrumb
-$breadcrumb-active-color:       $certent-contrast !default;
+$breadcrumb-active-color:       $text-color;
 //** Textual separator for between breadcrumb elements
 $breadcrumb-separator:          ">";
 
@@ -881,7 +878,7 @@ $breadcrumb-separator:          ">";
 //
 //##
 
-$carousel-text-shadow:                        0 1px 2px rgba(0,0,0,.6) !default;
+$carousel-text-shadow:                        0 1px 2px rgba(0, 0, 0, .6) !default;
 
 $carousel-control-color:                      #fff !default;
 $carousel-control-width:                      15% !default;
@@ -898,9 +895,10 @@ $carousel-caption-color:                      #fff !default;
 //
 //##
 
-$close-font-weight:     bold !default;
-$close-color:           #000 !default;
-$close-text-shadow:     0 1px 0 #fff !default;
+$close-font-weight:           bold !default;
+$close-color:                 #000 !default;
+$close-text-shadow:           0 1px 0 #fff !default;
+
 
 //== Code
 //
@@ -940,5 +938,7 @@ $blockquote-border-color:     $gray-lighter !default;
 $page-header-border-color:    transparent !default;
 //** Width of horizontal description list titles
 $dl-horizontal-offset:        $component-offset-horizontal !default;
+//** Point at which .dl-horizontal becomes horizontal
+//$dl-horizontal-breakpoint:    $grid-float-breakpoint !default;
 //** Horizontal line color.
 $hr-border:                   $gray-lighter !default;

@@ -34,7 +34,7 @@ namespace EM.Tests.APIControllerTests
             int limit = 100;
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new MenuController(SiteRepository, BrokerRepository,
-                FeatureService, UserRepository)
+                FeatureService, FeatureRepository, CompanyRepository, UserRepository)
             { ControllerContext = context };
             var response = controller.GetSearchNavLinks(searchPrefix, limit);
             var result = response.Content.ReadAsAsync<MetaData<List<MenuSearchResultDTO>>>().Result;
@@ -56,7 +56,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new MenuController(SiteRepository, BrokerRepository,
-                FeatureService, UserRepository)
+                FeatureService, FeatureRepository, CompanyRepository, UserRepository)
             { ControllerContext = context };
             var result = controller.GetMenuStructure().Content.ReadAsAsync<MetaData<List<MenuItemDTO>>>().Result.Data;
 
@@ -78,7 +78,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new MenuController(SiteRepository, BrokerRepository,
-                FeatureService, UserRepository)
+                FeatureService, FeatureRepository, CompanyRepository, UserRepository)
             { ControllerContext = context };
             string landingUrl = "https://system.na3.netsuite.com/app/crm/support/caselist.nl";
 
@@ -102,7 +102,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new MenuController(SiteRepository, BrokerRepository,
-                FeatureService, UserRepository)
+                FeatureService, FeatureRepository, CompanyRepository, UserRepository)
             { ControllerContext = context };
             string landingUrl = "somesegment";
 
@@ -124,7 +124,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new MenuController(SiteRepository, BrokerRepository,
-                FeatureService, UserRepository)
+                FeatureService, FeatureRepository, CompanyRepository, UserRepository)
             { ControllerContext = context };
             var response = controller.GetHelpLink();
             string expectedlink = @"http://help.easiadmin.com/document.php?v=";
@@ -144,7 +144,7 @@ namespace EM.Tests.APIControllerTests
 
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new MenuController(SiteRepository, BrokerRepository,
-                FeatureService, UserRepository)
+                FeatureService, FeatureRepository, CompanyRepository, UserRepository)
             { ControllerContext = context };
             var response = controller.GetMenuStructure();
 

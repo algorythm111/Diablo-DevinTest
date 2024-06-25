@@ -5356,9 +5356,9 @@ namespace EM.Entities.Repositories
                         rsevents = x.EMS_RS_AWARD
                             .SelectMany(t => t.EMS_RS_TAXABLE_EVENT)
                             .Where(t => DbFunctions.TruncateTime(t.EVENTDATE) == currentDate),
-                        purchases = x.ESPP_ENROLLMENT_PERIOD
-                            .Select(p => p.ESPP_PURCHASE_PERIOD)
-                            .SelectMany(p => p.ESPP_EMPLOYEE_TRANSACTION)
+                        purchases = context.ESPP_EMPLOYEE_TRANSACTIONS
+                            .Where(t => t.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.COMPANYID == companyId)
+                            .Where(t => t.TRANSACTIONTYPECODE == "PURCHASE")
                             .Where(t => DbFunctions.TruncateTime(t.TRANSACTIONDATE) == currentDate),
                     })
                     .Select(x => new
@@ -5450,7 +5450,7 @@ namespace EM.Entities.Repositories
                         // ESPP. See proc "SP_EMS_RPT_ESPP_PURCHASES", report code "ESPP003".
                         SharesPurchased = x.purchases.Sum(t => t.TRANSACTIONSHARES) ?? 0,
 
-                        Plan = x.PlanExercises.SelectMany(
+                        __Plan = x.PlanExercises.SelectMany(
                             o => x.PlanRsEvents.Where(i => i.STOCKOPTIONPLANID == o.STOCKOPTIONPLANID).DefaultIfEmpty(),
                             (a, b) => new
                             {
@@ -5469,7 +5469,7 @@ namespace EM.Entities.Repositories
                                 NetShares = (decimal?)b.NetShares ?? 0,
                             }).ToList(),
 
-                        EsppPlan = x.EsppPlanPurchases.Select(a => new
+                        __EsppPlan = x.EsppPlanPurchases.Select(a => new
                         {
                             a.EsppPlanName,
                             a.SharesPurchased,
@@ -5492,11 +5492,16 @@ namespace EM.Entities.Repositories
                 byte[] mergedDoc;
                 using (MemoryStream docStream = new MemoryStream(letter.TA_LETTER_TEMPLATE.TA_LETTER_TEMPLATE_DATA.DATA))
                 {
-                    // open doc template and execute merge fields
+                    // open doc template
                     var doc = new WordDocument(docStream);
+
+                    // execute merge field groups
                     doc.MailMerge.ClearFields = false; // so that non-group merge fields work inside a group
-                    doc.MailMerge.ExecuteGroup(new MailMergeDataTable("Plan", mergeData.FirstOrDefault()?.Plan));
-                    doc.MailMerge.ExecuteGroup(new MailMergeDataTable("EsppPlan", mergeData.FirstOrDefault()?.EsppPlan));
+                    doc.MailMerge.RemoveEmptyGroup = true;
+                    doc.MailMerge.ExecuteGroup(new MailMergeDataTable("Plan", mergeData.FirstOrDefault()?.__Plan));
+                    doc.MailMerge.ExecuteGroup(new MailMergeDataTable("EsppPlan", mergeData.FirstOrDefault()?.__EsppPlan));
+
+                    // execute merge fields
                     doc.MailMerge.ClearFields = true;
                     doc.MailMerge.Execute(mergeData);
 
