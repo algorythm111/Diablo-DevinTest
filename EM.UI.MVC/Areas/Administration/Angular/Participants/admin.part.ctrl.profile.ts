@@ -3,14 +3,13 @@
         .controller("adminParticipantProfileController", ctrlFn);
 
     //Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService", "$q", "$sessionStorage", "$confirm", "participantAttributeMappingSvc", "profileState"];
-    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q, $sessionStorage, $confirm, participantAttributeMappingSvc, profileState) {
-        let vm = this;
+    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService", "$q", "$sessionStorage", "$confirm", "participantAttributeMappingSvc"];
+    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q, $sessionStorage, $confirm, participantAttributeMappingSvc) {
+        var vm = this;
         vm.valSvc = validationService;
         vm.participantGateway = participantGatewaySvc;
         vm.participantService = participantSvc;
         vm.participantAttributeMappingService = participantAttributeMappingSvc;
-        vm.profileState = profileState;
         vm.participantService.validationContext.activeForm = 'Profile';
         vm.ctSvc = pptChangeTrackerSvc;
         vm.taxIdVisible = false;
@@ -193,7 +192,7 @@
         }
 
         vm.relationshipHistory = function () {
-            let modalInstance = $uibModal.open({
+            var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
                 controllerAs: 'ctrl',
@@ -213,7 +212,7 @@
                     controlType: function () {
                         return 'dropdown';
                     },
-                    forceReadOnly: vm.profileState.isReadOnly,
+                    forceReadOnly: false,
                     hireDate: function () {
                         return null;
                     }
@@ -400,7 +399,7 @@
         };
 
         vm.statusHistory = function () {
-            let modalInstance = $uibModal.open({
+            var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
                 controllerAs: 'ctrl',
@@ -420,7 +419,7 @@
                     controlType: function () {
                         return 'dropdown';
                     },
-                    forceReadOnly: vm.profileState.isReadOnly,
+                    forceReadOnly: false,
                     hireDate: function () {
                         return vm.participantService.equityHolder.equityHolderCompanyInfo.hireDate;
                     }
@@ -454,7 +453,7 @@
         };
 
         vm.annualSalaryHistory = function () {
-            let modalInstance = $uibModal.open({
+            var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
                 controllerAs: 'ctrl',
@@ -474,7 +473,7 @@
                     controlType: function () {
                         return 'numberInput';
                     },
-                    forceReadOnly: vm.profileState.isReadOnly,
+                    forceReadOnly: false,
                     hireDate: function () {
                         return null;
                     }
@@ -500,7 +499,7 @@
         };
 
         vm.compensationSourceHistory = function () {
-            let modalInstance = $uibModal.open({
+            var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
                 controllerAs: 'ctrl',
@@ -520,7 +519,7 @@
                     controlType: function () {
                         return 'dropdown';
                     },
-                    forceReadOnly: vm.profileState.isReadOnly,
+                    forceReadOnly: false,
                     hireDate: function () {
                         return null;
                     }
@@ -569,7 +568,7 @@
         vm.ParticipantAttributeHistory = function (participant) {
             let historyResult;
             let isAlreadyExist = 0;
-            let modalInstance = $uibModal.open({
+            var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
                 controllerAs: 'ctrl',
@@ -590,7 +589,7 @@
                     controlType: function () {
                         return 'textInput';
                     },
-                    forceReadOnly: vm.profileState.isReadOnly,
+                    forceReadOnly: false,
                     hireDate: function () {
                         return null;
                     }
@@ -645,7 +644,7 @@
         };
 
         vm.citizenshipHistory = function () {
-            let modalInstance = $uibModal.open({
+            var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
                 controllerAs: 'ctrl',
@@ -665,7 +664,7 @@
                     controlType: function () {
                         return 'dropdown';
                     },
-                    forceReadOnly: vm.profileState.isReadOnly,
+                    forceReadOnly: false,
                     hireDate: function () {
                         return null;
                     }
@@ -692,7 +691,7 @@
         };
 
         vm.exerciseTaxTreatmentHistory = function () {
-            let modalInstance = $uibModal.open({
+            var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
                 controllerAs: 'ctrl',
@@ -712,7 +711,7 @@
                     controlType: function () {
                         return 'dropdown';
                     },
-                    forceReadOnly: vm.profileState.isReadOnly,
+                    forceReadOnly: false,
                     hireDate: function () {
                         return null;
                     }
@@ -739,7 +738,7 @@
         };
 
         vm.homeCountryHistory = function () {
-            let modalInstance = $uibModal.open({
+            var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
                 controllerAs: 'ctrl',
@@ -759,7 +758,7 @@
                     controlType: function () {
                         return 'dropdown';
                     },
-                    forceReadOnly: vm.profileState.isReadOnly,
+                    forceReadOnly: false,
                     hireDate: function () {
                         return null;
                     }
@@ -786,7 +785,7 @@
         };
 
         vm.hostCountryHistory = function () {
-            let modalInstance = $uibModal.open({
+            var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
                 controllerAs: 'ctrl',
@@ -806,7 +805,7 @@
                     controlType: function () {
                         return 'dropdown';
                     },
-                    forceReadOnly: vm.profileState.isReadOnly,
+                    forceReadOnly: false,
                     hireDate: function () {
                         return null;
                     }
@@ -833,7 +832,7 @@
         };
 
         vm.expatriateTaxStatusHistory = function () {
-            let modalInstance = $uibModal.open({
+            var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
                 controllerAs: 'ctrl',
@@ -853,7 +852,7 @@
                     controlType: function () {
                         return 'dropdown';
                     },
-                    forceReadOnly: vm.profileState.isReadOnly,
+                    forceReadOnly: false,
                     hireDate: function () {
                         return null;
                     }
