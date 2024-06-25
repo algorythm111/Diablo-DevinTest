@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Communications;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Lookup;
 using EM.BusinessLogic.Notifications;
@@ -24,9 +25,9 @@ namespace EM.BusinessLogic.Features
         }
 
         [Transaction]
-        public List<string> FilterAccessibleMenus(int companyId, List<string> accessibleMenus)
+        public List<string> FilterAccessibleMenus(int companyId, List<string> accessibleMenus, List<FeatureCode> feaCodes)
         {
-            return this.Filter(accessibleMenus, (f, d) => f.FilterAccessibleMenus(companyId, d)).ToList();
+            return this.Filter(accessibleMenus, (f, d) => f.FilterAccessibleMenus(companyId, d, feaCodes)).ToList();
         }
 
         [Transaction]
@@ -42,13 +43,13 @@ namespace EM.BusinessLogic.Features
         }
 
         [Transaction]
-        public List<UserProfileFeatures> GetUserProfileFeatures(decimal companyId)
+        public List<UserProfileFeatures> GetUserProfileFeatures(decimal companyId, List<FeatureCode> feaCodes)
         {
             var userProfileFeatures = Enum.GetValues(typeof(UserProfileFeatures)).OfType<UserProfileFeatures>();
 
             foreach (var feature in _features)
             {
-                userProfileFeatures = feature.FilterUserProfileFeatures(companyId, userProfileFeatures);
+                userProfileFeatures = feature.FilterUserProfileFeatures(companyId, userProfileFeatures, feaCodes);
             }
 
             return userProfileFeatures.ToList();

@@ -116,7 +116,7 @@ namespace EM.Tests.BusinessLogicTests.Features
 
             // Act
             DocumentManagementFeature uut = this.CreateUnitUnderTest(featureRepository, featureFilterRepository, schemaPropertiesRepository);
-            List<string> results = uut.FilterAccessibleMenus(default, new List<string>() { menu1, menu2 })
+            List<string> results = uut.FilterAccessibleMenus(default, new List<string>() { menu1, menu2 }, null)
                 .ToList();
 
             // Assert
@@ -132,6 +132,7 @@ namespace EM.Tests.BusinessLogicTests.Features
             int companyId = 42;
             string menu1 = "menu1";
             string menu2 = "menu2";
+            var feaCodes = new List<FeatureCode>();
             IFeatureRepository featureRepository = Substitute.For<IFeatureRepository>();
             IFeatureFilterRepository featureFilterRepository = Substitute.For<IFeatureFilterRepository>();
             ISchemaPropertiesRepository schemaPropertiesRepository = Substitute.For<ISchemaPropertiesRepository>();
@@ -147,12 +148,11 @@ namespace EM.Tests.BusinessLogicTests.Features
 
             // Act
             DocumentManagementFeature uut = this.CreateUnitUnderTest(featureRepository, featureFilterRepository, schemaPropertiesRepository);
-            List<string> results = uut.FilterAccessibleMenus(companyId, new List<string>() { menu1, menu2 })
+            List<string> results = uut.FilterAccessibleMenus(companyId, new List<string>() { menu1, menu2 }, feaCodes)
                 .ToList();
 
             // Assert
             Assert.Collection(results, r => Assert.Equal(menu2, r));
-            featureRepository.Received(1).IsFeatureEnabled(FeatureCode.DocumentManagement, companyId);
         }
 
         [Fact]
@@ -163,6 +163,7 @@ namespace EM.Tests.BusinessLogicTests.Features
             int companyId = 42;
             string menu1 = "menu1";
             string menu2 = "menu2";
+            var feaCodes = new List<FeatureCode>() { FeatureCode.DocumentManagement };
             IFeatureRepository featureRepository = Substitute.For<IFeatureRepository>();
             IFeatureFilterRepository featureFilterRepository = Substitute.For<IFeatureFilterRepository>();
             ISchemaPropertiesRepository schemaPropertiesRepository = Substitute.For<ISchemaPropertiesRepository>();
@@ -178,7 +179,7 @@ namespace EM.Tests.BusinessLogicTests.Features
 
             // Act
             DocumentManagementFeature uut = this.CreateUnitUnderTest(featureRepository, featureFilterRepository, schemaPropertiesRepository);
-            List<string> results = uut.FilterAccessibleMenus(companyId, new List<string>() { menu1, menu2 })
+            List<string> results = uut.FilterAccessibleMenus(companyId, new List<string>() { menu1, menu2 }, feaCodes)
                 .ToList();
 
             // Assert
