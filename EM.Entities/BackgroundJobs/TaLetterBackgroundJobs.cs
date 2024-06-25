@@ -143,33 +143,18 @@ namespace EM.Entities.BackgroundJobs
                 return;
             }
 
-            // Get config. TODO cache?
-            var ad = _oracleContext.EMS_APP_DEPLOYMENTS.Where(
-                x => x.KEYNAME.ToUpper() == "SECUREFTPPATH"
-                  || x.KEYNAME.ToUpper() == "SECUREFTPDOMAIN"
-                  || x.KEYNAME.ToUpper() == "SECUREFTPUSER"
-                  || x.KEYNAME.ToUpper() == "SECUREFTPPASSWORD")
-                .ToDictionary(x => x.KEYNAME.ToUpper(), x => x.KEYVALUE);
-
             _logger.LogDebug("TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}): retrieved App Deployment config.",
                 item.LETTERID, item.COMPANYID, logId);
 
-            ad.TryGetValue("SECUREFTPPATH", out string sftpPath);
-            ad.TryGetValue("SECUREFTPDOMAIN", out string ftpDomain);
-            ad.TryGetValue("SECUREFTPUSER", out string ftpUser);
-            ad.TryGetValue("SECUREFTPPASSWORD", out string sftpPassword);
+            var sftpPath = _oracleContext.EMS_APP_DEPLOYMENTS
+                .Where(x => x.KEYNAME.ToUpper() == "SECUREFTPPATH")
+                .Select(x => x.KEYVALUE)
+                .FirstOrDefault();
 
-            if (string.IsNullOrWhiteSpace(sftpPath) || string.IsNullOrWhiteSpace(ftpDomain)
-                || string.IsNullOrWhiteSpace(ftpUser) || string.IsNullOrWhiteSpace(sftpPassword))
+            if (string.IsNullOrWhiteSpace(sftpPath))
             {
                 _logger.LogError("TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}) upload error: invalid APP_DEPLOYMENT",
                     item.LETTERID, item.COMPANYID, logId);
-                using (_logger.CreateContext(c => c.WithPii()))
-                {
-                    // Calling WithPii() because of FTP password
-                    _logger.LogError("TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}) upload error: invalid APP_DEPLOYMENT: {@AppDeployment}",
-                        item.LETTERID, item.COMPANYID, logId, ad);
-                }
                 return;
             }
 
@@ -183,14 +168,8 @@ namespace EM.Entities.BackgroundJobs
                 item.LETTERID, item.COMPANYID, logId, path);
 
             // Upload file
-            // TODO ImpersonationContext won't work in Azure cloud.
-            ImpersonationContext ic = new ImpersonationContext();
-            bool imp = false;
             try
             {
-                imp = ic.ImpersonateValidUser(ftpUser, ftpDomain, sftpPassword);
-                if (!imp) throw new InvalidOperationException("Unable to ImpersonateValidUser");
-
                 if (File.GetCreationTime(path) > item.SYSENTRYDATE)
                 {
                     _logger.LogWarning("TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}) not uploaded because a newer destination file already exists at {Path}",
@@ -209,10 +188,6 @@ namespace EM.Entities.BackgroundJobs
                 _logger.LogError(ex, "TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}) upload error: {Message}",
                     item.LETTERID, item.COMPANYID, logId, ex.Message);
                 throw; // throw so that Hangfire retries
-            }
-            finally
-            {
-                if (imp) ic.UndoImpersonation();
             }
         }
     }
