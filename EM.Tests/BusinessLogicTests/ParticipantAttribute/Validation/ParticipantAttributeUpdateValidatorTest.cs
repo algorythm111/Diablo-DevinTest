@@ -41,9 +41,9 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                      {
                          Id = 1,
                          Name = "PA_001",
-                         IsTracked = "N",
-                         SecurityMatrixEnabled = "N",
-                         Disable = "N"
+                         IsTracked = false,
+                         SecurityMatrixEnabled = false,
+                         Disable = false
                      },
                      true,
                      new List<string>()
@@ -53,9 +53,9 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                     {
                         Id = 2,
                         Name = "PA_002",
-                        IsTracked = "N",
-                        SecurityMatrixEnabled = "N",
-                        Disable = "N"
+                        IsTracked = false,
+                        SecurityMatrixEnabled = false,
+                        Disable = false
                     },
                     true,
                     new List<string>()

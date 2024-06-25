@@ -40,9 +40,9 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                      new ParticipantAttributeToCreate
                      {
                          Name = "PA_001",
-                         IsTracked = "N",
-                         SecurityMatrixEnabled = "N",
-                         Disable = "N",
+                         IsTracked = false,
+                         SecurityMatrixEnabled = false,
+                         Disable = false,
                          DisplayOrder = 1
                      },
                      true,
@@ -52,9 +52,9 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                     new ParticipantAttributeToCreate
                     {
                         Name = "PA_002",
-                        IsTracked = "N",
-                        SecurityMatrixEnabled = "N",
-                        Disable = "N",
+                        IsTracked = false,
+                        SecurityMatrixEnabled = false,
+                        Disable = false,
                         DisplayOrder = 11
                     },
                     true,

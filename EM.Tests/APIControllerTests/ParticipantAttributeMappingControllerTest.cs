@@ -24,11 +24,11 @@ namespace EM.Tests.APIControllerTests
 
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const int ROLE_ID = 22; // SOA
-        private readonly IParticipantAttributeMappingService _participantAttributeMappigService;
+        private readonly IParticipantAttributeMappingService _participantAttributeMappingService;
         public ParticipantAttributeMappingControllerTest()
         {
             AutomapperFixture.Initialize();
-            _participantAttributeMappigService = Substitute.For<IParticipantAttributeMappingService>();
+            _participantAttributeMappingService = Substitute.For<IParticipantAttributeMappingService>();
         }
 
         [Trait("TestCategory", "UnitTest")]
@@ -36,8 +36,8 @@ namespace EM.Tests.APIControllerTests
         public async Task GetParticipantAttributeForAutocomplete_Test()
         {
             // Arrange.
-            var sut = GenerateParticipantAttributeMappingController(_participantAttributeMappigService);
-            _participantAttributeMappigService.GetParticipantAttributeForAutocomplete(Arg.Any<int>())
+            var sut = GenerateParticipantAttributeMappingController(_participantAttributeMappingService);
+            _participantAttributeMappingService.GetParticipantAttributeForAutocomplete(Arg.Any<int>())
                 .Returns(new List<ParticipantAttributeAutoCompleteResult>()
                 {
                     new ParticipantAttributeAutoCompleteResult
@@ -72,10 +72,10 @@ namespace EM.Tests.APIControllerTests
             const int attributeId = 1;
             const int equityHolderId = 1;
 
-            var sut = GenerateParticipantAttributeMappingController(_participantAttributeMappigService);
+            var sut = GenerateParticipantAttributeMappingController(_participantAttributeMappingService);
 
             // Mock.
-            _participantAttributeMappigService.GetAllPaMappingForHistoryAsync(Arg.Any<int>(), Arg.Any<decimal>(), Arg.Any<decimal>())
+            _participantAttributeMappingService.GetAllPaMappingForHistoryAsync(Arg.Any<int>(), Arg.Any<decimal>(), Arg.Any<decimal>())
                             .Returns(new List<ParticipantAttributeHistoryResult>
                             {
                                 new ParticipantAttributeHistoryResult
@@ -115,7 +115,7 @@ namespace EM.Tests.APIControllerTests
         public async Task UpdatePaMappingHistoricalDataAsync_InvalidRequest_Test()
         {
             // Arrange.
-            var sut = GenerateParticipantAttributeMappingController(_participantAttributeMappigService);
+            var sut = GenerateParticipantAttributeMappingController(_participantAttributeMappingService);
 
             //Act.
             var response = await sut.UpdatePaMappingHistoricalDataAsync(null);
@@ -166,10 +166,10 @@ namespace EM.Tests.APIControllerTests
                     }
                 }
             };
-            var sut = GenerateParticipantAttributeMappingController(_participantAttributeMappigService);
+            var sut = GenerateParticipantAttributeMappingController(_participantAttributeMappingService);
 
             // Mock.
-            _participantAttributeMappigService.UpdatePaMappingHistoricalDataAsync(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<ParticipantAttributeHistoryToUpdate>())
+            _participantAttributeMappingService.UpdatePaMappingHistoricalDataAsync(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<ParticipantAttributeHistoryToUpdate>())
                 .Returns(new SaveResult());
 
             //Act.
@@ -201,10 +201,10 @@ namespace EM.Tests.APIControllerTests
         {
             // Arrange.
             const int mappingId = 1;
-            var sut = GenerateParticipantAttributeMappingController(_participantAttributeMappigService);
+            var sut = GenerateParticipantAttributeMappingController(_participantAttributeMappingService);
 
             // Mock.
-            _participantAttributeMappigService.DeletePaMappingHistoryAsync(Arg.Any<decimal>(), Arg.Any<IList<ParticipantAttributeValueType>>(), Arg.Any<int>())
+            _participantAttributeMappingService.DeletePaMappingHistoryAsync(Arg.Any<decimal>(), Arg.Any<IList<ParticipantAttributeValueType>>(), Arg.Any<int>())
                 .Returns(new SaveResult());
 
             //Act.

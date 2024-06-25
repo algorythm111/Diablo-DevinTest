@@ -6,6 +6,7 @@ using EM.BusinessLogic.ParticipantAttribute;
 using EM.Entities.Extensions;
 using EM.Entities.ParticipantAttribute;
 using EM.Entities.Results;
+using EM.Utilities.Extensions;
 using FluentValidation;
 using LinqKit;
 using NewRelic.Api.Agent;
@@ -34,7 +35,7 @@ namespace EM.Entities.Repositories
             var attributes = context.EMS_PARTICIPANT_ATTRIBUTE
                 .Where(c => c.COMPANYID == companyId && c.DISABLE == "N")
                 .OrderBy(o => o.DISPLAYORDER)
-                .Select(s => new ParticipantAttributeMappingResult
+                .Select(s => new
                 {
                     AttributeId = s.ID,
                     Name = s.ATTRIBUTENAME,
@@ -51,7 +52,12 @@ namespace EM.Entities.Repositories
                 })
                 .ToList();
 
-            return attributes;
+            var attributeResponse = new List<ParticipantAttributeMappingResult>();
+            attributes.ForEach(x =>
+            {
+                attributeResponse.Add(MaterializeWithBoolean(x));
+            });
+            return attributeResponse;
         }
 
         /// <inheritdoc cref="IParticipantAttributeMappingRepository.UpdateParticipantAttribute"/>
@@ -95,7 +101,7 @@ namespace EM.Entities.Repositories
                     //Updating PA value for non track entity.
                     paData.PARTICIPANTATTRIBUTEVALUE = string.IsNullOrWhiteSpace(pa.Value) ? " " : pa.Value;
                     paData.LASTMODDATETIME = DateTime.Now;
-                    paData.LASTMODUSERID = userId;  
+                    paData.LASTMODUSERID = userId;
                 }
             }
         }
@@ -359,6 +365,23 @@ namespace EM.Entities.Repositories
         {
             context.Database.ExecuteSqlCommand("BEGIN PKG_PARTICIPANT_ATTRIBUTE.UPDATE_TRACKED_ATTR(:p0, :p1, :p2, :p3, :p4, :p5, :p6); END;",
                 paData.EQUITYHOLDERID, paData.COMPANYID, paNewValue.AttributeId, paNewValue.Value, paNewValue.AsOfDate, "USER", userId);
+        }
+
+        [Trace]
+        private static ParticipantAttributeMappingResult MaterializeWithBoolean(dynamic attribute)
+        {
+            if (attribute is null)
+                return new ParticipantAttributeMappingResult();
+
+            return new ParticipantAttributeMappingResult
+            {
+                AttributeId = attribute.AttributeId,
+                Name = attribute.Name,
+                Description = attribute.Description,
+                IsTracked = StringExtensions.ToBoolean(attribute.IsTracked),
+                Value = attribute.Value,
+                AsOfDate = attribute.AsOfDate
+            };
         }
     }
 }
