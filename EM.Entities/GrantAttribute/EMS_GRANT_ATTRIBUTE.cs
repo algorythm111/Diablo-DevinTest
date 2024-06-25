@@ -17,7 +17,8 @@ namespace EM.Entities.GrantAttribute
         public decimal DisplayOrder { get; set; }
         public string Disable { get; set; }
         public string Source { get; set; }
-
+        public decimal GrantAttributeDataTypeId { get; set; }
+        
         public DateTime LastModDateTime { get; set; }
         public decimal LastModUserId { get; set; }
 
@@ -25,10 +26,13 @@ namespace EM.Entities.GrantAttribute
         {
             EMS_GRANT_ATTRIBUTE_OPTION_MAPPING = new HashSet<EMS_GRANT_ATTRIBUTE_OPTION_MAPPING>();
             EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING = new HashSet<EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING>();
+            EMS_GRANT_ATTRIBUTE_LIST_VALUE = new HashSet<EMS_GRANT_ATTRIBUTE_LIST_VALUE>();
         }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
         public virtual BS__EMS_USER BS__EMS_USER { get; set; }
+        public virtual EMS_GRANT_ATTRIBUTE_DATATYPE EMS_GRANT_ATTRIBUTE_DATATYPE { get; set; }
+        public virtual ICollection<EMS_GRANT_ATTRIBUTE_LIST_VALUE> EMS_GRANT_ATTRIBUTE_LIST_VALUE { get; set; }
         public virtual ICollection<EMS_GRANT_ATTRIBUTE_OPTION_MAPPING> EMS_GRANT_ATTRIBUTE_OPTION_MAPPING { get; set; }
         public virtual ICollection<EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING> EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING { get; set; }
     }
