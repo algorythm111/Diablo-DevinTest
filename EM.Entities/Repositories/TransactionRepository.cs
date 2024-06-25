@@ -5314,17 +5314,21 @@ namespace EM.Entities.Repositories
         public async Task<ISaveResult> RunTaLetter(int companyId, long id, DateTime date, bool isManual = false, CancellationToken ct = default)
         {
             DateTime currentDate = date.Date;
+            var logger = Log.ForContext("CompanyId", companyId)
+                            .ForContext("LetterId", id)
+                            .ForContext("IsManual", isManual)
+                            .ForContext("Date", currentDate);
+
             using (var tr = context.BeginTransaction())
             {
-                if (!isManual)
+                if (!isManual && await context.TA_LETTER_LOG.AnyAsync(
+                    x => x.LETTERID == id
+                      && x.RUNTYPECODE == "A"
+                      && x.TA_LETTER.TA_LETTER_TEMPLATE.COMPANYID == companyId
+                      && DbFunctions.TruncateTime(x.SYSENTRYDATE) == currentDate, ct))
                 {
                     // Prevent scheduled runs from executing more than one time per day
-                    if (await context.TA_LETTER_LOG.AnyAsync(x => x.LETTERID == id && x.RUNTYPECODE == "A"
-                        && DbFunctions.TruncateTime(x.SYSENTRYDATE) == currentDate
-                        && x.TA_LETTER.TA_LETTER_TEMPLATE.COMPANYID == companyId, ct))
-                    {
-                        return ResultErrorFactory.GetErrorResult("Already executed.");
-                    }
+                    return ResultErrorFactory.GetErrorResult("Already executed.");
                 }
 
                 // Get TA Letter definition 
@@ -5341,10 +5345,10 @@ namespace EM.Entities.Repositories
                     controlNumber = await query.MaxAsync(x => x.CONTROLNUMBER, ct) + 1;
                 }
                 letter.CONTROLNUMBER = controlNumber + 1;
-
-                // get merge data
                 string controlNumberWithPrefix = letter.CONTROLNUMBERPREF + controlNumber;
-                var mergeData = context.BS__EMS_COMPANIES
+
+                logger.Debug("Building merge data query...");
+                var mergeDataQuery = context.BS__EMS_COMPANIES
                     .Where(x => x.COMPANYID == companyId)
                     .Select(x => new
                     {
@@ -5474,12 +5478,15 @@ namespace EM.Entities.Repositories
                             a.EsppPlanName,
                             a.SharesPurchased,
                         }).ToList(),
-                    }).ToList();
+                    });
+
+                // get merge data
+                logger.Debug("Executing merge data query...");
+                var mergeData = await mergeDataQuery.ToListAsync(ct); // slow first time only, missing indices?
 
                 // This log record may not work because of a bug somewhere in ElasticSearch:
                 // Failed to store event with template 'TA letter (ID: {LetterId}, CompanyID: {CompanyId}) merge data resolved' into Elasticsearch. Elasticsearch reports for index logs.em.diablo.eng-2024.06.02-000286 the following: {"type":"illegal_argument_exception","reason":"mapper [fields.MergeData.Plan.SharesForTaxes] cannot be changed from type [long] to [float]"}
-                Log.ForContext("MergeData", mergeData, true)
-                   .Debug("TA letter (ID: {LetterId}, CompanyID: {CompanyId}) merge data resolved", id, companyId);
+                logger.ForContext("MergeData", mergeData, true).Debug("TA letter merge data resolved", id);
 
                 if (!isManual && (mergeData.Count == 0
                     || !mergeData.Any(x => x.SharesExercised != default || x.SharesReleased != default || x.SharesPurchased != default)))
@@ -5494,6 +5501,7 @@ namespace EM.Entities.Repositories
                 {
                     // open doc template
                     var doc = new WordDocument(docStream);
+                    TaLetter.ConvertTagsToMergeFields(doc);
 
                     // execute merge field groups
                     doc.MailMerge.ClearFields = false; // so that non-group merge fields work inside a group
@@ -5519,8 +5527,7 @@ namespace EM.Entities.Repositories
                     }
                 }
 
-                Log.Debug("TA letter (ID: {LetterId}, CompanyID: {CompanyId}) document generated ({DocumentLength} B)",
-                    id, companyId, mergedDoc.LongLength);
+                logger.Debug("TA letter document generated ({DocumentLength} B)", mergedDoc.LongLength);
 
                 // Create history record
                 var log = new TA_LETTER_LOG()

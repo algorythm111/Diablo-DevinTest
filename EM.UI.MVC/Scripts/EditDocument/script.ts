@@ -147,11 +147,6 @@
                             id: 'insert_tag',
                             iconCss: 'e-icons e-de-cnt-track',
                         },
-                        {
-                            text: 'Insert All Fields...',
-                            id: 'insert_all_tags',
-                            iconCss: 'e-icons e-de-cnt-track',
-                        },
                         { separator: true }
                     ];
 
@@ -161,9 +156,6 @@
                         switch (args.id) {
                             case editor.element.id + 'insert_tag':
                                 openMergeFieldDialog();
-                                break;
-                            case editor.element.id + 'insert_all_tags':
-                                insertAllTags();
                                 break;
                         }
                     };
@@ -301,9 +293,9 @@
                     buttonModel: { isPrimary: true, content: 'Change Field' },
                     click: () => {
                         const fieldCode = editFieldObj.value;
-                        const a = /(?<=MERGEFIELD)\s+([A-Za-z][A-Za-z0-9]*)/.exec(fieldCode);
+                        const a = /(?<=MERGEFIELD)\s+([A-Za-z][A-Za-z0-9:]*)/.exec(fieldCode);
                         if (a && a[1]) {
-                            editor.editor.setFieldInfo({ code: fieldCode, result: '\u00AB' + a[1] + '\u00BB' });
+                            editor.editor.setFieldInfo({ code: fieldCode, result: '[[' + a[1] + ']]' });
                             editFieldDialogObj.hide();
                             editor.focusIn();
                         }
@@ -433,38 +425,6 @@
             editor.save(fileName, format);
         }
 
-        /** Insert all known merge fields (except for Image, Table or Group) separated by new line 
-         *  into current cursor position. */
-        function insertAllTags() {
-            editor.focusIn();
-
-            // move curosor to the next whitespace if we're inside a merge field
-            if (editor.selection.isInField) {
-                // Iterate to find word end
-                let endOffset = editor.selection.startOffset + 1;
-                let currentChar;
-                while (endOffset < editor.documentLength) {
-                    currentChar = editor.getText([endOffset, endOffset + 1]);
-                    if (/\s/.test(currentChar) && !editor.selection.isInField) {
-                        break;
-                    }
-                    endOffset++;
-                }
-
-                // Set cursor position to end of word
-                editor.selection.select(endOffset, endOffset);
-            }
-
-            // insert all fields
-            editor.editorHistory.beginUndoAction();
-            mergeFields.filter(x => x.field.indexOf(':') < 0).forEach(tag => {
-                editor.editor.insertText(tag.field + ': ');
-                insertMergeField(tag.field);
-                editor.editor.insertText('\n');
-            });
-            editor.editorHistory.endUndoAction();
-        }
-
         function openMergeFieldDialog() {
             editor.focusIn();
 
@@ -488,8 +448,7 @@
 
             fieldCode += '  \\* MERGEFORMAT ';
 
-            // Tip: '\u00AB' and '\u00BB' are Double Angle Quotation Marks, MS Word uses these symbols for merge fields
-            editor.editor.insertField(fieldCode, '\u00AB' + fieldName + '\u00BB');
+            editor.editor.insertField(fieldCode, '[[' + fieldName + ']]');
             editor.editor.insertText(' ');
         }
 
