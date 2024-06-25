@@ -143,17 +143,17 @@ namespace EM.Entities.BackgroundJobs
                 return;
             }
 
-            _logger.LogDebug("TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}): retrieved App Deployment config.",
-                item.LETTERID, item.COMPANYID, logId);
-
             var sftpPath = _oracleContext.EMS_APP_DEPLOYMENTS
                 .Where(x => x.KEYNAME.ToUpper() == "SECUREFTPPATH")
                 .Select(x => x.KEYVALUE)
                 .FirstOrDefault();
 
+            _logger.LogDebug("TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}): retrieved SecureFTP path",
+                item.LETTERID, item.COMPANYID, logId);
+
             if (string.IsNullOrWhiteSpace(sftpPath))
             {
-                _logger.LogError("TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}) upload error: invalid APP_DEPLOYMENT",
+                _logger.LogError("TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}) upload error: invalid SecureFTP path",
                     item.LETTERID, item.COMPANYID, logId);
                 return;
             }
