@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using System.Text;
 using System.Text.RegularExpressions;
 using EM.BusinessLogic.Interfaces;
@@ -63,58 +64,42 @@ namespace EM.BusinessLogic.Transactions
         /// [[Date]] --> { MERGEFIELD Date \@ MM/dd/yyyy \* MERGEFORMAT }
         /// </summary>
         /// <returns></returns>
-        public TaLetter ConvertTagsToMergeFields()
+        public static void ConvertTagsToMergeFields(Syncfusion.DocIO.DLS.WordDocument document)
         {
-            using (Stream stream = new MemoryStream(Bytes))
+            if (document == null) throw new ArgumentNullException();
+
+            var textSelections = document.FindAll(mergeTagRegex);
+
+            if (textSelections != null)
             {
-                var document = new Syncfusion.DocIO.DLS.WordDocument(stream, Syncfusion.DocIO.FormatType.Automatic);
-
-                var textSelections = document.FindAll(mergeTagRegex);
-
-                if (textSelections != null)
+                foreach (var textSelection in textSelections)
                 {
-                    foreach (var textSelection in textSelections)
+                    var textRange = textSelection.GetAsOneRange();
+
+                    if (textRange == null) continue; // happens when it is already replaced
+
+                    var fieldName = textRange.Text.TrimStart('[').TrimEnd(']');
+                    var fieldOptions = "";
+
+                    if (fieldName.Contains("Date"))
                     {
-                        var textRange = textSelection.GetAsOneRange();
-
-                        if (textRange == null) continue; // happens when it is already replaced
-
-                        var fieldName = textRange.Text.TrimStart('[').TrimEnd(']');
-                        var fieldOptions = "";
-
-                        if (fieldName.Contains("Date"))
-                        {
-                            fieldOptions = " \\@ MM/dd/yyyy";
-                        }
-                        else if (fieldName.Contains("Shares"))
-                        {
-                            fieldOptions = " \\# #,0";
-                        }
-
-                        var text = fieldName + fieldOptions + "  \\* MERGEFORMAT ";
-
-                        var paragraph = new WParagraph(document);
-                        paragraph.AppendField(text, Syncfusion.DocIO.FieldType.FieldMergeField);
-
-                        var bodyPart = new TextBodyPart(document);
-                        bodyPart.BodyItems.Add(paragraph);
-
-                        // TODO find out how to replace current occurrence only, not all of them in the whole document
-                        document.Replace(textSelection.SelectedText, bodyPart, false, false);
+                        fieldOptions = " \\@ MM/dd/yyyy";
                     }
-                }
-
-                using (var s = new MemoryStream())
-                {
-                    document.Save(s, Syncfusion.DocIO.FormatType.Docx);
-                    var bytes = s.ToArray();
-
-                    return new TaLetter(this)
+                    else if (fieldName.Contains("Shares"))
                     {
-                        Bytes = bytes,
-                        ContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                        ContentLength = bytes.LongLength,
-                    };
+                        fieldOptions = " \\# #,0";
+                    }
+
+                    var text = fieldName + fieldOptions + "  \\* MERGEFORMAT ";
+
+                    var paragraph = new WParagraph(document);
+                    paragraph.AppendField(text, Syncfusion.DocIO.FieldType.FieldMergeField);
+
+                    var bodyPart = new TextBodyPart(document);
+                    bodyPart.BodyItems.Add(paragraph);
+
+                    // TODO find out how to replace current occurrence only, not all of them in the whole document
+                    document.Replace(textSelection.SelectedText, bodyPart, false, false);
                 }
             }
         }

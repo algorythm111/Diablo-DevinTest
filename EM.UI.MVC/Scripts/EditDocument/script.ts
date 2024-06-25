@@ -488,8 +488,7 @@
 
             fieldCode += '  \\* MERGEFORMAT ';
 
-            // Tip: '\u00AB' and '\u00BB' are Double Angle Quotation Marks, MS Word uses these symbols for merge fields
-            editor.editor.insertField(fieldCode, '\u00AB' + fieldName + '\u00BB');
+            editor.editor.insertField(fieldCode, '[[' + fieldName + ']]');
             editor.editor.insertText(' ');
         }
 

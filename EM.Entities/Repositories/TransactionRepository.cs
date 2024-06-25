@@ -5501,6 +5501,7 @@ namespace EM.Entities.Repositories
                 {
                     // open doc template
                     var doc = new WordDocument(docStream);
+                    TaLetter.ConvertTagsToMergeFields(doc);
 
                     // execute merge field groups
                     doc.MailMerge.ClearFields = false; // so that non-group merge fields work inside a group
