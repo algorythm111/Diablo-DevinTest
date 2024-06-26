@@ -218,6 +218,7 @@
 
         // Init the 'Insert Merge Field' dialog.
         let comboBoxObj;
+        let checkboxObj;
         const dialogObj/*: Dialog*/ = new ej.popups.Dialog({
             header: 'Merge Field',
             content: document.getElementById("mergeTagDialogContent"),
@@ -232,7 +233,8 @@
                         const fieldName = comboBoxObj.value;
                         if (fieldName) {
                             editor.editorHistory.beginUndoAction();
-                            insertMergeField(fieldName);
+                            if (checkboxObj.checked) insertMergeField(fieldName);
+                            else insertMergeTag(fieldName);
                             editor.editorHistory.endUndoAction();
                         }
                         dialogObj.hide();
@@ -251,6 +253,11 @@
             width: '550px',
             animationSettings: { effect: 'None' },
             beforeOpen: () => {
+                checkboxObj = new ej.buttons.CheckBox({
+                    label: 'Insert as an advanced merge field', enablePersistence: true,
+                });
+                checkboxObj.appendTo("#checkbox");
+
                 // Init ComboBox with merge fields.
                 comboBoxObj = new ej.dropdowns.ComboBox({
                     dataSource: mergeFields,
@@ -271,6 +278,7 @@
                 setTimeout(() => comboBoxObj.focusIn());
             },
             beforeClose: () => {
+                checkboxObj?.destroy();
                 comboBoxObj?.destroy();
             },
             close: () => {
@@ -295,7 +303,7 @@
                         const fieldCode = editFieldObj.value;
                         const a = /(?<=MERGEFIELD)\s+([A-Za-z][A-Za-z0-9:]*)/.exec(fieldCode);
                         if (a && a[1]) {
-                            editor.editor.setFieldInfo({ code: fieldCode, result: '[[' + a[1] + ']]' });
+                            editor.editor.setFieldInfo({ code: fieldCode, result: getFieldResult(a[1]) });
                             editFieldDialogObj.hide();
                             editor.focusIn();
                         }
@@ -436,6 +444,11 @@
             }
         }
 
+        function insertMergeTag(fieldName: string) {
+            let fieldCode = fieldName.replace(/[\r\n]+/g, '');
+            editor.editor.insertText('[[' + fieldCode + ']] ');
+        }
+
         function insertMergeField(fieldName: string) {
             let fieldCode = ' MERGEFIELD  ' + fieldName.replace(/[\r\n]+/g, '');
 
@@ -448,8 +461,14 @@
 
             fieldCode += '  \\* MERGEFORMAT ';
 
-            editor.editor.insertField(fieldCode, '[[' + fieldName + ']]');
+            editor.editor.insertField(fieldCode, getFieldResult(fieldName));
             editor.editor.insertText(' ');
+        }
+
+        function getFieldResult(fieldName: string) {
+            // Tip: '\u00AB' and '\u00BB' are Double Angle Quotation Marks, MS Word uses these symbols for merge fields
+            // We've tried changing it to '[[' and ']]', but this caused formatting problems when merging the document.
+            return '\u00AB' + fieldName + '\u00BB';
         }
 
         function print() {

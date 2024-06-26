@@ -10,25 +10,37 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
     height: $certent-main-nav-height;
     width: 100%;
     z-index: 999;
+    border-left: none;
+    border-right: none;
 }
 
 .nav-tabs-title {
     padding-top: 8px;
+    border-bottom-width: 0px;
+
+    a {
+        color: $certent-text-light;
+        font-family: 'Inter', sans-serif;
+    }
 }
 
 .nav-tabs > li {
     padding-top: 1px;
 
-    & a:hover {
-        background-color: transparent;
-        color: $isw-primary-blue;
-        border-color: transparent;
-    }
-}
+    a {
+        margin-right: 2px;
+        line-height: 1;
+        border: 1px solid transparent;
+        border-radius: 2px 2px 0 0;
+        font-weight: 400;
 
-.nav > li > a:hover, .nav > li > a:focus:hover {
-    text-decoration: none;
-    color: $isw-primary-blue;
+        &:hover, &:focus {
+            background-color: transparent;
+            color: $isw-primary-blue;
+            border-color: transparent;
+            text-decoration: none;
+        }
+    }
 }
 
 .nav > li > a:hover, .nav > li > a:focus {
@@ -148,8 +160,6 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
 .navbar-prod {
     background-color: $certent-primary;
     border-color: $certent-primary;
-    border-left: none;
-    border-right: none;
 
     & .navbar-nav > li > a {
         color: white;
@@ -176,25 +186,6 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
 
 // this block of css is for non-production theme
 .navbar-non-prod {
-    background-color: $isw-green-darker;
-    border-color: $isw-green-darker;
-    border-left: none;
-    border-right: none;
-
-    & .navbar-nav > li > a {
-        color: white;
-
-        &:hover {
-            color: white;
-            background-color: $isw-green-dark;
-        }
-
-        &:focus {
-            color: white;
-            background-color: $isw-green-dark;
-            outline: none;
-        }
-    }
 
     & .navbar-brand {
         margin: 10px 0 0 0 !important;
