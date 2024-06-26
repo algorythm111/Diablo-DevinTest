@@ -68,7 +68,8 @@ namespace EM.Entities.GrantAttribute.Configuration
 
             Property(v => v.GrantAttributeDataTypeId)
                 .HasColumnName(GrantAttributeDataTypeId)
-                .HasPrecision(38, 0);
+                .HasPrecision(38, 0)
+                .IsRequired();
 
             Ignore(i => i.Source);
 
@@ -92,8 +93,7 @@ namespace EM.Entities.GrantAttribute.Configuration
 
             HasRequired(e => e.EMS_GRANT_ATTRIBUTE_DATATYPE)
                 .WithMany()
-                .HasForeignKey(e => e.GrantAttributeDataTypeId)
-                .WillCascadeOnDelete(true);
+                .HasForeignKey(e => e.GrantAttributeDataTypeId);
 
             HasMany(e => e.EMS_GRANT_ATTRIBUTE_LIST_VALUE)
                 .WithRequired(r => r.EMS_GRANT_ATTRIBUTE)
