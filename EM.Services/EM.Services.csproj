@@ -738,9 +738,6 @@
     <Content Include="libman.json" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="app.config">
-      <SubType>Designer</SubType>
-    </Content>
     <Content Include="App_Data\SpellCheck\customDict.dic" />
     <Content Include="App_Data\SpellCheck\en_US.aff" />
     <Content Include="App_Data\SpellCheck\en_US.dic" />
