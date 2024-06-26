@@ -17,18 +17,6 @@
             let createGatewaySvcPromise = this.participantAttributeGatewaySvc.createParticipantAttribute(participantAttribute);
             return createGatewaySvcPromise;
         }
-        public getCheckboxValue(val) {
-            if (val)
-                return 'Y';
-            else
-                return 'N';
-        }
-        public getCheckboxBoolean(val) {
-            if (val === 'Y')
-                return true;
-            else
-                return false;
-        }
 
         public getParticipantAttribute(participantAttributeId) {
             let getDetailPromise = this.participantAttributeGatewaySvc.getParticipantAttribute(participantAttributeId);

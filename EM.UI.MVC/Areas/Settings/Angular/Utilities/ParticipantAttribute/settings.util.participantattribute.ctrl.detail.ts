@@ -2,9 +2,6 @@
     class ParticipantAttributeDetailController {
 
         participantAttribute: IParticipantAttributeCreate;
-        isTracked: boolean = false;
-        securityMatrixEnabled: boolean = false;
-        disable: boolean = false;
         participantAttributeId: number;
         isCreatingNew: boolean;
         validationContext: any = {};
@@ -90,9 +87,6 @@
 
             getparticipantAttributePromise.then(result => {
                 this.participantAttribute = result;
-                this.isTracked = this.participantAttributeSvc.getCheckboxBoolean(result.isTracked);
-                this.disable = this.participantAttributeSvc.getCheckboxBoolean(result.disable);
-                this.securityMatrixEnabled = this.participantAttributeSvc.getCheckboxBoolean(result.securityMatrixEnabled);
             });
             getparticipantAttributePromise.finally(() => {
                 this.utilitiesMainService.isInitialized.intialized = true;
@@ -149,9 +143,6 @@
         }
         savePromise = () => {
             let savePromise;
-            this.participantAttribute.isTracked = this.participantAttributeSvc.getCheckboxValue(this.isTracked);
-            this.participantAttribute.securityMatrixEnabled = this.participantAttributeSvc.getCheckboxValue(this.securityMatrixEnabled);;
-            this.participantAttribute.disable = this.participantAttributeSvc.getCheckboxValue(this.disable);
             if (this.isCreatingNew) {
                 savePromise = this.participantAttributeSvc.createParticipantAttribute(this.participantAttribute);
             }
