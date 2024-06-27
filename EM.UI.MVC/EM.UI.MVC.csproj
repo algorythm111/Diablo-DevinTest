@@ -477,12 +477,6 @@
     <Content Include="Content\newprimary.min.css">
       <DependentUpon>newprimary.css</DependentUpon>
     </Content>
-    <Content Include="Content\primary.css">
-      <DependentUpon>primary.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\primary.min.css">
-      <DependentUpon>primary.css</DependentUpon>
-    </Content>
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\editControlNumber.modal.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\index.d.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.svc.ts" />
@@ -508,8 +502,6 @@
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.module.ts" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardGateway.ts" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardService.ts" />
-    <Content Include="Views\Angular\Index.cshtml" />
-    <Content Include="Views\Angular\_Layout.cshtml" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.ctrl.reportRestriction.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.svc.reportRestrictionGateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.svc.reportRestrictionService.ts" />
@@ -2795,6 +2787,7 @@
     <Folder Include="Areas\SessionProfile\Views\Shared\" />
     <Folder Include="Areas\StyleGuide\Models\" />
     <Folder Include="Areas\StyleGuide\Views\Shared\" />
+    <Folder Include="Views\Angular\" />
     <Folder Include="Views\ReportHelper\" />
   </ItemGroup>
   <ItemGroup>
