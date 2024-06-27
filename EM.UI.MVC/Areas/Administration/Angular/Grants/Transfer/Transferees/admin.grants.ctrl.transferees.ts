@@ -13,8 +13,6 @@
         me.valService = grantValidationService;
 
         me.pageName = "Participants Selection";
-        console.log(me.grantService.preselectedTransfees.rows);
-        console.log(me.grantService.preselectedGrantees.rows);
        
         me.spinner = {
             active: false
@@ -104,21 +102,27 @@
 
         // transforms the list page data after it has been received by the list page directive
         me.dataTransformer = function (origData) {
+
+            let transfereeCode = me.storage["participant_code"];
             var newData = [];
             var equityHolderIds = me.storage["participant_ids"];
             origData.forEach(function (item) {
                 // modify data here
-                newData.push(item);
-                if (equityHolderIds) {
-                    $timeout(function () {
-                        equityHolderIds.forEach(function (equityHolderId) {
-                            if (item.id === equityHolderId) {
-                                me.grantService.preselectedTransfees.rows.push(item);
-                            }
-                        });
+                if (item.equityHolderCode != transfereeCode) {
+                    newData.push(item);
 
-                    });
+                    if (equityHolderIds) {
+                        $timeout(function () {
+                            equityHolderIds.forEach(function (equityHolderId) {
+                                if (item.id === equityHolderId) {
+                                    me.grantService.preselectedTransfees.rows.push(item);
+                                }
+                            });
+
+                        });
+                    }
                 }
+                
             });
 
             return newData;
