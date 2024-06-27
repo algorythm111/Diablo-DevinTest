@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.Features
         {
             _featureRepository = featureRepository;
         }
-        public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus)
+        public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus, List<FeatureCode> feaCodes)
         {
             if (this.IsFeatureEnabled(companyId))
             {
