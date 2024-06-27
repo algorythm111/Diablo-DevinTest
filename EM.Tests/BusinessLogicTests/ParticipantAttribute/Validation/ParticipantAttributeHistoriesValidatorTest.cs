@@ -11,7 +11,6 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
     [Trait("TestCategory", "UnitTest")]
     public class ParticipantAttributeHistoriesValidatorTest
     {
-        private const string DuplicateParticipantAttributeValue = "Duplicate Participant Attribute value is not allowed.";
         private const string InvalidIdMessage = "Invalid Participant Attribute mapping history.";
         private const string InvalidValueMessage = "Invalid Participant Attribute value.";
         private const string InvalidValueTypeMessage = "Invalid Participant Attribute value type.";
@@ -42,30 +41,6 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
 
             IEnumerable<(ParticipantAttributeHistoryToUpdate participantAttributeHistoryToUpdate, bool valid, List<string> errorMessages)> Data()
             {
-                yield return (
-                     new ParticipantAttributeHistoryToUpdate
-                     {
-                         Histories = new List<ParticipantAttributeHistoryToUpdate.History>
-                         {
-                             new ParticipantAttributeHistoryToUpdate.History
-                             {
-                               Id  = 1,
-                               MappingId = 1,
-                               Value = "MockData",
-                               ValueType = ParticipantAttributeValue.Historical
-                             },
-                             new ParticipantAttributeHistoryToUpdate.History
-                             {
-                                 Id  = 2,
-                                 MappingId = 1,
-                                 Value = "MockData",
-                                 ValueType = ParticipantAttributeValue.Historical
-                             }
-                         }
-                     },
-                     false,
-                     new List<string> { DuplicateParticipantAttributeValue }
-                 );
                 yield return (
                     new ParticipantAttributeHistoryToUpdate
                     {

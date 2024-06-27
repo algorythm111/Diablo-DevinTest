@@ -203,25 +203,24 @@
                             return;
                         }
                     }
-                }
-
-                var result: any;                
+                }        
                 result.changedItems = _.sortBy(vm.changedItems, 'asOfDate');
-                var allItemsSorted = _.sortBy(vm.historicalItems, 'asOfDate');
+                let allItemsSorted = _.sortBy(vm.historicalItems, 'asOfDate');
                 result.currentItem = _.last(allItemsSorted);
                 result.onlyOneDateLeft = vm.historicalItems.length === 1;
                 result.isoCount = 0;
-
-                if (vm.isParticipantAttribute) {
-                    vm.historicalItems = filterSkipNextIfSame(allItemsSorted, 'value');
-                }
                 vm.deletedItems.forEach(function (item) {
-                    var index = _.findLastIndex(vm.changedItems, { asOfDate: item.asOfDate });
+                    let index = _.findLastIndex(vm.changedItems, { asOfDate: item.asOfDate });
                     if (index > -1) {
                         vm.changedItems.splice(index, 1);
                     }
                 });
                 result.deletedItems = vm.deletedItems;
+
+                if (vm.isParticipantAttribute) {
+                    vm.historicalItems = filterSkipNextIfSame(allItemsSorted, 'value');
+                }
+              
                 if (vm.label === "RELATIONSHIP" && result.currentItem.value === "Non-Employee" && vm.isoCount > 0) {
                     result.isoCount = vm.isoCount;
                 }
