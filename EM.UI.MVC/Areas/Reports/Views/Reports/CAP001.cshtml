@@ -63,21 +63,24 @@
             border-bottom: 1px solid black;
             vertical-align: middle;
             font-size: 11px;
-        }       
+        }
 
-            body .report-table table.table-sm > tbody > tr.is-summary > td:first-child {
-                border: none;
-            }
+        body .report-table table.table-sm > tbody > tr.is-summary > td:first-child {
+            border: none;
+        }
 
         .text-center {
             text-align: center;
         }
+
         .text-right {
             text-align: right;
         }
+
         .text-left {
             text-align: left;
         }
+
         .b-bottom {
             border-bottom: 1px solid black;
         }
@@ -102,272 +105,275 @@
             font-size: 24px;
         }
 
+        .rptLnk {
+            text-decoration: none;
+        }
     </style>
 </head>
 <body>
-<div class="modal-header">
-    <div class="container-fluid">
-        @{           
-            var reportHeader = "<div class='row'><div class='col-sm-2'><h2 class='report-header-corner-data text-left'>Report Run: ";
-            reportHeader += DateTime.Now.ToString("MM/dd/yyyy") + "</h2></div><div class='col-sm-8'><h2 class='report-header-company text-center'>";
-            reportHeader += Model.Report.CompanyName + "</h2><h2 class='report-header-title text-center'>Ownership Percent Summary Report</h2>";
-            reportHeader += "<h2 class='report-header-sub-title text-center'> As-Of-Date = " + Model.Report.ReportToDate;
+    <div class="modal-header">
+        <div class="container-fluid">
+            @{
+                var reportHeader = "<div class='row'><div class='col-sm-2'><h2 class='report-header-corner-data text-left'>Report Run: ";
+                reportHeader += DateTime.Now.ToString("MM/dd/yyyy") + "</h2></div><div class='col-sm-8'><h2 class='report-header-company text-center'>";
+                reportHeader += Model.Report.CompanyName + "</h2><h2 class='report-header-title text-center'>Ownership Percent Summary Report</h2>";
+                reportHeader += "<h2 class='report-header-sub-title text-center'> As-Of-Date = " + Model.Report.ReportToDate;
 
-            var summaryLevelObj = Model.ReportParameters.FirstOrDefault(x => x.ParamCode == "SummaryLevel");
-            var summaryLevel = summaryLevelObj == null ? "name" : summaryLevelObj.ParamValue.ToLower();
-            var summaryLevelOutput = "Summarized by ";
-            switch (summaryLevel)
-            {
-                case "groupdetail":
-                    summaryLevelOutput += "Security Holder Group w/Detail";
-                    break;
-                case "name":
-                    summaryLevelOutput += "Owner Name";
-                    break;
-                case "category":
-                    summaryLevelOutput += "Security Holder Category";
-                    break;
-                default:
-                    summaryLevelOutput += "Security Holder Group";
-                    break;
-            }
-            reportHeader += "; " + summaryLevelOutput + "</h2>";
-
-            reportHeader += "<h2 class='report-header-sub-title text-center'>" + Model.SelectedParameters.Substring(0, Model.SelectedParameters.Length - 1) + "</h2>";
-
-            reportHeader += "</div><div class='col-sm-2'><h2 class='report-header-corner-data text-right'>Report Nbr: " + Model.Report.ReportCode + "</h2></div></div><hr/>";
-            <div class="non-printable">
-                <div class="row">
-                    <div class="col-sm-3">
-                        <a href="#">
-                            <span data-fn-close>
-                                <i class="fa fa-times"></i>
-                                Close
-                            </span>
-                        </a>&nbsp; - &nbsp;
-                        <a href="#">
-                            <span data-fn-print>
-                                <i class="fa fa-print"></i>
-                                Print
-                            </span>
-                        </a>
-                    </div>
-                </div>
-                @Html.Raw(reportHeader)
-            </div>
-        }
-    </div>
-</div>
-<div class="modal-body">
-    <div class="container-fluid report-table">
-        @if (Model.Messages.Count > 1)
-        {
-            <div class="printable">
-                @Html.Raw(reportHeader)
-            </div>
-            <div class="row">
-                <h4 class="text-center">This report has not been migrated to Diablo. </h4>
-            </div>
-        }
-        else if (Model.DataSetFromJSON.Tables.Count < 1)
-        {
-            <div class="printable">
-                @Html.Raw(reportHeader)
-            </div>
-            <div class="row">
-                <h4 class="text-center">This report has no data.</h4>
-            </div>
-        }
-        else
-        {
-            <div class="printable">
-                @Html.Raw(reportHeader)
-            </div>
-
-            // Start by just figuring out which columns to include
-            var columnHeadings = new List<string>();
-
-            switch (summaryLevel)
-            {
-                case "groupdetail":
-                    columnHeadings.Add("Securityholder Group");
-                    columnHeadings.Add("Stock Owner");
-                    columnHeadings.Add("Owner ID");
-                    break;
-                case "name":
-                    columnHeadings.Add("Stock Owner");
-                    columnHeadings.Add("Owner ID");
-                        break;
-                case "group":
-                    columnHeadings.Add("Securityholder Group");
-                    break;
-                case "category":
-                    columnHeadings.Add("Securityholder Category");
-                    break;
-                default:
-                    columnHeadings.Add("Stock Owner");
-                    break;
-            }
-
-            var securityNames = new List<string>();
-            foreach (DataRow row in Model.DataSetFromJSON.Tables[1].Rows)
-            {
-                var securityName = row.Field<string>("securityname");
-                if (!securityNames.Contains(securityName))
-                {
-                    securityNames.Add(securityName);
-                }
-            }
-            columnHeadings.AddRange(securityNames);
-
-            columnHeadings.Add("Fully Diluted Total");
-            columnHeadings.Add("Percent");
-
-            // Go through all the "stock owners" and sum up their holdings
-            // The organization here is ["owner name"] -> ["security name"] -> (share count, percent)
-            var allOwners = new Dictionary<string, Dictionary<string, DataRow>>();
-            foreach (DataRow row in Model.DataSetFromJSON.Tables[0].Rows)
-            {
-                var ownerName = string.Empty;
+                var summaryLevelObj = Model.ReportParameters.FirstOrDefault(x => x.ParamCode == "SummaryLevel");
+                var summaryLevel = summaryLevelObj == null ? "name" : summaryLevelObj.ParamValue.ToLower();
+                var summaryLevelOutput = "Summarized by ";
                 switch (summaryLevel)
                 {
-                    case "group":
-                        ownerName = row.Field<string>("securityholdergroup");
+                    case "groupdetail":
+                        summaryLevelOutput += "Security Holder Group w/Detail";
+                        break;
+                    case "name":
+                        summaryLevelOutput += "Owner Name";
                         break;
                     case "category":
-                        ownerName = row.Field<string>("securityholdercategory");
+                        summaryLevelOutput += "Security Holder Category";
                         break;
                     default:
-                        ownerName = row.Field<string>("owner") + row.Field<double>("equityholderid").ToString();
+                        summaryLevelOutput += "Security Holder Group";
                         break;
                 }
-                //var ownerName = row.Field<string>("owner");
-                var securityName = row.Field<string>("securityName");
-                if (!allOwners.ContainsKey(ownerName))
-                {
-                    allOwners.Add(ownerName, new Dictionary<string, DataRow>());
-                }
+                reportHeader += "; " + summaryLevelOutput + "</h2>";
 
-                if (!allOwners[ownerName].ContainsKey(securityName))
-                {
-                    allOwners[ownerName].Add(securityName, null);
-                }
+                reportHeader += "<h2 class='report-header-sub-title text-center'>" + Model.SelectedParameters.Substring(0, Model.SelectedParameters.Length - 1) + "</h2>";
 
-                allOwners[ownerName][securityName] = row;
+                reportHeader += "</div><div class='col-sm-2'><h2 class='report-header-corner-data text-right'>Report Nbr: " + Model.Report.ReportCode + "</h2></div></div><hr/>";
+                <div class="non-printable">
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <a class="rptLnk" href="#">
+                                <span data-fn="close">
+                                    <i class="fa fa-times"></i>
+                                    Close
+                                </span>
+                            </a>&nbsp; - &nbsp;
+                            <a class="rptLnk" href="#">
+                                <span data-fn="print">
+                                    <i class="fa fa-print"></i>
+                                    Print
+                                </span>
+                            </a>
+                        </div>
+                    </div>
+                    @Html.Raw(reportHeader)
+                </div>
             }
-
-            <table class="table table-sm table-striped">
-                @* Write out all the headers *@
-                <thead>
-                <tr>
-                    @foreach (var heading in columnHeadings)
-                    {
-                        <th>@heading</th>
-                    }
-                </tr>
-                </thead>
-
-                <tbody>
-                @{var summations = new Dictionary<string, double>();
-                    var totalFullyDilutedCount = 0.0;
-                    }
-                        
-                @foreach (var owner in allOwners.Values)
-                {
-                    var totalShareCount = 0.0;
-                    <tr>
-                        @foreach (var heading in columnHeadings)
-                        {
-                            var rowValue = "";
-                            var textSide = "right";
-                            switch (heading)
-                            {
-                                case "Percent":
-                                    // The name of the column varies depending on the ordering when getting the data
-                                    double percentSummation;
-                                    try
-                                    {
-                                        percentSummation = owner.Values.First().Field<double>("ownershipPct");
-                                    }
-                                    catch
-                                    {
-                                        percentSummation = owner.Values.First().Field<double>("totalOwnerPct");
-                                    }
-                                    percentSummation = Math.Round(percentSummation * 100, 3);
-
-                                    rowValue = percentSummation.ToString("#,##0.000");
-
-                                    if (!summations.ContainsKey(heading))
-                                    {
-                                        summations.Add(heading, 0);
-                                    }
-                                    summations[heading] += percentSummation;
-
-                                    break;
-                                case "Securityholder Group":
-                                    rowValue = owner.Values.First().Field<string>("securityHolderGroup");
-                                    textSide = "left";
-                                    break;
-                                case "Securityholder Category":
-                                    rowValue = owner.Values.First().Field<string>("securityHolderCategory");
-                                    textSide = "left";
-                                    break;
-                                case "Stock Owner":
-                                    rowValue = owner.Values.First().Field<string>("owner");
-                                    textSide = "left";
-                                    break;
-                                case "Owner ID":
-                                    rowValue = owner.Values.First().Field<string>("equityHolderCode");
-                                    textSide = "left";
-                                    break;
-                                case "Fully Diluted Total":
-                                    rowValue = totalShareCount.ToString("N0");
-                                    if (!summations.ContainsKey(heading))
-                                    {
-                                        summations.Add(heading, 0);
-                                    }
-                                    summations[heading] += totalShareCount;
-                                    break;
-                                default:
-                                    // Must be a security name
-                                    var shareValue = owner.ContainsKey(heading) ? owner[heading].Field<double>("totalshares") : 0;
-                                    totalShareCount += shareValue;
-                                    rowValue = shareValue.ToString("N0");
-                                    if (!summations.ContainsKey(heading))
-                                    {
-                                        summations.Add(heading, 0);
-                                    }
-                                    summations[heading] += shareValue;
-                                    break;
-                            }
-                            <td class="text-@textSide">@rowValue</td>
-                        }
-                    </tr>
-                }
-                <tr class="b-bottom" />
-                <tr>
-                    @foreach (var heading in columnHeadings)
-                    {
-                        if (heading == columnHeadings.First())
-                        {
-                            <td class="text-left">Total</td>
-                        }
-                        else
-                        {
-                            var columnSum = "";
-                            if (summations.ContainsKey(heading))
-                            {
-                                columnSum = summations[heading].ToString("N0");
-                            }
-                            <td class="text-right">@columnSum</td>
-                        }
-
-                    }
-                </tr>
-                </tbody>
-            </table>
-        }
+        </div>
     </div>
-</div>
+    <div class="modal-body">
+        <div class="container-fluid report-table">
+            @if (Model.Messages.Count > 1)
+            {
+                <div class="printable">
+                    @Html.Raw(reportHeader)
+                </div>
+                <div class="row">
+                    <h4 class="text-center">This report has not been migrated to Diablo. </h4>
+                </div>
+            }
+            else if (Model.DataSetFromJSON.Tables.Count < 1)
+            {
+                <div class="printable">
+                    @Html.Raw(reportHeader)
+                </div>
+                <div class="row">
+                    <h4 class="text-center">This report has no data.</h4>
+                </div>
+            }
+            else
+            {
+                <div class="printable">
+                    @Html.Raw(reportHeader)
+                </div>
+
+                // Start by just figuring out which columns to include
+                var columnHeadings = new List<string>();
+
+                switch (summaryLevel)
+                {
+                    case "groupdetail":
+                        columnHeadings.Add("Securityholder Group");
+                        columnHeadings.Add("Stock Owner");
+                        columnHeadings.Add("Owner ID");
+                        break;
+                    case "name":
+                        columnHeadings.Add("Stock Owner");
+                        columnHeadings.Add("Owner ID");
+                        break;
+                    case "group":
+                        columnHeadings.Add("Securityholder Group");
+                        break;
+                    case "category":
+                        columnHeadings.Add("Securityholder Category");
+                        break;
+                    default:
+                        columnHeadings.Add("Stock Owner");
+                        break;
+                }
+
+                var securityNames = new List<string>();
+                foreach (DataRow row in Model.DataSetFromJSON.Tables[1].Rows)
+                {
+                    var securityName = row.Field<string>("securityname");
+                    if (!securityNames.Contains(securityName))
+                    {
+                        securityNames.Add(securityName);
+                    }
+                }
+                columnHeadings.AddRange(securityNames);
+
+                columnHeadings.Add("Fully Diluted Total");
+                columnHeadings.Add("Percent");
+
+                // Go through all the "stock owners" and sum up their holdings
+                // The organization here is ["owner name"] -> ["security name"] -> (share count, percent)
+                var allOwners = new Dictionary<string, Dictionary<string, DataRow>>();
+                foreach (DataRow row in Model.DataSetFromJSON.Tables[0].Rows)
+                {
+                    var ownerName = string.Empty;
+                    switch (summaryLevel)
+                    {
+                        case "group":
+                            ownerName = row.Field<string>("securityholdergroup");
+                            break;
+                        case "category":
+                            ownerName = row.Field<string>("securityholdercategory");
+                            break;
+                        default:
+                            ownerName = row.Field<string>("owner") + row.Field<double>("equityholderid").ToString();
+                            break;
+                    }
+                    //var ownerName = row.Field<string>("owner");
+                    var securityName = row.Field<string>("securityName");
+                    if (!allOwners.ContainsKey(ownerName))
+                    {
+                        allOwners.Add(ownerName, new Dictionary<string, DataRow>());
+                    }
+
+                    if (!allOwners[ownerName].ContainsKey(securityName))
+                    {
+                        allOwners[ownerName].Add(securityName, null);
+                    }
+
+                    allOwners[ownerName][securityName] = row;
+                }
+
+                <table class="table table-sm table-striped">
+                    @* Write out all the headers *@
+                    <thead>
+                        <tr>
+                            @foreach (var heading in columnHeadings)
+                            {
+                                <th>@heading</th>
+                            }
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @{var summations = new Dictionary<string, double>();
+                            var totalFullyDilutedCount = 0.0;
+                        }
+
+                        @foreach (var owner in allOwners.Values)
+                        {
+                            var totalShareCount = 0.0;
+                            <tr>
+                                @foreach (var heading in columnHeadings)
+                                {
+                                    var rowValue = "";
+                                    var textSide = "right";
+                                    switch (heading)
+                                    {
+                                        case "Percent":
+                                            // The name of the column varies depending on the ordering when getting the data
+                                            double percentSummation;
+                                            try
+                                            {
+                                                percentSummation = owner.Values.First().Field<double>("ownershipPct");
+                                            }
+                                            catch
+                                            {
+                                                percentSummation = owner.Values.First().Field<double>("totalOwnerPct");
+                                            }
+                                            percentSummation = Math.Round(percentSummation * 100, 3);
+
+                                            rowValue = percentSummation.ToString("#,##0.000");
+
+                                            if (!summations.ContainsKey(heading))
+                                            {
+                                                summations.Add(heading, 0);
+                                            }
+                                            summations[heading] += percentSummation;
+
+                                            break;
+                                        case "Securityholder Group":
+                                            rowValue = owner.Values.First().Field<string>("securityHolderGroup");
+                                            textSide = "left";
+                                            break;
+                                        case "Securityholder Category":
+                                            rowValue = owner.Values.First().Field<string>("securityHolderCategory");
+                                            textSide = "left";
+                                            break;
+                                        case "Stock Owner":
+                                            rowValue = owner.Values.First().Field<string>("owner");
+                                            textSide = "left";
+                                            break;
+                                        case "Owner ID":
+                                            rowValue = owner.Values.First().Field<string>("equityHolderCode");
+                                            textSide = "left";
+                                            break;
+                                        case "Fully Diluted Total":
+                                            rowValue = totalShareCount.ToString("N0");
+                                            if (!summations.ContainsKey(heading))
+                                            {
+                                                summations.Add(heading, 0);
+                                            }
+                                            summations[heading] += totalShareCount;
+                                            break;
+                                        default:
+                                            // Must be a security name
+                                            var shareValue = owner.ContainsKey(heading) ? owner[heading].Field<double>("totalshares") : 0;
+                                            totalShareCount += shareValue;
+                                            rowValue = shareValue.ToString("N0");
+                                            if (!summations.ContainsKey(heading))
+                                            {
+                                                summations.Add(heading, 0);
+                                            }
+                                            summations[heading] += shareValue;
+                                            break;
+                                    }
+                                    <td class="text-@textSide">@rowValue</td>
+                                }
+                            </tr>
+                        }
+                        <tr class="b-bottom" />
+                        <tr>
+                            @foreach (var heading in columnHeadings)
+                            {
+                                if (heading == columnHeadings.First())
+                                {
+                                    <td class="text-left">Total</td>
+                                }
+                                else
+                                {
+                                    var columnSum = "";
+                                    if (summations.ContainsKey(heading))
+                                    {
+                                        columnSum = summations[heading].ToString("N0");
+                                    }
+                                    <td class="text-right">@columnSum</td>
+                                }
+
+                            }
+                        </tr>
+                    </tbody>
+                </table>
+            }
+        </div>
+    </div>
 </body>
 </html>
