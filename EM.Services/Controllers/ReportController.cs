@@ -583,7 +583,7 @@ namespace EM.Services.Controllers
             var batchJob = _reportRepository.GetBatchReportJobByBatchId(SessionVars.CompanyID, filter.BatchId);
             var dto = new ReportPoolingResultDTO();
 
-            bool showParametersOnReports = _reportRepository.GetParametersOnReport(SessionVars.CompanyID);
+            bool showParametersOnReports = _reportRepository.GetParametersOnReport(SessionVars.CompanyID, batchJob.Id);
 
             dto.RunTime = starttime;
             if (batchJob != null)

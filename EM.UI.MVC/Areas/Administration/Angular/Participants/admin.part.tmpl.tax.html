@@ -30,7 +30,7 @@
                                 <div ng-class="{'input-group': ctrl.taxWithholding.taxItem && ctrl.taxWithholding.taxItem.isoCurrencyCode}">
                                     <input type="text" class="form-control input-sm text-right" id="ytdamount" required element-modifier="inputValModifier"
                                            ng-model="ctrl.taxWithholding.ytdAmount" ng-blur="ctrl.formatDecimal()" format-numbers />
-                                    <span ng-if=" ctrl.taxWithholding.taxItem && ctrl.taxWithholding.taxItem.isoCurrencyCode" class="input-group-addon" style="border-left: none">{{ctrl.taxWithholding.taxItem.isoCurrencyCode}}</span>
+                                    <span ng-if=" ctrl.taxWithholding.taxItem && ctrl.taxWithholding.taxItem.isoCurrencyCode" class="input-group-addon border-left-0">{{ctrl.taxWithholding.taxItem.isoCurrencyCode}}</span>
                                 </div>
                             </div>
                         </div>

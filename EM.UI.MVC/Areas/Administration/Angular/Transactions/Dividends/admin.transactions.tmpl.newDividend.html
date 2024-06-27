@@ -147,8 +147,7 @@
                                        ng-model="ctrl.dividend.taxableCompFMV" min="0.000001" max="999999999"
                                        ng-blur="ctrl.changeToFixedDecimal($event, 6)" />
                                 <span ng-if="ctrl.isMulticurrencyEnabled() && ctrl.securityCurrency"
-                                      class="input-group-addon ng-binding ng-scope" 
-                                      style="border-left: none;">{{ctrl.securityCurrency}}</span>
+                                      class="input-group-addon ng-binding ng-scope border-left-0">{{ctrl.securityCurrency}}</span>
                             </div>
                         </div>
                     </div>
@@ -197,8 +196,7 @@
                                 <input type="text" class="form-control input-sm" id="cashAmount" ng-model="ctrl.dividend.paymentAmountPerUnit" required="required" element-modifier="inputValModifier"
                                        format-numbers ng-blur="ctrl.changeToFixedDecimal($event, 6)" />
                                 <span ng-if="ctrl.visibility.cashAmount && ctrl.isMulticurrencyEnabled() && ctrl.securityCurrency"
-                                      class="input-group-addon ng-binding ng-scope"
-                                      style="border-left: none;">{{ctrl.securityCurrency}}</span>
+                                      class="input-group-addon ng-binding ng-scope border-left-0">{{ctrl.securityCurrency}}</span>
                             </div>
                             </div>
                         </div>
@@ -228,8 +226,7 @@
                                 <input type="text" class="form-control input-sm" id="fmvForRecordDate" ng-model="ctrl.dividend.fmvForRecordDate" format-numbers
                                        required="required" element-modifier="inputValModifier" />
                                 <span ng-if="ctrl.isMulticurrencyEnabled() && ctrl.securityCurrency"
-                                      class="input-group-addon ng-binding ng-scope"
-                                      style="border-left: none;">{{ctrl.securityCurrency}}</span>
+                                      class="input-group-addon ng-binding ng-scope border-left-0">{{ctrl.securityCurrency}}</span>
                                 <span class="input-group-addon grants-input-btn">
                                     <i ng-class="!ctrl.loadingPrice ?  'fa fa-download' : 'fa fa-circle-o-notch fa-spin fa-lg fa-fw'"
                                        ng-click="ctrl.getFmvForExerciseDate()"></i>
@@ -338,8 +335,7 @@
                                 <input type="number" class="form-control input-sm" id="cashPaymentAmountPerUnit" ng-model="ctrl.dividend.paymentAmountPerUnit"
                                        required="required" element-modifier="inputValModifier" min="0.0001" max="999999999" ng-blur="ctrl.changeToFixedDecimal($event, 4)" />
                                 <span ng-if="ctrl.isMulticurrencyEnabled() && ctrl.securityCurrency"
-                                      class="input-group-addon ng-binding ng-scope"
-                                      style="border-left: none;">{{ctrl.securityCurrency}}</span>
+                                      class="input-group-addon ng-binding ng-scope border-left-0">{{ctrl.securityCurrency}}</span>
                             </div>
                         </div>
                     </div>
@@ -373,8 +369,7 @@
                                 <input type="number" class="form-control input-sm" id="stockPaymentAmountPerUnit" ng-model="ctrl.dividend.paymentAmountPerUnit"
                                        required="required" element-modifier="inputValModifier" min="0.0001" max="999999999" ng-blur="ctrl.changeToFixedDecimal($event, 4)" />
                                 <span ng-if="ctrl.isMulticurrencyEnabled() && ctrl.securityCurrency"
-                                      class="input-group-addon ng-binding ng-scope"
-                                      style="border-left: none;">{{ctrl.securityCurrency}}</span>
+                                      class="input-group-addon ng-binding ng-scope border-left-0">{{ctrl.securityCurrency}}</span>
                             </div>
                             </div>
                         </div>
@@ -385,8 +380,7 @@
                                 <input type="text" class="form-control input-sm" id="deuFmvForExerciseDate" ng-model="ctrl.dividend.fmvForRecordDate"
                                        required="required" element-modifier="inputValModifier" format-numbers />
                                 <span ng-if="ctrl.isMulticurrencyEnabled() && ctrl.securityCurrency"
-                                      class="input-group-addon ng-binding ng-scope"
-                                      style="border-left: none;">{{ctrl.securityCurrency}}</span>
+                                      class="input-group-addon ng-binding ng-scope border-left-0">{{ctrl.securityCurrency}}</span>
                                 <span class="input-group-addon grants-input-btn">
                                         <i ng-class="!ctrl.loadingPrice ?  'fa fa-download' : 'fa fa-circle-o-notch fa-spin fa-lg fa-fw'"
                                            ng-click="ctrl.getFmvForExerciseDate()"></i>

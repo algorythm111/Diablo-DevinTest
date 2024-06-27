@@ -227,6 +227,16 @@
                                 </div>
 
                                 <div class="row">
+                                    <div ng-if="ctrl.reportService.reportFilterObj.showParametersOnReports" class="col-sm-3 pull-right">
+                                        <label></label>
+                                        <div class="form form-group">
+                                            <div class="checkbox checkbox-primary">
+                                                <input type="checkbox" name="excludeReportParameters" id="excludeReportParameters" element-modifier="inputValModifier"
+                                                       ng-model="ctrl.reportService.reportFilterObj.excludeReportParameters" />
+                                                <label class="control-label" for="excludeReportParameters"> EXCLUDE REPORT PARAMETERS </label>
+                                            </div>
+                                        </div>
+                                    </div>
                                     <div class="col-sm-2 pull-right">
                                         <label></label>
                                         <div class="form form-group">

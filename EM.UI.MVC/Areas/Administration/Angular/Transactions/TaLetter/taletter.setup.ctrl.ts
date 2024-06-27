@@ -24,7 +24,7 @@
             {
                 displayName: 'Exit Without Saving',
                 action: () => this.exit(),
-                safeForReadOnly: false,
+                safeForReadOnly: true,
             },
         ] as uic.types.ICallbackAction[];
 
@@ -41,22 +41,36 @@
         ];
         public readonly acceptAttr = this.acceptContentType.join();
 
+        public readonly scheduleOptions = [
+            { id: 'N', label: 'None' },
+            { id: 'T17', label: '5 p.m. ET' },
+            { id: 'T19', label: '7 p.m. ET' },
+            { id: 'T22', label: '10 p.m. ET' },
+            //{ id: 'F', label: 'Transact File' },
+        ]
+
         private mergeTags = [
-            'ClientCompanyId',
+            'CompanyId',
             'CompanyAddressLine1',
             'CompanyAddressLine2',
-            'CompanyCellPhone',
+            'CompanyOfficePhone',
             'CompanyCUSIP',
             'CompanyEmailAddress',
             'CompanyName',
+            'CompanyCity',
+            'CompanyWebsite',
+            'CompanyPostalCode',
+            'CompanyState',
             'ControlNumber',
+            'Date',
             'IssueDate',
-            'PlanName',
-            'PlanNumber',
-            'SecurityTickerSymbol',
+            'NumberOfShares',
+            'ReleaseDate',
+            'ReleasePrice',
             'SettlementDate',
-            'SharesIssued',
-            'SharesWithheldForTaxes',
+            'SharesForTaxes',
+            'TotalReleased',
+            'TradeDate',
         ];
 
         static readonly $inject = [
@@ -298,11 +312,12 @@
             return {
                 id,
                 letterName: name,
-                isEnabled: true,
+                schedule: 'N',
                 $$file: file,
                 $$sfdt: sfdt,
                 controlNumber: 1,
                 isDirty: true,
+                isRunning: false,
             } as TaLetterTemplate;
         };
     }

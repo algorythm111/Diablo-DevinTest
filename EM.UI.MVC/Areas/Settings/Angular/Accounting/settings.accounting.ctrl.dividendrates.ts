@@ -161,10 +161,13 @@
             var deletePromise;
             if (colDef.field === 'securityName') {
                 rowEntity.securityId = rowEntity.securityId.id;
-                deletePromise = accountingSvc.deleteDividendRatePromise(rowEntity.originalSecurityId, rowEntity.asOfDate);
+                deletePromise = accountingSvc.deleteDividendRatePromise(rowEntity.originalSecurityId, rowEntity.asOfDate, rowEntity.accountingStandard);
             }
             if (colDef.field === 'asOfDate') {
-                deletePromise = accountingSvc.deleteDividendRatePromise(rowEntity.securityId, oldValue);
+                deletePromise = accountingSvc.deleteDividendRatePromise(rowEntity.securityId, oldValue, rowEntity.accountingStandard);
+            }
+            if (colDef.field === 'accountingStandard') {
+                deletePromise = accountingSvc.deleteDividendRatePromise(rowEntity.securityId, rowEntity.asOfDate, oldValue);
             }
             if (deletePromise) {
                 deletePromise.then(function () { });
@@ -187,7 +190,9 @@
                 uiAlertsService.createErrorAlert(err);
             });
             savePromise.finally(function () {
-            });
+                vm.reloadData();
+                vm.isInitialized = true;
+            });            
         }
 
         // Delete
@@ -201,7 +206,7 @@
                 vm.isInitialized,
                 uiAlertsService,
                 accountingSvc.deleteDividendRatePromise,
-                ['securityId', 'asOfDate'],
+                ['securityId', 'asOfDate', 'accountingStandard'],
                 function (res) {
                     vm.selectedDividends = [];
                 }

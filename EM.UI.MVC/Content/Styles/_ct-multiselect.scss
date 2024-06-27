@@ -92,3 +92,11 @@
     text-align: left;
 }
 
+/* glyphicons overrides */
+.glyphicon-remove-circle:before {
+    content: "\eb98";
+    font-family: 'remixicon';
+    font-style: normal;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}

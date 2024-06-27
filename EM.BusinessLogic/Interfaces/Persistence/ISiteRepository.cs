@@ -1,9 +1,12 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
 using EM.BusinessLogic.Home;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Menus;
 using EM.BusinessLogic.Users;
+using EM.DTO.Users;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -30,5 +33,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         byte[] DownloadImage(int imageType);
         ISaveResult UploadImage(int userId, string fileName, byte[] imageAsByteArray, int imageType);
         ISaveResult DeleteImage(int userId, int imageType);
+        Task<UserProfileDTO> GetSiteProfileInfoAsync(int companyId, int roleId, CancellationToken token = default);
     }
 }
