@@ -79,6 +79,7 @@
                 uiAlertsService.createErrorAlert('Please select grants of same participant for transfer');
                 return;
             }
+            me.storage["participant_code"] = equityHolderCodes.values().next().value;
             window.location.href = '/em/Administration/Grants/TransferDetail#/Transferees';
         }
 

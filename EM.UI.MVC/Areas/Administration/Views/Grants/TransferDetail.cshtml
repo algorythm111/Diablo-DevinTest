@@ -11,7 +11,7 @@
                     <h1>
                         <a class="disabled-gray" href="@Url.Action("Index", "Grants")">Grants</a>
                         <i class="fa fa-angle-right disabled-gray"></i>
-                        <span>New Transfer</span>
+                        <span>Create Transfer</span>
                     </h1>
                 </div>
             </div>
@@ -23,17 +23,15 @@
             </div>
             <div class="row">
                 <div class="col-sm-8">
-
                     <ul class="nav nav-tabs nav-tabs-title" role="tablist">
-                        <li role="presentation" >
-                            <a role="tab" ng-class="headerCtrl.currentState.includes('Transferees') ? 'tab-title-active': ''">1. SELECT PARTICIPANT</a>
+                        <li role="presentation">
+                            <a role="tab" ng-class="headerCtrl.currentState.includes('Transferees') ? 'tab-title-active' : ''">1. SELECT PARTICIPANT</a>
                         </li>
-
-                        <li role="presentation" >
-                            <a role="tab" ng-class="headerCtrl.currentState.includes('TransferDetails') ? 'tab-title-active': ''">2. TRANSFER DETAILS</a>
+                        <li role="presentation">
+                            <a role="tab" ng-class="headerCtrl.currentState.includes('TransferDetails') ? 'tab-title-active' : ''">2. TRANSFER DETAILS</a>
                         </li>
-                        <li role="presentation" >
-                            <a role="tab" ng-class="headerCtrl.currentState.includes('ConfirmTransfer') ? 'tab-title-active': ''">3. CONFIRM TRANSFER</a>
+                        <li role="presentation">
+                            <a role="tab" ng-class="headerCtrl.currentState.includes('ConfirmTransfer') ? 'tab-title-active' : ''">3. CONFIRM TRANSFER</a>
                         </li>
                     </ul>
                 </div>
@@ -43,7 +41,8 @@
                         BACK
                     </button>
                     <button type="button" class="btn btn-primary" ng-click="headerCtrl.nextStep()"
-                            ng-if="!headerCtrl.currentState.includes('ConfirmTransfer')">
+                            ng-if="!headerCtrl.currentState.includes('ConfirmTransfer')"
+                            ng-disabled="!headerCtrl.isNextButtonEnabled">
                         NEXT
                     </button>
                     <div class="d-inline">
@@ -64,9 +63,7 @@
         <div class="container" ng-class="headerCtrl.currentState.includes('ConfirmTransfer') ? 'full-width' : ''">
             <div class="row">
                 <div class="col-sm-12">
-
                     <div ui-view></div>
-
                 </div>
             </div>
         </div>

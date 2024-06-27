@@ -1,23 +1,28 @@
 ﻿namespace admin.grants {
     class AdminGrantTransferHeaderController {
-
-
         currentState: any = null;
+        isNextButtonEnabled: boolean = false; // Track if Next button should be enabled
 
         public static $inject = [
-            '$state'
+            '$state', 'grantService', '$scope'
         ];
 
         constructor(
-            private $state
+            private $state, 
+            private grantService: GrantService,
+            private $scope: ng.IScope
         ) {
             this.init();
         }
 
         private init() {
             this.currentState = this.$state;
+            
+            // Watch for changes in selected rows
+            this.$scope.$watch(() => this.grantService.preselectedTransfees.rows, (newSelected) => {
+                this.isNextButtonEnabled = newSelected.length > 0; // Enable Next button if there are selected rows
+            }, true); 
         }
-
 
         public nextStep = () => {
             if (this.currentState.includes('Transferees')) {
@@ -26,7 +31,6 @@
                 this.$state.go('ConfirmTransfer');
             }
         }
-
 
         public previousStep = () => {
             if (this.currentState.includes('ConfirmTransfer')) {
