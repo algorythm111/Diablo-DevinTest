@@ -5,14 +5,10 @@ namespace EM.BusinessLogic.ParticipantAttribute.Validation
 {
     internal class ParticipantAttributeHistoryValidator : AbstractValidator<ParticipantAttributeHistoryToUpdate>
     {
-        private const string DuplicateParticipantAttributeValue = "Duplicate Participant Attribute value is not allowed.";
         public ParticipantAttributeHistoryValidator()
         {
-            RuleFor(r => r.Histories)
-              .Must(m => m.GroupBy(g => g.Value).Any(g => g.Count() == 1))
-              .WithMessage(DuplicateParticipantAttributeValue)
-              .ForEach(x => x
-                  .SetValidator(new ParticipantAttributeHistoriesValidator()));
+            RuleForEach(x => x.Histories)
+              .SetValidator(new ParticipantAttributeHistoriesValidator());
         }
 
         private sealed class ParticipantAttributeHistoriesValidator : AbstractValidator<ParticipantAttributeHistoryToUpdate.History>

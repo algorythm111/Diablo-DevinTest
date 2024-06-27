@@ -19,6 +19,7 @@
             });
             vm.isRequired = _.first(availableOptions)?.isRequired;
             let allowDeleteItem = _.first(availableOptions)?.allowDeleteItem;
+            vm.isParticipantAttribute = _.first(availableOptions)?.isParticpanAttribute;
             if (allowDeleteItem)
                 vm.allowOriginalDeleteItems.push(allowDeleteItem);
         }
@@ -152,7 +153,6 @@
 
         vm.save = function () {
             modalAlertService.clearAlerts();
-
             // get status history to compare changes against
             var origStatuspromise = vm.participantGateway.getStatusHistory(vm.participantService.equityHolderId);
             origStatuspromise.then(function (result) {
@@ -203,30 +203,47 @@
                             return;
                         }
                     }
-                }
-
+                }        
+                result.changedItems = _.sortBy(vm.changedItems, 'asOfDate');
+                let allItemsSorted = _.sortBy(vm.historicalItems, 'asOfDate');
+                result.currentItem = _.last(allItemsSorted);
+                result.onlyOneDateLeft = vm.historicalItems.length === 1;
+                result.isoCount = 0;
                 vm.deletedItems.forEach(function (item) {
-                    var index = _.findLastIndex(vm.changedItems, { asOfDate: item.asOfDate });
+                    let index = _.findLastIndex(vm.changedItems, { asOfDate: item.asOfDate });
                     if (index > -1) {
                         vm.changedItems.splice(index, 1);
                     }
                 });
-
-                var result: any;
-
                 result.deletedItems = vm.deletedItems;
-                result.changedItems = _.sortBy(vm.changedItems, 'asOfDate');
-                var allItemsSorted = _.sortBy(vm.historicalItems, 'asOfDate');
-                result.currentItem = _.last(allItemsSorted);
-                result.onlyOneDateLeft = vm.historicalItems.length === 1;
-                result.isoCount = 0;
 
+                if (vm.isParticipantAttribute) {
+                    vm.historicalItems = filterSkipNextIfSame(allItemsSorted, 'value');
+                }
+              
                 if (vm.label === "RELATIONSHIP" && result.currentItem.value === "Non-Employee" && vm.isoCount > 0) {
                     result.isoCount = vm.isoCount;
                 }
                 $uibModalInstance.close(result);
             });
         }
+
+        const filterSkipNextIfSame = <T, K extends keyof T>(arr: T[], key: K): T[] => {
+            const result: T[] = [];
+
+            for (let i = 0; i < arr.length; i++) {
+                // Check if the current object's key value is the same as the previous object's key value
+                if (i > 0 && arr[i][key] === arr[i - 1][key]) {
+                    // Skip the next object
+                    vm.deletedItems.push(arr[i]);
+                    continue;
+                }
+                // Add the current object to the result array
+                result.push(arr[i]);
+            }
+
+            return result;
+        };
 
         vm.cancel = function () {
             $uibModalInstance.dismiss('cancel');
