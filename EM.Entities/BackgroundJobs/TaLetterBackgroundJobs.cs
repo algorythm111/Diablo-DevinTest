@@ -104,16 +104,20 @@ namespace EM.Entities.BackgroundJobs
             if (letterId <= 0) throw new ArgumentException("LetterId must be greater than 0.", nameof(letterId));
             if (date == null) throw new ArgumentNullException(nameof(date));
 
-            try
+            using (_logger.CreateContext(
+                x => x.WithProperty("CompanyId", companyId)
+                      .WithProperty("LetterId", letterId)
+                      .WithProperty("Date", date)))
             {
-                var result = _transactionRepository.RunTaLetter((int)companyId, letterId, date).Result;
-                _logger.LogDebug("TA letter (ID: {LetterId}, CompanyID: {CompanyId}) scheduled run completed: {@Result}",
-                    letterId, companyId, result);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error running scheduled TA Letter (ID: {LetterId}, CompanyID: {CompanyId}): {Message}",
-                    letterId, companyId, ex.Message);
+                try
+                {
+                    var result = _transactionRepository.RunTaLetter((int)companyId, letterId, date).Result;
+                    _logger.LogDebug("TA letter scheduled run completed: {@Result}", result);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error running scheduled TA Letter: {Message}", ex.Message);
+                }
             }
         }
 
@@ -130,64 +134,64 @@ namespace EM.Entities.BackgroundJobs
                     x.TA_LETTER_LOG_DATA.DATA,
                     x.BS__EMS_COMPANY.CLIENTCOMPANYID,
                     x.BS__EMS_COMPANY.COMPANYID,
-                    x.TA_LETTER.LETTERNAME,
-                    x.TA_LETTER.LETTERID,
+                    LETTERNAME = x.TA_LETTER.LETTERNAME ?? string.Empty,
+                    LETTERID = (long?)x.TA_LETTER.LETTERID ?? 0,
                     x.SYSENTRYDATE,
                 })
                 .FirstOrDefault();
 
             if (item == null || item.DATA == null || item.CLIENTCOMPANYID == null)
             {
-                _logger.LogError("TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}) upload error: no data",
-                    item.LETTERID, item.COMPANYID, logId);
+                _logger.LogError("TA letter upload error: no data; logId: {LogId}, item: {@Item}", logId, item);
                 return;
             }
 
-            var sftpPath = _oracleContext.EMS_APP_DEPLOYMENTS
-                .Where(x => x.KEYNAME.ToUpper() == "SECUREFTPPATH")
-                .Select(x => x.KEYVALUE)
-                .FirstOrDefault();
-
-            _logger.LogDebug("TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}): retrieved SecureFTP path",
-                item.LETTERID, item.COMPANYID, logId);
-
-            if (string.IsNullOrWhiteSpace(sftpPath))
+            using (_logger.CreateContext(
+                x => x.WithProperty("CompanyId", item.COMPANYID)
+                      .WithProperty("LetterId", item.LETTERID)
+                      .WithProperty("LetterName", item.LETTERNAME)
+                      .WithProperty("LogId", logId)))
             {
-                _logger.LogError("TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}) upload error: invalid SecureFTP path",
-                    item.LETTERID, item.COMPANYID, logId);
-                return;
-            }
+                var sftpPath = _oracleContext.EMS_APP_DEPLOYMENTS
+                    .Where(x => x.KEYNAME.ToUpper() == "SECUREFTPPATH")
+                    .Select(x => x.KEYVALUE)
+                    .FirstOrDefault();
 
-            // Build file name
-            string dir = Path.Combine(sftpPath, item.CLIENTCOMPANYID, "TaLetter");
-            string name = PathHelper.SanitizeFileName(item.LETTERNAME);
-            if (string.IsNullOrEmpty(name) || dir.Length + name.Length > 254) name = logId.ToString();
-            string path = Path.Combine(dir, $"{name}.pdf");
+                _logger.LogTrace("TA letter upload: retrieved App Deployment config");
 
-            _logger.LogDebug("Uploading TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}) to {Path}",
-                item.LETTERID, item.COMPANYID, logId, path);
-
-            // Upload file
-            try
-            {
-                if (File.GetCreationTime(path) > item.SYSENTRYDATE)
+                if (string.IsNullOrWhiteSpace(sftpPath))
                 {
-                    _logger.LogWarning("TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}) not uploaded because a newer destination file already exists at {Path}",
-                        item.LETTERID, item.COMPANYID, logId, path);
+                    _logger.LogError("TA letter upload error: invalid SecureFTP path");
                     return;
                 }
 
-                Directory.CreateDirectory(dir);
-                File.WriteAllBytes(path, item.DATA);
+                // Build file name
+                string dir = Path.Combine(sftpPath, item.CLIENTCOMPANYID, "TaLetter");
+                string name = PathHelper.SanitizeFileName(item.LETTERNAME);
+                if (string.IsNullOrEmpty(name) || dir.Length + name.Length > 254) name = logId.ToString();
+                string path = Path.Combine(dir, $"{name}.pdf");
 
-                _logger.LogDebug("TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}) uploaded",
-                    item.LETTERID, item.COMPANYID, logId);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "TA letter (ID: {LetterId}, CompanyID: {CompanyId}, LogId: {LogId}) upload error: {Message}",
-                    item.LETTERID, item.COMPANYID, logId, ex.Message);
-                throw; // throw so that Hangfire retries
+                _logger.LogDebug("Uploading TA letter to {Path}", path);
+
+                // Upload file
+                try
+                {
+                    if (File.GetCreationTime(path) > item.SYSENTRYDATE)
+                    {
+                        _logger.LogWarning("TA letter not uploaded because a newer destination file already exists at {Path}", path);
+                        return;
+                    }
+
+                    Directory.CreateDirectory(dir);
+                    File.WriteAllBytes(path, item.DATA);
+
+                    _logger.LogDebug("TA letter uploaded");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "TA letter upload error: {Message}", ex.Message);
+                    throw; // throw so that Hangfire retries
+                }
             }
         }
     }
