@@ -115,6 +115,9 @@
         .report-header-company {
             font-size: 24px !important;
         }
+        .rptLnk {
+            text-decoration: none;
+        }
 
         @@media print {
             body .report-table table.table-sm > tbody > tr > td {
@@ -160,6 +163,7 @@
             return "";
         }
     }
+
 </head>
 <body>
 <div class="modal-body">
@@ -176,14 +180,14 @@
                 <div class="non-printable">
                     <div class="row">
                         <div class="col-sm-3">
-                            <a href="#">
-                                <span data-fn-close>
+                            <a class="rptLnk" href="#">
+                                <span data-fn="close">
                                     <i class="fa fa-times"></i>
                                     Close
                                 </span>
                             </a>&nbsp; - &nbsp;
-                            <a href="#">
-                                <span data-fn-print>
+                            <a class="rptLnk" href="#">
+                                <span data-fn="print">
                                     <i class="fa fa-print"></i>
                                     Print
                                 </span>
@@ -214,11 +218,17 @@ else if ((Model.DataSetFromJSON.Tables.Count < 1) || (Model.DataSetFromJSON.Tabl
                     <div class="non-printable">
                         <div class="row">
                             <div class="col-sm-3">
-                                <a href="#">
-                                    <span class="glyphicon glyphicon-remove" data-fn-close>Close</span>
+                                <a class="rptLnk" href="#">
+                                    <span data-fn="close">
+                                        <i class="fa fa-times"></i>
+                                        Close
+                                    </span>
                                 </a>&nbsp; - &nbsp;
-                                <a href="#">
-                                    <span class="glyphicon glyphicon-print" data-fn-print>Print</span>
+                                <a class="rptLnk" href="#">
+                                    <span data-fn="print">
+                                        <i class="fa fa-print"></i>
+                                        Print
+                                    </span>
                                 </a>
                             </div>
                         </div>
@@ -276,11 +286,17 @@ else
                     <div class="non-printable">
                         <div class="row">
                             <div class="col-sm-3">
-                                <a href="#">
-                                    <span class="glyphicon glyphicon-remove" data-fn-close>Close</span>
+                                <a class="rptLnk" href="#">
+                                    <span data-fn="close">
+                                        <i class="fa fa-times"></i>
+                                        Close
+                                    </span>
                                 </a>&nbsp; - &nbsp;
-                                <a href="#">
-                                    <span class="glyphicon glyphicon-print" data-fn-print>Print</span>
+                                <a class="rptLnk" href="#">
+                                    <span data-fn="print">
+                                        <i class="fa fa-print"></i>
+                                        Print
+                                    </span>
                                 </a>
                             </div>
                         </div>

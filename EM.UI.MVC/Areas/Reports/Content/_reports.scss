@@ -84,15 +84,15 @@ body .report-table table tbody tr.is-summary {
     background-color: white;
     font-weight: bold;
 }
-body .report-table table.table-condensed >tbody > tr > td {
+body .report-table table.table-sm >tbody > tr > td {
     border-top: none;
 }
 
-body .report-table table.table-condensed > tbody > tr.is-summary > td.top-border {
+body .report-table table.table-sm > tbody > tr.is-summary > td.top-border {
     border-top: 1px solid black;
 }
 
-body .report-table table.table-condensed > thead > tr > th {
+body .report-table table.table-sm > thead > tr > th {
     background-color: #ccc;
     color: black;
     border-top: 1px solid black !important;
