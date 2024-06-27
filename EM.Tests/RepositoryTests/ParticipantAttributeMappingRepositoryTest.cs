@@ -9,7 +9,6 @@ using FluentAssertions;
 using NSubstitute;
 using System;
 using System.Collections.Generic;
-using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
 using Xunit;
@@ -42,6 +41,7 @@ namespace EM.Tests.RepositoryTests
             {
                 COMPANYID = COMPANY_ID,
                 DISABLE = "N",
+                ISTRACKED = "Y",
                 DISPLAYORDER = 1,
                 EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS = new List<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING>
                 {
