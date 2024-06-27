@@ -1101,6 +1101,18 @@ div[id="reports.audit"] {
     border-style: solid;
 }
 
+.active-tree-node {
+    padding: 3px;
+    background-color: $isw-primary-green;
+    color: #fff;
+    border-radius: 2px;
+}
+
+// Restore default line height in popover. A global style (most likely with a multiplier of 1) causing the line height 
+// to appear too condensed. This code changes the line height back to its normal value for the popover specifically.
+.popover {
+    line-height: normal;
+}
 .font-grey-1-2 {
     color: #37474F;
     font-size: 1.2em;

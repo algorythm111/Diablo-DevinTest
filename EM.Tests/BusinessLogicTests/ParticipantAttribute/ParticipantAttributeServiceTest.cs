@@ -26,6 +26,8 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
         private readonly IParticipantAttributeMappingRepository _participantAttributeMappingRepo;
         private readonly ParticipantAttributeToCreate _paToCreate;
         private readonly ParticipantAttributeToUpdate _paToUpdate;
+        private readonly IFieldLevelRestrictionMaskingRepository _fieldLevelRestrictionMaskingRepository;
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
         private readonly List<ParticipantAttributeDisplayOrderToUpdate> _paOrderToUpdate;
         private readonly int _userId;
 
@@ -37,6 +39,9 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             _paToCreate = Substitute.For<ParticipantAttributeToCreate>();
             _paToUpdate = Substitute.For<ParticipantAttributeToUpdate>();
             _userId = SessionScaffolder.GetUserId("ENGR");
+            _fieldLevelRestrictionMaskingRepository = Substitute.For<IFieldLevelRestrictionMaskingRepository>();
+            _fieldLevelRestrictionFilterRepository = Substitute.For<IFieldLevelRestrictionFilterRepository>();
+
         }
 
         [Theory]
@@ -200,7 +205,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
         public async Task UpdateParticipantAttributeAsync_NameExists_Test(string participantName)
         {
             //Arrange.
-            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo, _fieldLevelRestrictionMaskingRepository, _fieldLevelRestrictionFilterRepository);
             _paToUpdate.Name = participantName;
             _paToUpdate.Id = PARTICIPANTATTRIBUTEID;
 
@@ -254,7 +259,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
         public async Task UpdateParticipantAttributeAsync_Test((string name, int Id) paData)
         {
             //Arrange.
-            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo, _fieldLevelRestrictionMaskingRepository, _fieldLevelRestrictionFilterRepository);
 
             // Mock
             _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
@@ -299,7 +304,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
         public async Task UpdateParticipantAttributeAsync_IsTracked_Test((string name, int Id) paData)
         {
             //Arrange.
-            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo, _fieldLevelRestrictionMaskingRepository, _fieldLevelRestrictionFilterRepository);
 
             // Mock
             _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(paData.Id)
@@ -347,6 +352,59 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                 .Be(ParticipantTracktoUntrack);
         }
 
+        [Theory]
+        [MemberData(nameof(ParticipantAttributeData))]
+        public async Task UpdateParticipantAttributeAsync_SecurityMatrix_Test((string name, int Id) paData)
+        {
+            //Arrange.
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo, _fieldLevelRestrictionMaskingRepository, _fieldLevelRestrictionFilterRepository);
+
+            // Mock
+            _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(Arg.Any<decimal>())
+                .Returns(new List<string> {
+                    "Filter1",
+                    "Filter2",
+                    "Filter3"
+                });
+
+            _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(Arg.Any<decimal>())
+                .Returns(new List<string> {
+                    "Mask1",
+                    "Mask2",
+                    "Mask3"
+                });
+            _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
+                .Returns(new List<ParticipantAttributeResult>
+                    {
+                        new ParticipantAttributeResult
+                        {
+                            Name = paData.name,
+                            Id = paData.Id,
+                            SecurityMatrixEnabled = "Y"
+                        }
+                    });
+            _paToUpdate.Name = $"{paData.name}_Mock";
+            _paToUpdate.Id = paData.Id;
+            _paToUpdate.SecurityMatrixEnabled = "N";
+            _participantAttributeRepo.UpdateParticipantAttributeAsync(Arg.Any<int>(), Arg.Any<int>(), _paToUpdate)
+                 .Returns(new SaveResult());
+
+
+
+            // Act
+            var result = await sut.UpdateParticipantAttributeAsync(_paToUpdate, COMPANY_ID, _userId);
+
+            // Assert.
+            result.Successful
+                .Should()
+                .BeFalse();
+
+            result.Errors.Count
+                .Should()
+                .Be(1);
+        }
+
+
         [Fact]
         public async Task GetParticipantAttributeByIdAsync_Test()
         {
@@ -365,7 +423,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
         public async Task DeleteParticipantAttribute_Test()
         {
             //Arrange
-            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo, _fieldLevelRestrictionMaskingRepository, _fieldLevelRestrictionFilterRepository);
 
             _participantAttributeRepo.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID)
                  .Returns(new SaveResult());
@@ -381,7 +439,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
         public async Task DeleteParticipantAttribute_MappingExist_Test()
         {
             //Arrange
-            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo, _fieldLevelRestrictionMaskingRepository, _fieldLevelRestrictionFilterRepository);
 
             _participantAttributeRepo.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID)
                  .Returns(new SaveResult());
@@ -410,10 +468,85 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                 .Be(ParticipantExistInMapping);
         }
 
-        private static ParticipantAttributeService CreateSubjectUnderTest(IParticipantAttributeRepository participantAttributeRepo = null,
-            IParticipantAttributeMappingRepository participantAttributeMappingRepo = null)
+        [Fact]
+        public async Task DeleteParticipantAttribute_MaskingExist_Test()
         {
-            return new ParticipantAttributeService(participantAttributeRepo, participantAttributeMappingRepo);
+            //Arrange
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo, _fieldLevelRestrictionMaskingRepository, _fieldLevelRestrictionFilterRepository);
+
+            _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(Arg.Any<decimal>())
+                 .Returns(new List<string> { 
+                    "Mask1"
+                 });
+            //Act
+            var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID);
+            //Assert
+            result.Successful
+               .Should()
+               .BeFalse();
+
+            result.Errors.Count
+                .Should()
+                .Be(1);
+        }
+
+        [Fact]
+        public async Task DeleteParticipantAttribute_FilterExist_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo, _fieldLevelRestrictionMaskingRepository, _fieldLevelRestrictionFilterRepository);
+
+            _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(Arg.Any<decimal>())
+                 .Returns(new List<string> {
+                    "Filter1"
+                 });
+            //Act
+            var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID);
+            //Assert
+            result.Successful
+               .Should()
+               .BeFalse();
+
+            result.Errors.Count
+                .Should()
+                .Be(1);
+        }
+
+        [Fact]
+        public async Task DeleteParticipantAttribute_MaskingFilteringExist_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo, _fieldLevelRestrictionMaskingRepository, _fieldLevelRestrictionFilterRepository);
+
+            _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(Arg.Any<decimal>())
+                 .Returns(new List<string> {
+                    "Mask1"
+                 });
+
+            _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(Arg.Any<decimal>())
+                 .Returns(new List<string> {
+                    "Filter1"
+                 });
+            //Act
+            var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID);
+            //Assert
+            result.Successful
+               .Should()
+               .BeFalse();
+
+            result.Errors.Count
+                .Should()
+                .Be(1);
+        }
+
+
+
+        private static ParticipantAttributeService CreateSubjectUnderTest(IParticipantAttributeRepository participantAttributeRepo = null,
+            IParticipantAttributeMappingRepository participantAttributeMappingRepo = null,
+            IFieldLevelRestrictionMaskingRepository fieldLevelRestrictionMaskingRepository = null,
+            IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository = null)
+        {
+            return new ParticipantAttributeService(participantAttributeRepo, participantAttributeMappingRepo, fieldLevelRestrictionMaskingRepository, fieldLevelRestrictionFilterRepository);
         }
     }
 }

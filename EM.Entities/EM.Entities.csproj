@@ -639,6 +639,29 @@
     <Compile Include="Features\EMS_FEATURE_PARTNER_ISSUER.cs" />
     <Compile Include="Features\EMS_FEATURE_PARTNER.cs" />
     <Compile Include="Features\FEATURE_FILTER.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_PARTICIPANT_FILTERS_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUE_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_PARTICIPANT_FILTER_FIELD_VALUE_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_PARTICIPANT_MASK_ENTITY_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_PARTICIPANT_MASK_FIELD_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_PARTICIPANT_MASK_FIELD_VALUE_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_PARTICIPANT_MASK_GROUP_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_PARTICIPANT_MASK_GROUP_VALUE_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_PARTICIPANT_MASK_USER_MAPPING_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_FILTERS.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUE.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_FILTER_FIELD.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_FILTER_FIELD_VALUE.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_FILTER_USER_MAPPING.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_PARTICIPANT_FILTER_USER_MAPPING_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_MASK_ENTITY.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_MASK_FIELD.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_MASK_FIELD_VALUE.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_MASK_GROUP.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_MASK_GROUP_VALUE.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_PARTICIPANT_MASK_USER_MAPPING.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_NUMBER_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_PREFIX_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_SUFFIX_Convention.cs" />
@@ -1254,6 +1277,16 @@
     <Compile Include="Preclearance\Configurations\PRECLEARANCE_REQUEST_Configuration.cs" />
     <Compile Include="Preclearance\EMS_ATTESTATION_MESSAGE.cs" />
     <Compile Include="Preclearance\PRECLEARANCE_REQUEST.cs" />
+    <Compile Include="ReportRestriction\Configurations\EmsReportRestrictionEntityConfiguration.cs" />
+    <Compile Include="ReportRestriction\Configurations\EmsReportRestrictionCategoryValueConfiguration.cs" />
+    <Compile Include="ReportRestriction\Configurations\EmsReportRestrictionReportValueConfiguration.cs" />
+    <Compile Include="ReportRestriction\Configurations\EmsReportRestrictionSubcategoryValueConfiguration.cs" />
+    <Compile Include="ReportRestriction\Configurations\EmsReportRestrictionUserMappingConfiguration.cs" />
+    <Compile Include="ReportRestriction\EMS_REPORT_RESTRICTION_CATEGORY_VALUE.cs" />
+    <Compile Include="ReportRestriction\EMS_REPORT_RESTRICTION_ENTITY.cs" />
+    <Compile Include="ReportRestriction\EMS_REPORT_RESTRICTION_REPORT_VALUE.cs" />
+    <Compile Include="ReportRestriction\EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.cs" />
+    <Compile Include="ReportRestriction\EMS_REPORT_RESTRICTION_USER_MAPPING.cs" />
     <Compile Include="Reports\Configurations\EMS_EMPLOYEE_FORM_Configuration.cs" />
     <Compile Include="Reports\Configurations\EMS_EMPLOYEE_FORM_TO_ROLE_Configuration.cs" />
     <Compile Include="Reports\Configurations\EMS_EVENT_PERFORMANCE_MONITOR_Configuration.cs" />
@@ -1266,9 +1299,11 @@
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
     <Compile Include="Repositories\AnalyticsRepository.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
+    <Compile Include="Repositories\DeltaFilesRepository.cs" />
+    <Compile Include="Repositories\FieldLevelRestrictionFilterRepository.cs" />
     <Compile Include="Repositories\ParticipantAttributeMappingRepository.cs" />
     <Compile Include="Repositories\ParticipantAttributeRepository.cs" />
-    <Compile Include="Repositories\DeltaFilesRepository.cs" />
+    <Compile Include="Repositories\FieldLevelRestrictionMaskingRepository.cs" />
     <Compile Include="Repositories\FileManagerRepository.cs" />
     <Compile Include="Repositories\CompanyContactRepository.cs" />
     <Compile Include="Repositories\ContactInfoRepository.cs" />
@@ -1285,8 +1320,11 @@
     <Compile Include="Repositories\InvestorFirmsRepository.cs" />
     <Compile Include="Repositories\NotificationEventRepository.cs" />
     <Compile Include="Repositories\PreclearanceRepository.cs" />
+    <Compile Include="Repositories\ReportRestrictionRepository.cs" />
+    <Compile Include="Repositories\RestrictionRepository.cs" />
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Repositories\Validation\ConnectorValidationRepository.cs" />
+    <Compile Include="Repositories\Validation\MaskEntitiesValidationRepository.cs" />
     <Compile Include="Repositories\Validation\UserValidationRepository.cs" />
     <Compile Include="Results\GetPreclearanceSharesForSaleResult.cs" />
     <Compile Include="Results\GetPreclearanceStockOptionsForSaleResult.cs" />
@@ -1639,6 +1677,15 @@
     <None Include="App.config">
       <SubType>Designer</SubType>
     </None>
+    <None Include="bin\Debug\EM.BusinessLogic.dll.config" />
+    <None Include="bin\Debug\EM.BusinessLogic.nuspec" />
+    <None Include="bin\Debug\EM.DTO.nuspec" />
+    <None Include="bin\Debug\EM.Entities.dll.config" />
+    <None Include="bin\Debug\EM.Entities.nuspec" />
+    <None Include="bin\Debug\EM.NCalc.nuspec" />
+    <None Include="bin\Debug\EM.Utilities.dll.config" />
+    <None Include="bin\Debug\EM.Utilities.nuspec" />
+    <None Include="bin\Debug\LinqKit.dll.config" />
     <None Include="EM.Entities.nuspec">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>

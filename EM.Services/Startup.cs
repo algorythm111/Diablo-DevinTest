@@ -83,6 +83,7 @@ using Newtonsoft.Json.Converters;
 using Owin;
 using Polly;
 using Serilog;
+using Snork.FluentNHibernateTools;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -234,7 +235,7 @@ namespace EM.Services
             // database mappings
             collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
             collection.AddScoped<IParticipantAttributeRepository, ParticipantAttributeRepository>();
-            collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
+            collection.AddScoped<IReportRestrictionRepository, ReportRestrictionRepository>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<IUserValidationRepository, UserValidationRepository>();
@@ -251,6 +252,10 @@ namespace EM.Services
             collection.AddScoped<IWorkflowRepository, WorkflowRepository>();
             collection.AddScoped<ITransactionRepository, TransactionRepository>();
             collection.AddScoped<ISiteRepository, SiteRepository>();
+            collection.AddScoped<IRestrictionRepository, RestrictionRepository>();
+            collection.AddScoped<IFieldLevelRestrictionMaskingRepository, FieldLevelRestrictionMaskingRepository>();
+            collection.AddScoped<IFieldLevelRestrictionFilterRepository, FieldLevelRestrictionFilterRepository>();
+            collection.AddScoped<IMaskEntitiesValidationRepository, MaskEntitiesValidationRepository>();
             collection.AddScoped<IESPPRepository, ESPPRepository>();
             collection.AddScoped<IReportRepository, ReportRepository>();
             collection.AddScoped<IDeltaFilesRepository, DeltaFilesRepository>();
@@ -339,6 +344,7 @@ namespace EM.Services
             collection.AddScoped<IFeature, DocumentManagementFeature>();
             collection.AddScoped<IFeature, ProfitInterestFeature>();
             collection.AddScoped<IFeature, FileManagerFeature>();
+            collection.AddScoped<IFeature, SecurityAdminRestrictionFeature>();
             collection.AddScoped<IFeature, ParticipantUserGroupingFeature>();
             collection.AddScoped<IFeature, NotificationFeature>();
             collection.AddScoped<IFeature, AdvancedReportingFeature>();
@@ -371,9 +377,14 @@ namespace EM.Services
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<DocumentEditorService, DocumentEditorService>();
+
             collection.AddScoped<IParticipantAttributeService, ParticipantAttributeService>();
             collection.AddScoped<IParticipantAttributeMappingService, ParticipantAttributeMappingService>();
 
+            collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();
+            collection.AddScoped<IRestrictionService, RestrictionService>();
+            collection.AddScoped<IFieldLevelRestrictionMaskingService, FieldLevelRestrictionMaskingService>();
+            collection.AddScoped<IFieldLevelRestrictionFilterService, FieldLevelRestrictionFilterService>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();

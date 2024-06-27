@@ -93,6 +93,10 @@ namespace EM.Tests
         public IParticipantAttributeMappingRepository ParticipantAttributeMappingRepository => _scope.ServiceProvider.GetService<IParticipantAttributeMappingRepository>();
         public IParticipantAttributeService ParticipantAttributeService => _scope.ServiceProvider.GetService<IParticipantAttributeService>();
         public IParticipantAttributeMappingService ParticipantAttributeMappingService => _scope.ServiceProvider.GetService<IParticipantAttributeMappingService>();
+        public IReportRestrictionService ReportRestrictionService => _scope.ServiceProvider.GetService<IReportRestrictionService>();
+        public IReportRestrictionRepository ReportRestrictionRepository => _scope.ServiceProvider.GetService<IReportRestrictionRepository>();
+        public IRestrictionService RestrictionService => _scope.ServiceProvider.GetService<IRestrictionService>();
+        public IRestrictionRepository RestrictionRepository => _scope.ServiceProvider.GetService<IRestrictionRepository>();
 
         public ICurrencyRatesProvider CurrencyRatesProvider => _scope.ServiceProvider.GetService<ICurrencyRatesProvider>();
         public ILegacyRepository LegacyRepository => _scope.ServiceProvider.GetService<ILegacyRepository>();
@@ -244,6 +248,8 @@ namespace EM.Tests
             collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
             collection.AddScoped<IParticipantAttributeRepository, ParticipantAttributeRepository>();
             collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
+            collection.AddScoped<IReportRestrictionRepository, ReportRestrictionRepository>();
+            collection.AddScoped<IRestrictionRepository, RestrictionRepository>();
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
@@ -342,6 +348,7 @@ namespace EM.Tests
             collection.AddScoped<IFeature, DocumentManagementFeature>();
             collection.AddScoped<IFeature, ProfitInterestFeature>();
             collection.AddScoped<IFeature, FileManagerFeature>();
+            collection.AddScoped<IFeature, SecurityAdminRestrictionFeature>();
             collection.AddScoped<ICompanyContactRepository, CompanyContactRepository>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
             collection.AddScoped<IContactInfoRepository, ContactInfoRepository>();
@@ -439,6 +446,8 @@ namespace EM.Tests
             collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
             collection.AddScoped<IParticipantAttributeService, ParticipantAttributeService>();
             collection.AddScoped<IParticipantAttributeMappingService, ParticipantAttributeMappingService>();
+            collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();
+            collection.AddScoped<IRestrictionService, RestrictionService>();
 
             // Xignite
             collection.AddScoped<IXignite, Xignite>();

@@ -22,14 +22,23 @@ namespace EM.BusinessLogic.Services
         private const string InvalidParticipantAttributeDefinition = "Invalid participant attribute definition.";
         private const string ParticipantTrackToUntrack = "The Participant Attribute cannot be updated to untracked as it contains participant tracked data.";
         private const int LimitReached = 150;
+        private const string ParticipantExistInMasking = "Participant Attribute is utilized in Security Admin Masking";
+        private const string ParticipantExistInFiltering = "Participant Attribute is utilized in Security Admin Filtering";
 
         private readonly IParticipantAttributeRepository _participantAttributeRepo;
         private readonly IParticipantAttributeMappingRepository _participantAttributeMappingRepo;
+        private readonly IFieldLevelRestrictionMaskingRepository _fieldLevelRestrictionMaskingRepository;
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
 
-        public ParticipantAttributeService(IParticipantAttributeRepository participantAttributeRepo, IParticipantAttributeMappingRepository participantAttributeMappingRepo)
+        public ParticipantAttributeService(IParticipantAttributeRepository participantAttributeRepo,
+            IParticipantAttributeMappingRepository participantAttributeMappingRepo,
+            IFieldLevelRestrictionMaskingRepository fieldLevelRestrictionMaskingRepository,
+            IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository)
         {
             _participantAttributeRepo = participantAttributeRepo;
             _participantAttributeMappingRepo = participantAttributeMappingRepo;
+            _fieldLevelRestrictionMaskingRepository = fieldLevelRestrictionMaskingRepository;
+            _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
         }
 
         /// <inheritdoc cref="IParticipantAttributeService.CreateParticipantAttributeAsync"/>
@@ -74,6 +83,29 @@ namespace EM.BusinessLogic.Services
                     break;
             }
 
+            if (oldParticipantAttribute.SecurityMatrixEnabled && !newParticipantAttribute.SecurityMatrixEnabled)
+            {
+                var errorMsg = new List<string>();
+                var filteringRes = await _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(newParticipantAttribute.Id);
+                if (filteringRes.Any())
+                {
+                    var errMsg = ParticipantExistInFiltering + ": " + string.Join(", ", filteringRes.Take(2));
+                    errMsg = filteringRes.Count > 2 ? errMsg + "..." : errMsg;
+                    errorMsg.Add(errMsg);
+                }
+
+                var maskingRes = await _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(newParticipantAttribute.Id);
+                if (maskingRes.Any())
+                {
+                    var errMsg = ParticipantExistInMasking + ": " + string.Join(", ", maskingRes.Take(2));
+                    errMsg = maskingRes.Count > 2 ? errMsg + "..." : errMsg;
+                    errorMsg.Add(errMsg);
+                }
+                if (errorMsg.Any())
+                    return ResultErrorFactory.GetErrorResult(errorMsg.ToArray());
+
+            }
+
             //Validating if participant attribute name already exists.
             newParticipantAttribute.Name = newParticipantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
             if (allParticipants.Any(s => s.Id != newParticipantAttribute.Id && s.Name.Equals(newParticipantAttribute.Name, StringComparison.OrdinalIgnoreCase)))
@@ -115,6 +147,25 @@ namespace EM.BusinessLogic.Services
             var paMapping = await _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(id);
             if (paMapping.Any())
                 return ResultErrorFactory.GetErrorResult(ParticipantExistInMapping);
+
+            var errorMsg = new List<string>();
+            var maskingRes = await _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(id);
+            if (maskingRes.Any())
+            {
+                var errMsg = ParticipantExistInMasking + ": " + string.Join(", ", maskingRes.Take(2));
+                errMsg = maskingRes.Count > 2 ? errMsg + "..." : errMsg;
+                errorMsg.Add(errMsg);
+            }
+            var filteringRes = await _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(id);
+            if (filteringRes.Any())
+            {
+                var errMsg = ParticipantExistInFiltering + ": " + string.Join(", ", filteringRes.Take(2));
+                errMsg = filteringRes.Count > 2 ? errMsg + "..." : errMsg;
+                errorMsg.Add(errMsg);
+            }
+
+            if (errorMsg.Any())
+                return ResultErrorFactory.GetErrorResult(errorMsg.ToArray());
 
             var result = await _participantAttributeRepo.DeleteParticipantAttributeAsync(id);
             return result;
