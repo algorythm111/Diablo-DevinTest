@@ -152,6 +152,8 @@ EM.Services/EM.Services.XML
 *.vbproj.user
 *.csproj.user
 
+/EM.UI.MVC/Content/syncfusion-license.txt
+
 # Generated files
 /EM.UI.MVC/Content/legacy.css
 /EM.UI.MVC/Content/legacy.min.css
@@ -884,7 +886,3 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 
 /EM.UI.MVC/Content/Angular/.vscode
 /EM.UI.MVC/Content/Angular/dist/**/*
-
-
-
-

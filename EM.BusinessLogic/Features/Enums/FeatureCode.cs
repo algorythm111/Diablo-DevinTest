@@ -16,6 +16,9 @@
         InvestorFirmsEnabled,
         FileManager,
         FAS_IFRS_EXPENSE_REWRITE,
-        EnableAdvanceCustomReporting
+        Section16StandAlone,
+        EnableAdvanceCustomReporting,
+        SecurityAdminRestriction,
+        Restrictions,
     }
 }

@@ -1,84 +1,85 @@
 ﻿using System.Linq;
+using System.Linq.Expressions;
 using NewRelic.Api.Agent;
 
 namespace System.Collections.Generic
 {
-	//public enum OrderByDirection
-	//{
-	//	None = 0,
-	//	Ascending,
-	//	Descending
-	//}
-	//public static class OrderExtensions
-	//{
-	//	/// <summary>
-	//	///		Performs an ordering of the elements in a sequence in the specified order by using a specified comparer.
-	//	/// </summary>
-	//	/// <typeparam name="TSource">The type of the elements of source.</typeparam>
-	//	/// <typeparam name="TKey">The type of the key returned by keySelector.</typeparam>
-	//	/// <param name="value">An IEnumerable&lt;TElement&gt; that contains elements to sort.</param>
-	//	/// <param name="keySelector">A function to extract a key from each element.</param>
-	//	/// <param name="comparer">An IComparer&lt;T&gt; to compare keys.</param>
-	//	/// <param name="direction">Ascending or Descending</param>
-	//	/// <returns>An IOrderedEnumerable&lt;TElement&gt; whose elements are sorted according to a key.</returns>
-	//	public static IOrderedEnumerable<TSource> OrderByWithDirection<TSource, TKey>(this IEnumerable<TSource> value, Func<TSource, TKey> keySelector, IComparer<TKey> comparer, OrderByDirection direction)
-	//	{
-	//		//	Ideally, if order is not needed, the method would not be called, but sometimes it's easier to code a "no sort" option.
-	//		//	Testing shows the "OrderByDirection.None" is negligible on large IEnumerables
-	//		if (direction == OrderByDirection.None)
-	//			return value.OrderBy(o => false);
-	//		return direction == OrderByDirection.Descending ? value.OrderByDescending(keySelector, comparer) : value.OrderBy(keySelector, comparer);
-	//	}
-	//	/// <summary>
-	//	///		Performs an ordering of the elements in a sequence in the specified order by using the default comparer.
-	//	/// </summary>
-	//	/// <typeparam name="TSource">The type of the elements of source.</typeparam>
-	//	/// <typeparam name="TKey">The type of the key returned by keySelector.</typeparam>
-	//	/// <param name="value">An IEnumerable&lt;TElement&gt; that contains elements to sort.</param>
-	//	/// <param name="keySelector">A function to extract a key from each element.</param>
-	//	/// <param name="direction">Ascending or Descending</param>
-	//	/// <returns>An IOrderedEnumerable&lt;TElement&gt; whose elements are sorted according to a key.</returns>
-	//	public static IOrderedEnumerable<TSource> OrderByWithDirection<TSource, TKey>(this IEnumerable<TSource> value, Func<TSource, TKey> keySelector, OrderByDirection direction)
-	//	{
-	//		return value.OrderByWithDirection(keySelector, default(IComparer<TKey>), direction);
-	//	}
-	//	/// <summary>
-	//	///		Performs a subsequent ordering of the elements in a sequence in the specified order by using a specified comparer.
-	//	/// </summary>
-	//	/// <typeparam name="TSource">The type of the elements of source.</typeparam>
-	//	/// <typeparam name="TKey">The type of the key returned by keySelector.</typeparam>
-	//	/// <param name="value">An IOrderedEnumerable&lt;TElement&gt; that contains elements to sort.</param>
-	//	/// <param name="keySelector">A function to extract a key from each element.</param>
-	//	/// <param name="comparer">An IComparer&lt;T&gt; to compare keys.</param>
-	//	/// <param name="direction">Ascending or Descending</param>
-	//	/// <returns>An IOrderedEnumerable&lt;TElement&gt; whose elements are sorted according to a key.</returns>
-	//	public static IOrderedEnumerable<TSource> ThenByWithDirection<TSource, TKey>(this IOrderedEnumerable<TSource> value, Func<TSource, TKey> keySelector, IComparer<TKey> comparer, OrderByDirection direction)
-	//	{
-	//		//	Ideally, if order is not needed, the method would not be called, but sometimes it's easier to code a "no sort" option.
-	//		//	Testing shows the "OrderByDirection.None" is negligible on large IOrderedEnumerables
-	//		if (direction == OrderByDirection.None)
-	//			return value;
-	//		return direction == OrderByDirection.Descending ? value.ThenByDescending(keySelector, comparer) : value.ThenBy(keySelector, comparer);
-	//	}
-	//	/// <summary>
-	//	///		Performs a subsequent ordering of the elements in a sequence in the specified order by using the default comparer.
-	//	/// </summary>
-	//	/// <typeparam name="TSource">The type of the elements of source.</typeparam>
-	//	/// <typeparam name="TKey">The type of the key returned by keySelector.</typeparam>
-	//	/// <param name="value">An IOrderedEnumerable&lt;TElement&gt; that contains elements to sort.</param>
-	//	/// <param name="keySelector">A function to extract a key from each element.</param>
-	//	/// <param name="direction">Ascending or Descending</param>
-	//	/// <returns>An IOrderedEnumerable&lt;TElement&gt; whose elements are sorted according to a key.</returns>
-	//	public static IOrderedEnumerable<TSource> ThenByWithDirection<TSource, TKey>(this IOrderedEnumerable<TSource> value, Func<TSource, TKey> keySelector, OrderByDirection direction)
-	//	{
-	//		return value.ThenByWithDirection(keySelector, default(IComparer<TKey>), direction);
-	//	}
-	//}
-	/// <summary>
-	/// Join Extensions that .NET should have provided?
-	/// </summary>
-	public static class JoinExtensions
-	{
+    //public enum OrderByDirection
+    //{
+    //	None = 0,
+    //	Ascending,
+    //	Descending
+    //}
+    //public static class OrderExtensions
+    //{
+    //	/// <summary>
+    //	///		Performs an ordering of the elements in a sequence in the specified order by using a specified comparer.
+    //	/// </summary>
+    //	/// <typeparam name="TSource">The type of the elements of source.</typeparam>
+    //	/// <typeparam name="TKey">The type of the key returned by keySelector.</typeparam>
+    //	/// <param name="value">An IEnumerable&lt;TElement&gt; that contains elements to sort.</param>
+    //	/// <param name="keySelector">A function to extract a key from each element.</param>
+    //	/// <param name="comparer">An IComparer&lt;T&gt; to compare keys.</param>
+    //	/// <param name="direction">Ascending or Descending</param>
+    //	/// <returns>An IOrderedEnumerable&lt;TElement&gt; whose elements are sorted according to a key.</returns>
+    //	public static IOrderedEnumerable<TSource> OrderByWithDirection<TSource, TKey>(this IEnumerable<TSource> value, Func<TSource, TKey> keySelector, IComparer<TKey> comparer, OrderByDirection direction)
+    //	{
+    //		//	Ideally, if order is not needed, the method would not be called, but sometimes it's easier to code a "no sort" option.
+    //		//	Testing shows the "OrderByDirection.None" is negligible on large IEnumerables
+    //		if (direction == OrderByDirection.None)
+    //			return value.OrderBy(o => false);
+    //		return direction == OrderByDirection.Descending ? value.OrderByDescending(keySelector, comparer) : value.OrderBy(keySelector, comparer);
+    //	}
+    //	/// <summary>
+    //	///		Performs an ordering of the elements in a sequence in the specified order by using the default comparer.
+    //	/// </summary>
+    //	/// <typeparam name="TSource">The type of the elements of source.</typeparam>
+    //	/// <typeparam name="TKey">The type of the key returned by keySelector.</typeparam>
+    //	/// <param name="value">An IEnumerable&lt;TElement&gt; that contains elements to sort.</param>
+    //	/// <param name="keySelector">A function to extract a key from each element.</param>
+    //	/// <param name="direction">Ascending or Descending</param>
+    //	/// <returns>An IOrderedEnumerable&lt;TElement&gt; whose elements are sorted according to a key.</returns>
+    //	public static IOrderedEnumerable<TSource> OrderByWithDirection<TSource, TKey>(this IEnumerable<TSource> value, Func<TSource, TKey> keySelector, OrderByDirection direction)
+    //	{
+    //		return value.OrderByWithDirection(keySelector, default(IComparer<TKey>), direction);
+    //	}
+    //	/// <summary>
+    //	///		Performs a subsequent ordering of the elements in a sequence in the specified order by using a specified comparer.
+    //	/// </summary>
+    //	/// <typeparam name="TSource">The type of the elements of source.</typeparam>
+    //	/// <typeparam name="TKey">The type of the key returned by keySelector.</typeparam>
+    //	/// <param name="value">An IOrderedEnumerable&lt;TElement&gt; that contains elements to sort.</param>
+    //	/// <param name="keySelector">A function to extract a key from each element.</param>
+    //	/// <param name="comparer">An IComparer&lt;T&gt; to compare keys.</param>
+    //	/// <param name="direction">Ascending or Descending</param>
+    //	/// <returns>An IOrderedEnumerable&lt;TElement&gt; whose elements are sorted according to a key.</returns>
+    //	public static IOrderedEnumerable<TSource> ThenByWithDirection<TSource, TKey>(this IOrderedEnumerable<TSource> value, Func<TSource, TKey> keySelector, IComparer<TKey> comparer, OrderByDirection direction)
+    //	{
+    //		//	Ideally, if order is not needed, the method would not be called, but sometimes it's easier to code a "no sort" option.
+    //		//	Testing shows the "OrderByDirection.None" is negligible on large IOrderedEnumerables
+    //		if (direction == OrderByDirection.None)
+    //			return value;
+    //		return direction == OrderByDirection.Descending ? value.ThenByDescending(keySelector, comparer) : value.ThenBy(keySelector, comparer);
+    //	}
+    //	/// <summary>
+    //	///		Performs a subsequent ordering of the elements in a sequence in the specified order by using the default comparer.
+    //	/// </summary>
+    //	/// <typeparam name="TSource">The type of the elements of source.</typeparam>
+    //	/// <typeparam name="TKey">The type of the key returned by keySelector.</typeparam>
+    //	/// <param name="value">An IOrderedEnumerable&lt;TElement&gt; that contains elements to sort.</param>
+    //	/// <param name="keySelector">A function to extract a key from each element.</param>
+    //	/// <param name="direction">Ascending or Descending</param>
+    //	/// <returns>An IOrderedEnumerable&lt;TElement&gt; whose elements are sorted according to a key.</returns>
+    //	public static IOrderedEnumerable<TSource> ThenByWithDirection<TSource, TKey>(this IOrderedEnumerable<TSource> value, Func<TSource, TKey> keySelector, OrderByDirection direction)
+    //	{
+    //		return value.ThenByWithDirection(keySelector, default(IComparer<TKey>), direction);
+    //	}
+    //}
+    /// <summary>
+    /// Join Extensions that .NET should have provided?
+    /// </summary>
+    public static class JoinExtensions
+    {
         ///// <summary>
         ///// Correlates the elements of two sequences and produces a Cartesian product.
         ///// </summary>
@@ -381,5 +382,29 @@ namespace System.Collections.Generic
         //	return outer.FullJoin(inner, outerKeySelector, innerKeySelector, resultSelector, default(IEqualityComparer<TKey>));
         //}
 
+        public static IEnumerable<TResult> FullOuterJoin<TA, TB, TKey, TResult>(
+            this IEnumerable<TA> a,
+            IEnumerable<TB> b,
+            Func<TA, TKey> selectKeyA,
+            Func<TB, TKey> selectKeyB,
+            Func<TA, TB, TKey, TResult> projection,
+            TA defaultA = default(TA),
+            TB defaultB = default(TB),
+            IEqualityComparer<TKey> cmp = null)
+        {
+            cmp = cmp ?? EqualityComparer<TKey>.Default;
+            var alookup = a.ToLookup(selectKeyA, cmp);
+            var blookup = b.ToLookup(selectKeyB, cmp);
+
+            var keys = new HashSet<TKey>(alookup.Select(p => p.Key), cmp);
+            keys.UnionWith(blookup.Select(p => p.Key));
+
+            var join = from key in keys
+                       from xa in alookup[key].DefaultIfEmpty(defaultA)
+                       from xb in blookup[key].DefaultIfEmpty(defaultB)
+                       select projection(xa, xb, key);
+
+            return join;
+        }
     }
 }

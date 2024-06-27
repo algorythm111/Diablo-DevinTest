@@ -27,9 +27,6 @@ namespace EM.Services
             string env = ConfigurationManager.AppSettings["Environment"].ToString();
             EnvironmentType loggingEnvironmentType = (env == "Local") ? EnvironmentType.Local : EnvironmentType.Production;
 
-            string syncfusionLicense = ConfigurationManager.AppSettings["Syncfusion_License"];
-            Syncfusion.Licensing.SyncfusionLicenseProvider.RegisterLicense(syncfusionLicense);
-
             Log.Logger = SerilogLogBuilder.CreateLogger(
                 configBasePath: executingDirectory,
                 environmentType: loggingEnvironmentType,
@@ -40,6 +37,7 @@ namespace EM.Services
             _logger.ForContext("AppSettings", string.Join(", ", ConfigurationManager.AppSettings.AllKeys.Select(key => key + ": " + ConfigurationManager.AppSettings[key])))
                 .Information("EM.Services is starting...");
 
+            SyncfusionHelper.RegisterLicense();
             SyncfusionHelper.InitializeDictionaries();
         }
 

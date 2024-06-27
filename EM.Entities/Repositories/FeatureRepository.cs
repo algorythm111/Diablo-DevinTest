@@ -1,4 +1,12 @@
-﻿using EM.BusinessLogic.Features;
+﻿using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Threading;
+using System.Threading.Tasks;
+using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities.Features;
@@ -6,12 +14,6 @@ using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
 using LinqKit;
 using NewRelic.Api.Agent;
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Linq.Expressions;
 
 namespace EM.Entities.Repositories
 {
@@ -46,6 +48,29 @@ namespace EM.Entities.Repositories
                 FEATURECOMPANYID = context.GetSequence("SEQ_FEATURE_COMPANY").GetNextVal()
             });
             this.context.SaveChanges();
+        }
+
+        [Transaction]
+        public async Task<List<FeatureCode>> GetEnabledFeatureCodes(int companyId, CancellationToken token = default)
+        {
+            var query = context.EMS_FEATURE_COMPANIES
+                .Where(x => x.COMPANYID == companyId && x.ENABLED.ToUpper() == "Y")
+                .SelectMany(
+                    o => context.EMS_FEATURE_PARTNER_ISSUERS
+                        .Where(i => i.COMPANYID == companyId && i.FEATUREID == o.FEATUREID)
+                        .DefaultIfEmpty(),
+                    (fc, fpi) => new
+                    {
+                        fc.EMS_FEATURE.FEATURECODE,
+                        Enabled = fpi == null || fpi.ENABLED.ToUpper().Equals("Y"),
+                    })
+                .Where(x => x.Enabled)
+                .Select(x => x.FEATURECODE);
+
+            var result = await query.ToListAsync(token);
+
+            var translator = new FeatureCodeEnumTranslator();
+            return result.Select(x => translator.TranslateFeatureCode(x)).ToList();
         }
 
         [Transaction]
