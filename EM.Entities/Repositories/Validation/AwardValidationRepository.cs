@@ -1,18 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Numerics;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Awards.Helpers;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Equityholders.Enums;
-using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans;
-using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
@@ -365,12 +362,6 @@ namespace EM.Entities.Repositories.Validation
             return context.BS__EMS_STOCK_OPTION_PLANS
                 .Where(x => x.STOCKOPTIONPLANID == planId && x.BS__EMS_SECURITIES.COMPANYID == companyId)
                 .Any(x => x.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY != null);
-        }
-
-        [Transaction]
-        public bool IsFeatureEnabled(FeatureCode featureCode, int companyId)
-        {
-            return _companyRepository.IsFeatureEnabled(featureCode, companyId);
         }
     }
 }

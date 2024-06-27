@@ -42,29 +42,29 @@ namespace EM.UI.MVC.Controllers
                     try
                     {
                         HttpStatusCode code;
-                        var api = new API(HttpContext.GetAPIPath(),HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
-                        var sessionResponse = api.GetData<MetaData<UserSessionDTO>>("account",null, out code);
+                        var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
+                        var sessionResponse = api.GetData<MetaData<UserSessionDTO>>("account", null, out code);
                         if (code != HttpStatusCode.OK) return new UserSessionDTO();
                         var session = sessionResponse.Data;
                         _logger.Debug("Retrieving user session data");
                         if (session != null)
                         {
-                        _session = session;
-                        if (!string.IsNullOrEmpty(bearerToken)) UserCache.CacheUserSession(bearerToken, session);
-                        return _session;
-                    }
+                            _session = session;
+                            if (!string.IsNullOrEmpty(bearerToken)) UserCache.CacheUserSession(bearerToken, session);
+                            return _session;
+                        }
                     }
                     catch (Exception ex)
                     {
                         _logger.Warning(ex, "Unable to retrieve session");
                     }
-                    
+
                     // default if we can't pull a session
-                        return new UserSessionDTO();
-                    }
+                    return new UserSessionDTO();
+                }
                 catch (Exception ex)
                 {
-                    _logger.Warning(ex, "Unable to retreive user session from MVC side.");
+                    _logger.Warning(ex, "Unable to retrieve user session from MVC side.");
                     throw;
                 }
 
@@ -136,7 +136,7 @@ namespace EM.UI.MVC.Controllers
 
             foreach (var cookie in cookies)
             {
-                HttpContext.Response.Cookies.Add(cookie);    
+                HttpContext.Response.Cookies.Add(cookie);
             }
 
             return true;
