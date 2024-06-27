@@ -1,0 +1,15 @@
+﻿<div ng-form="batchStatusForm">
+    <div class="row">
+        <div class="col-sm-12">
+            <list-page name="{{ctrl.pageName}}" class="tabbedList"
+                       datapager="ctrl.dataPager"
+                       actionlist="ctrl.actionList"
+                       columndefs="ctrl.columnDefs"
+                       datatransformer="ctrl.dataTransformer"
+                       spinnerstatus="ctrl.spinner"
+                       onclickcolfunc="ctrl.onclickColFunc"
+                       selectedrows="selectedBatchLogs">
+            </list-page>
+        </div>
+    </div>
+</div>

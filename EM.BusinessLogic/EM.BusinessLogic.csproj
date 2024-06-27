@@ -360,6 +360,7 @@
     <Compile Include="Companies\CurrencyInfo.cs" />
     <Compile Include="Companies\Enums\ExchangeRateBasis.cs" />
     <Compile Include="Companies\Validation\CurrencySettingsValidator.cs" />
+    <Compile Include="Interfaces\Persistence\IBatchJobStatusRepository.cs" />
     <Compile Include="Interfaces\Persistence\ICompanyPlanRuleRepository.cs" />
     <Compile Include="Interfaces\Persistence\IParticipantAttributeMappingRepository.cs" />
     <Compile Include="Interfaces\Persistence\IParticipantAttributeRepository.cs" />

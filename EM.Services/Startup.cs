@@ -249,6 +249,7 @@ namespace EM.Services
             collection.AddScoped<ISecuritiesRepository, SecuritiesRepository>();
             collection.AddScoped<ILegacyRepository, LegacyRepository>();
             collection.AddScoped<IWorkflowRepository, WorkflowRepository>();
+            collection.AddScoped<IBatchJobStatusRepository, BatchJobStatusRepository>();
             collection.AddScoped<ITransactionRepository, TransactionRepository>();
             collection.AddScoped<ISiteRepository, SiteRepository>();
             collection.AddScoped<IESPPRepository, ESPPRepository>();

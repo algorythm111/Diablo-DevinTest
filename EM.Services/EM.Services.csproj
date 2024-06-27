@@ -563,6 +563,7 @@
     <Compile Include="Controllers\AnalyticsController.cs" />
     <Compile Include="Controllers\AccountingController.cs" />
     <Compile Include="Controllers\AuditTableController.cs" />
+    <Compile Include="Controllers\BatchJobStatusController.cs" />
     <Compile Include="Controllers\CapControlsController.cs" />
     <Compile Include="Controllers\ContentSecurityPolicyController.cs" />
     <Compile Include="Controllers\DocumentEditorController.cs" />
