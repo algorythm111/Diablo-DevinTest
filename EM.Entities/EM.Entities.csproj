@@ -717,9 +717,13 @@
     <Compile Include="FxRates\EMS_FXRATE_OVERRIDE.cs" />
     <Compile Include="FxRates\EMS_FXRATE.cs" />
     <Compile Include="FxRates\EMS_CURRENCY.cs" />
+    <Compile Include="GrantAttribute\Configuration\EmsGrantAttributeListValueConfiguration.cs" />
+    <Compile Include="GrantAttribute\Configuration\EmsGrantAttributeDataTypeConfiguration.cs" />
     <Compile Include="GrantAttribute\Configuration\EmsGrantAttributeRSAwardMappingConfiguration.cs" />
     <Compile Include="GrantAttribute\Configuration\EmsGrantAttributeConfiguration.cs" />
     <Compile Include="GrantAttribute\Configuration\EmsGrantAttributeOptionMappingConfiguration.cs" />
+    <Compile Include="GrantAttribute\EMS_GRANT_ATTRIBUTE_LIST_VALUE.cs" />
+    <Compile Include="GrantAttribute\EMS_GRANT_ATTRIBUTE_DATATYPE.cs" />
     <Compile Include="GrantAttribute\EMS_GRANT_ATTRIBUTE.cs" />
     <Compile Include="GrantAttribute\EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING.cs" />
     <Compile Include="GrantAttribute\EMS_GRANT_ATTRIBUTE_OPTION_MAPPING.cs" />

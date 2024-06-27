@@ -18,6 +18,7 @@ namespace EM.Entities.GrantAttribute.Configuration
         private const string Disable = "DISABLE";
         private const string LastModDateTime = "LASTMODDATETIME";
         private const string LastModUserId = "LASTMODUSERID";
+        private const string GrantAttributeDataTypeId = "GRANTATTRIBUTEDATATYPEID";
 
         private const string UniqueConstraintName = "EMS_GRANT_ATTRIBUTE_COMPANY_ATTRIBUTENAME_UK";
 
@@ -65,6 +66,11 @@ namespace EM.Entities.GrantAttribute.Configuration
                 .IsUnicode(false)
                 .IsRequired();
 
+            Property(v => v.GrantAttributeDataTypeId)
+                .HasColumnName(GrantAttributeDataTypeId)
+                .HasPrecision(38, 0)
+                .IsRequired();
+
             Ignore(i => i.Source);
 
             Property(v => v.LastModDateTime)
@@ -84,6 +90,14 @@ namespace EM.Entities.GrantAttribute.Configuration
                 .WithMany()
                 .HasForeignKey(e => e.LastModUserId)
                 .WillCascadeOnDelete(false);
+
+            HasRequired(e => e.EMS_GRANT_ATTRIBUTE_DATATYPE)
+                .WithMany()
+                .HasForeignKey(e => e.GrantAttributeDataTypeId);
+
+            HasMany(e => e.EMS_GRANT_ATTRIBUTE_LIST_VALUE)
+                .WithRequired(r => r.EMS_GRANT_ATTRIBUTE)
+                .HasForeignKey(k => k.GrantAttributeId);
 
             HasMany(e => e.EMS_GRANT_ATTRIBUTE_OPTION_MAPPING)
                 .WithRequired(r => r.EMS_GRANT_ATTRIBUTE)
