@@ -618,7 +618,7 @@
                         return historyResult;
                     },
                     availableOptions: function () {
-                        return [{ 'isRequired': true, 'allowDeleteItem': participant.name }];
+                        return [{ 'isRequired': true, 'allowDeleteItem': participant.name, 'isParticpanAttribute': true }];
                     },
                     label: function () {
                         return participant.name;
@@ -653,11 +653,6 @@
                 }
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function (item) {
-                    isAlreadyExist = historyResult.$$state.value.data.filter(x => x.value.trim().toUpperCase() == item.value.trim().toUpperCase()).length
-                    if (isAlreadyExist > 1) {
-                        uiAlertsService.createErrorAlert("Duplicate Participant Attribute value is not allowed.");
-                        return;
-                    }
                     historyToUpdates.histories.push({
                         id: item.id,
                         mappingId: item.mappingId,

@@ -14,8 +14,7 @@
     <meta charset="utf-8" />
     <title></title>
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
-    <link rel="icon" type="image/ico" href="@Url.Content(" ~/Content/assets/" + BrandingHelper.GetBrandClass(companyName) + "/favicon.ico")" />
-    <link rel="icon" href="@Url.Content(" ~/Content/assets/" + BrandingHelper.GetBrandClass(companyName) + "/favicon.ico")" />
+    @Html.RenderBrandedFavicon()
     @{
         var companytype = BrandingHelper.GetBrandClass(companyName);
         if (companytype == "tda")

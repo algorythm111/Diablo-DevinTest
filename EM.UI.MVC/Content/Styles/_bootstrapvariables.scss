@@ -52,12 +52,8 @@ $certent-btn-primary: $isw-success-green;
 $certent-btn-primary-hover: $isw-green-dark;
 $certent-btn-primary-pressed: $isw-green-darker;
 
-$certent-btn-secondary:         #B0BEC5 !default;
-$certent-btn-secondary-hover:   #A3B1B8 !default;
-$certent-btn-secondary-pressed: #94A0A6 !default;
-
-$certent-text:        $certent-contrast !default;
-$certent-text-light:  #8F9CA2 !default;
+$certent-text:          $certent-contrast !default;
+$certent-text-light:    $isw-tertiary !default;
 $certent-text-lighter:  #C6CFD4 !default;
 
 $certent-card: $isw-line-gray !default;
@@ -205,7 +201,7 @@ $table-bg:                      transparent !default;
 //** Background color used for `.table-striped`.
 $table-bg-accent:               $isw-background-light-gray !default;
 //** Background color used for `.table-hover`.
-$table-bg-hover:                #f5f5f5 !default;
+$table-bg-hover:                $isw-disabled-gray !default;
 $table-bg-active:               $table-bg-hover !default;
 
 //** Border color for table and cell borders.
@@ -380,7 +376,7 @@ $screen-desktop:             $screen-md-min !default;
 
 // Large screen / wide desktop
 //** Deprecated `$screen-lg` as of v3.0.1
-$screen-lg:                  1200px !default;
+$screen-lg:                  1300px !default;
 $screen-lg-min:              $screen-lg !default;
 //** Deprecated `$screen-lg-desktop` as of v3.0.1
 $screen-lg-desktop:          $screen-lg-min !default;
@@ -440,13 +436,13 @@ $navbar-padding-vertical:          (($navbar-height - $line-height-computed) / 2
 $navbar-collapse-max-height:       340px !default;
 
 $navbar-default-color:             #FFF !default;
-$navbar-default-bg:                #324047 !default;
-$navbar-default-border:            darken($navbar-default-bg, 6.5%) !default;
+$navbar-default-bg:                $isw-green-darker !default;
+$navbar-default-border:            $navbar-default-bg !default;
 
 // Navbar links
-$navbar-default-link-color:                #CCDEE6 !default;
+$navbar-default-link-color:                white !default;
 $navbar-default-link-hover-color:          white !default;
-$navbar-default-link-hover-bg:             #37474f !default;
+$navbar-default-link-hover-bg:             $isw-green-dark !default;
 $navbar-default-link-active-color:         white !default;
 $navbar-default-link-active-bg:            transparent !default;
 $navbar-default-link-disabled-color:       #ccc !default;
@@ -459,22 +455,22 @@ $navbar-default-brand-hover-bg:            transparent !default;
 
 // Navbar toggle
 $navbar-default-toggle-hover-bg:           #ddd !default;
-$navbar-default-toggle-icon-bar-bg:        #31ab46 !default;
+$navbar-default-toggle-icon-bar-bg:        $isw-brand-green !default;
 $navbar-default-toggle-border-color:       #ddd !default;
 
 
 //=== Inverted navbar
 // Reset inverted navbar basics
-$navbar-inverse-color:                      lighten($gray-light, 15%) !default;
-$navbar-inverse-bg:                         #222 !default;
-$navbar-inverse-border:                     darken($navbar-inverse-bg, 10%) !default;
+$navbar-inverse-color:                      white !default;
+$navbar-inverse-bg:                         $isw-dark-navy !default;
+$navbar-inverse-border:                     $navbar-inverse-bg !default;
 
 // Inverted navbar links
-$navbar-inverse-link-color:                 lighten($gray-light, 15%) !default;
-$navbar-inverse-link-hover-color:           #fff !default;
-$navbar-inverse-link-hover-bg:              transparent !default;
-$navbar-inverse-link-active-color:          $navbar-inverse-link-hover-color !default;
-$navbar-inverse-link-active-bg:             darken($navbar-inverse-bg, 10%) !default;
+$navbar-inverse-link-color:                 white !default;
+$navbar-inverse-link-hover-color:           white !default;
+$navbar-inverse-link-hover-bg:              $isw-brand-green !default;
+$navbar-inverse-link-active-color:          white !default;
+$navbar-inverse-link-active-bg:             transparent !default;
 $navbar-inverse-link-disabled-color:        #444 !default;
 $navbar-inverse-link-disabled-bg:           transparent !default;
 
@@ -721,7 +717,7 @@ $alert-danger-border:         $isw-error-red !default;
 //##
 
 //** Background color of the whole progress component
-$progress-bg:                 #f5f5f5 !default;
+$progress-bg:                 $isw-disabled-gray !default;
 //** Progress bar text color
 $progress-bar-color:          #fff !default;
 //** Variable for setting rounded corners on progress bar.
@@ -751,7 +747,7 @@ $list-group-border:             $isw-line-gray !default;
 $list-group-border-radius:      2px !default;
 
 //** Background color of single list items on hover
-$list-group-hover-bg:           #f5f5f5 !default;
+$list-group-hover-bg:           $isw-disabled-gray !default;
 //** Text color of active list items
 $list-group-active-color:       $component-active-color !default;
 //** Background color of active list items
@@ -785,7 +781,7 @@ $panel-border-radius:         2px !default;
 
 //** Border color for elements within panels
 $panel-inner-border:          $isw-line-gray !default;
-$panel-footer-bg:             #f5f5f5 !default;
+$panel-footer-bg:             $isw-disabled-gray !default;
 
 $panel-default-text:          $gray-dark !default;
 $panel-default-border:        $isw-line-gray !default;
