@@ -5314,17 +5314,21 @@ namespace EM.Entities.Repositories
         public async Task<ISaveResult> RunTaLetter(int companyId, long id, DateTime date, bool isManual = false, CancellationToken ct = default)
         {
             DateTime currentDate = date.Date;
+            var logger = Log.ForContext("CompanyId", companyId)
+                            .ForContext("LetterId", id)
+                            .ForContext("IsManual", isManual)
+                            .ForContext("Date", currentDate);
+
             using (var tr = context.BeginTransaction())
             {
-                if (!isManual)
+                if (!isManual && await context.TA_LETTER_LOG.AnyAsync(
+                    x => x.LETTERID == id
+                      && x.RUNTYPECODE == "A"
+                      && x.TA_LETTER.TA_LETTER_TEMPLATE.COMPANYID == companyId
+                      && DbFunctions.TruncateTime(x.SYSENTRYDATE) == currentDate, ct))
                 {
                     // Prevent scheduled runs from executing more than one time per day
-                    if (await context.TA_LETTER_LOG.AnyAsync(x => x.LETTERID == id && x.RUNTYPECODE == "A"
-                        && DbFunctions.TruncateTime(x.SYSENTRYDATE) == currentDate
-                        && x.TA_LETTER.TA_LETTER_TEMPLATE.COMPANYID == companyId, ct))
-                    {
-                        return ResultErrorFactory.GetErrorResult("Already executed.");
-                    }
+                    return ResultErrorFactory.GetErrorResult("Already executed.");
                 }
 
                 // Get TA Letter definition 
@@ -5341,10 +5345,10 @@ namespace EM.Entities.Repositories
                     controlNumber = await query.MaxAsync(x => x.CONTROLNUMBER, ct) + 1;
                 }
                 letter.CONTROLNUMBER = controlNumber + 1;
-
-                // get merge data
                 string controlNumberWithPrefix = letter.CONTROLNUMBERPREF + controlNumber;
-                var mergeData = context.BS__EMS_COMPANIES
+
+                logger.Debug("Building merge data query...");
+                var mergeDataQuery = context.BS__EMS_COMPANIES
                     .Where(x => x.COMPANYID == companyId)
                     .Select(x => new
                     {
@@ -5356,56 +5360,10 @@ namespace EM.Entities.Repositories
                         rsevents = x.EMS_RS_AWARD
                             .SelectMany(t => t.EMS_RS_TAXABLE_EVENT)
                             .Where(t => DbFunctions.TruncateTime(t.EVENTDATE) == currentDate),
-                        purchases = x.ESPP_ENROLLMENT_PERIOD
-                            .Select(p => p.ESPP_PURCHASE_PERIOD)
-                            .SelectMany(p => p.ESPP_EMPLOYEE_TRANSACTION)
+                        purchases = context.ESPP_EMPLOYEE_TRANSACTIONS
+                            .Where(t => t.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.COMPANYID == companyId)
+                            .Where(t => t.TRANSACTIONTYPECODE == "PURCHASE")
                             .Where(t => DbFunctions.TruncateTime(t.TRANSACTIONDATE) == currentDate),
-                    })
-                    .Select(x => new
-                    {
-                        x.company,
-                        x.exercises,
-                        x.rsevents,
-                        x.purchases,
-                        PlanExercises = x.exercises.GroupBy(e => e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN)
-                            .Select(g => new
-                            {
-                                g.Key.STOCKOPTIONPLANID,
-                                PlanName = g.Key.STOCKOPTIONPLANNAME,
-                                SharesExercised = (decimal?)g.Sum(
-                                    e => e.SHARESEXERCISED) ?? 0,
-                                SharesForTaxesOptions = (decimal?)g.Sum(
-                                    e => e.SHARESSOLDTAX + e.SHARESWHTAX + e.SHARESSWAPTAX) ?? 0,
-                                NetSharesIssued = (decimal?)g.Sum(
-                                    e => e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == "CSAR" || e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == "SSAR"
-                                       ? e.SARAPPRECIATIONSHARES
-                                       : e.SHARESEXERCISED - e.SHARESSWAPTOTAL - e.SHARESWHTOTAL) ?? 0,
-                            }),
-                        PlanRsEvents = x.rsevents.GroupBy(e => e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN)
-                            .Select(g => new
-                            {
-                                g.Key.STOCKOPTIONPLANID,
-                                PlanName = g.Key.STOCKOPTIONPLANNAME,
-                                SharesReleased = g.Sum(
-                                    e => e.RSTAXEVENTTYPECODE == "DV" ? 0 : e.SHARESTAXED + OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0)) ?? 0,
-                                SharesTaxed = g.Sum(
-                                    e => e.SHARESTAXED + OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0)) ?? 0,
-                                SharesForTaxesRelease = g.Sum(
-                                    e => e.SHARESWITHHELDFORTAXES) ?? 0,
-                                NetShares = g.Sum(
-                                    e => e.RSTAXEVENTTYPECODE == "DV" || e.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE == "CPSU" || e.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE == "CRSU" ? 0
-                                       : e.SHARESTAXED + OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0) - (e.SHARESWITHHELDFORTAXES ?? 0)) ?? 0,
-                            }),
-                        EsppPlanPurchases = x.purchases.GroupBy(e => e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN)
-                            .Select(g => new
-                            {
-                                g.Key.ESPPPLANID,
-                                EsppPlanName = g.Key.ESPPPLANNAME,
-                                SharesPurchased = (decimal?)g.Sum(e => e.TRANSACTIONSHARES) ?? 0,
-                            }),
-                        FirstPlan = x.exercises.Select(e => e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN).FirstOrDefault()
-                                 ?? x.rsevents.Select(e => e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN).FirstOrDefault(),
-                        FirstEsppPlan = x.purchases.Select(e => e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN).FirstOrDefault(),
                     })
                     .Select(x => new
                     {
@@ -5419,8 +5377,9 @@ namespace EM.Entities.Repositories
                             .Select(f => f.EMS_COMPANY_FILE_DATA.DATA).FirstOrDefault() ?? x.company.COMPANYLOGO,
 
                         // Plan
-                        PlanName = x.FirstPlan.STOCKOPTIONPLANNAME,
-                        EsppPlanName = x.FirstEsppPlan.ESPPPLANNAME,
+                        PlanName = x.exercises.Select(e => e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME).FirstOrDefault()
+                                 ?? x.rsevents.Select(e => e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME).FirstOrDefault(),
+                        EsppPlanName = x.purchases.Select(e => e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.ESPPPLANNAME).FirstOrDefault(),
 
                         // Stock option exercises. See proc "SP_EMS_RPT_ACT_OPT_DTR", report code "act_opt_dtr".
                         SharesExercised = (decimal?)x.exercises.Sum(
@@ -5450,53 +5409,94 @@ namespace EM.Entities.Repositories
                         // ESPP. See proc "SP_EMS_RPT_ESPP_PURCHASES", report code "ESPP003".
                         SharesPurchased = x.purchases.Sum(t => t.TRANSACTIONSHARES) ?? 0,
 
-                        Plan = x.PlanExercises.SelectMany(
-                            o => x.PlanRsEvents.Where(i => i.STOCKOPTIONPLANID == o.STOCKOPTIONPLANID).DefaultIfEmpty(),
-                            (a, b) => new
-                            {
-                                // Plan
-                                PlanName = a.PlanName ?? b.PlanName,
-
-                                // Exercises
-                                SharesExercised = (decimal?)a.SharesExercised ?? 0,
-                                SharesForTaxesOptions = (decimal?)a.SharesForTaxesOptions ?? 0,
-                                NetSharesIssued = (decimal?)a.NetSharesIssued ?? 0,
-
-                                // Rs Events
-                                SharesReleased = (decimal?)b.SharesReleased ?? 0,
-                                SharesTaxed = (decimal?)b.SharesTaxed ?? 0,
-                                SharesForTaxesRelease = (decimal?)b.SharesForTaxesRelease ?? 0,
-                                NetShares = (decimal?)b.NetShares ?? 0,
-                            }).ToList(),
-
-                        EsppPlan = x.EsppPlanPurchases.Select(a => new
+                        PlanExercises = x.exercises.GroupBy(e => e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN).Select(g => new
                         {
-                            a.EsppPlanName,
-                            a.SharesPurchased,
+                            g.Key.STOCKOPTIONPLANID,
+                            PlanName = g.Key.STOCKOPTIONPLANNAME,
+                            SharesExercised = (decimal?)g.Sum(e => e.SHARESEXERCISED) ?? 0,
+                            SharesForTaxesOptions = (decimal?)g.Sum(e => e.SHARESSOLDTAX + e.SHARESWHTAX + e.SHARESSWAPTAX) ?? 0,
+                            NetSharesIssued = (decimal?)g.Sum(
+                                    e => e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == "CSAR" || e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == "SSAR"
+                                       ? e.SARAPPRECIATIONSHARES
+                                       : e.SHARESEXERCISED - e.SHARESSWAPTOTAL - e.SHARESWHTOTAL) ?? 0,
                         }).ToList(),
-                    }).ToList();
+
+                        PlanRsEvents = x.rsevents.GroupBy(e => e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN).Select(g => new
+                        {
+                            g.Key.STOCKOPTIONPLANID,
+                            PlanName = g.Key.STOCKOPTIONPLANNAME,
+                            SharesReleased = g.Sum(
+                                    e => e.RSTAXEVENTTYPECODE == "DV" ? 0
+                                       : e.SHARESTAXED + OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0)) ?? 0,
+                            SharesTaxed = g.Sum(
+                                    e => e.SHARESTAXED + OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0)) ?? 0,
+                            SharesForTaxesRelease = g.Sum(
+                                    e => e.SHARESWITHHELDFORTAXES) ?? 0,
+                            NetShares = g.Sum(
+                                    e => e.RSTAXEVENTTYPECODE == "DV" || e.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE == "CPSU" || e.EMS_RS_AWARD.RESTRICTEDSTOCKTYPECODE == "CRSU" ? 0
+                                       : e.SHARESTAXED + OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0) - (e.SHARESWITHHELDFORTAXES ?? 0)) ?? 0,
+                        }).ToList(),
+
+                        EsppPlanGroup = x.purchases.GroupBy(e => e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN).Select(g => new
+                        {
+                            EsppPlanName = g.Key.ESPPPLANNAME,
+                            SharesPurchased = (decimal?)g.Sum(e => e.TRANSACTIONSHARES) ?? 0,
+                        }).ToList(),
+                    });
+
+                // get merge data
+                logger.Debug("Executing merge data query...");
+                var mergeData = await mergeDataQuery.ToListAsync(ct); // slow first time only, missing indices?
 
                 // This log record may not work because of a bug somewhere in ElasticSearch:
                 // Failed to store event with template 'TA letter (ID: {LetterId}, CompanyID: {CompanyId}) merge data resolved' into Elasticsearch. Elasticsearch reports for index logs.em.diablo.eng-2024.06.02-000286 the following: {"type":"illegal_argument_exception","reason":"mapper [fields.MergeData.Plan.SharesForTaxes] cannot be changed from type [long] to [float]"}
-                Log.ForContext("MergeData", mergeData, true)
-                   .Debug("TA letter (ID: {LetterId}, CompanyID: {CompanyId}) merge data resolved", id, companyId);
+                logger.ForContext("MergeData", mergeData, true).Debug("TA letter merge data resolved", id);
 
-                if (!isManual && (mergeData.Count == 0
-                    || !mergeData.Any(x => x.SharesExercised != default || x.SharesReleased != default || x.SharesPurchased != default)))
+                if (mergeData.Count == 0) return ResultErrorFactory.GetErrorResult("TA letter run aborted: no data.");
+
+                if (!isManual && !mergeData.Any(
+                    x => x.SharesExercised != default || x.SharesReleased != default || x.SharesPurchased != default))
                 {
                     // Do not generate scheduled TA letter when there are no transactions
                     return ResultErrorFactory.GetErrorResult("Scheduled TA letter aborted: no data.");
                 }
 
+                var planGroup = mergeData[0].PlanExercises.FullOuterJoin(
+                    mergeData[0].PlanRsEvents,
+                    x => x.STOCKOPTIONPLANID,
+                    x => x.STOCKOPTIONPLANID,
+                    (a, b, c) => new
+                    {
+                        // Plan
+                        PlanName = a?.PlanName ?? b?.PlanName,
+
+                        // Exercises
+                        SharesExercised = a?.SharesExercised ?? 0,
+                        SharesForTaxesOptions = a?.SharesForTaxesOptions ?? 0,
+                        NetSharesIssued = a?.NetSharesIssued ?? 0,
+
+                        // Rs Events
+                        SharesReleased = b?.SharesReleased ?? 0,
+                        SharesTaxed = b?.SharesTaxed ?? 0,
+                        SharesForTaxesRelease = b?.SharesForTaxesRelease ?? 0,
+                        NetShares = b?.NetShares ?? 0,
+                    }).ToList();
+
                 // process merge
                 byte[] mergedDoc;
                 using (MemoryStream docStream = new MemoryStream(letter.TA_LETTER_TEMPLATE.TA_LETTER_TEMPLATE_DATA.DATA))
                 {
-                    // open doc template and execute merge fields
+                    // open doc template
                     var doc = new WordDocument(docStream);
+                    TaLetter.ConvertTagsToMergeFields(doc);
+
+                    // execute merge field groups
                     doc.MailMerge.ClearFields = false; // so that non-group merge fields work inside a group
-                    doc.MailMerge.ExecuteGroup(new MailMergeDataTable("Plan", mergeData.FirstOrDefault()?.Plan));
-                    doc.MailMerge.ExecuteGroup(new MailMergeDataTable("EsppPlan", mergeData.FirstOrDefault()?.EsppPlan));
+                    doc.MailMerge.RemoveEmptyGroup = true;
+                    doc.MailMerge.ExecuteGroup(new MailMergeDataTable("Plan", planGroup));
+                    doc.MailMerge.ExecuteGroup(new MailMergeDataTable("EsppPlan", mergeData[0].EsppPlanGroup));
+
+                    // execute merge fields
                     doc.MailMerge.ClearFields = true;
                     doc.MailMerge.Execute(mergeData);
 
@@ -5514,8 +5514,7 @@ namespace EM.Entities.Repositories
                     }
                 }
 
-                Log.Debug("TA letter (ID: {LetterId}, CompanyID: {CompanyId}) document generated ({DocumentLength} B)",
-                    id, companyId, mergedDoc.LongLength);
+                logger.Debug("TA letter PDF document generated ({DocumentLength} B)", mergedDoc.LongLength);
 
                 // Create history record
                 var log = new TA_LETTER_LOG()

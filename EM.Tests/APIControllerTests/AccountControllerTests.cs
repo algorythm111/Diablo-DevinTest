@@ -4,6 +4,7 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Web.Http.Controllers;
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO;
@@ -35,14 +36,14 @@ namespace EM.Tests.APIControllerTests
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void GetAccountTest()
+        public async Task GetAccountTest()
         {
             var setup = SessionScaffolder;
             var suid = setup.DirectSessionGeneration(DefaultUser);
 
             var controller = GenerateAccountController(suid);
 
-            var response = controller.GetAccount();
+            var response = await controller.GetAccount(default);
             var result = response.Content.ReadAsAsync<MetaData<UserSessionDTO>>().Result.Data;
             SessionScaffolder.CleanupSession(suid);
             Assert.Equal(0, result.Role.Id);
@@ -52,7 +53,7 @@ namespace EM.Tests.APIControllerTests
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void GetAccountWithRoleTest()
+        public async Task GetAccountWithRoleTest()
         {
             var setup = SessionScaffolder;
             var suid = setup.DirectSessionGeneration(DefaultUser);
@@ -66,7 +67,7 @@ namespace EM.Tests.APIControllerTests
             // regenerate our context
             controller = GenerateAccountController(suid);
 
-            var response = controller.GetAccount();
+            var response = await controller.GetAccount(default);
             var result = response.Content.ReadAsAsync<MetaData<UserSessionDTO>>().Result.Data;
             SessionScaffolder.CleanupSession(suid);
             Assert.Equal(roleId, result.Role.Id);
@@ -76,7 +77,7 @@ namespace EM.Tests.APIControllerTests
 
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
-        public void GetAccountWithRoleAndCompanyTest()
+        public async Task GetAccountWithRoleAndCompanyTest()
         {
             int roleId = 22;
             int companyId = 106371;
@@ -88,7 +89,7 @@ namespace EM.Tests.APIControllerTests
             // setup context
             var controller = GenerateAccountController(suid);
 
-            var response = controller.GetAccount();
+            var response = await controller.GetAccount(default);
             var result = response.Content.ReadAsAsync<MetaData<UserSessionDTO>>().Result.Data;
             setup.CleanupSession(suid);
             Assert.Equal(roleId, result.Role.Id);
@@ -375,7 +376,7 @@ namespace EM.Tests.APIControllerTests
 
         [Fact(Skip = "Ignore")]
         [Trait("TestCategory", "IntegrationTest")]
-        public void LogoutTest()
+        public async Task LogoutTest()
         {
             var setup = SessionScaffolder;
             var suid = setup.DirectSessionGeneration(DefaultUser);
@@ -385,7 +386,7 @@ namespace EM.Tests.APIControllerTests
             var response = controller.Logout();
             Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
-            response = controller.GetAccount();
+            response = await controller.GetAccount(default);
             setup.CleanupSession(suid);
             Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         }

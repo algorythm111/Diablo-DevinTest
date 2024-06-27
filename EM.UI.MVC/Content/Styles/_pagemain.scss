@@ -27,24 +27,6 @@
     padding-right: $padding-base-horizontal;
 }
 
-.nav-tabs-title {
-    border-bottom-width: 0px;
-}
-
-.nav-tabs-title a {
-    color: $certent-text-light;
-    font-family: 'Inter', sans-serif;
-}
-
-.nav-tabs > li > a {
-    margin-right: 2px;
-    line-height: 1;
-    border: 1px solid transparent;
-    border-radius: 2px 2px 0 0;
-    font-weight: 400;
-}
-
-
 .tab-title-active {
     border-bottom-style: solid !important;
     border-bottom-width: 2px !important;
@@ -140,7 +122,7 @@ label.label-disabled {
 // TODO use 'text-muted' class from bootstrap instead of 'disabled-gray'
 // used in the detail pages header
 .disabled-gray {
-    color: gray !important;
+    color: $isw-tertiary !important;
 }
 
 // makes a ui-grid in a tab fit and not smash the footer
@@ -149,7 +131,6 @@ label.label-disabled {
 }
 
 body {
-    font-family: 'Inter', sans-serif;
     font-weight: 400;
     overflow-x: hidden;
 }
