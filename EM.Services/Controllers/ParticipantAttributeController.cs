@@ -5,12 +5,8 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ParticipantAttribute;
 using EM.DTO.ParticipantAttribute;
 using EM.Services.Helpers;
-using FluentValidation;
 using NewRelic.Api.Agent;
-using Serilog;
-using System;
 using System.Collections.Generic;
-using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
@@ -24,10 +20,7 @@ namespace EM.Services.Controllers
     [RoutePrefix("ParticipantAttribute")]
     public class ParticipantAttributeController : BaseController
     {
-        private const string ErrorWhileSaving = "There was an error while saving participant attribute.";
-        private const string ErrorWhileFetching = "There was an error while fetching participant attributes.";
         private const string InvalidCreateParam = "Invalid request.";
-        private const string ErrorWhileDeleting = "There was an error while deleting participant attribute.";
 
         private readonly IParticipantAttributeService _participantAttributeService;
 
@@ -54,31 +47,14 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> CreateParticipantAttributeAsync(ParticipantAttributeCreateDto createDto)
         {
-            try
-            {
-                if (createDto is null)
-                    throw new ValidationException(InvalidCreateParam);
+            if (createDto is null)
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidCreateParam));
 
-                var newParticipantAttribute = Mapper.Map<ParticipantAttributeToCreate>(createDto);
-                var result = await newParticipantAttribute.SaveAsync(_participantAttributeService, SessionVars.CompanyID,
-                     SessionVars.UserID);
+            var newParticipantAttribute = Mapper.Map<ParticipantAttributeToCreate>(createDto);
+            var result = await newParticipantAttribute.SaveAsync(_participantAttributeService, SessionVars.CompanyID,
+                 SessionVars.UserID);
 
-                return CreateResponseFromResult(result);
-            }
-            catch (ValidationException ex)
-            {
-                var errResult = new ResultErrorFactory();
-                var result = errResult.GetErrorResult(new[] { ex.Message });
-                return CreateResponseFromResult(result);
-            }
-
-            catch (Exception ex)
-            {
-                var errResult = new ResultErrorFactory();
-                Log.Error(ex, ErrorWhileSaving);
-                var result = errResult.GetErrorResult(new[] { ErrorWhileSaving });
-                return CreateResponseFromResult(result);
-            }
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>
@@ -96,31 +72,14 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> UpdateParticipantAttributeAsync(ParticipantAttributeUpdateDto updateDto)
         {
-            try
-            {
-                if (updateDto is null)
-                    throw new ValidationException(InvalidCreateParam);
+            if (updateDto is null)
+                return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidCreateParam));
 
-                var newParticipantAttribute = Mapper.Map<ParticipantAttributeToUpdate>(updateDto);
-                var result = await newParticipantAttribute.UpdateAsync(_participantAttributeService, SessionVars.CompanyID,
-                     SessionVars.UserID);
+            var newParticipantAttribute = Mapper.Map<ParticipantAttributeToUpdate>(updateDto);
+            var result = await newParticipantAttribute.UpdateAsync(_participantAttributeService, SessionVars.CompanyID,
+                 SessionVars.UserID);
 
-                return CreateResponseFromResult(result);
-            }
-            catch (ValidationException ex)
-            {
-                var errResult = new ResultErrorFactory();
-                var result = errResult.GetErrorResult(new[] { ex.Message });
-                return CreateResponseFromResult(result);
-            }
-
-            catch (Exception ex)
-            {
-                var errResult = new ResultErrorFactory();
-                Log.Error(ex, ErrorWhileSaving);
-                var result = errResult.GetErrorResult(new[] { ErrorWhileSaving });
-                return CreateResponseFromResult(result);
-            }
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>
@@ -137,11 +96,11 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> UpdateParticipantDisplayOrderAsync(IList<ParticipantAttributeDisplayOrderUpdateDTO> updateOrderDto)
-        {                           
-                var newParticipantAttributeOrders = Mapper.Map<IList<ParticipantAttributeDisplayOrderToUpdate>>(updateOrderDto);
-                var result = await _participantAttributeService.UpdatePADisplayOrderAsync(newParticipantAttributeOrders, SessionVars.CompanyID,
-                     SessionVars.UserID);                
-                return CreateResponseFromResult(result);
+        {
+            var newParticipantAttributeOrders = Mapper.Map<IList<ParticipantAttributeDisplayOrderToUpdate>>(updateOrderDto);
+            var result = await _participantAttributeService.UpdatePADisplayOrderAsync(newParticipantAttributeOrders, SessionVars.CompanyID,
+                 SessionVars.UserID);
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>
@@ -157,18 +116,8 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> DeleteParticipantAttributesAsync(decimal id)
         {
-            try
-            {
-                var result = await _participantAttributeService.DeleteParticipantAttributeAsync(id);
-                return CreateResponseFromResult(result);
-            }
-            catch (Exception ex)
-            {
-                var errResult = new ResultErrorFactory();
-                Log.Error(ex, ErrorWhileDeleting);
-                errResult.GetErrorResult(new[] { ErrorWhileDeleting });
-                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
-            }
+            var result = await _participantAttributeService.DeleteParticipantAttributeAsync(id);
+            return CreateResponseFromResult(result);
         }
 
         /// <summary>
@@ -184,19 +133,9 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetParticipantAttributesAsync()
         {
-            try
-            {
-                var attributes = await _participantAttributeService.GetParticipantAttributesAsync(SessionVars.CompanyID);
-                var participantAttributes = Mapper.Map<IList<ParticipantAttributeGetDto>>(attributes);
-                return Request.CreateResponseMessage(participantAttributes);
-            }
-            catch (Exception ex)
-            {
-                var errResult = new ResultErrorFactory();
-                Log.Error(ex, ErrorWhileFetching);
-                errResult.GetErrorResult(new[] { ErrorWhileFetching });
-                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
-            }
+            var attributes = await _participantAttributeService.GetParticipantAttributesAsync(SessionVars.CompanyID);
+            var participantAttributes = Mapper.Map<IList<ParticipantAttributeGetDto>>(attributes);
+            return Request.CreateResponseMessage(participantAttributes);
         }
 
         /// <summary>
@@ -212,19 +151,9 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetParticipantAttributeByIdAsync(decimal id)
         {
-            try
-            {
-                var attributes = await _participantAttributeService.GetParticipantAttributeByIdAsync(id);
-                var participantAttribute = Mapper.Map<ParticipantAttributeGetDto>(attributes);
-                return Request.CreateResponse(participantAttribute);
-            }
-            catch (Exception ex)
-            {
-                var errResult = new ResultErrorFactory();
-                Log.Error(ex, ErrorWhileFetching);
-                errResult.GetErrorResult(new[] { ErrorWhileFetching });
-                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
-            }
+            var attributes = await _participantAttributeService.GetParticipantAttributeByIdAsync(id);
+            var participantAttribute = Mapper.Map<ParticipantAttributeGetDto>(attributes);
+            return Request.CreateResponse(participantAttribute);
         }
 
         /// <summary>
@@ -240,19 +169,9 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetParticipantAttributeNamesAsync()
         {
-            try
-            {
-                var attributes = await _participantAttributeService.GetParticipantAttributeNamesAsync(SessionVars.CompanyID);
-                var participantAttributes = Mapper.Map<IList<ParticipantAttributeNameGetDto>>(attributes);
-                return Request.CreateResponseMessage(participantAttributes);
-            }
-            catch (Exception ex)
-            {
-                var errResult = new ResultErrorFactory();
-                Log.Error(ex, ErrorWhileFetching);
-                errResult.GetErrorResult(new[] { ErrorWhileFetching });
-                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
-            }
+            var attributes = await _participantAttributeService.GetParticipantAttributeNamesAsync(SessionVars.CompanyID);
+            var participantAttributes = Mapper.Map<IList<ParticipantAttributeNameGetDto>>(attributes);
+            return Request.CreateResponseMessage(participantAttributes);
         }
 
     }

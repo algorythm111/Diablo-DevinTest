@@ -65,9 +65,9 @@
             }
         }
         dataTransformOnGrid(participantAttribute: IParticipantAttributeGet) {
-            if (participantAttribute.isTracked) participantAttribute.isTracked = participantAttribute.isTracked == 'Y' ? "Yes" : "No";
-            if (participantAttribute.securityMatrixEnabled) participantAttribute.securityMatrixEnabled = participantAttribute.securityMatrixEnabled == 'Y' ? "Yes" : "No";
-            if (participantAttribute.disable) participantAttribute.disable = participantAttribute.disable == 'Y' ? "Yes" : "No";
+            participantAttribute.isTracked = participantAttribute.isTracked ? "Yes" : "No";
+            participantAttribute.securityMatrixEnabled = participantAttribute.securityMatrixEnabled ? "Yes" : "No";
+            participantAttribute.disable = participantAttribute.disable ? "Yes" : "No";
             if (participantAttribute.lastModDateTime) participantAttribute.lastModDateTime = this.formatDate(new Date(participantAttribute.lastModDateTime));
             if (participantAttribute.isDirty) participantAttribute.isDirty = false;
         }
@@ -90,7 +90,7 @@
                     if (result.successful) {
                         participantAttributesData.data.map(pa => pa.isDirty = false);
                         this.uiAlertsService.createSavedAlert();
-                    }                        
+                    }
                 }).catch((error) => {
                     this.uiAlertsService.createErrorAlert(error);
                 });

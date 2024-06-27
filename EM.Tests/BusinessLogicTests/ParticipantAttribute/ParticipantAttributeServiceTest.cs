@@ -1,9 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ParticipantAttribute;
 using EM.BusinessLogic.Services;
-using EM.Entities.ParticipantAttribute;
-using EM.Entities.Repositories;
 using EM.Entities.Results;
 using EM.Tests.Fixtures;
 using FluentAssertions;
@@ -324,12 +321,12 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                         {
                             Name = paData.name,
                             Id = paData.Id,
-                            IsTracked = "Y"
+                            IsTracked = true
                         }
                     });
             _paToUpdate.Name = $"{paData.name}_Mock";
             _paToUpdate.Id = paData.Id;
-            _paToUpdate.IsTracked = "N";
+            _paToUpdate.IsTracked = false;
             _participantAttributeRepo.UpdateParticipantAttributeAsync(Arg.Any<int>(), Arg.Any<int>(), _paToUpdate)
                  .Returns(new SaveResult());
 

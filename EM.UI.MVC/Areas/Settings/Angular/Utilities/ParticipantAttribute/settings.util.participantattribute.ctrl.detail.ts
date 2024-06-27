@@ -2,9 +2,6 @@
     class ParticipantAttributeDetailController {
 
         participantAttribute: IParticipantAttributeCreate;
-        isTracked: boolean = false;
-        securityMatrixEnabled: boolean = false;
-        disable: boolean = false;
         participantAttributeId: number;
         isCreatingNew: boolean;
         validationContext: any = {};
@@ -90,9 +87,6 @@
 
             getparticipantAttributePromise.then(result => {
                 this.participantAttribute = result;
-                this.isTracked = this.participantAttributeSvc.getCheckboxBoolean(result.isTracked);
-                this.disable = this.participantAttributeSvc.getCheckboxBoolean(result.disable);
-                this.securityMatrixEnabled = this.participantAttributeSvc.getCheckboxBoolean(result.securityMatrixEnabled);
             });
             getparticipantAttributePromise.finally(() => {
                 this.utilitiesMainService.isInitialized.intialized = true;
@@ -141,17 +135,12 @@
 
             } else {
                 this.uiAlertsService.clearAlerts();
-                alert.type = "danger";
-                alert.message = "There are fields missing required for save. See the field(s) indicated below."
-                this.uiAlertsService.addNewAlert(alert);
+                this.uiAlertsService.addDanger("There are fields missing required for save. See the field(s) indicated below.");
                 this.$scope.$broadcast("manualValidation", true);
             };
         }
         savePromise = () => {
             let savePromise;
-            this.participantAttribute.isTracked = this.participantAttributeSvc.getCheckboxValue(this.isTracked);
-            this.participantAttribute.securityMatrixEnabled = this.participantAttributeSvc.getCheckboxValue(this.securityMatrixEnabled);;
-            this.participantAttribute.disable = this.participantAttributeSvc.getCheckboxValue(this.disable);
             if (this.isCreatingNew) {
                 savePromise = this.participantAttributeSvc.createParticipantAttribute(this.participantAttribute);
             }
