@@ -7,15 +7,14 @@
         public templates: _.Dictionary<NotificationTemplate[]>;
         public tags: _.Dictionary<MergeTagInfo[]>;
 
-        private tagCollapseToggle: boolean;
-        private templateCollapseToggle: boolean = true;
+        public templateCollapse = [];
+        public tagCollapse = [];
 
         /** An instance of TinyMCE Editor. */
         private editor: any; // TODO find out how to use types from Content/node_modules/tinymce/tinymce.d.ts
 
         /** Inject notation needed for proper minification. */
         public static readonly $inject = [
-            "$sce",
             "$confirm",
             "notificationService",
             "uiAlertsService",
@@ -24,7 +23,6 @@
         ];
 
         constructor(
-            private $sce: ng.ISCEService,
             private $confirm: IConfirmFactory,
             private notificationService,
             private uiAlertsService: uic.UiAlertsService,
@@ -64,14 +62,6 @@
         public getGlyphIconTitle(template: NotificationTemplate) {
             return template.isSystem ? "System" : template.isEnabled
                 ? "Enabled" : "Disabled";
-        }
-
-        public onMergeTagsClick() {
-            ($('.tags-collapse') as any).collapse((this.tagCollapseToggle = !this.tagCollapseToggle) ? 'show' : 'hide');
-        }
-
-        public onTemplateTitleClick() {
-            ($('.templates-collapse') as any).collapse((this.templateCollapseToggle = !this.templateCollapseToggle) ? 'show' : 'hide');
         }
 
         public selectTemplate(form: ng.IFormController, template: NotificationTemplate, event: ng.IAngularEvent) {
@@ -378,14 +368,14 @@
             restrict: 'A',
             link: function (scope, element: any, attrs) {
                 element.on('load', function () {
-                    var height = element[0].contentWindow.document.body.scrollHeight + 35;
+                    const height = element[0].contentWindow.document.body.scrollHeight + 35;
                     element.css('height', height + 'px');
                 });
 
                 const isLegacy = !("srcdoc" in document.createElement("iframe"));
                 if (isLegacy) {
                     attrs.$observe("srcdoc", x => {
-                        var doc = element[0].contentWindow || element[0].contentDocument.document || element[0].contentDocument;
+                        const doc = element[0].contentWindow || element[0].contentDocument.document || element[0].contentDocument;
                         doc.document.open();
                         doc.document.write(x);
                         doc.document.close()
