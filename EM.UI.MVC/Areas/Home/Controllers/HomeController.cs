@@ -107,7 +107,7 @@ namespace EM.UI.MVC.Areas.Home.Controllers
                 {
                     _logger.Debug("Registering session var for acknowledging config errors for SOA");
                     // we are not in fact acknowledging an error, but instead setting a session var which is needed for the legacy site to work
-                    var _ = api.PostDataAsync<dynamic>("account/validation/errorcompanyack", null, null, sourceToken.Token);
+                    _ = api.PostDataAsync<dynamic>("account/validation/errorcompanyack", null, null, sourceToken.Token);
                 }
             }
 
@@ -129,7 +129,7 @@ namespace EM.UI.MVC.Areas.Home.Controllers
                 else
                 {
                     // we are not in fact acknowledging an error, but instead setting a session var which is needed for the legacy site to work
-                    var _ = api.PostDataAsync<dynamic>("account/validation/erroresppack", null, null, sourceToken.Token);
+                    _ = api.PostDataAsync<dynamic>("account/validation/erroresppack", null, null, sourceToken.Token);
                 }
             }
 
@@ -178,10 +178,10 @@ namespace EM.UI.MVC.Areas.Home.Controllers
                     new KeyValuePair<string, string>("UserAgent", HttpContext.Request.UserAgent)
                 };
 
-                var _ = api.PostDataAsync<SaveResult>("account/log", null, postValues, sourceToken.Token).ConfigureAwait(false);
+                _ = api.PostDataAsync<SaveResult>("account/log", null, postValues, sourceToken.Token).ConfigureAwait(false);
 
                 _logger.Debug("Redirecting to Dashboard");
-                return RedirectToAction("Index", "Dashboard", new { Area = "Dashboard" });
+                return Redirect("/em/Dashboard/Index");
             }
 
             // if we have RETURNURL in SessionVars, redirect to Socious
