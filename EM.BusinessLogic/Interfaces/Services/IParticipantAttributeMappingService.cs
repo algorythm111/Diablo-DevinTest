@@ -33,10 +33,10 @@ namespace EM.BusinessLogic.Interfaces.Services
         /// Delete historic data of PA Mapping.
         /// </summary>
         /// <param name="mappingId"></param>
-        /// <param name="historyIdsFromRoute"></param>
+        /// <param name="historyIds"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
-        Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, NameValueCollection historyIdsFromRoute, int userId);
+        Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IList<ParticipantAttributeValueType> historyIds, int userId);
 
         /// <summary>
         /// Get Participant attribute for the autocomplete

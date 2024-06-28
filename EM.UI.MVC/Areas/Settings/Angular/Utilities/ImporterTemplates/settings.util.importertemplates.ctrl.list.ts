@@ -473,8 +473,15 @@
             {
                 type: "Participant Attribute",
                 templateName: "Define Participant Attribute",
-                fileName: "defineattributes.txt",
+                fileName: "definepptattributes.txt",
                 abstract: "Used to define participant attribute label(s)."
+            },
+            {
+                type: "Participant Attribute",
+                templateName: "Participant Attribute Value",
+                fileName: "pptattributes.txt",
+                abstract: "Used to add/update value(s) for participant attribute label(s)."
+
             },
         ];
 

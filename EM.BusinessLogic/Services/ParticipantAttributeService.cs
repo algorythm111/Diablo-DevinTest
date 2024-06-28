@@ -3,8 +3,6 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ParticipantAttribute;
-using FluentValidation;
-using FluentValidation.Results;
 using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
@@ -22,7 +20,7 @@ namespace EM.BusinessLogic.Services
         private const string NameAlreadyExists = "Participant Attribute name already exists.";
         private const string ParticipantExistInMapping = "The Participant Attribute cannot be deleted as it contains participant data.";
         private const string InvalidParticipantAttributeDefinition = "Invalid participant attribute definition.";
-        private const string ParticipantTracktoUntrack = "The Participant Attribute cannot be updated to untracked as it contains participant tracked data.";
+        private const string ParticipantTrackToUntrack = "The Participant Attribute cannot be updated to untracked as it contains participant tracked data.";
         private const int LimitReached = 150;
         private const string ParticipantExistInMasking = "Participant Attribute is utilized in Security Admin Masking";
         private const string ParticipantExistInFiltering = "Participant Attribute is utilized in Security Admin Filtering";
@@ -47,95 +45,83 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public async Task<ISaveResult> CreateParticipantAttributeAsync(ParticipantAttributeToCreate newParticipantAttribute, int companyId, int userId)
         {
-            try
-            {
-                var allParticipants = await _participantAttributeRepo.GetAllParticipantAttributesAsync(companyId);
+            var allParticipants = await _participantAttributeRepo.GetAllParticipantAttributesAsync(companyId);
 
-                //Validating if participant attribute limit reached.
-                if (allParticipants.Count >= LimitReached)
-                    throw new ValidationException(LimitReachedMessage);
+            //Validating if participant attribute limit reached.
+            if (allParticipants.Count >= LimitReached)
+                return ResultErrorFactory.GetErrorResult(LimitReachedMessage);
 
-                //Validating if participant attribute name already exists.
-                newParticipantAttribute.Name = newParticipantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
-                if (allParticipants.Any(s => s.Name.Equals(newParticipantAttribute.Name, StringComparison.OrdinalIgnoreCase)))
-                    throw new ValidationException(NameAlreadyExists);
+            //Validating if participant attribute name already exists.
+            newParticipantAttribute.Name = newParticipantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
+            if (allParticipants.Any(s => s.Name.Equals(newParticipantAttribute.Name, StringComparison.OrdinalIgnoreCase)))
+                return ResultErrorFactory.GetErrorResult(NameAlreadyExists);
 
-                var displayOrder = allParticipants.Select(s => s.DisplayOrder).ToList();
-                newParticipantAttribute.DisplayOrder = displayOrder.Any() ? displayOrder.Max() + 1 : 1;
+            var displayOrder = allParticipants.Select(s => s.DisplayOrder).ToList();
+            newParticipantAttribute.DisplayOrder = displayOrder.Any() ? displayOrder.Max() + 1 : 1;
 
-                var result = await _participantAttributeRepo.CreateParticipantAttributeAsync(userId, companyId, newParticipantAttribute);
+            var result = await _participantAttributeRepo.CreateParticipantAttributeAsync(userId, companyId, newParticipantAttribute);
 
-                return result;
-            }
-            catch (ValidationException ex)
-            {
-                var errResult = new ResultErrorFactory();
-                return errResult.GetErrorResult(new[] { ex.Message });
-            }
-
+            return result;
         }
 
         [Transaction]
         public async Task<ISaveResult> UpdateParticipantAttributeAsync(ParticipantAttributeToUpdate newParticipantAttribute, int companyId, int userId)
         {
-            try
+            var allParticipants = await _participantAttributeRepo.GetAllParticipantAttributesAsync(companyId);
+            var defaultAsOfDate = false;
+            var oldParticipantAttribute = allParticipants.FirstOrDefault(s => s.Id == newParticipantAttribute.Id);
+            if (oldParticipantAttribute is null)
+                return ResultErrorFactory.GetErrorResult(InvalidParticipantAttributeDefinition);
+
+            var paMapping = await _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(newParticipantAttribute.Id);
+            switch (oldParticipantAttribute.IsTracked)
             {
-                var allParticipants = await _participantAttributeRepo.GetAllParticipantAttributesAsync(companyId);
-                bool defaultAsOfDate = false;
-                var errorMsg = new List<ValidationFailure>();
-                var oldParticipantAttribute = allParticipants.FirstOrDefault(s => s.Id == newParticipantAttribute.Id);
-                if (oldParticipantAttribute is null)
-                {
-                    throw new ValidationException(InvalidParticipantAttributeDefinition);
-                }
-                var paMapping = await _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(newParticipantAttribute.Id);
-                if (oldParticipantAttribute.IsTracked == "Y" && newParticipantAttribute.IsTracked == "N" && paMapping.Any(x => x.AsOfDate.HasValue))
-                {
-                    throw new ValidationException(ParticipantTracktoUntrack);
-                }
-                if (oldParticipantAttribute.IsTracked == "N" && newParticipantAttribute.IsTracked == "Y" && !paMapping.Any(x => x.AsOfDate.HasValue))
-                {
+                case true when !newParticipantAttribute.IsTracked && paMapping.Any(x => x.AsOfDate.HasValue):
+                    return ResultErrorFactory.GetErrorResult(ParticipantTrackToUntrack);
+                case false when newParticipantAttribute.IsTracked && !paMapping.Any(x => x.AsOfDate.HasValue):
                     defaultAsOfDate = true;
-                }
-
-                if (oldParticipantAttribute.SecurityMatrixEnabled == "Y" && newParticipantAttribute.SecurityMatrixEnabled == "N")
-                {
-                    var filteringRes = await _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(newParticipantAttribute.Id);
-                    if(filteringRes.Any())
-                    {
-                        var errMsg = ParticipantExistInFiltering + ": " + string.Join(", ", filteringRes.Take(2));
-                        errMsg = filteringRes.Count > 2 ? errMsg + "..." : errMsg;
-                        errorMsg.Add(new ValidationFailure("Filtering", errMsg));
-                    }
-
-                    var maskingRes = await _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(newParticipantAttribute.Id);
-                    if (maskingRes.Any())
-                    {
-                        var errMsg = ParticipantExistInMasking + ": " + string.Join(", ", maskingRes.Take(2));
-                        errMsg = maskingRes.Count > 2 ? errMsg + "..." : errMsg;
-                        errorMsg.Add(new ValidationFailure("Masking", errMsg));
-                    }
-                    if (errorMsg.Any())
-                    {
-                        throw new ValidationException(errorMsg);
-                    }
-
-                }
-
-                //Validating if participant attribute name already exists.
-                newParticipantAttribute.Name = newParticipantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
-                if (allParticipants.Any(s => s.Id != newParticipantAttribute.Id && s.Name.Equals(newParticipantAttribute.Name, StringComparison.OrdinalIgnoreCase)))
-                    throw new ValidationException(NameAlreadyExists);
-
-                var result = await _participantAttributeRepo.UpdateParticipantAttributeAsync(userId, companyId, newParticipantAttribute, defaultAsOfDate);
-
-                return result;
+                    break;
             }
-            catch (ValidationException ex)
+
+            if (oldParticipantAttribute.SecurityMatrixEnabled && !newParticipantAttribute.SecurityMatrixEnabled)
             {
-                var errResult = new ResultErrorFactory();
-                return errResult.GetErrorResult(new[] { ex.Message });
+                var errorMsg = new List<string>();
+                var filteringRes = await _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(newParticipantAttribute.Id);
+                if (filteringRes.Any())
+                {
+                    var errMsg = ParticipantExistInFiltering + ": " + string.Join(", ", filteringRes.Take(2));
+                    errMsg = filteringRes.Count > 2 ? errMsg + "..." : errMsg;
+                    errorMsg.Add(errMsg);
+                }
+
+                var maskingRes = await _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(newParticipantAttribute.Id);
+                if (maskingRes.Any())
+                {
+                    var errMsg = ParticipantExistInMasking + ": " + string.Join(", ", maskingRes.Take(2));
+                    errMsg = maskingRes.Count > 2 ? errMsg + "..." : errMsg;
+                    errorMsg.Add(errMsg);
+                }
+                if (errorMsg.Any())
+                    return ResultErrorFactory.GetErrorResult(errorMsg.ToArray());
+
             }
+
+            //Validating if participant attribute name already exists.
+            newParticipantAttribute.Name = newParticipantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
+            if (allParticipants.Any(s => s.Id != newParticipantAttribute.Id && s.Name.Equals(newParticipantAttribute.Name, StringComparison.OrdinalIgnoreCase)))
+                return ResultErrorFactory.GetErrorResult(NameAlreadyExists);
+
+            var result = await _participantAttributeRepo.UpdateParticipantAttributeAsync(userId, companyId, newParticipantAttribute, defaultAsOfDate);
+
+            return result;
+        }
+
+        [Transaction]
+        public async Task<ISaveResult> UpdatePADisplayOrderAsync(IList<ParticipantAttributeDisplayOrderToUpdate> participantAttributeDisplayOrderToUpdate, int companyId, int userId)
+        {
+            var result = await _participantAttributeRepo.UpdatePADisplayOrderAsync(participantAttributeDisplayOrderToUpdate, companyId, userId);
+
+            return result;
 
         }
 
@@ -158,45 +144,31 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public async Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id)
         {
-            try
+            var paMapping = await _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(id);
+            if (paMapping.Any())
+                return ResultErrorFactory.GetErrorResult(ParticipantExistInMapping);
+
+            var errorMsg = new List<string>();
+            var maskingRes = await _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(id);
+            if (maskingRes.Any())
             {
-                var paMapping = await _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(id);
-                var errorMsg = new List<ValidationFailure>();
-                if (paMapping.Any())
-                {
-                    throw new ValidationException(ParticipantExistInMapping);
-                }
-                var maskingRes = await _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(id);
-                if (maskingRes.Any())
-                {
-                    var errMsg = ParticipantExistInMasking + ": " + string.Join(", ", maskingRes.Take(2));
-                    errMsg = maskingRes.Count > 2 ? errMsg + "..." : errMsg;
-                    errorMsg.Add(new ValidationFailure("Masking", errMsg));
-                }
-                var filteringRes = await _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(id);
-                if (filteringRes.Any())
-                {
-                    var errMsg = ParticipantExistInFiltering + ": " + string.Join(", ", filteringRes.Take(2));
-                    errMsg = filteringRes.Count > 2 ? errMsg + "..." : errMsg;
-                    errorMsg.Add(new ValidationFailure("Filtering", errMsg));
-                }
-                if(errorMsg.Count > 0)
-                {
-                    throw new ValidationException(errorMsg);
-                }
-                var result = await _participantAttributeRepo.DeleteParticipantAttributeAsync(id);
-                return result;
+                var errMsg = ParticipantExistInMasking + ": " + string.Join(", ", maskingRes.Take(2));
+                errMsg = maskingRes.Count > 2 ? errMsg + "..." : errMsg;
+                errorMsg.Add(errMsg);
             }
-            catch (ValidationException vx)
+            var filteringRes = await _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(id);
+            if (filteringRes.Any())
             {
-                var errResult = new ResultErrorFactory();
-                return errResult.GetErrorResult(new[] { vx.Message });
+                var errMsg = ParticipantExistInFiltering + ": " + string.Join(", ", filteringRes.Take(2));
+                errMsg = filteringRes.Count > 2 ? errMsg + "..." : errMsg;
+                errorMsg.Add(errMsg);
             }
-            catch (Exception ex)
-            {
-                var errResult = new ResultErrorFactory();
-                return errResult.GetErrorResult(new[] { ex.Message });
-            }
+
+            if (errorMsg.Any())
+                return ResultErrorFactory.GetErrorResult(errorMsg.ToArray());
+
+            var result = await _participantAttributeRepo.DeleteParticipantAttributeAsync(id);
+            return result;
         }
     }
 }

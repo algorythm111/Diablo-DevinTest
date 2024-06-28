@@ -86,8 +86,7 @@ namespace EM.Entities.ParticipantAttribute.Configurations
 
             Property(v => v.LASTMODUSERID)
                 .HasColumnName(LastModUserId)
-                .HasPrecision(38, 0)
-                .IsRequired();
+                .HasPrecision(38, 0);
 
             HasRequired(e => e.BS__EMS_COMPANY)
                 .WithMany()
@@ -97,7 +96,7 @@ namespace EM.Entities.ParticipantAttribute.Configurations
             HasRequired(e => e.BS__EMS_USER)
                 .WithMany()
                 .HasForeignKey(e => e.LASTMODUSERID)
-                .WillCascadeOnDelete(true);
+                .WillCascadeOnDelete(false);
 
             HasMany(e => e.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS)
                 .WithRequired(r => r.EMS_PARTICIPANT_ATTRIBUTE)

@@ -89,9 +89,9 @@ namespace EM.Tests.APIControllerTests
             var createDto = new ParticipantAttributeCreateDto
             {
                 Name = participantAttribute.Name,
-                IsTracked = "Y",
-                SecurityMatrixEnabled = "N",
-                Disable = "N"
+                IsTracked = true,
+                SecurityMatrixEnabled = false,
+                Disable = false
             };
 
             //Act.
@@ -136,9 +136,9 @@ namespace EM.Tests.APIControllerTests
             var createDto = new ParticipantAttributeCreateDto
             {
                 Name = participantAttribute.Name.ToLower(),
-                IsTracked = "Y",
-                SecurityMatrixEnabled = "N",
-                Disable = "N"
+                IsTracked = true,
+                SecurityMatrixEnabled = false,
+                Disable = false
             };
 
             //Act.
@@ -183,9 +183,9 @@ namespace EM.Tests.APIControllerTests
             var createDto = new ParticipantAttributeCreateDto
             {
                 Name = participantAttribute.Name.ToUpper(),
-                IsTracked = "Y",
-                SecurityMatrixEnabled = "N",
-                Disable = "N"
+                IsTracked = true,
+                SecurityMatrixEnabled = false,
+                Disable = false
             };
 
             //Act.
@@ -324,24 +324,62 @@ namespace EM.Tests.APIControllerTests
             {
                 Id = PARTICIPANTATTRIBUTEID,
                 Name = "PA_Test",
-                IsTracked = "N",
-                Disable = "N",
-                SecurityMatrixEnabled = "N"
+                IsTracked = false,
+                Disable = false,
+                SecurityMatrixEnabled = false
             };
-            var pa_Update = new ParticipantAttributeToUpdate()
+            var paUpdateBo = new ParticipantAttributeToUpdate()
             {
                 Id = PARTICIPANTATTRIBUTEID,
                 Name = "PA_Test",
-                IsTracked = "N",
-                Disable = "N",
-                SecurityMatrixEnabled = "N"
+                IsTracked = false,
+                Disable = false,
+                SecurityMatrixEnabled = false
             };
 
-            pa_Update.UpdateAsync(_participantAttributeService, Arg.Any<int>(), Arg.Any<int>())
+            paUpdateBo.UpdateAsync(_participantAttributeService, Arg.Any<int>(), Arg.Any<int>())
                 .Returns(new SaveResult());
 
             //Act.
             var response = await sut.UpdateParticipantAttributeAsync(updateDto);
+
+            // Assert.
+            var paUpdate = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            paUpdate
+                .Should()
+                .NotBeNull();
+
+            paUpdate.Successful
+                .Should()
+                .BeTrue();
+
+            paUpdate.Errors.Count
+                .Should()
+                .Be(0);
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task UpdateParticipantDisplayOrderAsync_Test()
+        {
+            // Arrange.
+            var sut = GenerateParticipantAttributeController(_participantAttributeService);
+            var updateDto = new List<ParticipantAttributeDisplayOrderUpdateDTO>{
+                new ParticipantAttributeDisplayOrderUpdateDTO()
+                {
+                    Id = PARTICIPANTATTRIBUTEID,
+                    DisplayOrder = 1
+                },
+                new ParticipantAttributeDisplayOrderUpdateDTO()
+                {
+                    Id = PARTICIPANTATTRIBUTEID,
+                    DisplayOrder = 2
+                }
+            };
+
+            //Act.
+            var response = await sut.UpdateParticipantDisplayOrderAsync(updateDto);
 
             // Assert.
             var paUpdate = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
@@ -425,9 +463,9 @@ namespace EM.Tests.APIControllerTests
             {
                 Id = participantAttribute.Id,
                 Name = participantAttribute.Name.ToUpper() + "_Test",
-                IsTracked = "Y",
-                SecurityMatrixEnabled = "Y",
-                Disable = "N"
+                IsTracked = true,
+                SecurityMatrixEnabled = true,
+                Disable = false
             };
 
             //Act.
@@ -459,9 +497,11 @@ namespace EM.Tests.APIControllerTests
         {
             //Arrange.
             var sut = GenerateParticipantAttributeController();
+            var participantAttributes = await ParticipantAttributeService.GetParticipantAttributesAsync(COMPANY_ID);
+            var participantAttribute = participantAttributes[0];
 
             //Act
-            var response = await sut.GetParticipantAttributeByIdAsync(25);
+            var response = await sut.GetParticipantAttributeByIdAsync(participantAttribute.Id);
 
             //Assert
             response.Should().BeAssignableTo<HttpResponseMessage>();
@@ -478,9 +518,11 @@ namespace EM.Tests.APIControllerTests
         {
             //Arrange.
             var sut = GenerateParticipantAttributeController();
+            var participantAttributes = await ParticipantAttributeService.GetParticipantAttributesAsync(COMPANY_ID);
+            var participantAttribute = participantAttributes[0];
 
             //Act
-            var response = await sut.DeleteParticipantAttributesAsync(25);
+            var response = await sut.DeleteParticipantAttributesAsync(participantAttribute.Id);
 
             //Assert
             response.Should().BeAssignableTo<HttpResponseMessage>();
@@ -502,10 +544,7 @@ namespace EM.Tests.APIControllerTests
                 yield return new ParticipantAttributeCreateDto
                 {
                     Name = name,
-                    Description = default,
-                    IsTracked = "N",
-                    SecurityMatrixEnabled = "N",
-                    Disable = "N"
+                    Description = default
                 };
             }
         }

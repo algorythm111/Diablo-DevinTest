@@ -43,16 +43,6 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                      new List<string>
                      {
                         "'Name' must not be empty.",
-                        "'Name' must not be empty.",
-                        "'Is Tracked' must not be empty.",
-                        "'Is Tracked' must not be empty.",
-                        "Tracked value must be either Y or N.",
-                        "'Security Matrix Enabled' must not be empty.",
-                        "'Security Matrix Enabled' must not be empty.",
-                        "Security Matrix value must be either Y or N.",
-                        "'Disable' must not be empty.",
-                        "'Disable' must not be empty.",
-                        "Disable value must be either Y or N."
                      }
                  );
 
@@ -60,23 +50,11 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                     new ParticipantAttributeBase
                     {
                         Name = string.Empty,
-                        IsTracked = string.Empty,
-                        SecurityMatrixEnabled = string.Empty,
-                        Disable = string.Empty
                     },
                     false,
                     new List<string>
                     {
                         "'Name' must not be empty.",
-                        "'Is Tracked' must not be empty.",
-                        "'Is Tracked' must be 1 characters in length. You entered 0 characters.",
-                        "Tracked value must be either Y or N.",
-                        "'Security Matrix Enabled' must not be empty.",
-                        "'Security Matrix Enabled' must be 1 characters in length. You entered 0 characters.",
-                        "Security Matrix value must be either Y or N.",
-                        "'Disable' must not be empty.",
-                        "'Disable' must be 1 characters in length. You entered 0 characters.",
-                        "Disable value must be either Y or N."
                     }
                 );
 
@@ -84,9 +62,9 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                     new ParticipantAttributeBase
                     {
                         Name = "PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001",
-                        IsTracked = "N",
-                        SecurityMatrixEnabled = "N",
-                        Disable = "N"
+                        IsTracked = false,
+                        SecurityMatrixEnabled = false,
+                        Disable = false
                     },
                     false,
                     new List<string>
@@ -100,9 +78,9 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                     {
                         Name = "PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001",
                         Description = "PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001",
-                        IsTracked = "N",
-                        SecurityMatrixEnabled = "N",
-                        Disable = "N"
+                        IsTracked = false,
+                        SecurityMatrixEnabled = false,
+                        Disable = false
                     },
                     false,
                     new List<string>
@@ -114,49 +92,10 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                 yield return (
                     new ParticipantAttributeBase
                     {
-                        Name = "PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001",
-                        Description = "PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001",
-                        IsTracked = "true",
-                        SecurityMatrixEnabled = "false",
-                        Disable = "True"
-                    },
-                    false,
-                    new List<string>
-                    {
-                        "Tracked value must be either Y or N.",
-                        "'Is Tracked' must be 1 characters in length. You entered 4 characters.",
-                        "Security Matrix value must be either Y or N.",
-                        "'Security Matrix Enabled' must be 1 characters in length. You entered 5 characters.",
-                        "Disable value must be either Y or N.",
-                        "'Disable' must be 1 characters in length. You entered 4 characters."
-                    }
-                );
-
-                yield return (
-                    new ParticipantAttributeBase
-                    {
-                        Name = "PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001",
-                        Description = "PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001 PA_001",
-                        IsTracked = "A",
-                        SecurityMatrixEnabled = "A",
-                        Disable = "A"
-                    },
-                    false,
-                    new List<string>
-                    {
-                        "Tracked value must be either Y or N.",
-                        "Security Matrix value must be either Y or N.",
-                        "Disable value must be either Y or N."
-                    }
-                );
-
-                yield return (
-                    new ParticipantAttributeBase
-                    {
                         Name = "PA_001",
-                        IsTracked = "N",
-                        SecurityMatrixEnabled = "N",
-                        Disable = "N"
+                        IsTracked = false,
+                        SecurityMatrixEnabled = false,
+                        Disable = false
                     },
                     true,
                     new List<string>()
@@ -166,9 +105,9 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                     {
                         Name = "PA_002",
                         Description = "Description for PA_002",
-                        IsTracked = "Y",
-                        SecurityMatrixEnabled = "Y",
-                        Disable = "Y"
+                        IsTracked = true,
+                        SecurityMatrixEnabled = true,
+                        Disable = true
                     },
                     true,
                     new List<string>()

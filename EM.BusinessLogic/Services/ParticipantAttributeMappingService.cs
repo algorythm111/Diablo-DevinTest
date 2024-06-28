@@ -40,15 +40,8 @@ namespace EM.BusinessLogic.Services
 
         /// <inheritdoc cref="IParticipantAttributeMappingService.DeletePaMappingHistoryAsync"/>
         [Transaction]
-        public async Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, NameValueCollection historyIdsFromRoute, int userId)
+        public async Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IList<ParticipantAttributeValueType> historyIds, int userId)
         {
-            var keys = historyIdsFromRoute.AllKeys
-                                                            .SelectMany(historyIdsFromRoute.GetValues, (k, v) => v);
-
-            var historyIds = keys.Select(s => new { Success = decimal.TryParse(s, out var value), HistoryId = value })
-                                                    .Where(c => c.Success)
-                                                    .Select(s => s.HistoryId)
-                                                    .ToArray();
             var result = await _participantAttributeMappingRepo.DeletePaMappingHistoryAsync(mappingId, historyIds, userId);
             return result;
         }

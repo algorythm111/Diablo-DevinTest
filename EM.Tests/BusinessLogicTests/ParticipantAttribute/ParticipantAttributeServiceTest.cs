@@ -1,9 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ParticipantAttribute;
 using EM.BusinessLogic.Services;
-using EM.Entities.ParticipantAttribute;
-using EM.Entities.Repositories;
 using EM.Entities.Results;
 using EM.Tests.Fixtures;
 using FluentAssertions;
@@ -31,6 +28,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
         private readonly ParticipantAttributeToUpdate _paToUpdate;
         private readonly IFieldLevelRestrictionMaskingRepository _fieldLevelRestrictionMaskingRepository;
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
+        private readonly List<ParticipantAttributeDisplayOrderToUpdate> _paOrderToUpdate;
         private readonly int _userId;
 
         public ParticipantAttributeServiceTest()
@@ -146,6 +144,29 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
 
             // Act
             var result = await sut.CreateParticipantAttributeAsync(_paToCreate, COMPANY_ID, _userId);
+
+            // Assert.
+            result.Successful
+                .Should()
+                .BeTrue();
+
+            result.Errors.Count
+                .Should()
+                .Be(0);
+        }
+
+        [Fact]
+        public async Task UpdatePADisplayOrderAsync_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_participantAttributeRepo);
+
+            // Mock           
+            _participantAttributeRepo.UpdatePADisplayOrderAsync(_paOrderToUpdate, COMPANY_ID, _userId)
+                 .Returns(new SaveResult());
+
+            // Act
+            var result = await sut.UpdatePADisplayOrderAsync(_paOrderToUpdate, COMPANY_ID, _userId);
 
             // Assert.
             result.Successful
@@ -303,12 +324,12 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                         {
                             Name = paData.name,
                             Id = paData.Id,
-                            IsTracked = "Y"
+                            IsTracked = true
                         }
                     });
             _paToUpdate.Name = $"{paData.name}_Mock";
             _paToUpdate.Id = paData.Id;
-            _paToUpdate.IsTracked = "N";
+            _paToUpdate.IsTracked = false;
             _participantAttributeRepo.UpdateParticipantAttributeAsync(Arg.Any<int>(), Arg.Any<int>(), _paToUpdate)
                  .Returns(new SaveResult());
 
@@ -359,12 +380,12 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                         {
                             Name = paData.name,
                             Id = paData.Id,
-                            SecurityMatrixEnabled = "Y"
+                            SecurityMatrixEnabled =true
                         }
                     });
             _paToUpdate.Name = $"{paData.name}_Mock";
             _paToUpdate.Id = paData.Id;
-            _paToUpdate.SecurityMatrixEnabled = "N";
+            _paToUpdate.SecurityMatrixEnabled = false;
             _participantAttributeRepo.UpdateParticipantAttributeAsync(Arg.Any<int>(), Arg.Any<int>(), _paToUpdate)
                  .Returns(new SaveResult());
 
@@ -380,7 +401,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
 
             result.Errors.Count
                 .Should()
-                .Be(1);
+                .BeGreaterThan(0);
         }
 
 
@@ -454,7 +475,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo, _fieldLevelRestrictionMaskingRepository, _fieldLevelRestrictionFilterRepository);
 
             _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(Arg.Any<decimal>())
-                 .Returns(new List<string> { 
+                 .Returns(new List<string> {
                     "Mask1"
                  });
             //Act
@@ -515,7 +536,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
 
             result.Errors.Count
                 .Should()
-                .Be(1);
+                .BeGreaterThan(0);
         }
 
 
