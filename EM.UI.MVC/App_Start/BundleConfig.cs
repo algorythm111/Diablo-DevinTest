@@ -248,7 +248,6 @@ namespace EM.UI.MVC
             // Minified file primary.min.css is used automatically when EnableOptimizations = true.
             bundles.Add(new Bundle("~/Content/primaryCss")
                 .Include("~/Content/primary.css")
-                .Include("~/Content/Styles/general.css")
             );
 
             bundles.Add(new StyleBundle("~/Content/legacyCss")
