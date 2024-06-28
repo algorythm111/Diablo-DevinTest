@@ -1,22 +1,4 @@
-﻿using EM.BusinessLogic.Companies;
-using EM.BusinessLogic.Enums;
-using EM.BusinessLogic.Equityholders;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Users;
-using EM.BusinessLogic.Users.Enums;
-using EM.DTO.Users;
-using EM.Entities.Companies;
-using EM.Entities.Functions;
-using EM.Entities.Helpers;
-using EM.Entities.Results;
-using EM.Entities.Users;
-using EM.Utilities.Extensions;
-using EM.Utilities.Helpers;
-using LinqKit;
-using NewRelic.Api.Agent;
-using Oracle.ManagedDataAccess.Client;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -27,6 +9,28 @@ using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web.UI.WebControls;
+using EM.BusinessLogic.Companies;
+using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Equityholders;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Users;
+using EM.BusinessLogic.Users.Enums;
+using EM.DTO.Brokers;
+using EM.DTO.Companies;
+using EM.DTO.Users;
+using EM.Entities.Companies;
+using EM.Entities.DataAccess;
+using EM.Entities.Functions;
+using EM.Entities.Helpers;
+using EM.Entities.Results;
+using EM.Entities.Users;
+using EM.Utilities.Extensions;
+using EM.Utilities.Helpers;
+using LinqKit;
+using NewRelic.Api.Agent;
+using Oracle.ManagedDataAccess.Client;
 
 namespace EM.Entities.Repositories
 {
@@ -39,6 +43,8 @@ namespace EM.Entities.Repositories
         private readonly string LoginLink = "{0}/em/Account/Login";
         private readonly string FromEmail = "no-reply@certent.com";
         private readonly string ContactUsEmail = "Investor@certent.com";
+        // in case of changes change this message change analog in AccountControllerTest as well.
+        private readonly string ResetPasswordSuccessMessage = "A reset password link has been sent to your email address on file.";
 
         private const int CertentCompanyId = 14384; // Certent company ID in production.
         private readonly ICompanyRepository _companyRepository;
@@ -269,44 +275,70 @@ namespace EM.Entities.Repositories
             return false;
         }
 
-        [Transaction]
-        public bool HasInvestorRole(int userId)
+        public async Task<UserProfileDTO> GetUserProfileInfoAsync(int userId, int roleId, int companyId, string suid, CancellationToken token = default)
         {
-            return context.BS__EMS_USER_ROLES.Any(x =>
-                x.USERID == userId && (
-                x.ROLEID == (int)RoleEnum.InvestorAdmin ||
-                x.ROLEID == (int)RoleEnum.InvestorPartner ||
-                x.ROLEID == (int)RoleEnum.InvestorSysAdmin ||
-                x.ROLEID == (int)RoleEnum.InvestorAssociate)
-            );
-        }
-
-        [Transaction]
-        public bool HasSection16Role(int userId)
-        {
-            return context.BS__EMS_COMPANY_ROLE_USERS.Any(x => x.USERID == userId
-                && (x.ROLEID == (int)RoleEnum.Section_16_Filer || x.ROLEID == (int)RoleEnum.Section_16_Setup));
-        }
-
-        public async Task<UserProfileDTO> GetUserProfileInfoAsync(int userId, CancellationToken token = default)
-        {
-            return await context.BS__EMS_USERS.AsExpandable().AsNoTracking()
+            return await context.BS__EMS_USERS.AsNoTracking()
                 .Where(u => u.USERID == userId)
                 .Select(u => new UserProfileDTO
                 {
                     CapTableAnalyticsEnabled = u.ENABLECAPTABLEANALYTICS == "Y",
-                    CertentSupport = u.BS__EMS_USER_ROLE.Any(ur => ur.ROLEID == (int)RoleEnum.System_Administrator),
-                    RoleCount = u.BS__EMS_USER_ROLE
-                        .Where(ur => ur.BS__EMS_ROLE.COMPANYREQUIRED != "Y")
-                        .Select(ur => ur.ROLEID)
-                        .Distinct()
-                        .Count() +
-                        context.BS__EMS_COMPANY_ROLE_USERS
-                        .Where(cru => cru.USERID == u.USERID)
-                        .Select(cru => cru.ROLEID)
+                    UserEmail = u.BS__EMS_CONTACT_INFO.EMAILADDRESS,
+
+                    RoleName = context.BS__EMS_ROLES.Where(x => x.ROLEID == roleId && x.ACTIVE == "Y")
+                        .Select(x => x.ROLENAME).FirstOrDefault(),
+
+                    RoleCount = u.BS__EMS_USER_ROLE.Where(ur => ur.BS__EMS_ROLE.COMPANYREQUIRED != "Y")
+                        .Select(ur => ur.ROLEID).Distinct().Count() + context.BS__EMS_COMPANY_ROLE_USERS
+                            .Where(cru => cru.USERID == u.USERID).Select(cru => cru.ROLEID).Distinct().Count(),
+
+                    CompanyCount = context.BS__EMS_COMPANY_ROLE_USERS
+                        .Where(cru => cru.USERID == userId)
+                        .Select(cru => cru.COMPANYID)
                         .Distinct()
                         .Count(),
-                    UserEmail = u.BS__EMS_CONTACT_INFO == null ? null : u.BS__EMS_CONTACT_INFO.EMAILADDRESS,
+
+                    ReadonlyMenusForRole = context.EMS_VIEW_ROUTE_SECURITY
+                        .Where(x => x.ROLEID == roleId && x.VISIBLE != "N" && x.ISREADONLY == "Y")
+                        .Select(x => x.ROUTE).OrderBy(x => x).ToList(),
+
+                    ShowClassicExperienceSwitcher = context.BS__EMS_COMPANY_ROLES
+                        .Any(cr => cr.COMPANYID == companyId && cr.ROLEID == roleId && cr.ENABLECLASSICUX.ToUpper() == "Y"),
+
+                    CertentSupport = u.BS__EMS_USER_ROLE.Any(ur => ur.ROLEID == (int)RoleEnum.System_Administrator),
+
+                    CertentEmployee = roleId == (int)RoleEnum.System_Administrator
+                        || u.BS__EMS_CONTACT_INFO.EMAILADDRESS.ToUpper().Contains("@CERTENT.COM")
+                        || u.BS__EMS_CONTACT_INFO.EMAILADDRESS.ToUpper().Contains("@EASIADMIN.COM")
+                        || context.BS__EMS_COMPANY_ROLE_USERS.Any(x => x.COMPANYID == 0 && x.USERID == userId),
+
+                    ShowChangePasswordLink = !context.BS__EMS_WEB_SITE_SESSION_SSO.Where(x => x.SUID == suid)
+                        .Join(context.EMS_SSO_PROVIDERS, x => x.UNIQUENAMEIDENTIFIER, x => x.UNIQUENAMEIDENTIFIER,
+                            (a, b) => b.ISENABLED).Any(x => x == "Y"),
+
+                    BrokerPartner = context.PARTINT_ISSUERS
+                        .Where(pi => pi.COMPANYID == companyId && pi.PARTINT_PARTNER != null)
+                        .Select(pi => new BrokerPartnerDTO
+                        {
+                            CompanyId = pi.PARTINT_PARTNER.COMPANYID,
+                            CompanyName = pi.PARTINT_PARTNER.BS__EMS_COMPANY.COMPANYNAME
+                        })
+                        .FirstOrDefault(),
+
+                    EnableAuditUI = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
+                        .Any(x => x.EMS_COMPANY_EXTENDED.ENABLEAUDITUI.ToUpper() == "Y"),
+
+                    EnableStatisticalVolatality = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
+                        .Any(x => x.EMS_COMPANY_EXTENDED.HIDESTATISTICALVOLATILITY == "N"),
+
+                    ExerciseAgreementType = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
+                        .Select(c => c.EMS_COMPANY_EXTENDED.EXERCISEAGREEMENTTYPE).FirstOrDefault(),
+
+                    SetFMVWithDBJob = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
+                        .Any(c => c.SETFMVWITHDBJOB == "Y"),
+
+                    // Forklifted from CompanyRepository.GetMaxPlanSharePrecision
+                    SharePrecision = ((int?)context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId)
+                        .Max(x => (int)x.SHAREPRECISION)) ?? 0,
                 })
                 .FirstOrDefaultAsync(token);
         }
@@ -479,69 +511,148 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public UserSession FindUserSessionFullDetailBySUID(string suid, bool includeInnerObjects = false)
+        public async Task<UserSessionDTO> GetUserSession(string suid, CancellationToken ct = default)
         {
-            UserSession session = new UserSession(this, _companyRepository, _legacyRepository, suid);
-            if (string.IsNullOrEmpty(suid)) return session;
-            var websiteSession = context.BS__EMS_WEB_SITE_SESSIONS
-                .Where(x => x.SUID == suid)
-                .Select(x => new
+            var query = context.BS__EMS_WEB_SITE_SESSIONS.AsExpandable()
+                .Where(x => x.SUID == suid && x.USERID.HasValue && x.BS__EMS_USER.LOGINID != null)
+                .Select(x => new UserSessionDTO
                 {
-                    SessionId = x.SESSIONID,
-                    UserId = x.USERID,
-                    CompanyId = x.COMPANYID ?? 0,
-                    RoleId = x.ROLEID ?? 0,
+                    SUID = x.SUID,
+                    UserId = (int)x.USERID,
                     LoginId = x.BS__EMS_USER.LOGINID,
-                    PasswordMustchange = x.BS__EMS_USER.PASSWORDMUSTCHANGE == "Y",
-                    SociousReturnUrl =
-                    x.BS__EMS_WEB_SITE_SESSION_VAR.Where(y => y.KEY == "RETURNURL")
-                        .Select(y => y.VALUE)
-                        .FirstOrDefault()
-                }).FirstOrDefault();
-            if (websiteSession == null || !websiteSession.UserId.HasValue) return session;
+                    IsSsoEnabled = x.BS__EMS_USER.SSOENABLED.ToUpper().Equals("Y"),
 
-            // the rest of the session properties are loaded on demand
-            session.Id = websiteSession.SessionId.ToInt();
-            session.UserId = websiteSession.UserId.Value.ToInt();
-            session.LoginId = websiteSession.LoginId;
-            session.PasswordMustChange = websiteSession.PasswordMustchange;
-            session.IsSSOEnabled = CheckSSO(session.LoginId);
-            session.SociousReturnURL = websiteSession.SociousReturnUrl;
+                    BrokerPartner = context.PARTINT_ISSUERS
+                        .Where(i => i.COMPANYID == x.COMPANYID && i.PARTINT_PARTNER != null)
+                        .Select(o => new BrokerPartnerDTO()
+                        {
+                            CompanyId = o.PARTINT_PARTNER.COMPANYID,
+                            CompanyName = o.PARTINT_PARTNER.BS__EMS_COMPANY.COMPANYNAME
+                        }).FirstOrDefault(),
 
-            if (!includeInnerObjects)
-                return session;
+                    Role = UserDal.RoleSelector.Invoke(x.BS__EMS_ROLE),
+                    ParentRole = UserDal.RoleSelector.Invoke(context.BS__EMS_ROLES.FirstOrDefault(r => r.ROLEID == x.PARENTROLEID)),
+                    Company = UserDal.CompanySelector.Invoke(context.BS__EMS_COMPANIES.FirstOrDefault(c => c.COMPANYID == x.COMPANYID)),
 
-            session.Company = new Company() { Id = (int)websiteSession.CompanyId };
-            session.Role = new Role(this) { Id = (int)websiteSession.RoleId };
-            return session;
+                    ProxyCompany = new BasicCompanyDTO()
+                    {
+                        Id = (int?)x.BS__EMS_WEB_SITE_SESSION_VAR.Where(v => v.KEY.Equals("PROXY_COMPANYID"))
+                            .Select(v => OracleFunctions.F_EMS_TO_NUMBER(v.VALUE)).FirstOrDefault() ?? 0,
+                        CompanyName = default,
+                        ClientCompanyId = default,
+                    },
+                    ProxyEquityHolder = new ProxyEquityHolderDTO()
+                    {
+                        Id = (int?)x.BS__EMS_WEB_SITE_SESSION_VAR.Where(v => v.KEY.Equals("PROXY_EQUITYHOLDERID"))
+                            .Select(v => OracleFunctions.F_EMS_TO_NUMBER(v.VALUE)).FirstOrDefault() ?? 0,
+                    },
+                });
+
+            var result = await query.FirstOrDefaultAsync(ct);
+
+            if (result.ProxyCompany.Id != default)
+            {
+                result.ProxyCompany = await context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == result.ProxyCompany.Id)
+                    .AsExpandable().Select(UserDal.CompanySelector).FirstOrDefaultAsync(ct);
+            }
+
+            if (result.ProxyEquityHolder.Id != default)
+            {
+                result.ProxyEquityHolder = await context.EMS_EQUITYHOLDERS.Where(x => x.EQUITYHOLDERID == result.ProxyEquityHolder.Id)
+                    .AsExpandable().Select(UserDal.EquityHolderSelector).FirstOrDefaultAsync(ct);
+            }
+
+            return result;
+        }
+
+        [Transaction]
+        public UserSessionUIDetailDTO GetAccountUI(string suid, int roleId, int companyId)
+        {
+            var query = context.BS__EMS_WEB_SITE_SESSIONS
+                .Where(x => x.SUID == suid && x.BS__EMS_USER.LOGINID != null)
+                .Select(x => new UserSessionUIDetailDTO()
+                {
+                    SUID = x.SUID,
+                    SessionID = (int)x.SESSIONID,
+
+                    IsEmployeeOnly = context.BS__EMS_COMPANY_ROLE_USERS
+                        .Where(x1 => x1.USERID == x.USERID)
+                        .Select(x2 => x2.COMPANYID)
+                        .Distinct()
+                        .Count() == 1
+                        && context.BS__EMS_COMPANY_ROLE_USERS
+                        .Where(x1 => x1.USERID == x.USERID)
+                        .Select(x1 => x1.ROLEID)
+                        .Distinct()
+                        .Count() == 1
+                        && context.BS__EMS_COMPANY_ROLE_USERS
+                        .Where(x1 => x1.USERID == x.USERID)
+                        .Select(x1 => x1.ROLEID)
+                        .Distinct()
+                        .FirstOrDefault() == (int)RoleEnum.Employee,
+
+                    HasMultipleRoles = context.BS__EMS_COMPANY_ROLE_USERS
+                        .Where(x1 => x1.USERID == x.USERID)
+                        .Select(x1 => x1.ROLEID)
+                        .Union(context.BS__EMS_USER_ROLES
+                            .Where(x1 => x1.USERID == x.USERID && x1.BS__EMS_ROLE.COMPANYREQUIRED != "Y")
+                            .Select(x1 => x1.ROLEID))
+                        .Distinct()
+                        .Count() > 1,
+
+                    HasMultipleCompanies = context.BS__EMS_COMPANY_ROLE_USERS
+                        .Count(x1 => x1.USERID == x.USERID) > 1,
+
+                    HasInvestorViewRole = context.BS__EMS_USER_ROLES.Any(x1 => x1.USERID == x.USERID
+                        && (x1.ROLEID == (int)RoleEnum.InvestorAdmin
+                         || x1.ROLEID == (int)RoleEnum.InvestorPartner
+                         || x1.ROLEID == (int)RoleEnum.InvestorSysAdmin
+                         || x1.ROLEID == (int)RoleEnum.InvestorAssociate)),
+
+                    HasSection16Role = context.BS__EMS_COMPANY_ROLE_USERS.Any(x1 => x1.USERID == x.USERID
+                        && (x1.ROLEID == (int)RoleEnum.Section_16_Filer
+                         || x1.ROLEID == (int)RoleEnum.Section_16_Setup)),
+
+                    SociousReturnURL = x.BS__EMS_WEB_SITE_SESSION_VAR
+                        .Where(v => v.KEY == "RETURNURL")
+                        .Select(v => v.VALUE)
+                        .FirstOrDefault(),
+
+                    IsUXFlagSet = roleId == (int)RoleEnum.DEVELOPER_OPERATIONS
+                               || roleId == (int)RoleEnum.SA_FOR_USER_MANAGEMENT
+                               || roleId == (int)RoleEnum.ESPP_INTEGRATOR
+                               || roleId == (int)RoleEnum.DashboardEditor
+                               || context.BS__EMS_COMPANY_ROLES.Any(
+                                   r => r.COMPANYID == companyId
+                                     && r.ROLEID == roleId
+                                     && r.USENEWUX.ToUpper() == "Y"),
+
+                    IsSSOEnabled = x.BS__EMS_USER.SSOENABLED.ToUpper() == "Y",
+                    PasswordMustChange = x.BS__EMS_USER.PASSWORDMUSTCHANGE.ToUpper() == "Y",
+                    UseLegacyParticipantPortal = false,
+                });
+
+            var result = query.FirstOrDefault();
+            return result;
         }
 
         [Transaction]
         public ISaveResult LogLogin(SessionValues session, string url, string browserinfo, string reportCode)
         {
-            var result = new SaveResult();
-
             var sessionInfo = context.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(a => a.SESSIONID == session.SessionID);
-            if (sessionInfo != null)
-            {
-                sessionInfo.URL = url;
-                sessionInfo.REPORTCODE = reportCode;
-                sessionInfo.PARENTROLEID = sessionInfo.PARENTROLEID;
-                sessionInfo.BROWSERINFO = browserinfo;
-                sessionInfo.TIMESTAMP = DateTime.Now;
-                sessionInfo.LOGFLAG = "Y";
-            }
 
-            try
-            {
-                context.SaveChanges();
-            }
-            catch (Exception ex)
-            {
-                log.Error(ex, "LogLogin error: {ExceptionMessage}", ex.Message);
-                result.Errors.Add(ex.Message);
-            }
-            return result;
+            if (sessionInfo == null) return ResultErrorFactory.GetErrorResult("Session not found.");
+
+            sessionInfo.URL = url;
+            sessionInfo.REPORTCODE = reportCode;
+            sessionInfo.PARENTROLEID = sessionInfo.PARENTROLEID;
+            sessionInfo.BROWSERINFO = browserinfo;
+            sessionInfo.TIMESTAMP = DateTime.Now;
+            sessionInfo.LOGFLAG = "Y";
+
+            int rc = context.SaveChanges();
+
+            return new SaveResult(rc);
         }
 
         [Transaction]
@@ -1275,6 +1386,11 @@ namespace EM.Entities.Repositories
         public string ForgotPassword(string loginId, string currentUrl)
         {
             string outMessage;
+
+            // security reasons. do not allow User Enumeration 
+            if (!IsUserExist(loginId))
+                return ResetPasswordSuccessMessage;
+
             loginId = loginId.ToUpper();
             var idParam = new OracleParameter(":InLoginID", OracleDbType.Varchar2, ParameterDirection.Input);
             idParam.Value = loginId;
@@ -1317,7 +1433,20 @@ namespace EM.Entities.Repositories
                     "An error occurred resetting your password. Please contact your administrator for further assistance.";
             }
 
-            return outMessage;
+            // PL SQL return empty string as "null"; empty string = success
+            if (outMessage == string.Empty || outMessage == "null")
+                return ResetPasswordSuccessMessage;
+
+            log.Error("Reset password error: {message}", outMessage);
+
+            // Show only secess message; to prevent user enumeration
+            return ResetPasswordSuccessMessage;
+        }
+
+        [Transaction]
+        public bool IsUserExist(string loginId)
+        {
+            return GetUserByLoginId(loginId).Any();
         }
 
         [Transaction]
@@ -1393,29 +1522,6 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public bool IsUXFlagSet(int roleId, int CompanyId)
-        {
-            // check to see if we should render the new UX
-            if (roleId != 0)
-            {
-                var role = context.BS__EMS_ROLES.FirstOrDefault(a => a.ROLEID == roleId);
-
-                if (role != null && new[] { "Developer Operations", "SA For User Management", "ESPP Integrator", "Dashboard Editor" }.Contains(role.ROLENAME))
-                    return true;
-            }
-            if (roleId != 0 && CompanyId != 0)
-            {
-                var uxFlag =
-                    context.BS__EMS_COMPANY_ROLES.Where(
-                            x => x.COMPANYID == CompanyId && x.ROLEID == roleId)
-                        .Select(x => x.USENEWUX)
-                        .FirstOrDefault();
-                return uxFlag == "Y";
-            }
-            return false;
-        }
-
-        [Transaction]
         public void LogoutOtherSessions(string suid, string loginId)
         {
             try
@@ -1447,12 +1553,6 @@ namespace EM.Entities.Repositories
                 if (entity.LOGFLAG == "Y") entity.LOGFLAG = "N";
                 context.SaveChanges();
             }
-        }
-
-        [Transaction]
-        public List<int> GetCompanies(int userId)
-        {
-            return context.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId).Select(x => (int)x.COMPANYID).ToList();
         }
 
         [Transaction]
@@ -1758,23 +1858,23 @@ namespace EM.Entities.Repositories
                 return equityHolder.FirstName + " " + equityHolder.LastName;
 
             var entity = (from u in context.BS__EMS_USERS
-                from c in context.BS__EMS_CONTACT_INFO
-                where u.CONTACTINFOID == c.CONTACTINFOID
-                      && u.USERID == userId
-                select new
-                {
-                    c.FIRSTNAME,
-                    c.LASTNAME
-                }).FirstOrDefault();
+                          from c in context.BS__EMS_CONTACT_INFO
+                          where u.CONTACTINFOID == c.CONTACTINFOID
+                                && u.USERID == userId
+                          select new
+                          {
+                              c.FIRSTNAME,
+                              c.LASTNAME
+                          }).FirstOrDefault();
             if (entity != null)
                 return entity.FIRSTNAME + " " + entity.LASTNAME;
-            
+
             var entityUser = (from u in context.BS__EMS_USERS
-                where u.USERID == userId
-                select new
-                {
-                    u.LOGINID
-                }).FirstOrDefault();
+                              where u.USERID == userId
+                              select new
+                              {
+                                  u.LOGINID
+                              }).FirstOrDefault();
 
             return entityUser != null ? entityUser.LOGINID : userId.ToString();
         }
@@ -1818,7 +1918,6 @@ namespace EM.Entities.Repositories
                                     FirstName = ci.FIRSTNAME,
                                     LastName = ci.LASTNAME,
                                     MiddleInitial = ci.MIDDLEINITIAL,
-                                    Password = u.PASSWORD,
                                     LastLogin = u.LASTLOGIN,
                                     RoleName = r.ROLENAME,
                                     RoleId = cru.ROLEID,
@@ -1850,7 +1949,6 @@ namespace EM.Entities.Repositories
                                     FirstName = "",
                                     LastName = "",
                                     MiddleInitial = "",
-                                    Password = u.PASSWORD,
                                     LastLogin = u.LASTLOGIN,
                                     RoleName = r.ROLENAME,
                                     RoleId = cru.ROLEID,
@@ -1886,8 +1984,6 @@ namespace EM.Entities.Repositories
                     FullName = string.IsNullOrWhiteSpace(ua.FullName) ?
                         $"{ua.LastName}, {ua.FirstName}{(string.IsNullOrEmpty(ua.MiddleInitial) || string.IsNullOrWhiteSpace(ua.MiddleInitial.Trim()) ? string.Empty : $" {ua.MiddleInitial}.")}" :
                         ua.FullName,
-                    PasswordByte = ua.Password,
-                    Password = !ua.PasswordModifiedDate.HasValue ? GetPassword(ua.LoginId) : "********",
                     LastLogin = ua.LastLogin,
                     RoleName = ua.RoleName,
                     RoleId = ua.RoleId,
@@ -2173,58 +2269,6 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// reset user accounts password. This will auto generate a new password
-        /// </summary>
-        /// <param name="userAccounts"></param>
-        /// <param name="companyId"></param>
-        /// <param name="lastModifiedUserId"></param>
-        /// <param name="lastModifiedRoleId"></param>
-        /// <returns></returns>
-        [Transaction]
-        public ISaveResult ResetUserAccountPassword(List<SimpleUserAccount> userAccounts, int companyId, int lastModifiedUserId, int lastModifiedRoleId)
-        {
-            //initizlise save result object
-            var result = new SaveResult();
-
-
-            if (!userAccounts.Any())
-            {
-                //catch and log exception
-                log.Error("No users selected");
-                result.Errors.Add("No users selected.");
-                return result;
-            }
-
-            var sql =
-                "BEGIN SP_EMS_RESET_USER_PASSWORD(InUserID => :inUserID, InModUserID => :inModUserID, InModRoleID => :inModRoleID); END;";
-
-            userAccounts.ForEach(u =>
-            {
-                var userId = new OracleParameter("inUserID", OracleDbType.Int16, ParameterDirection.Input) { Value = u.Id };
-                var modifiedByUser = new OracleParameter("inModUserID", OracleDbType.Int16, ParameterDirection.Input) { Value = lastModifiedUserId };
-                var modifiedByUserRole = new OracleParameter("inModRoleID", OracleDbType.Int16, ParameterDirection.Input) { Value = lastModifiedRoleId };
-
-                try
-                {
-                    //initialize user accounts parameter
-                    context.Database.ExecuteSqlCommand(sql, userId, modifiedByUser, modifiedByUserRole);
-                    result.RecordsChanged += 1;
-
-                }
-                catch (Exception ex)
-                {
-                    //catch and log exception
-                    log.Error(ex, "Error executing procedure to reset password");
-                    result.Errors.Add("Error executing procedure to reset password");
-                }
-
-
-            });
-
-            return result;
-        }
-
-        /// <summary>
         /// get user account target
         /// </summary>
         /// <param name="comapnyId"></param>
@@ -2236,7 +2280,7 @@ namespace EM.Entities.Repositories
             var options = new UserAccountOptions
             {
                 NotificationTarget = GetNotificationTarget()//,
-                //StatusFilter = GetStatusFilter()
+                                                            //StatusFilter = GetStatusFilter()
             };
 
             //return options
@@ -2274,7 +2318,7 @@ namespace EM.Entities.Repositories
             string emailBody,
             string targetGroup,
             string currentUrl
-)
+        )
         {
             var result = new SaveResult();
 
@@ -2361,25 +2405,6 @@ namespace EM.Entities.Repositories
 
             //return result
             return result;
-        }
-
-        [Transaction]
-        public bool IsCertentEmployee(int userId)
-        {
-            var isSystemAdmin = context.BS__EMS_USER_ROLES.Any(x => x.USERID == userId && x.USERID == 1);
-
-            var email = context.BS__EMS_USERS.Join(context.BS__EMS_CONTACT_INFO,
-                user => user.CONTACTINFOID,
-                contact => contact.CONTACTINFOID,
-                (user, contact) => new { User = user, ContactInfo = contact })
-                .Where(x => x.User.USERID == userId)
-                .Select(y => y.ContactInfo.EMAILADDRESS)
-                .FirstOrDefault();
-
-            var userIds = context.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.COMPANYID == 0).Select(y => y.USERID).Distinct().ToList();
-            var isDefaultUser = userIds.Contains(userId);
-
-            return isDefaultUser || isSystemAdmin || (!string.IsNullOrEmpty(email) && (email.Contains("@certent.com") || email.Contains("@easiadmin.com")));
         }
 
 
@@ -2814,6 +2839,20 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
+        public async Task<bool> CheckForMultipleCompanyAccess(int userId, int roleId)
+        {
+            var result =
+                await context.BS__EMS_COMPANY_ROLE_USERS
+                    .Where(
+                        x =>
+                            x.ROLEID == roleId && x.USERID == userId &&
+                            x.BS__EMS_COMPANY_ROLE.BS__EMS_COMPANY.CLIENTCOMPANYID != null)
+                    .OrderBy(x => x.USERID).Skip(1).AnyAsync();
+
+            return result;
+        }
+
+        [Trace]
         private IQueryable<BS__EMS_USER> GetUserByLoginId(string loginId)
         {
             return context.BS__EMS_USERS.Where(u => u.LOGINID.ToLower() == loginId.ToLower());
@@ -2881,13 +2920,13 @@ namespace EM.Entities.Repositories
             var loginId = user.LOGINID.ToUpper();
             context.Database.ExecuteSqlCommand(
                 "INSERT INTO BS__EMS_USER_PASSWORDS (USERID, PASSWORDDATE, PASSWORD) VALUES ( (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID), SYSDATE, CRYPT(:NEWPASSWORD))",
-                loginId, 
+                loginId,
                 newPassword
             );
 
             context.Database.ExecuteSqlCommand(
                 "DELETE FROM BS__EMS_USER_PASSWORDS WHERE (USERID, PASSWORDDATE) NOT IN (SELECT USERID, PASSWORDDATE FROM (SELECT * FROM BS__EMS_USER_PASSWORDS WHERE USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID) ORDER BY PASSWORDDATE DESC) WHERE ROWNUM <= :ROWNUMBER) AND USERID = (SELECT USERID FROM BS__EMS_USER WHERE UPPER(LOGINID) = :LOGINID) ",
-                loginId, 
+                loginId,
                 maxPasswords
             );
 

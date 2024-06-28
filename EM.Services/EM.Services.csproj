@@ -19,10 +19,6 @@
     <IISExpressAnonymousAuthentication />
     <IISExpressWindowsAuthentication />
     <IISExpressUseClassicPipelineMode />
-    <SccProjectName>SAK</SccProjectName>
-    <SccLocalPath>SAK</SccLocalPath>
-    <SccAuxPath>SAK</SccAuxPath>
-    <SccProvider>SAK</SccProvider>
     <UseGlobalApplicationHostFile />
     <Use64BitIISExpress />
     <TargetFrameworkProfile />
@@ -553,6 +549,7 @@
     <Compile Include="App_Start\HangfireConfig.cs" />
     <Compile Include="App_Start\WebApiConfig.cs" />
     <Compile Include="Attributes\ExceptionLoggingFilter.cs" />
+    <Compile Include="Attributes\OracleExceptionFilterAttribute.cs" />
     <Compile Include="Attributes\ValidationExceptionFilterAttribute.cs" />
     <Compile Include="Attributes\LoggingActionFilter.cs" />
     <Compile Include="Attributes\ModelErrorLoggingFilter.cs" />

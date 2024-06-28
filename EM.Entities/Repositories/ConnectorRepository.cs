@@ -25,6 +25,8 @@ using System.Linq;
 using System.Security.Cryptography;
 using NewRelic.Api.Agent;
 using System.Data.Entity;
+using EM.BusinessLogic.Communications;
+using EM.Entities.Brokers;
 
 namespace EM.Entities.Repositories
 {
@@ -786,7 +788,7 @@ namespace EM.Entities.Repositories
                 var connectorKeyId = context.EMS_CONNECTOR_KEYS
                     .SingleOrDefault(k => k.CONNECTORID == connectorId && k.EMS_CONNECTOR_KEYNAME.KEYNAME == key)
                     ?.CONNECTORKEYID;
-                
+
                 if (connectorKeyId != null)
                 {
                     context.EMS_CONNECTOR_COMPANY_PROP.Add(new EMS_CONNECTOR_COMPANY_PROP
@@ -889,7 +891,7 @@ namespace EM.Entities.Repositories
         public ISaveResult ImportFile(int companyId, int userId, ConnectorCompanyProfile connector, int fileTypeId, byte[] file)
         {
             var result = new SaveResult();
-           // Combines path of the user's temporary folder and the rendom file name to create the full path
+            // Combines path of the user's temporary folder and the rendom file name to create the full path
             var randomfilefullpath = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
             try
             {
@@ -1068,7 +1070,9 @@ namespace EM.Entities.Repositories
                                 x.EXPORTKEY,
                                 x.ERRORTEXT,
                                 x.SEVERITY,
-                                x.EXPORTTYPE
+                                x.EXPORTTYPE,
+                                x.FILERECNUM,
+                                x.FIELDNAME
                             }).ToList();
 
                 string exportKeyName = "";
@@ -1106,15 +1110,26 @@ namespace EM.Entities.Repositories
                 var errList = new List<TransferJobError>();
                 foreach (var entity in entities)
                 {
-                    var errTexts = entity.ERRORTEXT.Split(',').ToList();
-                    if (!errTexts.Any()) errTexts.Add("This record failed validation");
+                    var errTexts = entity.ERRORTEXT?.Split(',').ToList();
+                    if (!errTexts?.Any() ?? true)
+                    {
+                        errTexts = new List<string>
+                        {
+                            "This record failed validation"
+                        };
+                    }
                     var err = new TransferJobError();
-                    err.Field = !string.IsNullOrEmpty(exportKeyName)
-                        ? exportKeyName
-                        : exportKeyNames.TryGetValue(entity.EXPORTTYPE, out var exportKeyNameFromTable) ? exportKeyNameFromTable : "";
+
+                    var validationKeyname = String.IsNullOrEmpty(exportKeyName)
+                        ? exportKeyNames.FirstOrDefault(x => x.CONNECTORFILEID == connectorFileId || x.EXPORTTYPE == entity.EXPORTTYPE)
+                        : null;
+                    err.Field = validationKeyname?.EXPORTKEYNAME ?? exportKeyName;
+
                     err.ErrorType = entity.SEVERITY;
                     err.ErrorKey = entity.EXPORTKEY;
                     err.Message = string.Join(", ", errTexts);
+                    err.FileRecNum = entity.FILERECNUM;
+                    err.FieldName = entity.FIELDNAME;
                     errList.Add(err);
                 }
 
@@ -1122,10 +1137,9 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private Dictionary<string, string> GetExportKeyNames()
+        private List<EMS_BROKER_VALIDATION_KEYNAME> GetExportKeyNames()
         {
-            return context.EMS_BROKER_VALIDATION_KEYNAME
-                .ToDictionary(x => x.EXPORTTYPE, x => x.EXPORTKEYNAME);
+            return context.EMS_BROKER_VALIDATION_KEYNAME.ToList();
         }
 
         [Transaction]
@@ -1736,6 +1750,9 @@ namespace EM.Entities.Repositories
                 case ConnectorFilterCategory.GrantStatus:
                     entity.GRANTSTATUSES = parsedValues;
                     break;
+                case ConnectorFilterCategory.GrantField1:
+                    entity.GRANTFIELD1 = parsedValues;
+                    break;
             }
         }
 
@@ -1818,6 +1835,9 @@ namespace EM.Entities.Repositories
                         break;
                     case ConnectorFilterCategory.GrantStatus:
                         filter.SelectedValues = ParseFilterValues(entity.GRANTSTATUSES);
+                        break;
+                    case ConnectorFilterCategory.GrantField1:
+                        filter.SelectedValues = ParseFilterValues(entity.GRANTFIELD1);
                         break;
                 }
 
@@ -2407,6 +2427,74 @@ namespace EM.Entities.Repositories
                 transferStatuses.Add(transferStatus);
             });
             return transferStatuses;
+        }
+
+        [Transaction]
+        public Document DownloadFile(int companyId, int transferQueueId)
+        {
+            Document document = null;
+            //get ftp information
+            var ftpInfo = context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId).Select(x => new
+            {
+                ClientCompanyId = x.CLIENTCOMPANYID,
+                FtpPassword = x.FTPPASSWORD
+            }).FirstOrDefault();
+
+            // UNC Path
+            var deploymentInfo =
+            context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftppath").Select(x => new
+            {
+                KeyValue = x.KEYVALUE
+            }).FirstOrDefault();
+            var ftpDomain =
+                context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftpdomain").Select(x => new
+                {
+                    KeyValue = x.KEYVALUE
+                }).FirstOrDefault();
+            var ftpUser = context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftpuser").Select(x => new
+            {
+                KeyValue = x.KEYVALUE
+            }).FirstOrDefault();
+            var ftpPassword =
+                context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftppassword").Select(x => new
+                {
+                    KeyValue = x.KEYVALUE
+                }).FirstOrDefault();
+            var transferName = (from tq in context.EMS_TRANSFER_QUEUE
+                                join ccf in context.EMS_CONNECTOR_COMPANY_FILES on tq.CONNECTORCOMPANYFILEID equals ccf.CONNECTORCOMPANYFILEID
+                                join cf in context.EMS_CONNECTOR_FILES on ccf.CONNECTORFILEID equals cf.CONNECTORFILEID
+                                where tq.TRANSFERQUEUEID == transferQueueId
+                                select cf.NAME).FirstOrDefault();
+            if (string.IsNullOrEmpty(transferName)) return document;
+            var directory = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\RejectedImportRecords\\{transferName}\\";
+            var fileName = $"Rejected_{transferName}_" + transferQueueId + ".txt";
+            var fullFileName = directory + fileName;
+
+            var ic = new ImpersonationContext();
+            if (ic.ImpersonateValidUser(ftpUser.KeyValue, ftpDomain.KeyValue, ftpPassword.KeyValue))
+            {
+                if (File.Exists(fullFileName))
+                {
+                    document = new Document
+                    {
+                        FileName = fileName
+                    };
+
+                    using (
+                        var input =
+                            new MemoryStream(ic.ReadAllBytes(fullFileName, ftpDomain.KeyValue, ftpUser.KeyValue,
+                                ftpPassword.KeyValue)))
+                    {
+                        using (var ms = new MemoryStream())
+                        {
+                            input.CopyTo(ms);
+                            document.DocumentData = ms.ToArray();
+                        }
+                    }
+                }
+                ic.UndoImpersonation();
+            }
+            return document;
         }
     }
 }

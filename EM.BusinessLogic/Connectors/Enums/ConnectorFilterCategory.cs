@@ -22,6 +22,7 @@
         GrantAwardType,
         GrantAwardLabel,
         GrantDateRange,
-        GrantStatus
+        GrantStatus,
+        GrantField1
     }
 }

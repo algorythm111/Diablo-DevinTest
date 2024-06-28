@@ -13,7 +13,7 @@
 
         vm.resetPerformanceTrueUpEvents = function (vestingScheduleIds) {
             var apiResource = gatewaySvc.createResourceWithParams("/em/api/award/performanceTrueUpEvents/reset");
-            return apiResource.update(vestingScheduleIds).$promise;;
+            return apiResource.update(vestingScheduleIds).$promise;
         }
     }
 })();

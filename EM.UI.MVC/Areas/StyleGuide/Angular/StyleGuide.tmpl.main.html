@@ -45,7 +45,7 @@
             </div>
         </div>
     </nav>
-    <div style="margin-top:2rem"></div>
+    <div class="m-top-2rem"></div>
     <!-- Nav Bar -->
     <nav class="navbar navbar-inverse">
         <div class="container-fluid">
@@ -60,9 +60,9 @@
 
             <div class="navbar-collapse collapse">
                 <ul class="nav navbar-nav">
-                    <li class="dropdown">
-                        <a href="#" class="navbar-item dropdown-toggle" role="button" data-toggle="dropdown">Test Caption<span class="caret"></span></a>
-                        <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow">
+                    <li uib-dropdown>
+                        <a href="#" class="navbar-item" role="button" uib-dropdown-toggle>Test Caption<span class="caret"></span></a>
+                        <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-leftarrow" uib-dropdown-menu>
                             <li><a href="" target="_blank">Test Caption</a></li>
                         </ul>
                     </li>
@@ -70,32 +70,32 @@
                 </ul>
 
                 <ul id="ct-main-nav-right" class="nav navbar-nav navbar-right">
-                    <li class="dropdown">
-                        <a href="#" class="navbar-item dropdown-toggle">
+                    <li uib-dropdown>
+                        <a href="#" class="navbar-item" uib-dropdown-toggle>
                             <span class="icon icon-sm icon-notification-alert"></span>
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-rightarrow">
+                        <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-rightarrow" uib-dropdown-menu>
                             <li>
                                 Notifications not implemented
                             </li>
                         </ul>
                     </li>
-                    <li class="dropdown">
-                        <a href="#" class="navbar-item dropdown-toggle">
+                    <li uib-dropdown>
+                        <a href="#" class="navbar-item" uib-dropdown-toggle>
                             <span class="icon icon-sm icon-search"></span>
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-rightarrow">
+                        <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-rightarrow" uib-dropdown-menu>
                             <li>
                                 Search not implemented
                             </li>
                         </ul>
                     </li>
 
-                    <li class="dropdown">
-                        <a href="#" class="navbar-item dropdown-toggle">
+                    <li uib-dropdown>
+                        <a href="#" class="navbar-item" uib-dropdown-toggle>
                             <span class="icon icon-sm icon-help"></span>
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-rightarrow" aria-labelledby="simple-dropdown">
+                        <ul class="dropdown-menu dropdown-menu-custom dropdown-menu-custom-rightarrow" uib-dropdown-menu aria-labelledby="simple-dropdown">
                             <li>
                                 <a href="#">
                                     <span class="icon icon-sm icon-help-help"></span>
@@ -135,11 +135,11 @@
                         </ul>
                     </li>
 
-                    <li class="dropdown">
-                        <a href="#" class="navbar-item dropdown-toggle">
+                    <li uib-dropdown>
+                        <a href="#" class="navbar-item" uib-dropdown-toggle>
                             <span class="icon icon-sm icon-user"></span>
                         </a>
-                        <ul class="dropdown-menu dropdown-menu-custom panel panel-default dropdown-menu-custom-rightarrow" aria-labelledby="simple-dropdown">
+                        <ul class="dropdown-menu dropdown-menu-custom panel panel-default dropdown-menu-custom-rightarrow" uib-dropdown-menu aria-labelledby="simple-dropdown">
                             <div class="panel-heading">
                                 <div class="pointer-top"></div>
                                 <h2 class="panel-title">TODO - Username</h2>

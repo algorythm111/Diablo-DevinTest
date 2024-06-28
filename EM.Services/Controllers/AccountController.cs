@@ -1,4 +1,19 @@
-﻿using AutoMapper;
+﻿using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Globalization;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Reflection;
+using System.Security.Claims;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Web.Http;
+using System.Web.Http.Description;
+using System.Xml;
+using AutoMapper;
 using Certent.EM.Logging;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Features.Enums;
@@ -11,6 +26,7 @@ using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Users.Enums;
 using EM.BusinessLogic.Users.Validation;
 using EM.DTO;
+using EM.DTO.Common;
 using EM.DTO.Companies;
 using EM.DTO.Log;
 using EM.DTO.Users;
@@ -28,21 +44,6 @@ using Microsoft.Owin.Security.OAuth;
 using NewRelic.Api.Agent;
 using Newtonsoft.Json.Linq;
 using Serilog;
-using System;
-using System.Collections.Generic;
-using System.Configuration;
-using System.Globalization;
-using System.Linq;
-using System.Net;
-using System.Net.Http;
-using System.Net.Http.Headers;
-using System.Reflection;
-using System.Security.Claims;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Web.Http;
-using System.Web.Http.Description;
-using System.Xml;
 
 namespace EM.Services.Controllers
 {
@@ -106,7 +107,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage SSOSAMLLogin([FromBody] string xml, string clientIp, int ssoLogId)
         {
-            using(_logger.CreateContext(cb => cb.WithProperty("SSoLogId", ssoLogId)))
+            using (_logger.CreateContext(cb => cb.WithProperty("SSoLogId", ssoLogId)))
             {
                 using (_logger.CreateContext(cb => cb.WithPii()))
                 {
@@ -170,7 +171,7 @@ namespace EM.Services.Controllers
                 _logger.LogDebug("SAML attempt complete with {SsoResponseMessage}", packagedResult.Message);
 
                 return response;
-            }        
+            }
         }
 
 
@@ -860,18 +861,17 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(UserSessionDTO))]
         [SkipURLCheck]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetAccount()
+        public async Task<HttpResponseMessage> GetAccount(CancellationToken cancellationToken)
         {
             _logger.LogDebug("Getting current session info");
-            var user = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
-            if (string.IsNullOrEmpty(user.LoginId))
+            var dto = await _userRepo.GetUserSession(SessionVars.SUID, cancellationToken);
+            if (dto == null)
             {
                 _logger.LogDebug("Session info not found");
                 return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Cannot retrieve user");
             }
-            _logger.LogDebug("Returning session info for user {UserId}", user.UserId);
-            
-            var dto = Mapper.Map<UserSessionDTO>(user);
+            _logger.LogDebug("Returning session info for user {UserId}", dto.UserId);
+
             using (_logger.CreateContext(cb => cb.WithPii()))
             {
                 _logger.LogDebug("Session info is {dto}", dto);
@@ -910,20 +910,14 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetAccountUI()
         {
             _logger.LogDebug("Checking UI settings");
-            var user = _userRepo.FindUserSessionFullDetailBySUID(SessionVars.SUID);
-            if (string.IsNullOrEmpty(user.LoginId)) return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Cannot retrieve user");
-            var dto = Mapper.Map<UserSessionUIDetailDTO>(user);
-            dto.SessionID = SessionVars.SessionID;
-            dto.IsEmployeeOnly = _userRepo.CheckEmployeeOnlyRole(SessionVars.UserID);
-            dto.IsUXFlagSet = SessionVars.AdvisorCompanyId > 0
-                ? _userRepo.IsUXFlagSet(SessionVars.RoleID, SessionVars.AdvisorCompanyId)
-                : _userRepo.IsUXFlagSet(SessionVars.RoleID, SessionVars.CompanyID);
-            var roleCount = _userRepo.GetRoleCount(SessionVars.UserID);
-            dto.HasMultipleRoles = roleCount > 1;
-            var companies = _userRepo.GetCompanies(SessionVars.UserID);
-            dto.HasInvestorViewRole = _userRepo.HasInvestorRole(SessionVars.UserID);
-            dto.HasSection16Role = _userRepo.HasSection16Role(SessionVars.UserID);
-            dto.HasMultipleCompanies = companies.Count > 1;
+
+            var companyId = SessionVars.AdvisorCompanyId > 0 ? SessionVars.AdvisorCompanyId : SessionVars.CompanyID;
+            var dto = _userRepo.GetAccountUI(SessionVars.SUID, SessionVars.RoleID, companyId);
+            if (dto == null)
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Cannot retrieve user");
+            }
+
 #if DEBUG
             dto.InvestorViewUrl = "https://localhost:44334/investor/account/SignInWithEmToken";
             dto.Section16PortalUrl = "https://localhost:44334/section16/account/SignInWithEmToken";
@@ -979,10 +973,11 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetCurrentProfile(CancellationToken token)
         {
-            var companyId = SessionVars.CompanyID;
-            var dto = new UserProfileDTO();
-            var role = _userRepo.GetRoleById(SessionVars.RoleID);
+            var features = await _featureRepository.GetEnabledFeatureCodes(SessionVars.CompanyID, token);
+            var dto = await _userRepo.GetUserProfileInfoAsync(SessionVars.UserID, SessionVars.RoleID, SessionVars.CompanyID, SessionVars.SUID, token);
+            dto.Company = Mapper.Map<BasicCompanyDTO>(_companyRepo.GetBasicCompanyById(SessionVars.CompanyID));
 
+            // Session
             dto.UserId = SessionVars.UserID;
             dto.RoleId = SessionVars.RoleID;
             dto.ProxyCompanyId = SessionVars.ProxyCompanyID;
@@ -991,61 +986,49 @@ namespace EM.Services.Controllers
             dto.UserName = SessionVars.LoginID;
             dto.BrokerId = SessionVars.BrokerID;
             dto.SecurityLevel = SessionVars.SecurityLevel;
+
+            // Config and app
             dto.DefaultSchema = ConfigurationManager.AppSettings["DefaultSchema"];
-            dto.RoleName = role.Name;
             dto.ConfigCompanyName = ConfigurationManager.AppSettings["CompanyName"];
             dto.Version = Assembly.GetExecutingAssembly().GetName().Version.ToString();
 
-            var siteProfile = await _siteRepo.GetSiteProfileInfoAsync(companyId, SessionVars.RoleID, token);
+            // Features and flags
+            dto.PreClearanceEnabled = features.Contains(FeatureCode.EnablePreClearance);
+            dto.ForeignExchangeRateEnabled = features.Contains(FeatureCode.EnableForeignExchangeRate);
+            dto.EsppTradeRestrictionsEnabled = features.Contains(FeatureCode.EnableEsppTradeRestrictions);
+            dto.CapTableAnalyticsEnabled &= features.Contains(FeatureCode.EnableCapTableAnalytics);
+            dto.UtxEnabled = features.Contains(FeatureCode.UniversalTransactionInterface);
+            dto.FasOrIrsfExpenseRewrite = features.Contains(FeatureCode.FAS_IFRS_EXPENSE_REWRITE);
 
-            dto.ReadonlyMenusForRole = siteProfile.ReadonlyMenusForRole;
-            dto.ShowClassicExperienceSwitcher = siteProfile.ShowClassicExperienceSwitcher;
+            dto.ShowPIU = features.Contains(FeatureCode.ProfitInterestUnits) && _schemaPropertiesRepository
+                .GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET")
+                .Equals("ON", StringComparison.OrdinalIgnoreCase);
 
-            var userProfile = await _userRepo.GetUserProfileInfoAsync(SessionVars.UserID, token);
-
-            dto.CertentSupport = userProfile.CertentSupport;
-            dto.RoleCount = userProfile.RoleCount;
-            dto.UserEmail = userProfile.UserEmail;
-
-            dto.ShowChangePasswordLink = !_userRepo.GetSSOProvider(SessionVars.SUID)?.IsSSOEnabled ?? true;
-            dto.CertentEmployee = _userRepo.IsCertentEmployee(SessionVars.UserID);
-
-            var companyProfile = await _companyRepo.GetCompanyProfileInfoAsync(companyId, SessionVars.UserID, token);
-
-            dto.CompanyCount = companyProfile.CompanyCount;
-            dto.EnableAuditUI = companyProfile.EnableAuditUI;
-            dto.SharePrecision = companyProfile.SharePrecision;
-            dto.ShowPIU = companyProfile.ShowPIU;
-            dto.PreClearanceEnabled = companyProfile.PreClearanceEnabled;
-            dto.ForeignExchangeRateEnabled = companyProfile.ForeignExchangeRateEnabled;
-            dto.EsppTradeRestrictionsEnabled = companyProfile.EsppTradeRestrictionsEnabled;
-            dto.EnableStatisticalVolatality = companyProfile.EnableStatisticalVolatality;
-            dto.CapTableAnalyticsEnabled = companyProfile.CapTableAnalyticsEnabled && 
-                userProfile.CapTableAnalyticsEnabled;
-            dto.ExerciseAgreementType = companyProfile.ExerciseAgreementType;
-            dto.UtxEnabled = companyProfile.UtxEnabled;
-            dto.SetFMVWithDBJob = companyProfile.SetFMVWithDBJob;
-            dto.FasOrIrsfExpenseRewrite = companyProfile.FasOrIrsfExpenseRewrite;
-
-            dto.Company = Mapper.Map<BasicCompanyDTO>(_companyRepo.GetBasicCompanyById(companyId));
-
-            dto.AccessibleMenus = _featureService.FilterAccessibleMenus(companyId, 
-                _siteRepo.GetAccessibleMenus(SessionVars.RoleID, this.SessionVars.CompanyID, SessionVars.UserID));
-            dto.EnabledFeatures = _featureService.GetUserProfileFeatures(companyId);
+            dto.ShowClassicExperienceSwitcher &= _schemaPropertiesRepository
+                .GetSchemaPropertyValueByName("LEGACY_LOGIN_TO_DIABLO_REDIRECT")
+                .Equals("ON", StringComparison.OrdinalIgnoreCase);
 
             dto.EnablePendo = _schemaPropertiesRepository
                 .GetSchemaPropertyValueByName("ENABLE_PENDO", "ON")
                 .Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+
             dto.EnableSeedCapital = _schemaPropertiesRepository
                 .GetSchemaPropertyValueByName("ENABLE_SEED_CAPITAL", "ON")
                 .Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+
             dto.EnableTotango = _schemaPropertiesRepository
                 .GetSchemaPropertyValueByName("ENABLE_TOTANGO", "OFF")
                 .Equals("ON", StringComparison.InvariantCultureIgnoreCase);
+
             dto.EnableDocumentManagement = _schemaPropertiesRepository
                 .GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", "OFF")
                 .Equals("ON", StringComparison.InvariantCultureIgnoreCase) &&
-                    _featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId).Enabled;
+                    features.Contains(FeatureCode.DocumentManagement);
+
+            // Menus
+            var accessibleMenus = await _siteRepo.GetAccessibleMenus(SessionVars.RoleID, SessionVars.CompanyID, features, dto.EnableAuditUI, dto.CapTableAnalyticsEnabled, token);
+            dto.AccessibleMenus = _featureService.FilterAccessibleMenus(SessionVars.CompanyID, accessibleMenus, features);
+            dto.EnabledFeatures = _featureService.GetUserProfileFeatures(SessionVars.CompanyID, features);
 
             return Request.CreateResponse(HttpStatusCode.OK, dto);
         }
@@ -1080,6 +1063,30 @@ namespace EM.Services.Controllers
         {
             var expired = _userRepo.IsSessionExpired(SessionVars.SUID);
             return Request.CreateResponse(HttpStatusCode.OK, expired);
+        }
+
+        /// <summary>
+        /// Checks if a user has access to multiple companies
+        /// </summary>
+        /// <returns></returns>
+        [Route("checkForMultipleCompanyAccess")]
+        [HttpGet]
+        [ResponseType(typeof(bool))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> CheckForMultipleCompanyAccess()
+        {
+            try
+            {
+                var value = await _userRepo.CheckForMultipleCompanyAccess(SessionVars.UserID, SessionVars.RoleID);
+                var result = new PrimitiveDTO { Value = value };
+
+                return Request.CreateResponse(HttpStatusCode.OK, result);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to check if a user with userId = {userId} and roleId = {roleId} has access to multiple companies", SessionVars.UserID, SessionVars.RoleID);
+                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Something went wrong. Please try again after some time.");
+            }
         }
 
         private IAuthenticationManager Authentication

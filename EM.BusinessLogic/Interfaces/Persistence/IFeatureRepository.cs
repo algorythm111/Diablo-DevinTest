@@ -1,6 +1,8 @@
-﻿using EM.BusinessLogic.Features;
+﻿using System.Collections.Generic;
+using System.Threading;
+using System.Threading.Tasks;
+using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Enums;
-using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -12,6 +14,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         IsFeatureEnabledResult IsFeatureEnabled(decimal featureId, decimal companyId);
         IList<IsFeatureEnabledResult> GetEnabledFeatures(int companyId);
         void EnableFeatureForCompany(FeatureCode featureCode, decimal companyId);
+        Task<List<FeatureCode>> GetEnabledFeatureCodes(int companyId, CancellationToken token = default);
         bool IsNotificationAutomationEnabled(decimal entityCompanyId);
 
         /// <summary>

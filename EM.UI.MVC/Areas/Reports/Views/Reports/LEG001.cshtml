@@ -5,8 +5,10 @@
 <!DOCTYPE html>
 <html>
 <head>
+    @Html.Partial("_HeaderCommon", new ViewDataDictionary { { "skipAntiClickjacking", true } })
+    @Html.Partial("_ReportEventListeners")
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
-    <style type="text/css">
+    <style type="text/css" nonce="@Html.CSPNonce()">
         .report-table {
             font-size: 10px;
         }
@@ -67,8 +69,25 @@
             border-top: 1px solid black;
         }
 
-        body .report-table table.table-condensed > tbody > tr.is-summary > td:first-child {
-            border: none;
+            body .report-table table.table-condensed > tbody > tr.is-summary > td:first-child {
+                border: none;
+            }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .singleUnderline {
+            border-bottom-style: solid;
+            border-bottom-color: black;
+            border-bottom-width: thin;
+            text-align: right;
+        }
+        .singleAboveline {
+            border-top-style: solid;
+            border-top-color: black;
+            border-top-width: thin;
+            text-align: right;
         }
     </style>
 </head>
@@ -83,11 +102,11 @@
             <div class="non-printable">
                 <div class="row">
                     <div class="col-sm-3">
-                        <a href="#" onclick="window.close()">
-                            <span class="glyphicon glyphicon-remove">Close</span>
+                        <a href="#">
+                            <span class="glyphicon glyphicon-remove" data-fn-close>Close</span>
                         </a>&nbsp; - &nbsp;
-                        <a href="#" onclick="window.print()">
-                            <span class="glyphicon glyphicon-print">Print</span>
+                        <a href="#">
+                            <span class="glyphicon glyphicon-print" data-fn-print>Print</span>
                         </a>
                     </div>
                 </div>
@@ -118,10 +137,8 @@
         }
         else
         {
-            const string textStyle = "";
-            const string lineStyle = "text-align:right";
-            const string singleUnderline = "border-bottom-style:solid;border-bottom-color:black;border-bottom-width:thin;text-align:right";
-            const string singleAboveline = "border-top-style:solid;border-top-color:black;border-top-width:thin;text-align:right";
+            const string singleUnderline = "singleUnderline";
+            const string singleAboveline = "singleAboveline";
 
             var currencySymbol = Model.Report.CurrencySymbol;
 
@@ -151,19 +168,19 @@
                             </tr>
                             </thead>
                             <tr>
-                                <td style="@textStyle">Shares Granted</td>
-                                <td style="@lineStyle">@sharesGrantedString</td>
+                                <td>Shares Granted</td>
+                                <td class="text-right">@sharesGrantedString</td>
                                 <td/>
                             </tr>
                             <tr>
-                                <td style="@textStyle">Test Sales Value</td>
+                                <td>Test Sales Value</td>
                                 <td/>
-                                <td style="@lineStyle">@(ReportHelper.GetDisplay(dr, "limitTestValue", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                <td class="text-right">@(ReportHelper.GetDisplay(dr, "limitTestValue", ReportHelper.DisplayType.Currency, currencySymbol))</td>
                             </tr>
                             <tr>
-                                <td style="@textStyle">Split-adjusted Shares</td>
+                                <td>Split-adjusted Shares</td>
                                 <td/>
-                                <td style="@lineStyle">@(ReportHelper.GetDisplay(dr, "splitAdjShares", ReportHelper.DisplayType.Integer))</td>
+                                <td class="text-right">@(ReportHelper.GetDisplay(dr, "splitAdjShares", ReportHelper.DisplayType.Integer))</td>
                             </tr>
                             <tr><td/><td/><td><br/></td></tr>
 
@@ -176,14 +193,14 @@
                             </tr>
                             </thead>
                             <tr>
-                                <td style="@textStyle">Total Assets</td>
-                                <td style="@lineStyle">@(totalAssetsDollar.ToString("C0"))</td>
+                                <td>Total Assets</td>
+                                <td class="text-right">@(totalAssetsDollar.ToString("C0"))</td>
                                 <td/>
                             </tr>
                             <tr>
-                                <td style="@textStyle">15%</td>
+                                <td>15%</td>
                                 <td/>
-                                <td style="@lineStyle">@((totalAssetsDollar*.15).ToString("C0"))</td>
+                                <td class="text-right">@((totalAssetsDollar*.15).ToString("C0"))</td>
                             </tr>
                             <tr><td/><td/><td><br/></td></tr>
                         }
@@ -227,20 +244,20 @@
                                 </thead>
                             }
 
-                            var grantedStringStyle = lineStyle;
+                            var grantedStringStyle = "text-right";
                             if (secGroup == 7)
                             {
                                 grantedStringStyle = singleUnderline;
                                 <tr>
                                     <td/>
-                                    <td style="@singleAboveline">@(totalCommon.ToString("N0"))</td>
+                                    <td class="@singleAboveline">@(totalCommon.ToString("N0"))</td>
                                     <td/>
                                 </tr>
                             }
 
                             <tr>
-                                <td style="@textStyle">@secGroupName</td>
-                                <td style="@grantedStringStyle">@sharesGrantedString</td>
+                                <td>@secGroupName</td>
+                                <td class="@grantedStringStyle">@sharesGrantedString</td>
                                 <td/>
                             </tr>
 
@@ -249,14 +266,14 @@
                     }
 
                     <tr>
-                        <td style="@textStyle">Total</td>
-                        <td style="@lineStyle">@(totalCommon.ToString("N0"))</td>
+                        <td>Total</td>
+                        <td class="text-right">@(totalCommon.ToString("N0"))</td>
                         <td/>
                     </tr>
                     <tr>
-                        <td style="@textStyle">15%</td>
+                        <td>15%</td>
                         <td/>
-                        <td style="@lineStyle">@((totalCommon*.15).ToString("N0"))</td>
+                        <td class="text-right">@((totalCommon*.15).ToString("N0"))</td>
                     </tr>
                 </table>
             }

@@ -4,8 +4,10 @@
 <!DOCTYPE html>
 <html>
 <head>
+    @Html.Partial("_HeaderCommon", new ViewDataDictionary { { "skipAntiClickjacking", true } })
+    @Html.Partial("_ReportEventListeners")
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
-    <style type="text/css">
+    <style type="text/css" nonce="@Html.CSPNonce()">
         .report-table {
             font-size: 10px;
         }
@@ -66,8 +68,21 @@
             border-top: 1px solid black;
         }
 
-        body .report-table table.table-condensed > tbody > tr.is-summary > td:first-child {
-            border: none;
+            body .report-table table.table-condensed > tbody > tr.is-summary > td:first-child {
+                border: none;
+            }
+
+        .text-center {
+            text-align: center;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .text-left {
+            text-align: left;
+        }
+        .b-bottom {
+            border-bottom: 1px solid black;
         }
     </style>
 </head>
@@ -106,11 +121,11 @@
             <div class="non-printable">
                 <div class="row">
                     <div class="col-sm-3">
-                        <a href="#" onclick="window.close()">
-                            <span class="glyphicon glyphicon-remove">Close</span>
+                        <a href="#">
+                            <span class="glyphicon glyphicon-remove" data-fn-close>Close</span>
                         </a>&nbsp; - &nbsp;
-                        <a href="#" onclick="window.print()">
-                            <span class="glyphicon glyphicon-print">Print</span>
+                        <a href="#">
+                            <span class="glyphicon glyphicon-print" data-fn-print>Print</span>
                         </a>
                     </div>
                 </div>
@@ -301,17 +316,17 @@
                                     summations[heading] += shareValue;
                                     break;
                             }
-                            <td style="text-align:@textSide">@rowValue</td>
+                            <td class="text-@textSide">@rowValue</td>
                         }
                     </tr>
                 }
-                <tr style="border-bottom:1px solid black" />
+                <tr class="b-bottom" />
                 <tr>
                     @foreach (var heading in columnHeadings)
                     {
                         if (heading == columnHeadings.First())
                         {
-                            <td style="text-align:left">Total</td>
+                            <td class="text-left">Total</td>
                         }
                         else
                         {
@@ -320,7 +335,7 @@
                             {
                                 columnSum = summations[heading].ToString("N0");
                             }
-                            <td style="text-align:right">@columnSum</td>
+                            <td class="text-right">@columnSum</td>
                         }
 
                     }

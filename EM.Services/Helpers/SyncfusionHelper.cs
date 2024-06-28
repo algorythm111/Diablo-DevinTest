@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.IO;
 using Newtonsoft.Json;
 using Serilog;
 using Syncfusion.EJ2.SpellChecker;
+using Syncfusion.Licensing;
 
 namespace EM.Services.Helpers
 {
@@ -15,7 +17,30 @@ namespace EM.Services.Helpers
         private static readonly ILogger Logger = Log.Logger.ForContext<SyncfusionHelper>();
 
         /// <summary>
-        /// Initialize Syncfusion's spell checker.
+        /// Registers the Syncfusion license key.
+        /// </summary>
+        /// <remarks>
+        /// This method retrieves the license key from the application configuration settings under 
+        /// the key "Syncfusion_License" and then registers the license.
+        /// If the "Syncfusion_License" key is not found in the configuration settings, the method will 
+        /// log an error message and then return.
+        /// </remarks>
+        public static void RegisterLicense()
+        {
+            string licenseKey = ConfigurationManager.AppSettings["Syncfusion_License"];
+
+            if (string.IsNullOrEmpty(licenseKey))
+            {
+                Logger.Error("Syncfusion license key is missing!");
+                return;
+            }
+
+            SyncfusionLicenseProvider.RegisterLicense(licenseKey);
+            Logger.Debug("Syncfusion license key registered");
+        }
+
+        /// <summary>
+        /// Initialize the Syncfusion spell checker.
         /// </summary>
         public static void InitializeDictionaries()
         {

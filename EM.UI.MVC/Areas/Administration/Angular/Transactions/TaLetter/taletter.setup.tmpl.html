@@ -50,7 +50,7 @@
                                         <a role="button" ng-click="ctrl.downloadTemplate(x)">Download Template</a>
                                     </li>
                                     <li role="menuitem" ng-if="!!+x.id || !!x.$$sfdt">
-                                        <a role="button" ng-click="ctrl.editTemplate(x)" disable-for-readonly>Edit Template</a>
+                                        <a role="button" ng-click="ctrl.editTemplate(x)">Edit Template</a>
                                     </li>
                                     <li role="menuitem" ng-if="!!+x.id">
                                         <a role="button" ng-click="ctrl.editControlNumber(x)">Edit Control Number</a>
@@ -86,5 +86,4 @@
             </div>
         </div>
     </treasure-overlay-spinner>
-    <p class="text-center text-muted">Also, you can drag and drop up to 10 <i>.docx</i>, <i>dotx</i>, <i>.doc</i>, or <i>.dot</i> files (max 20 MB each) to upload above.</p>
 </div>

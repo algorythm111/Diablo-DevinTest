@@ -5152,6 +5152,7 @@ License: https://jqwidgets.com/license/
                 send: function (_, callback) {
 
                     script = document.createElement("script");
+                    if (window.CSP_NONCE) script.setAttribute("nonce", window.CSP_NONCE);
 
                     script.async = "async";
 

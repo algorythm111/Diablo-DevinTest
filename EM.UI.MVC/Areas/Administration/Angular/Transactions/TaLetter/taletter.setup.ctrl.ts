@@ -35,43 +35,59 @@
         private readonly maxFileCount = 10;
         private readonly maxFileSize = 20971520; // = 20 * 1024 * 1024;
         private readonly acceptContentType = [
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-            'application/vnd.openxmlformats-officedocument.wordprocessingml.template',
-            'application/msword',
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.document', // .docx
+            'application/vnd.openxmlformats-officedocument.wordprocessingml.template', // .dotx
+            'application/msword', // .doc, .dot
         ];
         public readonly acceptAttr = this.acceptContentType.join();
 
         public readonly scheduleOptions = [
             { id: 'N', label: 'None' },
-            { id: 'T17', label: '5 p.m. ET' },
+            { id: 'T17', label: '5 p.m. ET' }, // per Briant, display Eastern Time regardless of the user's local time zone.
             { id: 'T19', label: '7 p.m. ET' },
             { id: 'T22', label: '10 p.m. ET' },
-            //{ id: 'F', label: 'Transact File' },
         ]
 
-        private mergeTags = [
-            'CompanyId',
-            'CompanyAddressLine1',
-            'CompanyAddressLine2',
-            'CompanyOfficePhone',
-            'CompanyCUSIP',
-            'CompanyEmailAddress',
-            'CompanyName',
-            'CompanyCity',
-            'CompanyWebsite',
-            'CompanyPostalCode',
-            'CompanyState',
-            'ControlNumber',
-            'Date',
-            'IssueDate',
-            'NumberOfShares',
-            'ReleaseDate',
-            'ReleasePrice',
-            'SettlementDate',
-            'SharesForTaxes',
-            'TotalReleased',
-            'TradeDate',
-        ];
+        private mergeFields = [
+            // Company
+            { field: 'CompanyCUSIP', category: 'Company' },
+            { field: 'Image:CompanyLogo', category: 'Company' },
+
+            // Plan
+            { field: 'PlanName', category: 'Plan' },
+            { field: 'EsppPlanName', category: 'Plan' },
+
+            // ESPP
+            { field: 'SharesPurchased', category: 'ESPP' },
+
+            // Options
+            { field: 'ReleaseDate', category: 'Stock Option Transaction' },
+            { field: 'SettlementDate', category: 'Stock Option Transaction' },
+            { field: 'SharesExercised', category: 'Stock Option Transaction' },
+            { field: 'NetSharesIssued', category: 'Stock Option Transaction' }, // NetExercisedshares
+            { field: 'SharesForTaxesOptions', category: 'Stock Option Transaction' },
+
+            // Releases
+            { field: 'TradeDate', category: 'Restricted Stock Transaction' },
+            { field: 'SharesReleased', category: 'Restricted Stock Transaction' }, // ReleasedShares
+            { field: 'SharesTaxed', category: 'Restricted Stock Transaction' }, // remove?
+            { field: 'NetShares', category: 'Restricted Stock Transaction' }, // NetReleasedshares
+            { field: 'SharesForTaxesRelease', category: 'Restricted Stock Transaction' },
+
+            // Letter: Generic
+            { field: 'ControlNumber', category: 'Letter' },
+            { field: 'Date', category: 'Letter' },
+
+            // Letter: Grouping
+            { field: 'TableStart:Plan', category: 'Letter' },
+            { field: 'TableEnd:Plan', category: 'Letter' },
+            { field: 'BeginGroup:Plan', category: 'Letter' },
+            { field: 'EndGroup:Plan', category: 'Letter' },
+            { field: 'TableStart:EsppPlan', category: 'Letter' },
+            { field: 'TableEnd:EsppPlan', category: 'Letter' },
+            { field: 'BeginGroup:EsppPlan', category: 'Letter' },
+            { field: 'EndGroup:EsppPlan', category: 'Letter' },
+        ] as MergeFieldModel[];
 
         static readonly $inject = [
             '$confirm',
@@ -99,16 +115,29 @@
             this.$scope.dropHandler = this.dropHandler.bind(this);
             this.$scope.dragOverHandler = this.dragOverHandler.bind(this);
             this.$scope.$on('fileUploaded', this.fileUploaded);
+
             window.addEventListener('message', this.receiveMessage);
+            this.$scope.$on("$destroy", _ => window.removeEventListener('message', this.receiveMessage));
 
             this.isLoading = true;
             Promise.all([
                 this.taLetterService.getTaLetters(),
                 this.profileState.getUserSession(),
+                this.taLetterService.hasTransactionImport(),
             ]).then(x => {
                 this.templates = x[0].data || [];
                 this.loginId = x[1].loginId;
-            }).finally(() => this.isLoading = false);
+
+                const hasTransactionImport = !!x[2].value;
+                if (hasTransactionImport && !this.scheduleOptions.some(o => o.id === 'F')) {
+                    // only show the 'Transact File' option when a Transaction import 
+                    // configured for the NextGen broker using the BDBI connector interface.
+                    this.scheduleOptions.push({ id: 'F', label: 'Transact File' });
+                }
+            }).finally(() => {
+                this.isLoading = false;
+                this.$scope.$apply();
+            });
         }
 
         public get maxFiles() {
@@ -156,7 +185,7 @@
                         this.openDocumentEditorWindow(sfdtJson, template.letterName, template.id);
                     });
             } else if (template.$$sfdt) {
-                this.openDocumentEditorWindow(template.$$sfdt, template.letterName, (template as any).$$hashKey);
+                this.openDocumentEditorWindow(template.$$sfdt, template.letterName, template.$$hashKey);
             }
         };
 
@@ -230,12 +259,14 @@
 
             wnd.constructObj = {
                 loginId: this.loginId,
-                mergeTags: this.mergeTags,
+                isReadOnly: this.profileState.isReadOnly,
+                mergeFields: this.mergeFields,
                 headers: [this.gatewaySvc.defaultHeaderAuth()],
                 data: data,
                 documentName: documentName,
                 documentId: documentId,
-            };
+            } as EditDocumentConstructObj;
+
             wnd.focus();
         };
 
@@ -249,7 +280,7 @@
             if (event.origin !== this.getCurrentOrigin() || !event.data.blob || !event.data.sfdt) return;
 
             let template = this.templates.find(x => event.data.documentId
-                && (x.id === event.data.documentId || (x as any).$$hashKey === event.data.documentId));
+                && (x.id === event.data.documentId || x.$$hashKey === event.data.documentId));
             if (template) {
                 template.$$file = new File([event.data.blob], template.letterName);
                 template.$$sfdt = event.data.sfdt;

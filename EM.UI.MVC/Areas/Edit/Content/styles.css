@@ -1,13 +1,11 @@
+body {
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+}
+
 .invisible {
     visibility: hidden;
-}
-
-.m-0 {
-    margin: 0 !important;
-}
-
-.p-0 {
-    padding: 0 !important;
 }
 
 #loader {

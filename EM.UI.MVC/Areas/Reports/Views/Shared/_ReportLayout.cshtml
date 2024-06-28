@@ -4,6 +4,8 @@
 }
 
 @section AddStyles {
+    @Html.Partial("_HeaderCommon", new ViewDataDictionary { { "skipAntiClickjacking", true } })
+    @Html.Partial("_ReportEventListeners")
     @Styles.Render("~/Reports/css")
     @RenderSection("AddStyles", required: false)
 }

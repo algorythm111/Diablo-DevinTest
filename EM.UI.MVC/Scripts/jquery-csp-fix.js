@@ -1,6 +1,5 @@
 // This code will fix CSP for Angular v1, preventing it to add scripts and styles without nonce
-var meta = document.querySelector('meta[name="CSP_NONCE"]');
-var nonce = meta && meta.content;
+var nonce = window.CSP_NONCE;
 var prependRef = jQuery.fn.prepend;
 
 // jQuery fn to add nonce attr in STYLES and SCRIPTS elements

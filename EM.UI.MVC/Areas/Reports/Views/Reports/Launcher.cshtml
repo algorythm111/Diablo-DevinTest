@@ -8,12 +8,13 @@
 <!DOCTYPE html>
 <html>
 <head>
+    @Html.Partial("_HeaderCommon", new ViewDataDictionary { { "skipAntiClickjacking", true } })
+    @Html.Partial("_ReportEventListeners")
     <meta name="viewport" content="width=device-width" />
     <meta charset="utf-8" />
     <title></title>
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
-    <link rel="icon" type="image/ico" href="@Url.Content(" ~/Content/assets/" + BrandingHelper.GetBrandClass(companyName) + "/favicon.ico")" />
-    <link rel="icon" href="@Url.Content(" ~/Content/assets/" + BrandingHelper.GetBrandClass(companyName) + "/favicon.ico")" />
+    @Html.RenderBrandedFavicon()
     @{
         var companytype = BrandingHelper.GetBrandClass(companyName);
         if (companytype == "tda")
@@ -25,7 +26,7 @@
             @Styles.Render("~/Areas/Reports/JQWidgets/styles/css");
         }
     }
-    <style type="text/css">
+    <style type="text/css" nonce="@Html.CSPNonce()">
         .report-table {
             font-size: 10px;
         }
@@ -177,7 +178,6 @@
             left: 50%;
             transform: translate(-50%, -50%);
         }
-
     </style>
 </head>
 <body class="@companytype">
@@ -188,12 +188,12 @@
                 Loading<BR />
                 &nbsp;
             </div>
-            <button type="button" class="btn btn-secondary" id="cancel_report" onclick="cancelReport()">Cancel Report Request</button>
+            <button type="button" class="btn btn-secondary" data-fn="cancelReport" id="cancel_report">Cancel Report Request</button>
             <div id="closemsg"></div>
         </div>
     </div>
 
-    <script type="text/javascript">
+    <script type="text/javascript" nonce="@Html.CSPNonce()">
         var listnerUrl = "";
         var reportformat = "html";
         var runTime = [];
@@ -647,6 +647,7 @@
 
         function nodeScriptClone(node){
             var script  = document.createElement("script");
+            if (window.CSP_NONCE) script.setAttribute("nonce", window.CSP_NONCE);
             script.text = node.innerHTML;
 
             var i = -1, attrs = node.attributes, attr;

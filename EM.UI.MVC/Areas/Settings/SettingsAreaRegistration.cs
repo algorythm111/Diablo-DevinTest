@@ -78,7 +78,7 @@ namespace EM.UI.MVC.Areas.Settings
 
             // CSS needed for this area
             bundles.Add(new StyleBundle("~/Settings/css")
-                .IncludeDirectory("~/Areas/Settings/Content/Styles/", "*.css", true));
+                .IncludeDirectory("~/Areas/Settings/Content", "*.css", true));
 
         }
     }

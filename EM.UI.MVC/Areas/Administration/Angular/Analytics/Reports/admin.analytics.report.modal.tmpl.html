@@ -10,7 +10,7 @@
 </div>
 
 <!-- bulk edit body -->
-<div class="modal-body" ng-form="launchReportForm" style="min-height: 200px;">
+<div class="modal-body min-height-200" ng-form="launchReportForm">
     <treasure-overlay-spinner active="!ctrl.reportService.isInitialized.initialized">
         <div class="row">
             <div class="col-md-12" ng-repeat="(i,filter) in ctrl.reportService.reportFilterObj.filters track by filter.filterName">

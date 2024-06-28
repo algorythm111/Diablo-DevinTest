@@ -18,7 +18,7 @@ namespace EM.Services.Mappings.FromDTO.Awards
         {
             Mapper.CreateMap<RSPDTO, RSP>()
                 .ForMember(dest => dest.AwardType, src => src.ResolveUsing(x => ReverseAwardEnumMapping.MapAwardType(x.AwardType)))
-                .IncludeBase<RestrictedAwardDTO, RestrictedAward>(); ;
+                .IncludeBase<RestrictedAwardDTO, RestrictedAward>();
         }
     }
 }

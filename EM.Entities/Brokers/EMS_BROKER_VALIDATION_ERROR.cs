@@ -40,6 +40,11 @@ namespace EM.Entities.Brokers
         [StringLength(20)]
         public string SEVERITY { get; set; }
 
+        public decimal? FILERECNUM { get; set; }
+
+        [StringLength(100)]
+        public string FIELDNAME { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual EMS_BROKER EMS_BROKER { get; set; }

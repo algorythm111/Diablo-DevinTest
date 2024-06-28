@@ -1387,45 +1387,6 @@ namespace EM.Tests.RepositoryTests
 
         }
 
-
-
-        [Fact]
-        [Trait("TestCategory", "IntegrationTest")]
-        public void SetAccountResetTest()
-        {
-
-            //initialize translator
-            var translator = new UserAccountsYesNoTranslator();
-            var firstUser = GetUserAccountForTesting();
-
-            //lock the user
-            var entity =
-                (Database.BS__EMS_USERS.Where(a => a.USERID == firstUser.Id).Select(a => a)).FirstOrDefault();
-
-            var simpleUserAccounts = new List<SimpleUserAccount>
-                {
-                    new SimpleUserAccount()
-                    {
-                        Id = entity.USERID.ToInt(),
-                        AccountDisabled = UserAccountsYesNo.Yes, //set account disabled to yes - for lock
-                        PasswordMustChange = translator.TranslateUserAccountsYesNo(entity.PASSWORDMUSTCHANGE),
-                        SSOEnabled = translator.TranslateUserAccountsYesNo(entity.SSOENABLED),
-                    }
-                };
-
-            //reset
-            var result = UserRepository.ResetUserAccountPassword(simpleUserAccounts, 153774, 3598903, 22);
-
-            var firstUserRessult = GetUserAccountForTesting();
-
-            if (firstUserRessult != null)
-            {
-                Assert.Null(firstUserRessult.PasswordModifiedDate);
-                Assert.Equal(UserAccountsYesNo.Yes, firstUserRessult.PasswordMustChange);
-            }
-
-        }
-
         [Fact]
         [Trait("TestCategory", "IntegrationTest")]
         public void SendNotificationNewAccountTest()

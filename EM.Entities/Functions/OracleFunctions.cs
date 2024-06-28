@@ -722,7 +722,7 @@ namespace EM.Entities.Functions
         /// <param name="TimeNow"></param>
         /// <returns></returns>
         [DbFunction("CodeFirstDatabaseSchema", "F_EMS_GET_NEXT_AS_OF_DATE")]
-        public static DateTime? F_EMS_GET_NEXT_AS_OF_DATE(DateTime TimeNow)
+        public static DateTime? F_EMS_GET_NEXT_AS_OF_DATE(DateTime? TimeNow)
         {
             throw new NotSupportedException();
         }

@@ -1,5 +1,4 @@
-﻿@import (reference) '../../node_modules/bootstrap/less/bootstrap.less';
-@import 'less_vars.less';
+﻿@import 'less_vars.less';
 
 
 /*#region footer.less */
@@ -644,5 +643,14 @@ div[ng-form=uploadStatusForm] .tabbedList .ui-grid-viewport {
 
     i[class^=ri-]:before {
         color: @isw-primary-blue;
+    }
+}
+
+.accounting-grid {
+    height: calc(100vh - 375px);
+    min-height: 350px;
+
+    .ui-grid-contents-wrapper {
+        overflow-y: hidden;
     }
 }

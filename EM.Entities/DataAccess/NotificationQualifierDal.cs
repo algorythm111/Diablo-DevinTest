@@ -89,7 +89,7 @@ namespace EM.Entities.DataAccess
                 .Select(x => new { x.EQUITYHOLDERID, x.RSAWARDID })
                 .Distinct()
                 .AsEnumerable()
-                .Select(x => (NotificationQueueType.RsAwardId, x.RSAWARDID)); ;
+                .Select(x => (NotificationQueueType.RsAwardId, x.RSAWARDID));
         }
 
         [Transaction]

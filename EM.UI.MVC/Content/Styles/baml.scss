@@ -107,24 +107,19 @@ body.baml {
         border-bottom: 2px solid $baml-6 !important;
     }
 
-    button.btn-primary,
-    button.btn-primary-inverse,
-    input.btn-primary,
-    input.btn-primary-inverse {
+    .btn-primary,
+    .btn-primary-inverse {
         background-color: $baml-1 !important;
         border-color: $baml-1 !important;
         color: #ffffff;
 
+        &:hover {
+            background-color: rgba( $baml-1, .8 ) !important;
+        }
+
         i {
             color: #ffffff;
         }
-    }
-
-    button.btn-primary:hover,
-    button.btn-primary-inverse:hover,
-    input.btn-primary:hover,
-    input.btn-primary-inverse:hover {
-        background-color: rgba( $baml-1, .8 ) !important;
     }
 
     .btn-ghost {
@@ -265,7 +260,7 @@ body.baml {
     .panel-title i {
         color: $certent-text;
     }
-    
+
     i.ri-star-fill {
         color: $baml-8;
     }
@@ -319,6 +314,16 @@ body.baml {
     .dropdown-menu > li > a,
     .card-header, .card-heading {
         color: $baml-text1;
+    }
+
+    // Disabled state
+    // Gray out text and ensure the hover/focus state remains gray
+    .dropdown-menu > .disabled > a {
+        &,
+        &:hover,
+        &:focus {
+            color: lighten($baml-text1, 75.3%);
+        }
     }
 
     .master-detail .master .master-body .master-item:hover {

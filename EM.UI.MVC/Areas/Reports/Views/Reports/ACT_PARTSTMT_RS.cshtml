@@ -6,8 +6,10 @@
 <!DOCTYPE html>
 <html>
 <head>
+    @Html.Partial("_HeaderCommon", new ViewDataDictionary { { "skipAntiClickjacking", true } })
+    @Html.Partial("_ReportEventListeners")
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
-    <style type="text/css">
+    <style type="text/css" nonce="@Html.CSPNonce()">
         .report-table {
             font-size: 10px;
         }
@@ -68,9 +70,9 @@
             border-top: 1px solid black;
         }
 
-        body .report-table table.table-condensed > tbody > tr.is-summary > td:first-child {
-            border: none;
-        }
+            body .report-table table.table-condensed > tbody > tr.is-summary > td:first-child {
+                border: none;
+            }
 
         td {
             width: 100px;
@@ -92,6 +94,9 @@
         body .header3 {
             border-bottom: 1px solid black;
             font-size: 13px;
+        }
+        .page-break-after-always {
+            page-break-after: always;
         }
 
         @@media print {
@@ -115,7 +120,6 @@
                 font-size: 11px;
             }
         }
-
     </style>
 
     @functions{
@@ -155,11 +159,11 @@
                 <div class="non-printable">
                     <div class="row">
                         <div class="col-sm-3">
-                            <a href="#" onclick="window.close()">
-                                <span class="glyphicon glyphicon-remove">Close</span>
+                            <a href="#">
+                                <span class="glyphicon glyphicon-remove" data-fn-close>Close</span>
                             </a>&nbsp; - &nbsp;
-                            <a href="#" onclick="window.print()">
-                                <span class="glyphicon glyphicon-print">Print</span>
+                            <a href="#">
+                                <span class="glyphicon glyphicon-print" data-fn-print>Print</span>
                             </a>
                         </div>
                     </div>
@@ -187,11 +191,11 @@ else if ((Model.DataSetFromJSON.Tables.Count < 1) || (Model.DataSetFromJSON.Tabl
                     <div class="non-printable">
                         <div class="row">
                             <div class="col-sm-3">
-                                <a href="#" onclick="window.close()">
-                                    <span class="glyphicon glyphicon-remove">Close</span>
+                                <a href="#">
+                                    <span class="glyphicon glyphicon-remove" data-fn-close>Close</span>
                                 </a>&nbsp; - &nbsp;
-                                <a href="#" onclick="window.print()">
-                                    <span class="glyphicon glyphicon-print">Print</span>
+                                <a href="#">
+                                    <span class="glyphicon glyphicon-print" data-fn-print>Print</span>
                                 </a>
                             </div>
                         </div>
@@ -223,7 +227,7 @@ else
         }
         else
         {
-            <div style="page-break-after: always"></div>
+            <div class="page-break-after-always"></div>
         }
 
         var equityHolderId = GetField<decimal>(taxableEvent, "equityHolderId");
@@ -249,11 +253,11 @@ else
                     <div class="non-printable">
                         <div class="row">
                             <div class="col-sm-3">
-                                <a href="#" onclick="window.close()">
-                                    <span class="glyphicon glyphicon-remove">Close</span>
+                                <a href="#">
+                                    <span class="glyphicon glyphicon-remove" data-fn-close>Close</span>
                                 </a>&nbsp; - &nbsp;
-                                <a href="#" onclick="window.print()">
-                                    <span class="glyphicon glyphicon-print">Print</span>
+                                <a href="#">
+                                    <span class="glyphicon glyphicon-print" data-fn-print>Print</span>
                                 </a>
                             </div>
                         </div>

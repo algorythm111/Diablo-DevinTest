@@ -45,6 +45,14 @@ namespace EM.Entities.Brokers.Configurations
             
                 Property(e => e.SEVERITY)
                 .IsUnicode(false);
+
+
+                Property(e => e.FILERECNUM)
+                .HasPrecision(38, 0);
+
+
+                Property(e => e.FIELDNAME)
+                .IsUnicode(false);
         }
     }
 }

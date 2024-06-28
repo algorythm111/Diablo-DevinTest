@@ -61,7 +61,7 @@ namespace EM.Tests.BusinessLogicTests.Features
             FeatureService uut = this.CreateUnitUnderTest(new List<IFeature>());
 
             // Assert
-            uut.FilterAccessibleMenus(default, lookupCategoryDomains);
+            uut.FilterAccessibleMenus(default, lookupCategoryDomains, null);
         }
 
         [Fact]
@@ -76,14 +76,14 @@ namespace EM.Tests.BusinessLogicTests.Features
             IFeature feature1 = Substitute.For<IFeature>();
             IFeature feature2 = Substitute.For<IFeature>();
 
-            feature1.FilterAccessibleMenus(Arg.Any<int>(), menus)
+            feature1.FilterAccessibleMenus(Arg.Any<int>(), menus, null)
                 .Returns(filtered1);
-            feature2.FilterAccessibleMenus(Arg.Any<int>(), filtered1)
+            feature2.FilterAccessibleMenus(Arg.Any<int>(), filtered1, null)
                 .Returns(filtered2);
 
             // Act
             FeatureService uut = this.CreateUnitUnderTest(new List<IFeature>() { feature1, feature2 });
-            List<string> result = uut.FilterAccessibleMenus(default, menus);
+            List<string> result = uut.FilterAccessibleMenus(default, menus, null);
 
             // Assert
             Assert.Collection(result, r => Assert.Equal(menu, r));

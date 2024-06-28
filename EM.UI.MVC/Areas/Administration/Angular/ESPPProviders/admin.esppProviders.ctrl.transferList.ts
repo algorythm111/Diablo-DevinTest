@@ -17,6 +17,9 @@
         me.dateSelector = 'Yesterday';
         me.startDate = moment(new Date()).subtract(1, 'days').toDate();
         me.endDate = me.startDate;
+        me.companyId = 0;
+        me.fileId = 0;
+        me.isRowExpanded = false;
         $scope.gridHeight = '420px';
         $scope.rowHeight = 30;
         // This priority combines event log statuses with transfer queue statuses (and will depend on whether they retrieved event log status for any files).
@@ -238,6 +241,16 @@
         };
 
         $scope.rowsVisible = function () {
+            if (me.isRowExpanded) {
+                if ($scope.gridApi.grid.treeBase.expandAll) {
+                    $scope.collectEventStatus(0, 0);
+                }
+                else{
+                    $scope.collectEventStatus(me.companyId, me.fileId);
+                }
+                me.isRowExpanded = false; 
+            }
+           
             if (me.expandInitialRow && $scope.gridApi.grid.renderContainers.body.visibleRowCache.length > 0) {
                 me.expandInitialRow = false;
                 $scope.gridApi.treeBase.expandRow($scope.gridApi.grid.renderContainers.body.visibleRowCache[0], false);
@@ -250,9 +263,9 @@
                 if (row.treeNode.children.length > 0) {
                     var last = row.treeNode.children[row.treeNode.children.length - 1];
                     if (!last.row.entity.event) {
-                        var companyId = row.treeNode.children[0].row.entity.companyId;
-                        var fileId = row.treeNode.children[0].row.entity.fileId;
-                        $scope.collectEventStatus(companyId, fileId);
+                        me.companyId = row.treeNode.children[0].row.entity.companyId;
+                        me.fileId = row.treeNode.children[0].row.entity.fileId;
+                        me.isRowExpanded = true; 
                     }
                 }
             }

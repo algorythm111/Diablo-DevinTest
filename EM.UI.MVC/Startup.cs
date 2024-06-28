@@ -5,15 +5,14 @@ using Microsoft.Owin;
 using NewRelic.Api.Agent;
 using Owin;
 using Serilog;
-using System.Web;
-using System.Web.Mvc;
+using System;
 
 [assembly: OwinStartup("MVC", typeof(Startup))]
 namespace EM.UI.MVC
 {
     public partial class Startup
     {
-        private readonly Serilog.ILogger _logger = Log.Logger.ForContext<Startup>();
+        private readonly ILogger _logger = Log.Logger.ForContext<Startup>();
 
         /// <summary>
         /// OWIN configuration
@@ -31,9 +30,15 @@ namespace EM.UI.MVC
             {
                 if (cspHelper.Active)
                 {
+                    // Certain pages (currently Syncfusion ej2 and Help) require the use of inline styles 
+                    string path = context.Request.Uri.AbsolutePath;
+                    bool allowInlineStyles = path.StartsWith("/em/help", StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(path, "/em/Edit/Document", StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(path, "/em/Administration/FileManager/Index", StringComparison.OrdinalIgnoreCase);
+
                     context.Set("CSPNonce", cspHelper.Nonce);
-                    context.Response.Headers.Add("Content-Security-Policy", new[] { string.Format(cspHelper.GetCSP()) });
-                    context.Response.Headers.Add("Content-Security-Policy-Report-Only", new[] { string.Format(cspHelper.GetCSPRO()) });
+                    context.Response.Headers.Add("Content-Security-Policy", new[] { cspHelper.GetCSP(allowInlineStyles) });
+                    context.Response.Headers.Add("Content-Security-Policy-Report-Only", new[] { cspHelper.GetCSPRO(allowInlineStyles) });
                 }
                 return next();
             });

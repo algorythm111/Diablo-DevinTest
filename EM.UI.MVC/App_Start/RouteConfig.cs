@@ -20,7 +20,7 @@ namespace EM.UI.MVC
                 url: "Dashboard/{*.}",
                 defaults: new { controller = "Angular", action = "Index" }
             );
-
+            
             routes.MapRoute(
                 name: "Default",
                 url: "{controller}/{action}/{id}",

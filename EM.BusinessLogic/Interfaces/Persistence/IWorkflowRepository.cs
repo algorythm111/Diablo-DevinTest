@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Workflow;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
@@ -14,7 +13,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         List<ImportError> GetUploadErrorLogs(int companyId, int importLogId);
         Dictionary<int, string> GetUploadErrorTypes(int companyId, int importLogId);
-        void WriteExceptionToWorkflow(Exception ex, SessionValues sessionVars, Uri uri);
 
         string SendEmail(string toEmailAddress, string fromEmailAddress, string subject, string plainMessage,
             string htmlMessage, int? workflowQueueId, int? messageTypeId, int? companyId, int? userId, int? roleId);

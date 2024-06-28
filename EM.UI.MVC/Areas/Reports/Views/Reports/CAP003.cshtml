@@ -4,14 +4,26 @@
 <!DOCTYPE html>
 <html>
 <head>
+    @Html.Partial("_HeaderCommon", new ViewDataDictionary { { "skipAntiClickjacking", true } })
+    @Html.Partial("_ReportEventListeners")
     <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
-    <style type="text/css">
+    <style type="text/css" nonce="@Html.CSPNonce()">
         .report-table {
             font-size: 10px;
         }
 
         .printable {
             display: none;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .text-left {
+            text-align: left;
         }
 
         @@media print {
@@ -83,11 +95,11 @@
                 <div class="non-printable">
                     <div class="row">
                         <div class="col-sm-3">
-                            <a href="#" onclick="window.close()">
-                                <span class="glyphicon glyphicon-remove">Close</span>
+                            <a href="#">
+                                <span class="glyphicon glyphicon-remove" data-fn-close>Close</span>
                             </a>&nbsp; - &nbsp;
-                            <a href="#" onclick="window.print()">
-                                <span class="glyphicon glyphicon-print">Print</span>
+                            <a href="#">
+                                <span class="glyphicon glyphicon-print" data-fn-print>Print</span>
                             </a>
                         </div>
                     </div>
@@ -146,13 +158,13 @@
                             {
                                 if (col.Key == "OrigShares")
                                 {
-                                    <td style="text-align: @(col.Value)">
+                                    <td class="text-@(col.Value)">
                                         @(ReportHelper.GetDisplay(dr[col.Key].ToString(), ReportHelper.DisplayType.Integer))
                                     </td>                                   
                                 }
                                 else
                                 {
-                                    <td style="text-align: @(col.Value)">
+                                    <td class="text-@(col.Value)">
                                         @Html.Raw(dr[col.Key])
                                     </td>   
                                 }

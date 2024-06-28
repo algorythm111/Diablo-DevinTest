@@ -38,6 +38,7 @@
             this.errMessage = '';
             this.selectedCompany = null;
             this.selectedProxyCompany = null;
+            this.selectedProxyEquityholder = null;
             const promise = this.gateway.setRole(roleId);
             promise.then(() => {
                 if (this.selectedRole.companyRequired) {
@@ -370,7 +371,7 @@
             else if ([this.roleEnum.InvestorSysAdmin, this.roleEnum.InvestorAdmin, this.roleEnum.InvestorPartner, this.roleEnum.InvestorAssociate].indexOf(this.selectedRole.id) > -1) {
                 this.redirectToInvestorView();
             }
-            else if (this.selectedProxyEquityholder.id > 0) {
+            else if (this.selectedProxyEquityholder?.id > 0) {
                 this.redirectToPortal();
             } else {
                 this.redirectToHome();

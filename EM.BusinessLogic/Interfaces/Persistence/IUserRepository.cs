@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using System.Threading;
+using System.Threading.Tasks;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Results;
@@ -14,6 +14,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     public interface IUserRepository
     {
         ISaveResult ResetPassword(string loginId, string resetPasswordToken, string newPassword);
+        bool IsUserExist(string loginId);
         RouteSecurity GetRoleAccessLevel(string incomingRoute, int roleId);
         void ClearSessionEntries(string suid);
         Role GetRoleById(int roleId);
@@ -34,7 +35,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool ResetUserRole(string suid);
         bool AssignRoleToUser(string suid, int roleId);
         UserSession FindUserSessionDetailBySUID(string suid);
-        UserSession FindUserSessionFullDetailBySUID(string suid, bool includeInnerObjects = false);
+        Task<UserSessionDTO> GetUserSession(string suid, CancellationToken ct = default);
+        UserSessionUIDetailDTO GetAccountUI(string suid, int roleId, int companyId);
         ICollection<Company> GetAvailableCompanies(int userId, int roleId);
         bool IsCompanyAvailable(int userId, int roleId, int companyId);
         CompanyAccessResult GetCompanyAccess(int userId, int roleId, string tickerSymbol, out int companyId);
@@ -82,27 +84,20 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<string> AllowableIPAddresses(int roleId, int companyId);
         bool IsSessionExpired(string suid);
         bool IsUXFlagSet(string suid);
-        bool IsUXFlagSet(int roleId, int CompanyId);
         void LogoutOtherSessions(string suid, string loginId);
         void UpdateSessionTimestamp(string suid);
-        List<int> GetCompanies(int userId);
         ISaveResult LogLogin(SessionValues suid, string url, string browserinfo, string reportCode);
-        bool IsCertentEmployee(int userId);
-
-        bool HasInvestorRole(int userId);
-        bool HasSection16Role(int userId);
         List<UserAccount> GetUserAccounts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "UserId", bool sortDescending = false);
         int CountAllUserAccounts(int companyId, Dictionary<string, List<string>> filters);
         string GetFullUserName(string loginId, int companyId);
         string GetFullUserName(int userId, int companyId);
         ISaveResult UpdateUserAccounts(List<SimpleUserAccount> userAccounts, int companyId, int lastModifiedUserId);
-        ISaveResult ResetUserAccountPassword(List<SimpleUserAccount> userAccounts, int companyId, int lastModifiedUserId, int lastModifiedRoleId);
         ISaveResult SendNotification(List<int> filterUserIds, int companyId, string fromEmailAddress, string subject, string emailBody, string targetGroup, string currentUrl);
         UserAccountOptions GetUserAccountOptions(int comapnyId);
         bool IsSalesforceSamlSSOEnabled(int userID);
         List<EquityHolder> GetAvailableProxyEquityHoldersByBroker(int companyId, int proxyCompanyId, int userId, string searchTerm, int limit);
         List<EquityHolder> GetAvailableProxyEquityHoldersByCompany(int proxyCompanyId, string searchTerm, int limit);
-        void LogSsoUpdate( int ID,
+        void LogSsoUpdate(int ID,
                            String Provider = "",
                            int? ProviderID = null,
                            int? CompanyID = null,
@@ -125,6 +120,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         bool IsUserSA(int userId);
         bool IsCapTableAnalyticsEnabled(int userId);
-        Task<UserProfileDTO> GetUserProfileInfoAsync(int userId, CancellationToken token = default);
+        Task<UserProfileDTO> GetUserProfileInfoAsync(int userId, int roleId, int companyId, string suid, CancellationToken token = default);
+        Task<bool> CheckForMultipleCompanyAccess(int userId, int roleId);
     }
 }

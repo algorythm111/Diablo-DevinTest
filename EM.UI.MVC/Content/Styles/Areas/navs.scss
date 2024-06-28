@@ -2,7 +2,7 @@
 
 $certent-navbar-item-height: 63px;
 // Plus 2px for the 1px border on top and bottom of .navbar
-$certent-main-nav-height: $certent-navbar-item-height + 2px ;
+$certent-main-nav-height: $certent-navbar-item-height + 2px;
 
 .navbar {
     position: fixed;
@@ -10,25 +10,37 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
     height: $certent-main-nav-height;
     width: 100%;
     z-index: 999;
+    border-left: none;
+    border-right: none;
 }
 
 .nav-tabs-title {
     padding-top: 8px;
+    border-bottom-width: 0px;
+
+    a {
+        color: $certent-text-light;
+        font-family: 'Inter', sans-serif;
+    }
 }
 
 .nav-tabs > li {
     padding-top: 1px;
 
-    & a:hover {
-        background-color: transparent;
-        color: $isw-primary-blue;
-        border-color: transparent;
-    }
-}
+    a {
+        margin-right: 2px;
+        line-height: 1;
+        border: 1px solid transparent;
+        border-radius: 2px 2px 0 0;
+        font-weight: 400;
 
-.nav > li > a:hover, .nav > li > a:focus:hover {
-    text-decoration: none;
-    color: $isw-primary-blue;
+        &:hover, &:focus {
+            background-color: transparent;
+            color: $isw-primary-blue;
+            border-color: transparent;
+            text-decoration: none;
+        }
+    }
 }
 
 .nav > li > a:hover, .nav > li > a:focus {
@@ -84,12 +96,11 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
     position: relative;
     top: 5px;
     margin-right: 4px;
-
 }
 
 /* -- SubNav icons --*/
 .navbar-nav > li > ul > li > a:before,
-.navbar-nav .dropdown-menu-custom > li > a > i{
+.navbar-nav .dropdown-menu-custom > li > a > i {
     font-family: 'remixicon' !important;
     font-style: normal;
     -webkit-font-smoothing: antialiased;
@@ -97,11 +108,6 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
     font-size: 1.5em;
     margin-right: 10px;
     color: $isw-secondary;
-}
-
-.navbar-nav > li > ul > li > a:before {
-    position: relative;
-    top: 6px;
 }
 
 /* Administration */
@@ -155,8 +161,6 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
 .navbar-prod {
     background-color: $certent-primary;
     border-color: $certent-primary;
-    border-left: none;
-    border-right: none;
 
     & .navbar-nav > li > a {
         color: white;
@@ -182,25 +186,7 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
 }
 
 // this block of css is for non-production theme
-.navbar-non-prod {    
-    background-color: $isw-green-darker;
-    border-color: $isw-green-darker;
-    border-left: none;
-    border-right: none;
-
-    & .navbar-nav > li > a {
-        color: white;
-
-        &:hover {
-            color: white;
-            background-color: $isw-green-dark;
-        }
-
-        &:focus {
-            color: white;
-            background-color: $isw-green-dark;
-        }
-    }
+.navbar-non-prod {
 
     & .navbar-brand {
         margin: 10px 0 0 0 !important;
@@ -269,9 +255,10 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
 
     .container-fluid {
 
-        & >.navbar-header {
+        & > .navbar-header {
             float: none;
-            & >.navbar-toggle {
+
+            & > .navbar-toggle {
                 display: block;
                 margin-left: 0px;
                 margin-top: 12px;
@@ -279,22 +266,23 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
             }
         }
 
-        & >.navbar-collapse {
+        & > .navbar-collapse {
             margin-left: -15px;
             margin-right: -15px;
-
             border-top: 1px solid transparent;
             box-shadow: inset 0 1px 0 rgba(255,255,255,0.1);
+
             &.collapse {
-                display: none!important;
-                &.in { 
-                    display: block!important;
+                display: none !important;
+
+                &.in {
+                    display: block !important;
                 }
             }
         }
 
         & .collapsing {
-            overflow: hidden!important;
+            overflow: hidden !important;
             -webkit-transition: none;
             -o-transition: none;
             transition: none;
@@ -303,44 +291,49 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
 
     .responsive-nav {
         width: 40%;
-        & >.navbar-nav {
-            float: none!important;
-            margin: 7.5px 2px 0px -15px;
-                &>li {
-                    float: none;
-                }
-                &>a{
-                    padding-top: 10px;
-                    padding-bottom: 10px;
-                }
-                & .open {
-                    > .dropdown-menu {
-                        position: static;
-                        float: none;
-                        width: auto;
-                        margin-top: 0;
-                        background-color: transparent;
-                        border: 0;
-                        box-shadow: none;
-                    }
-                    & > .dropdown-menu-custom{
 
-                        & > li {
-                            width: 100%;
-                            border:none !important;
-                        }
-                    }
-                    & > .dropdown-menu-custom-leftarrow:after {
-                          border: none !important;
-                    }
-                }
+        & > .navbar-nav {
+            float: none !important;
+            margin: 7.5px 2px 0px -15px;
+
+            & > li {
+                float: none;
             }
 
+            & > a {
+                padding-top: 10px;
+                padding-bottom: 10px;
+            }
 
-         & .navbar-brand {
-            margin: 10px 0 0 0 !important;
+            & .open {
+                > .dropdown-menu {
+                    position: static;
+                    float: none;
+                    width: auto;
+                    margin-top: 0;
+                    background-color: transparent;
+                    border: 0;
+                    box-shadow: none;
+                }
+
+                & > .dropdown-menu-custom {
+
+                    & > li {
+                        width: 100%;
+                        border: none !important;
+                    }
+                }
+
+                & > .dropdown-menu-custom-leftarrow:after {
+                    border: none !important;
+                }
+            }
         }
 
+
+        & .navbar-brand {
+            margin: 10px 0 0 0 !important;
+        }
     }
 
     // this block of css is to control when it is responsive
@@ -416,7 +409,7 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
         .nav-env-label {
             display: none;
         }
-    }    
+    }
 }
 
 @media (max-width: 767px) {
@@ -474,11 +467,11 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
     z-index: 4;
     background-color: transparent;
     max-width: 80%;
-    
+
     @media (min-width: 768px) {
         .col-sm-6 {
-        width: 75%;
-    }
+            width: 75%;
+        }
     }
 }
 
@@ -504,13 +497,13 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
     margin-top: 22px;
     margin-right: 24.8px;
 }
-    
-.static-header-view-container{
+
+.static-header-view-container {
     margin-top: 150px;
     position: relative;
 }
 
-.static-tabless-header-view-container{
+.static-tabless-header-view-container {
     margin-top: 120px;
     position: relative;
 }
@@ -518,9 +511,10 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px ;
 
 // Ensures that alert message on Grant Details page does not cover functional buttons
 @media (min-width: 2000px) {
-.col-sm-6.alert-message.col-sm-offset-3{
-    width: 40%;
-    margin-left: auto;
-    margin-right: auto;
-    float:none;
-}}
+    .col-sm-6.alert-message.col-sm-offset-3 {
+        width: 40%;
+        margin-left: auto;
+        margin-right: auto;
+        float: none;
+    }
+}

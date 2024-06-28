@@ -4,6 +4,18 @@
 @model EM.DTO.Reports.ReportResultDTO
 
 <div>
+    @Html.Partial("_HeaderCommon", new ViewDataDictionary { { "skipAntiClickjacking", true } })
+    <style type="text/css" nonce="@Html.CSPNonce()">
+        .text-center {
+            text-align: center;
+        }
+        .text-right {
+            text-align: right;
+        }
+        .text-left {
+            text-align: left;
+        }
+    </style>
     <div class="container-fluid">
         @{
             var pageSize = Model.Report.PrintLayout == "L" ? 39 : 59;
@@ -26,40 +38,40 @@
                 Model.Warnings.Any() ? "<h6 class='modal-title title-error'>REPORT GENERATED WITH ERRORS</h6>" : "",
                 Model.SelectedParameters.Length - 1 == Model.SelectedParameters.LastIndexOf(";", StringComparison.Ordinal) ? Model.SelectedParameters.Substring(0, Model.SelectedParameters.Length - 1) : Model.SelectedParameters,
                 Model.Report.ReportCode);
-        <div class="non-printable">
-            <div class="row">
-                <div class="col-xs-12">
-                    <a class="rptLnk" href="javascript:;" onclick="window.close()">
-                        <span class="glyphicon glyphicon-remove">&thinsp;Close</span>
-                    </a>&nbsp;&nbsp;
-                    <a class="rptLnk" href="javascript:;" onclick="window.print()">
-                        <span class="glyphicon glyphicon-print">&thinsp;Print</span>
-                    </a>
+            <div class="non-printable">
+                <div class="row">
+                    <div class="col-xs-12">
+                        <a class="rptLnk" href="#">
+                            <span class="glyphicon glyphicon-remove" data-fn="close">&thinsp;Close</span>
+                        </a>&nbsp;&nbsp;
+                        <a class="rptLnk" href="#">
+                            <span class="glyphicon glyphicon-print" data-fn="print">&thinsp;Print</span>
+                        </a>
                     @if(Model.Warnings.Any()){
-                        var strSpace = "&nbsp;";
-                        @Html.Raw(strSpace)
-                        @Html.Raw(strSpace)
-                        var message = "";
-                        if (Request.Browser.Browser == "InternetExplorer")
-                        {
-                            foreach (var msg in Model.Warnings)
-                            {                    
-                                message = message.Length == 0 ? msg : string.Format("{0}linebreak{1}", message, msg);
-                            }
-                            @:<a class="rptLnk" href="#" id="viewErrors" onclick="window.navigator.msSaveOrOpenBlob(new Blob(['@message'.replace('linebreak','\r\n')], { type: 'text/plain;charset=utf-8;' }), 'Errors_.txt');">View Errors</a>
-                        }
-                        else
-                        {
-                            foreach (var msg in Model.Warnings)
+                            var strSpace = "&nbsp;";
+                            @Html.Raw(strSpace)
+                            @Html.Raw(strSpace)
+                            var message = "";
+                            if (Request.Browser.Browser == "InternetExplorer")
                             {
-                                message = message.Length == 0 ? msg : string.Format("{0}%0D%0A{1}", message, msg);
+                                foreach (var msg in Model.Warnings)
+                                {
+                                    message = message.Length == 0 ? msg : string.Format("{0}linebreak{1}", message, msg);
+                                }
+                                @:<a class="rptLnk msSaveOrOpenBlob" data-message="@message" href="#" id="viewErrors">View Errors</a>
                             }
-                            @:<a class="rptLnk" download="Errors_.txt" id="viewErrors" href="data:text/plain;charset=utf-8,@message">View Errors</a>
+                            else
+                            {
+                                foreach (var msg in Model.Warnings)
+                                {
+                                    message = message.Length == 0 ? msg : string.Format("{0}%0D%0A{1}", message, msg);
+                                }
+                                @:<a class="rptLnk" download="Errors_.txt" id="viewErrors" href="data:text/plain;charset=utf-8,@message">View Errors</a>
+                            }
                         }
-                    }
+                    </div>
                 </div>
             </div>
-        </div>
         }
     </div>
 </div>
@@ -149,7 +161,7 @@
                     foreach (var col in includedColumns)
                     {
                         var alignment = col.ColumnAlignmentCode;
-                        <td style="text-align: @(alignment == "L" ? "left" : alignment == "C" ? "center" : "right")">
+                        <td class="text-@(alignment == "L" ? "left" : alignment == "C" ? "center" : "right")">
                             @{
                                 var value = dr[col.SqlColumnName] as string;
                                 var reportCodeLinked = col.LinkUrl;
@@ -167,7 +179,7 @@
                                             if (dr[col.LinkUrlParam] != null)
                                             {
                                                 var valueId = dr[col.LinkUrlParam].ToString();
-                                                value = "<a class='rptLink reportLink' href='#' onclick='linkReport(\"" + reportCodeLinked + "\",\"" + value + "\",\"" + valueId + "\",\"" + tableRowCount + "\")'>" + value + "</a>";
+                                                value = "<a class='rptLink reportLink' href='#' data-fn='linkReport," + reportCodeLinked + "," + value + "," + valueId + "," + tableRowCount + "'>" + value + "</a>";
                                             }
                                         }
                                     }
@@ -203,4 +215,13 @@
             }
         }
 </div>
+<script nonce="@Html.CSPNonce()">
+    var elem = document.querySelector('.msSaveOrOpenBlob');
+    if (!elem) return false;
+
+    elem.addEventListener('click', function(e) {
+        const message = element.getAttribute("data-message");
+        window.navigator.msSaveOrOpenBlob(new Blob([message.replace('linebreak','\r\n')], { type: 'text/plain;charset=utf-8;' }), 'Errors_.txt');
+    });
+</script>
 </div>

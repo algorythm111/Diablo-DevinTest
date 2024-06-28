@@ -39,8 +39,8 @@
         <link href='https://fonts.googleapis.com/css?family=Open+Sans:400,300,600,700,800' rel='stylesheet' type='text/css'>
     }
 
-    <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
-    @Html.Partial("_AntiClickjacking")
+    @Html.RenderBrandedFavicon()
+    @Html.Partial("_HeaderCommon")
     @Styles.Render("~/Content/primaryCss")
     @Scripts.Render("~/bundles/angular")
     <link rel="stylesheet" href="@Url.Content("~/content/styles/areas/login/login.min.css")" />
@@ -124,7 +124,6 @@
 
     @Scripts.Render("~/bundles/angularLibraries")
     @Scripts.Render("~/bundles/app")
-    @Scripts.Render("~/bundles/bootstrap")
 </body>
 
 </html>

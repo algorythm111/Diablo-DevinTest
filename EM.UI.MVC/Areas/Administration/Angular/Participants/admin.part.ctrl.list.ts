@@ -322,7 +322,7 @@
             {
                 displayName: 'Bulk Edit',
                 action: vm.bulkEdit,
-                disabled: true,
+                disabled: () => !$scope.selectedParticipants?.length,
                 safeForReadOnly: false
             },
             {
@@ -338,8 +338,9 @@
             },
             {
                 displayName: "Delete Selected",
-                action: vm.deleteSelected,
-                safeForReadOnly: false
+                action: vm.deleteSelected,                
+                safeForReadOnly: false,
+                disabled: () => !$scope.selectedParticipants?.length
             },
             {
                 displayName: "View Grants",
@@ -350,7 +351,7 @@
                 displayName: "Reveal Participant ID",
                 action: vm.showParticipantId,
                 hide: vm.eqhCodeVisible,
-                disabled: true
+                disabled: () => !$scope.selectedParticipants?.length
             },
             {
                 displayName: "Reveal All Participant IDs",
@@ -392,17 +393,7 @@
             });
             return deferredValue.promise;
         }
-
-        $scope.$watch('selectedParticipants',
-            function () {
-                vm.actionList.forEach(function (action) {
-                    if (action.displayName === "BULK EDIT") {
-                        action.disabled = $scope.selectedParticipants.length === 0;
-                    } else if (action.displayName === "REVEAL PARTICIPANT ID") {
-                        action.disabled = $scope.selectedParticipants.length === 0;
-                    }
-                });
-            });
+        
         function storeSelectedIds() {
             if ($scope.selectedParticipants.length > 0) {
                 vm.storage["participant_ids"] = _.pluck($scope.selectedParticipants, "id");

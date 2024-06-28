@@ -1,62 +1,42 @@
-@import '_type.scss';
-@import '_bootstrapvariables.scss';
+@import 'bootstrap/type';
+@import 'bootstrapvariables';
+
+$card-padding: 1rem;
 
 .card {
     background-color: white;
     border-style: solid;
-    border-color: $isw-line-gray;
+    border-color: $panel-default-border;
     border-width: 1px;
     border-radius: 5px;
     margin-bottom: 3rem;
     -webkit-box-shadow: 0 4px 8px rgb(0 0 0 / 8%);
     box-shadow: 0 4px 8px rgb(0 0 0 / 8%);
 }
-$card-padding: 1rem;
-.card-header, .card-heading{
-  @include txt-section-title;
-  border-bottom-width:1px;
-  border-bottom-color:$isw-line-gray;
-  border-bottom-style:solid;
-  padding:$card-padding;
-  padding-top: 2rem;
-  padding-bottom: 2rem;
-  > i {
-      color: $certent-primary;
-  }
-}
 
-/*
+.card-header, .card-heading {
+    @include txt-section-title;
+    border-bottom-width: 1px;
+    border-bottom-color: $panel-default-border;
+    border-bottom-style: solid;
+    padding: $card-padding;
+    padding-top: 2rem;
+    padding-bottom: 2rem;
 
-#news-carousel{
-    height: 100%;
-    top: auto;
-    .carousel-indicators{
-        li{
-            background-color: $gray-lighter;
-        }
-        .active{
-            background-color: $certent-primary;
-        }
+    > i {
+        color: $certent-primary;
     }
 }
 
-.carousel-control.right, .carousel-control.left{
-    background: none;
-    background-image: none;
-    .glyphicon {
-        color:$certent-primary;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
+.card-body {
+    padding: $card-padding;
+
+    .list-group-item {
+        width: 100%;
+        margin-bottom: 10px;
+        list-style: none;
+        box-shadow: 0 0 2px 3px $table-bg-accent;
     }
-}*/
-.card-body{
-  padding:$card-padding;
-  .list-group-item {
-      width: 100%;
-      margin-bottom: 10px;
-      list-style: none;
-      box-shadow: 0 0 2px 3px $certent-background;
-  }
 }
 
 .card-heading .dropdown-menu {
@@ -66,4 +46,3 @@ $card-padding: 1rem;
 .card-body-top {
     padding-top: 150px;
 }
-

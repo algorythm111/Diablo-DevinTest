@@ -36,11 +36,6 @@ namespace settings.utilities {
                 visible: true
             },
             {
-                field: nameof<UserAccount>("password"),
-                displayName: 'PASSWORD',
-                visible: true
-            },
-            {
                 field: nameof<UserAccount>("roleName"),
                 displayName: 'ROLE',
                 visible: true
@@ -112,12 +107,6 @@ namespace settings.utilities {
                 safeForReadOnly: false
             },
             {
-                displayName: 'Reset Passwords',
-                action: () => this.resetAccounts(),
-                disabled: true,
-                safeForReadOnly: false
-            },
-            {
                 displayName: 'Revert SSO to Standard Login',
                 action: () => this.revertSSO(),
                 disabled: true,
@@ -128,12 +117,6 @@ namespace settings.utilities {
                 action: () => this.sendNotification(),
                 safeForReadOnly: false,
                 disabled: false,
-            },
-            {
-                displayName: 'REVEAL PASSWORDS',
-                action: () => this.revealPasswords(),
-                safeForReadOnly: true,
-                disabled: false
             }
         ];
 
@@ -217,11 +200,6 @@ namespace settings.utilities {
         public toggleDisableAccounts = (toggle: boolean): void => {
             this.selectedItems.forEach((user) => user.accountPermanentDisabled = toggle ? "Yes" : "No");
             this.userActionHandler(this.userAccountService.updateUserAccounts);
-        };
-
-        //function to reset passwords
-        public resetAccounts = () => {
-            this.userActionHandler(this.userAccountService.resetUserAccountPassword);
         };
 
         //function to revert sso to standard login
@@ -335,14 +313,6 @@ namespace settings.utilities {
             });
 
         };
-
-        public revealPasswords() {
-            this.selectedItems.forEach((user) => {
-                if (user.passwordMustChange === "Yes" && user.actualPassword) {
-                    user.password = user.actualPassword;
-                }
-            });
-        }
 
         //set the data source
         public dataPager(pageSize, pageNum, asOfDate, filters, sort) {

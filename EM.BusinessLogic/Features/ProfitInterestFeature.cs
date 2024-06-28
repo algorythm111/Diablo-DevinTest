@@ -16,9 +16,9 @@ namespace EM.BusinessLogic.Features
         }
 
         [Transaction]
-        public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus)
+        public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus, List<FeatureCode> feaCodes)
         {
-            if (this.IsFeatureEnabled(companyId))
+            if (this.IsFeatureEnabled(feaCodes))
             {
                 return accessibleMenus;
             }
@@ -26,11 +26,10 @@ namespace EM.BusinessLogic.Features
         }
 
         [Trace]
-        private bool IsFeatureEnabled(int companyId)
+        private bool IsFeatureEnabled(List<FeatureCode> feaCodes)
         {
             bool privateMarketFeature = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", "OFF") == "ON";
-            IsFeatureEnabledResult profitInterestFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.ProfitInterestUnits, companyId);
-            return privateMarketFeature && profitInterestFeatureEnabled.Enabled;
+            return privateMarketFeature && feaCodes.Contains(FeatureCode.ProfitInterestUnits);
         }
     }
 }

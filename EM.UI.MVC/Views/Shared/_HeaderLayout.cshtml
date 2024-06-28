@@ -5,7 +5,7 @@
 }
 
 @section AddStyles {
-    @Html.Partial("_AntiClickjacking")
+    @Html.Partial("_HeaderCommon")
     @RenderSection("AddStyles", required: false)
 }
 @section AddHeadScripts {
@@ -14,7 +14,6 @@
 }
 @section AddScripts {
     @Scripts.Render("~/bundles/angularLibraries")
-    @Scripts.Render("~/bundles/bootstrap") @* Needed until we replace the navbar with angularized version *@
     @Scripts.Render("~/bundles/app")
     @Scripts.Render("~/bundles/js/contivio")
     @Scripts.Render("~/bundles/js/pendo")

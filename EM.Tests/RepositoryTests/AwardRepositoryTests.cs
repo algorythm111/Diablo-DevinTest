@@ -3676,7 +3676,7 @@ namespace EM.Tests.RepositoryTests
                 Assert.Equal(AwardType.NQSO, originalAwardModel.AwardType);
                 Assert.Equal(AwardType.ISO, updatedAwardModel.AwardType);
                 Assert.Equal(updatedAwardModel.LinkedCancelledGrantId, originalAwardModel.Id);
-                Assert.Equal(originalAwardModel.LinkedReGrantId, updatedAwardModel.Id);;
+                Assert.Equal(originalAwardModel.LinkedReGrantId, updatedAwardModel.Id);
 
             }
             finally
@@ -3728,7 +3728,7 @@ namespace EM.Tests.RepositoryTests
                 Assert.Equal(AwardType.RSA, originalAwardModel.AwardType);
                 Assert.Equal(AwardType.RSU, updatedAwardModel.AwardType);
                 Assert.Equal(updatedAwardModel.LinkedCancelledGrantId, originalAwardModel.Id);
-                Assert.Equal(originalAwardModel.LinkedReGrantId, updatedAwardModel.Id); ;
+                Assert.Equal(originalAwardModel.LinkedReGrantId, updatedAwardModel.Id);
 
             }
             finally
@@ -3778,7 +3778,7 @@ namespace EM.Tests.RepositoryTests
                 Assert.Equal(AwardType.ISO, originalAwardModel.AwardType);
                 Assert.Equal(AwardType.PSSM, updatedAwardModel.AwardType);
                 Assert.Equal(updatedAwardModel.LinkedCancelledGrantId, originalAwardModel.Id);
-                Assert.Equal(originalAwardModel.LinkedReGrantId, updatedAwardModel.Id); ;
+                Assert.Equal(originalAwardModel.LinkedReGrantId, updatedAwardModel.Id);
 
             }
             finally

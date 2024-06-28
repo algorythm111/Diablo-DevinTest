@@ -17,6 +17,11 @@
         vm.securitySvc.validationContext.activeForm = "General";
         vm.valSvc = validationService;
         vm.securitySvc.securityDetail.minConversionPrice = 0.000001;
+        $scope.$on('$viewContentLoaded', function(){
+            $('[only-numbers]').on('input', (e: any) => {
+                if (e && e.target) e.target.value = e.target.value?.replace(/[^\d,.]+/g, '');
+            });
+        });
         vm.printstuff = function (stuff) {
             console.log(stuff);
         };
@@ -135,6 +140,10 @@
             if (!vm.securitySvc.securityDetail.liquidationPrefMultiple) {
                 vm.securitySvc.securityDetail.liquidationPrefMultiple = 1;
             }
+        };
+
+        vm.keypressOnlyNumbers = function (event) {
+            return (event.charCode == 8 || event.charCode == 0) ? null : event.charCode >= 48 && event.charCode <= 57;
         };
 
         function setCapAnalyticsParameterDefaults() {

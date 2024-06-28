@@ -1,5 +1,5 @@
 ﻿module account {
-    function accountProfileController(acctProfileSvc: any, $sessionStorage: ngStorage.StorageService): void {
+    function accountProfileController(acctProfileSvc: any, $sessionStorage: ngStorage.StorageService, $localStorage: LocalStorageService): void {
         this.profileService = acctProfileSvc;
 
         Object.keys($sessionStorage).forEach(key => {
@@ -24,7 +24,6 @@
                 this.profileService.errMessage = "Invalid role";
                 return;
             }
-
             this.profileService.redirect();
         };
 
@@ -45,14 +44,19 @@
             this.profileService.selectProxyEquityholder();
         };
 
+        this.clearLocalStorageBeforeLogin = () => {
+            $localStorage["hideUploadFileWarning"] = undefined;
+        }
+
         this.$onInit = () => {
             this.profileService.initialize();
             this.profileService.selectedRole = this.profileService.roleList[0];
             this.profileService.selectedCompany = this.profileService.companyList[0];
             this.profileService.selectedProxyCompany = this.profileService.proxyCompanyList[0];
+            this.clearLocalStorageBeforeLogin()
         };
     };
 
-    accountProfileController.$inject = ["acctProfileSvc", "$sessionStorage"];
+    accountProfileController.$inject = ["acctProfileSvc", "$sessionStorage", "$localStorage"];
     accountModule.controller("acctProfileController", accountProfileController);
 }
