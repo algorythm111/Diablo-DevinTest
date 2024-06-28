@@ -176,6 +176,15 @@ namespace EM.Entities.Repositories.Validation
             return participantAttribute?.ISTRACKED.Equals("Y", StringComparison.OrdinalIgnoreCase) ?? false;
         }
 
+        [Transaction]
+        public bool IsValueAvailableForSameDate(decimal attributeId, DateTime? asOfDate, decimal equityHolderId, string value)
+        {
+            var res = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.FirstOrDefault(x => x.PARTICIPANTATTRIBUTEID == attributeId && x.EQUITYHOLDERID == equityHolderId);
+            if (res != null && ((res.ASOFDATE == asOfDate && res.PARTICIPANTATTRIBUTEVALUE.ToUpper() != value.ToUpper()) || res.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.Any(y => y.ASOFDATE == asOfDate && y.PARTICIPANTATTRIBUTEVALUE.ToUpper() != value.ToUpper()) || res.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.Any(y => y.ASOFDATE == asOfDate && y.PARTICIPANTATTRIBUTEVALUE.ToUpper() != value.ToUpper())))
+                return true;
+            return false;
+        }
+
         [Trace]
         private bool IsValidLookupIds(int companyId, int lookupCategory, params int[] lookupIds)
         {
