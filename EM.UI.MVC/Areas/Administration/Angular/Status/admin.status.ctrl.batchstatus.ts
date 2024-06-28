@@ -52,7 +52,7 @@
             { field: 'status', displayName: 'STATUS', visible: true },
             { field: 'statusRemarks', displayName: 'STATUS REMARKS', visible: true, minWidth: 250 },
             {
-                field: "downloadFile", displayName: 'DOWNLOAD REPORT ', visible: true, cellTemplate:
+                field: "downloadFile", displayName: 'BATCH REPORT', visible: true, cellTemplate:
                     "<div>" +
                     "<i class=\"glyphicon glyphicon-download-alt\" title=\"Download Report\">&nbsp;</i>" +
                     "</div>"
