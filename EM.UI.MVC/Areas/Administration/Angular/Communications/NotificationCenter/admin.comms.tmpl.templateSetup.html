@@ -3,32 +3,28 @@
         <div class="row">
             <!-- LEFT: LIST -->
             <div class="col-lg-4 col-md-6">
-                <h4 class="noselect" ng-if="ctrl.templates" ng-click="ctrl.onTemplateTitleClick()">Select a notification template</h4>
+                <h4 ng-if="ctrl.templates">Select a notification template</h4>
 
                 <div ng-repeat="(group, groupTemplates) in ctrl.templates">
-                    <label class="control-label text-uppercase collapse-toggle"
-                           role="button"
-                           data-toggle="collapse"
-                           aria-expanded="true"
-                           data-target="#templates-collapse-{{::$index}}">
-                        <span class="glyphicon glyphicon-triangle-right" aria-toggle="true"></span> {{group}}
+                    <label class="control-label text-uppercase" role="button"
+                           ng-click="ctrl.templateCollapse[group] = !ctrl.templateCollapse[group]">
+                        <span class="glyphicon glyphicon-triangle-right rotate"
+                              ng-class="{'rotate-90': !ctrl.templateCollapse[group]}" aria-toggle="true"></span> {{group}}
                     </label>
-                    <div class="templates-collapse multi-collapse collapse in" id="templates-collapse-{{::$index}}">
-                        <ul class="list-group">
-                            <li role="button"
+                    <div class="list-group" uib-collapse="ctrl.templateCollapse[group]">
+                        <button type="button"
                                 class="list-group-item"
                                 title="{{template.description}}"
                                 ng-repeat="template in groupTemplates"
                                 ng-class="{'active':ctrl.isActive(template)}"
                                 ng-click="ctrl.selectTemplate(templateForm, template, $event)">
-                                <span>{{template.name}}</span>
-                                <span ng-if="template.isSystem || template.isDisableable"
-                                      class="small pull-right glyphicon"
-                                      title="{{ctrl.getGlyphIconTitle(template)}}"
-                                      ng-class="ctrl.getGlyphIconClass(template)"
-                                      aria-hidden="true" />
-                            </li>
-                        </ul>
+                            <span>{{template.name}}</span>
+                            <span ng-if="template.isSystem || template.isDisableable"
+                                  class="small pull-right glyphicon"
+                                  title="{{ctrl.getGlyphIconTitle(template)}}"
+                                  ng-class="ctrl.getGlyphIconClass(template)"
+                                  aria-hidden="true" />
+                        </button>
                     </div>
                 </div>
             </div>
@@ -88,9 +84,7 @@
                     <div class="col-md-12 notification-template-body-container">
                         <div class="form form-group" ng-if="ctrl.template.body && !ctrl.template.isEditable">
                             <label class="control-label" for="notificationTemplateText">NOTIFICATION TEMPLATE TEXT</label>
-                            <iframe style="border: 1px solid #ccc; padding-right: 1px; display: block; width: 100%; height: 374px;"
-                                    srcdoc="{{ctrl.template.body | sanitizeHtml | trustHtml}}"
-                                    iframe-autoheight></iframe>
+                            <iframe srcdoc="{{ctrl.template.body | sanitizeHtml | trustHtml}}" iframe-autoheight></iframe>
                         </div>
                         <div class="form form-group" ng-if="ctrl.template.body && ctrl.template.isEditable">
                             <label class="control-label" for="tinymcetextarea">NOTIFICATION TEMPLATE EDITOR</label>
@@ -102,16 +96,14 @@
 
             <!-- RIGHT: TAGS -->
             <div class="col-lg-2 visible-lg" ng-if="ctrl.tags && ctrl.template && ctrl.template.isEditable">
-                <h4 class="noselect" ng-click="ctrl.onMergeTagsClick()">Available Merge Tags</h4>
+                <h4>Available Merge Tags</h4>
                 <div ng-repeat="(group, groupTags) in ctrl.tags" ng-if="ctrl.isTagGroupVisible(group)">
-                    <label class="control-label collapse-toggle text-uppercase collapsed"
-                           role="button"
-                           data-toggle="collapse"
-                           aria-expanded="false"
-                           data-target="#tags-collapse-{{::$index}}">
-                        <span class="glyphicon glyphicon-triangle-right" aria-toggle="true"></span> {{group}}
+                    <label class="control-label text-uppercase" role="button"
+                           ng-click="ctrl.tabCollapse[group] = !ctrl.tabCollapse[group]">
+                        <span class="glyphicon glyphicon-triangle-right rotate"
+                              ng-class="{'rotate-90':ctrl.tabCollapse[group]}" aria-toggle="true"></span> {{group}}
                     </label>
-                    <ul style="padding-left: 1.5rem; line-height: normal;" class="tags-collapse list-unstyled multi-collapse collapse" id="tags-collapse-{{::$index}}">
+                    <ul class="tags-collapse list-unstyled" uib-collapse="!ctrl.tabCollapse[group]">
                         <li role="button" ng-repeat="tag in groupTags" title="{{tag.keys.join(', ')}}" ng-click="ctrl.insertTag(tag)">
                             {{tag.keys[0]}}
                         </li>
