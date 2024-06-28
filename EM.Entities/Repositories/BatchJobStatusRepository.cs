@@ -13,6 +13,9 @@ namespace EM.Entities.Repositories
 {
     public class BatchJobStatusRepository : SessionInfoRepository, IBatchJobStatusRepository
     {
+        private const string BatchTypeforREBatchLogs = "RE Date Calculation";
+        private const string SystemTriggeredREBatch = "System";
+
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<BatchJobStatusRepository>();
 
         public BatchJobStatusRepository(IOracleContext databaseContext)
@@ -23,15 +26,13 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<BatchStatusLogsDTO> GetBatchStatusLogs(int companyId, int pageSize, int pageNum, out int totalCount)
         {
-            const string batchTypeforREBatchLogs = "RE Date Calculation";
-            const string systemTriggeredREBatch = "System";
 
             var batchStatusLogs =
                 context.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS.Where(y => y.COMPANYID == companyId).Select(x => new
                 {
                     batchNumber = x.BATCHNO,
-                    batchType = batchTypeforREBatchLogs,
-                    Triggeredby = x.TRIGGEREDBY == 0 ? systemTriggeredREBatch : context.BS__EMS_USERS.Where(y => y.USERID == x.TRIGGEREDBY)
+                    batchType = BatchTypeforREBatchLogs,
+                    Triggeredby = x.TRIGGEREDBY == 0 ? SystemTriggeredREBatch : context.BS__EMS_USERS.Where(y => y.USERID == x.TRIGGEREDBY)
                                     .Select(z => z.LOGINID)
                                     .FirstOrDefault(),
                     StartTime = x.STARTTIME,

@@ -54,15 +54,10 @@
             {
                 field: "downloadFile", displayName: 'BATCH REPORT', visible: true, cellTemplate:
                     "<div>" +
-                    "<i class=\"glyphicon glyphicon-download-alt\" title=\"Download Report\">&nbsp;</i>" +
+                    "<i class=\"glyphicon glyphicon-download-alt\" title=\"Download Batch Report\">&nbsp;</i>" +
                     "</div>"
             }
         ];
-
-        // transforms the list page data after it has been received by the list page directive
-        me.dataTransformer = function (origData) {
-            return origData;
-        }
     }
 
 })();

@@ -3,9 +3,11 @@ using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO;
 using EM.DTO.BatchStatus;
+using EM.Entities.Repositories;
 using EM.Entities.Results;
 using EM.Services.Helpers;
 using NewRelic.Api.Agent;
@@ -42,6 +44,11 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetBatchJobStatusLogs(int pageSize, int page)
         {
+
+            if (pageSize == null || page == null)
+            {
+                return Request.CreateResponse(403);
+            }
             int count;
             var logs = _batchstatusRepository.GetBatchStatusLogs(SessionVars.CompanyID, pageSize, page, out count);
             var dtos = Mapper.Map<List<BatchStatusLogsDTO>>(logs);
