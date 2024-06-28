@@ -7,11 +7,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public enum BatchJobStatusEnum
     {
-        Pending=1,
-        Completed=2
+        Pending = 1,
+        Completed = 2,
+        Failed = 3
     }
     public interface IBatchJobStatusRepository
     {
-        List<BatchStatusLogsDTO> GetBatchStatusLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount);
+        List<BatchStatusLogsDTO> GetBatchStatusLogs(int companyId, int pageSize, int pageNum, out int totalCount);
     }
 }

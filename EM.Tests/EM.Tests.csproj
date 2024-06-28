@@ -562,6 +562,7 @@
     <Compile Include="OracleContextTestingExtensions.cs" />
     <Compile Include="RepositoryTests\AnalyticsRepositoryTests.cs" />
     <Compile Include="RepositoryTests\AwardRepositoryTests.cs" />
+    <Compile Include="RepositoryTests\BatchJobStatusRepositoryTests.cs" />
     <Compile Include="RepositoryTests\CompanyPlanRuleRepositoryTests.cs" />
     <Compile Include="RepositoryTests\DocumentManagementRepositoryTests.cs" />
     <Compile Include="RepositoryTests\ParticipantAttributeMappingRepositoryTest.cs" />

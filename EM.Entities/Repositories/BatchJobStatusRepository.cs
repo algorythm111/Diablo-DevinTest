@@ -21,14 +21,17 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<BatchStatusLogsDTO> GetBatchStatusLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount)
+        public List<BatchStatusLogsDTO> GetBatchStatusLogs(int companyId, int pageSize, int pageNum, out int totalCount)
         {
+            const string batchTypeforREBatchLogs = "RE Date Calculation";
+            const string systemTriggeredREBatch = "System";
+
             var batchStatusLogs =
                 context.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS.Where(y => y.COMPANYID == companyId).Select(x => new
                 {
                     batchNumber = x.BATCHNO,
-                    batchType = "RE Date Calculation",
-                    Triggeredby = x.TRIGGEREDBY == 0 ? "System" : context.BS__EMS_USERS.Where(y => y.USERID == x.TRIGGEREDBY)
+                    batchType = batchTypeforREBatchLogs,
+                    Triggeredby = x.TRIGGEREDBY == 0 ? systemTriggeredREBatch : context.BS__EMS_USERS.Where(y => y.USERID == x.TRIGGEREDBY)
                                     .Select(z => z.LOGINID)
                                     .FirstOrDefault(),
                     StartTime = x.STARTTIME,

@@ -117,6 +117,7 @@ namespace EM.Tests
         public IPlanValidationRepository PlanValidationRepository => _scope.ServiceProvider.GetService<IPlanValidationRepository>();
         public ICompanyValidationRepository CompanyValidationRepository => _scope.ServiceProvider.GetService<ICompanyValidationRepository>();
         public IWorkflowRepository WorkflowRepository => _scope.ServiceProvider.GetService<IWorkflowRepository>();
+        public IBatchJobStatusRepository BatchJobStatusRepository => _scope.ServiceProvider.GetService<IBatchJobStatusRepository>();
         public ILookupRepository LookupRepository => _scope.ServiceProvider.GetService<ILookupRepository>();
         public ISection16Repository Section16Repository => _scope.ServiceProvider.GetService<ISection16Repository>();
         public IIntegrationRepository IntegrationRepository => _scope.ServiceProvider.GetService<IIntegrationRepository>();
@@ -267,6 +268,7 @@ namespace EM.Tests
             collection.AddScoped<ILegacyRepository, LegacyRepository>();
             collection.AddScoped<ITransactionRepository, TransactionRepository>();
             collection.AddScoped<IWorkflowRepository, WorkflowRepository>();
+            collection.AddScoped<IBatchJobStatusRepository, BatchJobStatusRepository>();
             collection.AddScoped<ISiteRepository, SiteRepository>();
             collection.AddScoped<IESPPRepository, ESPPRepository>();
             collection.AddScoped<IReportRepository, ReportRepository>();

@@ -43,7 +43,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage GetBatchJobStatusLogs(int pageSize, int page)
         {
             int count;
-            var logs = _batchstatusRepository.GetBatchStatusLogs(SessionVars.RoleID, SessionVars.CompanyID, pageSize, page, out count);
+            var logs = _batchstatusRepository.GetBatchStatusLogs(SessionVars.CompanyID, pageSize, page, out count);
             var dtos = Mapper.Map<List<BatchStatusLogsDTO>>(logs);
 
             var response = Request.CreateResponseMessage(dtos, count);
