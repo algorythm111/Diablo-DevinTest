@@ -1,11 +1,8 @@
-﻿using EM.BusinessLogic.Equityholders;
-using EM.BusinessLogic.Interfaces.Validation;
+﻿using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.ParticipantAttribute;
 using EM.BusinessLogic.ParticipantAttribute.Validation;
 using FluentAssertions;
 using NSubstitute;
-using Syncfusion.Compression.Zip;
-using System;
 using System.Collections.Generic;
 using System.Linq;
 using Xunit;
@@ -28,10 +25,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
         public void Should_Validate(ParticipantAttributeMappingCreate participantAttributeMappingCreate, bool valid, List<string> errorMessages)
         {
             // Arrange
-            var equityHolder = new EquityHolder {
-                EquityHolderId = default
-            };
-            var sut = CreateSubjectUnderTest(_validationRepo, equityHolder);
+            var sut = CreateSubjectUnderTest(_validationRepo);
 
             // Act
             var result = sut.Validate(participantAttributeMappingCreate);
@@ -91,9 +85,9 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
             }
         }
 
-        private static ParticipantAttributeMappingValidator CreateSubjectUnderTest(IEquityHolderValidationRepository validationRepo, EquityHolder equityHolder = null)
+        private static ParticipantAttributeMappingValidator CreateSubjectUnderTest(IEquityHolderValidationRepository validationRepo)
         {
-            return new ParticipantAttributeMappingValidator(validationRepo, equityHolder);
+            return new ParticipantAttributeMappingValidator(validationRepo);
         }
     }
 }
