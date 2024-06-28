@@ -47,11 +47,6 @@
             return batchResource.query().$promise;
         };
 
-        me.deleteBatchStatusLogs = function (id) {
-            var batchResource = gatewaySvc.createResourceWithParams('/EM/api/batchstatus/batchstatuslog/:id', { id: id });
-            return batchResource.delete().$promise;
-        };
-
         me.getImporterLogErrors = function(importLogId) {
             var impResource = gatewaySvc.createResourceWithParams('/EM/api/workflow/importlog/:id', { id: importLogId });
             return impResource.query().$promise;

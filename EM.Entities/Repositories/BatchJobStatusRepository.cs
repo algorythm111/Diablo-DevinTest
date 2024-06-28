@@ -68,27 +68,5 @@ namespace EM.Entities.Repositories
             return batchStatusLogsDTOs;
         }
 
-
-        [Transaction]
-        public ISaveResult DeleteBatchStatusLogs(int companyId, int id)
-        {
-            decimal decId = id.ToDecimal();
-
-            var result = new SaveResult();
-            try
-            {
-                var entities = context.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS.Where(x => x.COMPANYID == companyId && x.BATCHNO == decId);
-                context.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS.RemoveRange(entities);
-                result.RecordsChanged = context.SaveChanges();
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "Unable to delete batch status logs");
-                result.Errors.Add("Unable to delete batch status logs");
-            }
-
-            return result;
-        }
-
     }
 }

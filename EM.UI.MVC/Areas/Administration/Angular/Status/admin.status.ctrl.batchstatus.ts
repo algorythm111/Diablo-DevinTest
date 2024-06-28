@@ -28,41 +28,14 @@
             return promise;
         }
 
-        me.delete = function () {
-            var deletionIds = [];
-            $scope.selectedBatchLogs.forEach(function (item) {
-                deletionIds.push(item.batchNumber);
-            });
-            if (deletionIds.length === 0) {
-                return;
-            }
-            me.spinner.active = true;
-            var promises = [];
-            deletionIds.forEach(function (item) {
-                var delPromise = me.gateway.deleteBatchStatusLogs(item);
-                promises.push(delPromise);
-            });
-            $q.all(promises)
-                .then(function () {
-                    me.spinner.active = false;
-                    $state.reload();
-                });
-        }
-
         me.refresh = function () {
             $state.reload();
         }
 
         me.actionList = [
             {
-                displayName: 'Delete Selected',
-                action: me.delete,
-                safeForReadOnly: false
-            },
-            {
                 displayName: "Refresh",
-                action: me.refresh,
-                //safeForReadOnly: false
+                action: me.refresh
             }];
 
         $scope.selectedBatchLogs = [];

@@ -7,12 +7,11 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 {
     public enum BatchJobStatusEnum
     {
-        Failed=1,
-        Success=2
+        Pending=1,
+        Completed=2
     }
     public interface IBatchJobStatusRepository
     {
         List<BatchStatusLogsDTO> GetBatchStatusLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount);
-        ISaveResult DeleteBatchStatusLogs(int companyId, int id);
     }
 }

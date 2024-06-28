@@ -50,23 +50,5 @@ namespace EM.Services.Controllers
             return response;
         }
 
-        /// <summary>
-        /// Delete specified import log.
-        /// </summary>
-        /// <returns></returns>
-        /// <response code="200">OK</response>
-        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
-        [HttpDelete]
-        [Route("batchstatuslog/{id}")]
-        [ResponseType(typeof(SaveResult))]
-        [Transaction(Web = true)]
-        public HttpResponseMessage DeleteBatchStatusLogs(int id)
-        {
-            var result = _batchstatusRepository.DeleteBatchStatusLogs(SessionVars.CompanyID, id);
-
-            var response = Request.CreateResponse(result);
-            return response;
-        }
-
     }
 }
