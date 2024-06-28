@@ -170,7 +170,7 @@
                 promotion: false,
                 plugins: 'code fullscreen autoresize image link advlist lists charmap searchreplace visualblocks table',
                 toolbar: 'undo redo | styleselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image | mergetags',
-                skin_url: '../../Content/node_modules/tinymce/skins/ui/oxide',
+                skin: 'tinymce-5',
                 content_css: '../../Content/node_modules/tinymce/skins/ui/oxide/content.min.css',
                 allow_conditional_comments: true,
                 branding: false,
