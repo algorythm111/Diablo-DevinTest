@@ -107,5 +107,12 @@
     "minify": {
       "enabled": false
     }
+  },
+  {
+    "outputFile": "Content/Styles/general.css",
+    "inputFile": "Content/Styles/general.scss",
+    "minify": {
+      "enabled": false
+    }
   }
 ]

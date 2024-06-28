@@ -433,19 +433,6 @@
     <Content Include="Areas\Administration\Content\styles.css">
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.alerts.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.milestones.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.news.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.announcement.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.batchReports.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.esppMilestones.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.esppUploadStatus.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.pricechart.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.shareBalance.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.text.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.upcoming.html" />
-    <Content Include="Areas\Dashboard\Content\dashboard.css" />
-    <Content Include="Areas\Dashboard\Models\deleteme.txt" />
     <Content Include="Areas\Reports\Content\styles.css">
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
@@ -453,9 +440,6 @@
     <Content Include="Areas\Settings\Content\styles.css">
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
-    <Content Include="Areas\Dashboard\Views\Dashboard\Index.cshtml" />
-    <Content Include="Areas\Dashboard\Views\Shared\_DashboardLayout.cshtml" />
-    <Content Include="Areas\Dashboard\Views\web.config" />
     <Content Include="Areas\Administration\Content\_esppOfferingPeriods.scss" />
     <None Include="Areas\Reports\Content\styles.scss" />
     <None Include="Areas\Settings\Content\styles.scss" />
@@ -946,6 +930,8 @@
     <None Include="Scripts\jquery.validate-vsdoc.js" />
     <Content Include="Scripts\jquery.validate.js" />
     <Content Include="Scripts\jquery.validate.min.js" />
+    <Content Include="Views\Angular\Index.cshtml" />
+    <Content Include="Views\Angular\_Layout.cshtml" />
     <Content Include="Views\Error\NotFound.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationEditPage\admin.analytics.allocation-edit-page.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\OutcomeScenario\ExecuteOutcomeScenario\admin.analytics.ctrl.execute-outcome-scenario.ts" />
@@ -1341,7 +1327,6 @@
     <Content Include="Areas\Reports\JQWidgets\customjqx.js" />
     <Content Include="Areas\Reports\JQWidgets\gateway.js" />
     <Content Include="Areas\Reports\JQWidgets\jqxinitilization.js" />
-    <Content Include="Areas\Reports\JQWidgets\scripts\bootstrap.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jquery-3.3.1.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jquery.dform-1.1.0.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxbuttons.js" />
@@ -1375,7 +1360,6 @@
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxwindow.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\moment.min.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\snackbar.js" />
-    <Content Include="Areas\Reports\JQWidgets\styles\bootstrap.css" />
     <Content Include="Areas\Reports\JQWidgets\styles\images\backgroundTop.png" />
     <Content Include="Areas\Reports\JQWidgets\styles\images\backImage.png" />
     <Content Include="Areas\Reports\JQWidgets\styles\images\bg_black.png" />
@@ -2612,8 +2596,6 @@
     <Compile Include="Areas\Administration\Controllers\StatusController.cs" />
     <Compile Include="Areas\Administration\Controllers\TransactionsController.cs" />
     <Compile Include="Areas\Administration\Models\GrantDetailViewModel.cs" />
-    <Compile Include="Areas\Dashboard\Controllers\DashboardController.cs" />
-    <Compile Include="Areas\Dashboard\DashboardAreaRegistration.cs" />
     <Compile Include="Areas\DeveloperOperations\Controllers\AuditTableController.cs" />
     <Compile Include="Areas\DeveloperOperations\Controllers\CompanyInformationController.cs" />
     <Compile Include="Areas\DeveloperOperations\Controllers\PerformanceMonitorController.cs" />

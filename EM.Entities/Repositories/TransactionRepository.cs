@@ -5385,7 +5385,7 @@ namespace EM.Entities.Repositories
                         SharesExercised = (decimal?)x.exercises.Sum(
                             e => e.SHARESEXERCISED) ?? 0,
                         SharesForTaxesOptions = (decimal?)x.exercises.Sum(
-                            e => e.SHARESSOLDTAX + e.SHARESWHTAX + e.SHARESSWAPTAX) ?? 0,
+                            e => e.SHARESSWAPTOTAL + e.SHARESWHTOTAL) ?? 0,
                         NetSharesIssued = (decimal?)x.exercises.Sum(
                             e => e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == "CSAR" || e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == "SSAR"
                                ? e.SARAPPRECIATIONSHARES
@@ -5414,7 +5414,7 @@ namespace EM.Entities.Repositories
                             g.Key.STOCKOPTIONPLANID,
                             PlanName = g.Key.STOCKOPTIONPLANNAME,
                             SharesExercised = (decimal?)g.Sum(e => e.SHARESEXERCISED) ?? 0,
-                            SharesForTaxesOptions = (decimal?)g.Sum(e => e.SHARESSOLDTAX + e.SHARESWHTAX + e.SHARESSWAPTAX) ?? 0,
+                            SharesForTaxesOptions = (decimal?)g.Sum(e => e.SHARESSWAPTOTAL + e.SHARESWHTOTAL) ?? 0,
                             NetSharesIssued = (decimal?)g.Sum(
                                     e => e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == "CSAR" || e.BS__EMS_OPTION_GRANT.OPTIONTYPECODE == "SSAR"
                                        ? e.SARAPPRECIATIONSHARES
