@@ -702,8 +702,8 @@
                         ageDerivation: (!rule.ageRangeDerivation) ? '' : rule.ageRangeDerivation + (rule.ageRangeTypeDerivation == 'Y' ? ' Years' : (rule.ageRangeTypeDerivation == 'M' ? ' Months' : ' Days')),
                         yearsOfServiceDerivation: (!rule.yearsOfServiceDerivation) ? '' : rule.yearsOfServiceDerivation + (rule.yearsOfServiceTypeDerivation == 'Y' ? ' Years' : (rule.yearsOfServiceTypeDerivation == 'M' ? ' Months' : ' Days')),
                         grantHoldingPeriodDerivation: (!rule.grantHoldingPeriodDerivation) ? '' : rule.grantHoldingPeriodDerivation + (rule.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days')),
-                        grantDateSelectionType: (!rule.companyRuleDTO?.grantDateSelectionType) ? '' : grantTypes[rule.companyRuleDTO?.grantDateSelectionType],
-                        grantDate: (!rule.companyRuleDTO?.grantDate) ? '' : rule.companyRuleDTO?.grantDate
+                        grantDateSelectionType: (!rule.grantDateSelectionType) ? '' : grantTypes[rule.grantDateSelectionType],
+                        grantDate: (!rule.grantDate) ? '' : rule.grantDate
                     });
                 }
                 this.rules = res;
