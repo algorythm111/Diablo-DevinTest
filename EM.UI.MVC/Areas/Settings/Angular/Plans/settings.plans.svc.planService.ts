@@ -4,6 +4,7 @@
     const terminationAwardTypes = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'RSA', 'RSP', 'RSU', 'PSU', 'PSS', 'PNQ', 'CRSU', 'CPSU', 'PIU'];
     let namingRuleAwardTypes = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ', 'RSA', 'RSP', 'RSU', 'PSU', 'PSS', 'CPSU', 'CRSU', 'PIU'];
     const optionPlanProvisions = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ'];
+    const grantTypes = { A: "After", B: "Before" };
 
     export class PlanService {
 
@@ -700,7 +701,9 @@
                         applicableGrantTypes: (!rule.companyRuleGrantTypeMappings) ? '' : rule.companyRuleGrantTypeMappings.map(y => y.awardTypeName).sort().join(', '),
                         ageDerivation: (!rule.ageRangeDerivation) ? '' : rule.ageRangeDerivation + (rule.ageRangeTypeDerivation == 'Y' ? ' Years' : (rule.ageRangeTypeDerivation == 'M' ? ' Months' : ' Days')),
                         yearsOfServiceDerivation: (!rule.yearsOfServiceDerivation) ? '' : rule.yearsOfServiceDerivation + (rule.yearsOfServiceTypeDerivation == 'Y' ? ' Years' : (rule.yearsOfServiceTypeDerivation == 'M' ? ' Months' : ' Days')),
-                        grantHoldingPeriodDerivation: (!rule.grantHoldingPeriodDerivation) ? '' : rule.grantHoldingPeriodDerivation + (rule.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days'))
+                        grantHoldingPeriodDerivation: (!rule.grantHoldingPeriodDerivation) ? '' : rule.grantHoldingPeriodDerivation + (rule.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days')),
+                        grantDateSelectionType: (!rule.companyRuleDTO?.grantDateSelectionType) ? '' : grantTypes[rule.companyRuleDTO?.grantDateSelectionType],
+                        grantDate: (!rule.companyRuleDTO?.grantDate) ? '' : rule.companyRuleDTO?.grantDate
                     });
                 }
                 this.rules = res;
@@ -715,6 +718,7 @@
             promise.then((result: any[]) => {
                 let res = [];
                 result.forEach((rule, index) => {
+                   /* let grantDate = new Date(rule.companyRuleDTO?.grantDate)*/
                     let apiresponse = 0;
                     let attributes = rule.companyRuleDTO?.participantAttributes;
                     if (attributes?.length > 0) {
@@ -782,8 +786,9 @@
                         ageDerivation: (!rule.companyRuleDTO?.ageRangeDerivation) ? '' : rule.companyRuleDTO?.ageRangeDerivation + (rule.companyRuleDTO?.ageRangeTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.ageRangeTypeDerivation == 'M' ? ' Months' : ' Days')),
                         yearsOfServiceDerivation: (!rule.companyRuleDTO?.yearsOfServiceDerivation) ? '' : rule.companyRuleDTO?.yearsOfServiceDerivation + (rule.companyRuleDTO?.yearsOfServiceTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.yearsOfServiceTypeDerivation == 'M' ? ' Months' : ' Days')),
                         grantHoldingPeriodDerivation: (!rule.companyRuleDTO?.ageRangeFrom) ? '' : rule.companyRuleDTO?.grantHoldingPeriodDerivation + (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days')),
-                        participantAttributes: attributes
-
+                        participantAttributes: attributes,
+                        grantDateSelectionType: (!rule.companyRuleDTO?.grantDateSelectionType) ? '' : grantTypes[rule.companyRuleDTO?.grantDateSelectionType],
+                        grantDate: (!rule.companyRuleDTO?.grantDate) ? '' : rule.companyRuleDTO?.grantDate
                     });
                 });
                 this.planRules = res;

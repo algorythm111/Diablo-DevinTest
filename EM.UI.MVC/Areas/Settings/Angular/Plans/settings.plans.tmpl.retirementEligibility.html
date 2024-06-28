@@ -101,13 +101,27 @@
                                                         </div>
                                                     </div>
                                                 </div><br />
+                                                      <div class="row">
+                                                              <div class="col-sm-6">
+                                                                  <label class="form-label text-uppercase">
+                                                                      Grant Date
+                                                                  </label>
+                                                                  <input class="form-control input-sm" id="grantDateSelectionType-{{rule.ruleUID}}" ng-model="rule.grantDateSelectionType" disabled />
+                                                              </div>
+                                                              <div class="col-sm-6">
+                                                                  <label class="form-label">&nbsp;</label>
+                                                                  <input class="form-control input-sm" id="grantDate-{{rule.ruleUID}}" ng-model="rule.grantDate" disabled />
+                                                                  <!--<date-picker-input custom-class="font-size-12" id="grantDate-{{rule.ruleUID}}" date-model="rule.grantDate" is-disabled="true">
+                                                                      </date-picker-input>-->
+                                                              </div>
+                                                      </div><br />
                                                 <div>
                                                     <participant-attributedata attributeslist="rule.participantAttributes"
                                                                                enablepopupeditview="false"
                                                                                textboxrows="4"
                                                                                toresize="false"
                                                                                ruleuid="rule.ruleUID" />
-                                                 </div>
+                                                </div>
                                                 <h2>Derivation</h2>
                                                 <hr />
                                                 <div class="row">

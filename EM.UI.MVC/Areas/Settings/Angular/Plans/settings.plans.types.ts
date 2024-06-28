@@ -282,7 +282,9 @@
         ageDerivation?: string,
         yearsOfServiceDerivation?: string,
         grantHoldingPeriodDerivation?: string,
-        participantAttributes?: IParticipantAttributes[]
+        participantAttributes?: IParticipantAttributes[],
+        grantDate?: Date,
+        grantDateSelectionType?: string
     }
 
     export interface IParticipantAttributes {
@@ -349,5 +351,10 @@
     export enum PiuDistributionAccountingMethod {
         Variable = "Variable",
         Fixed = "Fixed"
+    }
+    export interface IType {
+        key: string,
+        value: string,
+        placeholder: string
     }
 }
