@@ -690,7 +690,7 @@
             promise.then((result: any[]) => {
                 let res = [];
                 for (let rule of result) {
-                    let grantDetail = ((!rule.grantDateSelectionType) ? '' : grantTypes[rule.grantDateSelectionType]) + ' ' + ((!rule.grantDate) ? '' : rule?.grantDate)
+                    let grantDetail = ((!rule.grantDateSelectionType) ? '' : grantTypes[rule.grantDateSelectionType]) + ' ' + ((!rule.grantDate) ? '' : rule?.grantDate);
                     res.push({
                         ruleUID: rule.ruleUID,
                         ruleId: rule.ruleId,
@@ -718,8 +718,7 @@
             promise.then((result: any[]) => {
                 let res = [];
                 result.forEach((rule, index) => {
-                    /* let grantDate = new Date(rule.companyRuleDTO?.grantDate)*/
-                    let grantDetail = ((!rule.companyRuleDTO?.grantDateSelectionType) ? '' : grantTypes[rule.companyRuleDTO?.grantDateSelectionType]) + ' ' + ((!rule.companyRuleDTO?.grantDate) ? '' : rule.companyRuleDTO?.grantDate)
+                    let grantDetail = ((!rule.companyRuleDTO?.grantDateSelectionType) ? '' : grantTypes[rule.companyRuleDTO?.grantDateSelectionType]) + ' ' + ((!rule.companyRuleDTO?.grantDate) ? '' : rule.companyRuleDTO?.grantDate);
                     let apiresponse = 0;
                     let attributes = rule.companyRuleDTO?.participantAttributes;
                     if (attributes?.length > 0) {

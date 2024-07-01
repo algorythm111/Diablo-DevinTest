@@ -350,9 +350,4 @@
         Variable = "Variable",
         Fixed = "Fixed"
     }
-    export interface IType {
-        key: string,
-        value: string,
-        placeholder: string
-    }
 }
