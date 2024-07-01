@@ -2,7 +2,7 @@
 @import "_bootstrapvariables.scss";
 
 /* disable outline everywhere so they don't have to be disabled at element level. Outlines look awful with the UI specs.*/
-:focus {
+:focus:not(.list-group-item) {
     border-color: $isw-primary-blue;
     // outline: 2px solid #a1d1ef;
 }
