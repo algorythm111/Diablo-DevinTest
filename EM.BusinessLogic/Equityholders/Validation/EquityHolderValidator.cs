@@ -14,11 +14,6 @@ namespace EM.BusinessLogic.Equityholders.Validation
             RuleFor(x => x.FirstName).NotEmpty().When(x => string.IsNullOrEmpty(x.OwnerName));
             RuleFor(x => x.LastName).NotEmpty().When(x => string.IsNullOrEmpty(x.OwnerName));
 
-            //RuleFor(x => x.GetUniqueAsOfDates().Min(y=>y.Date))
-            //    .GreaterThanOrEqualTo(x => x.EquityHolderCompanyInfo.HireDate.Value.Date)
-            //    .When(x=>x.GetUniqueAsOfDates().Count > 1)
-            //    .WithMessage("Hire date must be less or equal to the lowest 'As Of' date");
-
             RuleFor(x => x.EquityHolderCode).NotEmpty();
             RuleFor(x => x.EquityHolderCode).Length(1, 25).WithMessage("Participant ID cannot exceed 25 characters.");
             RuleFor(x => x)
@@ -39,7 +34,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
 
             RuleForEach(x => x.Beneficiaries).SetValidator(new EquityHolderBeneficiaryValidator(repo));
 
-            RuleForEach(x => x.ParticipantAttributes).SetValidator(x => new ParticipantAttributeMappingValidator(repo, x));
+            RuleForEach(x => x.ParticipantAttributes).SetValidator(x => new ParticipantAttributeMappingValidator(repo));
         }
 
         [Trace]

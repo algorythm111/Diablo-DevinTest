@@ -30,7 +30,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
             {
                 EquityHolderId = default
             };
-            var sut = CreateSubjectUnderTest(_validationRepo, equityHolder);
+            var sut = CreateSubjectUnderTest(_validationRepo);
 
             // Act
             var result = sut.Validate(participantAttributeMappingCreate);
@@ -91,9 +91,9 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
         }
 
 
-        private static ParticipantAttributeMappingValidator CreateSubjectUnderTest(IEquityHolderValidationRepository validationRepo, EquityHolder equityHolder = null)
+        private static ParticipantAttributeMappingValidator CreateSubjectUnderTest(IEquityHolderValidationRepository validationRepo)
         {
-            return new ParticipantAttributeMappingValidator(validationRepo, equityHolder);
+            return new ParticipantAttributeMappingValidator(validationRepo);
         }
     }
 }

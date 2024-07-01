@@ -121,14 +121,17 @@ namespace EM.Entities.Repositories
         private bool IsValueAvailableForSameDate(decimal attributeId, DateTime? asOfDate, decimal equityHolderId, string value, int companyId)
         {
             var res = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.FirstOrDefault(x => x.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED == "Y" && x.PARTICIPANTATTRIBUTEID == attributeId && x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId);
-            if (res != null && asOfDate == null && string.IsNullOrWhiteSpace(value))
+            if (res == null)
                 return false;
 
-            if (res != null &&
-                (res.ASOFDATE == asOfDate && res.PARTICIPANTATTRIBUTEVALUE.ToUpper() != value.ToUpper()
+            if (asOfDate == null && string.IsNullOrWhiteSpace(value))
+                return false;
+
+            if (res.ASOFDATE == asOfDate && res.PARTICIPANTATTRIBUTEVALUE.ToUpper() != value.ToUpper()
                 || res.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.Any(y => y.ASOFDATE == asOfDate && y.PARTICIPANTATTRIBUTEVALUE.ToUpper() != value.ToUpper())
-                || res.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.Any(y => y.ASOFDATE == asOfDate && y.PARTICIPANTATTRIBUTEVALUE.ToUpper() != value.ToUpper())))
+                || res.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.Any(y => y.ASOFDATE == asOfDate && y.PARTICIPANTATTRIBUTEVALUE.ToUpper() != value.ToUpper()))
                 return true;
+           
             return false;
         }
         private void TrackedEntityUpdate(int userId, ParticipantAttributeMappingCreate pa,

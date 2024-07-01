@@ -1,5 +1,4 @@
-﻿using EM.BusinessLogic.Equityholders;
-using EM.BusinessLogic.Interfaces.Validation;
+﻿using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
 
 namespace EM.BusinessLogic.ParticipantAttribute.Validation
@@ -9,9 +8,8 @@ namespace EM.BusinessLogic.ParticipantAttribute.Validation
         private const int ValueMaxLength = 100;
         private const string InvalidValueMessage = "Invalid Participant Attribute.";
         private const string InvalidAsOfDate = "Invalid AsOfDate.";
-        private const string duplicateAttributeValue = "Value is already present for the date {0}";
 
-        public ParticipantAttributeMappingValidator(IEquityHolderValidationRepository validationRepo, EquityHolder equityholder)
+        public ParticipantAttributeMappingValidator(IEquityHolderValidationRepository validationRepo)
         {
             RuleFor(x => x.AttributeId)
                 .GreaterThan(0).WithMessage(InvalidValueMessage);
