@@ -44,6 +44,7 @@ namespace EM.Entities.Repositories
                         select new UserRestrictionsToGet()
                         {
                             UserId = user.USERID,
+                            LoginId = user.LOGINID,
                             Name = info.FIRSTNAME,
                             MaskId = x.MASKID,
                             FilterId = y.FILTERID,
