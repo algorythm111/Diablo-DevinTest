@@ -18,6 +18,13 @@
         vm.validationContext.createReplaceForm = true;
         vm.employeeAwardAccountingMethods = ["Fixed", "Variable"];
 
+        if (vm.grantSvc.useMulticurrencyLayout) {
+            vm.grantPriceInput = {} as admin.grants.CurrencyInput;
+            vm.grantPriceInput.currency = vm.grantSvc.$localStorage.userProfileLocal.companyCurrencySettings.currencies[0].isoSymbol;
+            vm.newGrant.grantPriceInput = vm.grantPriceInput; 
+            vm.newGrant.stockExchangeCurrency = vm.grantSvc.grant.stockExchangeCurrency;
+        }
+
         vm.isPIULast = false;
 
         // IRC 422 validation flag for new ISO
@@ -38,6 +45,7 @@
             }
             vm.newGrant.newGrantUseBankingModel = null;
             vm.newGrant.employeeAwardAccountingMethod = "Fixed";
+            vm.updateGrantPrice();
         }
 
         vm.getPrice = () => {
@@ -118,6 +126,7 @@
                 }
 
                 vm.newGrant.id = vm.grantSvc.grant.id;
+                vm.newGrant.grantPriceInput = vm.grantPriceInput;
                 vm.grantsList = [vm.newGrant];
 
                 let promise;
@@ -201,6 +210,30 @@
                 $scope.$broadcast("manualValidation", true);
             }
         }
+
+
+        vm.changeGrantPriceInputCurrency = (isoSymbol: string) => {
+            vm.grantPriceInput.currency = isoSymbol;
+            vm.updateGrantPrice();
+        }
+
+        vm.calculateGrantPrice = () => {
+            if (!vm.grantSvc.useMulticurrencyLayout) return;
+            vm.newGrant.grantPrice = +(vm.grantPriceInput.value * vm.grantPriceInput.exchangeRate).toPrecision(16);
+        }
+
+        vm.calculateExchangeRate = () => {
+            if (!vm.grantSvc.useMulticurrencyLayout) return;
+            vm.grantPriceInput.exchangeRate = +(vm.newGrant.grantPrice / vm.grantPriceInput.value).toPrecision(16);
+        }
+
+        vm.updateGrantPrice = () => {
+            vm.grantSvc.changeGrantPriceInput(vm.newGrant)
+                .then(() => {
+                    vm.calculateGrantPrice();
+                });
+        }
+
 
         vm.processModifiedAward = (shouldExitAfterSave) => {
             if (vm.newGrant.awardType === "PIU" && vm.newGrant.marketPriceAtAward === 0) {
@@ -307,6 +340,7 @@
                         });
                     }
                 }
+                vm.updateGrantPrice();
             }, 0);
         }
 
