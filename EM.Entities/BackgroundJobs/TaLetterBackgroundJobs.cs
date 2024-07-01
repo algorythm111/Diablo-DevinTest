@@ -127,18 +127,19 @@ namespace EM.Entities.BackgroundJobs
             if (logId <= 0) throw new ArgumentException("LogId must be greater than 0.", nameof(logId));
 
             // Get file and data
-            var item = _oracleContext.TA_LETTER_LOG
+            var query = _oracleContext.TA_LETTER_LOG
                 .Where(x => x.LOGID == logId)
                 .Select(x => new
                 {
                     x.TA_LETTER_LOG_DATA.DATA,
                     x.BS__EMS_COMPANY.CLIENTCOMPANYID,
                     x.BS__EMS_COMPANY.COMPANYID,
-                    LETTERNAME = x.TA_LETTER.LETTERNAME ?? string.Empty,
+                    LETTERNAME = x.TA_LETTER.LETTERNAME ?? "",
                     LETTERID = (long?)x.TA_LETTER.LETTERID ?? 0,
                     x.SYSENTRYDATE,
-                })
-                .FirstOrDefault();
+                });
+
+            var item = query.FirstOrDefault();
 
             if (item == null || item.DATA == null || item.CLIENTCOMPANYID == null)
             {
