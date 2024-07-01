@@ -1766,9 +1766,10 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("taletter/{id:long}/run")]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> RunTaLetter(long id, CancellationToken ct)
+        public async Task<HttpResponseMessage> RunTaLetter(long id, PrimitiveDTO date, CancellationToken ct)
         {
-            ISaveResult result = await _transactionRepository.RunTaLetter(SessionVars.CompanyID, id, DateTime.Now.Date, true, ct);
+            if (!DateTime.TryParse(date?.Value.ToString(), out DateTime asOfDate)) asOfDate = DateTime.Now.Date;
+            ISaveResult result = await _transactionRepository.RunTaLetter(SessionVars.CompanyID, id, asOfDate, true, ct);
             return Request.CreateResponse(result);
         }
 

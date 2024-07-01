@@ -40,7 +40,7 @@
                         </div>
                         <div class="col-sm-3 col-lg-2">
                             <div class="btn-group" uib-dropdown>
-                                <button type="button" class="btn btn-secondary btn-big" ng-click="ctrl.run(x)" ng-disabled="x.isRunning || !+x.id" disable-for-readonly>Run Manually</button>
+                                <button type="button" class="btn btn-secondary btn-big" ng-click="ctrl.run(x, $event)" ng-disabled="x.isRunning || !+x.id" disable-for-readonly>Run Manually</button>
                                 <button type="button" class="btn btn-secondary btn-big" id="template-actions-btn" uib-dropdown-toggle>
                                     <span class="caret"></span>
                                     <span class="sr-only">Toggle Dropdown</span>

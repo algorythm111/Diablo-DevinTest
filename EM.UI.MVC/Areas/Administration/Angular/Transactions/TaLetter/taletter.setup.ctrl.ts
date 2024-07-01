@@ -61,13 +61,13 @@
             { field: 'SharesPurchased', category: 'ESPP' },
 
             // Options
-            { field: 'ReleaseDate', category: 'Stock Option Transaction' },
             { field: 'SettlementDate', category: 'Stock Option Transaction' },
             { field: 'SharesExercised', category: 'Stock Option Transaction' },
             { field: 'NetSharesIssued', category: 'Stock Option Transaction' }, // NetExercisedshares
             { field: 'SharesForTaxesOptions', category: 'Stock Option Transaction' },
 
             // Releases
+            { field: 'ReleaseDate', category: 'Restricted Stock Transaction' },
             { field: 'TradeDate', category: 'Restricted Stock Transaction' },
             { field: 'SharesReleased', category: 'Restricted Stock Transaction' }, // ReleasedShares
             { field: 'SharesTaxed', category: 'Restricted Stock Transaction' }, // remove?
@@ -157,9 +157,26 @@
             this.$scope.$apply();
         };
 
-        run = (template: TaLetterTemplate) => {
+        run = (template: TaLetterTemplate, event: MouseEvent) => {
+            if (event.shiftKey) {
+                this.$uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/Transactions/TaLetter/runOptions.modal.tmpl.html',
+                    controller: 'adminTransactionsRunOptionsModalController',
+                    controllerAs: 'ctrl',
+                    backdrop: 'static',
+                    size: 'md',
+                    resolve: { template: template }
+                }).result.then((date: Date) => {
+                    this.runTaLetter(template, date);
+                });
+            } else {
+                this.runTaLetter(template);
+            }
+        };
+
+        private runTaLetter = (template: TaLetterTemplate, date?: Date) => {
             template.isRunning = true;
-            this.taLetterService.runTaLetter(template.id).finally(() => delete template.isRunning);
+            this.taLetterService.runTaLetter(template.id, date).finally(() => delete template.isRunning);
         };
 
         downloadTemplate = (template: TaLetterTemplate) => {
