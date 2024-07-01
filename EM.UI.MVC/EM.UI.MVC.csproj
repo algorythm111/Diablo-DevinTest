@@ -431,6 +431,9 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
+    <Content Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.tmpl.confirmTransfer.html" />
+    <Content Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.tmpl.transferDetails.html" />
+    <Content Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.tmpl.transferees.html" />
     <Content Include="Areas\Administration\Content\styles.css">
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
@@ -442,6 +445,7 @@
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
     <Content Include="Areas\Administration\Content\_esppOfferingPeriods.scss" />
+    <Content Include="Areas\Administration\Views\Grants\TransferDetail.cshtml" />
     <None Include="Areas\Reports\Content\styles.scss" />
     <None Include="Areas\Settings\Content\styles.scss" />
     <Content Include="Areas\Settings\Content\_accounting.scss" />
@@ -459,6 +463,8 @@
       <DependentUpon>primary.css</DependentUpon>
     </Content>
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.ctrl.confirmTransfer.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.ctrl.transferDetails.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\editControlNumber.modal.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\index.d.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.svc.ts" />
@@ -471,6 +477,8 @@
       <DependentUpon>index.less</DependentUpon>
     </Content>
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.nextgenbrokerinterface.errormodal.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.ctrl.transfer.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Grants\Transfer\admin.grants.ctrl.transferees.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\editControlNumber.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.setup.tmpl.html" />
