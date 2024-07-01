@@ -25,6 +25,5 @@ namespace EM.BusinessLogic.Interfaces.Validation
         /// <param name="attributeId"></param>
         /// <returns></returns>
         bool IsTrackedEntity(decimal attributeId);
-        bool IsValueAvailableForSameDate(decimal attributeId, DateTime? asOfDate, decimal equityHolderId, string value);
     }
 }

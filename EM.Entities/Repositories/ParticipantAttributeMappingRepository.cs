@@ -4,6 +4,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ParticipantAttribute;
 using EM.Entities.Extensions;
+using EM.Entities.Helpers;
 using EM.Entities.ParticipantAttribute;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
@@ -23,6 +24,7 @@ namespace EM.Entities.Repositories
     /// </summary>
     public class ParticipantAttributeMappingRepository : SessionInfoRepository, IParticipantAttributeMappingRepository
     {
+        private const string duplicateAttributeValue = "Value is already present for the date {0}";
         public ParticipantAttributeMappingRepository(IOracleContext dbContext) : base(dbContext)
         {
 
@@ -62,11 +64,20 @@ namespace EM.Entities.Repositories
 
         /// <inheritdoc cref="IParticipantAttributeMappingRepository.UpdateParticipantAttribute"/>
         [Transaction]
-        public void UpdateParticipantAttribute(EquityHolder equityHolder, int userId, int companyId)
+        public ISaveEquityHolderResult UpdateParticipantAttribute(EquityHolder equityHolder, int userId, int companyId)
         {
             var equityHolderId = equityHolder.Id;
+            string errorMsg = string.Empty;
+            var result = new SaveEquityHolderResult();
             foreach (var pa in equityHolder.ParticipantAttributes)
             {
+                //If track entity then validate if value is available for same date then throw error msg
+                if (IsValueAvailableForSameDate(pa.AttributeId, pa.AsOfDate, equityHolderId, pa.Value, companyId))
+                {
+                    result.AddError(string.Format(duplicateAttributeValue, pa.AsOfDate.Value.ToString("MM/dd/yyyy")));
+                    return result;
+                }
+
                 var paData = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
                      .FirstOrDefault(f => f.EQUITYHOLDERID == equityHolderId
                                           && f.COMPANYID == companyId
@@ -104,6 +115,21 @@ namespace EM.Entities.Repositories
                     paData.LASTMODUSERID = userId;
                 }
             }
+            return result;
+        }
+
+        private bool IsValueAvailableForSameDate(decimal attributeId, DateTime? asOfDate, decimal equityHolderId, string value, int companyId)
+        {
+            var res = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.FirstOrDefault(x => x.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED == "Y" && x.PARTICIPANTATTRIBUTEID == attributeId && x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId);
+            if (res != null && asOfDate == null && string.IsNullOrWhiteSpace(value))
+                return false;
+
+            if (res != null &&
+                (res.ASOFDATE == asOfDate && res.PARTICIPANTATTRIBUTEVALUE.ToUpper() != value.ToUpper()
+                || res.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.Any(y => y.ASOFDATE == asOfDate && y.PARTICIPANTATTRIBUTEVALUE.ToUpper() != value.ToUpper())
+                || res.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.Any(y => y.ASOFDATE == asOfDate && y.PARTICIPANTATTRIBUTEVALUE.ToUpper() != value.ToUpper())))
+                return true;
+            return false;
         }
         private void TrackedEntityUpdate(int userId, ParticipantAttributeMappingCreate pa,
             EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING paData)
