@@ -101,13 +101,21 @@
                                                         </div>
                                                     </div>
                                                 </div><br />
+                                                <div class="row">
+                                                     <div class="col-sm-3">
+                                                        <label class="form-label">
+                                                            Grant Date
+                                                        </label>
+                                                        <input class="form-control input-sm" id="grantDetails-{{rule.ruleUID}}" ng-model="rule.grantDetails" disabled />
+                                                     </div>
+                                                </div><br />
                                                 <div>
                                                     <participant-attributedata attributeslist="rule.participantAttributes"
                                                                                enablepopupeditview="false"
                                                                                textboxrows="4"
                                                                                toresize="false"
                                                                                ruleuid="rule.ruleUID" />
-                                                 </div>
+                                                </div>
                                                 <h2>Derivation</h2>
                                                 <hr />
                                                 <div class="row">
