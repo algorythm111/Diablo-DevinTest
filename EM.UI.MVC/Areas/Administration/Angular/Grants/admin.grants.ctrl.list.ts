@@ -71,6 +71,18 @@
         me.createGrant = function () {
             window.location.href = '/em/Administration/Grants/Detail#/Grantees';
         }
+
+        me.transferGrant = function () {
+            let equityHolderCodes = new Set($scope.selectedGrants.map(g => g.equityHolder.equityHolderCode));
+            if (equityHolderCodes.size > 1) {
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert('Please select grants of same participant for transfer');
+                return;
+            }
+            me.storage["participant_code"] = equityHolderCodes.values().next().value;
+            window.location.href = '/em/Administration/Grants/TransferDetail#/Transferees';
+        }
+
         me.grantsLoaded = 0;
         me.awardsLoaded = 0;
         // transforms the list page data after it has been received by the list page directive
@@ -357,6 +369,11 @@
             {
                 displayName: "VIEW TRANSACTIONS",
                 action: me.viewTransactions
+            },
+            {
+                displayName: "TRANSFER",
+                action: me.transferGrant,
+                disabled: true
             }
 
         ];
@@ -540,7 +557,7 @@
                         return element.awardType === "ISO" && element.relatedISOSplitGrantPresent && !$scope.selectedGrants.find(x => x.id === element.isO422ID);
                     });
                 }
-                if (item.displayName === 'ACTIVATE SELECTED PENDING') {
+                if (item.displayName === 'ACTIVATE SELECTED PENDING' || item.displayName === 'TRANSFER') {
                     item.disabled = $scope.selectedGrants.length === 0;
                 }
                 if (item.displayName === "VIEW PARTICIPANT RECORD") {

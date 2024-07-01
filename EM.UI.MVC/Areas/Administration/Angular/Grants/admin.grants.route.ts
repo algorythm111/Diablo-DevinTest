@@ -155,6 +155,34 @@
                     currentContext.set("ADMINISTRATION.GRANTS.GRANTDETAILS.DOCUMENTS");
                 }
             });
+
+        $stateProvider
+            .state("Transferees",
+            {
+                url: "/Transferees",
+                templateUrl: "/EM/Areas/Administration/Angular/Grants/Transfer/admin.grants.tmpl.transferees.html",
+                controller: "adminGrantTransfereeController as ctrl",
+                onEnter: () => {
+                    currentContext.set("ADMINISTRATION.GRANTS.TRANSFERDETAILS.TRANSFEREES");
+                }
+            })
+            .state("TransferDetails",
+                {
+                    url: "/TransferDetails",
+                    templateUrl: "/EM/Areas/Administration/Angular/Grants/Transfer/admin.grants.tmpl.transferDetails.html",
+                    controller: "adminGrantTransferDetailsController as ctrl",
+                    onEnter: () => {
+                        currentContext.set("ADMINISTRATION.GRANTS.TRANSFERDETAILS.TRANSFERDETAILS");
+                    }
+            }).state("ConfirmTransfer",
+                {
+                    url: "/ConfirmTransfer",
+                    templateUrl: "/EM/Areas/Administration/Angular/Grants/Transfer/admin.grants.tmpl.confirmTransfer.html",
+                    controller: "adminGrantConfirmTransferController as ctrl",
+                    onEnter: () => {
+                        currentContext.set("ADMINISTRATION.GRANTS.TRANSFERDETAILS.CONFIRMTRANSFER");
+                }
+            });
     }
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];

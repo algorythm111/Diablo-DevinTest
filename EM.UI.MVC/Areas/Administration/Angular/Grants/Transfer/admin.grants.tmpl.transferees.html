@@ -1,0 +1,16 @@
+﻿<div class="tabbedList" ng-if="ctrl.isLoaded">
+    <list-page name="{{::ctrl.pageName}}"
+               datapager="ctrl.dataPager"
+               actionlist="ctrl.actionList"
+               columndefs="ctrl.columnDefs"
+               datatransformer="ctrl.dataTransformer"
+               preventrowclick="true"
+               hideactionbuttons="true"
+               selectedrows="ctrl.grantService.preselectedTransfees.rows"
+               staticData="ctrl.grantService.currentDisplayedRows"
+               totalavailablerows="ctrl.grantService.totalAvailableRows"
+               spinnerstatus="ctrl.grantService.isLoadingGrid"
+               enableserverfiltering="'true'"
+               serverfilterpromise="ctrl.serverFilters">
+    </list-page>
+</div>
