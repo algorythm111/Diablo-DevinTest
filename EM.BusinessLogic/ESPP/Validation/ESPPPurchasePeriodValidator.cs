@@ -14,8 +14,7 @@ namespace EM.BusinessLogic.ESPP.Validation
             RuleFor(x => x.BeginDate).NotEmpty();
             RuleFor(x => x.EndDate).NotEmpty();
             RuleFor(x => x.PurchaseDate).NotEmpty();
-            RuleFor(x => x.BeginDate <= x.EndDate);
-
+            RuleFor(x => x.BeginDate).LessThanOrEqualTo(x => x.EndDate);
         }
     }
 }

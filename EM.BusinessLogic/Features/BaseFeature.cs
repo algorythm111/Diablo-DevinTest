@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Communications;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Lookup;
@@ -19,7 +20,7 @@ namespace EM.BusinessLogic.Features
         }
 
         [Transaction]
-        public virtual IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus)
+        public virtual IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus, List<FeatureCode> feaCodes)
         {
             return accessibleMenus;
         }
@@ -37,7 +38,7 @@ namespace EM.BusinessLogic.Features
         }
 
         [Transaction]
-        public virtual IEnumerable<UserProfileFeatures> FilterUserProfileFeatures(decimal companyId, IEnumerable<UserProfileFeatures> features)
+        public virtual IEnumerable<UserProfileFeatures> FilterUserProfileFeatures(decimal companyId, IEnumerable<UserProfileFeatures> features, List<FeatureCode> feaCodes)
         {
             return features;
         }

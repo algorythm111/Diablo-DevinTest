@@ -142,11 +142,12 @@
      * @param id TA letter id.
      * @returns
      */
-    runTaLetter = (id: number) => {
+    runTaLetter = (id: number, date?: Date) => {
         const url = '/EM/api/transaction/taletter/:id/run';
         const params = { id: id };
+        const postData = date ? { value: date } : void 0;
         const resource = this.gatewaySvc.createResourceWithParams(url, params);
-        return resource.set().$promise as Promise<string>;
+        return resource.set(postData).$promise as Promise<string>;
     };
 }
 

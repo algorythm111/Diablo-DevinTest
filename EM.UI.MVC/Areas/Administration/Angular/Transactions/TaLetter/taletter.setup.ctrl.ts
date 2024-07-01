@@ -61,13 +61,13 @@
             { field: 'SharesPurchased', category: 'ESPP' },
 
             // Options
-            { field: 'ReleaseDate', category: 'Stock Option Transaction' },
             { field: 'SettlementDate', category: 'Stock Option Transaction' },
             { field: 'SharesExercised', category: 'Stock Option Transaction' },
             { field: 'NetSharesIssued', category: 'Stock Option Transaction' }, // NetExercisedshares
             { field: 'SharesForTaxesOptions', category: 'Stock Option Transaction' },
 
             // Releases
+            { field: 'ReleaseDate', category: 'Restricted Stock Transaction' },
             { field: 'TradeDate', category: 'Restricted Stock Transaction' },
             { field: 'SharesReleased', category: 'Restricted Stock Transaction' }, // ReleasedShares
             { field: 'SharesTaxed', category: 'Restricted Stock Transaction' }, // remove?
@@ -130,10 +130,14 @@
 
                 const hasTransactionImport = !!x[2].value;
                 if (hasTransactionImport && !this.scheduleOptions.some(o => o.id === 'F')) {
-                    // only show the 'Transact File' option when BDBI transaction import is setup for a company 
+                    // only show the 'Transact File' option when a Transaction import 
+                    // configured for the NextGen broker using the BDBI connector interface.
                     this.scheduleOptions.push({ id: 'F', label: 'Transact File' });
                 }
-            }).finally(() => this.isLoading = false);
+            }).finally(() => {
+                this.isLoading = false;
+                this.$scope.$apply();
+            });
         }
 
         public get maxFiles() {
@@ -153,9 +157,26 @@
             this.$scope.$apply();
         };
 
-        run = (template: TaLetterTemplate) => {
+        run = (template: TaLetterTemplate, event: MouseEvent) => {
+            if (event.shiftKey) {
+                this.$uibModal.open({
+                    templateUrl: '/em/Areas/Administration/Angular/Transactions/TaLetter/runOptions.modal.tmpl.html',
+                    controller: 'adminTransactionsRunOptionsModalController',
+                    controllerAs: 'ctrl',
+                    backdrop: 'static',
+                    size: 'md',
+                    resolve: { template: template }
+                }).result.then((date: Date) => {
+                    this.runTaLetter(template, date);
+                });
+            } else {
+                this.runTaLetter(template);
+            }
+        };
+
+        private runTaLetter = (template: TaLetterTemplate, date?: Date) => {
             template.isRunning = true;
-            this.taLetterService.runTaLetter(template.id).finally(() => delete template.isRunning);
+            this.taLetterService.runTaLetter(template.id, date).finally(() => delete template.isRunning);
         };
 
         downloadTemplate = (template: TaLetterTemplate) => {
@@ -181,7 +202,7 @@
                         this.openDocumentEditorWindow(sfdtJson, template.letterName, template.id);
                     });
             } else if (template.$$sfdt) {
-                this.openDocumentEditorWindow(template.$$sfdt, template.letterName, (template as any).$$hashKey);
+                this.openDocumentEditorWindow(template.$$sfdt, template.letterName, template.$$hashKey);
             }
         };
 
@@ -276,7 +297,7 @@
             if (event.origin !== this.getCurrentOrigin() || !event.data.blob || !event.data.sfdt) return;
 
             let template = this.templates.find(x => event.data.documentId
-                && (x.id === event.data.documentId || (x as any).$$hashKey === event.data.documentId));
+                && (x.id === event.data.documentId || x.$$hashKey === event.data.documentId));
             if (template) {
                 template.$$file = new File([event.data.blob], template.letterName);
                 template.$$sfdt = event.data.sfdt;
