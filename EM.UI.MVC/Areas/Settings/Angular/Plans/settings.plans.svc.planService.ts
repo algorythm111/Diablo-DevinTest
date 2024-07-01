@@ -686,10 +686,11 @@
         }
 
         private initializeCompanyRules() {
-            const promise = this.getCompanyPlans();
+            const promise = this.getCompanyPlans();            
             promise.then((result: any[]) => {
                 let res = [];
                 for (let rule of result) {
+                    let grantDetail = ((!rule.grantDateSelectionType) ? '' : grantTypes[rule.grantDateSelectionType]) + ' ' + ((!rule.grantDate) ? '' : rule?.grantDate)
                     res.push({
                         ruleUID: rule.ruleUID,
                         ruleId: rule.ruleId,
@@ -703,7 +704,8 @@
                         yearsOfServiceDerivation: (!rule.yearsOfServiceDerivation) ? '' : rule.yearsOfServiceDerivation + (rule.yearsOfServiceTypeDerivation == 'Y' ? ' Years' : (rule.yearsOfServiceTypeDerivation == 'M' ? ' Months' : ' Days')),
                         grantHoldingPeriodDerivation: (!rule.grantHoldingPeriodDerivation) ? '' : rule.grantHoldingPeriodDerivation + (rule.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days')),
                         grantDateSelectionType: (!rule.grantDateSelectionType) ? '' : grantTypes[rule.grantDateSelectionType],
-                        grantDate: (!rule.grantDate) ? '' : rule.grantDate
+                        grantDate: (!rule.grantDate) ? '' : rule.grantDate,
+                        grantDetails: grantDetail
                     });
                 }
                 this.rules = res;
@@ -714,11 +716,12 @@
 
         public initializePlanRules() {
             const promise = this.getPlanRules();
-            this.planRules = [];
+            this.planRules = [];            
             promise.then((result: any[]) => {
                 let res = [];
                 result.forEach((rule, index) => {
-                   /* let grantDate = new Date(rule.companyRuleDTO?.grantDate)*/
+                    /* let grantDate = new Date(rule.companyRuleDTO?.grantDate)*/
+                    let grantDetail = ((!rule.companyRuleDTO?.grantDateSelectionType) ? '' : grantTypes[rule.companyRuleDTO?.grantDateSelectionType]) + ' ' + ((!rule.companyRuleDTO?.grantDate) ? '' : rule.companyRuleDTO?.grantDate)
                     let apiresponse = 0;
                     let attributes = rule.companyRuleDTO?.participantAttributes;
                     if (attributes?.length > 0) {
@@ -788,7 +791,8 @@
                         grantHoldingPeriodDerivation: (!rule.companyRuleDTO?.ageRangeFrom) ? '' : rule.companyRuleDTO?.grantHoldingPeriodDerivation + (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days')),
                         participantAttributes: attributes,
                         grantDateSelectionType: (!rule.companyRuleDTO?.grantDateSelectionType) ? '' : grantTypes[rule.companyRuleDTO?.grantDateSelectionType],
-                        grantDate: (!rule.companyRuleDTO?.grantDate) ? '' : rule.companyRuleDTO?.grantDate
+                        grantDate: (!rule.companyRuleDTO?.grantDate) ? '' : rule.companyRuleDTO?.grantDate,
+                        grantDetails: grantDetail
                     });
                 });
                 this.planRules = res;
