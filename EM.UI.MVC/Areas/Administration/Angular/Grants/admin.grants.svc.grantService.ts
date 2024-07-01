@@ -83,7 +83,6 @@
     public totalAvailableRows = 0;
     public currentDisplayedRows = [];
     public preselectedGrantees = { rows: [] };
-    public preselectedTransfees = { rows: [] };
     public isGranteeListTouched = false;
 
     public processAward = {};

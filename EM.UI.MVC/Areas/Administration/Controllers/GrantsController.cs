@@ -37,12 +37,5 @@ namespace EM.UI.MVC.Areas.Administration.Controllers
         {
             return View("ViewProcessEvents");
         }
-
-        [Route("TransferDetail")]
-        [Transaction(Web = true)]
-        public ActionResult TransferDetail()
-        {
-            return View("TransferDetail");
-        }
     }
 }
