@@ -10,27 +10,9 @@ namespace settings.restrictions {
         maskingEntities: IMaskingEntity[] = [];
         reportRestrictionEntities: IReportRestrictionEntity[] = [];
 
-        selectedUserId: number = -1;
         selectedMaskId: number = null;
         selectedFilterId: number = null;
         selectedReportRestrictionId: number = null;
-
-        actionList: Readonly<uic.types.ICallbackAction[]> = [
-            {
-                displayName: "BULK EDIT MODE",
-                action: () => {
-                    this.isBulkMode = !this.isBulkMode;
-                    this.actionList[0].displayName = (!this.isBulkMode ? "BULK EDIT MODE" : "SINGLE EDIT MODE");
-                    this.selectedUserId = -1;
-                    this.selectedMaskId = (this.isBulkMode ? -1 : null);
-                    this.selectedFilterId = (this.isBulkMode ? -1 : null);
-                    this.selectedReportRestrictionId = (this.isBulkMode ? -1 : null);
-                    this.selectAll = false;
-                    this.users.forEach(user => user.selected = false);
-                },
-                disabled: false,
-            }
-        ];
 
         static readonly $inject = [
             "restrictionSvc",
@@ -64,6 +46,7 @@ namespace settings.restrictions {
         selectAllUsers(event) {
             this.resetRestricitons();
             this.users.forEach(x => x.selected = this.selectAll);
+            this.sortUsers();
         }
 
         resetRestricitons() {
@@ -74,11 +57,31 @@ namespace settings.restrictions {
 
         userSelected(user: IUserRestriction, ind: number) {
             this.uiAlertsService.clearAlerts();
-            if (this.isBulkMode) return;
-            this.selectedUserId = user.userId;
-            this.selectedMaskId = user.maskId;
-            this.selectedFilterId = user.filterId;
-            this.selectedReportRestrictionId = user.reportRestrictionId;
+            user.selected = !user.selected;
+
+            let count = this.users.filter(user => user.selected).length;
+
+            if (count > 1) {
+                this.isBulkMode = true;
+                this.selectedMaskId = -1;
+                this.selectedFilterId = -1;
+                this.selectedReportRestrictionId = -1;
+            }
+            else {
+                this.isBulkMode = false;
+                let selected = this.users.find(user => user.selected)
+                this.selectedMaskId = selected ? selected.maskId : 0;
+                this.selectedFilterId = selected ? selected.filterId : 0;
+                this.selectedReportRestrictionId = selected ? selected.reportRestrictionId : 0;
+            }
+
+            this.sortUsers();
+        }
+
+        sortUsers() {
+            this.users.sort(function (a, b) {
+                return (a.selected ? 0 : 1) - (b.selected ? 0 : 1) || a.name.localeCompare(b.name);
+            });
         }
 
         restrictionChange(id: number, type: RestrictionType) {
@@ -88,12 +91,7 @@ namespace settings.restrictions {
             this.restrictionSvc.isLoading = true;
 
             let userIds: number[] = [];
-            if (this.isBulkMode) {
                 this.users.filter(u => u.selected).forEach(u => userIds.push(u.userId));
-            }
-            else {
-                userIds.push(this.selectedUserId);
-            }
 
             this.restrictionSvc.saveRestriction(userIds, id, type).then((res) => {
                 if (res.successful) {
