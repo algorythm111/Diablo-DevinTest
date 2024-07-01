@@ -69,10 +69,12 @@ namespace EM.Entities.Repositories
             var equityHolderId = equityHolder.Id;
             string errorMsg = string.Empty;
             var result = new SaveEquityHolderResult();
+            var paIds = equityHolder.ParticipantAttributes.Select(x => x.AttributeId).ToList();
+            var attributeValues = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.Where(x=>x.COMPANYID ==  companyId && x.EQUITYHOLDERID == equityHolderId && x.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED == "Y" && x.DISABLE == "N" && paIds.Contains(x.PARTICIPANTATTRIBUTEID)).ToList();
             foreach (var pa in equityHolder.ParticipantAttributes)
             {
                 //If track entity then validate if value is available for same date then throw error msg
-                if (IsValueAvailableForSameDate(pa.AttributeId, pa.AsOfDate, equityHolderId, pa.Value, companyId))
+                if (IsValueAvailableForSameDate(attributeValues, pa.AttributeId, pa.AsOfDate, pa.Value))
                 {
                     result.AddError(string.Format(duplicateAttributeValue, pa.AsOfDate.Value.ToString("MM/dd/yyyy")));
                     return result;
@@ -118,9 +120,9 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private bool IsValueAvailableForSameDate(decimal attributeId, DateTime? asOfDate, decimal equityHolderId, string value, int companyId)
+        private bool IsValueAvailableForSameDate(IList<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING> lstMapping, decimal attributeId, DateTime? asOfDate, string value)
         {
-            var res = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.FirstOrDefault(x => x.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED == "Y" && x.PARTICIPANTATTRIBUTEID == attributeId && x.EQUITYHOLDERID == equityHolderId && x.COMPANYID == companyId);
+            var res = lstMapping.FirstOrDefault(x=>x.PARTICIPANTATTRIBUTEID == attributeId);
             if (res == null)
                 return false;
 
