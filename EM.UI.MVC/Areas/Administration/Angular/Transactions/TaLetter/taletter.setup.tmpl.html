@@ -1,17 +1,17 @@
 ﻿<div class="container-fluid title-bar-container">
     <div class="row title-bar static-first-row">
-        <div class="col-sm-9">
-            <ol class="breadcrumb">
+        <div class="col-sm-12">
+            <ol class="breadcrumb pull-left">
                 <li><a ui-sref="Transactions.TaLetter" ui-sref-opts="{reload: true}">Transactions</a></li>
                 <li class="active">Transfer Agent Letter</li>
             </ol>
+            <div class="pull-right">
+                <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+            </div>
         </div>
-        <div class="col-sm-3">
-            <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
-        </div>
-        <div class="row static-second-row-tall" style="background-color:transparent">
+        <div class="row static-second-row-tall alert-container">
             <!-- alerts -->
-            <div class="col-sm-6 col-sm-offset-3 top-buffer">
+            <div class="col-sm-6 col-sm-offset-3">
                 <form-alert class="borderless"></form-alert>
             </div>
         </div>
