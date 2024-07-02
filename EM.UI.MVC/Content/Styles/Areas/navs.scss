@@ -20,7 +20,6 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
 
     a {
         color: $certent-text-light;
-        font-family: 'Inter', sans-serif;
     }
 }
 
@@ -28,11 +27,7 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
     padding-top: 1px;
 
     a {
-        margin-right: 2px;
-        line-height: 1;
-        border: 1px solid transparent;
-        border-radius: 2px 2px 0 0;
-        font-weight: 400;
+        border-bottom-width: 2px;
 
         &:hover, &:focus {
             background-color: transparent;

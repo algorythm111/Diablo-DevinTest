@@ -28,19 +28,13 @@
 }
 
 .tab-title-active {
-    border-bottom-style: solid !important;
-    border-bottom-width: 2px !important;
-    border-bottom-color: $certent-primary !important;
+    border-bottom: 2px solid $certent-primary !important;
     color: $certent-contrast !important;
-    font-family: 'Inter', sans-serif !important;
-}
 
-.tab-title-active:hover {
-    border-bottom-style: solid !important;
-    border-bottom-width: 2px !important;
-    border-bottom-color: $isw-primary-blue !important;
-    color: $isw-primary-blue !important;
-    font-family: 'Inter', sans-serif !important;
+    &:hover {
+        border-bottom-color: $isw-primary-blue !important;
+        color: $isw-primary-blue !important;
+    }
 }
 
 .tab-title-error a {
