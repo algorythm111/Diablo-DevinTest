@@ -67,7 +67,6 @@ namespace EM.Entities.Repositories
         public ISaveEquityHolderResult UpdateParticipantAttribute(EquityHolder equityHolder, int userId, int companyId)
         {
             var equityHolderId = equityHolder.Id;
-            string errorMsg = string.Empty;
             var result = new SaveEquityHolderResult();
             var paIds = equityHolder.ParticipantAttributes.Select(x => x.AttributeId).ToList();
             var attributeValues = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.Where(x=>x.COMPANYID ==  companyId && x.EQUITYHOLDERID == equityHolderId && x.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED == "Y" && x.DISABLE == "N" && paIds.Contains(x.PARTICIPANTATTRIBUTEID)).ToList();

@@ -13,7 +13,7 @@ namespace EM.Entities.Repositories.Validation
 {
     public class EquityHolderValidationRepository : SessionInfoRepository, IEquityHolderValidationRepository
     {
-        private readonly IFeatureRepository _featureRepository;
+        IFeatureRepository _featureRepository;
         public EquityHolderValidationRepository(IOracleContext dbContext, IFeatureRepository featureRepository) : base(dbContext)
         {
             _featureRepository = featureRepository;
@@ -175,8 +175,6 @@ namespace EM.Entities.Repositories.Validation
             var participantAttribute = context.EMS_PARTICIPANT_ATTRIBUTE.Find(attributeId);
             return participantAttribute?.ISTRACKED.Equals("Y", StringComparison.OrdinalIgnoreCase) ?? false;
         }
-
-       
 
         [Trace]
         private bool IsValidLookupIds(int companyId, int lookupCategory, params int[] lookupIds)
