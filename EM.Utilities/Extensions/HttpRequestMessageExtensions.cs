@@ -100,7 +100,7 @@ namespace EM.Utilities.Extensions
         /// [::1] -> ::1<br/>
         /// [::1]:5000 -> ::1<br/>
         /// </example>
-        private static string RemovePortFromIpAddress(string ip)
+        public static string RemovePortFromIpAddress(this string ip)
         {
             var regex = new Regex(@"^(\[[\w\d%.:]+\]|[\d.]+)(:\d+)?$", RegexOptions.Compiled);
             var match = regex.Match(ip.Trim());
