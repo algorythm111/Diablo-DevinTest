@@ -830,8 +830,15 @@
     <None Include="Content\Styles\angular-material\index.scss" />
     <None Include="Content\Styles\angular-material\_variables.scss" />
     <None Include="Content\Styles\awesome-bootstrap-checkbox\index.scss" />
-    <None Include="Content\Styles\bootstrap\index.scss" />
+    <None Include="Content\Styles\bootstrap\_alerts.scss" />
+    <None Include="Content\Styles\bootstrap\_breadcrumbs.scss" />
+    <None Include="Content\Styles\bootstrap\_buttons.scss" />
+    <None Include="Content\Styles\bootstrap\_dropdowns.scss" />
+    <None Include="Content\Styles\bootstrap\_form.scss" />
+    <None Include="Content\Styles\bootstrap\_modals.scss" />
     <None Include="Content\Styles\bootstrap\_popovers.scss" />
+    <None Include="Content\Styles\bootstrap\_type.scss" />
+    <None Include="Content\Styles\bootstrap\index.scss" />
     <None Include="Content\Styles\Brand\_certent.scss" />
     <None Include="Content\Styles\Brand\_siebert.scss" />
     <None Include="Content\Styles\Brand\_baml.scss" />
@@ -2506,7 +2513,6 @@
     <None Include="Content\Styles\_card.scss" />
     <None Include="Content\Styles\_icons.scss" />
     <None Include="Content\Styles\_pagemain.scss" />
-    <None Include="Content\Styles\bootstrap\_type.scss" />
     <None Include="Content\Styles\Areas\Login\login.scss" />
     <Content Include="Content\Styles\Areas\Login\login.css">
       <DependentUpon>login.scss</DependentUpon>
@@ -2518,15 +2524,10 @@
     <None Include="Content\Styles\treasure-overlay-spinner\index.scss" />
     <None Include="Content\Styles\_bootstrapvariables.scss" />
     <None Include="Content\Styles\Mixins\_radius.scss" />
-    <None Include="Content\Styles\bootstrap\_form.scss" />
-    <None Include="Content\Styles\_scrollbar.scss" />
-    <None Include="Content\Styles\bootstrap\_buttons.scss" />
     <None Include="Content\Styles\angular-ui-grid\_ui-grid-variables.less" />
-    <None Include="Content\Styles\bootstrap\_dropdowns.scss" />
+    <None Include="Content\Styles\_scrollbar.scss" />
     <None Include="Content\Styles\_ct-multiselect.scss" />
     <None Include="Content\Styles\_ct-tour.scss" />
-    <None Include="Content\Styles\bootstrap\_alerts.scss" />
-    <None Include="Content\Styles\bootstrap\_modals.scss" />
     <None Include="Content\Styles\datepicker.scss" />
     <Content Include="Web.config">
       <SubType>Designer</SubType>

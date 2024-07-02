@@ -858,8 +858,8 @@ $badge-border-radius:         10px !default;
 //
 //##
 
-$breadcrumb-padding-vertical:   8px !default;
-$breadcrumb-padding-horizontal: 15px !default;
+$breadcrumb-padding-vertical:   6px !default;
+$breadcrumb-padding-horizontal: 12px !default;
 //** Breadcrumb background color
 $breadcrumb-bg:                 transparent !default;
 //** Breadcrumb text color
@@ -867,7 +867,7 @@ $breadcrumb-color:              $gray-light;
 //** Text color of current page in the breadcrumb
 $breadcrumb-active-color:       $text-color;
 //** Textual separator for between breadcrumb elements
-$breadcrumb-separator:          ">";
+$breadcrumb-separator:          "\ea6e";
 
 
 //== Carousel
