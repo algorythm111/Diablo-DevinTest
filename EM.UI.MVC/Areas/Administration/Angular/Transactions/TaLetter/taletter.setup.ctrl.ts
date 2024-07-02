@@ -151,7 +151,7 @@
         }
 
         fileUploaded = (event, files: FileList) => {
-            if (!files?.length) return;
+            if (!files) return;
 
             let originalLen = this.templates.length;
             let newLen = originalLen;
@@ -164,15 +164,13 @@
                 const template = this.createNewTemplate(name, file);
                 newLen = this.templates.push(template);
             }
-            const added = newLen - originalLen;
-            if (added === files.length) {
-                this.uiAlertsService.success(`You've added ${added} template(s). Click on "Actions > Save" to confirm uploading.`);
+            const numAdded = newLen - originalLen;
+            if (numAdded === files.length) {
+                this.uiAlertsService.success(`You've added ${numAdded} template(s). Click on "Actions > Save" to confirm uploading.`);
+            } else if (numAdded) {
+                this.uiAlertsService.warning(`You've added ${numAdded} template(s). Click on "Actions > Save" to confirm uploading. Some files were skipped. Only .docx, .dotx, .doc, or .dot files are accepted (up to ${this.maxFileCount} files, 20 MB each).`);
             } else {
-                if (added) {
-                    this.uiAlertsService.warning(`You've added ${added} template(s). Click on "Actions > Save" to confirm uploading. Some files were skipped. Only .docx, .dotx, .doc, or .dot files are accepted (up to ${this.maxFileCount} files, 20 MB each).`);
-                } else {
-                    this.uiAlertsService.danger(`Only .docx, .dotx, .doc, or .dot files are accepted (up to ${this.maxFileCount} files, 20 MB each).`);
-                }
+                this.uiAlertsService.danger(`You haven't added any templates. Only .docx, .dotx, .doc, or .dot files are accepted (up to ${this.maxFileCount} files, 20 MB each).`);
             }
             this.$scope.$apply();
         };
