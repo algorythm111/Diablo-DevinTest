@@ -1,5 +1,4 @@
-﻿using EM.BusinessLogic.Equityholders;
-using EM.BusinessLogic.Interfaces.Validation;
+﻿using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.ParticipantAttribute;
 using EM.BusinessLogic.ParticipantAttribute.Validation;
 using FluentAssertions;
@@ -26,10 +25,6 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
         public void Should_Validate(ParticipantAttributeMappingCreate participantAttributeMappingCreate, bool valid, List<string> errorMessages)
         {
             // Arrange
-            var equityHolder = new EquityHolder
-            {
-                EquityHolderId = default
-            };
             var sut = CreateSubjectUnderTest(_validationRepo);
 
             // Act
@@ -89,7 +84,6 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                 );
             }
         }
-
 
         private static ParticipantAttributeMappingValidator CreateSubjectUnderTest(IEquityHolderValidationRepository validationRepo)
         {
