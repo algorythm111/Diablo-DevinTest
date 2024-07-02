@@ -40,7 +40,7 @@ namespace EM.UI.MVC.Security
             
             httpClient.DefaultRequestHeaders.Accept.Clear();
 
-            string clientIp = _httpContext.Request.ServerVariables["REMOTE_ADDR"];
+            string clientIp = _httpContext.Request.GetClientIpAddress();
 
             var parameters = new StringBuilder();
             parameters.Append("username=");
