@@ -714,7 +714,7 @@ namespace EM.Tests.RepositoryTests
                 PARTICIPANTATTRIBUTEID = 1,
                 DISABLE = "N",
                 ASOFDATE = DateTime.Now,
-                COMPANYID =COMPANY_ID
+                COMPANYID = COMPANY_ID
             });
 
             var result = await sut.GetParticipantAttributeMappingByParticipantIdAsync(1, COMPANY_ID);

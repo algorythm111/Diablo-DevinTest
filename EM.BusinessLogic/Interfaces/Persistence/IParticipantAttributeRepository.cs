@@ -48,6 +48,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// Delete participant attribute.
         /// </summary>
         /// <param name="id"></param>
+        /// <param name="companyId"></param>
         /// <returns></returns>
         Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id, decimal companyId);
 

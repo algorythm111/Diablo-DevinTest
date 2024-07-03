@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.CompanyContacts;
-using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Equityholders.Enums;

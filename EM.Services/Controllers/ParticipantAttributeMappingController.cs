@@ -95,7 +95,7 @@ namespace EM.Services.Controllers
                 historyIds.Add(JsonConvert.DeserializeObject<ParticipantAttributeValueType>(reqValue));
             }
 
-            var result = await _participantAttributeMappingService.DeletePaMappingHistoryAsync(mappingId, historyIds, SessionVars.UserID,SessionVars.CompanyID);
+            var result = await _participantAttributeMappingService.DeletePaMappingHistoryAsync(mappingId, historyIds, SessionVars.UserID, SessionVars.CompanyID);
             return CreateResponseFromResult(result);
         }
 

@@ -121,7 +121,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                 .Returns(new SaveResult());
 
             //Act
-            var result = await sut.DeletePaMappingHistoryAsync(mappingId, historyIdsFromRoute, _userId,COMPANY_ID);
+            var result = await sut.DeletePaMappingHistoryAsync(mappingId, historyIdsFromRoute, _userId, COMPANY_ID);
 
             //Assert
             result
