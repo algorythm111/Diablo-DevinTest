@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Enums;
+﻿using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
@@ -23,6 +24,8 @@ namespace EM.Entities.Repositories
     /// </summary>
     public class ParticipantAttributeMappingRepository : SessionInfoRepository, IParticipantAttributeMappingRepository
     {
+
+        private const string InvalidAsOfDate = "Invalid AsOfDate.";
         public ParticipantAttributeMappingRepository(IOracleContext dbContext) : base(dbContext)
         {
 
@@ -62,8 +65,9 @@ namespace EM.Entities.Repositories
 
         /// <inheritdoc cref="IParticipantAttributeMappingRepository.UpdateParticipantAttribute"/>
         [Transaction]
-        public void UpdateParticipantAttribute(EquityHolder equityHolder, int userId, int companyId)
+        public ISaveResult UpdateParticipantAttribute(EquityHolder equityHolder, int userId, int companyId)
         {
+            var result = new SaveResult();
             var equityHolderId = equityHolder.Id;
             foreach (var pa in equityHolder.ParticipantAttributes)
             {
@@ -71,6 +75,11 @@ namespace EM.Entities.Repositories
                      .FirstOrDefault(f => f.EQUITYHOLDERID == equityHolderId
                                           && f.COMPANYID == companyId
                                           && f.PARTICIPANTATTRIBUTEID == pa.AttributeId);
+
+                if (!pa.AsOfDate.HasValue && !string.IsNullOrWhiteSpace(pa.Value) && paData?.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED == "Y")
+                {
+                    return ResultErrorFactory.GetErrorResult(InvalidAsOfDate);
+                }
 
                 if (paData == null && !InvalidMappingData(companyId, pa, equityHolderId))
                 {
@@ -104,6 +113,7 @@ namespace EM.Entities.Repositories
                     paData.LASTMODUSERID = userId;
                 }
             }
+            return result;
         }
         private void TrackedEntityUpdate(int userId, ParticipantAttributeMappingCreate pa,
             EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING paData, int companyId)

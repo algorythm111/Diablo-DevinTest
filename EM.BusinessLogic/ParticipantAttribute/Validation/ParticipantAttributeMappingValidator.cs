@@ -7,7 +7,6 @@ namespace EM.BusinessLogic.ParticipantAttribute.Validation
     {
         private const int ValueMaxLength = 100;
         private const string InvalidValueMessage = "Invalid Participant Attribute.";
-        private const string InvalidAsOfDate = "Invalid AsOfDate.";
 
         public ParticipantAttributeMappingValidator()
         {

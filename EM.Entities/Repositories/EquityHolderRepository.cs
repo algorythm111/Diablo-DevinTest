@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Common;
 using EM.BusinessLogic.CompanyContacts;
+using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Equityholders.Enums;
@@ -3256,7 +3257,12 @@ namespace EM.Entities.Repositories
                 UpdateEquityHolderAddress(equityHolder.ResidentialAddress, equityHolderId, companyId, userId);
                 UpdateEquityHolderAddress(equityHolder.BusinessAddress, equityHolderId, companyId, userId);
                 UpdateEquityHolderBrokerData(equityHolder, userId, companyId);
-                _paMappingRepo?.UpdateParticipantAttribute(equityHolder, userId, companyId);
+                var paResult = _paMappingRepo?.UpdateParticipantAttribute(equityHolder, userId, companyId);
+                if (!paResult.Successful)
+                {
+                    result.AddError(paResult.Errors[0]);
+                    return result;
+                }
 
                 foreach (CompensationEntry comp in equityHolder.CompensationHistory)
                 {

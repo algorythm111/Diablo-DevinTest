@@ -199,19 +199,30 @@ namespace EM.Tests.RepositoryTests
                     ISTRACKED = "N",
                     SECURITYMATRIXENABLED = "N",
                     DISABLE = "N",
-                    EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS = new List<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING>
-                    {
+                    COMPANYID = COMPANY_ID,
+                    //EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS = new List<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING>
+                    //{
+                    //    new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+                    //    {
+                    //        DISABLE = "N",
+                    //        PARTICIPANTATTRIBUTEID = PARTICIPANT_ATTRIBUTE_ID,
+                    //        COMPANYID = COMPANY_ID
+                    //    }
+                    //}
+                });
+
+            _dbContextMock.WithMockData(x =>
+                x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING,
                         new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
                         {
                             DISABLE = "N",
-                            PARTICIPANTATTRIBUTEID = PARTICIPANT_ATTRIBUTE_ID
-                        }
-                    }
-                });
+                            PARTICIPANTATTRIBUTEID = PARTICIPANT_ATTRIBUTE_ID,
+                            COMPANYID = COMPANY_ID
+                        });
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.UpdateParticipantAttributeAsync(_userId, COMPANY_ID, entityToUpdate, true);
+            var result = await sut.UpdateParticipantAttributeAsync(_userId, COMPANY_ID, entityToUpdate);
 
             //Assert.
             result.Successful
