@@ -3,8 +3,10 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ParticipantAttribute;
+using EM.BusinessLogic.ParticipantAttribute.Validation;
 using EM.DTO.ParticipantAttribute;
 using EM.Services.Helpers;
+using FluentValidation;
 using NewRelic.Api.Agent;
 using Newtonsoft.Json;
 using System.Collections.Generic;
@@ -67,6 +69,7 @@ namespace EM.Services.Controllers
                 return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidRequest));
 
             var historyToUpdate = Mapper.Map<ParticipantAttributeHistoryToUpdate>(historyUpdateDto);
+            new ParticipantAttributeHistoryValidator().ValidateAndThrow(historyToUpdate);
             var result = await historyToUpdate.SaveAsync(SessionVars.CompanyID, SessionVars.UserID, _participantAttributeMappingService);
 
             return CreateResponseFromResult(result);
@@ -92,7 +95,7 @@ namespace EM.Services.Controllers
                 historyIds.Add(JsonConvert.DeserializeObject<ParticipantAttributeValueType>(reqValue));
             }
 
-            var result = await _participantAttributeMappingService.DeletePaMappingHistoryAsync(mappingId, historyIds, SessionVars.UserID);
+            var result = await _participantAttributeMappingService.DeletePaMappingHistoryAsync(mappingId, historyIds, SessionVars.UserID,SessionVars.CompanyID);
             return CreateResponseFromResult(result);
         }
 

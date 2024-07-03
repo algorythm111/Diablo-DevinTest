@@ -3,7 +3,7 @@ using System.Linq;
 
 namespace EM.BusinessLogic.ParticipantAttribute.Validation
 {
-    internal class ParticipantAttributeHistoryValidator : AbstractValidator<ParticipantAttributeHistoryToUpdate>
+    public class ParticipantAttributeHistoryValidator : AbstractValidator<ParticipantAttributeHistoryToUpdate>
     {
         public ParticipantAttributeHistoryValidator()
         {

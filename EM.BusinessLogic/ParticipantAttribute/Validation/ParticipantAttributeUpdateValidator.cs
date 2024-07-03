@@ -2,7 +2,7 @@
 
 namespace EM.BusinessLogic.ParticipantAttribute.Validation
 {
-    internal class ParticipantAttributeUpdateValidator : AbstractValidator<ParticipantAttributeToUpdate>
+    public class ParticipantAttributeUpdateValidator : AbstractValidator<ParticipantAttributeToUpdate>
     {
         public ParticipantAttributeUpdateValidator()
         {

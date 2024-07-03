@@ -128,13 +128,45 @@ namespace EM.Entities.Repositories
             return attributeResponse;
         }
 
+        /// <inheritdoc cref="IParticipantAttributeRepository.GetMaxDisplayOrder"/>
         [Transaction]
-        public async Task<ParticipantAttributeResult> GetParticipantAttributeByIdAsync(decimal id)
+        public decimal GetMaxDisplayOrder(int companyId)
+        {
+            return context.EMS_PARTICIPANT_ATTRIBUTE
+               .AsNoTracking()
+               .AsExpandable()
+               .Where(a => a.COMPANYID == companyId).Max(b=>b.DISPLAYORDER);
+        }
+
+        /// <inheritdoc cref="IParticipantAttributeRepository.GetCount"/>
+        [Transaction]
+        public int GetCount(int companyId)
+        {
+            return context.EMS_PARTICIPANT_ATTRIBUTE
+               .AsNoTracking()
+               .AsExpandable()
+               .Where(a => a.COMPANYID == companyId).Count();
+        }
+
+        /// <inheritdoc cref="IParticipantAttributeRepository.IsNameTakenByOthers"/>
+        [Transaction]
+        public bool IsNameTakenByOthers(int companyId, string name, decimal? excludeId)
+        {
+            return context.EMS_PARTICIPANT_ATTRIBUTE
+               .AsNoTracking()
+               .AsExpandable()
+               .Any(a => a.COMPANYID == companyId
+                && (!excludeId.HasValue || a.ID != excludeId.Value)
+                && a.ATTRIBUTENAME.Equals(name, StringComparison.OrdinalIgnoreCase));
+        }
+
+        [Transaction]
+        public async Task<ParticipantAttributeResult> GetParticipantAttributeByIdAsync(decimal id, decimal companyId)
         {
             var attributes = await context.EMS_PARTICIPANT_ATTRIBUTE
                 .AsNoTracking()
                 .AsExpandable()
-                .Where(a => a.ID == id)
+                .Where(a => a.ID == id && a.COMPANYID == companyId)
                 .Select(x => new
                 {
                     Id = x.ID,
@@ -152,11 +184,9 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public async Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id)
+        public async Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id, decimal companyId)
         {
-            var data = context.EMS_PARTICIPANT_ATTRIBUTE.FirstOrDefault(x => x.ID == id);
-            if (data is null)
-                return ResultErrorFactory.GetErrorResult(InvalidParticipantAttributeDefinition);
+            var data = context.EMS_PARTICIPANT_ATTRIBUTE.FirstOrDefault(x => x.ID == id && x.COMPANYID == companyId);
 
             //update the display orders of the Participant Attributes listed after the attribute which is deleted,
             //to keep the display orders consistent, as the display order is used in dragging functionality                        

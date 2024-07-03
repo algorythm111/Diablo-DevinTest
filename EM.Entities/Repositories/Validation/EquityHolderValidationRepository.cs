@@ -172,8 +172,7 @@ namespace EM.Entities.Repositories.Validation
         [Transaction]
         public bool IsTrackedEntity(decimal attributeId)
         {
-            var participantAttribute = context.EMS_PARTICIPANT_ATTRIBUTE.Find(attributeId);
-            return participantAttribute?.ISTRACKED.Equals("Y", StringComparison.OrdinalIgnoreCase) ?? false;
+            return context.EMS_PARTICIPANT_ATTRIBUTE.Any(b=>b.ID == attributeId && b.ISTRACKED.ToUpper().Equals("Y"));
         }
 
         [Trace]

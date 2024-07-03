@@ -1,9 +1,6 @@
-﻿using EM.BusinessLogic.DomainServices;
-using EM.BusinessLogic.Enums;
+﻿using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
-using EM.BusinessLogic.ParticipantAttribute.Validation;
-using FluentValidation.Results;
 using NewRelic.Api.Agent;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -29,20 +26,7 @@ namespace EM.BusinessLogic.ParticipantAttribute
         [Transaction]
         public virtual async Task<ISaveResult> SaveAsync(int companyId, int userId, IParticipantAttributeMappingService service)
         {
-            var validationResult = Validate();
-            if (validationResult.IsValid)
-            {
-                return await service.UpdatePaMappingHistoricalDataAsync(companyId, userId, this);
-            }
-            var errorFactor = new ResultErrorFactory();
-            return errorFactor.GetErrorResult(validationResult);
-        }
-
-        [Trace]
-        private ValidationResult Validate()
-        {
-            var validator = new ParticipantAttributeHistoryValidator();
-            return validator.Validate(this);
+            return await service.UpdatePaMappingHistoricalDataAsync(companyId, userId, this);
         }
     }
 }

@@ -429,7 +429,7 @@ namespace EM.Tests.APIControllerTests
         {
             // Arrange.
             var sut = GenerateParticipantAttributeController(_participantAttributeService);
-            _participantAttributeService.GetParticipantAttributeByIdAsync(Arg.Any<decimal>())
+            _participantAttributeService.GetParticipantAttributeByIdAsync(Arg.Any<decimal>(), Arg.Any<int>())
                 .Returns(new ParticipantAttributeResult()
                 {
                     Id = PARTICIPANTATTRIBUTEID,

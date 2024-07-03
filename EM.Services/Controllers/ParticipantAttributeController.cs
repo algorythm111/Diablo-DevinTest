@@ -3,8 +3,10 @@ using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ParticipantAttribute;
+using EM.BusinessLogic.ParticipantAttribute.Validation;
 using EM.DTO.ParticipantAttribute;
 using EM.Services.Helpers;
+using FluentValidation;
 using NewRelic.Api.Agent;
 using System.Collections.Generic;
 using System.Net.Http;
@@ -51,6 +53,7 @@ namespace EM.Services.Controllers
                 return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidCreateParam));
 
             var newParticipantAttribute = Mapper.Map<ParticipantAttributeToCreate>(createDto);
+            new ParticipantAttributeCreateValidator().ValidateAndThrow(newParticipantAttribute);
             var result = await newParticipantAttribute.SaveAsync(_participantAttributeService, SessionVars.CompanyID,
                  SessionVars.UserID);
 
@@ -76,6 +79,8 @@ namespace EM.Services.Controllers
                 return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidCreateParam));
 
             var newParticipantAttribute = Mapper.Map<ParticipantAttributeToUpdate>(updateDto);
+
+            new ParticipantAttributeUpdateValidator().ValidateAndThrow(newParticipantAttribute);
             var result = await newParticipantAttribute.UpdateAsync(_participantAttributeService, SessionVars.CompanyID,
                  SessionVars.UserID);
 
@@ -116,7 +121,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> DeleteParticipantAttributesAsync(decimal id)
         {
-            var result = await _participantAttributeService.DeleteParticipantAttributeAsync(id);
+            var result = await _participantAttributeService.DeleteParticipantAttributeAsync(id, SessionVars.CompanyID);
             return CreateResponseFromResult(result);
         }
 
@@ -151,7 +156,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetParticipantAttributeByIdAsync(decimal id)
         {
-            var attributes = await _participantAttributeService.GetParticipantAttributeByIdAsync(id);
+            var attributes = await _participantAttributeService.GetParticipantAttributeByIdAsync(id, SessionVars.CompanyID);
             var participantAttribute = Mapper.Map<ParticipantAttributeGetDto>(attributes);
             return Request.CreateResponse(participantAttribute);
         }

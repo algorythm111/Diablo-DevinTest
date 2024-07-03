@@ -14,18 +14,12 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
     {
         private const string InvalidValueMessage = "Invalid Participant Attribute.";
 
-        private readonly IEquityHolderValidationRepository _validationRepo;
-        public ParticipantAttributeMappingValidatorTest()
-        {
-            _validationRepo = Substitute.For<IEquityHolderValidationRepository>();
-        }
-
         [Theory]
         [MemberData(nameof(CreateValidationData))]
         public void Should_Validate(ParticipantAttributeMappingCreate participantAttributeMappingCreate, bool valid, List<string> errorMessages)
         {
             // Arrange
-            var sut = CreateSubjectUnderTest(_validationRepo);
+            var sut = CreateSubjectUnderTest();
 
             // Act
             var result = sut.Validate(participantAttributeMappingCreate);
@@ -85,9 +79,9 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
             }
         }
 
-        private static ParticipantAttributeMappingValidator CreateSubjectUnderTest(IEquityHolderValidationRepository validationRepo)
+        private static ParticipantAttributeMappingValidator CreateSubjectUnderTest()
         {
-            return new ParticipantAttributeMappingValidator(validationRepo);
+            return new ParticipantAttributeMappingValidator();
         }
     }
 }

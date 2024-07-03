@@ -46,19 +46,10 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
         {
             //Arrange.
             var sut = CreateSubjectUnderTest(_participantAttributeRepo);
-            var participants = new List<ParticipantAttributeResult>();
-            for (var i = 1; i <= limitReached; i++)
-            {
-                participants.Add(new ParticipantAttributeResult
-                {
-                    Name = $"PA_{i}",
-                    DisplayOrder = i
-                });
-            }
 
             // Mock
-            _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
-                .Returns(participants);
+            _participantAttributeRepo.GetCount(Arg.Any<int>())
+                .Returns(limitReached);
 
             // Act
             var result = await sut.CreateParticipantAttributeAsync(_paToCreate, COMPANY_ID, _userId);
@@ -88,15 +79,8 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             _paToCreate.Name = participantName;
 
             // Mock
-            _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
-                .Returns(new List<ParticipantAttributeResult>
-                {
-                    new ParticipantAttributeResult
-                    {
-                        Name =  "AlreadyExists",
-                        DisplayOrder = 1
-                    }
-                });
+            _participantAttributeRepo.IsNameTakenByOthers(Arg.Any<int>(), Arg.Any<string>(), null)
+                .Returns(true);
 
             // Act
             var result = await sut.CreateParticipantAttributeAsync(_paToCreate, COMPANY_ID, _userId);
@@ -205,23 +189,14 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             _paToUpdate.Id = PARTICIPANTATTRIBUTEID;
 
             // Mock
-            _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
-                .Returns(new List<ParticipantAttributeResult>
+            _participantAttributeRepo.GetParticipantAttributeByIdAsync(Arg.Any<decimal>(), Arg.Any<decimal>())
+                .Returns(new ParticipantAttributeResult
                 {
-                    new ParticipantAttributeResult
-                    {
-                        Id = 2,
-                        Name =  "AlreadyExists",
-                        DisplayOrder = 2
-                    },
-                     new ParticipantAttributeResult
-                    {
-                        Id = PARTICIPANTATTRIBUTEID,
-                        Name =  "AlreadyExists",
-                        DisplayOrder = 1
-                    }
+                    Id = 2,
+                    Name = "AlreadyExists",
+                    DisplayOrder = 2
                 });
-            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(PARTICIPANTATTRIBUTEID)
+            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(PARTICIPANTATTRIBUTEID, COMPANY_ID)
                 .Returns(new List<ParticipantAttributeMappingResult>
                 {
                     new ParticipantAttributeMappingResult
@@ -231,7 +206,8 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                     }
 
                 });
-
+            _participantAttributeRepo.IsNameTakenByOthers(Arg.Any<int>(), Arg.Any<string>(), Arg.Any<decimal>())
+                .Returns(true);
             // Act
             var result = await sut.UpdateParticipantAttributeAsync(_paToUpdate, COMPANY_ID, _userId);
 
@@ -257,20 +233,17 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
 
             // Mock
-            _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
-                .Returns(new List<ParticipantAttributeResult>
-                    {
-                        new ParticipantAttributeResult
-                        {
-                            Name = paData.name,
-                            Id = paData.Id
-                        }
-                    });
+            _participantAttributeRepo.GetParticipantAttributeByIdAsync(Arg.Any<decimal>(), Arg.Any<decimal>())
+                .Returns(new ParticipantAttributeResult
+                {
+                    Name = paData.name,
+                    Id = paData.Id
+                });
             _paToUpdate.Name = $"{paData.name}_Mock";
             _paToUpdate.Id = paData.Id;
             _participantAttributeRepo.UpdateParticipantAttributeAsync(Arg.Any<int>(), Arg.Any<int>(), _paToUpdate)
                  .Returns(new SaveResult());
-            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(paData.Id)
+            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(paData.Id, COMPANY_ID)
                 .Returns(new List<ParticipantAttributeMappingResult>
                 {
                     new ParticipantAttributeMappingResult
@@ -280,6 +253,9 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                     }
 
                 });
+
+            _participantAttributeRepo.IsNameTakenByOthers(Arg.Any<int>(), _paToUpdate.Name, _paToUpdate.Id)
+                 .Returns(false);
 
             // Act
             var result = await sut.UpdateParticipantAttributeAsync(_paToUpdate, COMPANY_ID, _userId);
@@ -302,7 +278,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
 
             // Mock
-            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(paData.Id)
+            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(paData.Id, COMPANY_ID)
                 .Returns(new List<ParticipantAttributeMappingResult>
                 {
                     new ParticipantAttributeMappingResult
@@ -312,16 +288,13 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                     }
 
                 });
-            _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
-                .Returns(new List<ParticipantAttributeResult>
-                    {
-                        new ParticipantAttributeResult
-                        {
-                            Name = paData.name,
-                            Id = paData.Id,
-                            IsTracked = true
-                        }
-                    });
+            _participantAttributeRepo.GetParticipantAttributeByIdAsync(Arg.Any<decimal>(), Arg.Any<decimal>())
+                .Returns(new ParticipantAttributeResult
+                {
+                    Name = paData.name,
+                    Id = paData.Id,
+                    IsTracked = true
+                });
             _paToUpdate.Name = $"{paData.name}_Mock";
             _paToUpdate.Id = paData.Id;
             _paToUpdate.IsTracked = false;
@@ -352,11 +325,11 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
         {
             //Arrange
             var sut = CreateSubjectUnderTest(_participantAttributeRepo);
-            _participantAttributeRepo.GetParticipantAttributeByIdAsync(PARTICIPANTATTRIBUTEID)
+            _participantAttributeRepo.GetParticipantAttributeByIdAsync(PARTICIPANTATTRIBUTEID, COMPANY_ID)
                  .Returns(new ParticipantAttributeResult());
 
             //Act
-            var result = await sut.GetParticipantAttributeByIdAsync(PARTICIPANTATTRIBUTEID);
+            var result = await sut.GetParticipantAttributeByIdAsync(PARTICIPANTATTRIBUTEID, COMPANY_ID);
             //Assert
             result.Should().NotBeNull();
         }
@@ -367,12 +340,12 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             //Arrange
             var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
 
-            _participantAttributeRepo.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID)
+            _participantAttributeRepo.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID, COMPANY_ID)
                  .Returns(new SaveResult());
-            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(PARTICIPANTATTRIBUTEID)
+            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(PARTICIPANTATTRIBUTEID, COMPANY_ID)
                 .Returns(new List<ParticipantAttributeMappingResult>());
             //Act
-            var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID);
+            var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID, COMPANY_ID);
             //Assert
             result.Should().NotBeNull();
         }
@@ -383,9 +356,9 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             //Arrange
             var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
 
-            _participantAttributeRepo.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID)
+            _participantAttributeRepo.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID, COMPANY_ID)
                  .Returns(new SaveResult());
-            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(PARTICIPANTATTRIBUTEID)
+            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(PARTICIPANTATTRIBUTEID, COMPANY_ID)
                 .Returns(new List<ParticipantAttributeMappingResult>
                 {
                     new ParticipantAttributeMappingResult
@@ -395,7 +368,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
 
                 });
             //Act
-            var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID);
+            var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID, COMPANY_ID);
             //Assert
             result.Successful
                .Should()

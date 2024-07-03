@@ -118,7 +118,7 @@ namespace EM.Tests.RepositoryTests
             });
             //Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.GetParticipantAttributeByIdAsync(1);
+            var result = await sut.GetParticipantAttributeByIdAsync(1, COMPANY_ID);
 
             //Assert.
             result.Should().NotBeNull();
@@ -134,7 +134,7 @@ namespace EM.Tests.RepositoryTests
 
             //Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANT_ATTRIBUTE_ID);
+            var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANT_ATTRIBUTE_ID, COMPANY_ID);
 
             //Assert
             result.Errors.Count().Should().Be(0);

@@ -39,7 +39,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
 
             RuleForEach(x => x.Beneficiaries).SetValidator(new EquityHolderBeneficiaryValidator(repo));
 
-            RuleForEach(x => x.ParticipantAttributes).SetValidator(new ParticipantAttributeMappingValidator(repo));
+            RuleForEach(x => x.ParticipantAttributes).SetValidator(new ParticipantAttributeMappingValidator());
         }
 
         [Trace]

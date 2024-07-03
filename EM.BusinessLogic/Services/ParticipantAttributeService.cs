@@ -36,19 +36,19 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public async Task<ISaveResult> CreateParticipantAttributeAsync(ParticipantAttributeToCreate newParticipantAttribute, int companyId, int userId)
         {
-            var allParticipants = await _participantAttributeRepo.GetAllParticipantAttributesAsync(companyId);
+            var count = _participantAttributeRepo.GetCount(companyId);
 
             //Validating if participant attribute limit reached.
-            if (allParticipants.Count >= LimitReached)
+            if (count >= LimitReached)
                 return ResultErrorFactory.GetErrorResult(LimitReachedMessage);
 
             //Validating if participant attribute name already exists.
             newParticipantAttribute.Name = newParticipantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
-            if (allParticipants.Any(s => s.Name.Equals(newParticipantAttribute.Name, StringComparison.OrdinalIgnoreCase)))
+            if (_participantAttributeRepo.IsNameTakenByOthers(companyId, newParticipantAttribute.Name, null))
                 return ResultErrorFactory.GetErrorResult(NameAlreadyExists);
 
-            var displayOrder = allParticipants.Select(s => s.DisplayOrder).ToList();
-            newParticipantAttribute.DisplayOrder = displayOrder.Any() ? displayOrder.Max() + 1 : 1;
+            var maxDisplayOrder = _participantAttributeRepo.GetMaxDisplayOrder(companyId);
+            newParticipantAttribute.DisplayOrder = maxDisplayOrder + 1;
 
             var result = await _participantAttributeRepo.CreateParticipantAttributeAsync(userId, companyId, newParticipantAttribute);
 
@@ -58,13 +58,12 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public async Task<ISaveResult> UpdateParticipantAttributeAsync(ParticipantAttributeToUpdate newParticipantAttribute, int companyId, int userId)
         {
-            var allParticipants = await _participantAttributeRepo.GetAllParticipantAttributesAsync(companyId);
             var defaultAsOfDate = false;
-            var oldParticipantAttribute = allParticipants.FirstOrDefault(s => s.Id == newParticipantAttribute.Id);
+            var oldParticipantAttribute = await _participantAttributeRepo.GetParticipantAttributeByIdAsync(newParticipantAttribute.Id, companyId);
             if (oldParticipantAttribute is null)
                 return ResultErrorFactory.GetErrorResult(InvalidParticipantAttributeDefinition);
 
-            var paMapping = await _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(newParticipantAttribute.Id);
+            var paMapping = await _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(newParticipantAttribute.Id, companyId);
             switch (oldParticipantAttribute.IsTracked)
             {
                 case true when !newParticipantAttribute.IsTracked && paMapping.Any(x => x.AsOfDate.HasValue):
@@ -76,7 +75,7 @@ namespace EM.BusinessLogic.Services
 
             //Validating if participant attribute name already exists.
             newParticipantAttribute.Name = newParticipantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
-            if (allParticipants.Any(s => s.Id != newParticipantAttribute.Id && s.Name.Equals(newParticipantAttribute.Name, StringComparison.OrdinalIgnoreCase)))
+            if (_participantAttributeRepo.IsNameTakenByOthers(companyId, newParticipantAttribute.Name, newParticipantAttribute.Id))
                 return ResultErrorFactory.GetErrorResult(NameAlreadyExists);
 
             var result = await _participantAttributeRepo.UpdateParticipantAttributeAsync(userId, companyId, newParticipantAttribute, defaultAsOfDate);
@@ -103,20 +102,20 @@ namespace EM.BusinessLogic.Services
 
         /// <inheritdoc cref="IParticipantAttributeService.GetParticipantAttributeByIdAsync"/>
         [Transaction]
-        public async Task<ParticipantAttributeResult> GetParticipantAttributeByIdAsync(decimal id)
+        public async Task<ParticipantAttributeResult> GetParticipantAttributeByIdAsync(decimal id, int companyId)
         {
-            var attribute = await _participantAttributeRepo.GetParticipantAttributeByIdAsync(id);
+            var attribute = await _participantAttributeRepo.GetParticipantAttributeByIdAsync(id,companyId);
             return attribute;
         }
 
         [Transaction]
-        public async Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id)
+        public async Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id,int companyId)
         {
-            var paMapping = await _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(id);
+            var paMapping = await _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(id, companyId);
             if (paMapping.Any())
                 return ResultErrorFactory.GetErrorResult(ParticipantExistInMapping);
 
-            var result = await _participantAttributeRepo.DeleteParticipantAttributeAsync(id);
+            var result = await _participantAttributeRepo.DeleteParticipantAttributeAsync(id, companyId);
             return result;
         }
     }

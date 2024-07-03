@@ -32,7 +32,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// Get participant attribute Mapping from Participant Attribute Id.
         /// </summary>
         /// <returns></returns>
-        Task<IList<ParticipantAttributeMappingResult>> GetParticipantAttributeMappingByParticipantIdAsync(decimal participantAttributeId);
+        Task<IList<ParticipantAttributeMappingResult>> GetParticipantAttributeMappingByParticipantIdAsync(decimal participantAttributeId, decimal companyId);
 
         /// <summary>
         /// Get PA Mapping value including historical values.
@@ -49,7 +49,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="userId"></param>
         /// <param name="historyToUpdate"></param>
         /// <returns></returns>
-        Task<ISaveResult> UpdatePaMappingHistoricalDataAsync(int userId, ParticipantAttributeHistoryToUpdate historyToUpdate);
+        Task<ISaveResult> UpdatePaMappingHistoricalDataAsync(int userId, ParticipantAttributeHistoryToUpdate historyToUpdate, decimal companyId);
 
         /// <summary>
         /// Delete historic data of PA Mapping.
@@ -58,7 +58,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="mappingId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
-        Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IList<ParticipantAttributeValueType> historyIds, int userId);
+        Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IList<ParticipantAttributeValueType> historyIds, int userId, decimal companyId);
 
         /// <summary>
         /// Get participant attribute Mapping from Participant Attribute Id for autocomplete.

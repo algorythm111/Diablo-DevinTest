@@ -36,7 +36,7 @@ namespace EM.BusinessLogic.Interfaces.Services
         /// <param name="historyIds"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
-        Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IList<ParticipantAttributeValueType> historyIds, int userId);
+        Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IList<ParticipantAttributeValueType> historyIds, int userId, int companyId);
 
         /// <summary>
         /// Get Participant attribute for the autocomplete
