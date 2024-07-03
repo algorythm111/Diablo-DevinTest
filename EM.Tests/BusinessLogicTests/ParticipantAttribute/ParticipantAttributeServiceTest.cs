@@ -17,7 +17,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
     {
         private const string NameAlreadyExists = "Participant Attribute name already exists.";
         private const string ParticipantAttributeLimitReachedMessage = "Max 150 Participant Attributes definition limit reached.";
-        private const string ParticipantExistInMapping = "The Participant Attribute cannot be deleted as it contains participant data.";
+       
         private const string ParticipantTracktoUntrack = "The Participant Attribute cannot be updated to untracked as it contains participant tracked data.";
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const int PARTICIPANTATTRIBUTEID = 1;
@@ -350,38 +350,38 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             result.Should().NotBeNull();
         }
 
-        [Fact]
-        public async Task DeleteParticipantAttribute_MappingExist_Test()
-        {
-            //Arrange
-            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
+        //[Fact]
+        //public async Task DeleteParticipantAttribute_MappingExist_Test()
+        //{
+        //    //Arrange
+        //    var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
 
-            _participantAttributeRepo.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID, COMPANY_ID)
-                 .Returns(new SaveResult());
-            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(PARTICIPANTATTRIBUTEID, COMPANY_ID)
-                .Returns(new List<ParticipantAttributeMappingResult>
-                {
-                    new ParticipantAttributeMappingResult
-                    {
-                        AttributeId = PARTICIPANTATTRIBUTEID
-                    }
+        //    _participantAttributeRepo.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID, COMPANY_ID)
+        //         .Returns(new SaveResult());
+        //    _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(PARTICIPANTATTRIBUTEID, COMPANY_ID)
+        //        .Returns(new List<ParticipantAttributeMappingResult>
+        //        {
+        //            new ParticipantAttributeMappingResult
+        //            {
+        //                AttributeId = PARTICIPANTATTRIBUTEID
+        //            }
 
-                });
-            //Act
-            var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID, COMPANY_ID);
-            //Assert
-            result.Successful
-               .Should()
-               .BeFalse();
+        //        });
+        //    //Act
+        //    var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID, COMPANY_ID);
+        //    //Assert
+        //    result.Successful
+        //       .Should()
+        //       .BeFalse();
 
-            result.Errors.Count
-                .Should()
-                .Be(1);
+        //    result.Errors.Count
+        //        .Should()
+        //        .Be(1);
 
-            result.Errors[0]
-                .Should()
-                .Be(ParticipantExistInMapping);
-        }
+        //    result.Errors[0]
+        //        .Should()
+        //        .Be(ParticipantExistInMapping);
+        //}
 
         private static ParticipantAttributeService CreateSubjectUnderTest(IParticipantAttributeRepository participantAttributeRepo = null,
             IParticipantAttributeMappingRepository participantAttributeMappingRepo = null)

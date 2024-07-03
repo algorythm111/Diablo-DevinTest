@@ -321,10 +321,10 @@ namespace EM.Entities.Repositories
                  .Where(c => futureIds.Contains(c.ID));
 
             if (historyDataToDelete.Any())
-                context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY.RemoveRange(historyDataToDelete.ToList());
+                context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY.RemoveRange(historyDataToDelete);
 
             if (futureDataToDelete.Any())
-                context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.RemoveRange(futureDataToDelete.ToList());
+                context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.RemoveRange(futureDataToDelete);
 
             if (mappingDataToDelete != null || historyDataToDelete.Any() || futureDataToDelete.Any())
                 result.RecordsChanged = await context.SaveChangesAsync();

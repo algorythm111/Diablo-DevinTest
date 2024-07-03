@@ -22,6 +22,7 @@ namespace EM.Entities.Repositories
     public class ParticipantAttributeRepository : SessionInfoRepository, IParticipantAttributeRepository
     {
         private const string InvalidParticipantAttributeDefinition = "Invalid participant attribute definition.";
+        private const string ParticipantExistInMapping = "The Participant Attribute cannot be deleted as it contains participant data.";
 
         public ParticipantAttributeRepository(IOracleContext dbContext) : base(dbContext)
         {
@@ -135,7 +136,7 @@ namespace EM.Entities.Repositories
             return context.EMS_PARTICIPANT_ATTRIBUTE
                .AsNoTracking()
                .AsExpandable()
-               .Where(a => a.COMPANYID == companyId).Max(b=>b.DISPLAYORDER);
+               .Where(a => a.COMPANYID == companyId).Max(b => b.DISPLAYORDER);
         }
 
         /// <inheritdoc cref="IParticipantAttributeRepository.GetCount"/>
@@ -186,18 +187,28 @@ namespace EM.Entities.Repositories
         [Transaction]
         public async Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id, decimal companyId)
         {
-            var data = context.EMS_PARTICIPANT_ATTRIBUTE.FirstOrDefault(x => x.ID == id && x.COMPANYID == companyId);
+            using (var transaction = context.BeginTransaction())
+            {
+                var paMapping = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.AsNoTracking().AsExpandable().
+                Any(x => x.PARTICIPANTATTRIBUTEID == id && x.DISABLE == "N" && x.COMPANYID == companyId);
 
-            //update the display orders of the Participant Attributes listed after the attribute which is deleted,
-            //to keep the display orders consistent, as the display order is used in dragging functionality                        
-            await UpdateDisplayOrderOnDelete(data.COMPANYID, data.DISPLAYORDER);
+                if (paMapping)
+                    return ResultErrorFactory.GetErrorResult(ParticipantExistInMapping);
 
-            context.EMS_PARTICIPANT_ATTRIBUTE.Remove(data);
+                var data = context.EMS_PARTICIPANT_ATTRIBUTE.FirstOrDefault(x => x.ID == id && x.COMPANYID == companyId);
 
-            var result = new SaveResult();
-            result.RecordsChanged += await context.SaveChangesAsync();
+                //update the display orders of the Participant Attributes listed after the attribute which is deleted,
+                //to keep the display orders consistent, as the display order is used in dragging functionality                        
+                await UpdateDisplayOrderOnDelete(data.COMPANYID, data.DISPLAYORDER);
 
-            return result;
+                context.EMS_PARTICIPANT_ATTRIBUTE.Remove(data);
+
+                var result = new SaveResult();
+                transaction.Commit();
+                result.RecordsChanged += await context.SaveChangesAsync();
+
+                return result;
+            }
         }
 
         //update the display orders of other the Participant Attributes after an attribute is deleted

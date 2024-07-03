@@ -111,10 +111,6 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public async Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id,int companyId)
         {
-            var paMapping = await _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(id, companyId);
-            if (paMapping.Any())
-                return ResultErrorFactory.GetErrorResult(ParticipantExistInMapping);
-
             var result = await _participantAttributeRepo.DeleteParticipantAttributeAsync(id, companyId);
             return result;
         }
