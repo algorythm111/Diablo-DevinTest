@@ -1,10 +1,10 @@
 class batchStatusController {
-    public static readonly $inject = ["statusGateway", "$state"];    
-    
+    public static readonly $inject = ["statusGateway", "$state", "downloadFileSvc"];
+
     selectedBatchLogs = [];
     spinner = {
-        active: true
-    };
+            active: true
+        };
 
     // data to be passed into the list page directive
     datasource= { data: [] };
@@ -14,7 +14,9 @@ class batchStatusController {
     constructor(
         private readonly statusGateway,
         private $state: ng.ui.IStateService,
+        private downloadFileSvc
     ) {
+        this.downloadFileSvc = downloadFileSvc;
     }
 
     // Data load
@@ -49,9 +51,21 @@ class batchStatusController {
         {
             field: "downloadFile", displayName: 'BATCH REPORT', visible: true, cellTemplate:
                 "<div>" +
-                "<i class=\"glyphicon glyphicon-download-alt\" title=\"Download Batch Report\">&nbsp;</i>" +
+                "<i class=\"glyphicon glyphicon-download-alt\" ng-click=\"grid.appScope.downloadFile(row.entity.batchNumber);\" title=\"Download Batch Report\">&nbsp;</i>" +
                 "</div>"
         }
-    ];
+        ];
+
+        gridScopeObjects = {
+            downloadFile : (batchNo) => {
+                let promise = this.statusGateway.getBatchReportData(batchNo);
+                promise.then((data) => {
+                    let fileName = "RE Batch Report " + batchNo;
+                    let contentType = "text/csv";
+
+                    this.downloadFileSvc.downloadFile(data.data, fileName, contentType);
+                });
+            }
+        };
 }
 angular.module("admin.status").controller("statusBatchStatusController", batchStatusController);

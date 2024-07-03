@@ -47,6 +47,11 @@
             return batchResource.query().$promise;
         };
 
+        me.getBatchReportData = function (batchNo) {
+            let batchResource = gatewaySvc.createResourceWithParams('/EM/api/batchstatus/batchreport', { batchNo: batchNo });
+            return batchResource.query().$promise;
+        };
+
         me.getImporterLogErrors = function(importLogId) {
             var impResource = gatewaySvc.createResourceWithParams('/EM/api/workflow/importlog/:id', { id: importLogId });
             return impResource.query().$promise;

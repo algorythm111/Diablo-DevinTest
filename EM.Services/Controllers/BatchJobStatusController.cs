@@ -3,12 +3,9 @@ using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
-using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO;
 using EM.DTO.BatchStatus;
-using EM.Entities.Repositories;
-using EM.Entities.Results;
 using EM.Services.Helpers;
 using NewRelic.Api.Agent;
 
@@ -54,6 +51,23 @@ namespace EM.Services.Controllers
             var dtos = Mapper.Map<List<BatchStatusLogsDTO>>(logs);
 
             var response = Request.CreateResponseMessage(dtos, count);
+            return response;
+        }
+
+        /// <summary>
+        /// Gets all batch report data
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("batchreport")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetBatchReportData(int batchNo)
+        {    
+            string report = _batchstatusRepository.GetBatchReportStringData(batchNo, SessionVars.CompanyID);
+
+            var response = Request.CreateResponseMessage(report);
             return response;
         }
 
