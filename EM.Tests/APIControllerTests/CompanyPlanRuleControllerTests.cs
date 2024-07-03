@@ -440,7 +440,17 @@ namespace EM.Tests.APIControllerTests
                 AgeRangeFrom = 0,
                 AgeRangeDerivation = 20,
                 AgeRangeType = "Y",
-                AgeRangeTypeDerivation = "Y"
+                AgeRangeTypeDerivation = "Y",
+                CompanyRuleGrantTypeMappings = new List<CompanyRuleGrantTypeMappingDTO>
+                    {
+                        new CompanyRuleGrantTypeMappingDTO
+                        {
+                            EMSAwardTypeID = 1,
+                            AwardTypeName = "ISO",
+                            RuleUID = Guid.NewGuid()
+                        }
+                    },
+                ParticipantAttributes = new List<ParticipantAttributeDTO>()
             };
 
             // Act
@@ -457,10 +467,11 @@ namespace EM.Tests.APIControllerTests
         public async Task UpdateRule_Test()
         {
             // Arrange
+            var ruleId = await GetCompanyLevelPlanRuleAsync();
             var companyRuleDto = new CompanyRuleDTO
             {
                 CompanyId = COMPANY_ID,
-                RuleUID = Guid.Parse("4E7D27DF6CB2E845BA26A39ED7F94E42"),
+                RuleUID = ruleId,
                 RuleId = "test" + _random.Next(0, 100),
                 ApplyToFRRE = true,
                 ApplyToTaxationRE = true,
@@ -468,7 +479,17 @@ namespace EM.Tests.APIControllerTests
                 AgeRangeFrom = 0,
                 AgeRangeDerivation = 20,
                 AgeRangeType = "Y",
-                AgeRangeTypeDerivation = "Y"
+                AgeRangeTypeDerivation = "Y",
+                CompanyRuleGrantTypeMappings = new List<CompanyRuleGrantTypeMappingDTO>
+                    {
+                        new CompanyRuleGrantTypeMappingDTO
+                        {
+                            EMSAwardTypeID = 1,
+                            AwardTypeName = "ISO",
+                            RuleUID = Guid.NewGuid()
+                        }
+                    },
+                ParticipantAttributes = new List<ParticipantAttributeDTO>()
             };
 
             // Act
