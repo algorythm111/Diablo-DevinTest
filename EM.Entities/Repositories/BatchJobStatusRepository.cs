@@ -37,9 +37,8 @@ namespace EM.Entities.Repositories
                     EndTime = x.ENDTIME,
                     StatusRemarks = x.STATUSREMARKS,
                     Status = (BatchJobStatusEnum)x.STATUS,
-                    planId = x.PLANID,
-                    planName = context.BS__EMS_STOCK_OPTION_PLANS.Where(y=> y.STOCKOPTIONPLANID == x.PLANID)
-                                    .Select(z => z.STOCKOPTIONPLANNAME)
+                    planDetails = context.BS__EMS_STOCK_OPTION_PLANS.Where(y=> y.STOCKOPTIONPLANID == x.PLANID)
+                                    .Select(z => new { name = z.STOCKOPTIONPLANNAME, id = z.SEQUENCENUM })
                                     .FirstOrDefault()
                 }).ToList();
             totalCount = batchStatusLogs.Count();
@@ -62,8 +61,7 @@ namespace EM.Entities.Repositories
                 batchStatusDTO.StatusRemarks = batch.StatusRemarks;
                 batchStatusDTO.Status = batch.Status.ToString();
                 batchStatusDTO.TriggeredBy = batch.Triggeredby;
-                batchStatusDTO.PlanId = (int)batch.planId;
-                batchStatusDTO.PlanName = batch.planName;
+                batchStatusDTO.PlanDetails = $"{batch.planDetails.name} ({batch.planDetails.id})";
 
                 batchStatusLogsDTOs.Add(batchStatusDTO);
             }
