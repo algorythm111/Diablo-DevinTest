@@ -1,5 +1,5 @@
 class batchStatusController {
-    public static readonly $inject = ["statusGateway", "$state", "downloadFileSvc"];
+    public static readonly $inject = ["statusGateway", "$state", "downloadFileSvc", "uiAlertsService"];
 
     selectedBatchLogs = [];
     spinner = {
@@ -14,9 +14,11 @@ class batchStatusController {
     constructor(
         private readonly statusGateway,
         private $state: ng.ui.IStateService,
-        private downloadFileSvc
+        private downloadFileSvc,
+        private uiAlertsService
     ) {
         this.downloadFileSvc = downloadFileSvc;
+        this.uiAlertsService = uiAlertsService;
     }
 
     // Data load
@@ -64,8 +66,13 @@ class batchStatusController {
                     let contentType = "text/csv";
 
                     this.downloadFileSvc.downloadFile(data.data, fileName, contentType);
+                })
+                .catch(e => {
+                    console.error(e);
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(e.message);
                 });
             }
-        };
+    };   
 }
 angular.module("admin.status").controller("statusBatchStatusController", batchStatusController);
