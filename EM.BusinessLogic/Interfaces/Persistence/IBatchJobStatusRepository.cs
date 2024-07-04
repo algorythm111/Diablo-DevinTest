@@ -12,8 +12,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     public interface IBatchJobStatusRepository
     {
         List<BatchStatusLogsDTO> GetBatchStatusLogs(int companyId, int pageSize, int pageNum, out int totalCount);
-        public string GetBatchReportStringData(int batchNo, int companyID);
-        public string ConvertToCsv(int batchNo, string companyName, List<REBatchReportData> reportDataList);
-
+        string GetBatchReportStringData(decimal batchNo, int companyID);
+        string ConvertToCsv(decimal batchNo, string companyName, List<REBatchReportData> reportDataList);
     }
 }

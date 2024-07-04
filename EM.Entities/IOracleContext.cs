@@ -2,6 +2,7 @@
 using EM.Entities.Analytics;
 using EM.Entities.Audits;
 using EM.Entities.Awards;
+using EM.Entities.BatchStatus;
 using EM.Entities.Brokers;
 using EM.Entities.Communications;
 using EM.Entities.Companies;
@@ -374,6 +375,7 @@ namespace EM.Entities
         DbSet<BS__EMS_STOCK_OPT_EXER_NXT_NUM> BS__EMS_STOCK_OPT_EXER_NXT_NUM { get; set; }
         DbSet<EMS_OPTION_FAIR_VALUE_DETAILS> EMS_OPTION_FAIR_VALUE_DETAILS { get; set; }
         DbSet<EMS_OPTION_CANCELLATION> EMS_OPTION_CANCELLATIONS { get; set; }
+        DbSet<EMS_RE_BATCH_RPT> EMS_RE_BATCH_RPT { get; set; }
         DbSet<EMS_OPT_EXP_OVR> EMS_OPT_EXP_OVR { get; set; }
         DbSet<EMS_OPTION_GRANT_PARAMETER> EMS_OPTION_GRANT_PARAMETERS { get; set; }
         DbSet<EMS_OPTION_TERM_ACTION> EMS_OPTION_TERM_ACTIONS { get; set; }

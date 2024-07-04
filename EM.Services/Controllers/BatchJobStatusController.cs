@@ -1,4 +1,6 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
@@ -55,21 +57,25 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Gets all batch report data
+        /// Get RE Batch report data
         /// </summary>
+        /// <param name="batchNo"></param>
         /// <returns></returns>
-        /// <response code="200">OK</response>
-        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
         [Route("batchreport")]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetBatchReportData(int batchNo)
-        {    
-            string report = _batchstatusRepository.GetBatchReportStringData(batchNo, SessionVars.CompanyID);
-
-            var response = Request.CreateResponseMessage(report);
-            return response;
+        public HttpResponseMessage GetBatchReportData(decimal batchNo)
+        {
+            try
+            {
+                string report = _batchstatusRepository.GetBatchReportStringData(batchNo, SessionVars.CompanyID);
+                var response = Request.CreateResponseMessage(report);
+                return response;
+            }                       
+            catch (Exception)
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Something went wrong. Please try again after some time.");
+            }
         }
-
     }
 }
