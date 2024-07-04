@@ -417,6 +417,8 @@
     <Compile Include="BackgroundJobs\Models\PartnerCompanies.cs" />
     <Compile Include="BackgroundJobs\Models\PendingLongShareSaleOrder.cs" />
     <Compile Include="BackgroundJobs\OptionExerciseJobs.cs" />
+    <Compile Include="BatchStatus\Configurations\EMS_RE_BATCH_RPT_Configuration.cs" />
+    <Compile Include="BatchStatus\EMS_RE_BATCH_RPT.cs" />
     <Compile Include="Brokers\Configurations\EMS_BROKER_VALIDATION_KEYNAME_Configuration.cs" />
     <Compile Include="Brokers\Configurations\EMS_COMPANY_BROKER_TIER_Configuration.cs" />
     <Compile Include="Brokers\Configurations\EMS_BANK_HOLIDAY_Configuration.cs" />

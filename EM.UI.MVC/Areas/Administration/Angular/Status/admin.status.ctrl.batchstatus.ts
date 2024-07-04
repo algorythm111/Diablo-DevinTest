@@ -1,10 +1,10 @@
 class batchStatusController {
-    public static readonly $inject = ["statusGateway", "$state"];    
-    
+    public static readonly $inject = ["statusGateway", "$state", "downloadFileSvc", "uiAlertsService"];
+
     selectedBatchLogs = [];
     spinner = {
-        active: true
-    };
+            active: true
+        };
 
     // data to be passed into the list page directive
     datasource= { data: [] };
@@ -15,7 +15,11 @@ class batchStatusController {
     constructor(
         private readonly statusGateway,
         private $state: ng.ui.IStateService,
+        private downloadFileSvc,
+        private uiAlertsService
     ) {
+        this.downloadFileSvc = downloadFileSvc;
+        this.uiAlertsService = uiAlertsService;
     }
 
     // Data load
@@ -48,11 +52,32 @@ class batchStatusController {
         { field: 'statusRemarks', displayName: 'STATUS REMARKS', visible: true, minWidth: 250 },
         {
             field: "downloadFile", displayName: 'BATCH REPORT', visible: true, maxWidth: 100, cellTemplate:
-                "<div style=\"display: flex; justify-content: center;\">" +
-                "<i class=\"glyphicon glyphicon-download-alt\" title=\"Download Batch Report\">&nbsp;</i>" +
-                "</div>"
+                `<div style='display: flex; justify-content: center;'class='left-buffer-lg actions-column ui-grid-cell-contents'>
+                            <i class='glyphicon glyphicon-download-alt' ng-disabled='row.entity.isDownloading' ng-hide='row.entity.status!="Completed"' ng-class='{ "ri-loader-4-line ri-spin": row.entity.isDownloading, "glyphicon glyphicon-download-alt": !row.entity.isDownloading}' aria-hidden='true' title='Download Batch Report' ng-click="!row.entity.isDownloading && grid.appScope.downloadFile(row.entity,row.entity.batchNumber)"/>
+                            </div>`                                        
         }
     ];
+        
+        gridScopeObjects = {
+            downloadFile : (entity,batchNo) => {
+                let promise = this.statusGateway.getBatchReportData(batchNo);
+                if (!entity.isDownloading) {
+                    entity.isDownloading = true;
+                    promise.then((data) => {
+                        let fileName = "RE Batch Report " + batchNo;
+                        let contentType = "text/csv";
+
+                        this.downloadFileSvc.downloadFile(data.data, fileName, contentType);
+                    })
+                        .catch(e => {
+                            console.error(e);
+                            this.uiAlertsService.clearAlerts();
+                            this.uiAlertsService.createErrorAlert(e.message);
+                        })
+                        .finally(() => entity.isDownloading = false);
+                }
+            }
+    };   
 }
 
 angular.module("admin.status").controller("statusBatchStatusController", batchStatusController);

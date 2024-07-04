@@ -1,4 +1,5 @@
-﻿using EM.Entities.Companies;
+﻿using EM.Entities.BatchStatus;
+using EM.Entities.Companies;
 using EM.Entities.Plans;
 using EM.Entities.Users;
 using System;
@@ -45,6 +46,6 @@ namespace EM.Entities.Analytics
         public virtual ICollection<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT { get; set; }
 
         public virtual ICollection<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS { get; set; }
-
+        public virtual ICollection<EMS_RE_BATCH_RPT> EMS_RE_BATCH_RPT { get; set; }
     }
 }

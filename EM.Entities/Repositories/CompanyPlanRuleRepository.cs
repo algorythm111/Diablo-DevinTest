@@ -937,7 +937,7 @@ namespace EM.Entities.Repositories
                          WHERE TRIGGEREDBY = :InUserId
                          AND COMPANYID = :InCompanyId
                          AND PLANID = :InPlanId
-                         AND STATUS = 0
+                         AND STATUS = 1
                          AND TRUNC(STARTTIME) = TRUNC(SYSDATE)";
 
                 var parameters = new[]
@@ -970,7 +970,7 @@ namespace EM.Entities.Repositories
                     TRIGGEREDBY = userId,
                     COMPANYID = companyId,
                     PLANID = planId,
-                    STATUS = 0
+                    STATUS = 1
                 };
                 context.BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS.Add(entity);
                 result.RecordsChanged += await context.SaveChangesAsync();

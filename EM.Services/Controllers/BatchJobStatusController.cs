@@ -1,14 +1,13 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Net;
 using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
-using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO;
 using EM.DTO.BatchStatus;
-using EM.Entities.Repositories;
-using EM.Entities.Results;
 using EM.Services.Helpers;
 using NewRelic.Api.Agent;
 
@@ -57,5 +56,26 @@ namespace EM.Services.Controllers
             return response;
         }
 
+        /// <summary>
+        /// Get RE Batch report data
+        /// </summary>
+        /// <param name="batchNo"></param>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("batchreport")]
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetBatchReportData(decimal batchNo)
+        {
+            try
+            {
+                string report = _batchstatusRepository.GetBatchReportStringData(batchNo, SessionVars.CompanyID);
+                var response = Request.CreateResponseMessage(report);
+                return response;
+            }                       
+            catch (Exception)
+            {
+                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Something went wrong. Please try again after some time.");
+            }
+        }
     }
 }

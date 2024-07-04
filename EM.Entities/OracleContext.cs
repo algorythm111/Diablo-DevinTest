@@ -89,6 +89,8 @@ using System.Data.Common;
 using System.Data.Entity;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using EM.Entities.BatchStatus;
+using EM.Entities.BatchStatus.Configurations;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -245,6 +247,7 @@ namespace EM.Entities
         public DbSet<EMS_RECHARGE_ALLOC_RULE> EMS_RECHARGE_ALLOC_RULE { get; set; }
         public DbSet<EMS_RECHARGE_COUNTRY_RULE> EMS_RECHARGE_COUNTRY_RULE { get; set; }
         public DbSet<EMS_TAXABLE_GAIN_RULE> EMS_TAXABLE_GAIN_RULE { get; set; }
+        public DbSet<EMS_RE_BATCH_RPT> EMS_RE_BATCH_RPT { get; set; }
 
         // users
         #region Users
@@ -906,6 +909,8 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EmsParticipantAttributeMappingConfiguration());
             modelBuilder.Configurations.Add(new EmsParticipantAttributeHistoryConfiguration());
             modelBuilder.Configurations.Add(new EmsParticipantAttributeFutureDataConfiguration());
+            modelBuilder.Configurations.Add(new EMS_RE_BATCH_RPT_Configuration());
+
 
             // Wrapper functions
             #region Wrapper functions
