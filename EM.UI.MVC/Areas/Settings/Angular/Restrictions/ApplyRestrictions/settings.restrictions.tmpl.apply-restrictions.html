@@ -19,7 +19,7 @@
                         <div class="master-body">
                             <div ng-repeat="me in ctrl.users | filter: { name: ctrl.filterKeyword}" title="{{ctrl.getToolTip(me)}}">
                                 <div class="master-item" ng-class="{'selected-item': me.selected}" ng-click="ctrl.userSelected(me, $index)">
-                                    {{me.name}} [{{me.loginId}}]
+                                    {{me.name}} ({{me.loginId}})
                                     <i ng-if="ctrl.hasRestrictions(me)" class="fa fa-lock pull-right"></i>
                                 </div>
                             </div>

@@ -15,6 +15,7 @@ using System.Data.Entity;
 using EM.BusinessLogic.Users;
 using EM.BusinessLogic.FieldLevelRestriction;
 using Microsoft.AspNet.Identity.EntityFramework;
+using EM.Entities.Functions;
 
 namespace EM.Entities.Repositories
 {
@@ -45,7 +46,7 @@ namespace EM.Entities.Repositories
                         {
                             UserId = user.USERID,
                             LoginId = user.LOGINID,
-                            Name = info.FIRSTNAME,
+                            Name = OracleFunctions.F_CONCAT(OracleFunctions.F_CONCAT(info.LASTNAME, ", "), info.FIRSTNAME),
                             MaskId = x.MASKID,
                             FilterId = y.FILTERID,
                             ReportRestrictionId = z.RESTRICTIONID
