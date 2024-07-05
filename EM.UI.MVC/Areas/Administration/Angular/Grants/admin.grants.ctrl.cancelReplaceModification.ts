@@ -18,6 +18,23 @@
         vm.validationContext.createReplaceForm = true;
         vm.employeeAwardAccountingMethods = ["Fixed", "Variable"];
 
+
+
+        vm.useMulticurrencyLayout = () => {
+            // Per requirements, the multicurrency layout is applicable for ISO/NQSO/PNQ, 
+            // that is StockOptions excluding SSAR and CSAR.
+            return ["ISO", "NQSO", "PNQ"].indexOf(vm.newGrant.awardType) >= 0
+                && vm.newGrant.stockExchangeCurrency // security currency
+                && vm.grantSvc.isMultiCurrencyEnabled;
+        }
+
+        if (vm.useMulticurrencyLayout) {
+            vm.grantPriceInput = {} as admin.grants.CurrencyInput;
+            vm.grantPriceInput.currency = vm.grantSvc.$localStorage.userProfileLocal.companyCurrencySettings.currencies[0].isoSymbol;
+            vm.newGrant.grantPriceInput = vm.grantPriceInput; 
+            vm.newGrant.stockExchangeCurrency = vm.grantSvc.grant.stockExchangeCurrency;
+        }
+
         vm.isPIULast = false;
 
         // IRC 422 validation flag for new ISO
@@ -38,6 +55,7 @@
             }
             vm.newGrant.newGrantUseBankingModel = null;
             vm.newGrant.employeeAwardAccountingMethod = "Fixed";
+            vm.updateGrantPrice();
         }
 
         vm.getPrice = () => {
@@ -57,6 +75,7 @@
                 });
                 marketPricePromise.finally(function () {
                     vm.loadingMarketPrice = false;
+                    vm.calculateExchangeRate();
                 });
             } else {
                 validationService.setFieldDirty(planField);
@@ -118,6 +137,7 @@
                 }
 
                 vm.newGrant.id = vm.grantSvc.grant.id;
+                vm.newGrant.grantPriceInput = vm.grantPriceInput;
                 vm.grantsList = [vm.newGrant];
 
                 let promise;
@@ -202,6 +222,30 @@
             }
         }
 
+
+        vm.changeGrantPriceInputCurrency = (isoSymbol: string) => {
+            vm.grantPriceInput.currency = isoSymbol;
+            vm.updateGrantPrice();
+        }
+
+        vm.calculateGrantPrice = () => {
+            if (!vm.useMulticurrencyLayout) return;
+            vm.newGrant.grantPrice = +(vm.grantPriceInput.value * vm.grantPriceInput.exchangeRate).toPrecision(16);
+        }
+
+        vm.calculateExchangeRate = () => {
+            if (!vm.useMulticurrencyLayout) return;
+            vm.grantPriceInput.exchangeRate = +(vm.newGrant.grantPrice / vm.grantPriceInput.value).toPrecision(16);
+        }
+
+        vm.updateGrantPrice = () => {
+            vm.grantSvc.changeGrantPriceInput(vm.newGrant)
+                .then(() => {
+                    vm.calculateGrantPrice();
+                });
+        }
+
+
         vm.processModifiedAward = (shouldExitAfterSave) => {
             if (vm.newGrant.awardType === "PIU" && vm.newGrant.marketPriceAtAward === 0) {
                 $confirm({ text: "If the market price = 0 at grant, then the expense reports could be incorrect. A Fair Value Override setting should be used.", title: "Warning" }, { size: "sm" }).then(function () {
@@ -228,6 +272,18 @@
                 const planPromise = vm.grantSvc.getPlan(vm.newGrant.planId);
                 planPromise.then(function (result) {
                     const plan = result;
+
+
+                    if (plan && vm.grantSvc.isMultiCurrencyEnabled) {
+                        vm.newGrant.stockExchangeCurrency = plan.security?.stockExchangeCurrency;
+
+                        if (vm.useMulticurrencyLayout) {
+                            vm.newGrant.grantPriceInput.currency = plan.planCurrency
+                                || vm.grantSvc.$localStorage.userProfileLocal.companyCurrencySettings.currencies[0].isoSymbol;
+                            vm.updateGrantPrice();
+                        }
+                    }
+
                     vm.newGrant.grantActionSetup = plan.defaultGrantActionSetup;
                     vm.newGrant.planSharePrecision = plan.sharePrecision;
                     if (Number.isInteger(plan.sharePrecision)) {
@@ -307,6 +363,7 @@
                         });
                     }
                 }
+                vm.updateGrantPrice();
             }, 0);
         }
 

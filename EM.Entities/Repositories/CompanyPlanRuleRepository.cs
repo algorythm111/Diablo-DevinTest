@@ -696,7 +696,6 @@ namespace EM.Entities.Repositories
 
             return planRuleDTOs;
         }
-
         public async Task<ISaveResult> AddRule(List<PlanRuleDTO> planRuleDTOs, int userId)
         {
             var result = new SaveResult();
@@ -706,49 +705,47 @@ namespace EM.Entities.Repositories
                 {
                     foreach (var planRuleDTO in planRuleDTOs)
                     {
-                        var planRuleDb = context.BS__EMS_Plan_Company_Rule.FirstOrDefault(
-                            x => x.RULEUID == planRuleDTO.RuleUId &&
-                                 x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId);
+                        var planRuleDb = context.BS__EMS_Plan_Company_Rule
+                            .FirstOrDefault(x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId);
+
                         if (planRuleDb != null)
                         {
                             planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
                             planRuleDb.LASTMODUSERID = userId;
-                            context.SaveChanges();
                         }
                         else
                         {
-                            planRuleDb = new BS__EMS_PLAN_COMPANY_RULE();
-                            planRuleDb.RULEUID = planRuleDTO.RuleUId;
-                            planRuleDb.STOCKOPTIONPLANID = planRuleDTO.StockOptionPlanId;
-                            planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
-                            planRuleDb.CREATEDBYUSERID = userId;
-                            planRuleDb.LASTMODUSERID = userId;
+                            planRuleDb = new BS__EMS_PLAN_COMPANY_RULE
+                            {
+                                RULEUID = planRuleDTO.RuleUId,
+                                STOCKOPTIONPLANID = planRuleDTO.StockOptionPlanId,
+                                PRIORITYOFRULE = planRuleDTO.Priority,
+                                CREATEDBYUSERID = userId,
+                                LASTMODUSERID = userId
+                            };
                             context.BS__EMS_Plan_Company_Rule.Add(planRuleDb);
-                            context.SaveChanges();
                         }
                     }
+
+                    context.SaveChanges();
+                    trans.Commit();
                 }
                 catch (Exception ex)
                 {
-                    Log.Error(ex, "Error creating plan rule");
-                    result.Errors.Add("Error creating plan rule");
+                    Log.Error(ex, "Error adding plan rule");
+                    result.Errors.Add("Error adding plan rule");
                     trans.Rollback();
-                    return result;
                 }
-
-                result.RecordsChanged += context.SaveChanges();
-                trans.Commit();
             }
 
             return result;
         }
-
         public async Task<ISaveResult> UpdateGrantRule(List<PlanRuleDTO> plandtos, int companyId, int userId, bool isupdate = false)
         {
             var result = new SaveResult();
             if (plandtos != null)
             {
-                using (DbContextTransaction trans = context.Database.BeginTransaction())
+                using (var trans = context.Database.BeginTransaction())
                 {
                     try
                     {
@@ -763,19 +760,35 @@ namespace EM.Entities.Repositories
                             getrulesids = plandtos;
                         }
 
+                        var updateTasks = new List<Task<ISaveResult>>();
+                        var removeTasks = new List<Task<ISaveResult>>();
+
                         foreach (var rule in getrulesids)
                         {
                             if (isupdate)
                             {
-                                result = (SaveResult)await UpdatePriority(rule, userId);
+                                updateTasks.Add(UpdatePriority(rule, userId));
                             }
-                            else result = (SaveResult)await RemoveRule(rule, userId);
+                            else
+                            {
+                                removeTasks.Add(RemoveRule(rule, userId));
+                            }
+                        }
 
-                            if (result.Errors.Count > 0)
+                        var updateResults = await Task.WhenAll(updateTasks);
+                        var removeResults = await Task.WhenAll(removeTasks);
+
+                        foreach (var res in updateResults.Concat(removeResults))
+                        {
+                            if (res.Errors.Count > 0)
                             {
                                 trans.Rollback();
-                                return result;
+                                return res;
                             }
+                        }
+
+                        foreach (var rule in getrulesids)
+                        {
                             await UnmapRule(companyId, rule.RuleUId);
                         }
 
@@ -788,7 +801,6 @@ namespace EM.Entities.Repositories
                         trans.Rollback();
                         return result;
                     }
-
                 }
             }
 
@@ -820,56 +832,51 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
-                var planRuleDb = context.BS__EMS_Plan_Company_Rule.FirstOrDefault(
-                    x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId);
+                var planRuleDb = await context.BS__EMS_Plan_Company_Rule
+                    .FirstOrDefaultAsync(x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId);
                 if (planRuleDb == null)
                 {
                     result.AddError("Cannot find plan rule");
-                    Log.Error("Error creating plan rule");
+                    Log.Error("Error updating plan rule");
                     return result;
                 }
 
                 planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
                 planRuleDb.LASTMODUSERID = userId;
                 await context.SaveChangesAsync();
-
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Error creating plan rule");
-                result.Errors.Add("Error creating plan rule");
-                return result;
+                Log.Error(ex, "Error updating plan rule");
+                result.Errors.Add("Error updating plan rule");
             }
 
-            await context.SaveChangesAsync();
             return result;
         }
+
 
         public async Task<ISaveResult> RemoveRule(PlanRuleDTO planRuleDTO, int userId)
         {
             var result = new SaveResult();
             try
             {
-                var planRuleDb = context.BS__EMS_Plan_Company_Rule.FirstOrDefault(
-                    x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId);
+                var planRuleDb = await context.BS__EMS_Plan_Company_Rule
+                    .FirstOrDefaultAsync(x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId);
                 if (planRuleDb == null)
                 {
                     result.AddError("Cannot find plan rule to remove.");
                     return result;
                 }
-                
-                    context.BS__EMS_Plan_Company_Rule.Remove(planRuleDb);
-                    await context.SaveChangesAsync();
-                
+
+                context.BS__EMS_Plan_Company_Rule.Remove(planRuleDb);
+                await context.SaveChangesAsync();
             }
             catch (Exception ex)
             {
                 Log.Error(ex, "Error removing plan rule");
                 result.Errors.Add("Error removing plan rule");
-                return result;
             }
 
-            await context.SaveChangesAsync();
             return result;
         }
         public Tuple<DateTime?, Guid?> GetCalculatedGrantREDate(int planId, int grantOrAwardId, bool isAward, bool isTaxRe)

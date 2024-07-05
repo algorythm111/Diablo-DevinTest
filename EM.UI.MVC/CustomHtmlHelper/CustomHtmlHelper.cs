@@ -3,6 +3,7 @@ using System.Configuration;
 using System.Web;
 using System.Web.Hosting;
 using System.Web.Mvc;
+using System.Web.Optimization;
 using EM.UI.MVC.Helpers;
 
 namespace EM.UI.MVC.CustomHtmlHelper
@@ -56,6 +57,17 @@ namespace EM.UI.MVC.CustomHtmlHelper
             }
 
             return null;
+        }
+
+        public static IHtmlString RenderSyncfusionStyles(this HtmlHelper htmlHelper)
+        {
+            if (htmlHelper == null) throw new ArgumentNullException(nameof(htmlHelper));
+
+            string path = BrandingHelper.IsSiebertBrand() ? "~/Content/css/siebert/ej2"
+                        : BrandingHelper.IsBamlBrand() ? "~/Content/css/baml/ej2"
+                        : "~/Content/css/ej2"; // TODO add NextGen
+
+            return Styles.Render(path);
         }
     }
 }

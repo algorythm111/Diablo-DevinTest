@@ -1,0 +1,19 @@
+@import "../bootstrapvariables";
+
+.breadcrumb {
+    font-size: 18px;
+    font-weight: 500;
+    padding-top: 12px;
+    margin-bottom: 8px;
+
+    > li {
+        > a {
+            color: $breadcrumb-color;
+        }
+
+        + li:before {
+            font-family: 'remixicon';
+            padding: 0;
+        }
+    }
+}

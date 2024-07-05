@@ -1627,10 +1627,11 @@ namespace EM.Entities.Repositories
             var p3 = new OracleParameter("in_regrantawardid", newAwardId);
             var p4 = new OracleParameter("in_regrantawardtype", "O");
             var p5 = new OracleParameter("in_modificationdate", modificationDate);
-            var parameters = new object[] { p1, p2, p3, p4, p5 };
+            var p6 = new OracleParameter("in_type", "A");
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6 };
 
             context.Database.ExecuteSqlCommand(
-                "BEGIN pkg_ems_modification.sp_link_modified_grants(in_cancelledawardid => :in_cancelledawardid,in_cancelledawardtype => :in_cancelledawardtype,in_regrantawardid => :in_regrantawardid,in_regrantawardtype => :in_regrantawardtype,in_modificationdate => :in_modificationdate);END;",
+                "BEGIN pkg_ems_modification.sp_link_modified_grants(in_cancelledawardid => :in_cancelledawardid,in_cancelledawardtype => :in_cancelledawardtype,in_regrantawardid => :in_regrantawardid,in_regrantawardtype => :in_regrantawardtype,in_modificationdate => :in_modificationdate,in_type => :in_type);END;",
                 parameters);
         }
 

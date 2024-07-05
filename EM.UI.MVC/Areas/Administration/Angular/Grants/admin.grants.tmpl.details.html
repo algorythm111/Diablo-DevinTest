@@ -181,7 +181,7 @@
                     <div class="col-sm-4" ng-if="ctrl.grantService.useMulticurrencyLayout">
                         <div class="form form-group">
                             <label class="control-label" for="grantPriceInput">GRANT PRICE INPUT</label>
-                            <div class="input-group">
+                            <div class="input-group" uib-dropdown>
                                 <input type="number"
                                        step="any"
                                        class="form-control input-sm text-right"
@@ -196,7 +196,7 @@
                                       class="input-group-addon input-group-addon-dropdown"
                                       tabindex="0"
                                       ng-if="ctrl.grantService.grant.grantPriceInput.currency"
-                                      data-toggle="dropdown"
+                                      uib-dropdown-toggle
                                       aria-haspopup="true"
                                       aria-expanded="false">
                                     {{ctrl.grantService.grant.grantPriceInput.currency}} <span class="caret"></span>
