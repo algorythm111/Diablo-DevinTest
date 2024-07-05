@@ -828,12 +828,7 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/VestingTemplates/settings.util.svc.vestingtemplateGateway.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/VestingTemplates/settings.util.svc.vestingtemplateService.js
 #Retirement Eligibility
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.ctrl.participantAttribute.js
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.ctrl.ruleDetail.js
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.ctrl.ruleList.js
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.svc.Gateway.js
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.svc.Service.js
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/**/*.js
 
 **/uicomponents/validation.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/fileUpload.js
