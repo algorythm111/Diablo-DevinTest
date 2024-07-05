@@ -3256,10 +3256,9 @@ namespace EM.Entities.Repositories
                 UpdateEquityHolderAddress(equityHolder.ResidentialAddress, equityHolderId, companyId, userId);
                 UpdateEquityHolderAddress(equityHolder.BusinessAddress, equityHolderId, companyId, userId);
                 UpdateEquityHolderBrokerData(equityHolder, userId, companyId);
-                var paResult = _paMappingRepo?.UpdateParticipantAttribute(equityHolder, userId, companyId);
-                if (!paResult.Successful)
+                result = (SaveEquityHolderResult)_paMappingRepo?.UpdateParticipantAttribute(equityHolder, userId, companyId);
+                if (result != null && !result.Successful)
                 {
-                    result.AddError(paResult.Errors[0]);
                     return result;
                 }
 

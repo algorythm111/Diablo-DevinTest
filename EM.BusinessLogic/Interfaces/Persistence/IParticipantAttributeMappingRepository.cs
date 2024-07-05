@@ -26,7 +26,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="equityHolder"></param>
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
-        ISaveResult UpdateParticipantAttribute(EquityHolder equityHolder, int userId, int companyId);
+        ISaveEquityHolderResult UpdateParticipantAttribute(EquityHolder equityHolder, int userId, int companyId);
 
         /// <summary>
         /// Get participant attribute Mapping from Participant Attribute Id.
