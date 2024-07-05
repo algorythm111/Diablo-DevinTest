@@ -84,6 +84,14 @@ namespace EM.Tests.RepositoryTests
             var sut = CreateSubjectUnderTest(_dbContextMock);
 
             //Mock
+
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE()
+            {
+                ID = attributeId,
+                COMPANYID = COMPANY_ID,
+                ISTRACKED = "N"
+            });
+
             _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
             {
                 COMPANYID = COMPANY_ID,
@@ -128,7 +136,15 @@ namespace EM.Tests.RepositoryTests
             var sut = CreateSubjectUnderTest(_dbContextMock);
 
             //Mock
-            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING() {
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE()
+            {
+                ID = attributeId,
+                COMPANYID = COMPANY_ID,
+                ISTRACKED = "N"
+            });
+
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING()
+            {
                 EMS_PARTICIPANT_ATTRIBUTE = new EMS_PARTICIPANT_ATTRIBUTE()
                 {
                     ISTRACKED = "N"
@@ -228,7 +244,8 @@ namespace EM.Tests.RepositoryTests
             _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE
             {
                 ID = attributeId,
-                COMPANYID = COMPANY_ID
+                COMPANYID = COMPANY_ID,
+                ISTRACKED = "N"
             });
             _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDERS, new EMS_EQUITYHOLDER
             {
