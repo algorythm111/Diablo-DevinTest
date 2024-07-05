@@ -509,6 +509,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppintegrations.newexportfilter.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppinterface.export.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.header.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.batchstatus.js
 
 
 
@@ -546,6 +547,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Scripts/Angular/modules/util/util.interfaces.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.common.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.sanitizeString.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.filter.formatText.js
 
 # Multiselect area
 /EM.UI.MVC/Scripts/Angular/modules/multiselect/multiselectDropdown.js
@@ -828,12 +830,7 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/VestingTemplates/settings.util.svc.vestingtemplateGateway.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/VestingTemplates/settings.util.svc.vestingtemplateService.js
 #Retirement Eligibility
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.ctrl.participantAttribute.js
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.ctrl.ruleDetail.js
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.ctrl.ruleList.js
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.svc.Gateway.js
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.svc.Service.js
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/**/*.js
 
 **/uicomponents/validation.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/fileUpload.js
