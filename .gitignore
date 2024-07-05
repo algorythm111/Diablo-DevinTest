@@ -509,6 +509,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppintegrations.newexportfilter.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppinterface.export.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.header.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.batchstatus.js
 
 
 
@@ -546,6 +547,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Scripts/Angular/modules/util/util.interfaces.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.common.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.sanitizeString.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.filter.formatText.js
 
 # Multiselect area
 /EM.UI.MVC/Scripts/Angular/modules/multiselect/multiselectDropdown.js
