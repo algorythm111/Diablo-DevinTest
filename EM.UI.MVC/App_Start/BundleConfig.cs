@@ -221,7 +221,9 @@ namespace EM.UI.MVC
             // Custom theme for Syncfusion's EJ2 library.
             // Using Bundle class because StyleBundle produces minify errors.
             // Minified file certent.min.css, baml.min.css, etc, is used automatically when EnableOptimizations = true.
-            bundles.Add(new Bundle("~/Content/css/ej2").IncludeDirectory("~/Content/Styles/ej2", $"{companyName}.css"));
+            bundles.Add(new Bundle("~/Content/css/ej2").IncludeDirectory("~/Content/Styles/ej2", "certent.css"));
+            bundles.Add(new Bundle("~/Content/css/baml/ej2").IncludeDirectory("~/Content/Styles/ej2", "baml.css"));
+            bundles.Add(new Bundle("~/Content/css/siebert/ej2").IncludeDirectory("~/Content/Styles/ej2", "siebert.css"));
 
             bundles.Add(new ScriptBundle("~/bundles/js/Hotkeys/")
                 .Include("~/Scripts/jquery.shortcut.2.01.B.js")
@@ -249,7 +251,6 @@ namespace EM.UI.MVC
             // Minified file primary.min.css is used automatically when EnableOptimizations = true.
             bundles.Add(new Bundle("~/Content/primaryCss")
                 .Include("~/Content/primary.css")
-                .Include("~/Content/Styles/general.css")
             );
 
             bundles.Add(new StyleBundle("~/Content/legacyCss")
