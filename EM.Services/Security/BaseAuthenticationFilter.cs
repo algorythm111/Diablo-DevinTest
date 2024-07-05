@@ -84,10 +84,12 @@ namespace EM.Services.Security
             if (!validator.IPVerified(originalIp, originalClientIp, currentIp, sessionVars.CompanyID, sessionVars.RoleID))
             {
                 log.Warning("Cross origin request for Bearer token detected");
-                log.WithPii().Warning("Invalid Token due to IP. Original IP = {OriginalIp}, Current IP = {CurrentIp}, OriginalClientIP {OriginalClientIp}", originalIp, currentIp, originalClientIp);
+                log.WithPii().Warning("Invalid Token due to IP. Original IP = {OriginalIp}, Current IP = {CurrentIp}, OriginalClientIP = {OriginalClientIp}", originalIp, currentIp, originalClientIp);
                 _responseReason = "Invalid Token due to IP";
                 return false;
             }
+            
+            log.WithPii().Debug("IP verified. Original IP = {OriginalIp}, Current IP = {CurrentIp}, OriginalClientIP = {OriginalClientIp}", originalIp, currentIp, originalClientIp);
 
             // should we skip the route check? Needed for base company/role routes.
             var skip = actionContext.ActionDescriptor.GetCustomAttributes<SkipURLCheckAttribute>().Any();

@@ -116,7 +116,7 @@ class GatewayService {
     actions.set.headers = angular.extend(actions.set
       .headers ||
       {},
-      { 'Content-Type': 'application/octet-stream' });
+      { 'Content-Type': undefined }); 
     actions.set.transformRequest = [];
     const genericResource = this.$resource(
       endpointUrl,

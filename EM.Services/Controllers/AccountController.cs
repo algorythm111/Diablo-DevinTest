@@ -134,12 +134,13 @@ namespace EM.Services.Controllers
                     return Request.CreateErrorResponse(HttpStatusCode.BadRequest, SSOSignInResult.NO_SAML_RESPONSE.ToString());
                 }
 
+                var clientIpWithoutPort = clientIp.RemovePortFromIpAddress();
 
                 var packagedResult = new SSOSignInResultDTO();
                 var ssoSession = new SSOSession(_userRepo, _companyRepo, _legacyRepository, _schemaPropertiesRepository);
 
                 ssoSession.SetSessionIdentifier(ssoLogId, messageCount);
-                var result = ssoSession.SAMLSignIn(parsedXml, clientIp, ssoLogId);
+                var result = ssoSession.SAMLSignIn(parsedXml, clientIpWithoutPort, ssoLogId);
                 if (result != SSOSignInResult.SUCCESS)
                 {
                     Log.Debug($"SSO sign-in failed. Result: {result}, Error Code: {ssoLogId}", ssoLogId);
@@ -150,7 +151,7 @@ namespace EM.Services.Controllers
                 }
 
                 // generate a token response + cookies
-                var tokenResponse = CreateTokens(ssoSession.SUID, ssoSession.LoginId, clientIp);
+                var tokenResponse = CreateTokens(ssoSession.SUID, ssoSession.LoginId, clientIpWithoutPort);
 
                 var legacySession = new LegacySession();
                 var oldCookie = legacySession.CreateEncryptedSUIDCookie(ssoSession.SUID, Request.RequestUri.Host);
