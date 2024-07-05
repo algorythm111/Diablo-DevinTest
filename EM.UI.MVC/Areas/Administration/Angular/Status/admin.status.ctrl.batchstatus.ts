@@ -17,9 +17,7 @@ class batchStatusController {
         private $state: ng.ui.IStateService,
         private downloadFileSvc,
         private uiAlertsService
-    ) {
-        this.downloadFileSvc = downloadFileSvc;
-        this.uiAlertsService = uiAlertsService;
+    ) {     
     }
 
     // Data load

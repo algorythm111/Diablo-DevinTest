@@ -71,7 +71,6 @@ namespace EM.Entities.Repositories
         [Transaction]
         public string GetBatchReportStringData(decimal batchNo, int companyID)
         {
-            REBatchReportData reportData = new REBatchReportData();
             List<REBatchReportData> reportDataList = new List<REBatchReportData>();           
 
                 var parameters = new object[] {
@@ -126,6 +125,8 @@ namespace EM.Entities.Repositories
 
                 foreach (var data in reports)
                 {
+                    REBatchReportData reportData = new REBatchReportData();
+
                     reportData.BatchNO = data.BatchNO;
                     reportData.ParticipantID = data.ParticipantID;
                     reportData.ParticipantName = data.ParticipantName;
@@ -187,7 +188,7 @@ namespace EM.Entities.Repositories
             {
                 // Write column headers
                 csv.AppendLine("Participant ID, Participant Name, Grant Number, Grant Type, Plan Name, RE Date, Rule ID, Last Update Date, " +
-                    "Taxation RE Date, Taxation Rule ID, Last Update Date, Grant Date, Grant Holding (Years,Months,Days),  Birth Date, Age (Years,Months,Days)" +
+                    "Taxation RE Date, Taxation Rule ID, Last Update Date, Grant Date, Grant Holding (Years,Months,Days),  Birth Date, Age (Years,Months,Days)," +
                     " Hire Date, Period Of Service (Years,Months,Days), Participant RE Date, Participant Taxation RE Date, Participant Attribute 1, " +
                     "Participant Attribute 2, Participant Attribute 3, Participant Attribute 4, Participant Attribute 5, Participant Attribute 6," +
                     " Participant Attribute 7,Participant Attribute 8, Participant Attribute 9, Participant Attribute 10, More Participant Attributes");
