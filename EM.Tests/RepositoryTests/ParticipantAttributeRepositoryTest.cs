@@ -199,16 +199,7 @@ namespace EM.Tests.RepositoryTests
                     ISTRACKED = "N",
                     SECURITYMATRIXENABLED = "N",
                     DISABLE = "N",
-                    COMPANYID = COMPANY_ID,
-                    //EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS = new List<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING>
-                    //{
-                    //    new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
-                    //    {
-                    //        DISABLE = "N",
-                    //        PARTICIPANTATTRIBUTEID = PARTICIPANT_ATTRIBUTE_ID,
-                    //        COMPANYID = COMPANY_ID
-                    //    }
-                    //}
+                    COMPANYID = COMPANY_ID
                 });
 
             _dbContextMock.WithMockData(x =>

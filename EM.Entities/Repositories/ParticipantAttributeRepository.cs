@@ -43,7 +43,7 @@ namespace EM.Entities.Repositories
 
             using (var transaction = context.BeginTransaction())
             {
-                var count = GetCount(companyId);
+                var count = await GetParticipantAttributeByCompanyId(companyId).AsExpandable().CountAsync();
 
                 //Validating if participant attribute limit reached.
                 if (count >= LimitReached)
@@ -51,10 +51,14 @@ namespace EM.Entities.Repositories
 
                 //Validating if participant attribute name already exists.
                 newParticipantAttribute.Name = newParticipantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
-                if (IsNameTakenByOthers(companyId, newParticipantAttribute.Name, null))
+
+                var isAttributeExists = await GetParticipantAttributeByCompanyId(companyId).AsExpandable()
+                    .AnyAsync(a => a.ATTRIBUTENAME.Equals(newParticipantAttribute.Name, StringComparison.OrdinalIgnoreCase));
+
+                if (isAttributeExists)
                     return ResultErrorFactory.GetErrorResult(NameAlreadyExists);
 
-                var maxDisplayOrder = count == 0 ? 0 : GetMaxDisplayOrder(companyId);
+                var maxDisplayOrder = count == 0 ? 0 : await GetParticipantAttributeByCompanyId(companyId).AsExpandable().MaxAsync(b => b.DISPLAYORDER);
                 newParticipantAttribute.DisplayOrder = maxDisplayOrder + 1;
 
 
@@ -78,7 +82,8 @@ namespace EM.Entities.Repositories
             var defaultAsOfDate = false;
             using (var transaction = context.BeginTransaction())
             {
-                var oldParticipantAttribute = context.EMS_PARTICIPANT_ATTRIBUTE.FirstOrDefault(s => s.ID == newParticipantAttribute.Id && s.COMPANYID == companyId);
+                var oldParticipantAttribute = context.EMS_PARTICIPANT_ATTRIBUTE.AsExpandable()
+                    .FirstOrDefault(s => s.ID == newParticipantAttribute.Id && s.COMPANYID == companyId);
                 if (oldParticipantAttribute is null)
                     return ResultErrorFactory.GetErrorResult(InvalidParticipantAttributeDefinition);
 
@@ -101,7 +106,10 @@ namespace EM.Entities.Repositories
 
                 //Validating if participant attribute name already exists.
                 newParticipantAttribute.Name = newParticipantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
-                if (IsNameTakenByOthers(companyId, newParticipantAttribute.Name, newParticipantAttribute.Id))
+                var isAttributeExists = await GetParticipantAttributeByCompanyId(companyId).AsExpandable()
+                    .AnyAsync(a => a.ID != newParticipantAttribute.Id
+                        && a.ATTRIBUTENAME.Equals(newParticipantAttribute.Name, StringComparison.OrdinalIgnoreCase));
+                if (isAttributeExists)
                     return ResultErrorFactory.GetErrorResult(NameAlreadyExists);
 
 
@@ -181,27 +189,11 @@ namespace EM.Entities.Repositories
             return attributeResponse;
         }
 
-        [Transaction]
-        public decimal GetMaxDisplayOrder(int companyId)
+        [Trace]
+        private IQueryable<EMS_PARTICIPANT_ATTRIBUTE> GetParticipantAttributeByCompanyId(int companyId)
         {
             return context.EMS_PARTICIPANT_ATTRIBUTE
-                   .Where(a => a.COMPANYID == companyId).Max(b => b.DISPLAYORDER);
-        }
-
-        [Transaction]
-        private int GetCount(int companyId)
-        {
-            return context.EMS_PARTICIPANT_ATTRIBUTE
-               .Where(a => a.COMPANYID == companyId).Count();
-        }
-
-        [Transaction]
-        private bool IsNameTakenByOthers(int companyId, string name, decimal? excludeId)
-        {
-            return context.EMS_PARTICIPANT_ATTRIBUTE
-               .Any(a => a.COMPANYID == companyId
-                && (!excludeId.HasValue || a.ID != excludeId.Value)
-                && a.ATTRIBUTENAME.Equals(name, StringComparison.OrdinalIgnoreCase));
+               .Where(a => a.COMPANYID == companyId);
         }
 
         [Transaction]
@@ -232,13 +224,14 @@ namespace EM.Entities.Repositories
         {
             using (var transaction = context.BeginTransaction())
             {
-                var paMapping = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.AsNoTracking().AsExpandable().
-                Any(x => x.PARTICIPANTATTRIBUTEID == id && x.DISABLE == "N" && x.COMPANYID == companyId);
+                var data = await context.EMS_PARTICIPANT_ATTRIBUTE.AsExpandable()
+                    .FirstOrDefaultAsync(x => x.ID == id && x.COMPANYID == companyId);
+
+                var paMapping = data.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS.
+                Any(x => x.DISABLE == "N");
 
                 if (paMapping)
                     return ResultErrorFactory.GetErrorResult(ParticipantExistInMapping);
-
-                var data = context.EMS_PARTICIPANT_ATTRIBUTE.FirstOrDefault(x => x.ID == id && x.COMPANYID == companyId);
 
                 //update the display orders of the Participant Attributes listed after the attribute which is deleted,
                 //to keep the display orders consistent, as the display order is used in dragging functionality                        

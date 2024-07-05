@@ -119,7 +119,7 @@
                         if (this.isCreatingNew) {
                             this.participantAttributeId = result.createdIds[0];
                             this.isCreatingNew = false;
-                            this.$state.go("ParticipantAttribute.Details", { id: this.participantAttributeId });
+                            this.$state.go("ParticipantAttribute.Details", { id: result.createdIds[0] });
                         }
                         if (exitAfterSaving) {
                             this.$state.go("ParticipantAttribute", {}, { reload: true });

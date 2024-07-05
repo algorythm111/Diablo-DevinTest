@@ -3,7 +3,7 @@
         public static readonly $inject = ["utilitiesMainSvc", "participantAttributeSvc", "$state", "uiAlertsService", "$localStorage"];
         datasourcepromise: any;
         pageName = "Participant Attributes";
-        selectedParticipantAttributes: any;
+        selectedParticipantAttributes: IParticipantAttributeGet[];
         spinner = {
             active: true
         };
