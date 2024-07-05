@@ -1,18 +1,9 @@
 @import "Mixins/_v-align.scss";
-@import "_bootstrapvariables.scss";
-
-/* disable outline everywhere so they don't have to be disabled at element level. Outlines look awful with the UI specs.*/
-:focus {
-    border-color: $isw-primary-blue;
-    // outline: 2px solid #a1d1ef;
-}
-
+@import "bootstrapvariables";
 
 .title-bar-container {
     background-color: white;
-    border-bottom-style: solid;
-    border-bottom-width: 1px;
-    border-bottom-color: $certent-card;
+    border-bottom: 1px solid $table-border-color;
 }
 
 .title-bar {
@@ -27,44 +18,20 @@
     padding-right: $padding-base-horizontal;
 }
 
-.nav-tabs-title {
-    border-bottom-width: 0px;
-}
-
-.nav-tabs-title a {
-    color: $certent-text-light;
-    font-family: 'Inter', sans-serif;
-}
-
-.nav-tabs > li > a {
-    margin-right: 2px;
-    line-height: 1;
-    border: 1px solid transparent;
-    border-radius: 2px 2px 0 0;
-    font-weight: 400;
-}
-
-
 .tab-title-active {
-    border-bottom-style: solid !important;
-    border-bottom-width: 2px !important;
-    border-bottom-color: $certent-primary !important;
-    color: $certent-contrast !important;
-    font-family: 'Inter', sans-serif !important;
-}
+    border-bottom: 2px solid $input-color !important;
+    color: $input-color !important;
 
-.tab-title-active:hover {
-    border-bottom-style: solid !important;
-    border-bottom-width: 2px !important;
-    border-bottom-color: $isw-primary-blue !important;
-    color: $isw-primary-blue !important;
-    font-family: 'Inter', sans-serif !important;
+    &:hover {
+        border-bottom-color: $input-border-focus !important;
+        color: $input-border-focus !important;
+    }
 }
 
 .tab-title-error a {
-    color: #c7532f !important;
+    color: $brand-danger !important;
     font-weight: bold;
-    border-bottom: 2px solid #c7532f !important;
+    border-bottom: 2px solid $brand-danger !important;
     display: flex !important;
     flex-direction: row;
 }
@@ -110,26 +77,26 @@
 
 // icon customization
 .fa-icon-red {
-    color: #c7532f;
+    color: $brand-danger;
     background-color: #FEB0AE;
 }
 
 .ri-information-line {
-    color: #c7532f;
+    color: $brand-danger;
     margin: 0 0 0 5px;
 }
 
 // validation colors
 input.input-invalid {
-    background-color: #fcf3f3;
+    background-color: $state-danger-bg;
 }
 
 select.select-invalid {
-    background-color: #fcf3f3;
+    background-color: $state-danger-bg;
 }
 
 label.label-invalid {
-    color: #c7532f !important;
+    color: $brand-danger !important;
     margin-bottom: 5px !important;
 }
 
@@ -140,7 +107,7 @@ label.label-disabled {
 // TODO use 'text-muted' class from bootstrap instead of 'disabled-gray'
 // used in the detail pages header
 .disabled-gray {
-    color: gray !important;
+    color: $gray-light !important;
 }
 
 // makes a ui-grid in a tab fit and not smash the footer
@@ -149,7 +116,6 @@ label.label-disabled {
 }
 
 body {
-    font-family: 'Inter', sans-serif;
     font-weight: 400;
     overflow-x: hidden;
 }

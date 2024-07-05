@@ -1,5 +1,4 @@
 ﻿@using System.Configuration
-@using EM.UI.MVC.Helpers
 @{
     Layout = null;
     var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
@@ -12,9 +11,8 @@
     <meta name="viewport" content="width=device-width" />
     <meta charset="utf-8" />
     <title></title>
-    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
-    <link rel="icon" type="image/ico" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
-    <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
+   <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+   @Html.RenderBrandedFavicon()
     <style type="text/css" nonce="@Html.CSPNonce()">
         /* css from legacy, only font-size changed to 96% */
         body {

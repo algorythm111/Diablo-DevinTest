@@ -1,19 +1,24 @@
 ﻿<div class="container-fluid title-bar-container">
-    <div class="row title-bar mt--3px">
-        <div class="col-sm-9">
-            <h1>
-                <a class="disabled-gray" ui-sref="Transactions.TaLetter" ui-sref-opts="{reload: true}">Transactions</a>
-                <i class="fa fa-angle-right disabled-gray"></i>
-                <span>Transfer Agent Letter</span>
-            </h1>
+    <div class="row title-bar static-first-row">
+        <div class="col-sm-12">
+            <ol class="breadcrumb pull-left">
+                <li><a ui-sref="Transactions.TaLetter" ui-sref-opts="{reload: true}">Transactions</a></li>
+                <li class="active">Transfer Agent Letter</li>
+            </ol>
+            <div class="pull-right">
+                <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+            </div>
         </div>
-        <div class="col-sm-3">
-            <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+        <div class="row static-second-row-tall alert-container">
+            <!-- alerts -->
+            <div class="col-sm-6 col-sm-offset-3">
+                <form-alert class="borderless"></form-alert>
+            </div>
         </div>
     </div>
 </div>
 
-<div class="container row-spacer" ondrop="angular.element(this).scope().dropHandler(event)" ondragover="angular.element(this).scope().dragOverHandler(event)">
+<div class="container static-tabless-header-view-container" ondrop="angular.element(this).scope().dropHandler(event)" ondragover="angular.element(this).scope().dragOverHandler(event)">
     <treasure-overlay-spinner active="ctrl.isLoading">
         <div class="card card-default card-section">
             <div class="card-heading">Templates</div>
@@ -40,7 +45,7 @@
                         </div>
                         <div class="col-sm-3 col-lg-2">
                             <div class="btn-group" uib-dropdown>
-                                <button type="button" class="btn btn-secondary btn-big" ng-click="ctrl.run(x)" ng-disabled="x.isRunning || !+x.id" disable-for-readonly>Run Manually</button>
+                                <button type="button" class="btn btn-secondary btn-big" ng-click="ctrl.run(x, $event)" ng-disabled="x.isRunning || !+x.id" disable-for-readonly>Run Manually</button>
                                 <button type="button" class="btn btn-secondary btn-big" id="template-actions-btn" uib-dropdown-toggle>
                                     <span class="caret"></span>
                                     <span class="sr-only">Toggle Dropdown</span>
@@ -86,5 +91,4 @@
             </div>
         </div>
     </treasure-overlay-spinner>
-    <p class="text-center text-muted">Also, you can drag and drop up to 10 <i>.docx</i>, <i>dotx</i>, <i>.doc</i>, or <i>.dot</i> files (max 20 MB each) to upload above.</p>
 </div>

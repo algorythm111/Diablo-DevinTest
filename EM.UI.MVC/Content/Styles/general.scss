@@ -923,7 +923,7 @@ div[id="reports.audit"] {
 }
 
 .custom-columns {
-    height: 80vh;
+    height: calc(100vh - 192px);
     overflow: scroll;
 }
 
