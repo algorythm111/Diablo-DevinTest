@@ -32,7 +32,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="companyId"></param>
         /// <param name="id"></param>
         /// <returns></returns>
-        Task<ParticipantAttributeResult> GetParticipantAttributeByIdAsync(decimal id);
+        Task<ParticipantAttributeResult> GetParticipantAttributeByIdAsync(decimal id, decimal companyId);
 
         /// <summary>
         /// Update participant attribute.
@@ -41,16 +41,17 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="companyId"></param>
         /// <param name="newParticipantAttribute"></param>
         /// <returns></returns>
-        Task<ISaveResult> UpdateParticipantAttributeAsync(int userId, int companyId, ParticipantAttributeToUpdate newParticipantAttribute, bool defaultAsOfDate = false);
+        Task<ISaveResult> UpdateParticipantAttributeAsync(int userId, int companyId, ParticipantAttributeToUpdate newParticipantAttribute);
 
 
         /// <summary>
         /// Delete participant attribute.
         /// </summary>
         /// <param name="id"></param>
+        /// <param name="companyId"></param>
         /// <returns></returns>
-        Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id);
-        
+        Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id, decimal companyId);
+
         /// <summary>
         /// Update participant attribute display order
         /// </summary>

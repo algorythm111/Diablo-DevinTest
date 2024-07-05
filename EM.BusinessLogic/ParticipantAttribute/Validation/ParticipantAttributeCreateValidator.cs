@@ -2,7 +2,7 @@
 
 namespace EM.BusinessLogic.ParticipantAttribute.Validation
 {
-    internal class ParticipantAttributeCreateValidator : AbstractValidator<ParticipantAttributeToCreate>
+    public class ParticipantAttributeCreateValidator : AbstractValidator<ParticipantAttributeToCreate>
     {
         public ParticipantAttributeCreateValidator()
         {

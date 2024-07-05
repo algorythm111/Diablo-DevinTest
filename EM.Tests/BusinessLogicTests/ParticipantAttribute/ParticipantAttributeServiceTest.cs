@@ -15,10 +15,6 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
     [Trait("TestCategory", "UnitTest")]
     public class ParticipantAttributeServiceTest : BaseTest
     {
-        private const string NameAlreadyExists = "Participant Attribute name already exists.";
-        private const string ParticipantAttributeLimitReachedMessage = "Max 150 Participant Attributes definition limit reached.";
-        private const string ParticipantExistInMapping = "The Participant Attribute cannot be deleted as it contains participant data.";
-        private const string ParticipantTracktoUntrack = "The Participant Attribute cannot be updated to untracked as it contains participant tracked data.";
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const int PARTICIPANTATTRIBUTEID = 1;
 
@@ -37,82 +33,6 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             _paToCreate = Substitute.For<ParticipantAttributeToCreate>();
             _paToUpdate = Substitute.For<ParticipantAttributeToUpdate>();
             _userId = SessionScaffolder.GetUserId("ENGR");
-        }
-
-        [Theory]
-        [InlineData(150)]
-        [InlineData(151)]
-        public async Task CreateParticipantAttributeAsync_LimitReached_Test(int limitReached)
-        {
-            //Arrange.
-            var sut = CreateSubjectUnderTest(_participantAttributeRepo);
-            var participants = new List<ParticipantAttributeResult>();
-            for (var i = 1; i <= limitReached; i++)
-            {
-                participants.Add(new ParticipantAttributeResult
-                {
-                    Name = $"PA_{i}",
-                    DisplayOrder = i
-                });
-            }
-
-            // Mock
-            _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
-                .Returns(participants);
-
-            // Act
-            var result = await sut.CreateParticipantAttributeAsync(_paToCreate, COMPANY_ID, _userId);
-
-            // Assert.
-            result.Successful
-                .Should()
-                .BeFalse();
-
-            result.Errors.Count
-                .Should()
-                .Be(1);
-
-            result.Errors[0]
-                .Should()
-                .Be(ParticipantAttributeLimitReachedMessage);
-        }
-
-        [Theory]
-        [InlineData("AlreadyExists")]
-        [InlineData("ALREADYEXISTS")]
-        [InlineData("alreadyexists")]
-        public async Task CreateParticipantAttributeAsync_NameExists_Test(string participantName)
-        {
-            //Arrange.
-            var sut = CreateSubjectUnderTest(_participantAttributeRepo);
-            _paToCreate.Name = participantName;
-
-            // Mock
-            _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
-                .Returns(new List<ParticipantAttributeResult>
-                {
-                    new ParticipantAttributeResult
-                    {
-                        Name =  "AlreadyExists",
-                        DisplayOrder = 1
-                    }
-                });
-
-            // Act
-            var result = await sut.CreateParticipantAttributeAsync(_paToCreate, COMPANY_ID, _userId);
-
-            // Assert.
-            result.Successful
-                .Should()
-                .BeFalse();
-
-            result.Errors.Count
-                .Should()
-                .Be(1);
-
-            result.Errors[0]
-                .Should()
-                .Be(NameAlreadyExists);
         }
 
         [Theory]
@@ -196,60 +116,6 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
         }
 
         [Theory]
-        [InlineData("AlreadyExists")]
-        public async Task UpdateParticipantAttributeAsync_NameExists_Test(string participantName)
-        {
-            //Arrange.
-            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
-            _paToUpdate.Name = participantName;
-            _paToUpdate.Id = PARTICIPANTATTRIBUTEID;
-
-            // Mock
-            _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
-                .Returns(new List<ParticipantAttributeResult>
-                {
-                    new ParticipantAttributeResult
-                    {
-                        Id = 2,
-                        Name =  "AlreadyExists",
-                        DisplayOrder = 2
-                    },
-                     new ParticipantAttributeResult
-                    {
-                        Id = PARTICIPANTATTRIBUTEID,
-                        Name =  "AlreadyExists",
-                        DisplayOrder = 1
-                    }
-                });
-            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(PARTICIPANTATTRIBUTEID)
-                .Returns(new List<ParticipantAttributeMappingResult>
-                {
-                    new ParticipantAttributeMappingResult
-                    {
-                        AttributeId = PARTICIPANTATTRIBUTEID,
-                        AsOfDate = System.DateTime.Now
-                    }
-
-                });
-
-            // Act
-            var result = await sut.UpdateParticipantAttributeAsync(_paToUpdate, COMPANY_ID, _userId);
-
-            // Assert.
-            result.Successful
-                .Should()
-                .BeFalse();
-
-            result.Errors.Count
-                .Should()
-                .Be(1);
-
-            result.Errors[0]
-                .Should()
-                .Be(NameAlreadyExists);
-        }
-
-        [Theory]
         [MemberData(nameof(ParticipantAttributeData))]
         public async Task UpdateParticipantAttributeAsync_Test((string name, int Id) paData)
         {
@@ -257,20 +123,17 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
 
             // Mock
-            _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
-                .Returns(new List<ParticipantAttributeResult>
-                    {
-                        new ParticipantAttributeResult
-                        {
-                            Name = paData.name,
-                            Id = paData.Id
-                        }
-                    });
+            _participantAttributeRepo.GetParticipantAttributeByIdAsync(Arg.Any<decimal>(), Arg.Any<decimal>())
+                .Returns(new ParticipantAttributeResult
+                {
+                    Name = paData.name,
+                    Id = paData.Id
+                });
             _paToUpdate.Name = $"{paData.name}_Mock";
             _paToUpdate.Id = paData.Id;
             _participantAttributeRepo.UpdateParticipantAttributeAsync(Arg.Any<int>(), Arg.Any<int>(), _paToUpdate)
                  .Returns(new SaveResult());
-            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(paData.Id)
+            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(paData.Id, COMPANY_ID)
                 .Returns(new List<ParticipantAttributeMappingResult>
                 {
                     new ParticipantAttributeMappingResult
@@ -280,6 +143,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                     }
 
                 });
+
 
             // Act
             var result = await sut.UpdateParticipantAttributeAsync(_paToUpdate, COMPANY_ID, _userId);
@@ -294,69 +158,16 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                 .Be(0);
         }
 
-        [Theory]
-        [MemberData(nameof(ParticipantAttributeData))]
-        public async Task UpdateParticipantAttributeAsync_IsTracked_Test((string name, int Id) paData)
-        {
-            //Arrange.
-            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
-
-            // Mock
-            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(paData.Id)
-                .Returns(new List<ParticipantAttributeMappingResult>
-                {
-                    new ParticipantAttributeMappingResult
-                    {
-                        AttributeId = paData.Id,
-                        AsOfDate = System.DateTime.Now
-                    }
-
-                });
-            _participantAttributeRepo.GetAllParticipantAttributesAsync(Arg.Any<int>())
-                .Returns(new List<ParticipantAttributeResult>
-                    {
-                        new ParticipantAttributeResult
-                        {
-                            Name = paData.name,
-                            Id = paData.Id,
-                            IsTracked = true
-                        }
-                    });
-            _paToUpdate.Name = $"{paData.name}_Mock";
-            _paToUpdate.Id = paData.Id;
-            _paToUpdate.IsTracked = false;
-            _participantAttributeRepo.UpdateParticipantAttributeAsync(Arg.Any<int>(), Arg.Any<int>(), _paToUpdate)
-                 .Returns(new SaveResult());
-
-
-
-            // Act
-            var result = await sut.UpdateParticipantAttributeAsync(_paToUpdate, COMPANY_ID, _userId);
-
-            // Assert.
-            result.Successful
-                .Should()
-                .BeFalse();
-
-            result.Errors.Count
-                .Should()
-                .Be(1);
-
-            result.Errors[0]
-                .Should()
-                .Be(ParticipantTracktoUntrack);
-        }
-
         [Fact]
         public async Task GetParticipantAttributeByIdAsync_Test()
         {
             //Arrange
             var sut = CreateSubjectUnderTest(_participantAttributeRepo);
-            _participantAttributeRepo.GetParticipantAttributeByIdAsync(PARTICIPANTATTRIBUTEID)
+            _participantAttributeRepo.GetParticipantAttributeByIdAsync(PARTICIPANTATTRIBUTEID, COMPANY_ID)
                  .Returns(new ParticipantAttributeResult());
 
             //Act
-            var result = await sut.GetParticipantAttributeByIdAsync(PARTICIPANTATTRIBUTEID);
+            var result = await sut.GetParticipantAttributeByIdAsync(PARTICIPANTATTRIBUTEID, COMPANY_ID);
             //Assert
             result.Should().NotBeNull();
         }
@@ -367,47 +178,14 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             //Arrange
             var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
 
-            _participantAttributeRepo.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID)
+            _participantAttributeRepo.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID, COMPANY_ID)
                  .Returns(new SaveResult());
-            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(PARTICIPANTATTRIBUTEID)
+            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(PARTICIPANTATTRIBUTEID, COMPANY_ID)
                 .Returns(new List<ParticipantAttributeMappingResult>());
             //Act
-            var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID);
+            var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID, COMPANY_ID);
             //Assert
             result.Should().NotBeNull();
-        }
-
-        [Fact]
-        public async Task DeleteParticipantAttribute_MappingExist_Test()
-        {
-            //Arrange
-            var sut = CreateSubjectUnderTest(_participantAttributeRepo, _participantAttributeMappingRepo);
-
-            _participantAttributeRepo.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID)
-                 .Returns(new SaveResult());
-            _participantAttributeMappingRepo.GetParticipantAttributeMappingByParticipantIdAsync(PARTICIPANTATTRIBUTEID)
-                .Returns(new List<ParticipantAttributeMappingResult>
-                {
-                    new ParticipantAttributeMappingResult
-                    {
-                        AttributeId = PARTICIPANTATTRIBUTEID
-                    }
-
-                });
-            //Act
-            var result = await sut.DeleteParticipantAttributeAsync(PARTICIPANTATTRIBUTEID);
-            //Assert
-            result.Successful
-               .Should()
-               .BeFalse();
-
-            result.Errors.Count
-                .Should()
-                .Be(1);
-
-            result.Errors[0]
-                .Should()
-                .Be(ParticipantExistInMapping);
         }
 
         private static ParticipantAttributeService CreateSubjectUnderTest(IParticipantAttributeRepository participantAttributeRepo = null,

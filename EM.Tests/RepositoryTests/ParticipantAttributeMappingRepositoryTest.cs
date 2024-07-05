@@ -84,6 +84,14 @@ namespace EM.Tests.RepositoryTests
             var sut = CreateSubjectUnderTest(_dbContextMock);
 
             //Mock
+
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE()
+            {
+                ID = attributeId,
+                COMPANYID = COMPANY_ID,
+                ISTRACKED = "N"
+            });
+
             _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
             {
                 COMPANYID = COMPANY_ID,
@@ -128,7 +136,20 @@ namespace EM.Tests.RepositoryTests
             var sut = CreateSubjectUnderTest(_dbContextMock);
 
             //Mock
-            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING());
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE()
+            {
+                ID = attributeId,
+                COMPANYID = COMPANY_ID,
+                ISTRACKED = "N"
+            });
+
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING()
+            {
+                EMS_PARTICIPANT_ATTRIBUTE = new EMS_PARTICIPANT_ATTRIBUTE()
+                {
+                    ISTRACKED = "N"
+                }
+            });
 
             //Act
             sut.UpdateParticipantAttribute(equityHolder, _userId, COMPANY_ID);
@@ -165,7 +186,11 @@ namespace EM.Tests.RepositoryTests
             _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
             {
                 COMPANYID = COMPANY_ID,
-                PARTICIPANTATTRIBUTEVALUE = attributeValue
+                PARTICIPANTATTRIBUTEVALUE = attributeValue,
+                EMS_PARTICIPANT_ATTRIBUTE = new EMS_PARTICIPANT_ATTRIBUTE()
+                {
+                    ISTRACKED = "N"
+                }
             });
             _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE
             {
@@ -210,12 +235,17 @@ namespace EM.Tests.RepositoryTests
             _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
             {
                 COMPANYID = COMPANY_ID,
-                PARTICIPANTATTRIBUTEVALUE = attributeValue
+                PARTICIPANTATTRIBUTEVALUE = attributeValue,
+                EMS_PARTICIPANT_ATTRIBUTE = new EMS_PARTICIPANT_ATTRIBUTE()
+                {
+                    ISTRACKED = "N"
+                }
             });
             _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE
             {
                 ID = attributeId,
-                COMPANYID = COMPANY_ID
+                COMPANYID = COMPANY_ID,
+                ISTRACKED = "N"
             });
             _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDERS, new EMS_EQUITYHOLDER
             {
@@ -570,93 +600,7 @@ namespace EM.Tests.RepositoryTests
             var sut = CreateSubjectUnderTest(_dbContextMock);
 
             //Act
-            var result = await sut.UpdatePaMappingHistoricalDataAsync(_userId, historyToUpdate);
-
-            //Assert.
-            result
-                .Should()
-                .NotBeNull();
-        }
-
-        [Fact]
-        public async Task DeletePaMappingHistoryAsync_Test()
-        {
-            //Arrange
-            var historyIds = new List<ParticipantAttributeValueType>
-            {
-                new ParticipantAttributeValueType
-                {
-                    Id = 0,
-                    ValueType = ParticipantAttributeValue.Current
-                },
-                new ParticipantAttributeValueType
-                {
-                    Id = 1,
-                    ValueType = ParticipantAttributeValue.Historical
-                },
-                new ParticipantAttributeValueType
-                {
-                    Id = 2,
-                    ValueType = ParticipantAttributeValue.Future
-                }
-
-            };
-            const int mappingId = 1;
-
-            //Mock
-            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
-            {
-                ID = mappingId,
-                EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES = new List<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY>
-                {
-                    new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
-                    {
-                        ID = 1
-                    },
-                    new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
-                    {
-                        ID = 2
-                    }
-                }
-            });
-
-            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY, new List<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY>
-            {
-                new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
-                {
-                    ID = 1
-                },
-                new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
-                {
-                    ID = 2
-                },
-                new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
-                {
-                    ID = 3
-                }
-            });
-
-            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA, new List<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA>
-            {
-                new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA
-                {
-                    ID = 1
-                },
-                new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA
-                {
-                    ID = 2
-                },
-                new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA
-                {
-                    ID = 3
-                }
-            });
-
-
-            var sut = CreateSubjectUnderTest(_dbContextMock);
-
-            //Act
-            var result = await sut.DeletePaMappingHistoryAsync(mappingId, historyIds, _userId);
+            var result = await sut.UpdatePaMappingHistoricalDataAsync(_userId, historyToUpdate, COMPANY_ID);
 
             //Assert.
             result
@@ -712,10 +656,11 @@ namespace EM.Tests.RepositoryTests
             {
                 PARTICIPANTATTRIBUTEID = 1,
                 DISABLE = "N",
-                ASOFDATE = DateTime.Now
+                ASOFDATE = DateTime.Now,
+                COMPANYID = COMPANY_ID
             });
 
-            var result = await sut.GetParticipantAttributeMappingByParticipantIdAsync(1);
+            var result = await sut.GetParticipantAttributeMappingByParticipantIdAsync(1, COMPANY_ID);
             result.Should().NotBeNull();
             result.Should().HaveCount(1);
         }

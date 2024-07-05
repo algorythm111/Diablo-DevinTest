@@ -84,7 +84,7 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             var sut = CreateSubjectUnderTest(_participantAttributeMappingRepo);
 
             // Mock.
-            _participantAttributeMappingRepo.UpdatePaMappingHistoricalDataAsync(Arg.Any<int>(), Arg.Any<ParticipantAttributeHistoryToUpdate>())
+            _participantAttributeMappingRepo.UpdatePaMappingHistoricalDataAsync(Arg.Any<int>(), Arg.Any<ParticipantAttributeHistoryToUpdate>(), Arg.Any<decimal>())
                 .Returns(new SaveResult());
 
             //Act
@@ -117,11 +117,11 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             var sut = CreateSubjectUnderTest(_participantAttributeMappingRepo);
 
             // Mock.
-            _participantAttributeMappingRepo.DeletePaMappingHistoryAsync(Arg.Any<decimal>(), Arg.Any<IList<ParticipantAttributeValueType>>(), Arg.Any<int>())
+            _participantAttributeMappingRepo.DeletePaMappingHistoryAsync(Arg.Any<decimal>(), Arg.Any<IList<ParticipantAttributeValueType>>(), Arg.Any<int>(), Arg.Any<decimal>())
                 .Returns(new SaveResult());
 
             //Act
-            var result = await sut.DeletePaMappingHistoryAsync(mappingId, historyIdsFromRoute, _userId);
+            var result = await sut.DeletePaMappingHistoryAsync(mappingId, historyIdsFromRoute, _userId, COMPANY_ID);
 
             //Assert
             result

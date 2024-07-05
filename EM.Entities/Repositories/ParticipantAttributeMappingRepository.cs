@@ -1,9 +1,11 @@
-﻿using EM.BusinessLogic.Enums;
+﻿using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ParticipantAttribute;
 using EM.Entities.Extensions;
+using EM.Entities.Helpers;
 using EM.Entities.ParticipantAttribute;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
@@ -23,6 +25,9 @@ namespace EM.Entities.Repositories
     /// </summary>
     public class ParticipantAttributeMappingRepository : SessionInfoRepository, IParticipantAttributeMappingRepository
     {
+        private const string duplicateAttributeValue = "Value is already present for the date {0}";
+
+        private const string InvalidAsOfDate = "Invalid AsOfDate.";
         public ParticipantAttributeMappingRepository(IOracleContext dbContext) : base(dbContext)
         {
 
@@ -62,11 +67,38 @@ namespace EM.Entities.Repositories
 
         /// <inheritdoc cref="IParticipantAttributeMappingRepository.UpdateParticipantAttribute"/>
         [Transaction]
-        public void UpdateParticipantAttribute(EquityHolder equityHolder, int userId, int companyId)
+        public ISaveEquityHolderResult UpdateParticipantAttribute(EquityHolder equityHolder, int userId, int companyId)
         {
             var equityHolderId = equityHolder.Id;
+            var result = new SaveEquityHolderResult();
+            var paIds = equityHolder.ParticipantAttributes.Select(x => x.AttributeId).ToList();
+            var attributeValues = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+                .Where(x => x.COMPANYID == companyId
+                && x.EQUITYHOLDERID == equityHolderId
+                && x.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED == "Y"
+                && x.DISABLE == "N"
+                && paIds.Contains(x.PARTICIPANTATTRIBUTEID)).ToList();
+
+            var trackedAttributes = context.EMS_PARTICIPANT_ATTRIBUTE
+                .Where(p => p.COMPANYID == companyId
+                && p.ISTRACKED.Equals("Y", StringComparison.InvariantCultureIgnoreCase)
+                && paIds.Contains(p.ID)).Select(p => p.ID).ToList();
+
             foreach (var pa in equityHolder.ParticipantAttributes)
             {
+                //If track entity then validate if value is available for same date then throw error msg
+                if (IsValueAvailableForSameDate(attributeValues, pa.AttributeId, pa.AsOfDate, pa.Value))
+                {
+                    result.AddError(string.Format(duplicateAttributeValue, pa.AsOfDate.Value.ToString("MM/dd/yyyy")));
+                    return result;
+                }
+
+                if (!pa.AsOfDate.HasValue && !string.IsNullOrWhiteSpace(pa.Value) && trackedAttributes.Contains(pa.AttributeId))
+                {
+                    result.AddError(InvalidAsOfDate);
+                    return result;
+                }
+
                 var paData = context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
                      .FirstOrDefault(f => f.EQUITYHOLDERID == equityHolderId
                                           && f.COMPANYID == companyId
@@ -90,7 +122,7 @@ namespace EM.Entities.Repositories
                 }
                 else if (paData?.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED == "Y")
                 {
-                    TrackedEntityUpdate(userId, pa, paData);
+                    TrackedEntityUpdate(userId, pa, paData, companyId);
                 }
                 else if (paData != null)
                 {
@@ -104,9 +136,27 @@ namespace EM.Entities.Repositories
                     paData.LASTMODUSERID = userId;
                 }
             }
+            return result;
+        }
+
+        private bool IsValueAvailableForSameDate(IList<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING> lstMapping, decimal attributeId, DateTime? asOfDate, string value)
+        {
+            var res = lstMapping.FirstOrDefault(x => x.PARTICIPANTATTRIBUTEID == attributeId);
+            if (res == null)
+                return false;
+
+            if (asOfDate == null && string.IsNullOrWhiteSpace(value))
+                return false;
+
+            if (res.ASOFDATE == asOfDate && res.PARTICIPANTATTRIBUTEVALUE.ToUpper() != value.ToUpper()
+                || res.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.Any(y => y.ASOFDATE == asOfDate && y.PARTICIPANTATTRIBUTEVALUE.ToUpper() != value.ToUpper())
+                || res.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.Any(y => y.ASOFDATE == asOfDate && y.PARTICIPANTATTRIBUTEVALUE.ToUpper() != value.ToUpper()))
+                return true;
+
+            return false;
         }
         private void TrackedEntityUpdate(int userId, ParticipantAttributeMappingCreate pa,
-            EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING paData)
+            EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING paData, int companyId)
         {
             //Disabling PA mapping entry when no value is provided in update flow for track entity.
             if (string.IsNullOrWhiteSpace(pa.Value))
@@ -119,7 +169,7 @@ namespace EM.Entities.Repositories
                         ValueType = ParticipantAttributeValue.Current
                     }
                 };
-                DeletePaMappingHistoryAsync(paData.ID, objectToDelete, userId).ConfigureAwait(false);
+                DeletePaMappingHistoryAsync(paData.ID, objectToDelete, userId, companyId).ConfigureAwait(false);
             }
             else
             {
@@ -139,10 +189,10 @@ namespace EM.Entities.Repositories
 
         /// <inheritdoc cref="IParticipantAttributeMappingRepository.GetParticipantAttributeMappingByParticipantIdAsync"/>
         [Transaction]
-        public async Task<IList<ParticipantAttributeMappingResult>> GetParticipantAttributeMappingByParticipantIdAsync(decimal participantAttributeId)
+        public async Task<IList<ParticipantAttributeMappingResult>> GetParticipantAttributeMappingByParticipantIdAsync(decimal participantAttributeId, decimal companyId)
         {
             var paMapping = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.AsNoTracking().AsExpandable().
-                Where(x => x.PARTICIPANTATTRIBUTEID == participantAttributeId && x.DISABLE == "N")
+                Where(x => x.PARTICIPANTATTRIBUTEID == participantAttributeId && x.DISABLE == "N" && x.COMPANYID == companyId)
                 .Select(x => new ParticipantAttributeMappingResult
                 {
                     AttributeId = x.PARTICIPANTATTRIBUTEID,
@@ -207,7 +257,7 @@ namespace EM.Entities.Repositories
 
         /// <inheritdoc cref="IParticipantAttributeMappingRepository.UpdatePaMappingHistoricalDataAsync"/>
         [Transaction]
-        public async Task<ISaveResult> UpdatePaMappingHistoricalDataAsync(int userId, ParticipantAttributeHistoryToUpdate historyToUpdate)
+        public async Task<ISaveResult> UpdatePaMappingHistoricalDataAsync(int userId, ParticipantAttributeHistoryToUpdate historyToUpdate, decimal companyId)
         {
             var result = new SaveResult();
             var systemDate = DateTime.Now;
@@ -217,7 +267,7 @@ namespace EM.Entities.Repositories
             {
                 var mappingDataToUpdate = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
                     .AsExpandable()
-                    .FirstOrDefaultAsync(f => f.ID == mappingData.MappingId);
+                    .FirstOrDefaultAsync(f => f.ID == mappingData.MappingId && f.COMPANYID == companyId);
 
                 if (mappingDataToUpdate != null)
                 {
@@ -262,16 +312,16 @@ namespace EM.Entities.Repositories
 
         /// <inheritdoc cref="IParticipantAttributeMappingRepository.DeletePaMappingHistoryAsync"/>
         [Transaction]
-        public async Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IList<ParticipantAttributeValueType> historyIds, int userId)
+        public async Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IList<ParticipantAttributeValueType> historyIds, int userId, decimal companyId)
         {
             var result = new SaveResult();
 
-            var isMappingData = historyIds.Where(k => k.ValueType == ParticipantAttributeValue.Current).Select(x => x.Id).Contains(0);
+            var isMappingData = historyIds.Any(k => k.ValueType == ParticipantAttributeValue.Current && k.Id == 0);
             var hisIds = historyIds.Where(k => k.ValueType == ParticipantAttributeValue.Historical).Select(y => y.Id).ToList();
             var futureIds = historyIds.Where(k => k.ValueType == ParticipantAttributeValue.Future).Select(y => y.Id).ToList();
             var mappingDataToDelete = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
                 .AsExpandable()
-                .FirstOrDefaultAsync(f => f.ID == mappingId && isMappingData);
+                .FirstOrDefaultAsync(f => f.ID == mappingId && isMappingData && f.COMPANYID == companyId);
 
             if (mappingDataToDelete != null)
             {
@@ -312,16 +362,13 @@ namespace EM.Entities.Repositories
                 }
 
             }
-
-            var historyDataToDelete = await context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
+            var historyDataToDelete = context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
                 .AsExpandable()
-                .Where(c => hisIds.Contains(c.ID))
-                .ToListAsync();
+                .Where(c => hisIds.Contains(c.ID));
 
-            var futureDataToDelete = await context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA
+            var futureDataToDelete = context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA
                  .AsExpandable()
-                 .Where(c => futureIds.Contains(c.ID))
-                 .ToListAsync();
+                 .Where(c => futureIds.Contains(c.ID));
 
             if (historyDataToDelete.Any())
                 context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY.RemoveRange(historyDataToDelete);

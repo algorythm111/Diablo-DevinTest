@@ -31,7 +31,8 @@ namespace EM.BusinessLogic.Interfaces.Services
         /// Returns the participant attributes of a specified id.
         /// </summary>
         /// <param name="id"></param>
-        Task<ParticipantAttributeResult> GetParticipantAttributeByIdAsync(decimal id);
+        /// <param name="companyId"></param>
+        Task<ParticipantAttributeResult> GetParticipantAttributeByIdAsync(decimal id, int companyId);
 
         /// <summary>
         /// Validating & processing business operation for updating participant attribute.
@@ -46,8 +47,9 @@ namespace EM.BusinessLogic.Interfaces.Services
         /// Validating & processing business operation for Deleting participant attribute.
         /// </summary>
         /// <param name="id"></param>
+        /// <param name="companyId"></param>
         /// <returns></returns>
-        Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id);
+        Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id, int companyId);
 
         /// <summary>
         /// Processing business operations for update participant attribute display order

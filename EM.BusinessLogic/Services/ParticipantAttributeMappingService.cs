@@ -34,15 +34,15 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public async Task<ISaveResult> UpdatePaMappingHistoricalDataAsync(int companyId, int userId, ParticipantAttributeHistoryToUpdate historyToUpdate)
         {
-            var result = await _participantAttributeMappingRepo.UpdatePaMappingHistoricalDataAsync(userId, historyToUpdate);
+            var result = await _participantAttributeMappingRepo.UpdatePaMappingHistoricalDataAsync(userId, historyToUpdate, companyId);
             return result;
         }
 
         /// <inheritdoc cref="IParticipantAttributeMappingService.DeletePaMappingHistoryAsync"/>
         [Transaction]
-        public async Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IList<ParticipantAttributeValueType> historyIds, int userId)
+        public async Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IList<ParticipantAttributeValueType> historyIds, int userId, int companyId)
         {
-            var result = await _participantAttributeMappingRepo.DeletePaMappingHistoryAsync(mappingId, historyIds, userId);
+            var result = await _participantAttributeMappingRepo.DeletePaMappingHistoryAsync(mappingId, historyIds, userId, companyId);
             return result;
         }
 

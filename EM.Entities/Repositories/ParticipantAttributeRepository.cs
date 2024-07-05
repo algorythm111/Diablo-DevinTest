@@ -22,6 +22,11 @@ namespace EM.Entities.Repositories
     public class ParticipantAttributeRepository : SessionInfoRepository, IParticipantAttributeRepository
     {
         private const string InvalidParticipantAttributeDefinition = "Invalid participant attribute definition.";
+        private const string ParticipantExistInMapping = "The Participant Attribute cannot be deleted as it contains participant data.";
+        private const string LimitReachedMessage = "Max 150 Participant Attributes definition limit reached.";
+        private const string NameAlreadyExists = "Participant Attribute name already exists.";
+        private const string ParticipantTrackToUntrack = "The Participant Attribute cannot be updated to untracked as it contains participant tracked data.";
+        private const int LimitReached = 150;
 
         public ParticipantAttributeRepository(IOracleContext dbContext) : base(dbContext)
         {
@@ -36,43 +41,99 @@ namespace EM.Entities.Repositories
             if (newParticipantAttribute is null)
                 return ResultErrorFactory.GetErrorResult(InvalidParticipantAttributeDefinition);
 
-            var entity = CreateNewEntity(userId, companyId, newParticipantAttribute);
-            context.EMS_PARTICIPANT_ATTRIBUTE.Add(entity);
+            using (var transaction = context.BeginTransaction())
+            {
+                var count = await GetParticipantAttributeByCompanyId(companyId).AsExpandable().CountAsync();
 
-            var result = new SaveResult();
-            result.RecordsChanged += await context.SaveChangesAsync();
-            result.CreatedIds.Add((int)entity.ID);
+                //Validating if participant attribute limit reached.
+                if (count >= LimitReached)
+                    return ResultErrorFactory.GetErrorResult(LimitReachedMessage);
 
-            return result;
+                //Validating if participant attribute name already exists.
+                newParticipantAttribute.Name = newParticipantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
+
+                var isAttributeExists = await GetParticipantAttributeByCompanyId(companyId).AsExpandable()
+                    .AnyAsync(a => a.ATTRIBUTENAME.Equals(newParticipantAttribute.Name, StringComparison.OrdinalIgnoreCase));
+
+                if (isAttributeExists)
+                    return ResultErrorFactory.GetErrorResult(NameAlreadyExists);
+
+                var maxDisplayOrder = count == 0 ? 0 : await GetParticipantAttributeByCompanyId(companyId).AsExpandable().MaxAsync(b => b.DISPLAYORDER);
+                newParticipantAttribute.DisplayOrder = maxDisplayOrder + 1;
+
+
+
+                var entity = CreateNewEntity(userId, companyId, newParticipantAttribute);
+                context.EMS_PARTICIPANT_ATTRIBUTE.Add(entity);
+
+                var result = new SaveResult();
+                transaction.Commit();
+                result.RecordsChanged += await context.SaveChangesAsync();
+                result.CreatedIds.Add((int)entity.ID);
+
+                return result;
+            }
         }
 
         [Transaction]
         public async Task<ISaveResult> UpdateParticipantAttributeAsync(int userId, int companyId,
-           ParticipantAttributeToUpdate newParticipantAttribute, bool defaultAsOfDate = false)
+           ParticipantAttributeToUpdate newParticipantAttribute)
         {
-            var oldParticipantAttribute = context.EMS_PARTICIPANT_ATTRIBUTE.FirstOrDefault(s => s.ID == newParticipantAttribute.Id);
-            if (oldParticipantAttribute is null)
-                return ResultErrorFactory.GetErrorResult(InvalidParticipantAttributeDefinition);
+            var defaultAsOfDate = false;
+            using (var transaction = context.BeginTransaction())
+            {
+                var oldParticipantAttribute = context.EMS_PARTICIPANT_ATTRIBUTE.AsExpandable()
+                    .FirstOrDefault(s => s.ID == newParticipantAttribute.Id && s.COMPANYID == companyId);
+                if (oldParticipantAttribute is null)
+                    return ResultErrorFactory.GetErrorResult(InvalidParticipantAttributeDefinition);
 
-            var paMapping = oldParticipantAttribute.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS
-                .Where(x => x.DISABLE == "N")
-                .ToList();
+                var paMapping = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.AsExpandable().
+                   Where(x => x.PARTICIPANTATTRIBUTEID == newParticipantAttribute.Id && x.DISABLE == "N" && x.COMPANYID == companyId)
+                   .Select(x => new ParticipantAttributeMappingResult
+                   {
+                       AttributeId = x.PARTICIPANTATTRIBUTEID,
+                       AsOfDate = x.ASOFDATE
+                   }).ToListAsync();
 
-            if (defaultAsOfDate)
-                paMapping.ForEach(x => x.ASOFDATE = new DateTime(1980, 1, 1, 0, 0, 0, DateTimeKind.Local));
+                switch (oldParticipantAttribute.ISTRACKED.ToUpper())
+                {
+                    case "Y" when !newParticipantAttribute.IsTracked && paMapping.Any(x => x.AsOfDate.HasValue):
+                        return ResultErrorFactory.GetErrorResult(ParticipantTrackToUntrack);
+                    case "N" when newParticipantAttribute.IsTracked && !paMapping.Any(x => x.AsOfDate.HasValue):
+                        defaultAsOfDate = true;
+                        break;
+                }
 
-            oldParticipantAttribute.ATTRIBUTENAME = newParticipantAttribute.Name;
-            oldParticipantAttribute.DESCRIPTION = newParticipantAttribute.Description;
-            oldParticipantAttribute.DISABLE = newParticipantAttribute.Disable.ToDbString().ToUpper();
-            oldParticipantAttribute.ISTRACKED = newParticipantAttribute.IsTracked.ToDbString().ToUpper();
-            oldParticipantAttribute.SECURITYMATRIXENABLED = newParticipantAttribute.SecurityMatrixEnabled.ToDbString().ToUpper();
-            oldParticipantAttribute.LASTMODDATETIME = DateTime.Now;
-            oldParticipantAttribute.LASTMODUSERID = userId;
+                //Validating if participant attribute name already exists.
+                newParticipantAttribute.Name = newParticipantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
+                var isAttributeExists = await GetParticipantAttributeByCompanyId(companyId).AsExpandable()
+                    .AnyAsync(a => a.ID != newParticipantAttribute.Id
+                        && a.ATTRIBUTENAME.Equals(newParticipantAttribute.Name, StringComparison.OrdinalIgnoreCase));
+                if (isAttributeExists)
+                    return ResultErrorFactory.GetErrorResult(NameAlreadyExists);
 
-            var result = new SaveResult();
-            result.RecordsChanged += await context.SaveChangesAsync();
 
-            return result;
+                var paMappingDefaults = oldParticipantAttribute.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS
+                    .Where(x => x.DISABLE == "N" && x.COMPANYID == companyId)
+                    .ToList();
+
+                if (defaultAsOfDate)
+                    paMappingDefaults.ForEach(x => x.ASOFDATE = new DateTime(1980, 1, 1, 0, 0, 0, DateTimeKind.Local));
+
+                oldParticipantAttribute.ATTRIBUTENAME = newParticipantAttribute.Name;
+                oldParticipantAttribute.DESCRIPTION = newParticipantAttribute.Description;
+                oldParticipantAttribute.DISABLE = newParticipantAttribute.Disable.ToDbString().ToUpper();
+                oldParticipantAttribute.ISTRACKED = newParticipantAttribute.IsTracked.ToDbString().ToUpper();
+                oldParticipantAttribute.SECURITYMATRIXENABLED = newParticipantAttribute.SecurityMatrixEnabled.ToDbString().ToUpper();
+                oldParticipantAttribute.LASTMODDATETIME = DateTime.Now;
+                oldParticipantAttribute.LASTMODUSERID = userId;
+
+                var result = new SaveResult();
+                transaction.Commit();
+                result.RecordsChanged += await context.SaveChangesAsync();
+
+                return result;
+            }
         }
 
         /// <inheritdoc cref="IParticipantAttributeRepository.UpdatePADisplayOrderAsync"/>
@@ -128,13 +189,20 @@ namespace EM.Entities.Repositories
             return attributeResponse;
         }
 
+        [Trace]
+        private IQueryable<EMS_PARTICIPANT_ATTRIBUTE> GetParticipantAttributeByCompanyId(int companyId)
+        {
+            return context.EMS_PARTICIPANT_ATTRIBUTE
+               .Where(a => a.COMPANYID == companyId);
+        }
+
         [Transaction]
-        public async Task<ParticipantAttributeResult> GetParticipantAttributeByIdAsync(decimal id)
+        public async Task<ParticipantAttributeResult> GetParticipantAttributeByIdAsync(decimal id, decimal companyId)
         {
             var attributes = await context.EMS_PARTICIPANT_ATTRIBUTE
                 .AsNoTracking()
                 .AsExpandable()
-                .Where(a => a.ID == id)
+                .Where(a => a.ID == id && a.COMPANYID == companyId)
                 .Select(x => new
                 {
                     Id = x.ID,
@@ -152,22 +220,31 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public async Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id)
+        public async Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id, decimal companyId)
         {
-            var data = context.EMS_PARTICIPANT_ATTRIBUTE.FirstOrDefault(x => x.ID == id);
-            if (data is null)
-                return ResultErrorFactory.GetErrorResult(InvalidParticipantAttributeDefinition);
+            using (var transaction = context.BeginTransaction())
+            {
+                var data = await context.EMS_PARTICIPANT_ATTRIBUTE.AsExpandable()
+                    .FirstOrDefaultAsync(x => x.ID == id && x.COMPANYID == companyId);
 
-            //update the display orders of the Participant Attributes listed after the attribute which is deleted,
-            //to keep the display orders consistent, as the display order is used in dragging functionality                        
-            await UpdateDisplayOrderOnDelete(data.COMPANYID, data.DISPLAYORDER);
+                var paMapping = data.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS.
+                Any(x => x.DISABLE == "N");
 
-            context.EMS_PARTICIPANT_ATTRIBUTE.Remove(data);
+                if (paMapping)
+                    return ResultErrorFactory.GetErrorResult(ParticipantExistInMapping);
 
-            var result = new SaveResult();
-            result.RecordsChanged += await context.SaveChangesAsync();
+                //update the display orders of the Participant Attributes listed after the attribute which is deleted,
+                //to keep the display orders consistent, as the display order is used in dragging functionality                        
+                await UpdateDisplayOrderOnDelete(data.COMPANYID, data.DISPLAYORDER);
 
-            return result;
+                context.EMS_PARTICIPANT_ATTRIBUTE.Remove(data);
+
+                var result = new SaveResult();
+                transaction.Commit();
+                result.RecordsChanged += await context.SaveChangesAsync();
+
+                return result;
+            }
         }
 
         //update the display orders of other the Participant Attributes after an attribute is deleted

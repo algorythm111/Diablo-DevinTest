@@ -26,13 +26,15 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="equityHolder"></param>
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
-        void UpdateParticipantAttribute(EquityHolder equityHolder, int userId, int companyId);
+        ISaveEquityHolderResult UpdateParticipantAttribute(EquityHolder equityHolder, int userId, int companyId);
 
         /// <summary>
         /// Get participant attribute Mapping from Participant Attribute Id.
         /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="participantAttributeId"></param>
         /// <returns></returns>
-        Task<IList<ParticipantAttributeMappingResult>> GetParticipantAttributeMappingByParticipantIdAsync(decimal participantAttributeId);
+        Task<IList<ParticipantAttributeMappingResult>> GetParticipantAttributeMappingByParticipantIdAsync(decimal participantAttributeId, decimal companyId);
 
         /// <summary>
         /// Get PA Mapping value including historical values.
@@ -48,8 +50,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// </summary>
         /// <param name="userId"></param>
         /// <param name="historyToUpdate"></param>
+        /// <param name="companyId"></param>
         /// <returns></returns>
-        Task<ISaveResult> UpdatePaMappingHistoricalDataAsync(int userId, ParticipantAttributeHistoryToUpdate historyToUpdate);
+        Task<ISaveResult> UpdatePaMappingHistoricalDataAsync(int userId, ParticipantAttributeHistoryToUpdate historyToUpdate, decimal companyId);
 
         /// <summary>
         /// Delete historic data of PA Mapping.
@@ -57,8 +60,9 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="historyIds"></param>
         /// <param name="mappingId"></param>
         /// <param name="userId"></param>
+        /// <param name="companyId"></param>
         /// <returns></returns>
-        Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IList<ParticipantAttributeValueType> historyIds, int userId);
+        Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IList<ParticipantAttributeValueType> historyIds, int userId, decimal companyId);
 
         /// <summary>
         /// Get participant attribute Mapping from Participant Attribute Id for autocomplete.

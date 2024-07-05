@@ -204,7 +204,7 @@ namespace EM.Tests.APIControllerTests
             var sut = GenerateParticipantAttributeMappingController(_participantAttributeMappingService);
 
             // Mock.
-            _participantAttributeMappingService.DeletePaMappingHistoryAsync(Arg.Any<decimal>(), Arg.Any<IList<ParticipantAttributeValueType>>(), Arg.Any<int>())
+            _participantAttributeMappingService.DeletePaMappingHistoryAsync(Arg.Any<decimal>(), Arg.Any<IList<ParticipantAttributeValueType>>(), Arg.Any<int>(), Arg.Any<int>())
                 .Returns(new SaveResult());
 
             //Act.
