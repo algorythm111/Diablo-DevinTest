@@ -154,14 +154,20 @@ namespace EM.Tests.RepositoryTests
         {
             //Mock
             _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE,
-                new EMS_PARTICIPANT_ATTRIBUTE { ID = PARTICIPANT_ATTRIBUTE_ID, DISPLAYORDER = 1, COMPANYID = COMPANY_ID });
-
-            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING,
-                new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+                new EMS_PARTICIPANT_ATTRIBUTE
                 {
-                    PARTICIPANTATTRIBUTEID = PARTICIPANT_ATTRIBUTE_ID,
-                    DISABLE = "N",
-                    COMPANYID = COMPANY_ID
+                    ID = PARTICIPANT_ATTRIBUTE_ID,
+                    DISPLAYORDER = 1,
+                    COMPANYID = COMPANY_ID,
+                    EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS = new List<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING>()
+                    {
+                        new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+                        {
+                            PARTICIPANTATTRIBUTEID = PARTICIPANT_ATTRIBUTE_ID,
+                            DISABLE = "N"
+
+                        }
+                    }
                 });
 
             //Act
