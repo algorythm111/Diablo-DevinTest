@@ -78,12 +78,24 @@ namespace EM.Entities.Repositories
                 && x.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED == "Y"
                 && x.DISABLE == "N"
                 && paIds.Contains(x.PARTICIPANTATTRIBUTEID)).ToList();
+
+            var trackedAttributes = context.EMS_PARTICIPANT_ATTRIBUTE
+                .Where(p => p.COMPANYID == companyId
+                && p.ISTRACKED.Equals("Y", StringComparison.InvariantCultureIgnoreCase)
+                && paIds.Contains(p.ID)).Select(p => p.ID).ToList();
+
             foreach (var pa in equityHolder.ParticipantAttributes)
             {
                 //If track entity then validate if value is available for same date then throw error msg
                 if (IsValueAvailableForSameDate(attributeValues, pa.AttributeId, pa.AsOfDate, pa.Value))
                 {
                     result.AddError(string.Format(duplicateAttributeValue, pa.AsOfDate.Value.ToString("MM/dd/yyyy")));
+                    return result;
+                }
+
+                if (!pa.AsOfDate.HasValue && !string.IsNullOrWhiteSpace(pa.Value) && trackedAttributes.Contains(pa.AttributeId))
+                {
+                    result.AddError(InvalidAsOfDate);
                     return result;
                 }
 
@@ -110,11 +122,6 @@ namespace EM.Entities.Repositories
                 }
                 else if (paData?.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED == "Y")
                 {
-                    if (!pa.AsOfDate.HasValue && !string.IsNullOrWhiteSpace(pa.Value))
-                    {
-                        result.AddError(InvalidAsOfDate);
-                        return result;
-                    }
                     TrackedEntityUpdate(userId, pa, paData, companyId);
                 }
                 else if (paData != null)
