@@ -76,7 +76,7 @@
             font-size: 11px;
         }
 
-        body .report-table table.table-sm > tbody > tr.is-summary > td {
+        body .report-table table.table-condensed > tbody > tr.is-summary > td {
             border-top: 1px solid black !important;
         }
             body .report-table table.table-sm > tbody > tr.is-summary > td:first-child {
@@ -100,9 +100,6 @@
         .report-header-company {
             font-size: 24px;
         }
-        .rptLnk {
-            text-decoration: none;
-        }
     </style>
 </head>
 <body>
@@ -111,28 +108,28 @@
             @{
                 var reportHeader = "<div class='row'><div class='col-sm-2'><h2 class='report-header-corner-data text-left'>Report Run: ";
                 reportHeader += DateTime.Now.ToString("MM/dd/yyyy") + "</h2></div><div class='col-sm-8'><h2 class='report-header-company text-center'>";
-                reportHeader += Model.Report.CompanyName + "</h2><h2 class='report-header-title text-center'>Stock Ledger</h2> <h2 class='report-header-sub-title text-center'> As-Of-Date = " + Model.Report.ReportToDate + "</h2>";
+                reportHeader += Model.Report.CompanyName + "</h2><h2 class='report-header-title text-center'>Stock Ledger</h2> <h2 class='report-header-sub-title text-center'> As-Of-Date = " + Model.Report.ReportToDate +"</h2>";
                 reportHeader += "<h2 class='report-header-sub-title text-center'>" + Model.SelectedParameters.Substring(0, Model.SelectedParameters.Length - 1) + "</h2>";
                 reportHeader += "</div><div class='col-sm-2'><h2 class='report-header-corner-data text-right'>Report Nbr: " + Model.Report.ReportCode + "</h2></div></div>";
-                <div class="non-printable">
-                    <div class="row">
-                        <div class="col-sm-3">
-                            <a class="rptLnk" href="#">
-                                <span data-fn="close">
-                                    <i class="fa fa-times"></i>
-                                    Close
-                                </span>
-                            </a>&nbsp; - &nbsp;
-                            <a class="rptLnk" href="#">
-                                <span data-fn="print">
-                                    <i class="fa fa-print"></i>
-                                    Print
-                                </span>
-                            </a>
+                        <div class="non-printable">
+                            <div class="row">
+                                <div class="col-sm-3">
+                                    <a href="#">
+                                        <span data-fn-close>
+                                            <i class="fa fa-times"></i>
+                                            Close
+                                        </span>
+                                    </a>&nbsp; - &nbsp;
+                                    <a href="#">
+                                        <span data-fn-print>
+                                            <i class="fa fa-print"></i>
+                                            Print
+                                        </span>
+                                    </a>
+                                </div>
+                            </div>
+                            @Html.Raw(reportHeader)
                         </div>
-                    </div>
-                    @Html.Raw(reportHeader)
-                </div>
             }
         </div>
     </div>
