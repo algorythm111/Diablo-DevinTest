@@ -27,7 +27,7 @@
                 && vm.grantSvc.isMultiCurrencyEnabled;
         }
 
-        if (vm.useMulticurrencyLayout()) {
+        if (vm.grantSvc.isMultiCurrencyEnabled) {
             vm.grantPriceInput = {} as admin.grants.CurrencyInput;
             vm.grantPriceInput.currency = vm.grantSvc.$localStorage.userProfileLocal.companyCurrencySettings.currencies[0].isoSymbol;
             vm.newGrant.grantPriceInput = vm.grantPriceInput; 
