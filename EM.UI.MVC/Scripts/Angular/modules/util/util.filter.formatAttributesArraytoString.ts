@@ -4,15 +4,16 @@
 
     formattAttributeToText.$inject = [];
 
-    function formattAttributeToText(attributes: []) {
+    function formattAttributeToText() {
         return (attributes) => {
             let result = "";
-            attributes?.forEach(function (arrayItem) {
 
-                result = `${result} ${arrayItem.participantAttributeName} - `;
+            result = attributes?.reduce((accumulatorstring, arrayItem) => {
                 const attributeValues = arrayItem.participantAttributeValues.map(value => value.participantAttributeValue);
-                result = `${result} ${attributeValues.join(', ')} \r\n`;
-            });
+                const attributeString = `${arrayItem.participantAttributeName} - ${attributeValues.join(', ')}`;
+                return `${accumulatorstring}${attributeString}\r\n`;
+            }, "");
+            
             return result;
         };
     }

@@ -8,7 +8,7 @@
         participantAttributesCopy: IParticipantAttributes[];
         participantAttrPopUpEditMode: boolean;
         isCreatingNew: boolean;
-        partAttrJSONPayload: any =[];
+        participantAttributeDetails: any =[];
 
         constructor(private retirementEligibilityGatewaySvc: RetirementEligibilityGatewayService) {           
             let categoryNamesPromise = this.getCategoryNames();
