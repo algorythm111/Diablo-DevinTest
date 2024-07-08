@@ -88,7 +88,7 @@ namespace EM.Entities.Repositories
                     return ResultErrorFactory.GetErrorResult(InvalidParticipantAttributeDefinition);
 
                 var paMapping = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.AsExpandable().
-                   Where(x => x.PARTICIPANTATTRIBUTEID == newParticipantAttribute.Id && x.DISABLE == "N" && x.COMPANYID == companyId)
+                   Where(x => x.PARTICIPANTATTRIBUTEID == newParticipantAttribute.Id && x.DISABLE.ToUpper().Equals("N") && x.COMPANYID == companyId)
                    .Select(x => new ParticipantAttributeMappingResult
                    {
                        AttributeId = x.PARTICIPANTATTRIBUTEID,
@@ -114,7 +114,7 @@ namespace EM.Entities.Repositories
 
 
                 var paMappingDefaults = oldParticipantAttribute.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS
-                    .Where(x => x.DISABLE == "N" && x.COMPANYID == companyId)
+                    .Where(x => x.DISABLE.ToUpper().Equals("N") && x.COMPANYID == companyId)
                     .ToList();
 
                 if (defaultAsOfDate)
@@ -217,13 +217,16 @@ namespace EM.Entities.Repositories
         [Transaction]
         public async Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id, decimal companyId)
         {
+            var result = new SaveResult();
             using (var transaction = context.BeginTransaction())
             {
                 var data = await context.EMS_PARTICIPANT_ATTRIBUTE.AsExpandable()
                     .FirstOrDefaultAsync(x => x.ID == id && x.COMPANYID == companyId);
 
+                if (data == null) return result;
+
                 var paMapping = data.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS.
-                Any(x => x.DISABLE == "N");
+                Any(x => x.DISABLE.ToUpper().Equals("N"));
 
                 if (paMapping)
                     return ResultErrorFactory.GetErrorResult(ParticipantExistInMapping);
@@ -234,7 +237,7 @@ namespace EM.Entities.Repositories
 
                 context.EMS_PARTICIPANT_ATTRIBUTE.Remove(data);
 
-                var result = new SaveResult();
+
                 transaction.Commit();
                 result.RecordsChanged += await context.SaveChangesAsync();
 

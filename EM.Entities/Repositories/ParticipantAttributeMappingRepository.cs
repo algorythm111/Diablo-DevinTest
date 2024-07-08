@@ -68,19 +68,18 @@ namespace EM.Entities.Repositories
                                      && paIds.Contains(x.PARTICIPANTATTRIBUTEID));
 
             var attributeValues = mappingQuery
-                .Where(x => x.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED.ToUpper() == "Y"
-                            && x.DISABLE.ToUpper() == "N").ToList();
+                .Where(x => x.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED.ToUpper().Equals("Y")
+                            && x.DISABLE.ToUpper().Equals("N")).ToList();
 
-            var trackedAttributes = context.EMS_PARTICIPANT_ATTRIBUTE
+            var attributes = context.EMS_PARTICIPANT_ATTRIBUTE
                 .Where(p => p.COMPANYID == companyId
-                && p.ISTRACKED.Equals("Y", StringComparison.InvariantCultureIgnoreCase)
-                && paIds.Contains(p.ID)).Select(p => p.ID).ToList();
+              && paIds.Contains(p.ID)).ToList();
 
             var mappingValues = mappingQuery.ToList();
 
             foreach (var pa in equityHolder.ParticipantAttributes)
             {
-                result = ValidateMappingData(mappingValues, pa, trackedAttributes);
+                result = ValidateMappingData(mappingValues, pa, attributes);
                 if (result.Errors.Any()) return result;
 
                 var paData = mappingValues
@@ -102,7 +101,7 @@ namespace EM.Entities.Repositories
                     };
                     context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.Add(paData);
                 }
-                else if (paData.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED.ToUpper() == "Y")
+                else if (paData.EMS_PARTICIPANT_ATTRIBUTE.ISTRACKED.ToUpper().Equals("Y"))
                 {
                     TrackedEntityUpdate(userId, pa, paData, companyId);
                 }
@@ -119,14 +118,24 @@ namespace EM.Entities.Repositories
                         paData.DISABLE = "Y";
                         continue;
                     }
+                    else
+                    {
+                        paData.PARTICIPANTATTRIBUTEVALUE = pa.Value;
+                    }
                 }
             }
             return result;
         }
 
-        private SaveEquityHolderResult ValidateMappingData(IList<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING> attributeValues, ParticipantAttributeMappingCreate pa, ICollection<decimal> trackedAttributes)
+        private SaveEquityHolderResult ValidateMappingData(IList<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING> attributeValues, ParticipantAttributeMappingCreate pa, List<EMS_PARTICIPANT_ATTRIBUTE> attributes)
         {
             var result = new SaveEquityHolderResult();
+
+            if (attributes.All(c => c.ID != pa.AttributeId))
+            {
+                result.AddError(InvalidData);
+                return result;
+            }
 
             var paData = attributeValues
                 .FirstOrDefault(f => f.PARTICIPANTATTRIBUTEID == pa.AttributeId);
@@ -144,6 +153,7 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
+            var trackedAttributes = attributes.Where(p => p.ISTRACKED.ToUpper().Equals("Y")).Select(s => s.ID);
             if (!pa.AsOfDate.HasValue && !string.IsNullOrWhiteSpace(pa.Value) && trackedAttributes.Contains(pa.AttributeId))
             {
                 result.AddError(InvalidAsOfDate);
@@ -169,6 +179,7 @@ namespace EM.Entities.Repositories
 
             return false;
         }
+
         private void TrackedEntityUpdate(int userId, ParticipantAttributeMappingCreate pa,
             EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING paData, int companyId)
         {
@@ -356,8 +367,6 @@ namespace EM.Entities.Repositories
         [Trace]
         private async Task<bool> DeletePaMappingAsync(decimal mappingId, IList<ParticipantAttributeValueType> historyIds, int userId, decimal companyId)
         {
-            var saveChanges = false;
-
             var isMappingData = historyIds.Any(k => k.ValueType == ParticipantAttributeValue.Current && k.Id == 0);
             var hisIds = historyIds.Where(k => k.ValueType == ParticipantAttributeValue.Historical).Select(y => y.Id).ToList();
             var futureIds = historyIds.Where(k => k.ValueType == ParticipantAttributeValue.Future).Select(y => y.Id).ToList();
@@ -365,42 +374,41 @@ namespace EM.Entities.Repositories
                 .AsExpandable()
                 .FirstOrDefaultAsync(f => f.ID == mappingId && isMappingData && f.COMPANYID == companyId);
 
-            if (mappingDataToDelete != null)
-            {
-                // GET LATEST VALUE FROM HISTORY AND SET IN MAPPING IF ANY
+            if (mappingDataToDelete == null) return false;
 
-                var hisRes = await context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY.AsExpandable().OrderByDescending(x => x.ASOFDATE).FirstOrDefaultAsync(x => x.PARTICIPANTATTRIBUTEMAPPINGID == mappingId && !hisIds.Contains(x.ID));
-                if (hisRes != null)
+            // GET LATEST VALUE FROM HISTORY AND SET IN MAPPING IF ANY
+
+            var hisRes = await context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY.AsExpandable().OrderByDescending(x => x.ASOFDATE).FirstOrDefaultAsync(x => x.PARTICIPANTATTRIBUTEMAPPINGID == mappingId && !hisIds.Contains(x.ID));
+            if (hisRes != null)
+            {
+                mappingDataToDelete.PARTICIPANTATTRIBUTEVALUE = hisRes.PARTICIPANTATTRIBUTEVALUE;
+                mappingDataToDelete.ASOFDATE = hisRes.ASOFDATE;
+                mappingDataToDelete.DISABLE = "N";
+                mappingDataToDelete.LASTMODDATETIME = DateTime.Now;
+                mappingDataToDelete.LASTMODUSERID = userId;
+                hisIds.Add(hisRes.ID);
+            }
+            else
+            {
+                //GET FUTURE DATA AND SET IT IN MAPPING
+                var futureData = await context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.AsExpandable().OrderBy(x => x.ASOFDATE).FirstOrDefaultAsync(x => x.PARTICIPANTATTRIBUTEMAPPINGID == mappingId && !futureIds.Contains(x.ID));
+                if (futureData != null)
                 {
-                    mappingDataToDelete.PARTICIPANTATTRIBUTEVALUE = hisRes.PARTICIPANTATTRIBUTEVALUE;
-                    mappingDataToDelete.ASOFDATE = hisRes.ASOFDATE;
+                    mappingDataToDelete.PARTICIPANTATTRIBUTEVALUE = futureData.PARTICIPANTATTRIBUTEVALUE;
+                    mappingDataToDelete.ASOFDATE = futureData.ASOFDATE;
                     mappingDataToDelete.DISABLE = "N";
                     mappingDataToDelete.LASTMODDATETIME = DateTime.Now;
                     mappingDataToDelete.LASTMODUSERID = userId;
-                    hisIds.Add(hisRes.ID);
+                    futureIds.Add(futureData.ID);
                 }
                 else
                 {
-                    //GET FUTURE DATA AND SET IT IN MAPPING
-                    var futureData = await context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.AsExpandable().OrderBy(x => x.ASOFDATE).FirstOrDefaultAsync(x => x.PARTICIPANTATTRIBUTEMAPPINGID == mappingId && !futureIds.Contains(x.ID));
-                    if (futureData != null)
-                    {
-                        mappingDataToDelete.PARTICIPANTATTRIBUTEVALUE = futureData.PARTICIPANTATTRIBUTEVALUE;
-                        mappingDataToDelete.ASOFDATE = futureData.ASOFDATE;
-                        mappingDataToDelete.DISABLE = "N";
-                        mappingDataToDelete.LASTMODDATETIME = DateTime.Now;
-                        mappingDataToDelete.LASTMODUSERID = userId;
-                        futureIds.Add(futureData.ID);
-                    }
-                    else
-                    {
-                        mappingDataToDelete.DISABLE = "Y";
-                        mappingDataToDelete.LASTMODDATETIME = DateTime.Now;
-                        mappingDataToDelete.LASTMODUSERID = userId;
-                    }
+                    mappingDataToDelete.DISABLE = "Y";
+                    mappingDataToDelete.LASTMODDATETIME = DateTime.Now;
+                    mappingDataToDelete.LASTMODUSERID = userId;
                 }
-
             }
+
             var historyDataToDelete = context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY
                 .AsExpandable()
                 .Where(c => hisIds.Contains(c.ID));
@@ -415,10 +423,7 @@ namespace EM.Entities.Repositories
             if (futureDataToDelete.Any())
                 context.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.RemoveRange(futureDataToDelete);
 
-            if (mappingDataToDelete != null || historyDataToDelete.Any() || futureDataToDelete.Any())
-                saveChanges = true;
-
-            return saveChanges;
+            return true;
         }
 
         [Trace]

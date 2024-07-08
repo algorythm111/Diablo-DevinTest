@@ -27,7 +27,6 @@
             });
 
             this.uiAlertsService.clearAlerts();
-            this.pageName = "Participant Attributes";
             this.selectedParticipantAttributes = [];
             this.actionList = [
                 {

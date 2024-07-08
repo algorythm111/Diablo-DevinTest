@@ -106,7 +106,6 @@
 
         private persistParticipantAttribute(exitAfterSaving) {
             let isValid = this.isValid();
-            const alert = {} as IAlert;
             if (isValid) {
                 this.utilitiesMainService.isInitialized.intialized = false;
                 this.uiAlertsService.createSavingAlert();

@@ -113,6 +113,7 @@ namespace EM.Tests.RepositoryTests
             _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE
             {
                 ID = 1,
+                COMPANYID = COMPANY_ID,
                 ISTRACKED = "Y",
                 SECURITYMATRIXENABLED = "N",
                 DISABLE = "N"

@@ -1,5 +1,4 @@
-﻿using EM.BusinessLogic.Enums;
-using EM.BusinessLogic.Equityholders;
+﻿using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.ParticipantAttribute;
 using EM.Entities;
 using EM.Entities.Equityholders;
@@ -358,6 +357,7 @@ namespace EM.Tests.RepositoryTests
                 EQUITYHOLDERID = equityHolderId,
                 PARTICIPANTATTRIBUTEVALUE = attributeValue,
                 ASOFDATE = DateTime.Now,
+                DISABLE = "N",
                 EMS_PARTICIPANT_ATTRIBUTE = new EMS_PARTICIPANT_ATTRIBUTE
                 {
                     ID = attributeId,
@@ -396,7 +396,7 @@ namespace EM.Tests.RepositoryTests
             {
                 ID = attributeId,
                 COMPANYID = COMPANY_ID,
-                ISTRACKED = "N"
+                ISTRACKED = "N",
             };
             var equityHolder = new EquityHolder
             {
@@ -427,6 +427,7 @@ namespace EM.Tests.RepositoryTests
                 EQUITYHOLDERID = equityHolderId,
                 PARTICIPANTATTRIBUTEVALUE = attributeValue,
                 ASOFDATE = systemDate,
+                DISABLE = "N",
                 EMS_PARTICIPANT_ATTRIBUTE = new EMS_PARTICIPANT_ATTRIBUTE
                 {
                     ID = attributeId,
