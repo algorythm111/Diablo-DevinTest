@@ -308,7 +308,7 @@
     </div>
     <span ng-if="ctrl.newGrant.awardType === 'PNQ' || ctrl.newGrant.awardType === 'ISO' || ctrl.newGrant.awardType === 'NQSO' || ctrl.newGrant.awardType === 'SSAR' || ctrl.newGrant.awardType === 'CSAR'">
         <!--GRANT PRICE INPUT-->
-        <div class="col-sm-3" ng-if="ctrl.useMulticurrencyLayout">
+        <div class="col-sm-3" ng-if="ctrl.useMulticurrencyLayout()">
             <div class="form form-group">
                 <label class="control-label" for="grantPriceInput">GRANT PRICE INPUT</label>
                 <div class="input-group" uib-dropdown>
@@ -343,7 +343,7 @@
         </div>
 
         <!--CURRENCY EXCHANGE RATE-->
-        <div class="col-sm-3" ng-if="ctrl.useMulticurrencyLayout">
+        <div class="col-sm-3" ng-if="ctrl.useMulticurrencyLayout()">
             <div class="form form-group">
                 <label class="control-label" for="currencyExchangeRate">CURRENCY EXCHANGE RATE</label>
                 <input type="text" class="form-control input-sm text-right"

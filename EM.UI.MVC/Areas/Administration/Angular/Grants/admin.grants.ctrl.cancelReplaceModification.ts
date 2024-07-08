@@ -24,11 +24,10 @@
             // Per requirements, the multicurrency layout is applicable for ISO/NQSO/PNQ, 
             // that is StockOptions excluding SSAR and CSAR.
             return ["ISO", "NQSO", "PNQ"].indexOf(vm.newGrant.awardType) >= 0
-                && vm.newGrant.stockExchangeCurrency // security currency
                 && vm.grantSvc.isMultiCurrencyEnabled;
         }
 
-        if (vm.useMulticurrencyLayout) {
+        if (vm.grantSvc.isMultiCurrencyEnabled) {
             vm.grantPriceInput = {} as admin.grants.CurrencyInput;
             vm.grantPriceInput.currency = vm.grantSvc.$localStorage.userProfileLocal.companyCurrencySettings.currencies[0].isoSymbol;
             vm.newGrant.grantPriceInput = vm.grantPriceInput; 
@@ -229,12 +228,12 @@
         }
 
         vm.calculateGrantPrice = () => {
-            if (!vm.useMulticurrencyLayout) return;
+            if (!vm.useMulticurrencyLayout()) return;
             vm.newGrant.grantPrice = +(vm.grantPriceInput.value * vm.grantPriceInput.exchangeRate).toPrecision(16);
         }
 
         vm.calculateExchangeRate = () => {
-            if (!vm.useMulticurrencyLayout) return;
+            if (!vm.useMulticurrencyLayout()) return;
             vm.grantPriceInput.exchangeRate = +(vm.newGrant.grantPrice / vm.grantPriceInput.value).toPrecision(16);
         }
 
@@ -277,7 +276,7 @@
                     if (plan && vm.grantSvc.isMultiCurrencyEnabled) {
                         vm.newGrant.stockExchangeCurrency = plan.security?.stockExchangeCurrency;
 
-                        if (vm.useMulticurrencyLayout) {
+                        if (vm.useMulticurrencyLayout()) {
                             vm.newGrant.grantPriceInput.currency = plan.planCurrency
                                 || vm.grantSvc.$localStorage.userProfileLocal.companyCurrencySettings.currencies[0].isoSymbol;
                             vm.updateGrantPrice();
