@@ -43,7 +43,7 @@
                         </div>
                         <div class="col-sm-3 col-lg-2">
                             <div class="form-group">
-                                <select id="schedule-{{$index}}" class="form-control input-sm" ng-options="item.id as item.label for item in ctrl.scheduleOptions" ng-model="x.schedule" ng-change="x.isDirty = true" disable-for-readonly></select>
+                                <select id="schedule-{{$index}}" class="form-control input-sm" ng-options="item.id as item.label for item in ctrl.scheduleOptions" ng-model="x.schedule" ng-change="x.isDirty = true"></select>
                             </div>
                         </div>
                         <div class="col-sm-3 col-lg-2">
@@ -82,11 +82,11 @@
                                 </div>
                             </div>
                             <div class="top-buffer25 bottom-buffer-lg">
-                                <label for="addNewBtn" class="btn btn-primary btn-big px-3rem py-1rem" ng-disabled="ctrl.maxFiles" disable-for-readonly>
+                                <label for="addNewBtn" class="btn btn-primary btn-big px-3rem py-1rem" ng-disabled="ctrl.maxFiles">
                                     Upload Template
-                                    <input class="hidden" accept="{{ctrl.acceptAttr}}" id="addNewBtn" name="addNewBtn" type="file" onclick="this.value=null;" ng-file-model="ctrl.newFiles" emit-message="fileUploaded" multiple disable-for-readonly />
+                                    <input class="hidden" accept="{{ctrl.acceptAttr}}" id="addNewBtn" name="addNewBtn" type="file" onclick="this.value=null;" ng-file-model="ctrl.newFiles" emit-message="fileUploaded" multiple />
                                 </label>
-                                <button class="btn btn-secondary btn-big left-buffer-lg" ng-click="ctrl.createTemplate()" ng-disabled="ctrl.maxFiles" disable-for-readonly>Create Template</button>
+                                <button class="btn btn-secondary btn-big left-buffer-lg" ng-click="ctrl.createTemplate()" ng-disabled="ctrl.maxFiles">Create Template</button>
                             </div>
                         </div>
                     </div>
