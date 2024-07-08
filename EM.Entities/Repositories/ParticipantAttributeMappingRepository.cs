@@ -116,7 +116,6 @@ namespace EM.Entities.Repositories
                         string.IsNullOrWhiteSpace(pa.Value))
                     {
                         paData.DISABLE = "Y";
-                        continue;
                     }
                     else
                     {
