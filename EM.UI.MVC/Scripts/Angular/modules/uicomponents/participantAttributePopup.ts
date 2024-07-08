@@ -33,7 +33,7 @@ namespace uic {
             return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
         }
 
-        private add() {
+        private add = () => {
             let participantAttribute: any = {};
             participantAttribute.categoryDetails = this.categories?.filter(r =>
                 !this.attributes?.some(cat => cat.participantAttributeId === r.id)
@@ -43,7 +43,7 @@ namespace uic {
             this.attributes.push(participantAttribute);
         };
 
-        private handleCategorySelect(index, participantAttributeID) {
+        private handleCategorySelect = (index, participantAttributeID) => {
             let selectedPA = this.attributes[index];
             let selectedCat = this.categories.find(cat => cat.id === participantAttributeID);
             if (participantAttributeID && selectedCat.name !== selectedPA.participantAttributeName) {
@@ -75,7 +75,7 @@ namespace uic {
 
         }
 
-        private deleteRow(i) {
+        private deleteRow = (i) => {
             this.attributes.splice(i, 1);
             this.attributes.forEach(
                 (each) => {
@@ -85,7 +85,7 @@ namespace uic {
                 });
         };
 
-        private saveAndClose() {
+        private saveAndClose = () => {
             let partAttrJSONPayload = [];
 
             this.attributes = this.attributes.filter((eachAttr) =>
@@ -102,7 +102,7 @@ namespace uic {
             this.$uibModalInstance.close({ partAttrJSONPayload: partAttrJSONPayload, participantAttributes: this.attributes });
         }
 
-        private saveNewRulePADetails() {
+        private saveNewRulePADetails = () => {
             let partAttrJSONPayload = [];
             this.attributes.forEach((eachAttr) => {
                 let payload = { participantAttributeId: 0, participantAttributeValues: [] };
@@ -113,7 +113,7 @@ namespace uic {
             return partAttrJSONPayload;
         }
 
-        private saveExistingRulePADetails() {
+        private saveExistingRulePADetails = () => {
             let partAttrJSONPayload = [];
             let deletedAttr = [];
             this.attributes.forEach((eachItem, index) => {
@@ -157,7 +157,7 @@ namespace uic {
             return partAttrJSONPayload;
         }
 
-        private cancel() {
+        private cancel = () => {
             this.$uibModalInstance.dismiss('cancel');
         }
     }
