@@ -13,6 +13,7 @@ namespace EM.DTO.Plans
         public bool IsProposed { get; set; }
         public int CompanyId { get; set; }
         public string PlanName { get; set; }
+        public string ClientPlanName { get; set; }
         public string PlanCurrency { get; set; }
         public int PlanExpirationYears { get; set; }
         public decimal CurrentReserveShares { get; set; }

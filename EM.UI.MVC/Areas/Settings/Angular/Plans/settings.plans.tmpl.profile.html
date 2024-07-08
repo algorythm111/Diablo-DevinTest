@@ -11,16 +11,16 @@
                 <!-- Basic information -->
                 <uib-accordion-group class="card card-default" is-open="ctrl.profileSection.open">
                     <uib-accordion-heading>
-                        <span class="card-heading  no-border no-border">Profile Settings</span>
+                        <span class="card-heading no-border">Profile Settings</span>
                         <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.profileSection.open, 'glyphicon-chevron-right': !ctrl.profileSection.open}"></i>
                     </uib-accordion-heading>
                     <div class="card-body">
                         <div class="row">
-                            <div class="col-sm-3">
+                            <div class="col-sm-5">
                                 <div class="form form-group">
                                     <label class="control-label" for="planName">PLAN NAME</label>
                                     <input type="text" class="form-control input-sm" name="planName" id="planName" element-modifier="inputValModifier"
-                                           ng-model="ctrl.planService.planDetail.planName" required maxlength="50" />
+                                           ng-model="ctrl.planService.planDetail.planName" required ng-maxlength="50" />
                                 </div>
                             </div>
                             <div class="col-sm-2">
@@ -29,13 +29,22 @@
                                     <input type="text" class="form-control input-sm" id="planId" ng-model="ctrl.planService.planDetail.sequenceNumber" disabled />
                                 </div>
                             </div>
-                            <div class="col-sm-2">
+                            <div class="col-sm-3 col-md-2">
                                 <div class="form form-group">
                                     <form-input model="ctrl.planService.planDetail.companyPlanId" labeltext="COMPANY PLAN ID" name="expYears"
-                                                type="text" ng-maxlength="10" maxlength="10"></form-input>
+                                                type="text" ng-maxlength="10"></form-input>
                                 </div>
                             </div>
+                        </div>
 
+                        <div class="row" ng-if="!ctrl.planService.isProposed">
+                            <div class="col-sm-5">
+                                <div class="form form-group">
+                                    <label class="control-label" for="clientPlanName">CLIENT PLAN NAME</label>
+                                    <input type="text" class="form-control input-sm" name="clientPlanName" id="clientPlanName" element-modifier="inputValModifier"
+                                           ng-model="ctrl.planService.planDetail.clientPlanName" ng-maxlength="50" />
+                                </div>
+                            </div>
                         </div>
 
                         <div class="row">
@@ -85,21 +94,21 @@
                         </div>
 
                         <div class="row">
-                            <div class="col-sm-2">
+                            <div class="col-sm-3 col-md-2">
                                 <div class="form form-group">
                                     <label class="control-label" for="effectiveOn">EFFECTIVE ON</label>
                                     <date-picker-input input-id="effectiveOn" input-name="effectiveOn" is-required="false"
                                                        date-model="ctrl.planService.planDetail.effectiveDate"></date-picker-input>
                                 </div>
                             </div>
-                            <div class="col-sm-2">
+                            <div class="col-sm-3 col-md-2">
                                 <div class="form form-group">
                                     <label class="control-label" for="expYears">EXPIRES IN (YRS)</label>
                                     <input type="number" class="form-control input-sm" name="expYears" element-modifier="inputValModifier" id="expYears"
                                            ng-model="ctrl.planService.planDetail.planExpirationYears" required min="1" />
                                 </div>
                             </div>
-                            <div class="col-sm-2">
+                            <div class="col-sm-2 col-md-3">
                                 <div class="form form-group">
                                     <label></label>
                                     <div class="checkbox checkbox-primary">
@@ -108,17 +117,16 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-sm-2">
+                            <div class="col-sm-4 col-md-3 col-lg-2">
                                 <div class="form form-group">
-                                    <label class="control-label pull-right" for="currentReserveShares">CURRENT RESERVE SHARES</label>
-                                    <div class="form-control input-sm pull-right text-right" id="currentReserveShares" disabled>
-                                        {{ctrl.planService.planDetail.currentReserveShares | number:ctrl.planService.sharePrecision}}
-                                    </div>
+                                    <label class="control-label" for="currentReserveShares">CURRENT RESERVE SHARES</label>
+                                    <input type="text" class="form-control input-sm text-right" name="currentReserveShares" id="currentReserveShares" disabled
+                                           ng-value="ctrl.planService.planDetail.currentReserveShares | number:ctrl.planService.sharePrecision" />
                                 </div>
                             </div>
                         </div>
                         <div class="row">
-                            <div class="col-sm-2" ng-if="ctrl.currencySettings.allowMultiCurrency">
+                            <div class="col-sm-3" ng-if="ctrl.currencySettings.allowMultiCurrency">
                                 <div class="form form-group">
                                     <label class="control-label" for="baselineCurrency">PLAN CURRENCY</label>
                                     <select ng-model="ctrl.planService.planDetail.planCurrency"
@@ -136,7 +144,7 @@
                 <!-- Reserve Shares-->
                 <uib-accordion-group class="card card-default" is-open="ctrl.reserveSharesSection.open">
                     <uib-accordion-heading>
-                        <span class="card-heading  no-border">Reserve Shares</span>
+                        <span class="card-heading no-border">Reserve Shares</span>
                         <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.reserveSharesSection.open, 'glyphicon-chevron-right': !ctrl.reserveSharesSection.open}"></i>
                     </uib-accordion-heading>
                     <div class="card-body">
@@ -229,7 +237,7 @@
                 <!-- Reserve Share Parameters -->
                 <uib-accordion-group class="card card-default" is-open="ctrl.reserveShareParametersSection.open">
                     <uib-accordion-heading>
-                        <span class="card-heading  no-border">Reserve Share Parameters</span>
+                        <span class="card-heading no-border">Reserve Share Parameters</span>
                         <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.reserveShareParametersSection.open, 'glyphicon-chevron-right': !ctrl.reserveShareParametersSection.open}"></i>
                     </uib-accordion-heading>
                     <div class="card-body">
@@ -360,7 +368,7 @@
                 <!-- Grant Settings-->
                 <uib-accordion-group class="card card-default" is-open="ctrl.grantSettingsSection.open">
                     <uib-accordion-heading>
-                        <span class="card-heading  no-border">Grant Settings</span>
+                        <span class="card-heading no-border">Grant Settings</span>
                         <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.grantSettingsSection.open, 'glyphicon-chevron-right': !ctrl.grantSettingsSection.open}"></i>
                     </uib-accordion-heading>
                     <div class="card-body">
@@ -413,76 +421,71 @@
                 <!-- Grant Naming -->
                 <uib-accordion-group class="card card-default" is-open="ctrl.grantNamingSection.open">
                     <uib-accordion-heading>
-                        <span class="card-heading  no-border">Grant Naming</span>
+                        <span class="card-heading no-border">Grant Naming</span>
                         <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.grantNamingSection.open, 'glyphicon-chevron-right': !ctrl.grantNamingSection.open}"></i>
                     </uib-accordion-heading>
-                        <div class="col-sm-6">
-                            <table class="table borderless">
+                    <div class="col-sm-6">
+                        <table class="table borderless">
+                            <tr>
+                                <td class="col-sm-1"></td>
+                                <td class="col-sm-4">
+                                    <div class="form form-group">
+                                        <label class="control-label" for="planLevelNextGrantNumber">Next Grant Number</label>
+                                        <input type="number" class="form-control input-sm" id="planNumber" ng-model="ctrl.planService.planDetail.planLevelNextGrantNumber"
+                                               element-modifier="inputValModifier" name="planNumberSetting" required min="1" max="999999999999" />
+                                    </div>
+                                </td>
+                                <td class="col-sm-4"></td>
+                            </tr>
+                        </table>
+                        <table class="table borderless">
+                            <thead>
                                 <tr>
-                                    <td class="col-sm-1"></td>
-                                    <td class="col-sm-4">
-                                        <div class="form form-group">
-                                            <label class="control-label" for="planLevelNextGrantNumber">Next Grant Number</label>
-                                            <input type="number" class="form-control input-sm" id="planNumber" ng-model="ctrl.planService.planDetail.planLevelNextGrantNumber"
-                                                   element-modifier="inputValModifier" name="planNumberSetting" required min="1" ng-max="ctrl.planService.planLevelNextGrantNumberMax" />
-                                        </div>
-                                    </td>
-                                    <td class="col-sm-4"></td>
+                                    <th></th>
+                                    <th><label>PREFIX</label></th>
+                                    <th><label>SUFFIX</label></th>
                                 </tr>
-                            </table>
-                            <table class="table borderless">
-                                <thead>
-                                    <tr>
-                                        <th></th>
-                                        <th><label>PREFIX</label></th>
-                                        <th><label>SUFFIX</label></th>
-                                    </tr>
-                                </thead>
-                                <tr>
-                                    <td class="col-sm-1"><label>PLAN</label></td>
-                                    <td class="col-sm-4">
-                                        <div class="form form-group">
-                                            <input type="text" class="form-control input-sm" id="planPrefix" ng-disabled="ctrl.shouldDisablePlanNamingPrefix()"
-                                                   ng-model="ctrl.planService.planDetail.planLevelGrantPrefix" element-modifier="inputValModifier" max-length="5" />
-                                        </div>
-                                    </td>
-                                    <td class="col-sm-4">
-                                        <div class="form form-group">
-                                            <input type="text" class="form-control input-sm" id="planSuffix" ng-disabled="ctrl.shouldDisablePlanNamingSuffix()"
-                                                   ng-model="ctrl.planService.planDetail.planlevelGrantSuffix" element-modifier="inputValModifier" max-length="5" />
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr ng-if="!ctrl.planService.isProposed">
-                                    <td></td>
-                                    <td colspan="3">
-                                        <i>OR</i>
-                                    </td>
-                                </tr>
-                                <tr ng-if="!ctrl.planService.isProposed" ng-repeat="(i,grantName) in ctrl.planService.planGrantNamingRules track by $index">
-                                    <td><label class="row_leader" for="{{grantName.awardType}}Prefix">{{grantName.awardType}}</label></td>
-                                    <td>
-                                        <div class="form form-group">
-                                            <input type="text" class="form-control input-sm" id="{{grantName.awardType}}Prefix" max-length="5" element-modifier="inputValModifier"
-                                                   ng-model="ctrl.planService.planGrantNamingRules[i].prefix" ng-disabled="ctrl.planService.planDetail.planLevelGrantPrefix" />
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <div class="form form-group">
-                                            <input type="text" class="form-control input-sm" id="{{grantName.awardType}}Suffix" max-length="5" element-modifier="inputValModifier"
-                                                   ng-model="ctrl.planService.planGrantNamingRules[i].suffix" ng-disabled="ctrl.planService.planDetail.planlevelGrantSuffix" />
-                                        </div>
-                                    </td>
-                                </tr>
-                            </table>
-                        </div>
-
+                            </thead>
+                            <tr>
+                                <td class="col-sm-1"><label>PLAN</label></td>
+                                <td class="col-sm-4">
+                                    <div class="form form-group">
+                                        <input type="text" class="form-control input-sm" id="planPrefix" ng-disabled="ctrl.shouldDisablePlanNamingPrefix()"
+                                               ng-model="ctrl.planService.planDetail.planLevelGrantPrefix" element-modifier="inputValModifier" max-length="5" />
+                                    </div>
+                                </td>
+                                <td class="col-sm-4">
+                                    <div class="form form-group">
+                                        <input type="text" class="form-control input-sm" id="planSuffix" ng-disabled="ctrl.shouldDisablePlanNamingSuffix()"
+                                               ng-model="ctrl.planService.planDetail.planlevelGrantSuffix" element-modifier="inputValModifier" max-length="5" />
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr ng-if="!ctrl.planService.isProposed">
+                                <td></td>
+                                <td colspan="3">
+                                    <i>OR</i>
+                                </td>
+                            </tr>
+                            <tr ng-if="!ctrl.planService.isProposed" ng-repeat="(i,grantName) in ctrl.planService.planGrantNamingRules track by $index">
+                                <td><label class="row_leader" for="{{grantName.awardType}}Prefix">{{grantName.awardType}}</label></td>
+                                <td>
+                                    <div class="form form-group">
+                                        <input type="text" class="form-control input-sm" id="{{grantName.awardType}}Prefix" max-length="5" element-modifier="inputValModifier"
+                                               ng-model="ctrl.planService.planGrantNamingRules[i].prefix" ng-disabled="ctrl.planService.planDetail.planLevelGrantPrefix" />
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="form form-group">
+                                        <input type="text" class="form-control input-sm" id="{{grantName.awardType}}Suffix" max-length="5" element-modifier="inputValModifier"
+                                               ng-model="ctrl.planService.planGrantNamingRules[i].suffix" ng-disabled="ctrl.planService.planDetail.planlevelGrantSuffix" />
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
                     </div>
                 </uib-accordion-group>
-
-
             </uib-accordion>
-
         </div>
     </div>
 </div>

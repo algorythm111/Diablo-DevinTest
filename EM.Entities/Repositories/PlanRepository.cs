@@ -1167,6 +1167,7 @@ namespace EM.Entities.Repositories
 
                 entity.SECURITYID = plan.Security.Id;
                 entity.STOCKOPTIONPLANNAME = plan.PlanName;
+                entity.CLIENTPLANNAME = plan.ClientPlanName;
                 entity.CLIENTOPTIONPLANID = plan.CompanyPlanId;
                 entity.EFFECTIVEDATE = plan.EffectiveDate.Date;
                 entity.EXPIRATIONYEARS = plan.PlanExpirationYears;
@@ -2130,6 +2131,7 @@ namespace EM.Entities.Repositories
                     Id = x.STOCKOPTIONPLANID,
                     SecurityId = x.SECURITYID ?? 0,
                     PlanName = x.STOCKOPTIONPLANNAME,
+                    ClientPlanName = x.CLIENTPLANNAME,
                     PlanCurrency = x.PLANCURRENCY, // TODO Default Currency Value - Company Baseline Currency [ Setting>Company>General ]
                     CompanyPlanId = x.CLIENTOPTIONPLANID,
                     EffectiveDate = x.EFFECTIVEDATE,
@@ -2200,6 +2202,7 @@ namespace EM.Entities.Repositories
                 plan.Id = entity.Id.ToInt();
                 plan.CompanyId = companyId;
                 plan.PlanName = entity.PlanName;
+                plan.ClientPlanName = entity.ClientPlanName;
                 plan.PlanCurrency = entity.PlanCurrency;
                 plan.PlanExpirationYears = entity.PlanExpirationYears?.ToInt() ?? 0;
                 plan.Security = new Security
