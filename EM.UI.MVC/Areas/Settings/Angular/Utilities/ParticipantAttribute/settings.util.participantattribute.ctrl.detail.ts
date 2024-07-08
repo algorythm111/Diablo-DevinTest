@@ -5,7 +5,28 @@
         participantAttributeId: number;
         isCreatingNew: boolean;
         validationContext: any = {};
-        actionList: Readonly<uic.types.ICallbackAction[]>;
+        actionList: Readonly<uic.types.ICallbackAction[]> = [
+            {
+                displayName: "Save",
+                action: () => this.saveChanges(),
+                safeForReadOnly: false
+            },
+            {
+                displayName: "Save & Exit",
+                action: () => this.saveChangesAndExit(),
+                safeForReadOnly: false
+            },
+            {
+                displayName: "Exit Without Saving",
+                action: () => this.exitWithoutSaving()
+            },
+            {
+                displayName: "Delete",
+                action: () => this.deleteParticipantAttribute(),
+                safeForReadOnly: false
+            }
+
+        ];;
         participantAttributeUpdate: IParticipantAttributeUpdate;
         get currentScope() {
             return this.$scope as any;
@@ -33,33 +54,9 @@
             private $confirm: IConfirmFactory
         ) {
             this.participantAttributeId = stateParams?.id;
-            utilitiesMainService.isInitialized.intialized = false;
-            uiAlertsService.clearAlerts();
             this.isCreatingNew = this.isNewItem(this.participantAttributeId);
 
             this.setScopeWatchers();
-            this.actionList = [
-                {
-                    displayName: "Save",
-                    action: this.saveChanges,
-                    safeForReadOnly: false
-                },
-                {
-                    displayName: "Save & Exit",
-                    action: this.saveChangesAndExit,
-                    safeForReadOnly: false
-                },
-                {
-                    displayName: "Exit Without Saving",
-                    action: this.exitWithoutSaving
-                },
-                {
-                    displayName: "Delete",
-                    action: this.deleteParticipantAttribute,
-                    safeForReadOnly: false
-                }
-
-            ];
 
             ///Removing the Delete action button from create flow.
             if (this.isCreatingNew) {
@@ -107,7 +104,6 @@
         private persistParticipantAttribute(exitAfterSaving) {
             let isValid = this.isValid();
             if (isValid) {
-                this.utilitiesMainService.isInitialized.intialized = false;
                 this.uiAlertsService.createSavingAlert();
                 this.currentScope.participantAttributeDetailForm.$setPristine();
                 let savePromise = this.savePromise();
@@ -119,6 +115,7 @@
                             this.participantAttributeId = result.createdIds[0];
                             this.isCreatingNew = false;
                             this.$state.go("ParticipantAttribute.Details", { id: result.createdIds[0] });
+                            return;
                         }
                         if (exitAfterSaving) {
                             this.$state.go("ParticipantAttribute", {}, { reload: true });

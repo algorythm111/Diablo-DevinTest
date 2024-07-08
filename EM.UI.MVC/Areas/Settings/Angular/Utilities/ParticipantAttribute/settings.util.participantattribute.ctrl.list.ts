@@ -15,7 +15,18 @@
         viewDetail = (rowEntity) => {
             this.$state.go("ParticipantAttribute.Details", { id: rowEntity.id });
         }
-        actionList: Readonly<uic.types.ICallbackAction[]>;
+        actionList: Readonly<uic.types.ICallbackAction[]> = [
+            {
+                displayName: "Save",
+                action: () => this.saveReordering(),
+                safeForReadOnly: false
+            },
+            {
+                displayName: "Create New",
+                action: () => this.addNew(),
+                safeForReadOnly: false
+            }
+        ];
         refreshAfterDelDirFn: Function;
         constructor(private utilitiesMainSvc: MainUtilitiesService, private participantAttributeSvc: ParticipantAttributeService, private $state: ng.ui.IStateService, private uiAlertsService: uic.UiAlertsService) {
             this.datasourcepromise = this.participantAttributeSvc.getParticipantAttributes();
@@ -25,21 +36,6 @@
                     this.dataTransformOnGrid(participantAttribute);
                 }
             });
-
-            this.uiAlertsService.clearAlerts();
-            this.selectedParticipantAttributes = [];
-            this.actionList = [
-                {
-                    displayName: "Save",
-                    action: this.saveReordering,
-                    safeForReadOnly: false
-                },
-                {
-                    displayName: "Create New",
-                    action: this.addNew,
-                    safeForReadOnly: false
-                }
-            ];
         }
         dataTransformOnGrid(participantAttribute: IParticipantAttributeGet) {
             if (participantAttribute.isDirty) participantAttribute.isDirty = false;

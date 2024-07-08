@@ -37,7 +37,6 @@ namespace EM.Entities.Repositories
         {
             var attributes = context.EMS_PARTICIPANT_ATTRIBUTE
                 .Where(a => a.COMPANYID == companyId && a.DISABLE.ToUpper().Equals("N"))
-                .OrderBy(a => a.DISPLAYORDER)
                 .SelectMany(
                     a => a.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS.Where(
                         m => m.EQUITYHOLDERID == equityHolderId && m.DISABLE.ToUpper().Equals("N")).DefaultIfEmpty(),
@@ -49,9 +48,11 @@ namespace EM.Entities.Repositories
                         Name = a.ATTRIBUTENAME,
                         AsOfDate = m.ASOFDATE,
                         Value = m.PARTICIPANTATTRIBUTEVALUE,
-                    }).ToList();
+                        DisplayOrder = a.DISPLAYORDER
+                    })
+                .OrderBy(o => o.DisplayOrder);
 
-            return attributes;
+            return attributes.ToList();
         }
 
         /// <inheritdoc cref="IParticipantAttributeMappingRepository.UpdateParticipantAttribute"/>
