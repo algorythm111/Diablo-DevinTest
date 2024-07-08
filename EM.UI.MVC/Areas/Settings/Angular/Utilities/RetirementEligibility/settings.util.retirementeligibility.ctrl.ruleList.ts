@@ -37,8 +37,6 @@
                 }
             });
 
-
-            uiAlertsService.clearAlerts();
             this.pageName = "Rules";
             this.$state = $state;
             this.setScopeWatchers();
