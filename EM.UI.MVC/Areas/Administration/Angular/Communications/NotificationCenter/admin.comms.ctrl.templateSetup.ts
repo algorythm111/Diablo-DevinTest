@@ -109,7 +109,8 @@
             else {
                 this.initialized = false;
                 this.uiAlertsService.clearAndSaving();
-                return this.notificationService.updateNotificationTemplate(this.template).then(() => {
+                return this.notificationService.updateNotificationTemplate(this.template).then(r => {
+                    if (!r.successful) throw r;
                     this.uiAlertsService.clearAndSuccess("Notification template");
                     this.updateTemplate(this.template);
                     form?.$setPristine();

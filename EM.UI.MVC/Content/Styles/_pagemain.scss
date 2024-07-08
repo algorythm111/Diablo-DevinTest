@@ -95,6 +95,7 @@ select.select-invalid {
     background-color: $state-danger-bg;
 }
 
+// TODO should not be needed any more, remove!!
 label.label-invalid {
     color: $brand-danger !important;
     margin-bottom: 5px !important;

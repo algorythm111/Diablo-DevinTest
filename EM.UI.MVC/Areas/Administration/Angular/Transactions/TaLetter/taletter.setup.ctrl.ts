@@ -140,8 +140,11 @@
                     // configured for the NextGen broker using the BDBI connector interface.
                     this.scheduleOptions.push({ id: 'F', label: 'Transact File' });
                 }
-            }).catch(this.serverErrorHandler).finally(() => {
                 this.isLoading = false;
+            }).catch(e => {
+                this.serverErrorHandler(e);
+                this.isLoading = true; // let it spin
+            }).finally(() => {
                 this.$scope.$apply();
             });
         }
@@ -419,6 +422,7 @@
             this.isLoading = false;
             this.uiAlertsService.clearAlerts();
             this.uiAlertsService.createErrorAlert(e);
+            this.$scope.$apply();
         }
     }
 
