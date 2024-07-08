@@ -17,7 +17,7 @@ interface IAppFilterService extends ng.IFilterService {
     (name: 'telephone'): IFilterTelephone;
     (name: 'trustHtml'): IFilterTrustHtml;
     (name: 'yesNo'): IFilterYesNo;
-    (name: 'formatText'): IFilterFormatText;
+    (name: 'formatAttributesArraytoString'): IFilterFormatAttributesArraytoString;
 }
 
 interface IFilterNumberLocale {
@@ -119,6 +119,6 @@ interface IFilterTrustHtml {
     (input: any): any;
 }
 
-interface IFilterFormatText {
+interface IFilterFormatAttributesArraytoString {
     (input: any): string;
 }

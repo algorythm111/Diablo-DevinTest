@@ -11,7 +11,7 @@
 </div>
 <div class="modal-body" ng-form="participateAttributeForm">
     <treasure-overlay-spinner active="ctrl.isLoading">
-        <button ng-disabled="ctrl.isCurrentProfileReadOnly" class="btn btn-primary pull-right" ng-click="ctrl.add()" ng-if="ctrl.participantAttrPopUpEditMode"> Add </button>
+        <button disable-for-readonly class="btn btn-primary pull-right" ng-click="ctrl.add()" ng-if="ctrl.participantAttrPopUpEditMode"> Add </button>
 
         <table class="table table-stripe re-pa-tableContent">
             <thead>
@@ -78,7 +78,7 @@
 
 </div>
 <div class="modal-footer">
-    <button ng-disabled="ctrl.isCurrentProfileReadOnly" type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" ng-if="ctrl.participantAttrPopUpEditMode">
+    <button disable-for-readonly type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" ng-if="ctrl.participantAttrPopUpEditMode">
         Save
     </button>
     <button type="button" class="btn btn-secondary" ng-click="ctrl.cancel()">
