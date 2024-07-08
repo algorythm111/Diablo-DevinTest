@@ -31,8 +31,9 @@
                             </div>
                             <div class="col-sm-3 col-md-2">
                                 <div class="form form-group">
-                                    <form-input model="ctrl.planService.planDetail.companyPlanId" labeltext="COMPANY PLAN ID" name="expYears"
-                                                type="text" ng-maxlength="10"></form-input>
+                                    <label class="control-label" for="companyPlanId">COMPANY PLAN ID</label>
+                                    <input type="text" class="form-control input-sm" ng-model="ctrl.planService.planDetail.companyPlanId"
+                                           id="companyPlanId" name="companyPlanId" ng-maxlength="10" />
                                 </div>
                             </div>
                         </div>
@@ -51,7 +52,7 @@
                             <div class="col-sm-3">
                                 <div class="form form-group">
                                     <label class="control-label" for="securityList">SECURITY</label>
-                                    <select name="name"
+                                    <select name="name" autocomplete="off"
                                             ng-model="ctrl.planService.planDetail.security"
                                             class="form-control input-sm"
                                             element-modifier="inputValModifier"
@@ -159,14 +160,14 @@
                             </div>
                             <div class="col-sm-2">
                                 <div class="form form-group">
-                                    <label class="control-label pull-right" for="rspReserveFactor">SHARES</label>
+                                    <label class="control-label pull-right" for="reserveShareShares">SHARES</label>
                                     <input type="text" class="form-control input-sm text-right" id="reserveShareShares" ng-model="ctrl.rshareShares" min="0"
                                            element-modifier="inputValModifier" name="reserveShareShares" valuetype="shares" format-numbers />
                                 </div>
                             </div>
                             <div class="col-sm-5">
                                 <div class="form form-group">
-                                    <label class="control-label" for="rspReserveFactor">COMMENT</label>
+                                    <label class="control-label" for="reserveShareComment">COMMENT</label>
                                     <input type="text" class="form-control input-sm" id="reserveShareComment" element-modifier="inputValModifier"
                                            name="reserveShareComment" ng-maxlength="250" ng-model="ctrl.rshareComment" />
                                 </div>
@@ -185,44 +186,44 @@
 
                         <hr />
 
-                        <div ng-repeat="(i,reserveShare) in ctrl.planService.planReserveShares track by $index">
+                        <div ng-repeat="reserveShare in ctrl.planService.planReserveShares track by $index">
                             <div class="row">
                                 <div class="col-sm-2">
                                     <div class="form form-group">
-                                        <label class="control-label" for="reserveShareAsOfDate{{ctrl.planService.planReserveShares[i].asOfDate}}">
+                                        <label class="control-label" for="reserveShareAsOfDate-{{$index}}">
                                             AS OF DATE
                                         </label>
-                                        <date-picker-input input-id="reserveShareAsOfDate{{ctrl.planService.planReserveShares[i].asOfDate}}"
-                                                           input-name="reserveShareAsOfDate{{ctrl.planService.planReserveShares[i].asOfDate}}" is-required="false"
-                                                           date-model="ctrl.planService.planReserveShares[i].asOfDate"></date-picker-input>
+                                        <date-picker-input input-id="reserveShareAsOfDate-{{$index}}"
+                                                           input-name="reserveShareAsOfDate-{{$index}}" is-required="false"
+                                                           date-model="reserveShare.asOfDate"></date-picker-input>
                                     </div>
                                 </div>
 
                                 <div class="col-sm-2">
                                     <div class="form form-group">
-                                        <label class="control-label pull-right" for="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}">
+                                        <label class="control-label pull-right" for="reserveShareShares-{{$index}}">
                                             SHARES
                                         </label>
-                                        <input type="text" class="form-control input-sm text-right" id="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}"
-                                               name="reserveShareShares{{ctrl.planService.planReserveShares[i].shares}}"
-                                               ng-model="ctrl.planService.planReserveShares[i].shares" min="0" element-modifier="inputValModifier" valuetype="shares" format-numbers />
+                                        <input type="text" class="form-control input-sm text-right" id="reserveShareShares-{{$index}}"
+                                               name="reserveShareShares-{{$index}}"
+                                               ng-model="reserveShare.shares" min="0" element-modifier="inputValModifier" valuetype="shares" format-numbers />
                                     </div>
                                 </div>
 
                                 <div class="col-sm-5">
                                     <div class="form form-group">
-                                        <label class="control-label" for="reserveShareComment{{ctrl.planService.planReserveShares[i].comment}}">
+                                        <label class="control-label" for="reserveShareComment-{{$index}}">
                                             COMMENTS
                                         </label>
-                                        <input type="text" class="form-control input-sm" id="reserveShareComment{{ctrl.planService.planReserveShares[i].comment}}"
-                                               ng-model="ctrl.planService.planReserveShares[i].comment" />
+                                        <input type="text" class="form-control input-sm" id="reserveShareComment-{{$index}}" name="reserveShareComment-{{$index}}"
+                                               ng-model="reserveShare.comment" />
                                     </div>
                                 </div>
 
                                 <div class="col-sm-1">
                                     <div class="form form-group">
                                         <label></label>
-                                        <button type="button" class="form-control input-sm btn btn-destructive" id="deleteRsButton{{reserveShare.asOfDate}}"
+                                        <button type="button" class="form-control input-sm btn btn-destructive" id="deleteRsButton-{{$index}}"
                                                 ng-click="ctrl.deleteReserveShare($index)">
                                             DELETE
                                         </button>
@@ -298,37 +299,37 @@
 
                         <hr />
                         <!-- repeater for reserve share parameters -->
-                        <div ng-repeat="(i,reserveShareParam) in ctrl.planService.planReserveShareParameters">
+                        <div ng-repeat="reserveShareParam in ctrl.planService.planReserveShareParameters track by $index">
                             <div class="row">
                                 <div class="col-sm-2">
                                     <div class="form form-group">
-                                        <label class="control-label" for="rspAwardType{{reserveShareParam.awardType}}">TYPE</label>
-                                        <select ng-model="reserveShareParam.awardType" class="form-control input-sm" id="rspAwardType{{reserveShareParam.awardType}}"
+                                        <label class="control-label" for="rspAwardType-{{$index}}">TYPE</label>
+                                        <select ng-model="reserveShareParam.awardType" class="form-control input-sm" id="rspAwardType-{{$index}}"
                                                 element-modifier="inputValModifier" required ng-options="item for item in ctrl.rspTypeOptions">
                                         </select>
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form form-group">
-                                        <label class="control-label" for="rspAsOfDate{{ctrl.planService.planReserveShareParameters[i].asOfDate}}">AS OF DATE</label>
-                                        <date-picker-input input-id="rspAsOfDate{{ctrl.planService.planReserveShareParameters[i].asOfDate}}"
-                                                           input-name="rspAsOfDate{{ctrl.planService.planReserveShareParameters[i].asOfDate}}" is-required="true"
-                                                           date-model="ctrl.planService.planReserveShareParameters[i].asOfDate"></date-picker-input>
+                                        <label class="control-label" for="rspAsOfDate-{{$index}}">AS OF DATE</label>
+                                        <date-picker-input input-id="rspAsOfDate-{{$index}}"
+                                                           input-name="rspAsOfDate-{{$index}}" is-required="true"
+                                                           date-model="reserveShareParam.asOfDate"></date-picker-input>
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form form-group">
-                                        <label class="control-label" for="rspReserveFactor{{ctrl.planService.planReserveShareParameters[i].reserveFactor}}">RESERVE FACTOR</label>
-                                        <input type="number" class="form-control input-sm text-right" id="rspReserveFactor{{ctrl.planService.planReserveShareParameters[i].reserveFactor}}"
-                                               name="rspReserveFactor{{ctrl.planService.planReserveShareParameters[i].reserveFactor}}"
-                                               ng-model="ctrl.planService.planReserveShareParameters[i].reserveFactor" min="0" element-modifier="inputValModifier" required />
+                                        <label class="control-label" for="rspReserveFactor-{{$index}}">RESERVE FACTOR</label>
+                                        <input type="number" class="form-control input-sm text-right" id="rspReserveFactor-{{$index}}"
+                                               name="rspReserveFactor-{{$index}}"
+                                               ng-model="reserveShareParam.reserveFactor" min="0" element-modifier="inputValModifier" required />
                                     </div>
                                 </div>
                                 <div class="col-sm-2">
                                     <div class="form form-group">
-                                        <label class="control-label" for="rspRoundingRule{{ctrl.planService.planReserveShareParameters[i].roundingRule}}">ROUNDING CHOICE</label>
-                                        <select class="form-control input-sm" id="rspRoundingRule{{ctrl.planService.planReserveShareParameters[i].roundingRule}}"
-                                                ng-model="ctrl.planService.planReserveShareParameters[i].roundingRule"
+                                        <label class="control-label" for="rspRoundingRule-{{$index}}">ROUNDING CHOICE</label>
+                                        <select class="form-control input-sm" id="rspRoundingRule-{{$index}}"
+                                                ng-model="reserveShareParam.roundingRule"
                                                 ng-options="item for item in ctrl.rspRoundingChoiceOptions">
                                         </select>
                                     </div>
@@ -337,9 +338,9 @@
                                     <div class="form form-group">
                                         <label></label>
                                         <div class="checkbox checkbox-primary">
-                                            <input type="checkbox" id="rspApplyMaxPerf{{i}}" ng-model="ctrl.planService.planReserveShareParameters[i].applyMaximumPerformanceFactor"
+                                            <input type="checkbox" id="rspApplyMaxPerf-{{$index}}" ng-model="reserveShareParam.applyMaximumPerformanceFactor"
                                                    ng-disabled="!ctrl.isPerformanceAward(reserveShareParam.awardType)">
-                                            <label class="control-label" for="rspApplyMaxPerf{{i}}">APPLY MAX PERF. FACTOR</label>
+                                            <label class="control-label" for="rspApplyMaxPerf-{{$index}}">APPLY MAX PERF. FACTOR</label>
                                         </div>
                                     </div>
                                 </div>
@@ -347,9 +348,9 @@
                                     <div class="form form-group">
                                         <label></label>
                                         <div class="checkbox checkbox-primary">
-                                            <input type="checkbox" id="rspReturnPerfCalc{{i}}" ng-model="ctrl.planService.planReserveShareParameters[i].returnPerformanceCancellations"
+                                            <input type="checkbox" id="rspReturnPerfCalc-{{$index}}" ng-model="reserveShareParam.returnPerformanceCancellations"
                                                    ng-disabled="!ctrl.isPerformanceAward(reserveShareParam.awardType)">
-                                            <label class="control-label" for="rspReturnPerfCalc{{i}}">RETURN PERF. CANCELLATIONS</label>
+                                            <label class="control-label" for="rspReturnPerfCalc-{{$index}}">RETURN PERF. CANCELLATIONS</label>
                                         </div>
                                     </div>
                                 </div>
@@ -376,7 +377,7 @@
                         <div class="row">
                             <div class="col-sm-3">
                                 <div class="form form-group">
-                                    <label class="control-label" for="currentReserveShares">DEFAULT GRANT ACTION SETUP</label>
+                                    <label class="control-label" for="defaultGrantActionSetup">DEFAULT GRANT ACTION SETUP</label>
                                     <select class="form-control input-sm" id="defaultGrantActionSetup" ng-model="ctrl.planService.planDetail.defaultGrantActionSetup" ng-options="option for option in ctrl.grantActionSetups">
                                     </select>
                                 </div>
@@ -431,8 +432,8 @@
                                 <td class="col-sm-4">
                                     <div class="form form-group">
                                         <label class="control-label" for="planLevelNextGrantNumber">Next Grant Number</label>
-                                        <input type="number" class="form-control input-sm" id="planNumber" ng-model="ctrl.planService.planDetail.planLevelNextGrantNumber"
-                                               element-modifier="inputValModifier" name="planNumberSetting" required min="1" max="999999999999" />
+                                        <input type="number" class="form-control input-sm" id="planLevelNextGrantNumber" ng-model="ctrl.planService.planDetail.planLevelNextGrantNumber"
+                                               element-modifier="inputValModifier" name="planLevelNextGrantNumber" required min="1" ng-max="ctrl.planService.planLevelNextGrantNumberMax" />
                                     </div>
                                 </td>
                                 <td class="col-sm-4"></td>
