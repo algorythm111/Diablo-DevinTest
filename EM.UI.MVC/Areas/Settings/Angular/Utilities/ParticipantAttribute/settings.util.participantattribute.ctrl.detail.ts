@@ -135,8 +135,7 @@
                 });
 
             } else {
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.addDanger("There are fields missing required for save. See the field(s) indicated below.");
+                this.uiAlertsService.danger("There are fields missing required for save. See the field(s) indicated below.");
                 this.$scope.$broadcast("manualValidation", true);
             };
         }

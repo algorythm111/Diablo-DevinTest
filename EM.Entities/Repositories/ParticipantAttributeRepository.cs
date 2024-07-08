@@ -166,27 +166,22 @@ namespace EM.Entities.Repositories
                 .AsNoTracking()
                 .AsExpandable()
                 .Where(a => a.COMPANYID == companyId)
-                .Select(x => new
+                .Select(x => new ParticipantAttributeResult
                 {
                     Id = x.ID,
                     CompanyId = x.COMPANYID,
                     Name = x.ATTRIBUTENAME,
                     Description = x.DESCRIPTION,
-                    IsTracked = x.ISTRACKED,
+                    IsTracked = x.ISTRACKED.ToUpper().Equals("Y"),
                     DisplayOrder = x.DISPLAYORDER,
-                    Disable = x.DISABLE,
-                    SecurityMatrixEnabled = x.SECURITYMATRIXENABLED,
+                    Disable = x.DISABLE.ToUpper().Equals("Y"),
+                    SecurityMatrixEnabled = x.SECURITYMATRIXENABLED.ToUpper().Equals("Y"),
                     LastModDateTime = x.LASTMODDATETIME
                 })
                 .OrderBy(x => x.DisplayOrder)
                 .ToListAsync();
 
-            var attributeResponse = new List<ParticipantAttributeResult>();
-            attributes.ForEach(x =>
-            {
-                attributeResponse.Add(MaterializeWithBoolean(x));
-            });
-            return attributeResponse;
+            return attributes;
         }
 
         [Trace]
@@ -203,20 +198,20 @@ namespace EM.Entities.Repositories
                 .AsNoTracking()
                 .AsExpandable()
                 .Where(a => a.ID == id && a.COMPANYID == companyId)
-                .Select(x => new
+                .Select(x => new ParticipantAttributeResult
                 {
                     Id = x.ID,
                     CompanyId = x.COMPANYID,
                     Name = x.ATTRIBUTENAME,
                     Description = x.DESCRIPTION,
-                    IsTracked = x.ISTRACKED,
+                    IsTracked = x.ISTRACKED.ToUpper().Equals("Y"),
                     DisplayOrder = x.DISPLAYORDER,
-                    Disable = x.DISABLE,
-                    SecurityMatrixEnabled = x.SECURITYMATRIXENABLED,
+                    Disable = x.DISABLE.ToUpper().Equals("Y"),
+                    SecurityMatrixEnabled = x.SECURITYMATRIXENABLED.ToUpper().Equals("Y"),
                     LastModDateTime = x.LASTMODDATETIME
                 }).FirstOrDefaultAsync();
 
-            return MaterializeWithBoolean(attributes);
+            return attributes;
         }
 
         [Transaction]
@@ -274,26 +269,6 @@ namespace EM.Entities.Repositories
                 DISABLE = newParticipantAttribute.Disable.ToDbString().ToUpper(),
                 LASTMODUSERID = userId,
                 LASTMODDATETIME = DateTime.Now
-            };
-        }
-
-        [Trace]
-        private static ParticipantAttributeResult MaterializeWithBoolean(dynamic attribute)
-        {
-            if (attribute is null)
-                return new ParticipantAttributeResult();
-
-            return new ParticipantAttributeResult
-            {
-                Id = attribute.Id,
-                CompanyId = attribute.CompanyId,
-                Name = attribute.Name,
-                Description = attribute.Description,
-                IsTracked = StringExtensions.ToBoolean(attribute.IsTracked),
-                DisplayOrder = attribute.DisplayOrder,
-                Disable = StringExtensions.ToBoolean(attribute.Disable),
-                SecurityMatrixEnabled = StringExtensions.ToBoolean(attribute.SecurityMatrixEnabled),
-                LastModDateTime = attribute.LastModDateTime
             };
         }
     }

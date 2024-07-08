@@ -3,12 +3,18 @@
         public static readonly $inject = ["utilitiesMainSvc", "participantAttributeSvc", "$state", "uiAlertsService", "$localStorage"];
         datasourcepromise: any;
         pageName = "Participant Attributes";
-        selectedParticipantAttributes: IParticipantAttributeGet[];
-        spinner = {
-            active: true
-        };
-        columnDefs: uiGrid.IColumnDef[];
-        viewDetail: any;
+        selectedParticipantAttributes: IParticipantAttributeGet[] = [];
+        columnDefs: uiGrid.IColumnDef[] = [
+            { field: 'name', displayName: 'NAME', visible: true },
+            { field: 'description', displayName: 'DESCRIPTION', visible: true },
+            { field: 'isTracked', displayName: 'TRACKED', visible: true, cellFilter: "friendlyBoolFilter" },
+            { field: 'securityMatrixEnabled', displayName: 'SECURITY MATRIX', visible: true, cellFilter: "friendlyBoolFilter" },
+            { field: 'disable', displayName: 'DISABLE', visible: true, cellFilter: "friendlyBoolFilter" },
+            { field: 'lastModDateTime', displayName: 'Last Modified', cellFilter: "companyDate", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: false },
+        ];
+        viewDetail = (rowEntity) => {
+            this.$state.go("ParticipantAttribute.Details", { id: rowEntity.id });
+        }
         actionList: Readonly<uic.types.ICallbackAction[]>;
         refreshAfterDelDirFn: Function;
         constructor(private utilitiesMainSvc: MainUtilitiesService, private participantAttributeSvc: ParticipantAttributeService, private $state: ng.ui.IStateService, private uiAlertsService: uic.UiAlertsService) {
@@ -22,7 +28,6 @@
 
             this.uiAlertsService.clearAlerts();
             this.pageName = "Participant Attributes";
-            this.$state = $state;
             this.selectedParticipantAttributes = [];
             this.actionList = [
                 {
@@ -36,23 +41,6 @@
                     safeForReadOnly: false
                 }
             ];
-            this.spinner = {
-                active: true
-            };
-            this.columnDefs = [
-                { field: 'name', displayName: 'NAME', visible: true },
-                { field: 'description', displayName: 'DESCRIPTION', visible: true },
-                { field: 'isTracked', displayName: 'TRACKED', visible: true, cellFilter: "friendlyBoolFilter" },
-                { field: 'securityMatrixEnabled', displayName: 'SECURITY MATRIX', visible: true, cellFilter: "friendlyBoolFilter" },
-                { field: 'disable', displayName: 'DISABLE', visible: true, cellFilter: "friendlyBoolFilter" },
-                { field: 'lastModDateTime', displayName: 'Last Modified', cellFilter: "companyDate", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: false },
-            ];
-
-            utilitiesMainSvc.isInitialized.intialized = true;
-
-            this.viewDetail = function (rowEntity) {
-                $state.go("ParticipantAttribute.Details", { id: rowEntity.id });
-            }
         }
         dataTransformOnGrid(participantAttribute: IParticipantAttributeGet) {
             if (participantAttribute.isDirty) participantAttribute.isDirty = false;
