@@ -36,6 +36,9 @@
                     this.dataTransformOnGrid(participantAttribute);
                 }
             });
+            this.datasourcepromise.finally(() => {
+                this.utilitiesMainSvc.isInitialized.intialized = true;
+            });
         }
         dataTransformOnGrid(participantAttribute: IParticipantAttributeGet) {
             if (participantAttribute.isDirty) participantAttribute.isDirty = false;
