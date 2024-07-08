@@ -69,7 +69,7 @@ namespace EM.BusinessLogic.Plans
         }
 
         public string PlanLevelGrantPrefix { get; set; }
-        public int PlanLevelNextGrantNumber { get; set; }
+        public long PlanLevelNextGrantNumber { get; set; }
         public string PlanlevelGrantSuffix { get; set; }
         public bool CalculateVolatilityDynamically { get; set; }
         public decimal? VolatilityLookbackYears { get; set; }

@@ -30,7 +30,7 @@ namespace EM.DTO.Plans
         public string GrantNumberPrefixLevel { get; set; } // enum
         public string GrantNumberSuffixLevel { get; set; } // enum
         public string PlanLevelGrantPrefix { get; set; }
-        public int PlanLevelNextGrantNumber { get; set; }
+        public long PlanLevelNextGrantNumber { get; set; }
         public string PlanlevelGrantSuffix { get; set; }
         public bool CalculateVolatilityDynamically { get; set; }
         public decimal? VolatilityLookbackYears { get; set; }

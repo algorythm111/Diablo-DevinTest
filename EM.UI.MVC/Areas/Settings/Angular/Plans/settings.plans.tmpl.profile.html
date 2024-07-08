@@ -424,7 +424,7 @@
                                         <div class="form form-group">
                                             <label class="control-label" for="planLevelNextGrantNumber">Next Grant Number</label>
                                             <input type="number" class="form-control input-sm" id="planNumber" ng-model="ctrl.planService.planDetail.planLevelNextGrantNumber"
-                                                   element-modifier="inputValModifier" name="planNumberSetting" required min="1" max="999999999999" />
+                                                   element-modifier="inputValModifier" name="planNumberSetting" required min="1" ng-max="ctrl.planService.planLevelNextGrantNumberMax" />
                                         </div>
                                     </td>
                                     <td class="col-sm-4"></td>
