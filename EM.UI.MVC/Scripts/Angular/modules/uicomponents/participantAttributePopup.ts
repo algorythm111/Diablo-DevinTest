@@ -23,8 +23,7 @@ namespace uic {
             private participantAttributesCopy,
             private getselectedcategoryvalues
         ) {
-            this.attributes = JSON.parse(JSON.stringify(attributeslist));
-            this.isLoading = false;
+            this.attributes = angular.copy(attributeslist);
             if (this.participantAttrPopUpEditMode && this.attributes?.length === 0) { this.add(); }
             this.isCurrentProfileReadOnly = this.localStorage.securityLevel === 1;
         }
@@ -33,7 +32,7 @@ namespace uic {
             return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
         }
 
-        private add = () => {
+        add = () => {
             let participantAttribute: any = {};
             participantAttribute.categoryDetails = this.categories?.filter(r =>
                 !this.attributes?.some(cat => cat.participantAttributeId === r.id)
@@ -43,7 +42,7 @@ namespace uic {
             this.attributes.push(participantAttribute);
         };
 
-        private handleCategorySelect = (index, participantAttributeID) => {
+        handleCategorySelect = (index, participantAttributeID) => {
             let selectedPA = this.attributes[index];
             let selectedCat = this.categories.find(cat => cat.id === participantAttributeID);
             if (participantAttributeID && selectedCat.name !== selectedPA.participantAttributeName) {
@@ -75,7 +74,7 @@ namespace uic {
 
         }
 
-        private deleteRow = (i) => {
+        deleteRow = (i) => {
             this.attributes.splice(i, 1);
             this.attributes.forEach(
                 (each) => {
@@ -85,36 +84,35 @@ namespace uic {
                 });
         };
 
-        private saveAndClose = () => {
-            let partAttrJSONPayload = [];
+        saveAndClose = () => {
+            let participantAttributeDetails = [];
 
             this.attributes = this.attributes.filter((eachAttr) =>
                 eachAttr.participantAttributeId !== undefined
-                && eachAttr.participantAttributeValues !== undefined
                 && eachAttr.participantAttributeValues?.length > 0
             );
             if (this.isCreatingNew) {
-                partAttrJSONPayload = this.saveNewRulePADetails();
+                participantAttributeDetails = this.saveNewRulePADetails();
             }
             else {
-                partAttrJSONPayload = this.saveExistingRulePADetails();
+                participantAttributeDetails = this.saveExistingRulePADetails();
             }
-            this.$uibModalInstance.close({ partAttrJSONPayload: partAttrJSONPayload, participantAttributes: this.attributes });
+            this.$uibModalInstance.close({ participantAttributeDetails: participantAttributeDetails, participantAttributes: this.attributes });
         }
 
         private saveNewRulePADetails = () => {
-            let partAttrJSONPayload = [];
+            let participantAttributeDetails = [];
             this.attributes.forEach((eachAttr) => {
                 let payload = { participantAttributeId: 0, participantAttributeValues: [] };
                 payload.participantAttributeId = eachAttr.participantAttributeId;
                 payload.participantAttributeValues = eachAttr.participantAttributeValues.map(eachval => eachval.participantAttributeValue);
-                partAttrJSONPayload.push(payload);
+                participantAttributeDetails.push(payload);
             });
-            return partAttrJSONPayload;
+            return participantAttributeDetails;
         }
 
-        private saveExistingRulePADetails = () => {
-            let partAttrJSONPayload = [];
+        saveExistingRulePADetails = () => {
+            let participantAttributeDetails = [];
             let deletedAttr = [];
             this.attributes.forEach((eachItem, index) => {
                 const existingItem = this.participantAttributesCopy.find(item =>
@@ -128,7 +126,7 @@ namespace uic {
 
                     if (updatedValues.length > 0 || disabledValues?.length > 0 || (eachItem.participantAttributeValues.length !==
                         existingItem.participantAttributeValues.length)) {
-                        partAttrJSONPayload.push({
+                        participantAttributeDetails.push({
                             participantAttributeId: eachItem.participantAttributeId,
                             participantAttributeValues: eachItem.participantAttributeValues.filter(eachval =>
                                 !eachval.disabled).map(item => item.participantAttributeValue)
@@ -138,7 +136,7 @@ namespace uic {
                         deletedAttr.push(index);
                     }
                 } else {
-                    partAttrJSONPayload.push({
+                    participantAttributeDetails.push({
                         participantAttributeId: eachItem.participantAttributeId,
                         participantAttributeValues: eachItem.participantAttributeValues.filter(eachval =>
                             !eachval.disabled).map(item => item.participantAttributeValue)
@@ -149,15 +147,15 @@ namespace uic {
             });
             this.participantAttributesCopy?.map(val => {
                 if (this.attributes.find(item => item.participantAttributeId === val.participantAttributeId) === undefined) {
-                    partAttrJSONPayload.push({ participantAttributeId: val.participantAttributeId, participantAttributeValues: [] });
+                    participantAttributeDetails.push({ participantAttributeId: val.participantAttributeId, participantAttributeValues: [] });
                 }
             });
             deletedAttr.sort();
             deletedAttr.forEach((x, i) => this.deleteRow(x - i))
-            return partAttrJSONPayload;
+            return participantAttributeDetails;
         }
 
-        private cancel = () => {
+        cancel = () => {
             this.$uibModalInstance.dismiss('cancel');
         }
     }

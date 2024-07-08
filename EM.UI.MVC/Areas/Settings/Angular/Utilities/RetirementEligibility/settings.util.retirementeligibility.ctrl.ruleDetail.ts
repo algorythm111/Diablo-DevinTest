@@ -309,7 +309,7 @@
             this.handleFromAndTo();
             this.rule.applyToFRRE = this.applyToFR;
             this.rule.applyToTaxationRE = this.applyToTaxation;
-            this.rule.participantAttributes = this.retirementEligibilitySvc.partAttrJSONPayload;
+            this.rule.participantAttributes = this.retirementEligibilitySvc.participantAttributeDetails;
             if (this.grantDate)
                 this.rule.grantDateSelectionType = this.selectedGrantDateType.key;
             else {
