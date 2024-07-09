@@ -63,15 +63,15 @@
             // Options
             { field: 'SettlementDate', category: 'Stock Option Transaction' },
             { field: 'SharesExercised', category: 'Stock Option Transaction' },
-            { field: 'NetSharesIssued', category: 'Stock Option Transaction' }, // NetExercisedshares
+            { field: 'NetSharesIssued', category: 'Stock Option Transaction' },
             { field: 'SharesForTaxesOptions', category: 'Stock Option Transaction' },
 
             // Releases
             { field: 'ReleaseDate', category: 'Restricted Stock Transaction' },
             { field: 'TradeDate', category: 'Restricted Stock Transaction' },
-            { field: 'SharesReleased', category: 'Restricted Stock Transaction' }, // ReleasedShares
-            { field: 'SharesTaxed', category: 'Restricted Stock Transaction' }, // remove?
-            { field: 'NetShares', category: 'Restricted Stock Transaction' }, // NetReleasedshares
+            { field: 'SharesReleased', category: 'Restricted Stock Transaction' },
+            { field: 'SharesTaxed', category: 'Restricted Stock Transaction' },
+            { field: 'NetShares', category: 'Restricted Stock Transaction' },
             { field: 'SharesForTaxesRelease', category: 'Restricted Stock Transaction' },
 
             // Letter: Generic
@@ -140,8 +140,11 @@
                     // configured for the NextGen broker using the BDBI connector interface.
                     this.scheduleOptions.push({ id: 'F', label: 'Transact File' });
                 }
-            }).catch(this.serverErrorHandler).finally(() => {
                 this.isLoading = false;
+            }).catch(e => {
+                this.serverErrorHandler(e);
+                this.isLoading = true; // let it spin
+            }).finally(() => {
                 this.$scope.$apply();
             });
         }
@@ -212,6 +215,17 @@
             this.openDocumentEditorWindow();
         };
 
+        openMergeFieldHelp = () => {
+            this.$uibModal.open({
+                templateUrl: '/em/Areas/Administration/Angular/Transactions/TaLetter/mergeFieldHelp.modal.tmpl.html',
+                controller: 'adminTransactionsMergeFieldHelpModalController',
+                controllerAs: 'ctrl',
+                backdrop: 'static',
+                size: 'md',
+                resolve: { mergeFields: () => this.mergeFields },
+            })
+        };
+
         editTemplate = (template: TaLetterTemplate) => {
             if (template.id) {
                 this.isLoading = true;
@@ -269,7 +283,7 @@
                         controllerAs: 'ctrl',
                         backdrop: 'static',
                         size: 'md',
-                        resolve: { template: t1 }
+                        resolve: { template: t1 },
                     }).result.then((result: TaLetterTemplate) => {
                         const index = this.templates.findIndex(x => x.id == result.id);
                         if (index >= 0) {
@@ -419,6 +433,7 @@
             this.isLoading = false;
             this.uiAlertsService.clearAlerts();
             this.uiAlertsService.createErrorAlert(e);
+            this.$scope.$apply();
         }
     }
 

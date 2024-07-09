@@ -2433,7 +2433,7 @@ namespace EM.Entities.Repositories
                 var p2 = new OracleParameter("InOptionTypeCode", awardCode);
                 var p3 = new OracleParameter("InUserID", userId);
                 var p4 = new OracleParameter("OutNextNumber", OracleDbType.Varchar2, ParameterDirection.Output);
-                p4.Size = 10;
+                p4.Size = 38;
 
                 var parameters = new object[] { p1, p2, p3, p4 };
 
@@ -4202,8 +4202,8 @@ namespace EM.Entities.Repositories
                     }
                 }
 
-                
-                
+
+
                 entity.GRANTPRICE = model.GrantPrice;
 
                 if (model.AwardType != AwardType.CSAR && model.AwardType != AwardType.SSAR && _featureRepository.IsMulticurrencyEnabled(companyId))
@@ -4480,7 +4480,7 @@ namespace EM.Entities.Repositories
 
                 //Update next grant number 
                 decimal number;
-                if(decimal.TryParse(model.AwardNumber, out number))
+                if (decimal.TryParse(model.AwardNumber, out number))
                 {
                     var gnnEntity = context.BS__EMS_OPTION_GRANT_NEXT_NUMS.First(x => x.STOCKOPTIONPLANID == model.PlanId && x.OPTIONTYPECODE == "Plan");
                     if (number >= gnnEntity.NEXTNUMBER)

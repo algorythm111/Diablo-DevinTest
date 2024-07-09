@@ -39,6 +39,9 @@ namespace EM.Entities.Plans
         [StringLength(50)]
         public string STOCKOPTIONPLANNAME { get; set; }
 
+        [StringLength(50)]
+        public string CLIENTPLANNAME { get; set; }
+
         public DateTime? EFFECTIVEDATE { get; set; }
 
         [StringLength(1)]

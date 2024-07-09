@@ -3,6 +3,7 @@ using System.Web;
 using System.Web.Http;
 using EM.BusinessLogic.Services;
 using EM.DTO.DocumentEditor;
+using EM.Services.Attributes;
 using EM.Services.Helpers;
 
 namespace EM.Services.Controllers
@@ -12,6 +13,8 @@ namespace EM.Services.Controllers
     /// https://ej2.syncfusion.com/documentation/document-editor/web-services/mvc
     /// </summary>
     [RoutePrefix("documenteditor")]
+    [SkipReadOnlyCheck]
+    [SkipURLCheck]
     public class DocumentEditorController : BaseController
     {
         private readonly DocumentEditorService _documentEditorService;
