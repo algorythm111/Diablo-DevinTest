@@ -547,7 +547,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Scripts/Angular/modules/util/util.interfaces.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.common.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.sanitizeString.js
-/EM.UI.MVC/Scripts/Angular/modules/util/util.filter.formatText.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.filter.formatAttributesArraytoString.js
 
 # Multiselect area
 /EM.UI.MVC/Scripts/Angular/modules/multiselect/multiselectDropdown.js
@@ -898,7 +898,4 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 
 /EM.UI.MVC/Content/Angular/.vscode
 /EM.UI.MVC/Content/Angular/dist/**/*
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.ctrl.Gateway.js
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.ctrl.participantAttribute.js
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.js
 /EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.retirementEligibility.js

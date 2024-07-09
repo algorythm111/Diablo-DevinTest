@@ -23,7 +23,7 @@ module uic {
 
             modalInstance.result.then((result) => {
                 this.attributeslist = result.participantAttributes;
-                this.attributesjsonpayload = result.partAttrJSONPayload;                
+                this.attributesjsonpayload = result.participantAttributeDetails;                
             });
         };
 

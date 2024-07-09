@@ -1,33 +1,38 @@
-(function () {
-    angular.module("uic")
-        .controller("settingsUtilParticpantAttributeControllerDir", ParticpantAttributeControllerDir);
+namespace uic {
+    class ParticpantAttributeControllerDir implements ng.IController {
 
-    ParticpantAttributeControllerDir.$inject = [
-        "$scope",
-        "$uibModalInstance",
-        '$localStorage',
-        'attributeslist', 'participantAttrPopUpEditMode', 'categories', 'isCreatingNew', 'participantAttributesCopy','getselectedcategoryvalues',
-        '$rootScope'
-    ];
+        public static readonly $inject = [
+            "$scope",
+            "$uibModalInstance",
+            '$localStorage',
+            'attributeslist', 'participantAttrPopUpEditMode', 'categories', 'isCreatingNew', 'participantAttributesCopy', 'getselectedcategoryvalues'
+        ];
 
-    function ParticpantAttributeControllerDir($scope, $uibModalInstance, $localStorage,
-        attributeslist, participantAttrPopUpEditMode, categories, isCreatingNew, participantAttributesCopy, getselectedcategoryvalues,
-        $rootScope) {
+        isLoading: boolean = false;
+        isCurrentProfileReadOnly: boolean;
+        attributes: any[];
 
-        this.isCurrentProfileReadOnly = $localStorage.userProfileLocal.securityLevel === 1;
-        this.attributes = JSON.parse(JSON.stringify(attributeslist));
-        this.participantAttrPopUpEditMode = participantAttrPopUpEditMode;
-        this.categories = categories;
-        this.isCreatingNew = isCreatingNew;
-        this.participantAttributesCopy = participantAttributesCopy;
-        this.getSelectedCategoryValues = getselectedcategoryvalues;
-        
-        this.$onInit = (): void => {
-            this.isLoading = false;
+        constructor(
+            private $scope: ng.IScope,
+            private $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
+            private $localStorage: LocalStorageService,
+            private attributeslist,
+            private participantAttrPopUpEditMode,
+            private categories,
+            private isCreatingNew,
+            private participantAttributesCopy,
+            private getselectedcategoryvalues
+        ) {
+            this.attributes = angular.copy(attributeslist);
             if (this.participantAttrPopUpEditMode && this.attributes?.length === 0) { this.add(); }
+            this.isCurrentProfileReadOnly = this.localStorage.securityLevel === 1;
         }
 
-        this.add = () => {
+        get localStorage() {
+            return (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
+        }
+
+        add = () => {
             let participantAttribute: any = {};
             participantAttribute.categoryDetails = this.categories?.filter(r =>
                 !this.attributes?.some(cat => cat.participantAttributeId === r.id)
@@ -37,14 +42,14 @@
             this.attributes.push(participantAttribute);
         };
 
-        this.handleCategorySelect = (index, participantAttributeID) => {
+        handleCategorySelect = (index, participantAttributeID) => {
             let selectedPA = this.attributes[index];
             let selectedCat = this.categories.find(cat => cat.id === participantAttributeID);
             if (participantAttributeID && selectedCat.name !== selectedPA.participantAttributeName) {
                 this.isLoading = true;
                 selectedPA.participantAttributeName = selectedCat.name;
                 if (selectedPA.participantAttributeValues !== undefined) { selectedPA.participantAttributeValues = [] };
-                let paDropdownValues = this.getSelectedCategoryValues({ id: participantAttributeID });
+                let paDropdownValues = this.getselectedcategoryvalues({ id: participantAttributeID });
                 paDropdownValues.then(eachItem => {
                     let allDropdownValuesFromAPI = [];
                     eachItem.map(eachval =>
@@ -69,7 +74,7 @@
 
         }
 
-        this.deleteRow = (i) => {
+        deleteRow = (i) => {
             this.attributes.splice(i, 1);
             this.attributes.forEach(
                 (each) => {
@@ -79,36 +84,35 @@
                 });
         };
 
-        this.saveAndClose = () => {
-            let partAttrJSONPayload = [];
+        saveAndClose = () => {
+            let participantAttributeDetails = [];
 
             this.attributes = this.attributes.filter((eachAttr) =>
                 eachAttr.participantAttributeId !== undefined
-                && eachAttr.participantAttributeValues !== undefined
                 && eachAttr.participantAttributeValues?.length > 0
             );
             if (this.isCreatingNew) {
-                partAttrJSONPayload = this.saveNewRulePADetails();
+                participantAttributeDetails = this.saveNewRulePADetails();
             }
             else {
-                partAttrJSONPayload = this.saveExistingRulePADetails();
+                participantAttributeDetails = this.saveExistingRulePADetails();
             }
-            $uibModalInstance.close({ partAttrJSONPayload: partAttrJSONPayload, participantAttributes : this.attributes});
+            this.$uibModalInstance.close({ participantAttributeDetails: participantAttributeDetails, participantAttributes: this.attributes });
         }
 
-        this.saveNewRulePADetails = () => {
-            let partAttrJSONPayload = [];
+        private saveNewRulePADetails = () => {
+            let participantAttributeDetails = [];
             this.attributes.forEach((eachAttr) => {
                 let payload = { participantAttributeId: 0, participantAttributeValues: [] };
                 payload.participantAttributeId = eachAttr.participantAttributeId;
                 payload.participantAttributeValues = eachAttr.participantAttributeValues.map(eachval => eachval.participantAttributeValue);
-                partAttrJSONPayload.push(payload);
+                participantAttributeDetails.push(payload);
             });
-            return partAttrJSONPayload;
+            return participantAttributeDetails;
         }
 
-        this.saveExistingRulePADetails = () => {
-            let partAttrJSONPayload = [];
+        saveExistingRulePADetails = () => {
+            let participantAttributeDetails = [];
             let deletedAttr = [];
             this.attributes.forEach((eachItem, index) => {
                 const existingItem = this.participantAttributesCopy.find(item =>
@@ -122,7 +126,7 @@
 
                     if (updatedValues.length > 0 || disabledValues?.length > 0 || (eachItem.participantAttributeValues.length !==
                         existingItem.participantAttributeValues.length)) {
-                        partAttrJSONPayload.push({
+                        participantAttributeDetails.push({
                             participantAttributeId: eachItem.participantAttributeId,
                             participantAttributeValues: eachItem.participantAttributeValues.filter(eachval =>
                                 !eachval.disabled).map(item => item.participantAttributeValue)
@@ -132,7 +136,7 @@
                         deletedAttr.push(index);
                     }
                 } else {
-                    partAttrJSONPayload.push({
+                    participantAttributeDetails.push({
                         participantAttributeId: eachItem.participantAttributeId,
                         participantAttributeValues: eachItem.participantAttributeValues.filter(eachval =>
                             !eachval.disabled).map(item => item.participantAttributeValue)
@@ -143,16 +147,19 @@
             });
             this.participantAttributesCopy?.map(val => {
                 if (this.attributes.find(item => item.participantAttributeId === val.participantAttributeId) === undefined) {
-                    partAttrJSONPayload.push({ participantAttributeId: val.participantAttributeId, participantAttributeValues: [] });
+                    participantAttributeDetails.push({ participantAttributeId: val.participantAttributeId, participantAttributeValues: [] });
                 }
             });
             deletedAttr.sort();
             deletedAttr.forEach((x, i) => this.deleteRow(x - i))
-            return partAttrJSONPayload;
+            return participantAttributeDetails;
         }
 
-        this.cancel = () => {
-            $uibModalInstance.dismiss('cancel');
+        cancel = () => {
+            this.$uibModalInstance.dismiss('cancel');
         }
     }
-})();
+
+    angular.module("uic")
+        .controller("settingsUtilParticpantAttributeControllerDir", ParticpantAttributeControllerDir);
+}

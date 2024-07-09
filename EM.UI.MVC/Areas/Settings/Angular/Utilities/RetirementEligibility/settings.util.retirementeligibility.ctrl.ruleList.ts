@@ -37,8 +37,6 @@
                 }
             });
 
-
-            uiAlertsService.clearAlerts();
             this.pageName = "Rules";
             this.$state = $state;
             this.setScopeWatchers();
@@ -116,10 +114,7 @@
                 this.spinnerStatus.active = true;
                 recalculatePromise.then((result) => {
                     if (result.successful) {
-                        this.uiAlertsService.clearAlerts();
-                        alert.type = "success";
-                        alert.message = "Retirement Eligibilty recalculated sucessfully for " + this.selectedRetirementEligibility.length + " rule(s).";
-                        this.uiAlertsService.addNewAlert(alert);
+                        this.uiAlertsService.success("Retirement Eligibility recalculated successfully for " + this.selectedRetirementEligibility.length + " rule(s).");
                     }
                 });
                 recalculatePromise.catch((err) => {

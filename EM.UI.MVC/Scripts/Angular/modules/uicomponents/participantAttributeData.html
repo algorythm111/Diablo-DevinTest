@@ -5,7 +5,7 @@
                 Participate Attribute
             </label>
             <div class="input-group">
-                <textarea class="form-control re-pa-textContent" id="participantAttribute-{{vm.ruleuid}}" ng-value="vm.attributeslist | formatText" rows="{{vm.textboxrows}}" 
+                <textarea class="form-control re-pa-textContent" id="participantAttribute-{{vm.ruleuid}}" ng-value="vm.attributeslist | formatAttributesArraytoString" rows="{{vm.textboxrows}}" 
                           ng-style="{'resize': !vm.toresize && 'none'}" disabled="disabled"></textarea>
               
                 <div class="input-group-addon background-color-white no-border" ng-if="vm.enablepopupeditview" ng-click="vm.participantAttribute('edit')">
