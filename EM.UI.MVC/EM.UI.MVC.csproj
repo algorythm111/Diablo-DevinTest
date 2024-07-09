@@ -1336,7 +1336,6 @@
     <Content Include="Areas\Reports\JQWidgets\customjqx.js" />
     <Content Include="Areas\Reports\JQWidgets\gateway.js" />
     <Content Include="Areas\Reports\JQWidgets\jqxinitilization.js" />
-    <Content Include="Areas\Reports\JQWidgets\scripts\bootstrap.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jquery-3.3.1.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jquery.dform-1.1.0.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxbuttons.js" />
@@ -1370,7 +1369,6 @@
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxwindow.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\moment.min.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\snackbar.js" />
-    <Content Include="Areas\Reports\JQWidgets\styles\bootstrap.css" />
     <Content Include="Areas\Reports\JQWidgets\styles\images\backgroundTop.png" />
     <Content Include="Areas\Reports\JQWidgets\styles\images\backImage.png" />
     <Content Include="Areas\Reports\JQWidgets\styles\images\bg_black.png" />
