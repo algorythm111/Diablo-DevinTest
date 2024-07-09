@@ -45,7 +45,7 @@
 
         me.deletePAHistory = function (mappingId, historyIds) {
             var deleteCompensationSourceResource = gatewaySvc.createResourceWithParams(`${paHistoryUrl}/:mappingId`, { mappingId: mappingId });
-            return deleteCompensationSourceResource.delete(historyIds).$promise;
+            return deleteCompensationSourceResource.update(historyIds).$promise;
         }
 
         me.getCitizenHistory = function (equityHolderId) {
