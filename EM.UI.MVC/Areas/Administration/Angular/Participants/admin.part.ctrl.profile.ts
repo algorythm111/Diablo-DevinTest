@@ -302,24 +302,17 @@
         vm.onRetirementEligibilityDateChange = function (itemType) {
             
             var msg = '';
-            if (itemType === 'RetirementDate') {
-
-            
+            if (itemType === 'RetirementDate') {            
                 msg = `Do you want to apply RETIREMENT  ELIGIBILITY DATE to  participant's grant without RE date ?`;
-
             }
-            else {
-
-               
+            else {               
                 msg = `Do you  want to apply TAXATION RETIREMENT ELIGIBILITY DATE to participant's grant without RE date?`;
             }
             $confirm({
                 text: msg, ok: 'Yes', cancel: 'No'
-            },
-                {
+            },{
                     size: 'sm'
-            })
-                .then(() => {
+            }).then(() => {
                     if (itemType === 'RetirementDate') {
                         vm.participantService.applyRetirementDatetoAllGrants = true;
                     }
