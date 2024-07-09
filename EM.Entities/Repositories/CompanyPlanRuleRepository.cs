@@ -18,6 +18,7 @@ using System.Data.Entity;
 using System.Diagnostics;
 using System.Globalization;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using Z.EntityFramework.Plus;
 
@@ -1086,6 +1087,61 @@ namespace EM.Entities.Repositories
                 .Where(x => x.PARTICIPANTATTRIBUTEID == ParticipantAttributeId).Select(x => x.BS__EMS_Company_Rule.RULEID)
                 .ToListAsync();
             return filtersValue;
+        }
+
+        public async Task<Tuple<bool, StringBuilder>> SavePlanRuleAndRecalculate(
+            List<PlanRuleDTO> updateRules,
+            List<PlanRuleDTO> removeRules,
+            List<PlanRuleDTO> newRules,
+            int companyId,
+            int userId,
+            StringBuilder errors)
+        {
+            var isSuccess = true;
+
+            using (var trans = context.Database.BeginTransaction())
+            {
+                try
+                {
+                    if (updateRules.Any())
+                    {
+                        var updateResult = await UpdateGrantRule(updateRules, companyId, userId, true);
+                        isSuccess = isSuccess && updateResult.Errors.Count == 0;
+                        if (updateResult.Errors.Count > 0) errors.Append(updateResult.Errors);
+                    }
+
+                    if (removeRules.Any())
+                    {
+                        var removeResult = await UpdateGrantRule(removeRules, companyId, userId, false);
+                        isSuccess = isSuccess && removeResult.Errors.Count == 0;
+                        if (removeResult.Errors.Count > 0) errors.Append(removeResult.Errors);
+                    }
+
+                    if (newRules.Any())
+                    {
+                        var addResult = await AddRule(newRules, userId);
+                        isSuccess = isSuccess && addResult.Errors.Count == 0;
+                        if (addResult.Errors.Count > 0) errors.Append(addResult.Errors);
+                    }
+
+                    if (!isSuccess)
+                    {
+                        trans.Rollback();
+                        return new Tuple<bool, StringBuilder>(false, errors);
+                    }
+
+                    trans.Commit();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Error in Save Plan Rule And Recalculate");
+                    trans.Rollback();
+                    errors.Append(ex.Message);
+                    return new Tuple<bool, StringBuilder>(false, errors);
+                }
+            }
+
+            return new Tuple<bool, StringBuilder>(true, errors);
         }
     }
 }

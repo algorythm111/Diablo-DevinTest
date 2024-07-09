@@ -4,6 +4,7 @@ using EM.DTO.Companies;
 using EM.DTO.Plans;
 using System;
 using System.Collections.Generic;
+using System.Text;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
@@ -43,5 +44,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Tuple<DateTime?, Guid?> GetCalculatedGrantREDate(int planId, int grantOrAwardId, bool isAward, bool isTaxRe);
         string GetRuleId(Guid RuleUid);
         Task<IList<string>> GetRERuleByParticipantAttributeId(decimal ParticipantAttributeId);
+        Task<Tuple<bool, StringBuilder>> SavePlanRuleAndRecalculate(
+            List<PlanRuleDTO> updateRules,
+            List<PlanRuleDTO> removeRules,
+            List<PlanRuleDTO> newRules,
+            int companyId,
+            int userId,
+            StringBuilder errors);
     }
 }
