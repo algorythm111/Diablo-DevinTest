@@ -84,18 +84,15 @@
             this.viewDetail = function (rowEntity) {
                 $state.go("RetirementEligibility.RuleDetails", { id: rowEntity.ruleUID });
             }
-
-
         }
         setScopeWatchers = () => {
             this.currentScope.$watch('ctrl.selectedRetirementEligibility', () => {
                 let selectedRE = this.selectedRetirementEligibility;
+                let action = this.actionList.find(x => x.displayName.toLowerCase() === "recalculate");
                 if (selectedRE && selectedRE.length === 0) {
-                    let action = this.actionList.find(x => x.displayName.toLowerCase() === "recalculate");
                     action.disabled = true;
                 }
                 else {
-                    let action = this.actionList.find(x => x.displayName.toLowerCase() === "recalculate");
                     action.disabled = false;
                 }
             });
