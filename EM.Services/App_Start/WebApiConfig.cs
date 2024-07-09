@@ -49,7 +49,8 @@ namespace EM.Services
 
             // force authentication check on all actions unless [AllowAnonymous] is used
             config.Filters.Add(new BaseAuthenticationFilter());
-
+            // force anti forgery token check on all actions unless [AllowAnonymous] is used
+            config.Filters.Add(new ValidateAntiForgeryTokenAttribute());
             // tack on extra security related HTTP headers on all responses
             config.Filters.Add(new SecurityResponseHeadersFilter());
 

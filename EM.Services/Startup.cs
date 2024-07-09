@@ -91,6 +91,8 @@ using Newtonsoft.Json.Converters;
 using Owin;
 using Polly;
 using Serilog;
+using System.Security.Claims;
+using System.Web.Helpers;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
@@ -165,6 +167,9 @@ namespace EM.Services
             // wire up automapper 
             AutoMapperConfiguration.Configure();
 
+            // anti-forgery config
+            AntiForgeryConfig.UniqueClaimTypeIdentifier = ClaimTypes.NameIdentifier;
+            
             // setup our http configuration
             HttpConfiguration config = new HttpConfiguration();
 
@@ -197,7 +202,12 @@ namespace EM.Services
             };
 
             // Token Generation
-            app.UseOAuthBearerTokens(OAuthOptions);
+            app.UseOAuthAuthorizationServer(OAuthOptions);
+            app.UseOAuthBearerAuthentication(new OAuthBearerAuthenticationOptions
+            {
+                AccessTokenFormat = OAuthOptions.AccessTokenFormat,
+                Provider = new BearerAuthenticationProvider(),
+            });
 
             app.Use<LoggingMiddleware>();
             app.UseWebApi(config);

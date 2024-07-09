@@ -397,16 +397,16 @@
         this.redirectToSection16Portal = () => {
             const promise = this.getUIPrefs();
             promise.then(acctUi => {
-                let url = `${acctUi.section16PortalUrl}?token=${document.cookie.split("AccessToken=")[1].split("&")[0]}`;
-                $window.location.href = url;
+                //let url = `${acctUi.section16PortalUrl}?token=${document.cookie.split("AccessToken=")[1].split("&")[0]}`;
+                $window.location.href = '/EM/Account/SignInSection16Portal';
             });
         };
 
         this.redirectToInvestorView = () => {
             const promise = this.getUIPrefs();
             promise.then(acctUi => {
-                let url = `${acctUi.investorViewUrl}?token=${document.cookie.split("AccessToken=")[1].split("&")[0]}`;
-                $window.location.href = url;
+               // let url = `${acctUi.investorViewUrl}?token=${document.cookie.split("AccessToken=")[1].split("&")[0]}`;
+                $window.location.href = '/EM/Account/SignInInvestorView';
             });
         };
 

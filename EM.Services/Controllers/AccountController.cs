@@ -1090,6 +1090,21 @@ namespace EM.Services.Controllers
             }
         }
 
+        /// <summary>
+        /// This endpoint returns the anti forgery token
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("antiForgeryToken")]
+        [ResponseType(typeof(string))]
+        [SkipURLCheck]
+        [Transaction(Web = true)]
+        public HttpResponseMessage AntiForgeryToken()
+        {
+            var antiForgeryToken = TokenHelper.GetAntiForgeryToken();
+            return Request.CreateResponse(HttpStatusCode.OK, antiForgeryToken);
+        }
+
         private IAuthenticationManager Authentication
         {
             get { return Request.GetOwinContext().Authentication; }
