@@ -337,9 +337,6 @@ namespace EM.Tests.APIControllerTests
                 SecurityMatrixEnabled = false
             };
 
-            paUpdateBo.UpdateAsync(_participantAttributeService, Arg.Any<int>(), Arg.Any<int>())
-                .Returns(new SaveResult());
-
             //Act.
             var response = await sut.UpdateParticipantAttributeAsync(updateDto);
 

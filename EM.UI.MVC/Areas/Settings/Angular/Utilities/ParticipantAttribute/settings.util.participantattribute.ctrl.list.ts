@@ -52,6 +52,7 @@
             let paData;
             this.datasourcepromise.then((participantAttributesData) => {
                 this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createSavingAlert();
                 paData = participantAttributesData.data.filter(pa => pa.isDirty).map(pa => {
                     return {
                         id: pa.id,
@@ -61,9 +62,11 @@
                 this.participantAttributeSvc.updateParticipantAttributeReordering(paData).then((result) => {
                     if (result.successful) {
                         participantAttributesData.data.map(pa => pa.isDirty = false);
+                        this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.createSavedAlert();
                     }
                 }).catch((error) => {
+                    this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(error);
                 });
             });

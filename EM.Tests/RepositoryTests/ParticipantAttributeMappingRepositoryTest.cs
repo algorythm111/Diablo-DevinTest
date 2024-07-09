@@ -104,6 +104,9 @@ namespace EM.Tests.RepositoryTests
                 }
             });
 
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY, new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY());
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA, new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA());
+
             //Act
             sut.UpdateParticipantAttribute(equityHolder, _userId, COMPANY_ID);
 
@@ -144,11 +147,16 @@ namespace EM.Tests.RepositoryTests
 
             _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING()
             {
+                PARTICIPANTATTRIBUTEID = attributeId,
+                EQUITYHOLDERID = equityHolderId,
+                COMPANYID = COMPANY_ID,
                 EMS_PARTICIPANT_ATTRIBUTE = new EMS_PARTICIPANT_ATTRIBUTE()
                 {
                     ISTRACKED = "N"
                 }
             });
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY, new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY());
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA, new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA());
 
             //Act
             sut.UpdateParticipantAttribute(equityHolder, _userId, COMPANY_ID);
@@ -184,6 +192,8 @@ namespace EM.Tests.RepositoryTests
             //Mock
             _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
             {
+                PARTICIPANTATTRIBUTEID = attributeId,
+                EQUITYHOLDERID = equityHolderId,
                 COMPANYID = COMPANY_ID,
                 PARTICIPANTATTRIBUTEVALUE = attributeValue,
                 EMS_PARTICIPANT_ATTRIBUTE = new EMS_PARTICIPANT_ATTRIBUTE()
@@ -197,6 +207,9 @@ namespace EM.Tests.RepositoryTests
                 ISTRACKED = "N",
                 COMPANYID = 0
             });
+
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY, new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY());
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA, new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA());
 
             //Act
             sut.UpdateParticipantAttribute(equityHolder, _userId, COMPANY_ID);
@@ -233,6 +246,8 @@ namespace EM.Tests.RepositoryTests
             //Mock
             _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
             {
+                PARTICIPANTATTRIBUTEID = attributeId,
+                EQUITYHOLDERID = equityHolderId,
                 COMPANYID = COMPANY_ID,
                 PARTICIPANTATTRIBUTEVALUE = attributeValue,
                 EMS_PARTICIPANT_ATTRIBUTE = new EMS_PARTICIPANT_ATTRIBUTE()
@@ -251,6 +266,8 @@ namespace EM.Tests.RepositoryTests
                 COMPANYID = COMPANY_ID,
                 EQUITYHOLDERID = 0
             });
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY, new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY());
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA, new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA());
 
             //Act
             sut.UpdateParticipantAttribute(equityHolder, _userId, COMPANY_ID);
@@ -293,6 +310,8 @@ namespace EM.Tests.RepositoryTests
             _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING, new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
             {
                 COMPANYID = COMPANY_ID,
+                PARTICIPANTATTRIBUTEID = attributeId,
+                EQUITYHOLDERID = equityHolderId,
                 PARTICIPANTATTRIBUTEVALUE = attributeValue,
                 EMS_PARTICIPANT_ATTRIBUTE = attributeData
             });
@@ -302,6 +321,8 @@ namespace EM.Tests.RepositoryTests
                 COMPANYID = COMPANY_ID,
                 EQUITYHOLDERID = equityHolderId
             });
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY, new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY());
+            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA, new EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA());
 
             //Act
             sut.UpdateParticipantAttribute(equityHolder, _userId, COMPANY_ID);
