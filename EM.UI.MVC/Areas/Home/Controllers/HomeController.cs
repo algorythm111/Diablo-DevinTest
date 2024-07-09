@@ -2,23 +2,22 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net;
-using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Mvc;
+using Certent.EM.Logging;
 using EM.DTO.Users;
 using EM.LegacyBridge;
 using EM.UI.MVC.Areas.Home.Models;
 using EM.UI.MVC.Controllers;
 using EM.UI.MVC.Enums;
 using EM.UI.MVC.Helpers;
-using EM.Utilities.Extensions;
-using Serilog;
 using EM.UI.MVC.Models.Common;
-using Certent.EM.Logging;
+using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
+using Serilog;
 
 namespace EM.UI.MVC.Areas.Home.Controllers
 {
@@ -33,10 +32,9 @@ namespace EM.UI.MVC.Areas.Home.Controllers
         public async Task<ActionResult> Index(CancellationToken cancelToken)
         {
             var bearerCookie = HttpContext.RetrieveEncryptedCookie(CookieTypes.Access);
-            string bearerToken = "";
             if (bearerCookie != null)
             {
-                bearerToken = bearerCookie.ReadEncryptedCookieValue(CookieValues.AccessToken);
+                string bearerToken = bearerCookie.ReadEncryptedCookieValue(CookieValues.AccessToken);
                 UserCache.InvalidateUserSessionCache(bearerToken);
             }
 
@@ -49,12 +47,11 @@ namespace EM.UI.MVC.Areas.Home.Controllers
             }
 
             _logger.Debug("Loading index for home page");
-            var api = new API(HttpContext.GetAPIPath(),HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
-            var staleSessionTask = api.PostDataAsync<string>("account");
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
             var cssHelper = new CustomCSSHelper(api);
             var model = new HomePageViewModel();
 
-            if (UserSession.SUID == null || UserSession.Role == null || string.IsNullOrEmpty(UserSession.SUID))
+            if (UserSession.SUID == null || UserSession.Role == null || string.IsNullOrEmpty(UserSession.SUID)) // slow 9 sec
             {
                 _logger.Debug("User session not found, redirecting to login");
                 return RedirectToAction("Login", "Account", new { Area = "" });
@@ -76,7 +73,6 @@ namespace EM.UI.MVC.Areas.Home.Controllers
             model.SUID = UserSession.SUID;
 
             // queue up our async tasks
-            await staleSessionTask;
             var uiTask = api.GetDataAsync<UserSessionUIDetailDTO>("account/ui", cancelToken: sourceToken.Token).ConfigureAwait(false);
             var messagesTask = api.GetDataAsync<List<UserMessageDTO>>("account/usermessages", cancelToken: sourceToken.Token).ConfigureAwait(false);
             var cssTask = cssHelper.GetCustomCSSAsync(sourceToken.Token).ConfigureAwait(false);
@@ -111,10 +107,10 @@ namespace EM.UI.MVC.Areas.Home.Controllers
                 {
                     _logger.Debug("Registering session var for acknowledging config errors for SOA");
                     // we are not in fact acknowledging an error, but instead setting a session var which is needed for the legacy site to work
-                    api.CallMethod<bool>("account/validation/errorcompanyack", HttpMethod.Post, out code);
+                    _ = api.PostDataAsync<dynamic>("account/validation/errorcompanyack", null, null, sourceToken.Token);
                 }
             }
-            
+
             if (UserSession.Role.Id == (int)RoleEnum.ESPP_Plan_Admin || UserSession.Role.Id == (int)RoleEnum.ESPP_ACCOUNTING_ADMIN)
             {
                 StringBuilder alertBuilder = new StringBuilder();
@@ -133,7 +129,7 @@ namespace EM.UI.MVC.Areas.Home.Controllers
                 else
                 {
                     // we are not in fact acknowledging an error, but instead setting a session var which is needed for the legacy site to work
-                    api.CallMethod<bool>("account/validation/erroresppack", HttpMethod.Post, out code);
+                    _ = api.PostDataAsync<dynamic>("account/validation/erroresppack", null, null, sourceToken.Token);
                 }
             }
 
@@ -147,7 +143,7 @@ namespace EM.UI.MVC.Areas.Home.Controllers
             //{
             //    return RedirectToAction("Login", "Account", new {Area = ""});
             //}
-            
+
             var ui = await uiTask;
             if (ui.StatusCode != HttpStatusCode.OK)
             {
@@ -167,7 +163,7 @@ namespace EM.UI.MVC.Areas.Home.Controllers
                 if (Request.UrlReferrer.AbsoluteUri.ToLower().Contains("acs.aspx"))
                 {
                     var redirector = new LegacyRedirectHelper(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
-                    var redirect = redirector.DetermineRedirect(ui.Data.IsEmployeeOnly,ui.Data.UseLegacyParticipantPortal, Request, ui.Data.SessionID, ui.Data.IsSSOEnabled, ui.Data.HasMultipleRoles);
+                    var redirect = redirector.DetermineRedirect(ui.Data.IsEmployeeOnly, ui.Data.UseLegacyParticipantPortal, Request, ui.Data.SessionID, ui.Data.IsSSOEnabled, ui.Data.HasMultipleRoles);
                     _logger.Debug("Legacy SSO login, redirecting");
                     return redirect;
                 }
@@ -176,15 +172,16 @@ namespace EM.UI.MVC.Areas.Home.Controllers
             if (ui.Data.IsUXFlagSet)
             {
                 //log to ems_web_site_log
-                var request = new List<KeyValuePair<string, string>>()
+                var postValues = new List<KeyValuePair<string, string>>()
                 {
                     new KeyValuePair<string, string>("Url", HttpContext.Request.Url.ToString()),
                     new KeyValuePair<string, string>("UserAgent", HttpContext.Request.UserAgent)
                 };
-                var logLogin = await api.PostDataAsync<SaveResult>("account/log", postValues: request, cancelToken: sourceToken.Token).ConfigureAwait(false);
-                
+
+                _ = api.PostDataAsync<SaveResult>("account/log", null, postValues, sourceToken.Token).ConfigureAwait(false);
+
                 _logger.Debug("Redirecting to Dashboard");
-                return RedirectToAction("Index", "Dashboard", new { Area = "Dashboard" });
+                return Redirect("/em/Dashboard/Index");
             }
 
             // if we have RETURNURL in SessionVars, redirect to Socious
@@ -193,7 +190,7 @@ namespace EM.UI.MVC.Areas.Home.Controllers
             if (!string.IsNullOrEmpty(ui.Data.SociousReturnURL))
             {
                 _logger.WithPii().Debug("Redirecting to Socious after reading this sessionvar: {sociousReturnURL}", ui.Data.SociousReturnURL);
-                
+
                 host = Request.Url.DnsSafeHost;
                 string payload = ui.Data.SociousReturnURL;
                 redirectUrl = @"https://" + host + "/sys/sso/community/acs.aspx?p=" + payload;

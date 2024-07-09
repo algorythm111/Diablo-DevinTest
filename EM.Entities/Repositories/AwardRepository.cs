@@ -1625,10 +1625,11 @@ namespace EM.Entities.Repositories
             var p3 = new OracleParameter("in_regrantawardid", newAwardId);
             var p4 = new OracleParameter("in_regrantawardtype", "O");
             var p5 = new OracleParameter("in_modificationdate", modificationDate);
-            var parameters = new object[] { p1, p2, p3, p4, p5 };
+            var p6 = new OracleParameter("in_type", "A");
+            var parameters = new object[] { p1, p2, p3, p4, p5, p6 };
 
             context.Database.ExecuteSqlCommand(
-                "BEGIN pkg_ems_modification.sp_link_modified_grants(in_cancelledawardid => :in_cancelledawardid,in_cancelledawardtype => :in_cancelledawardtype,in_regrantawardid => :in_regrantawardid,in_regrantawardtype => :in_regrantawardtype,in_modificationdate => :in_modificationdate);END;",
+                "BEGIN pkg_ems_modification.sp_link_modified_grants(in_cancelledawardid => :in_cancelledawardid,in_cancelledawardtype => :in_cancelledawardtype,in_regrantawardid => :in_regrantawardid,in_regrantawardtype => :in_regrantawardtype,in_modificationdate => :in_modificationdate,in_type => :in_type);END;",
                 parameters);
         }
 
@@ -2430,7 +2431,7 @@ namespace EM.Entities.Repositories
                 var p2 = new OracleParameter("InOptionTypeCode", awardCode);
                 var p3 = new OracleParameter("InUserID", userId);
                 var p4 = new OracleParameter("OutNextNumber", OracleDbType.Varchar2, ParameterDirection.Output);
-                p4.Size = 10;
+                p4.Size = 38;
 
                 var parameters = new object[] { p1, p2, p3, p4 };
 
@@ -4197,8 +4198,8 @@ namespace EM.Entities.Repositories
                     }
                 }
 
-                
-                
+
+
                 entity.GRANTPRICE = model.GrantPrice;
 
                 if (model.AwardType != AwardType.CSAR && model.AwardType != AwardType.SSAR && _featureRepository.IsMulticurrencyEnabled(companyId))
@@ -4445,7 +4446,7 @@ namespace EM.Entities.Repositories
 
                 //Update next grant number 
                 decimal number;
-                if(decimal.TryParse(model.AwardNumber, out number))
+                if (decimal.TryParse(model.AwardNumber, out number))
                 {
                     var gnnEntity = context.BS__EMS_OPTION_GRANT_NEXT_NUMS.First(x => x.STOCKOPTIONPLANID == model.PlanId && x.OPTIONTYPECODE == "Plan");
                     if (number >= gnnEntity.NEXTNUMBER)

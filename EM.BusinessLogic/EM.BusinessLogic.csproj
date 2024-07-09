@@ -11,10 +11,6 @@
     <AssemblyName>EM.BusinessLogic</AssemblyName>
     <TargetFrameworkVersion>v4.7.1</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
-    <SccProjectName>SAK</SccProjectName>
-    <SccLocalPath>SAK</SccLocalPath>
-    <SccAuxPath>SAK</SccAuxPath>
-    <SccProvider>SAK</SccProvider>
     <TargetFrameworkProfile />
     <NuGetPackageImportStamp>
     </NuGetPackageImportStamp>
@@ -1230,7 +1226,6 @@
     <Compile Include="Communications\DocumentLink.cs" />
     <Compile Include="Dividends\Validations\DEUValidator.cs" />
     <Compile Include="DomainServices\BoxIntegration.cs" />
-    <Compile Include="DomainServices\ImpersonationContext.cs" />
     <Compile Include="DomainServices\SearchResult.cs" />
     <Compile Include="Dividends\Validations\DividendValidator.cs" />
     <Compile Include="Equityholders\EquityHolderBulkUpdate.cs" />

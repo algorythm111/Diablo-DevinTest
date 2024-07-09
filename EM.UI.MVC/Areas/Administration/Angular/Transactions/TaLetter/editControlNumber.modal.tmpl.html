@@ -8,10 +8,11 @@
     <div ng-form="ctrl.editControlNumberForm">
         <div class="row">
             <div class="form-group col-sm-12">
-                <label class="control-label" for="prefix">LETTER NAME</label>
+                <label class="control-label" for="name">LETTER NAME</label>
                 <input type="text" class="form-control input-sm" name="name" id="name" ng-model="ctrl.template.letterName" readonly />
             </div>
-        </div><div class="row">
+        </div>
+        <div class="row">
             <div class="form-group col-sm-6">
                 <label class="control-label" for="prefix">PREFIX</label>
                 <input type="text" class="form-control input-sm" name="prefix" id="prefix" ng-model="ctrl.template.controlNumberPrefix" element-modifier="inputValModifier" ng-maxlength="10" ng-pattern="/^$|^[A-Za-z0-9\-#@&*]+$/" pattern-err-type="alphanumericOnly" />
@@ -24,7 +25,8 @@
                        uib-popover="{{ctrl.errorMessage}}" popover-trigger="'none'" popover-title="Whoops!" popover-append-to-body="true"
                        popover-is-open="!ctrl.isLoading && !!ctrl.errorMessage && !ctrl.preview && !!ctrl.template.controlNumber" />
             </div>
-        </div><div class="row">
+        </div>
+        <div class="row">
             <div class="form-group col-sm-12">
                 <label class="control-label" for="preview">CONTROL NUMBER</label>
                 <input type="text" class="form-control input-sm" name="preview" id="preview" ng-model="ctrl.preview" readonly />
