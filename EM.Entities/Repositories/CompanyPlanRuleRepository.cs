@@ -740,54 +740,58 @@ namespace EM.Entities.Repositories
 
             return result;
         }
-        public async Task<ISaveResult> UpdateGrantRule(List<PlanRuleDTO> plandtos, int companyId, int userId, bool isupdate = false)
+        public async Task<ISaveResult> UpdateGrantRule(List<PlanRuleDTO> planDtos, int companyId, int userId, bool isUpdate = false)
         {
             var result = new SaveResult();
-            if (plandtos != null)
+            if (planDtos != null)
             {
                 using (var trans = context.Database.BeginTransaction())
                 {
                     try
                     {
-                        List<PlanRuleDTO> getrulesids;
-                        if (isupdate)
+                        List<PlanRuleDTO> getRulesIds;
+                        if (isUpdate)
                         {
-                            var leastPriorityNumber = plandtos.OrderBy(x => x.Priority).FirstOrDefault().Priority;
-                            getrulesids = plandtos.Where(x => x.Priority >= leastPriorityNumber).ToList();
+                            var leastPriorityNumber = planDtos.OrderBy(x => x.Priority).FirstOrDefault().Priority;
+                            getRulesIds = planDtos.Where(x => x.Priority >= leastPriorityNumber).ToList();
                         }
                         else
                         {
-                            getrulesids = plandtos;
+                            getRulesIds = planDtos;
                         }
 
-                        var updateTasks = new List<Task<ISaveResult>>();
-                        var removeTasks = new List<Task<ISaveResult>>();
+                        var rulesToUpdate = new List<BS__EMS_PLAN_COMPANY_RULE>();
+                        var rulesToRemove = new List<BS__EMS_PLAN_COMPANY_RULE>();
 
-                        foreach (var rule in getrulesids)
+                        foreach (var ruleDto in getRulesIds)
                         {
-                            if (isupdate)
+                            var rule = context.BS__EMS_Plan_Company_Rule
+                                .FirstOrDefault(x => x.RULEUID == ruleDto.RuleUId && x.STOCKOPTIONPLANID == ruleDto.StockOptionPlanId);
+
+                            if (rule != null)
                             {
-                                updateTasks.Add(UpdatePriority(rule, userId));
+                                if (isUpdate)
+                                {
+                                    rule.PRIORITYOFRULE = ruleDto.Priority;
+                                    rule.LASTMODUSERID = userId;
+                                    context.Entry(rule).State = EntityState.Modified;
+                                    rulesToUpdate.Add(rule);
+                                }
+                                else
+                                {
+                                    context.Entry(rule).State = EntityState.Deleted;
+                                    rulesToRemove.Add(rule);
+                                }
                             }
                             else
                             {
-                                removeTasks.Add(RemoveRule(rule, userId));
+                                result.Errors.Add($"Rule with RuleUID {ruleDto.RuleUId} and StockOptionPlanId {ruleDto.StockOptionPlanId} not found.");
                             }
                         }
 
-                        var updateResults = await Task.WhenAll(updateTasks);
-                        var removeResults = await Task.WhenAll(removeTasks);
+                        await context.SaveChangesAsync();
 
-                        foreach (var res in updateResults.Concat(removeResults))
-                        {
-                            if (res.Errors.Count > 0)
-                            {
-                                trans.Rollback();
-                                return res;
-                            }
-                        }
-
-                        foreach (var rule in getrulesids)
+                        foreach (var rule in getRulesIds)
                         {
                             await UnmapRule(companyId, rule.RuleUId);
                         }
@@ -799,7 +803,6 @@ namespace EM.Entities.Repositories
                         Log.Error(ex, "Error updating plan rule");
                         result.Errors.Add("Error updating plan rule");
                         trans.Rollback();
-                        return result;
                     }
                 }
             }
