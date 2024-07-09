@@ -5,7 +5,6 @@
         }
         public static readonly $inject = ["$scope", "utilitiesMainSvc", "retirementEligibilitySvc", "$state", "uiAlertsService"];
 
-        //utilitiesMainService: any;
         datasourcepromise: any;
         selectedRetirementEligibility: any = [];
         pageName: string;
@@ -17,7 +16,6 @@
         retirementEligibilityService: any;
         spinnerStatus = { active: true };
         constructor(private $scope: ng.IScope, private utilitiesMainService: utilities.MainUtilitiesService, retirementEligibilitySvc, $state, private uiAlertsService: uic.UiAlertsService) {
-            utilitiesMainService.isInitialized.intialized = false;
             this.datasourcepromise = retirementEligibilitySvc.getRules();
             uiAlertsService.clearAlerts();
             this.retirementEligibilityService = retirementEligibilitySvc;
@@ -110,7 +108,6 @@
             if (this.selectedRetirementEligibility && this.selectedRetirementEligibility.length > 0) {
                 let ruleUIds = this.selectedRetirementEligibility.map(a => a.ruleUID);
                 let recalculatePromise = this.retirementEligibilityService.recalculateRules(ruleUIds);
-                //this.utilitiesMainService.isInitialized.intialized = false;
                 this.spinnerStatus.active = true;
                 recalculatePromise.then((result) => {
                     if (result.successful) {
@@ -123,7 +120,6 @@
                 });
                 recalculatePromise.finally(() => {
                     this.spinnerStatus.active = false;
-                   // this.utilitiesMainService.isInitialized.intialized = true;
                 });
                
             }
