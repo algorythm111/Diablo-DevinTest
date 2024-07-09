@@ -67,14 +67,8 @@ namespace EM.BusinessLogic.Services
         public async Task<ISaveResult> UpdateRule(CompanyRuleDTO companyRuleDTO, int userId)
         {
             CompanyRuleValidator validator = new CompanyRuleValidator(_companyRuleValidationRepository);
-            FluentValidation.Results.ValidationResult result = validator.Validate(companyRuleDTO);
-            if (result.IsValid)
-            {
-                return await _companyPlanRuleRepository.UpdateRule(companyRuleDTO, userId);
-
-            }
-            var errResult = new ResultErrorFactory();
-            return errResult.GetErrorResult(result);
+            await validator.ValidateAndThrowAsync(companyRuleDTO);
+            return await _companyPlanRuleRepository.UpdateRule(companyRuleDTO, userId);
         }
 
         /// <inheritdoc cref="ICompanyPlanRuleService.DeleteCompanyLevelPlanRuleAsync"/>
