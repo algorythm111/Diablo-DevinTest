@@ -58,17 +58,16 @@ class batchStatusController {
 
     gridScopeObjects = {
         downloadFile : (entity, batchNo) => {
-            let promise = this.statusGateway.getBatchReportData(batchNo);
+            const promise = this.statusGateway.getBatchReportData(batchNo);
             if (!entity.isDownloading) {
                 entity.isDownloading = true;
                 promise.then((data) => {
-                    let fileName = "RE Batch Report " + batchNo;
-                    let contentType = "text/csv";
+                    const fileName = "RE Batch Report " + batchNo;
+                    const contentType = "text/csv";
 
                     this.downloadFileSvc.downloadFile(data.data, fileName, contentType);
                 })
                     .catch(e => {
-                        this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.danger("Error retrieving document.")
                     })
                     .finally(() => entity.isDownloading = false);

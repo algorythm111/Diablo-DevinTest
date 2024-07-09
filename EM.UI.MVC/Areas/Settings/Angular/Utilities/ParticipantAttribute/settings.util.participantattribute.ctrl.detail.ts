@@ -28,7 +28,6 @@
             private validationService: ValidationService,
             private stateParams: IStateParams,
             private uiAlertsService: uic.UiAlertsService,
-            private $uibModal: ng.ui.bootstrap.IModalService,
             private $state: ng.ui.IStateService,
             private $confirm: IConfirmFactory
         ) {
@@ -83,7 +82,7 @@
 
         private loadData(participantAttributeId) {
             this.utilitiesMainService.isInitialized.intialized = false;
-            let getparticipantAttributePromise = this.participantAttributeSvc.getParticipantAttribute(participantAttributeId);
+            const getparticipantAttributePromise = this.participantAttributeSvc.getParticipantAttribute(participantAttributeId);
 
             getparticipantAttributePromise.then(result => {
                 this.participantAttribute = result;
@@ -105,13 +104,12 @@
         };
 
         private persistParticipantAttribute(exitAfterSaving) {
-            let isValid = this.isValid();
-            const alert = {} as IAlert;
+            const isValid = this.isValid();
             if (isValid) {
                 this.utilitiesMainService.isInitialized.intialized = false;
                 this.uiAlertsService.createSavingAlert();
                 this.currentScope.participantAttributeDetailForm.$setPristine();
-                let savePromise = this.savePromise();
+                const savePromise = this.savePromise();
                 savePromise.then((result) => {
                     if (result.successful) {
                         this.uiAlertsService.clearAlerts();
@@ -134,8 +132,7 @@
                 });
 
             } else {
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.addDanger("There are fields missing required for save. See the field(s) indicated below.");
+                this.uiAlertsService.danger("There are fields missing required for save. See the field(s) indicated below.");
                 this.$scope.$broadcast("manualValidation", true);
             };
         }
@@ -171,7 +168,7 @@
             this.$confirm({ text: `Delete Participant Attribute : ${participantAttribute.name} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createSavingAlert();
-                let deletePromise = this.participantAttributeSvc.deleteParticipantAttribute(this.participantAttributeId);
+                const deletePromise = this.participantAttributeSvc.deleteParticipantAttribute(this.participantAttributeId);
                 deletePromise.then((result) => {
                     if (result.successful) {
                         this.uiAlertsService.success(`Participant Attribute deleted: ${participantAttribute.name}`);

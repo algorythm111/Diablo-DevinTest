@@ -7,7 +7,7 @@
 
         datasourcepromise: any;
         selectedRetirementEligibility: any = [];
-        pageName: string;
+        pageName = "Rules";
         spinner: any;
         columnDefs: any;
         viewDetail: any;
@@ -35,8 +35,6 @@
                 }
             });
 
-            this.pageName = "Rules";
-            this.$state = $state;
             this.setScopeWatchers();
             this.actionList = [
                 {
@@ -47,7 +45,7 @@
                 {
                     displayName: "Recalculate",
                     action: this.recalculate,
-                    disabled: true,
+                    disabled: () => !this.selectedRetirementEligibility?.length,
                     safeForReadOnly: false
                 }
             ];
@@ -101,10 +99,9 @@
             this.$state.go("RetirementEligibility.RuleDetails");
         }
         recalculate = () => {
-            const alert = {} as IAlert;
-            if (this.selectedRetirementEligibility && this.selectedRetirementEligibility.length > 0) {
-                let ruleUIds = this.selectedRetirementEligibility.map(a => a.ruleUID);
-                let recalculatePromise = this.retirementEligibilityService.recalculateRules(ruleUIds);
+            if (this.selectedRetirementEligibility?.length) {
+                const ruleUIds = this.selectedRetirementEligibility.map(a => a.ruleUID);
+                const recalculatePromise = this.retirementEligibilityService.recalculateRules(ruleUIds);
                 this.spinnerStatus.active = true;
                 recalculatePromise.then((result) => {
                     if (result.successful) {
