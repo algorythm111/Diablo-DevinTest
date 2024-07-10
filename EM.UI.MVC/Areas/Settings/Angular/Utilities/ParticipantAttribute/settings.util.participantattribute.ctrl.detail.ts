@@ -3,7 +3,7 @@
 
         participantAttribute: IParticipantAttributeCreate;
         participantAttributeId: number;
-        isCreatingNew: boolean;
+        isCreatingNew: boolean = false;
         validationContext: any = {};
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
@@ -23,7 +23,8 @@
             {
                 displayName: "Delete",
                 action: () => this.deleteParticipantAttribute(),
-                safeForReadOnly: false
+                safeForReadOnly: false,
+                hide: this.isCreatingNew
             }
 
         ];;
@@ -57,11 +58,7 @@
             this.isCreatingNew = this.isNewItem(this.participantAttributeId);
 
             this.setScopeWatchers();
-
-            ///Removing the Delete action button from create flow.
-            if (this.isCreatingNew) {
-                this.actionList = this.actionList.filter(f => f.displayName !== "Delete");
-            }
+            
             if (!this.isNewItem(this.participantAttributeId)) {
                 this.loadData(this.participantAttributeId);
             }
