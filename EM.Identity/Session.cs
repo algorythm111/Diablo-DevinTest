@@ -1,10 +1,8 @@
 ﻿using System;
 using System.Linq;
-using System.Reflection;
 using System.Security.Claims;
 using EM.Entities;
 using EM.Utilities.Extensions;
-using Microsoft.Owin;
 using Oracle.ManagedDataAccess.Client;
 using NewRelic.Api.Agent;
 
@@ -18,7 +16,7 @@ namespace EM.Identity
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<Session>();
 
         [Transaction]
-        public bool RegisterOracleSession(string suid, IOwinRequest webContext, ClaimsIdentity userIdentity)
+        public bool RegisterOracleSession(string suid, ClaimsIdentity userIdentity, string url, string clientIpAddress)
         {
             try
             {
@@ -33,8 +31,8 @@ namespace EM.Identity
 
                     var p1 = new OracleParameter("SITEID", "4");                    
                     var p2 = new OracleParameter("SUID", suid);
-                    var p3 = new OracleParameter("URL", webContext.Uri.AbsoluteUri);
-                    var p4 = new OracleParameter("IPADDRESS", webContext.GetClientIpAddress());
+                    var p3 = new OracleParameter("URL", url);
+                    var p4 = new OracleParameter("IPADDRESS", clientIpAddress);
                     var p5 = new OracleParameter("BROWSERINFO", "REDIRECT FROM NEW SITE");
                     var p6 = new OracleParameter("USERID", userID);
                     var p7 = new OracleParameter("LOGGEDINFLAG", isAuth);

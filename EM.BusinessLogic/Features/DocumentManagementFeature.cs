@@ -45,9 +45,9 @@ namespace EM.BusinessLogic.Features
         }
 
         [Transaction]
-        public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus)
+        public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus, List<FeatureCode> feaCodes)
         {
-            if (this.IsFeatureEnabled(companyId).enabled)
+            if (this.IsFeatureEnabled(feaCodes))
             {
                 return base.FilterAccessibleMenus(FeatureFilterKey.DocumentManagementAccessibleMenusReplaced, accessibleMenus);
             }
@@ -68,14 +68,14 @@ namespace EM.BusinessLogic.Features
         }
 
         [Transaction]
-        public override IEnumerable<UserProfileFeatures> FilterUserProfileFeatures(decimal companyId, IEnumerable<UserProfileFeatures> userProfileFeatures)
+        public override IEnumerable<UserProfileFeatures> FilterUserProfileFeatures(decimal companyId, IEnumerable<UserProfileFeatures> userProfileFeatures, List<FeatureCode> feaCodes)
         {
-            if (!this.IsFeatureEnabled(companyId).enabled)
+            if (!this.IsFeatureEnabled(feaCodes))
             {
                 userProfileFeatures = userProfileFeatures.Except(supportedUserProfileFeatures);
             }
 
-            return base.FilterUserProfileFeatures(companyId, userProfileFeatures);
+            return base.FilterUserProfileFeatures(companyId, userProfileFeatures, feaCodes);
         }
 
         [Transaction]
@@ -91,6 +91,13 @@ namespace EM.BusinessLogic.Features
             bool privateMarketFeature = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", "OFF") == "ON";
             IsFeatureEnabledResult documentManagementEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId);
             return (privateMarketFeature && documentManagementEnabled.Enabled, documentManagementEnabled);
+        }
+
+        [Trace]
+        private bool IsFeatureEnabled(List<FeatureCode> feaCodes)
+        {
+            bool privateMarketFeature = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET", "OFF") == "ON";
+            return privateMarketFeature && feaCodes.Contains(FeatureCode.DocumentManagement);
         }
     }
 }

@@ -45,8 +45,8 @@
     "ng-csv": "0.3.6",
     "ngstorage": "0.3.11",
     "nvd3": "1.8.2",
-    "remixicon": "^4.2.0",
-    "tinymce": "^7.0.0",
+    "remixicon": "^4.3.0",
+    "tinymce": "^7.2.0",
     "underscore": "1.13.6"
   },
   "devDependencies": {

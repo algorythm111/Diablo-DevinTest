@@ -39,7 +39,7 @@ namespace EM.Entities.TransferAgent
         public string CONTENTTYPE { get; set; }
 
         [DatabaseGenerated(DatabaseGeneratedOption.Computed)]
-        public DateTime SYSENTRYDATE { get; set; }
+        public DateTimeOffset SYSENTRYDATE { get; set; }
 
 
         public virtual TA_LETTER TA_LETTER { get; set; }

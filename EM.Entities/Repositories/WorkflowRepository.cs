@@ -212,7 +212,7 @@ namespace EM.Entities.Repositories
                 // by which we will do best effort at matching error to data based on rownum.
                 var errorData = GetUploadErrorLogs(companyId, runlogId);
 
-                if (errorData.All(x => x.FileRecNum != 0 && x.FileRecNum!=null))
+                if (errorData.Any() && errorData.All(x => x.FileRecNum != 0 && x.FileRecNum!=null))
                     mapErrorsByFileRecNum = true;
 
                 var errorColumns = errorData.Any()
