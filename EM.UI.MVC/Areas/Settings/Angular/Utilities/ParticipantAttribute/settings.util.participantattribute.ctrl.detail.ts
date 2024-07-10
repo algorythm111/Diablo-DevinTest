@@ -3,7 +3,7 @@
 
         participantAttribute: IParticipantAttributeCreate;
         participantAttributeId: number;
-        isCreatingNew: boolean;
+        isCreatingNew: boolean = false;
         validationContext: any = {};
         actionList: Readonly<uic.types.ICallbackAction[]> = [
             {
@@ -23,7 +23,8 @@
             {
                 displayName: "Delete",
                 action: () => this.deleteParticipantAttribute(),
-                safeForReadOnly: false
+                safeForReadOnly: false,
+                hide: this.isCreatingNew
             }
 
         ];;
@@ -58,10 +59,6 @@
 
             this.setScopeWatchers();
 
-            ///Removing the Delete action button from create flow.
-            if (this.isCreatingNew) {
-                this.actionList = this.actionList.filter(f => f.displayName !== "Delete");
-            }
             if (!this.isNewItem(this.participantAttributeId)) {
                 this.loadData(this.participantAttributeId);
             }
@@ -80,7 +77,7 @@
 
         private loadData(participantAttributeId) {
             this.utilitiesMainService.isInitialized.intialized = false;
-            let getparticipantAttributePromise = this.participantAttributeSvc.getParticipantAttribute(participantAttributeId);
+            const getparticipantAttributePromise = this.participantAttributeSvc.getParticipantAttribute(participantAttributeId);
 
             getparticipantAttributePromise.then(result => {
                 this.participantAttribute = result;
@@ -102,11 +99,11 @@
         };
 
         private persistParticipantAttribute(exitAfterSaving) {
-            let isValid = this.isValid();
+            const isValid = this.isValid();
             if (isValid) {
                 this.uiAlertsService.createSavingAlert();
                 this.currentScope.participantAttributeDetailForm.$setPristine();
-                let savePromise = this.savePromise();
+                const savePromise = this.savePromise();
                 savePromise.then((result) => {
                     if (result.successful) {
                         this.uiAlertsService.clearAlerts();
@@ -167,7 +164,7 @@
             this.$confirm({ text: `Delete Participant Attribute : ${participantAttribute.name} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createSavingAlert();
-                let deletePromise = this.participantAttributeSvc.deleteParticipantAttribute(this.participantAttributeId);
+                const deletePromise = this.participantAttributeSvc.deleteParticipantAttribute(this.participantAttributeId);
                 deletePromise.then((result) => {
                     if (result.successful) {
                         this.uiAlertsService.success(`Participant Attribute deleted: ${participantAttribute.name}`);
