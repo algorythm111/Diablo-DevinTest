@@ -7,12 +7,14 @@ using EM.DTO.Companies;
 using EM.DTO.Plans;
 using EM.Entities.Results;
 using FluentAssertions;
+using FluentValidation;
 using NSubstitute;
 using NSubstitute.ReturnsExtensions;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -121,9 +123,8 @@ namespace EM.Tests.BusinessLogicTests.Services
                 .Should()
                 .Be(0);
         }
-        
         [Fact]
-        public void CreateRule_ValidationFailure_IfCompanyIdIsEmpty_ReturnsErrorResult()
+        public void CreateRule_ValidationFailure_IfCompanyIdIsEmpty_ThrowsValidationException()
         {
             // Arrange
             var ruleUID = Guid.NewGuid();
@@ -144,26 +145,26 @@ namespace EM.Tests.BusinessLogicTests.Services
                 ApplyToFRRE = true,
                 ApplyToTaxationRE = true,
                 CompanyRuleGrantTypeMappings = new List<CompanyRuleGrantTypeMappingDTO>
+            {
+                new CompanyRuleGrantTypeMappingDTO
                 {
-                    new CompanyRuleGrantTypeMappingDTO
-                    {
-                        EMSAwardTypeID = 1,
-                        AwardTypeName = "ISO",
-                        RuleUID = ruleUID
-                    }
-                },
+                    EMSAwardTypeID = 1,
+                    AwardTypeName = "ISO",
+                    RuleUID = ruleUID
+                }
+            },
                 ParticipantAttributes = new List<ParticipantAttributeDTO>
+            {
+                new ParticipantAttributeDTO
                 {
-                    new ParticipantAttributeDTO
+                    ParticipantAttributeId = 784,
+                    ParticipantAttributeValues = new List<string>
                     {
-                        ParticipantAttributeId = 784,
-                        ParticipantAttributeValues = new List<string>
-                        {
-                            "Test",
-                            "Test2"
-                        }
+                        "Test",
+                        "Test2"
                     }
-                },
+                }
+            },
                 AgeRangeDerivation = 65,
                 AgeRangeTypeDerivation = "Y",
                 YearsOfServiceDerivation = 35,
@@ -172,28 +173,22 @@ namespace EM.Tests.BusinessLogicTests.Services
                 GrantHoldingPeriodTypeDerivation = "Y",
                 GrantDateSelectionType = null
             };
-            CompanyRuleValidator validator = new CompanyRuleValidator(_companyRuleValidationRepo);
-            var validatorResult = validator.Validate(companyRuleDto);
             var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
 
-            // Act
-            var result = service.CreateRule(companyRuleDto, _userId);
-
-            // Assert
-            validatorResult.IsValid.Should().BeFalse();
-            result.Should().NotBeNull();
-            result.Successful.Should().BeFalse();
+            // Act & Assert
+            Action act = () => service.CreateRule(companyRuleDto, _userId);
+            act.Should().Throw<ValidationException>();
         }
 
         [Fact]
-        public void CreateRule_ValidationFailure_IfRuleIdIsEmpty_ReturnsErrorResult()
+        public void CreateRule_ValidationFailure_IfRuleIdIsEmpty_ThrowsValidationException()
         {
             // Arrange
             var ruleUID = Guid.NewGuid();
             var companyRuleDto = new CompanyRuleDTO
             {
                 RuleUID = ruleUID,
-                CompanyId = COMPANY_ID,
+                CompanyId = 1,
                 RuleId = "",
                 AgeRangeType = "Y",
                 AgeRangeFrom = 20,
@@ -207,26 +202,26 @@ namespace EM.Tests.BusinessLogicTests.Services
                 ApplyToFRRE = true,
                 ApplyToTaxationRE = true,
                 CompanyRuleGrantTypeMappings = new List<CompanyRuleGrantTypeMappingDTO>
+            {
+                new CompanyRuleGrantTypeMappingDTO
                 {
-                    new CompanyRuleGrantTypeMappingDTO
-                    {
-                        EMSAwardTypeID = 1,
-                        AwardTypeName = "ISO",
-                        RuleUID = ruleUID
-                    }
-                },
+                    EMSAwardTypeID = 1,
+                    AwardTypeName = "ISO",
+                    RuleUID = ruleUID
+                }
+            },
                 ParticipantAttributes = new List<ParticipantAttributeDTO>
+            {
+                new ParticipantAttributeDTO
                 {
-                    new ParticipantAttributeDTO
+                    ParticipantAttributeId = 784,
+                    ParticipantAttributeValues = new List<string>
                     {
-                        ParticipantAttributeId = 784,
-                        ParticipantAttributeValues = new List<string>
-                        {
-                            "Test",
-                            "Test2"
-                        }
+                        "Test",
+                        "Test2"
                     }
-                },
+                }
+            },
                 AgeRangeDerivation = 65,
                 AgeRangeTypeDerivation = "Y",
                 YearsOfServiceDerivation = 35,
@@ -235,18 +230,13 @@ namespace EM.Tests.BusinessLogicTests.Services
                 GrantHoldingPeriodTypeDerivation = "Y",
                 GrantDateSelectionType = null
             };
-            CompanyRuleValidator validator = new CompanyRuleValidator(_companyRuleValidationRepo);
-            var validatorResult = validator.Validate(companyRuleDto);
             var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
 
-            // Act
-            var result = service.CreateRule(companyRuleDto, _userId);
-
-            // Assert
-            validatorResult.IsValid.Should().BeFalse();
-            result.Should().NotBeNull();
-            result.Successful.Should().BeFalse();
+            // Act & Assert
+            Action act = () => service.CreateRule(companyRuleDto, _userId);
+            act.Should().Throw<ValidationException>();
         }
+
 
         [Fact]
         public void CreateRule_ValidationSuccess_CallsRepositoryMethod()
@@ -328,14 +318,14 @@ namespace EM.Tests.BusinessLogicTests.Services
         }
 
         [Fact]
-        public async Task UpdateRule_ValidationFailure_IfRuleIdIsEmpty_ReturnsErrorResult()
+        public async Task UpdateRule_ValidationFailure_IfRuleIdIsEmpty_ThrowsValidationException()
         {
             // Arrange
             var ruleUID = Guid.NewGuid();
             var companyRuleDto = new CompanyRuleDTO
             {
                 RuleUID = ruleUID,
-                CompanyId = COMPANY_ID,
+                CompanyId = 1,
                 RuleId = "",
                 AgeRangeType = "Y",
                 AgeRangeFrom = 20,
@@ -349,26 +339,26 @@ namespace EM.Tests.BusinessLogicTests.Services
                 ApplyToFRRE = true,
                 ApplyToTaxationRE = true,
                 CompanyRuleGrantTypeMappings = new List<CompanyRuleGrantTypeMappingDTO>
+            {
+                new CompanyRuleGrantTypeMappingDTO
                 {
-                    new CompanyRuleGrantTypeMappingDTO
-                    {
-                        EMSAwardTypeID = 1,
-                        AwardTypeName = "ISO",
-                        RuleUID = ruleUID
-                    }
-                },
+                    EMSAwardTypeID = 1,
+                    AwardTypeName = "ISO",
+                    RuleUID = ruleUID
+                }
+            },
                 ParticipantAttributes = new List<ParticipantAttributeDTO>
+            {
+                new ParticipantAttributeDTO
                 {
-                    new ParticipantAttributeDTO
+                    ParticipantAttributeId = 784,
+                    ParticipantAttributeValues = new List<string>
                     {
-                        ParticipantAttributeId = 784,
-                        ParticipantAttributeValues = new List<string>
-                        {
-                            "Test",
-                            "Test2"
-                        }
+                        "Test",
+                        "Test2"
                     }
-                },
+                }
+            },
                 AgeRangeDerivation = 65,
                 AgeRangeTypeDerivation = "Y",
                 YearsOfServiceDerivation = 35,
@@ -377,22 +367,15 @@ namespace EM.Tests.BusinessLogicTests.Services
                 GrantHoldingPeriodTypeDerivation = "Y",
                 GrantDateSelectionType = null
             };
-            CompanyRuleValidator validator = new CompanyRuleValidator(_companyRuleValidationRepo);
-            var validatorResult = validator.Validate(companyRuleDto); 
             var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
 
-            // Act
-            var result = await service.UpdateRule(companyRuleDto, _userId);
-
-            // Assert
-            validatorResult.IsValid.Should().BeFalse();
-            result.Should().NotBeNull();
-            result.Successful.Should().BeFalse();
-            result.Errors.Count().Should().Be(1);
+            // Act & Assert
+            Func<Task> act = async () => await service.UpdateRule(companyRuleDto, _userId);
+            await act.Should().ThrowAsync<ValidationException>();
         }
 
         [Fact]
-        public async Task UpdateRule_ValidationFailure_IfCompanyIdIsEmpty_ReturnsErrorResult()
+        public async Task UpdateRule_ValidationFailure_IfCompanyIdIsEmpty_ThrowsValidationException()
         {
             // Arrange
             var ruleUID = Guid.NewGuid();
@@ -413,26 +396,26 @@ namespace EM.Tests.BusinessLogicTests.Services
                 ApplyToFRRE = true,
                 ApplyToTaxationRE = true,
                 CompanyRuleGrantTypeMappings = new List<CompanyRuleGrantTypeMappingDTO>
+            {
+                new CompanyRuleGrantTypeMappingDTO
                 {
-                    new CompanyRuleGrantTypeMappingDTO
-                    {
-                        EMSAwardTypeID = 1,
-                        AwardTypeName = "ISO",
-                        RuleUID = ruleUID
-                    }
-                },
+                    EMSAwardTypeID = 1,
+                    AwardTypeName = "ISO",
+                    RuleUID = ruleUID
+                }
+            },
                 ParticipantAttributes = new List<ParticipantAttributeDTO>
+            {
+                new ParticipantAttributeDTO
                 {
-                    new ParticipantAttributeDTO
+                    ParticipantAttributeId = 784,
+                    ParticipantAttributeValues = new List<string>
                     {
-                        ParticipantAttributeId = 784,
-                        ParticipantAttributeValues = new List<string>
-                        {
-                            "Test",
-                            "Test2"
-                        }
+                        "Test",
+                        "Test2"
                     }
-                },
+                }
+            },
                 AgeRangeDerivation = 65,
                 AgeRangeTypeDerivation = "Y",
                 YearsOfServiceDerivation = 35,
@@ -441,19 +424,13 @@ namespace EM.Tests.BusinessLogicTests.Services
                 GrantHoldingPeriodTypeDerivation = "Y",
                 GrantDateSelectionType = null
             };
-            CompanyRuleValidator validator = new CompanyRuleValidator(_companyRuleValidationRepo);
-            var validatorResult = validator.Validate(companyRuleDto);
             var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
 
-            // Act
-            var result = await service.UpdateRule(companyRuleDto, _userId);
-
-            // Assert
-            validatorResult.IsValid.Should().BeFalse();
-            result.Should().NotBeNull();
-            result.Successful.Should().BeFalse();
-            result.Errors.Count().Should().Be(1);
+            // Act & Assert
+            Func<Task> act = async () => await service.UpdateRule(companyRuleDto, _userId);
+            await act.Should().ThrowAsync<ValidationException>();
         }
+
 
         [Fact]
         public async Task UpdateRule_ValidationSuccess_CallsRepositoryMethod()
@@ -535,21 +512,35 @@ namespace EM.Tests.BusinessLogicTests.Services
             result.Should().BeOfType<List<PlanRuleDTO>>();
         }
 
-        /*
         [Fact]
         public async Task SavePlanRuleAndRecalculate_ValidData_CallsRepositoryMethods()
         {
             // Arrange
-            var savePlanRuleDto = new SavePlanRuleDTO();
+            var savePlanRuleDto = new SavePlanRuleDTO
+            {
+                StockOptionPlanId = 1443125,
+                IsToRecalculate = true,
+                UpdatedRules = new List<PlanRuleDTO>(),
+                RemovedRules = new List<PlanRuleDTO>(),
+                NewRules = new List<PlanRuleDTO>()
+            };
             var expectedCompanyId = 153600;
             var expectedUserId = 3821265;
-            var expectedPlanId = 1443125;
+            var expectedPlanId = savePlanRuleDto.StockOptionPlanId;
             var expectedResult = new SaveResult();
-            _companyPlanRuleRepo.UpdateGrantRule(new List<PlanRuleDTO>(), expectedCompanyId, expectedUserId, true).Returns(expectedResult);
-            _companyPlanRuleRepo.UpdateGrantRule(new List<PlanRuleDTO>(), expectedCompanyId, expectedUserId, false).Returns(expectedResult);
-            _companyPlanRuleRepo.AddRule(new List<PlanRuleDTO>(), expectedUserId).Returns(expectedResult);
+            var errors = new StringBuilder();
+
+            _companyPlanRuleRepo.SavePlanRuleAndRecalculate(
+                Arg.Any<List<PlanRuleDTO>>(),
+                Arg.Any<List<PlanRuleDTO>>(),
+                Arg.Any<List<PlanRuleDTO>>(),
+                expectedCompanyId,
+                expectedUserId,
+                Arg.Any<StringBuilder>()
+            ).Returns((Tuple.Create(true, errors)));
+
             _companyPlanRuleRepo.ReCalculateAll(expectedCompanyId, expectedPlanId).Returns(Task.CompletedTask);
-            _companyPlanRuleRepo.InitiateRuleEngine(expectedPlanId, expectedCompanyId, expectedUserId, true).Returns(expectedResult);
+            _companyPlanRuleRepo.InitiateRuleEngine(expectedPlanId, expectedCompanyId, expectedUserId).Returns(await Task.FromResult(expectedResult));
             var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
 
             // Act
@@ -558,13 +549,18 @@ namespace EM.Tests.BusinessLogicTests.Services
             // Assert
             result.Should().NotBeNull();
             result.Should().Be(expectedResult);
-            _companyPlanRuleRepo.Received(1).UpdateGrantRule(new List<PlanRuleDTO>(), expectedCompanyId, expectedUserId, true);
-            _companyPlanRuleRepo.Received(1).UpdateGrantRule(new List<PlanRuleDTO>(), expectedCompanyId, expectedUserId, false);
-            _companyPlanRuleRepo.Received(1).AddRule(new List<PlanRuleDTO>(), expectedUserId);
-            _companyPlanRuleRepo.Received(1).ReCalculateAll(expectedCompanyId, expectedPlanId);
-            _companyPlanRuleRepo.Received(1).InitiateRuleEngine(expectedPlanId, expectedCompanyId, expectedUserId, true);
+            await _companyPlanRuleRepo.Received(1).SavePlanRuleAndRecalculate(
+                Arg.Any<List<PlanRuleDTO>>(),
+                Arg.Any<List<PlanRuleDTO>>(),
+                Arg.Any<List<PlanRuleDTO>>(),
+                expectedCompanyId,
+                expectedUserId,
+                Arg.Any<StringBuilder>()
+            );
+            await _companyPlanRuleRepo.Received(1).ReCalculateAll(expectedCompanyId, expectedPlanId);
+            await _companyPlanRuleRepo.Received(1).InitiateRuleEngine(expectedPlanId, expectedCompanyId, expectedUserId);
         }
-        */
+
 
         [Fact]
         public async Task RecalculateCompanyRules_ValidData_CallsRepositoryMethod()
@@ -642,6 +638,119 @@ namespace EM.Tests.BusinessLogicTests.Services
 
             // Assert
             result.Should().BeOfType<GrantRERecalRuleMappingDTO>();
+        }
+
+        [Fact]
+        public async Task SavePlanRule_ValidData_CallsRepositoryMethods()
+        {
+            // Arrange
+            var savePlanRuleDto = new SavePlanRuleDTO
+            {
+                UpdatedRules = new List<PlanRuleDTO>(),
+                RemovedRules = new List<PlanRuleDTO>(),
+                NewRules = new List<PlanRuleDTO>()
+            };
+            var expectedCompanyId = 153600;
+            var expectedUserId = 3821265;
+            var errors = new StringBuilder();
+
+            _companyPlanRuleRepo.SavePlanRuleAndRecalculate(
+                Arg.Any<List<PlanRuleDTO>>(),
+                Arg.Any<List<PlanRuleDTO>>(),
+                Arg.Any<List<PlanRuleDTO>>(),
+                expectedCompanyId,
+                expectedUserId,
+                Arg.Any<StringBuilder>()
+            ).Returns((Tuple.Create(true, errors)));
+
+            var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
+
+            // Act
+            var result = await service.SavePlanRule(savePlanRuleDto, expectedCompanyId, expectedUserId);
+
+            // Assert
+            result.Should().BeNull();
+            await _companyPlanRuleRepo.Received(1).SavePlanRuleAndRecalculate(
+                Arg.Any<List<PlanRuleDTO>>(),
+                Arg.Any<List<PlanRuleDTO>>(),
+                Arg.Any<List<PlanRuleDTO>>(),
+                expectedCompanyId,
+                expectedUserId,
+                Arg.Any<StringBuilder>()
+            );
+        }
+
+        [Fact]
+        public async Task SavePlanRuleAndRecalculate_ValidationFailure_ReturnsErrorResult()
+        {
+            // Arrange
+            var savePlanRuleDto = new SavePlanRuleDTO
+            {
+                UpdatedRules = new List<PlanRuleDTO>(),
+                RemovedRules = new List<PlanRuleDTO>(),
+                NewRules = new List<PlanRuleDTO>(),
+                StockOptionPlanId = 1443125,
+                IsToRecalculate = true
+            };
+            var expectedCompanyId = 153600;
+            var expectedUserId = 3821265;
+            var errors = new StringBuilder("Validation error");
+
+            _companyPlanRuleRepo.SavePlanRuleAndRecalculate(
+                Arg.Any<List<PlanRuleDTO>>(),
+                Arg.Any<List<PlanRuleDTO>>(),
+                Arg.Any<List<PlanRuleDTO>>(),
+                expectedCompanyId,
+                expectedUserId,
+                Arg.Any<StringBuilder>()
+            ).Returns(Task.FromResult(Tuple.Create(false, errors)));
+
+            var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
+
+            // Act
+            var result = await service.SavePlanRuleAndRecalculate(savePlanRuleDto, expectedCompanyId, expectedUserId);
+
+            // Assert
+            result.Should().NotBeNull();
+            result.Successful.Should().BeFalse();
+            result.Errors.Should().NotBeNull();
+        }
+
+        [Fact]
+        public async Task SavePlanRuleAndRecalculate_NoRulesToUpdate_ReturnsErrorResult()
+        {
+            // Arrange
+            var savePlanRuleDto = new SavePlanRuleDTO
+            {
+                UpdatedRules = new List<PlanRuleDTO>(),
+                RemovedRules = new List<PlanRuleDTO>(),
+                NewRules = new List<PlanRuleDTO>(),
+                StockOptionPlanId = 0,
+                IsToRecalculate = false
+            };
+            var expectedCompanyId = 153600;
+            var expectedUserId = 3821265;
+            var expectedPlanId = savePlanRuleDto.StockOptionPlanId;
+            var errors = new StringBuilder();
+
+            _companyPlanRuleRepo.SavePlanRuleAndRecalculate(
+                Arg.Any<List<PlanRuleDTO>>(),
+                Arg.Any<List<PlanRuleDTO>>(),
+                Arg.Any<List<PlanRuleDTO>>(),
+                expectedCompanyId,
+                expectedUserId,
+                Arg.Any<StringBuilder>()
+            ).Returns((Tuple.Create(true, errors)));
+
+            var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
+
+            // Act
+            var result = await service.SavePlanRuleAndRecalculate(savePlanRuleDto, expectedCompanyId, expectedUserId);
+
+            // Assert
+            result.Should().NotBeNull();
+            result.Successful.Should().BeFalse();
+            result.Errors.Should().Contain("No Change in rules and priorities detected to save.");
         }
 
         private static CompanyPlanRuleService CreateSubjectUnderTest(ICompanyPlanRuleRepository companyPlanRuleRepo = null, ICompanyRuleValidationRepository companyRuleValidationRepo = null)
