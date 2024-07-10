@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Interfaces.Services;
+﻿using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ParticipantAttribute;
 using EM.DTO;
 using EM.DTO.ParticipantAttribute;
@@ -201,6 +202,24 @@ namespace EM.Tests.APIControllerTests
         {
             // Arrange.
             const int mappingId = 1;
+            var historyIds = new List<ParticipantAttributeValueType>
+            {
+                new ParticipantAttributeValueType
+                {
+                    Id = 0,
+                    ValueType = ParticipantAttributeValue.Current
+                },
+                new ParticipantAttributeValueType
+                {
+                    Id = 1,
+                    ValueType = ParticipantAttributeValue.Historical
+                },
+                new ParticipantAttributeValueType
+                {
+                    Id = 2,
+                    ValueType = ParticipantAttributeValue.Future
+                }
+            };
             var sut = GenerateParticipantAttributeMappingController(_participantAttributeMappingService);
 
             // Mock.
@@ -208,7 +227,7 @@ namespace EM.Tests.APIControllerTests
                 .Returns(new SaveResult());
 
             //Act.
-            var response = await sut.DeletePaMappingHistoryAsync(mappingId);
+            var response = await sut.DeletePaMappingHistoryAsync(mappingId, historyIds);
 
             //Assert
             response
