@@ -53,8 +53,9 @@ namespace EM.Services.Controllers
                 return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidCreateParam));
 
             var newParticipantAttribute = Mapper.Map<ParticipantAttributeToCreate>(createDto);
-            new ParticipantAttributeCreateValidator().ValidateAndThrow(newParticipantAttribute);
-            var result = await newParticipantAttribute.SaveAsync(_participantAttributeService, SessionVars.CompanyID,
+            await new ParticipantAttributeCreateValidator().ValidateAndThrowAsync(newParticipantAttribute);
+
+            var result = await _participantAttributeService.CreateParticipantAttributeAsync(newParticipantAttribute, SessionVars.CompanyID,
                  SessionVars.UserID);
 
             return CreateResponseFromResult(result);
@@ -80,8 +81,8 @@ namespace EM.Services.Controllers
 
             var newParticipantAttribute = Mapper.Map<ParticipantAttributeToUpdate>(updateDto);
 
-            new ParticipantAttributeUpdateValidator().ValidateAndThrow(newParticipantAttribute);
-            var result = await newParticipantAttribute.UpdateAsync(_participantAttributeService, SessionVars.CompanyID,
+            await new ParticipantAttributeUpdateValidator().ValidateAndThrowAsync(newParticipantAttribute);
+            var result = await _participantAttributeService.UpdateParticipantAttributeAsync(newParticipantAttribute, SessionVars.CompanyID,
                  SessionVars.UserID);
 
             return CreateResponseFromResult(result);

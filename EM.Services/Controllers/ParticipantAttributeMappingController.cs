@@ -69,8 +69,9 @@ namespace EM.Services.Controllers
                 return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidRequest));
 
             var historyToUpdate = Mapper.Map<ParticipantAttributeHistoryToUpdate>(historyUpdateDto);
-            new ParticipantAttributeHistoryValidator().ValidateAndThrow(historyToUpdate);
-            var result = await historyToUpdate.SaveAsync(SessionVars.CompanyID, SessionVars.UserID, _participantAttributeMappingService);
+            await new ParticipantAttributeHistoryValidator().ValidateAndThrowAsync(historyToUpdate);
+
+            var result = await _participantAttributeMappingService.UpdatePaMappingHistoricalDataAsync(SessionVars.CompanyID, SessionVars.UserID, historyToUpdate);
 
             return CreateResponseFromResult(result);
         }

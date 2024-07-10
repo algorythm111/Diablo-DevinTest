@@ -13,7 +13,7 @@ namespace EM.Entities.Repositories.Validation
 {
     public class EquityHolderValidationRepository : SessionInfoRepository, IEquityHolderValidationRepository
     {
-        IFeatureRepository _featureRepository;
+        private readonly IFeatureRepository _featureRepository;
         public EquityHolderValidationRepository(IOracleContext dbContext, IFeatureRepository featureRepository) : base(dbContext)
         {
             _featureRepository = featureRepository;
@@ -166,13 +166,6 @@ namespace EM.Entities.Repositories.Validation
                 .ToList();
 
             return !compensationCurrencies.Except(companyCurrencies).Any();
-        }
-
-        /// <inheritdoc cref="IEquityHolderValidationRepository.IsTrackedEntity"/>
-        [Transaction]
-        public bool IsTrackedEntity(decimal attributeId)
-        {
-            return context.EMS_PARTICIPANT_ATTRIBUTE.Any(b=>b.ID == attributeId && b.ISTRACKED.ToUpper().Equals("Y"));
         }
 
         [Trace]
