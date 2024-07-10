@@ -103,7 +103,7 @@
             if (isValid) {
                 this.uiAlertsService.createSavingAlert();
                 this.currentScope.participantAttributeDetailForm.$setPristine();
-                let savePromise = this.savePromise();
+                const savePromise = this.savePromise();
                 savePromise.then((result) => {
                     if (result.successful) {
                         this.uiAlertsService.clearAlerts();
