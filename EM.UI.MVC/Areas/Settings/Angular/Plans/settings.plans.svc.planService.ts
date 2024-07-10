@@ -7,11 +7,12 @@
     const grantTypes = { A: "After", B: "Before" };
 
     export class PlanService {
+        private grantNumberIncrMax = 0xFFFFFFFF;// 32-bit integer max
+        public planLevelNextGrantNumberMax = this.grantNumberIncrMax;
 
         // we track which plan ID we are on
         planId = 0;
         isProposed = false;
-        planLevelNextGrantNumberMax: number;
 
         // data structures of the whole plan    
         isInitialized = { initialized: false };
@@ -467,7 +468,7 @@
             promise.then((result) => {
                 this.planDetail = result;
                 this.isProposed = result.isProposed;
-                this.planLevelNextGrantNumberMax = Math.min(result.planLevelNextGrantNumber + 0xFFFFFFFF, Number.MAX_SAFE_INTEGER) || 0xFFFFFFFF;
+                this.planLevelNextGrantNumberMax = Math.min((result.planLevelNextGrantNumber || 0) + this.grantNumberIncrMax, Number.MAX_SAFE_INTEGER);
                 this.planDetail.effectiveDate = new Date(result.effectiveDate);
                 if (!this.planDetail.releaseTerm) {
                     this.planDetail.releaseTerm = {} as IReleaseTerm;

@@ -128,7 +128,7 @@
 
     public getCurrencyExchangeRateResourse(from: string, to: string, date: Date) {
         const res = this.$resource<Primitive<number>>('/EM/api/currency/rate', {}, {
-            query: { method: 'get', isArray: false, cancellable: true, headers: this.gatewaySvc.defaultHeaderAuth() }
+            query: { method: 'get', isArray: false, cancellable: true, headers: this.gatewaySvc.defaultCsrfAuth() }
         });
 
         return res.query({ from: from, to: to, date: date });

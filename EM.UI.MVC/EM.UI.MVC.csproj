@@ -502,6 +502,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.svc.Gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.svc.Service.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ts" />
+    <Content Include="Views\Shared\_AntiForgeryToken.cshtml" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.retirementEligibility.html" />
     <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\ruledetails.partials\settings.util.retirementeligibility.tmpl.qualification.html" />

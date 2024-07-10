@@ -1,4 +1,12 @@
-﻿using Certent.EM.AppMonitoring;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Web.Http;
+using System.Web.Http.Dependencies;
+using System.Web.Http.Dispatcher;
+using System.Web.Mvc;
+using Certent.EM.AppMonitoring;
 using Certent.EM.AppMonitoring.Enrichment;
 using Certent.EM.AppMonitoring.Enrichment.Interfaces;
 using Certent.EM.AppMonitoring.NewRelic;
@@ -83,14 +91,8 @@ using Newtonsoft.Json.Converters;
 using Owin;
 using Polly;
 using Serilog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Http;
-using System.Web.Http;
-using System.Web.Http.Dependencies;
-using System.Web.Http.Dispatcher;
-using System.Web.Mvc;
+using System.Security.Claims;
+using System.Web.Helpers;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
@@ -165,6 +167,9 @@ namespace EM.Services
             // wire up automapper 
             AutoMapperConfiguration.Configure();
 
+            // anti-forgery config
+            AntiForgeryConfig.UniqueClaimTypeIdentifier = ClaimTypes.NameIdentifier;
+
             // setup our http configuration
             HttpConfiguration config = new HttpConfiguration();
 
@@ -197,7 +202,12 @@ namespace EM.Services
             };
 
             // Token Generation
-            app.UseOAuthBearerTokens(OAuthOptions);
+            app.UseOAuthAuthorizationServer(OAuthOptions);
+            app.UseOAuthBearerAuthentication(new OAuthBearerAuthenticationOptions
+            {
+                AccessTokenFormat = OAuthOptions.AccessTokenFormat,
+                Provider = new BearerAuthenticationProvider(),
+            });
 
             app.Use<LoggingMiddleware>();
             app.UseWebApi(config);
@@ -232,9 +242,6 @@ namespace EM.Services
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
-            collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
-            collection.AddScoped<IParticipantAttributeRepository, ParticipantAttributeRepository>();
-            collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<IUserValidationRepository, UserValidationRepository>();
@@ -249,7 +256,6 @@ namespace EM.Services
             collection.AddScoped<ISecuritiesRepository, SecuritiesRepository>();
             collection.AddScoped<ILegacyRepository, LegacyRepository>();
             collection.AddScoped<IWorkflowRepository, WorkflowRepository>();
-            collection.AddScoped<IBatchJobStatusRepository, BatchJobStatusRepository>();
             collection.AddScoped<ITransactionRepository, TransactionRepository>();
             collection.AddScoped<ISiteRepository, SiteRepository>();
             collection.AddScoped<IESPPRepository, ESPPRepository>();
@@ -372,8 +378,6 @@ namespace EM.Services
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<DocumentEditorService, DocumentEditorService>();
-            collection.AddScoped<IParticipantAttributeService, ParticipantAttributeService>();
-            collection.AddScoped<IParticipantAttributeMappingService, ParticipantAttributeMappingService>();
 
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
@@ -551,12 +555,6 @@ namespace EM.Services
             collection.AddScoped<IPhysicalFileProviderBase, PhysicalFileProvider>();
             collection.AddScoped<IFileManagerService, FileManagerService>();
             collection.AddScoped<IFileManagerRepository, FileManagerRepository>();
-            #endregion
-
-            #region Rules
-            collection.AddScoped<ICompanyPlanRuleRepository, CompanyPlanRuleRepository>();
-            collection.AddScoped<ICompanyPlanRuleService, CompanyPlanRuleService>();
-            collection.AddScoped<ICompanyRuleValidationRepository, CompanyRuleValidationRepository>();
             #endregion
 
             var serviceProvider = collection.BuildServiceProvider(true);
