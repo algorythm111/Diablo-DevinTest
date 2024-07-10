@@ -200,12 +200,7 @@
                 this.planService.removedRules = [];
                 this.planService.initializePlanRules().then(() => {
                     this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.addNewAlert({
-                        type: 'success',
-                        message: this.planSvc.toRecalculateRE
-                            ? 'Job has been submitted successfully!'
-                                    : 'Rules updated successfully!'
-                    });
+                    this.uiAlertsService.success(this.planSvc.toRecalculateRE ? 'Job has been submitted successfully!' : 'Rules updated successfully!');
                 });   
             });
             promise.catch((err) => {

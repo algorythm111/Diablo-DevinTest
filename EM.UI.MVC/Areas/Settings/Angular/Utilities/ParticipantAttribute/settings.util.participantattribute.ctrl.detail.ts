@@ -55,15 +55,12 @@
                 {
                     displayName: "Delete",
                     action: this.deleteParticipantAttribute,
-                    safeForReadOnly: false
+                    safeForReadOnly: false,
+                    hide: this.isCreatingNew
                 }
 
             ];
 
-            ///Removing the Delete action button from create flow.
-            if (this.isCreatingNew) {
-                this.actionList = this.actionList.filter(f => f.displayName !== "Delete");
-            }
             if (!this.isNewItem(this.participantAttributeId)) {
                 this.loadData(this.participantAttributeId);
             }
@@ -162,16 +159,15 @@
             return !id;
         }
 
-        private delete() {
-            const participantAttribute = this.participantAttribute;
+        private deleteParticipantAttribute() {
 
-            this.$confirm({ text: `Delete Participant Attribute : ${participantAttribute.name} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
+            this.$confirm({ text: `Delete Participant Attribute : ${this.participantAttribute.name} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createSavingAlert();
                 const deletePromise = this.participantAttributeSvc.deleteParticipantAttribute(this.participantAttributeId);
                 deletePromise.then((result) => {
                     if (result.successful) {
-                        this.uiAlertsService.success(`Participant Attribute deleted: ${participantAttribute.name}`);
+                        this.uiAlertsService.success(`Participant Attribute deleted: ${this.participantAttribute.name}`);
                         this.$state.go("ParticipantAttribute", {}, { reload: true });
                     }
                 }).catch((err) => {
@@ -179,10 +175,6 @@
                     this.uiAlertsService.createErrorAlert(err);
                 });
             });
-        }
-
-        deleteParticipantAttribute = () => {
-            this.delete();
         }
 
     }

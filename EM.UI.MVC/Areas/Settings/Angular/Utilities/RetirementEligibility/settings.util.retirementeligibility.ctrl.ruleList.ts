@@ -5,20 +5,22 @@
         }
         public static readonly $inject = ["$scope", "utilitiesMainSvc", "retirementEligibilitySvc", "$state", "uiAlertsService"];
 
-        datasourcepromise: any;
+        datasourcepromise: any = [];
         selectedRetirementEligibility: any = [];
         pageName = "Rules";
-        spinner: any;
-        columnDefs: any;
-        viewDetail: any;
+        columnDefs: any = [];
+        viewDetail: any = () => { };
         actionList: Readonly<uic.types.ICallbackAction[]>;
-        $state: any;
-        retirementEligibilityService: any;
         spinnerStatus = { active: true };
-        constructor(private $scope: ng.IScope, private utilitiesMainService: utilities.MainUtilitiesService, retirementEligibilitySvc, $state, private uiAlertsService: uic.UiAlertsService) {
+        constructor(
+            private $scope: ng.IScope,
+            private utilitiesMainService: utilities.MainUtilitiesService,
+            private retirementEligibilitySvc: utilities.RetirementEligibilityService,
+            private $state: ng.ui.IStateService,
+            private uiAlertsService: uic.UiAlertsService
+        ) {
             this.datasourcepromise = retirementEligibilitySvc.getRules();
             uiAlertsService.clearAlerts();
-            this.retirementEligibilityService = retirementEligibilitySvc;
             // Transforming data to show in grid
             this.datasourcepromise.then((rules) => {
                 for (let rule of rules.data) {
@@ -35,7 +37,6 @@
                 }
             });
 
-            this.setScopeWatchers();
             this.actionList = [
                 {
                     displayName: "Create New",
@@ -49,9 +50,6 @@
                     safeForReadOnly: false
                 }
             ];
-            this.spinner = {
-                active: true
-            };
             this.columnDefs = [
                 { field: 'ruleId', displayName: 'RULE ID', visible: true },
                 { field: 'applicableAwardTypes', displayName: 'APPLICABLE GRANT TYPES', visible: true },
@@ -79,21 +77,9 @@
 
             this.utilitiesMainService.isInitialized.intialized = true;
 
-            this.viewDetail = function (rowEntity) {
+            this.viewDetail =  (rowEntity) => {
                 $state.go("RetirementEligibility.RuleDetails", { id: rowEntity.ruleUID });
             }
-        }
-        setScopeWatchers = () => {
-            this.currentScope.$watch('ctrl.selectedRetirementEligibility', () => {
-                let selectedRE = this.selectedRetirementEligibility;
-                let action = this.actionList.find(x => x.displayName.toLowerCase() === "recalculate");
-                if (selectedRE && selectedRE.length === 0) {
-                    action.disabled = true;
-                }
-                else {
-                    action.disabled = false;
-                }
-            });
         }
         addNew = () => {
             this.$state.go("RetirementEligibility.RuleDetails");
@@ -101,7 +87,7 @@
         recalculate = () => {
             if (this.selectedRetirementEligibility?.length) {
                 const ruleUIds = this.selectedRetirementEligibility.map(a => a.ruleUID);
-                const recalculatePromise = this.retirementEligibilityService.recalculateRules(ruleUIds);
+                const recalculatePromise = this.retirementEligibilitySvc.recalculateRules(ruleUIds);
                 this.spinnerStatus.active = true;
                 recalculatePromise.then((result) => {
                     if (result.successful) {

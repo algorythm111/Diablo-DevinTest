@@ -85,14 +85,14 @@
                 {
                     displayName: "Delete",
                     action: this.deleteRule,
-                    safeForReadOnly: false
+                    safeForReadOnly: false,
+                    hide: this.isCreatingNew
                 }
 
             ];
 
             ///Removing the Delete action button from create flow.
             if (this.isCreatingNew) {
-                this.actionList = this.actionList.filter(f => f.displayName !== "Delete");
                 this.attributes = [];
                 this.retirementEligibilitySvc.participantAttributes = [];
                 this.retirementEligibilitySvc.participantAttributesCopy = [];
