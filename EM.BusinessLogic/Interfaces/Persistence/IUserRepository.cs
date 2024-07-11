@@ -85,7 +85,17 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool IsSessionExpired(string suid);
         bool IsUXFlagSet(string suid);
         void LogoutOtherSessions(string suid, string loginId);
-        void UpdateSessionTimestamp(string suid);
+
+        /// <summary>
+        /// Updates the session timestamp with Oracle's SYSDATE and marks the session with LOGFLAG set to 'N'.
+        /// </summary>
+        /// <remarks>
+        /// This method updates the session only if it's a valid and non-expired session.
+        /// </remarks>
+        /// <param name="suid">The session identifier (SUID).</param>
+        /// <returns>True if the session was successfully updated, false otherwise.</returns>
+        /// <exception cref="ArgumentNullException">Thrown if the suid argument is null.</exception>
+        bool UpdateSessionTimestamp(string suid);
         ISaveResult LogLogin(SessionValues suid, string url, string browserinfo, string reportCode);
         List<UserAccount> GetUserAccounts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "UserId", bool sortDescending = false);
         int CountAllUserAccounts(int companyId, Dictionary<string, List<string>> filters);

@@ -416,6 +416,7 @@
     <Compile Include="APIControllerTests\AwardControllerTests.cs" />
     <Compile Include="APIControllerTests\CompanyControllerTests.cs" />
     <Compile Include="APIControllerTests\CapControlsControllerTests.cs" />
+    <Compile Include="BackgroundJobsTests\TaLetterBackgroundJobsTests.cs" />
     <Compile Include="APIControllerTests\ParticipantAttributeControllerTest.cs" />
     <Compile Include="APIControllerTests\ParticipantAttributeMappingControllerTest.cs" />
     <Compile Include="APIControllerTests\FieldLevelRestrictionMaskingControllerTest.cs" />

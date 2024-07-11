@@ -37,16 +37,16 @@ namespace EM.Services.Security
             //return base.IsAuthorized(actionContext);
 
             log.Verbose("Retrieving user repository");
-            var userRepo = actionContext.Request.GetDependencyScope().GetService(typeof(IUserRepository)) as IUserRepository;            
+            var userRepo = actionContext.Request.GetDependencyScope().GetService(typeof(IUserRepository)) as IUserRepository;
 
             log.Verbose("Checking authentication state: {IsAuthenticated}", actionContext.RequestContext.Principal.Identity.IsAuthenticated);
 
             // set session information in SessionExtensions.
             var sessionVars = actionContext.CreateSessionValues();
-            
+
             log.ForContext("SessionVars", sessionVars.StripPii(), true).Information("Loaded session values for user {UserId}, role {RoleId}, company {CompanyId}", sessionVars.UserID, sessionVars.RoleID, sessionVars.CompanyID);
             log.WithPii().Information("SessionVars (with IP): {@SessionVars}", sessionVars);
-            
+
             if (string.IsNullOrEmpty(sessionVars.SUID))
             {
                 _responseReason = "Missing session";
@@ -59,20 +59,14 @@ namespace EM.Services.Security
             //set the seesion vars
             sessionProvider?.SetSession(sessionVars);
 
-
-            // have we timed out?
-            log.Verbose("Checking if timed out");
-            bool isTimedOut = userRepo.IsSessionExpired(sessionVars.SUID);
-            if (isTimedOut)
+            // refresh our timestamp if not timed out
+            log.Verbose("Checking if timed out and refreshing session timestamp...");
+            if (!userRepo.UpdateSessionTimestamp(sessionVars.SUID))
             {
                 log.Warning("User session has timed out");
                 _responseReason = "Session timed out";
                 return false;
             }
-
-            // refresh our timestamp
-            log.Verbose("Refreshing session timestamp");
-            userRepo.UpdateSessionTimestamp(sessionVars.SUID);
 
             log.Debug("User is not timed out, session timestamp refreshed, getting IP info");
             string originalIp = sessionVars.IPAddress;
@@ -84,14 +78,15 @@ namespace EM.Services.Security
             if (!validator.IPVerified(originalIp, originalClientIp, currentIp, sessionVars.CompanyID, sessionVars.RoleID))
             {
                 log.Warning("Cross origin request for Bearer token detected");
-                log.WithPii().Warning("Invalid Token due to IP. Original IP = {OriginalIp}, Current IP = {CurrentIp}, OriginalClientIP {OriginalClientIp}", originalIp, currentIp, originalClientIp);
+                log.WithPii().Warning("Invalid Token due to IP. Original IP = {OriginalIp}, Current IP = {CurrentIp}, OriginalClientIP = {OriginalClientIp}", originalIp, currentIp, originalClientIp);
                 _responseReason = "Invalid Token due to IP";
                 return false;
             }
 
+            log.WithPii().Debug("IP verified. Original IP = {OriginalIp}, Current IP = {CurrentIp}, OriginalClientIP = {OriginalClientIp}", originalIp, currentIp, originalClientIp);
+
             // should we skip the route check? Needed for base company/role routes.
-            var skip = actionContext.ActionDescriptor.GetCustomAttributes<SkipURLCheckAttribute>().Any();
-            if (skip)
+            if (SkipURLCheck(actionContext))
             {
                 log.Information("Skipping route access check for {AbsolutePath}", actionContext.Request.RequestUri.AbsolutePath);
                 return base.IsAuthorized(actionContext);
@@ -99,11 +94,11 @@ namespace EM.Services.Security
 
             log.Debug("Checking route access to {AbsolutePath}", actionContext.Request.RequestUri.AbsolutePath);
 
-            var skipReadOnlyCheckForMethods = actionContext.ActionDescriptor.GetCustomAttributes<SkipReadOnlyCheckAttribute>().Any();
+            var skipReadOnlyCheck = SkipReadOnlyCheck(actionContext);
 
             // use the webforms menu system to verify you have access to the route you're trying to hit
             var routeValidator = new RouteAccessValidator(userRepo);
-            bool canAccessRoute = routeValidator.CanAccessURL(sessionVars.RoleID, actionContext.Request, skipReadOnlyCheckForMethods, sessionVars.SecurityLevel);
+            bool canAccessRoute = routeValidator.CanAccessURL(sessionVars.RoleID, actionContext.Request, skipReadOnlyCheck, sessionVars.SecurityLevel);
             log.Information("Route access {RouteAccessResult:l} to {AbsolutePath} for role {RoleId}", canAccessRoute ? "granted" : "denied", actionContext.Request.RequestUri.AbsolutePath, sessionVars.RoleID);
             if (!canAccessRoute)
             {
@@ -143,8 +138,8 @@ namespace EM.Services.Security
             {
                 log.Warning(ex, "Authentication failure at {RequestUri}", actionContext.Request.RequestUri);
             }
-            
-            
+
+
             // this handles what happens when the request is not authorized. Sending a 403 Forbidden.
             actionContext.Response = actionContext.Request.CreateResponse(HttpStatusCode.Forbidden);
             if (!string.IsNullOrEmpty(_responseReason))
@@ -154,19 +149,16 @@ namespace EM.Services.Security
             }
         }
 
-        /// <summary>
-        /// Checks to see if AllowAnonymous is present, at which point IsAuthorized is bypassed. This also sets DB Context.
-        /// </summary>
-        /// <param name="actionContext"></param>
-        [Transaction]
-        public override void OnAuthorization(HttpActionContext actionContext)
+        private static bool SkipURLCheck(HttpActionContext actionContext)
         {
-            // this checks to see if [AllowAnonymous] is present. If not, IsAuthorized is called.
-            base.OnAuthorization(actionContext);
+            return actionContext.ActionDescriptor.GetCustomAttributes<SkipURLCheckAttribute>().Any()
+                || actionContext.ControllerContext.ControllerDescriptor.GetCustomAttributes<SkipURLCheckAttribute>().Any();
         }
 
-
-
-
+        private static bool SkipReadOnlyCheck(HttpActionContext actionContext)
+        {
+            return actionContext.ActionDescriptor.GetCustomAttributes<SkipReadOnlyCheckAttribute>().Any()
+                || actionContext.ControllerContext.ControllerDescriptor.GetCustomAttributes<SkipReadOnlyCheckAttribute>().Any();
+        }
     }
 }

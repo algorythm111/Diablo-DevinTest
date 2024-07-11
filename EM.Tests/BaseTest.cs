@@ -192,6 +192,7 @@ namespace EM.Tests
         public IGrantAcceptancePackageUpdateValidator GrantAcceptanceUpdateValidator => _scope.ServiceProvider.GetService<IGrantAcceptancePackageUpdateValidator>();
         public IPackageDeleteValidator PackageDeleteValidator => _scope.ServiceProvider.GetService<IPackageDeleteValidator>();
         public ILongSharesBackgroundJobs LongSharesBackgroundJobs => _scope.ServiceProvider.GetService<ILongSharesBackgroundJobs>();
+        public ITaLetterBackgroundJobs TaLetterBackgroundJobs => _scope.ServiceProvider.GetService<ITaLetterBackgroundJobs>();
         public ICertificateRepresentationPackageCreateValidator CertificateRepresentationPackageCreateValidator => _scope.ServiceProvider.GetService<ICertificateRepresentationPackageCreateValidator>();
         public ISeedCapitalAcceptancePackageCreateValidator SeedCapitalAcceptanceCreateValidator => _scope.ServiceProvider.GetService<ISeedCapitalAcceptancePackageCreateValidator>();
         public ISignaturePackageCreateValidator SignatureCreateValidator => _scope.ServiceProvider.GetService<ISignaturePackageCreateValidator>();
@@ -378,6 +379,7 @@ namespace EM.Tests
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
+            collection.AddScoped<ITaLetterBackgroundJobs, TaLetterBackgroundJobs>();
             collection.AddScoped<INotificationBackgroundJobs, NotificationBackgroundJobs>();
             collection.AddScoped<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>();
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();

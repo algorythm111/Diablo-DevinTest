@@ -1,12 +1,12 @@
 // == ISW Brand Guidelines == //
-/* isw primary */
+//== isw primary
 $isw-brand-green: #31ab46;
 $isw-primary-blue: #007ac9;
 $isw-primary-green: #278838;
 $isw-destructive-red: #c31818;
 $isw-dark-navy: #1e2556;
 
-/* isw secondary */
+//== isw secondary
 $isw-green-darker: #175222;
 $isw-green-dark: #1f6d2d;
 $isw-green-light: #92c39b;
@@ -14,7 +14,7 @@ $isw-destructive-darker: #750e0e;
 $isw-destructive-dark: #9c1313;
 $isw-destructive-light: #edbaba;
 
-/* isw neutrals */
+//== isw neutrals
 $isw-primary: #001737;
 $isw-secondary: #546176;
 $isw-tertiary: #8392a5;
@@ -23,7 +23,7 @@ $isw-background-gray: #edf0f3;
 $isw-disabled-gray: #f4f6f8;
 $isw-background-light-gray: #f8f9fa;
 
-/* isw utility */
+//== isw utility
 $isw-border-gray: #b8c5d5;
 $isw-state-blue: $isw-primary-blue;
 $isw-state-blue-light: #a1d1ef;
@@ -751,9 +751,9 @@ $list-group-hover-bg:           $isw-disabled-gray !default;
 //** Text color of active list items
 $list-group-active-color:       $component-active-color !default;
 //** Background color of active list items
-$list-group-active-bg:          $component-active-bg !default;
+$list-group-active-bg:          $isw-primary-blue !default;
 //** Border color of active list elements
-$list-group-active-border:      $list-group-active-bg !default;
+$list-group-active-border:      $isw-primary-blue !default;
 //** Text color for content within active list items
 $list-group-active-text-color:  lighten($list-group-active-bg, 40%) !default;
 
@@ -858,8 +858,8 @@ $badge-border-radius:         10px !default;
 //
 //##
 
-$breadcrumb-padding-vertical:   8px !default;
-$breadcrumb-padding-horizontal: 15px !default;
+$breadcrumb-padding-vertical:   6px !default;
+$breadcrumb-padding-horizontal: 12px !default;
 //** Breadcrumb background color
 $breadcrumb-bg:                 transparent !default;
 //** Breadcrumb text color
@@ -867,7 +867,7 @@ $breadcrumb-color:              $gray-light;
 //** Text color of current page in the breadcrumb
 $breadcrumb-active-color:       $text-color;
 //** Textual separator for between breadcrumb elements
-$breadcrumb-separator:          ">";
+$breadcrumb-separator:          "\ea6e";
 
 
 //== Carousel

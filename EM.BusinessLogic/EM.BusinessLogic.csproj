@@ -1281,7 +1281,6 @@
     <Compile Include="Communications\DocumentLink.cs" />
     <Compile Include="Dividends\Validations\DEUValidator.cs" />
     <Compile Include="DomainServices\BoxIntegration.cs" />
-    <Compile Include="DomainServices\ImpersonationContext.cs" />
     <Compile Include="DomainServices\SearchResult.cs" />
     <Compile Include="Dividends\Validations\DividendValidator.cs" />
     <Compile Include="Equityholders\EquityHolderBulkUpdate.cs" />

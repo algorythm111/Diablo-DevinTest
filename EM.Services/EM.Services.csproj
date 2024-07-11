@@ -619,6 +619,7 @@
     <Compile Include="Models\Currency.cs" />
     <Compile Include="Models\CurrencyRate.cs" />
     <Compile Include="Models\CurrencyRatesDTO.cs" />
+    <Compile Include="Providers\BearerAuthenticationProvider.cs" />
     <Compile Include="Providers\CurrencyRates\CurrencyRateByDateRangeRequest.cs" />
     <Compile Include="Providers\CurrencyRates\CurrencyRateByDateRangeResponse.cs" />
     <Compile Include="Providers\CurrencyRates\CurrencyRateResponse.cs" />
@@ -657,6 +658,7 @@
     <Compile Include="Security\IPValidator.cs" />
     <Compile Include="Security\OracleSessionRefresher.cs" />
     <Compile Include="Security\RouteAccessValidator.cs" />
+    <Compile Include="Security\ValidateAntiForgeryTokenAttribute.cs" />
     <Compile Include="Startup.cs" />
   </ItemGroup>
   <ItemGroup>

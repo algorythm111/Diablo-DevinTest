@@ -23,4 +23,9 @@ export class TokenStorageService {
     const saved = TokenStorageHelper.get();
     return saved?.substring(1, saved.length - 1);
   }
+
+  public getCsrfToken(): string  {
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+    return csrfToken as string;
+  }
 }
