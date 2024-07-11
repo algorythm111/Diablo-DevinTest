@@ -8,7 +8,7 @@ namespace admin.participants {
         }
 
         public getParticipantAttributesForAutocomplete() {
-            let getPAMappingPromise = this.participantAttributeMappingGateway.getParticipantAttributesForAutocomplete();
+            const getPAMappingPromise = this.participantAttributeMappingGateway.getParticipantAttributesForAutocomplete();
             return getPAMappingPromise;
         }
     }
