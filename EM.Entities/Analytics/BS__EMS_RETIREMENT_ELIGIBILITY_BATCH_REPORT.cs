@@ -21,7 +21,7 @@ namespace EM.Entities.Analytics
 
         [Key]
         [Column(Order = 1)]
-        public int GRANTNO { get; set; }
+        public decimal GRANTNO { get; set; }
 
         public DateTime REDATE { get; set; }
 

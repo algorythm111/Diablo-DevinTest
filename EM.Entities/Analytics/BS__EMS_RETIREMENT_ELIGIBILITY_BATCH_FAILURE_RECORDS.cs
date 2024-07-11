@@ -15,13 +15,13 @@ namespace EM.Entities.Analytics
     public partial class BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS
     {
         [Key]
-        public int ID { get; set; }
+        public decimal ID { get; set; }
 
         public decimal BATCHNO { get; set; }
 
         public int RETRYNUMBER { get; set; }
 
-        public int GRANTNO { get; set; }
+        public decimal GRANTNO { get; set; }
 
         [MaxLength(4000)]
         public string ERRORDETAILS { get; set; }
