@@ -13,6 +13,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Web;
+using EM.LegacyBridge;
 using EM.UI.MVC.Helpers;
 
 namespace EM.UI.MVC.Security
@@ -74,7 +75,7 @@ namespace EM.UI.MVC.Security
                 var returnValues = JsonConvert.DeserializeObject<Dictionary<string, string>>(responseString);
 
                 // there should be a cookie that came back with SUID. If so, we got a good response.
-                var suidCookie = cookieContainer.GetCookies(new Uri(baseUrl))[0];
+                var suidCookie = cookieContainer.GetCookies(new Uri(baseUrl))[LegacySession.GetEncryptedSUIDCookieName()];
                 
                 var accessToken = returnValues["access_token"] ?? "";
                 var expiresIn = returnValues["expires_in"] ?? "2700";
