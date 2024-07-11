@@ -58,7 +58,7 @@
             this.isCreatingNew = this.isNewItem(this.participantAttributeId);
 
             this.setScopeWatchers();
-            
+
             if (!this.isNewItem(this.participantAttributeId)) {
                 this.loadData(this.participantAttributeId);
             }
@@ -77,7 +77,7 @@
 
         private loadData(participantAttributeId) {
             this.utilitiesMainService.isInitialized.intialized = false;
-            let getparticipantAttributePromise = this.participantAttributeSvc.getParticipantAttribute(participantAttributeId);
+            const getparticipantAttributePromise = this.participantAttributeSvc.getParticipantAttribute(participantAttributeId);
 
             getparticipantAttributePromise.then(result => {
                 this.participantAttribute = result;
@@ -99,7 +99,7 @@
         };
 
         private persistParticipantAttribute(exitAfterSaving) {
-            let isValid = this.isValid();
+            const isValid = this.isValid();
             if (isValid) {
                 this.uiAlertsService.createSavingAlert();
                 this.currentScope.participantAttributeDetailForm.$setPristine();
@@ -164,7 +164,7 @@
             this.$confirm({ text: `Delete Participant Attribute : ${participantAttribute.name} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createSavingAlert();
-                let deletePromise = this.participantAttributeSvc.deleteParticipantAttribute(this.participantAttributeId);
+                const deletePromise = this.participantAttributeSvc.deleteParticipantAttribute(this.participantAttributeId);
                 deletePromise.then((result) => {
                     if (result.successful) {
                         this.uiAlertsService.success(`Participant Attribute deleted: ${participantAttribute.name}`);
