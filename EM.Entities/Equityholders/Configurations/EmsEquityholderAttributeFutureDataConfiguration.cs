@@ -1,35 +1,30 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.Data.Entity.ModelConfiguration;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
-namespace EM.Entities.ParticipantAttribute.Configurations
+namespace EM.Entities.Equityholders.Configurations
 {
     /// <summary>
-    /// Allows configuration to be performed on the <see cref="EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA"/> type.    
+    /// Allows configuration to be performed on the <see cref="EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA"/> type.    
     /// </summary>
     /// <inheritdoc cref="EntityTypeConfiguration{TEntityType}" />
-    public class EmsParticipantAttributeFutureDataConfiguration : EntityTypeConfiguration<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA>
+    public class EmsEquityholderAttributeFutureDataConfiguration : EntityTypeConfiguration<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA>
     {
-        private const string DefaultTableName = "EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA";
+        private const string DefaultTableName = "EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA";
         private const string Id = "ID";
-        private const string AttributeMappingId = "PARTICIPANTATTRIBUTEMAPPINGID";
-        private const string AttributeValue = "PARTICIPANTATTRIBUTEVALUE";
+        private const string AttributeMappingId = "EQUITYHOLDERATTRIBUTEMAPPINGID";
+        private const string AttributeValue = "EQUITYHOLDEREQUITYHOLDERATTRIBUTEVALUE";
         private const string AsOfDate = "ASOFDATE";
         private const string LastModDateTime = "LASTMODDATETIME";
         private const string LastModUserId = "LASTMODUSERID";
 
-        private const string UniqueConstraintName = "EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA_MAPPING_VALUE_ASOFDATE_UK";
+        private const string UniqueConstraintName = "EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA_MAPPING_VALUE_ASOFDATE_UK";
 
-        public EmsParticipantAttributeFutureDataConfiguration(string tableName = DefaultTableName)
+        public EmsEquityholderAttributeFutureDataConfiguration(string tableName = DefaultTableName)
         {
             // Table and key mappings
             ToTable(tableName)
                 .HasKey(k => k.ID)
-                .HasIndex(u => new { u.PARTICIPANTATTRIBUTEMAPPINGID, u.PARTICIPANTATTRIBUTEVALUE, u.ASOFDATE })
+                .HasIndex(u => new { u.EQUITYHOLDERATTRIBUTEMAPPINGID, u.EQUITYHOLDERATTRIBUTEVALUE, u.ASOFDATE })
                 .IsUnique().HasName(UniqueConstraintName);
 
             //Property Mappings
@@ -39,12 +34,12 @@ namespace EM.Entities.ParticipantAttribute.Configurations
                 .HasPrecision(38, 0)
                 .IsRequired();
 
-            Property(v => v.PARTICIPANTATTRIBUTEMAPPINGID)
+            Property(v => v.EQUITYHOLDERATTRIBUTEMAPPINGID)
                 .HasColumnName(AttributeMappingId)
                 .HasPrecision(38, 0)
                 .IsRequired();
 
-            Property(v => v.PARTICIPANTATTRIBUTEVALUE)
+            Property(v => v.EQUITYHOLDERATTRIBUTEVALUE)
                 .HasColumnName(AttributeValue)
                 .HasMaxLength(100)
                 .IsFixedLength()
@@ -65,9 +60,9 @@ namespace EM.Entities.ParticipantAttribute.Configurations
                 .HasColumnName(LastModUserId)
                 .HasPrecision(38, 0);
 
-            HasRequired(e => e.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING)
+            HasRequired(e => e.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING)
                 .WithMany()
-                .HasForeignKey(e => e.PARTICIPANTATTRIBUTEMAPPINGID)
+                .HasForeignKey(e => e.EQUITYHOLDERATTRIBUTEMAPPINGID)
                 .WillCascadeOnDelete(true);
 
             HasRequired(e => e.BS__EMS_USER)

@@ -1,15 +1,15 @@
 ﻿using System.ComponentModel.DataAnnotations.Schema;
 using System.Data.Entity.ModelConfiguration;
 
-namespace EM.Entities.ParticipantAttribute.Configurations
+namespace EM.Entities.Equityholders.Configurations
 {
     /// <summary>
-    /// Allows configuration to be performed on the <see cref="EMS_PARTICIPANT_ATTRIBUTE"/> type.    
+    /// Allows configuration to be performed on the <see cref="EMS_EQUITYHOLDER_ATTRIBUTE"/> type.    
     /// </summary>
     /// <inheritdoc cref="EntityTypeConfiguration{TEntityType}" />
-    public class EmsParticipantAttributeConfiguration : EntityTypeConfiguration<EMS_PARTICIPANT_ATTRIBUTE>
+    public class EmsEquityholderAttributeConfiguration : EntityTypeConfiguration<EMS_EQUITYHOLDER_ATTRIBUTE>
     {
-        private const string DefaultTableName = "EMS_PARTICIPANT_ATTRIBUTE";
+        private const string DefaultTableName = "EMS_EQUITYHOLDER_ATTRIBUTE";
         private const string Id = "ID";
         private const string CompanyId = "COMPANYID";
         private const string AttributeName = "ATTRIBUTENAME";
@@ -21,9 +21,9 @@ namespace EM.Entities.ParticipantAttribute.Configurations
         private const string LastModDateTime = "LASTMODDATETIME";
         private const string LastModUserId = "LASTMODUSERID";
 
-        private const string UniqueConstraintName = "EMS_PARTICIPANT_ATTRIBUTE_COMPANY_ATTRIBUTENAME_UK";
+        private const string UniqueConstraintName = "EMS_EQUITYHOLDER_ATTRIBUTE_COMPANY_ATTRIBUTENAME_UK";
 
-        public EmsParticipantAttributeConfiguration(string tableName = DefaultTableName)
+        public EmsEquityholderAttributeConfiguration(string tableName = DefaultTableName)
         {
             // Table and key mappings
             ToTable(tableName)
@@ -99,8 +99,8 @@ namespace EM.Entities.ParticipantAttribute.Configurations
                 .WillCascadeOnDelete(false);
 
             HasMany(e => e.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS)
-                .WithRequired(r => r.EMS_PARTICIPANT_ATTRIBUTE)
-                .HasForeignKey(k => k.PARTICIPANTATTRIBUTEID);
+                .WithRequired(r => r.EMS_EQUITYHOLDER_ATTRIBUTE)
+                .HasForeignKey(k => k.EQUITYHOLDERATTRIBUTEID);
         }
     }
 }

@@ -2,10 +2,8 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ParticipantAttribute;
-using EM.Entities.ParticipantAttribute;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
-using FluentValidation;
 using LinqKit;
 using NewRelic.Api.Agent;
 using System;
@@ -13,6 +11,7 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
+using EM.Entities.Equityholders;
 
 namespace EM.Entities.Repositories
 {
@@ -64,7 +63,7 @@ namespace EM.Entities.Repositories
 
 
                 var entity = CreateNewEntity(userId, companyId, newParticipantAttribute);
-                context.EMS_PARTICIPANT_ATTRIBUTE.Add(entity);
+                context.EMS_EQUITYHOLDER_ATTRIBUTE.Add(entity);
 
                 var result = new SaveResult();
                 transaction.Commit();
@@ -82,16 +81,16 @@ namespace EM.Entities.Repositories
             var defaultAsOfDate = false;
             using (var transaction = context.BeginTransaction())
             {
-                var oldParticipantAttribute = context.EMS_PARTICIPANT_ATTRIBUTE.AsExpandable()
+                var oldParticipantAttribute = context.EMS_EQUITYHOLDER_ATTRIBUTE.AsExpandable()
                     .FirstOrDefault(s => s.ID == newParticipantAttribute.Id && s.COMPANYID == companyId);
                 if (oldParticipantAttribute is null)
                     return ResultErrorFactory.GetErrorResult(InvalidParticipantAttributeDefinition);
 
-                var paMapping = await context.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.AsExpandable().
-                   Where(x => x.PARTICIPANTATTRIBUTEID == newParticipantAttribute.Id && x.DISABLE.ToUpper().Equals("N") && x.COMPANYID == companyId)
+                var paMapping = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.AsExpandable().
+                   Where(x => x.EQUITYHOLDERATTRIBUTEID == newParticipantAttribute.Id && x.DISABLE.ToUpper().Equals("N") && x.COMPANYID == companyId)
                    .Select(x => new ParticipantAttributeMappingResult
                    {
-                       AttributeId = x.PARTICIPANTATTRIBUTEID,
+                       AttributeId = x.EQUITYHOLDERATTRIBUTEID,
                        AsOfDate = x.ASOFDATE
                    }).ToListAsync();
 
@@ -144,7 +143,7 @@ namespace EM.Entities.Repositories
 
             var attributeIds = newParticipantAttributeDisplayOrders.Select(s => s.Id);
 
-            var displayOrderDataToUpdate = context.EMS_PARTICIPANT_ATTRIBUTE
+            var displayOrderDataToUpdate = context.EMS_EQUITYHOLDER_ATTRIBUTE
                     .AsExpandable()
                     .Where(c => attributeIds.Contains(c.ID));
 
@@ -162,7 +161,7 @@ namespace EM.Entities.Repositories
         [Transaction]
         public async Task<IList<ParticipantAttributeResult>> GetAllParticipantAttributesAsync(int companyId)
         {
-            var attributes = await context.EMS_PARTICIPANT_ATTRIBUTE
+            var attributes = await context.EMS_EQUITYHOLDER_ATTRIBUTE
                 .AsNoTracking()
                 .AsExpandable()
                 .Where(a => a.COMPANYID == companyId)
@@ -185,16 +184,16 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private IQueryable<EMS_PARTICIPANT_ATTRIBUTE> GetParticipantAttributeByCompanyId(int companyId)
+        private IQueryable<EMS_EQUITYHOLDER_ATTRIBUTE> GetParticipantAttributeByCompanyId(int companyId)
         {
-            return context.EMS_PARTICIPANT_ATTRIBUTE
+            return context.EMS_EQUITYHOLDER_ATTRIBUTE
                .Where(a => a.COMPANYID == companyId);
         }
 
         [Transaction]
         public async Task<ParticipantAttributeResult> GetParticipantAttributeByIdAsync(decimal id, decimal companyId)
         {
-            var attributes = await context.EMS_PARTICIPANT_ATTRIBUTE
+            var attributes = await context.EMS_EQUITYHOLDER_ATTRIBUTE
                 .AsNoTracking()
                 .AsExpandable()
                 .Where(a => a.ID == id && a.COMPANYID == companyId)
@@ -220,7 +219,7 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             using (var transaction = context.BeginTransaction())
             {
-                var data = await context.EMS_PARTICIPANT_ATTRIBUTE.AsExpandable()
+                var data = await context.EMS_EQUITYHOLDER_ATTRIBUTE.AsExpandable()
                     .FirstOrDefaultAsync(x => x.ID == id && x.COMPANYID == companyId);
 
                 if (data == null) return result;
@@ -235,7 +234,7 @@ namespace EM.Entities.Repositories
                 //to keep the display orders consistent, as the display order is used in dragging functionality                        
                 await UpdateDisplayOrderOnDelete(data.COMPANYID, data.DISPLAYORDER);
 
-                context.EMS_PARTICIPANT_ATTRIBUTE.Remove(data);
+                context.EMS_EQUITYHOLDER_ATTRIBUTE.Remove(data);
 
 
                 transaction.Commit();
@@ -249,7 +248,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private async Task UpdateDisplayOrderOnDelete(decimal companyId, decimal displayOrder)
         {
-            var allParticipantAttributes = await context.EMS_PARTICIPANT_ATTRIBUTE.AsExpandable().Where(c => c.COMPANYID == companyId && c.DISPLAYORDER > displayOrder).ToListAsync();
+            var allParticipantAttributes = await context.EMS_EQUITYHOLDER_ATTRIBUTE.AsExpandable().Where(c => c.COMPANYID == companyId && c.DISPLAYORDER > displayOrder).ToListAsync();
 
             foreach (var participantOrder in allParticipantAttributes)
             {
@@ -258,10 +257,10 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private static EMS_PARTICIPANT_ATTRIBUTE CreateNewEntity(int userId, int companyId,
+        private static EMS_EQUITYHOLDER_ATTRIBUTE CreateNewEntity(int userId, int companyId,
             ParticipantAttributeToCreate newParticipantAttribute)
         {
-            return new EMS_PARTICIPANT_ATTRIBUTE
+            return new EMS_EQUITYHOLDER_ATTRIBUTE
             {
                 COMPANYID = companyId,
                 ATTRIBUTENAME = newParticipantAttribute.Name,

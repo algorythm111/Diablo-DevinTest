@@ -1,13 +1,12 @@
 ﻿using EM.BusinessLogic.ParticipantAttribute;
 using EM.Entities;
-using EM.Entities.ParticipantAttribute;
 using EM.Entities.Repositories;
-using EM.Tests.Helpers;
 using FluentAssertions;
 using NSubstitute;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using EM.Entities.Equityholders;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
@@ -68,7 +67,7 @@ namespace EM.Tests.RepositoryTests
 
             //Mock.
             _dbContextMock.WithMockData(x =>
-                x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE());
+                x.EMS_EQUITYHOLDER_ATTRIBUTE, new EMS_EQUITYHOLDER_ATTRIBUTE());
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
@@ -88,7 +87,7 @@ namespace EM.Tests.RepositoryTests
         public async Task GetAllParticipantAttributesAsync_Test()
         {
             //Mock
-            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE
+            _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDER_ATTRIBUTE, new EMS_EQUITYHOLDER_ATTRIBUTE
             {
                 COMPANYID = COMPANY_ID,
                 ISTRACKED = "Y",
@@ -110,7 +109,7 @@ namespace EM.Tests.RepositoryTests
         public async Task GetParticipantAttributesByIdAsync_Test()
         {
             //Mock
-            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE
+            _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDER_ATTRIBUTE, new EMS_EQUITYHOLDER_ATTRIBUTE
             {
                 ID = 1,
                 COMPANYID = COMPANY_ID,
@@ -131,13 +130,13 @@ namespace EM.Tests.RepositoryTests
         public async Task DeleteParticipantAttributeAsync_Test()
         {
             //Mock
-            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE,
-                new EMS_PARTICIPANT_ATTRIBUTE { ID = PARTICIPANT_ATTRIBUTE_ID, DISPLAYORDER = 1, COMPANYID = COMPANY_ID });
+            _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDER_ATTRIBUTE,
+                new EMS_EQUITYHOLDER_ATTRIBUTE { ID = PARTICIPANT_ATTRIBUTE_ID, DISPLAYORDER = 1, COMPANYID = COMPANY_ID });
 
-            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING,
-                new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+            _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING,
+                new EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
                 {
-                    PARTICIPANTATTRIBUTEID = PARTICIPANT_ATTRIBUTE_ID + 1,
+                    EQUITYHOLDERATTRIBUTEID = PARTICIPANT_ATTRIBUTE_ID + 1,
                     DISABLE = "N",
                     COMPANYID = COMPANY_ID
                 });
@@ -154,17 +153,17 @@ namespace EM.Tests.RepositoryTests
         public async Task DeleteParticipantAttributeAsync_WithMapping_Test()
         {
             //Mock
-            _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE,
-                new EMS_PARTICIPANT_ATTRIBUTE
+            _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDER_ATTRIBUTE,
+                new EMS_EQUITYHOLDER_ATTRIBUTE
                 {
                     ID = PARTICIPANT_ATTRIBUTE_ID,
                     DISPLAYORDER = 1,
                     COMPANYID = COMPANY_ID,
-                    EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS = new List<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING>()
+                    EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS = new List<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING>()
                     {
-                        new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+                        new EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
                         {
-                            PARTICIPANTATTRIBUTEID = PARTICIPANT_ATTRIBUTE_ID,
+                            EQUITYHOLDERATTRIBUTEID = PARTICIPANT_ATTRIBUTE_ID,
                             DISABLE = "N"
 
                         }
@@ -198,7 +197,7 @@ namespace EM.Tests.RepositoryTests
 
             //Mock.
             _dbContextMock.WithMockData(x =>
-                x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE
+                x.EMS_EQUITYHOLDER_ATTRIBUTE, new EMS_EQUITYHOLDER_ATTRIBUTE
                 {
                     ID = PARTICIPANT_ATTRIBUTE_ID,
                     ATTRIBUTENAME = " Old Participant Attribute",
@@ -210,11 +209,11 @@ namespace EM.Tests.RepositoryTests
                 });
 
             _dbContextMock.WithMockData(x =>
-                x.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING,
-                        new EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING
+                x.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING,
+                        new EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
                         {
                             DISABLE = "N",
-                            PARTICIPANTATTRIBUTEID = PARTICIPANT_ATTRIBUTE_ID,
+                            EQUITYHOLDERATTRIBUTEID = PARTICIPANT_ATTRIBUTE_ID,
                             COMPANYID = COMPANY_ID
                         });
 
@@ -251,7 +250,7 @@ namespace EM.Tests.RepositoryTests
 
             //Mock.
             _dbContextMock.WithMockData(x =>
-                x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE
+                x.EMS_EQUITYHOLDER_ATTRIBUTE, new EMS_EQUITYHOLDER_ATTRIBUTE
                 {
                     ID = PARTICIPANT_ATTRIBUTE_ID,
                     DISPLAYORDER = displayOrder
