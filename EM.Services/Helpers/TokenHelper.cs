@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
 using NewRelic.Api.Agent;
+using System.Web.Helpers;
 
 namespace EM.Services.Helpers
 {
@@ -31,6 +32,17 @@ namespace EM.Services.Helpers
             // we are looking up the expected timeout, meaning refresh token. we are passing back the
             // bearer token timeout which needs to account for the span of time that the refresh lasts longer than bearer.
             return expectedTimeout;
+        }
+
+        /// <summary>
+        /// Generates an Antiforgery Token 
+        /// </summary>
+        /// <returns></returns>
+        [Transaction]
+        public static string GetAntiForgeryToken()
+        {
+            AntiForgery.GetTokens(null, out var cookieToken, out var formToken);
+            return cookieToken + ":" + formToken;
         }
     }
 }

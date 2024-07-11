@@ -43,7 +43,7 @@
             displayName: 'Sent Date/Time',
             visible: true,
             type: 'date',
-            cellFilter: 'companyDateTime',
+            cellFilter: 'companyDateTime:"America/New_York"', // eastern time
             filterCellFiltered: true,
         },
         {

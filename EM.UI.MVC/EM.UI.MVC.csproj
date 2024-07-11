@@ -430,6 +430,7 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\Grants\admin.comms.tmpl.grantsList.html" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
     <Content Include="Areas\Administration\Content\styles.css">
       <DependentUpon>styles.scss</DependentUpon>
@@ -458,6 +459,7 @@
     <Content Include="Content\primary.min.css">
       <DependentUpon>primary.css</DependentUpon>
     </Content>
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\editControlNumber.modal.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\index.d.ts" />
@@ -491,6 +493,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.svc.Gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.svc.Service.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ts" />
+    <Content Include="Views\Shared\_AntiForgeryToken.cshtml" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\editControlNumber.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.setup.tmpl.html" />
@@ -1340,6 +1343,7 @@
     <Content Include="Areas\Reports\JQWidgets\customjqx.js" />
     <Content Include="Areas\Reports\JQWidgets\gateway.js" />
     <Content Include="Areas\Reports\JQWidgets\jqxinitilization.js" />
+    <Content Include="Areas\Reports\JQWidgets\scripts\bootstrap.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jquery-3.3.1.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jquery.dform-1.1.0.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxbuttons.js" />
@@ -1373,6 +1377,7 @@
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxwindow.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\moment.min.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\snackbar.js" />
+    <Content Include="Areas\Reports\JQWidgets\styles\bootstrap.css" />
     <Content Include="Areas\Reports\JQWidgets\styles\images\backgroundTop.png" />
     <Content Include="Areas\Reports\JQWidgets\styles\images\backImage.png" />
     <Content Include="Areas\Reports\JQWidgets\styles\images\bg_black.png" />
