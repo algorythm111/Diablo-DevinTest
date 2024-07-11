@@ -50,7 +50,7 @@
 
         saveReordering = () => {
             let paData;
-            this.datasourcepromise.then((participantAttributesData) => {
+            this.datasourcepromise.then((participantAttributesData) => {  
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createSavingAlert();
                 paData = participantAttributesData.data.filter(pa => pa.isDirty).map(pa => {

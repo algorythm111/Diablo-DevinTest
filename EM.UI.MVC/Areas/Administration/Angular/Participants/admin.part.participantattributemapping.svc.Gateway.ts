@@ -6,7 +6,7 @@ namespace admin.participants {
         constructor(private gatewaySvc: GatewayService) {}
 
         getParticipantAttributesForAutocomplete() {
-            let getPAMappingPromise = this.gatewaySvc.createResource(this.url);
+            const getPAMappingPromise = this.gatewaySvc.createResource(this.url);
             return getPAMappingPromise.query().$promise;
         }
 

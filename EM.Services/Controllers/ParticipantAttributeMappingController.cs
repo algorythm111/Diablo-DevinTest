@@ -84,7 +84,7 @@ namespace EM.Services.Controllers
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpPost]
-        [Route("{mappingId:decimal}")]
+        [Route("{mappingId:decimal}/delete")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> DeletePaMappingHistoryAsync(decimal mappingId, [FromBody] IList<ParticipantAttributeValueType> historyIds)

@@ -547,8 +547,8 @@
 
         vm.GetAutocompleteValues = function () {
             if (!vm.participantAttributeSection.open) {
-                var deferred = $q.defer();
-                var promises = [];
+                const deferred = $q.defer();
+                const promises = [];
                 promises.push(vm.participantAttributeMappingService.getParticipantAttributesForAutocomplete());
                 vm.participantService.isInitialized.initialized = false;
                 $q.all(promises).then(function (paMapping) {
@@ -567,8 +567,7 @@
 
         vm.ParticipantAttributeHistory = function (participant) {
             let historyResult;
-            let isAlreadyExist = 0;
-            var modalInstance = $uibModal.open({
+            const modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
                 controllerAs: 'ctrl',
@@ -597,8 +596,8 @@
             });
 
             modalInstance.result.then(function (result) {
-                var deferred = $q.defer();
-                var promises = [];
+                const deferred = $q.defer();
+                const promises = [];
                 // process deleted items first
 
                 let mappingId;
@@ -624,17 +623,15 @@
                     });
                 });
 
-                if (isAlreadyExist <= 1) {
-                    if (_.some(result.changedItems)) {
-                        promises.push(vm.participantGateway.updatePAHistory(historyToUpdates));
-                    }
-
-                    $q.all(promises).then(function () {
-                        deferred.resolve();
-                        vm.participantService.reloadAndReinitializeData();
-                        vm.participantService.isInitialized.initialized = false;
-                    });
+                if (_.some(result.changedItems)) {
+                    promises.push(vm.participantGateway.updatePAHistory(historyToUpdates));
                 }
+
+                $q.all(promises).then(function () {
+                    deferred.resolve();
+                    vm.participantService.reloadAndReinitializeData();
+                    vm.participantService.isInitialized.initialized = false;
+                });
             });
         };
 

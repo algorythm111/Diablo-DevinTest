@@ -34,17 +34,17 @@
         }
 
         me.getParticipantAttributeHistory = function (equityHolderId, attributeId) {
-            var getCompensationSourceResource = gatewaySvc.createResourceWithParams(`${paHistoryUrl}/:equityHolderId/histories/:attributeId`, { equityHolderId: equityHolderId, attributeId: attributeId });
+            const getCompensationSourceResource = gatewaySvc.createResourceWithParams(`${paHistoryUrl}/:equityHolderId/histories/:attributeId`, { equityHolderId: equityHolderId, attributeId: attributeId });
             return getCompensationSourceResource.query().$promise;
         }
 
         me.updatePAHistory = function (historyUpdates) {
-            var updateCompensationSourceResource = gatewaySvc.createResourceWithParams(paHistoryUrl);
+            const updateCompensationSourceResource = gatewaySvc.createResourceWithParams(paHistoryUrl);
             return updateCompensationSourceResource.update(historyUpdates).$promise;
         }
 
         me.deletePAHistory = function (mappingId, historyIds) {
-            var deleteCompensationSourceResource = gatewaySvc.createResourceWithParams(`${paHistoryUrl}/:mappingId`, { mappingId: mappingId });
+            const deleteCompensationSourceResource = gatewaySvc.createResourceWithParams(`${paHistoryUrl}/:mappingId/delete`, { mappingId: mappingId });
             return deleteCompensationSourceResource.set(historyIds).$promise;
         }
 
