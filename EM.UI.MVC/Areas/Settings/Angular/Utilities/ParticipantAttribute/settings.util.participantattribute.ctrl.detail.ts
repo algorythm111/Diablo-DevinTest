@@ -158,16 +158,14 @@
             return !id;
         }
 
-        private delete() {
-            const participantAttribute = this.participantAttribute;
-
-            this.$confirm({ text: `Delete Participant Attribute : ${participantAttribute.name} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
+        private removeParticipantAttribute() {
+            this.$confirm({ text: `Delete Participant Attribute : ${this.participantAttribute.name} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createSavingAlert();
                 const deletePromise = this.participantAttributeSvc.deleteParticipantAttribute(this.participantAttributeId);
                 deletePromise.then((result) => {
                     if (result.successful) {
-                        this.uiAlertsService.success(`Participant Attribute deleted: ${participantAttribute.name}`);
+                        this.uiAlertsService.success(`Participant Attribute deleted: ${this.participantAttribute.name}`);
                         this.$state.go("ParticipantAttribute", {}, { reload: true });
                     }
                 }).catch((err) => {
@@ -178,7 +176,7 @@
         }
 
         deleteParticipantAttribute = () => {
-            this.delete();
+            this.removeParticipantAttribute();
         }
 
     }
