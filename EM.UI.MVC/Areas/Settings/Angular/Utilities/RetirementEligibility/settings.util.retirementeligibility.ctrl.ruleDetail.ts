@@ -333,7 +333,7 @@
             if (this.rule.grantHoldingPeriodFrom != 0 && this.rule.grantHoldingPeriodTo == 0) this.rule.grantHoldingPeriodTo = null;
         }
 
-        private delete() {
+        private deleteRule = () => {
             const ruleId = this.rule.ruleId;
 
             this.$confirm({ text: `Delete rule : ${ruleId} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
@@ -351,11 +351,6 @@
                 });
             });
         }
-
-        deleteRule = () => {
-            this.delete();
-        }
-
 
         public exitWithoutSaving = () => {
             this.$state.go("RetirementEligibility", {}, { reload: true });
