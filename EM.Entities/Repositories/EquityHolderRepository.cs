@@ -3424,8 +3424,8 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Warning(ex, "Unable to Update Grant RE or Tax RE date.");
-                result.Warnings.Add("Unable to Update Grant RE or Tax RE date.");
+                Log.Warning(ex, "Unable to Update Grant Retirement Eligibility or Taxation Retirement Eligibility date.");
+                result.Warnings.Add("Unable to Update Grant Retirement Eligibility or Taxation Retirement Eligibilitydate.");
             }
             return string.Empty;
         }

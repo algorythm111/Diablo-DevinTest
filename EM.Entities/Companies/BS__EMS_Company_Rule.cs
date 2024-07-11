@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using EM.Entities.Awards;
 using EM.Entities.Plans;
 using EM.Entities.Analytics;
+using EM.Entities.BatchStatus;
 
 namespace EM.Entities.Companies
 {

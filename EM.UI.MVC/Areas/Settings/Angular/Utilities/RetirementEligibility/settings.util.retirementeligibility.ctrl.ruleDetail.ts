@@ -347,7 +347,7 @@
                 let deletePromise = this.retirementEligibilitySvc.deleteRule(this.ruleUId);
                 deletePromise.then((result) => {
                     if (result.successful) {
-                        this.uiAlertsService.success(`RE rule deleted: ${ruleId}`);
+                        this.uiAlertsService.success(`Retirement Eligibility rule deleted: ${ruleId}`);
                         this.$state.go("RetirementEligibility", {}, { reload: true });
                     }
                 }).catch((err) => {

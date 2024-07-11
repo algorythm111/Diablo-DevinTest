@@ -616,7 +616,7 @@ namespace EM.Tests.BusinessLogicTests.Services
 
             // Assert
             result.Should().NotBeNull();
-            result.Should().BeOfType<GrantRERecalRuleMappingDTO>();
+            result.Should().BeOfType<GrantRetirementEligibilityRecalRuleMappingDTO>();
             _companyPlanRuleRepo.Received(1).GetCalculatedGrantREDate(planId, grantOrAwardId, isAward, isTaxRe);
             _companyPlanRuleRepo.Received(1).GetRuleId(Arg.Any<Guid>());
         }
@@ -637,7 +637,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             var result = service.GetCalculatedGrantREDate(planId, grantOrAwardId, isAward, isTaxRe);
 
             // Assert
-            result.Should().BeOfType<GrantRERecalRuleMappingDTO>();
+            result.Should().BeOfType<GrantRetirementEligibilityRecalRuleMappingDTO>();
         }
 
         [Fact]

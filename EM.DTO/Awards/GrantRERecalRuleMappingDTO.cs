@@ -4,7 +4,7 @@ using System.Text;
 
 namespace EM.DTO.Awards
 {
-    public class GrantRERecalRuleMappingDTO
+    public class GrantRetirementEligibilityRecalRuleMappingDTO
     {
         public Guid RuleUId { get; set; }
         public string RuleName { get; set; }

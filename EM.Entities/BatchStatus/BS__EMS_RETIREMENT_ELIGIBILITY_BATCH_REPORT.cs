@@ -10,7 +10,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EM.Entities.Analytics
+namespace EM.Entities.BatchStatus
 {
     [Table("BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT")]
     public partial class BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT
@@ -21,7 +21,7 @@ namespace EM.Entities.Analytics
 
         [Key]
         [Column(Order = 1)]
-        public int GRANTNO { get; set; }
+        public decimal GRANTNO { get; set; }
 
         public DateTime REDATE { get; set; }
 

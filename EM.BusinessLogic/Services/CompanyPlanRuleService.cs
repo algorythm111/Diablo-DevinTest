@@ -174,11 +174,11 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public GrantRERecalRuleMappingDTO GetCalculatedGrantREDate(int planId, int grantOrAwardId, bool isAward, bool isTaxRe)
+        public GrantRetirementEligibilityRecalRuleMappingDTO GetCalculatedGrantREDate(int planId, int grantOrAwardId, bool isAward, bool isTaxRe)
         {
             if (planId > 0 && grantOrAwardId > 0)
             {
-                GrantRERecalRuleMappingDTO grantRERecalRule = new GrantRERecalRuleMappingDTO();
+                GrantRetirementEligibilityRecalRuleMappingDTO grantRERecalRule = new GrantRetirementEligibilityRecalRuleMappingDTO();
                 var caldate =  _companyPlanRuleRepository.GetCalculatedGrantREDate(planId, grantOrAwardId, isAward, isTaxRe);
                 if(caldate != null && caldate.Item1 != null && caldate.Item2 != null)
                 {

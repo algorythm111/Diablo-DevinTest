@@ -6,6 +6,7 @@ using EM.BusinessLogic.Companies.Enums;
 using EM.Entities.Accounting;
 using EM.Entities.Analytics;
 using EM.Entities.Awards;
+using EM.Entities.BatchStatus;
 using EM.Entities.Brokers;
 using EM.Entities.CompanyContacts;
 using EM.Entities.Connectors;

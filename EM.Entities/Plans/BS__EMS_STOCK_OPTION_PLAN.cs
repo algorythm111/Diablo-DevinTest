@@ -4,6 +4,7 @@ using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using EM.Entities.Analytics;
 using EM.Entities.Awards;
+using EM.Entities.BatchStatus;
 using EM.Entities.Securities;
 
 namespace EM.Entities.Plans

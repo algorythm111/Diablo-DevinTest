@@ -3,6 +3,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Companies;
 using EM.DTO.Plans;
 using EM.Entities.Analytics;
+using EM.Entities.BatchStatus;
 using EM.Entities.Companies;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
@@ -922,7 +923,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Warning(ex, "Unable to recalculate RE Date.");
+                Log.Warning(ex, "Unable to recalculate Retirement Eligibility Date.");
             }
             return null;
         }
@@ -1015,9 +1016,9 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Error applying rule based RE date.");
+                Log.Error(ex, "Error applying rule based Retirement Eligibility date.");
                 var errorResult = new SaveResult();
-                errorResult.Errors.Add("Error applying rule based RE date.");
+                errorResult.Errors.Add("Error applying rule based Retirement Eligibility date.");
                 return errorResult;
             }
 

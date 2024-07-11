@@ -303,10 +303,10 @@
             
             var msg = '';
             if (itemType === 'RetirementDate') {            
-                msg = `Do you want to apply RETIREMENT ELIGIBILITY DATE to participant's grant without RE date?`;
+                msg = `Do you want to apply RETIREMENT ELIGIBILITY DATE to participant's grant without Retirement Eligibility date?`;
             }
             else {               
-                msg = `Do you want to apply TAXATION RETIREMENT ELIGIBILITY DATE to participant's grant without RE date?`;
+                msg = `Do you want to apply TAXATION RETIREMENT ELIGIBILITY DATE to participant's grant without Taxation Retirement Eligibility date?`;
             }
             $confirm({
                 text: msg, ok: 'Yes', cancel: 'No'

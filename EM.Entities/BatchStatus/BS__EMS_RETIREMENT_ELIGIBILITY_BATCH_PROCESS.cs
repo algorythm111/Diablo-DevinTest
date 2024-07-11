@@ -10,7 +10,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EM.Entities.Analytics
+namespace EM.Entities.BatchStatus
 {
     [Table("BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS")]
     public partial class BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS

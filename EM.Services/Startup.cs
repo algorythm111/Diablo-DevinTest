@@ -264,6 +264,7 @@ namespace EM.Services
             collection.AddScoped<IESPPRepository, ESPPRepository>();
             collection.AddScoped<IReportRepository, ReportRepository>();
             collection.AddScoped<IDeltaFilesRepository, DeltaFilesRepository>();
+            collection.AddScoped<IBatchJobStatusRepository, BatchJobStatusRepository>();
 
             collection.AddScoped<IAccountingRepository, AccountingRepository>();
             collection.AddScoped<IAwardValidationRepository, AwardValidationRepository>();

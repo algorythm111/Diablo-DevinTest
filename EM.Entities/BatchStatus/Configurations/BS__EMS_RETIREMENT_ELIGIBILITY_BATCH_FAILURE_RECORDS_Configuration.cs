@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EM.Entities.Analytics.Configurations
+namespace EM.Entities.BatchStatus.Configurations
 {
     public class BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS_Configuration : EntityTypeConfiguration<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS>
     {
@@ -44,3 +44,4 @@ namespace EM.Entities.Analytics.Configurations
         }
     }
 }
+

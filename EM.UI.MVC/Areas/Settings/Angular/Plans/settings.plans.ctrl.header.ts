@@ -193,7 +193,7 @@
             if (this.planService.newRules.length === 0 && this.planService.updatedRules.length === 0 && this.planService.removedRules.length === 0 && this.planSvc.toRecalculateRE == false ) return;
 
             const promise = this.planSvc.savePlanRules();
-            this.uiAlertsService.addInfo('Saving RE Rules...');
+            this.uiAlertsService.addInfo('Saving Retirement Eligibility Rules...');
             promise.then(() => {
                 this.planService.newRules = [];
                 this.planService.updatedRules = [];

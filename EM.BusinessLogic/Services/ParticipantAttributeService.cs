@@ -20,7 +20,7 @@ namespace EM.BusinessLogic.Services
         private const string NameAlreadyExists = "Participant Attribute name already exists.";
         private const string ParticipantExistInMapping = "The Participant Attribute cannot be deleted as it contains participant data.";
         private const string InvalidParticipantAttributeDefinition = "Invalid participant attribute definition.";
-        private const string ParticipantExistInRe = "Participant Attribute is utilized in RE Rule";
+        private const string ParticipantExistInRe = "Participant Attribute is utilized in Retirement Eligibility Rule";
         private const string ParticipantTrackToUntrack = "The Participant Attribute cannot be updated to untracked as it contains participant tracked data.";
         private const int LimitReached = 150;
 

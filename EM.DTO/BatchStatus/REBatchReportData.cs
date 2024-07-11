@@ -2,7 +2,7 @@
 
 namespace EM.DTO.BatchStatus
 {
-    public class REBatchReportData
+    public class RetirementEligibilityBatchReportData
     {
         public decimal BatchNO { get; set; }
         public string ParticipantID { get; set; }

@@ -7,6 +7,7 @@ using NewRelic.Api.Agent;
 using EM.DTO.BatchStatus;
 using Oracle.ManagedDataAccess.Client;
 using System.Text;
+using EM.BusinessLogic.Enums;
 namespace EM.Entities.Repositories
 {
     public class BatchJobStatusRepository : SessionInfoRepository, IBatchJobStatusRepository
@@ -71,7 +72,7 @@ namespace EM.Entities.Repositories
         [Transaction]
         public string GetBatchReportStringData(decimal batchNo, int companyID)
         {
-            List<REBatchReportData> reportDataList = new List<REBatchReportData>();           
+            List<RetirementEligibilityBatchReportData > reportDataList = new List<RetirementEligibilityBatchReportData>();           
 
                 var parameters = new object[] {
                      new OracleParameter("P_BATCHNO", OracleDbType.Decimal) { Value = batchNo },
@@ -125,7 +126,7 @@ namespace EM.Entities.Repositories
 
                 foreach (var data in reports)
                 {
-                    REBatchReportData reportData = new REBatchReportData();
+                    RetirementEligibilityBatchReportData reportData = new RetirementEligibilityBatchReportData();
 
                     reportData.BatchNO = data.BatchNO;
                     reportData.ParticipantID = data.ParticipantID;
@@ -174,7 +175,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        public string ConvertToCsv(decimal batchNo, string companyName, List<REBatchReportData> reportDataList)
+        public string ConvertToCsv(decimal batchNo, string companyName, List<RetirementEligibilityBatchReportData> reportDataList)
         {
             var csv = new StringBuilder();
 
