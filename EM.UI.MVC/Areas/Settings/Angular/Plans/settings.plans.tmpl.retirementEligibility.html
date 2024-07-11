@@ -39,7 +39,7 @@
                         <div class="col-sm-12">
                             <uib-accordion close-others="false">
                                 <ul class="list-group bounded-height" ng-model="ctrl.planService.planRules" ui-sortable >
-                                    <li ng-repeat="rule in ctrl.planService.planRules track by rule.ruleId" style="margin: 2px;">
+                                    <li ng-repeat="rule in ctrl.planService.planRules track by rule.ruleId" class="plan-margin">
                                         <uib-accordion-group class="card card-default" is-open="rule.isAccordianOpen">
                                             <uib-accordion-heading>
                                                 <span class="card-heading  no-border no-border">{{ rule.ruleId }}<span class="priority-style">{{ $index + 1 }}</span></span>
@@ -47,10 +47,7 @@
                                             </uib-accordion-heading>
                                             <div class="card-body">
                                                 <div class="row">
-                                                    <div class="col-sm-6">
-                                                    </div>
-                                                    <div class="col-sm-2"> </div>
-                                                    <div class="col-sm-2">
+                                                    <div class="col-sm-2 col-sm-offset-8">
                                                         <button disable-for-readonly type="button" class="form-control btn btn-primary top-buffer25" ng-click="ctrl.removeRule(rule.ruleUID)"><b>Remove Rule</b></button>
                                                     </div>
                                                     <div class="col-sm-2">

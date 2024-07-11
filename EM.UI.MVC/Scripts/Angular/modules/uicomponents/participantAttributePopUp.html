@@ -67,7 +67,7 @@
                     <td ng-if="ctrl.participantAttrPopUpEditMode">
                         <div class="background-color-white no-border form-control " ng-click="!ctrl.isCurrentProfileReadOnly && ctrl.deleteRow($index)">
                             <span class="glyphicon glyphicon-trash" aria-hidden="true"
-                                  ng-style="{'cursor': ctrl.isCurrentProfileReadOnly && 'not-allowed','opacity': ctrl.isCurrentProfileReadOnly && 0.5  }"
+                                  ng-class="{'readonly-enabled': ctrl.isCurrentProfileReadOnly}"
                             ></span>
                         </div>
                     </td>

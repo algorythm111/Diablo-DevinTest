@@ -13,27 +13,23 @@ namespace settings.plans {
             '$localStorage'
         ];
 
-        get planService() {
-            return this.planSvc;
-        }
-
         constructor(
             private planSvc: PlanService,
             private uiAlertsService: uic.UiAlertsService,
             private $localStorage: LocalStorageService,
         ) {
-            this.planService.validationContext.activeForm = 'RetirementEligibility';
+            this.planSvc.validationContext.activeForm = 'RetirementEligibility';
             this.toggleAllText = 'Expand All';
             this.userProfile = (this.$localStorage['userProfileLocal'] || {}) as UserProfileLocalStorage;
         }
 
         get showToggleAll() {
-            return this.planService.planRules?.length > 1;
+            return this.planSvc.planRules?.length > 1;
         }
 
         get unassignedRules() {
-            return this.planService.rules?.filter(r => {
-                return !this.planService.planRules?.map(rule => rule.ruleUID).includes(r.ruleUID);
+            return this.planSvc.rules?.filter(r => {
+                return !this.planSvc.planRules?.map(rule => rule.ruleUID).includes(r.ruleUID);
             });
         }
 
@@ -44,10 +40,10 @@ namespace settings.plans {
         toggleAll = () => {
             if (this.toggleAllText === 'Expand All') {
                 this.toggleAllText = 'Collapse All';
-                this.planService.planRules.forEach(r => r.isAccordianOpen = true);
+                this.planSvc.planRules.forEach(r => r.isAccordianOpen = true);
             } else {
                 this.toggleAllText = 'Expand All';
-                this.planService.planRules.forEach(r => r.isAccordianOpen = false);
+                this.planSvc.planRules.forEach(r => r.isAccordianOpen = false);
             }
         }
 
@@ -58,10 +54,10 @@ namespace settings.plans {
                 this.uiAlertsService.addDanger("No Rule is selected");
                 return;
             }
-            let attributes = this.planService.allRuleDetails.filter(eachRule => eachRule.ruleUID === this.newRule.ruleUID)[0]?.participantAttributes;
+            let attributes = this.planSvc.allRuleDetails.filter(eachRule => eachRule.ruleUID === this.newRule.ruleUID)[0]?.participantAttributes;
             if (attributes?.length === 0) {
                 this.newRule.participantAttributes = attributes;
-                this.planService.planRules.push({
+                this.planSvc.planRules.push({
                     ...this.newRule,
                     priority: -1
                 });
@@ -69,7 +65,7 @@ namespace settings.plans {
             } else {
                 attributes?.forEach(
                     (each) => {
-                        let paDropdownValues = this.planService.getSelectedCategoryValues(each.participantAttributeId);
+                        let paDropdownValues = this.planSvc.getSelectedCategoryValues(each.participantAttributeId);
                         paDropdownValues.then(result1 => {
                             apiresponse++;
                             let allDropdownValuesFromAPI = [];
@@ -113,7 +109,7 @@ namespace settings.plans {
                         paDropdownValues.finally(() => {
                             if (apiresponse === attributes.length) {
                                 this.newRule.participantAttributes = attributes;
-                                this.planService.planRules.push({
+                                this.planSvc.planRules.push({
                                     ...this.newRule,
                                     priority: -1
                                 });
@@ -126,7 +122,7 @@ namespace settings.plans {
         }
 
         removeRule = (ruleUID) => {
-            this.planService.planRules = this.planService.planRules.filter(r => {
+            this.planSvc.planRules = this.planSvc.planRules.filter(r => {
                 return r.ruleUID != ruleUID;
             });
         }

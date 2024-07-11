@@ -21,6 +21,9 @@
 .inside-margin-left {
     margin-left: 3.33%;
 }
+.plan-margin{
+    margin: 2px;
+}
 
 .inside-input-width {
     width: 20% !important;
@@ -33,6 +36,10 @@
 .re-pa-textContent {
     padding: 10px;
     line-height: 1.4;
+}
+.readonly-enabled {
+    cursor: not-allowed;
+    opacity: 0.5
 }
 
 .re-pa-tableContent {

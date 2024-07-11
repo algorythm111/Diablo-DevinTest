@@ -183,7 +183,6 @@
                                     each.participantAttributeValues = selectedValuesfromAPI;
                                 }).catch((err) => {
                                     apiresponse++;
-                                    console.log(err);
                                 });
                                 paDropdownValues.finally(() => {
                                     if (apiresponse === this.attributes.length) {
@@ -196,7 +195,6 @@
 
                     }).catch((err) => {
                         this.utilitiesMainService.isInitialized.intialized = true;
-                        console.log(err);
                     });
                 }
                 if (this.rule.grantDateSelectionType)
@@ -264,7 +262,6 @@
         };
         private persistRule(exitAfterSaving) {
             let isValid = this.isValid();
-            const alert = {} as IAlert;
             if (isValid) {
                 this.utilitiesMainService.isInitialized.intialized = false;
                 this.uiAlertsService.createSavingAlert();
@@ -297,9 +294,7 @@
                 });
             } else {
                 this.uiAlertsService.clearAlerts();
-                alert.type = "danger";
-                alert.message = "There are fields missing required for save. See the field(s) indicated below."
-                this.uiAlertsService.addNewAlert(alert);
+                this.uiAlertsService.danger("There are fields missing required for save. See the field(s) indicated below.")
                 this.$scope.$broadcast("manualValidation", true);
             };
         }

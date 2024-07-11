@@ -408,9 +408,8 @@
                                         <div class="col-xs-1 addon-with-datepicker">
                                             <span class="input-group-addon grants-input-btn" ng-click="!ctrl.isCurrentProfileReadOnly && ctrl.calculateREDate()">
                                                 <span class="glyphicon"
-                                                      ng-class="{'glyphicon-refresh glyphicon-refresh-animate': ctrl.loadingREDate, 'glyphicon-import': !ctrl.loadingREDate}"
-                                                      title="Calculate Retirement Eligibility Date"
-                                                      ng-style="{'cursor': ctrl.isCurrentProfileReadOnly &&  'not-allowed','opacity': ctrl.isCurrentProfileReadOnly && 0.5  }"></span>
+                                                      ng-class="{'glyphicon-refresh glyphicon-refresh-animate': ctrl.loadingREDate, 'glyphicon-import': !ctrl.loadingREDate, 'readonly-enabled': ctrl.isCurrentProfileReadOnly}"
+                                                      title="Calculate Retirement Eligibility Date"></span>
                                             </span>
                                         </div>
                                     </div>
@@ -429,9 +428,8 @@
                                         <div class="col-xs-1 addon-with-datepicker" ng-if="ctrl.grantService.grant.taxationRetirementEligible">
                                             <span class="input-group-addon grants-input-btn" ng-click="!ctrl.isCurrentProfileReadOnly && ctrl.calculateTaxREDate()">
                                                 <span class="glyphicon" 
-                                                      ng-class="{'glyphicon-refresh glyphicon-refresh-animate': ctrl.loadingTaxationREDate, 'glyphicon-import': !ctrl.loadingTaxationREDate}" 
+                                                      ng-class="{'glyphicon-refresh glyphicon-refresh-animate': ctrl.loadingTaxationREDate, 'glyphicon-import': !ctrl.loadingTaxationREDate, 'readonly-enabled': ctrl.isCurrentProfileReadOnly}" 
                                                       title="Calculate Taxation Retirement Eligibility Date"
-                                                      ng-style="{'cursor': ctrl.isCurrentProfileReadOnly &&  'not-allowed','opacity': ctrl.isCurrentProfileReadOnly && 0.5  }"
                                                 ></span>
                                             </span>
                                         </div>

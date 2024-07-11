@@ -767,7 +767,6 @@
                                 })
                                     .catch((err) => {
                                         apiresponse++;
-                                        console.log(err);
                                     });
                                 paDropdownValues.finally(() => {
                                     if (apiresponse === attributes.length) {

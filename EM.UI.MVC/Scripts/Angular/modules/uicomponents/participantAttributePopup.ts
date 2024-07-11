@@ -60,8 +60,6 @@ namespace uic {
                     );
 
                     selectedPA.participantAttributeDropdownValues = allDropdownValuesFromAPI;
-                }).catch((err) => {
-                    console.log(err);
                 }).finally(() => this.isLoading = false);
 
                 this.attributes.forEach(
