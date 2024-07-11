@@ -242,6 +242,9 @@ namespace EM.Services
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
+            collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
+            collection.AddScoped<IParticipantAttributeRepository, ParticipantAttributeRepository>();
+            collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<IUserValidationRepository, UserValidationRepository>();
@@ -378,6 +381,9 @@ namespace EM.Services
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<DocumentEditorService, DocumentEditorService>();
+            collection.AddScoped<IParticipantAttributeService, ParticipantAttributeService>();
+            collection.AddScoped<IParticipantAttributeMappingService, ParticipantAttributeMappingService>();
+
 
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
@@ -555,6 +561,12 @@ namespace EM.Services
             collection.AddScoped<IPhysicalFileProviderBase, PhysicalFileProvider>();
             collection.AddScoped<IFileManagerService, FileManagerService>();
             collection.AddScoped<IFileManagerRepository, FileManagerRepository>();
+            #endregion
+
+            #region Rules
+            collection.AddScoped<ICompanyPlanRuleRepository, CompanyPlanRuleRepository>();
+            collection.AddScoped<ICompanyPlanRuleService, CompanyPlanRuleService>();
+            collection.AddScoped<ICompanyRuleValidationRepository, CompanyRuleValidationRepository>();
             #endregion
 
             var serviceProvider = collection.BuildServiceProvider(true);
