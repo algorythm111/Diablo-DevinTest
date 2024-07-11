@@ -1,7 +1,7 @@
 ﻿
 namespace EM.BusinessLogic.ParticipantAttribute
 {
-    public class ParticipantAttributeBase
+    public abstract class ParticipantAttributeBase
     {
         public string Name { get; set; }
         public string Description { get; set; }
