@@ -5388,7 +5388,7 @@ namespace EM.Entities.Repositories
                 award.EquityHolder.RetirementEligibilityDate = entity.EquityHolder.RETELIGIBILITYDATE?.Date;
                 award.RetirementEligibilityDate = entity.RetireEligDate?.Date;
                 award.RuleUid = entity.Ruleuid;
-                award.ReRuleName = entity.ReRuleName;
+                award.RetirementEligibilityRuleName = entity.ReRuleName;
                 award.EquityHolder.TransferAgentAccountNumber = entity.EquityHolder.TRANSFERAGENTACCOUNTNUMBER ?? "";
                 award.EquityHolder.Comments = entity.EquityHolder.PARTICIPANTCOMMENT ?? "";
                 award.EquityHolder.UserId = entity.EquityHolder.USERID?.ToInt() ?? 0;
@@ -6517,8 +6517,8 @@ namespace EM.Entities.Repositories
                 award.RuleUid = entity.Ruleuid;
                 award.TaxationREDate = entity.TaxationREDate?.Date;
                 award.TaxationRuleUid = entity.TaxationRuleuid;
-                award.ReRuleName = entity.ReRuleName;
-                award.TaxReRuleName = entity.TaxReRuleName;
+                award.RetirementEligibilityRuleName = entity.ReRuleName;
+                award.TaxationRetirementEligibilityRuleName = entity.TaxReRuleName;
                 award.EquityHolder.TransferAgentAccountNumber = entity.EquityHolder.TRANSFERAGENTACCOUNTNUMBER ?? "";
                 award.EquityHolder.Comments = entity.EquityHolder.PARTICIPANTCOMMENT ?? "";
                 award.EquityHolder.UserId = entity.EquityHolder.USERID.HasValue

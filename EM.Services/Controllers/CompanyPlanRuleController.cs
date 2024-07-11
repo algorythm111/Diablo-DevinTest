@@ -237,23 +237,17 @@ namespace EM.Services.Controllers
         public async Task<HttpResponseMessage> DeleteCompanyLevelPlanRuleAsync([FromUri] string ruleId)
         {
             ISaveResult result;
-            try
+            var errResult = new ResultErrorFactory();
+            if (!Guid.TryParse(ruleId, out var id))
             {
-                var errResult = new ResultErrorFactory();
-                if (!Guid.TryParse(ruleId, out var id))
-                {
-                    return Request.CreateResponse(HttpStatusCode.BadRequest, errResult.GetErrorResult(new[] { InValidRule }));
-                }
-                result = await _companyPlanRuleService.DeleteCompanyLevelPlanRuleAsync(SessionVars.CompanyID, SessionVars.UserID, id);
+                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult.GetErrorResult(new[] { InValidRule }));
             }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "Unexpected error while deleting company level plan's rule.");
-                var errResult = new SaveResult();
-                errResult.Errors.Add("Unexpected error while deleting company level plan's rule.");
-                return Request.CreateResponse(HttpStatusCode.BadRequest, errResult);
-            }
+            result = await _companyPlanRuleService.DeleteCompanyLevelPlanRuleAsync(SessionVars.CompanyID, SessionVars.UserID, id);
 
+            if (result != null && !result.Successful)
+            {
+                return Request.CreateResponse(HttpStatusCode.BadRequest, result);
+            }
             return CreateResponseFromResult(result);
         }
 

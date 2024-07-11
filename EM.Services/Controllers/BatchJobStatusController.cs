@@ -66,16 +66,9 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage GetBatchReportData(decimal batchNo)
         {
-            try
-            {
-                string report = _batchstatusRepository.GetBatchReportStringData(batchNo, SessionVars.CompanyID);
-                var response = Request.CreateResponseMessage(report);
-                return response;
-            }                       
-            catch (Exception)
-            {
-                return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Something went wrong. Please try again after some time.");
-            }
+            string report = _batchstatusRepository.GetBatchReportStringData(batchNo, SessionVars.CompanyID);
+            var response = Request.CreateResponseMessage(report);
+            return response;
         }
     }
 }
