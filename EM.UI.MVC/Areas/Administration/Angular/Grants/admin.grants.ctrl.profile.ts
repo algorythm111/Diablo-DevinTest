@@ -24,7 +24,7 @@
         me.terminationActionTypes = ['Forfeit', 'Accelerate', 'Continue Vest'];
         me.oldTaxationREDate = null;
         me.oldTaxationRuleUid = null;
-        me.oldTaxReRuleName = null;
+        me.oldTaxationRuleName = null;
         if (['PSU', 'PSUM', 'PSUB'].includes(me.grantService.grant.awardType)) {
             me.terminationActionTypes.push('Prorate with Continue Vest');
         }
@@ -222,18 +222,18 @@
             if (!me.grantService.grant.taxationRetirementEligible) {
                 // Clear Taxation RE date fields and store in variable
                 me.oldTaxationREDate = me.grantService.grant.taxationREDate;
-                if (me.grantService.grant.taxationRuleUid && me.grantService.grant.taxReRuleName) {
+                if (me.grantService.grant.taxationRuleUid && me.grantService.grant.taxationRetirementEligibilityRuleName) {
                     me.oldTaxationRuleUid = me.grantService.grant.taxationRuleUid;
-                    me.oldTaxReRuleName = me.grantService.grant.taxReRuleName;
+                    me.oldTaxationRuleName = me.grantService.grant.taxationRetirementEligibilityRuleName;
                 }
                 me.grantService.grant.taxationREDate = null;
                 me.grantService.grant.taxationRuleUid = null;
-                me.grantService.grant.taxReRuleName = null;
+                me.grantService.grant.taxationRetirementEligibilityRuleName = null;
             } else if (me.oldTaxationREDate) {
                 me.grantService.grant.taxationREDate = me.oldTaxationREDate;
-                if (me.oldTaxationRuleUid && me.oldTaxReRuleName) {
+                if (me.oldTaxationRuleUid && me.oldTaxationRuleName) {
                     me.grantService.grant.taxationRuleUid = me.oldTaxationRuleUid;
-                    me.grantService.grant.taxReRuleName = me.oldTaxReRuleName;
+                    me.grantService.grant.taxationRetirementEligibilityRuleName = me.oldTaxationRuleName;
                 }
             }
         };
@@ -362,7 +362,7 @@
                     let recaldate = new Date(datere);
                     me.grantService.grant.taxationREDate = angular.copy(recaldate);
                     me.grantService.grant.taxationRuleUid = me.grantService.retirementEligibilityDateHolder.ruleUId;
-                    me.grantService.grant.taxReRuleName = me.grantService.retirementEligibilityDateHolder.ruleName;
+                    me.grantService.grant.taxationRetirementEligibilityRuleName = me.grantService.retirementEligibilityDateHolder.ruleName;
                     me.grantService.retirementEligibilityDateHolder = null;
                 }
                 else if (me.grantService.grant.equityHolder.taxationREDate) {
@@ -399,7 +399,7 @@
                     let recaldate = new Date(datere);
                     me.grantService.grant.retirementEligibilityDate = angular.copy(recaldate);
                     me.grantService.grant.ruleUid = me.grantService.retirementEligibilityDateHolder.ruleUId;
-                    me.grantService.grant.reRuleName = me.grantService.retirementEligibilityDateHolder.ruleName;
+                    me.grantService.grant.retirementEligibilityRuleName = me.grantService.retirementEligibilityDateHolder.ruleName;
                     me.grantService.retirementEligibilityDateHolder = null;
                 }
                 else if (me.grantService.grant.equityHolder.retirementEligibilityDate) {
@@ -430,16 +430,16 @@
         }
 
         me.changeREDate = function () {
-            if (me.grantService.grant.ruleUid && me.grantService.grant.reRuleName) {
+            if (me.grantService.grant.ruleUid && me.grantService.grant.retirementEligibilityRuleName) {
                 me.grantService.grant.ruleUid = null;
-                me.grantService.grant.reRuleName = null;
+                me.grantService.grant.retirementEligibilityRuleName = null;
             }
         }
 
         me.changeTaxREDate = function () {
-            if (me.grantService.grant.taxationRuleUid && me.grantService.grant.taxReRuleName) {
+            if (me.grantService.grant.taxationRuleUid && me.grantService.grant.taxationRetirementEligibilityRuleName) {
                 me.grantService.grant.taxationRuleUid = null;
-                me.grantService.grant.taxReRuleName = null;
+                me.grantService.grant.taxationRetirementEligibilityRuleName = null;
             }
         }
 

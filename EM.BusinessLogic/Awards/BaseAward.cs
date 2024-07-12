@@ -81,8 +81,8 @@ namespace EM.BusinessLogic.Awards
         public bool HasLongSharesLots { get; set; }
         public Guid? RuleUid { get; set; }
         public Guid? TaxationRuleUid { get; set; }
-        public string ReRuleName { get; set; }
-        public string TaxReRuleName { get; set; }
+        public string RetirementEligibilityRuleName { get; set; }
+        public string TaxationRetirementEligibilityRuleName { get; set; }
 
         public abstract void Forfeit();
         public abstract void Transfer();
