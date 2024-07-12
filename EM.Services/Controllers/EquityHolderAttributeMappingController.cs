@@ -44,7 +44,7 @@ namespace EM.Services.Controllers
         [Route("{equityHolderId:decimal}/Histories/{attributeId:decimal}")]
         [ResponseType(typeof(IList<EquityHolderAttributeHistoryDto>))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> GetAllPaMappingForHistoryAsync(decimal equityHolderId, decimal attributeId)
+        public async Task<HttpResponseMessage> GetAllEquityHolderAttributeMappingForHistoryAsync(decimal equityHolderId, decimal attributeId)
         {
             var mappingHistories = await _equityHolderAttributeMappingService.GetAllEquityHolderAttributeMappingForHistoryAsync(SessionVars.CompanyID, equityHolderId, attributeId);
             var equityHolderAttribute = Mapper.Map<IList<EquityHolderAttributeHistoryDto>>(mappingHistories);
@@ -62,7 +62,7 @@ namespace EM.Services.Controllers
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> UpdatePaMappingHistoricalDataAsync(EquityHolderAttributeHistoryUpdateDto historyUpdateDto)
+        public async Task<HttpResponseMessage> UpdateEquityHolderAttributeMappingHistoricalDataAsync(EquityHolderAttributeHistoryUpdateDto historyUpdateDto)
         {
             if (historyUpdateDto is null)
                 return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidRequest));
@@ -86,7 +86,7 @@ namespace EM.Services.Controllers
         [Route("{mappingId:decimal}/delete")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> DeletePaMappingHistoryAsync(decimal mappingId, [FromBody] IList<EquityHolderAttributeValueType> historyIds)
+        public async Task<HttpResponseMessage> DeleteEquityHolderAttributeMappingHistoryAsync(decimal mappingId, [FromBody] IList<EquityHolderAttributeValueType> historyIds)
         {
             var result = await _equityHolderAttributeMappingService.DeleteEquityHolderAttributeMappingHistoryAsync(mappingId, historyIds, SessionVars.UserID, SessionVars.CompanyID);
             return CreateResponseFromResult(result);
@@ -103,7 +103,7 @@ namespace EM.Services.Controllers
         [Route("")]
         [ResponseType(typeof(IList<EquityHolderAttributeAutocompleteDto>))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> GetParticipantAttributeForAutocomplete()
+        public async Task<HttpResponseMessage> GetEquityHolderAttributeForAutocomplete()
         {
             var pa = await _equityHolderAttributeMappingService.GetEquityHolderAttributeForAutocomplete(SessionVars.CompanyID);
             var result = Mapper.Map<IList<EquityHolderAttributeAutocompleteDto>>(pa);

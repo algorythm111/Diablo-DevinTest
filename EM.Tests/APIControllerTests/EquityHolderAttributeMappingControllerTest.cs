@@ -54,7 +54,7 @@ namespace EM.Tests.APIControllerTests
                 });
 
             //Act.
-            var response = await sut.GetParticipantAttributeForAutocomplete();
+            var response = await sut.GetEquityHolderAttributeForAutocomplete();
 
             //Assert
             response.Should().BeAssignableTo<HttpResponseMessage>();
@@ -89,7 +89,7 @@ namespace EM.Tests.APIControllerTests
                             });
 
             //Act.
-            var response = await sut.GetAllPaMappingForHistoryAsync(equityHolderId, attributeId);
+            var response = await sut.GetAllEquityHolderAttributeMappingForHistoryAsync(equityHolderId, attributeId);
 
             //Assert
             response
@@ -119,7 +119,7 @@ namespace EM.Tests.APIControllerTests
             var sut = GenerateParticipantAttributeMappingController(_equityHolderAttributeMappingService);
 
             //Act.
-            var response = await sut.UpdatePaMappingHistoricalDataAsync(null);
+            var response = await sut.UpdateEquityHolderAttributeMappingHistoricalDataAsync(null);
 
             //Assert
             response
@@ -174,7 +174,7 @@ namespace EM.Tests.APIControllerTests
                 .Returns(new SaveResult());
 
             //Act.
-            var response = await sut.UpdatePaMappingHistoricalDataAsync(historyUpdateDto);
+            var response = await sut.UpdateEquityHolderAttributeMappingHistoricalDataAsync(historyUpdateDto);
 
             //Assert
             response
@@ -227,7 +227,7 @@ namespace EM.Tests.APIControllerTests
                 .Returns(new SaveResult());
 
             //Act.
-            var response = await sut.DeletePaMappingHistoryAsync(mappingId, historyIds);
+            var response = await sut.DeleteEquityHolderAttributeMappingHistoryAsync(mappingId, historyIds);
 
             //Assert
             response

@@ -48,7 +48,7 @@
             return deleteCompensationSourceResource.set(historyIds).$promise;
         }
         me.getParticipantAttributesForAutocomplete = function () {
-            const getPAMappingPromise = gatewaySvc.createResource(this.equityHolderAttributeMappingUrl);
+            const getPAMappingPromise = gatewaySvc.createResource(equityHolderAttributeMappingUrl);
             return getPAMappingPromise.query().$promise;
         }
 

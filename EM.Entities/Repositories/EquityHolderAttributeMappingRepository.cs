@@ -59,12 +59,12 @@ namespace EM.Entities.Repositories
         {
             var equityHolderId = equityHolder.Id;
             var result = new SaveEquityHolderResult();
-            var paIds = equityHolder.EquityHolderAttributes.Select(x => x.AttributeId).ToList();
+            var equityHolderAttributeIds = equityHolder.EquityHolderAttributes.Select(x => x.AttributeId).ToList();
 
             var mappingQuery = context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
                 .Where(x => x.EQUITYHOLDERID == equityHolderId
                                      && x.COMPANYID == companyId
-                                     && paIds.Contains(x.EQUITYHOLDERATTRIBUTEID));
+                                     && equityHolderAttributeIds.Contains(x.EQUITYHOLDERATTRIBUTEID));
 
             var attributeValues = mappingQuery
                 .Where(x => x.EMS_EQUITYHOLDER_ATTRIBUTE.ISTRACKED.ToUpper().Equals("Y")
@@ -72,7 +72,7 @@ namespace EM.Entities.Repositories
 
             var attributes = context.EMS_EQUITYHOLDER_ATTRIBUTE
                 .Where(p => p.COMPANYID == companyId
-              && paIds.Contains(p.ID)).ToList();
+              && equityHolderAttributeIds.Contains(p.ID)).ToList();
 
             var mappingIds = mappingQuery.Select(s => s.ID);
             var mappingValues = mappingQuery.ToList();
@@ -92,13 +92,13 @@ namespace EM.Entities.Repositories
                 result = ValidateMappingData(mappingValues, pa, attributes);
                 if (result.Errors.Any()) return result;
 
-                var paData = mappingValues
+                var equityHolderAttributeData = mappingValues
                     .FirstOrDefault(f => f.EQUITYHOLDERATTRIBUTEID == pa.AttributeId);
 
-                if (paData == null)
+                if (equityHolderAttributeData == null)
                 {
                     //creating new PA mapping when already not exists.
-                    paData = new EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING()
+                    equityHolderAttributeData = new EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING()
                     {
                         COMPANYID = companyId,
                         EQUITYHOLDERID = equityHolderId,
@@ -109,15 +109,15 @@ namespace EM.Entities.Repositories
                         LASTMODDATETIME = DateTime.Now,
                         LASTMODUSERID = userId
                     };
-                    context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.Add(paData);
+                    context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.Add(equityHolderAttributeData);
                 }
-                else if (paData.EMS_EQUITYHOLDER_ATTRIBUTE.ISTRACKED.ToUpper().Equals("Y"))
+                else if (equityHolderAttributeData.EMS_EQUITYHOLDER_ATTRIBUTE.ISTRACKED.ToUpper().Equals("Y"))
                 {
-                    TrackedEntityUpdate(userId, pa, historicalMappingData, paData, futureMappingData);
+                    TrackedEntityUpdate(userId, pa, historicalMappingData, equityHolderAttributeData, futureMappingData);
                 }
                 else
                 {
-                    NonTrackedEntityUpdate(userId, paData, pa);
+                    NonTrackedEntityUpdate(userId, equityHolderAttributeData, pa);
                 }
             }
             return result;
