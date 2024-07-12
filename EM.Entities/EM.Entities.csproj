@@ -593,10 +593,10 @@
     <Compile Include="CompanyContacts\Configurations\COMPANY_CONTACT_DISTGROUP_Configuration.cs" />
     <Compile Include="CompanyContacts\COMPANY_CONTACT.cs" />
     <Compile Include="CompanyContacts\COMPANY_CONTACT_DISTGROUP.cs" />
-    <Compile Include="Equityholders\Configurations\EmsEquityholderAttributeConfiguration.cs" />
-    <Compile Include="Equityholders\Configurations\EmsEquityholderAttributeFutureDataConfiguration.cs" />
-    <Compile Include="Equityholders\Configurations\EmsEquityholderAttributeHistoryConfiguration.cs" />
-    <Compile Include="Equityholders\Configurations\EmsEquityholderAttributeMappingConfiguration.cs" />
+    <Compile Include="Equityholders\Configurations\EmsEquityHolderAttributeConfiguration.cs" />
+    <Compile Include="Equityholders\Configurations\EmsEquityHolderAttributeFutureDataConfiguration.cs" />
+    <Compile Include="Equityholders\Configurations\EmsEquityHolderAttributeHistoryConfiguration.cs" />
+    <Compile Include="Equityholders\Configurations\EmsEquityHolderAttributeMappingConfiguration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_EQH_TAX_DISTRIBUTION_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_EQUITYHOLDER_GROUP_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_EQUITYHOLDER_GROUP_MEMBER_Configuration.cs" />
@@ -1266,8 +1266,8 @@
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
     <Compile Include="Repositories\AnalyticsRepository.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
-    <Compile Include="Repositories\ParticipantAttributeMappingRepository.cs" />
-    <Compile Include="Repositories\ParticipantAttributeRepository.cs" />
+    <Compile Include="Repositories\EquityHolderAttributeMappingRepository.cs" />
+    <Compile Include="Repositories\EquityHolderAttributeRepository.cs" />
     <Compile Include="Repositories\DeltaFilesRepository.cs" />
     <Compile Include="Repositories\FileManagerRepository.cs" />
     <Compile Include="Repositories\CompanyContactRepository.cs" />
@@ -1670,9 +1670,7 @@
   <ItemGroup>
     <Compile Include="Results\RunReportResult.cs" />
   </ItemGroup>
-  <ItemGroup>
-    <Folder Include="ParticipantAttribute\Configurations\" />
-  </ItemGroup>
+  <ItemGroup />
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Import Project="..\packages\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.25.1.40\build\net45\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.targets" Condition="Exists('..\packages\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.25.1.40\build\net45\Syncfusion.HtmlToPdfConverter.AspNet.Mvc5.targets')" />
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">

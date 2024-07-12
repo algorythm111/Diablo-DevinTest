@@ -1,7 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using EM.Entities.Companies;
+﻿using EM.Entities.Companies;
 using EM.Entities.Users;
+using System;
+using System.Collections.Generic;
 
 namespace EM.Entities.Equityholders
 {
@@ -10,12 +10,12 @@ namespace EM.Entities.Equityholders
     /// </summary>
     public partial class EMS_EQUITYHOLDER_ATTRIBUTE
     {
-        public decimal ID { get; set; }
+        public long ID { get; set; }
         public decimal COMPANYID { get; set; }
         public string ATTRIBUTENAME { get; set; }
         public string DESCRIPTION { get; set; }
         public string ISTRACKED { get; set; }
-        public decimal DISPLAYORDER { get; set; }
+        public int DISPLAYORDER { get; set; }
         public string SECURITYMATRIXENABLED { get; set; }
         public string DISABLE { get; set; }
         public string SOURCE { get; set; }

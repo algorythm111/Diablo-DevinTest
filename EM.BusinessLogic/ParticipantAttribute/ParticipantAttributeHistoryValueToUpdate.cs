@@ -4,8 +4,8 @@ namespace EM.BusinessLogic.ParticipantAttribute
 {
     public class ParticipantAttributeHistoryValueToUpdate
     {
-        public decimal Id { get; set; }
-        public decimal MappingId { get; set; }
+        public long Id { get; set; }
+        public long MappingId { get; set; }
         public string Value { get; set; }
         public ParticipantAttributeValue ValueType { get; set; }
     }

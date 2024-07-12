@@ -4,8 +4,6 @@ using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ParticipantAttribute;
 using NewRelic.Api.Agent;
 using System.Collections.Generic;
-using System.Collections.Specialized;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services
@@ -13,16 +11,16 @@ namespace EM.BusinessLogic.Services
     /// <summary>
     /// Defining the contract for working with participant attribute business operation.
     /// </summary>
-    public class ParticipantAttributeMappingService : IParticipantAttributeMappingService
+    public class EquityHolderAttributeMappingService : IEquityHolderAttributeMappingService
     {
-        private readonly IParticipantAttributeMappingRepository _participantAttributeMappingRepo;
+        private readonly IEquityHolderAttributeMappingRepository _participantAttributeMappingRepo;
 
-        public ParticipantAttributeMappingService(IParticipantAttributeMappingRepository participantAttributeMappingRepo)
+        public EquityHolderAttributeMappingService(IEquityHolderAttributeMappingRepository participantAttributeMappingRepo)
         {
             _participantAttributeMappingRepo = participantAttributeMappingRepo;
         }
 
-        /// <inheritdoc cref="IParticipantAttributeMappingService.GetAllPaMappingForHistoryAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeMappingService.GetAllPaMappingForHistoryAsync"/>
         [Transaction]
         public async Task<IList<ParticipantAttributeHistoryResult>> GetAllPaMappingForHistoryAsync(int companyId, decimal equityHolderId, decimal attributeId)
         {
@@ -30,7 +28,7 @@ namespace EM.BusinessLogic.Services
             return result;
         }
 
-        /// <inheritdoc cref="IParticipantAttributeMappingService.UpdatePaMappingHistoricalDataAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeMappingService.UpdatePaMappingHistoricalDataAsync"/>
         [Transaction]
         public async Task<ISaveResult> UpdatePaMappingHistoricalDataAsync(int companyId, int userId, ParticipantAttributeHistoryToUpdate historyToUpdate)
         {
@@ -38,7 +36,7 @@ namespace EM.BusinessLogic.Services
             return result;
         }
 
-        /// <inheritdoc cref="IParticipantAttributeMappingService.DeletePaMappingHistoryAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeMappingService.DeletePaMappingHistoryAsync"/>
         [Transaction]
         public async Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IList<ParticipantAttributeValueType> historyIds, int userId, int companyId)
         {

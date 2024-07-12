@@ -1,12 +1,9 @@
-﻿using EM.BusinessLogic.DomainServices;
-using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.ParticipantAttribute;
 using NewRelic.Api.Agent;
-using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services
@@ -14,23 +11,23 @@ namespace EM.BusinessLogic.Services
     /// <summary>
     /// Defining the contract for working with participant attribute business operation.
     /// </summary>
-    public class ParticipantAttributeService : IParticipantAttributeService
+    public class EquityHolderAttributeService : IEquityHolderAttributeService
     {
         private const string NameAlreadyExists = "Participant Attribute name already exists.";
         private const string ParticipantExistInMapping = "The Participant Attribute cannot be deleted as it contains participant data.";
         private const string InvalidParticipantAttributeDefinition = "Invalid participant attribute definition.";
 
 
-        private readonly IParticipantAttributeRepository _participantAttributeRepo;
-        private readonly IParticipantAttributeMappingRepository _participantAttributeMappingRepo;
+        private readonly IEquityHolderAttributeRepository _participantAttributeRepo;
+        private readonly IEquityHolderAttributeMappingRepository _participantAttributeMappingRepo;
 
-        public ParticipantAttributeService(IParticipantAttributeRepository participantAttributeRepo, IParticipantAttributeMappingRepository participantAttributeMappingRepo)
+        public EquityHolderAttributeService(IEquityHolderAttributeRepository participantAttributeRepo, IEquityHolderAttributeMappingRepository participantAttributeMappingRepo)
         {
             _participantAttributeRepo = participantAttributeRepo;
             _participantAttributeMappingRepo = participantAttributeMappingRepo;
         }
 
-        /// <inheritdoc cref="IParticipantAttributeService.CreateParticipantAttributeAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeService.CreateParticipantAttributeAsync"/>
         [Transaction]
         public async Task<ISaveResult> CreateParticipantAttributeAsync(ParticipantAttributeToCreate newParticipantAttribute, int companyId, int userId)
         {
@@ -53,7 +50,7 @@ namespace EM.BusinessLogic.Services
 
         }
 
-        /// <inheritdoc cref="IParticipantAttributeService.GetParticipantAttributesAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeService.GetParticipantAttributesAsync"/>
         [Transaction]
         public async Task<IList<ParticipantAttributeResult>> GetParticipantAttributesAsync(int companyId)
         {
@@ -61,7 +58,7 @@ namespace EM.BusinessLogic.Services
             return attributes;
         }
 
-        /// <inheritdoc cref="IParticipantAttributeService.GetParticipantAttributeByIdAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeService.GetParticipantAttributeByIdAsync"/>
         [Transaction]
         public async Task<ParticipantAttributeResult> GetParticipantAttributeByIdAsync(decimal id, int companyId)
         {

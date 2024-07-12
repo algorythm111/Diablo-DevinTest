@@ -25,11 +25,11 @@ namespace EM.Tests.APIControllerTests
 
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const int ROLE_ID = 22; // SOA
-        private readonly IParticipantAttributeMappingService _participantAttributeMappingService;
+        private readonly IEquityHolderAttributeMappingService _participantAttributeMappingService;
         public ParticipantAttributeMappingControllerTest()
         {
             AutomapperFixture.Initialize();
-            _participantAttributeMappingService = Substitute.For<IParticipantAttributeMappingService>();
+            _participantAttributeMappingService = Substitute.For<IEquityHolderAttributeMappingService>();
         }
 
         [Trait("TestCategory", "UnitTest")]
@@ -249,8 +249,8 @@ namespace EM.Tests.APIControllerTests
                 .BeTrue();
         }
 
-        private ParticipantAttributeMappingController GenerateParticipantAttributeMappingController(
-           IParticipantAttributeMappingService participantAttributeMappingService = null)
+        private EquityHolderAttributeMappingController GenerateParticipantAttributeMappingController(
+           IEquityHolderAttributeMappingService participantAttributeMappingService = null)
         {
             var sUId = SessionScaffolder.DirectSessionGeneration(DefaultUser);
             SessionScaffolder.Setup(sUId, ROLE_ID, COMPANY_ID);
@@ -260,7 +260,7 @@ namespace EM.Tests.APIControllerTests
                 : controllerContextGenerator.GenerateControllerContext(sUId);
 
             var controller =
-                new ParticipantAttributeMappingController(participantAttributeMappingService ?? ParticipantAttributeMappingService)
+                new EquityHolderAttributeMappingController(participantAttributeMappingService ?? ParticipantAttributeMappingService)
                 {
                     ControllerContext = context
                 };

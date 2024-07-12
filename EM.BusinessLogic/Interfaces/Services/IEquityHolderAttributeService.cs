@@ -1,6 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ParticipantAttribute;
-using EM.DTO.ParticipantAttribute;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -9,7 +8,7 @@ namespace EM.BusinessLogic.Interfaces.Services
     /// <summary>
     /// Expose the contract for working with participant attribute business operation.
     /// </summary>
-    public interface IParticipantAttributeService
+    public interface IEquityHolderAttributeService
     {
 
         /// <summary>

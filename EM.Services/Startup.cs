@@ -87,12 +87,12 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+using System.Security.Claims;
+using System.Web.Helpers;
 using System.Web.Http;
 using System.Web.Http.Dependencies;
 using System.Web.Http.Dispatcher;
 using System.Web.Mvc;
-using System.Security.Claims;
-using System.Web.Helpers;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
@@ -169,7 +169,7 @@ namespace EM.Services
 
             // anti-forgery config
             AntiForgeryConfig.UniqueClaimTypeIdentifier = ClaimTypes.NameIdentifier;
-            
+
             // setup our http configuration
             HttpConfiguration config = new HttpConfiguration();
 
@@ -242,9 +242,8 @@ namespace EM.Services
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
-            collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
-            collection.AddScoped<IParticipantAttributeRepository, ParticipantAttributeRepository>();
-            collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
+            collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
+            collection.AddScoped<IEquityHolderAttributeRepository, EquityHolderAttributeRepository>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<IUserValidationRepository, UserValidationRepository>();
@@ -381,8 +380,8 @@ namespace EM.Services
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<DocumentEditorService, DocumentEditorService>();
-            collection.AddScoped<IParticipantAttributeService, ParticipantAttributeService>();
-            collection.AddScoped<IParticipantAttributeMappingService, ParticipantAttributeMappingService>();
+            collection.AddScoped<IEquityHolderAttributeService, EquityHolderAttributeService>();
+            collection.AddScoped<IEquityHolderAttributeMappingService, EquityHolderAttributeMappingService>();
 
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();

@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ParticipantAttribute;
 using System.Collections.Generic;
-using System.Collections.Specialized;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Services
@@ -9,7 +8,7 @@ namespace EM.BusinessLogic.Interfaces.Services
     /// <summary>
     /// Expose the contract for working with participant attribute mapping business operation.
     /// </summary>
-    public interface IParticipantAttributeMappingService
+    public interface IEquityHolderAttributeMappingService
     {
         /// <summary>
         /// Get PA Mapping value including historical values.

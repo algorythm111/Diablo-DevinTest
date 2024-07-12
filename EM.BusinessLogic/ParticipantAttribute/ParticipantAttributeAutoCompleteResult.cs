@@ -1,18 +1,14 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+﻿using System.Collections.Generic;
 
 namespace EM.BusinessLogic.ParticipantAttribute
 {
-    public  class ParticipantAttributeAutoCompleteResult
+    public class ParticipantAttributeAutoCompleteResult
     {
         public ParticipantAttributeAutoCompleteResult()
         {
             AttributeValues = new List<string>();
         }
-        public decimal AttributeId { get; set; }
+        public long AttributeId { get; set; }
         public string Name { get; set; }
         public IList<string> AttributeValues { get; set; }
     }

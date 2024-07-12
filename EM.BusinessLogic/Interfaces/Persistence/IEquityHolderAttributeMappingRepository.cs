@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     /// <summary>
     /// Expose the contract for working with participant attribute mapping database operation.
     /// </summary>
-    public interface IParticipantAttributeMappingRepository
+    public interface IEquityHolderAttributeMappingRepository
     {
         /// <summary>
         /// Returns all the participant attribute labels of a specified company.

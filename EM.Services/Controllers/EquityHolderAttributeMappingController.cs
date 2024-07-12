@@ -8,7 +8,6 @@ using EM.DTO.ParticipantAttribute;
 using EM.Services.Helpers;
 using FluentValidation;
 using NewRelic.Api.Agent;
-using Newtonsoft.Json;
 using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
@@ -20,16 +19,16 @@ namespace EM.Services.Controllers
     /// <summary>
     /// Handles Participant Attribute Mapping http verb end-point.
     /// </summary>
-    [RoutePrefix("PAMapping")]
-    public class ParticipantAttributeMappingController : BaseController
+    [RoutePrefix("EquityHolderAttributeMapping")]
+    public class EquityHolderAttributeMappingController : BaseController
     {
         private const string InvalidRequest = "Invalid Request.";
-        private readonly IParticipantAttributeMappingService _participantAttributeMappingService;
+        private readonly IEquityHolderAttributeMappingService _participantAttributeMappingService;
 
         /// <summary>
         /// Injecting end-point dependency.
         /// </summary>
-        public ParticipantAttributeMappingController(IParticipantAttributeMappingService participantAttributeMappingService)
+        public EquityHolderAttributeMappingController(IEquityHolderAttributeMappingService participantAttributeMappingService)
         {
             _participantAttributeMappingService = participantAttributeMappingService;
         }
@@ -88,7 +87,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> DeletePaMappingHistoryAsync(decimal mappingId, [FromBody] IList<ParticipantAttributeValueType> historyIds)
-        {            
+        {
             var result = await _participantAttributeMappingService.DeletePaMappingHistoryAsync(mappingId, historyIds, SessionVars.UserID, SessionVars.CompanyID);
             return CreateResponseFromResult(result);
         }

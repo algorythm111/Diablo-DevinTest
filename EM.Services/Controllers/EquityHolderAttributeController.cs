@@ -19,17 +19,17 @@ namespace EM.Services.Controllers
     /// <summary>
     /// Handles Participant Attribute http verb end-point.
     /// </summary>
-    [RoutePrefix("ParticipantAttribute")]
-    public class ParticipantAttributeController : BaseController
+    [RoutePrefix("EquityHolderAttribute")]
+    public class EquityHolderAttributeController : BaseController
     {
         private const string InvalidCreateParam = "Invalid request.";
 
-        private readonly IParticipantAttributeService _participantAttributeService;
+        private readonly IEquityHolderAttributeService _participantAttributeService;
 
         /// <summary>
         /// Injecting end-point dependency.
         /// </summary>
-        public ParticipantAttributeController(IParticipantAttributeService participantAttributeService)
+        public EquityHolderAttributeController(IEquityHolderAttributeService participantAttributeService)
         {
             _participantAttributeService = participantAttributeService;
         }

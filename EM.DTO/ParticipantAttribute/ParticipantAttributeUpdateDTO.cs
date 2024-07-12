@@ -2,7 +2,7 @@
 {
     public class ParticipantAttributeUpdateDto
     {
-        public decimal Id { get; set; }
+        public long Id { get; set; }
         public string Name { get; set; }
         public string Description { get; set; }
         public bool IsTracked { get; set; }

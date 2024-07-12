@@ -7,7 +7,7 @@ namespace EM.Entities.Equityholders.Configurations
     /// Allows configuration to be performed on the <see cref="EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING"/> type.    
     /// </summary>
     /// <inheritdoc cref="EntityTypeConfiguration{TEntityType}" />
-    public class EmsEquityholderAttributeMappingConfiguration : EntityTypeConfiguration<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING>
+    public class EmsEquityHolderAttributeMappingConfiguration : EntityTypeConfiguration<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING>
     {
         private const string DefaultTableName = "EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING";
         private const string Id = "ID";
@@ -22,7 +22,7 @@ namespace EM.Entities.Equityholders.Configurations
 
         private const string UniqueConstraintName = "EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING_COMPANY_EQUITYHOLDER_PA_UK";
 
-        public EmsEquityholderAttributeMappingConfiguration(string tableName = DefaultTableName)
+        public EmsEquityHolderAttributeMappingConfiguration(string tableName = DefaultTableName)
         {
             // Table and key mappings
             ToTable(tableName)
@@ -33,22 +33,18 @@ namespace EM.Entities.Equityholders.Configurations
             Property(e => e.ID)
                 .HasColumnName(Id)
                 .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity)
-                .HasPrecision(38, 0)
                 .IsRequired();
 
             Property(v => v.COMPANYID)
                 .HasColumnName(CompanyId)
-                .HasPrecision(38, 0)
                 .IsRequired();
 
             Property(v => v.EQUITYHOLDERID)
                 .HasColumnName(EquityHolderId)
-                .HasPrecision(38, 0)
                 .IsRequired();
 
             Property(v => v.EQUITYHOLDERATTRIBUTEID)
                 .HasColumnName(AttributeId)
-                .HasPrecision(38, 0)
                 .IsRequired();
 
             Property(v => v.EQUITYHOLDERATTRIBUTEVALUE)
@@ -75,8 +71,8 @@ namespace EM.Entities.Equityholders.Configurations
                 .IsRequired();
 
             Property(v => v.LASTMODUSERID)
-                .HasColumnName(LastModUserId)
-                .HasPrecision(38, 0);
+                .HasPrecision(38, 0)
+                .HasColumnName(LastModUserId);
 
             HasRequired(e => e.BS__EMS_COMPANY)
                 .WithMany()

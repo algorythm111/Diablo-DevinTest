@@ -2,6 +2,6 @@
 {
     public class ParticipantAttributeToCreate : ParticipantAttributeBase
     {
-        public decimal DisplayOrder { get; set; }
+        public int DisplayOrder { get; set; }
     }
 }

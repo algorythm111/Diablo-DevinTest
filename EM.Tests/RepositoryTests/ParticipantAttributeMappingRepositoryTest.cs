@@ -686,9 +686,9 @@ namespace EM.Tests.RepositoryTests
             result.Should().HaveCount(1);
         }
 
-        private static ParticipantAttributeMappingRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)
+        private static EquityHolderAttributeMappingRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)
         {
-            return new ParticipantAttributeMappingRepository(oracleContext ?? new OracleContext());
+            return new EquityHolderAttributeMappingRepository(oracleContext ?? new OracleContext());
         }
     }
 }

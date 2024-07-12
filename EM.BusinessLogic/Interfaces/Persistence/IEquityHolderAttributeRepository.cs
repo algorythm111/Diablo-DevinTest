@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
     /// <summary>
     /// Expose the contract for working with participant attribute database operation.
     /// </summary>
-    public interface IParticipantAttributeRepository
+    public interface IEquityHolderAttributeRepository
     {
         /// <summary>
         /// Create a new participant attribute.

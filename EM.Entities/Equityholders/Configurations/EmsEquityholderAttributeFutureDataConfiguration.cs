@@ -7,7 +7,7 @@ namespace EM.Entities.Equityholders.Configurations
     /// Allows configuration to be performed on the <see cref="EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA"/> type.    
     /// </summary>
     /// <inheritdoc cref="EntityTypeConfiguration{TEntityType}" />
-    public class EmsEquityholderAttributeFutureDataConfiguration : EntityTypeConfiguration<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA>
+    public class EmsEquityHolderAttributeFutureDataConfiguration : EntityTypeConfiguration<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA>
     {
         private const string DefaultTableName = "EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA";
         private const string Id = "ID";
@@ -19,7 +19,7 @@ namespace EM.Entities.Equityholders.Configurations
 
         private const string UniqueConstraintName = "EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA_MAPPING_VALUE_ASOFDATE_UK";
 
-        public EmsEquityholderAttributeFutureDataConfiguration(string tableName = DefaultTableName)
+        public EmsEquityHolderAttributeFutureDataConfiguration(string tableName = DefaultTableName)
         {
             // Table and key mappings
             ToTable(tableName)
@@ -31,12 +31,10 @@ namespace EM.Entities.Equityholders.Configurations
             Property(e => e.ID)
                 .HasColumnName(Id)
                 .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity)
-                .HasPrecision(38, 0)
                 .IsRequired();
 
             Property(v => v.EQUITYHOLDERATTRIBUTEMAPPINGID)
                 .HasColumnName(AttributeMappingId)
-                .HasPrecision(38, 0)
                 .IsRequired();
 
             Property(v => v.EQUITYHOLDERATTRIBUTEVALUE)
@@ -57,8 +55,8 @@ namespace EM.Entities.Equityholders.Configurations
                 .IsRequired();
 
             Property(v => v.LASTMODUSERID)
-                .HasColumnName(LastModUserId)
-                .HasPrecision(38, 0);
+                .HasPrecision(38, 0)
+                .HasColumnName(LastModUserId);
 
             HasRequired(e => e.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING)
                 .WithMany()

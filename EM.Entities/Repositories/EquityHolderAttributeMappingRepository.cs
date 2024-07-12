@@ -3,6 +3,7 @@ using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ParticipantAttribute;
+using EM.Entities.Equityholders;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using LinqKit;
@@ -12,24 +13,23 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
-using EM.Entities.Equityholders;
 
 namespace EM.Entities.Repositories
 {
     /// <summary>
     /// Defining the contract for working with participant attribute database operation.
     /// </summary>
-    public class ParticipantAttributeMappingRepository : SessionInfoRepository, IParticipantAttributeMappingRepository
+    public class EquityHolderAttributeMappingRepository : SessionInfoRepository, IEquityHolderAttributeMappingRepository
     {
         private const string duplicateAttributeValue = "Value is already present for the date {0}";
         private const string InvalidData = "Invalid Data.";
         private const string InvalidAsOfDate = "Invalid AsOfDate.";
-        public ParticipantAttributeMappingRepository(IOracleContext dbContext) : base(dbContext)
+        public EquityHolderAttributeMappingRepository(IOracleContext dbContext) : base(dbContext)
         {
 
         }
 
-        /// <inheritdoc cref="IParticipantAttributeMappingRepository.GetAllParticipantAttributesLabels"/>
+        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.GetAllParticipantAttributesLabels"/>
         [Transaction]
         public IList<ParticipantAttributeMappingResult> GetAllParticipantAttributesLabels(int companyId, int equityHolderId)
         {
@@ -53,7 +53,7 @@ namespace EM.Entities.Repositories
             return attributes.ToList();
         }
 
-        /// <inheritdoc cref="IParticipantAttributeMappingRepository.UpdateParticipantAttribute"/>
+        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.UpdateParticipantAttribute"/>
         [Transaction]
         public ISaveEquityHolderResult UpdateParticipantAttribute(EquityHolder equityHolder, int userId, int companyId)
         {
@@ -123,7 +123,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        /// <inheritdoc cref="IParticipantAttributeMappingRepository.GetParticipantAttributeMappingByParticipantIdAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.GetParticipantAttributeMappingByParticipantIdAsync"/>
         [Transaction]
         public async Task<IList<ParticipantAttributeMappingResult>> GetParticipantAttributeMappingByParticipantIdAsync(decimal participantAttributeId, decimal companyId)
         {
@@ -137,7 +137,7 @@ namespace EM.Entities.Repositories
             return paMapping;
         }
 
-        /// <inheritdoc cref="IParticipantAttributeMappingRepository.GetAllPaMappingForHistoryAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.GetAllPaMappingForHistoryAsync"/>
         [Transaction]
         public async Task<IList<ParticipantAttributeHistoryResult>> GetAllPaMappingForHistoryAsync(int companyId, decimal equityHolderId, decimal attributeId)
         {
@@ -191,7 +191,7 @@ namespace EM.Entities.Repositories
             return materializedData.ToList();
         }
 
-        /// <inheritdoc cref="IParticipantAttributeMappingRepository.UpdatePaMappingHistoricalDataAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.UpdatePaMappingHistoricalDataAsync"/>
         [Transaction]
         public async Task<ISaveResult> UpdatePaMappingHistoricalDataAsync(int userId, ParticipantAttributeHistoryToUpdate historyToUpdate, decimal companyId)
         {
@@ -246,7 +246,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        /// <inheritdoc cref="IParticipantAttributeMappingRepository.DeletePaMappingHistoryAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.DeletePaMappingHistoryAsync"/>
         [Transaction]
         public async Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IList<ParticipantAttributeValueType> historyIds, int userId, decimal companyId)
         {
@@ -309,7 +309,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        /// <inheritdoc cref="IParticipantAttributeMappingRepository.GetParticipantAttributeForAutocomplete"/>
+        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.GetParticipantAttributeForAutocomplete"/>
         [Transaction]
         public async Task<IList<ParticipantAttributeAutoCompleteResult>> GetParticipantAttributeForAutocomplete(int companyId)
         {

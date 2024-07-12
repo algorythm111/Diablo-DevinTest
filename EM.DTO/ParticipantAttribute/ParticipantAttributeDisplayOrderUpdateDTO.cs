@@ -2,11 +2,10 @@
 {
     public class ParticipantAttributeDisplayOrderUpdateDTO
     {
-            public decimal Id { get; set; }
-            public decimal DisplayOrder { get; set; }                
+        public long Id { get; set; }
+        public int DisplayOrder { get; set; }
     }
 }
 
 
 
-   

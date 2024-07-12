@@ -48,14 +48,14 @@ namespace EM.Entities.Repositories
         private readonly IFeatureRepository _featureRepo;
         private readonly IUserManagementRepository _userManagementRepository;
         private readonly ILongSharesQueryFactory _longSharesQuery;
-        private readonly IParticipantAttributeMappingRepository _paMappingRepo;
+        private readonly IEquityHolderAttributeMappingRepository _paMappingRepo;
 
         public EquityHolderRepository(IOracleContext databaseContext,
             IBrokerRepository brokerRepository,
             IFeatureRepository featureRepo,
             IUserManagementRepository userManagementRepository,
             ILongSharesQueryFactory longSharesQuery,
-            IParticipantAttributeMappingRepository paMappingRepo = null)
+            IEquityHolderAttributeMappingRepository paMappingRepo = null)
             : base(databaseContext)
         {
             _brokerRepository = brokerRepository;

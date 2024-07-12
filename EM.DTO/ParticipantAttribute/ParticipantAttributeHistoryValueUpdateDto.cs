@@ -2,8 +2,8 @@
 {
     public class ParticipantAttributeHistoryValueUpdateDto
     {
-        public decimal Id { get; set; }
-        public decimal MappingId { get; set; }
+        public long Id { get; set; }
+        public int MappingId { get; set; }
         public string Value { get; set; }
         public int ValueType { get; set; }
     }

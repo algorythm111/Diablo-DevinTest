@@ -19,13 +19,13 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
     {
         private const int COMPANY_ID = 106371; // ABCC Sample Company
 
-        private readonly IParticipantAttributeMappingRepository _participantAttributeMappingRepo;
+        private readonly IEquityHolderAttributeMappingRepository _participantAttributeMappingRepo;
         private readonly int _userId;
 
         public ParticipantAttributeMappingServiceTest()
         {
             AutomapperFixture.Initialize();
-            _participantAttributeMappingRepo = Substitute.For<IParticipantAttributeMappingRepository>();
+            _participantAttributeMappingRepo = Substitute.For<IEquityHolderAttributeMappingRepository>();
             _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
@@ -133,9 +133,9 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
                 .BeTrue();
         }
 
-        private static ParticipantAttributeMappingService CreateSubjectUnderTest(IParticipantAttributeMappingRepository participantAttributeMappingRepo = null)
+        private static EquityHolderAttributeMappingService CreateSubjectUnderTest(IEquityHolderAttributeMappingRepository participantAttributeMappingRepo = null)
         {
-            return new ParticipantAttributeMappingService(participantAttributeMappingRepo);
+            return new EquityHolderAttributeMappingService(participantAttributeMappingRepo);
         }
     }
 }

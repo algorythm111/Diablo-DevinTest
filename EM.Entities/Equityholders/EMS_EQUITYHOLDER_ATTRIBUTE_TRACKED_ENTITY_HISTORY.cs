@@ -1,5 +1,5 @@
-﻿using System;
-using EM.Entities.Users;
+﻿using EM.Entities.Users;
+using System;
 
 namespace EM.Entities.Equityholders
 {
@@ -8,8 +8,8 @@ namespace EM.Entities.Equityholders
     /// </summary>
     public partial class EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY
     {
-        public decimal ID { get; set; }
-        public decimal EQUITYHOLDERATTRIBUTEMAPPINGID { get; set; }
+        public long ID { get; set; }
+        public long EQUITYHOLDERATTRIBUTEMAPPINGID { get; set; }
         public string EQUITYHOLDERATTRIBUTEVALUE { get; set; }
         public DateTime ASOFDATE { get; set; }
         public string SOURCE { get; set; }

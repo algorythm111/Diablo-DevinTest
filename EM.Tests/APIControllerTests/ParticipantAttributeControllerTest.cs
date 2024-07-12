@@ -27,12 +27,12 @@ namespace EM.Tests.APIControllerTests
         private const int ROLE_ID = 22; // SOA
         private const int PARTICIPANTATTRIBUTEID = 1;
 
-        private readonly IParticipantAttributeService _participantAttributeService;
+        private readonly IEquityHolderAttributeService _participantAttributeService;
 
         public ParticipantAttributeControllerTest()
         {
             AutomapperFixture.Initialize();
-            _participantAttributeService = Substitute.For<IParticipantAttributeService>();
+            _participantAttributeService = Substitute.For<IEquityHolderAttributeService>();
         }
 
         [Trait("TestCategory", "IntegrationTest")]
@@ -546,8 +546,8 @@ namespace EM.Tests.APIControllerTests
             }
         }
 
-        private ParticipantAttributeController GenerateParticipantAttributeController(
-            IParticipantAttributeService participantAttributeService = null)
+        private EquityHolderAttributeController GenerateParticipantAttributeController(
+            IEquityHolderAttributeService participantAttributeService = null)
         {
             var sUId = SessionScaffolder.DirectSessionGeneration(DefaultUser);
             SessionScaffolder.Setup(sUId, ROLE_ID, COMPANY_ID);
@@ -557,7 +557,7 @@ namespace EM.Tests.APIControllerTests
                 : controllerContextGenerator.GenerateControllerContext(sUId);
 
             var controller =
-                new ParticipantAttributeController(participantAttributeService ?? ParticipantAttributeService)
+                new EquityHolderAttributeController(participantAttributeService ?? ParticipantAttributeService)
                 {
                     ControllerContext = context
                 };

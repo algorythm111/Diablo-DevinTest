@@ -2,6 +2,6 @@
 {
     public class ParticipantAttributeToUpdate : ParticipantAttributeBase
     {
-        public decimal Id { get; set; }
+        public int Id { get; set; }
     }
 }

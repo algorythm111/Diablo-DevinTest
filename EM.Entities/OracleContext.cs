@@ -887,10 +887,10 @@ namespace EM.Entities
         {
             modelBuilder.HasDefaultSchema(DefaultSchema);
 
-            modelBuilder.Configurations.Add(new EmsEquityholderAttributeConfiguration());
-            modelBuilder.Configurations.Add(new EmsEquityholderAttributeMappingConfiguration());
-            modelBuilder.Configurations.Add(new EmsEquityholderAttributeHistoryConfiguration());
-            modelBuilder.Configurations.Add(new EmsEquityholderAttributeFutureDataConfiguration());
+            modelBuilder.Configurations.Add(new EmsEquityHolderAttributeConfiguration());
+            modelBuilder.Configurations.Add(new EmsEquityHolderAttributeMappingConfiguration());
+            modelBuilder.Configurations.Add(new EmsEquityHolderAttributeHistoryConfiguration());
+            modelBuilder.Configurations.Add(new EmsEquityHolderAttributeFutureDataConfiguration());
 
             // Wrapper functions
             #region Wrapper functions

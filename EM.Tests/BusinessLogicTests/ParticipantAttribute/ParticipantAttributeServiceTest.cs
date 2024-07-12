@@ -18,8 +18,8 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const int PARTICIPANTATTRIBUTEID = 1;
 
-        private readonly IParticipantAttributeRepository _participantAttributeRepo;
-        private readonly IParticipantAttributeMappingRepository _participantAttributeMappingRepo;
+        private readonly IEquityHolderAttributeRepository _participantAttributeRepo;
+        private readonly IEquityHolderAttributeMappingRepository _participantAttributeMappingRepo;
         private readonly ParticipantAttributeToCreate _paToCreate;
         private readonly ParticipantAttributeToUpdate _paToUpdate;
         private readonly List<ParticipantAttributeDisplayOrderToUpdate> _paOrderToUpdate;
@@ -28,8 +28,8 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
         public ParticipantAttributeServiceTest()
         {
             AutomapperFixture.Initialize();
-            _participantAttributeRepo = Substitute.For<IParticipantAttributeRepository>();
-            _participantAttributeMappingRepo = Substitute.For<IParticipantAttributeMappingRepository>();
+            _participantAttributeRepo = Substitute.For<IEquityHolderAttributeRepository>();
+            _participantAttributeMappingRepo = Substitute.For<IEquityHolderAttributeMappingRepository>();
             _paToCreate = Substitute.For<ParticipantAttributeToCreate>();
             _paToUpdate = Substitute.For<ParticipantAttributeToUpdate>();
             _userId = SessionScaffolder.GetUserId("ENGR");
@@ -188,10 +188,10 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute
             result.Should().NotBeNull();
         }
 
-        private static ParticipantAttributeService CreateSubjectUnderTest(IParticipantAttributeRepository participantAttributeRepo = null,
-            IParticipantAttributeMappingRepository participantAttributeMappingRepo = null)
+        private static EquityHolderAttributeService CreateSubjectUnderTest(IEquityHolderAttributeRepository participantAttributeRepo = null,
+            IEquityHolderAttributeMappingRepository participantAttributeMappingRepo = null)
         {
-            return new ParticipantAttributeService(participantAttributeRepo, participantAttributeMappingRepo);
+            return new EquityHolderAttributeService(participantAttributeRepo, participantAttributeMappingRepo);
         }
     }
 }

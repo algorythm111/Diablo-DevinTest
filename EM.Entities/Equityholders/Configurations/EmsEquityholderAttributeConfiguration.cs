@@ -7,7 +7,7 @@ namespace EM.Entities.Equityholders.Configurations
     /// Allows configuration to be performed on the <see cref="EMS_EQUITYHOLDER_ATTRIBUTE"/> type.    
     /// </summary>
     /// <inheritdoc cref="EntityTypeConfiguration{TEntityType}" />
-    public class EmsEquityholderAttributeConfiguration : EntityTypeConfiguration<EMS_EQUITYHOLDER_ATTRIBUTE>
+    public class EmsEquityHolderAttributeConfiguration : EntityTypeConfiguration<EMS_EQUITYHOLDER_ATTRIBUTE>
     {
         private const string DefaultTableName = "EMS_EQUITYHOLDER_ATTRIBUTE";
         private const string Id = "ID";
@@ -23,7 +23,7 @@ namespace EM.Entities.Equityholders.Configurations
 
         private const string UniqueConstraintName = "EMS_EQUITYHOLDER_ATTRIBUTE_COMPANY_ATTRIBUTENAME_UK";
 
-        public EmsEquityholderAttributeConfiguration(string tableName = DefaultTableName)
+        public EmsEquityHolderAttributeConfiguration(string tableName = DefaultTableName)
         {
             // Table and key mappings
             ToTable(tableName)
@@ -34,7 +34,6 @@ namespace EM.Entities.Equityholders.Configurations
             Property(e => e.ID)
                 .HasColumnName(Id)
                 .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity)
-                .HasPrecision(38, 0)
                 .IsRequired();
 
             Property(v => v.COMPANYID)
@@ -63,7 +62,6 @@ namespace EM.Entities.Equityholders.Configurations
 
             Property(v => v.DISPLAYORDER)
                 .HasColumnName(DisplayOrder)
-                .HasPrecision(38, 0)
                 .IsRequired();
 
             Property(v => v.SECURITYMATRIXENABLED)
@@ -85,8 +83,8 @@ namespace EM.Entities.Equityholders.Configurations
                 .IsRequired();
 
             Property(v => v.LASTMODUSERID)
-                .HasColumnName(LastModUserId)
-                .HasPrecision(38, 0);
+                .HasPrecision(38, 0)
+                .HasColumnName(LastModUserId);
 
             HasRequired(e => e.BS__EMS_COMPANY)
                 .WithMany()

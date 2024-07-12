@@ -4,9 +4,9 @@ namespace EM.DTO.ParticipantAttribute
 {
     public class ParticipantAttributeGetDto : ParticipantAttributeCreateDto
     {
-        public decimal Id { get; set; }
+        public long Id { get; set; }
         public decimal CompanyId { get; set; }
-        public decimal DisplayOrder { get; set; }
+        public int DisplayOrder { get; set; }
         public DateTime LastModDateTime { get; set; }
     }
 }

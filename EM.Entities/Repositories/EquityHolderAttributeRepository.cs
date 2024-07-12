@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.ParticipantAttribute;
+using EM.Entities.Equityholders;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
@@ -11,14 +12,13 @@ using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
 using System.Threading.Tasks;
-using EM.Entities.Equityholders;
 
 namespace EM.Entities.Repositories
 {
     /// <summary>
     /// Defining the contract for working with participant attribute database operation.
     /// </summary>
-    public class ParticipantAttributeRepository : SessionInfoRepository, IParticipantAttributeRepository
+    public class EquityHolderAttributeRepository : SessionInfoRepository, IEquityHolderAttributeRepository
     {
         private const string InvalidParticipantAttributeDefinition = "Invalid participant attribute definition.";
         private const string ParticipantExistInMapping = "The Participant Attribute cannot be deleted as it contains participant data.";
@@ -27,12 +27,12 @@ namespace EM.Entities.Repositories
         private const string ParticipantTrackToUntrack = "The Participant Attribute cannot be updated to untracked as it contains participant tracked data.";
         private const int LimitReached = 150;
 
-        public ParticipantAttributeRepository(IOracleContext dbContext) : base(dbContext)
+        public EquityHolderAttributeRepository(IOracleContext dbContext) : base(dbContext)
         {
 
         }
 
-        /// <inheritdoc cref="IParticipantAttributeRepository.CreateParticipantAttributeAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeRepository.CreateParticipantAttributeAsync"/>
         [Transaction]
         public async Task<ISaveResult> CreateParticipantAttributeAsync(int userId, int companyId,
             ParticipantAttributeToCreate newParticipantAttribute)
@@ -135,7 +135,7 @@ namespace EM.Entities.Repositories
             }
         }
 
-        /// <inheritdoc cref="IParticipantAttributeRepository.UpdatePADisplayOrderAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeRepository.UpdatePADisplayOrderAsync"/>
         [Transaction]
         public async Task<ISaveResult> UpdatePADisplayOrderAsync(IList<ParticipantAttributeDisplayOrderToUpdate> newParticipantAttributeDisplayOrders, int companyId, int userId)
         {
@@ -157,7 +157,7 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        /// <inheritdoc cref="IParticipantAttributeRepository.GetAllParticipantAttributesAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeRepository.GetAllParticipantAttributesAsync"/>
         [Transaction]
         public async Task<IList<ParticipantAttributeResult>> GetAllParticipantAttributesAsync(int companyId)
         {

@@ -1,12 +1,13 @@
 ﻿using EM.BusinessLogic.ParticipantAttribute;
 using EM.Entities;
+using EM.Entities.Equityholders;
 using EM.Entities.Repositories;
+using EM.Tests.Helpers;
 using FluentAssertions;
 using NSubstitute;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using EM.Entities.Equityholders;
 using Xunit;
 
 namespace EM.Tests.RepositoryTests
@@ -235,7 +236,7 @@ namespace EM.Tests.RepositoryTests
         public async Task UpdatePADisplayOrderAsync_Test()
         {
             //Arrange.
-            const decimal displayOrder = 1;
+            const int displayOrder = 1;
             var entityToUpdate = new List<ParticipantAttributeDisplayOrderToUpdate>
             {
                 new ParticipantAttributeDisplayOrderToUpdate{
@@ -280,9 +281,9 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        private static ParticipantAttributeRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)
+        private static EquityHolderAttributeRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)
         {
-            return new ParticipantAttributeRepository(oracleContext);
+            return new EquityHolderAttributeRepository(oracleContext);
         }
     }
 }

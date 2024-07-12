@@ -4,7 +4,7 @@ namespace EM.BusinessLogic.ParticipantAttribute
 {
     public class ParticipantAttributeValueType
     {
-        public decimal Id { get; set; }
+        public long Id { get; set; }
         public ParticipantAttributeValue ValueType { get; set; }
     }
 }

@@ -354,11 +354,11 @@
     <Compile Include="Companies\CurrencyInfo.cs" />
     <Compile Include="Companies\Enums\ExchangeRateBasis.cs" />
     <Compile Include="Companies\Validation\CurrencySettingsValidator.cs" />
-    <Compile Include="Interfaces\Persistence\IParticipantAttributeMappingRepository.cs" />
-    <Compile Include="Interfaces\Persistence\IParticipantAttributeRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IEquityHolderAttributeMappingRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IEquityHolderAttributeRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFxRateRepository.cs" />
-    <Compile Include="Interfaces\Services\IParticipantAttributeMappingService.cs" />
-    <Compile Include="Interfaces\Services\IParticipantAttributeService.cs" />
+    <Compile Include="Interfaces\Services\IEquityHolderAttributeMappingService.cs" />
+    <Compile Include="Interfaces\Services\IEquityHolderAttributeService.cs" />
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeAutoCompleteResult.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeBase.cs" />
@@ -378,8 +378,8 @@
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeValidator.cs" />
     <Compile Include="ParticipantAttribute\Validation\ParticipantAttributeCreateValidator.cs" />
     <Compile Include="Securities\Validation\IsinValidator.cs" />
-    <Compile Include="Services\ParticipantAttributeMappingService.cs" />
-    <Compile Include="Services\ParticipantAttributeService.cs" />
+    <Compile Include="Services\EquityHolderAttributeMappingService.cs" />
+    <Compile Include="Services\EquityHolderAttributeService.cs" />
     <Compile Include="Transactions\TaLetterLog.cs" />
     <Compile Include="Transactions\TaLetter.cs" />
     <Compile Include="Transactions\Validation\TaLetterValidators.cs" />
