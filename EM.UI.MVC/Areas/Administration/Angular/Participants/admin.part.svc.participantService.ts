@@ -230,8 +230,8 @@
                     me.participantLoadedStatus = me.equityHolder.equityHolderCompanyInfo.status;
                 }
 
-                if (me.equityHolder.participantAttributes) {
-                    me.participantAttributes = me.equityHolder.participantAttributes.map(pa => {
+                if (me.equityHolder.equityHolderAttributes) {
+                    me.equityHolderAttributes = me.equityHolder.equityHolderAttributes.map(pa => {
                         return {
                             ...pa,
                             asOfDate: pa.asOfDate !== undefined ? new Date(pa.asOfDate) : '',

@@ -450,7 +450,7 @@ namespace EM.Tests.APIControllerTests
                             RuleUID = Guid.NewGuid()
                         }
                     },
-                ParticipantAttributes = new List<ParticipantAttributeDTO>()
+                ParticipantAttributes = new List<EquityHolderAttributeDTO>()
             };
 
             // Act
@@ -489,7 +489,7 @@ namespace EM.Tests.APIControllerTests
                             RuleUID = Guid.NewGuid()
                         }
                     },
-                ParticipantAttributes = new List<ParticipantAttributeDTO>()
+                ParticipantAttributes = new List<EquityHolderAttributeDTO>()
             };
 
             // Act

@@ -2,7 +2,6 @@
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Companies;
 using EM.DTO.Plans;
-using EM.Entities.Analytics;
 using EM.Entities.BatchStatus;
 using EM.Entities.Companies;
 using EM.Entities.Helpers;
@@ -83,7 +82,7 @@ namespace EM.Entities.Repositories
                         .ToList(),
                     ParticipantAttributes = context.BS__EMS_Rule_PA_Mapping
                         .Where(y => y.RULEUID == x.RULEUID)
-                        .Join(context.EMS_PARTICIPANT_ATTRIBUTE,
+                        .Join(context.EMS_EQUITYHOLDER_ATTRIBUTE,
                         paMapping => paMapping.PARTICIPANTATTRIBUTEID,
                         participantAttribute => participantAttribute.ID,
                         (paMapping, participantAttribute) => new
@@ -139,7 +138,7 @@ namespace EM.Entities.Repositories
                     companyRuleDTO.CompanyRuleGrantTypeMappings.Add(awd);
                 }
                 var paMapping = rule.ParticipantAttributes
-                    .Select(pa => new ParticipantAttributeDTO
+                    .Select(pa => new EquityHolderAttributeDTO
                     {
                         ParticipantAttributeId = pa.ParticipantAttributeId.ToInt(),
                         ParticipantAttributeName = pa.ParticipantAttributeName,
@@ -199,7 +198,7 @@ namespace EM.Entities.Repositories
                         .ToList(),
                     ParticipantAttributes = context.BS__EMS_Rule_PA_Mapping
                         .Where(y => y.RULEUID == ruleUID)
-                        .Join(context.EMS_PARTICIPANT_ATTRIBUTE,
+                        .Join(context.EMS_EQUITYHOLDER_ATTRIBUTE,
                         paMapping => paMapping.PARTICIPANTATTRIBUTEID,
                         participantAttribute => participantAttribute.ID,
                         (paMapping, participantAttribute) => new
@@ -251,10 +250,10 @@ namespace EM.Entities.Repositories
                     companytypemapping.Add(mappingType);
                 }
                 companyRuleDTO.CompanyRuleGrantTypeMappings = companytypemapping;
-                var paMapping = new List<ParticipantAttributeDTO>();
+                var paMapping = new List<EquityHolderAttributeDTO>();
                 foreach (var pa in rule.ParticipantAttributes)
                 {
-                    var paType = new ParticipantAttributeDTO();
+                    var paType = new EquityHolderAttributeDTO();
                     paType.ParticipantAttributeId = pa.ParticipantAttributeId.ToInt();
                     paType.ParticipantAttributeName = pa.ParticipantAttributeName;
                     paType.ParticipantAttributeValues = new List<string>();
@@ -617,7 +616,7 @@ namespace EM.Entities.Repositories
                             .ToList(),
                         ParticipantAttributes = context.BS__EMS_Rule_PA_Mapping
                             .Where(y => y.RULEUID == x.RULEUID)
-                            .Join(context.EMS_PARTICIPANT_ATTRIBUTE,
+                            .Join(context.EMS_EQUITYHOLDER_ATTRIBUTE,
                                 paMapping => paMapping.PARTICIPANTATTRIBUTEID,
                                 participantAttribute => participantAttribute.ID,
                                 (paMapping, participantAttribute) => new
@@ -673,10 +672,10 @@ namespace EM.Entities.Repositories
                     companyRuleDTO.CompanyRuleGrantTypeMappings.Add(awd);
                 }
 
-                var paMapping = new List<ParticipantAttributeDTO>();
+                var paMapping = new List<EquityHolderAttributeDTO>();
                 foreach (var pa in rule.ParticipantAttributes)
                 {
-                    var paType = new ParticipantAttributeDTO();
+                    var paType = new EquityHolderAttributeDTO();
                     paType.ParticipantAttributeId = pa.ParticipantAttributeId.ToInt();
                     paType.ParticipantAttributeName = pa.ParticipantAttributeName;
                     paType.ParticipantAttributeValues = new List<string>();

@@ -153,9 +153,9 @@ namespace EM.Tests.BusinessLogicTests.Services
                     RuleUID = ruleUID
                 }
             },
-                ParticipantAttributes = new List<ParticipantAttributeDTO>
+                ParticipantAttributes = new List<EquityHolderAttributeDTO>
             {
-                new ParticipantAttributeDTO
+                new EquityHolderAttributeDTO
                 {
                     ParticipantAttributeId = 784,
                     ParticipantAttributeValues = new List<string>
@@ -210,9 +210,9 @@ namespace EM.Tests.BusinessLogicTests.Services
                     RuleUID = ruleUID
                 }
             },
-                ParticipantAttributes = new List<ParticipantAttributeDTO>
+                ParticipantAttributes = new List<EquityHolderAttributeDTO>
             {
-                new ParticipantAttributeDTO
+                new EquityHolderAttributeDTO
                 {
                     ParticipantAttributeId = 784,
                     ParticipantAttributeValues = new List<string>
@@ -268,9 +268,9 @@ namespace EM.Tests.BusinessLogicTests.Services
                         RuleUID = ruleUID
                     }
                 },
-                ParticipantAttributes = new List<ParticipantAttributeDTO>
+                ParticipantAttributes = new List<EquityHolderAttributeDTO>
                 {
-                    new ParticipantAttributeDTO
+                    new EquityHolderAttributeDTO
                     {
                         ParticipantAttributeId = 784,
                         ParticipantAttributeValues = new List<string>
@@ -347,9 +347,9 @@ namespace EM.Tests.BusinessLogicTests.Services
                     RuleUID = ruleUID
                 }
             },
-                ParticipantAttributes = new List<ParticipantAttributeDTO>
+                ParticipantAttributes = new List<EquityHolderAttributeDTO>
             {
-                new ParticipantAttributeDTO
+                new EquityHolderAttributeDTO
                 {
                     ParticipantAttributeId = 784,
                     ParticipantAttributeValues = new List<string>
@@ -404,9 +404,9 @@ namespace EM.Tests.BusinessLogicTests.Services
                     RuleUID = ruleUID
                 }
             },
-                ParticipantAttributes = new List<ParticipantAttributeDTO>
+                ParticipantAttributes = new List<EquityHolderAttributeDTO>
             {
-                new ParticipantAttributeDTO
+                new EquityHolderAttributeDTO
                 {
                     ParticipantAttributeId = 784,
                     ParticipantAttributeValues = new List<string>
@@ -462,9 +462,9 @@ namespace EM.Tests.BusinessLogicTests.Services
                         RuleUID = ruleUID
                     }
                 },
-                ParticipantAttributes = new List<ParticipantAttributeDTO>
+                ParticipantAttributes = new List<EquityHolderAttributeDTO>
                 {
-                    new ParticipantAttributeDTO
+                    new EquityHolderAttributeDTO
                     {
                         ParticipantAttributeId = 784,
                         ParticipantAttributeValues = new List<string>

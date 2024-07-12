@@ -10,7 +10,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Lookup;
-using EM.BusinessLogic.ParticipantAttribute;
+using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Reports.Enums;
 using EM.BusinessLogic.Transactions.Enums;
@@ -49,14 +49,14 @@ namespace EM.Entities.Repositories
         private readonly IFeatureRepository _featureRepo;
         private readonly IUserManagementRepository _userManagementRepository;
         private readonly ILongSharesQueryFactory _longSharesQuery;
-        private readonly IParticipantAttributeMappingRepository _paMappingRepo;
+        private readonly IEquityHolderAttributeMappingRepository _paMappingRepo;
 
         public EquityHolderRepository(IOracleContext databaseContext,
             IBrokerRepository brokerRepository,
             IFeatureRepository featureRepo,
             IUserManagementRepository userManagementRepository,
             ILongSharesQueryFactory longSharesQuery,
-            IParticipantAttributeMappingRepository paMappingRepo = null)
+            IEquityHolderAttributeMappingRepository paMappingRepo = null)
             : base(databaseContext)
         {
             _brokerRepository = brokerRepository;
@@ -3147,8 +3147,8 @@ namespace EM.Entities.Repositories
                 bool hireDateChanges = false; // hire dates are handled special for updates
                 bool isDOBChanged = false;
                 bool isPAValueChanged = false;
-                IList<ParticipantAttributeMappingResult> originalPAM = null;
-                IList<ParticipantAttributeMappingResult> updatedPAM = null;
+                IList<EquityHolderAttributeMappingResult> originalPAM = null;
+                IList<EquityHolderAttributeMappingResult> updatedPAM = null;
                 if (createNew)
                 {
                     entity = new EMS_EQUITYHOLDER();
@@ -3186,7 +3186,7 @@ namespace EM.Entities.Repositories
 
                     originalModel = FindById(entity.EQUITYHOLDERID.ToInt(), companyId, equityHolder.AsOfDate);
 
-                    originalPAM = _paMappingRepo.GetAllParticipantAttributesLabels(companyId, entity.EQUITYHOLDERID.ToInt());
+                    originalPAM = _paMappingRepo.GetAllEquityHolderAttributesLabels(companyId, entity.EQUITYHOLDERID.ToInt());
                     if (originalModel.EquityHolderCompanyInfo.HireDate.Value.Date != equityHolder.EquityHolderCompanyInfo.HireDate.Value.Date) hireDateChanges = true;
 
                     if ((originalModel.DateOfBirth.HasValue && !equityHolder.DateOfBirth.HasValue)
@@ -3274,7 +3274,12 @@ namespace EM.Entities.Repositories
                 UpdateEquityHolderAddress(equityHolder.ResidentialAddress, equityHolderId, companyId, userId);
                 UpdateEquityHolderAddress(equityHolder.BusinessAddress, equityHolderId, companyId, userId);
                 UpdateEquityHolderBrokerData(equityHolder, userId, companyId);
-                _paMappingRepo?.UpdateParticipantAttribute(equityHolder, userId, companyId);
+                result = (SaveEquityHolderResult)_paMappingRepo.UpdateEquityHolderAttribute(equityHolder, userId, companyId);
+                if (result != null && !result.Successful)
+                {
+                    trans.Rollback();
+                    return result;
+                }
 
                 foreach (CompensationEntry comp in equityHolder.CompensationHistory)
                 {
@@ -3289,7 +3294,7 @@ namespace EM.Entities.Repositories
 
                     if (!createNew)
                     {
-                        updatedPAM = _paMappingRepo.GetAllParticipantAttributesLabels(companyId, equityHolderId);
+                        updatedPAM = _paMappingRepo.GetAllEquityHolderAttributesLabels(companyId, equityHolderId);
 
                         isPAValueChanged = originalPAM.Join(updatedPAM,
                                Ori => Ori.AttributeId,

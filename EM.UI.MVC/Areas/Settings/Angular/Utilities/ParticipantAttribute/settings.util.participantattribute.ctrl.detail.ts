@@ -3,9 +3,31 @@
 
         participantAttribute: IParticipantAttributeCreate;
         participantAttributeId: number;
-        isCreatingNew: boolean;
+        isCreatingNew: boolean = false;
         validationContext: any = {};
-        actionList: Readonly<uic.types.ICallbackAction[]>;
+        actionList: Readonly<uic.types.ICallbackAction[]> = [
+            {
+                displayName: "Save",
+                action: () => this.saveChanges(),
+                safeForReadOnly: false
+            },
+            {
+                displayName: "Save & Exit",
+                action: () => this.saveChangesAndExit(),
+                safeForReadOnly: false
+            },
+            {
+                displayName: "Exit Without Saving",
+                action: () => this.exitWithoutSaving()
+            },
+            {
+                displayName: "Delete",
+                action: () => this.deleteParticipantAttribute(),
+                safeForReadOnly: false,
+                hide: this.isCreatingNew
+            }
+
+        ];;
         participantAttributeUpdate: IParticipantAttributeUpdate;
         get currentScope() {
             return this.$scope as any;
@@ -32,34 +54,9 @@
             private $confirm: IConfirmFactory
         ) {
             this.participantAttributeId = stateParams?.id;
-            utilitiesMainService.isInitialized.intialized = false;
-            uiAlertsService.clearAlerts();
             this.isCreatingNew = this.isNewItem(this.participantAttributeId);
 
             this.setScopeWatchers();
-            this.actionList = [
-                {
-                    displayName: "Save",
-                    action: this.saveChanges,
-                    safeForReadOnly: false
-                },
-                {
-                    displayName: "Save & Exit",
-                    action: this.saveChangesAndExit,
-                    safeForReadOnly: false
-                },
-                {
-                    displayName: "Exit Without Saving",
-                    action: this.exitWithoutSaving
-                },
-                {
-                    displayName: "Delete",
-                    action: this.deleteParticipantAttribute,
-                    safeForReadOnly: false,
-                    hide: this.isCreatingNew
-                }
-
-            ];
 
             if (!this.isNewItem(this.participantAttributeId)) {
                 this.loadData(this.participantAttributeId);
@@ -103,7 +100,6 @@
         private persistParticipantAttribute(exitAfterSaving) {
             const isValid = this.isValid();
             if (isValid) {
-                this.utilitiesMainService.isInitialized.intialized = false;
                 this.uiAlertsService.createSavingAlert();
                 this.currentScope.participantAttributeDetailForm.$setPristine();
                 const savePromise = this.savePromise();
@@ -111,12 +107,15 @@
                     if (result.successful) {
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.createSavedAlert();
+                        if (exitAfterSaving) {
+                            this.$state.go("ParticipantAttribute", {}, { reload: true });
+                            return;
+                        }
                         if (this.isCreatingNew) {
                             this.participantAttributeId = result.createdIds[0];
                             this.isCreatingNew = false;
-                        }
-                        if (exitAfterSaving) {
-                            this.$state.go("ParticipantAttribute", {}, { reload: true });
+                            this.$state.go("ParticipantAttribute.Details", { id: result.createdIds[0] });
+                            return;
                         }
                     }
                 });
@@ -159,16 +158,14 @@
             return !id;
         }
 
-        private delete() {
-            const participantAttribute = this.participantAttribute;
-
-            this.$confirm({ text: `Delete Participant Attribute : ${participantAttribute.name} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
+        private removeParticipantAttribute() {
+            this.$confirm({ text: `Delete Participant Attribute : ${this.participantAttribute.name} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createSavingAlert();
                 const deletePromise = this.participantAttributeSvc.deleteParticipantAttribute(this.participantAttributeId);
                 deletePromise.then((result) => {
                     if (result.successful) {
-                        this.uiAlertsService.success(`Participant Attribute deleted: ${participantAttribute.name}`);
+                        this.uiAlertsService.success(`Participant Attribute deleted: ${this.participantAttribute.name}`);
                         this.$state.go("ParticipantAttribute", {}, { reload: true });
                     }
                 }).catch((err) => {
@@ -179,7 +176,7 @@
         }
 
         deleteParticipantAttribute = () => {
-            this.delete();
+            this.removeParticipantAttribute();
         }
 
     }

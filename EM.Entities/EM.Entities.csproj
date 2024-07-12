@@ -609,12 +609,20 @@
     <Compile Include="CompanyContacts\Configurations\COMPANY_CONTACT_DISTGROUP_Configuration.cs" />
     <Compile Include="CompanyContacts\COMPANY_CONTACT.cs" />
     <Compile Include="CompanyContacts\COMPANY_CONTACT_DISTGROUP.cs" />
+    <Compile Include="EquityHolderAttribute\Configurations\EmsEquityHolderAttributeConfiguration.cs" />
+    <Compile Include="EquityHolderAttribute\Configurations\EmsEquityHolderAttributeFutureDataConfiguration.cs" />
+    <Compile Include="EquityHolderAttribute\Configurations\EmsEquityHolderAttributeHistoryConfiguration.cs" />
+    <Compile Include="EquityHolderAttribute\Configurations\EmsEquityHolderAttributeMappingConfiguration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_EQH_TAX_DISTRIBUTION_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_EQUITYHOLDER_GROUP_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_EQUITYHOLDER_GROUP_MEMBER_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_OPTIONEE_USER_CODES_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_PARTICIPANT_DOCUMENT_CNTR_Configuration.cs" />
     <Compile Include="Equityholders\EMS_EQH_TAX_DISTRIBUTION.cs" />
+    <Compile Include="EquityHolderAttribute\EMS_EQUITYHOLDER_ATTRIBUTE.cs" />
+    <Compile Include="EquityHolderAttribute\EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.cs" />
+    <Compile Include="EquityHolderAttribute\EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.cs" />
+    <Compile Include="EquityHolderAttribute\EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY.cs" />
     <Compile Include="Equityholders\EQUITYHOLDER_COMPANY_CONTACT.cs" />
     <Compile Include="Equityholders\EMS_EQUITYHOLDER_GROUP.cs" />
     <Compile Include="Equityholders\EMS_EQUITYHOLDER_GROUP_MEMBER.cs" />
@@ -1175,14 +1183,6 @@
     <Compile Include="Notifications\NOTIFICATION_TYPE_TEMPLATE.cs" />
     <Compile Include="OracleFunctionsProxy.cs" />
     <Compile Include="OracleTransaction.cs" />
-    <Compile Include="ParticipantAttribute\Configurations\EmsParticipantAttributeFutureDataConfiguration.cs" />
-    <Compile Include="ParticipantAttribute\Configurations\EmsParticipantAttributeHistoryConfiguration.cs" />
-    <Compile Include="ParticipantAttribute\Configurations\EmsParticipantAttributeMappingConfiguration.cs" />
-    <Compile Include="ParticipantAttribute\Configurations\EmsParticipantAttributeConfiguration.cs" />
-    <Compile Include="ParticipantAttribute\EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.cs" />
-    <Compile Include="ParticipantAttribute\EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY.cs" />
-    <Compile Include="ParticipantAttribute\EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING.cs" />
-    <Compile Include="ParticipantAttribute\EMS_PARTICIPANT_ATTRIBUTE.cs" />
     <Compile Include="PartnerIntegration\Configurations\PARTINT_DICTIONARY_VALUE_Configuration.cs" />
     <Compile Include="PartnerIntegration\Configurations\PARTINT_NOTIFICATION_SCHEDULE_Configuration.cs" />
     <Compile Include="PartnerIntegration\Configurations\PARTINT_ISSUER_Configuration.cs" />
@@ -1283,10 +1283,12 @@
     <Compile Include="Repositories\AnalyticsRepository.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
     <Compile Include="Repositories\BatchJobStatusRepository.cs" />
-    <Compile Include="Repositories\DeltaFilesRepository.cs" />
+    
     <Compile Include="Repositories\CompanyPlanRuleRepository.cs" />
-    <Compile Include="Repositories\ParticipantAttributeMappingRepository.cs" />
-    <Compile Include="Repositories\ParticipantAttributeRepository.cs" />
+
+    <Compile Include="Repositories\EquityHolderAttributeMappingRepository.cs" />
+    <Compile Include="Repositories\EquityHolderAttributeRepository.cs" />
+    <Compile Include="Repositories\DeltaFilesRepository.cs" />
     <Compile Include="Repositories\FileManagerRepository.cs" />
     <Compile Include="Repositories\CompanyContactRepository.cs" />
     <Compile Include="Repositories\ContactInfoRepository.cs" />

@@ -14,8 +14,8 @@ using EM.BusinessLogic.Users.Enums;
 using EM.DTO;
 using EM.DTO.Awards;
 using EM.DTO.Common;
+using EM.DTO.EquityHolderAttribute;
 using EM.DTO.Equityholders;
-using EM.DTO.ParticipantAttribute;
 using EM.DTO.Taxes;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
@@ -53,7 +53,7 @@ namespace EM.Services.Controllers
         private readonly IFeatureRepository _featureRepository;
         private readonly ILogger<EquityHolderController> _logger;
         private readonly ILongSharesRepository _lsRepo;
-        private readonly IParticipantAttributeMappingRepository _paMappingRepo;
+        private readonly IEquityHolderAttributeMappingRepository _equityHolderAttributeMappingRepo;
 
         /// <summary>
         /// Default ctor with DI 
@@ -68,10 +68,11 @@ namespace EM.Services.Controllers
         /// <param name="featureRepository"></param>
         /// <param name="logger"></param>
         /// <param name="lsRepo"></param>
+        /// <param name="equityHolderAttributeMappingRepo"></param>
         public EquityHolderController(IEquityHolderRepository equityHolderRepository, IAwardRepository awardRepository, ITaxRepository taxRespository,
             IEquityHolderValidationRepository eqhValidationRepository, IPartnerIntegrationRepository partnerIntegrationRepository, IUserRepository userRepository,
             IEquityHolderGroupRepository equityHolderGroupRepository, IFeatureRepository featureRepository, ILogger<EquityHolderController> logger,
-            ILongSharesRepository lsRepo, IParticipantAttributeMappingRepository paMappingRepo)
+            ILongSharesRepository lsRepo, IEquityHolderAttributeMappingRepository equityHolderAttributeMappingRepo)
         {
             _equityHolderRepository = equityHolderRepository;
             _awardRepository = awardRepository;
@@ -83,7 +84,7 @@ namespace EM.Services.Controllers
             _featureRepository = featureRepository;
             _logger = logger;
             _lsRepo = lsRepo;
-            _paMappingRepo = paMappingRepo;
+            _equityHolderAttributeMappingRepo = equityHolderAttributeMappingRepo;
         }
 
 
@@ -226,9 +227,9 @@ namespace EM.Services.Controllers
 
             var dto = Mapper.Map<EquityHolderDTO>(equityholder);
 
-            var participantAttributes = _paMappingRepo.GetAllParticipantAttributesLabels(SessionVars.CompanyID, id);
-            var participantAttributesDto = Mapper.Map<IList<ParticipantAttributeMappingDto>>(participantAttributes);
-            dto.ParticipantAttributes = participantAttributesDto;
+            var participantAttributes = _equityHolderAttributeMappingRepo.GetAllEquityHolderAttributesLabels(SessionVars.CompanyID, id);
+            var participantAttributesDto = Mapper.Map<IList<EquityHolderAttributeMappingDto>>(participantAttributes);
+            dto.EquityHolderAttributes = participantAttributesDto;
             var response = Request.CreateResponse(dto);
             return response;
         }

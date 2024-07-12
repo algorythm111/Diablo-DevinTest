@@ -2,7 +2,7 @@
 
 namespace EM.DTO.Companies
 {
-    public class ParticipantAttributeDTO
+    public class EquityHolderAttributeDTO
     {
         public int ParticipantAttributeId { get; set; }
         public string ParticipantAttributeName { get; set; }

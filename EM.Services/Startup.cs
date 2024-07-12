@@ -242,9 +242,8 @@ namespace EM.Services
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
-            collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
-            collection.AddScoped<IParticipantAttributeRepository, ParticipantAttributeRepository>();
-            collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
+            collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
+            collection.AddScoped<IEquityHolderAttributeRepository, EquityHolderAttributeRepository>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<IUserValidationRepository, UserValidationRepository>();
@@ -382,9 +381,8 @@ namespace EM.Services
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<DocumentEditorService, DocumentEditorService>();
-            collection.AddScoped<IParticipantAttributeService, ParticipantAttributeService>();
-            collection.AddScoped<IParticipantAttributeMappingService, ParticipantAttributeMappingService>();
-
+            collection.AddScoped<IEquityHolderAttributeService, EquityHolderAttributeService>();
+            collection.AddScoped<IEquityHolderAttributeMappingService, EquityHolderAttributeMappingService>();
 
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();

@@ -11,15 +11,12 @@
     export interface IParticipantAttributeUpdate extends IParticipantAttributeCreate {
         id: number
     }
-    export interface IParticipantAttributeGet extends IParticipantAttributeBase {
+    export interface IParticipantAttributeGet extends IParticipantAttributeCreate {
         id: number,
         companyId: number,
         displayOrder: number,
         lastModDateTime: Date,
         lasModUserId: number,
-        isDirty: boolean,
-        isTracked: any,
-        securityMatrixEnabled: any,
-        disable: any
+        isDirty: boolean
     }
 }

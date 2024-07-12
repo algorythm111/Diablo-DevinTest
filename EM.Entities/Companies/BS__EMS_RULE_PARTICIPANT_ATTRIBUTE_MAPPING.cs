@@ -1,4 +1,4 @@
-﻿using EM.Entities.ParticipantAttribute;
+﻿using EM.Entities.EquityHolderAttribute;
 using System;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
@@ -24,6 +24,6 @@ namespace EM.Entities.Companies
         public virtual BS__EMS_COMPANY_RULE BS__EMS_Company_Rule { get; set; }
 
         [ForeignKey("PARTICIPANTATTRIBUTEID")]
-        public virtual EMS_PARTICIPANT_ATTRIBUTE EMS_Participant_Attribute { get; set; }
+        public virtual EMS_EQUITYHOLDER_ATTRIBUTE EMS_Participant_Attribute { get; set; }
     }
 }
