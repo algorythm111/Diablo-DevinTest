@@ -108,14 +108,15 @@
                     if (result.successful) {
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.createSavedAlert();
+                        if (exitAfterSaving) {
+                            this.$state.go("ParticipantAttribute", {}, { reload: true });
+                            return;
+                        }
                         if (this.isCreatingNew) {
                             this.participantAttributeId = result.createdIds[0];
                             this.isCreatingNew = false;
                             this.$state.go("ParticipantAttribute.Details", { id: result.createdIds[0] });
                             return;
-                        }
-                        if (exitAfterSaving) {
-                            this.$state.go("ParticipantAttribute", {}, { reload: true });
                         }
                     }
                 });
