@@ -11,7 +11,7 @@ namespace EM.Entities.Equityholders.Configurations
     {
         private const string DefaultTableName = "EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY";
         private const string Id = "ID";
-        private const string AttributeMappingId = "EQUITYHOLDEREQUITYHOLDERATTRIBUTEMAPPINGID";
+        private const string AttributeMappingId = "EQUITYHOLDERATTRIBUTEMAPPINGID";
         private const string AttributeValue = "EQUITYHOLDERATTRIBUTEVALUE";
         private const string AsOfDate = "ASOFDATE";
         private const string LastModDateTime = "LASTMODDATETIME";
