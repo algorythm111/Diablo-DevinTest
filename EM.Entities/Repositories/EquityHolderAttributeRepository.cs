@@ -66,8 +66,9 @@ namespace EM.Entities.Repositories
                 context.EMS_EQUITYHOLDER_ATTRIBUTE.Add(entity);
 
                 var result = new SaveResult();
-                transaction.Commit();
+              
                 result.RecordsChanged += await context.SaveChangesAsync();
+                transaction.Commit();
                 result.CreatedIds.Add((int)entity.ID);
 
                 return result;
@@ -128,8 +129,8 @@ namespace EM.Entities.Repositories
                 oldEquityHolderAttribute.LASTMODUSERID = userId;
 
                 var result = new SaveResult();
-                transaction.Commit();
                 result.RecordsChanged += await context.SaveChangesAsync();
+                transaction.Commit();
 
                 return result;
             }
@@ -236,9 +237,8 @@ namespace EM.Entities.Repositories
 
                 context.EMS_EQUITYHOLDER_ATTRIBUTE.Remove(data);
 
-
-                transaction.Commit();
                 result.RecordsChanged += await context.SaveChangesAsync();
+                transaction.Commit();
 
                 return result;
             }
