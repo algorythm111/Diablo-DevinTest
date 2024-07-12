@@ -6,7 +6,7 @@
                 <div class="row">
 
                     <div class="form-inline">
-                        <input title="Age" min="1" type="number" ng-KeyPress="ctrl.limitTo($event, 3)"
+                        <input title="Age" min="1" type="number" ng-maxlength="3"
                                ng-disabled="!ctrl.selectedAgeRangeTypeDerivation.value || ctrl.selectedAgeRangeTypeDerivation.value.length == 0"
                                id="rule.ageRangeDerivation" name="rule.ageRangeDerivation" ng-model="ctrl.rule.ageRangeDerivation"
                                element-modifier="inputValModifier" ng-required="!(ctrl.rule.ageRangeDerivation || ctrl.rule.yearsOfServiceDerivation || ctrl.rule.grantHoldingPeriodDerivation)" class="input-sm form-control font-size-12 inside-margin-left inside-input-width" placeholder="{{ctrl.selectedAgeRangeTypeDerivation.placeholder ? ctrl.selectedAgeRangeTypeDerivation.placeholder : ''}}" />
@@ -26,7 +26,7 @@
                 <div class="row">
 
                     <div class="form-inline">
-                        <input title="Service Period" min="0" type="number" ng-KeyPress="ctrl.limitTo($event, 3)"
+                        <input title="Service Period" min="0" type="number" ng-maxlength="3"
                                ng-disabled="!ctrl.selectedServicePeriodTypeDerivation || ctrl.selectedServicePeriodTypeDerivation.length == 0"
                                id="rule.yearsOfServiceFromDerivation" name="rule.yearsOfServiceFromDerivation" ng-model="ctrl.rule.yearsOfServiceDerivation"
                                element-modifier="inputValModifier" ng-required="!(ctrl.rule.ageRangeDerivation || ctrl.rule.yearsOfServiceDerivation || ctrl.rule.grantHoldingPeriodDerivation)" class="input-sm form-control font-size-12 inside-margin-left inside-input-width" placeholder="{{ctrl.selectedServicePeriodTypeDerivation.placeholder ? ctrl.selectedServicePeriodTypeDerivation.placeholder : ''}}" />
@@ -47,7 +47,7 @@
                 </label>
                 <div class="row">
                     <div class="form-inline">
-                        <input title="Grant Holding Period" min="0" type="number" ng-KeyPress="ctrl.limitTo($event, 3)"
+                        <input title="Grant Holding Period" min="0" type="number" ng-maxlength="3"
                                ng-disabled="!ctrl.selectedGrantHoldingPeriodTypeDerivation || ctrl.selectedGrantHoldingPeriodTypeDerivation.length == 0"
                                ng-required="!(ctrl.rule.ageRangeDerivation || ctrl.rule.yearsOfServiceDerivation || ctrl.rule.grantHoldingPeriodDerivation)"
                                element-modifier="inputValModifier" id="rule.grantHoldingPeriodDerivation" name="rule.grantHoldingPeriodDerivation" ng-model="ctrl.rule.grantHoldingPeriodDerivation"

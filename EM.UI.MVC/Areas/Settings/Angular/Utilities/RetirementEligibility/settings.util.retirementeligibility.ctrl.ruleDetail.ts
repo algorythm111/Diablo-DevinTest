@@ -256,10 +256,6 @@
             if (!this.selectedGrantTypes || this.selectedGrantTypes.length == 0) { this.selectedGrantTypes = []; return false; }
             return this.validationContext.ruleDetailForm
         };
-        private limitTo = (event, maxLength) => {
-            if (event.target.value.length == maxLength)
-                event.preventDefault();
-        };
         private persistRule(exitAfterSaving) {
             let isValid = this.isValid();
             if (isValid) {
