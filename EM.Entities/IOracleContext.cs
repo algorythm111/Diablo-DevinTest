@@ -8,6 +8,7 @@ using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
 using EM.Entities.Connectors;
 using EM.Entities.Documents;
+using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Equityholders;
 using EM.Entities.ESPP;
 using EM.Entities.Exercises;

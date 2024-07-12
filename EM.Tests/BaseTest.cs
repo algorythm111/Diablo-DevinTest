@@ -89,10 +89,10 @@ namespace EM.Tests
         public IAwardRepository AwardRepository => _scope.ServiceProvider.GetService<IAwardRepository>();
         public ICompanyRepository CompanyRepository => _scope.ServiceProvider.GetService<ICompanyRepository>();
         public IFxRateRepository FxRateRepository => _scope.ServiceProvider.GetService<IFxRateRepository>();
-        public IEquityHolderAttributeRepository ParticipantAttributeRepository => _scope.ServiceProvider.GetService<IEquityHolderAttributeRepository>();
-        public IEquityHolderAttributeMappingRepository ParticipantAttributeMappingRepository => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingRepository>();
-        public IEquityHolderAttributeService ParticipantAttributeService => _scope.ServiceProvider.GetService<IEquityHolderAttributeService>();
-        public IEquityHolderAttributeMappingService ParticipantAttributeMappingService => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingService>();
+        public IEquityHolderAttributeRepository EquityHolderAttributeRepository => _scope.ServiceProvider.GetService<IEquityHolderAttributeRepository>();
+        public IEquityHolderAttributeMappingRepository EquityHolderAttributeMappingRepository => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingRepository>();
+        public IEquityHolderAttributeService EquityHolderAttributeService => _scope.ServiceProvider.GetService<IEquityHolderAttributeService>();
+        public IEquityHolderAttributeMappingService EquityHolderAttributeMappingService => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingService>();
 
         public ICurrencyRatesProvider CurrencyRatesProvider => _scope.ServiceProvider.GetService<ICurrencyRatesProvider>();
         public ILegacyRepository LegacyRepository => _scope.ServiceProvider.GetService<ILegacyRepository>();

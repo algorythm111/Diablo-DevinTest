@@ -14,8 +14,8 @@ using EM.BusinessLogic.Users.Enums;
 using EM.DTO;
 using EM.DTO.Awards;
 using EM.DTO.Common;
+using EM.DTO.EquityHolderAttribute;
 using EM.DTO.Equityholders;
-using EM.DTO.ParticipantAttribute;
 using EM.DTO.Taxes;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
@@ -227,9 +227,9 @@ namespace EM.Services.Controllers
 
             var dto = Mapper.Map<EquityHolderDTO>(equityholder);
 
-            var participantAttributes = _equityHolderAttributeMappingRepo.GetAllParticipantAttributesLabels(SessionVars.CompanyID, id);
-            var participantAttributesDto = Mapper.Map<IList<ParticipantAttributeMappingDto>>(participantAttributes);
-            dto.ParticipantAttributes = participantAttributesDto;
+            var participantAttributes = _equityHolderAttributeMappingRepo.GetAllEquityHolderAttributesLabels(SessionVars.CompanyID, id);
+            var participantAttributesDto = Mapper.Map<IList<EquityHolderAttributeMappingDto>>(participantAttributes);
+            dto.EquityHolderAttributes = participantAttributesDto;
             var response = Request.CreateResponse(dto);
             return response;
         }

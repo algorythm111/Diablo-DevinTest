@@ -1,10 +1,10 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.EquityHolderAttribute;
+using EM.BusinessLogic.EquityHolderAttribute.Validation;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
-using EM.BusinessLogic.ParticipantAttribute;
-using EM.BusinessLogic.ParticipantAttribute.Validation;
-using EM.DTO.ParticipantAttribute;
+using EM.DTO.EquityHolderAttribute;
 using EM.Services.Helpers;
 using FluentValidation;
 using NewRelic.Api.Agent;
@@ -24,93 +24,93 @@ namespace EM.Services.Controllers
     {
         private const string InvalidCreateParam = "Invalid request.";
 
-        private readonly IEquityHolderAttributeService _participantAttributeService;
+        private readonly IEquityHolderAttributeService _equityHolderAttributeService;
 
         /// <summary>
         /// Injecting end-point dependency.
         /// </summary>
-        public EquityHolderAttributeController(IEquityHolderAttributeService participantAttributeService)
+        public EquityHolderAttributeController(IEquityHolderAttributeService equityHolderAttributeService)
         {
-            _participantAttributeService = participantAttributeService;
+            _equityHolderAttributeService = equityHolderAttributeService;
         }
 
         /// <summary>
-        /// Create a new participant attribute.
+        /// Create a new equity-holder attribute.
         /// </summary>
         /// <param name="createDto"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
-        /// <response code="400">Error(s) while creating the participant attribute. See validation results.</response>
+        /// <response code="400">Error(s) while creating the equity-holder attribute. See validation results.</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpPost]
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> CreateParticipantAttributeAsync(ParticipantAttributeCreateDto createDto)
+        public async Task<HttpResponseMessage> CreateEquityHolderAttributeAsync(EquityHolderAttributeCreateDTO createDto)
         {
             if (createDto is null)
                 return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidCreateParam));
 
-            var newParticipantAttribute = Mapper.Map<ParticipantAttributeToCreate>(createDto);
-            await new ParticipantAttributeCreateValidator().ValidateAndThrowAsync(newParticipantAttribute);
+            var newEquityHolderAttribute = Mapper.Map<EquityHolderAttributeToCreate>(createDto);
+            await new EquityHolderAttributeCreateValidator().ValidateAndThrowAsync(newEquityHolderAttribute);
 
-            var result = await _participantAttributeService.CreateParticipantAttributeAsync(newParticipantAttribute, SessionVars.CompanyID,
+            var result = await _equityHolderAttributeService.CreateEquityHolderAttributeAsync(newEquityHolderAttribute, SessionVars.CompanyID,
                  SessionVars.UserID);
 
             return CreateResponseFromResult(result);
         }
 
         /// <summary>
-        /// Update participant attribute.
+        /// Update equity-holder attribute.
         /// </summary>
         /// <param name="updateDto"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
-        /// <response code="400">Error(s) while creating the participant attribute. See validation results.</response>
+        /// <response code="400">Error(s) while updating the equity-holder attribute. See validation results.</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpPut]
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> UpdateParticipantAttributeAsync(ParticipantAttributeUpdateDto updateDto)
+        public async Task<HttpResponseMessage> UpdateEquityHolderAttributeAsync(EquityHolderAttributeUpdateDTO updateDto)
         {
             if (updateDto is null)
                 return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidCreateParam));
 
-            var newParticipantAttribute = Mapper.Map<ParticipantAttributeToUpdate>(updateDto);
+            var newEquityHolderAttribute = Mapper.Map<EquityHolderAttributeToUpdate>(updateDto);
 
-            await new ParticipantAttributeUpdateValidator().ValidateAndThrowAsync(newParticipantAttribute);
-            var result = await _participantAttributeService.UpdateParticipantAttributeAsync(newParticipantAttribute, SessionVars.CompanyID,
+            await new EquityHolderAttributeUpdateValidator().ValidateAndThrowAsync(newEquityHolderAttribute);
+            var result = await _equityHolderAttributeService.UpdateEquityHolderAttributeAsync(newEquityHolderAttribute, SessionVars.CompanyID,
                  SessionVars.UserID);
 
             return CreateResponseFromResult(result);
         }
 
         /// <summary>
-        /// Update Participant Attribute Display Order
+        /// Update Equity-Holder Attribute Display Order
         /// </summary>
         /// <param name="updateOrderDto"></param>
         /// <returns></returns>
         /// <response code="200">OK</response>
-        /// <response code="400">Error(s) while updating the participant attribute display order. See validation results.</response>
+        /// <response code="400">Error(s) while updating the equity-holder attribute display order. See validation results.</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpPut]
         [Route("displayorder")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> UpdateParticipantDisplayOrderAsync(IList<ParticipantAttributeDisplayOrderUpdateDTO> updateOrderDto)
+        public async Task<HttpResponseMessage> UpdateEquityHolderDisplayOrderAsync(IList<EquityHolderAttributeDisplayOrderUpdateDTO> updateOrderDto)
         {
-            var newParticipantAttributeOrders = Mapper.Map<IList<ParticipantAttributeDisplayOrderToUpdate>>(updateOrderDto);
-            var result = await _participantAttributeService.UpdatePADisplayOrderAsync(newParticipantAttributeOrders, SessionVars.CompanyID,
+            var newEquityHolderAttributeOrders = Mapper.Map<IList<EquityHolderAttributeDisplayOrderToUpdate>>(updateOrderDto);
+            var result = await _equityHolderAttributeService.UpdateEquityHolderAttributeDisplayOrderAsync(newEquityHolderAttributeOrders, SessionVars.CompanyID,
                  SessionVars.UserID);
             return CreateResponseFromResult(result);
         }
 
         /// <summary>
-        /// Gets a list of participant attributes
+        /// Gets a list of equity-holder attributes
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
@@ -120,14 +120,14 @@ namespace EM.Services.Controllers
         [Route("{id:int}")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> DeleteParticipantAttributesAsync(decimal id)
+        public async Task<HttpResponseMessage> DeleteEquityHolderAttributesAsync(decimal id)
         {
-            var result = await _participantAttributeService.DeleteParticipantAttributeAsync(id, SessionVars.CompanyID);
+            var result = await _equityHolderAttributeService.DeleteEquityHolderAttributeAsync(id, SessionVars.CompanyID);
             return CreateResponseFromResult(result);
         }
 
         /// <summary>
-        /// Gets a list of participant attributes
+        /// Gets a list of equity-holder attributes
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
@@ -135,17 +135,17 @@ namespace EM.Services.Controllers
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpGet]
         [Route("")]
-        [ResponseType(typeof(IList<ParticipantAttributeGetDto>))]
+        [ResponseType(typeof(IList<EquityHolderAttributeGetDto>))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> GetParticipantAttributesAsync()
+        public async Task<HttpResponseMessage> GetEquityHolderAttributesAsync()
         {
-            var attributes = await _participantAttributeService.GetParticipantAttributesAsync(SessionVars.CompanyID);
-            var participantAttributes = Mapper.Map<IList<ParticipantAttributeGetDto>>(attributes);
-            return Request.CreateResponseMessage(participantAttributes);
+            var attributes = await _equityHolderAttributeService.GetEquityHolderAttributesAsync(SessionVars.CompanyID);
+            var equityHolderAttributes = Mapper.Map<IList<EquityHolderAttributeGetDto>>(attributes);
+            return Request.CreateResponseMessage(equityHolderAttributes);
         }
 
         /// <summary>
-        /// Gets a participant attributes from Id
+        /// Gets a equity-holder attributes from Id
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
@@ -153,13 +153,13 @@ namespace EM.Services.Controllers
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpGet]
         [Route("{id:int}")]
-        [ResponseType(typeof(ParticipantAttributeGetDto))]
+        [ResponseType(typeof(EquityHolderAttributeGetDto))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> GetParticipantAttributeByIdAsync(decimal id)
+        public async Task<HttpResponseMessage> GetEquityHolderAttributeByIdAsync(decimal id)
         {
-            var attributes = await _participantAttributeService.GetParticipantAttributeByIdAsync(id, SessionVars.CompanyID);
-            var participantAttribute = Mapper.Map<ParticipantAttributeGetDto>(attributes);
-            return Request.CreateResponse(participantAttribute);
+            var attributes = await _equityHolderAttributeService.GetEquityHolderAttributeByIdAsync(id, SessionVars.CompanyID);
+            var equityHolderAttribute = Mapper.Map<EquityHolderAttributeGetDto>(attributes);
+            return Request.CreateResponse(equityHolderAttribute);
         }
     }
 }

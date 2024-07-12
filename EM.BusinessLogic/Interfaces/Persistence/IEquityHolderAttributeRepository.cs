@@ -1,64 +1,64 @@
-﻿using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.ParticipantAttribute;
+﻿using EM.BusinessLogic.EquityHolderAttribute;
+using EM.BusinessLogic.Interfaces.Results;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
     /// <summary>
-    /// Expose the contract for working with participant attribute database operation.
+    /// Expose the contract for working with equity-holder attribute database operation.
     /// </summary>
     public interface IEquityHolderAttributeRepository
     {
         /// <summary>
-        /// Create a new participant attribute.
+        /// Create a new equity-holder attribute.
         /// </summary>
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
-        /// <param name="newParticipantAttribute"></param>
+        /// <param name="newEquityHolderAttribute"></param>
         /// <returns></returns>
-        Task<ISaveResult> CreateParticipantAttributeAsync(int userId, int companyId, ParticipantAttributeToCreate newParticipantAttribute);
+        Task<ISaveResult> CreateEquityHolderAttributeAsync(int userId, int companyId, EquityHolderAttributeToCreate newEquityHolderAttribute);
 
         /// <summary>
-        /// Returns all the participant attributes of a specified company.
+        /// Returns all the equity-holder attributes of a specified company.
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        Task<IList<ParticipantAttributeResult>> GetAllParticipantAttributesAsync(int companyId);
+        Task<IList<EquityHolderAttributeResult>> GetAllEquityHolderAttributesAsync(int companyId);
 
         /// <summary>
-        /// Returns the participant attributes of a specified company and Id.
+        /// Returns the equity-holder attributes of a specified company and Id.
         /// </summary>
         /// <param name="companyId"></param>
         /// <param name="id"></param>
         /// <returns></returns>
-        Task<ParticipantAttributeResult> GetParticipantAttributeByIdAsync(decimal id, decimal companyId);
+        Task<EquityHolderAttributeResult> GetEquityHolderAttributeByIdAsync(decimal id, decimal companyId);
 
         /// <summary>
-        /// Update participant attribute.
+        /// Update equity-holder attribute.
         /// </summary>
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
-        /// <param name="newParticipantAttribute"></param>
+        /// <param name="newEquityHolderAttribute"></param>
         /// <returns></returns>
-        Task<ISaveResult> UpdateParticipantAttributeAsync(int userId, int companyId, ParticipantAttributeToUpdate newParticipantAttribute);
+        Task<ISaveResult> UpdateEquityHolderAttributeAsync(int userId, int companyId, EquityHolderAttributeToUpdate newEquityHolderAttribute);
 
 
         /// <summary>
-        /// Delete participant attribute.
+        /// Delete equity-holder attribute.
         /// </summary>
         /// <param name="id"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id, decimal companyId);
+        Task<ISaveResult> DeleteEquityHolderAttributeAsync(decimal id, decimal companyId);
 
         /// <summary>
-        /// Update participant attribute display order
+        /// Update equity-holder attribute display order
         /// </summary>
-        /// <param name="newParticipantAttributeDisplayOrders"></param>
+        /// <param name="newEquityHolderAttributeDisplayOrders"></param>
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
-        Task<ISaveResult> UpdatePADisplayOrderAsync(IList<ParticipantAttributeDisplayOrderToUpdate> newParticipantAttributeDisplayOrders, int companyId, int userId);
+        Task<ISaveResult> UpdateEquityHolderAttributeDisplayOrderAsync(IList<EquityHolderAttributeDisplayOrderToUpdate> newEquityHolderAttributeDisplayOrders, int companyId, int userId);
     }
 }
