@@ -1,7 +1,7 @@
 ﻿namespace settings.utilities {
     export class ParticipantAttributeGatewayService {
 
-        private participantAttributeUrl: string = '/em/api/participantattribute';
+        private participantAttributeUrl: string = '/em/api/equityholderattribute';
 
         public static readonly $inject = ['gatewaySvc'];
 

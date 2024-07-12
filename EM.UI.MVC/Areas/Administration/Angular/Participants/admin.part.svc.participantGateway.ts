@@ -5,7 +5,7 @@
     svcFn.$inject = ["$resource", "gatewaySvc", "$q"];
     function svcFn($resource, gatewaySvc: GatewayService, $q: IQService) {
         var me = this;
-        const paHistoryUrl: string = "/EM/api/pamapping";
+        const paHistoryUrl: string = "/em/api/equityholderattributemapping";
         me.getParticipantListPromise = function (pageSize, pageNum, asOfDate, filters, sort) {
             var participantListResource = gatewaySvc.createResourceWithParams('/em/api/equityholders', { asOfDate: asOfDate, page: pageNum, pageSize: pageSize, filters: filters, sort: sort });
             var deferredValue = $q.defer();
