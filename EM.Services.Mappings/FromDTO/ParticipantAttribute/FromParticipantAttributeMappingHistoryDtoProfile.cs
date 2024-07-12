@@ -14,7 +14,7 @@ namespace EM.Services.Mappings.FromDTO.ParticipantAttribute
         protected override void Configure()
         {
             Mapper.CreateMap<ParticipantAttributeHistoryUpdateDto, ParticipantAttributeHistoryToUpdate>();
-            Mapper.CreateMap<ParticipantAttributeHistoryUpdateDto.History, ParticipantAttributeHistoryToUpdate.History>();
+            Mapper.CreateMap<ParticipantAttributeHistoryValueUpdateDto, ParticipantAttributeHistoryValueToUpdate>();
         }
     }
 }

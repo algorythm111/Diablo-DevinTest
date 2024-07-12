@@ -588,15 +588,15 @@ namespace EM.Tests.RepositoryTests
 
             var historyToUpdate = new ParticipantAttributeHistoryToUpdate
             {
-                Histories = new List<ParticipantAttributeHistoryToUpdate.History>
+                Histories = new List<ParticipantAttributeHistoryValueToUpdate>
                 {
-                    new ParticipantAttributeHistoryToUpdate.History
+                    new ParticipantAttributeHistoryValueToUpdate
                     {
                         Id = historyId,
                         MappingId = mappingId,
                         Value = "MockData",
                     },
-                    new ParticipantAttributeHistoryToUpdate.History
+                    new ParticipantAttributeHistoryValueToUpdate
                     {
                         Id = historyId+1,
                         MappingId = mappingId,

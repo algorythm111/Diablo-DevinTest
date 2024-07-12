@@ -156,9 +156,9 @@ namespace EM.Tests.APIControllerTests
             // Arrange.
             var historyUpdateDto = new ParticipantAttributeHistoryUpdateDto
             {
-                Histories = new List<ParticipantAttributeHistoryUpdateDto.History>
+                Histories = new List<ParticipantAttributeHistoryValueUpdateDto>
                 {
-                    new  ParticipantAttributeHistoryUpdateDto.History
+                    new  ParticipantAttributeHistoryValueUpdateDto
                     {
                         Id = 1,
                         MappingId = 2,

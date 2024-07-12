@@ -1,5 +1,4 @@
 ﻿using FluentValidation;
-using System.Linq;
 
 namespace EM.BusinessLogic.ParticipantAttribute.Validation
 {
@@ -11,7 +10,7 @@ namespace EM.BusinessLogic.ParticipantAttribute.Validation
               .SetValidator(new ParticipantAttributeHistoriesValidator());
         }
 
-        private sealed class ParticipantAttributeHistoriesValidator : AbstractValidator<ParticipantAttributeHistoryToUpdate.History>
+        private sealed class ParticipantAttributeHistoriesValidator : AbstractValidator<ParticipantAttributeHistoryValueToUpdate>
         {
             private const int ValueMaxLength = 100;
             private const string InvalidIdMessage = "Invalid Participant Attribute mapping history.";

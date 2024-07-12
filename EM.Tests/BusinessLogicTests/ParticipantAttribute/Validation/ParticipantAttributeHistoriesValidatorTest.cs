@@ -44,9 +44,9 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                 yield return (
                     new ParticipantAttributeHistoryToUpdate
                     {
-                        Histories = new List<ParticipantAttributeHistoryToUpdate.History>
+                        Histories = new List<ParticipantAttributeHistoryValueToUpdate>
                         {
-                            new ParticipantAttributeHistoryToUpdate.History
+                            new ParticipantAttributeHistoryValueToUpdate
                             {
                                 Id  = 1,
                                 MappingId = 1,
@@ -61,9 +61,9 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                 yield return (
                     new ParticipantAttributeHistoryToUpdate
                     {
-                        Histories = new List<ParticipantAttributeHistoryToUpdate.History>
+                        Histories = new List<ParticipantAttributeHistoryValueToUpdate>
                         {
-                            new ParticipantAttributeHistoryToUpdate.History
+                            new ParticipantAttributeHistoryValueToUpdate
                             {
                                 Id  = 1,
                                 MappingId = 0,
@@ -78,9 +78,9 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                 yield return (
                     new ParticipantAttributeHistoryToUpdate
                     {
-                        Histories = new List<ParticipantAttributeHistoryToUpdate.History>
+                        Histories = new List<ParticipantAttributeHistoryValueToUpdate>
                         {
-                            new ParticipantAttributeHistoryToUpdate.History
+                            new ParticipantAttributeHistoryValueToUpdate
                             {
                                 Id  = -1,
                                 MappingId = 1,
@@ -95,9 +95,9 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                 yield return (
                     new ParticipantAttributeHistoryToUpdate
                     {
-                        Histories = new List<ParticipantAttributeHistoryToUpdate.History>
+                        Histories = new List<ParticipantAttributeHistoryValueToUpdate>
                         {
-                            new ParticipantAttributeHistoryToUpdate.History
+                            new ParticipantAttributeHistoryValueToUpdate
                             {
                                 Id  = 1,
                                 MappingId = 1,
@@ -112,16 +112,16 @@ namespace EM.Tests.BusinessLogicTests.ParticipantAttribute.Validation
                 yield return (
                     new ParticipantAttributeHistoryToUpdate
                     {
-                        Histories = new List<ParticipantAttributeHistoryToUpdate.History>
+                        Histories = new List<ParticipantAttributeHistoryValueToUpdate>
                         {
-                            new ParticipantAttributeHistoryToUpdate.History
+                            new ParticipantAttributeHistoryValueToUpdate
                             {
                                 Id  = 1,
                                 MappingId = 1,
                                 Value = "MockData",
                                 ValueType = ParticipantAttributeValue.Historical
                             },
-                            new ParticipantAttributeHistoryToUpdate.History
+                            new ParticipantAttributeHistoryValueToUpdate
                             {
                                 Id  = 2,
                                 MappingId = 1,

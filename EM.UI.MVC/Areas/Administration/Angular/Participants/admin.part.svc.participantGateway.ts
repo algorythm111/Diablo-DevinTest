@@ -47,6 +47,10 @@
             const deleteCompensationSourceResource = gatewaySvc.createResourceWithParams(`${paHistoryUrl}/:mappingId/delete`, { mappingId: mappingId });
             return deleteCompensationSourceResource.set(historyIds).$promise;
         }
+        me.getParticipantAttributesForAutocomplete = function () {
+            const getPAMappingPromise = gatewaySvc.createResource(this.url);
+            return getPAMappingPromise.query().$promise;
+        }
 
         me.getCitizenHistory = function (equityHolderId) {
             var getCitizenshipResource = gatewaySvc.createResourceWithParams('/EM/api/equityholder/:id/citizenship', { id: equityHolderId });

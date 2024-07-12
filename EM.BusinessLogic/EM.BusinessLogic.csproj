@@ -363,6 +363,7 @@
     <Compile Include="ParticipantAttribute\ParticipantAttributeAutoCompleteResult.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeBase.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeDisplayOrderToUpdate.cs" />
+    <Compile Include="ParticipantAttribute\ParticipantAttributeHistoryValueToUpdate.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeMappingCreate.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeHistoryToUpdate.cs" />
     <Compile Include="ParticipantAttribute\ParticipantAttributeHistoryResult.cs" />
