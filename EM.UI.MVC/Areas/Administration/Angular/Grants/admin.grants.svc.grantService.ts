@@ -897,6 +897,7 @@
         this.grant.piuVestingType = "";
         this.grant.piuReq100PctVesting = false;
         this.grant.piuDistributionMethod = "";
+        this.grant.isHybridModel = false;
     }
 
     public validateIso422d(grantId) {

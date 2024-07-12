@@ -4,7 +4,7 @@
 }
 
 <div id="admin.grants">
-    <div ng-controller="adminGrantsHeaderController as headerCtrl" ng-init="initForNewGrant()">
+    <div ng-controller="adminGrantsHeaderController as ctrl" ng-init="initForNewGrant()">
         <div class="container-fluid title-bar-container">
             <div class="row title-bar">
                 <div class="col-sm-6">
@@ -25,35 +25,44 @@
                 <div class="col-sm-8">
 
                     <ul class="nav nav-tabs nav-tabs-title" role="tablist">
-                        <li role="presentation" ng-class="headerCtrl.valService.validationContext.isValidGranteesTab || 
-                            !headerCtrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
-                            <a role="tab" ng-class="headerCtrl.currentState.includes('Grantees') ? 'tab-title-active': ''">1. SELECT PARTICIPANT</a>
+                        <li role="presentation" ng-class="ctrl.valService.validationContext.isValidGranteesTab ||
+                            !ctrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                            <a role="tab" ng-class="ctrl.currentState.includes('Grantees') ? 'tab-title-active': ''">1. SELECT PARTICIPANT</a>
                         </li>
 
-                        <li role="presentation" ng-class="headerCtrl.valService.validationContext.newGrantDetailsForm || !headerCtrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
-                            <a role="tab" ng-class="headerCtrl.currentState.includes('Details') ? 'tab-title-active': ''">2. GRANT DETAILS</a>
+                        <li role="presentation" ng-class="ctrl.valService.validationContext.newGrantDetailsForm || !ctrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                            <a role="tab" ng-class="ctrl.currentState.includes('Details') ? 'tab-title-active': ''">2. GRANT DETAILS</a>
                         </li>
-                        <li role="presentation" ng-class="headerCtrl.valService.validationContext.grantConfirmationForm || !headerCtrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-erro'">
-                            <a role="tab" ng-class="headerCtrl.currentState.includes('Confirm') ? 'tab-title-active': ''">3. CONFIRM GRANTS</a>
+                        <li role="presentation" ng-if="ctrl.grantService.grant.isHybridModel && ctrl.grantService.grant.performanceAwardType === 'Banking'" 
+                                 ng-class="ctrl.valService.validationContext.performanceCyclesForm || !ctrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-erro'">
+                            <a role="tab" ng-class="ctrl.currentState.includes('PerformanceCycles') ? 'tab-title-active': ''">3. PERFORMANCE CYCLES</a>
+                        </li>
+                        <li role="presentation" ng-if="ctrl.grantService.grant.isHybridModel && ctrl.grantService.grant.performanceAwardType === 'Banking'"
+                            ng-class="ctrl.valService.validationContext.grantConfirmationForm || !ctrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-erro'">
+                            <a role="tab" ng-class="ctrl.currentState.includes('Confirm') ? 'tab-title-active': ''">4. CONFIRM GRANTS</a>
+                        </li>
+                        <li role="presentation" ng-if="!(ctrl.grantService.grant.isHybridModel && ctrl.grantService.grant.performanceAwardType === 'Banking')"
+                            ng-class="ctrl.valService.validationContext.grantConfirmationForm || !ctrl.valService.validationContext.persistTabErrors ? '' : 'tab-title-erro'">
+                            <a role="tab" ng-class="ctrl.currentState.includes('Confirm') ? 'tab-title-active': ''">3. CONFIRM GRANTS</a>
                         </li>
                     </ul>
                 </div>
                 <div class="col-sm-2 col-sm-offset-2" ng-cloak>
-                    <button type="button" class="btn btn-secondary" ng-disabled="headerCtrl.currentState.includes('Grantees')" 
-                            ng-click="headerCtrl.previousStep()">BACK</button>
-                    <button type="button" class="btn btn-primary" ng-click="headerCtrl.nextStep()"
-                            ng-if="!headerCtrl.currentState.includes('Confirm')">NEXT</button>
+                    <button type="button" class="btn btn-secondary" ng-disabled="ctrl.currentState.includes('Grantees')" 
+                            ng-click="ctrl.previousStep()">BACK</button>
+                    <button type="button" class="btn btn-primary" ng-click="ctrl.nextStep()"
+                            ng-if="!ctrl.currentState.includes('Confirm')">NEXT</button>
                     <div class="d-inline">
                         <button class="btn btn-primary" type="button"
-                                ng-click="headerCtrl.grantService.validateAndCreate(false)"
-                                ng-show="headerCtrl.currentState.includes('Confirm')"
-                                ng-disabled="!headerCtrl.grantService.isValidNewGrants || headerCtrl.grantService.isLoading">
+                                ng-click="ctrl.grantService.validateAndCreate(false)"
+                                ng-show="ctrl.currentState.includes('Confirm')"
+                                ng-disabled="!ctrl.grantService.isValidNewGrants || ctrl.grantService.isLoading">
                             CREATE
                         </button>
                         <button class="btn btn-primary" type="button"
-                                ng-click="headerCtrl.grantService.validateAndCreate(true)"
-                                ng-show="headerCtrl.currentState.includes('Confirm')"
-                                ng-disabled="headerCtrl.grantService.isValidNewGrants || headerCtrl.grantService.isLoading">
+                                ng-click="ctrl.grantService.validateAndCreate(true)"
+                                ng-show="ctrl.currentState.includes('Confirm')"
+                                ng-disabled="ctrl.grantService.isValidNewGrants || ctrl.grantService.isLoading">
                             VALIDATE
                         </button>
                     </div>
@@ -62,7 +71,7 @@
         </div><!-- End title bar -->
 
         <div class="row-spacer"></div>
-        <div class="container" ng-class="headerCtrl.currentState.includes('Confirm') ? 'full-width' : ''">
+        <div class="container" ng-class="ctrl.currentState.includes('Confirm') ? 'full-width' : ''">
                 <div class="row">
                     <div class="col-sm-12">
 

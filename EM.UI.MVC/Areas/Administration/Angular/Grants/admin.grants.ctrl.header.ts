@@ -49,6 +49,7 @@
         }
         $scope.detailForm = {};
         $scope.newGrantDetailsForm = {};
+        $scope.performanceCyclesForm = {};
 
         // same variable used for process RS event and performance event
         $scope.selectedRecords = { rows: [] };
@@ -62,6 +63,8 @@
             if (me.currentState.includes("Grantees")) {
                 $state.go("Details");
             } else if (me.currentState.includes("Details")) {
+                $state.go("PerformanceCycles");
+            } else if (me.currentState.includes("PerformanceCycles")) {
                 // if from was invalid and we never got market price, get it here before moving on. Allow 0 marketPriceAtAward for PIU as it is correct value
                 if (!me.grantService.grant.marketPriceAtAward && !(me.grantService.grant.awardType === 'PIU' && me.grantService.grant.marketPriceAtAward === 0)) {
                     var marketPricePromise = grantService
@@ -82,7 +85,9 @@
 
         me.previousStep = function () {
             if (me.currentState.includes("Confirm")) {
-                $state.go("Details");
+                $state.go("PerformanceCycles");
+            } else if (me.currentState.includes("PerformanceCycles")) {
+                $state.go("Details");         
             } else if (me.currentState.includes("Details")) {
                 $state.go("Grantees");
             }

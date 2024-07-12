@@ -16,6 +16,7 @@
             "$timeout",
             "grantGateway",
             "$localStorage",
+            "$uibModal",
         ];
 
         constructor(
@@ -26,6 +27,7 @@
             private readonly $timeout: ng.ITimeoutService,
             private readonly grantGateway,
             private readonly $localStorage: LocalStorageService,
+            private readonly $uibModal: ng.ui.bootstrap.IModalService,
         ) {
             // validation
             this.$scope.$watch('newGrantDetailsForm.$valid', (value) => {
@@ -288,6 +290,17 @@
         private setNoSecurityCurrencyValidity(isValid: boolean) {
             const stockIncentivePlan = this.$scope.newGrantDetailsForm.stockIncentivePlan as ng.INgModelController;
             stockIncentivePlan.$setValidity("requireSecurityCurrency", isValid);
+        }
+
+        public showPerformanceCyclesPopUp() {
+            var uibModalInsance = this.$uibModal.open({
+                templateUrl: "/em/Areas/Administration/Angular/Grants/admin.grants.modal.performanceCyclesGrantModification.html",
+                controller: "adminGrantsCancelReplaceModificationController",
+                controllerAs: "ctrl",
+                size: "xl",
+                backdrop: 'static',
+                keyboard: false
+            });
         }
     }
 

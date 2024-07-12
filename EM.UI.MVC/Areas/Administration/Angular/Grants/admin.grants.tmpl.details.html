@@ -266,7 +266,7 @@
                 <div ng-if="ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.awardType === 'PSS' || ctrl.grantService.grant.awardType === 'PSU' || ctrl.grantService.grant.awardType === 'CPSU' || (ctrl.grantService.grant.awardType === 'PIU' && ctrl.grantService.grant.piuVestingType === 'Performance Based')">
 
                     <!-- Performance Treatment Types -->
-                    <div class="col-sm-4">
+                    <div class="col-sm-4" ng-if="!ctrl.grantService.grant.isHybridModel">
                         <div class="form form-group">
                             <label class="control-label" for="performanceTreatmentType">PERFORMANCE TREATMENT TYPE</label>
                             <select id="performanceTreatmentType" class="form-control input-sm" name="performanceTreatmentType" element-modifier="inputValModifier" required
@@ -297,8 +297,17 @@
                         </div>
                     </div>
 
+                    <!-- Performance Hybrid Model-->
+                    <div class="col-sm-4" ng-if="ctrl.grantService.grant.performanceAwardType === 'Banking'">
+                        <label class="control-label"></label>
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" id="isHybridModel" name="isHybridModel" ng-model="ctrl.grantService.grant.isHybridModel" element-modifier="inputValModifier" />
+                            <label for="isHybridModel">PERFORMANCE HYBRID MODEL</label>
+                        </div>
+                    </div>
+
                     <!-- Performance Cycle For Banking -->
-                    <div class="col-sm-4" ng-if="ctrl.grantService.grant.performanceAwardType === 'Banking' || !ctrl.grantService.grant.performanceAwardType">
+                    <div class="col-sm-4" ng-if="(ctrl.grantService.grant.performanceAwardType === 'Banking' || !ctrl.grantService.grant.performanceAwardType) && !ctrl.grantService.grant.isHybridModel">
                         <div class="form form-group">
                             <label class="control-label" for="performanceCycleForBanking">PERFORMANCE CYCLE</label>
                             <select id="performanceCycleForBanking" class="form-control input-sm" name="performanceCycleForBanking" element-modifier="inputValModifier" required

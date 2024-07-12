@@ -1,0 +1,107 @@
+﻿<div class="card card-default" ng-form="performanceCyclesForm">
+   
+    <div class="card-body">
+    TEST
+        <div class="row" ng-repeat="segment in ctrl.getSelectedVestingSegments() track by $index">
+            vestingTemplateSegments information
+            <div class="row">
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <label class="form-label">
+                            Vest Date
+                        </label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <label class="form-label">
+                            Performance Cycle
+                        </label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <label class="form-label">
+                            Min
+                        </label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <label class="form-label">
+                            Max
+                        </label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <label class="form-label">
+                            Performance Treatment
+                        </label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <label class="form-label">
+                            Cycle Number
+                        </label>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <label class="form-label">
+                            % of Granted Shares
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="row" ng-repeat="segment in ctrl.templateSvc.templateDetail.vestingTemplateSegments track by $index">
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <input class="form-control input-sm" type="number" ng-model="segment.segmentNumber" min="0" ng-disabled="true" id="segmentNumber-{{$index}}" />
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <input class="form-control input-sm" type="text" ng-model="segment.periodicUnits" id="periodicUnits-{{$index}}" format-numbers ng-blur="ctrl.formatDecimal($index)" required />
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <select id="unit-{{$index}}" name="unit-{{$index}}" class="form-control input-sm"
+                                ng-model="segment.periodicUnitType"
+                                ng-options="type.id as type.value for type in ctrl.templateSvc.templateOptions.units | orderBy : 'value'"
+                                element-modifier="inputValModifier" ng-required="true"></select>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <div class="form form-group">
+                            <select id="frequency-{{$index}}" name="frequency-{{$index}}" class="form-control input-sm"
+                                    ng-model="segment.vestFrequency"
+                                    ng-options="type.value as type.value for type in ctrl.templateSvc.templateOptions.frequencies | orderBy : 'value'"
+                                    element-modifier="inputValModifier" ng-required="true"></select>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form form-group" ng-if="!$last">
+                        <input class="form-control input-sm" type="number" ng-model="segment.vestingPercent" min="0" id="vestingPercent-{{$index}}" required ng-change="ctrl.onSharesChange($index)" focus-On="focusTextInput-{{$index}}" />
+                    </div>
+                    <div class="form form-group" ng-if="$last">
+                        <input class="form-control input-sm" type="number" ng-model="segment.vestingPercent" min="0" id="vestingPercent-last-{{$index}}" required ng-focus="ctrl.addNewSegments($index)" ng-change="ctrl.onSharesChange($index)" />
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <button class="btn btn-secondary" type="button" id="deleteSegment-{{$index}}" ng-click="ctrl.deleteSegment($index)" ng-if="$index > 0">Delete</button>
+                    </div>
+                </div>
+            </div>
+
+
+
+        </div>
+
+    </div>
+</div>
