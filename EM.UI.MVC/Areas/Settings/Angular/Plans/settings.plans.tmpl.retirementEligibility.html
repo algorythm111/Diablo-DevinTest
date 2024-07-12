@@ -21,8 +21,8 @@
                             <div class="form form-group">
                                 <label>&nbsp;</label>
                                 <div class="checkbox checkbox-primary">
-                                    <input id="recalculate-{{ctrl.planService.planId}}" type="checkbox" ng-model="ctrl.planService.toRecalculateRE">
-                                    <label for="recalculate-{{ctrl.planService.planId}}">
+                                    <input id="recalculate-{{ctrl.planSvc.planId}}" type="checkbox" ng-model="ctrl.planSvc.toRecalculateRE">
+                                    <label for="recalculate-{{ctrl.planSvc.planId}}">
                                         Recalculate
                                     </label>
                                 </div>
@@ -38,8 +38,8 @@
                     <div class="row">
                         <div class="col-sm-12">
                             <uib-accordion close-others="false">
-                                <ul class="list-group bounded-height" ng-model="ctrl.planService.planRules" ui-sortable >
-                                    <li ng-repeat="rule in ctrl.planService.planRules track by rule.ruleId" class="plan-margin">
+                                <ul class="list-group bounded-height" ng-model="ctrl.planSvc.planRules" ui-sortable >
+                                    <li ng-repeat="rule in ctrl.planSvc.planRules track by rule.ruleId" class="plan-margin">
                                         <uib-accordion-group class="card card-default" is-open="rule.isAccordianOpen">
                                             <uib-accordion-heading>
                                                 <span class="card-heading  no-border no-border">{{ rule.ruleId }}<span class="priority-style">{{ $index + 1 }}</span></span>
