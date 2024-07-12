@@ -1,7 +1,7 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.EquityHolderAttribute;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
-using EM.BusinessLogic.ParticipantAttribute;
 using NewRelic.Api.Agent;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -14,62 +14,63 @@ namespace EM.BusinessLogic.Services
     public class EquityHolderAttributeService : IEquityHolderAttributeService
     {
         private const string NameAlreadyExists = "Participant Attribute name already exists.";
-        private const string ParticipantExistInMapping = "The Participant Attribute cannot be deleted as it contains participant data.";
-        private const string InvalidParticipantAttributeDefinition = "Invalid participant attribute definition.";
+        private const string EquityHolderExistInMapping = "The Participant Attribute cannot be deleted as it contains participant data.";
+        private const string InvalidEquityHolderAttributeDefinition = "Invalid participant attribute definition.";
 
 
-        private readonly IEquityHolderAttributeRepository _participantAttributeRepo;
-        private readonly IEquityHolderAttributeMappingRepository _participantAttributeMappingRepo;
+        private readonly IEquityHolderAttributeRepository _equityHolderAttributeRepo;
+        private readonly IEquityHolderAttributeMappingRepository _equityHolderAttributeMappingRepo;
 
-        public EquityHolderAttributeService(IEquityHolderAttributeRepository participantAttributeRepo, IEquityHolderAttributeMappingRepository participantAttributeMappingRepo)
+        public EquityHolderAttributeService(IEquityHolderAttributeRepository equityHolderAttributeRepo, IEquityHolderAttributeMappingRepository equityHolderAttributeMappingRepo)
         {
-            _participantAttributeRepo = participantAttributeRepo;
-            _participantAttributeMappingRepo = participantAttributeMappingRepo;
+            _equityHolderAttributeRepo = equityHolderAttributeRepo;
+            _equityHolderAttributeMappingRepo = equityHolderAttributeMappingRepo;
         }
 
-        /// <inheritdoc cref="IEquityHolderAttributeService.CreateParticipantAttributeAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeService.CreateEquityHolderAttributeAsync"/>
         [Transaction]
-        public async Task<ISaveResult> CreateParticipantAttributeAsync(ParticipantAttributeToCreate newParticipantAttribute, int companyId, int userId)
+        public async Task<ISaveResult> CreateEquityHolderAttributeAsync(EquityHolderAttributeToCreate newEquityHolderAttribute, int companyId, int userId)
         {
-            return await _participantAttributeRepo.CreateParticipantAttributeAsync(userId, companyId, newParticipantAttribute);
+            return await _equityHolderAttributeRepo.CreateEquityHolderAttributeAsync(userId, companyId, newEquityHolderAttribute);
         }
 
         [Transaction]
-        public async Task<ISaveResult> UpdateParticipantAttributeAsync(ParticipantAttributeToUpdate newParticipantAttribute, int companyId, int userId)
+        public async Task<ISaveResult> UpdateEquityHolderAttributeAsync(EquityHolderAttributeToUpdate newEquityHolderAttribute, int companyId, int userId)
         {
-            var result = await _participantAttributeRepo.UpdateParticipantAttributeAsync(userId, companyId, newParticipantAttribute);
+            var result = await _equityHolderAttributeRepo.UpdateEquityHolderAttributeAsync(userId, companyId, newEquityHolderAttribute);
             return result;
         }
 
+        /// <inheritdoc cref="IEquityHolderAttributeService.UpdateEquityHolderAttributeDisplayOrderAsync"/>
         [Transaction]
-        public async Task<ISaveResult> UpdatePADisplayOrderAsync(IList<ParticipantAttributeDisplayOrderToUpdate> participantAttributeDisplayOrderToUpdate, int companyId, int userId)
+        public async Task<ISaveResult> UpdateEquityHolderAttributeDisplayOrderAsync(IList<EquityHolderAttributeDisplayOrderToUpdate> equityHolderAttributeDisplayOrderToUpdate, int companyId, int userId)
         {
-            var result = await _participantAttributeRepo.UpdatePADisplayOrderAsync(participantAttributeDisplayOrderToUpdate, companyId, userId);
+            var result = await _equityHolderAttributeRepo.UpdateEquityHolderAttributeDisplayOrderAsync(equityHolderAttributeDisplayOrderToUpdate, companyId, userId);
 
             return result;
 
         }
 
-        /// <inheritdoc cref="IEquityHolderAttributeService.GetParticipantAttributesAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeService.GetEquityHolderAttributesAsync"/>
         [Transaction]
-        public async Task<IList<ParticipantAttributeResult>> GetParticipantAttributesAsync(int companyId)
+        public async Task<IList<EquityHolderAttributeResult>> GetEquityHolderAttributesAsync(int companyId)
         {
-            var attributes = await _participantAttributeRepo.GetAllParticipantAttributesAsync(companyId);
+            var attributes = await _equityHolderAttributeRepo.GetAllEquityHolderAttributesAsync(companyId);
             return attributes;
         }
 
-        /// <inheritdoc cref="IEquityHolderAttributeService.GetParticipantAttributeByIdAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeService.GetEquityHolderAttributeByIdAsync"/>
         [Transaction]
-        public async Task<ParticipantAttributeResult> GetParticipantAttributeByIdAsync(decimal id, int companyId)
+        public async Task<EquityHolderAttributeResult> GetEquityHolderAttributeByIdAsync(decimal id, int companyId)
         {
-            var attribute = await _participantAttributeRepo.GetParticipantAttributeByIdAsync(id, companyId);
+            var attribute = await _equityHolderAttributeRepo.GetEquityHolderAttributeByIdAsync(id, companyId);
             return attribute;
         }
 
         [Transaction]
-        public async Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id, int companyId)
+        public async Task<ISaveResult> DeleteEquityHolderAttributeAsync(decimal id, int companyId)
         {
-            var result = await _participantAttributeRepo.DeleteParticipantAttributeAsync(id, companyId);
+            var result = await _equityHolderAttributeRepo.DeleteEquityHolderAttributeAsync(id, companyId);
             return result;
         }
     }

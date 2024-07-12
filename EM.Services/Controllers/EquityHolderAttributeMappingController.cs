@@ -1,10 +1,10 @@
 ﻿using AutoMapper;
 using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.EquityHolderAttribute;
+using EM.BusinessLogic.EquityHolderAttribute.Validation;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
-using EM.BusinessLogic.ParticipantAttribute;
-using EM.BusinessLogic.ParticipantAttribute.Validation;
-using EM.DTO.ParticipantAttribute;
+using EM.DTO.EquityHolderAttribute;
 using EM.Services.Helpers;
 using FluentValidation;
 using NewRelic.Api.Agent;
@@ -17,24 +17,24 @@ using System.Web.Http.Description;
 namespace EM.Services.Controllers
 {
     /// <summary>
-    /// Handles Participant Attribute Mapping http verb end-point.
+    /// Handles Equity-Holder Attribute Mapping http verb end-point.
     /// </summary>
     [RoutePrefix("EquityHolderAttributeMapping")]
     public class EquityHolderAttributeMappingController : BaseController
     {
         private const string InvalidRequest = "Invalid Request.";
-        private readonly IEquityHolderAttributeMappingService _participantAttributeMappingService;
+        private readonly IEquityHolderAttributeMappingService _equityHolderAttributeMappingService;
 
         /// <summary>
         /// Injecting end-point dependency.
         /// </summary>
-        public EquityHolderAttributeMappingController(IEquityHolderAttributeMappingService participantAttributeMappingService)
+        public EquityHolderAttributeMappingController(IEquityHolderAttributeMappingService equityHolderAttributeMappingService)
         {
-            _participantAttributeMappingService = participantAttributeMappingService;
+            _equityHolderAttributeMappingService = equityHolderAttributeMappingService;
         }
 
         /// <summary>
-        /// Get PA Mapping value including historical values.
+        /// Get Equity-Holder Mapping value including historical values.
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
@@ -42,17 +42,17 @@ namespace EM.Services.Controllers
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpGet]
         [Route("{equityHolderId:decimal}/Histories/{attributeId:decimal}")]
-        [ResponseType(typeof(IList<ParticipantAttributeHistoryDto>))]
+        [ResponseType(typeof(IList<EquityHolderAttributeHistoryDto>))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetAllPaMappingForHistoryAsync(decimal equityHolderId, decimal attributeId)
         {
-            var mappingHistories = await _participantAttributeMappingService.GetAllPaMappingForHistoryAsync(SessionVars.CompanyID, equityHolderId, attributeId);
-            var participantAttribute = Mapper.Map<IList<ParticipantAttributeHistoryDto>>(mappingHistories);
-            return Request.CreateResponseMessage(participantAttribute);
+            var mappingHistories = await _equityHolderAttributeMappingService.GetAllEquityHolderAttributeMappingForHistoryAsync(SessionVars.CompanyID, equityHolderId, attributeId);
+            var equityHolderAttribute = Mapper.Map<IList<EquityHolderAttributeHistoryDto>>(mappingHistories);
+            return Request.CreateResponseMessage(equityHolderAttribute);
         }
 
         /// <summary>
-        ///  Update historic data of PA Mapping.
+        ///  Update historic data of Equity-Holder Mapping.
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
@@ -62,21 +62,21 @@ namespace EM.Services.Controllers
         [Route("")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> UpdatePaMappingHistoricalDataAsync(ParticipantAttributeHistoryUpdateDto historyUpdateDto)
+        public async Task<HttpResponseMessage> UpdatePaMappingHistoricalDataAsync(EquityHolderAttributeHistoryUpdateDto historyUpdateDto)
         {
             if (historyUpdateDto is null)
                 return CreateResponseFromResult(ResultErrorFactory.GetErrorResult(InvalidRequest));
 
-            var historyToUpdate = Mapper.Map<ParticipantAttributeHistoryToUpdate>(historyUpdateDto);
-            await new ParticipantAttributeHistoryValidator().ValidateAndThrowAsync(historyToUpdate);
+            var historyToUpdate = Mapper.Map<EquityHolderAttributeHistoryToUpdate>(historyUpdateDto);
+            await new EquityHolderAttributeHistoryValidator().ValidateAndThrowAsync(historyToUpdate);
 
-            var result = await _participantAttributeMappingService.UpdatePaMappingHistoricalDataAsync(SessionVars.CompanyID, SessionVars.UserID, historyToUpdate);
+            var result = await _equityHolderAttributeMappingService.UpdateEquityHolderAttributeMappingHistoricalDataAsync(SessionVars.CompanyID, SessionVars.UserID, historyToUpdate);
 
             return CreateResponseFromResult(result);
         }
 
         /// <summary>
-        /// Delete participant attribute mapping history.
+        /// Delete equity-holder attribute mapping history.
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
@@ -86,9 +86,9 @@ namespace EM.Services.Controllers
         [Route("{mappingId:decimal}/delete")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> DeletePaMappingHistoryAsync(decimal mappingId, [FromBody] IList<ParticipantAttributeValueType> historyIds)
+        public async Task<HttpResponseMessage> DeletePaMappingHistoryAsync(decimal mappingId, [FromBody] IList<EquityHolderAttributeValueType> historyIds)
         {
-            var result = await _participantAttributeMappingService.DeletePaMappingHistoryAsync(mappingId, historyIds, SessionVars.UserID, SessionVars.CompanyID);
+            var result = await _equityHolderAttributeMappingService.DeleteEquityHolderAttributeMappingHistoryAsync(mappingId, historyIds, SessionVars.UserID, SessionVars.CompanyID);
             return CreateResponseFromResult(result);
         }
 
@@ -101,12 +101,12 @@ namespace EM.Services.Controllers
         /// <response code="500">Unhandled exception occurred.</response>
         [HttpGet]
         [Route("")]
-        [ResponseType(typeof(IList<ParticipantAttributeAutocompleteDto>))]
+        [ResponseType(typeof(IList<EquityHolderAttributeAutocompleteDto>))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetParticipantAttributeForAutocomplete()
         {
-            var pa = await _participantAttributeMappingService.GetParticipantAttributeForAutocomplete(SessionVars.CompanyID);
-            var result = Mapper.Map<IList<ParticipantAttributeAutocompleteDto>>(pa);
+            var pa = await _equityHolderAttributeMappingService.GetEquityHolderAttributeForAutocomplete(SessionVars.CompanyID);
+            var result = Mapper.Map<IList<EquityHolderAttributeAutocompleteDto>>(pa);
             var res = Request.CreateResponseMessage(result);
             return res;
         }

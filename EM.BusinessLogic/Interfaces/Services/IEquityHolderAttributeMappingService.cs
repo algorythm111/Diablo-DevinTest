@@ -1,48 +1,48 @@
-﻿using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.ParticipantAttribute;
+﻿using EM.BusinessLogic.EquityHolderAttribute;
+using EM.BusinessLogic.Interfaces.Results;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Services
 {
     /// <summary>
-    /// Expose the contract for working with participant attribute mapping business operation.
+    /// Expose the contract for working with equity-holder attribute mapping business operation.
     /// </summary>
     public interface IEquityHolderAttributeMappingService
     {
         /// <summary>
-        /// Get PA Mapping value including historical values.
+        /// Get Equity-Holder Attribute Mapping value including historical values.
         /// </summary>
         /// <param name="companyId"></param>
         /// <param name="equityHolderId"></param>
         /// <param name="attributeId"></param>
         /// <returns></returns>
-        Task<IList<ParticipantAttributeHistoryResult>> GetAllPaMappingForHistoryAsync(int companyId, decimal equityHolderId, decimal attributeId);
+        Task<IList<EquityHolderAttributeHistoryResult>> GetAllEquityHolderAttributeMappingForHistoryAsync(int companyId, decimal equityHolderId, decimal attributeId);
 
         /// <summary>
-        /// Update historic data of PA Mapping.
+        /// Update historic data of equity-holder attribute Mapping.
         /// </summary>
         /// <param name="userId"></param>
         /// <param name="historyToUpdate"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        Task<ISaveResult> UpdatePaMappingHistoricalDataAsync(int companyId, int userId, ParticipantAttributeHistoryToUpdate historyToUpdate);
+        Task<ISaveResult> UpdateEquityHolderAttributeMappingHistoricalDataAsync(int companyId, int userId, EquityHolderAttributeHistoryToUpdate historyToUpdate);
 
         /// <summary>
-        /// Delete historic data of PA Mapping.
+        /// Delete historic data of Equity-Holder Attribute Mapping.
         /// </summary>
         /// <param name="mappingId"></param>
         /// <param name="historyIds"></param>
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IList<ParticipantAttributeValueType> historyIds, int userId, int companyId);
+        Task<ISaveResult> DeleteEquityHolderAttributeMappingHistoryAsync(decimal mappingId, IList<EquityHolderAttributeValueType> historyIds, int userId, int companyId);
 
         /// <summary>
-        /// Get Participant attribute for the autocomplete
+        /// Get Equity Holder attribute for the autocomplete
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        Task<IList<ParticipantAttributeAutoCompleteResult>> GetParticipantAttributeForAutocomplete(int companyId);
+        Task<IList<EquityHolderAttributeAutoCompleteResult>> GetEquityHolderAttributeForAutocomplete(int companyId);
     }
 }

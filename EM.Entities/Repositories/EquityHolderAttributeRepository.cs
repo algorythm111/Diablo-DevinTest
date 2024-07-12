@@ -1,8 +1,8 @@
 ﻿using EM.BusinessLogic.DomainServices;
+using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.ParticipantAttribute;
-using EM.Entities.Equityholders;
+using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
 using LinqKit;
@@ -16,15 +16,15 @@ using System.Threading.Tasks;
 namespace EM.Entities.Repositories
 {
     /// <summary>
-    /// Defining the contract for working with participant attribute database operation.
+    /// Defining the contract for working with equity-holder attribute database operation.
     /// </summary>
     public class EquityHolderAttributeRepository : SessionInfoRepository, IEquityHolderAttributeRepository
     {
-        private const string InvalidParticipantAttributeDefinition = "Invalid participant attribute definition.";
-        private const string ParticipantExistInMapping = "The Participant Attribute cannot be deleted as it contains participant data.";
+        private const string InvalidEquityHolderAttributeDefinition = "Invalid participant attribute definition.";
+        private const string EquityHolderExistInMapping = "The Participant Attribute cannot be deleted as it contains participant data.";
         private const string LimitReachedMessage = "Max 150 Participant Attributes definition limit reached.";
         private const string NameAlreadyExists = "Participant Attribute name already exists.";
-        private const string ParticipantTrackToUntrack = "The Participant Attribute cannot be updated to untracked as it contains participant tracked data.";
+        private const string EquityHolderTrackToUntrack = "The Participant Attribute cannot be updated to untracked as it contains participant tracked data.";
         private const int LimitReached = 150;
 
         public EquityHolderAttributeRepository(IOracleContext dbContext) : base(dbContext)
@@ -32,42 +32,43 @@ namespace EM.Entities.Repositories
 
         }
 
-        /// <inheritdoc cref="IEquityHolderAttributeRepository.CreateParticipantAttributeAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeRepository.CreateEquityHolderAttributeAsync"/>
         [Transaction]
-        public async Task<ISaveResult> CreateParticipantAttributeAsync(int userId, int companyId,
-            ParticipantAttributeToCreate newParticipantAttribute)
+        public async Task<ISaveResult> CreateEquityHolderAttributeAsync(int userId, int companyId,
+            EquityHolderAttributeToCreate newEquityHolderAttribute)
         {
-            if (newParticipantAttribute is null)
-                return ResultErrorFactory.GetErrorResult(InvalidParticipantAttributeDefinition);
+            if (newEquityHolderAttribute is null)
+                return ResultErrorFactory.GetErrorResult(InvalidEquityHolderAttributeDefinition);
 
             using (var transaction = context.BeginTransaction())
             {
-                var count = await GetParticipantAttributeByCompanyId(companyId).AsExpandable().CountAsync();
+                var count = await GetEquityHolderAttributeByCompanyId(companyId).AsExpandable().CountAsync();
 
                 //Validating if participant attribute limit reached.
                 if (count >= LimitReached)
                     return ResultErrorFactory.GetErrorResult(LimitReachedMessage);
 
                 //Validating if participant attribute name already exists.
-                newParticipantAttribute.Name = newParticipantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
+                newEquityHolderAttribute.Name = newEquityHolderAttribute.Name.Trim();//Trimming name to maintain uniqueness.
 
-                var isAttributeExists = await GetParticipantAttributeByCompanyId(companyId).AsExpandable()
-                    .AnyAsync(a => a.ATTRIBUTENAME.Equals(newParticipantAttribute.Name, StringComparison.OrdinalIgnoreCase));
+                var isAttributeExists = await GetEquityHolderAttributeByCompanyId(companyId).AsExpandable()
+                    .AnyAsync(a => a.ATTRIBUTENAME.Equals(newEquityHolderAttribute.Name, StringComparison.OrdinalIgnoreCase));
 
                 if (isAttributeExists)
                     return ResultErrorFactory.GetErrorResult(NameAlreadyExists);
 
-                var maxDisplayOrder = count == 0 ? 0 : await GetParticipantAttributeByCompanyId(companyId).AsExpandable().MaxAsync(b => b.DISPLAYORDER);
-                newParticipantAttribute.DisplayOrder = maxDisplayOrder + 1;
+                var maxDisplayOrder = count == 0 ? 0 : await GetEquityHolderAttributeByCompanyId(companyId).AsExpandable().MaxAsync(b => b.DISPLAYORDER);
+                newEquityHolderAttribute.DisplayOrder = maxDisplayOrder + 1;
 
 
 
-                var entity = CreateNewEntity(userId, companyId, newParticipantAttribute);
+                var entity = CreateNewEntity(userId, companyId, newEquityHolderAttribute);
                 context.EMS_EQUITYHOLDER_ATTRIBUTE.Add(entity);
 
                 var result = new SaveResult();
-                transaction.Commit();
+              
                 result.RecordsChanged += await context.SaveChangesAsync();
+                transaction.Commit();
                 result.CreatedIds.Add((int)entity.ID);
 
                 return result;
@@ -75,97 +76,97 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public async Task<ISaveResult> UpdateParticipantAttributeAsync(int userId, int companyId,
-           ParticipantAttributeToUpdate newParticipantAttribute)
+        public async Task<ISaveResult> UpdateEquityHolderAttributeAsync(int userId, int companyId,
+           EquityHolderAttributeToUpdate newEquityHolderAttribute)
         {
             var defaultAsOfDate = false;
             using (var transaction = context.BeginTransaction())
             {
-                var oldParticipantAttribute = context.EMS_EQUITYHOLDER_ATTRIBUTE.AsExpandable()
-                    .FirstOrDefault(s => s.ID == newParticipantAttribute.Id && s.COMPANYID == companyId);
-                if (oldParticipantAttribute is null)
-                    return ResultErrorFactory.GetErrorResult(InvalidParticipantAttributeDefinition);
+                var oldEquityHolderAttribute = context.EMS_EQUITYHOLDER_ATTRIBUTE.AsExpandable()
+                    .FirstOrDefault(s => s.ID == newEquityHolderAttribute.Id && s.COMPANYID == companyId);
+                if (oldEquityHolderAttribute is null)
+                    return ResultErrorFactory.GetErrorResult(InvalidEquityHolderAttributeDefinition);
 
-                var paMapping = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.AsExpandable().
-                   Where(x => x.EQUITYHOLDERATTRIBUTEID == newParticipantAttribute.Id && x.DISABLE.ToUpper().Equals("N") && x.COMPANYID == companyId)
-                   .Select(x => new ParticipantAttributeMappingResult
+                var equityHolderMapping = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.AsExpandable().
+                   Where(x => x.EQUITYHOLDERATTRIBUTEID == newEquityHolderAttribute.Id && x.DISABLE.ToUpper().Equals("N") && x.COMPANYID == companyId)
+                   .Select(x => new EquityHolderAttributeMappingResult
                    {
                        AttributeId = x.EQUITYHOLDERATTRIBUTEID,
                        AsOfDate = x.ASOFDATE
                    }).ToListAsync();
 
-                switch (oldParticipantAttribute.ISTRACKED.ToUpper())
+                switch (oldEquityHolderAttribute.ISTRACKED.ToUpper())
                 {
-                    case "Y" when !newParticipantAttribute.IsTracked && paMapping.Any(x => x.AsOfDate.HasValue):
-                        return ResultErrorFactory.GetErrorResult(ParticipantTrackToUntrack);
-                    case "N" when newParticipantAttribute.IsTracked && !paMapping.Any(x => x.AsOfDate.HasValue):
+                    case "Y" when !newEquityHolderAttribute.IsTracked && equityHolderMapping.Any(x => x.AsOfDate.HasValue):
+                        return ResultErrorFactory.GetErrorResult(EquityHolderTrackToUntrack);
+                    case "N" when newEquityHolderAttribute.IsTracked && !equityHolderMapping.Any(x => x.AsOfDate.HasValue):
                         defaultAsOfDate = true;
                         break;
                 }
 
                 //Validating if participant attribute name already exists.
-                newParticipantAttribute.Name = newParticipantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
-                var isAttributeExists = await GetParticipantAttributeByCompanyId(companyId).AsExpandable()
-                    .AnyAsync(a => a.ID != newParticipantAttribute.Id
-                        && a.ATTRIBUTENAME.Equals(newParticipantAttribute.Name, StringComparison.OrdinalIgnoreCase));
+                newEquityHolderAttribute.Name = newEquityHolderAttribute.Name.Trim();//Trimming name to maintain uniqueness.
+                var isAttributeExists = await GetEquityHolderAttributeByCompanyId(companyId).AsExpandable()
+                    .AnyAsync(a => a.ID != newEquityHolderAttribute.Id
+                        && a.ATTRIBUTENAME.Equals(newEquityHolderAttribute.Name, StringComparison.OrdinalIgnoreCase));
                 if (isAttributeExists)
                     return ResultErrorFactory.GetErrorResult(NameAlreadyExists);
 
 
-                var paMappingDefaults = oldParticipantAttribute.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS
+                var equityHolderMappingDefaults = oldEquityHolderAttribute.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS
                     .Where(x => x.DISABLE.ToUpper().Equals("N") && x.COMPANYID == companyId)
                     .ToList();
 
                 if (defaultAsOfDate)
-                    paMappingDefaults.ForEach(x => x.ASOFDATE = new DateTime(1980, 1, 1, 0, 0, 0, DateTimeKind.Local));
+                    equityHolderMappingDefaults.ForEach(x => x.ASOFDATE = new DateTime(1980, 1, 1, 0, 0, 0, DateTimeKind.Local));
 
-                oldParticipantAttribute.ATTRIBUTENAME = newParticipantAttribute.Name;
-                oldParticipantAttribute.DESCRIPTION = newParticipantAttribute.Description;
-                oldParticipantAttribute.DISABLE = newParticipantAttribute.Disable.ToDbString().ToUpper();
-                oldParticipantAttribute.ISTRACKED = newParticipantAttribute.IsTracked.ToDbString().ToUpper();
-                oldParticipantAttribute.SECURITYMATRIXENABLED = newParticipantAttribute.SecurityMatrixEnabled.ToDbString().ToUpper();
-                oldParticipantAttribute.LASTMODDATETIME = DateTime.Now;
-                oldParticipantAttribute.LASTMODUSERID = userId;
+                oldEquityHolderAttribute.ATTRIBUTENAME = newEquityHolderAttribute.Name;
+                oldEquityHolderAttribute.DESCRIPTION = newEquityHolderAttribute.Description;
+                oldEquityHolderAttribute.DISABLE = newEquityHolderAttribute.Disable.ToDbString().ToUpper();
+                oldEquityHolderAttribute.ISTRACKED = newEquityHolderAttribute.IsTracked.ToDbString().ToUpper();
+                oldEquityHolderAttribute.SECURITYMATRIXENABLED = newEquityHolderAttribute.SecurityMatrixEnabled.ToDbString().ToUpper();
+                oldEquityHolderAttribute.LASTMODDATETIME = DateTime.Now;
+                oldEquityHolderAttribute.LASTMODUSERID = userId;
 
                 var result = new SaveResult();
-                transaction.Commit();
                 result.RecordsChanged += await context.SaveChangesAsync();
+                transaction.Commit();
 
                 return result;
             }
         }
 
-        /// <inheritdoc cref="IEquityHolderAttributeRepository.UpdatePADisplayOrderAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeRepository.UpdateEquityHolderAttributeDisplayOrderAsync"/>
         [Transaction]
-        public async Task<ISaveResult> UpdatePADisplayOrderAsync(IList<ParticipantAttributeDisplayOrderToUpdate> newParticipantAttributeDisplayOrders, int companyId, int userId)
+        public async Task<ISaveResult> UpdateEquityHolderAttributeDisplayOrderAsync(IList<EquityHolderAttributeDisplayOrderToUpdate> newEquityHolderAttributeDisplayOrders, int companyId, int userId)
         {
             var result = new SaveResult();
 
-            var attributeIds = newParticipantAttributeDisplayOrders.Select(s => s.Id);
+            var attributeIds = newEquityHolderAttributeDisplayOrders.Select(s => s.Id);
 
             var displayOrderDataToUpdate = context.EMS_EQUITYHOLDER_ATTRIBUTE
                     .AsExpandable()
                     .Where(c => attributeIds.Contains(c.ID));
 
-            foreach (var participantOrder in displayOrderDataToUpdate)
+            foreach (var equityHolderAttributeOrder in displayOrderDataToUpdate)
             {
-                participantOrder.DISPLAYORDER = newParticipantAttributeDisplayOrders.First(f => f.Id == participantOrder.ID).DisplayOrder;
-                participantOrder.LASTMODDATETIME = DateTime.Now;
-                participantOrder.LASTMODUSERID = userId;
+                equityHolderAttributeOrder.DISPLAYORDER = newEquityHolderAttributeDisplayOrders.First(f => f.Id == equityHolderAttributeOrder.ID).DisplayOrder;
+                equityHolderAttributeOrder.LASTMODDATETIME = DateTime.Now;
+                equityHolderAttributeOrder.LASTMODUSERID = userId;
             }
             result.RecordsChanged += await context.SaveChangesAsync();
             return result;
         }
 
-        /// <inheritdoc cref="IEquityHolderAttributeRepository.GetAllParticipantAttributesAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeRepository.GetAllEquityHolderAttributesAsync"/>
         [Transaction]
-        public async Task<IList<ParticipantAttributeResult>> GetAllParticipantAttributesAsync(int companyId)
+        public async Task<IList<EquityHolderAttributeResult>> GetAllEquityHolderAttributesAsync(int companyId)
         {
             var attributes = await context.EMS_EQUITYHOLDER_ATTRIBUTE
                 .AsNoTracking()
                 .AsExpandable()
                 .Where(a => a.COMPANYID == companyId)
-                .Select(x => new ParticipantAttributeResult
+                .Select(x => new EquityHolderAttributeResult
                 {
                     Id = x.ID,
                     CompanyId = x.COMPANYID,
@@ -184,20 +185,20 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private IQueryable<EMS_EQUITYHOLDER_ATTRIBUTE> GetParticipantAttributeByCompanyId(int companyId)
+        private IQueryable<EMS_EQUITYHOLDER_ATTRIBUTE> GetEquityHolderAttributeByCompanyId(int companyId)
         {
             return context.EMS_EQUITYHOLDER_ATTRIBUTE
                .Where(a => a.COMPANYID == companyId);
         }
 
         [Transaction]
-        public async Task<ParticipantAttributeResult> GetParticipantAttributeByIdAsync(decimal id, decimal companyId)
+        public async Task<EquityHolderAttributeResult> GetEquityHolderAttributeByIdAsync(decimal id, decimal companyId)
         {
             var attributes = await context.EMS_EQUITYHOLDER_ATTRIBUTE
                 .AsNoTracking()
                 .AsExpandable()
                 .Where(a => a.ID == id && a.COMPANYID == companyId)
-                .Select(x => new ParticipantAttributeResult
+                .Select(x => new EquityHolderAttributeResult
                 {
                     Id = x.ID,
                     CompanyId = x.COMPANYID,
@@ -214,7 +215,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public async Task<ISaveResult> DeleteParticipantAttributeAsync(decimal id, decimal companyId)
+        public async Task<ISaveResult> DeleteEquityHolderAttributeAsync(decimal id, decimal companyId)
         {
             var result = new SaveResult();
             using (var transaction = context.BeginTransaction())
@@ -224,11 +225,11 @@ namespace EM.Entities.Repositories
 
                 if (data == null) return result;
 
-                var paMapping = data.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS.
+                var equityHolderMapping = data.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS.
                 Any(x => x.DISABLE.ToUpper().Equals("N"));
 
-                if (paMapping)
-                    return ResultErrorFactory.GetErrorResult(ParticipantExistInMapping);
+                if (equityHolderMapping)
+                    return ResultErrorFactory.GetErrorResult(EquityHolderExistInMapping);
 
                 //update the display orders of the Participant Attributes listed after the attribute which is deleted,
                 //to keep the display orders consistent, as the display order is used in dragging functionality                        
@@ -236,21 +237,20 @@ namespace EM.Entities.Repositories
 
                 context.EMS_EQUITYHOLDER_ATTRIBUTE.Remove(data);
 
-
-                transaction.Commit();
                 result.RecordsChanged += await context.SaveChangesAsync();
+                transaction.Commit();
 
                 return result;
             }
         }
 
-        //update the display orders of other the Participant Attributes after an attribute is deleted
+        //update the display orders of other the Equity-Holder Attributes after an attribute is deleted
         [Trace]
         private async Task UpdateDisplayOrderOnDelete(decimal companyId, decimal displayOrder)
         {
-            var allParticipantAttributes = await context.EMS_EQUITYHOLDER_ATTRIBUTE.AsExpandable().Where(c => c.COMPANYID == companyId && c.DISPLAYORDER > displayOrder).ToListAsync();
+            var allEquityHolderAttributes = await context.EMS_EQUITYHOLDER_ATTRIBUTE.AsExpandable().Where(c => c.COMPANYID == companyId && c.DISPLAYORDER > displayOrder).ToListAsync();
 
-            foreach (var participantOrder in allParticipantAttributes)
+            foreach (var participantOrder in allEquityHolderAttributes)
             {
                 participantOrder.DISPLAYORDER--;
             }
@@ -258,17 +258,17 @@ namespace EM.Entities.Repositories
 
         [Trace]
         private static EMS_EQUITYHOLDER_ATTRIBUTE CreateNewEntity(int userId, int companyId,
-            ParticipantAttributeToCreate newParticipantAttribute)
+            EquityHolderAttributeToCreate newEquityHolderAttribute)
         {
             return new EMS_EQUITYHOLDER_ATTRIBUTE
             {
                 COMPANYID = companyId,
-                ATTRIBUTENAME = newParticipantAttribute.Name,
-                DESCRIPTION = newParticipantAttribute.Description,
-                DISPLAYORDER = newParticipantAttribute.DisplayOrder,
-                ISTRACKED = newParticipantAttribute.IsTracked.ToDbString().ToUpper(),
-                SECURITYMATRIXENABLED = newParticipantAttribute.SecurityMatrixEnabled.ToDbString().ToUpper(),
-                DISABLE = newParticipantAttribute.Disable.ToDbString().ToUpper(),
+                ATTRIBUTENAME = newEquityHolderAttribute.Name,
+                DESCRIPTION = newEquityHolderAttribute.Description,
+                DISPLAYORDER = newEquityHolderAttribute.DisplayOrder,
+                ISTRACKED = newEquityHolderAttribute.IsTracked.ToDbString().ToUpper(),
+                SECURITYMATRIXENABLED = newEquityHolderAttribute.SecurityMatrixEnabled.ToDbString().ToUpper(),
+                DISABLE = newEquityHolderAttribute.Disable.ToDbString().ToUpper(),
                 LASTMODUSERID = userId,
                 LASTMODDATETIME = DateTime.Now
             };

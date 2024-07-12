@@ -1,9 +1,9 @@
 ﻿using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.ParticipantAttribute;
-using EM.Entities.Equityholders;
+using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using LinqKit;
@@ -29,16 +29,16 @@ namespace EM.Entities.Repositories
 
         }
 
-        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.GetAllParticipantAttributesLabels"/>
+        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.GetAllEquityHolderAttributesLabels"/>
         [Transaction]
-        public IList<ParticipantAttributeMappingResult> GetAllParticipantAttributesLabels(int companyId, int equityHolderId)
+        public IList<EquityHolderAttributeMappingResult> GetAllEquityHolderAttributesLabels(int companyId, int equityHolderId)
         {
             var attributes = context.EMS_EQUITYHOLDER_ATTRIBUTE
                 .Where(a => a.COMPANYID == companyId && a.DISABLE.ToUpper().Equals("N"))
                 .SelectMany(
                     a => a.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS.Where(
                         m => m.EQUITYHOLDERID == equityHolderId && m.DISABLE.ToUpper().Equals("N")).DefaultIfEmpty(),
-                    (a, m) => new ParticipantAttributeMappingResult
+                    (a, m) => new EquityHolderAttributeMappingResult
                     {
                         AttributeId = a.ID,
                         Description = a.DESCRIPTION,
@@ -53,13 +53,13 @@ namespace EM.Entities.Repositories
             return attributes.ToList();
         }
 
-        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.UpdateParticipantAttribute"/>
+        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.UpdateEquityHolderAttribute"/>
         [Transaction]
-        public ISaveEquityHolderResult UpdateParticipantAttribute(EquityHolder equityHolder, int userId, int companyId)
+        public ISaveEquityHolderResult UpdateEquityHolderAttribute(EquityHolder equityHolder, int userId, int companyId)
         {
             var equityHolderId = equityHolder.Id;
             var result = new SaveEquityHolderResult();
-            var paIds = equityHolder.ParticipantAttributes.Select(x => x.AttributeId).ToList();
+            var paIds = equityHolder.EquityHolderAttributes.Select(x => x.AttributeId).ToList();
 
             var mappingQuery = context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
                 .Where(x => x.EQUITYHOLDERID == equityHolderId
@@ -87,7 +87,7 @@ namespace EM.Entities.Repositories
                 .Where(x => mappingIds.Contains(x.EQUITYHOLDERATTRIBUTEMAPPINGID))
                 .ToList();
 
-            foreach (var pa in equityHolder.ParticipantAttributes)
+            foreach (var pa in equityHolder.EquityHolderAttributes)
             {
                 result = ValidateMappingData(mappingValues, pa, attributes);
                 if (result.Errors.Any()) return result;
@@ -123,23 +123,23 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.GetParticipantAttributeMappingByParticipantIdAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.GetEquityHolderAttributeMappingByParticipantIdAsync"/>
         [Transaction]
-        public async Task<IList<ParticipantAttributeMappingResult>> GetParticipantAttributeMappingByParticipantIdAsync(decimal participantAttributeId, decimal companyId)
+        public async Task<IList<EquityHolderAttributeMappingResult>> GetEquityHolderAttributeMappingByParticipantIdAsync(decimal participantAttributeId, decimal companyId)
         {
-            var paMapping = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.AsNoTracking().AsExpandable().
+            var equityHolderMapping = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.AsNoTracking().AsExpandable().
                 Where(x => x.EQUITYHOLDERATTRIBUTEID == participantAttributeId && x.DISABLE == "N" && x.COMPANYID == companyId)
-                .Select(x => new ParticipantAttributeMappingResult
+                .Select(x => new EquityHolderAttributeMappingResult
                 {
                     AttributeId = x.EQUITYHOLDERATTRIBUTEID,
                     AsOfDate = x.ASOFDATE
                 }).ToListAsync();
-            return paMapping;
+            return equityHolderMapping;
         }
 
-        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.GetAllPaMappingForHistoryAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.GetAllEquityHolderAttributeMappingForHistoryAsync"/>
         [Transaction]
-        public async Task<IList<ParticipantAttributeHistoryResult>> GetAllPaMappingForHistoryAsync(int companyId, decimal equityHolderId, decimal attributeId)
+        public async Task<IList<EquityHolderAttributeHistoryResult>> GetAllEquityHolderAttributeMappingForHistoryAsync(int companyId, decimal equityHolderId, decimal attributeId)
         {
             var mappingData = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
                 .AsExpandable()
@@ -148,39 +148,39 @@ namespace EM.Entities.Repositories
                                       && c.EMS_EQUITYHOLDER_ATTRIBUTE.DISABLE == "N" && c.EMS_EQUITYHOLDER_ATTRIBUTE.ISTRACKED == "Y");
 
             if (mappingData == null)
-                return new List<ParticipantAttributeHistoryResult>();
+                return new List<EquityHolderAttributeHistoryResult>();
 
             var mappingHistoryData = mappingData.EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORIES
-                .Select(s => new ParticipantAttributeHistoryResult
+                .Select(s => new EquityHolderAttributeHistoryResult
                 {
                     Id = s.ID,
                     MappingId = s.EQUITYHOLDERATTRIBUTEMAPPINGID,
                     Value = s.EQUITYHOLDERATTRIBUTEVALUE,
                     AsOfDate = s.ASOFDATE,
-                    ValueType = ParticipantAttributeValue.Historical
+                    ValueType = EquityHolderAttributeValue.Historical
                 })
                 .ToList();
 
             var mappingFutureData = mappingData.EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA
-                .Select(s => new ParticipantAttributeHistoryResult
+                .Select(s => new EquityHolderAttributeHistoryResult
                 {
                     Id = s.ID,
                     MappingId = s.EQUITYHOLDERATTRIBUTEMAPPINGID,
                     Value = s.EQUITYHOLDERATTRIBUTEVALUE,
                     AsOfDate = s.ASOFDATE,
-                    ValueType = ParticipantAttributeValue.Future
+                    ValueType = EquityHolderAttributeValue.Future
                 })
                 .ToList();
             mappingHistoryData.AddRange(mappingFutureData);
 
             if (mappingData.DISABLE.Equals("N", StringComparison.OrdinalIgnoreCase))
             {
-                var data = new ParticipantAttributeHistoryResult
+                var data = new EquityHolderAttributeHistoryResult
                 {
                     MappingId = mappingData.ID,
                     Value = mappingData.EQUITYHOLDERATTRIBUTEVALUE,
                     AsOfDate = mappingData.ASOFDATE,
-                    ValueType = ParticipantAttributeValue.Current
+                    ValueType = EquityHolderAttributeValue.Current
                 };
                 mappingHistoryData.Add(data);
             }
@@ -191,9 +191,9 @@ namespace EM.Entities.Repositories
             return materializedData.ToList();
         }
 
-        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.UpdatePaMappingHistoricalDataAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.UpdateEquityHolderAttributeMappingHistoricalDataAsync"/>
         [Transaction]
-        public async Task<ISaveResult> UpdatePaMappingHistoricalDataAsync(int userId, ParticipantAttributeHistoryToUpdate historyToUpdate, decimal companyId)
+        public async Task<ISaveResult> UpdateEquityHolderAttributeMappingHistoricalDataAsync(int userId, EquityHolderAttributeHistoryToUpdate historyToUpdate, decimal companyId)
         {
             var result = new SaveResult();
             var systemDate = DateTime.Now;
@@ -212,7 +212,7 @@ namespace EM.Entities.Repositories
                     mappingDataToUpdate.LASTMODUSERID = userId;
                 }
             }
-            var historyData = historyToUpdate.Histories.Where(c => c.Id != default && c.ValueType == ParticipantAttributeValue.Historical).ToList();
+            var historyData = historyToUpdate.Histories.Where(c => c.Id != default && c.ValueType == EquityHolderAttributeValue.Historical).ToList();
             var historyIds = historyData.Select(s => s.Id);
 
             var historyDataToUpdate = context.EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY
@@ -228,7 +228,7 @@ namespace EM.Entities.Repositories
 
 
             // Update Future Data
-            var futureData = historyToUpdate.Histories.Where(c => c.Id != default && c.ValueType == ParticipantAttributeValue.Future).ToList();
+            var futureData = historyToUpdate.Histories.Where(c => c.Id != default && c.ValueType == EquityHolderAttributeValue.Future).ToList();
             var futureIds = futureData.Select(s => s.Id);
 
             var futureDataToUpdate = context.EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA
@@ -246,15 +246,15 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.DeletePaMappingHistoryAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.DeleteEquityHolderAttributeMappingHistoryAsync"/>
         [Transaction]
-        public async Task<ISaveResult> DeletePaMappingHistoryAsync(decimal mappingId, IList<ParticipantAttributeValueType> historyIds, int userId, decimal companyId)
+        public async Task<ISaveResult> DeleteEquityHolderAttributeMappingHistoryAsync(decimal mappingId, IList<EquityHolderAttributeValueType> historyIds, int userId, decimal companyId)
         {
             var result = new SaveResult();
 
-            var isMappingData = historyIds.Any(k => k.ValueType == ParticipantAttributeValue.Current && k.Id == 0);
-            var hisIds = historyIds.Where(k => k.ValueType == ParticipantAttributeValue.Historical).Select(y => y.Id).ToList();
-            var futureIds = historyIds.Where(k => k.ValueType == ParticipantAttributeValue.Future).Select(y => y.Id).ToList();
+            var isMappingData = historyIds.Any(k => k.ValueType == EquityHolderAttributeValue.Current && k.Id == 0);
+            var hisIds = historyIds.Where(k => k.ValueType == EquityHolderAttributeValue.Historical).Select(y => y.Id).ToList();
+            var futureIds = historyIds.Where(k => k.ValueType == EquityHolderAttributeValue.Future).Select(y => y.Id).ToList();
             var mappingDataToDelete = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
                 .AsExpandable()
                 .FirstOrDefaultAsync(f => f.ID == mappingId && isMappingData && f.COMPANYID == companyId);
@@ -309,9 +309,9 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.GetParticipantAttributeForAutocomplete"/>
+        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.GetEquityHolderAttributeForAutocomplete"/>
         [Transaction]
-        public async Task<IList<ParticipantAttributeAutoCompleteResult>> GetParticipantAttributeForAutocomplete(int companyId)
+        public async Task<IList<EquityHolderAttributeAutoCompleteResult>> GetEquityHolderAttributeForAutocomplete(int companyId)
         {
             var res = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.AsNoTracking()
                       .AsExpandable()
@@ -325,7 +325,7 @@ namespace EM.Entities.Repositories
                           History = x.EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORIES.Select(y => y.EQUITYHOLDERATTRIBUTEVALUE)
                       }).ToListAsync();
 
-            var result = res.GroupBy(p => p.AttributeName).Select(grp => new ParticipantAttributeAutoCompleteResult
+            var result = res.GroupBy(p => p.AttributeName).Select(grp => new EquityHolderAttributeAutoCompleteResult
             {
                 Name = grp.Key,
                 AttributeValues = grp.SelectMany(x => x.History).Union(grp.Where(x => x.Disable == "N").Select(x => x.AttributeValue).ToList()).ToList()
@@ -334,49 +334,49 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private void ParticipantAttributeMappingHistory(int userId, EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING paData, ParticipantAttributeMappingCreate paNewValue)
+        private void EquityHolderAttributeMappingHistory(int userId, EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING equityHolderAttributeMappingData, EquityHolderAttributeMappingCreate paNewValue)
         {
-            context.Database.ExecuteSqlCommand("BEGIN PKG_PARTICIPANT_ATTRIBUTE.UPDATE_TRACKED_ATTR(:p0, :p1, :p2, :p3, :p4, :p5, :p6); END;",
-                paData.EQUITYHOLDERID, paData.COMPANYID, paNewValue.AttributeId, paNewValue.Value, paNewValue.AsOfDate, "USER", userId);
+            context.Database.ExecuteSqlCommand("BEGIN PKG_EQUITYHOLDER_ATTRIBUTE.UPDATE_TRACKED_ATTR(:p0, :p1, :p2, :p3, :p4, :p5, :p6); END;",
+                equityHolderAttributeMappingData.EQUITYHOLDERID, equityHolderAttributeMappingData.COMPANYID, paNewValue.AttributeId, paNewValue.Value, paNewValue.AsOfDate, "USER", userId);
         }
 
         [Trace]
-        private static void NonTrackedEntityUpdate(int userId, EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING paData,
-            ParticipantAttributeMappingCreate pa)
+        private static void NonTrackedEntityUpdate(int userId, EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING equityHolderData,
+            EquityHolderAttributeMappingCreate pa)
         {
-            paData.DISABLE = "N";
-            paData.LASTMODDATETIME = DateTime.Now;
-            paData.LASTMODUSERID = userId;
+            equityHolderData.DISABLE = "N";
+            equityHolderData.LASTMODDATETIME = DateTime.Now;
+            equityHolderData.LASTMODUSERID = userId;
 
-            //Disabling PA mapping entry when no value is provided in update flow.
-            if (!string.IsNullOrWhiteSpace(paData.EQUITYHOLDERATTRIBUTEVALUE) &&
+            //Disabling equity-holder mapping entry when no value is provided in update flow.
+            if (!string.IsNullOrWhiteSpace(equityHolderData.EQUITYHOLDERATTRIBUTEVALUE) &&
                 string.IsNullOrWhiteSpace(pa.Value))
             {
-                paData.DISABLE = "Y";
+                equityHolderData.DISABLE = "Y";
             }
             else
             {
-                paData.EQUITYHOLDERATTRIBUTEVALUE = pa.Value;
+                equityHolderData.EQUITYHOLDERATTRIBUTEVALUE = pa.Value;
             }
         }
 
         [Trace]
-        private void TrackedEntityUpdate(int userId, ParticipantAttributeMappingCreate pa, IEnumerable<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY> historicalMappingData,
-            EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING paData, IEnumerable<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> futureMappingData)
+        private void TrackedEntityUpdate(int userId, EquityHolderAttributeMappingCreate pa, IEnumerable<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY> historicalMappingData,
+            EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING equityHolderData, IEnumerable<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> futureMappingData)
         {
             if (string.IsNullOrWhiteSpace(pa.Value))
             {
-                paData.DISABLE = "N";
-                paData.LASTMODDATETIME = DateTime.Now;
-                paData.LASTMODUSERID = userId;
+                equityHolderData.DISABLE = "N";
+                equityHolderData.LASTMODDATETIME = DateTime.Now;
+                equityHolderData.LASTMODUSERID = userId;
 
                 var hisRes = historicalMappingData.OrderByDescending(x => x.ASOFDATE)
-                    .FirstOrDefault(x => x.EQUITYHOLDERATTRIBUTEMAPPINGID == paData.ID);
+                    .FirstOrDefault(x => x.EQUITYHOLDERATTRIBUTEMAPPINGID == equityHolderData.ID);
 
                 if (hisRes != null)
                 {
-                    paData.EQUITYHOLDERATTRIBUTEVALUE = hisRes.EQUITYHOLDERATTRIBUTEVALUE;
-                    paData.ASOFDATE = hisRes.ASOFDATE;
+                    equityHolderData.EQUITYHOLDERATTRIBUTEVALUE = hisRes.EQUITYHOLDERATTRIBUTEVALUE;
+                    equityHolderData.ASOFDATE = hisRes.ASOFDATE;
 
                     context.EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY.Remove(hisRes);
                 }
@@ -384,57 +384,57 @@ namespace EM.Entities.Repositories
                 {
                     //GET FUTURE DATA AND SET IT IN MAPPING
                     var futureData = futureMappingData.OrderBy(x => x.ASOFDATE)
-                        .FirstOrDefault(x => x.EQUITYHOLDERATTRIBUTEMAPPINGID == paData.ID);
+                        .FirstOrDefault(x => x.EQUITYHOLDERATTRIBUTEMAPPINGID == equityHolderData.ID);
 
                     if (futureData != null)
                     {
-                        paData.EQUITYHOLDERATTRIBUTEVALUE = futureData.EQUITYHOLDERATTRIBUTEVALUE;
-                        paData.ASOFDATE = futureData.ASOFDATE;
+                        equityHolderData.EQUITYHOLDERATTRIBUTEVALUE = futureData.EQUITYHOLDERATTRIBUTEVALUE;
+                        equityHolderData.ASOFDATE = futureData.ASOFDATE;
 
                         context.EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.Remove(futureData);
                     }
                     else
                     {
-                        paData.DISABLE = "Y";
+                        equityHolderData.DISABLE = "Y";
                     }
                 }
             }
             else
             {
                 //Adding PA history data for tracked entity.
-                ParticipantAttributeMappingHistory(userId, paData, pa);
+                EquityHolderAttributeMappingHistory(userId, equityHolderData, pa);
             }
         }
 
         [Trace]
-        private SaveEquityHolderResult ValidateMappingData(IList<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING> attributeValues, ParticipantAttributeMappingCreate pa, List<EMS_EQUITYHOLDER_ATTRIBUTE> attributes)
+        private SaveEquityHolderResult ValidateMappingData(IList<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING> attributeValues, EquityHolderAttributeMappingCreate equityHolderAttributeMapping, List<EMS_EQUITYHOLDER_ATTRIBUTE> attributes)
         {
             var result = new SaveEquityHolderResult();
 
-            if (attributes.All(c => c.ID != pa.AttributeId))
+            if (attributes.All(c => c.ID != equityHolderAttributeMapping.AttributeId))
             {
                 result.AddError(InvalidData);
                 return result;
             }
 
             var paData = attributeValues
-                .FirstOrDefault(f => f.EQUITYHOLDERATTRIBUTEID == pa.AttributeId);
+                .FirstOrDefault(f => f.EQUITYHOLDERATTRIBUTEID == equityHolderAttributeMapping.AttributeId);
 
-            if (paData == null && string.IsNullOrWhiteSpace(pa.Value))
+            if (paData == null && string.IsNullOrWhiteSpace(equityHolderAttributeMapping.Value))
             {
                 result.AddError(InvalidData);
                 return result;
             }
 
             //If track entity then validate if value is available for same date then throw error msg
-            if (IsValueAvailableForSameDate(attributeValues, pa.AttributeId, pa.AsOfDate, pa.Value) && pa.AsOfDate.HasValue)
+            if (IsValueAvailableForSameDate(attributeValues, equityHolderAttributeMapping.AttributeId, equityHolderAttributeMapping.AsOfDate, equityHolderAttributeMapping.Value) && equityHolderAttributeMapping.AsOfDate.HasValue)
             {
-                result.AddError(string.Format(duplicateAttributeValue, pa.AsOfDate.Value.ToString("MM/dd/yyyy")));
+                result.AddError(string.Format(duplicateAttributeValue, equityHolderAttributeMapping.AsOfDate.Value.ToString("MM/dd/yyyy")));
                 return result;
             }
 
             var trackedAttributes = attributes.Where(p => p.ISTRACKED.ToUpper().Equals("Y")).Select(s => s.ID);
-            if (!pa.AsOfDate.HasValue && !string.IsNullOrWhiteSpace(pa.Value) && trackedAttributes.Contains(pa.AttributeId))
+            if (!equityHolderAttributeMapping.AsOfDate.HasValue && !string.IsNullOrWhiteSpace(equityHolderAttributeMapping.Value) && trackedAttributes.Contains(equityHolderAttributeMapping.AttributeId))
             {
                 result.AddError(InvalidAsOfDate);
                 return result;
