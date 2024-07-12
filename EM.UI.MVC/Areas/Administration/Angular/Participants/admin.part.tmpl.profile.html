@@ -626,7 +626,7 @@
             </div>
 
             <!-- Participant Attribute -->
-            <div class="row" ng-if="ctrl.participantService.participantAttributes && ctrl.participantService.participantAttributes.length > 0">
+            <div class="row" ng-if="ctrl.participantService.equityHolderAttributes && ctrl.participantService.equityHolderAttributes.length > 0">
                 <div class="col-sm-12">
                     <uib-accordion close-others="false">
                         <uib-accordion-group class="card card-default card-section participant-accordion-header-row" is-open="ctrl.participantAttributeSection.open">
@@ -635,22 +635,22 @@
                                 <i ng-click="ctrl.GetAutocompleteValues()" class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.participantAttributeSection.open, 'glyphicon-chevron-right': !ctrl.participantAttributeSection.open}"></i>
                             </uib-accordion-heading>
                             <div class="row">
-                                <div ng-repeat="participant in ctrl.participantService.participantAttributes track by $index">
+                                <div ng-repeat="participant in ctrl.participantService.equityHolderAttributes track by $index">
                                     <div class="clearfix" ng-if="$index % 2 == 0"></div>
                                     <div class="col-sm-6">
                                         <div class="col-sm-6 form form-group">
-                                            <label class="form-label" for="participantValue" title={{ctrl.participantService.participantAttributes[$index].description}}>
-                                                {{ctrl.participantService.participantAttributes[$index].name}}
+                                            <label class="form-label" for="participantValue" title={{ctrl.participantService.equityHolderAttributes[$index].description}}>
+                                                {{ctrl.participantService.equityHolderAttributes[$index].name}}
                                             </label>
-                                            <input type="text" input-id="participantValue" uib-typeahead="group for group in ctrl.participantTypeAheadDataSource(ctrl.participantService.participantAttributes[$index].name) | filter:$viewValue | limitTo:10" input-name="participantValue" ng-required="ctrl.participantService.participantAttributes[$index].asOfDate" class="form-control input-sm" ng-maxlength="ctrl.participantValueMaxLength"
-                                                   ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.participantService.participantAttributes[$index])" ng-model="ctrl.participantService.participantAttributes[$index].value" />
+                                            <input type="text" input-id="participantValue" uib-typeahead="group for group in ctrl.participantTypeAheadDataSource(ctrl.participantService.equityHolderAttributes[$index].name) | filter:$viewValue | limitTo:10" input-name="participantValue" ng-required="ctrl.participantService.equityHolderAttributes[$index].asOfDate" class="form-control input-sm" ng-maxlength="ctrl.participantValueMaxLength"
+                                                   ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.participantService.equityHolderAttributes[$index])" ng-model="ctrl.participantService.equityHolderAttributes[$index].value" />
                                         </div>
                                         <div class="col-sm-6">
-                                            <div class="form form-group participant-save-as-date" ng-if="ctrl.participantService.participantAttributes[$index].isTracked">
+                                            <div class="form form-group participant-save-as-date" ng-if="ctrl.participantService.equityHolderAttributes[$index].isTracked">
                                                 <label class="form-label" for="participantAttributeAsOf">SAVE AS OF</label>
-                                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="ParticipantAttributeHistory" ng-click="ctrl.ParticipantAttributeHistory(ctrl.participantService.participantAttributes[$index])" title="View History"></span>
-                                                <date-picker-input input-id="participantAttributeAsOf" input-name="participantAttributeAsOf" is-required="ctrl.participantService.participantAttributes[$index].value"
-                                                                   date-model="ctrl.participantService.participantAttributes[$index].asOfDate" date-change="ctrl.setDirty(ctrl.participantService.participantAttributes[$index])"></date-picker-input>
+                                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="ParticipantAttributeHistory" ng-click="ctrl.ParticipantAttributeHistory(ctrl.participantService.equityHolderAttributes[$index])" title="View History"></span>
+                                                <date-picker-input input-id="participantAttributeAsOf" input-name="participantAttributeAsOf" is-required="ctrl.participantService.equityHolderAttributes[$index].value"
+                                                                   date-model="ctrl.participantService.equityHolderAttributes[$index].asOfDate" date-change="ctrl.setDirty(ctrl.participantService.equityHolderAttributes[$index])"></date-picker-input>
                                             </div>
 
 
