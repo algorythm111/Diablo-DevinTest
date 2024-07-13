@@ -15,6 +15,14 @@
         .text-left {
             text-align: left;
         }
+        .row{
+            display: flex;
+            justify-content: center;
+        }
+        .rptLnk{
+            text-decoration: none;
+        }
+
     </style>
     <div class="container-fluid">
         @{
@@ -22,16 +30,16 @@
             var currentDate = DateTime.Now.ToString("MM/dd/yyyy");
             var reportHeader = string.Format(@"
                         <div class='row'>
-                            <div class='col-xs-2'>
+                            <div class='col-lg-2 col-xs-2'>
                                 <h6 class='title-date'>Report Run: {0}</h6>
                             </div>
-                            <div class='col-xs-8'>
+                            <div class='col-lg-8 col-xs-8'>
                                 <h3 class='modal-title company'>{1}</h3>
                                 <h3 class='modal-title company'>{2}</h3>
                                 {3}
                                 <h6 class='modal-title title-parameters'>{4}</h6>
                             </div>
-                            <div class='col-xs-2'>
+                            <div class='col-lg-2 col-xs-2'>
                                 <h6 class='modal-title title-report-code'>Report Nbr: {5}</h6>
                             </div>
                         </div><div class='row'>&nbsp;</div>", currentDate, Model.Report.CompanyName, Model.Report.Title,
@@ -42,10 +50,16 @@
                 <div class="row">
                     <div class="col-xs-12">
                         <a class="rptLnk" href="#">
-                            <span class="glyphicon glyphicon-remove" data-fn="close">&thinsp;Close</span>
+                                    <span data-fn="close">
+                                        <i class="fa fa-times"></i>
+                                        Close
+                                    </span>
                         </a>&nbsp;&nbsp;
                         <a class="rptLnk" href="#">
-                            <span class="glyphicon glyphicon-print" data-fn="print">&thinsp;Print</span>
+                                    <span data-fn="print">
+                                        <i class="fa fa-print"></i>
+                                        Print
+                                    </span>
                         </a>
                     @if(Model.Warnings.Any()){
                             var strSpace = "&nbsp;";
@@ -151,7 +165,7 @@
                         @:</div>
                         @:<div>
                             @:<span class="@dt.TableName report-table-header"><strong>@Html.Raw(headerInfo) </strong></span>
-                            @:<table class="table table-condensed table-striped">
+                            @:<table class="table table-sm table-striped">
                                 @Html.Raw(header)
                                 @:<tbody>
                         lineControl = 6;
