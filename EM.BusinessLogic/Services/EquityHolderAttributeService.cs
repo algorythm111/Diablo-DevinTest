@@ -76,7 +76,7 @@ namespace EM.BusinessLogic.Services
         }
 
         [Transaction]
-        public async Task<IList<EquityHolderAttributeNameGetDto>> GetParticipantAttributeNamesAsync(decimal companyId)
+        public async Task<IList<EquityHolderAttributeNameResult>> GetParticipantAttributeNamesAsync(decimal companyId)
         {
             var attributes = await _equityHolderAttributeRepo.GetParticipantAttributeNamesAsync(companyId);
             return attributes;

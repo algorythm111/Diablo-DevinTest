@@ -246,7 +246,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public async Task<IList<EquityHolderAttributeNameGetDto>> GetParticipantAttributeNamesAsync(decimal companyId)
+        public async Task<IList<EquityHolderAttributeNameResult>> GetParticipantAttributeNamesAsync(decimal companyId)
         {
             var attributes = await context.EMS_EQUITYHOLDER_ATTRIBUTE
                 .AsNoTracking()
@@ -254,7 +254,7 @@ namespace EM.Entities.Repositories
                 .Where(a => a.COMPANYID == companyId &&
                             a.DISABLE == "N")
                 .OrderBy(x => x.DISPLAYORDER)
-                .Select(x => new EquityHolderAttributeNameGetDto
+                .Select(x => new EquityHolderAttributeNameResult
                 {
                     Id = x.ID,
                     Name = x.ATTRIBUTENAME

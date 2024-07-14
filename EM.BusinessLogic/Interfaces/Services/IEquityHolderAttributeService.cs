@@ -59,6 +59,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         /// <param name="userId"></param>
         /// <returns></returns>
         Task<ISaveResult> UpdateEquityHolderAttributeDisplayOrderAsync(IList<EquityHolderAttributeDisplayOrderToUpdate> equityHolderAttributeDisplayOrderToUpdate, int companyId, int userId);
-        Task<IList<EquityHolderAttributeNameGetDto>> GetParticipantAttributeNamesAsync(decimal companyId);
+        Task<IList<EquityHolderAttributeNameResult>> GetParticipantAttributeNamesAsync(decimal companyId);
     }
 }

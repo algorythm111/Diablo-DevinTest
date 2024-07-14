@@ -66,6 +66,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        Task<IList<EquityHolderAttributeNameGetDto>> GetParticipantAttributeNamesAsync(decimal companyId);
+        Task<IList<EquityHolderAttributeNameResult>> GetParticipantAttributeNamesAsync(decimal companyId);
     }
 }
