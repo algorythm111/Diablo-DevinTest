@@ -5,8 +5,8 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.Companies
 {
-    [Table("BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING")]
-    public partial class BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING
+    [Table("BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING")]
+    public partial class BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING
     {
         [Key]
         [Column(Order = 0)]
@@ -14,16 +14,16 @@ namespace EM.Entities.Companies
 
         [Key]
         [Column(Order = 1)]
-        public decimal PARTICIPANTATTRIBUTEID { get; set; }
+        public long EQUITYHOLDERATTRIBUTEID { get; set; }
 
         [Key]
         [Column(Order = 2)]
-        public string PARTICIPANTATTRIBUTEVALUE { get; set; }
+        public string EQUITYHOLDERATTRIBUTEVALUE { get; set; }
 
         [ForeignKey("RULEUID")]
         public virtual BS__EMS_COMPANY_RULE BS__EMS_Company_Rule { get; set; }
 
-        [ForeignKey("PARTICIPANTATTRIBUTEID")]
-        public virtual EMS_EQUITYHOLDER_ATTRIBUTE EMS_Participant_Attribute { get; set; }
+        [ForeignKey("EQUITYHOLDERATTRIBUTEID")]
+        public virtual EMS_EQUITYHOLDER_ATTRIBUTE EMS_EQUITYHOLDER_ATTRIBUTE { get; set; }
     }
 }

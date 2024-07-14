@@ -888,11 +888,11 @@ namespace EM.Entities
         public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS { get; set; }
 
         #region Company Plan Rules
-        public DbSet<BS__EMS_COMPANY_RULE> BS__EMS_Company_Rule { get; set; }
-        public DbSet<BS__EMS_PLAN_COMPANY_RULE> BS__EMS_Plan_Company_Rule { get; set; }
-        public DbSet<BS__EMS_RULE_GRANT_TYPE_MAPPING> BS__EMS_Rule_Grant_Type_Mapping { get; set; }
+        public DbSet<BS__EMS_COMPANY_RULE> BS__EMS_COMPANY_RULE { get; set; }
+        public DbSet<BS__EMS_PLAN_COMPANY_RULE> BS__EMS_PLAN_COMPANY_RULE { get; set; }
+        public DbSet<BS__EMS_RULE_GRANT_TYPE_MAPPING> BS__EMS_RULE_GRANT_TYPE_MAPPING { get; set; }
 
-        public DbSet<BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING> BS__EMS_Rule_PA_Mapping { get; set; }
+        public DbSet<BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING> BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
 
         #endregion
         /// <summary>

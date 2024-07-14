@@ -2,17 +2,17 @@
 
 namespace EM.Entities.Companies.Configurations
 {
-    public class BS__EMS_Rule_Participant_Attribute_Mapping_Configuration : EntityTypeConfiguration<BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING>
+    public class BS__EMS_Rule_Participant_Attribute_Mapping_Configuration : EntityTypeConfiguration<BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING>
     {
         public BS__EMS_Rule_Participant_Attribute_Mapping_Configuration()
         {
             Property(e => e.RULEUID)
                 .IsRequired();
 
-            Property(e => e.PARTICIPANTATTRIBUTEID)
+            Property(e => e.EQUITYHOLDERATTRIBUTEID)
                 .IsRequired();
 
-            Property(e => e.PARTICIPANTATTRIBUTEVALUE)
+            Property(e => e.EQUITYHOLDERATTRIBUTEVALUE)
                 .IsRequired();
 
             HasRequired(e => e.BS__EMS_Company_Rule)
@@ -20,9 +20,9 @@ namespace EM.Entities.Companies.Configurations
                 .HasForeignKey(e => e.RULEUID)
                 .WillCascadeOnDelete(true);
 
-            HasRequired(e => e.EMS_Participant_Attribute)
+            HasRequired(e => e.EMS_EQUITYHOLDER_ATTRIBUTE)
                 .WithMany()
-                .HasForeignKey(e => e.PARTICIPANTATTRIBUTEID)
+                .HasForeignKey(e => e.EQUITYHOLDERATTRIBUTEID)
                 .WillCascadeOnDelete(true); 
         }
     }
