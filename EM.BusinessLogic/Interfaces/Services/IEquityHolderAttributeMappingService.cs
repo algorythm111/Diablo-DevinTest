@@ -45,6 +45,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         /// <param name="companyId"></param>
         /// <returns></returns>
         Task<IList<EquityHolderAttributeAutoCompleteResult>> GetEquityHolderAttributeForAutocomplete(int companyId);
-        Task<IList<EquityHolderAttributeEquityHolderMappingResult>> GetEquityHolderAttributeValuesByIdAsync(decimal equityholderAttributeId, int companyID);
+        Task<IList<EquityHolderAttributeEquityHolderMappingResult>> GetEquityHolderAttributeValuesByIdAsync(decimal equityholderAttributeId, decimal companyID);
     }
 }

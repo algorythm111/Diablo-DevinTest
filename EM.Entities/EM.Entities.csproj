@@ -1670,6 +1670,10 @@
     <Service Include="{508349B6-6B84-4DF5-91F0-309BEEBAD82D}" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
+      <Project>{EDCDF6A3-552E-4E42-9392-D9DD082FE6E6}</Project>
+      <Name>EM.BusinessLogic</Name>
+    </ProjectReference>
     <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">
       <Project>{0cf25387-c625-418e-816d-6236fbc64a8b}</Project>
       <Name>EM.DTO</Name>

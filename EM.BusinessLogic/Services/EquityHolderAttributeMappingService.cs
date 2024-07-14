@@ -54,7 +54,7 @@ namespace EM.BusinessLogic.Services
                 
         /// <inheritdoc cref="IParticipantAttributeMappingService.GetParticipantAttributeValuesByIdAsync"/>
         [Transaction]
-        public async Task<IList<EquityHolderAttributeEquityHolderMappingResult>> GetParticipantAttributeValuesByIdAsync(decimal equityholderAttributeId, decimal companyId)
+        public async Task<IList<EquityHolderAttributeEquityHolderMappingResult>> GetEquityHolderAttributeValuesByIdAsync(decimal equityholderAttributeId, decimal companyId)
         {
             var attributes = await _equityHolderAttributeMappingRepo.GetEquityHolderAttributeValuesByIdAsync(equityholderAttributeId, companyId);
             return attributes;

@@ -626,7 +626,7 @@
     <Compile Include="ToDTO\Documents\ToEnvelopeEventDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\Enums\ToEquityHolderRelationshipEnumProfile.cs" />
     <Compile Include="ToDTO\Equityholders\Enums\ToEquityHolderStatusEnumProfile.cs" />
-    <Compile Include="ToDTO\Equityholders\ToEquityHolderAttributeMappingDtoProfile.cs" />
+    <Compile Include="ToDTO\EquityHolderAttribute\ToEquityHolderAttributeParticipantMappingDto.cs" />
     <Compile Include="ToDTO\Equityholders\ToEquityHolderGroupDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\ToEquityHolderGroupMemberDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\ToEquityHolderBeneficiaryDTOProfile.cs" />
