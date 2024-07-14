@@ -38,7 +38,7 @@ namespace EM.Tests.RepositoryTests
             //Arrange.
             var idToDelete = Guid.NewGuid();
             _dbContextMock.WithMockData(x =>
-                x.BS__EMS_Company_Rule, new BS__EMS_COMPANY_RULE());
+                x.BS__EMS_COMPANY_RULE, new BS__EMS_COMPANY_RULE());
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
@@ -65,7 +65,7 @@ namespace EM.Tests.RepositoryTests
             //Arrange.
             var companyPlanRuleId = Guid.NewGuid();
             _dbContextMock.WithMockData(x =>
-                x.BS__EMS_Company_Rule, new BS__EMS_COMPANY_RULE
+                x.BS__EMS_COMPANY_RULE, new BS__EMS_COMPANY_RULE
                 {
                     RULEUID = companyPlanRuleId,
                     COMPANYID = COMPANY_ID
@@ -87,7 +87,7 @@ namespace EM.Tests.RepositoryTests
             //Arrange
             var ruleUID = Guid.Parse("1c64da89-3e75-483f-8aca-370ae8bab7ed");
             _dbContextMock.WithMockData(x =>
-                x.BS__EMS_Company_Rule, new BS__EMS_COMPANY_RULE
+                x.BS__EMS_COMPANY_RULE, new BS__EMS_COMPANY_RULE
                 {
                     RULEUID = ruleUID,
                     COMPANYID = COMPANY_ID,
@@ -131,7 +131,7 @@ namespace EM.Tests.RepositoryTests
                 });
 
             _dbContextMock.WithMockData(x =>
-                x.BS__EMS_Rule_Grant_Type_Mapping, new List<BS__EMS_RULE_GRANT_TYPE_MAPPING>
+                x.BS__EMS_RULE_GRANT_TYPE_MAPPING, new List<BS__EMS_RULE_GRANT_TYPE_MAPPING>
                 {
                     new BS__EMS_RULE_GRANT_TYPE_MAPPING
                     {
@@ -142,7 +142,7 @@ namespace EM.Tests.RepositoryTests
                 });
 
             _dbContextMock.WithMockData(x =>
-                x.BS__EMS_Rule_PA_Mapping, new List<BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING>
+                x.BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING, new List<BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING>
                 {
                     new BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING
                     {
@@ -182,7 +182,7 @@ namespace EM.Tests.RepositoryTests
             //Arrange
             var ruleUID = Guid.Parse("1c64da89-3e75-483f-8aca-370ae8bab7ed");
             _dbContextMock.WithMockData(x =>
-                x.BS__EMS_Company_Rule, new BS__EMS_COMPANY_RULE
+                x.BS__EMS_COMPANY_RULE, new BS__EMS_COMPANY_RULE
                 {
                     RULEUID = ruleUID,
                     COMPANYID = COMPANY_ID,
@@ -226,7 +226,7 @@ namespace EM.Tests.RepositoryTests
                 });
 
             _dbContextMock.WithMockData(x =>
-                x.BS__EMS_Rule_Grant_Type_Mapping, new List<BS__EMS_RULE_GRANT_TYPE_MAPPING>
+                x.BS__EMS_RULE_GRANT_TYPE_MAPPING, new List<BS__EMS_RULE_GRANT_TYPE_MAPPING>
                 {
                     new BS__EMS_RULE_GRANT_TYPE_MAPPING
                     {
@@ -237,7 +237,7 @@ namespace EM.Tests.RepositoryTests
                 });
 
             _dbContextMock.WithMockData(x =>
-                x.BS__EMS_Rule_PA_Mapping, new List<BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING>
+                x.BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING, new List<BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING>
                 {
                     new BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING
                     {
@@ -431,7 +431,7 @@ namespace EM.Tests.RepositoryTests
         {
             //Arrange
             _dbContextMock.WithMockData(x =>
-                x.BS__EMS_Rule_PA_Mapping, new BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING {
+                x.BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING, new BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING {
                     PARTICIPANTATTRIBUTEID = PARTICIPANTATTRIBUTEID,
                     BS__EMS_Company_Rule = new BS__EMS_COMPANY_RULE()
                     {
