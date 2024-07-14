@@ -2,6 +2,6 @@
 {
     public class EquityHolderAttributeParticipantMappingGetDto
     {
-        public string ParticipantAttributeValue { get; set; }
+        public string EquityHolderAttributeValue { get; set; }
     }
 }

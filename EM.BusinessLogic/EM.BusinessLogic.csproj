@@ -341,6 +341,7 @@
     <Compile Include="DomainServices\XIgnite\XigniteConfiguration.cs" />
     <Compile Include="Enums\BatchJobStatus.cs" />
     <Compile Include="Enums\EquityHolderAttributeValue.cs" />
+    <Compile Include="EquityHolderAttribute\EquityHolderAttributeEquityHolderMappingResult.cs" />
     <Compile Include="ESPP\Validation\ESPPElectionSettingsValidator.cs" />
     <Compile Include="Features\AdvancedReportingFeature.cs" />
     <Compile Include="FxRates\FxRateViewResult.cs" />
@@ -362,14 +363,12 @@
     <Compile Include="Interfaces\Persistence\IEquityHolderAttributeMappingRepository.cs" />
     <Compile Include="Interfaces\Persistence\IEquityHolderAttributeRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFxRateRepository.cs" />
-    
     <Compile Include="Interfaces\Results\ISaveResultGeneric.cs" />
     <Compile Include="Interfaces\Services\ICompanyPlanRuleService.cs" />
     <Compile Include="Interfaces\Validation\ICompanyRuleValidationRepository.cs" />
     <Compile Include="Interfaces\Services\IEquityHolderAttributeMappingService.cs" />
     <Compile Include="Interfaces\Services\IEquityHolderAttributeService.cs" />
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
-
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeAutoCompleteResult.cs" />
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeBase.cs" />
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeDisplayOrderToUpdate.cs" />
@@ -394,7 +393,6 @@
     <Compile Include="Transactions\TaLetter.cs" />
     <Compile Include="Transactions\Validation\TaLetterValidators.cs" />
     <Compile Include="Services\CompanyPlanRuleService.cs" />
-   
     <Compile Include="Users\Validation\ChangePasswordDtoValidator.cs" />
     <Compile Include="Users\Validation\ResetPasswordDtoValidator.cs" />
     <Compile Include="Users\Validation\ChangePasswordBaseDtoValidator.cs" />
