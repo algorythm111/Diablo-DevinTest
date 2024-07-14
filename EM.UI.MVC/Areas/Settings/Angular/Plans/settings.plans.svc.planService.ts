@@ -735,30 +735,30 @@
                                     let selectedValuesfromAPI = [];
                                     result1.forEach(each => {
                                         allDropdownValuesFromAPI.push({
-                                            participantAttributeValue: each.participantAttributeValue,
+                                            equityHolderAttributeValue: each.equityHolderAttributeValue,
                                             disabled: false
                                         })
                                     });
                                     let unavailableValues = each.participantAttributeValues.filter(selectedValue =>
                                         !allDropdownValuesFromAPI.some(val =>
-                                            val.participantAttributeValue === selectedValue));
+                                            val.equityHolderAttributeValue === selectedValue));
                                     unavailableValues.forEach(eachDelVal => {
                                         unavailableSelectedValues.push({
-                                            participantAttributeValue: eachDelVal,
+                                            equityHolderAttributeValue: eachDelVal,
                                             disabled: true
                                         })
                                     });
                                     each.participantAttributeDropdownValues = [...allDropdownValuesFromAPI, ...unavailableSelectedValues];
                                     each.participantAttributeValues.filter(selectedValue => {
-                                        let valueAvailable = allDropdownValuesFromAPI.find(val => val.participantAttributeValue === selectedValue);
+                                        let valueAvailable = allDropdownValuesFromAPI.find(val => val.equityHolderAttributeValue === selectedValue);
                                         if (valueAvailable) {
                                             selectedValuesfromAPI.push({
-                                                participantAttributeValue: valueAvailable.participantAttributeValue,
+                                                equityHolderAttributeValue: valueAvailable.equityHolderAttributeValue,
                                                 disabled: false
                                             });
                                         } else {
                                             selectedValuesfromAPI.push({
-                                                participantAttributeValue: selectedValue,
+                                                equityHolderAttributeValue: selectedValue,
                                                 disabled: true
                                             });
                                         }
