@@ -46,14 +46,6 @@ namespace EM.Entities.ReportRestriction.Configurations
                 .IsFixedLength()
                 .IsUnicode(false)
                 .IsRequired();
-
-            Property(e => e.LASTMODUSERID)
-                .HasColumnName(LastModUserId);
-
-            HasRequired(e => e.BS__EMS_USER)
-                .WithMany()
-                .HasForeignKey(e => e.LASTMODUSERID);
-
         }
     }
 }
