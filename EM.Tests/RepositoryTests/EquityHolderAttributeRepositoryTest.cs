@@ -236,27 +236,27 @@ namespace EM.Tests.RepositoryTests
                 .Be(0);
         }
 
-        //[Fact]
-        //public async Task GetParticipantAttributeNamesAsync_Test()
-        //{
-        //    //Mock
-        //    _dbContextMock.WithMockData(x => x.EMS_PARTICIPANT_ATTRIBUTE, new EMS_PARTICIPANT_ATTRIBUTE
-        //    {
-        //        ATTRIBUTENAME = "Test",
-        //        ID = 1,
-        //        COMPANYID = COMPANY_ID,
-        //        DISABLE = "N"
-        //    });
-        //    //Act
-        //    var sut = CreateSubjectUnderTest(_dbContextMock);
-        //    var result = await sut.GetParticipantAttributeNamesAsync(COMPANY_ID);
+        [Fact]
+        public async Task GetParticipantAttributeNamesAsync_Test()
+        {
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDER_ATTRIBUTE, new EMS_EQUITYHOLDER_ATTRIBUTE
+            {
+                ATTRIBUTENAME = "Test",
+                ID = 1,
+                COMPANYID = COMPANY_ID,
+                DISABLE = "N"
+            });
+            //Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = await sut.GetParticipantAttributeNamesAsync(COMPANY_ID);
 
-        //    //Assert.
-        //    result.Should().NotBeNull();
-        //    result.Should().HaveCountGreaterThan(0);
-        //    result.Should().Contain(x => x.Id == 1);
-        //}
-       
+            //Assert.
+            result.Should().NotBeNull();
+            result.Should().HaveCountGreaterThan(0);
+            result.Should().Contain(x => x.Id == 1);
+        }
+
         [Fact]
         public async Task UpdateEquityHolderAttributeDisplayOrderAsync_Test()
         {

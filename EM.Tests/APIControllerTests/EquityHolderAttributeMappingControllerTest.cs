@@ -33,32 +33,32 @@ namespace EM.Tests.APIControllerTests
         }
 
 
-        //[Trait("TestCategory", "IntegrationTest")]
-        //[Theory]
-        //[InlineData(1)]
-        //[InlineData(2)]
-        //public async Task GetParticipantAttributeValuesByIdAsync_Test(decimal id)
-        //{
-        //    // Arrange.
-        //    var participantAttributeValues = new List<EquityHolderAttributeMappingResult>()
-        //                {
-        //        new EquityHolderAttributeMappingResult {ParticipantAttributeValue = "xyz"},
-        //        new ParticipantAttributeParticipantMappingResult {ParticipantAttributeValue = "abc"}
-        //    };
-        //    var sut = GenerateParticipantAttributeMappingController(_participantAttributeMappingService);
-        //    _participantAttributeMappingService.GetParticipantAttributeValuesByIdAsync(Arg.Any<decimal>(), Arg.Any<decimal>())
-        //        .Returns(participantAttributeValues);
+        [Trait("TestCategory", "IntegrationTest")]
+        [Theory]
+        [InlineData(1)]
+        [InlineData(2)]
+        public async Task GetParticipantAttributeValuesByIdAsync_Test(decimal id)
+        {
+            // Arrange.
+            var participantAttributeValues = new List<EquityHolderAttributeEquityHolderMappingResult>()
+                        {
+                new EquityHolderAttributeEquityHolderMappingResult {EquityHolderAttributeValue = "xyz"},
+                new EquityHolderAttributeEquityHolderMappingResult {EquityHolderAttributeValue = "abc"}
+            };
+            var sut = GenerateParticipantAttributeMappingController(_equityHolderAttributeMappingService);
+            _equityHolderAttributeMappingService.GetEquityHolderAttributeValuesByIdAsync(Arg.Any<decimal>(), Arg.Any<decimal>())
+                .Returns(participantAttributeValues);
 
-        //    //Act.
-        //    var response = await sut.GetParticipantAttributeValuesByIdAsync(id);
+            //Act.
+            var response = await sut.GetEquityHolderAttributeValuesByIdAsync(id);
 
-        //    // Assert.
-        //    response.Should().BeAssignableTo<HttpResponseMessage>();
-        //    response.StatusCode.Should().Be(HttpStatusCode.OK);
-        //    var fetchedResults = JsonConvert.DeserializeObject<List<EquityHolderAttributeParticipantMappingGetDto>>(await response.Content.ReadAsStringAsync());
-        //    fetchedResults.Should().NotBeNull();
-        //    Assert.Equal(participantAttributeValues[0].ParticipantAttributeValue, fetchedResults[0].ParticipantAttributeValue);
-        //}
+            // Assert.
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            var fetchedResults = JsonConvert.DeserializeObject<List<EquityHolderAttributeParticipantMappingGetDto>>(await response.Content.ReadAsStringAsync());
+            fetchedResults.Should().NotBeNull();
+            Assert.Equal(participantAttributeValues[0].EquityHolderAttributeValue, fetchedResults[0].EquityHolderAttributeValue);
+        }
 
         [Trait("TestCategory", "UnitTest")]
         [Fact]
