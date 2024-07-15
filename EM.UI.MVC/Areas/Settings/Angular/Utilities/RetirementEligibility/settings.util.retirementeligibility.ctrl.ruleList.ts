@@ -25,8 +25,8 @@
             this.datasourcepromise.then((rules) => {
                 for (let rule of rules.data) {
                     rule.applicableAwardTypes = rule.companyRuleGrantTypeMappings.map(y => y.awardTypeName).sort().join(', ');
-                    rule.applyToFRRE = rule.applyToFRRE ? 'Y' : 'N';
-                    rule.applyToTaxationRE = rule.applyToTaxationRE ? 'Y' : 'N';
+                    rule.applyToFRRE = rule.applyToFRRE;
+                    rule.applyToTaxationRE = rule.applyToTaxationRE;
                     if (rule.ageRangeType) rule.ageRangeType = (rule.ageRangeType == 'Y' ? ' Years' : (rule.ageRangeType == 'M' ? ' Months' : ' Days'));
                     if (rule.yearsOfServiceType) rule.yearsOfServiceType = (rule.yearsOfServiceType == 'Y' ? ' Years' : (rule.yearsOfServiceType == 'M' ? ' Months' : ' Days'));
                     if (rule.grantHoldingPeriodType) rule.grantHoldingPeriodType = (rule.grantHoldingPeriodType == 'Y' ? ' Years' : (rule.grantHoldingPeriodType == 'M' ? ' Months' : ' Days'));
@@ -53,8 +53,8 @@
             this.columnDefs = [
                 { field: 'ruleId', displayName: 'RULE ID', visible: true },
                 { field: 'applicableAwardTypes', displayName: 'APPLICABLE GRANT TYPES', visible: true },
-                { field: 'applyToFRRE', displayName: 'APPLY TO R.E', visible: true },
-                { field: 'applyToTaxationRE', displayName: 'APPLY TO TAXATION R.E', visible: true },
+                { field: 'applyToFRRE', displayName: 'APPLY TO R.E', visible: true, cellFilter: 'friendlyBoolToCharFilter' },
+                { field: 'applyToTaxationRE', displayName: 'APPLY TO TAXATION R.E', visible: true, cellFilter: 'friendlyBoolToCharFilter' },
                 { field: 'ageRangeFrom', displayName: 'AGE FROM', visible: false, filterCellFiltered: true, cellFilter: 'suffix:(row.entity.ageRangeType || entity.ageRangeType)' },
                 { field: 'ageRangeTo', displayName: 'AGE TO', visible: false, filterCellFiltered: true, cellFilter: 'suffix:(row.entity.ageRangeType || entity.ageRangeType)' },
                 { field: 'ageRangeType', displayName: 'AGE UNIT', visible: false },
