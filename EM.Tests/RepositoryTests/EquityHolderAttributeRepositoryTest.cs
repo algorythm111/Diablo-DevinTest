@@ -23,11 +23,14 @@ namespace EM.Tests.RepositoryTests
         private const int PARTICIPANT_ATTRIBUTE_ID = 1;
 
         private readonly IOracleContext _dbContextMock;
+        private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
+
         private readonly int _userId;
 
         public EquityHolderAttributeRepositoryTest()
         {
             _dbContextMock = Substitute.For<IOracleContext>();
+            _companyPlanRuleRepository = Substitute.For<ICompanyPlanRuleRepository>();
             _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
@@ -144,7 +147,7 @@ namespace EM.Tests.RepositoryTests
                 });
 
             //Act
-            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var sut = CreateSubjectUnderTest(_dbContextMock, _companyPlanRuleRepository);
             var result = await sut.DeleteEquityHolderAttributeAsync(PARTICIPANT_ATTRIBUTE_ID, COMPANY_ID);
 
             //Assert
