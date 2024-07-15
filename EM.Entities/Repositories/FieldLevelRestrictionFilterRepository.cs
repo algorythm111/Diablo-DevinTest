@@ -170,10 +170,10 @@ namespace EM.Entities.Repositories
                     if (removepParEntities.Any())
                         DeleteParticipantFilterAttribute(removepParEntities);
 
-                    var createFieldEntities = entityFieldFilter.LstFieldValues.Where(x => x.Id == 0 && x.ISSelected).ToList();
+                    var createFieldEntities = entityFieldFilter.LstFieldValues.Where(x => x.Id == 0 && x.IsSelected).ToList();
                     if (createFieldEntities.Any())
                         CreateFilterFieldvalues(createFieldEntities, filterId, userId);
-                    var removeFieldEntities = entityFieldFilter.LstFieldValues.Where(x => x.Id > 0 && !x.ISSelected).ToList();
+                    var removeFieldEntities = entityFieldFilter.LstFieldValues.Where(x => x.Id > 0 && !x.IsSelected).ToList();
                     if (removeFieldEntities.Any())
                         DeletetFilterFieldValues(removeFieldEntities);
                     result.RecordsChanged += context.SaveChanges();
@@ -272,7 +272,7 @@ namespace EM.Entities.Repositories
                 filterFieldValues.Id = fieldValues.id.ToInt();
                 filterFieldValues.FieldId = fieldValues.Fieldid;
                 filterFieldValues.FieldValueId = fieldValues.FieldValueId;
-                filterFieldValues.ISSelected = true;
+                filterFieldValues.IsSelected = true;
                 filterFieldDefitions.Add(filterFieldValues);
             }
             return filterFieldDefitions;

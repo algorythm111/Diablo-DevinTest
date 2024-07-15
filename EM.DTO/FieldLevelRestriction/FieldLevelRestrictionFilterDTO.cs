@@ -24,7 +24,7 @@ namespace EM.DTO.FieldLevelRestriction
     {
         public decimal Id { get; set; }
         public decimal FieldId { get; set; }    
-        public bool ISSelected { get; set; }
+        public bool IsSelected { get; set; }
         public decimal FieldValueId { get; set; }
        
     }
