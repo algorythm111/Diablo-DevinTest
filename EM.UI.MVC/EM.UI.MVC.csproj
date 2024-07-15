@@ -473,11 +473,18 @@
       <DependentUpon>index.less</DependentUpon>
     </Content>
     <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.nextgenbrokerinterface.errormodal.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ctrl.detail.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.svc.Gateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.svc.Service.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ts" />
     <Content Include="Views\Shared\_AntiForgeryToken.cshtml" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\editControlNumber.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.setup.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.list.tmpl.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.tmpl.detail.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.tmpl.list.html" />
     <Content Include="Views\Account\ResetPassword.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.ctrl.notificationcenter.ts" />

@@ -1,9 +1,4 @@
-﻿using System.Data;
-using System.Data.Entity;
-using System.Data.Entity.Infrastructure;
-using System.Threading;
-using System.Threading.Tasks;
-using EM.Entities.Accounting;
+﻿using EM.Entities.Accounting;
 using EM.Entities.Analytics;
 using EM.Entities.Audits;
 using EM.Entities.Awards;
@@ -13,6 +8,7 @@ using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
 using EM.Entities.Connectors;
 using EM.Entities.Documents;
+using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Equityholders;
 using EM.Entities.ESPP;
 using EM.Entities.Exercises;
@@ -42,6 +38,11 @@ using EM.Entities.TransferAgent;
 using EM.Entities.Users;
 using EM.Entities.Views;
 using EM.Entities.Workflow;
+using System.Data;
+using System.Data.Entity;
+using System.Data.Entity.Infrastructure;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EM.Entities
 {
@@ -56,6 +57,12 @@ namespace EM.Entities
         DbSet<TA_LETTER> TA_LETTERS { get; set; }
         DbSet<TA_LETTER_TEMPLATE> TA_LETTER_TEMPLATES { get; set; }
         DbSet<TA_LETTER_LOG> TA_LETTER_LOG { get; set; }
+
+        DbSet<EMS_EQUITYHOLDER_ATTRIBUTE> EMS_EQUITYHOLDER_ATTRIBUTE { get; set; }
+        DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING> EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING { get; set; }
+        DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
+
+        DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
 
         #region Common
         DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
@@ -544,7 +551,7 @@ namespace EM.Entities
         DbSet<DOCUMENT_ENVELOPE_RELEASE_QUEUE> DOCUMENT_ENVELOPE_RELEASE_QUEUE { get; set; }
 
         #endregion
-        
+
         // Company Contact related properties
         #region Company Contact related properties
         DbSet<COMPANY_CONTACT> COMPANY_CONTACT { get; set; }

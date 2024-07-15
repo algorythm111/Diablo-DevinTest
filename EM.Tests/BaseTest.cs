@@ -89,6 +89,11 @@ namespace EM.Tests
         public IAwardRepository AwardRepository => _scope.ServiceProvider.GetService<IAwardRepository>();
         public ICompanyRepository CompanyRepository => _scope.ServiceProvider.GetService<ICompanyRepository>();
         public IFxRateRepository FxRateRepository => _scope.ServiceProvider.GetService<IFxRateRepository>();
+        public IEquityHolderAttributeRepository EquityHolderAttributeRepository => _scope.ServiceProvider.GetService<IEquityHolderAttributeRepository>();
+        public IEquityHolderAttributeMappingRepository EquityHolderAttributeMappingRepository => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingRepository>();
+        public IEquityHolderAttributeService EquityHolderAttributeService => _scope.ServiceProvider.GetService<IEquityHolderAttributeService>();
+        public IEquityHolderAttributeMappingService EquityHolderAttributeMappingService => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingService>();
+
         public ICurrencyRatesProvider CurrencyRatesProvider => _scope.ServiceProvider.GetService<ICurrencyRatesProvider>();
         public ILegacyRepository LegacyRepository => _scope.ServiceProvider.GetService<ILegacyRepository>();
         public ITaxRepository TaxRepository => _scope.ServiceProvider.GetService<ITaxRepository>();
@@ -237,6 +242,9 @@ namespace EM.Tests
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
+            collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
+            collection.AddScoped<IEquityHolderAttributeRepository, EquityHolderAttributeRepository>();
+            collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
@@ -431,6 +439,8 @@ namespace EM.Tests
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
             collection.AddScoped<PreclearanceEnumTranslator>();
             collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
+            collection.AddScoped<IEquityHolderAttributeService, EquityHolderAttributeService>();
+            collection.AddScoped<IEquityHolderAttributeMappingService, EquityHolderAttributeMappingService>();
 
             // Xignite
             collection.AddScoped<IXignite, Xignite>();

@@ -8,6 +8,7 @@ using EM.Services.Mappings.FromDTO.Communications;
 using EM.Services.Mappings.FromDTO.Companies;
 using EM.Services.Mappings.FromDTO.Connectors;
 using EM.Services.Mappings.FromDTO.Dividend;
+using EM.Services.Mappings.FromDTO.EquityHolderAttribute;
 using EM.Services.Mappings.FromDTO.Equityholders;
 using EM.Services.Mappings.FromDTO.ESPP;
 using EM.Services.Mappings.FromDTO.ESPPProvider;
@@ -42,6 +43,7 @@ using EM.Services.Mappings.ToDTO.Companies.Enums;
 using EM.Services.Mappings.ToDTO.Connectors;
 using EM.Services.Mappings.ToDTO.Connectors.Enums;
 using EM.Services.Mappings.ToDTO.Dividend;
+using EM.Services.Mappings.ToDTO.EquityHolderAttribute;
 using EM.Services.Mappings.ToDTO.Equityholders;
 using EM.Services.Mappings.ToDTO.Equityholders.Enums;
 using EM.Services.Mappings.ToDTO.ESPP;
@@ -681,6 +683,13 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromFxRateToCreateDTOProfile());
                 config.AddProfile(new FromFxRateToUpdateDTOProfile());
 
+                // Participant Attribute
+                config.AddProfile(new FromEquityHolderAttributeCreateDtoProfile());
+                config.AddProfile(new FromEquityHolderAttributeMappingDtoProfile());
+                config.AddProfile(new FromEquityHolderAttributeUpdateDtoProfile());
+                config.AddProfile(new FromEquityHolderAttributeDisplayOrderUpdateDtoProfile());
+                config.AddProfile(new FromEquityHolderAttributeMappingHistoryDtoProfile());
+
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());
                 config.AddProfile(new FromManagementCarveOutDTOProfile());
@@ -1033,6 +1042,12 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromNotificationTemplateDTOProfile());
                 config.AddProfile(new ToNotificationTokenAttemptResultDTOProfile());
                 config.AddProfile(new ToNotificationGroupCodeEnumProfile());
+
+                //Participant Attribute
+                config.AddProfile(new ToEquityHolderAttributeGetDtoProfile());
+                config.AddProfile(new ToEquityHolderAttributeMappingDtoProfile());
+                config.AddProfile(new ToEquityHolderAttributeAutoComplete());
+                config.AddProfile(new ToEquityHolderAttributeMappingHistoryDtoProfile());
 
                 // Merge
                 config.AddProfile(new ToTagGroupEnumDTOProfile());

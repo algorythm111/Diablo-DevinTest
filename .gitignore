@@ -885,5 +885,10 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 /EM.UI.MVC/Areas/Administration/Angular/Grants/*.js
 /EM.UI.MVC/Areas/Administration/Angular/Grants/*.js.map
 
+#Participant Attribute
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/ParticipantAttribute/*.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/ParticipantAttribute/*.js.map
+
+
 /EM.UI.MVC/Content/Angular/.vscode
 /EM.UI.MVC/Content/Angular/dist/**/*
