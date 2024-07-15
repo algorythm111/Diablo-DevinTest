@@ -125,7 +125,7 @@ namespace EM.Services.Controllers
         [Route("UpdateCategories")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> UpdateCategoriesAndSubcategoriesAsync([FromBody] IList<ReportRestrictionCategoriesUpdateDTO> updateDto, [FromUri] decimal restrictionId)
+        public async Task<HttpResponseMessage> UpdateCategoriesAndSubcategoriesAsync([FromBody] IList<ReportRestrictionCategoriesUpdateDTO> updateDto, [FromUri] long restrictionId)
         {
             try
             {

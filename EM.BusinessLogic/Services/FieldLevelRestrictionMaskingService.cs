@@ -5,7 +5,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Validation;
-using EM.BusinessLogic.ParticipantAttribute;
+using EM.BusinessLogic.EquityHolderAttribute;
 using EM.DTO.FieldLevelRestriction;
 using FluentValidation;
 using NewRelic.Api.Agent;

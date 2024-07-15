@@ -8,22 +8,14 @@ using System.Threading.Tasks;
 
 namespace EM.Entities.FieldLevelRestriction.Configuration
 {
-    public class EMS_PARTICIPANT_FILTERS_Configuration: EntityTypeConfiguration<EMS_PARTICIPANT_FILTERS>
+    public class EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUE_Configuration: EntityTypeConfiguration<EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUE>
     {
-        public EMS_PARTICIPANT_FILTERS_Configuration()
+        public EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUE_Configuration()
         {
             Property(e => e.ID)
                 .HasColumnName("ID")
                 .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity)
                 .IsRequired();
-
-            Property(e => e.FILTERNAME)
-                .IsRequired();
-
-            Property(e => e.ISDELETED)
-                .HasMaxLength(1)
-                .IsFixedLength()
-                .IsUnicode(false);
         }
     }
 }

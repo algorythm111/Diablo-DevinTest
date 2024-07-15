@@ -6,11 +6,11 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EM.Entities.FieldLevelRestriction.Configuration
+namespace EM.Entities.FieldLevelRestriction
 {
-    public class EMS_PARTICIPANT_FILTER_FIELD_VALUE_Configuration: EntityTypeConfiguration<EMS_PARTICIPANT_FILTER_FIELD_VALUE>
+    public class EMS_EQUITYHOLDER_FILTER_USER_MAPPING_Configuration: EntityTypeConfiguration<EMS_EQUITYHOLDER_FILTER_USER_MAPPING>
     {
-        public EMS_PARTICIPANT_FILTER_FIELD_VALUE_Configuration()
+        public EMS_EQUITYHOLDER_FILTER_USER_MAPPING_Configuration()
         {
             Property(e => e.ID)
                 .HasColumnName("ID")

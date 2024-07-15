@@ -22,20 +22,16 @@ namespace EM.Entities.ReportRestriction.Configurations
         public EmsReportRestrictionSubcategoryValueConfiguration(string tableName = DefaultTableName)
         {
             Property(e => e.ID)
-                .HasColumnName(Id)
-                .HasPrecision(38, 0);
+                .HasColumnName(Id);
 
             Property(e => e.REPORTRESTRICTIONCATEGORYVALUEID)
-                .HasColumnName(ReportRestrictionCategoryValueId)
-                .HasPrecision(38, 0);
+                .HasColumnName(ReportRestrictionCategoryValueId);
 
             Property(e => e.SUBCATEGORYID)
-                .HasColumnName(SubcategoryId)
-                .HasPrecision(38, 0);
+                .HasColumnName(SubcategoryId);
 
             Property(e => e.LASTMODUSERID)
-                .HasColumnName(LastModUserId)
-                .HasPrecision(38, 0);
+                .HasColumnName(LastModUserId);
 
 
         }

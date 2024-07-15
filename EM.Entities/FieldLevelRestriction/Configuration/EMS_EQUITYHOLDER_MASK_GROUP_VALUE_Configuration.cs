@@ -8,9 +8,9 @@ using System.Threading.Tasks;
 
 namespace EM.Entities.FieldLevelRestriction.Configuration
 {
-    public class EMS_PARTICIPANT_MASK_FIELD_VALUE_Configuration : EntityTypeConfiguration<EMS_PARTICIPANT_MASK_FIELD_VALUE>
+    public class EMS_EQUITYHOLDER_MASK_GROUP_VALUE_Configuration : EntityTypeConfiguration<EMS_EQUITYHOLDER_MASK_GROUP_VALUE>
     {
-        public EMS_PARTICIPANT_MASK_FIELD_VALUE_Configuration()
+        public EMS_EQUITYHOLDER_MASK_GROUP_VALUE_Configuration()
         {
             // Property mappings
             Property(e => e.ID)
@@ -22,8 +22,8 @@ namespace EM.Entities.FieldLevelRestriction.Configuration
                 .HasColumnName("MASKID")
                 .IsRequired();
 
-            Property(e => e.FIELDID)
-                .HasColumnName("FIELDID")
+            Property(e => e.GROUPID)
+                .HasColumnName("GROUPID")
                 .IsRequired();
 
             Property(e => e.LASTMODUSERID)

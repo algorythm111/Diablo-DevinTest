@@ -1,7 +1,7 @@
 ﻿using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
-using EM.BusinessLogic.ParticipantAttribute.Validation;
+using EM.BusinessLogic.EquityHolderAttribute.Validation;
 using EM.BusinessLogic.ReportRestriction.Validation;
 using FluentValidation.Results;
 using NewRelic.Api.Agent;

@@ -50,7 +50,7 @@ namespace EM.Tests.RepositoryTests
 
             //Mock.
             _dbContextMock.WithMockData(x =>
-                x.EMS_PARTICIPANT_MASK_USER_MAPPING, new EMS_PARTICIPANT_MASK_USER_MAPPING()
+                x.EMS_EQUITYHOLDER_MASK_USER_MAPPING, new EMS_EQUITYHOLDER_MASK_USER_MAPPING()
                 {
                     USERID = 1
                 });

@@ -32,10 +32,10 @@ namespace EM.Entities.Repositories
                         on user.CONTACTINFOID equals info.CONTACTINFOID
                         join mapping in context.BS__EMS_COMPANY_ROLE_USERS
                         on user.USERID equals mapping.USERID
-                        join mask in context.EMS_PARTICIPANT_MASK_USER_MAPPING
+                        join mask in context.EMS_EQUITYHOLDER_MASK_USER_MAPPING
                         on user.USERID equals mask.USERID into usermask
                         from x in usermask.DefaultIfEmpty()
-                        join filter in context.EMS_PARTICIPANT_FILTER_USER_MAPPINGS
+                        join filter in context.EMS_EQUITYHOLDER_FILTER_USER_MAPPINGS
                         on user.USERID equals filter.USERID into userfilter
                         from y in userfilter.DefaultIfEmpty()
                         join report in context.EMS_REPORT_RESTRICTION_USER_MAPPING
@@ -68,7 +68,7 @@ namespace EM.Entities.Repositories
                         switch (restriction.Type)
                         {
                             case RestrictionType.ParticipantFieldMasking:
-                                var existingMaskMappings = context.EMS_PARTICIPANT_MASK_USER_MAPPING
+                                var existingMaskMappings = context.EMS_EQUITYHOLDER_MASK_USER_MAPPING
                                     .FirstOrDefault(x => x.USERID == userId);
 
                                 if (existingMaskMappings == null) // Entry Exist
@@ -79,7 +79,7 @@ namespace EM.Entities.Repositories
                                     }
                                     else // Else Create
                                     {
-                                        context.EMS_PARTICIPANT_MASK_USER_MAPPING.Add(new EMS_PARTICIPANT_MASK_USER_MAPPING()
+                                        context.EMS_EQUITYHOLDER_MASK_USER_MAPPING.Add(new EMS_EQUITYHOLDER_MASK_USER_MAPPING()
                                         {
                                             USERID = userId,
                                             MASKID = (int)restriction.Id,
@@ -93,7 +93,7 @@ namespace EM.Entities.Repositories
                                 {
                                     if (restriction.Id == null) //Dont add if Null
                                     {
-                                        context.EMS_PARTICIPANT_MASK_USER_MAPPING.Remove(existingMaskMappings);
+                                        context.EMS_EQUITYHOLDER_MASK_USER_MAPPING.Remove(existingMaskMappings);
                                     }
                                     else // else update
                                     {
@@ -105,7 +105,7 @@ namespace EM.Entities.Repositories
                                 break;
 
                             case RestrictionType.ParticipantFiltering:
-                                var existingFilterMappings = context.EMS_PARTICIPANT_FILTER_USER_MAPPINGS
+                                var existingFilterMappings = context.EMS_EQUITYHOLDER_FILTER_USER_MAPPINGS
                                     .FirstOrDefault(x => x.USERID == userId);
 
                                 if (existingFilterMappings == null)
@@ -116,7 +116,7 @@ namespace EM.Entities.Repositories
                                     }
                                     else
                                     {
-                                        context.EMS_PARTICIPANT_FILTER_USER_MAPPINGS.Add(new EMS_PARTICIPANT_FILTER_USER_MAPPING()
+                                        context.EMS_EQUITYHOLDER_FILTER_USER_MAPPINGS.Add(new EMS_EQUITYHOLDER_FILTER_USER_MAPPING()
                                         {
                                             USERID = userId,
                                             FILTERID = (int)restriction.Id,
@@ -132,7 +132,7 @@ namespace EM.Entities.Repositories
                                 {
                                     if (restriction.Id == null)
                                     {
-                                        context.EMS_PARTICIPANT_FILTER_USER_MAPPINGS.Remove(existingFilterMappings);
+                                        context.EMS_EQUITYHOLDER_FILTER_USER_MAPPINGS.Remove(existingFilterMappings);
                                     }
                                     else
                                     {

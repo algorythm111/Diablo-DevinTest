@@ -8,28 +8,22 @@ using System.Threading.Tasks;
 
 namespace EM.Entities.FieldLevelRestriction.Configuration
 {
-    public class EMS_PARTICIPANT_MASK_ENTITY_Configuration : EntityTypeConfiguration<EMS_PARTICIPANT_MASK_ENTITY>
+    public class EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE_Configuration : EntityTypeConfiguration<EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE>
     {
-        public EMS_PARTICIPANT_MASK_ENTITY_Configuration()
+        public EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE_Configuration()
         {
             // Property mappings
-            Property(e => e.MASKID)
-                .HasColumnName("MASKID")
+            Property(e => e.ID)
+                .HasColumnName("ID")
                 .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity)
                 .IsRequired();
 
-            Property(e => e.MASKNAME)
-                .HasColumnName("MASKNAME")
-                .HasMaxLength(50)
+            Property(e => e.MASKID)
+                .HasColumnName("MASKID")
                 .IsRequired();
 
-            Property(e => e.COMPANYID)
-                .HasColumnName("COMPANYID")
-                .IsRequired();
-
-            Property(e => e.ISDELETED)
-                .HasColumnName("ISDELETED")
-                .HasMaxLength(1)
+            Property(e => e.EQUITYHOLDERATTRIBUTEID)
+                .HasColumnName("EQUITYHOLDERATTRIBUTEID")
                 .IsRequired();
 
             Property(e => e.LASTMODUSERID)

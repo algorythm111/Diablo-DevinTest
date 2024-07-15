@@ -8,15 +8,15 @@ using System.Threading.Tasks;
 
 namespace EM.Entities.FieldLevelRestriction
 {
-    [Table("EMS_PARTICIPANT_MASK_USER_MAPPING")]
-    public partial class EMS_PARTICIPANT_MASK_USER_MAPPING
+    [Table("EMS_EQUITYHOLDER_MASK_USER_MAPPING")]
+    public partial class EMS_EQUITYHOLDER_MASK_USER_MAPPING
     {
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public decimal ID { get; set; }
-        public decimal MASKID { get; set; }
-        public decimal USERID { get; set; }
-        public Nullable<decimal> USERROLEID { get; set; }
-        public decimal LASTMODUSERID { get; set; }
+        public long ID { get; set; }
+        public long MASKID { get; set; }
+        public long USERID { get; set; }
+        public Nullable<long> USERROLEID { get; set; }
+        public long LASTMODUSERID { get; set; }
         public System.DateTime LASTMODDATETIME { get; set; }
     }
 }

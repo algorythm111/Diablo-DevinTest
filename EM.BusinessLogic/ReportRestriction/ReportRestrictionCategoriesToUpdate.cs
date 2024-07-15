@@ -13,15 +13,15 @@ namespace EM.BusinessLogic.ReportRestriction
 {
     public class ReportRestrictionCategoriesToUpdate
     {
-        public decimal RestrictionId { get; set; }
+        public long RestrictionId { get; set; }
         public bool IsCategory { get; set; }
         public bool? IsCategorySelected { get; set; }
         public bool IncludeAllSubCategories { get; set; }
         public bool IncludeAllReports { get; set; }
         public bool IsSubCategory { get; set; }
         public bool IsSubCategorySelected { get; set; }
-        public decimal CategoryId { get; set; }
-        public decimal SubCategoryId { get; set; }
+        public long CategoryId { get; set; }
+        public long SubCategoryId { get; set; }
         public string ReportCode { get; set; }
         public bool IsReportSelected { get; set; }
 

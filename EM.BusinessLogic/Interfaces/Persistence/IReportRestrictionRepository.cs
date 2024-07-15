@@ -1,5 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.ParticipantAttribute;
+using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.ReportRestriction;
 using System;
 using System.Collections.Generic;
@@ -36,7 +36,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="userId"></param>
         /// <param name="reportRestrictionCategoriesToUpdate"></param>
         /// <param name="restrictionId"></param>
-        Task<ISaveResult> UpdateCategoriesAndSubCategoriesAsync(IList<ReportRestrictionCategoriesToUpdate> reportRestrictionCategoriesToUpdate, int userId, decimal restrictionId);
+        Task<ISaveResult> UpdateCategoriesAndSubCategoriesAsync(IList<ReportRestrictionCategoriesToUpdate> reportRestrictionCategoriesToUpdate, int userId, long restrictionId);
 
         /// <summary>
         /// Returns all the report restrictions.

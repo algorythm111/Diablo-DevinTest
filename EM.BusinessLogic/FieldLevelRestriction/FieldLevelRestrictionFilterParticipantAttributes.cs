@@ -7,8 +7,8 @@ namespace EM.BusinessLogic.FieldLevelRestriction
     {
 
 
-        public decimal Id { get; set; }
-        public decimal ParticipantAttributeId { get; set; }
+        public long Id { get; set; }
+        public long ParticipantAttributeId { get; set; }
         public bool IsSelected { get; set; }
         public string ParticipantAttributeValue { get; set; }
 

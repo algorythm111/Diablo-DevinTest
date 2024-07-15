@@ -6,12 +6,13 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 
-namespace EM.Entities.FieldLevelRestriction
+namespace EM.Entities.FieldLevelRestriction.Configuration
 {
-    public class EMS_PARTICIPANT_FILTER_USER_MAPPING_Configuration: EntityTypeConfiguration<EMS_PARTICIPANT_FILTER_USER_MAPPING>
+    public class EMS_EQUITYHOLDER_MASK_USER_MAPPING_Configuration : EntityTypeConfiguration<EMS_EQUITYHOLDER_MASK_USER_MAPPING>
     {
-        public EMS_PARTICIPANT_FILTER_USER_MAPPING_Configuration()
+        public EMS_EQUITYHOLDER_MASK_USER_MAPPING_Configuration()
         {
+            // Property mappings
             Property(e => e.ID)
                 .HasColumnName("ID")
                 .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity)

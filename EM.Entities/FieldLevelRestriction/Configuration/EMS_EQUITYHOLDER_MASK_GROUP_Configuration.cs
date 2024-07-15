@@ -7,9 +7,9 @@ using System.Threading.Tasks;
 
 namespace EM.Entities.FieldLevelRestriction.Configuration
 {
-    public class EMS_PARTICIPANT_MASK_GROUP_Configuration : EntityTypeConfiguration<EMS_PARTICIPANT_MASK_GROUP>
+    public class EMS_EQUITYHOLDER_MASK_GROUP_Configuration : EntityTypeConfiguration<EMS_EQUITYHOLDER_MASK_GROUP>
     {
-        public EMS_PARTICIPANT_MASK_GROUP_Configuration()
+        public EMS_EQUITYHOLDER_MASK_GROUP_Configuration()
         {
             // Property mappings
             Property(e => e.GROUPID)

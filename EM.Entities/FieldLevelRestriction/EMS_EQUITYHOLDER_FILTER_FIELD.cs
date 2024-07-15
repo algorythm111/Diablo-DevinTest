@@ -8,19 +8,19 @@ using System.Threading.Tasks;
 
 namespace EM.Entities.FieldLevelRestriction
 {
-    [Table("EMS_PARTICIPANT_FILTER_FIELDS")]
-    public partial class EMS_PARTICIPANT_FILTER_FIELD
+    [Table("EMS_EQUITYHOLDER_FILTER_FIELDS")]
+    public partial class EMS_EQUITYHOLDER_FILTER_FIELD
     {
         [Key]
-        public int ID { get; set; }
+        public long ID { get; set; }
 
         public string FIELDNAME { get; set; }
         public string FIELDTYPE { get; set; }
-        public int FIELDSOURCEID { get; set; }
-        public int ISDELETED { get; set; }
+        public long FIELDSOURCEID { get; set; }
+        public long ISDELETED { get; set; }
         public DateTime CREATIONDATE { get; set; }
-        public decimal CREATEDBYUSERID { get; set; }
+        public long CREATEDBYUSERID { get; set; }
         public DateTime LASTMODDATETIME { get; set; }
-        public decimal LASTMODUSERID { get; set; }
+        public long LASTMODUSERID { get; set; }
     }
 }

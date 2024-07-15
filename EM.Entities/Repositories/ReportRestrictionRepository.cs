@@ -97,7 +97,7 @@ namespace EM.Entities.Repositories
         }
 
         ///<inheritdoc cref="IReportRestrictionRepository.UpdateCategoriesAndSubCategoriesAsync"/>
-        public async Task<ISaveResult> UpdateCategoriesAndSubCategoriesAsync(IList<ReportRestrictionCategoriesToUpdate> reportRestrictionCategoriesToUpdate, int userId, decimal restrictionId)
+        public async Task<ISaveResult> UpdateCategoriesAndSubCategoriesAsync(IList<ReportRestrictionCategoriesToUpdate> reportRestrictionCategoriesToUpdate, int userId, long restrictionId)
         {
             var result = new SaveResult();
             try
@@ -157,12 +157,12 @@ namespace EM.Entities.Repositories
                                 };
                                 context.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.Add(entity);
                             }
-                            var res = subCategoriesInserted.Where(s => !subCategoriesRemoved.Contains(s.SUBCATEGORYID)).Select(s => s.SUBCATEGORYID);
+                            var res = subCategoriesInserted.Where(s => !subCategoriesRemoved.Contains((long)s.SUBCATEGORYID)).Select(s => s.SUBCATEGORYID);
                             foreach (var sub in res)
                             {
                                 var restrictionSubCategory = new EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE
                                 {
-                                    SUBCATEGORYID = sub,
+                                    SUBCATEGORYID = (long)sub,
                                     LASTMODDATETIME = date,
                                     LASTMODUSERID = userId,
                                     REPORTRESTRICTIONCATEGORYVALUEID = categoryToDelete.ID,
@@ -374,7 +374,7 @@ namespace EM.Entities.Repositories
         }
         
         [Trace]
-        private static IList<EMS_REPORT_RESTRICTION_CATEGORY_VALUE> CreateNewCategoryEntity(int userId, IList<decimal> categories, decimal restrictionId, string includeAllSubCategories)
+        private static IList<EMS_REPORT_RESTRICTION_CATEGORY_VALUE> CreateNewCategoryEntity(int userId, IList<long> categories, long restrictionId, string includeAllSubCategories)
         {
             IList<EMS_REPORT_RESTRICTION_CATEGORY_VALUE> restrictionCategories = new List<EMS_REPORT_RESTRICTION_CATEGORY_VALUE>();
             foreach (var category in categories)
@@ -393,7 +393,7 @@ namespace EM.Entities.Repositories
         }
         [Trace]
 
-        private static EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE CreateNewSubCategoryEntity(int userId, decimal category, decimal subCategory)
+        private static EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE CreateNewSubCategoryEntity(int userId, long category, long subCategory)
         {
             var restrictionSubCategory = new EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE
             {

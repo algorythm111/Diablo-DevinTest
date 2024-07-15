@@ -1,6 +1,6 @@
 ﻿using EM.BusinessLogic.FieldLevelRestriction;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.ParticipantAttribute;
+using EM.BusinessLogic.EquityHolderAttribute;
 using EM.DTO.FieldLevelRestriction;
 using System;
 using System.Collections.Generic;

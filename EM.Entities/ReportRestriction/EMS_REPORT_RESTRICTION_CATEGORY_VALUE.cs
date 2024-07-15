@@ -17,17 +17,17 @@
         }
 
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public decimal ID { get; set; }
+        public long ID { get; set; }
 
-        public decimal RESTRICTIONID { get; set; }
+        public long RESTRICTIONID { get; set; }
 
-        public decimal CATEGORYID { get; set; }
+        public long CATEGORYID { get; set; }
 
         [Required]
         [StringLength(1)]
         public string INCLUDEALLSUBCATEGORIES { get; set; }
 
-        public decimal LASTMODUSERID { get; set; }
+        public long LASTMODUSERID { get; set; }
 
         public DateTime LASTMODDATETIME { get; set; }
 

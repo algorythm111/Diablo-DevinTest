@@ -8,9 +8,9 @@ using System.Threading.Tasks;
 
 namespace EM.Entities.FieldLevelRestriction.Configuration
 {
-    public class EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUE_Configuration: EntityTypeConfiguration<EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUE>
+    public class EMS_EQUITYHOLDER_FILTER_FIELD_VALUE_Configuration: EntityTypeConfiguration<EMS_EQUITYHOLDER_FILTER_FIELD_VALUE>
     {
-        public EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUE_Configuration()
+        public EMS_EQUITYHOLDER_FILTER_FIELD_VALUE_Configuration()
         {
             Property(e => e.ID)
                 .HasColumnName("ID")

@@ -25,16 +25,13 @@ namespace EM.Entities.ReportRestriction.Configurations
         {
             Property(e => e.ID)
                 .HasColumnName(Id)
-                .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity)
-                .HasPrecision(38, 0);
+                .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity);
 
             Property(e => e.RESTRICTIONID)
-                .HasColumnName(RestrictionId)
-                .HasPrecision(38, 0);
+                .HasColumnName(RestrictionId);
             
             Property(e => e.CATEGORYID)
-                .HasColumnName(CategoryId)
-                .HasPrecision(38, 0);
+                .HasColumnName(CategoryId);
 
             Property(e => e.INCLUDEALLSUBCATEGORIES)
                 .HasColumnName(IncludeAllSubcategories)
@@ -43,8 +40,7 @@ namespace EM.Entities.ReportRestriction.Configurations
                 .IsUnicode(false);
 
             Property(e => e.LASTMODUSERID)
-                .HasColumnName(LastModUserId)
-                .HasPrecision(38, 0);
+                .HasColumnName(LastModUserId);
 
             HasMany(e => e.EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE)
                 .WithRequired(e => e.EMS_REPORT_RESTRICTION_CATEGORY_VALUE)

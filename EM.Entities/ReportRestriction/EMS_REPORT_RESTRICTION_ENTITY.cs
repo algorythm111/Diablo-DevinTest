@@ -19,19 +19,19 @@
 
         [Key]
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public decimal RESTRICTIONID { get; set; }
+        public long RESTRICTIONID { get; set; }
 
         [Required]
         [StringLength(50)]
         public string RESTRICTIONNAME { get; set; }
 
-        public decimal COMPANYID { get; set; }
+        public long COMPANYID { get; set; }
 
         [Required]
         [StringLength(1)]
         public string ISDELETED { get; set; }
 
-        public decimal LASTMODUSERID { get; set; }
+        public long LASTMODUSERID { get; set; }
 
         public DateTime LASTMODDATETIME { get; set; }
 

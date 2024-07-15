@@ -31,7 +31,7 @@ namespace EM.Entities.Repositories
         [Transaction]
         public async Task<IList<MaskEntitiesDTO>> GetAllMaskingEntitiesAsync(int companyId)
         {
-            var entities = await context.EMS_PARTICIPANT_MASK_ENTITY
+            var entities = await context.EMS_EQUITYHOLDER_MASK_ENTITY
                 .AsNoTracking()
                 .Where(a => a.COMPANYID == companyId && a.ISDELETED == "N") 
                 .Select(x => new MaskEntitiesDTO
@@ -54,14 +54,14 @@ namespace EM.Entities.Repositories
             List<MaskMemberDTO> result = new List<MaskMemberDTO>();
 
             // Groups
-            var maskGroups = await context.EMS_PARTICIPANT_MASK_GROUP.Select(grp => new
+            var maskGroups = await context.EMS_EQUITYHOLDER_MASK_GROUP.Select(grp => new
             {
                 Id = grp.GROUPID,
                 DisplayName = grp.NAME,
                 MemberType = "S",
                 ParentMemberId = grp.PARENTGROUPID,
                 ShowIndividualFields = grp.SHOWINDIVIDUALFIELDS,
-                Selected = context.EMS_PARTICIPANT_MASK_GROUP_VALUE.Any(gv => gv.MASKID == maskId && gv.GROUPID == grp.GROUPID)
+                Selected = context.EMS_EQUITYHOLDER_MASK_GROUP_VALUE.Any(gv => gv.MASKID == maskId && gv.GROUPID == grp.GROUPID)
             }).OrderBy(g => g.Id).ToListAsync();
 
             foreach (var grp in maskGroups)
@@ -79,13 +79,13 @@ namespace EM.Entities.Repositories
             }
 
             // Fields
-            var maskFields = await context.EMS_PARTICIPANT_MASK_FIELD.Select(fld => new
+            var maskFields = await context.EMS_EQUITYHOLDER_MASK_FIELD.Select(fld => new
             {
                 Id = fld.FIELDID,
                 DisplayName = fld.DISPLAYNAME,
                 MemberType = "F",
                 ParentMemberId = fld.GROUPID,
-                Selected = context.EMS_PARTICIPANT_MASK_FIELD_VALUE.Any(fv => fv.MASKID == maskId && fv.FIELDID == fld.FIELDID)
+                Selected = context.EMS_EQUITYHOLDER_MASK_FIELD_VALUE.Any(fv => fv.MASKID == maskId && fv.FIELDID == fld.FIELDID)
             }).OrderBy(f => f.Id).ToListAsync();
 
             foreach (var fld in maskFields)
@@ -103,13 +103,13 @@ namespace EM.Entities.Repositories
             }
 
             // Participant Attributes
-            var maskParticipantAttributes = await context.EMS_PARTICIPANT_ATTRIBUTE.Where(pa => pa.SECURITYMATRIXENABLED == "Y" && pa.COMPANYID == companyId).Select(pa => new
+            var maskParticipantAttributes = await context.EMS_EQUITYHOLDER_ATTRIBUTE.Where(pa => pa.SECURITYMATRIXENABLED == "Y" && pa.COMPANYID == companyId).Select(pa => new
             {
                 Id = pa.ID,
                 DisplayName = pa.ATTRIBUTENAME,
                 MemberType = "P",
                 ParentMemberId = PARTICIPANT_ATTRIBUTE_GROUP_ID,
-                Selected = context.EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE.Any(pv => pv.MASKID == maskId && pv.PARTICIPANTATTRIBUTEID == pa.ID)
+                Selected = context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.Any(pv => pv.MASKID == maskId && pv.EQUITYHOLDERATTRIBUTEID == pa.ID)
             }).OrderBy(p => p.DisplayName.ToLower()).ToListAsync();
 
             foreach (var pa in maskParticipantAttributes)
@@ -141,62 +141,62 @@ namespace EM.Entities.Repositories
                     {
                         if (member.MemberType == "S")
                         {
-                            var existingMask = await context.EMS_PARTICIPANT_MASK_GROUP_VALUE.Where(g => g.GROUPID == member.MemberId && g.MASKID == maskId).FirstOrDefaultAsync();
+                            var existingMask = await context.EMS_EQUITYHOLDER_MASK_GROUP_VALUE.Where(g => g.GROUPID == member.MemberId && g.MASKID == maskId).FirstOrDefaultAsync();
                             if (member.IsSelected && existingMask == null)
                             {
-                                var grp = new EMS_PARTICIPANT_MASK_GROUP_VALUE
+                                var grp = new EMS_EQUITYHOLDER_MASK_GROUP_VALUE
                                 {
                                     GROUPID = (int)member.MemberId,
                                     MASKID = (int)maskId,
                                     LASTMODUSERID = userId,
                                     LASTMODDATETIME = DateTime.Now
                                 };
-                                context.EMS_PARTICIPANT_MASK_GROUP_VALUE.Add(grp);
+                                context.EMS_EQUITYHOLDER_MASK_GROUP_VALUE.Add(grp);
 
                             }
                             else if (!member.IsSelected && existingMask != null)
                             {
-                                context.EMS_PARTICIPANT_MASK_GROUP_VALUE.Remove(existingMask);
+                                context.EMS_EQUITYHOLDER_MASK_GROUP_VALUE.Remove(existingMask);
                             }
                         }
                         else if (member.MemberType == "F")
                         {
-                            var existingMask = await context.EMS_PARTICIPANT_MASK_FIELD_VALUE.Where(f => f.FIELDID == member.MemberId && f.MASKID == maskId).FirstOrDefaultAsync();
+                            var existingMask = await context.EMS_EQUITYHOLDER_MASK_FIELD_VALUE.Where(f => f.FIELDID == member.MemberId && f.MASKID == maskId).FirstOrDefaultAsync();
                             if (member.IsSelected && existingMask == null)
                             {
-                                var fld = new EMS_PARTICIPANT_MASK_FIELD_VALUE
+                                var fld = new EMS_EQUITYHOLDER_MASK_FIELD_VALUE
                                 {
                                     FIELDID = (int)member.MemberId,
                                     MASKID = (int)maskId,
                                     LASTMODUSERID = userId,
                                     LASTMODDATETIME = DateTime.Now
                                 };
-                                context.EMS_PARTICIPANT_MASK_FIELD_VALUE.Add(fld);
+                                context.EMS_EQUITYHOLDER_MASK_FIELD_VALUE.Add(fld);
 
                             }
                             else if (!member.IsSelected && existingMask != null)
                             {
-                                context.EMS_PARTICIPANT_MASK_FIELD_VALUE.Remove(existingMask);
+                                context.EMS_EQUITYHOLDER_MASK_FIELD_VALUE.Remove(existingMask);
                             }
                         }
                         else if (member.MemberType == "P")
                         {
-                            var existingMask = await context.EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE.Where(p => p.PARTICIPANTATTRIBUTEID == member.MemberId && p.MASKID == maskId).FirstOrDefaultAsync();
+                            var existingMask = await context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.Where(p => p.EQUITYHOLDERATTRIBUTEID == member.MemberId && p.MASKID == maskId).FirstOrDefaultAsync();
                             if (member.IsSelected && existingMask == null)
                             {
-                                var pa = new EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE
+                                var pa = new EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE
                                 {
-                                    PARTICIPANTATTRIBUTEID = (int)member.MemberId,
+                                    EQUITYHOLDERATTRIBUTEID = (int)member.MemberId,
                                     MASKID = (int)maskId,
                                     LASTMODUSERID = userId,
                                     LASTMODDATETIME = DateTime.Now
                                 };
-                                context.EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE.Add(pa);
+                                context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.Add(pa);
 
                             }
                             else if (!member.IsSelected && existingMask != null)
                             {
-                                context.EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE.Remove(existingMask);
+                                context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.Remove(existingMask);
                             }
                         }
                     }
@@ -221,10 +221,10 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
-                    var MaskEntitiesDTOdb = new EMS_PARTICIPANT_MASK_ENTITY();
+                    var MaskEntitiesDTOdb = new EMS_EQUITYHOLDER_MASK_ENTITY();
                     MaskEntitiesDTOdb.ISDELETED = "N";
                     MapRulesToEntity(MaskEntitiesDTO, userId, MaskEntitiesDTOdb);
-                    context.EMS_PARTICIPANT_MASK_ENTITY.Add(MaskEntitiesDTOdb);
+                    context.EMS_EQUITYHOLDER_MASK_ENTITY.Add(MaskEntitiesDTOdb);
                     result.RecordsChanged = await context.SaveChangesAsync();
                     result.CreatedIds.Add((int)MaskEntitiesDTOdb.MASKID);
                 }
@@ -248,7 +248,7 @@ namespace EM.Entities.Repositories
             {
                 try
                 {
-                    var maskEntityDb = await context.EMS_PARTICIPANT_MASK_ENTITY.FindAsync(maskEntitiesDTO.MaskId);
+                    var maskEntityDb = await context.EMS_EQUITYHOLDER_MASK_ENTITY.FindAsync(maskEntitiesDTO.MaskId);
                     if (maskEntityDb == null)
                     {
                         result.Errors.Add(MaskEntityNotFound);
@@ -272,7 +272,7 @@ namespace EM.Entities.Repositories
 
 
 
-        private void MapRulesToEntity(MaskEntitiesDTO maskEntitiesDTO, int userId, EMS_PARTICIPANT_MASK_ENTITY maskEntitiesDTOdb)
+        private void MapRulesToEntity(MaskEntitiesDTO maskEntitiesDTO, int userId, EMS_EQUITYHOLDER_MASK_ENTITY maskEntitiesDTOdb)
         {
             maskEntitiesDTOdb.MASKNAME = maskEntitiesDTO.MaskName;
             maskEntitiesDTOdb.COMPANYID = maskEntitiesDTO.CompanyId;
@@ -294,7 +294,7 @@ namespace EM.Entities.Repositories
                     }
 
                     // Check if there are entries in EMS_PARTICIPANT_MASK_USER_MAPPING
-                    var mappings = await context.EMS_PARTICIPANT_MASK_USER_MAPPING
+                    var mappings = await context.EMS_EQUITYHOLDER_MASK_USER_MAPPING
                                               .Where(mapping => mapping.MASKID == maskId)
                                               .AnyAsync();
 
@@ -336,20 +336,20 @@ namespace EM.Entities.Repositories
         [Transaction]
         public async Task<IList<string>> GetMaskValuesByParticipantAttributeId(decimal participantAttributeId)
         {
-            var maskNamesResult = await context.EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE.AsExpandable()
-                .Where(x => x.PARTICIPANTATTRIBUTEID == participantAttributeId).Select(x=>x.EMS_PARTICIPANT_MASK_ENTITY.MASKNAME)
+            var maskNamesResult = await context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.AsExpandable()
+                .Where(x => x.EQUITYHOLDERATTRIBUTEID == participantAttributeId).Select(x=>x.EMS_EQUITYHOLDER_MASK_ENTITY.MASKNAME)
                 .ToListAsync();
             return maskNamesResult;
         }
 
         [Trace]
-        private IQueryable<EMS_PARTICIPANT_MASK_ENTITY> GetMaskEntityQuery(int companyId, decimal maskId)
+        private IQueryable<EMS_EQUITYHOLDER_MASK_ENTITY> GetMaskEntityQuery(int companyId, decimal maskId)
         {
-            var predicate = PredicateBuilder.True<EMS_PARTICIPANT_MASK_ENTITY>();
+            var predicate = PredicateBuilder.True<EMS_EQUITYHOLDER_MASK_ENTITY>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
             predicate = predicate.And(x => x.MASKID == maskId);
             predicate = predicate.And(x => x.ISDELETED == "N");
-            return context.EMS_PARTICIPANT_MASK_ENTITY.AsExpandable()
+            return context.EMS_EQUITYHOLDER_MASK_ENTITY.AsExpandable()
                  .Where(predicate);
         }
     }

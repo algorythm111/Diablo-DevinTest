@@ -31,7 +31,6 @@ namespace EM.Entities.ReportRestriction.Configurations
             Property(e => e.RESTRICTIONID)
                 .HasColumnName(RestrictionId)
                 .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity)
-                .HasPrecision(38, 0)
                 .IsRequired();
 
             Property(e => e.RESTRICTIONNAME)
@@ -40,8 +39,7 @@ namespace EM.Entities.ReportRestriction.Configurations
                 .IsRequired();
 
             Property(e => e.COMPANYID)
-                .HasColumnName(CompanyId)
-                .HasPrecision(38, 0);
+                .HasColumnName(CompanyId);
 
             Property(e => e.ISDELETED)
                 .HasColumnName(IsDeleted)
@@ -50,8 +48,7 @@ namespace EM.Entities.ReportRestriction.Configurations
                 .IsRequired();
 
             Property(e => e.LASTMODUSERID)
-                .HasColumnName(LastModUserId)
-                .HasPrecision(38, 0);
+                .HasColumnName(LastModUserId);
 
             HasRequired(e => e.BS__EMS_USER)
                 .WithMany()

@@ -11,9 +11,9 @@ namespace EM.BusinessLogic.FieldLevelRestriction
     public class FieldLevelRestrictionFilter
     {
 
-        public Decimal FilterId { get; set; }
+        public long FilterId { get; set; }
         public string FilterName { get; set; }
-        public int CompanyId { get; set; }
+        public long CompanyId { get; set; }
         public List<FieldLevelRestrictionFilterParticipantAttributes> LstPartcipantattributeval { get; set; }
         public List<FieldLevelRestrictionFilterFieldValues> LstFieldValues { get; set; }
 
@@ -27,26 +27,26 @@ namespace EM.BusinessLogic.FieldLevelRestriction
     }
     public class PartciapantAttributeCategory
     {
-        public decimal AttributeCategoryId { get; set; }
+        public long AttributeCategoryId { get; set; }
         public string AttributeCategoryName { get; set; }
-        public List<decimal> AttributeFilterIds { get; set; }
+        public List<long> AttributeFilterIds { get; set; }
     }
     public class FieldLevelFilters
     {
-        public decimal FilterId { get; set; }
+        public long FilterId { get; set; }
         public string FilterName { get; set; }
     }
     public class StatictAttributeCategory
     {
-        public decimal Id { get; set; }
+        public long Id { get; set; }
         public string FieldName { get; set; }
         public string FieldType { get; set; }
-        public int FieldSourceId { get; set; }
-        public List<decimal> FieldFilterIds { get; set; }
+        public long FieldSourceId { get; set; }
+        public List<long> FieldFilterIds { get; set; }
     }
     public class ParticipantAttributeValues
     {
-        public decimal ParticpantAttributeId { get; set; }
+        public long ParticpantAttributeId { get; set; }
         public string ParticpantAttributeName { get; set; }
         public string ParticpantAttributeValue { get; set; }
          
@@ -54,8 +54,8 @@ namespace EM.BusinessLogic.FieldLevelRestriction
     }
     public class StaticAttributeValues
     {
-        public decimal FieldId { get; set; }
-        public decimal FieldValue { get; set; }
+        public long FieldId { get; set; }
+        public long FieldValue { get; set; }
         public string FieldName { get; set; }
     }
 }

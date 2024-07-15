@@ -4,9 +4,9 @@ namespace EM.BusinessLogic.FieldLevelRestriction
 {
     public class FieldLevelRestrictionFilterFieldValues
     {
-        public decimal Id { get; set; }
-        public decimal FieldId { get; set; }
+        public long Id { get; set; }
+        public long FieldId { get; set; }
         public bool ISSelected { get; set; }
-        public decimal FieldValueId { get; set; }
+        public long FieldValueId { get; set; }
     }
 }

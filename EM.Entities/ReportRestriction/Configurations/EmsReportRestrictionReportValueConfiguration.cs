@@ -22,12 +22,10 @@ namespace EM.Entities.ReportRestriction.Configurations
         public EmsReportRestrictionReportValueConfiguration(string tableName = DefaultTableName)
         {
             Property(e => e.ID)
-                .HasColumnName(Id)
-                .HasPrecision(38, 0);
+                .HasColumnName(Id);
 
             Property(e => e.LASTMODUSERID)
-                .HasColumnName(LastModUserId)
-                .HasPrecision(38, 0);
+                .HasColumnName(LastModUserId);
 
 
         }

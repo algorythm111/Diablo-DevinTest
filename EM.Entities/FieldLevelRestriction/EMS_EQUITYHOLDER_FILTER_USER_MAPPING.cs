@@ -8,17 +8,17 @@ using System.Threading.Tasks;
 
 namespace EM.Entities.FieldLevelRestriction
 {
-    [Table("EMS_PARTICIPANT_FILTER_USER_MAPPING")]
-    public partial class EMS_PARTICIPANT_FILTER_USER_MAPPING
+    [Table("EMS_EQUITYHOLDER_FILTER_USER_MAPPING")]
+    public partial class EMS_EQUITYHOLDER_FILTER_USER_MAPPING
     {
         [Key]
-        public decimal ID { get; set; }
-        public decimal FILTERID { get; set; }
-        public decimal USERID { get; set; }
-        public decimal? USERROLEID { get; set; }
+        public long ID { get; set; }
+        public long FILTERID { get; set; }
+        public long USERID { get; set; }
+        public long? USERROLEID { get; set; }
         public DateTime CREATIONDATE { get; set; }
-        public decimal CREATEDBYUSERID { get; set; }
+        public long CREATEDBYUSERID { get; set; }
         public DateTime LASTMODDATETIME { get; set; }
-        public decimal LASTMODUSERID { get; set; }
+        public long LASTMODUSERID { get; set; }
     }
 }

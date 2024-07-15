@@ -412,8 +412,6 @@
     <Compile Include="Transactions\TaLetter.cs" />
     <Compile Include="Transactions\Validation\TaLetterValidators.cs" />
     <Compile Include="Services\FieldLevelRestrictionFilterService.cs" />
-    <Compile Include="Services\ParticipantAttributeMappingService.cs" />
-    <Compile Include="Services\ParticipantAttributeService.cs" />
     <Compile Include="Services\FieldLevelRestrictionMaskingService.cs" />
     <Compile Include="Services\ReportRestrictionService.cs" />
     <Compile Include="Services\RestrictionService.cs" />

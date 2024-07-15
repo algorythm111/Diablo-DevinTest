@@ -418,18 +418,18 @@ namespace EM.Entities
 
         // Restrictions
         #region Restrictions
-        public DbSet<EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE> EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE { get; set; }
-        public DbSet<EMS_PARTICIPANT_MASK_ENTITY> EMS_PARTICIPANT_MASK_ENTITY { get; set; }
-        public DbSet<EMS_PARTICIPANT_MASK_FIELD> EMS_PARTICIPANT_MASK_FIELD { get; set; }
-        public DbSet<EMS_PARTICIPANT_MASK_FIELD_VALUE> EMS_PARTICIPANT_MASK_FIELD_VALUE { get; set; }
-        public DbSet<EMS_PARTICIPANT_MASK_GROUP> EMS_PARTICIPANT_MASK_GROUP { get; set; }
-        public DbSet<EMS_PARTICIPANT_MASK_GROUP_VALUE> EMS_PARTICIPANT_MASK_GROUP_VALUE { get; set; }
-        public DbSet<EMS_PARTICIPANT_MASK_USER_MAPPING> EMS_PARTICIPANT_MASK_USER_MAPPING { get; set; }
-        public DbSet<EMS_PARTICIPANT_FILTERS> EMS_PARTICIPANT_FILTERS { get; set; }
-        public DbSet<EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUE> EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUES { get; set; }
-        public DbSet<EMS_PARTICIPANT_FILTER_FIELD_VALUE> EMS_PARTICIPANT_FILTER_FIELD_VALUES { get; set; }
-        public DbSet<EMS_PARTICIPANT_FILTER_FIELD> EMS_PARTICIPANT_FILTER_FIELDS { get; set; }
-        public DbSet<EMS_PARTICIPANT_FILTER_USER_MAPPING> EMS_PARTICIPANT_FILTER_USER_MAPPINGS { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE> EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_MASK_ENTITY> EMS_EQUITYHOLDER_MASK_ENTITY { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_MASK_FIELD> EMS_EQUITYHOLDER_MASK_FIELD { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_MASK_FIELD_VALUE> EMS_EQUITYHOLDER_MASK_FIELD_VALUE { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_MASK_GROUP> EMS_EQUITYHOLDER_MASK_GROUP { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_MASK_GROUP_VALUE> EMS_EQUITYHOLDER_MASK_GROUP_VALUE { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_MASK_USER_MAPPING> EMS_EQUITYHOLDER_MASK_USER_MAPPING { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_FILTERS> EMS_EQUITYHOLDER_FILTERS { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUE> EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_FILTER_FIELD_VALUE> EMS_EQUITYHOLDER_FILTER_FIELD_VALUES { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_FILTER_FIELD> EMS_EQUITYHOLDER_FILTER_FIELDS { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_FILTER_USER_MAPPING> EMS_EQUITYHOLDER_FILTER_USER_MAPPINGS { get; set; }
         #endregion
 
         public DbSet<EMS_AWARD> EMS_AWARDS { get; set; }
@@ -1232,17 +1232,17 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_LOAN_WINDOW_INTEREST_RATE_Configuration());
             modelBuilder.Configurations.Add(new EMS_LOAN_PAYMENT_Configuration());
             modelBuilder.Configurations.Add(new EMS_FVO_FROM_AWARDS_FILE_Configuration());
-            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_GROUP_Configuration());
-            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_FIELD_Configuration());
-            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_ENTITY_Configuration());
-            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_GROUP_VALUE_Configuration());
-            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_FIELD_VALUE_Configuration());
-            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_ATTRIBUTE_VALUE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_MASK_GROUP_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_MASK_FIELD_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_MASK_ENTITY_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_MASK_GROUP_VALUE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_MASK_FIELD_VALUE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE_Configuration());
             //modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_USER_MAPPING_Configuration());
-            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_FILTERS_Configuration());
-            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_FILTER_ATTRIBUTE_VALUE_Configuration());
-            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_FILTER_FIELD_VALUE_Configuration());
-            modelBuilder.Configurations.Add(new EMS_PARTICIPANT_FILTER_USER_MAPPING_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_FILTERS_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_FILTER_FIELD_VALUE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_FILTER_USER_MAPPING_Configuration());
             modelBuilder.Configurations.Add(new EMS_GRANT_DOCUMENT_Configuration());
             modelBuilder.Configurations.Add(new EMS_AWARD_GRANT_CODE_Configuration());
             modelBuilder.Configurations.Add(new EMS_AWARD_LABEL_Configuration());

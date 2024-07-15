@@ -9,13 +9,13 @@
     public partial class EMS_REPORT_RESTRICTION_REPORT_VALUE
     {
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-        public decimal ID { get; set; }
+        public long ID { get; set; }
 
-        public decimal RESTRICTIONID { get; set; }
+        public long RESTRICTIONID { get; set; }
 
         public string REPORTCODE { get; set; }
 
-        public decimal LASTMODUSERID { get; set; }
+        public long LASTMODUSERID { get; set; }
 
         public DateTime LASTMODDATETIME { get; set; }
 
