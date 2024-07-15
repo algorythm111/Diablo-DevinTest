@@ -542,9 +542,11 @@ namespace EM.Entities
         DbSet<DOCUMENT_ENVELOPE_RCPT_LINK> DOCUMENT_ENVELOPE_RCPT_LINKS { get; set; }
         DbSet<DOCUMENT_ENVELOPE_MESSAGE> DOCUMENT_ENVELOPE_MESSAGES { get; set; }
         DbSet<DOCUMENT_ENVELOPE_RELEASE_QUEUE> DOCUMENT_ENVELOPE_RELEASE_QUEUE { get; set; }
+        DbSet<LOGI_EMS_USER_MAPPING> LOGI_EMS_USER_MAPPING { get; set; }
+        DbSet<LOGI_EMS_ROLE_GROUP_MAPPING> LOGI_EMS_ROLE_GROUP_MAPPING { get; set; }
 
         #endregion
-        
+
         // Company Contact related properties
         #region Company Contact related properties
         DbSet<COMPANY_CONTACT> COMPANY_CONTACT { get; set; }
