@@ -1,0 +1,189 @@
+﻿namespace settings.utilities {
+    class ParticipantAttributeDetailController {
+
+        participantAttribute: IParticipantAttributeCreate;
+        participantAttributeId: number;
+        isCreatingNew: boolean = false;
+        validationContext: any = {};
+        actionList: Readonly<uic.types.ICallbackAction[]> = [
+            {
+                displayName: "Save",
+                action: () => this.saveChanges(),
+                safeForReadOnly: false
+            },
+            {
+                displayName: "Save & Exit",
+                action: () => this.saveChangesAndExit(),
+                safeForReadOnly: false
+            },
+            {
+                displayName: "Exit Without Saving",
+                action: () => this.exitWithoutSaving()
+            },
+            {
+                displayName: "Delete",
+                action: () => this.deleteParticipantAttribute(),
+                safeForReadOnly: false,
+                hide: this.isCreatingNew
+            }
+
+        ];;
+        participantAttributeUpdate: IParticipantAttributeUpdate;
+        get currentScope() {
+            return this.$scope as any;
+        }
+        public static readonly $inject = [
+            "$scope",
+            "utilitiesMainSvc",
+            "participantAttributeSvc",
+            "validationService",
+            "$stateParams",
+            "uiAlertsService",
+            "$uibModal",
+            "$state",
+            "$confirm"
+        ];
+        constructor(
+            private $scope: ng.IScope,
+            private utilitiesMainService: utilities.MainUtilitiesService,
+            private participantAttributeSvc: utilities.ParticipantAttributeService,
+            private validationService: ValidationService,
+            private stateParams: IStateParams,
+            private uiAlertsService: uic.UiAlertsService,
+            private $uibModal: ng.ui.bootstrap.IModalService,
+            private $state: ng.ui.IStateService,
+            private $confirm: IConfirmFactory
+        ) {
+            this.participantAttributeId = stateParams?.id;
+            this.isCreatingNew = this.isNewItem(this.participantAttributeId);
+
+            this.setScopeWatchers();
+
+            if (!this.isNewItem(this.participantAttributeId)) {
+                this.loadData(this.participantAttributeId);
+            }
+        }
+
+        private setScopeWatchers() {
+            this.currentScope.$watch('participantAttributeDetailForm.$valid', value => {
+                if (!angular.isUndefined(value)) {
+                    this.validationContext.participantAttributeDetailForm = value;
+                }
+            });
+            this.currentScope.$on("manualValidation", () => {
+                this.validationService.setFormDirty(this.currentScope.participantAttributeDetailForm);
+            });
+        }
+
+        private loadData(participantAttributeId) {
+            this.utilitiesMainService.isInitialized.intialized = false;
+            const getparticipantAttributePromise = this.participantAttributeSvc.getParticipantAttribute(participantAttributeId);
+
+            getparticipantAttributePromise.then(result => {
+                this.participantAttribute = result;
+            });
+            getparticipantAttributePromise.finally(() => {
+                this.utilitiesMainService.isInitialized.intialized = true;
+            });
+        }
+
+        saveChanges = () => {
+            this.persistParticipantAttribute(false);
+        }
+
+        saveChangesAndExit = () => {
+            this.persistParticipantAttribute(true);
+        }
+        private isValid = () => {
+            return this.validationContext.participantAttributeDetailForm
+        };
+
+        private persistParticipantAttribute(exitAfterSaving) {
+            const isValid = this.isValid();
+            if (isValid) {
+                this.uiAlertsService.createSavingAlert();
+                this.currentScope.participantAttributeDetailForm.$setPristine();
+                const savePromise = this.savePromise();
+                savePromise.then((result) => {
+                    if (result.successful) {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createSavedAlert();
+                        if (exitAfterSaving) {
+                            this.$state.go("ParticipantAttribute", {}, { reload: true });
+                            return;
+                        }
+                        if (this.isCreatingNew) {
+                            this.participantAttributeId = result.createdIds[0];
+                            this.isCreatingNew = false;
+                            this.$state.go("ParticipantAttribute.Details", { id: result.createdIds[0] });
+                            return;
+                        }
+                    }
+                });
+                savePromise.catch((err) => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
+                });
+                savePromise.finally(() => {
+                    this.utilitiesMainService.isInitialized.intialized = true;
+                });
+
+            } else {
+                this.uiAlertsService.danger("There are fields missing required for save. See the field(s) indicated below.");
+                this.$scope.$broadcast("manualValidation", true);
+            };
+        }
+        savePromise = () => {
+            let savePromise;
+            if (this.isCreatingNew) {
+                savePromise = this.participantAttributeSvc.createParticipantAttribute(this.participantAttribute);
+            }
+            else {
+                this.participantAttributeUpdate = {
+                    description: this.participantAttribute.description, disable: this.participantAttribute.disable,
+                    id: this.participantAttributeId, isTracked: this.participantAttribute.isTracked, name: this.participantAttribute.name,
+                    securityMatrixEnabled: this.participantAttribute.securityMatrixEnabled
+                };
+
+                savePromise = this.participantAttributeSvc.updateParticipantAttribute(this.participantAttributeUpdate);
+            }
+            return savePromise;
+        }
+
+        public exitWithoutSaving = () => {
+            this.$state.go("ParticipantAttribute", {}, { reload: true });
+        }
+
+        private isNewItem(id) {
+            this.utilitiesMainService.isInitialized.intialized = true;
+            return !id;
+        }
+
+        private removeParticipantAttribute() {
+            this.$confirm({ text: `Delete Participant Attribute : ${this.participantAttribute.name} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createSavingAlert();
+                const deletePromise = this.participantAttributeSvc.deleteParticipantAttribute(this.participantAttributeId);
+                deletePromise.then((result) => {
+                    if (result.successful) {
+                        this.uiAlertsService.success(`Participant Attribute deleted: ${this.participantAttribute.name}`);
+                        this.$state.go("ParticipantAttribute", {}, { reload: true });
+                    }
+                }).catch((err) => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
+                });
+            });
+        }
+
+        deleteParticipantAttribute = () => {
+            this.removeParticipantAttribute();
+        }
+
+    }
+    interface IStateParams extends ng.ui.IStateService {
+        id: number;
+    }
+    angular.module("settings.util")
+        .controller("settingsUtilParticipantAttributeDetailController", ParticipantAttributeDetailController);
+}

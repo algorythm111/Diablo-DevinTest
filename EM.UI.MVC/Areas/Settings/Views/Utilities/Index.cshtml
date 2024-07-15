@@ -16,7 +16,7 @@
                 </div>
             </div>
             <!-- alerts -->
-            <div class="row static-third-row">
+            <div class="row static-third-row alert-container">
                 <!-- alerts -->
                 <div class="col-sm-6 col-sm-offset-3">
                     <form-alert class="borderless"></form-alert>
@@ -44,6 +44,9 @@
                         </li>
                         <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.UTILITIES.FOREIGNEXCHANGERATES') > -1">
                             <a href="#" role="tab" ui-sref="ForeignExchangeRates" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active">Foreign Exchange Rates</a>
+                        </li>
+                        <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.UTILITIES.PARTICIPANTATTRIBUTE') > -1">
+                            <a href="#" role="tab" ui-sref="ParticipantAttribute" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active">Participant Attribute</a>
                         </li>
                         <li role="presentation" ng-if="headerCtrl.accessibleMenus.indexOf('SETTINGS.UTILITIES.IMPORTERTEMPLATES') > -1">
                             <a href="#" role="tab" ui-sref="ImporterTemplates" ui-sref-opts="{ reload: true }" ui-sref-active="tab-title-active">Importer Templates</a>

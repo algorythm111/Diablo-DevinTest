@@ -1,9 +1,3 @@
-using System.Configuration;
-using System.Data;
-using System.Data.Common;
-using System.Data.Entity;
-using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using EM.Entities.Accounting;
 using EM.Entities.Accounting.Configurations;
 using EM.Entities.Analytics;
@@ -24,6 +18,8 @@ using EM.Entities.Connectors;
 using EM.Entities.Connectors.Configurations;
 using EM.Entities.Documents;
 using EM.Entities.Documents.Configurations;
+using EM.Entities.EquityHolderAttribute;
+using EM.Entities.EquityHolderAttribute.Configurations;
 using EM.Entities.Equityholders;
 using EM.Entities.Equityholders.Configurations;
 using EM.Entities.ESPP;
@@ -72,11 +68,11 @@ using EM.Entities.Section16;
 using EM.Entities.Section16.Configurations;
 using EM.Entities.Securities;
 using EM.Entities.Securities.Configurations;
-using EM.Entities.TransferAgent;
 using EM.Entities.Taxes;
 using EM.Entities.Taxes.Configurations;
 using EM.Entities.TokenStore;
 using EM.Entities.TokenStore.Configurations;
+using EM.Entities.TransferAgent;
 using EM.Entities.Users;
 using EM.Entities.Users.Configurations;
 using EM.Entities.Views;
@@ -87,6 +83,12 @@ using EntityFramework.Functions;
 using Microsoft.AspNet.Identity.EntityFramework;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
+using System.Configuration;
+using System.Data;
+using System.Data.Common;
+using System.Data.Entity;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -215,6 +217,11 @@ namespace EM.Entities
         public DbSet<TA_LETTER> TA_LETTERS { get; set; }
         public DbSet<TA_LETTER_TEMPLATE> TA_LETTER_TEMPLATES { get; set; }
         public DbSet<TA_LETTER_LOG> TA_LETTER_LOG { get; set; }
+
+        public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE> EMS_EQUITYHOLDER_ATTRIBUTE { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING> EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
 
         public DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
         public DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
@@ -881,6 +888,11 @@ namespace EM.Entities
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
             modelBuilder.HasDefaultSchema(DefaultSchema);
+
+            modelBuilder.Configurations.Add(new EmsEquityHolderAttributeConfiguration());
+            modelBuilder.Configurations.Add(new EmsEquityHolderAttributeMappingConfiguration());
+            modelBuilder.Configurations.Add(new EmsEquityHolderAttributeHistoryConfiguration());
+            modelBuilder.Configurations.Add(new EmsEquityHolderAttributeFutureDataConfiguration());
 
             // Wrapper functions
             #region Wrapper functions

@@ -6,6 +6,8 @@
     const optionPlanProvisions = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ'];
 
     export class PlanService {
+        private grantNumberIncrMax = 0xFFFFFFFF;// 32-bit integer max
+        public planLevelNextGrantNumberMax = this.grantNumberIncrMax;
 
         // we track which plan ID we are on
         planId = 0;
@@ -305,7 +307,7 @@
             this.planDetail.piuCashDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
             this.planDetail.piuStockDistAccountingType = PiuDistributionAccountingType.BlackScholesModel;
             this.planDetail.piuStockDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
-            
+
 
             this.planProvisions = [
                 { awardType: 'ISO', expirationYears: 10, expirationMonths: 0, expirationDays: 0, allowEarlyExercise: false, requireExerciseApproval: false },
@@ -431,6 +433,7 @@
             promise.then((result) => {
                 this.planDetail = result;
                 this.isProposed = result.isProposed;
+                this.planLevelNextGrantNumberMax = Math.min((result.planLevelNextGrantNumber || 0) + this.grantNumberIncrMax, Number.MAX_SAFE_INTEGER);
                 this.planDetail.effectiveDate = new Date(result.effectiveDate);
                 if (!this.planDetail.releaseTerm) {
                     this.planDetail.releaseTerm = {} as IReleaseTerm;

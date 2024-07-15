@@ -1,7 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using EM.DTO.Common;
+﻿using EM.DTO.Common;
+using EM.DTO.EquityHolderAttribute;
 using EM.DTO.Taxes;
+using System;
+using System.Collections.Generic;
 
 namespace EM.DTO.Equityholders
 {
@@ -52,6 +53,7 @@ namespace EM.DTO.Equityholders
         public string PayrollLocation { get; set; }
         public string AccActivationSetting { get; set; }
         public string CompensationSourceCurrency { get; set; }
+        public IList<EquityHolderAttributeMappingDto> EquityHolderAttributes { get; set; }
         public EquityHolderDTO()
         {
             ResidentialAddress = new AddressDTO { AddressType = "Residential" };
@@ -62,6 +64,7 @@ namespace EM.DTO.Equityholders
             CompensationHistory = new List<CompensationEntryDTO>();
             ParticipantAdvisor = new ParticipantAdvisorDTO();
             Beneficiaries = new List<EquityHolderBeneficiaryDTO>();
+            EquityHolderAttributes = new List<EquityHolderAttributeMappingDto>();
         }
     }
 }

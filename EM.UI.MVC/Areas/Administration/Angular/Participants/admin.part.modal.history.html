@@ -11,7 +11,8 @@
     <treasure-overlay-spinner active="ctrl.spinner.active">
         <div ng-repeat="item in ctrl.historicalItems track by $index">
             <div class="row">
-                <div class="col-sm-1"><label> </label>
+                <div class="col-sm-1">
+                    <label> </label>
                 </div>
                 <div class="col-sm-4">
                     <div class="form form-group" ng-if="$parent.ctrl.isDropdown">
@@ -26,7 +27,11 @@
                     </div>
                     <div class="form form-group" ng-if="$parent.ctrl.isNumberInput">
                         <label class="control-label" for="{{::ctrl.label}}-{{::$index}}">{{::ctrl.label}}</label>
-                        <input id="{{::ctrl.label}}-{{::$index}}" name="{{::ctrl.label}}-{{::$index}}" type="number" class="form-control input-sm" element-modifier="inputValModifier" ng-model="item.value" ng-change="ctrl.onChange(item)"/>
+                        <input id="{{::ctrl.label}}-{{::$index}}" name="{{::ctrl.label}}-{{::$index}}" type="number" class="form-control input-sm" element-modifier="inputValModifier" ng-model="item.value" ng-change="ctrl.onChange(item)" />
+                    </div>
+                    <div class="form form-group" ng-if="$parent.ctrl.isTextInput">
+                        <label class="control-label" for="{{::ctrl.label}}-{{::$index}}">{{::ctrl.label}}</label>
+                        <input id="{{::ctrl.label}}-{{::$index}}" name="{{::ctrl.label}}-{{::$index}}" type="text" ng-maxlength="ctrl.inputMaxLength" ng-required="ctrl.isRequired" ng-KeyPress="ctrl.limitTo($event, ctrl.inputMaxLength)" class="form-control input-sm" element-modifier="inputValModifier" ng-model="item.value" ng-change="ctrl.onChange(item)" />
                     </div>
                     <div class="checkbox checkbox-primary" ng-if="$parent.ctrl.isCheckbox">
                         <input type="checkbox" id="{{::ctrl.label}}-{{::$index}}" name="{{::ctrl.label}}-{{::$index}}" ng-model="item.isChecked" ng-change="ctrl.onChange(item)">
@@ -41,10 +46,11 @@
                                            custom-class="item.class"></date-picker-input>
                     </div>
                 </div>
+
                 <div class="col-sm-2">
                     <div class="form form-group">
                         <label>&nbsp;</label>
-                        <button class="btn btn-destructive" ng-disabled="(ctrl.historicalItems.length === 1 || ctrl.historicalItems.indexOf(item) === 0) && !ctrl.allowOriginalDelete" ng-click="ctrl.delete(item)" ng-hide="ctrl.forceReadOnly">Delete</button>
+                        <button class="btn btn-destructive" ng-disabled="(ctrl.historicalItems.length === 1 || ctrl.historicalItems.indexOf(item) === 0) && !ctrl.allowOriginalDelete" ng-click="ctrl.delete(item)" ng-hide="ctrl.forceReadOnly" disable-for-readonly>Delete</button>
                     </div>
                 </div>
             </div>
@@ -53,6 +59,6 @@
 </div>
 <div class="modal-footer">
     <button class="btn btn-secondary" ng-show="ctrl.forceReadOnly" type="button" ng-click="ctrl.ok()">Close</button>
-    <button class="btn btn-primary" ng-hide="ctrl.forceReadOnly" type="button" ng-if="ctrl.safeForReadOnly" ng-click="ctrl.save()">Save</button>
+    <button class="btn btn-primary" ng-disabled="historyBodyForm.$invalid" ng-hide="ctrl.forceReadOnly" type="button" ng-if="ctrl.safeForReadOnly" ng-click="ctrl.save()" disable-for-readonly>Save</button>
     <button class="btn btn-ghost" ng-hide="ctrl.forceReadOnly" type="button" ng-click="ctrl.cancel()">Cancel</button>
 </div>

@@ -1,21 +1,19 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using EM.BusinessLogic.Equityholders;
-using EM.BusinessLogic.Features.Enums;
+﻿using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Lookup;
-using EM.BusinessLogic.Users;
 using EM.Entities.Enums;
 using EM.Entities.Helpers;
 using NewRelic.Api.Agent;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace EM.Entities.Repositories.Validation
 {
     public class EquityHolderValidationRepository : SessionInfoRepository, IEquityHolderValidationRepository
     {
-        IFeatureRepository _featureRepository;
+        private readonly IFeatureRepository _featureRepository;
         public EquityHolderValidationRepository(IOracleContext dbContext, IFeatureRepository featureRepository) : base(dbContext)
         {
             _featureRepository = featureRepository;
