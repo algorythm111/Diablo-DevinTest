@@ -14,6 +14,16 @@
 
     <div class="card-body">
         <div class="row">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label class="form-label text-uppercase">Data Type</label>
+                    <select class="form-control input-sm" ng-model="ctrl.dataTypeId" id="datatypelist" element-modifier="inputValModifier"
+                            ng-options="data.id as data.name for data in ctrl.lstDataType">
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="row">
 
             <div class="col-sm-4">
                 <div class="form-group">
@@ -36,15 +46,57 @@
         </div>
 
         <div class="row">
-            <div class="col-sm-5">
-                <div class="form-group col-sm-3">
-                    <div class="checkbox checkbox-primary">
-                        <input type="checkbox" id="disable" ng-model="ctrl.disable" />
-                        <label for="disable" class="form-label text-uppercase">Disable</label>
-                    </div>
+            <div class="form-group col-sm-1">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="disable" ng-model="ctrl.disable" />
+                    <label for="disable" class="form-label text-uppercase">Disable</label>
+                </div>
+            </div>
+            <div class="form-group col-sm-2">
+                <div class="checkbox checkbox-primary">
+                    <input type="checkbox" id="listvalue" ng-model="ctrl.listValue" />
+                    <label for="listvalue" class="form-label text-uppercase">List Value</label>
                 </div>
             </div>
         </div>
     </div>
+    
+    <div class="card-footer text-muted" ng-if="ctrl.listValue">
+
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-5 disabled-gray">
+                    List Of Values
+                </div>
+            </div>
+            <hr />
+            <div class="row" ng-if="ctrl.safeForReadOnly">
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label for="taxyear">Value</label>
+                        <input type="text" id="value" name="value" class="input-sm form-control" maxlength="100" ng-model="ctrl.value" required="required" element-modifier="inputValModifier" />
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <label></label>
+                        <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.setValueForListValue(ctrl.value)" ng-disabled="!ctrl.value">Add</button>
+                    </div>
+                </div>
+                <div class="col-sm-12">
+
+                    <hr />
+                    <!-- fair value override grid list -->
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <sub-list-grid options="ctrl.gridOptions" savechanges="ctrl.saveChangesFn"></sub-list-grid>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
 
 </div>
+

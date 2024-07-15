@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces.Results;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces
@@ -25,5 +26,19 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="companyId"></param>
         /// <returns></returns>
         Task<IList<GrantAttributeResult>> GetAllGrantAttributesAsync(int companyId);
+
+        /// <summary>
+        /// Returns all the grant attributes datatype.
+        /// </summary>
+        /// <param name=""></param>
+        /// <returns></returns>
+        Task<IList<GrantAttributeDataTypeResult>> GetGrantAttributeDataType();
+
+        /// <summary>
+        /// Returns all the grant attributes list value by attributeid.
+        /// </summary>
+        /// <param name="attributeId"></param>
+        /// <returns></returns>
+        Task<IList<GrantAttributeListValueResult>> GetGrantAttributeListValue(decimal attributeId);
     }
 }

@@ -4,6 +4,7 @@ using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.GrantAttribute;
 using EM.Entities.Results;
+using EM.Utilities.Extensions;
 using FluentValidation;
 using LinqKit;
 using NewRelic.Api.Agent;
@@ -20,8 +21,8 @@ namespace EM.Entities.Repositories
     /// </summary>
     public class GrantAttributeRepository : SessionInfoRepository, IGrantAttributeRepository
     {
-        private const string InvalidGrantAttributeDefinition = "Invalid grant attribute definition.";
-
+        private const int LimitReached = 100;
+        private readonly string MaxListValueLimit = $"Not more than {LimitReached} list of values are allowed";
         public GrantAttributeRepository(IOracleContext dbContext) : base(dbContext)
         {
 
@@ -32,15 +33,18 @@ namespace EM.Entities.Repositories
         public async Task<ISaveResult> CreateGrantAttributeAsync(int userId, int companyId,
             GrantAttributeToCreate newGrantAttribute)
         {
-            var result = new SaveResult();
-            if (newGrantAttribute is null)
-                return ResultErrorFactory.GetErrorResult(InvalidGrantAttributeDefinition);
+            if (newGrantAttribute == null) throw new ArgumentNullException(nameof(newGrantAttribute));
 
+            if (newGrantAttribute.ListOfValues.Count > LimitReached)
+            {
+                return ResultErrorFactory.GetErrorResult(MaxListValueLimit);
+            }
+
+            var result = new SaveResult();
             var entity = CreateNewEntity(userId, companyId, newGrantAttribute);
             context.EMS_GRANT_ATTRIBUTE.Add(entity);
             result.RecordsChanged += await context.SaveChangesAsync();
             result.CreatedIds.Add((int)entity.Id);
-
             return result;
         }
 
@@ -60,11 +64,47 @@ namespace EM.Entities.Repositories
                     Description = x.Description,
                     DisplayOrder = x.DisplayOrder,
                     Disable = x.Disable,
-                    LastModDateTime = x.LastModDateTime
+                    LastModDateTime = x.LastModDateTime,
+                    ListValue = x.ListValue.ToUpper().Equals("Y")
                 })
                 .OrderBy(x => x.DisplayOrder)
                 .ToListAsync();
             return attributes;
+        }
+
+        /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeDataType"/>
+        [Transaction]
+        public async Task<IList<GrantAttributeDataTypeResult>> GetGrantAttributeDataType()
+        {
+            var lstGADataType = await context.EMS_GRANT_ATTRIBUTE_DATATYPE
+                .AsNoTracking()
+                .AsExpandable()
+                .Select(x => new GrantAttributeDataTypeResult
+                {
+                    Id = x.Id,
+                    Code = x.Code,
+                    Name = x.Name
+                })
+                .OrderBy(x => x.Name)
+                .ToListAsync();
+            return lstGADataType;
+        }
+
+        /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeListValue"/>
+        [Transaction]
+        public async Task<IList<GrantAttributeListValueResult>> GetGrantAttributeListValue(decimal attributeId)
+        {
+            var lstGADataType = await context.EMS_GRANT_ATTRIBUTE_LIST_VALUE.Where(x => x.GrantAttributeId == attributeId)
+                .AsNoTracking()
+                .AsExpandable()
+                .Select(x => new GrantAttributeListValueResult
+                {
+                    Id = x.Id,
+                    Value = x.Value
+                })
+                .OrderBy(x => x.Id)
+                .ToListAsync();
+            return lstGADataType;
         }
 
         [Trace]
@@ -79,8 +119,26 @@ namespace EM.Entities.Repositories
                 DisplayOrder = newGrantAttribute.DisplayOrder,
                 Disable = newGrantAttribute.Disable,
                 LastModUserId = userId,
-                LastModDateTime = DateTime.Now
+                LastModDateTime = DateTime.Now,
+                GrantAttributeDataTypeId = newGrantAttribute.DataTypeId,
+                ListValue = newGrantAttribute.ListValue.ToDbString().ToUpper(),
+                EMS_GRANT_ATTRIBUTE_LIST_VALUE = GrantAttributeListValueEntity(newGrantAttribute.ListOfValues, userId)
             };
+        }
+        [Trace]
+        private static IList<EMS_GRANT_ATTRIBUTE_LIST_VALUE> GrantAttributeListValueEntity(IList<GrantAttributeListValueResult> model, int userId)
+        {
+            var lstGaListValue = new List<EMS_GRANT_ATTRIBUTE_LIST_VALUE>();
+            foreach (var item in model)
+            {
+                lstGaListValue.Add(new EMS_GRANT_ATTRIBUTE_LIST_VALUE
+                {
+                    Value = item.Value,
+                    LastModUserId = userId,
+                    LastModDateTime = DateTime.Now
+                });
+            }
+            return lstGaListValue;
         }
     }
 }

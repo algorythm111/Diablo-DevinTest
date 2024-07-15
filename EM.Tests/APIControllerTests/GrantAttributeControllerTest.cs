@@ -43,7 +43,7 @@ namespace EM.Tests.APIControllerTests
 
             //Act.
             var response = await sut.CreateGrantAttributeAsync(createDto);
-
+           
             // Assert.
             response
                 .Should()
@@ -280,7 +280,19 @@ namespace EM.Tests.APIControllerTests
                 {
                     Name = name,
                     Description = default,
-                    Disable = "N"
+                    Disable = "N",
+                    DataTypeId = 1,
+                    ListOfValues = new List<GrantAttributeListValueDto>
+                    {
+                        new GrantAttributeListValueDto
+                        {
+                            Value = "India"
+                        },
+                        new GrantAttributeListValueDto
+                        {
+                            Value = "UK"
+                        }
+                    }
                 };
             }
         }

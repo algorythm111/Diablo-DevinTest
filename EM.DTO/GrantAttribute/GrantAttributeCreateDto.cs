@@ -1,9 +1,14 @@
-﻿namespace EM.DTO.GrantAttribute
+﻿using System.Collections.Generic;
+
+namespace EM.DTO.GrantAttribute
 {
     public class GrantAttributeCreateDto
     {
         public string Name { get; set; }
         public string Description { get; set; }
         public string Disable { get; set; }
+        public int DataTypeId { get; set; }
+        public bool ListValue { get; set; }
+        public List<GrantAttributeListValueDto> ListOfValues { get; set; }
     }
 }

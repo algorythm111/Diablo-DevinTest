@@ -42,6 +42,7 @@ namespace settings.utilities {
                 { field: 'name', displayName: 'NAME', visible: true },
                 { field: 'description', displayName: 'DESCRIPTION', visible: true },
                 { field: 'disable', displayName: 'DISABLE', visible: true },
+                { field: 'listValue', displayName: 'LIST VALUE', visible: true, cellFilter: "friendlyBoolFilter" },
                 { field: 'lastModDateTime', displayName: 'Last Modified', cellFilter: "companyDate", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: false },
             ];
 

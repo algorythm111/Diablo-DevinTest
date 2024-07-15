@@ -2,7 +2,7 @@
 
 namespace EM.BusinessLogic.GrantAttribute.Validation
 {
-    internal class GrantAttributeCreateValidator : AbstractValidator<GrantAttributeToCreate>
+    public class GrantAttributeCreateValidator : AbstractValidator<GrantAttributeToCreate>
     {
         public GrantAttributeCreateValidator()
         {

@@ -4,10 +4,19 @@ namespace settings.utilities {
         grantAttribute: IGrantAttributeCreate;
         disable: boolean = false;
         grantAttributeId: number;
+        dataTypeId: number;
         isCreatingNew: boolean;
+        lstDataType: IGrantAttributeDataType[] = [];
         validationContext: any = {};
         actionList: Readonly<uic.types.ICallbackAction[]>;
         grantAttributeUpdate: IGrantAttributeUpdate;
+        value: any;
+        $localStorage: any;
+        safeForReadOnly: any;
+        gridOptions: any;
+        listValue: boolean = false;
+        listOfValues: IGrantAttributeListOfValues[] = [];
+        
         get currentScope() {
             return this.$scope as any;
         }
@@ -20,7 +29,8 @@ namespace settings.utilities {
             "uiAlertsService",
             "$uibModal",
             "$state",
-            "$confirm"
+            "$confirm",
+            "$localStorage"
         ];
         constructor(
             private $scope: ng.IScope,
@@ -31,13 +41,16 @@ namespace settings.utilities {
             private uiAlertsService: uic.UiAlertsService,
             private $uibModal: ng.ui.bootstrap.IModalService,
             private $state: ng.ui.IStateService,
-            private $confirm: IConfirmFactory
+            private $confirm: IConfirmFactory,
+            $localStorage
         ) {
+            this.$localStorage = $localStorage;
+            this.safeForReadOnly = this.$localStorage.userProfileLocal.securityLevel >= 2;
             this.grantAttributeId = stateParams?.id;
             utilitiesMainService.isInitialized.intialized = false;
             uiAlertsService.clearAlerts();
             this.isCreatingNew = this.isNewItem(this.grantAttributeId);
-
+            this.getDataType();
             this.setScopeWatchers();
             this.actionList = [
                 {
@@ -57,6 +70,11 @@ namespace settings.utilities {
 
             ];
 
+            this.gridOptions = {
+                columnDefs: [
+                    { field: 'value', displayName: 'Value', enableColumnMenu: true, enableCellEdit: this.safeForReadOnly }
+                ]
+            }
             ///Removing the Delete action button from create flow.
             if (this.isCreatingNew) {
                 this.actionList = this.actionList.filter(f => f.displayName !== "Delete");
@@ -74,6 +92,16 @@ namespace settings.utilities {
             });
             this.currentScope.$on("manualValidation", () => {
                 this.validationService.setFormDirty(this.currentScope.grantAttributeDetailForm);
+            });
+        }
+
+        private getDataType() {
+            let savePromise = this.grantAttributeSvc.getDataType();
+            savePromise.then((result) => {
+                this.lstDataType = result.data;
+                if (this.isCreatingNew) {
+                    this.dataTypeId = 3;
+                }
             });
         }
 
@@ -129,18 +157,24 @@ namespace settings.utilities {
         savePromise = () => {
             let savePromise;
             this.grantAttribute.disable = this.disable ? 'Y' : 'N';
+            this.grantAttribute.dataTypeId = this.dataTypeId;
+            this.grantAttribute.listOfValues = this.listOfValues;
+            this.grantAttribute.listValue = this.listValue;
             if (this.isCreatingNew) {
                 savePromise = this.grantAttributeSvc.createGrantAttribute(this.grantAttribute);
             }
             else {
                     this.grantAttributeUpdate = {
                         description: this.grantAttributeUpdate.description, disable: this.grantAttributeUpdate.disable,
-                        id: this.grantAttributeId, name: this.grantAttribute.name,
+                        id: this.grantAttributeId, name: this.grantAttribute.name, dataTypeId: this.grantAttributeUpdate.dataTypeId,
+                        listValue: this.grantAttributeUpdate.listValue, listOfValues: this.grantAttributeUpdate.listOfValues
 
                     };
             }
             return savePromise;
         }
+
+        
 
         public exitWithoutSaving = () => {
             this.$state.go("GrantAttribute", {}, { reload: true });
@@ -174,6 +208,12 @@ namespace settings.utilities {
             this.delete();
         }
 
+        setValueForListValue = (data) => {
+            debugger;
+
+            this.listOfValues.push({ id: 0, value: data });
+            this.gridOptions.data = this.listOfValues;
+        };
     }
     interface IStateParams extends ng.ui.IStateService {
         id: number;

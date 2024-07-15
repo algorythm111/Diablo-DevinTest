@@ -245,6 +245,7 @@ namespace EM.Tests
             collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
             collection.AddScoped<IParticipantAttributeRepository, ParticipantAttributeRepository>();
             collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
+            collection.AddScoped<IGrantAttributeRepository, GrantAttributeRepository>();
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
@@ -440,6 +441,7 @@ namespace EM.Tests
             collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
             collection.AddScoped<IParticipantAttributeService, ParticipantAttributeService>();
             collection.AddScoped<IParticipantAttributeMappingService, ParticipantAttributeMappingService>();
+            collection.AddScoped<IGrantAttributeService,GrantAttributeService>();
 
             // Xignite
             collection.AddScoped<IXignite, Xignite>();

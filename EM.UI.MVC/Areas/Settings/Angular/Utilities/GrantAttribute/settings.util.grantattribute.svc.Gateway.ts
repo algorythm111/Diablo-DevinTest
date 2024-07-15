@@ -24,6 +24,11 @@ namespace settings.utilities {
             return deleteGrantAttributePromise.delete().$promise;
         }
 
+        getDataType = function () {
+            var dataTypes = this.gatewaySvc.createResource(this.grantAttributeUrl + '/getgrantattributedatatypes');
+            return dataTypes.query().$promise;
+        }
+
     }
     angular.module('settings.util')
         .service('grantAttributeGatewaySvc', GrantAttributeGatewayService);

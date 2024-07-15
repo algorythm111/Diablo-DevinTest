@@ -30,6 +30,12 @@ namespace settings.utilities {
             let deletePromise = this.grantAttributeGatewaySvc.deleteGrantAttribute(grantAttributeId);
             return deletePromise;
         }
+
+        public getDataType() {
+            let getPromise = this.grantAttributeGatewaySvc.getDataType();
+
+            return getPromise;
+        }
     }
 
     angular.module('settings.util').service('grantAttributeSvc', GrantAttributeService);

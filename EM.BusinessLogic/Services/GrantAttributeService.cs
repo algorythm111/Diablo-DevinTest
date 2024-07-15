@@ -58,5 +58,21 @@ namespace EM.BusinessLogic.Services
             var attributes = await _grantAttributeRepo.GetAllGrantAttributesAsync(companyId);
             return attributes;
         }
+
+        /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributeDataType"/>
+        [Transaction]
+        public async Task<IList<GrantAttributeDataTypeResult>> GetGrantAttributeDataType()
+        {
+            var lstDataType = await _grantAttributeRepo.GetGrantAttributeDataType();
+            return lstDataType;
+        }
+
+        /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributeListValue"/>
+        [Transaction]
+        public async Task<IList<GrantAttributeListValueResult>> GetGrantAttributeListValue(decimal attributeId)
+        {
+            var listValue = await _grantAttributeRepo.GetGrantAttributeListValue(attributeId);
+            return listValue;
+        }
     }
 }

@@ -19,6 +19,7 @@ namespace EM.Entities.GrantAttribute.Configuration
         private const string LastModDateTime = "LASTMODDATETIME";
         private const string LastModUserId = "LASTMODUSERID";
         private const string GrantAttributeDataTypeId = "GRANTATTRIBUTEDATATYPEID";
+        private const string ListValue = "LISTVALUE";
 
         private const string UniqueConstraintName = "EMS_GRANT_ATTRIBUTE_COMPANY_ATTRIBUTENAME_UK";
 
@@ -70,6 +71,13 @@ namespace EM.Entities.GrantAttribute.Configuration
                 .HasColumnName(GrantAttributeDataTypeId)
                 .HasPrecision(38, 0)
                 .IsRequired();
+
+            Property(v => v.ListValue)
+               .HasColumnName(ListValue)
+               .HasMaxLength(1)
+               .IsFixedLength()
+               .IsUnicode(false)
+               .IsRequired();
 
             Ignore(i => i.Source);
 

@@ -2,7 +2,10 @@ namespace settings.utilities {
     export interface IGrantAttributeCreate {
         name: string,
         description: string,
-        disable: string
+        disable: string,
+        listValue: boolean,
+        dataTypeId: number,
+        listOfValues: IGrantAttributeListOfValues[]
     }
     export interface IGrantAttributeUpdate extends IGrantAttributeCreate {
         id: number
@@ -14,5 +17,16 @@ namespace settings.utilities {
         lastModDateTime: Date,
         lasModUserId: number,
         isDirty: boolean
+    }
+
+    export interface IGrantAttributeListOfValues {
+        id: number,
+        value: string
+    }
+
+    export interface IGrantAttributeDataType {
+        id: number,
+        code: string,
+        name: string
     }
 }
