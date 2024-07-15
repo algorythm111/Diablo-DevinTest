@@ -1,0 +1,74 @@
+﻿@using System.Configuration
+@using System.Web.Optimization
+@using EM.UI.MVC.Helpers
+@{
+    Layout = null;
+    var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"].ToLower() : "";
+}
+<!DOCTYPE html>
+<html class="height100Percent">
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <meta charset="utf-8" />
+    <title id="title"></title>
+    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="icon" type="image/ico" href="@Url.Content(" ~/Content/assets/" + BrandingHelper.GetBrandClass(companyName) + "/favicon.ico")" />
+    <link rel="icon" href="@Url.Content(" ~/Content/assets/" + BrandingHelper.GetBrandClass(companyName) + "/favicon.ico")" />
+    @{
+        var companytype = BrandingHelper.GetBrandClass(companyName);
+        if (companytype == "tda")
+        {
+            @Styles.Render("~/Content/Styles/tda.css");
+        }
+        else
+        {
+            @Styles.Render("~/Areas/Reports/JQWidgets/styles/css");
+        }
+    }
+    <style type="text/css">
+        .height100Percent {
+            height: 100%;
+        }
+    </style>
+    <script src="../Scripts/Embed/dundas.embed.min.js" type="text/javascript"></script>
+</head>
+<body class="@companytype height100Percent" ng-controller="reportDundasController as ctrl">
+    <div id="DundasBIReport" class="height100Percent"></div>
+
+    <script type="text/javascript">
+        var dundasBIUrl = 'https://emdevfea1.certent.com/PocInstance/';
+        document.addEventListener("DOMContentLoaded", function (event) { });
+        function listenDundasReport(dundasLogonToken, dundasReportId, reportName, companyId, beginDate, endDate) {
+            var parmaters = [];
+            if (isNullAndUndefined(companyId) == "N") {
+                parmaters.push(new dundas.embed.ParameterValue("CompanyId", companyId));
+            }
+            if (isNullAndUndefined(beginDate) == "N") {
+                parmaters.push(new dundas.embed.ParameterValue("BeginDate", beginDate));
+            }
+            if (isNullAndUndefined(endDate) == "N") {
+                parmaters.push(new dundas.embed.ParameterValue("EndDate", endDate));
+            }
+
+            var embedOptions = {
+                dundasBIUrl: dundasBIUrl,
+                controllerType: dundas.embed.ControllerType.DASHBOARD,//dundas.embed.ControllerType.REPORT,
+                fileSystemId: dundasReportId,
+                logonTokenId: dundasLogonToken,
+                viewOptions: dundas.embed.ViewOptions.VIEW_ONLY,
+                parameterValues: parmaters
+            };
+
+            document.getElementById("title").innerHTML = "Dundas Report" + " - " + reportName;
+            var dundasApp = dundas.embed.create(document.getElementById('DundasBIReport'), embedOptions);
+            dundasApp.load();
+        };
+        function isNullAndUndefined(value) {
+            if (value == undefined || value == null || value == "undefined")
+                return "Y";
+            else
+                return "N";
+        };
+    </script>
+</body>
+</html>

@@ -49,7 +49,7 @@
         me.optionsLoaded = false;
         me.responseAsByteArray = false;
         me.criteriaName = "",
-            me.reportCode = "";
+        me.reportCode = "";
 
         // for form
         me.formFilterObj = initFormFilterObj();
@@ -994,6 +994,33 @@
                 pageTitle: ""
             };
         }
+
+        me.getDundasReport = function (reportCode: any) {
+            let filterObj: any = null;
+            filterObj = getCleanFilters();
+
+            let getDundasReportPromise = me.gateway.getDundasReport(reportCode, filterObj);
+            getDundasReportPromise.then(function (response) {
+                console.log(response); //To Be Deleted when final check-in
+            });
+            return getDundasReportPromise;
+        };
+
+        me.getCustomizeDundasReport = function () {
+            let getDundasReportPromise = me.gateway.getCustomizeDundasReport();
+            getDundasReportPromise.then(function (response) {
+                console.log(response); //To Be Deleted when final check-in
+            });
+            return getDundasReportPromise;
+        };
+
+        me.getGenerateDundasReport = function () {
+            let getDundasReportPromise = me.gateway.getGenerateDundasReport();
+            getDundasReportPromise.then(function (response) {
+                console.log(response); //To Be Deleted when final check-in
+            });
+            return getDundasReportPromise;
+        };
     }
 
 })();

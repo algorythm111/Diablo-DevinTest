@@ -42,7 +42,9 @@ namespace EM.UI.MVC.Areas.Reports
                 //.Include("~/Areas/Reports/Angular/ReportBuilder/legacy/reports.builder.module.js")
                 .Include("~/Areas/Reports/Angular/AuditLogs/reports.audit.module.js")
                 //.Include("~/Areas/Reports/Content/csh.js")
-                .IncludeDirectory("~/Areas/Reports/Angular", "*.js", true));
+                .IncludeDirectory("~/Areas/Reports/Angular", "*.js", true)
+                //.IncludeDirectory("~/Scripts/Embed", "*.js", true)
+                );
 
             // CSS needed for this area
             bundles.Add(new StyleBundle("~/Reports/css")
