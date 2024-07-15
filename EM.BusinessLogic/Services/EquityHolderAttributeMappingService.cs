@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
+using EM.DTO.EquityHolderAttribute;
 using NewRelic.Api.Agent;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -49,6 +50,14 @@ namespace EM.BusinessLogic.Services
         {
             var result = await _equityHolderAttributeMappingRepo.GetEquityHolderAttributeForAutocomplete(companyId);
             return result;
+        }
+                
+        /// <inheritdoc cref="IParticipantAttributeMappingService.GetParticipantAttributeValuesByIdAsync"/>
+        [Transaction]
+        public async Task<IList<EquityHolderAttributeEquityHolderMappingResult>> GetEquityHolderAttributeValuesByIdAsync(decimal equityholderAttributeId, decimal companyId)
+        {
+            var attributes = await _equityHolderAttributeMappingRepo.GetEquityHolderAttributeValuesByIdAsync(equityholderAttributeId, companyId);
+            return attributes;
         }
     }
 }

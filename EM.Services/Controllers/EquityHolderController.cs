@@ -565,12 +565,12 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(SaveEquityHolderResult))]
         [Route("{equityholderId:int}")]
         [Transaction(Web = true)]
-        public HttpResponseMessage UpdateEquityholder(EquityHolderDTO model)
+        public HttpResponseMessage UpdateEquityholder(EquityHolderDTO model, [FromUri] bool applyRetirementDatetoAllGrants, [FromUri] bool applyTaxRetirementDatetoAllGrants)
         {
             var bo = Mapper.Map<EquityHolder>(model);
             if (bo.ResidentialAddress != null) bo.ResidentialAddress.AddressType = AddressType.Residential;
             if (bo.BusinessAddress != null) bo.BusinessAddress.AddressType = AddressType.Work;
-            var result = bo.Save(_equityHolderRepository, _awardRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID);
+            var result = bo.Save(_equityHolderRepository, _awardRepository, _eqhValidationRepository, SessionVars.UserID, SessionVars.CompanyID, applyRetirementDatetoAllGrants, applyTaxRetirementDatetoAllGrants);
             var response = Request.CreateResponse(result);
             return response;
         }

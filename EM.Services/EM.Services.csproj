@@ -559,6 +559,7 @@
     <Compile Include="Controllers\AnalyticsController.cs" />
     <Compile Include="Controllers\AccountingController.cs" />
     <Compile Include="Controllers\AuditTableController.cs" />
+    <Compile Include="Controllers\BatchJobStatusController.cs" />
     <Compile Include="Controllers\CapControlsController.cs" />
     <Compile Include="Controllers\ContentSecurityPolicyController.cs" />
     <Compile Include="Controllers\DocumentEditorController.cs" />
@@ -595,6 +596,7 @@
     <Compile Include="Controllers\SchemaPropertiesController.cs" />
     <Compile Include="Controllers\SearchController.cs" />
     <Compile Include="Controllers\Section16Controller.cs" />
+    <Compile Include="Controllers\CompanyPlanRuleController.cs" />
     <Compile Include="Controllers\TaxController.cs" />
     <Compile Include="Controllers\TransactionController.cs" />
     <Compile Include="Controllers\UserAccountController.cs" />

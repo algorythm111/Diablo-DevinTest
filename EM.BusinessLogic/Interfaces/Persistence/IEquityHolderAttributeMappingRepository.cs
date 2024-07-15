@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.EquityHolderAttribute;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -70,5 +71,13 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="companyId"></param>
         /// <returns></returns>
         Task<IList<EquityHolderAttributeAutoCompleteResult>> GetEquityHolderAttributeForAutocomplete(int companyId);
+
+        /// <summary>
+        /// Returns all the participant attribute mapping values of a specified participant attribute and company.
+        /// </summary>
+        /// <param name="participantAttributeId"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<IList<EquityHolderAttributeEquityHolderMappingResult>> GetEquityHolderAttributeValuesByIdAsync(decimal equityholderAttributeId, decimal companyId);
     }
 }

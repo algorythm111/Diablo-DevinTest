@@ -67,6 +67,8 @@ namespace EM.Services.Providers
 
             var signIn = new SignInHelper(userManager);
             var status = await signIn.PasswordSignin(context.UserName, context.Password);
+            
+            Log.Debug("Sign-in status is {SignInStatus}", status);
 
             if (status == SignInStatusExtended.Failure)
             {
@@ -242,6 +244,12 @@ namespace EM.Services.Providers
             AuthenticationTicket ticket = new AuthenticationTicket(oAuthIdentity, properties);
             context.Validated(ticket);
             context.Request.Context.Authentication.SignIn(oAuthIdentity);
+            
+            if (HttpContext.Current != null)
+            {
+                Log.Debug("Response cookie names: {CookieNames}", string.Join(", ", HttpContext.Current.Response.Cookies.AllKeys));
+            }
+            
             Log.Information("Token issuance sequence complete for {UserName}", context.UserName);
         }
 

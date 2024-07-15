@@ -1,4 +1,12 @@
-﻿using Certent.EM.AppMonitoring;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Web.Http;
+using System.Web.Http.Dependencies;
+using System.Web.Http.Dispatcher;
+using System.Web.Mvc;
+using Certent.EM.AppMonitoring;
 using Certent.EM.AppMonitoring.Enrichment;
 using Certent.EM.AppMonitoring.Enrichment.Interfaces;
 using Certent.EM.AppMonitoring.NewRelic;
@@ -83,16 +91,8 @@ using Newtonsoft.Json.Converters;
 using Owin;
 using Polly;
 using Serilog;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Http;
 using System.Security.Claims;
 using System.Web.Helpers;
-using System.Web.Http;
-using System.Web.Http.Dependencies;
-using System.Web.Http.Dispatcher;
-using System.Web.Mvc;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
@@ -268,6 +268,7 @@ namespace EM.Services
             collection.AddScoped<IESPPRepository, ESPPRepository>();
             collection.AddScoped<IReportRepository, ReportRepository>();
             collection.AddScoped<IDeltaFilesRepository, DeltaFilesRepository>();
+            collection.AddScoped<IBatchJobStatusRepository, BatchJobStatusRepository>();
 
             collection.AddScoped<IAccountingRepository, AccountingRepository>();
             collection.AddScoped<IAwardValidationRepository, AwardValidationRepository>();
@@ -569,6 +570,12 @@ namespace EM.Services
             collection.AddScoped<IPhysicalFileProviderBase, PhysicalFileProvider>();
             collection.AddScoped<IFileManagerService, FileManagerService>();
             collection.AddScoped<IFileManagerRepository, FileManagerRepository>();
+            #endregion
+
+            #region Rules
+            collection.AddScoped<ICompanyPlanRuleRepository, CompanyPlanRuleRepository>();
+            collection.AddScoped<ICompanyPlanRuleService, CompanyPlanRuleService>();
+            collection.AddScoped<ICompanyRuleValidationRepository, CompanyRuleValidationRepository>();
             #endregion
 
             var serviceProvider = collection.BuildServiceProvider(true);

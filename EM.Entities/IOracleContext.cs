@@ -2,6 +2,7 @@
 using EM.Entities.Analytics;
 using EM.Entities.Audits;
 using EM.Entities.Awards;
+using EM.Entities.BatchStatus;
 using EM.Entities.Brokers;
 using EM.Entities.Communications;
 using EM.Entities.Companies;
@@ -395,6 +396,7 @@ namespace EM.Entities
         DbSet<BS__EMS_STOCK_OPT_EXER_NXT_NUM> BS__EMS_STOCK_OPT_EXER_NXT_NUM { get; set; }
         DbSet<EMS_OPTION_FAIR_VALUE_DETAILS> EMS_OPTION_FAIR_VALUE_DETAILS { get; set; }
         DbSet<EMS_OPTION_CANCELLATION> EMS_OPTION_CANCELLATIONS { get; set; }
+        DbSet<EMS_RE_BATCH_RPT> EMS_RE_BATCH_RPT { get; set; }
         DbSet<EMS_OPT_EXP_OVR> EMS_OPT_EXP_OVR { get; set; }
         DbSet<EMS_OPTION_GRANT_PARAMETER> EMS_OPTION_GRANT_PARAMETERS { get; set; }
         DbSet<EMS_OPTION_TERM_ACTION> EMS_OPTION_TERM_ACTIONS { get; set; }
@@ -570,6 +572,9 @@ namespace EM.Entities
         DbSet<DOCUMENT_ENVELOPE_RCPT_LINK> DOCUMENT_ENVELOPE_RCPT_LINKS { get; set; }
         DbSet<DOCUMENT_ENVELOPE_MESSAGE> DOCUMENT_ENVELOPE_MESSAGES { get; set; }
         DbSet<DOCUMENT_ENVELOPE_RELEASE_QUEUE> DOCUMENT_ENVELOPE_RELEASE_QUEUE { get; set; }
+        DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
+        DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT { get; set; }
+        DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS { get; set; }
 
         #endregion
 
@@ -607,6 +612,14 @@ namespace EM.Entities
         DbSet<EMS_PROP_PLAN_PROVISION> EMS_PROP_PLAN_PROVISIONS { get; set; }
         DbSet<EMS_PROP_PLAN_TERM_ACTION> EMS_PROP_PLAN_TERM_ACTIONS { get; set; }
         DbSet<EMS_REPORT_JSON_DATA> EMS_REPORT_JSON_DATA { get; set; }
+
+        #region Company Plan Rules
+        DbSet<BS__EMS_COMPANY_RULE> BS__EMS_COMPANY_RULE { get; set; }
+        DbSet<BS__EMS_PLAN_COMPANY_RULE> BS__EMS_PLAN_COMPANY_RULE { get; set; }
+        DbSet<BS__EMS_RULE_GRANT_TYPE_MAPPING> BS__EMS_RULE_GRANT_TYPE_MAPPING { get; set; }
+        DbSet<BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING> BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
+        #endregion
+
 
         #region Investor View
 

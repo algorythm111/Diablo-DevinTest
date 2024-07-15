@@ -411,6 +411,14 @@
     <Compile Include="BackgroundJobs\Models\PartnerCompanies.cs" />
     <Compile Include="BackgroundJobs\Models\PendingLongShareSaleOrder.cs" />
     <Compile Include="BackgroundJobs\OptionExerciseJobs.cs" />
+    <Compile Include="BatchStatus\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS.cs" />
+    <Compile Include="BatchStatus\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS.cs" />
+    <Compile Include="BatchStatus\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT.cs" />
+    <Compile Include="BatchStatus\Configurations\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS_Configuration.cs" />
+    <Compile Include="BatchStatus\Configurations\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS_Configuration.cs" />
+    <Compile Include="BatchStatus\Configurations\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT_Configuration.cs" />
+    <Compile Include="BatchStatus\Configurations\EMS_RE_BATCH_RPT_Configuration.cs" />
+    <Compile Include="BatchStatus\EMS_RE_BATCH_RPT.cs" />
     <Compile Include="Brokers\Configurations\EMS_BROKER_VALIDATION_KEYNAME_Configuration.cs" />
     <Compile Include="Brokers\Configurations\EMS_COMPANY_BROKER_TIER_Configuration.cs" />
     <Compile Include="Brokers\Configurations\EMS_BANK_HOLIDAY_Configuration.cs" />
@@ -426,6 +434,14 @@
     <Compile Include="Communications\Configurations\EMS_DOCUMENT_MERGE_SQL_Configuration.cs" />
     <Compile Include="Communications\EMS_DOCUMENT_MERGE_FIELDS.cs" />
     <Compile Include="Communications\EMS_DOCUMENT_MERGE_SQL.cs" />
+    <Compile Include="Companies\BS__EMS_COMPANY_RULE.cs" />
+    <Compile Include="Companies\BS__EMS_PLAN_COMPANY_RULE.cs" />
+    <Compile Include="Companies\BS__EMS_RULE_GRANT_TYPE_MAPPING.cs" />
+    <Compile Include="Companies\BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING.cs" />
+    <Compile Include="Companies\Configurations\BS__EMS_Company_Rule_Configuration.cs" />
+    <Compile Include="Companies\Configurations\BS__EMS_Plan_Company_Rule_Configuration.cs" />
+    <Compile Include="Companies\Configurations\BS__EMS_Rule_Grant_Type_Mapping_Configuration.cs" />
+    <Compile Include="Companies\Configurations\BS__EMS_Rule_Participant_Attribute_Mapping_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_CURRENCY.cs" />
     <Compile Include="Connectors\CDI_CACHE_TABLE.cs" />
     <Compile Include="Connectors\CDI_CACHE_CONTROL.cs" />
@@ -1299,6 +1315,8 @@
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
     <Compile Include="Repositories\AnalyticsRepository.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
+    <Compile Include="Repositories\BatchJobStatusRepository.cs" />
+    <Compile Include="Repositories\CompanyPlanRuleRepository.cs" />
     <Compile Include="Repositories\EquityHolderAttributeMappingRepository.cs" />
     <Compile Include="Repositories\EquityHolderAttributeRepository.cs" />
     <Compile Include="Repositories\DeltaFilesRepository.cs" />
@@ -1325,10 +1343,12 @@
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Repositories\Validation\ConnectorValidationRepository.cs" />
     <Compile Include="Repositories\Validation\MaskEntitiesValidationRepository.cs" />
+    <Compile Include="Repositories\Validation\CompanyRuleValidationRepository.cs" />
     <Compile Include="Repositories\Validation\UserValidationRepository.cs" />
     <Compile Include="Results\GetPreclearanceSharesForSaleResult.cs" />
     <Compile Include="Results\GetPreclearanceStockOptionsForSaleResult.cs" />
     <Compile Include="Results\ConvertSeriesResult.cs" />
+    <Compile Include="Results\SaveResultGeneric.cs" />
     <Compile Include="Securities\Configurations\EMS_INTEREST_RATE_SCHEDULE_Configuration.cs" />
     <Compile Include="Securities\Configurations\EMS_PROPOSED_SECURITY_SCHEDULE_Configuration.cs" />
     <Compile Include="Securities\EMS_INTEREST_RATE_SCHEDULE.cs" />
@@ -1698,7 +1718,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
-      <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
+      <Project>{EDCDF6A3-552E-4E42-9392-D9DD082FE6E6}</Project>
       <Name>EM.BusinessLogic</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">

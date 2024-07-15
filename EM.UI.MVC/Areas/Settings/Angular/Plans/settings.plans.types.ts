@@ -69,6 +69,7 @@
         whenToApplyDefaultRSTaxPaymentMethod: string;
         enablePiu: boolean;
         planCurrency: string;
+        planRules: IPlanRule[];
     }
 
     export interface IVestingTemplateSlice {
@@ -263,6 +264,57 @@
         roundingCategory: RoundingCategory;
         roundingResidualTreatment: RoundingResidualTreatment;
         displayName: string;
+    }
+
+    export interface IPlanRuleMetaData {
+        isAccordianOpen?: boolean;
+    }
+
+    export interface IRule {
+        ruleUID: string,
+        ruleId: string,
+        ageRange?: string,
+        yearsOfService?: string,
+        grantHoldPeriod?: string,
+        applicableGrantTypes?: string,
+        applyToRE?: boolean,
+        applyToTaxFicaRE?: boolean,
+        ageDerivation?: string,
+        yearsOfServiceDerivation?: string,
+        grantHoldingPeriodDerivation?: string,
+        participantAttributes?: IParticipantAttributes[]
+    }
+
+    export interface IParticipantAttributes {
+        participantAttributeName: string,
+        participantAttributeValues: string[],
+        participantAttributeDropdownValues?: IParticipantAttributeValueDetails[],
+        participantAttributeId: number,
+    }
+    export interface IParticipantAttributeValueDetails {
+        disabled: boolean;
+        equityHolderAttributeValue: string;
+    }
+
+    export interface IRemovedRule {
+        ruleUID: string;
+        stockOptionPlanId: number;
+    }
+
+    export interface INewRule {
+        ruleUID: string;
+        priority: number;
+        stockOptionPlanId: number;
+    }
+
+    export interface IUpdatedRule {
+        ruleUID: string;
+        priority: number;
+        stockOptionPlanId: number;
+    }
+
+    export interface IPlanRule extends IRule, IPlanRuleMetaData {
+        priority: number;
     }
 
     export enum PiuDistributionMethod {

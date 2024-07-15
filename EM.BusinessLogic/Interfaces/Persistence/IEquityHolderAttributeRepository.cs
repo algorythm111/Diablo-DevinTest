@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.EquityHolderAttribute;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -60,5 +61,11 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="userId"></param>
         /// <returns></returns>
         Task<ISaveResult> UpdateEquityHolderAttributeDisplayOrderAsync(IList<EquityHolderAttributeDisplayOrderToUpdate> newEquityHolderAttributeDisplayOrders, int companyId, int userId);
+        /// <summary>
+        /// Get EQ Attribute name
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<IList<EquityHolderAttributeNameResult>> GetParticipantAttributeNamesAsync(decimal companyId);
     }
 }

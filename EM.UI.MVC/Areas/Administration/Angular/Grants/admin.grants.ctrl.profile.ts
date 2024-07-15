@@ -22,10 +22,14 @@
         me.expenseTypes = ['Grant Date', 'Vesting Start Date'];
         me.terminationExercisePeriodTypes = ['Days', 'Months'];
         me.terminationActionTypes = ['Forfeit', 'Accelerate', 'Continue Vest'];
+        me.oldTaxationREDate = null;
+        me.oldTaxationRuleUid = null;
+        me.oldTaxationRuleName = null;
         if (['PSU', 'PSUM', 'PSUB'].includes(me.grantService.grant.awardType)) {
             me.terminationActionTypes.push('Prorate with Continue Vest');
         }
-
+        me.loadingREDate = false;
+        me.loadingTaxationREDate = false;
         me.toggleAllText = "Collapse All";
         me.toggleAll = function () {
             if (me.toggleAllText === "Collapse All") {
@@ -58,6 +62,7 @@
         me.grantActionSetups = ["None", "Acknowledgement", "Acceptance Requested", "Acceptance Required"];
         me.grantActionStatuses = ["None", "Pending", "Acknowledged", "Accepted", "Declined"];
         me.capTableAnalyticsEnabled = $localStorage["userProfileLocal"].capTableAnalyticsEnabled;
+        me.isCurrentProfileReadOnly = $localStorage["userProfileLocal"].securityLevel === 1;
 
         me.settingPerformanceCycleForMultiplier = function () {
             if (me.grantService.grant.performanceAwardType === 'Multiplier') {
@@ -209,6 +214,31 @@
                 });
         }
 
+         me.isTaxationDateApplicable = function () {
+            return ["ISO", "NQSO", "PNQ", "CSAR", "SSAR", "PIU"].indexOf(this.grantService.grant.awardType) < 0;
+        }
+        // Controller logic
+        me.handleTaxationRetirementEligibleChange = function () {
+            if (!me.grantService.grant.taxationRetirementEligible) {
+                // Clear Taxation RE date fields and store in variable
+                me.oldTaxationREDate = me.grantService.grant.taxationREDate;
+                if (me.grantService.grant.taxationRuleUid && me.grantService.grant.taxationRetirementEligibilityRuleName) {
+                    me.oldTaxationRuleUid = me.grantService.grant.taxationRuleUid;
+                    me.oldTaxationRuleName = me.grantService.grant.taxationRetirementEligibilityRuleName;
+                }
+                me.grantService.grant.taxationREDate = null;
+                me.grantService.grant.taxationRuleUid = null;
+                me.grantService.grant.taxationRetirementEligibilityRuleName = null;
+            } else if (me.oldTaxationREDate) {
+                me.grantService.grant.taxationREDate = me.oldTaxationREDate;
+                if (me.oldTaxationRuleUid && me.oldTaxationRuleName) {
+                    me.grantService.grant.taxationRuleUid = me.oldTaxationRuleUid;
+                    me.grantService.grant.taxationRetirementEligibilityRuleName = me.oldTaxationRuleName;
+                }
+            }
+        };
+
+
         function setNoExchangeRateValidity(isValid: boolean) {
 
             if (!grantService.useMulticurrencyLayout) return;
@@ -304,5 +334,114 @@
         me.htmlToPlaintext = function (text) {
             return text && text !== "null" ? String(text).replace(/<[^>]+>/gm, '') : '';
         }
+
+        me.isTaxationDateApplicable = () => {
+            return ["ISO", "NQSO", "PNQ", "CSAR", "SSAR", "PIU"].indexOf(me.grantService.grant.awardType) < 0;
+        }
+
+        me.calculateTaxREDate = () => {
+            me.loadingTaxationREDate = true;
+            $timeout(function () {
+                $scope.displayErrorMsg = false;
+                me.loadingTaxationREDate = false;
+            }, 1000);
+
+            var rePromise = me.grantService.getCalculatedREDate(me.grantService.grantId, me.grantService.grant.planId, me.grantService.grant.awardType, true);
+            rePromise.then(function (result) {
+                if (result) {
+                    if (result.ruleName) {
+                        me.grantService.retirementEligibilityDateHolder = result;
+                    }
+                }
+                else {
+                    me.grantService.retirementEligibilityDateHolder = null;
+                }
+
+                if (me.grantService.retirementEligibilityDateHolder) {
+                    let datere = parseDate(me.grantService.retirementEligibilityDateHolder.reCalculatedDate);
+                    let recaldate = new Date(datere);
+                    me.grantService.grant.taxationREDate = angular.copy(recaldate);
+                    me.grantService.grant.taxationRuleUid = me.grantService.retirementEligibilityDateHolder.ruleUId;
+                    me.grantService.grant.taxationRetirementEligibilityRuleName = me.grantService.retirementEligibilityDateHolder.ruleName;
+                    me.grantService.retirementEligibilityDateHolder = null;
+                }
+                else if (me.grantService.grant.equityHolder.taxationREDate) {
+                    me.grantService.grant.taxationREDate = new Date(me.grantService.grant.equityHolder.taxationREDate);
+                }
+                else {
+                    const alert: IAlert = {} as IAlert;
+                    alert.type = 'warning';
+                    alert.message = 'Unable to calculate Taxation Retirement Eligibility date.';
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.addNewAlert(alert);
+                }
+            });
+        };
+
+        me.calculateREDate = () => {
+            me.loadingREDate = true;
+            $timeout(function () {
+                $scope.displayErrorMsg = false;
+                me.loadingREDate = false;
+            }, 1000);
+            var rePromise = me.grantService.getCalculatedREDate(me.grantService.grantId, me.grantService.grant.planId, me.grantService.grant.awardType, false);
+            rePromise.then(function (result) {
+                if (result) {
+                    if (result.ruleName) {
+                        me.grantService.retirementEligibilityDateHolder = result;
+                    }
+                }
+                else {
+                    me.grantService.retirementEligibilityDateHolder = null;
+                }
+                if (me.grantService.retirementEligibilityDateHolder) {
+                    let datere = parseDate(me.grantService.retirementEligibilityDateHolder.reCalculatedDate);
+                    let recaldate = new Date(datere);
+                    me.grantService.grant.retirementEligibilityDate = angular.copy(recaldate);
+                    me.grantService.grant.ruleUid = me.grantService.retirementEligibilityDateHolder.ruleUId;
+                    me.grantService.grant.retirementEligibilityRuleName = me.grantService.retirementEligibilityDateHolder.ruleName;
+                    me.grantService.retirementEligibilityDateHolder = null;
+                }
+                else if (me.grantService.grant.equityHolder.retirementEligibilityDate) {
+                    me.grantService.grant.retirementEligibilityDate = new Date(me.grantService.grant.equityHolder.retirementEligibilityDate);
+                }
+                else {
+                    const alert: IAlert = {} as IAlert;
+                    alert.type = 'warning';
+                    alert.message = 'Unable to calculate Retirement Eligibility date.';
+                    uiAlertsService.clearAlerts();
+                    uiAlertsService.addNewAlert(alert);
+                }
+            });
+        };
+
+        // Assuming the result is stored in a variable named 'result'
+        function parseDate(result) {
+            // Extract individual characters from the result object
+            var dateString = "";
+            for (var key in result) {
+                if (result.hasOwnProperty(key) && !isNaN(parseInt(key))) {
+                    dateString += result[key];
+                }
+            }
+
+            // Parse the concatenated string into a Date object
+            return new Date(dateString);
+        }
+
+        me.changeREDate = function () {
+            if (me.grantService.grant.ruleUid && me.grantService.grant.retirementEligibilityRuleName) {
+                me.grantService.grant.ruleUid = null;
+                me.grantService.grant.retirementEligibilityRuleName = null;
+            }
+        }
+
+        me.changeTaxREDate = function () {
+            if (me.grantService.grant.taxationRuleUid && me.grantService.grant.taxationRetirementEligibilityRuleName) {
+                me.grantService.grant.taxationRuleUid = null;
+                me.grantService.grant.taxationRetirementEligibilityRuleName = null;
+            }
+        }
+
     }
 })();
