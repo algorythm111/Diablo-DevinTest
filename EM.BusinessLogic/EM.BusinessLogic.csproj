@@ -325,6 +325,8 @@
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
     <Compile Include="Awards\CurrencyInput.cs" />
     <Compile Include="Awards\Validation\GrantPriceInputValidator.cs" />
+    <Compile Include="Companies\Validation\CompanyRuleValidator.cs" />
+    <Compile Include="DomainServices\ErrorResultGeneric.cs" />
     <Compile Include="BackgroundJobs\ITaLetterBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\IDeltaFilesBackgroundJobs.cs" />
     <Compile Include="DomainServices\XIgnite\Models\XigniteAdjustmentMethod.cs" />
@@ -337,7 +339,10 @@
     <Compile Include="DomainServices\XIgnite\Xignite.cs" />
     <Compile Include="DomainServices\XIgnite\XigniteClient.cs" />
     <Compile Include="DomainServices\XIgnite\XigniteConfiguration.cs" />
+    <Compile Include="Enums\BatchJobStatus.cs" />
     <Compile Include="Enums\EquityHolderAttributeValue.cs" />
+    <Compile Include="EquityHolderAttribute\EquityHolderAttributeEquityHolderMappingResult.cs" />
+    <Compile Include="EquityHolderAttribute\EquityHolderAttributeNameResult.cs" />
     <Compile Include="ESPP\Validation\ESPPElectionSettingsValidator.cs" />
     <Compile Include="Features\AdvancedReportingFeature.cs" />
     <Compile Include="FxRates\FxRateViewResult.cs" />
@@ -354,9 +359,14 @@
     <Compile Include="Companies\CurrencyInfo.cs" />
     <Compile Include="Companies\Enums\ExchangeRateBasis.cs" />
     <Compile Include="Companies\Validation\CurrencySettingsValidator.cs" />
+    <Compile Include="Interfaces\Persistence\IBatchJobStatusRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ICompanyPlanRuleRepository.cs" />
     <Compile Include="Interfaces\Persistence\IEquityHolderAttributeMappingRepository.cs" />
     <Compile Include="Interfaces\Persistence\IEquityHolderAttributeRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFxRateRepository.cs" />
+    <Compile Include="Interfaces\Results\ISaveResultGeneric.cs" />
+    <Compile Include="Interfaces\Services\ICompanyPlanRuleService.cs" />
+    <Compile Include="Interfaces\Validation\ICompanyRuleValidationRepository.cs" />
     <Compile Include="Interfaces\Services\IEquityHolderAttributeMappingService.cs" />
     <Compile Include="Interfaces\Services\IEquityHolderAttributeService.cs" />
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
@@ -383,6 +393,7 @@
     <Compile Include="Transactions\TaLetterLog.cs" />
     <Compile Include="Transactions\TaLetter.cs" />
     <Compile Include="Transactions\Validation\TaLetterValidators.cs" />
+    <Compile Include="Services\CompanyPlanRuleService.cs" />
     <Compile Include="Users\Validation\ChangePasswordDtoValidator.cs" />
     <Compile Include="Users\Validation\ResetPasswordDtoValidator.cs" />
     <Compile Include="Users\Validation\ChangePasswordBaseDtoValidator.cs" />

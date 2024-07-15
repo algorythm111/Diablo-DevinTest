@@ -2,7 +2,9 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using EM.Entities.Analytics;
 using EM.Entities.Awards;
+using EM.Entities.BatchStatus;
 using EM.Entities.Securities;
 
 namespace EM.Entities.Plans
@@ -257,5 +259,7 @@ namespace EM.Entities.Plans
         public virtual ICollection<EMS_DIV_EQUIV_PAYMENT> EMS_DIV_EQUIV_PAYMENT { get; set; }
 
         public virtual ICollection<EMS_PLAN_DIV_EQUIV> EMS_PLAN_DIV_EQUIV { get; set; }
+        public virtual ICollection<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
+
     }
 }

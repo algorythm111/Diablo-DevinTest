@@ -89,6 +89,8 @@ using System.Data.Common;
 using System.Data.Entity;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using EM.Entities.BatchStatus;
+using EM.Entities.BatchStatus.Configurations;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -245,6 +247,7 @@ namespace EM.Entities
         public DbSet<EMS_RECHARGE_ALLOC_RULE> EMS_RECHARGE_ALLOC_RULE { get; set; }
         public DbSet<EMS_RECHARGE_COUNTRY_RULE> EMS_RECHARGE_COUNTRY_RULE { get; set; }
         public DbSet<EMS_TAXABLE_GAIN_RULE> EMS_TAXABLE_GAIN_RULE { get; set; }
+        public DbSet<EMS_RE_BATCH_RPT> EMS_RE_BATCH_RPT { get; set; }
 
         // users
         #region Users
@@ -879,6 +882,19 @@ namespace EM.Entities
 
         #endregion
 
+
+        public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
+        public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT { get; set; }
+        public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS { get; set; }
+
+        #region Company Plan Rules
+        public DbSet<BS__EMS_COMPANY_RULE> BS__EMS_COMPANY_RULE { get; set; }
+        public DbSet<BS__EMS_PLAN_COMPANY_RULE> BS__EMS_PLAN_COMPANY_RULE { get; set; }
+        public DbSet<BS__EMS_RULE_GRANT_TYPE_MAPPING> BS__EMS_RULE_GRANT_TYPE_MAPPING { get; set; }
+
+        public DbSet<BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING> BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
+
+        #endregion
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
         /// mappings in the appropriate project subfolder, then add that configuration here. This will keep the size down.
@@ -893,6 +909,7 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EmsEquityHolderAttributeMappingConfiguration());
             modelBuilder.Configurations.Add(new EmsEquityHolderAttributeHistoryConfiguration());
             modelBuilder.Configurations.Add(new EmsEquityHolderAttributeFutureDataConfiguration());
+            modelBuilder.Configurations.Add(new EMS_RE_BATCH_RPT_Configuration());
 
             // Wrapper functions
             #region Wrapper functions
@@ -1638,6 +1655,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_CARVE_OUT_VALUE_DETAIL_Configuration());
             modelBuilder.Configurations.Add(new EMS_CARVE_OUT_ALLOCATION_Configuration());
             #endregion
+
+            modelBuilder.Configurations.Add(new BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS_Configuration());
+            modelBuilder.Configurations.Add(new BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT_Configuration());
+            modelBuilder.Configurations.Add(new BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS_Configuration());
 
             // Migration
             modelBuilder.Configurations.Add(new MIG_MIGRATION_SCHEDULE_Configuration());

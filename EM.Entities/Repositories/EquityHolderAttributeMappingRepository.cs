@@ -3,6 +3,7 @@ using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.EquityHolderAttribute;
 using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
@@ -460,5 +461,26 @@ namespace EM.Entities.Repositories
 
             return false;
         }
+
+        /// <inheritdoc cref="ParticipantAttributeParticipantMappingResult.GetParticipantAttributeValuesByIdAsync"/>
+        [Transaction]
+        public async Task<IList<EquityHolderAttributeEquityHolderMappingResult>> GetEquityHolderAttributeValuesByIdAsync(decimal equityholderAttributeId, decimal companyId)
+        {
+            var attributeValues = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
+                .AsNoTracking()
+                .AsExpandable()
+                .Where(a => a.COMPANYID == companyId
+                            && a.EQUITYHOLDERATTRIBUTEID == equityholderAttributeId && a.DISABLE == "N")
+                .Select(x => new EquityHolderAttributeEquityHolderMappingResult
+                {
+                    CompanyId = x.COMPANYID,
+                    EquityHolderAttributeValue = x.EQUITYHOLDERATTRIBUTEVALUE
+                })
+                .Distinct()
+                .OrderBy(x => x.EquityHolderAttributeValue)
+                .ToListAsync();
+            return attributeValues;
+        }
+
     }
 }

@@ -529,7 +529,31 @@ namespace EM.Tests.APIControllerTests
 
             fetchedPa.Should().NotBeNull();
         }
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact]
+        public async Task GetEquityHolderAttributeNamesAsync_Test()
+        {
+            // Arrange.
+            var participantAttributes = new List<EquityHolderAttributeNameResult>()
+            {
+                new EquityHolderAttributeNameResult {Id = 1,Name = "xyz"},
+                new EquityHolderAttributeNameResult {Id = 2,Name = "abc"}
+            };
+            var sut = GenerateEquityHolderAttributeController(_equityHolderAttributeService);
+            _equityHolderAttributeService.GetParticipantAttributeNamesAsync(Arg.Any<decimal>())
+                .Returns(participantAttributes);
 
+            //Act.
+            var response = await sut.GetParticipantAttributeNamesAsync();
+
+            // Assert.
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            var fetchedResults = JsonConvert.DeserializeObject<MetaData<List<EquityHolderAttributeNameGetDto>>>(await response.Content.ReadAsStringAsync());
+            fetchedResults.Should().NotBeNull();
+            Assert.Equal(participantAttributes[0].Name, fetchedResults.Data[0].Name);
+            Assert.Equal(participantAttributes[0].Id, fetchedResults.Data[0].Id);
+        }
         public static IEnumerable<object[]> EquityHolderAttributeData()
         {
             var randomNumber = new Random().Next(0, 150);

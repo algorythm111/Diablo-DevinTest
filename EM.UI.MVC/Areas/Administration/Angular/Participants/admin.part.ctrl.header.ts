@@ -114,6 +114,8 @@
                         uiAlertsService.addInfo("Saving...");
 
                         vm.updateParticipant();
+                        vm.participantService.applyRetirementDatetoAllGrants = false;
+                        vm.participantService.applyTaxRetirementDatetoAllGrants = false;
                     } else {
 
                         vm.participantService.validationContext.persistTabErrors = true;
@@ -164,6 +166,10 @@
                         return;
                     }
 
+                    if (resp.successfulWithWarnings) {
+                        uiAlertsService.createWarningAlerts(resp.warnings);
+                    }
+
                     var saveLongShares = vm.participantService.saveLongSharesInformation(longSharesDataDto);
                     saveLongShares.then(function (reponse) {
                         if (!reponse.successful) {
@@ -209,7 +215,9 @@
                         uiAlertsService.createErrorAlert(resp.errors[0]);
                         return;
                     }
-
+                    if (resp.successfulWithWarnings) {
+                        uiAlertsService.createWarningAlerts(resp.warnings);
+                    }
                     // totango tacking
                     if (useTotango) {
                         totango.track("Update Participant", totangoModules.participant);

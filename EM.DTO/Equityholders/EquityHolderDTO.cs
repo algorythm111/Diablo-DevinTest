@@ -53,6 +53,8 @@ namespace EM.DTO.Equityholders
         public string PayrollLocation { get; set; }
         public string AccActivationSetting { get; set; }
         public string CompensationSourceCurrency { get; set; }
+        public DateTime? TaxationREDate { get; set; }
+
         public IList<EquityHolderAttributeMappingDto> EquityHolderAttributes { get; set; }
         public EquityHolderDTO()
         {

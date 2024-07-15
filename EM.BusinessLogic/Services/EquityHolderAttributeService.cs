@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Services;
+using EM.DTO.EquityHolderAttribute;
 using NewRelic.Api.Agent;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -72,6 +73,13 @@ namespace EM.BusinessLogic.Services
         {
             var result = await _equityHolderAttributeRepo.DeleteEquityHolderAttributeAsync(id, companyId);
             return result;
+        }
+
+        [Transaction]
+        public async Task<IList<EquityHolderAttributeNameResult>> GetParticipantAttributeNamesAsync(decimal companyId)
+        {
+            var attributes = await _equityHolderAttributeRepo.GetParticipantAttributeNamesAsync(companyId);
+            return attributes;
         }
     }
 }

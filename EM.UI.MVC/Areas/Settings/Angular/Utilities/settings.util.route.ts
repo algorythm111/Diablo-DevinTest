@@ -122,6 +122,29 @@
                 }
             });
 
+        $stateProvider.state('RetirementEligibility', {
+            url: '/RetirementEligibility',
+            templateUrl: '/EM/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.tmpl.rules.html',
+            controller: 'utilRuleListController as ctrl',
+            onEnter: function () {
+                currentContext.set('SETTINGS.UTILITIES.RETIREMENTELIGIBILITY');
+            }
+        });
+
+        $stateProvider.state('RetirementEligibility.RuleDetails',
+            {
+                url: '/RuleDetails/:id',
+                views: {
+                    "main@RetirementEligibility": {
+                        templateUrl: '/EM/Areas/Settings/Angular/Utilities/RetirementEligibility/settings.util.retirementeligibility.tmpl.ruledetail.html',
+                        controller: 'settingsUtilRuleDetailController as ctrl'
+                    }
+                },
+                onEnter: function () {
+                    currentContext.set('SETTINGS.UTILITIES.RETIREMENTELIGIBILITY');
+                }
+            });
+
         $stateProvider.state('VestingTemplates', {
             url: '/VestingSchedules',
             templateUrl: '/EM/Areas/Settings/Angular/Utilities/VestingTemplates/settings.util.tmpl.vestingtemplates.html',

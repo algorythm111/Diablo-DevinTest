@@ -483,6 +483,27 @@ namespace EM.Tests.RepositoryTests
                 .Be(1);
         }
 
+        [Theory]
+        [InlineData(1)]
+        [InlineData(2)]
+        public async Task GetParticipantAttributeValuesByIdAsync_Test(decimal id)
+        {
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING, new EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING
+            {
+                COMPANYID = COMPANY_ID,
+                EQUITYHOLDERATTRIBUTEID = (long)id,
+                EQUITYHOLDERATTRIBUTEVALUE = "Test",
+                DISABLE = "N"
+            });
+            //Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = await sut.GetEquityHolderAttributeValuesByIdAsync(id, COMPANY_ID);
+
+            //Assert.
+            result.Should().NotBeNull();
+            result.Should().HaveCountGreaterThan(0);
+        }
         [Fact]
         public async Task GetEmptyPaMappingHistoryAsync_Test()
         {

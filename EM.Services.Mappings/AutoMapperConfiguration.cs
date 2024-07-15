@@ -1046,8 +1046,11 @@ namespace EM.Services.Mappings
                 //Participant Attribute
                 config.AddProfile(new ToEquityHolderAttributeGetDtoProfile());
                 config.AddProfile(new ToEquityHolderAttributeMappingDtoProfile());
+                config.AddProfile(new ToEquityHolderAttributeParticipantMappingDto());
                 config.AddProfile(new ToEquityHolderAttributeAutoComplete());
                 config.AddProfile(new ToEquityHolderAttributeMappingHistoryDtoProfile());
+                config.AddProfile(new ToEquityHolderAttributeNameGetDtoProfile());
+                config.AddProfile(new ToEquityHolderParticipantValuesGetDtoProfile());
 
                 // Merge
                 config.AddProfile(new ToTagGroupEnumDTOProfile());

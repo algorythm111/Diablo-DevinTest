@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.EquityHolderAttribute;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -44,5 +45,6 @@ namespace EM.BusinessLogic.Interfaces.Services
         /// <param name="companyId"></param>
         /// <returns></returns>
         Task<IList<EquityHolderAttributeAutoCompleteResult>> GetEquityHolderAttributeForAutocomplete(int companyId);
+        Task<IList<EquityHolderAttributeEquityHolderMappingResult>> GetEquityHolderAttributeValuesByIdAsync(decimal equityholderAttributeId, decimal companyID);
     }
 }

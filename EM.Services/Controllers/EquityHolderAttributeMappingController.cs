@@ -110,5 +110,23 @@ namespace EM.Services.Controllers
             var res = Request.CreateResponseMessage(result);
             return res;
         }
+
+        /// <summary>
+        /// Gets participant attribute mapping values of a specified participant attribute 
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpGet]
+        [Route("{equityholderAttributeId:int}/participantValues")]
+        [ResponseType(typeof(IList<EquityHolderAttributeParticipantMappingGetDto>))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetEquityHolderAttributeValuesByIdAsync(decimal equityholderAttributeId)
+        {
+            var attributeValues = await _equityHolderAttributeMappingService.GetEquityHolderAttributeValuesByIdAsync(equityholderAttributeId, SessionVars.CompanyID);
+            var participantAttributeValues = Mapper.Map<IList<EquityHolderAttributeParticipantMappingGetDto>>(attributeValues);
+            return Request.CreateResponse(participantAttributeValues);
+        }
     }
 }

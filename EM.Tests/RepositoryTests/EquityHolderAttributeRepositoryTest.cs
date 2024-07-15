@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.EquityHolderAttribute;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities;
 using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Repositories;
@@ -22,11 +23,14 @@ namespace EM.Tests.RepositoryTests
         private const int PARTICIPANT_ATTRIBUTE_ID = 1;
 
         private readonly IOracleContext _dbContextMock;
+        private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
+
         private readonly int _userId;
 
         public EquityHolderAttributeRepositoryTest()
         {
             _dbContextMock = Substitute.For<IOracleContext>();
+            _companyPlanRuleRepository = Substitute.For<ICompanyPlanRuleRepository>();
             _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
@@ -143,7 +147,7 @@ namespace EM.Tests.RepositoryTests
                 });
 
             //Act
-            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var sut = CreateSubjectUnderTest(_dbContextMock, _companyPlanRuleRepository);
             var result = await sut.DeleteEquityHolderAttributeAsync(PARTICIPANT_ATTRIBUTE_ID, COMPANY_ID);
 
             //Assert
@@ -233,6 +237,27 @@ namespace EM.Tests.RepositoryTests
         }
 
         [Fact]
+        public async Task GetParticipantAttributeNamesAsync_Test()
+        {
+            //Mock
+            _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDER_ATTRIBUTE, new EMS_EQUITYHOLDER_ATTRIBUTE
+            {
+                ATTRIBUTENAME = "Test",
+                ID = 1,
+                COMPANYID = COMPANY_ID,
+                DISABLE = "N"
+            });
+            //Act
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var result = await sut.GetParticipantAttributeNamesAsync(COMPANY_ID);
+
+            //Assert.
+            result.Should().NotBeNull();
+            result.Should().HaveCountGreaterThan(0);
+            result.Should().Contain(x => x.Id == 1);
+        }
+
+        [Fact]
         public async Task UpdateEquityHolderAttributeDisplayOrderAsync_Test()
         {
             //Arrange.
@@ -281,9 +306,9 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        private static EquityHolderAttributeRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)
+        private static EquityHolderAttributeRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, ICompanyPlanRuleRepository companyPlanRuleRepository = null)
         {
-            return new EquityHolderAttributeRepository(oracleContext);
+            return new EquityHolderAttributeRepository(oracleContext, companyPlanRuleRepository);
         }
     }
 }

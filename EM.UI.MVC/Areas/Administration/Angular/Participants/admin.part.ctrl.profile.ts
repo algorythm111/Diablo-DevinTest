@@ -12,6 +12,8 @@
         vm.participantService.validationContext.activeForm = 'Profile';
         vm.ctSvc = pptChangeTrackerSvc;
         vm.taxIdVisible = false;
+        vm.applyRetirementDatetoAllGrants = false;
+        vm.applyTaxRetirementDatetoAllGrants = false;
         vm.participantValueMaxLength = 100;
         vm.latestTaxIdBuffer = "";
         vm.latestEqhCodeBuffer = "";
@@ -296,7 +298,35 @@
                 });
             });
         };
-
+        vm.onRetirementEligibilityDateChange = function (itemType) {
+            
+            var msg = '';
+            if (itemType === 'RetirementDate') {            
+                msg = `Do you want to apply RETIREMENT ELIGIBILITY DATE to participant's grant without Retirement Eligibility date?`;
+            }
+            else {               
+                msg = `Do you want to apply TAXATION RETIREMENT ELIGIBILITY DATE to participant's grant without Taxation Retirement Eligibility date?`;
+            }
+            $confirm({
+                text: msg, ok: 'Yes', cancel: 'No'
+            },{
+                    size: 'sm'
+            }).then(() => {
+                    if (itemType === 'RetirementDate') {
+                        vm.participantService.applyRetirementDatetoAllGrants = true;
+                    }
+                    else {
+                        vm.participantService.applyTaxRetirementDatetoAllGrants = true;
+                    }
+                }).catch(() => {
+                    if (itemType === 'RetirementDate') {
+                        vm.participantService.applyRetirementDatetoAllGrants = false;
+                    }
+                    else {
+                        vm.participantService.applyTaxRetirementDatetoAllGrants = false;
+                    }
+                });
+        };
         vm.terminationDateHistory = function () {
             var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
