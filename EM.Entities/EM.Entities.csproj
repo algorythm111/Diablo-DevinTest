@@ -1697,15 +1697,6 @@
     <None Include="App.config">
       <SubType>Designer</SubType>
     </None>
-    <None Include="bin\Debug\EM.BusinessLogic.dll.config" />
-    <None Include="bin\Debug\EM.BusinessLogic.nuspec" />
-    <None Include="bin\Debug\EM.DTO.nuspec" />
-    <None Include="bin\Debug\EM.Entities.dll.config" />
-    <None Include="bin\Debug\EM.Entities.nuspec" />
-    <None Include="bin\Debug\EM.NCalc.nuspec" />
-    <None Include="bin\Debug\EM.Utilities.dll.config" />
-    <None Include="bin\Debug\EM.Utilities.nuspec" />
-    <None Include="bin\Debug\LinqKit.dll.config" />
     <None Include="EM.Entities.nuspec">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
