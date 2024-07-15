@@ -433,6 +433,16 @@
     <Content Include="Areas\Administration\Angular\Status\admin.status.tmpl.batchstatus.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ApplyRestrictions\settings.restrictions.ctrl.apply-restrictions.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.ctrl.filtering.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.svc.filteringGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.svc.filteringService.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.ctrl.masking.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.svc.maskingGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.svc.maskingService.ts" />
+    <Content Include="Areas\Settings\Angular\Restrictions\ApplyRestrictions\settings.restrictions.tmpl.apply-restrictions.html" />
+    <Content Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.tmpl.reportRestriction.html" />
+    <Content Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.tmpl.filtering.html" />
     <Content Include="Areas\Administration\Content\styles.css">
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
@@ -495,7 +505,17 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Service.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.ruleList.ts" />
-
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.ctrl.reportRestriction.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.svc.reportRestrictionGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.svc.reportRestrictionService.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\setings.restrictions.route.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.ctrl.header.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.module.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.svc.restrictionService.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.svc.restrictionsGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.types.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.participantattributemapping.svc.Gateway.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.participantattributemapping.svc.Service.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ctrl.detail.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.svc.Gateway.ts" />
@@ -511,10 +531,12 @@
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\editControlNumber.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.setup.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.list.tmpl.html" />
+    <Content Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.tmpl.masking.html" />
     <Content Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.tmpl.detail.html" />
     <Content Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.tmpl.list.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\participantAttributeData.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\participantAttributePopUp.html" />
+    <Content Include="Scripts\Angular\modules\uicomponents\treeView.template.html" />
     <Content Include="Views\Account\ResetPassword.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.ctrl.notificationcenter.ts" />
@@ -913,6 +935,7 @@
     <Content Include="Content\Styles\ej2\siebert.min.css">
       <DependentUpon>siebert.css</DependentUpon>
     </Content>
+    <Content Include="Areas\Settings\Views\Restrictions\Index.cshtml" />
     <None Include="compilerconfig.json.bindings">
       <Link>compilerconfig.json.bindings</Link>
     </None>
@@ -941,6 +964,7 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\listpage.types.d.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\datePickerInlineEdit.tmpl.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\ui-grid-customizations\ui-grid.core.custom.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\treeView.ts" />
     <Content Include="Scripts\jquery-csp-fix.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributeData.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributePopup.ts" />
@@ -2642,6 +2666,7 @@
     <Compile Include="Areas\Settings\Controllers\ESPPPlanController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPSalariesController.cs" />
     <Compile Include="Areas\Settings\Controllers\InvestorFirmsController.cs" />
+    <Compile Include="Areas\Settings\Controllers\RestrictionsController.cs" />
     <Compile Include="Areas\Settings\Controllers\UtilitiesController.cs" />
     <Compile Include="Areas\Settings\Controllers\SecurityController.cs" />
     <Compile Include="Areas\Settings\Models\PlanDetailViewModel.cs" />
@@ -2776,6 +2801,7 @@
     <Folder Include="Areas\SessionProfile\Views\Shared\" />
     <Folder Include="Areas\StyleGuide\Models\" />
     <Folder Include="Areas\StyleGuide\Views\Shared\" />
+    <Folder Include="Views\Angular\" />
     <Folder Include="Views\ReportHelper\" />
   </ItemGroup>
   <ItemGroup>

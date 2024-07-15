@@ -244,6 +244,7 @@ namespace EM.Services
             // database mappings
             collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
             collection.AddScoped<IEquityHolderAttributeRepository, EquityHolderAttributeRepository>();
+            collection.AddScoped<IReportRestrictionRepository, ReportRestrictionRepository>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<IUserValidationRepository, UserValidationRepository>();
@@ -260,6 +261,10 @@ namespace EM.Services
             collection.AddScoped<IWorkflowRepository, WorkflowRepository>();
             collection.AddScoped<ITransactionRepository, TransactionRepository>();
             collection.AddScoped<ISiteRepository, SiteRepository>();
+            collection.AddScoped<IRestrictionRepository, RestrictionRepository>();
+            collection.AddScoped<IFieldLevelRestrictionMaskingRepository, FieldLevelRestrictionMaskingRepository>();
+            collection.AddScoped<IFieldLevelRestrictionFilterRepository, FieldLevelRestrictionFilterRepository>();
+            collection.AddScoped<IMaskEntitiesValidationRepository, MaskEntitiesValidationRepository>();
             collection.AddScoped<IESPPRepository, ESPPRepository>();
             collection.AddScoped<IReportRepository, ReportRepository>();
             collection.AddScoped<IDeltaFilesRepository, DeltaFilesRepository>();
@@ -349,6 +354,7 @@ namespace EM.Services
             collection.AddScoped<IFeature, DocumentManagementFeature>();
             collection.AddScoped<IFeature, ProfitInterestFeature>();
             collection.AddScoped<IFeature, FileManagerFeature>();
+            collection.AddScoped<IFeature, SecurityAdminRestrictionFeature>();
             collection.AddScoped<IFeature, ParticipantUserGroupingFeature>();
             collection.AddScoped<IFeature, NotificationFeature>();
             collection.AddScoped<IFeature, AdvancedReportingFeature>();
@@ -384,6 +390,10 @@ namespace EM.Services
             collection.AddScoped<IEquityHolderAttributeService, EquityHolderAttributeService>();
             collection.AddScoped<IEquityHolderAttributeMappingService, EquityHolderAttributeMappingService>();
 
+            collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();
+            collection.AddScoped<IRestrictionService, RestrictionService>();
+            collection.AddScoped<IFieldLevelRestrictionMaskingService, FieldLevelRestrictionMaskingService>();
+            collection.AddScoped<IFieldLevelRestrictionFilterService, FieldLevelRestrictionFilterService>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();

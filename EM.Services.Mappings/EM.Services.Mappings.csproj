@@ -276,6 +276,10 @@
     <Compile Include="FromDTO\ESPP\FromESPPVolatilityRateOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\ReverseESPPEnumMapping.cs" />
     <Compile Include="FromDTO\Awards\FromPerformanceProfitInterestDTOProfile.cs" />
+    <Compile Include="FromDTO\FieldLevelRestriction\FromFieldLevelRestrictionFilterDTOProfile.cs" />
+    <Compile Include="FromDTO\FieldLevelRestriction\FromFieldLevelRestrictionFilterFieldValuesDTOProfile.cs" />
+    <Compile Include="FromDTO\FieldLevelRestriction\FromFieldLevelRestrictionFilterParAttributesDTOProfile.cs" />
+    <Compile Include="FromDTO\FieldLevelRestriction\FromUserRestrictionRequestDTOProfile.cs" />
     <Compile Include="FromDTO\FxRates\FromFxRateToCreateDTOProfile.cs" />
     <Compile Include="FromDTO\FxRates\FromFxRateToUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\Home\FromDashboardMessageDTOProfile.cs" />
@@ -309,6 +313,9 @@
     <Compile Include="FromDTO\Plans\FromTaxElectionTextDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromTerminationConfigurationDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\ReversePlanEnumMapping.cs" />
+    <Compile Include="FromDTO\ReportRestriction\FromReportRestrictionCategoriesUpdateDTOProfile.cs" />
+    <Compile Include="FromDTO\ReportRestriction\FromReportRestrictionCreateDTOProfile.cs" />
+    <Compile Include="FromDTO\ReportRestriction\FromReportRestrictionUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\Reports\FromBatchReportDTOProfile.cs" />
     <Compile Include="FromDTO\Reports\FromBatchReportEntryDTOProfile.cs" />
     <Compile Include="FromDTO\Reports\FromBatchReportQueueEntryDTOProfile.cs" />
@@ -712,6 +719,16 @@
     <Compile Include="ToDTO\ESPP\ToESPPVolatilityRateDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPVolatilityRateOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToPrimitiveDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToFieldLevelFiltersDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToFieldLevelRestrictionFilterDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToFieldLevelRestrictionFilterFieldValuesDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToFieldLevelRestrictionFilterParAttributesDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToParentAttributeCategoryDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToPartciapantAttributeCategoryDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToParticipantAttributeValuesDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToStatictAttributeCategoryDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToStatictAttributeCategoryValuesDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToUserRestrictionResponseDTOProfile.cs" />
     <Compile Include="ToDTO\FxRates\ToFxRateViewResultDTOProfile.cs" />
     <Compile Include="ToDTO\Home\Enum\ToWidgetEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Home\ToDashboardMessageDTOProfile.cs" />
@@ -794,6 +811,8 @@
     <Compile Include="ToDTO\Plans\ToTaxElectionTextDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\ToTerminationConfigurationDTOProfile.cs" />
     <Compile Include="ToDTO\Preclearance\ToPreclearanceRequestDTO.cs" />
+    <Compile Include="ToDTO\ReportRestriction\ToReportRestrictionCategoryDTOProfile.cs" />
+    <Compile Include="ToDTO\ReportRestriction\ToReportRestrictonEntitiesDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\Enums\ToExternalUserFlagEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\Enums\ToFilterTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\Enums\ToFtpFlagEnumDTOProfile.cs" />

@@ -95,6 +95,10 @@ namespace EM.Tests
         public IEquityHolderAttributeMappingRepository EquityHolderAttributeMappingRepository => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingRepository>();
         public IEquityHolderAttributeService EquityHolderAttributeService => _scope.ServiceProvider.GetService<IEquityHolderAttributeService>();
         public IEquityHolderAttributeMappingService EquityHolderAttributeMappingService => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingService>();
+        public IReportRestrictionService ReportRestrictionService => _scope.ServiceProvider.GetService<IReportRestrictionService>();
+        public IReportRestrictionRepository ReportRestrictionRepository => _scope.ServiceProvider.GetService<IReportRestrictionRepository>();
+        public IRestrictionService RestrictionService => _scope.ServiceProvider.GetService<IRestrictionService>();
+        public IRestrictionRepository RestrictionRepository => _scope.ServiceProvider.GetService<IRestrictionRepository>();
 
         public ICurrencyRatesProvider CurrencyRatesProvider => _scope.ServiceProvider.GetService<ICurrencyRatesProvider>();
         public ILegacyRepository LegacyRepository => _scope.ServiceProvider.GetService<ILegacyRepository>();
@@ -248,6 +252,8 @@ namespace EM.Tests
             collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
             collection.AddScoped<IEquityHolderAttributeRepository, EquityHolderAttributeRepository>();
             collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
+            collection.AddScoped<IReportRestrictionRepository, ReportRestrictionRepository>();
+            collection.AddScoped<IRestrictionRepository, RestrictionRepository>();
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
@@ -350,6 +356,7 @@ namespace EM.Tests
             collection.AddScoped<IFeature, DocumentManagementFeature>();
             collection.AddScoped<IFeature, ProfitInterestFeature>();
             collection.AddScoped<IFeature, FileManagerFeature>();
+            collection.AddScoped<IFeature, SecurityAdminRestrictionFeature>();
             collection.AddScoped<ICompanyContactRepository, CompanyContactRepository>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
             collection.AddScoped<IContactInfoRepository, ContactInfoRepository>();
@@ -448,6 +455,8 @@ namespace EM.Tests
             collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
             collection.AddScoped<IEquityHolderAttributeService, EquityHolderAttributeService>();
             collection.AddScoped<IEquityHolderAttributeMappingService, EquityHolderAttributeMappingService>();
+            collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();
+            collection.AddScoped<IRestrictionService, RestrictionService>();
 
             // Xignite
             collection.AddScoped<IXignite, Xignite>();

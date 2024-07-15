@@ -1105,3 +1105,10 @@ div[id="reports.audit"] {
     color: #37474F;
     font-size: 1.2em;
 }
+
+.active-tree-node {
+    padding: 3px;
+    background-color: $isw-primary-green;
+    color: #fff;
+    border-radius: 2px;
+}

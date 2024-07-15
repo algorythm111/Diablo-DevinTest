@@ -892,6 +892,10 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/ParticipantAttribute/*.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/ParticipantAttribute/*.js.map
 
+#Restrictions
+/EM.UI.MVC/Areas/Settings/Angular/Restrictions/*.js
+/EM.UI.MVC/Areas/Settings/Angular/Restrictions/*/*.js
+
 
 /EM.UI.MVC/Content/Angular/.vscode
 /EM.UI.MVC/Content/Angular/dist/**/*
