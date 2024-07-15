@@ -26,11 +26,13 @@ namespace EM.Entities.Repositories
         private const string LimitReachedMessage = "Max 150 Participant Attributes definition limit reached.";
         private const string NameAlreadyExists = "Participant Attribute name already exists.";
         private const string EquityHolderTrackToUntrack = "The Participant Attribute cannot be updated to untracked as it contains participant tracked data.";
+        private const string ParticipantExistInRe = "Participant Attribute is utilized in Retirement Eligibility Rule";
         private const int LimitReached = 150;
+        private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
 
-        public EquityHolderAttributeRepository(IOracleContext dbContext) : base(dbContext)
+        public EquityHolderAttributeRepository(IOracleContext dbContext, ICompanyPlanRuleRepository companyPlanRuleRepository) : base(dbContext)
         {
-
+                 _companyPlanRuleRepository = companyPlanRuleRepository;
         }
 
         /// <inheritdoc cref="IEquityHolderAttributeRepository.CreateEquityHolderAttributeAsync"/>
@@ -231,6 +233,14 @@ namespace EM.Entities.Repositories
 
                 if (equityHolderMapping)
                     return ResultErrorFactory.GetErrorResult(EquityHolderExistInMapping);
+
+                var reRuleExist = await _companyPlanRuleRepository.GetRERuleByParticipantAttributeId(id);
+                if (reRuleExist.Any())
+                {
+                    var errMsg = ParticipantExistInRe + ": " + string.Join(", ", reRuleExist.Take(2));
+                    errMsg = reRuleExist.Count > 2 ? errMsg + "..." : errMsg;
+                    return ResultErrorFactory.GetErrorResult(errMsg);
+                }
 
                 //update the display orders of the Participant Attributes listed after the attribute which is deleted,
                 //to keep the display orders consistent, as the display order is used in dragging functionality                        

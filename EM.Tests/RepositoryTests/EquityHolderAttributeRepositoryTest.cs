@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.EquityHolderAttribute;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities;
 using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Repositories;
@@ -302,9 +303,9 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        private static EquityHolderAttributeRepository CreateSubjectUnderTest(IOracleContext oracleContext = null)
+        private static EquityHolderAttributeRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, ICompanyPlanRuleRepository companyPlanRuleRepository = null)
         {
-            return new EquityHolderAttributeRepository(oracleContext);
+            return new EquityHolderAttributeRepository(oracleContext, companyPlanRuleRepository);
         }
     }
 }
