@@ -21,7 +21,7 @@
 
         public long RESTRICTIONID { get; set; }
 
-        public long CATEGORYID { get; set; }
+        public decimal CATEGORYID { get; set; }
 
         [Required]
         [StringLength(1)]

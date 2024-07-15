@@ -162,7 +162,7 @@ namespace EM.Entities.Repositories
                             {
                                 var restrictionSubCategory = new EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE
                                 {
-                                    SUBCATEGORYID = (long)sub,
+                                    SUBCATEGORYID = sub,
                                     LASTMODDATETIME = date,
                                     LASTMODUSERID = userId,
                                     REPORTRESTRICTIONCATEGORYVALUEID = categoryToDelete.ID,

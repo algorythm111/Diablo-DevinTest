@@ -46,6 +46,9 @@ namespace EM.Entities.ReportRestriction.Configurations
                 .IsFixedLength()
                 .IsUnicode(false)
                 .IsRequired();
+
+            Property(e => e.LASTMODUSERID)
+                .HasColumnName(LastModUserId);
         }
     }
 }

@@ -14,7 +14,7 @@
 
         public string INCLUDEALLREPORTS { get; set; }
 
-        public long SUBCATEGORYID { get; set; }
+        public decimal SUBCATEGORYID { get; set; }
 
         public long LASTMODUSERID { get; set; }
 
