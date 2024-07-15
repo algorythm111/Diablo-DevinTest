@@ -118,27 +118,23 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
                 (EVIncrement == null))
                 return false;
 
-            if (ScenarioID != null)
+
+            InvalidCloseDate = false;
+            //OutcomeScenario os = new OutcomeScenario((int)ClientID, ScenarioID, false);
+
+            //if (os.CloseDate < Convert.ToDateTime(DateTime.Now.ToShortDateString()))
+            //{
+            //    InvalidCloseDate = true;
+            //    return false;
+            //}
+
+            if (ReportMode.GetValueOrDefault(ReportModes.Normal) == ReportModes.Normal)
+                return true;
+            else
             {
-                InvalidCloseDate = false;
-                //OutcomeScenario os = new OutcomeScenario((int)ClientID, ScenarioID, false);
-
-                //if (os.CloseDate < Convert.ToDateTime(DateTime.Now.ToShortDateString()))
-                //{
-                //    InvalidCloseDate = true;
-                //    return false;
-                //}
-
-                if (ReportMode.GetValueOrDefault(ReportModes.Normal) == ReportModes.Normal)
-                    return true;
-                else
-                {
-                    ReportHelper.ValidateVCCompany((ICapReportParams)this, _clientId.Value, UserID.Value);
-                    return SelectedClientId.HasValue;
-                }
+                ReportHelper.ValidateVCCompany((ICapReportParams)this, _clientId.Value, UserID.Value);
+                return SelectedClientId.HasValue;
             }
-
-            return true;
         }
         public int Height
         {

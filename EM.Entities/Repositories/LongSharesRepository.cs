@@ -2073,12 +2073,6 @@ namespace EM.Entities.Repositories
                         .Select(a => a.ROLEID)
                         .FirstOrDefault();
 
-                    if (!exerciseCreatedByRole.HasValue)
-                    {
-                        result.Errors.Add($"Exercise {sourceId} not found for {companyId}");
-                        return result;
-                    }
-
                     // don't create lot if exercise was not created by employee, broker csr, or advisors
                     if (!TransactionRepository.RolesAllowedForLotCreation.Contains((RoleEnum)exerciseCreatedByRole.GetValueOrDefault()))
                     {
@@ -5134,11 +5128,11 @@ namespace EM.Entities.Repositories
                     decimal? totalCost = null;
                     if (qualifiedGrantPaymentMethods.Contains(exercise.GrantPaymentMethod))
                     {
-                        totalCost = totalCost.HasValue ? totalCost + exercise.TotalGrantPrice.GetValueOrDefault() : exercise.TotalGrantPrice;
+                        totalCost = exercise.TotalGrantPrice; //totalCost.HasValue ? totalCost + exercise.TotalGrantPrice.GetValueOrDefault() : exercise.TotalGrantPrice;
                     }
                     if (qualifiedTaxPaymentMethods.Contains(exercise.TaxPaymentMethod))
                     {
-                        totalCost = totalCost.HasValue ? totalCost + exercise.TotalTaxesDue.GetValueOrDefault() : exercise.TotalTaxesDue;
+                        totalCost = exercise.TotalTaxesDue; //totalCost.HasValue ? totalCost + exercise.TotalTaxesDue.GetValueOrDefault() : exercise.TotalTaxesDue;
                     }
                     return totalCost;
                 })

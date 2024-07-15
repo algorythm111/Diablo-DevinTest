@@ -80,7 +80,6 @@ namespace EM.Entities.BackgroundJobs
         [Transaction]
         private void EnqueueTaLetters(DateTime date, IEnumerable<TA_LETTER> entitiesToProcess)
         {
-            if (date == null) throw new ArgumentNullException(nameof(date));
             if (entitiesToProcess == null) throw new ArgumentNullException(nameof(entitiesToProcess));
 
             var jobIds = new List<string>();
@@ -102,7 +101,6 @@ namespace EM.Entities.BackgroundJobs
         {
             if (companyId <= 0) throw new ArgumentException("CompanyId must be greater than 0.", nameof(companyId));
             if (letterId <= 0) throw new ArgumentException("LetterId must be greater than 0.", nameof(letterId));
-            if (date == null) throw new ArgumentNullException(nameof(date));
 
             using (_logger.CreateContext(
                 x => x.WithProperty("CompanyId", companyId)
