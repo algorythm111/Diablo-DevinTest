@@ -5125,14 +5125,10 @@ namespace EM.Entities.Repositories
                     // TotalGrantPrice is the same as the ExerciseCost
                     // The formula in the User Story 46742 for Total Cost = Exercise Cost + Taxes;
                     // Exercise Cost and Taxes are only applicable if corresponding payment methods are FromAccount
-                    decimal? totalCost = null;
-                    if (qualifiedGrantPaymentMethods.Contains(exercise.GrantPaymentMethod))
-                    {
-                        totalCost = exercise.TotalGrantPrice; //totalCost.HasValue ? totalCost + exercise.TotalGrantPrice.GetValueOrDefault() : exercise.TotalGrantPrice;
-                    }
+                    decimal? totalCost = qualifiedGrantPaymentMethods.Contains(exercise.GrantPaymentMethod) ? exercise.TotalGrantPrice : null;
                     if (qualifiedTaxPaymentMethods.Contains(exercise.TaxPaymentMethod))
                     {
-                        totalCost = exercise.TotalTaxesDue; //totalCost.HasValue ? totalCost + exercise.TotalTaxesDue.GetValueOrDefault() : exercise.TotalTaxesDue;
+                        totalCost = totalCost.HasValue ? totalCost + exercise.TotalTaxesDue.GetValueOrDefault() : exercise.TotalTaxesDue;
                     }
                     return totalCost;
                 })
