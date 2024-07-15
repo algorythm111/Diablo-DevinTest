@@ -700,43 +700,38 @@ namespace EM.Entities.Repositories
         public async Task<ISaveResult> AddRule(List<PlanRuleDTO> planRuleDTOs, int userId)
         {
             var result = new SaveResult();
-            using (var trans = context.Database.BeginTransaction())
+            try
             {
-                try
+                foreach (var planRuleDTO in planRuleDTOs)
                 {
-                    foreach (var planRuleDTO in planRuleDTOs)
+                    var planRuleDb = context.BS__EMS_PLAN_COMPANY_RULE
+                        .FirstOrDefault(x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId);
+
+                    if (planRuleDb != null)
                     {
-                        var planRuleDb = context.BS__EMS_PLAN_COMPANY_RULE
-                            .FirstOrDefault(x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId);
-
-                        if (planRuleDb != null)
-                        {
-                            planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
-                            planRuleDb.LASTMODUSERID = userId;
-                        }
-                        else
-                        {
-                            planRuleDb = new BS__EMS_PLAN_COMPANY_RULE
-                            {
-                                RULEUID = planRuleDTO.RuleUId,
-                                STOCKOPTIONPLANID = planRuleDTO.StockOptionPlanId,
-                                PRIORITYOFRULE = planRuleDTO.Priority,
-                                CREATEDBYUSERID = userId,
-                                LASTMODUSERID = userId
-                            };
-                            context.BS__EMS_PLAN_COMPANY_RULE.Add(planRuleDb);
-                        }
+                        planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
+                        planRuleDb.LASTMODUSERID = userId;
                     }
+                    else
+                    {
+                        planRuleDb = new BS__EMS_PLAN_COMPANY_RULE
+                        {
+                            RULEUID = planRuleDTO.RuleUId,
+                            STOCKOPTIONPLANID = planRuleDTO.StockOptionPlanId,
+                            PRIORITYOFRULE = planRuleDTO.Priority,
+                            CREATEDBYUSERID = userId,
+                            LASTMODUSERID = userId
+                        };
+                        context.BS__EMS_PLAN_COMPANY_RULE.Add(planRuleDb);
+                    }
+                }
 
-                    context.SaveChanges();
-                    trans.Commit();
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(ex, "Error adding plan rule");
-                    result.Errors.Add("Error adding plan rule");
-                    trans.Rollback();
-                }
+                context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error adding plan rule");
+                result.Errors.Add("Error adding plan rule");
             }
 
             return result;
@@ -746,65 +741,60 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             if (planDtos != null)
             {
-                using (var trans = context.Database.BeginTransaction())
+                try
                 {
-                    try
+                    List<PlanRuleDTO> getRulesIds;
+                    if (isUpdate)
                     {
-                        List<PlanRuleDTO> getRulesIds;
-                        if (isUpdate)
-                        {
-                            var leastPriorityNumber = planDtos.OrderBy(x => x.Priority).FirstOrDefault().Priority;
-                            getRulesIds = planDtos.Where(x => x.Priority >= leastPriorityNumber).ToList();
-                        }
-                        else
-                        {
-                            getRulesIds = planDtos;
-                        }
+                        var leastPriorityNumber = planDtos.OrderBy(x => x.Priority).FirstOrDefault().Priority;
+                        getRulesIds = planDtos.Where(x => x.Priority >= leastPriorityNumber).ToList();
+                    }
+                    else
+                    {
+                        getRulesIds = planDtos;
+                    }
 
-                        var rulesToUpdate = new List<BS__EMS_PLAN_COMPANY_RULE>();
-                        var rulesToRemove = new List<BS__EMS_PLAN_COMPANY_RULE>();
+                    var rulesToUpdate = new List<BS__EMS_PLAN_COMPANY_RULE>();
+                    var rulesToRemove = new List<BS__EMS_PLAN_COMPANY_RULE>();
 
-                        foreach (var ruleDto in getRulesIds)
+                    foreach (var ruleDto in getRulesIds)
+                    {
+                        var rule = context.BS__EMS_PLAN_COMPANY_RULE
+                            .FirstOrDefault(x => x.RULEUID == ruleDto.RuleUId && x.STOCKOPTIONPLANID == ruleDto.StockOptionPlanId);
+
+                        if (rule != null)
                         {
-                            var rule = context.BS__EMS_PLAN_COMPANY_RULE
-                                .FirstOrDefault(x => x.RULEUID == ruleDto.RuleUId && x.STOCKOPTIONPLANID == ruleDto.StockOptionPlanId);
-
-                            if (rule != null)
+                            if (isUpdate)
                             {
-                                if (isUpdate)
-                                {
-                                    rule.PRIORITYOFRULE = ruleDto.Priority;
-                                    rule.LASTMODUSERID = userId;
-                                    context.Entry(rule).State = EntityState.Modified;
-                                    rulesToUpdate.Add(rule);
-                                }
-                                else
-                                {
-                                    context.Entry(rule).State = EntityState.Deleted;
-                                    rulesToRemove.Add(rule);
-                                }
+                                rule.PRIORITYOFRULE = ruleDto.Priority;
+                                rule.LASTMODUSERID = userId;
+                                context.Entry(rule).State = EntityState.Modified;
+                                rulesToUpdate.Add(rule);
                             }
                             else
                             {
-                                result.Errors.Add($"Rule with RuleUID {ruleDto.RuleUId} and StockOptionPlanId {ruleDto.StockOptionPlanId} not found.");
+                                context.Entry(rule).State = EntityState.Deleted;
+                                rulesToRemove.Add(rule);
                             }
                         }
-
-                        await context.SaveChangesAsync();
-
-                        foreach (var rule in getRulesIds)
+                        else
                         {
-                            await UnmapRule(companyId, rule.RuleUId);
+                            result.Errors.Add($"Rule with RuleUID {ruleDto.RuleUId} and StockOptionPlanId {ruleDto.StockOptionPlanId} not found.");
                         }
+                    }
 
-                        trans.Commit();
-                    }
-                    catch (Exception ex)
+                    await context.SaveChangesAsync();
+
+                    foreach (var rule in getRulesIds)
                     {
-                        Log.Error(ex, "Error updating plan rule");
-                        result.Errors.Add("Error updating plan rule");
-                        trans.Rollback();
+                        await UnmapRule(companyId, rule.RuleUId);
                     }
+
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Error updating plan rule");
+                    result.Errors.Add("Error updating plan rule");
                 }
             }
 
