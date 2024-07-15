@@ -41,11 +41,11 @@
             return deleteRulePromise.delete().$promise;
         }
         getCategoryName = function () {
-            let getCategoryNamePromise = this.gatewaySvc.createResource('/EM/api/ParticipantAttribute/names');
+            let getCategoryNamePromise = this.gatewaySvc.createResource('/EM/api/EquityHolderAttribute/names');
             return getCategoryNamePromise.query().$promise;
         }
         getSelectedCategoryValues = function (categoryid) {
-            let getSelectedCategorValuesPromise = this.gatewaySvc.createResourceWithParams('/EM/api/pamapping/:id/participantValues', { id: categoryid }, true);
+            let getSelectedCategorValuesPromise = this.gatewaySvc.createResourceWithParams('/EM/api/EquityHolderAttributeMapping/:id/participantValues', { id: categoryid }, true);
             return getSelectedCategorValuesPromise.query({ id: categoryid }).$promise;
         }
 

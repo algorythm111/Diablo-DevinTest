@@ -82,8 +82,8 @@
 
             if (isValid) {
 
-                if (vm.participantService.participantAttributes) {
-                    vm.participantService.equityHolder.participantAttributes = vm.participantService.participantAttributes.filter(pa => pa.isDirty).map(pa => {
+                if (vm.participantService.equityHolderAttributes) {
+                    vm.participantService.equityHolder.equityHolderAttributes = vm.participantService.equityHolderAttributes.filter(pa => pa.isDirty).map(pa => {
                         return {
                             attributeId: pa.attributeId,
                             value: pa.value,

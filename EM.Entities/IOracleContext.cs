@@ -9,6 +9,7 @@ using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
 using EM.Entities.Connectors;
 using EM.Entities.Documents;
+using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Equityholders;
 using EM.Entities.ESPP;
 using EM.Entities.Exercises;
@@ -25,7 +26,6 @@ using EM.Entities.Menus;
 using EM.Entities.Metrics;
 using EM.Entities.Migrations;
 using EM.Entities.Notifications;
-using EM.Entities.ParticipantAttribute;
 using EM.Entities.PartnerIntegration;
 using EM.Entities.Plans;
 using EM.Entities.Preclearance;
@@ -59,11 +59,11 @@ namespace EM.Entities
         DbSet<TA_LETTER_TEMPLATE> TA_LETTER_TEMPLATES { get; set; }
         DbSet<TA_LETTER_LOG> TA_LETTER_LOG { get; set; }
 
-        DbSet<EMS_PARTICIPANT_ATTRIBUTE> EMS_PARTICIPANT_ATTRIBUTE { get; set; }
-        DbSet<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING> EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING { get; set; }
-        DbSet<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
+        DbSet<EMS_EQUITYHOLDER_ATTRIBUTE> EMS_EQUITYHOLDER_ATTRIBUTE { get; set; }
+        DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING> EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING { get; set; }
+        DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
 
-        DbSet<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
+        DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
 
         #region Common
         DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
@@ -593,10 +593,10 @@ namespace EM.Entities
         DbSet<EMS_REPORT_JSON_DATA> EMS_REPORT_JSON_DATA { get; set; }
 
         #region Company Plan Rules
-        DbSet<BS__EMS_COMPANY_RULE> BS__EMS_Company_Rule { get; set; }
-        DbSet<BS__EMS_PLAN_COMPANY_RULE> BS__EMS_Plan_Company_Rule { get; set; }
-        DbSet<BS__EMS_RULE_GRANT_TYPE_MAPPING> BS__EMS_Rule_Grant_Type_Mapping { get; set; }
-        DbSet<BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING> BS__EMS_Rule_PA_Mapping { get; set; }
+        DbSet<BS__EMS_COMPANY_RULE> BS__EMS_COMPANY_RULE { get; set; }
+        DbSet<BS__EMS_PLAN_COMPANY_RULE> BS__EMS_PLAN_COMPANY_RULE { get; set; }
+        DbSet<BS__EMS_RULE_GRANT_TYPE_MAPPING> BS__EMS_RULE_GRANT_TYPE_MAPPING { get; set; }
+        DbSet<BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING> BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
         #endregion
 
 

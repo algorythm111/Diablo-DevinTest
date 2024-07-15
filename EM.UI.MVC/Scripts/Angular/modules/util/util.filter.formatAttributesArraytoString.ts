@@ -9,7 +9,7 @@
             let result = "";
 
             result = attributes?.reduce((accumulatorstring, arrayItem) => {
-                const attributeValues = arrayItem.participantAttributeValues.map(value => value.participantAttributeValue);
+                const attributeValues = arrayItem.participantAttributeValues.map(value => value.equityHolderAttributeValue);
                 const attributeString = `${arrayItem.participantAttributeName} - ${attributeValues.join(', ')}`;
                 return `${accumulatorstring}${attributeString}\r\n`;
             }, "");

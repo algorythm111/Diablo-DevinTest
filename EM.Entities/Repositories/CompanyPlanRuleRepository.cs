@@ -2,7 +2,6 @@
 using EM.BusinessLogic.Interfaces.Results;
 using EM.DTO.Companies;
 using EM.DTO.Plans;
-using EM.Entities.Analytics;
 using EM.Entities.BatchStatus;
 using EM.Entities.Companies;
 using EM.Entities.Helpers;
@@ -37,11 +36,11 @@ namespace EM.Entities.Repositories
 
         public string GetRuleId(Guid RuleUid)
         {
-            return context.BS__EMS_Company_Rule.FirstOrDefault(y => y.RULEUID == RuleUid).RULEID;
+            return context.BS__EMS_COMPANY_RULE.FirstOrDefault(y => y.RULEUID == RuleUid).RULEID;
         }
         public List<CompanyRuleDTO> GetRules(int companyID)
         {
-            var rules = context.BS__EMS_Company_Rule.Where(a => a.COMPANYID == companyID).OrderBy(x => x.CREATIONDATE).Select(
+            var rules = context.BS__EMS_COMPANY_RULE.Where(a => a.COMPANYID == companyID).OrderBy(x => x.CREATIONDATE).Select(
                 x => new
                 {
                     RuleUID = x.RULEUID,
@@ -81,22 +80,22 @@ namespace EM.Entities.Repositories
                             AwardTypeValue = joinResult.awardType.SECONDARYCODE
                         })
                         .ToList(),
-                    ParticipantAttributes = context.BS__EMS_Rule_PA_Mapping
+                    ParticipantAttributes = context.BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING
                         .Where(y => y.RULEUID == x.RULEUID)
-                        .Join(context.EMS_PARTICIPANT_ATTRIBUTE,
-                        paMapping => paMapping.PARTICIPANTATTRIBUTEID,
+                        .Join(context.EMS_EQUITYHOLDER_ATTRIBUTE,
+                        paMapping => paMapping.EQUITYHOLDERATTRIBUTEID,
                         participantAttribute => participantAttribute.ID,
                         (paMapping, participantAttribute) => new
                         {
                             paMapping,
                             participantAttribute
                         })
-                        .GroupBy(joiningResult => joiningResult.paMapping.PARTICIPANTATTRIBUTEID,
+                        .GroupBy(joiningResult => joiningResult.paMapping.EQUITYHOLDERATTRIBUTEID,
                         (key, group) => new
                         {
                             ParticipantAttributeId = key,
                             ParticipantAttributeName = group.Select(y => y.participantAttribute.ATTRIBUTENAME).FirstOrDefault(),
-                            ParticipantAttributeValues = group.Select(y => y.paMapping.PARTICIPANTATTRIBUTEVALUE).ToList()
+                            ParticipantAttributeValues = group.Select(y => y.paMapping.EQUITYHOLDERATTRIBUTEVALUE).ToList()
                         }).ToList()
                 }).ToList();
 
@@ -139,7 +138,7 @@ namespace EM.Entities.Repositories
                     companyRuleDTO.CompanyRuleGrantTypeMappings.Add(awd);
                 }
                 var paMapping = rule.ParticipantAttributes
-                    .Select(pa => new ParticipantAttributeDTO
+                    .Select(pa => new EquityHolderAttributeDTO
                     {
                         ParticipantAttributeId = pa.ParticipantAttributeId.ToInt(),
                         ParticipantAttributeName = pa.ParticipantAttributeName,
@@ -156,7 +155,7 @@ namespace EM.Entities.Repositories
 
             public CompanyRuleDTO GetRule(Guid ruleUID)
         {
-            var rule = context.BS__EMS_Company_Rule.Where(a => a.RULEUID == ruleUID).Select(x =>
+            var rule = context.BS__EMS_COMPANY_RULE.Where(a => a.RULEUID == ruleUID).Select(x =>
                 new
                 {
                     RuleUID = x.RULEUID,
@@ -181,7 +180,7 @@ namespace EM.Entities.Repositories
                     YearsOfServiceTypeDerivation = x.YEARSOFSERVICETYPEDERIVATION,
                     GrantHoldingPeriodDerivation = x.GRANTHOLDINGPERIODDERIVATION,
                     GrantHoldingPeriodTypeDerivation = x.GRANTHOLDINGPERIODTYPEDERIVATION,
-                    CompanyRuleDTOGrantTypeMappings = context.BS__EMS_Rule_Grant_Type_Mapping
+                    CompanyRuleDTOGrantTypeMappings = context.BS__EMS_RULE_GRANT_TYPE_MAPPING
                         .Where(y => y.RULEUID == ruleUID)
                         .Join(context.EMS_AWARD_TYPES,
                             mapping => mapping.EMSAWARDTYPEID,
@@ -197,22 +196,22 @@ namespace EM.Entities.Repositories
                             AwardTypeValue = joinResult.awardType.SECONDARYCODE
                         })
                         .ToList(),
-                    ParticipantAttributes = context.BS__EMS_Rule_PA_Mapping
+                    ParticipantAttributes = context.BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING
                         .Where(y => y.RULEUID == ruleUID)
-                        .Join(context.EMS_PARTICIPANT_ATTRIBUTE,
-                        paMapping => paMapping.PARTICIPANTATTRIBUTEID,
+                        .Join(context.EMS_EQUITYHOLDER_ATTRIBUTE,
+                        paMapping => paMapping.EQUITYHOLDERATTRIBUTEID,
                         participantAttribute => participantAttribute.ID,
                         (paMapping, participantAttribute) => new
                         {
                             paMapping,
                             participantAttribute
                         })
-                        .GroupBy(joiningResult => joiningResult.paMapping.PARTICIPANTATTRIBUTEID,
+                        .GroupBy(joiningResult => joiningResult.paMapping.EQUITYHOLDERATTRIBUTEID,
                         (key, group) => new
                         {
                             ParticipantAttributeId = key,
                             ParticipantAttributeName = group.Select(y => y.participantAttribute.ATTRIBUTENAME).FirstOrDefault(),
-                            ParticipantAttributeValues = group.Select(y => y.paMapping.PARTICIPANTATTRIBUTEVALUE).ToList()
+                            ParticipantAttributeValues = group.Select(y => y.paMapping.EQUITYHOLDERATTRIBUTEVALUE).ToList()
                         }).ToList()
                 }).AsEnumerable().FirstOrDefault();
 
@@ -251,10 +250,10 @@ namespace EM.Entities.Repositories
                     companytypemapping.Add(mappingType);
                 }
                 companyRuleDTO.CompanyRuleGrantTypeMappings = companytypemapping;
-                var paMapping = new List<ParticipantAttributeDTO>();
+                var paMapping = new List<EquityHolderAttributeDTO>();
                 foreach (var pa in rule.ParticipantAttributes)
                 {
-                    var paType = new ParticipantAttributeDTO();
+                    var paType = new EquityHolderAttributeDTO();
                     paType.ParticipantAttributeId = pa.ParticipantAttributeId.ToInt();
                     paType.ParticipantAttributeName = pa.ParticipantAttributeName;
                     paType.ParticipantAttributeValues = new List<string>();
@@ -281,7 +280,7 @@ namespace EM.Entities.Repositories
                     var CompanyRuleDTOdb = new BS__EMS_COMPANY_RULE();
                     CompanyRuleDTOdb.RULEUID = Guid.NewGuid();
                     MapRulesToEntity(CompanyRuleDTO, userId, CompanyRuleDTOdb);
-                    context.BS__EMS_Company_Rule.Add(CompanyRuleDTOdb);
+                    context.BS__EMS_COMPANY_RULE.Add(CompanyRuleDTOdb);
                     result.RecordsChanged = context.SaveChanges();
                     result.CreatedIds = new List<Guid> { CompanyRuleDTOdb.RULEUID };
 
@@ -291,7 +290,7 @@ namespace EM.Entities.Repositories
                         ruleGrantTypeMappingdb.EMSAWARDTYPEID = ruleGrantTypeMapping.EMSAwardTypeID;
                         ruleGrantTypeMappingdb.RULEUID = CompanyRuleDTOdb.RULEUID;
 
-                        context.BS__EMS_Rule_Grant_Type_Mapping.Add(ruleGrantTypeMappingdb);
+                        context.BS__EMS_RULE_GRANT_TYPE_MAPPING.Add(ruleGrantTypeMappingdb);
                         context.SaveChanges();
                     }
 
@@ -299,12 +298,12 @@ namespace EM.Entities.Repositories
                     {                       
                         foreach(var paValue in paMapping.ParticipantAttributeValues)
                         {
-                            var rulePAMappingDb = new BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING();
+                            var rulePAMappingDb = new BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING();
                             rulePAMappingDb.RULEUID = CompanyRuleDTOdb.RULEUID;
-                            rulePAMappingDb.PARTICIPANTATTRIBUTEID = paMapping.ParticipantAttributeId;
-                            rulePAMappingDb.PARTICIPANTATTRIBUTEVALUE = paValue;
+                            rulePAMappingDb.EQUITYHOLDERATTRIBUTEID = paMapping.ParticipantAttributeId;
+                            rulePAMappingDb.EQUITYHOLDERATTRIBUTEVALUE = paValue;
 
-                            context.BS__EMS_Rule_PA_Mapping.Add(rulePAMappingDb);
+                            context.BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING.Add(rulePAMappingDb);
                             context.SaveChanges();  
                         }
                     }
@@ -336,7 +335,7 @@ namespace EM.Entities.Repositories
                     try
                     {
                         var CompanyRuleDTOdb =
-                            context.BS__EMS_Company_Rule.FirstOrDefault(
+                            context.BS__EMS_COMPANY_RULE.FirstOrDefault(
                                 x => x.RULEUID == CompanyRuleDTO.RuleUID);
                         if (CompanyRuleDTOdb == null)
                         {
@@ -349,8 +348,8 @@ namespace EM.Entities.Repositories
 
                         //delete existing grant types and re-add
                         var typesmapped =
-                            context.BS__EMS_Rule_Grant_Type_Mapping.Where(x => x.RULEUID == CompanyRuleDTO.RuleUID);
-                        context.BS__EMS_Rule_Grant_Type_Mapping.RemoveRange(typesmapped);
+                            context.BS__EMS_RULE_GRANT_TYPE_MAPPING.Where(x => x.RULEUID == CompanyRuleDTO.RuleUID);
+                        context.BS__EMS_RULE_GRANT_TYPE_MAPPING.RemoveRange(typesmapped);
                         await context.SaveChangesAsync();
 
                         foreach (var ruleGrantTypeMapping in CompanyRuleDTO.CompanyRuleGrantTypeMappings)
@@ -359,29 +358,29 @@ namespace EM.Entities.Repositories
                             ruleGrantTypeMappingdb.EMSAWARDTYPEID = ruleGrantTypeMapping.EMSAwardTypeID;
                             ruleGrantTypeMappingdb.RULEUID = CompanyRuleDTOdb.RULEUID;
 
-                            context.BS__EMS_Rule_Grant_Type_Mapping.Add(ruleGrantTypeMappingdb);
+                            context.BS__EMS_RULE_GRANT_TYPE_MAPPING.Add(ruleGrantTypeMappingdb);
                             await context.SaveChangesAsync();
                         }
 
                         //delete existing values for a specific participantID and RULEUID types and re-add
-                        var paMapped = context.BS__EMS_Rule_PA_Mapping.Where(x => x.RULEUID == CompanyRuleDTO.RuleUID);
+                        var paMapped = context.BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING.Where(x => x.RULEUID == CompanyRuleDTO.RuleUID);
 
                         foreach(var pa in CompanyRuleDTO.ParticipantAttributes)
                         {
-                            var paMappingsToRemove = paMapped.Where(x => x.PARTICIPANTATTRIBUTEID == pa.ParticipantAttributeId);
-                            context.BS__EMS_Rule_PA_Mapping.RemoveRange(paMappingsToRemove);
+                            var paMappingsToRemove = paMapped.Where(x => x.EQUITYHOLDERATTRIBUTEID == pa.ParticipantAttributeId);
+                            context.BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING.RemoveRange(paMappingsToRemove);
                             await context.SaveChangesAsync();
                         }
 
 
                         foreach (var paMapping in CompanyRuleDTO.ParticipantAttributes.SelectMany(mapping => mapping.ParticipantAttributeValues.Select(value => new { Mapping = mapping, Value = value })))
                         {
-                            var rulePAMappingDb = new BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING();
+                            var rulePAMappingDb = new BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING();
                             rulePAMappingDb.RULEUID = CompanyRuleDTO.RuleUID;
-                            rulePAMappingDb.PARTICIPANTATTRIBUTEID = paMapping.Mapping.ParticipantAttributeId;
-                            rulePAMappingDb.PARTICIPANTATTRIBUTEVALUE = paMapping.Value;
+                            rulePAMappingDb.EQUITYHOLDERATTRIBUTEID = paMapping.Mapping.ParticipantAttributeId;
+                            rulePAMappingDb.EQUITYHOLDERATTRIBUTEVALUE = paMapping.Value;
 
-                            context.BS__EMS_Rule_PA_Mapping.Add(rulePAMappingDb);
+                            context.BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING.Add(rulePAMappingDb);
                         }
 
                         await context.SaveChangesAsync();
@@ -417,7 +416,7 @@ namespace EM.Entities.Repositories
                 if (plans.Any())
                 {
                     var distinctPlanIds = plans.Distinct();
-                    var planRules = context.BS__EMS_Plan_Company_Rule
+                    var planRules = context.BS__EMS_PLAN_COMPANY_RULE
                         .Where(p => distinctPlanIds.Contains(p.STOCKOPTIONPLANID))
                         .ToList();
 
@@ -525,7 +524,7 @@ namespace EM.Entities.Repositories
                     return result;
                 }
 
-                    context.BS__EMS_Company_Rule.Remove(rule);
+                    context.BS__EMS_COMPANY_RULE.Remove(rule);
                     await context.SaveChangesAsync();                
             }
             catch (Exception ex)
@@ -566,13 +565,13 @@ namespace EM.Entities.Repositories
             var predicate = PredicateBuilder.True<BS__EMS_COMPANY_RULE>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
             predicate = predicate.And(x => x.RULEUID == ruleId);
-            return context.BS__EMS_Company_Rule.AsExpandable()
+            return context.BS__EMS_COMPANY_RULE.AsExpandable()
                 .Where(predicate);
         }
 
         public List<PlanRuleDTO> GetPlanRules(int planId)
         {
-            var rules = context.BS__EMS_Plan_Company_Rule
+            var rules = context.BS__EMS_PLAN_COMPANY_RULE
                 .Where(a => a.STOCKOPTIONPLANID == planId).OrderBy(x => x.PRIORITYOFRULE).Select(
                     x => new
                     {
@@ -615,22 +614,22 @@ namespace EM.Entities.Repositories
                                 AwardTypeValue = joinResult.awardType.SECONDARYCODE
                             })
                             .ToList(),
-                        ParticipantAttributes = context.BS__EMS_Rule_PA_Mapping
+                        ParticipantAttributes = context.BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING
                             .Where(y => y.RULEUID == x.RULEUID)
-                            .Join(context.EMS_PARTICIPANT_ATTRIBUTE,
-                                paMapping => paMapping.PARTICIPANTATTRIBUTEID,
+                            .Join(context.EMS_EQUITYHOLDER_ATTRIBUTE,
+                                paMapping => paMapping.EQUITYHOLDERATTRIBUTEID,
                                 participantAttribute => participantAttribute.ID,
                                 (paMapping, participantAttribute) => new
                                 {
                                     paMapping,
                                     participantAttribute
                                 })
-                            .GroupBy(joiningResult => joiningResult.paMapping.PARTICIPANTATTRIBUTEID,
+                            .GroupBy(joiningResult => joiningResult.paMapping.EQUITYHOLDERATTRIBUTEID,
                                 (key, group) => new
                                 {
                                     ParticipantAttributeId = key,
                                     ParticipantAttributeName = group.Select(y => y.participantAttribute.ATTRIBUTENAME).FirstOrDefault(),
-                                    ParticipantAttributeValues = group.Select(y => y.paMapping.PARTICIPANTATTRIBUTEVALUE).ToList()
+                                    ParticipantAttributeValues = group.Select(y => y.paMapping.EQUITYHOLDERATTRIBUTEVALUE).ToList()
                                 }).ToList()
                     }).ToList();
 
@@ -673,10 +672,10 @@ namespace EM.Entities.Repositories
                     companyRuleDTO.CompanyRuleGrantTypeMappings.Add(awd);
                 }
 
-                var paMapping = new List<ParticipantAttributeDTO>();
+                var paMapping = new List<EquityHolderAttributeDTO>();
                 foreach (var pa in rule.ParticipantAttributes)
                 {
-                    var paType = new ParticipantAttributeDTO();
+                    var paType = new EquityHolderAttributeDTO();
                     paType.ParticipantAttributeId = pa.ParticipantAttributeId.ToInt();
                     paType.ParticipantAttributeName = pa.ParticipantAttributeName;
                     paType.ParticipantAttributeValues = new List<string>();
@@ -701,43 +700,38 @@ namespace EM.Entities.Repositories
         public async Task<ISaveResult> AddRule(List<PlanRuleDTO> planRuleDTOs, int userId)
         {
             var result = new SaveResult();
-            using (var trans = context.Database.BeginTransaction())
+            try
             {
-                try
+                foreach (var planRuleDTO in planRuleDTOs)
                 {
-                    foreach (var planRuleDTO in planRuleDTOs)
+                    var planRuleDb = context.BS__EMS_PLAN_COMPANY_RULE
+                        .FirstOrDefault(x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId);
+
+                    if (planRuleDb != null)
                     {
-                        var planRuleDb = context.BS__EMS_Plan_Company_Rule
-                            .FirstOrDefault(x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId);
-
-                        if (planRuleDb != null)
-                        {
-                            planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
-                            planRuleDb.LASTMODUSERID = userId;
-                        }
-                        else
-                        {
-                            planRuleDb = new BS__EMS_PLAN_COMPANY_RULE
-                            {
-                                RULEUID = planRuleDTO.RuleUId,
-                                STOCKOPTIONPLANID = planRuleDTO.StockOptionPlanId,
-                                PRIORITYOFRULE = planRuleDTO.Priority,
-                                CREATEDBYUSERID = userId,
-                                LASTMODUSERID = userId
-                            };
-                            context.BS__EMS_Plan_Company_Rule.Add(planRuleDb);
-                        }
+                        planRuleDb.PRIORITYOFRULE = planRuleDTO.Priority;
+                        planRuleDb.LASTMODUSERID = userId;
                     }
+                    else
+                    {
+                        planRuleDb = new BS__EMS_PLAN_COMPANY_RULE
+                        {
+                            RULEUID = planRuleDTO.RuleUId,
+                            STOCKOPTIONPLANID = planRuleDTO.StockOptionPlanId,
+                            PRIORITYOFRULE = planRuleDTO.Priority,
+                            CREATEDBYUSERID = userId,
+                            LASTMODUSERID = userId
+                        };
+                        context.BS__EMS_PLAN_COMPANY_RULE.Add(planRuleDb);
+                    }
+                }
 
-                    context.SaveChanges();
-                    trans.Commit();
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(ex, "Error adding plan rule");
-                    result.Errors.Add("Error adding plan rule");
-                    trans.Rollback();
-                }
+                context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Error adding plan rule");
+                result.Errors.Add("Error adding plan rule");
             }
 
             return result;
@@ -747,65 +741,60 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             if (planDtos != null)
             {
-                using (var trans = context.Database.BeginTransaction())
+                try
                 {
-                    try
+                    List<PlanRuleDTO> getRulesIds;
+                    if (isUpdate)
                     {
-                        List<PlanRuleDTO> getRulesIds;
-                        if (isUpdate)
-                        {
-                            var leastPriorityNumber = planDtos.OrderBy(x => x.Priority).FirstOrDefault().Priority;
-                            getRulesIds = planDtos.Where(x => x.Priority >= leastPriorityNumber).ToList();
-                        }
-                        else
-                        {
-                            getRulesIds = planDtos;
-                        }
+                        var leastPriorityNumber = planDtos.OrderBy(x => x.Priority).FirstOrDefault().Priority;
+                        getRulesIds = planDtos.Where(x => x.Priority >= leastPriorityNumber).ToList();
+                    }
+                    else
+                    {
+                        getRulesIds = planDtos;
+                    }
 
-                        var rulesToUpdate = new List<BS__EMS_PLAN_COMPANY_RULE>();
-                        var rulesToRemove = new List<BS__EMS_PLAN_COMPANY_RULE>();
+                    var rulesToUpdate = new List<BS__EMS_PLAN_COMPANY_RULE>();
+                    var rulesToRemove = new List<BS__EMS_PLAN_COMPANY_RULE>();
 
-                        foreach (var ruleDto in getRulesIds)
+                    foreach (var ruleDto in getRulesIds)
+                    {
+                        var rule = context.BS__EMS_PLAN_COMPANY_RULE
+                            .FirstOrDefault(x => x.RULEUID == ruleDto.RuleUId && x.STOCKOPTIONPLANID == ruleDto.StockOptionPlanId);
+
+                        if (rule != null)
                         {
-                            var rule = context.BS__EMS_Plan_Company_Rule
-                                .FirstOrDefault(x => x.RULEUID == ruleDto.RuleUId && x.STOCKOPTIONPLANID == ruleDto.StockOptionPlanId);
-
-                            if (rule != null)
+                            if (isUpdate)
                             {
-                                if (isUpdate)
-                                {
-                                    rule.PRIORITYOFRULE = ruleDto.Priority;
-                                    rule.LASTMODUSERID = userId;
-                                    context.Entry(rule).State = EntityState.Modified;
-                                    rulesToUpdate.Add(rule);
-                                }
-                                else
-                                {
-                                    context.Entry(rule).State = EntityState.Deleted;
-                                    rulesToRemove.Add(rule);
-                                }
+                                rule.PRIORITYOFRULE = ruleDto.Priority;
+                                rule.LASTMODUSERID = userId;
+                                context.Entry(rule).State = EntityState.Modified;
+                                rulesToUpdate.Add(rule);
                             }
                             else
                             {
-                                result.Errors.Add($"Rule with RuleUID {ruleDto.RuleUId} and StockOptionPlanId {ruleDto.StockOptionPlanId} not found.");
+                                context.Entry(rule).State = EntityState.Deleted;
+                                rulesToRemove.Add(rule);
                             }
                         }
-
-                        await context.SaveChangesAsync();
-
-                        foreach (var rule in getRulesIds)
+                        else
                         {
-                            await UnmapRule(companyId, rule.RuleUId);
+                            result.Errors.Add($"Rule with RuleUID {ruleDto.RuleUId} and StockOptionPlanId {ruleDto.StockOptionPlanId} not found.");
                         }
+                    }
 
-                        trans.Commit();
-                    }
-                    catch (Exception ex)
+                    await context.SaveChangesAsync();
+
+                    foreach (var rule in getRulesIds)
                     {
-                        Log.Error(ex, "Error updating plan rule");
-                        result.Errors.Add("Error updating plan rule");
-                        trans.Rollback();
+                        await UnmapRule(companyId, rule.RuleUId);
                     }
+
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Error updating plan rule");
+                    result.Errors.Add("Error updating plan rule");
                 }
             }
 
@@ -814,7 +803,7 @@ namespace EM.Entities.Repositories
 
         public async Task ReCalculateAll(int companyId, int stockOptionPlanId)
         {
-            var planRules = context.BS__EMS_Plan_Company_Rule.Where(x => x.STOCKOPTIONPLANID == stockOptionPlanId).OrderBy(x => x.PRIORITYOFRULE).ToList();
+            var planRules = context.BS__EMS_PLAN_COMPANY_RULE.Where(x => x.STOCKOPTIONPLANID == stockOptionPlanId).OrderBy(x => x.PRIORITYOFRULE).ToList();
             foreach(var rule in planRules)
             {
                 await UnmapRule(companyId, rule.RULEUID);
@@ -837,7 +826,7 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
-                var planRuleDb = await context.BS__EMS_Plan_Company_Rule
+                var planRuleDb = await context.BS__EMS_PLAN_COMPANY_RULE
                     .FirstOrDefaultAsync(x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId);
                 if (planRuleDb == null)
                 {
@@ -865,7 +854,7 @@ namespace EM.Entities.Repositories
             var result = new SaveResult();
             try
             {
-                var planRuleDb = await context.BS__EMS_Plan_Company_Rule
+                var planRuleDb = await context.BS__EMS_PLAN_COMPANY_RULE
                     .FirstOrDefaultAsync(x => x.RULEUID == planRuleDTO.RuleUId && x.STOCKOPTIONPLANID == planRuleDTO.StockOptionPlanId);
                 if (planRuleDb == null)
                 {
@@ -873,7 +862,7 @@ namespace EM.Entities.Repositories
                     return result;
                 }
 
-                context.BS__EMS_Plan_Company_Rule.Remove(planRuleDb);
+                context.BS__EMS_PLAN_COMPANY_RULE.Remove(planRuleDb);
                 await context.SaveChangesAsync();
             }
             catch (Exception ex)
@@ -1084,8 +1073,8 @@ namespace EM.Entities.Repositories
         [Transaction]
         public async Task<IList<string>> GetRERuleByParticipantAttributeId(decimal ParticipantAttributeId)
         {
-            var filtersValue = await context.BS__EMS_Rule_PA_Mapping.AsExpandable()
-                .Where(x => x.PARTICIPANTATTRIBUTEID == ParticipantAttributeId).Select(x => x.BS__EMS_Company_Rule.RULEID)
+            var filtersValue = await context.BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING.AsExpandable()
+                .Where(x => x.EQUITYHOLDERATTRIBUTEID == ParticipantAttributeId).Select(x => x.BS__EMS_Company_Rule.RULEID)
                 .ToListAsync();
             return filtersValue;
         }

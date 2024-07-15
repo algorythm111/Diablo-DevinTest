@@ -5187,7 +5187,7 @@ namespace EM.Entities.Repositories
                 Comment = x.GRANTCOMMENT,
                 RetireEligDate = x.RETELIGIBILITYDATE,
                 Ruleuid = x.RULEUID,
-                ReRuleName = x.RULEUID != null ? context.BS__EMS_Company_Rule.FirstOrDefault(r => r.RULEUID == x.RULEUID).RULEID : null,
+                ReRuleName = x.RULEUID != null ? context.BS__EMS_COMPANY_RULE.FirstOrDefault(r => r.RULEUID == x.RULEUID).RULEID : null,
                 ExpenseStartDateFlag = x.EXPENSINGSTARTDATEFLAG,
                 MinPerfFactor =
                 (decimal?)context.EMS_PERF_SEGMENT_METRICS.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID.Value)
@@ -6315,9 +6315,9 @@ namespace EM.Entities.Repositories
                 Comment = x.AWARDCOMMENT,
                 RetireEligDate = x.RETELIGIBILITYDATE,
                 Ruleuid = x.RULEUID,
-                ReRuleName = x.RULEUID != null ? context.BS__EMS_Company_Rule.FirstOrDefault(r => r.RULEUID == x.RULEUID).RULEID : null,
+                ReRuleName = x.RULEUID != null ? context.BS__EMS_COMPANY_RULE.FirstOrDefault(r => r.RULEUID == x.RULEUID).RULEID : null,
                 TaxationREDate = x.TAXATIONREDATE,
-                TaxReRuleName = x.TAXATIONRULEUID != null ? context.BS__EMS_Company_Rule.FirstOrDefault(r => r.RULEUID == x.TAXATIONRULEUID).RULEID : null,
+                TaxReRuleName = x.TAXATIONRULEUID != null ? context.BS__EMS_COMPANY_RULE.FirstOrDefault(r => r.RULEUID == x.TAXATIONRULEUID).RULEID : null,
                 TaxationRuleuid = x.TAXATIONRULEUID,
                 SuspensionTypeFlag = x.SUSPENDVESTPROCESS,
                 SuspendEffectiveDate = x.SUSPENDEFFECTDATE,

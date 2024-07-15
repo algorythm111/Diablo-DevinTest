@@ -18,7 +18,7 @@
                 }
             });
             vm.isRequired = _.first(availableOptions)?.isRequired;
-            let allowDeleteItem = _.first(availableOptions)?.allowDeleteItem;
+            const allowDeleteItem = _.first(availableOptions)?.allowDeleteItem;
             vm.isParticipantAttribute = _.first(availableOptions)?.isParticpanAttribute;
             if (allowDeleteItem)
                 vm.allowOriginalDeleteItems.push(allowDeleteItem);
@@ -205,7 +205,7 @@
                     }
                 }        
                 result.changedItems = _.sortBy(vm.changedItems, 'asOfDate');
-                let allItemsSorted = _.sortBy(vm.historicalItems, 'asOfDate');
+                const allItemsSorted = _.sortBy(vm.historicalItems, 'asOfDate');
                 result.currentItem = _.last(allItemsSorted);
                 result.onlyOneDateLeft = vm.historicalItems.length === 1;
                 result.isoCount = 0;

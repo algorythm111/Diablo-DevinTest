@@ -12,7 +12,7 @@
     }
     export interface IParticipantAttributeValueDetails {
         disabled: boolean;
-        participantAttributeValue: string;
+        equityHolderAttributeValue: string;
     }
     export interface IRule {
         //Qualification
