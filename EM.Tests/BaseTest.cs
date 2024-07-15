@@ -89,10 +89,10 @@ namespace EM.Tests
         public IAwardRepository AwardRepository => _scope.ServiceProvider.GetService<IAwardRepository>();
         public ICompanyRepository CompanyRepository => _scope.ServiceProvider.GetService<ICompanyRepository>();
         public IFxRateRepository FxRateRepository => _scope.ServiceProvider.GetService<IFxRateRepository>();
-        public IParticipantAttributeRepository ParticipantAttributeRepository => _scope.ServiceProvider.GetService<IParticipantAttributeRepository>();
-        public IParticipantAttributeMappingRepository ParticipantAttributeMappingRepository => _scope.ServiceProvider.GetService<IParticipantAttributeMappingRepository>();
-        public IParticipantAttributeService ParticipantAttributeService => _scope.ServiceProvider.GetService<IParticipantAttributeService>();
-        public IParticipantAttributeMappingService ParticipantAttributeMappingService => _scope.ServiceProvider.GetService<IParticipantAttributeMappingService>();
+        public IEquityHolderAttributeRepository EquityHolderAttributeRepository => _scope.ServiceProvider.GetService<IEquityHolderAttributeRepository>();
+        public IEquityHolderAttributeMappingRepository EquityHolderAttributeMappingRepository => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingRepository>();
+        public IEquityHolderAttributeService EquityHolderAttributeService => _scope.ServiceProvider.GetService<IEquityHolderAttributeService>();
+        public IEquityHolderAttributeMappingService EquityHolderAttributeMappingService => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingService>();
         public IReportRestrictionService ReportRestrictionService => _scope.ServiceProvider.GetService<IReportRestrictionService>();
         public IReportRestrictionRepository ReportRestrictionRepository => _scope.ServiceProvider.GetService<IReportRestrictionRepository>();
         public IRestrictionService RestrictionService => _scope.ServiceProvider.GetService<IRestrictionService>();
@@ -246,9 +246,9 @@ namespace EM.Tests
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
-            collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
-            collection.AddScoped<IParticipantAttributeRepository, ParticipantAttributeRepository>();
-            collection.AddScoped<IParticipantAttributeMappingRepository, ParticipantAttributeMappingRepository>();
+            collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
+            collection.AddScoped<IEquityHolderAttributeRepository, EquityHolderAttributeRepository>();
+            collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
             collection.AddScoped<IReportRestrictionRepository, ReportRestrictionRepository>();
             collection.AddScoped<IRestrictionRepository, RestrictionRepository>();
             collection.AddScoped<IMergeService, MergeService>();
@@ -446,8 +446,8 @@ namespace EM.Tests
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
             collection.AddScoped<PreclearanceEnumTranslator>();
             collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
-            collection.AddScoped<IParticipantAttributeService, ParticipantAttributeService>();
-            collection.AddScoped<IParticipantAttributeMappingService, ParticipantAttributeMappingService>();
+            collection.AddScoped<IEquityHolderAttributeService, EquityHolderAttributeService>();
+            collection.AddScoped<IEquityHolderAttributeMappingService, EquityHolderAttributeMappingService>();
             collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();
             collection.AddScoped<IRestrictionService, RestrictionService>();
 

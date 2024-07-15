@@ -48,14 +48,14 @@ namespace EM.Entities.Repositories
         private readonly IFeatureRepository _featureRepo;
         private readonly IUserManagementRepository _userManagementRepository;
         private readonly ILongSharesQueryFactory _longSharesQuery;
-        private readonly IParticipantAttributeMappingRepository _paMappingRepo;
+        private readonly IEquityHolderAttributeMappingRepository _paMappingRepo;
 
         public EquityHolderRepository(IOracleContext databaseContext,
             IBrokerRepository brokerRepository,
             IFeatureRepository featureRepo,
             IUserManagementRepository userManagementRepository,
             ILongSharesQueryFactory longSharesQuery,
-            IParticipantAttributeMappingRepository paMappingRepo = null)
+            IEquityHolderAttributeMappingRepository paMappingRepo = null)
             : base(databaseContext)
         {
             _brokerRepository = brokerRepository;
@@ -3256,7 +3256,12 @@ namespace EM.Entities.Repositories
                 UpdateEquityHolderAddress(equityHolder.ResidentialAddress, equityHolderId, companyId, userId);
                 UpdateEquityHolderAddress(equityHolder.BusinessAddress, equityHolderId, companyId, userId);
                 UpdateEquityHolderBrokerData(equityHolder, userId, companyId);
-                _paMappingRepo?.UpdateParticipantAttribute(equityHolder, userId, companyId);
+                result = (SaveEquityHolderResult)_paMappingRepo.UpdateEquityHolderAttribute(equityHolder, userId, companyId);
+                if (result != null && !result.Successful)
+                {
+                    trans.Rollback();
+                    return result;
+                }
 
                 foreach (CompensationEntry comp in equityHolder.CompensationHistory)
                 {

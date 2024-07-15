@@ -1,7 +1,7 @@
 ﻿using EM.BusinessLogic.Common.Validation;
+using EM.BusinessLogic.EquityHolderAttribute.Validation;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Interfaces.Validation;
-using EM.BusinessLogic.ParticipantAttribute.Validation;
 using FluentValidation;
 using NewRelic.Api.Agent;
 
@@ -39,7 +39,7 @@ namespace EM.BusinessLogic.Equityholders.Validation
 
             RuleForEach(x => x.Beneficiaries).SetValidator(new EquityHolderBeneficiaryValidator(repo));
 
-            RuleForEach(x => x.ParticipantAttributes).SetValidator(new ParticipantAttributeMappingValidator(repo));
+            RuleForEach(x => x.EquityHolderAttributes).SetValidator(new EquityHolderAttributeMappingValidator());
         }
 
         [Trace]

@@ -18,6 +18,8 @@ using EM.Entities.Connectors;
 using EM.Entities.Connectors.Configurations;
 using EM.Entities.Documents;
 using EM.Entities.Documents.Configurations;
+using EM.Entities.EquityHolderAttribute;
+using EM.Entities.EquityHolderAttribute.Configurations;
 using EM.Entities.Equityholders;
 using EM.Entities.Equityholders.Configurations;
 using EM.Entities.ESPP;
@@ -54,8 +56,6 @@ using EM.Entities.Migrations;
 using EM.Entities.Migrations.Configurations;
 using EM.Entities.Notifications;
 using EM.Entities.Notifications.Configurations;
-using EM.Entities.ParticipantAttribute;
-using EM.Entities.ParticipantAttribute.Configurations;
 using EM.Entities.PartnerIntegration;
 using EM.Entities.PartnerIntegration.Configurations;
 using EM.Entities.Plans;
@@ -71,11 +71,11 @@ using EM.Entities.Section16;
 using EM.Entities.Section16.Configurations;
 using EM.Entities.Securities;
 using EM.Entities.Securities.Configurations;
-using EM.Entities.TransferAgent;
 using EM.Entities.Taxes;
 using EM.Entities.Taxes.Configurations;
 using EM.Entities.TokenStore;
 using EM.Entities.TokenStore.Configurations;
+using EM.Entities.TransferAgent;
 using EM.Entities.Users;
 using EM.Entities.Users.Configurations;
 using EM.Entities.Views;
@@ -221,10 +221,10 @@ namespace EM.Entities
         public DbSet<TA_LETTER_TEMPLATE> TA_LETTER_TEMPLATES { get; set; }
         public DbSet<TA_LETTER_LOG> TA_LETTER_LOG { get; set; }
 
-        public DbSet<EMS_PARTICIPANT_ATTRIBUTE> EMS_PARTICIPANT_ATTRIBUTE { get; set; }
-        public DbSet<EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING> EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPING { get; set; }
-        public DbSet<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
-        public DbSet<EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_PARTICIPANT_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE> EMS_EQUITYHOLDER_ATTRIBUTE { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING> EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
 
         public DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
         public DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
@@ -919,10 +919,10 @@ namespace EM.Entities
         {
             modelBuilder.HasDefaultSchema(DefaultSchema);
 
-            modelBuilder.Configurations.Add(new EmsParticipantAttributeConfiguration());
-            modelBuilder.Configurations.Add(new EmsParticipantAttributeMappingConfiguration());
-            modelBuilder.Configurations.Add(new EmsParticipantAttributeHistoryConfiguration());
-            modelBuilder.Configurations.Add(new EmsParticipantAttributeFutureDataConfiguration());
+            modelBuilder.Configurations.Add(new EmsEquityHolderAttributeConfiguration());
+            modelBuilder.Configurations.Add(new EmsEquityHolderAttributeMappingConfiguration());
+            modelBuilder.Configurations.Add(new EmsEquityHolderAttributeHistoryConfiguration());
+            modelBuilder.Configurations.Add(new EmsEquityHolderAttributeFutureDataConfiguration());
 
             // Wrapper functions
             #region Wrapper functions

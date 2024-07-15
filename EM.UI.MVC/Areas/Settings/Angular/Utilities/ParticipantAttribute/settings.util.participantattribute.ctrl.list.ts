@@ -2,73 +2,45 @@
     class ParticipantAttributeListController {
         public static readonly $inject = ["utilitiesMainSvc", "participantAttributeSvc", "$state", "uiAlertsService", "$localStorage"];
         datasourcepromise: any;
-        pageName: string;
-        selectedParticipantAttributes: any;
-        spinner: any;
-        columnDefs: any;
-        viewDetail: any;
-        formatDate: any;
-        actionList: Readonly<uic.types.ICallbackAction[]>;
-        $state: any;
-        $localStorage: any;
+        pageName = "Participant Attributes";
+        selectedParticipantAttributes: IParticipantAttributeGet[] = [];
+        columnDefs: uiGrid.IColumnDef[] = [
+            { field: 'name', displayName: 'NAME', visible: true },
+            { field: 'description', displayName: 'DESCRIPTION', visible: true },
+            { field: 'isTracked', displayName: 'TRACKED', visible: true, cellFilter: "friendlyBoolFilter" },
+            { field: 'securityMatrixEnabled', displayName: 'SECURITY MATRIX', visible: true, cellFilter: "friendlyBoolFilter" },
+            { field: 'disable', displayName: 'DISABLE', visible: true, cellFilter: "friendlyBoolFilter" },
+            { field: 'lastModDateTime', displayName: 'Last Modified', cellFilter: "companyDate", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: false },
+        ];
+        viewDetail = (rowEntity) => {
+            this.$state.go("ParticipantAttribute.Details", { id: rowEntity.id });
+        }
+        actionList: Readonly<uic.types.ICallbackAction[]> = [
+            {
+                displayName: "Save",
+                action: () => this.saveReordering(),
+                safeForReadOnly: false
+            },
+            {
+                displayName: "Create New",
+                action: () => this.addNew(),
+                safeForReadOnly: false
+            }
+        ];
         refreshAfterDelDirFn: Function;
-        uiAlertsService: any;
-        constructor(utilitiesMainSvc, private participantAttributeSvc, $state, uiAlertsService, $localStorage) {
+        constructor(private utilitiesMainSvc: MainUtilitiesService, private participantAttributeSvc: ParticipantAttributeService, private $state: ng.ui.IStateService, private uiAlertsService: uic.UiAlertsService) {
             this.datasourcepromise = this.participantAttributeSvc.getParticipantAttributes();
-            this.uiAlertsService = uiAlertsService;
             // Transforming data to show in grid
             this.datasourcepromise.then((participantAttributes) => {
                 for (let participantAttribute of participantAttributes.data) {
                     this.dataTransformOnGrid(participantAttribute);
                 }
             });
-
-            this.uiAlertsService.clearAlerts();
-            this.pageName = "Participant Attributes";
-            this.$state = $state;
-            this.$localStorage = $localStorage;
-            this.selectedParticipantAttributes = [];
-            this.actionList = [
-                {
-                    displayName: "Save",
-                    action: this.saveReordering,
-                    safeForReadOnly: false
-                },
-                {
-                    displayName: "Create New",
-                    action: this.addNew,
-                    safeForReadOnly: false
-                }
-            ];
-            this.spinner = {
-                active: true
-            };
-            this.columnDefs = [
-                { field: 'name', displayName: 'NAME', visible: true },
-                { field: 'description', displayName: 'DESCRIPTION', visible: true },
-                { field: 'isTracked', displayName: 'TRACKED', visible: true },
-                { field: 'securityMatrixEnabled', displayName: 'SECURITY MATRIX', visible: true },
-                { field: 'disable', displayName: 'DISABLE', visible: true },
-                { field: 'lastModDateTime', displayName: 'Last Modified', cellFilter: "companyDate", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: false },
-            ];
-
-            utilitiesMainSvc.isInitialized.intialized = true;
-
-            this.viewDetail = function (rowEntity) {
-                $state.go("ParticipantAttribute.Details", { id: rowEntity.id });
-            }
-            this.formatDate = (value) => {
-                let date = value;
-                let dateFormat = angular.isDefined(this.$localStorage.companyDateFormat) ? this.$localStorage.companyDateFormat.toUpperCase() : 'MM/DD/YYYY';
-                let formattedDate = moment(date).format(dateFormat);
-                return formattedDate;
-            }
+            this.datasourcepromise.finally(() => {
+                this.utilitiesMainSvc.isInitialized.intialized = true;
+            });
         }
         dataTransformOnGrid(participantAttribute: IParticipantAttributeGet) {
-            participantAttribute.isTracked = participantAttribute.isTracked ? "Yes" : "No";
-            participantAttribute.securityMatrixEnabled = participantAttribute.securityMatrixEnabled ? "Yes" : "No";
-            participantAttribute.disable = participantAttribute.disable ? "Yes" : "No";
-            if (participantAttribute.lastModDateTime) participantAttribute.lastModDateTime = this.formatDate(new Date(participantAttribute.lastModDateTime));
             if (participantAttribute.isDirty) participantAttribute.isDirty = false;
         }
 
@@ -78,8 +50,9 @@
 
         saveReordering = () => {
             let paData;
-            this.datasourcepromise.then((participantAttributesData) => {
+            this.datasourcepromise.then((participantAttributesData) => {  
                 this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createSavingAlert();
                 paData = participantAttributesData.data.filter(pa => pa.isDirty).map(pa => {
                     return {
                         id: pa.id,
@@ -89,9 +62,11 @@
                 this.participantAttributeSvc.updateParticipantAttributeReordering(paData).then((result) => {
                     if (result.successful) {
                         participantAttributesData.data.map(pa => pa.isDirty = false);
+                        this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.createSavedAlert();
                     }
                 }).catch((error) => {
+                    this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createErrorAlert(error);
                 });
             });

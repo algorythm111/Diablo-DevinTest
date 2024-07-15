@@ -5,7 +5,7 @@
     svcFn.$inject = ["$resource", "gatewaySvc", "$q"];
     function svcFn($resource, gatewaySvc: GatewayService, $q: IQService) {
         var me = this;
-        const paHistoryUrl: string = "/EM/api/pamapping";
+        const equityHolderAttributeMappingUrl: string = "/em/api/equityholderattributemapping";
         me.getParticipantListPromise = function (pageSize, pageNum, asOfDate, filters, sort) {
             var participantListResource = gatewaySvc.createResourceWithParams('/em/api/equityholders', { asOfDate: asOfDate, page: pageNum, pageSize: pageSize, filters: filters, sort: sort });
             var deferredValue = $q.defer();
@@ -34,18 +34,22 @@
         }
 
         me.getParticipantAttributeHistory = function (equityHolderId, attributeId) {
-            var getCompensationSourceResource = gatewaySvc.createResourceWithParams(`${paHistoryUrl}/:equityHolderId/histories/:attributeId`, { equityHolderId: equityHolderId, attributeId: attributeId });
+            const getCompensationSourceResource = gatewaySvc.createResourceWithParams(`${equityHolderAttributeMappingUrl}/:equityHolderId/histories/:attributeId`, { equityHolderId: equityHolderId, attributeId: attributeId });
             return getCompensationSourceResource.query().$promise;
         }
 
         me.updatePAHistory = function (historyUpdates) {
-            var updateCompensationSourceResource = gatewaySvc.createResourceWithParams(paHistoryUrl);
+            const updateCompensationSourceResource = gatewaySvc.createResourceWithParams(equityHolderAttributeMappingUrl);
             return updateCompensationSourceResource.update(historyUpdates).$promise;
         }
 
         me.deletePAHistory = function (mappingId, historyIds) {
-            var deleteCompensationSourceResource = gatewaySvc.createResourceWithParams(`${paHistoryUrl}/:mappingId`, { mappingId: mappingId });
-            return deleteCompensationSourceResource.delete(historyIds).$promise;
+            const deleteCompensationSourceResource = gatewaySvc.createResourceWithParams(`${equityHolderAttributeMappingUrl}/:mappingId/delete`, { mappingId: mappingId });
+            return deleteCompensationSourceResource.set(historyIds).$promise;
+        }
+        me.getParticipantAttributesForAutocomplete = function () {
+            const getPAMappingPromise = gatewaySvc.createResource(equityHolderAttributeMappingUrl);
+            return getPAMappingPromise.query().$promise;
         }
 
         me.getCitizenHistory = function (equityHolderId) {
