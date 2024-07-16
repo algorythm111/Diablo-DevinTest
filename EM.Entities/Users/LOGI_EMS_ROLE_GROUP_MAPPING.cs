@@ -6,7 +6,7 @@ namespace EM.Entities.Users
     [Table("LOGI_EMS_ROLE_GROUP_MAPPING")]
     public partial class LOGI_EMS_ROLE_GROUP_MAPPING
     {
-        public int Id { get; set; }
+        public long Id { get; set; }
 
         public decimal RoleId { get; set; }
 

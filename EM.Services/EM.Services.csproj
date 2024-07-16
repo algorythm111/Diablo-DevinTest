@@ -562,7 +562,7 @@
     <Compile Include="Controllers\CapControlsController.cs" />
     <Compile Include="Controllers\ContentSecurityPolicyController.cs" />
     <Compile Include="Controllers\DocumentEditorController.cs" />
-    <Compile Include="Controllers\LogiApiControllers\AccountController.cs" />
+    <Compile Include="Controllers\LogiApiControllers\LogiAccountController.cs" />
     <Compile Include="Controllers\FileManagerController.cs" />
     <Compile Include="Controllers\CompanyContactController.cs" />
     <Compile Include="Controllers\ConnectorController.cs" />

@@ -3,10 +3,10 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace EM.Entities.Users
 {
-    [Table("LOGI_EMS_ROLE_GROUP_MAPPING")]
+    [Table("LOGI_EMS_USER_MAPPING")]
     public partial class LOGI_EMS_USER_MAPPING
     {
-        public int Id { get; set; }
+        public long Id { get; set; }
 
         public decimal UserId { get; set; }
 

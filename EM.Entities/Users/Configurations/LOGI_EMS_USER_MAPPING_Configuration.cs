@@ -46,8 +46,8 @@ namespace EM.Entities.Users.Configurations
                 .HasColumnName(LastModDateTime)
                 .IsRequired();
             Property(v => v.LastModUserId)
-                .HasPrecision(38, 0)
-                .HasColumnName(LastModUserId);
+                .HasColumnName(LastModUserId)
+                .HasPrecision(38, 0);
             HasRequired(e => e.BS__EMS_USER_USERID)
                 .WithMany()
                 .HasForeignKey(e => e.UserId)
