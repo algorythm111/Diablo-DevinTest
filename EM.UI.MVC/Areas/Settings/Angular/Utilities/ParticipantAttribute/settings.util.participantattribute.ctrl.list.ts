@@ -7,9 +7,9 @@
         columnDefs: uiGrid.IColumnDef[] = [
             { field: 'name', displayName: 'NAME', visible: true },
             { field: 'description', displayName: 'DESCRIPTION', visible: true },
-            { field: 'isTracked', displayName: 'TRACKED', visible: true, cellFilter: "friendlyBoolFilter" },
-            { field: 'securityMatrixEnabled', displayName: 'SECURITY MATRIX', visible: true, cellFilter: "friendlyBoolFilter" },
-            { field: 'disable', displayName: 'DISABLE', visible: true, cellFilter: "friendlyBoolFilter" },
+            { field: 'isTracked', displayName: 'TRACKED', visible: true, cellFilter: "friendlyBoolFilter", filter: { type: 'select' }, filterCellFiltered: true },
+            { field: 'securityMatrixEnabled', displayName: 'SECURITY MATRIX', visible: true, cellFilter: "friendlyBoolFilter", filter: { type: 'select' }, filterCellFiltered: true },
+            { field: 'disable', displayName: 'DISABLE', visible: true, cellFilter: "friendlyBoolFilter", filter: { type: 'select' }, filterCellFiltered: true },
             { field: 'lastModDateTime', displayName: 'Last Modified', cellFilter: "companyDate", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: false },
         ];
         viewDetail = (rowEntity) => {
@@ -29,6 +29,7 @@
         ];
         refreshAfterDelDirFn: Function;
         constructor(private utilitiesMainSvc: MainUtilitiesService, private participantAttributeSvc: ParticipantAttributeService, private $state: ng.ui.IStateService, private uiAlertsService: uic.UiAlertsService) {
+            this.uiAlertsService.clearAlerts(); //Clearing alert message on Participant-Attribute Tab loading if any exists from another Tab operation.
             this.datasourcepromise = this.participantAttributeSvc.getParticipantAttributes();
             // Transforming data to show in grid
             this.datasourcepromise.then((participantAttributes) => {
@@ -50,7 +51,7 @@
 
         saveReordering = () => {
             let paData;
-            this.datasourcepromise.then((participantAttributesData) => {  
+            this.datasourcepromise.then((participantAttributesData) => {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createSavingAlert();
                 paData = participantAttributesData.data.filter(pa => pa.isDirty).map(pa => {

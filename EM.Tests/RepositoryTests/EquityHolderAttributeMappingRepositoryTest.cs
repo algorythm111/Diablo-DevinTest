@@ -703,7 +703,7 @@ namespace EM.Tests.RepositoryTests
                 COMPANYID = COMPANY_ID
             });
 
-            var result = await sut.GetEquityHolderAttributeMappingByParticipantIdAsync(1, COMPANY_ID);
+            var result = await sut.GetEquityHolderAttributeMappingByIdAsync(1, COMPANY_ID);
             result.Should().NotBeNull();
             result.Should().HaveCount(1);
         }
