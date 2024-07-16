@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Services;
+using EM.Entities.Repositories;
 using EM.Entities.Results;
 using EM.Tests.Fixtures;
 using FluentAssertions;
@@ -23,6 +24,8 @@ namespace EM.Tests.BusinessLogicTests.EquityHolderAttribute
         private readonly EquityHolderAttributeToCreate _equityHolderAttributeToCreate;
         private readonly EquityHolderAttributeToUpdate _equityHolderAttributeToUpdate;
         private readonly List<EquityHolderAttributeDisplayOrderToUpdate> _equityHolderAttributeOrderToUpdate;
+        private readonly IFieldLevelRestrictionMaskingRepository _fieldLevelRestrictionMaskingRepository;
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
         private readonly int _userId;
 
         public EquityHolderAttributeServiceTest()
@@ -33,6 +36,8 @@ namespace EM.Tests.BusinessLogicTests.EquityHolderAttribute
             _equityHolderAttributeToCreate = Substitute.For<EquityHolderAttributeToCreate>();
             _equityHolderAttributeToUpdate = Substitute.For<EquityHolderAttributeToUpdate>();
             _userId = SessionScaffolder.GetUserId("ENGR");
+            _fieldLevelRestrictionMaskingRepository = Substitute.For<IFieldLevelRestrictionMaskingRepository>();
+            _fieldLevelRestrictionFilterRepository = Substitute.For<IFieldLevelRestrictionFilterRepository>();
         }
 
         [Theory]
@@ -117,33 +122,40 @@ namespace EM.Tests.BusinessLogicTests.EquityHolderAttribute
 
         [Theory]
         [MemberData(nameof(EquityHolderAttributeData))]
-        public async Task UpdateEquityHolderAttributeAsync_Test((string name, int Id) paData)
+        public async Task UpdateParticipantAttributeAsync_SecurityMatrix_Test((string name, int Id) paData)
         {
             //Arrange.
-            var sut = CreateSubjectUnderTest(_equityHolderAttributeRepo, _equityHolderAttributeMappingRepo);
+            var sut = CreateSubjectUnderTest(_equityHolderAttributeRepo, _equityHolderAttributeMappingRepo, _fieldLevelRestrictionMaskingRepository, _fieldLevelRestrictionFilterRepository);
 
             // Mock
-            _equityHolderAttributeRepo.GetEquityHolderAttributeByIdAsync(Arg.Any<decimal>(), Arg.Any<decimal>())
-                .Returns(new EquityHolderAttributeResult
-                {
-                    Name = paData.name,
-                    Id = paData.Id
+            _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(Arg.Any<decimal>())
+                .Returns(new List<string> {
+                    "Filter1",
+                    "Filter2",
+                    "Filter3"
                 });
+
+            _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(Arg.Any<decimal>())
+                .Returns(new List<string> {
+                    "Mask1",
+                    "Mask2",
+                    "Mask3"
+                });
+            _equityHolderAttributeRepo.GetAllEquityHolderAttributesAsync(Arg.Any<int>())
+                .Returns(new List<EquityHolderAttributeResult>
+                    {
+                        new EquityHolderAttributeResult
+                        {
+                            Name = paData.name,
+                            Id = paData.Id,
+                            SecurityMatrixEnabled =true
+                        }
+                    });
             _equityHolderAttributeToUpdate.Name = $"{paData.name}_Mock";
             _equityHolderAttributeToUpdate.Id = paData.Id;
+            _equityHolderAttributeToUpdate.SecurityMatrixEnabled = false;
             _equityHolderAttributeRepo.UpdateEquityHolderAttributeAsync(Arg.Any<int>(), Arg.Any<int>(), _equityHolderAttributeToUpdate)
                  .Returns(new SaveResult());
-            _equityHolderAttributeMappingRepo.GetEquityHolderAttributeMappingByParticipantIdAsync(paData.Id, COMPANY_ID)
-                .Returns(new List<EquityHolderAttributeMappingResult>
-                {
-                    new EquityHolderAttributeMappingResult
-                    {
-                        AttributeId = paData.Id,
-                        AsOfDate = System.DateTime.Now
-                    }
-
-                });
-
 
             // Act
             var result = await sut.UpdateEquityHolderAttributeAsync(_equityHolderAttributeToUpdate, COMPANY_ID, _userId);
@@ -151,11 +163,11 @@ namespace EM.Tests.BusinessLogicTests.EquityHolderAttribute
             // Assert.
             result.Successful
                 .Should()
-                .BeTrue();
+                .BeFalse();
 
             result.Errors.Count
                 .Should()
-                .Be(0);
+                .BeGreaterThan(0);
         }
 
         [Fact]
@@ -176,7 +188,7 @@ namespace EM.Tests.BusinessLogicTests.EquityHolderAttribute
         public async Task DeleteEquityHolderAttribute_Test()
         {
             //Arrange
-            var sut = CreateSubjectUnderTest(_equityHolderAttributeRepo, _equityHolderAttributeMappingRepo);
+            var sut = CreateSubjectUnderTest(_equityHolderAttributeRepo, _equityHolderAttributeMappingRepo, _fieldLevelRestrictionMaskingRepository, _fieldLevelRestrictionFilterRepository);
 
             _equityHolderAttributeRepo.DeleteEquityHolderAttributeAsync(EQUITYHOLDERTATTRIBUTEID, COMPANY_ID)
                  .Returns(new SaveResult());
@@ -188,10 +200,112 @@ namespace EM.Tests.BusinessLogicTests.EquityHolderAttribute
             result.Should().NotBeNull();
         }
 
-        private static EquityHolderAttributeService CreateSubjectUnderTest(IEquityHolderAttributeRepository participantAttributeRepo = null,
-            IEquityHolderAttributeMappingRepository participantAttributeMappingRepo = null)
+        [Fact]
+        public async Task DeleteParticipantAttribute_MappingExist_Test()
         {
-            return new EquityHolderAttributeService(participantAttributeRepo, participantAttributeMappingRepo);
+            //Arrange
+            var sut = CreateSubjectUnderTest(_equityHolderAttributeRepo, _equityHolderAttributeMappingRepo, _fieldLevelRestrictionMaskingRepository, _fieldLevelRestrictionFilterRepository);
+
+            _equityHolderAttributeRepo.DeleteEquityHolderAttributeAsync(EQUITYHOLDERTATTRIBUTEID, COMPANY_ID)
+                 .Returns(new SaveResult());
+            _equityHolderAttributeMappingRepo.GetEquityHolderAttributeMappingByParticipantIdAsync(EQUITYHOLDERTATTRIBUTEID, COMPANY_ID)
+                .Returns(new List<EquityHolderAttributeMappingResult>
+                {
+                    new EquityHolderAttributeMappingResult
+                    {
+                        AttributeId = EQUITYHOLDERTATTRIBUTEID
+                    }
+
+                });
+            //Act
+            var result = await sut.DeleteEquityHolderAttributeAsync(EQUITYHOLDERTATTRIBUTEID, COMPANY_ID);
+            //Assert
+            result.Successful
+               .Should()
+               .BeFalse();
+
+            result.Errors.Count
+                .Should()
+                .Be(1);
+        }
+
+        [Fact]
+        public async Task DeleteParticipantAttribute_MaskingExist_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_equityHolderAttributeRepo, _equityHolderAttributeMappingRepo, _fieldLevelRestrictionMaskingRepository, _fieldLevelRestrictionFilterRepository);
+
+            _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(Arg.Any<decimal>())
+                 .Returns(new List<string> {
+                    "Mask1"
+                 });
+            //Act
+            var result = await sut.DeleteEquityHolderAttributeAsync(EQUITYHOLDERTATTRIBUTEID, COMPANY_ID);
+            //Assert
+            result.Successful
+               .Should()
+               .BeFalse();
+
+            result.Errors.Count
+                .Should()
+                .Be(1);
+        }
+
+        [Fact]
+        public async Task DeleteParticipantAttribute_FilterExist_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_equityHolderAttributeRepo, _equityHolderAttributeMappingRepo, _fieldLevelRestrictionMaskingRepository, _fieldLevelRestrictionFilterRepository);
+
+            _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(Arg.Any<decimal>())
+                 .Returns(new List<string> {
+                    "Filter1"
+                 });
+            //Act
+            var result = await sut.DeleteEquityHolderAttributeAsync(EQUITYHOLDERTATTRIBUTEID, COMPANY_ID);
+            //Assert
+            result.Successful
+               .Should()
+               .BeFalse();
+
+            result.Errors.Count
+                .Should()
+                .Be(1);
+        }
+
+        [Fact]
+        public async Task DeleteParticipantAttribute_MaskingFilteringExist_Test()
+        {
+            //Arrange
+            var sut = CreateSubjectUnderTest(_equityHolderAttributeRepo, _equityHolderAttributeMappingRepo, _fieldLevelRestrictionMaskingRepository, _fieldLevelRestrictionFilterRepository);
+
+            _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(Arg.Any<decimal>())
+                 .Returns(new List<string> {
+                    "Mask1"
+                 });
+
+            _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(Arg.Any<decimal>())
+                 .Returns(new List<string> {
+                    "Filter1"
+                 });
+            //Act
+            var result = await sut.DeleteEquityHolderAttributeAsync(EQUITYHOLDERTATTRIBUTEID, COMPANY_ID);
+            //Assert
+            result.Successful
+               .Should()
+               .BeFalse();
+
+            result.Errors.Count
+                .Should()
+                .BeGreaterThan(0);
+        }
+
+        private static EquityHolderAttributeService CreateSubjectUnderTest(IEquityHolderAttributeRepository participantAttributeRepo = null,
+            IEquityHolderAttributeMappingRepository participantAttributeMappingRepo = null,
+            IFieldLevelRestrictionMaskingRepository fieldLevelRestrictionMaskingRepository = null,
+            IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository = null)
+        {
+            return new EquityHolderAttributeService(participantAttributeRepo, participantAttributeMappingRepo, fieldLevelRestrictionMaskingRepository, fieldLevelRestrictionFilterRepository);
         }
     }
 }
