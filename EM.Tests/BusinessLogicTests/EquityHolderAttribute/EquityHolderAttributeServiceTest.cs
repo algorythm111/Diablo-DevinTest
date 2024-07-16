@@ -22,7 +22,6 @@ namespace EM.Tests.BusinessLogicTests.EquityHolderAttribute
         private readonly IEquityHolderAttributeMappingRepository _equityHolderAttributeMappingRepo;
         private readonly EquityHolderAttributeToCreate _equityHolderAttributeToCreate;
         private readonly EquityHolderAttributeToUpdate _equityHolderAttributeToUpdate;
-        private readonly List<EquityHolderAttributeDisplayOrderToUpdate> _equityHolderAttributeOrderToUpdate;
         private readonly int _userId;
 
         public EquityHolderAttributeServiceTest()
@@ -77,11 +76,11 @@ namespace EM.Tests.BusinessLogicTests.EquityHolderAttribute
             var sut = CreateSubjectUnderTest(_equityHolderAttributeRepo);
 
             // Mock           
-            _equityHolderAttributeRepo.UpdateEquityHolderAttributeDisplayOrderAsync(_equityHolderAttributeOrderToUpdate, COMPANY_ID, _userId)
+            _equityHolderAttributeRepo.UpdateEquityHolderAttributeDisplayOrderAsync(default, COMPANY_ID, _userId)
                  .Returns(new SaveResult());
 
             // Act
-            var result = await sut.UpdateEquityHolderAttributeDisplayOrderAsync(_equityHolderAttributeOrderToUpdate, COMPANY_ID, _userId);
+            var result = await sut.UpdateEquityHolderAttributeDisplayOrderAsync(default, COMPANY_ID, _userId);
 
             // Assert.
             result.Successful
@@ -133,7 +132,7 @@ namespace EM.Tests.BusinessLogicTests.EquityHolderAttribute
             _equityHolderAttributeToUpdate.Id = paData.Id;
             _equityHolderAttributeRepo.UpdateEquityHolderAttributeAsync(Arg.Any<int>(), Arg.Any<int>(), _equityHolderAttributeToUpdate)
                  .Returns(new SaveResult());
-            _equityHolderAttributeMappingRepo.GetEquityHolderAttributeMappingByParticipantIdAsync(paData.Id, COMPANY_ID)
+            _equityHolderAttributeMappingRepo.GetEquityHolderAttributeMappingByIdAsync(paData.Id, COMPANY_ID)
                 .Returns(new List<EquityHolderAttributeMappingResult>
                 {
                     new EquityHolderAttributeMappingResult
@@ -180,7 +179,7 @@ namespace EM.Tests.BusinessLogicTests.EquityHolderAttribute
 
             _equityHolderAttributeRepo.DeleteEquityHolderAttributeAsync(EQUITYHOLDERTATTRIBUTEID, COMPANY_ID)
                  .Returns(new SaveResult());
-            _equityHolderAttributeMappingRepo.GetEquityHolderAttributeMappingByParticipantIdAsync(EQUITYHOLDERTATTRIBUTEID, COMPANY_ID)
+            _equityHolderAttributeMappingRepo.GetEquityHolderAttributeMappingByIdAsync(EQUITYHOLDERTATTRIBUTEID, COMPANY_ID)
                 .Returns(new List<EquityHolderAttributeMappingResult>());
             //Act
             var result = await sut.DeleteEquityHolderAttributeAsync(EQUITYHOLDERTATTRIBUTEID, COMPANY_ID);

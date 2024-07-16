@@ -3,7 +3,6 @@ using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.DTO.EquityHolderAttribute;
 using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
@@ -67,13 +66,9 @@ namespace EM.Entities.Repositories
                                      && x.COMPANYID == companyId
                                      && equityHolderAttributeIds.Contains(x.EQUITYHOLDERATTRIBUTEID));
 
-            var attributeValues = mappingQuery
-                .Where(x => x.EMS_EQUITYHOLDER_ATTRIBUTE.ISTRACKED.ToUpper().Equals("Y")
-                            && x.DISABLE.ToUpper().Equals("N")).ToList();
-
             var attributes = context.EMS_EQUITYHOLDER_ATTRIBUTE
-                .Where(p => p.COMPANYID == companyId
-              && equityHolderAttributeIds.Contains(p.ID)).ToList();
+                             .Where(p => p.COMPANYID == companyId && equityHolderAttributeIds.Contains(p.ID))
+                             .ToList();
 
             var mappingIds = mappingQuery.Select(s => s.ID);
             var mappingValues = mappingQuery.ToList();
@@ -94,7 +89,7 @@ namespace EM.Entities.Repositories
                 if (result.Errors.Any()) return result;
 
                 var equityHolderAttributeData = mappingValues
-                    .FirstOrDefault(f => f.EQUITYHOLDERATTRIBUTEID == pa.AttributeId);
+                    .Find(f => f.EQUITYHOLDERATTRIBUTEID == pa.AttributeId);
 
                 if (equityHolderAttributeData == null)
                 {
@@ -124,12 +119,12 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.GetEquityHolderAttributeMappingByParticipantIdAsync"/>
+        /// <inheritdoc cref="IEquityHolderAttributeMappingRepository.GetEquityHolderAttributeMappingByIdAsync"/>
         [Transaction]
-        public async Task<IList<EquityHolderAttributeMappingResult>> GetEquityHolderAttributeMappingByParticipantIdAsync(decimal participantAttributeId, decimal companyId)
+        public async Task<IList<EquityHolderAttributeMappingResult>> GetEquityHolderAttributeMappingByIdAsync(decimal equityHolderAttributeId, decimal companyId)
         {
             var equityHolderMapping = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.AsNoTracking().AsExpandable().
-                Where(x => x.EQUITYHOLDERATTRIBUTEID == participantAttributeId && x.DISABLE == "N" && x.COMPANYID == companyId)
+                Where(x => x.EQUITYHOLDERATTRIBUTEID == equityHolderAttributeId && x.DISABLE.ToUpper().Equals("N") && x.COMPANYID == companyId)
                 .Select(x => new EquityHolderAttributeMappingResult
                 {
                     AttributeId = x.EQUITYHOLDERATTRIBUTEID,
@@ -146,7 +141,7 @@ namespace EM.Entities.Repositories
                 .AsExpandable()
                 .FirstOrDefaultAsync(c => c.COMPANYID == companyId
                                       && c.EQUITYHOLDERATTRIBUTEID == attributeId && c.EQUITYHOLDERID == equityHolderId
-                                      && c.EMS_EQUITYHOLDER_ATTRIBUTE.DISABLE == "N" && c.EMS_EQUITYHOLDER_ATTRIBUTE.ISTRACKED == "Y");
+                                      && c.EMS_EQUITYHOLDER_ATTRIBUTE.DISABLE.ToUpper().Equals("N") && c.EMS_EQUITYHOLDER_ATTRIBUTE.ISTRACKED.ToUpper().Equals("Y"));
 
             if (mappingData == null)
                 return new List<EquityHolderAttributeHistoryResult>();
@@ -174,7 +169,7 @@ namespace EM.Entities.Repositories
                 .ToList();
             mappingHistoryData.AddRange(mappingFutureData);
 
-            if (mappingData.DISABLE.Equals("N", StringComparison.OrdinalIgnoreCase))
+            if (mappingData.DISABLE.ToUpper().Equals("N"))
             {
                 var data = new EquityHolderAttributeHistoryResult
                 {
@@ -329,7 +324,7 @@ namespace EM.Entities.Repositories
             var result = res.GroupBy(p => p.AttributeName).Select(grp => new EquityHolderAttributeAutoCompleteResult
             {
                 Name = grp.Key,
-                AttributeValues = grp.SelectMany(x => x.History).Union(grp.Where(x => x.Disable == "N").Select(x => x.AttributeValue).ToList()).ToList()
+                AttributeValues = grp.SelectMany(x => x.History).Union(grp.Where(x => x.Disable.ToUpper().Equals("N")).Select(x => x.AttributeValue).ToList()).ToList()
             }).ToList();
             return result;
         }
@@ -412,7 +407,7 @@ namespace EM.Entities.Repositories
         {
             var result = new SaveEquityHolderResult();
 
-            if (attributes.All(c => c.ID != equityHolderAttributeMapping.AttributeId))
+            if (attributes.TrueForAll(c => c.ID != equityHolderAttributeMapping.AttributeId))
             {
                 result.AddError(InvalidData);
                 return result;
@@ -447,7 +442,9 @@ namespace EM.Entities.Repositories
         [Trace]
         private bool IsValueAvailableForSameDate(IList<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING> lstMapping, decimal attributeId, DateTime? asOfDate, string value)
         {
-            var res = lstMapping.FirstOrDefault(x => x.EQUITYHOLDERATTRIBUTEID == attributeId);
+            var res = lstMapping.FirstOrDefault(x => x.EQUITYHOLDERATTRIBUTEID == attributeId
+                                    && x.EMS_EQUITYHOLDER_ATTRIBUTE.ISTRACKED.ToUpper().Equals("Y")
+                                    && x.DISABLE.ToUpper().Equals("N"));
             if (res == null)
                 return false;
 

@@ -2,7 +2,6 @@
 using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.DTO.EquityHolderAttribute;
 using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
@@ -32,7 +31,7 @@ namespace EM.Entities.Repositories
 
         public EquityHolderAttributeRepository(IOracleContext dbContext, ICompanyPlanRuleRepository companyPlanRuleRepository) : base(dbContext)
         {
-                 _companyPlanRuleRepository = companyPlanRuleRepository;
+            _companyPlanRuleRepository = companyPlanRuleRepository;
         }
 
         /// <inheritdoc cref="IEquityHolderAttributeRepository.CreateEquityHolderAttributeAsync"/>
@@ -55,7 +54,7 @@ namespace EM.Entities.Repositories
                 newEquityHolderAttribute.Name = newEquityHolderAttribute.Name.Trim();//Trimming name to maintain uniqueness.
 
                 var isAttributeExists = await GetEquityHolderAttributeByCompanyId(companyId).AsExpandable()
-                    .AnyAsync(a => a.ATTRIBUTENAME.Equals(newEquityHolderAttribute.Name, StringComparison.OrdinalIgnoreCase));
+                    .AnyAsync(a => a.ATTRIBUTENAME.ToUpper().Equals(newEquityHolderAttribute.Name.ToUpper()));
 
                 if (isAttributeExists)
                     return ResultErrorFactory.GetErrorResult(NameAlreadyExists);
@@ -69,7 +68,7 @@ namespace EM.Entities.Repositories
                 context.EMS_EQUITYHOLDER_ATTRIBUTE.Add(entity);
 
                 var result = new SaveResult();
-              
+
                 result.RecordsChanged += await context.SaveChangesAsync();
                 transaction.Commit();
                 result.CreatedIds.Add((int)entity.ID);
@@ -100,9 +99,9 @@ namespace EM.Entities.Repositories
 
                 switch (oldEquityHolderAttribute.ISTRACKED.ToUpper())
                 {
-                    case "Y" when !newEquityHolderAttribute.IsTracked && equityHolderMapping.Any(x => x.AsOfDate.HasValue):
+                    case "Y" when !newEquityHolderAttribute.IsTracked && equityHolderMapping.Exists(x => x.AsOfDate.HasValue):
                         return ResultErrorFactory.GetErrorResult(EquityHolderTrackToUntrack);
-                    case "N" when newEquityHolderAttribute.IsTracked && !equityHolderMapping.Any(x => x.AsOfDate.HasValue):
+                    case "N" when newEquityHolderAttribute.IsTracked && !equityHolderMapping.Exists(x => x.AsOfDate.HasValue):
                         defaultAsOfDate = true;
                         break;
                 }
@@ -111,7 +110,8 @@ namespace EM.Entities.Repositories
                 newEquityHolderAttribute.Name = newEquityHolderAttribute.Name.Trim();//Trimming name to maintain uniqueness.
                 var isAttributeExists = await GetEquityHolderAttributeByCompanyId(companyId).AsExpandable()
                     .AnyAsync(a => a.ID != newEquityHolderAttribute.Id
-                        && a.ATTRIBUTENAME.Equals(newEquityHolderAttribute.Name, StringComparison.OrdinalIgnoreCase));
+                        && a.ATTRIBUTENAME.ToUpper().Equals(newEquityHolderAttribute.Name.ToUpper()));
+
                 if (isAttributeExists)
                     return ResultErrorFactory.GetErrorResult(NameAlreadyExists);
 
