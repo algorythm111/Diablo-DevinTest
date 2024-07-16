@@ -17,7 +17,7 @@ namespace EM.BusinessLogic.Services
     /// </summary>
     public class EquityHolderAttributeService : IEquityHolderAttributeService
     {
-        private const string ParticipantExistInMapping = "The Participant Attribute cannot be deleted as it contains participant data.";
+        private const string EquityHolderExistInMapping = "The Participant Attribute cannot be deleted as it contains participant data.";
         private const string InvalidEquityHolderAttributeDefinition = "Invalid participant attribute definition.";
         private const string EquityHolderExistInMasking = "Participant Attribute is utilized in Security Admin Masking";
         private const string EquityHolderExistInFiltering = "Participant Attribute is utilized in Security Admin Filtering";
@@ -111,7 +111,7 @@ namespace EM.BusinessLogic.Services
         {
             var paMapping = await _equityHolderAttributeMappingRepo.GetEquityHolderAttributeMappingByIdAsync(id, companyId);
             if (paMapping.Any())
-                return ResultErrorFactory.GetErrorResult(ParticipantExistInMapping);
+                return ResultErrorFactory.GetErrorResult(EquityHolderExistInMapping);
 
             var errorMsg = new List<string>();
             var maskingRes = await _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(id);
