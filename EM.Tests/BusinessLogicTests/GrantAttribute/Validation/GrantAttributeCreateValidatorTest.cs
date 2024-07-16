@@ -41,7 +41,15 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                      {
                          Name = "GA_001",
                          Disable = "N",
-                         DisplayOrder = 1
+                         DisplayOrder = 1,
+                         ListOfValues = new List<GrantAttributeListValueResult>
+                         {
+                             new GrantAttributeListValueResult
+                             {
+                                 Id = 0,
+                                 Value = "T1"
+                             }
+                         }
                      },
                      true,
                      new List<string>()
@@ -51,7 +59,15 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                     {
                         Name = "GA_002",
                         Disable = "N",
-                        DisplayOrder = 11
+                        DisplayOrder = 11,
+                        ListOfValues = new List<GrantAttributeListValueResult>
+                         {
+                             new GrantAttributeListValueResult
+                             {
+                                 Id = 0,
+                                 Value = "T2"
+                             }
+                         }
                     },
                     true,
                     new List<string>()

@@ -16,7 +16,8 @@ namespace settings.utilities {
         gridOptions: any;
         listValue: boolean = false;
         listOfValues: IGrantAttributeListOfValues[] = [];
-        
+        previousDataTypeId: number; 
+
         get currentScope() {
             return this.$scope as any;
         }
@@ -120,6 +121,16 @@ namespace settings.utilities {
             return this.validationContext.grantAttributeDetailForm
         };
 
+        changeDatatype = () => {
+            if (this.listOfValues.length > 0) {
+                this.dataTypeId = this.previousDataTypeId;
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert("Can not change Data type. Please clear list of values to change Data type.");
+            } else {
+                this.previousDataTypeId = this.dataTypeId;
+            }
+        }
+
         private persistGrantAttribute(exitAfterSaving) {
             let isValid = this.isValid();
             if (isValid) {
@@ -164,17 +175,17 @@ namespace settings.utilities {
                 savePromise = this.grantAttributeSvc.createGrantAttribute(this.grantAttribute);
             }
             else {
-                    this.grantAttributeUpdate = {
-                        description: this.grantAttributeUpdate.description, disable: this.grantAttributeUpdate.disable,
-                        id: this.grantAttributeId, name: this.grantAttribute.name, dataTypeId: this.grantAttributeUpdate.dataTypeId,
-                        listValue: this.grantAttributeUpdate.listValue, listOfValues: this.grantAttributeUpdate.listOfValues
+                this.grantAttributeUpdate = {
+                    description: this.grantAttributeUpdate.description, disable: this.grantAttributeUpdate.disable,
+                    id: this.grantAttributeId, name: this.grantAttribute.name, dataTypeId: this.grantAttributeUpdate.dataTypeId,
+                    listValue: this.grantAttributeUpdate.listValue, listOfValues: this.grantAttributeUpdate.listOfValues
 
-                    };
+                };
             }
             return savePromise;
         }
 
-        
+
 
         public exitWithoutSaving = () => {
             this.$state.go("GrantAttribute", {}, { reload: true });
@@ -209,10 +220,19 @@ namespace settings.utilities {
         }
 
         setValueForListValue = (data) => {
-            debugger;
-
+            if (this.dataTypeId == 1) {
+                data = moment(data).format('MM/DD/YYYY');
+            }
+            if (this.listOfValues.find(x => x.value.toString().toUpperCase() == data.toString().toUpperCase())) {
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert("Value '" + data + "' already exist.");
+                return;
+            }
             this.listOfValues.push({ id: 0, value: data });
             this.gridOptions.data = this.listOfValues;
+            this.value = "";
+            this.currentScope.grantAttributeDetailForm.value.$setPristine();
+            this.currentScope.grantAttributeDetailForm.value.$setUntouched();
         };
     }
     interface IStateParams extends ng.ui.IStateService {

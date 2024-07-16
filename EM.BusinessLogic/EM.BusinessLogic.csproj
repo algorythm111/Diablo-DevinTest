@@ -358,7 +358,6 @@
     <Compile Include="GrantAttribute\GrantAttributeResult.cs" />
     <Compile Include="GrantAttribute\GrantAttributeToCreate.cs" />
     <Compile Include="GrantAttribute\Validation\GrantAttributeCreateValidator.cs" />
-    <Compile Include="GrantAttribute\Validation\GrantAttributeListValueCreateValidator.cs" />
     <Compile Include="GrantAttribute\Validation\GrantAttributeValidator.cs" />
     <Compile Include="Interfaces\IGrantAttributeRepository.cs" />
     <Compile Include="Interfaces\IGrantAttributeService.cs" />
