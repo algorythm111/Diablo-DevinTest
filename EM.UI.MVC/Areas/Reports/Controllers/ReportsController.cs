@@ -605,7 +605,22 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
                 };
                 api.PostDataAsync<SaveResult>("account/log", postValues: request).ConfigureAwait(false);
                 return View();
-            }
+        }
+
+        [Route("GenerateReportPartial")]
+        [Transaction(Web = true)]
+        public ActionResult GenerateReportPartial()
+        {
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
+            var request = new List<KeyValuePair<string, string>>
+                {
+                    new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
+                    new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent)
+                };
+            var companyId = UserSession.Company.Id;
+
+            return View("~/Areas/Reports/Views/GenerateReportPartial/Index.cshtml");
+        }
         #endregion
     }
 }

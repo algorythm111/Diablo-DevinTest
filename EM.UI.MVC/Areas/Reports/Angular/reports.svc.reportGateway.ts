@@ -147,6 +147,11 @@
                 .createResourceWithParams("/EM/api/reports/dundas/generate", null, false);
             return getDundasReport.set().$promise;
         };
+
+        me.getAllModernizeReports = function () {
+            let getAllModernizeReportsResource = gatewaySvc.createResource("/EM/api/reports/reportsAllModernize");
+            return getAllModernizeReportsResource.query().$promise;
+        };
         
     }
 

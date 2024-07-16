@@ -596,6 +596,16 @@ namespace EM.UI.MVC.Controllers
                 Action = "CustomReportBuilder",
                 ElementId = "customReportBuilderNavLink"
             };
+            var reportGeneratePartial = new NavigationLinkViewModel()
+            {
+                Caption = "GENERATE REPORTS PARTIAL",
+                SortOrder = 1,
+                IsVisible = whiteList.Contains("REPORTS.GENERATEREPORTPARTIAL"),
+                Area = "Reports",
+                Controller = "Reports",
+                Action = "GenerateReportPartial",
+                ElementId = "generateReportPartialNavLink"
+            };
             //var batchReportConsole = new NavigationLinkViewModel()
             //{
             //    Caption = "BATCH REPORTING CONSOLE",
@@ -613,6 +623,7 @@ namespace EM.UI.MVC.Controllers
             reports.SubLinks.Add(reportBuilder);
             reports.SubLinks.Add(reportCustom);
             reports.SubLinks.Add(auditHistory);
+            reports.SubLinks.Add(reportGeneratePartial);
 
             // Settings
             var settings = new NavigationLinkViewModel

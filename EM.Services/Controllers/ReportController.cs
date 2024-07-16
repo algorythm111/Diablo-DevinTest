@@ -2265,6 +2265,26 @@ namespace EM.Services.Controllers
             }
             return dundasFileId;
         }
+
+        /// <summary>
+        /// Gets a list of all available modernize reports
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("reportsAllModernize")]
+        [ResponseType(typeof(MetaData<List<ReportDTO>>))]
+        [Transaction(Web = true)]
+        [AllowAnonymous]
+        public HttpResponseMessage GetAllModernizeReports()
+        {
+            var reports = _reportRepository.GetAllAvailableReports(SessionVars.CompanyID, SessionVars.RoleID,
+                SessionVars.UserID);
+            var dtos = Mapper.Map<List<ReportDTO>>(reports);
+            var response = Request.CreateResponseMessage(dtos.FindAll(x => x.LogiReportId != null));
+            return response;
+        }
         #endregion
     }
 }
