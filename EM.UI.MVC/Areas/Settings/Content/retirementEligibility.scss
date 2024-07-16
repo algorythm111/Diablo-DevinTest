@@ -84,3 +84,9 @@
         flex-wrap: wrap;
     }
 }
+
+input[type=checkbox].ng-invalid + label,
+input[type=checkbox].ng-invalid + label::before {
+    color: #c7532f;
+    border-color: #c7532f;
+}
