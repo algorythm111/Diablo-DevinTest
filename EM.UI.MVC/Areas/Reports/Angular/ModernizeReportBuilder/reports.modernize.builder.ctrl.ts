@@ -15,7 +15,7 @@
         });
 
         //Dundas script
-        let dundasBIUrl = 'https://emdevfea1.certent.com/PocInstance/';
+        let dundasBIUrl = 'https://logidevng.certent.com/managed/';
         document.addEventListener("DOMContentLoaded", function (event) { });
         function listenDundasReport(dundasLogonToken, companyId) {
             let parmaters = [];

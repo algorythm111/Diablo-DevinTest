@@ -1021,6 +1021,14 @@
             });
             return getDundasReportPromise;
         };
+
+        me.getAllModernizeReports = function () {
+            let getAllModernizeReportPromise = me.gateway.getAllModernizeReports();
+            getAllModernizeReportPromise.then(function (response) {
+                console.log(response); //To Be Deleted when final check-in
+            });
+            return getAllModernizeReportPromise;
+        };
     }
 
 })();
