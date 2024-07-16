@@ -3199,7 +3199,8 @@ namespace EM.Entities.Repositories
                 Customizable = x.CUSTOMIZABLE,
                 CapAnalyticsRelativeFlag = x.CAPANALYTICSRELATIVEFLAG,
                 EnableCSVFlag = x.ENABLECSVFLAG,
-                EnableTXTFlag = x.ENABLETXTFLAG
+                EnableTXTFlag = x.ENABLETXTFLAG,
+                LogiReportId = x.LOGIREPORTID,
             });
 
             var reports = new List<Report>();
@@ -3239,6 +3240,8 @@ namespace EM.Entities.Repositories
                 report.CategoryId = (int?)entity.CategoryId;
                 report.SubCategoryId = (int?)entity.SubCategoryId;
                 report.CapAnalyticsRelativeFlag = entity.CapAnalyticsRelativeFlag.ToUpper() == "Y";
+                report.LogiReportId = entity.LogiReportId;
+
                 if (!string.IsNullOrEmpty(entity.AwardTypes))
                 {
                     string[] awards = entity.AwardTypes.Split(',');

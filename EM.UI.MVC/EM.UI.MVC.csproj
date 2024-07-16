@@ -462,6 +462,7 @@
     <Content Include="Views\Angular\_Layout.cshtml" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardGateway.ts" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardService.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\GenerateReportPartial\reports.ctrl.generatePartial.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\GenerateReport\reports.ctrl.generate.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\ModernizeReportBuilder\reports.modernize.builder.ctrl.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
@@ -832,6 +833,7 @@
     <Content Include="Areas\Reports\Views\GenerateReport\Index.cshtml" />
     <Content Include="Areas\Reports\Angular\GenerateReport\reports.ctrl.generate.js.map" />
     <Content Include="Areas\Edit\Content\styles.css" />
+    <Content Include="Areas\Reports\Views\GenerateReportPartial\Index.cshtml" />
     <None Include="Content\Styles\Brand\_certent.scss" />
     <None Include="Content\Styles\Brand\_siebert.scss" />
     <None Include="Content\Styles\Brand\_baml.scss" />
