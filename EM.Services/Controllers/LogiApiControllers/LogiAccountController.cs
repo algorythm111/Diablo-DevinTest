@@ -1,10 +1,10 @@
 ﻿using System.Collections.Generic;
 using System.Web.Http;
 
-namespace EM.Services.Controllers.DundasApiControllers
+namespace EM.Services.Controllers.LogiApiControllers
 {
     [RoutePrefix("Logi/account")]
-    public class AccountController : BaseController
+    public class LogiAccountController : BaseController
     {
         [Route("getAccount")]
         public IEnumerable<string> GetAccount()
