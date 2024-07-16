@@ -6,10 +6,10 @@
     public class LogOnDTO
     {
         // Username
-        string AccountName { get; set; }
-        string Password { get; set; }
-        string CultureName { get; set; } = string.Empty;
-        bool DeleteOtherSessions { get; set; } = false;
-        bool isWindowsLogOn = false;
+        public string AccountName { get; set; }
+        public string Password { get; set; }
+        public string CultureName { get; set; } = string.Empty;
+        public bool DeleteOtherSessions { get; set; } = false;
+        public bool isWindowsLogOn = false;
     }
 }

@@ -7,9 +7,9 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("EM.LogiServices")]
 [assembly: AssemblyDescription("")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("Amazon.com")]
+[assembly: AssemblyCompany("")]
 [assembly: AssemblyProduct("EM.LogiServices")]
-[assembly: AssemblyCopyright("Copyright © Amazon.com 2024")]
+[assembly: AssemblyCopyright("Copyright © Certent 2015")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
