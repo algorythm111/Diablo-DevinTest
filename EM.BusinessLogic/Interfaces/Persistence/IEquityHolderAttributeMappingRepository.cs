@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.DTO.EquityHolderAttribute;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
@@ -35,7 +34,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// <param name="companyId"></param>
         /// <param name="equityHolderAttributeId"></param>
         /// <returns></returns>
-        Task<IList<EquityHolderAttributeMappingResult>> GetEquityHolderAttributeMappingByParticipantIdAsync(decimal equityHolderAttributeId, decimal companyId);
+        Task<IList<EquityHolderAttributeMappingResult>> GetEquityHolderAttributeMappingByIdAsync(decimal equityHolderAttributeId, decimal companyId);
 
         /// <summary>
         /// Get equity-holder attribute Mapping value including historical values.

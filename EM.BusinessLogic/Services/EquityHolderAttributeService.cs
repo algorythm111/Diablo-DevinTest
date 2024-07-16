@@ -109,7 +109,7 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public async Task<ISaveResult> DeleteEquityHolderAttributeAsync(decimal id, int companyId)
         {
-            var paMapping = await _equityHolderAttributeMappingRepo.GetEquityHolderAttributeMappingByParticipantIdAsync(id, companyId);
+            var paMapping = await _equityHolderAttributeMappingRepo.GetEquityHolderAttributeMappingByIdAsync(id, companyId);
             if (paMapping.Any())
                 return ResultErrorFactory.GetErrorResult(ParticipantExistInMapping);
 
