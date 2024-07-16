@@ -46,7 +46,6 @@ namespace EM.Entities.GrantAttribute.Configuration
 
             Property(v => v.GrantAttributeId)
                 .HasColumnName(AttributeId)
-                .HasPrecision(38, 0)
                 .IsRequired();
 
             Property(v => v.GrantAttributeValue)

@@ -353,6 +353,7 @@
     <Compile Include="FxRates\Enums\FxRateProvider.cs" />
     <Compile Include="FxRates\Validation\FxRateValidator.cs" />
     <Compile Include="GrantAttribute\GrantAttributeBase.cs" />
+    <Compile Include="GrantAttribute\GrantAttributeDisplayOrderToUpdate.cs" />
     <Compile Include="GrantAttribute\GrantAttributeResult.cs" />
     <Compile Include="GrantAttribute\GrantAttributeToCreate.cs" />
     <Compile Include="GrantAttribute\Validation\GrantAttributeCreateValidator.cs" />

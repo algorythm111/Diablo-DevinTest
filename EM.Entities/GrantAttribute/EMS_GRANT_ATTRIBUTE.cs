@@ -10,7 +10,7 @@ namespace EM.Entities.GrantAttribute
     /// </summary>
     public partial class EMS_GRANT_ATTRIBUTE
     {
-        public decimal Id { get; set; }
+        public int Id { get; set; }
         public decimal CompanyId { get; set; }
         public string AttributeName { get; set; }
         public string Description { get; set; }

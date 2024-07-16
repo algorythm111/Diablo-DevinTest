@@ -13,6 +13,11 @@ namespace settings.utilities {
             return getGrantAttributesPromise;
         }
 
+        public updateGrantAttributeOrder(grantAttributesReorderList) {
+            const updateGatewaySvcPromise = this.grantAttributeGatewaySvc.updateGrantAttributeOrder(grantAttributesReorderList);
+            return updateGatewaySvcPromise;
+        }
+
         public createGrantAttribute(grantAttribute) {
             let createGatewaySvcPromise = this.grantAttributeGatewaySvc.createGrantAttribute(grantAttribute);
             return createGatewaySvcPromise;

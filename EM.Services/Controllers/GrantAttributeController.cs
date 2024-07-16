@@ -23,13 +23,15 @@ namespace EM.Services.Controllers
         private const string InvalidCreateParam = "Invalid request.";
 
         private readonly IGrantAttributeService _grantAttributeService;
+        private readonly IGrantAttributeRepository _grantAttributeRepo;
 
         /// <summary>
         /// Injecting end-point dependency.
         /// </summary>
-        public GrantAttributeController(IGrantAttributeService grantAttributeService)
+        public GrantAttributeController(IGrantAttributeService grantAttributeService, IGrantAttributeRepository grantAttributeRepo)
         {
             _grantAttributeService = grantAttributeService;
+            _grantAttributeRepo = grantAttributeRepo;
         }
 
         /// <summary>
@@ -71,9 +73,29 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetGrantAttributesAsync()
         {
-            var attributes = await _grantAttributeService.GetGrantAttributesAsync(SessionVars.CompanyID);
+            var attributes = await _grantAttributeRepo.GetAllGrantAttributesAsync(SessionVars.CompanyID);
             var grantAttributes = Mapper.Map<IList<GrantAttributeGetDto>>(attributes);
             return Request.CreateResponseMessage(grantAttributes);
         }
+
+        /// <summary>
+        /// Update display order of Grant Attributes
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPut]
+        [Route("displayorder")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> UpdateGrantAttributeDisplayOrderAsync(IList<GrantAttributeDisplayOrderUpdateDTO> updateOrderDto)
+        {
+            var newGrantAttributeAttributeOrders = Mapper.Map<IList<GrantAttributeDisplayOrderToUpdate>>(updateOrderDto);
+            var result = await _grantAttributeRepo.UpdateDisplayOrderAsync(newGrantAttributeAttributeOrders, SessionVars.CompanyID,
+                 SessionVars.UserID);
+            return CreateResponseFromResult(result);
+        }
+
     }
 }

@@ -25,5 +25,14 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="companyId"></param>
         /// <returns></returns>
         Task<IList<GrantAttributeResult>> GetAllGrantAttributesAsync(int companyId);
+
+        /// <summary>
+        /// Update display order of Grant Attribute
+        /// </summary>
+        /// <param name="newGrantAttributeDisplayOrders"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdateDisplayOrderAsync(IList<GrantAttributeDisplayOrderToUpdate> newGrantAttributeDisplayOrders, int companyId, int userId);
     }
 }

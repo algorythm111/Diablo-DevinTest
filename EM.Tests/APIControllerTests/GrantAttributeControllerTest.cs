@@ -26,11 +26,13 @@ namespace EM.Tests.APIControllerTests
         private const int ROLE_ID = 22; // SOA
 
         private readonly IGrantAttributeService _grantAttributeService;
+        private readonly IGrantAttributeRepository _grantAttributeRepo;
 
         public GrantAttributeControllerTest()
         {
             AutomapperFixture.Initialize();
             _grantAttributeService = Substitute.For<IGrantAttributeService>();
+            _grantAttributeRepo = Substitute.For<IGrantAttributeRepository>();
         }
 
         [Trait("TestCategory", "IntegrationTest")]
@@ -286,7 +288,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         private GrantAttributeController GenerateGrantAttributeController(
-            IGrantAttributeService grantAttributeService = null)
+            IGrantAttributeService grantAttributeService = null, IGrantAttributeRepository grantAttributeRepository = null)
         {
             var sUId = SessionScaffolder.DirectSessionGeneration(DefaultUser);
             SessionScaffolder.Setup(sUId, ROLE_ID, COMPANY_ID);
@@ -296,7 +298,8 @@ namespace EM.Tests.APIControllerTests
                 : controllerContextGenerator.GenerateControllerContext(sUId);
 
             var controller =
-                new GrantAttributeController(grantAttributeService ?? GrantAttributeService)
+                new GrantAttributeController(grantAttributeService ?? GrantAttributeService,
+                grantAttributeRepository ?? GrantAttributeRepository)
                 {
                     ControllerContext = context
                 };

@@ -9,7 +9,7 @@ namespace EM.Entities.GrantAttribute
     public partial class EMS_GRANT_ATTRIBUTE_LIST_VALUE
     {
         public decimal Id { get; set; }
-        public decimal GrantAttributeId { get; set; }
+        public int GrantAttributeId { get; set; }
         public string Value { get; set; }
         public DateTime LastModDateTime { get; set; }
         public decimal LastModUserId { get; set; }

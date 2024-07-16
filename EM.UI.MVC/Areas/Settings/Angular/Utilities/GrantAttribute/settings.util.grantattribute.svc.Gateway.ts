@@ -24,6 +24,11 @@ namespace settings.utilities {
             return deleteGrantAttributePromise.delete().$promise;
         }
 
+        updateGrantAttributeOrder = function (grantAttributesReorderList) {
+            const updateGrantAttributePromise = this.gatewaySvc.createResourceWithParams(this.grantAttributeUrl + "/displayorder");
+            return updateGrantAttributePromise.update(grantAttributesReorderList).$promise;
+        }
+
     }
     angular.module('settings.util')
         .service('grantAttributeGatewaySvc', GrantAttributeGatewayService);

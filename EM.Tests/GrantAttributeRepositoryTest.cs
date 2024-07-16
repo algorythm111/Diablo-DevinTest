@@ -99,6 +99,71 @@ namespace EM.Tests
 
         }
 
+
+        [Fact]
+        public async Task ReorderGrantAttributeAsync_Test()
+        {
+            //Arrange.
+
+            // Act
+
+            var entityToUpdate = new List<GrantAttributeDisplayOrderToUpdate>()
+            {
+                new GrantAttributeDisplayOrderToUpdate()
+                {
+                    Id = 1,
+                    DisplayOrder = 2
+                },
+                new GrantAttributeDisplayOrderToUpdate()
+                {
+                    Id = 2,
+                    DisplayOrder = 1
+                }
+            };
+
+            _dbContextMock.WithMockData(g => g.EMS_GRANT_ATTRIBUTE, new List<EMS_GRANT_ATTRIBUTE>()
+            {
+                new EMS_GRANT_ATTRIBUTE()
+                {
+                    AttributeName = "GA1",
+                    Id = 1,
+                    CompanyId = COMPANY_ID,
+                    DisplayOrder = 1
+                },
+                new EMS_GRANT_ATTRIBUTE() {
+                    AttributeName = "GA2",
+                    Id = 2,
+                    CompanyId = COMPANY_ID,
+                    DisplayOrder = 2
+                }
+            });
+
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+
+            var result = await sut.UpdateDisplayOrderAsync(entityToUpdate, COMPANY_ID, _userId);
+
+            var allAttributes = sut.GetAllGrantAttributesAsync(COMPANY_ID);
+
+            var updatedDisplayOrderForGA1 = allAttributes.Result.Where(x => x.Id == 1).Select(x => x.DisplayOrder)
+                .FirstOrDefault();
+
+            var updatedDisplayOrderForGA2 = allAttributes.Result.Where(x => x.Id == 2).Select(x => x.DisplayOrder)
+                .FirstOrDefault();
+
+            //Assert.
+            result.Successful
+                .Should()
+                .BeTrue();
+
+            result.Errors.Count
+                .Should()
+                .Be(0);
+
+            updatedDisplayOrderForGA1.Should().Be(2);
+            updatedDisplayOrderForGA2.Should().Be(1);
+        }
+
+
         public static IEnumerable<object[]> GetCodeAndDisplayOrder()
         {
             return Data().Select(d => new object[] { d });

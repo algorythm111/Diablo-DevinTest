@@ -67,6 +67,28 @@ namespace EM.Entities.Repositories
             return attributes;
         }
 
+        /// <inheritdoc cref="IGrantAttributeRepository.UpdateDisplayOrderAsync"/>
+        [Transaction]
+        public async Task<ISaveResult> UpdateDisplayOrderAsync(IList<GrantAttributeDisplayOrderToUpdate> newGrantAttributeDisplayOrders, int companyId, int userId)
+        {
+            var result = new SaveResult();
+
+            var attributeIds = newGrantAttributeDisplayOrders.Select(s => s.Id);
+
+            var displayOrderDataToUpdate = context.EMS_GRANT_ATTRIBUTE
+                    .AsExpandable()
+                    .Where(g => g.CompanyId == companyId && attributeIds.Contains(g.Id));
+
+            foreach (var grantAttributeOrder in displayOrderDataToUpdate)
+            {
+                grantAttributeOrder.DisplayOrder = newGrantAttributeDisplayOrders.First(f => f.Id == grantAttributeOrder.Id).DisplayOrder;
+                grantAttributeOrder.LastModDateTime = DateTime.Now;
+                grantAttributeOrder.LastModUserId = userId;
+            }
+            result.RecordsChanged += await context.SaveChangesAsync();
+            return result;
+        }
+
         [Trace]
         private static EMS_GRANT_ATTRIBUTE CreateNewEntity(int userId, int companyId,
             GrantAttributeToCreate newGrantAttribute)
