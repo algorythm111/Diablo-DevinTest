@@ -3207,7 +3207,8 @@ namespace EM.Entities.Repositories
                 Customizable = x.CUSTOMIZABLE,
                 CapAnalyticsRelativeFlag = x.CAPANALYTICSRELATIVEFLAG,
                 EnableCSVFlag = x.ENABLECSVFLAG,
-                EnableTXTFlag = x.ENABLETXTFLAG
+                EnableTXTFlag = x.ENABLETXTFLAG,
+                LogiReportId = x.LOGIREPORTID,
             });
 
             var reports = new List<Report>();
@@ -3247,6 +3248,8 @@ namespace EM.Entities.Repositories
                 report.CategoryId = (int?)entity.CategoryId;
                 report.SubCategoryId = (int?)entity.SubCategoryId;
                 report.CapAnalyticsRelativeFlag = entity.CapAnalyticsRelativeFlag.ToUpper() == "Y";
+                report.LogiReportId = entity.LogiReportId;
+
                 if (!string.IsNullOrEmpty(entity.AwardTypes))
                 {
                     string[] awards = entity.AwardTypes.Split(',');
@@ -9403,6 +9406,98 @@ namespace EM.Entities.Repositories
         {
             var seqNumber = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_CAPANALYTICS_REPORT.NEXTVAL FROM DUAL").FirstOrDefault();
             return reportCode + "_" + seqNumber.ToString();
+        }
+
+        [Transaction]
+        public ISaveResult RunDundasReport(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph, string reportResponseFormat)
+        {
+            var result = new ReportResult
+            {
+                Report = new Report(roleId, userId, filterGraph.ReportCode, companyId, filterGraph.IsSummary,
+                                    reportType, filterGraph.IsCustomBirt, filterGraph.IsBirtReport, reportResponseFormat)
+                {
+                    CompanyName =
+                        context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.COMPANYNAME ?? "",
+                    CurrencySymbol = GetCurrencySymbol(companyId)
+                },
+                ReportSupport = new ReportSupport("N")
+                {
+                    PrmAcctStandard = "Y",
+                    PrmTwoClass = "Y",
+                    BlnSummaryOnly = filterGraph.IsSummary,
+                    StrReportCode = filterGraph.ReportCode
+                }
+            };
+
+            result.BuildReportResultWithFilterGraphV1(filterGraph, companyId, validFilters: validFilters);
+
+            using (var ctx = context.Database.Connection)
+            {
+                ctx.Open();
+
+                #region SAVING INTO EMS_REPORT_XML_PARAMS
+
+                CreateNewEvent(sessionId, "E_View in browser button click", filterGraph.ReportCode, userId,
+                    result.Conditions);
+
+                SaveReportFilters(result.ReportParameters, sessionId, result.Report.ReportCode, result.Report);
+
+                CreateNewEvent(sessionId, "E_report filters saved", result.Report.ReportCode, userId);
+
+                #endregion
+
+                ctx.Close();
+            }
+            context.Dispose();
+
+            return result;
+        }
+
+        /// <summary>
+        /// This medthod is used to save data in ems_report_filters table & not in ems_report_xml_params table
+        /// </summary>
+        /// <param name="reportParameters"></param>
+        /// <param name="sessionId"></param>
+        /// <param name="reportCode"></param>
+        /// <param name="report"></param>
+        [Trace]
+        private void SaveReportFilters(List<ReportParameter> reportParameters, string sessionId, string reportCode,
+            Report report)
+        {
+            if (reportParameters == null)
+                return;
+
+            var existing =
+                context.EMS_REPORT_FILTERS.Where(x => x.SESSIONID == sessionId && x.REPORTCODE == reportCode);
+            if (existing.Any())
+            {
+                context.EMS_REPORT_FILTERS.RemoveRange(existing);
+                context.SaveChanges();
+            }
+
+            foreach (var param in reportParameters)
+            {
+                //SAVE INTO EMS REPORT XML PARAMS  
+                var parameters = BuildParametersForReportParams(param);
+                try
+                {
+                    parameters = BuildParametersForReportFilter(param, sessionId, reportCode);
+                    context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_REPORT_PARAMETER.SAVE_REPORT_FILTERS(" +
+                                                        "sessionid => :sessionid," +
+                                                        "rptcode => :rptcode," +
+                                                        "p_paramcode => :p_paramcode," +
+                                                        "p_paramvalue => :p_paramvalue," +
+                                                        "p_paramid => :p_paramid," +
+                                                        "p_paramfromdate => :p_paramfromdate," +
+                                                        "p_paramtodate => :p_paramtodate);" +
+                                                        "END;", parameters);
+
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Error saving params into ems_report_filters temp table: {ExceptionMessage}", ex.Message);
+                }
+            }
         }
 
         /// <summary>

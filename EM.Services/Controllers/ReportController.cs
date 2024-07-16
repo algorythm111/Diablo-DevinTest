@@ -29,6 +29,7 @@ using Newtonsoft.Json.Serialization;
 using System.Text.RegularExpressions;
 using NewRelic.Api.Agent;
 using System.Threading.Tasks;
+using System.Web.Script.Serialization;
 
 namespace EM.Services.Controllers
 {
@@ -2090,5 +2091,200 @@ namespace EM.Services.Controllers
         #endregion`
 
 
+        #region DundasReport
+
+        /// <summary>
+        /// Gets a report by report code
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        [HttpPost]
+        [Route("dundas/reportId/{reportCode}")]
+        [ResponseType(typeof(string))]
+        [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo       
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetDundasReport(string reportCode, ReportFilterGraphDTO filterGraph)
+        {
+            DundasReportDTO response = new DundasReportDTO();
+            response.ReportCode = reportCode;
+            response.SessionId = SessionVars.SUID;
+            response.CompanyId = SessionVars.CompanyID;
+            response.LogonToken = GetDundasLogonToken();
+
+            if (filterGraph.Filters.Count == 0)
+            {
+                response.DundasReportId = GetDundasReportId(reportCode);
+            }
+            else
+            {
+                response.DundasReportId = GetDundasReportId(reportCode);
+                response.ReportBeginDate = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportDateRange").ReportFilterItems[0].Value ?? null;
+                response.ReportEndDate = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportDateRange").ReportFilterItems[1].Value ?? null;
+
+                var bo = Mapper.Map<ReportFilterGraph>(filterGraph);
+                var reportResponseFormat = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportType")?.ReportFilterItems.First().Id ?? "html";
+
+                var runReport =
+                    _reportRepository.RunDundasReport(SessionVars.SUID, SessionVars.RoleID, SessionVars.UserID,
+                        SessionVars.CompanyID, ReportType.Standard, bo, reportResponseFormat) as ReportResult;
+                var dtoReport = Mapper.Map<ReportResultDTO>(runReport);
+            }
+
+            return Request.CreateResponse(response);
+        }
+
+        /// <summary>
+        /// Get details for Customize Dundas report
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        [HttpPost]
+        [Route("dundas/customize")]
+        [ResponseType(typeof(string))]
+        [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo       
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetCustomizeDundasReport()
+        {
+            DundasReportDTO response = new DundasReportDTO();
+            response.SessionId = SessionVars.SUID;
+            response.CompanyId = SessionVars.CompanyID;
+            response.LogonToken = GetDundasLogonToken();
+            response.DundasReportId = null;
+            
+            return Request.CreateResponse(response);
+        }
+
+        /// <summary>
+        /// Get details for Generate Dundas report
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        [HttpPost]
+        [Route("dundas/generate")]
+        [ResponseType(typeof(string))]
+        [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo       
+        [Transaction(Web = true)]
+        public HttpResponseMessage GetGenerateDundasReport()
+        {
+            DundasReportDTO response = new DundasReportDTO();
+            response.SessionId = SessionVars.SUID;
+            response.CompanyId = SessionVars.CompanyID;
+            response.LogonToken = GetDundasLogonToken();
+            response.DundasReportId = null;
+
+            return Request.CreateResponse(response);
+        }
+
+        /// <summary>
+        /// This function calls Dundas API with credential to get Logon Token Id so that Dundas Report can be loaded directly.
+        /// </summary>
+        /// <returns></returns>
+        private string GetDundasLogonToken()
+        {
+            var logOnTokenOptions =
+                new
+                {
+                    accountName = Constants.Constants.DundasBIViewerUsername,
+                    password = Constants.Constants.DundasBIViewerPassword,
+                };
+
+            // Create the REST logon endpoint URI.
+            UriBuilder uriBuilder = new UriBuilder(Constants.Constants.DundasBIServerUri);
+            uriBuilder.Path = uriBuilder.Path.TrimEnd('/') + "/api/LogOn/Token/";
+            Uri logonEndpoint = uriBuilder.Uri;
+
+            // Create string used in request body.
+            JavaScriptSerializer javaScriptSerializer = new JavaScriptSerializer();
+            string logOnTokenOptionsAsString =
+                javaScriptSerializer.Serialize(logOnTokenOptions);
+
+            // Create the HttpWebRequest.
+            HttpWebRequest request = (HttpWebRequest)WebRequest.Create(logonEndpoint);
+            request.Method = "POST";
+            request.UseDefaultCredentials = true;
+            request.ContentType = "application/json";
+            request.ContentLength = logOnTokenOptionsAsString.Length;
+
+            // Write the request body to the stream.
+            using (StreamWriter requestWriter = new StreamWriter(request.GetRequestStream(), System.Text.Encoding.ASCII))
+            {
+                requestWriter.Write(logOnTokenOptionsAsString);
+            }
+
+            // Send the request and get the response.
+            string responseString;
+            using (WebResponse webResponse = request.GetResponse())
+            {
+                Stream webStream = webResponse.GetResponseStream();
+                using (StreamReader responseReader = new StreamReader(webStream))
+                {
+                    responseString = responseReader.ReadToEnd();
+                }
+            }
+
+            // Process the response.
+            Dictionary<string, object> responseData =
+                (Dictionary<string, object>)javaScriptSerializer.Deserialize(responseString, typeof(object));
+
+            string logOnFailureReason = responseData["logOnFailureReason"].ToString();
+            string message = responseData["message"].ToString();
+
+            if (logOnFailureReason != "None")
+            {
+                // Logon error.
+                throw new Exception(logOnFailureReason + ": " + message);
+            }
+
+            // Authentication successful - return the logon token.
+            Guid logOnToken = new Guid(responseData["logOnToken"].ToString());
+            return logOnToken.ToString();
+        }
+
+        private string GetDundasReportId(string reportCode)
+        {
+            string dundasFileId = null;
+            if (!string.IsNullOrEmpty(reportCode))
+            {
+                switch (reportCode)
+                {
+                    case "ADMIN006":
+                        dundasFileId = "ccf2f1dd-110a-4c3a-aab5-00acc27e35d3";
+                        break;
+                    case "ACT_OPT_GRANTED":
+                        //dundasReportId = "a63379ca-06bf-4a96-ab4c-306f7ee8ed3c";
+                        dundasFileId = "d82dc22f-3e69-4aba-85d8-0f3c7a339544";
+                        break;
+                    case "SA_Vesting_Detail":
+                        dundasFileId = "adfeb9b5-8c4b-44f9-bfa1-c2fa0d0ba68f";
+                        break;
+                    default:
+                        dundasFileId = null;
+                        break;
+                }
+                return dundasFileId;
+            }
+            return dundasFileId;
+        }
+
+        /// <summary>
+        /// Gets a list of all available modernize reports
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        [HttpGet]
+        [Route("reportsAllModernize")]
+        [ResponseType(typeof(MetaData<List<ReportDTO>>))]
+        [Transaction(Web = true)]
+        [AllowAnonymous]
+        public HttpResponseMessage GetAllModernizeReports()
+        {
+            var reports = _reportRepository.GetAllAvailableReports(SessionVars.CompanyID, SessionVars.RoleID,
+                SessionVars.UserID);
+            var dtos = Mapper.Map<List<ReportDTO>>(reports);
+            var response = Request.CreateResponseMessage(dtos.FindAll(x => x.LogiReportId != null));
+            return response;
+        }
+        #endregion
     }
 }

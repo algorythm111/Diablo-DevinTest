@@ -1,0 +1,20 @@
+﻿@{
+    ViewBag.Title = "Modernize Report Builder";
+    Layout = "~/Areas/Reports/Views/Shared/_ReportLayout.cshtml";
+}
+<style>
+    .height-customizeReport {
+        height: 1000px;
+    }
+
+    .margin-top-15 {
+        margin-top: 15px;
+    }
+</style>
+<script src="../Scripts/Embed/dundas.embed.min.js" type="text/javascript"></script>
+<div id="reports">
+    <div class="row" ng-controller="modernizeReportBuilderController as ctrl">
+        <div id="CustomizeBIReport" class="height-customizeReport margin-top-15 col-sm-offset-1 col-sm-10">
+        </div>
+    </div>
+</div>
