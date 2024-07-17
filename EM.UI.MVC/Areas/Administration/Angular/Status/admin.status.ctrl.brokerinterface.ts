@@ -217,7 +217,8 @@
         var protocol = $location.protocol();
         var host = $location.host();
         var detailTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.brokererrordetail.html";
-        var nextGenDetailTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.nextgenbrokererrordetail.html";
+        var nextGenImpDetailTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.nextgenimpbrokererrordetail.html";
+        var nextGenExpDetailTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.nextgenexpbrokererrordetail.html";
         var exportTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.brokerexport.html";
         var importTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.brokerimport.html";
         var configureTemplate = protocol + "://" + host + "/em/Areas/Administration/Angular/Status/admin.status.modal.configureinterface.html";
@@ -231,21 +232,39 @@
                 return;
             }
             var fileTypes = ['Transaction', 'Participant Information Data - OS'];
-            if (me.brokerProfile.connectorCompanyName == 'NextGen' && (fileTypes.includes(row.fileType))) {
-                var modalInstance = $uibModal.open({
-                    templateUrl: nextGenDetailTemplate,
-                    controller: 'statusNextGenBrokerErrModalController',
-                    controllerAs: 'ctrl',
-                    size: 'bulk-edit',
-                    scope: $scope,
-                    // feed these into the controller
-                    resolve: {
-                        brokerlog: row
-                    }
-                });
-                modalInstance.result.then(function (result) {
-                    return;
-                });
+            if (me.brokerProfile.connectorCompanyName == 'NextGen') {
+                if (fileTypes.includes(row.fileType)) {
+                    var modalInstance = $uibModal.open({
+                        templateUrl: nextGenImpDetailTemplate,
+                        controller: 'statusNextGenImpBrokerErrModalController',
+                        controllerAs: 'ctrl',
+                        size: 'bulk-edit',
+                        scope: $scope,
+                        // feed these into the controller
+                        resolve: {
+                            brokerlog: row
+                        }
+                    });
+                    modalInstance.result.then(function (result) {
+                        return;
+                    });
+                }
+                else {
+                    var modalInstance = $uibModal.open({
+                        templateUrl: nextGenExpDetailTemplate,
+                        controller: 'statusNextGenExpBrokerErrModalController',
+                        controllerAs: 'ctrl',
+                        size: 'bulk-edit',
+                        scope: $scope,
+                        // feed these into the controller
+                        resolve: {
+                            brokerlog: row
+                        }
+                    });
+                    modalInstance.result.then(function (result) {
+                        return;
+                    });
+                }
             }
             else {
                 var modalInstance = $uibModal.open({

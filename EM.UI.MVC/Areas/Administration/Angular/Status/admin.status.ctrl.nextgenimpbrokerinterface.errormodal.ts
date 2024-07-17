@@ -1,6 +1,6 @@
 (function () {
     'use strict';
-    angular.module("admin.status").controller("statusNextGenBrokerErrModalController", modalCtrl);
+    angular.module("admin.status").controller("statusNextGenImpBrokerErrModalController", modalCtrl);
 
     modalCtrl.$inject = ["statusGateway", "$uibModalInstance", "gatewaySvc", "brokerlog", "downloadFileSvc", "modalAlertService"];
     function modalCtrl(statusGateway, $uibModalInstance, gatewaySvc, brokerlog, downloadFileSvc, modalAlertService) {

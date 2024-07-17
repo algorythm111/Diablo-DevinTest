@@ -430,6 +430,7 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\Grants\admin.comms.tmpl.grantsList.html" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
+    <Content Include="Areas\Administration\Angular\Status\admin.status.modal.nextgenexpbrokererrordetail.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
     <Content Include="Areas\Administration\Content\styles.css">
@@ -459,6 +460,7 @@
     <Content Include="Content\primary.min.css">
       <DependentUpon>primary.css</DependentUpon>
     </Content>
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.nextgenexpbrokerinterface.errormodal.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\editControlNumber.modal.ctrl.ts" />
@@ -472,7 +474,7 @@
     <Content Include="Content\Styles\remixicon\index.css">
       <DependentUpon>index.less</DependentUpon>
     </Content>
-    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.nextgenbrokerinterface.errormodal.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.nextgenimpbrokerinterface.errormodal.ts" />
     <Content Include="Views\Shared\_AntiForgeryToken.cshtml" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\editControlNumber.modal.tmpl.html" />
@@ -2566,7 +2568,7 @@
     <Compile Include="Areas\AdminHeader\AdminHeaderAreaRegistration.cs" />
     <Compile Include="Areas\Administration\AdministrationAreaRegistration.cs" />
     <Content Include="Areas\Administration\Angular\FileManager\admin.fileManager.modal.uploadFileConfirmation.html" />
-    <Content Include="Areas\Administration\Angular\Status\admin.status.modal.nextgenbrokererrordetail.html" />
+    <Content Include="Areas\Administration\Angular\Status\admin.status.modal.nextgenimpbrokererrordetail.html" />
     <Compile Include="Areas\Administration\Controllers\AnalyticsController.cs" />
     <Compile Include="Areas\Administration\Controllers\CommunicationsController.cs" />
     <Compile Include="Areas\Administration\Controllers\DocumentManagementController.cs" />
