@@ -37,7 +37,6 @@ namespace EM.Services.Controllers.LogiApiControllers
         [HttpPost]
         [Route("")]
         [ResponseType(typeof(string))]
-        [SkipURLCheck]
         [Transaction(Web = true)]
         public HttpResponseMessage LogiAccountSession()
         {
