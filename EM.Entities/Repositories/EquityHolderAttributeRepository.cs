@@ -302,14 +302,14 @@ namespace EM.Entities.Repositories
             var maskingRes = await _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(id);
             if (maskingRes.Any())
             {
-                var errMsg = $"{EquityHolderExistInFiltering} : {string.Join(", ", maskingRes.Take(2))}";
+                var errMsg = $"{EquityHolderExistInMasking} : {string.Join(", ", maskingRes.Take(2))}";
                 errMsg = maskingRes.Count > 2 ? string.Concat(errMsg, "...") : errMsg;
                 errorMsg.Add(errMsg);
             }
             var filteringRes = await _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(id);
             if (filteringRes.Any())
             {
-                var errMsg = $"{EquityHolderExistInMasking} : {string.Join(", ", filteringRes.Take(2))}";
+                var errMsg = $"{EquityHolderExistInFiltering} : {string.Join(", ", filteringRes.Take(2))}";
                 errMsg = filteringRes.Count > 2 ? string.Concat(errMsg, "...") : errMsg;
                 errorMsg.Add(errMsg);
             }
