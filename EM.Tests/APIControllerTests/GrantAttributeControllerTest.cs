@@ -270,6 +270,44 @@ namespace EM.Tests.APIControllerTests
                 .Be(InvalidCreateParam);
         }
 
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task UpdateGrantDisplayOrderAsync_Test()
+        {
+            // Arrange.
+            var sut = GenerateGrantAttributeController(_grantAttributeService, _grantAttributeRepo);
+            var updateDto = new List<GrantAttributeDisplayOrderUpdateDTO>{
+                new GrantAttributeDisplayOrderUpdateDTO()
+                {
+                    Id = 1,
+                    DisplayOrder = 1
+                },
+                new GrantAttributeDisplayOrderUpdateDTO()
+                {
+                    Id = 2,
+                    DisplayOrder = 2
+                }
+            };
+
+            //Act.
+            var response = await sut.UpdateGrantAttributeDisplayOrderAsync(updateDto);
+
+            // Assert.
+            var paUpdate = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            paUpdate
+                .Should()
+                .NotBeNull();
+
+            paUpdate.Successful
+                .Should()
+                .BeTrue();
+
+            paUpdate.Errors.Count
+                .Should()
+                .Be(0);
+        }
+
         public static IEnumerable<object[]> GrantAttributeData()
         {
             var randomNumber = new Random().Next(0, 150);
