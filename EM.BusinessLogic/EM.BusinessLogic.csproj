@@ -353,9 +353,11 @@
     <Compile Include="Companies\CurrencyInfo.cs" />
     <Compile Include="Companies\Enums\ExchangeRateBasis.cs" />
     <Compile Include="Companies\Validation\CurrencySettingsValidator.cs" />
+    <Compile Include="Interfaces\Logi\ILogiAccountService.cs" />
     <Compile Include="Interfaces\Persistence\IFxRateRepository.cs" />
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
     <Compile Include="Securities\Validation\IsinValidator.cs" />
+    <Compile Include="Services\Logi\LogiAccountService.cs" />
     <Compile Include="Transactions\TaLetterLog.cs" />
     <Compile Include="Transactions\TaLetter.cs" />
     <Compile Include="Transactions\Validation\TaLetterValidators.cs" />
@@ -2118,6 +2120,10 @@
     <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">
       <Project>{0cf25387-c625-418e-816d-6236fbc64a8b}</Project>
       <Name>EM.DTO</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\EM.LogiServices\EM.LogiServices.csproj">
+      <Project>{d1d10e47-fb23-440c-af73-1a3ecc53358a}</Project>
+      <Name>EM.LogiServices</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.Utilities\EM.Utilities.csproj">
       <Project>{794acfe2-fc1d-47d5-9def-04d3ab9564c9}</Project>
