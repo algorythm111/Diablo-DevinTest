@@ -26,12 +26,21 @@ namespace EM.Entities.Repositories
         private const string NameAlreadyExists = "Participant Attribute name already exists.";
         private const string EquityHolderTrackToUntrack = "The Participant Attribute cannot be updated to untracked as it contains participant tracked data.";
         private const string EquityHolderAttributeExistInRe = "Participant Attribute is utilized in Retirement Eligibility Rule";
+        private const string EquityHolderExistInMasking = "Participant Attribute is utilized in Security Admin Masking";
+        private const string EquityHolderExistInFiltering = "Participant Attribute is utilized in Security Admin Filtering";
         private const int LimitReached = 150;
         private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
+        private readonly IFieldLevelRestrictionMaskingRepository _fieldLevelRestrictionMaskingRepository;
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
 
-        public EquityHolderAttributeRepository(IOracleContext dbContext, ICompanyPlanRuleRepository companyPlanRuleRepository) : base(dbContext)
+        public EquityHolderAttributeRepository(IOracleContext dbContext, ICompanyPlanRuleRepository companyPlanRuleRepository,
+                                                IFieldLevelRestrictionMaskingRepository fieldLevelRestrictionMaskingRepository,
+                                                IFieldLevelRestrictionFilterRepository fieldLevelRestrictionFilterRepository)
+            : base(dbContext)
         {
             _companyPlanRuleRepository = companyPlanRuleRepository;
+            _fieldLevelRestrictionMaskingRepository = fieldLevelRestrictionMaskingRepository;
+            _fieldLevelRestrictionFilterRepository = fieldLevelRestrictionFilterRepository;
         }
 
         /// <inheritdoc cref="IEquityHolderAttributeRepository.CreateEquityHolderAttributeAsync"/>
@@ -88,6 +97,15 @@ namespace EM.Entities.Repositories
                     .FirstOrDefault(s => s.ID == newEquityHolderAttribute.Id && s.COMPANYID == companyId);
                 if (oldEquityHolderAttribute is null)
                     return ResultErrorFactory.GetErrorResult(InvalidEquityHolderAttributeDefinition);
+
+
+                if (oldEquityHolderAttribute.SECURITYMATRIXENABLED.ToUpper().Equals("Y") && !newEquityHolderAttribute.SecurityMatrixEnabled)
+                {
+                    var errorMsg = await ValidateMaskingAndFiltering(newEquityHolderAttribute.Id);
+                    if (errorMsg.Any())
+                        return ResultErrorFactory.GetErrorResult(errorMsg.ToArray());
+                }
+
 
                 var equityHolderMapping = await context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.AsExpandable().
                    Where(x => x.EQUITYHOLDERATTRIBUTEID == newEquityHolderAttribute.Id && x.DISABLE.ToUpper().Equals("N") && x.COMPANYID == companyId)
@@ -242,6 +260,10 @@ namespace EM.Entities.Repositories
                     return ResultErrorFactory.GetErrorResult(errMsg);
                 }
 
+                var errorMsg = await ValidateMaskingAndFiltering(id);
+                if (errorMsg.Any())
+                    return ResultErrorFactory.GetErrorResult(errorMsg.ToArray());
+
                 //update the display orders of the Participant Attributes listed after the attribute which is deleted,
                 //to keep the display orders consistent, as the display order is used in dragging functionality                        
                 await UpdateDisplayOrderOnDelete(data.COMPANYID, data.DISPLAYORDER);
@@ -271,6 +293,28 @@ namespace EM.Entities.Repositories
                 })
                 .ToListAsync();
             return attributes;
+        }
+
+        [Trace]
+        private async Task<List<string>> ValidateMaskingAndFiltering(decimal id)
+        {
+            var errorMsg = new List<string>();
+            var maskingRes = await _fieldLevelRestrictionMaskingRepository.GetMaskValuesByParticipantAttributeId(id);
+            if (maskingRes.Any())
+            {
+                var errMsg = $"{EquityHolderExistInFiltering} : {string.Join(", ", maskingRes.Take(2))}";
+                errMsg = maskingRes.Count > 2 ? string.Concat(errMsg, "...") : errMsg;
+                errorMsg.Add(errMsg);
+            }
+            var filteringRes = await _fieldLevelRestrictionFilterRepository.GetFilterValuesByParticipantAttributeId(id);
+            if (filteringRes.Any())
+            {
+                var errMsg = $"{EquityHolderExistInMasking} : {string.Join(", ", filteringRes.Take(2))}";
+                errMsg = filteringRes.Count > 2 ? string.Concat(errMsg, "...") : errMsg;
+                errorMsg.Add(errMsg);
+            }
+
+            return errorMsg;
         }
 
         //update the display orders of other the Equity-Holder Attributes after an attribute is deleted

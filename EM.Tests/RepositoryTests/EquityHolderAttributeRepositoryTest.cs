@@ -2,6 +2,7 @@
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities;
 using EM.Entities.EquityHolderAttribute;
+using EM.Entities.FieldLevelRestriction;
 using EM.Entities.Repositories;
 using EM.Tests.Helpers;
 using FluentAssertions;
@@ -24,6 +25,8 @@ namespace EM.Tests.RepositoryTests
 
         private readonly IOracleContext _dbContextMock;
         private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
+        private readonly IFieldLevelRestrictionMaskingRepository _fieldLevelRestrictionMaskingRepository;
+        private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
 
         private readonly int _userId;
 
@@ -31,6 +34,8 @@ namespace EM.Tests.RepositoryTests
         {
             _dbContextMock = Substitute.For<IOracleContext>();
             _companyPlanRuleRepository = Substitute.For<ICompanyPlanRuleRepository>();
+            _fieldLevelRestrictionMaskingRepository = Substitute.For<IFieldLevelRestrictionMaskingRepository>();
+            _fieldLevelRestrictionFilterRepository = Substitute.For<IFieldLevelRestrictionFilterRepository>();
             _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
@@ -146,8 +151,18 @@ namespace EM.Tests.RepositoryTests
                     COMPANYID = COMPANY_ID
                 });
 
+            _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES, new EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUE
+            {
+                EQUITYHOLDERATTRIBUTEID = PARTICIPANT_ATTRIBUTE_ID
+            });
+            _dbContextMock.WithMockData(x => x.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE, new EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE
+
+            {
+                EQUITYHOLDERATTRIBUTEID = PARTICIPANT_ATTRIBUTE_ID
+            });
+
             //Act
-            var sut = CreateSubjectUnderTest(_dbContextMock, _companyPlanRuleRepository);
+            var sut = CreateSubjectUnderTest(_dbContextMock, _companyPlanRuleRepository,_fieldLevelRestrictionMaskingRepository,_fieldLevelRestrictionFilterRepository);
             var result = await sut.DeleteEquityHolderAttributeAsync(PARTICIPANT_ATTRIBUTE_ID, COMPANY_ID);
 
             //Assert
@@ -306,9 +321,11 @@ namespace EM.Tests.RepositoryTests
             }
         }
 
-        private static EquityHolderAttributeRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, ICompanyPlanRuleRepository companyPlanRuleRepository = null)
+        private static EquityHolderAttributeRepository CreateSubjectUnderTest(IOracleContext oracleContext = null, ICompanyPlanRuleRepository companyPlanRuleRepository = null,
+            IFieldLevelRestrictionMaskingRepository _fieldLevelRestrictionMaskingRepository = null,
+            IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository = null)
         {
-            return new EquityHolderAttributeRepository(oracleContext, companyPlanRuleRepository);
+            return new EquityHolderAttributeRepository(oracleContext, companyPlanRuleRepository, _fieldLevelRestrictionMaskingRepository, _fieldLevelRestrictionFilterRepository);
         }
     }
 }
