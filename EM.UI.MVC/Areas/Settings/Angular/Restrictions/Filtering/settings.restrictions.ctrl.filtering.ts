@@ -310,13 +310,12 @@ namespace settings.restrictions {
                 let filterIds = this.filteringEntities.filter((m) => m.selected).map((m) => m.id);
                 this.restrictionSvc.isLoading = true;
                 this.filteringSvc.deleteFilterEntities(filterIds).then((res) => {
-                    if (res.successful && res.errors.length == 0) {
-                        this.selectedFilteringIndex = -1;
-                        this.selectedFilteringId = -1;
-                        this.filteringEntities = [];
-                        this.isTabDirty = false;
-                        this.getFilteringEntities();
-
+                    this.selectedFilteringIndex = -1;
+                    this.selectedFilteringId = -1;
+                    this.filteringEntities = [];
+                    this.isTabDirty = false;
+                    this.getFilteringEntities();
+                    if (res.successful && res.errors.length == 0) {                        
                         this.uiAlertsService.addNewAlert({
                             type: 'success',
                             message: 'Deleted Successfully'
