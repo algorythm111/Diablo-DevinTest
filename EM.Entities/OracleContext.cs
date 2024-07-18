@@ -1,9 +1,3 @@
-using System.Configuration;
-using System.Data;
-using System.Data.Common;
-using System.Data.Entity;
-using System.Diagnostics;
-using System.Runtime.CompilerServices;
 using EM.Entities.Accounting;
 using EM.Entities.Accounting.Configurations;
 using EM.Entities.Analytics;
@@ -24,6 +18,8 @@ using EM.Entities.Connectors;
 using EM.Entities.Connectors.Configurations;
 using EM.Entities.Documents;
 using EM.Entities.Documents.Configurations;
+using EM.Entities.EquityHolderAttribute;
+using EM.Entities.EquityHolderAttribute.Configurations;
 using EM.Entities.Equityholders;
 using EM.Entities.Equityholders.Configurations;
 using EM.Entities.ESPP;
@@ -32,6 +28,8 @@ using EM.Entities.Exercises;
 using EM.Entities.Exercises.Configurations;
 using EM.Entities.Features;
 using EM.Entities.Features.Configurations;
+using EM.Entities.FieldLevelRestriction;
+using EM.Entities.FieldLevelRestriction.Configuration;
 using EM.Entities.Functions;
 using EM.Entities.FxRates;
 using EM.Entities.FxRates.Configurations;
@@ -64,6 +62,7 @@ using EM.Entities.Plans;
 using EM.Entities.Plans.Configurations;
 using EM.Entities.Preclearance;
 using EM.Entities.Preclearance.Configurations;
+using EM.Entities.ReportRestriction.Configurations;
 using EM.Entities.Reports;
 using EM.Entities.Reports.Configurations;
 using EM.Entities.SchemaProperties;
@@ -72,11 +71,11 @@ using EM.Entities.Section16;
 using EM.Entities.Section16.Configurations;
 using EM.Entities.Securities;
 using EM.Entities.Securities.Configurations;
-using EM.Entities.TransferAgent;
 using EM.Entities.Taxes;
 using EM.Entities.Taxes.Configurations;
 using EM.Entities.TokenStore;
 using EM.Entities.TokenStore.Configurations;
+using EM.Entities.TransferAgent;
 using EM.Entities.Users;
 using EM.Entities.Users.Configurations;
 using EM.Entities.Views;
@@ -87,6 +86,14 @@ using EntityFramework.Functions;
 using Microsoft.AspNet.Identity.EntityFramework;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
+using System.Configuration;
+using System.Data;
+using System.Data.Common;
+using System.Data.Entity;
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
+using EM.Entities.BatchStatus;
+using EM.Entities.BatchStatus.Configurations;
 
 [assembly: InternalsVisibleTo("EM.Tests")]
 [assembly: InternalsVisibleTo("Newtonsoft.Json")]
@@ -216,6 +223,11 @@ namespace EM.Entities
         public DbSet<TA_LETTER_TEMPLATE> TA_LETTER_TEMPLATES { get; set; }
         public DbSet<TA_LETTER_LOG> TA_LETTER_LOG { get; set; }
 
+        public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE> EMS_EQUITYHOLDER_ATTRIBUTE { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING> EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
+
         public DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
         public DbSet<EMS_VOLATILITY_RATE> EMS_VOLATILITY_RATES { get; set; }
         public DbSet<BS__EMS_VOLATILITY> BS__EMS_VOLATILITY { get; set; }
@@ -238,6 +250,7 @@ namespace EM.Entities
         public DbSet<EMS_RECHARGE_ALLOC_RULE> EMS_RECHARGE_ALLOC_RULE { get; set; }
         public DbSet<EMS_RECHARGE_COUNTRY_RULE> EMS_RECHARGE_COUNTRY_RULE { get; set; }
         public DbSet<EMS_TAXABLE_GAIN_RULE> EMS_TAXABLE_GAIN_RULE { get; set; }
+        public DbSet<EMS_RE_BATCH_RPT> EMS_RE_BATCH_RPT { get; set; }
 
         // users
         #region Users
@@ -406,6 +419,25 @@ namespace EM.Entities
         public DbSet<EMS_TRANSACTION_TYPE> EMS_TRANSACTION_TYPES { get; set; }
         public DbSet<EMS_RS_AWARD> EMS_RS_AWARDS { get; set; }
         public DbSet<EMS_AWARD_TYPE> EMS_AWARD_TYPES { get; set; }
+
+        #endregion
+
+        // Restrictions
+        #region Restrictions
+        public DbSet<EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE> EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_MASK_ENTITY> EMS_EQUITYHOLDER_MASK_ENTITY { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_MASK_FIELD> EMS_EQUITYHOLDER_MASK_FIELD { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_MASK_FIELD_VALUE> EMS_EQUITYHOLDER_MASK_FIELD_VALUE { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_MASK_GROUP> EMS_EQUITYHOLDER_MASK_GROUP { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_MASK_GROUP_VALUE> EMS_EQUITYHOLDER_MASK_GROUP_VALUE { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_MASK_USER_MAPPING> EMS_EQUITYHOLDER_MASK_USER_MAPPING { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_FILTERS> EMS_EQUITYHOLDER_FILTERS { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUE> EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_FILTER_FIELD_VALUE> EMS_EQUITYHOLDER_FILTER_FIELD_VALUES { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_FILTER_FIELD> EMS_EQUITYHOLDER_FILTER_FIELDS { get; set; }
+        public DbSet<EMS_EQUITYHOLDER_FILTER_USER_MAPPING> EMS_EQUITYHOLDER_FILTER_USER_MAPPINGS { get; set; }
+        #endregion
+
         public DbSet<EMS_AWARD> EMS_AWARDS { get; set; }
         public DbSet<EMS_AWARD_LOAN> EMS_AWARD_LOANS { get; set; }
         public DbSet<BS__EMS_NQSO_STATE_LIMITATIONS> BS__EMS_NQSO_STATE_LIMITATIONS { get; set; }
@@ -447,7 +479,6 @@ namespace EM.Entities
         public DbSet<EMS_PERFORMANCE_TREATMENT_TYPE> EMS_PERFORMANCE_TREATMENT_TYPES { get; set; }
         public DbSet<EMS_PLAN_AWARD_TYPE> EMS_PLAN_AWARD_TYPES { get; set; }
         public DbSet<EMS_SERVICE_PERIOD_OVERRIDE> EMS_SERVICE_PERIOD_OVERRIDES { get; set; }
-        #endregion
 
         // securities
         #region Securities
@@ -664,6 +695,16 @@ namespace EM.Entities
         public DbSet<EMS_EMPLOYEE_FORM_TO_ROLE> EMS_EMPLOYEE_FORM_TO_ROLES { get; set; }
         #endregion
 
+        // Report Restriction
+        #region Report Restriction
+        public virtual DbSet<EMS_REPORT_RESTRICTION_CATEGORY_VALUE> EMS_REPORT_RESTRICTION_CATEGORY_VALUE { get; set; }
+        public virtual DbSet<EMS_REPORT_RESTRICTION_ENTITY> EMS_REPORT_RESTRICTION_ENTITY { get; set; }
+        public virtual DbSet<EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE> EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE { get; set; }
+        public virtual DbSet<EMS_REPORT_RESTRICTION_REPORT_VALUE> EMS_REPORT_RESTRICTION_REPORT_VALUE { get; set; }
+        public virtual DbSet<EMS_REPORT_RESTRICTION_USER_MAPPING> EMS_REPORT_RESTRICTION_USER_MAPPING { get; set; }
+
+        #endregion
+
         // importer
         #region Importer
         public DbSet<IMP_IMPORTERPARAMETERTABLE> IMP_IMPORTERPARAMETERTABLE { get; set; }
@@ -872,9 +913,21 @@ namespace EM.Entities
         #region Investor View
 
         public DbSet<INV_FIRM_COMPANY_LINK> INV_FIRM_COMPANY_LINKS { get; set; }
-
         #endregion
 
+
+        public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
+        public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT { get; set; }
+        public DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS { get; set; }
+
+        #region Company Plan Rules
+        public DbSet<BS__EMS_COMPANY_RULE> BS__EMS_COMPANY_RULE { get; set; }
+        public DbSet<BS__EMS_PLAN_COMPANY_RULE> BS__EMS_PLAN_COMPANY_RULE { get; set; }
+        public DbSet<BS__EMS_RULE_GRANT_TYPE_MAPPING> BS__EMS_RULE_GRANT_TYPE_MAPPING { get; set; }
+
+        public DbSet<BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING> BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
+
+        #endregion
         /// <summary>
         /// All entity wiring happens here. Convention will be to create a separate configuration file that contains the entity
         /// mappings in the appropriate project subfolder, then add that configuration here. This will keep the size down.
@@ -884,6 +937,12 @@ namespace EM.Entities
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
             modelBuilder.HasDefaultSchema(DefaultSchema);
+
+            modelBuilder.Configurations.Add(new EmsEquityHolderAttributeConfiguration());
+            modelBuilder.Configurations.Add(new EmsEquityHolderAttributeMappingConfiguration());
+            modelBuilder.Configurations.Add(new EmsEquityHolderAttributeHistoryConfiguration());
+            modelBuilder.Configurations.Add(new EmsEquityHolderAttributeFutureDataConfiguration());
+            modelBuilder.Configurations.Add(new EMS_RE_BATCH_RPT_Configuration());
 
             // Wrapper functions
             #region Wrapper functions
@@ -1196,6 +1255,17 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_LOAN_WINDOW_INTEREST_RATE_Configuration());
             modelBuilder.Configurations.Add(new EMS_LOAN_PAYMENT_Configuration());
             modelBuilder.Configurations.Add(new EMS_FVO_FROM_AWARDS_FILE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_MASK_GROUP_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_MASK_FIELD_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_MASK_ENTITY_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_MASK_GROUP_VALUE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_MASK_FIELD_VALUE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE_Configuration());
+            //modelBuilder.Configurations.Add(new EMS_PARTICIPANT_MASK_USER_MAPPING_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_FILTERS_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_FILTER_FIELD_VALUE_Configuration());
+            modelBuilder.Configurations.Add(new EMS_EQUITYHOLDER_FILTER_USER_MAPPING_Configuration());
             modelBuilder.Configurations.Add(new EMS_GRANT_DOCUMENT_Configuration());
             modelBuilder.Configurations.Add(new EMS_AWARD_GRANT_CODE_Configuration());
             modelBuilder.Configurations.Add(new EMS_AWARD_LABEL_Configuration());
@@ -1428,6 +1498,15 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_REPORT_FILTERS_Configuration());
             #endregion
 
+            // Report Restriction
+            #region Report Restriction
+            modelBuilder.Configurations.Add(new EmsReportRestrictionEntityConfiguration());
+            modelBuilder.Configurations.Add(new EmsReportRestrictionCategoryValueConfiguration());
+            modelBuilder.Configurations.Add(new EmsReportRestrictionSubcategoryValueConfiguration());
+            modelBuilder.Configurations.Add(new EmsReportRestrictionUserMappingConfiguration());
+
+            #endregion
+
             // importer
             #region importer
             modelBuilder.Configurations.Add(new IMP_IMPORTERPARAMETERTABLE_Configuration());
@@ -1632,6 +1711,10 @@ namespace EM.Entities
             modelBuilder.Configurations.Add(new EMS_CARVE_OUT_VALUE_DETAIL_Configuration());
             modelBuilder.Configurations.Add(new EMS_CARVE_OUT_ALLOCATION_Configuration());
             #endregion
+
+            modelBuilder.Configurations.Add(new BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS_Configuration());
+            modelBuilder.Configurations.Add(new BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT_Configuration());
+            modelBuilder.Configurations.Add(new BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS_Configuration());
 
             // Migration
             modelBuilder.Configurations.Add(new MIG_MIGRATION_SCHEDULE_Configuration());

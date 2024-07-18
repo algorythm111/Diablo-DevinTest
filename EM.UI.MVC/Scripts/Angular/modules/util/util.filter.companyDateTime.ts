@@ -1,19 +1,20 @@
-﻿(function () {
+﻿(() => {
 
     angular.module('util').filter('companyDateTime', filterFactoryFunction);
 
-    filterFactoryFunction.$inject = ["$filter", "profileState"];
+    filterFactoryFunction.$inject = ['dateFilter', 'profileState'];
 
-    function filterFactoryFunction($filter: ng.IFilterService, profileState: ProfileState) {
-        const filterDate = $filter('date');
+    function filterFactoryFunction(dateFilter: ng.IFilterDate, profileState: ProfileState) {
         const format = getDateTimeFormat(profileState.storage?.companyDateFormat);
-        return (input) => {
+        return (input, timeZone?: string | undefined) => {
             if (!input) return input;
             let date = new Date(input);
             if (isNaN(date.getTime())) {
                 date = input;
+            } else if (timeZone) {
+                date = new Date(date.toLocaleString('en-US', { timeZone: timeZone }));
             }
-            return filterDate(date, format);
+            return dateFilter(date, format);
         };
     }
 

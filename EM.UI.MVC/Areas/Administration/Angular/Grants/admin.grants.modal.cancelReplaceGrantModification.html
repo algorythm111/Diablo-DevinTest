@@ -308,7 +308,7 @@
     </div>
     <span ng-if="ctrl.newGrant.awardType === 'PNQ' || ctrl.newGrant.awardType === 'ISO' || ctrl.newGrant.awardType === 'NQSO' || ctrl.newGrant.awardType === 'SSAR' || ctrl.newGrant.awardType === 'CSAR'">
         <!--GRANT PRICE INPUT-->
-        <div class="col-sm-3" ng-if="ctrl.grantSvc.useMulticurrencyLayout">
+        <div class="col-sm-3" ng-if="ctrl.useMulticurrencyLayout()">
             <div class="form form-group">
                 <label class="control-label" for="grantPriceInput">GRANT PRICE INPUT</label>
                 <div class="input-group" uib-dropdown>
@@ -343,13 +343,13 @@
         </div>
 
         <!--CURRENCY EXCHANGE RATE-->
-        <div class="col-sm-3" ng-if="ctrl.grantSvc.useMulticurrencyLayout">
+        <div class="col-sm-3" ng-if="ctrl.useMulticurrencyLayout()">
             <div class="form form-group">
                 <label class="control-label" for="currencyExchangeRate">CURRENCY EXCHANGE RATE</label>
                 <input type="text" class="form-control input-sm text-right"
                        name="currencyExchangeRate" id="currencyExchangeRate"
                        ng-change="ctrl.calculateGrantPrice()"
-                       ng-disabled="ctrl.grantPriceInput.currency === ctrl.grantSvc.grant.stockExchangeCurrency"
+                       ng-disabled="ctrl.grantPriceInput.currency === ctrl.newGrant.stockExchangeCurrency"
                        ng-model="ctrl.grantPriceInput.exchangeRate" format-numbers precision="16" valuetype="price" />
             </div>
         </div>
@@ -358,9 +358,9 @@
         <div class="form-group">
             <label class="form-label" for="newGrantPrice">NEW GRANT PRICE/FMV AT GRANT</label>
             <div class="input-group">
-                <div ng-class="{'input-group': ctrl.grantSvc.grant.stockExchangeCurrency}">
+                <div ng-class="{'input-group': ctrl.newGrant.stockExchangeCurrency}">
                     <input type="number" ng-change="ctrl.calculateExchangeRate()" class="form-control input-sm text-right" id="newGrantPrice" name="newGrantPrice" element-modifier="inputValModifier" ng-model="ctrl.newGrant.grantPrice" required step="0.000001" min="0.000001" />
-                    <span ng-if="ctrl.grantSvc.grant.stockExchangeCurrency" class="input-group-addon border-left-0">{{ctrl.grantSvc.grant.stockExchangeCurrency}}</span>
+                    <span ng-if="ctrl.newGrant.stockExchangeCurrency" class="input-group-addon border-left-0">{{ctrl.newGrant.stockExchangeCurrency}}</span>
                 </div>
                 <span ng-if="!ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn" ng-click="ctrl.getPrice()">
                     <span class="glyphicon glyphicon-import" title="Load Market Price"></span>
@@ -375,9 +375,9 @@
         <div class="form-group">
             <label class="form-label" for="newGrantPrice">NEW FMV AT GRANT</label>
             <div class="input-group">
-                <div ng-class="{'input-group': ctrl.grantSvc.grant.stockExchangeCurrency}">
+                <div ng-class="{'input-group': ctrl.newGrant.stockExchangeCurrency}">
                     <input type="number" class="form-control input-sm text-right" id="newGrantPrice" name="newGrantPrice" element-modifier="inputValModifier" ng-model="ctrl.newGrant.marketPriceAtAward" required step="0.000001" min="0" />
-                    <span ng-if="ctrl.grantSvc.grant.stockExchangeCurrency" class="input-group-addon border-left-0">{{ctrl.grantSvc.grant.stockExchangeCurrency}}</span>
+                    <span ng-if="ctrl.newGrant.stockExchangeCurrency" class="input-group-addon border-left-0">{{ctrl.newGrant.stockExchangeCurrency}}</span>
                 </div>
                 <span ng-if="!ctrl.loadingMarketPrice" class="input-group-addon grants-input-btn" ng-click="ctrl.getPrice()">
                     <span class="glyphicon glyphicon-import" title="Load Market Price"></span>
@@ -392,9 +392,9 @@
         <div class="form-group">
             <label class="form-label" for="newGrantPrice">NEW GRANT PRICE</label>
             <div class="input-group">
-                <div ng-class="{'input-group': ctrl.grantSvc.grant.stockExchangeCurrency}">
+                <div ng-class="{'input-group': ctrl.newGrant.stockExchangeCurrency}">
                     <input type="number" class="form-control input-sm text-right" id="newGrantPrice" name="newGrantPrice" element-modifier="inputValModifier" ng-model="ctrl.newGrant.grantPrice" step="0.000001" min="0" />
-                    <span ng-if="ctrl.grantSvc.grant.stockExchangeCurrency" class="input-group-addon border-left-0">{{ctrl.grantSvc.grant.stockExchangeCurrency}}</span>
+                    <span ng-if="ctrl.newGrant.stockExchangeCurrency" class="input-group-addon border-left-0">{{ctrl.newGrant.stockExchangeCurrency}}</span>
                 </div>
             </div>
         </div>

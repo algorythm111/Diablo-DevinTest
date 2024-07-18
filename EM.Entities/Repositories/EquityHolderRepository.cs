@@ -10,6 +10,7 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Lookup;
+using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.Reports;
 using EM.BusinessLogic.Reports.Enums;
 using EM.BusinessLogic.Transactions.Enums;
@@ -48,18 +49,21 @@ namespace EM.Entities.Repositories
         private readonly IFeatureRepository _featureRepo;
         private readonly IUserManagementRepository _userManagementRepository;
         private readonly ILongSharesQueryFactory _longSharesQuery;
+        private readonly IEquityHolderAttributeMappingRepository _paMappingRepo;
 
         public EquityHolderRepository(IOracleContext databaseContext,
             IBrokerRepository brokerRepository,
             IFeatureRepository featureRepo,
             IUserManagementRepository userManagementRepository,
-            ILongSharesQueryFactory longSharesQuery)
+            ILongSharesQueryFactory longSharesQuery,
+            IEquityHolderAttributeMappingRepository paMappingRepo = null)
             : base(databaseContext)
         {
             _brokerRepository = brokerRepository;
             _featureRepo = featureRepo;
             _userManagementRepository = userManagementRepository;
             _longSharesQuery = longSharesQuery;
+            _paMappingRepo = paMappingRepo;
         }
 
 
@@ -605,13 +609,13 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveEquityHolderResult UpdateEquityHolder(EquityHolder equityHolder, int companyId, int userId)
+        public ISaveEquityHolderResult UpdateEquityHolder(EquityHolder equityHolder, int companyId, int userId, bool applyRetirementDatetoAllGrants = false, bool applyTaxRetirementDatetoAllGrants = false)
         {
             var result = new SaveEquityHolderResult();
 
             try
             {
-                result = PersistEquityHolder(equityHolder, companyId, userId, false);
+                result = PersistEquityHolder(equityHolder, companyId, userId, false, applyRetirementDatetoAllGrants, applyTaxRetirementDatetoAllGrants);
             }
             catch (Exception ex)
             {
@@ -3129,7 +3133,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private SaveEquityHolderResult PersistEquityHolder(EquityHolder equityHolder, int companyId, int userId, bool createNew)
+        private SaveEquityHolderResult PersistEquityHolder(EquityHolder equityHolder, int companyId, int userId, bool createNew, bool applyRetirementDatetoAllGrants = false, bool applyTaxRetirementDatetoAllGrants = false)
         {
             var result = new SaveEquityHolderResult();
 
@@ -3141,14 +3145,18 @@ namespace EM.Entities.Repositories
                 EMS_EQUITYHOLDER entity;
                 EquityHolder originalModel = null; // used for determining if date sensitive stuff should update. not used for new equityholders.
                 bool hireDateChanges = false; // hire dates are handled special for updates
+                bool isDOBChanged = false;
+                bool isPAValueChanged = false;
+                IList<EquityHolderAttributeMappingResult> originalPAM = null;
+                IList<EquityHolderAttributeMappingResult> updatedPAM = null;
                 if (createNew)
                 {
                     entity = new EMS_EQUITYHOLDER();
                     var key = context.Database.SqlQuery<Int64>("SELECT SEQ_EMS_EQUITYHOLDER.NEXTVAL FROM DUAL");
                     entity.EQUITYHOLDERID = key.FirstOrDefault();
-                    
+
                     Log.Debug("Creating new equityholder with id {EquityHolderId}", entity.EQUITYHOLDERID);
-                    
+
                     // make sure no duplicate equityholder code exists
                     var existingCodeCount = context.EMS_EQUITYHOLDERS.Count(x => x.EQUITYHOLDERCODE == equityHolder.EquityHolderCode && x.COMPANYID == companyId);
                     if (existingCodeCount > 0)
@@ -3175,9 +3183,18 @@ namespace EM.Entities.Repositories
                     }
 
                     Log.Debug("Updating equityholder {EquityHolderId}", entity.EQUITYHOLDERID);
-                   
+
                     originalModel = FindById(entity.EQUITYHOLDERID.ToInt(), companyId, equityHolder.AsOfDate);
+
+                    originalPAM = _paMappingRepo.GetAllEquityHolderAttributesLabels(companyId, entity.EQUITYHOLDERID.ToInt());
                     if (originalModel.EquityHolderCompanyInfo.HireDate.Value.Date != equityHolder.EquityHolderCompanyInfo.HireDate.Value.Date) hireDateChanges = true;
+
+                    if ((originalModel.DateOfBirth.HasValue && !equityHolder.DateOfBirth.HasValue)
+                        || (!originalModel.DateOfBirth.HasValue && equityHolder.DateOfBirth.HasValue)
+                        || (originalModel.DateOfBirth.HasValue && equityHolder.DateOfBirth.HasValue && (originalModel.DateOfBirth.Value != equityHolder.DateOfBirth.Value)))
+                    {
+                        isDOBChanged = true;
+                    }
                 }
 
                 int equityHolderId = entity.EQUITYHOLDERID.ToInt();
@@ -3200,6 +3217,7 @@ namespace EM.Entities.Repositories
                 entity.HOLDERTYPE = null;
                 entity.DATEOFBIRTH = equityHolder.DateOfBirth?.Date;
                 entity.RETELIGIBILITYDATE = equityHolder.RetirementEligibilityDate?.Date;
+                entity.TAXATIONREDATE = equityHolder.TaxationREDate?.Date;
                 entity.SUSPENDVESTUPONTERM = equityHolder.EquityHolderCompanyInfo.SuspendAwardVestUponTerm.ToBool() ? "Y" : "N";
                 entity.PARTICIPANTCOMMENT = equityHolder.Comments;
                 entity.PRECLEARANCEREQD = equityHolder.PreClearanceRequired ? "Y" : "N";
@@ -3235,7 +3253,10 @@ namespace EM.Entities.Repositories
 
                 // update beneficiaries
                 PersistEquityHolderBeneficiaries(entity, equityHolder, userId, companyId);
-
+                if (applyRetirementDatetoAllGrants && equityHolder.RetirementEligibilityDate.HasValue)
+                    UpdateRetirementEligibilityDatetoAllGrants(equityHolderId, companyId, equityHolder.RetirementEligibilityDate.Value);
+                if (applyTaxRetirementDatetoAllGrants && equityHolder.TaxationREDate.HasValue)
+                    UpdateTaxationREdatetoAwards(equityHolderId, companyId, equityHolder.TaxationREDate.Value);
                 // update date sensitive things
                 UpdateEquityHolderLookups(equityHolder, userId, companyId);
 
@@ -3253,17 +3274,57 @@ namespace EM.Entities.Repositories
                 UpdateEquityHolderAddress(equityHolder.ResidentialAddress, equityHolderId, companyId, userId);
                 UpdateEquityHolderAddress(equityHolder.BusinessAddress, equityHolderId, companyId, userId);
                 UpdateEquityHolderBrokerData(equityHolder, userId, companyId);
+                result = (SaveEquityHolderResult)_paMappingRepo.UpdateEquityHolderAttribute(equityHolder, userId, companyId);
+                if (result != null && !result.Successful)
+                {
+                    trans.Rollback();
+                    return result;
+                }
 
                 foreach (CompensationEntry comp in equityHolder.CompensationHistory)
                 {
                     UpdateCompensationHistory(comp, companyId, equityHolderId);
                 }
 
+                
+
                 try
                 {
                     result.RecordsChanged += context.SaveChanges();
+
+                    if (!createNew)
+                    {
+                        updatedPAM = _paMappingRepo.GetAllEquityHolderAttributesLabels(companyId, equityHolderId);
+
+                        isPAValueChanged = originalPAM.Join(updatedPAM,
+                               Ori => Ori.AttributeId,
+                               mod => mod.AttributeId,
+                               (Ori, mod) => new
+                               {
+                                   originalValue = Ori.Value,
+                                   updatedValue = mod.Value
+                               }).Any(PAM => PAM.originalValue != PAM.updatedValue);
+
+                        if (isDOBChanged || hireDateChanges || isPAValueChanged)
+                        {
+                            string failedGrants = GrantUpdateRETaxREDate(equityHolderId, companyId);
+                            if (!string.IsNullOrWhiteSpace(failedGrants))
+                            {
+                                var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
+                                if (failedGrantsArr.Length > 2)
+                                {
+                                    result.Warnings.Add("Blank Retirement Eligibility Date for grants : " + failedGrantsArr[0] + ", " + failedGrantsArr[1] + "...");
+                                }
+                                else
+                                {
+                                    result.Warnings.Add("Blank Retirement Eligibility Date for grant : " + string.Join(", ", failedGrantsArr));
+                                }
+                            }
+                        }
+                    }
+                    result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
-                    
+
                     Log.Debug("Saved equityholder {EquityHolderId}", entity.EQUITYHOLDERID);
 
                     // update the tax ID now that we are sure the equityholder exists in the database
@@ -3308,7 +3369,7 @@ namespace EM.Entities.Repositories
                         if (equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf != null)
                             UpdateTaxEntity(equityHolderId, equityHolder.EquityHolderCompanyInfo.TaxEntityIDAsOf.Value.Date, equityHolder.EquityHolderCompanyInfo.TaxEntityID, userId);
                     }
-                    
+
                     Log.Debug("Updated tax entity for equityholder {EquityHolderId}", entity.EQUITYHOLDERID);
 
                     result.CreatedEquityHolderId = entity.EQUITYHOLDERID.ToInt();
@@ -3340,6 +3401,38 @@ namespace EM.Entities.Repositories
             }
 
             return result;
+        }
+
+        private string GrantUpdateRETaxREDate(int equityHolderId, int companyId)
+        {
+            var result = new SaveResult();
+            var oracleParams = new[]
+            {
+                new OracleParameter("InEquityHolderId", OracleDbType.Decimal) { Value = equityHolderId },
+                new OracleParameter("InCompanyId", OracleDbType.Decimal) { Value = companyId },
+                new OracleParameter("OutMessage", OracleDbType.Varchar2, ParameterDirection.Output){ Size = 300 }
+            };
+
+            try
+            {
+                context.Database.ExecuteSqlCommand("BEGIN " + "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE_PROCESS.CALCULATE_RE_TAXRE_DATE_AND_UPDATE_GRANTS_BY_PARTICIPANT(" +
+                                                                    "InEquityHolderId => :InEquityHolderId," +
+                                                                    "InCompanyId => :InCompanyId," +
+                                                                    "OutMessage => :OutMessage);" +
+                                                                    "END;", oracleParams);
+
+                if (!((Oracle.ManagedDataAccess.Types.OracleString)oracleParams[2].Value).IsNull)
+                {
+                    return oracleParams[2].Value.ToString();
+                }
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Unable to Update Grant Retirement Eligibility or Taxation Retirement Eligibility date.");
+                result.Warnings.Add("Unable to Update Grant Retirement Eligibility or Taxation Retirement Eligibilitydate.");
+            }
+            return string.Empty;
         }
 
         [Trace]
@@ -5672,6 +5765,7 @@ namespace EM.Entities.Repositories
                                 RefField = e.REFERENCEFIELD,
                                 DateOfBirth = e.DATEOFBIRTH,
                                 RetirementEligibilityDate = e.RETELIGIBILITYDATE,
+                                TaxRetirementEligibilityDate = e.TAXATIONREDATE,
                                 TransferAgentAcctNbr = e.TRANSFERAGENTACCOUNTNUMBER,
                                 Comments = e.PARTICIPANTCOMMENT,
                                 UserId = e.USERID,
@@ -5808,6 +5902,7 @@ namespace EM.Entities.Repositories
                 eqh.ReferenceField = entity.RefField ?? "";
                 eqh.DateOfBirth = entity.DateOfBirth?.Date;
                 eqh.RetirementEligibilityDate = entity.RetirementEligibilityDate?.Date;
+                eqh.TaxationREDate = entity.TaxRetirementEligibilityDate?.Date;
                 eqh.TransferAgentAccountNumber = entity.TransferAgentAcctNbr ?? "";
                 eqh.Comments = entity.Comments ?? "";
                 eqh.UserId = entity.UserId.HasValue ? entity.UserId.Value.ToInt() : 0;
@@ -5933,6 +6028,10 @@ namespace EM.Entities.Repositories
                 if (eqh.RetirementEligibilityDate?.Year < 1910)
                 {
                     eqh.RetirementEligibilityDate = null;
+                }
+                if (eqh.TaxationREDate?.Year < 1910)
+                {
+                    eqh.TaxationREDate = null;
                 }
 
                 if (eqh.EquityHolderCompanyInfo.HireDate == null && pageSize == 1)
@@ -8421,7 +8520,41 @@ namespace EM.Entities.Repositories
 
             return saveResult;
         }
-
+        [Trace]
+        private void UpdateRetirementEligibilityDatetoAllGrants(int equityHolderId, int companyId, DateTime retirementEligibilityDate)
+        {
+            try
+            {
+                //if one participant having more than 1000 grants/rewards, entity framework code taking more than 50 seconds.So followed another approach i.e  exeute command for bulk  retirement update.
+                var p1 = new OracleParameter("retirementEligibilityDate", retirementEligibilityDate);
+                var p2 = new OracleParameter("equityHolderId", equityHolderId);
+                var p3 = new OracleParameter("companyId", companyId);
+                var parameters = new object[] { p1, p2, p3 };
+                context.Database.ExecuteSqlCommand("UPDATE BS__EMS_OPTION_GRANT SET RETELIGIBILITYDATE = :retirementEligibilityDate WHERE EQUITYHOLDERID = :equityHolderId and COMPANYID=:companyId and RETELIGIBILITYDATE IS NULL", parameters);
+                context.Database.ExecuteSqlCommand("UPDATE EMS_RS_AWARD SET RETELIGIBILITYDATE = :retirementEligibilityDate WHERE EQUITYHOLDERID = :equityHolderId and COMPANYID=:companyId and RETELIGIBILITYDATE IS NULL", parameters);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failed to update participant retirement eligibility date  as all grants retirement eligibility date for equity holder {EquityHolderId}", equityHolderId);
+            }
+        }
+        [Trace]
+        private void UpdateTaxationREdatetoAwards(int equityHolderId, int companyId, DateTime txretirementEligibilityDate)
+        {
+            try
+            {
+                var p1 = new OracleParameter("retirementEligibilityDate", txretirementEligibilityDate.Date);
+                var p2 = new OracleParameter("equityHolderId", equityHolderId);
+                var p3 = new OracleParameter("companyId", companyId);
+                var p4 = new OracleParameter("taxretirementEligibility", "Y");
+                var parameters = new object[] { p1, p2, p3, p4 };
+                context.Database.ExecuteSqlCommand("UPDATE EMS_RS_AWARD SET TAXATIONREDATE = :retirementEligibilityDate WHERE EQUITYHOLDERID = :equityHolderId and COMPANYID=:companyId and  TAXATIONREDATE IS NULL and TAXATIONRETIREMENTELIGIBLE= :taxretirementEligibility", parameters);
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "Failed to update participant TAXATIONREDATE  as applicable grants retirement eligibility date for equity holder {EquityHolderId}", equityHolderId);
+            }
+        }
         [Transaction]
         public ISaveResult UpdateTaxDistribution(int equityHolderId, int companyId, TaxDistributionEntry updatedTaxDist, int userID)
         {

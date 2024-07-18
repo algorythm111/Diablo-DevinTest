@@ -14,7 +14,7 @@
     @Scripts.Render("~/bundles/app")
     @Scripts.Render("~/bundles/js/SessionProfile/")
 }
-
+@Html.Partial("_AntiForgeryToken")
 
 @foreach (var css in Model.CustomCSS)
 {

@@ -97,6 +97,15 @@
                 currentContext.set("ADMINISTRATION.STATUS.PRECLEARANCEREQUESTS");
             }
         });
+
+        $stateProvider.state("BatchStatus", {
+            url: "/BatchStatus",
+            templateUrl: "/EM/Areas/Administration/Angular/Status/admin.status.tmpl.batchstatus.html",
+            controller: "statusBatchStatusController as ctrl",
+            onEnter: () => {
+                currentContext.set("ADMINISTRATION.STATUS.BATCHSTATUS");
+            }
+        });
     }
 
     routeConfig.$inject = ["$stateProvider", "$urlRouterProvider"];

@@ -18,7 +18,16 @@
         vm.validationContext.createReplaceForm = true;
         vm.employeeAwardAccountingMethods = ["Fixed", "Variable"];
 
-        if (vm.grantSvc.useMulticurrencyLayout) {
+
+
+        vm.useMulticurrencyLayout = () => {
+            // Per requirements, the multicurrency layout is applicable for ISO/NQSO/PNQ, 
+            // that is StockOptions excluding SSAR and CSAR.
+            return ["ISO", "NQSO", "PNQ"].indexOf(vm.newGrant.awardType) >= 0
+                && vm.grantSvc.isMultiCurrencyEnabled;
+        }
+
+        if (vm.grantSvc.isMultiCurrencyEnabled) {
             vm.grantPriceInput = {} as admin.grants.CurrencyInput;
             vm.grantPriceInput.currency = vm.grantSvc.$localStorage.userProfileLocal.companyCurrencySettings.currencies[0].isoSymbol;
             vm.newGrant.grantPriceInput = vm.grantPriceInput; 
@@ -65,6 +74,7 @@
                 });
                 marketPricePromise.finally(function () {
                     vm.loadingMarketPrice = false;
+                    vm.calculateExchangeRate();
                 });
             } else {
                 validationService.setFieldDirty(planField);
@@ -218,12 +228,12 @@
         }
 
         vm.calculateGrantPrice = () => {
-            if (!vm.grantSvc.useMulticurrencyLayout) return;
+            if (!vm.useMulticurrencyLayout()) return;
             vm.newGrant.grantPrice = +(vm.grantPriceInput.value * vm.grantPriceInput.exchangeRate).toPrecision(16);
         }
 
         vm.calculateExchangeRate = () => {
-            if (!vm.grantSvc.useMulticurrencyLayout) return;
+            if (!vm.useMulticurrencyLayout()) return;
             vm.grantPriceInput.exchangeRate = +(vm.newGrant.grantPrice / vm.grantPriceInput.value).toPrecision(16);
         }
 
@@ -261,6 +271,18 @@
                 const planPromise = vm.grantSvc.getPlan(vm.newGrant.planId);
                 planPromise.then(function (result) {
                     const plan = result;
+
+
+                    if (plan && vm.grantSvc.isMultiCurrencyEnabled) {
+                        vm.newGrant.stockExchangeCurrency = plan.security?.stockExchangeCurrency;
+
+                        if (vm.useMulticurrencyLayout()) {
+                            vm.newGrant.grantPriceInput.currency = plan.planCurrency
+                                || vm.grantSvc.$localStorage.userProfileLocal.companyCurrencySettings.currencies[0].isoSymbol;
+                            vm.updateGrantPrice();
+                        }
+                    }
+
                     vm.newGrant.grantActionSetup = plan.defaultGrantActionSetup;
                     vm.newGrant.planSharePrecision = plan.sharePrecision;
                     if (Number.isInteger(plan.sharePrecision)) {

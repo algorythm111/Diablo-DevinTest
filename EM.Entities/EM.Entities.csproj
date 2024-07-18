@@ -411,6 +411,14 @@
     <Compile Include="BackgroundJobs\Models\PartnerCompanies.cs" />
     <Compile Include="BackgroundJobs\Models\PendingLongShareSaleOrder.cs" />
     <Compile Include="BackgroundJobs\OptionExerciseJobs.cs" />
+    <Compile Include="BatchStatus\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS.cs" />
+    <Compile Include="BatchStatus\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS.cs" />
+    <Compile Include="BatchStatus\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT.cs" />
+    <Compile Include="BatchStatus\Configurations\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS_Configuration.cs" />
+    <Compile Include="BatchStatus\Configurations\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS_Configuration.cs" />
+    <Compile Include="BatchStatus\Configurations\BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT_Configuration.cs" />
+    <Compile Include="BatchStatus\Configurations\EMS_RE_BATCH_RPT_Configuration.cs" />
+    <Compile Include="BatchStatus\EMS_RE_BATCH_RPT.cs" />
     <Compile Include="Brokers\Configurations\EMS_BROKER_VALIDATION_KEYNAME_Configuration.cs" />
     <Compile Include="Brokers\Configurations\EMS_COMPANY_BROKER_TIER_Configuration.cs" />
     <Compile Include="Brokers\Configurations\EMS_BANK_HOLIDAY_Configuration.cs" />
@@ -426,6 +434,14 @@
     <Compile Include="Communications\Configurations\EMS_DOCUMENT_MERGE_SQL_Configuration.cs" />
     <Compile Include="Communications\EMS_DOCUMENT_MERGE_FIELDS.cs" />
     <Compile Include="Communications\EMS_DOCUMENT_MERGE_SQL.cs" />
+    <Compile Include="Companies\BS__EMS_COMPANY_RULE.cs" />
+    <Compile Include="Companies\BS__EMS_PLAN_COMPANY_RULE.cs" />
+    <Compile Include="Companies\BS__EMS_RULE_GRANT_TYPE_MAPPING.cs" />
+    <Compile Include="Companies\BS__EMS_RULE_PARTICIPANT_ATTRIBUTE_MAPPING.cs" />
+    <Compile Include="Companies\Configurations\BS__EMS_Company_Rule_Configuration.cs" />
+    <Compile Include="Companies\Configurations\BS__EMS_Plan_Company_Rule_Configuration.cs" />
+    <Compile Include="Companies\Configurations\BS__EMS_Rule_Grant_Type_Mapping_Configuration.cs" />
+    <Compile Include="Companies\Configurations\BS__EMS_Rule_Participant_Attribute_Mapping_Configuration.cs" />
     <Compile Include="Companies\EMS_COMPANY_CURRENCY.cs" />
     <Compile Include="Connectors\CDI_CACHE_TABLE.cs" />
     <Compile Include="Connectors\CDI_CACHE_CONTROL.cs" />
@@ -593,12 +609,20 @@
     <Compile Include="CompanyContacts\Configurations\COMPANY_CONTACT_DISTGROUP_Configuration.cs" />
     <Compile Include="CompanyContacts\COMPANY_CONTACT.cs" />
     <Compile Include="CompanyContacts\COMPANY_CONTACT_DISTGROUP.cs" />
+    <Compile Include="EquityHolderAttribute\Configurations\EmsEquityHolderAttributeConfiguration.cs" />
+    <Compile Include="EquityHolderAttribute\Configurations\EmsEquityHolderAttributeFutureDataConfiguration.cs" />
+    <Compile Include="EquityHolderAttribute\Configurations\EmsEquityHolderAttributeHistoryConfiguration.cs" />
+    <Compile Include="EquityHolderAttribute\Configurations\EmsEquityHolderAttributeMappingConfiguration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_EQH_TAX_DISTRIBUTION_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_EQUITYHOLDER_GROUP_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_EQUITYHOLDER_GROUP_MEMBER_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_OPTIONEE_USER_CODES_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_PARTICIPANT_DOCUMENT_CNTR_Configuration.cs" />
     <Compile Include="Equityholders\EMS_EQH_TAX_DISTRIBUTION.cs" />
+    <Compile Include="EquityHolderAttribute\EMS_EQUITYHOLDER_ATTRIBUTE.cs" />
+    <Compile Include="EquityHolderAttribute\EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.cs" />
+    <Compile Include="EquityHolderAttribute\EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA.cs" />
+    <Compile Include="EquityHolderAttribute\EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY.cs" />
     <Compile Include="Equityholders\EQUITYHOLDER_COMPANY_CONTACT.cs" />
     <Compile Include="Equityholders\EMS_EQUITYHOLDER_GROUP.cs" />
     <Compile Include="Equityholders\EMS_EQUITYHOLDER_GROUP_MEMBER.cs" />
@@ -639,6 +663,29 @@
     <Compile Include="Features\EMS_FEATURE_PARTNER_ISSUER.cs" />
     <Compile Include="Features\EMS_FEATURE_PARTNER.cs" />
     <Compile Include="Features\FEATURE_FILTER.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_EQUITYHOLDER_FILTERS_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUE_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_EQUITYHOLDER_FILTER_FIELD_VALUE_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_EQUITYHOLDER_MASK_ENTITY_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_EQUITYHOLDER_MASK_FIELD_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_EQUITYHOLDER_MASK_FIELD_VALUE_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_EQUITYHOLDER_MASK_GROUP_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_EQUITYHOLDER_MASK_GROUP_VALUE_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_EQUITYHOLDER_MASK_USER_MAPPING_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_EQUITYHOLDER_FILTERS.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUE.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_EQUITYHOLDER_FILTER_FIELD.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_EQUITYHOLDER_FILTER_FIELD_VALUE.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_EQUITYHOLDER_FILTER_USER_MAPPING.cs" />
+    <Compile Include="FieldLevelRestriction\Configuration\EMS_EQUITYHOLDER_FILTER_USER_MAPPING_Configuration.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_EQUITYHOLDER_MASK_ENTITY.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_EQUITYHOLDER_MASK_FIELD.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_EQUITYHOLDER_MASK_FIELD_VALUE.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_EQUITYHOLDER_MASK_GROUP.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_EQUITYHOLDER_MASK_GROUP_VALUE.cs" />
+    <Compile Include="FieldLevelRestriction\EMS_EQUITYHOLDER_MASK_USER_MAPPING.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_NUMBER_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_PREFIX_Convention.cs" />
     <Compile Include="Functions\F_BS__EMS_FMT_AWARD_SUFFIX_Convention.cs" />
@@ -1246,6 +1293,16 @@
     <Compile Include="Preclearance\Configurations\PRECLEARANCE_REQUEST_Configuration.cs" />
     <Compile Include="Preclearance\EMS_ATTESTATION_MESSAGE.cs" />
     <Compile Include="Preclearance\PRECLEARANCE_REQUEST.cs" />
+    <Compile Include="ReportRestriction\Configurations\EmsReportRestrictionEntityConfiguration.cs" />
+    <Compile Include="ReportRestriction\Configurations\EmsReportRestrictionCategoryValueConfiguration.cs" />
+    <Compile Include="ReportRestriction\Configurations\EmsReportRestrictionReportValueConfiguration.cs" />
+    <Compile Include="ReportRestriction\Configurations\EmsReportRestrictionSubcategoryValueConfiguration.cs" />
+    <Compile Include="ReportRestriction\Configurations\EmsReportRestrictionUserMappingConfiguration.cs" />
+    <Compile Include="ReportRestriction\EMS_REPORT_RESTRICTION_CATEGORY_VALUE.cs" />
+    <Compile Include="ReportRestriction\EMS_REPORT_RESTRICTION_ENTITY.cs" />
+    <Compile Include="ReportRestriction\EMS_REPORT_RESTRICTION_REPORT_VALUE.cs" />
+    <Compile Include="ReportRestriction\EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE.cs" />
+    <Compile Include="ReportRestriction\EMS_REPORT_RESTRICTION_USER_MAPPING.cs" />
     <Compile Include="Reports\Configurations\EMS_EMPLOYEE_FORM_Configuration.cs" />
     <Compile Include="Reports\Configurations\EMS_EMPLOYEE_FORM_TO_ROLE_Configuration.cs" />
     <Compile Include="Reports\Configurations\EMS_EVENT_PERFORMANCE_MONITOR_Configuration.cs" />
@@ -1258,7 +1315,13 @@
     <Compile Include="Reports\EMS_REPORT_JSON_DATA.cs" />
     <Compile Include="Repositories\AnalyticsRepository.cs" />
     <Compile Include="Repositories\AuditTableRepository.cs" />
+    <Compile Include="Repositories\BatchJobStatusRepository.cs" />
+    <Compile Include="Repositories\CompanyPlanRuleRepository.cs" />
+    <Compile Include="Repositories\EquityHolderAttributeMappingRepository.cs" />
+    <Compile Include="Repositories\EquityHolderAttributeRepository.cs" />
     <Compile Include="Repositories\DeltaFilesRepository.cs" />
+    <Compile Include="Repositories\FieldLevelRestrictionFilterRepository.cs" />
+    <Compile Include="Repositories\FieldLevelRestrictionMaskingRepository.cs" />
     <Compile Include="Repositories\FileManagerRepository.cs" />
     <Compile Include="Repositories\CompanyContactRepository.cs" />
     <Compile Include="Repositories\ContactInfoRepository.cs" />
@@ -1275,12 +1338,17 @@
     <Compile Include="Repositories\InvestorFirmsRepository.cs" />
     <Compile Include="Repositories\NotificationEventRepository.cs" />
     <Compile Include="Repositories\PreclearanceRepository.cs" />
+    <Compile Include="Repositories\ReportRestrictionRepository.cs" />
+    <Compile Include="Repositories\RestrictionRepository.cs" />
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Repositories\Validation\ConnectorValidationRepository.cs" />
+    <Compile Include="Repositories\Validation\MaskEntitiesValidationRepository.cs" />
+    <Compile Include="Repositories\Validation\CompanyRuleValidationRepository.cs" />
     <Compile Include="Repositories\Validation\UserValidationRepository.cs" />
     <Compile Include="Results\GetPreclearanceSharesForSaleResult.cs" />
     <Compile Include="Results\GetPreclearanceStockOptionsForSaleResult.cs" />
     <Compile Include="Results\ConvertSeriesResult.cs" />
+    <Compile Include="Results\SaveResultGeneric.cs" />
     <Compile Include="Securities\Configurations\EMS_INTEREST_RATE_SCHEDULE_Configuration.cs" />
     <Compile Include="Securities\Configurations\EMS_PROPOSED_SECURITY_SCHEDULE_Configuration.cs" />
     <Compile Include="Securities\EMS_INTEREST_RATE_SCHEDULE.cs" />
@@ -1645,7 +1713,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\EM.BusinessLogic\EM.BusinessLogic.csproj">
-      <Project>{edcdf6a3-552e-4e42-9392-d9dd082fe6e6}</Project>
+      <Project>{EDCDF6A3-552E-4E42-9392-D9DD082FE6E6}</Project>
       <Name>EM.BusinessLogic</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.DTO\EM.DTO.csproj">

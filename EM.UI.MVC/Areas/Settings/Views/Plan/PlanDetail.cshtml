@@ -22,7 +22,7 @@
                     <actions-dropdown action-list="headerCtrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
                 </div>
             </div>
-            <div class="row static-third-row-tall">
+            <div class="row static-third-row-tall alert-container">
                 <!-- alerts -->
                 <div class="col-sm-6 col-sm-offset-3">
                     <form-alert class="borderless"></form-alert>
@@ -45,6 +45,11 @@
                         <li role="presentation" ng-if="headerCtrl.fmvTabVisible"
                             ng-class="headerCtrl.planService.validationContext.fmvForm || !headerCtrl.planService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                             <a href="#" role="tab" ui-sref="FMV" ui-sref-active="tab-title-active">FMV</a>
+                        </li>
+
+                        <li role="presentation" ng-if="headerCtrl.reTabVisible"
+                            ng-class="headerCtrl.planService.validationContext.reForm || !headerCtrl.planService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                            <a href="#" role="tab" ui-sref="RetirementEligibility" ui-sref-active="tab-title-active">Retirement Eligibility</a>
                         </li>
 
                         <li role="presentation" ng-if="headerCtrl.roundingTabVisible"

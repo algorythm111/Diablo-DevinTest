@@ -17,6 +17,7 @@ interface IAppFilterService extends ng.IFilterService {
     (name: 'telephone'): IFilterTelephone;
     (name: 'trustHtml'): IFilterTrustHtml;
     (name: 'yesNo'): IFilterYesNo;
+    (name: 'formatAttributesArraytoString'): IFilterFormatAttributesArraytoString;
 }
 
 interface IFilterNumberLocale {
@@ -116,4 +117,8 @@ interface IFilterTrustHtml {
      * @param input The value to mark as trusted for $sce.HTML context.
      */
     (input: any): any;
+}
+
+interface IFilterFormatAttributesArraytoString {
+    (input: any): string;
 }

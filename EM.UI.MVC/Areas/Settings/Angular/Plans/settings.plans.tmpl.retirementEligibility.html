@@ -1,0 +1,143 @@
+﻿<div ng-form="reForm">
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="card card-default">
+                <div class="card-heading">Retirement Eligibility</div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-sm-4">
+                            <div class="form form-group">
+                                <label for="ruleId">RULE ID</label>
+                                <select class="form-control input-sm" id="ruleId"
+                                        ng-model="ctrl.newRule"
+                                        ng-options="option as option.ruleId for option in ctrl.unassignedRules">
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-2">
+                            <button disable-for-readonly type="button" class="form-control btn btn-primary top-buffer25" ng-click="ctrl.addRule()"><b>Add Rule</b></button>
+                        </div>
+                        <div class="col-sm-3 pull-right text-right" ng-if="!ctrl.isUserRoleReadOnly">
+                            <div class="form form-group">
+                                <label>&nbsp;</label>
+                                <div class="checkbox checkbox-primary">
+                                    <input id="recalculate-{{ctrl.planSvc.planId}}" type="checkbox" ng-model="ctrl.planSvc.toRecalculateRE">
+                                    <label for="recalculate-{{ctrl.planSvc.planId}}">
+                                        Recalculate
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <hr />
+                    <div class="row" ng-if="ctrl.showToggleAll">
+                        <div class="bottom-buffer col-sm-1 pull-right">
+                            <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-12">
+                            <uib-accordion close-others="false">
+                                <ul class="list-group bounded-height" ng-model="ctrl.planSvc.planRules" ui-sortable >
+                                    <li ng-repeat="rule in ctrl.planSvc.planRules track by rule.ruleId" class="plan-margin">
+                                        <uib-accordion-group class="card card-default" is-open="rule.isAccordianOpen">
+                                            <uib-accordion-heading>
+                                                <span class="card-heading  no-border no-border">{{ rule.ruleId }}<span class="priority-style">{{ $index + 1 }}</span></span>
+                                                <i class="pull-right glyphicon glyphicon-chevron-down"></i>
+                                            </uib-accordion-heading>
+                                            <div class="card-body">
+                                                <div class="row">
+                                                    <div class="col-sm-2 col-sm-offset-8">
+                                                        <button disable-for-readonly type="button" class="form-control btn btn-primary top-buffer25" ng-click="ctrl.removeRule(rule.ruleUID)"><b>Remove Rule</b></button>
+                                                    </div>
+                                                    <div class="col-sm-2">
+                                                        <button type="button" class="form-control btn btn-primary top-buffer25"><b>Rule Preview</b></button>
+                                                    </div>
+                                                </div><br />
+                                                <h2>Qualification</h2>
+                                                <hr />
+                                                <div class="row">
+                                                    <div class="col-sm-4">
+                                                        <label class="control-label" for="ageRange-{{rule.ruleUID}}">Age Range (Birth Date)</label>
+                                                        <input class="form-control input-sm" id="ageRange-{{rule.ruleUID}}" ng-model="rule.ageRange" disabled />
+                                                    </div>
+                                                    <div class="col-sm-4">
+                                                        <label class="control-label" for="yearsOfService-{{rule.ruleUID}}">Period Of Service (from Hire Date)</label>
+                                                        <input class="form-control input-sm" id="yearsOfService-{{rule.ruleUID}}" ng-model="rule.yearsOfService" disabled />
+                                                    </div>
+                                                    <div class="col-sm-4">
+                                                        <label class="control-label" for="grantHoldPeriod-{{rule.ruleUID}}">Grant Holding Period (from Grant Date)</label>
+                                                        <input class="form-control input-sm" id="grantHoldPeriod-{{rule.ruleUID}}" ng-model="rule.grantHoldPeriod" disabled />
+                                                    </div>
+                                                </div><br />
+                                                <div class="row">
+                                                    <div class="col-sm-6">
+                                                        <label class="control-label" for="applicableGrantTypes-{{rule.ruleUID}}">Applicable Grant</label>
+                                                        <input class="form-control input-sm" id="applicableGrantTypes-{{rule.ruleUID}}" ng-model="rule.applicableGrantTypes" disabled />
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <div class="form form-group">
+                                                            <label>&nbsp;</label>
+                                                            <div class="checkbox checkbox-primary">
+                                                                <input id="applytore-{{rule.ruleUID}}" type="checkbox" ng-model="rule.applyToRE" disabled>
+                                                                <label class="control-label" for="applytore-{{rule.ruleUID}}">
+                                                                    Apply for RE
+                                                                </label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-sm-3">
+                                                        <div class="form form-group">
+                                                            <label>&nbsp;</label>
+                                                            <div class="checkbox checkbox-primary">
+                                                                <input id="applytotaxre-{{rule.ruleUID}}" type="checkbox" ng-model="rule.applyToTaxFicaRE" disabled>
+                                                                <label class="control-label" for="applytotaxre-{{rule.ruleUID}}">
+                                                                    Apply for Taxation RE
+                                                                </label>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div><br />
+                                                <div class="row">
+                                                     <div class="col-sm-3">
+                                                        <label class="form-label">
+                                                            Grant Date
+                                                        </label>
+                                                        <input class="form-control input-sm" id="grantDetails-{{rule.ruleUID}}" ng-model="rule.grantDetails" disabled />
+                                                     </div>
+                                                </div><br />
+                                                <div>
+                                                    <participant-attributedata attributeslist="rule.participantAttributes"
+                                                                               enablepopupeditview="false"
+                                                                               textboxrows="4"
+                                                                               toresize="false"
+                                                                               ruleuid="rule.ruleUID" />
+                                                </div>
+                                                <h2>Derivation</h2>
+                                                <hr />
+                                                <div class="row">
+                                                    <div class="col-sm-4">
+                                                        <label class="control-label" for="ageDerivation-{{rule.ruleUID}}">Age (Birth Date)</label>
+                                                        <input class="form-control input-sm" id="ageDerivation-{{rule.ruleUID}}" ng-model="rule.ageDerivation" disabled />
+                                                    </div>
+                                                    <div class="col-sm-4">
+                                                        <label class="control-label" for="yearsOfServiceDerivation-{{rule.ruleUID}}">Period Of Service (from Hire Date)</label>
+                                                        <input class="form-control input-sm" id="yearsOfServiceDerivation-{{rule.ruleUID}}" ng-model="rule.yearsOfServiceDerivation" disabled />
+                                                    </div>
+                                                    <div class="col-sm-4">
+                                                        <label class="control-label" for="grantHoldingPeriodDerivation-{{rule.ruleUID}}">Grant Holding Period (from Grant Date)</label>
+                                                        <input class="form-control input-sm" id="grantHoldingPeriodDerivation-{{rule.ruleUID}}" ng-model="rule.grantHoldingPeriodDerivation" disabled />
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </uib-accordion-group>
+                                    </li>
+                                </ul>
+                            </uib-accordion>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,87 @@
+﻿<div class="modal-header">
+    <h1>Participant Attribute</h1>
+
+    <div class="row">
+        <div class="col-sm-10 col-sm-offset-1 top-buffer2">
+            <modal-alert class="borderless"></modal-alert>
+        </div>
+
+    </div>
+
+</div>
+<div class="modal-body" ng-form="participateAttributeForm">
+    <treasure-overlay-spinner active="ctrl.isLoading">
+        <button disable-for-readonly class="btn btn-primary pull-right" ng-click="ctrl.add()" ng-if="ctrl.participantAttrPopUpEditMode"> Add </button>
+
+        <table class="table table-stripe re-pa-tableContent">
+            <thead>
+                <tr>
+                    <th class="col-sm-6">Categories</th>
+                    <th class="col-sm-6">Values</th>
+                    <th ng-if="ctrl.participantAttrPopUpEditMode">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="data in ctrl.attributes">
+                    <td ng-if="ctrl.participantAttrPopUpEditMode" class="col-sm-6">
+                        <select class="form-control input-sm" name="category" element-modifier="inputValModifier" ng-click="ctrl.handleCategorySelect($index,data.participantAttributeId)"
+                                ng-model="data.participantAttributeId" ng-options="item.id as item.name for item in data.categoryDetails"></select>
+                    </td>
+                    <td ng-if="!ctrl.participantAttrPopUpEditMode" class="col-sm-6">
+                        <input type="text" id="value" name="category" class="input-sm form-control company-rule-table" ng-model="data.participantAttributeName"
+                               disabled="disabled" />
+                    </td>
+                    <td ng-if="ctrl.participantAttrPopUpEditMode" class="col-sm-6">
+                        <multiselect id="value"
+                                     name="value"
+                                     class="multiselect company-rule-table"
+                                     ng-model="data.participantAttributeValues"
+                                     options="item.key as item.equityHolderAttributeValue disable when item.disabled for item in data.participantAttributeDropdownValues track by item.equityHolderAttributeValue "
+                                     header="-- Select Value --"
+                                     multiple="true"
+                                     complex-models="true"
+                                     enable-filter="true"
+                                     show-all="true"
+                                     selected-header="values selected"
+                                     filter-placeholder="Search value..."
+                                     element-modifier="inputValModifier"
+                                     ng-disabled="!data.participantAttributeId || data.participantAttributeId.length == 0"
+                                     required></multiselect>
+                    </td>
+                    <td ng-if="!ctrl.participantAttrPopUpEditMode" class="col-sm-6">
+                        <multiselect id="value"
+                                     name="value"
+                                     class="multiselect restrictelementclick company-rule-table"
+                                     ng-model="data.participantAttributeValues"
+                                     options="item.key as item.equityHolderAttributeValue disable when item.disabled for item in data.participantAttributeDropdownValues track by item.equityHolderAttributeValue "
+                                     multiple="true"
+                                     complex-models="true"
+                                     enable-filter="true"
+                                     show-all="true"
+                                     selected-header="values selected"
+                                     filter-placeholder="Search value..."
+                                     element-modifier="inputValModifier"
+                                     ng-disabled="!data.participantAttributeId || data.participantAttributeId.length == 0"
+                                     required></multiselect>
+                    </td>
+                    <td ng-if="ctrl.participantAttrPopUpEditMode">
+                        <div class="background-color-white no-border form-control " ng-click="!ctrl.isCurrentProfileReadOnly && ctrl.deleteRow($index)">
+                            <span class="glyphicon glyphicon-trash" aria-hidden="true"
+                                  ng-class="{'readonly-enabled': ctrl.isCurrentProfileReadOnly}"
+                            ></span>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </treasure-overlay-spinner>
+
+</div>
+<div class="modal-footer">
+    <button disable-for-readonly type="button" class="btn btn-primary" ng-click="ctrl.saveAndClose()" ng-if="ctrl.participantAttrPopUpEditMode">
+        Save
+    </button>
+    <button type="button" class="btn btn-secondary" ng-click="ctrl.cancel()">
+        Cancel
+    </button>
+</div>

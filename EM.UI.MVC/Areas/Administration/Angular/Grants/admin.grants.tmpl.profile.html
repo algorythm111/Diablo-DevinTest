@@ -398,11 +398,45 @@
 
                             <!--RETIREMENT ELIGIBILITY DATE-->
                             <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType !== 'PIU'">
-                                <div class="form form-group">
-                                    <label class="control-label" for="retEligDate">RETIREMENT ELIGIBILITY DATE</label>
-                                    <date-picker-input input-id="retEligDate" input-name="retEligDate" date-model="ctrl.grantService.grant.retirementEligibilityDate"></date-picker-input>
+                                <div class="form-group">
+                                    <label class="control-label" for="retEligDate">RETIREMENT ELIGIBILITY DATE
+                                        <span ng-if="ctrl.grantService.grant.retirementEligibilityRuleName">({{ctrl.grantService.grant.retirementEligibilityRuleName}})</span> </label>
+                                    <div class="row">
+                                        <div class="col-xs-11">
+                                            <date-picker-input input-id="retEligDate" input-name="retEligDate" date-change="ctrl.changeREDate()" date-model="ctrl.grantService.grant.retirementEligibilityDate"></date-picker-input>
+                                        </div>
+                                        <div class="col-xs-1 addon-with-datepicker">
+                                            <span class="input-group-addon grants-input-btn" ng-class="{'readonly-enabled': ctrl.isCurrentProfileReadOnly}" ng-click="!ctrl.isCurrentProfileReadOnly && ctrl.calculateREDate()">
+                                                <span class="glyphicon"
+                                                      ng-class="{'glyphicon-refresh glyphicon-refresh-animate': ctrl.loadingREDate, 'glyphicon-import': !ctrl.loadingREDate}"
+                                                      title="Calculate Retirement Eligibility Date"></span>
+                                            </span>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
+
+                            <!--TAXATION RE DATE-->
+                            <div class="col-sm-3" ng-if="ctrl.isTaxationDateApplicable()">
+                                <div class="form-group">
+                                    <label class="control-label" for="taxationREDate">TAXATION RETIREMENT ELIGIBILITY DATE
+                                        <span ng-if="ctrl.grantService.grant.taxationRetirementEligibilityRuleName">({{ctrl.grantService.grant.taxationRetirementEligibilityRuleName}}) </span> </label>
+                                    <div class="row">
+                                        <div class="col-xs-11">
+                                            <date-picker-input input-id="taxationREDate" input-name="taxationREDate" date-change="ctrl.changeTaxREDate()"  date-model="ctrl.grantService.grant.taxationREDate" is-disabled="!ctrl.grantService.grant.taxationRetirementEligible"></date-picker-input>
+                                        </div>
+                                        <div class="col-xs-1 addon-with-datepicker" ng-if="ctrl.grantService.grant.taxationRetirementEligible">
+                                            <span class="input-group-addon grants-input-btn" ng-class="{'readonly-enabled': ctrl.isCurrentProfileReadOnly}" ng-click="!ctrl.isCurrentProfileReadOnly && ctrl.calculateTaxREDate()">
+                                                <span class="glyphicon" 
+                                                      ng-class="{'glyphicon-refresh glyphicon-refresh-animate': ctrl.loadingTaxationREDate, 'glyphicon-import': !ctrl.loadingTaxationREDate}" 
+                                                      title="Calculate Taxation Retirement Eligibility Date"
+                                                ></span>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
 
                             <div ng-if="ctrl.grantService.grant.awardType === 'ISO' || ctrl.grantService.grant.awardType === 'NQSO' || ctrl.grantService.grant.awardType === 'SSAR' || ctrl.grantService.grant.awardType === 'CSAR' || ctrl.grantService.grant.awardType === 'PNQ'">
                                 <!--OPTION EXPIRATION DATE-->
@@ -479,6 +513,17 @@
                                     <label class="control-label" for="linkedReGrant">LINKED GAAP-MODIFIED REGRANT</label>
                                     <input type="text" class="form-control input-sm" name="linkedReGrant" id="linkedReGrant" readonly
                                            ng-value="ctrl.htmlToPlaintext(ctrl.grantService.grant.linkedRegrant)" />
+                                </div>
+                            </div>
+
+                            <!-- Retirement Eligible -->
+                            <div class="col-sm-4" ng-if="ctrl.isTaxationDateApplicable()">
+                                <div class="form form-group">
+                                    <label>&nbsp;</label>
+                                    <div class="checkbox checkbox-primary">
+                                        <input type="checkbox" id="taxationRetirementEligible" name="taxationRetirementEligible" ng-model="ctrl.grantService.grant.taxationRetirementEligible" ng-change="ctrl.handleTaxationRetirementEligibleChange()" />
+                                        <label class="control-label" for="taxationRetirementEligible">TAXATION RETIREMENT ELIGIBLE</label>
+                                    </div>
                                 </div>
                             </div>
 
