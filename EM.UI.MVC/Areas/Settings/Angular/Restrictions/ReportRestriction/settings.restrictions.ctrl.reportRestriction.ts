@@ -162,12 +162,6 @@
             this.restrictionSvc.isLoading = true;
             this.reportRestrictionSvc.deleteReportRestrictions(reportRestrictionIds).then((res) => {
                 if (res.successful && res.errors.length == 0) {
-                    this.selectedReportRestrictionIndex = -1;
-                    this.selectedReportRestrictionId = -1;
-                    this.restrictionMembers = [];
-                    this.reportRestrictions = [];
-                    this.isTabDirty = false;
-                    this.getReportRestrictions();
                     this.uiAlertsService.success(`Deleted Successfully`);
                 } else {
                     let msg = res.errors.length > 0 ? res.errors.join(",") : "Error while saving!";
@@ -178,6 +172,12 @@
                     this.uiAlertsService.createErrorAlert(err);
                 })
                 .finally(() => {
+                    this.selectedReportRestrictionIndex = -1;
+                    this.selectedReportRestrictionId = -1;
+                    this.restrictionMembers = [];
+                    this.reportRestrictions = [];
+                    this.isTabDirty = false;
+                    this.getReportRestrictions();
                     this.restrictionSvc.isLoading = false;
                 });
             });

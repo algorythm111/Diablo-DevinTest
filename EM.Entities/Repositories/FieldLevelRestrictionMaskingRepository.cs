@@ -103,14 +103,17 @@ namespace EM.Entities.Repositories
             }
 
             // Participant Attributes
-            var maskParticipantAttributes = await context.EMS_EQUITYHOLDER_ATTRIBUTE.Where(pa => pa.SECURITYMATRIXENABLED == "Y" && pa.COMPANYID == companyId).Select(pa => new
-            {
-                Id = pa.ID,
-                DisplayName = pa.ATTRIBUTENAME,
-                MemberType = "P",
-                ParentMemberId = PARTICIPANT_ATTRIBUTE_GROUP_ID,
-                Selected = context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.Any(pv => pv.MASKID == maskId && pv.EQUITYHOLDERATTRIBUTEID == pa.ID)
-            }).OrderBy(p => p.DisplayName.ToLower()).ToListAsync();
+            var maskParticipantAttributes = await context.EMS_EQUITYHOLDER_ATTRIBUTE
+                .Where(pa => pa.COMPANYID == companyId && pa.SECURITYMATRIXENABLED.ToUpper().Equals("Y") && pa.DISABLE.ToUpper().Equals("N"))
+                .Select(pa => new
+                    {
+                        Id = pa.ID,
+                        DisplayName = pa.ATTRIBUTENAME,
+                        MemberType = "P",
+                        ParentMemberId = PARTICIPANT_ATTRIBUTE_GROUP_ID,
+                        Selected = context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.Any(pv => pv.MASKID == maskId && pv.EQUITYHOLDERATTRIBUTEID == pa.ID)
+                    })
+                .OrderBy(p => p.DisplayName.ToLower()).ToListAsync();
 
             foreach (var pa in maskParticipantAttributes)
             {
@@ -282,15 +285,17 @@ namespace EM.Entities.Repositories
         }
         public async Task<ISaveResult> DeleteMaskEntities(int companyId, int userId, List<int> maskIds)
         {
+            List<string> failedEntityNames = new List<string>();
             var result = new SaveResult();
             try
             {
                 foreach (var maskId in maskIds)
                 {
                     var mask = await GetMaskEntityQuery(companyId, maskId).FirstOrDefaultAsync();
-                    if (mask == null)
+                    if (mask is null) 
                     {
-                        result.Errors.Add(mask.MASKNAME+" - "+MaskEntityNotFound);
+                        result.Errors.Add(MaskEntityNotFound);
+                        return result;
                     }
 
                     // Check if there are entries in EMS_PARTICIPANT_MASK_USER_MAPPING
@@ -300,13 +305,18 @@ namespace EM.Entities.Repositories
 
                     if (mappings)
                     {
-                        result.Errors.Add($"Cannot delete mask entity {mask.MASKNAME} as it has associated user mappings.");
+                        failedEntityNames.Add(mask.MASKNAME);
                         continue;
                     }
 
                     mask.ISDELETED = "Y";
                     mask.LASTMODUSERID = userId;
                     mask.LASTMODDATETIME = DateTime.Now;
+                }
+
+                if (failedEntityNames.Count > 0)
+                {
+                    result.Errors.Add($"Cannot delete mask entities {string.Join(", ", failedEntityNames)} due to associated user mappings.");
                 }
 
                 await context.SaveChangesAsync();
