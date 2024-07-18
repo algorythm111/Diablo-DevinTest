@@ -337,7 +337,8 @@ namespace EM.Entities.Repositories
         public async Task<IList<string>> GetMaskValuesByParticipantAttributeId(decimal participantAttributeId)
         {
             var maskNamesResult = await context.EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE.AsExpandable()
-                .Where(x => x.EQUITYHOLDERATTRIBUTEID == participantAttributeId).Select(x=>x.EMS_EQUITYHOLDER_MASK_ENTITY.MASKNAME)
+                .Where(x => x.EQUITYHOLDERATTRIBUTEID == participantAttributeId && x.EMS_EQUITYHOLDER_MASK_ENTITY.ISDELETED.ToUpper().Equals("N"))
+                .Select(x=>x.EMS_EQUITYHOLDER_MASK_ENTITY.MASKNAME)
                 .ToListAsync();
             return maskNamesResult;
         }

@@ -417,7 +417,8 @@ namespace EM.Entities.Repositories
         public async Task<IList<string>> GetFilterValuesByParticipantAttributeId(decimal ParticipantAttributeId)
         {
             var filtersValue = await context.EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES.AsExpandable()
-                .Where(x=>x.EQUITYHOLDERATTRIBUTEID == ParticipantAttributeId).Select(x=>x.EMS_EQUITYHOLDER_FILTERS.FILTERNAME)
+                .Where(x=>x.EQUITYHOLDERATTRIBUTEID == ParticipantAttributeId && x.EMS_EQUITYHOLDER_FILTERS.ISDELETED.ToUpper().Equals("N"))
+                .Select(x=>x.EMS_EQUITYHOLDER_FILTERS.FILTERNAME)
                 .ToListAsync();
             return filtersValue;
         }
