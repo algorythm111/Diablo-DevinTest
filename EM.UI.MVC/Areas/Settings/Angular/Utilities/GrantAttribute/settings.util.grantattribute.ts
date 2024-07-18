@@ -2,7 +2,7 @@ namespace settings.utilities {
     export interface IGrantAttributeCreate {
         name: string,
         description: string,
-        disable: string,
+        disable: boolean,
         listValue: boolean,
         dataTypeId: number,
         listOfValues: IGrantAttributeListOfValues[]

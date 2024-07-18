@@ -4,12 +4,11 @@ namespace settings.utilities {
         grantAttribute: IGrantAttributeCreate = {
             name: "",
             description: "",
-            disable: "N",
+            disable: false,
             listValue: false,
             dataTypeId: 3,
             listOfValues: []
         };
-        disable: boolean = false;
         grantAttributeId: number;
         isCreatingNew: boolean;
         lstDataType: IGrantAttributeDataType[] = [];
@@ -170,8 +169,6 @@ namespace settings.utilities {
         }
         savePromise = () => {
             let savePromise;
-            this.grantAttribute.disable = this.disable ? 'Y' : 'N';
-            this.grantAttribute.listValue = this.grantAttribute.listValue;
             if (this.isCreatingNew) {
                 savePromise = this.grantAttributeSvc.createGrantAttribute(this.grantAttribute);
             }

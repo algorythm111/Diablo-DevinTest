@@ -40,7 +40,7 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                      new GrantAttributeToCreate
                      {
                          Name = "GA_001",
-                         Disable = "N",
+                         Disable = false,
                          DisplayOrder = 1,
                          ListOfValues = new List<GrantAttributeListValueResult>
                          {
@@ -58,7 +58,7 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                     new GrantAttributeToCreate
                     {
                         Name = "GA_002",
-                        Disable = "N",
+                        Disable = false,
                         DisplayOrder = 11,
                         ListOfValues = new List<GrantAttributeListValueResult>
                          {

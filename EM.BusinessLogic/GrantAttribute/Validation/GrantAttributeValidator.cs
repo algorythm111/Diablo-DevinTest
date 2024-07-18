@@ -7,12 +7,8 @@ namespace EM.BusinessLogic.GrantAttribute.Validation
 
     internal class GrantAttributeValidator : AbstractValidator<GrantAttributeBase>
     {
-        private const string InvalidDisable = "Disable value must be either Y or N.";
-
         private const int NameMaxLength = 50;
         private const int DescriptionMaxLength = 100;
-
-        private readonly string[] _booleanData = new[] { "Y", "N" };
 
         public GrantAttributeValidator()
         {
@@ -22,17 +18,6 @@ namespace EM.BusinessLogic.GrantAttribute.Validation
 
             RuleFor(x => x.Description)
                 .MaximumLength(DescriptionMaxLength);
-
-            RuleFor(x => x.Disable)
-                .NotEmpty()
-                .Length(1)
-                .Custom((disable, context) =>
-                {
-                    if (!_booleanData.Contains(disable))
-                    {
-                        context.AddFailure(InvalidDisable);
-                    }
-                });
         }
     }
 }

@@ -63,7 +63,7 @@ namespace EM.Entities.Repositories
                     Name = x.AttributeName,
                     Description = x.Description,
                     DisplayOrder = x.DisplayOrder,
-                    Disable = x.Disable,
+                    Disable = x.Disable.ToUpper().Equals("Y"),
                     LastModDateTime = x.LastModDateTime,
                     ListValue = x.ListValue.ToUpper().Equals("Y")
                 })
@@ -117,7 +117,7 @@ namespace EM.Entities.Repositories
                 AttributeName = newGrantAttribute.Name,
                 Description = newGrantAttribute.Description,
                 DisplayOrder = newGrantAttribute.DisplayOrder,
-                Disable = newGrantAttribute.Disable,
+                Disable = newGrantAttribute.Disable.ToDbString().ToUpper(),
                 LastModUserId = userId,
                 LastModDateTime = DateTime.Now,
                 GrantAttributeDataTypeId = newGrantAttribute.DataTypeId,

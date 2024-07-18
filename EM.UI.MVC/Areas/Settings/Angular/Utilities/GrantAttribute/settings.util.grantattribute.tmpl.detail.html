@@ -43,7 +43,7 @@
             </div>
             <div class="form-group col-sm-1" style="margin-top:1.5%;">
                 <div class="checkbox checkbox-primary">
-                    <input type="checkbox" id="disable" ng-model="ctrl.disable" />
+                    <input type="checkbox" id="disable" ng-model="ctrl.grantAttribute.disable" />
                     <label for="disable" class="form-label text-uppercase">Disable</label>
                 </div>
             </div>
@@ -65,7 +65,7 @@
                 </div>
             </div>
             <hr />
-            <div class="row" ng-if="ctrl.safeForReadOnly">
+            <div class="row">
                 <div class="col-sm-4" ng-if="ctrl.grantAttribute.dataTypeId == 3">
                     <div class="form form-group">
                         <label for="taxyear">Value</label>
