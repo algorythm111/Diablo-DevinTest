@@ -1477,7 +1477,7 @@ namespace EM.Entities.Repositories
 
             var UserAuthenticationList = new List<Dictionary<int, string>>();
             var UserAuthenticationEntities = context.EMS_COMPANY_AUTH.Where(x => x.COMPANYID == companyId);
-            /*if (UserAuthenticationEntities == null)
+            if (!UserAuthenticationEntities.Any())
             {
                 var item = new Dictionary<int, string> { { 1, null } };
                 UserAuthenticationList.Add(item);
@@ -1489,32 +1489,32 @@ namespace EM.Entities.Repositories
                 UserAuthenticationList.Add(item);
             }
             else
-            {*/
-            var entity = UserAuthenticationEntities.FirstOrDefault();
-            if (entity != null)
             {
-                if (entity.AUTH1LABEL != null)
+                var entity = UserAuthenticationEntities.FirstOrDefault();
+                if (entity != null)
                 {
-                    var item = new Dictionary<int, string> { { 1, entity.AUTH1DATATYPE.ToLower() == "date" ? entity.AUTH1LABEL + "(" + entity.AUTH1DATAFORMAT + ")" : entity.AUTH1LABEL } };
-                    UserAuthenticationList.Add(item);
-                }
-                if (entity.AUTH2LABEL != null)
-                {
-                    var item = new Dictionary<int, string> { { 2, entity.AUTH2DATATYPE.ToLower() == "date" ? entity.AUTH2LABEL + "(" + entity.AUTH2DATAFORMAT + ")" : entity.AUTH2LABEL } };
-                    UserAuthenticationList.Add(item);
-                }
-                if (entity.AUTH3LABEL != null)
-                {
-                    var item = new Dictionary<int, string> { { 3, entity.AUTH3DATATYPE.ToLower() == "date" ? entity.AUTH3LABEL + "(" + entity.AUTH3DATAFORMAT + ")" : entity.AUTH3LABEL } };
-                    UserAuthenticationList.Add(item);
-                }
-                if (entity.AUTH4LABEL != null)
-                {
-                    var item = new Dictionary<int, string> { { 4, entity.AUTH4DATATYPE != null && entity.AUTH4DATATYPE.ToLower() == "date" ? entity.AUTH4LABEL + "(" + entity.AUTH4DATAFORMAT + ")" : entity.AUTH4LABEL } };
-                    UserAuthenticationList.Add(item);
+                    if (entity.AUTH1LABEL != null)
+                    {
+                        var item = new Dictionary<int, string> { { 1, entity.AUTH1DATATYPE.ToLower() == "date" ? entity.AUTH1LABEL + "(" + entity.AUTH1DATAFORMAT + ")" : entity.AUTH1LABEL } };
+                        UserAuthenticationList.Add(item);
+                    }
+                    if (entity.AUTH2LABEL != null)
+                    {
+                        var item = new Dictionary<int, string> { { 2, entity.AUTH2DATATYPE.ToLower() == "date" ? entity.AUTH2LABEL + "(" + entity.AUTH2DATAFORMAT + ")" : entity.AUTH2LABEL } };
+                        UserAuthenticationList.Add(item);
+                    }
+                    if (entity.AUTH3LABEL != null)
+                    {
+                        var item = new Dictionary<int, string> { { 3, entity.AUTH3DATATYPE.ToLower() == "date" ? entity.AUTH3LABEL + "(" + entity.AUTH3DATAFORMAT + ")" : entity.AUTH3LABEL } };
+                        UserAuthenticationList.Add(item);
+                    }
+                    if (entity.AUTH4LABEL != null)
+                    {
+                        var item = new Dictionary<int, string> { { 4, entity.AUTH4DATATYPE != null && entity.AUTH4DATATYPE.ToLower() == "date" ? entity.AUTH4LABEL + "(" + entity.AUTH4DATAFORMAT + ")" : entity.AUTH4LABEL } };
+                        UserAuthenticationList.Add(item);
+                    }
                 }
             }
-            
             esppEligibilityOptions.UserAuthenticationFields = UserAuthenticationList;
 
             return esppEligibilityOptions;

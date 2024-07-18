@@ -1380,22 +1380,25 @@ namespace EM.Entities.Repositories
                 entity.REQUIRESAMEPAYMENTMETHOD = companyBrokerSettings.RequireSamePaymentMethod ? "Y" : "N";
 
                 var brokercompanyfeeEntity = context.EMS_COMPANY_BROKER_FEES.Where(t => t.COMPANYBROKERID == entity.COMPANYBROKERID).ToList();
-                foreach (var record in brokercompanyfeeEntity)
+                if (brokercompanyfeeEntity.Any())
                 {
-                    foreach (var brokerfee in companyBrokerSettings.BrokerFees)
+                    foreach (var record in brokercompanyfeeEntity)
                     {
-                        if (record.BROKERFEEID == brokerfee.BrokerFeeId)
+                        foreach (var brokerfee in companyBrokerSettings.BrokerFees)
                         {
-                            record.FEEAMOUNT = brokerfee.FeeAmount;
-                            record.CHARGEPARTICIPANTFLAG = brokerfee.ChargeParticipant ? "Y" : "N";
-                            record.APPLIESTONONSDSORDER = brokerfee.AppliesToNonSameDaySale ? "Y" : "N";
-                            record.APPLIESTOSDSORDER = brokerfee.AppliesToSameDaySale ? "Y" : "N";
-                            record.LASTMODDATETIME = DateTime.Now;
-                            record.LASTMODUSERID = userId;
+                            if (record.BROKERFEEID == brokerfee.BrokerFeeId)
+                            {
+                                record.FEEAMOUNT = brokerfee.FeeAmount;
+                                record.CHARGEPARTICIPANTFLAG = brokerfee.ChargeParticipant ? "Y" : "N";
+                                record.APPLIESTONONSDSORDER = brokerfee.AppliesToNonSameDaySale ? "Y" : "N";
+                                record.APPLIESTOSDSORDER = brokerfee.AppliesToSameDaySale ? "Y" : "N";
+                                record.LASTMODDATETIME = DateTime.Now;
+                                record.LASTMODUSERID = userId;
+                            };
                         }
                     }
                 }
-                /*else if (brokercompanyfeeEntity == null && companyBrokerSettings.BrokerFees.Any())
+                else if (companyBrokerSettings.BrokerFees.Any())
                 {
                     var key = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_COBRKR_FEES_ID.NEXTVAL FROM DUAL").First();
                     foreach (var brokerFee in companyBrokerSettings.BrokerFees)
@@ -1414,7 +1417,7 @@ namespace EM.Entities.Repositories
                         };
                         context.EMS_COMPANY_BROKER_FEES.Add(brokerFeeEntity);
                     }
-                }*/
+                }
                 var existingTier = context.EMS_COMPANY_BROKER_TIERS.FirstOrDefault(t => t.COMPANYBROKERID == entity.COMPANYBROKERID);
 
                 //Remove all tiers first
