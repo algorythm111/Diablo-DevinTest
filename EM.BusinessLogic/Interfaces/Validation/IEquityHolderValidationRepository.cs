@@ -1,7 +1,6 @@
 ﻿using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Lookup;
 using System.Collections.Generic;
-using System.Data;
 
 namespace EM.BusinessLogic.Interfaces.Validation
 {

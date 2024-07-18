@@ -1,9 +1,7 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using EM.BusinessLogic.Common;
+﻿using EM.BusinessLogic.Common;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Equityholders.Validation;
 using EM.BusinessLogic.Interfaces;
@@ -14,6 +12,9 @@ using EM.BusinessLogic.Taxes;
 using EM.Utilities;
 using FluentValidation.Results;
 using NewRelic.Api.Agent;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace EM.BusinessLogic.Equityholders
 {
@@ -46,6 +47,7 @@ namespace EM.BusinessLogic.Equityholders
         public bool HasLongShareLot { get; set; }
         public DateTime? DateOfBirth { get; set; }
         public DateTime? RetirementEligibilityDate { get; set; }
+        public DateTime? TaxationREDate { get; set; }
         public string TransferAgentAccountNumber { get; set; }
         public string Comments { get; set; }
         public int UserId { get; set; }
@@ -72,6 +74,7 @@ namespace EM.BusinessLogic.Equityholders
         public DateTime AsOfDate { get; set; }
 
         public EquityHolderBrokerData EquityHolderBrokerData { get; set; }
+        public IList<EquityHolderAttributeMappingCreate> EquityHolderAttributes { get; set; }
         public string PayrollSiteId { get; set; }
         public string PayrollLocation { get; set; }
         public string AccActivationSetting { get; set; }
@@ -86,11 +89,12 @@ namespace EM.BusinessLogic.Equityholders
             CompensationHistory = new List<CompensationEntry>();
             Beneficiaries = new List<EquityHolderBeneficiary>();
             ParticipantAdvisor = new ParticipantAdvisor();
+            EquityHolderAttributes = new List<EquityHolderAttributeMappingCreate>();
         }
 
 
         [Transaction]
-        public ISaveResult Save(IEquityHolderRepository equityHolderRepo, IAwardRepository awardRepo, IEquityHolderValidationRepository valRepo, int userId, int companyId)
+        public ISaveResult Save(IEquityHolderRepository equityHolderRepo, IAwardRepository awardRepo, IEquityHolderValidationRepository valRepo, int userId, int companyId, bool applyRetirementDatetoAllGrants = false, bool applyTaxRetirementDatetoAllGrants = false)
         {
             var phoneNumberUtil = new PhoneNumberUtilProxy();
             foreach (var beneficiary in Beneficiaries)
@@ -123,7 +127,7 @@ namespace EM.BusinessLogic.Equityholders
                 }
 
                 // persist their updated data
-                var updateResult = equityHolderRepo.UpdateEquityHolder(this, companyId, userId);
+                var updateResult = equityHolderRepo.UpdateEquityHolder(this, companyId, userId, applyRetirementDatetoAllGrants, applyTaxRetirementDatetoAllGrants );
 
                 ProcessNonEmployeeStatus(awardRepo, equityHolderRepo, userId);
 
@@ -161,7 +165,7 @@ namespace EM.BusinessLogic.Equityholders
             var result = Validate(valRepo, neverBeenTerminated);
             if (result.IsValid)
             {
-                var saveResult = Save(equityHolderRepo, awardRepo, valRepo, userId, companyId);
+                var saveResult = Save(equityHolderRepo, awardRepo, valRepo, userId, companyId,applyRetirementDatetoAllGrants, applyTaxRetirementDatetoAllGrants);
                 return saveResult;
             }
             var errFac = new ResultErrorFactory();

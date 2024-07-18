@@ -1,0 +1,26 @@
+﻿<div class="card card-section" ng-form="ruleDetailForm">
+    <div class="card-header">
+        <div class="row">
+            <div class="col-sm-4 top-buffer10">
+                <a ui-sref="RetirementEligibility" ui-sref-opts="{ reload: true }" class="disabled-gray">RETIREMENT ELIGIBILITY</a> <i class="fa fa-angle-right disabled-gray"></i>
+                {{ctrl.isCreatingNew ? "CREATE RULE" : ctrl.rule.ruleId}}
+            </div>
+            <div class="col-sm-8 pull-right">
+                <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+            </div>
+        </div>
+
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-sm-12">
+                <h2>Qualification</h2>
+                <hr />
+                <ng-include src="'../../Areas/Settings/Angular/Utilities/RetirementEligibility/ruledetails.partials/settings.util.retirementeligibility.tmpl.qualification.html'"></ng-include>
+                <h2>Derivation</h2>
+                <hr />
+                <ng-include src="'../../Areas/Settings/Angular/Utilities/RetirementEligibility/ruledetails.partials/settings.util.retirementeligibility.tmpl.derivation.html'"></ng-include>
+            </div>
+        </div>
+    </div>
+</div>

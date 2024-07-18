@@ -8,6 +8,10 @@
         getAuthToken(): string {
             return this.gateway.getAuthToken();
         }
+
+        getCsrfToken(): string {
+            return this.gateway.getCsrfToken();
+        }
         
         download(data: any): angular.IHttpPromise<string> {
             return this.gateway.download(data);

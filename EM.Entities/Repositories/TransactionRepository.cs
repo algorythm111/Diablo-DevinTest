@@ -5377,8 +5377,12 @@ namespace EM.Entities.Repositories
                             .Select(f => f.EMS_COMPANY_FILE_DATA.DATA).FirstOrDefault() ?? x.company.COMPANYLOGO,
 
                         // Plan
-                        PlanName = x.exercises.Select(e => e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME).FirstOrDefault()
-                                 ?? x.rsevents.Select(e => e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME).FirstOrDefault(),
+                        PlanName =
+                            x.exercises.Select(e => e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.CLIENTPLANNAME
+                                ?? e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME).FirstOrDefault() ??
+                            x.rsevents.Select(e => e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.CLIENTPLANNAME
+                                ?? e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME).FirstOrDefault(),
+
                         EsppPlanName = x.purchases.Select(e => e.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.ESPPPLANNAME).FirstOrDefault(),
 
                         // Stock option exercises. See proc "SP_EMS_RPT_ACT_OPT_DTR", report code "act_opt_dtr".
@@ -5412,7 +5416,7 @@ namespace EM.Entities.Repositories
                         PlanExercises = x.exercises.GroupBy(e => e.BS__EMS_OPTION_GRANT.BS__EMS_STOCK_OPTION_PLAN).Select(g => new
                         {
                             g.Key.STOCKOPTIONPLANID,
-                            PlanName = g.Key.STOCKOPTIONPLANNAME,
+                            PlanName = g.Key.CLIENTPLANNAME ?? g.Key.STOCKOPTIONPLANNAME,
                             SharesExercised = (decimal?)g.Sum(e => e.SHARESEXERCISED) ?? 0,
                             SharesForTaxesOptions = (decimal?)g.Sum(e => e.SHARESSWAPTOTAL + e.SHARESWHTOTAL) ?? 0,
                             NetSharesIssued = (decimal?)g.Sum(
@@ -5424,7 +5428,7 @@ namespace EM.Entities.Repositories
                         PlanRsEvents = x.rsevents.GroupBy(e => e.EMS_RS_AWARD.BS__EMS_STOCK_OPTION_PLAN).Select(g => new
                         {
                             g.Key.STOCKOPTIONPLANID,
-                            PlanName = g.Key.STOCKOPTIONPLANNAME,
+                            PlanName = g.Key.CLIENTPLANNAME ?? g.Key.STOCKOPTIONPLANNAME,
                             SharesReleased = g.Sum(
                                     e => e.RSTAXEVENTTYPECODE == "DV" ? 0
                                        : e.SHARESTAXED + OracleFunctions.F_EMS_ROUND_VALUE(e.EMS_RS_AWARD.STOCKOPTIONPLANID, 7, e.DESHARESTAXED, 0, 0)) ?? 0,
