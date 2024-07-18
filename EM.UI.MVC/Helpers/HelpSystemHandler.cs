@@ -1,5 +1,6 @@
-﻿using NewRelic.Api.Agent;
+﻿using System;
 using System.Web;
+using NewRelic.Api.Agent;
 
 namespace EM.UI.MVC.Helpers
 {
@@ -13,11 +14,17 @@ namespace EM.UI.MVC.Helpers
         {
             var request = context.Request;
             var token = request.RequestContext.HttpContext.GetBearerToken();
-            if (string.IsNullOrEmpty(token) && request.Url.AbsoluteUri.Contains("/help/"))
+            if (string.IsNullOrEmpty(token)
+                && (request.Url.AbsolutePath.IndexOf("/help/", StringComparison.OrdinalIgnoreCase) >= 0
+                 || request.Url.AbsolutePath.IndexOf("/help_espp/", StringComparison.OrdinalIgnoreCase) >= 0
+                 || request.Url.AbsolutePath.IndexOf("/help_sec16/", StringComparison.OrdinalIgnoreCase) >= 0))
             {
                 context.Response.Redirect("/em/Account/Login");
             }
-            if (!string.IsNullOrEmpty(token) && request.Url.AbsoluteUri.Contains("/help/Content/"))
+            if (!string.IsNullOrEmpty(token)
+                && (request.Url.AbsolutePath.IndexOf("/help/Content/", StringComparison.OrdinalIgnoreCase) >= 0
+                 || request.Url.AbsolutePath.IndexOf("/help_espp/Content/", StringComparison.OrdinalIgnoreCase) >= 0
+                 || request.Url.AbsolutePath.IndexOf("/help_sec16/Content/", StringComparison.OrdinalIgnoreCase) >= 0))
             {
                 string fileName = "";
                 if (request.Url.AbsoluteUri.Contains(".htm"))
