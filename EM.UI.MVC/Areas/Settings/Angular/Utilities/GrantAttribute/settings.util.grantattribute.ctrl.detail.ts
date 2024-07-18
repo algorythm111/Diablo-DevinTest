@@ -1,10 +1,16 @@
 namespace settings.utilities {
     class GrantAttributeDetailController {
 
-        grantAttribute: IGrantAttributeCreate;
+        grantAttribute: IGrantAttributeCreate = {
+            name: "",
+            description: "",
+            disable: "N",
+            listValue: false,
+            dataTypeId: 3,
+            listOfValues: []
+        };
         disable: boolean = false;
         grantAttributeId: number;
-        dataTypeId: number;
         isCreatingNew: boolean;
         lstDataType: IGrantAttributeDataType[] = [];
         validationContext: any = {};
@@ -12,11 +18,11 @@ namespace settings.utilities {
         grantAttributeUpdate: IGrantAttributeUpdate;
         value: any;
         $localStorage: any;
-        safeForReadOnly: any;
+        safeForReadOnly: boolean;
         gridOptions: any;
-        listValue: boolean = false;
-        listOfValues: IGrantAttributeListOfValues[] = [];
-        previousDataTypeId: number; 
+        previousDataTypeId: number = 3; 
+        isBtnAddVisible: boolean = true; 
+        oldValue: string;
 
         get currentScope() {
             return this.$scope as any;
@@ -30,8 +36,7 @@ namespace settings.utilities {
             "uiAlertsService",
             "$uibModal",
             "$state",
-            "$confirm",
-            "$localStorage"
+            "$confirm"
         ];
         constructor(
             private $scope: ng.IScope,
@@ -43,10 +48,7 @@ namespace settings.utilities {
             private $uibModal: ng.ui.bootstrap.IModalService,
             private $state: ng.ui.IStateService,
             private $confirm: IConfirmFactory,
-            $localStorage
         ) {
-            this.$localStorage = $localStorage;
-            this.safeForReadOnly = this.$localStorage.userProfileLocal.securityLevel >= 2;
             this.grantAttributeId = stateParams?.id;
             utilitiesMainService.isInitialized.intialized = false;
             uiAlertsService.clearAlerts();
@@ -73,7 +75,7 @@ namespace settings.utilities {
 
             this.gridOptions = {
                 columnDefs: [
-                    { field: 'value', displayName: 'Value', enableColumnMenu: true, enableCellEdit: this.safeForReadOnly }
+                    { field: 'value', displayName: 'Value', enableColumnMenu: true, enableCellEdit: false }
                 ]
             }
             ///Removing the Delete action button from create flow.
@@ -101,7 +103,7 @@ namespace settings.utilities {
             savePromise.then((result) => {
                 this.lstDataType = result.data;
                 if (this.isCreatingNew) {
-                    this.dataTypeId = 3;
+                    this.grantAttribute.dataTypeId = 3;
                 }
             });
         }
@@ -121,13 +123,14 @@ namespace settings.utilities {
             return this.validationContext.grantAttributeDetailForm
         };
 
+       
         changeDatatype = () => {
-            if (this.listOfValues.length > 0) {
-                this.dataTypeId = this.previousDataTypeId;
+            if (this.grantAttribute.listOfValues.length > 0) {
+                this.grantAttribute.dataTypeId = this.previousDataTypeId;
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createErrorAlert("Can not change Data type. Please clear list of values to change Data type.");
             } else {
-                this.previousDataTypeId = this.dataTypeId;
+                this.previousDataTypeId = this.grantAttribute.dataTypeId;
             }
         }
 
@@ -168,9 +171,7 @@ namespace settings.utilities {
         savePromise = () => {
             let savePromise;
             this.grantAttribute.disable = this.disable ? 'Y' : 'N';
-            this.grantAttribute.dataTypeId = this.dataTypeId;
-            this.grantAttribute.listOfValues = this.listOfValues;
-            this.grantAttribute.listValue = this.listValue;
+            this.grantAttribute.listValue = this.grantAttribute.listValue;
             if (this.isCreatingNew) {
                 savePromise = this.grantAttributeSvc.createGrantAttribute(this.grantAttribute);
             }
@@ -215,25 +216,97 @@ namespace settings.utilities {
             });
         }
 
+        onclickFunc = (row) => {
+            this.oldValue = row.value;
+            this.isBtnAddVisible = false;
+            if (this.grantAttribute.dataTypeId == 1) {
+                this.value = this.convertStringToDate(row.value); 
+            } else {
+                this.value = row.value;
+            }
+
+        };
+
         deleteGrantAttribute = () => {
             this.delete();
         }
 
-        setValueForListValue = (data) => {
-            if (this.dataTypeId == 1) {
-                data = moment(data).format('MM/DD/YYYY');
+        addValueForListValue = (data) => {
+            if (this.grantAttribute.dataTypeId == 1) {
+                data = this.convertDateToString(data);
             }
-            if (this.listOfValues.find(x => x.value.toString().toUpperCase() == data.toString().toUpperCase())) {
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.createErrorAlert("Value '" + data + "' already exist.");
+            if (this.checkDuplicateData(data))
                 return;
-            }
-            this.listOfValues.push({ id: 0, value: data });
-            this.gridOptions.data = this.listOfValues;
+            this.grantAttribute.listOfValues.push({ id: 0, value: data });
+            this.gridOptions.data = this.grantAttribute.listOfValues;
+            this.clearValueBox();
+        };
+
+        private clearValueBox() {
             this.value = "";
             this.currentScope.grantAttributeDetailForm.value.$setPristine();
             this.currentScope.grantAttributeDetailForm.value.$setUntouched();
+        }
+        private convertDateToString(data: Date) {
+            return moment(data).format('MM/DD/YYYY');
+        }
+
+        private convertStringToDate(data: string) {
+            let tempDate = moment(new Date(data), "MM/DD/YYYY");
+            return tempDate._d;
+        }
+
+        private checkDuplicateData = (value) => {
+            if (this.grantAttribute.listOfValues.find(x => x.value.toString().toUpperCase() == value.toString().toUpperCase())) {
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert(`Value '${value}' already exist.`);
+                return true;
+            }
+            return false;
+        }
+
+        private toggleBtnFlag() {
+            this.isBtnAddVisible = !this.isBtnAddVisible;
+        }
+
+        updateValueForListValue = (data) => {
+            if (this.grantAttribute.dataTypeId == 1) {
+                data = this.convertDateToString(data);
+            }
+            if (this.checkDuplicateData(data))
+                return;
+
+            const item = this.grantAttribute.listOfValues.find(item => item.value === this.oldValue);
+            if (item) {
+                item.value = data;
+            }
+            
+            this.toggleBtnFlag();
+            this.clearValueBox();
         };
+
+        deleteValueForListValue = (data) => {
+            if (this.grantAttribute.dataTypeId == 1) {
+                data = this.convertDateToString(data);
+            }
+
+            const index = this.grantAttribute.listOfValues.findIndex(item => item.value === data);
+            if (index !== -1) {
+                this.grantAttribute.listOfValues.splice(index, 1);
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.success(`'${data}' deleted from the list of values.`);
+                this.toggleBtnFlag();
+                this.clearValueBox();
+            } else {
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert(`Value '${data}' doesn't exist.`);
+            }
+        }
+
+        cancelValueForListValue = () => {
+            this.toggleBtnFlag();
+            this.clearValueBox();
+        }
     }
     interface IStateParams extends ng.ui.IStateService {
         id: number;
