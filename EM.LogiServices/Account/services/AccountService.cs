@@ -5,7 +5,7 @@ using System;
 
 namespace EM.LogiServices.Account.Services
 {
-    internal class Account : IAccount
+    internal class AccountService : IAccountService
     {
         /// <summary>
         /// Creates Account on Logi Symphony
@@ -16,7 +16,7 @@ namespace EM.LogiServices.Account.Services
         /// <param name="password"></param>
         /// <returns></returns>
         /// <exception cref="NotImplementedException"></exception>
-        public AccountDataDTO CreateAccount(string emailAddress, string userName, SeatKind seatKind, string password = null)
+        public AccountDataDTO CreateAccount(string emailAddress, string userName, SeatKindDTO seatKind, string password = null)
         {
             throw new NotImplementedException();
         }

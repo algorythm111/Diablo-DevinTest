@@ -2,7 +2,7 @@
 
 namespace EM.LogiServices.Account.Interfaces
 {
-    internal interface IAccount
+    internal interface IAccountService
     {
         /// <summary>
         /// Query Logi Symphony to check whether an EM user has  Logi Symphony account or not
@@ -19,7 +19,7 @@ namespace EM.LogiServices.Account.Interfaces
         /// <param name="seatKind"></param>
         /// <param name="password"></param>
         /// <returns></returns>
-        AccountDataDTO CreateAccount(string emailAddress, string userName, SeatKind seatKind, string password = null);
+        AccountDataDTO CreateAccount(string emailAddress, string userName, SeatKindDTO seatKind, string password = null);
 
         /// <summary>
         /// This call api to log on to Logi Symphony based on the log on credentilas passed as log on dto

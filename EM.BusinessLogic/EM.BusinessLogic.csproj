@@ -353,11 +353,13 @@
     <Compile Include="Companies\CurrencyInfo.cs" />
     <Compile Include="Companies\Enums\ExchangeRateBasis.cs" />
     <Compile Include="Companies\Validation\CurrencySettingsValidator.cs" />
+    <Compile Include="Interfaces\Logi\ILogiGroupService.cs" />
     <Compile Include="Interfaces\Logi\ILogiAccountService.cs" />
     <Compile Include="Interfaces\Persistence\IFxRateRepository.cs" />
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
     <Compile Include="Securities\Validation\IsinValidator.cs" />
     <Compile Include="Services\Logi\LogiAccountService.cs" />
+    <Compile Include="Services\Logi\LogiGroupService.cs" />
     <Compile Include="Transactions\TaLetterLog.cs" />
     <Compile Include="Transactions\TaLetter.cs" />
     <Compile Include="Transactions\Validation\TaLetterValidators.cs" />

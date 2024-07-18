@@ -45,11 +45,14 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Account\Interfaces\IAccount.cs" />
-    <Compile Include="Account\Interfaces\ISessionManagement.cs" />
-    <Compile Include="Account\Services\Account.cs" />
+    <Compile Include="Account\Interfaces\IAccountService.cs" />
+    <Compile Include="Account\Interfaces\ISessionService.cs" />
+    <Compile Include="Account\Services\AccountService.cs" />
     <Compile Include="Common\Constants.cs" />
     <Compile Include="Common\LogiAPICallHelper.cs" />
+    <Compile Include="Common\Response.cs" />
+    <Compile Include="Group\Interfaces\IGroupPostService.cs" />
+    <Compile Include="Group\Services\GroupPostService.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup />

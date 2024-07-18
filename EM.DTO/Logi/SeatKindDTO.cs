@@ -4,7 +4,7 @@ namespace EM.DTO.LOGI
     /// <summary>
     /// Enum SeatKind
     /// </summary>
-    public enum SeatKind
+    public enum SeatKindDTO
     {
         StandardUser,
         PowerUser,

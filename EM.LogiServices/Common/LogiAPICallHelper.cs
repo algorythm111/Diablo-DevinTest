@@ -18,11 +18,21 @@ namespace EM.LogiServices.Common
         /// <summary>
         /// Get the base url from the the settings
         /// </summary>
-        /// <returns></returns>
+        /// <returns>string url </returns>
         public static string GetAppBaseUrl()
         {
             string logiBaseUrl = ConfigurationManager.AppSettings[Constants.LOGI_BASE_URL_KEY];
             return logiBaseUrl;
+        }
+
+        /// <summary>
+        /// GetLogiAdminCreds
+        /// </summary>
+        /// <returns>string[]</returns>
+        public static string[] GetLogiAdminCreds() {
+            var bytes = Convert.FromBase64String(ConfigurationManager.AppSettings[Constants.ADMINCREDS]);
+            var stringValue = Encoding.UTF8.GetString(bytes);
+            return !String.IsNullOrWhiteSpace(stringValue) ? stringValue.Split(',') : null;
         }
 
         /// <summary>
@@ -31,7 +41,7 @@ namespace EM.LogiServices.Common
         /// <param name="accountName"></param>
         /// <param name="password"></param>
         /// <returns></returns>
-        public string GetAdminLoginToken(string accountName, string password)
+        public static string GetAdminLoginToken(string accountName, string password)
         {
             string sessionId = string.Empty;
             var logonOptions = new LogOnDTO
@@ -52,7 +62,7 @@ namespace EM.LogiServices.Common
                 );
             using (var httpClient = new HttpClient())
             {
-                var response = httpClient.PostAsync(GetAppBaseUrl() + Constants.LOG_ON_ROUTE, content).Result;
+                var response = httpClient.PostAsync(GetAppBaseUrl() + Constants.LOGI_LOG_ON_ROUTE, content).Result;
                 var jsonString =
                     response.Content.ReadAsStringAsync().Result;
                 var obj = (Dictionary<string, object>)JsonConvert.DeserializeObject(jsonString);
@@ -65,14 +75,15 @@ namespace EM.LogiServices.Common
         /// <summary>
         /// Post a resource to a http server 
         /// </summary>
-        /// <typeparam name="O">Generic return type.</typeparam>
-        /// <typeparam name="I">Generic input data type.</typeparam>
+        /// <typeparam name="TInput">Generic return type.</typeparam>
+        /// <typeparam name="TResult">Generic input data type.</typeparam>
         /// <param name="postData"></param>
         /// <param name="uri">Url of the http resource.</param>
         /// <param name="headers">Contains the required headers to be set.</param>
         /// <returns>Task of Generic type</returns>
-        public static async Task<O> PostAsync<O, I>(I postData, string resourcePath, HttpHeaders headers)
+        public static async Task<Response<TResult>> PostAsync<TInput, TResult>(TInput postData, string resourcePath, Dictionary<string, IEnumerable<string>> headers)
         {
+            Response<TResult> response = new Response<TResult>();
             HttpResponseMessage httpResponse = null;
             StringContent httpContent = GetHttpContent(postData);
             using (HttpClient httpClient = new HttpClient())
@@ -82,19 +93,24 @@ namespace EM.LogiServices.Common
                 httpResponse = await httpClient.PostAsync(uri, httpContent);
             }
 
-            return JsonConvert.DeserializeObject<O>(httpResponse.Content.ReadAsStringAsync().Result);
+            SetResponse(response, httpResponse);
+
+            return response;
         }
+
+      
 
         /// <summary>
         /// Get data from the specified http resource url
         /// </summary>
-        /// <typeparam name="O"></typeparam>
+        /// <typeparam name="TResult"></typeparam>
         /// <param name="uri">Url of the http resource.</param>
         /// <param name="headers">Contains the required http headers to be set.</param>
         /// <returns>Task of Generic type</returns>
-        public static async Task<O> GetAsync<O>(string resourcePath, HttpHeaders headers)
+        public static async Task<Response<TResult>> GetAsync<TResult>(string resourcePath, Dictionary<string, IEnumerable<string>> headers)
 
         {
+            Response<TResult> response = new Response<TResult>();
             HttpResponseMessage httpResponse = null;
             using (HttpClient httpClient = new HttpClient())
             {
@@ -104,23 +120,25 @@ namespace EM.LogiServices.Common
 
             }
 
-            return JsonConvert.DeserializeObject<O>(httpResponse.Content.ReadAsStringAsync().Result);
+            SetResponse(response, httpResponse);
+
+            return response;
 
         }
 
         /// <summary>
         /// Updates an existing  http resource.
         /// </summary>
-        /// <typeparam name="O"></typeparam>
-        /// <typeparam name="I"></typeparam>
+        /// <typeparam name="TInput"></typeparam>
+        /// <typeparam name="TResult"></typeparam>
         /// <param name="postData"></param>
         /// <param name="uri">Url of the http resource.</param>
         /// <param name="headers">Contains the required http headers to be set</param>
         /// <returns>Task of Generic type</returns>
-        public static async Task<O> PutAsync<O, I>(I postData, string resourcePath, HttpHeaders headers)
+        public static async Task<Response<TResult>> PutAsync<TInput , TResult>(TInput postData, string resourcePath, Dictionary<string, IEnumerable<string>> headers)
         {
+            Response<TResult> response = new Response<TResult>();
             HttpResponseMessage httpResponse = null;
-
             StringContent httpContent = GetHttpContent(postData);
             using (HttpClient httpClient = new HttpClient())
             {
@@ -129,21 +147,23 @@ namespace EM.LogiServices.Common
                 httpResponse = await httpClient.PutAsync(uri, httpContent);
             }
 
-            return JsonConvert.DeserializeObject<O>(httpResponse.Content.ReadAsStringAsync().Result);
+            SetResponse(response, httpResponse);
+
+            return response;
 
         }
 
         /// <summary>
         /// Deletes an existing http resource.
         /// </summary>
-        /// <typeparam name="T"></typeparam>
+        /// <typeparam name="TResult"></typeparam>
         /// <param name="uri">Url of the http resource.</param>
         /// <param name="headers">Contains the required http headers to be set.</param>
         /// <returns>Task of Generic type</returns>
-        public static async Task<T> DeleteAsync<T>(string resourcePath, HttpHeaders headers)
+        public static async Task<Response<TResult>> DeleteAsync<TResult>(string resourcePath, Dictionary<string, IEnumerable<string>> headers)
         {
+            Response<TResult> response = new Response<TResult>();
             HttpResponseMessage httpResponse = null;
-
             using (HttpClient httpClient = new HttpClient())
             {
                 AddHeaders(headers, httpClient);
@@ -151,9 +171,28 @@ namespace EM.LogiServices.Common
                 httpResponse = await httpClient.DeleteAsync(uri);
 
             }
+            SetResponse(response, httpResponse, true);
 
-            return JsonConvert.DeserializeObject<T>(httpResponse.Content.ReadAsStringAsync().Result);
+            return response;
 
+        }
+
+        /// <summary>
+        /// Set the API Response result
+        /// </summary>
+        /// <typeparam name="TResult"></typeparam>
+        /// <param name="response"></param>
+        /// <param name="httpResponse"></param>
+        private static void SetResponse<TResult>(Response<TResult> response, HttpResponseMessage httpResponse, bool isDelete = false)
+        {
+            if (httpResponse.StatusCode == System.Net.HttpStatusCode.OK)
+            {
+                response.isSuccess = true;
+                if (!isDelete)
+                {
+                    response.Result = JsonConvert.DeserializeObject<TResult>(httpResponse.Content.ReadAsStringAsync().Result);
+                }
+            }
         }
 
         /// <summary>
@@ -173,7 +212,7 @@ namespace EM.LogiServices.Common
         /// </summary>
         /// <param name="headers">Contains the required http headers to be set</param>
         /// <param name="httpClient"></param>
-        private static void AddHeaders(HttpHeaders headers, HttpClient httpClient)
+        private static void AddHeaders(Dictionary<string, IEnumerable<string>> headers, HttpClient httpClient)
         {
             foreach (var header in headers)
             {

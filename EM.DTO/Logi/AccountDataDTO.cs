@@ -12,7 +12,7 @@ namespace EM.DTO.LOGI
         public bool IsEnabled { get; set; } = true;
         public bool TrackLogOnHistory { get; set; } = true;
         public int LogOnCount { get; set; }
-        public SeatKind SeatKind { get; set; }
+        public SeatKindDTO SeatKind { get; set; }
         public bool IsSeatReserved { get; set; } = false;
         public string Password { get; set; }
         public bool CanChangePassword { get; set; }

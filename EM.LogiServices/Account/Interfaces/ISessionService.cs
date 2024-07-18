@@ -2,7 +2,7 @@
 
 namespace EM.LogiServices.Account.Interfaces
 {
-    public interface ISessionManagement
+    public interface ISessionService
     {
         /// <summary>
         /// Get Current Session
