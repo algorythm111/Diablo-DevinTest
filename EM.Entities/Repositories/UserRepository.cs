@@ -1543,16 +1543,22 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public void UpdateSessionTimestamp(string suid)
+        public bool UpdateSessionTimestamp(string suid)
         {
-            var entity = context.BS__EMS_WEB_SITE_SESSIONS.FirstOrDefault(x => x.SUID == suid);
-            if (entity != null)
-            {
-                entity.TIMESTAMP = DateTime.Now;
-                entity.LASTMODDATETIME = DateTime.Now;
-                if (entity.LOGFLAG == "Y") entity.LOGFLAG = "N";
-                context.SaveChanges();
-            }
+            if (suid == null) throw new ArgumentNullException(nameof(suid));
+
+            // This method uses a raw SQL query to directly update the database bypassing
+            // Entity Framework for performance and functionality reasons (e.g., leveraging `SYSDATE`).
+            var p0 = new OracleParameter("suid", suid);
+            var sql = @"update BS__EMS_WEB_SITE_SESSION
+                           set TIMESTAMP = sysdate,
+                               LASTMODDATETIME = sysdate,
+                               LOGFLAG = 'N'
+                         where SUID = :suid
+                           and SESSIONEXPDATETIME > sysdate";
+
+            var recordsChanged = context.Database.ExecuteSqlCommand(sql, p0);
+            return recordsChanged > 0; // recordsChanged is 0 when session expired or not found
         }
 
         [Transaction]

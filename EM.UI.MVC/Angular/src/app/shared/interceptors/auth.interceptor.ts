@@ -13,10 +13,10 @@ export class AuthInterceptor implements HttpInterceptor {
 
     /* eslint-disable  @typescript-eslint/no-explicit-any */
     intercept(req: HttpRequest<any>, next: HttpHandler) {
-        const authToken = this.tokenStorageService.get();
+        const authToken = this.tokenStorageService.getCsrfToken();
 
         const authReq = req.clone({
-            headers: req.headers.set('Authorization', "Bearer " + authToken)
+          headers: req.headers.set('csrf-token', authToken)
         });
 
         // send cloned request with header to the next handler.

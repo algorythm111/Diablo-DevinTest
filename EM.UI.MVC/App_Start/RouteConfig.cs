@@ -14,6 +14,8 @@ namespace EM.UI.MVC
             routes.MapMvcAttributeRoutes();
             routes.RouteExistingFiles = true;
             routes.IgnoreRoute("help/{*pathInfo}");
+            routes.IgnoreRoute("help_espp/{*pathInfo}");
+            routes.IgnoreRoute("help_sec16/{*pathInfo}");
 
             routes.MapRoute(
                 name: "Angular",

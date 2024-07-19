@@ -28,7 +28,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         EquityHolderOptions GetEquityHolderOptions(int companyId);
         EquityHolderOptions GetEquityHolderOptionsWithFuture(int companyId);
         ISaveEquityHolderResult CreateEquityHolder(EquityHolder equityHolder, int companyId, int userId);
-        ISaveEquityHolderResult UpdateEquityHolder(EquityHolder equityHolder, int companyId, int userId);
+        ISaveEquityHolderResult UpdateEquityHolder(EquityHolder equityHolder, int companyId, int userId, bool applyRetirementDatetoAllGrants = false, bool applyTaxRetirementDatetoAllGrants = false);
         ISaveResult DeleteEquityHolder(int id, int companyId);
         ISaveResult[] DeleteEquityHolders(int companyId, params int[] id);
         ISaveResult BulkUpdate(int companyID, int userId, int roleID, EquityHolderBulkUpdate bo, IEquityHolderValidationRepository equityHolderValidationRepo);

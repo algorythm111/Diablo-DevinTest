@@ -181,7 +181,7 @@ interface IScope extends angular.IScope {
                                         return err;
                                 };
                             });
-                        this.uiAlertsService.createErrorAlert({ data: { errors: errors } });
+                        this.uiAlertsService.createErrorAlert({ data: { errors: errors } } as ng.IHttpResponse<ISaveResult>);
                         this.$scope.$broadcast("manualValidation");
                     }
                 })

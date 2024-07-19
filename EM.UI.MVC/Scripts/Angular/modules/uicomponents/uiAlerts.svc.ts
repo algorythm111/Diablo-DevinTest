@@ -88,7 +88,7 @@
                 case "saved":
                 case "success":
                     alert.type = "success";
-                    alert.message = errorMessage === undefined ? eventItem + " saved successfully..." : errorMessage;
+                    alert.message = errorMessage === undefined ? eventItem + " saved successfully." : errorMessage;
                     break;
                 case "validation":
                     alert.type = "danger";
@@ -147,15 +147,19 @@
             this.addSuccess("Saved Successfully.");
         }
 
-        public createErrorAlert(response) {
-            if (response.status === 500) {
-                this.addDanger("Error while saving.");
-            } else {
-                if (angular.isDefined(response.data)) {
-                    response.data.errors.forEach(item => this.addDanger(item));
-                } else {
-                    this.addDanger(response);
+        createErrorAlert = (response?: string | ng.IHttpResponse<ISaveResult>) => {
+            if (typeof response === 'string') {
+                this.addDanger(response);
+            } else if (response?.status === 503) {
+                this.addDanger("The service is unavailable at this moment. We expect to be back online soon. Please try again in a while.");
+            } else if (typeof response?.data === 'string') {
+                this.addDanger(response.data);
+            } else if (Array.isArray(response?.data?.errors)) {
+                for (let msg of response.data.errors) {
+                    if (typeof msg === 'string') this.addDanger(msg);
                 }
+            } else {
+                this.addDanger("Something went wrong on our end. Please try again. If the problem persists, contact customer service for assistance.");
             }
         }
 

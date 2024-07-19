@@ -1,18 +1,27 @@
 ﻿(function () {
     angular.module('admin.participants').controller('historyController', editEmployeeInfoControllerFn);
 
-    editEmployeeInfoControllerFn.$inject = ["$uibModalInstance", "$q", "gatewaySvc", "$scope", "historicalItems","availableOptions", "label", "controlType", "forceReadOnly", "$localStorage", "hireDate", "modalAlertService", "participantGatewaySvc", "participantSvc", "uiAlertsService", "$uibModal"];
+    editEmployeeInfoControllerFn.$inject = ["$uibModalInstance", "$q", "gatewaySvc", "$scope", "historicalItems", "availableOptions", "label", "controlType", "forceReadOnly", "$localStorage", "hireDate", "modalAlertService", "participantGatewaySvc", "participantSvc", "uiAlertsService", "$uibModal"];
     function editEmployeeInfoControllerFn($uibModalInstance, $q, gatewaySvc, $scope, historicalItemsPromise, availableOptions, label, controlType, forceReadOnly, $localStorage, hireDate, modalAlertService, participantGatewaySvc, participantSvc, uiAlertsService, $uibModal) {
 
         modalAlertService.clearAlerts();
         var vm = this;
 
+        vm.allowOriginalDeleteItems = [
+            "TITLE", "DEPARTMENT", "BRANCH/LOCATION", "SECTION", "SUBSIDIARY", "TAX ENTITY CODE", "EXPERIENCE GROUP"
+        ];
+
         if (angular.isDefined(availableOptions)) {
             availableOptions.forEach(function (item) {
-                if (item.id.length === 1 && typeof item.id === "string") {
+                if (item.id && item.id.length === 1 && typeof item.id === "string") {
                     item.id = item.id.toUpperCase();
                 }
             });
+            vm.isRequired = _.first(availableOptions)?.isRequired;
+            const allowDeleteItem = _.first(availableOptions)?.allowDeleteItem;
+            vm.isParticipantAttribute = _.first(availableOptions)?.isParticpanAttribute;
+            if (allowDeleteItem)
+                vm.allowOriginalDeleteItems.push(allowDeleteItem);
         }
         if (angular.isDefined(forceReadOnly)) {
             vm.forceReadOnly = forceReadOnly;
@@ -20,9 +29,6 @@
             vm.forceReadOnly = false;
         }
 
-        vm.allowOriginalDeleteItems = [
-            "TITLE", "DEPARTMENT", "BRANCH/LOCATION", "SECTION", "SUBSIDIARY", "TAX ENTITY CODE", "EXPERIENCE GROUP"
-        ];
         vm.allowOriginalDelete = false;
         vm.canModifyOriginal = false;
         if ($localStorage.userProfileLocal.roleId === 31) {
@@ -38,6 +44,7 @@
         vm.isDropdown = false;
         vm.isCheckbox = false;
         vm.isNumberInput = false;
+        vm.isTextInput = false;
         vm.historicalItemsPromise = historicalItemsPromise;
         vm.availableOptions = availableOptions;
         vm.label = label;
@@ -49,6 +56,8 @@
         vm.participantGateway = participantGatewaySvc;
         vm.participantService = participantSvc;
         vm.isoCount = 0;
+        vm.inputMaxLength = 100;
+        vm.isRequired = false;
 
         if (vm.participantService &&
             vm.participantService.equityHolder &&
@@ -68,6 +77,7 @@
         vm.isDropdown = vm.controlType === 'dropdown';
         vm.isCheckbox = vm.controlType === 'checkbox';
         vm.isNumberInput = vm.controlType === 'numberInput';
+        vm.isTextInput = vm.controlType === 'textInput';
 
         $q.when(vm.historicalItemsPromise).then(function (result) {
             vm.historicalItems = result.data;
@@ -84,7 +94,6 @@
             });
             vm.spinner.active = false;
         });
-
         var pathArray = window.location.pathname.split('/');
         var equityholderId = pathArray.pop();
 
@@ -102,7 +111,7 @@
                 });
         }
 
-        vm.ok = function() {
+        vm.ok = function () {
             $uibModalInstance.close(null);
         }
 
@@ -121,7 +130,7 @@
                 item.identifier = item.value;
             } else {
                 var lookupIndex = _.findLastIndex(vm.availableOptions, { value: item.value });
-                item.identifier = vm.availableOptions[lookupIndex].id;
+                item.identifier = vm.availableOptions[lookupIndex]?.id;
             }
 
             if (item.identifier === 'y') { item.identifier = 'Y'; }
@@ -132,6 +141,8 @@
                 vm.changedItems.splice(index, 1);
             }
             vm.changedItems.push(item);
+
+            vm.isRequired = _.first(availableOptions)?.isRequired;
         }
 
         vm.delete = function (item) {
@@ -142,7 +153,6 @@
 
         vm.save = function () {
             modalAlertService.clearAlerts();
-
             // get status history to compare changes against
             var origStatuspromise = vm.participantGateway.getStatusHistory(vm.participantService.equityHolderId);
             origStatuspromise.then(function (result) {
@@ -193,34 +203,56 @@
                             return;
                         }
                     }
-                }
-
+                }        
+                result.changedItems = _.sortBy(vm.changedItems, 'asOfDate');
+                const allItemsSorted = _.sortBy(vm.historicalItems, 'asOfDate');
+                result.currentItem = _.last(allItemsSorted);
+                result.onlyOneDateLeft = vm.historicalItems.length === 1;
+                result.isoCount = 0;
                 vm.deletedItems.forEach(function (item) {
-                    var index = _.findLastIndex(vm.changedItems, { asOfDate: item.asOfDate });
+                    let index = _.findLastIndex(vm.changedItems, { asOfDate: item.asOfDate });
                     if (index > -1) {
                         vm.changedItems.splice(index, 1);
                     }
                 });
-                
-                var result: any;
-                
                 result.deletedItems = vm.deletedItems;
-                result.changedItems = _.sortBy(vm.changedItems, 'asOfDate');
-                var allItemsSorted = _.sortBy(vm.historicalItems, 'asOfDate');
-                result.currentItem = _.last(allItemsSorted);
-                result.onlyOneDateLeft = vm.historicalItems.length === 1;
-                result.isoCount = 0;
 
+                if (vm.isParticipantAttribute) {
+                    vm.historicalItems = filterSkipNextIfSame(allItemsSorted, 'value');
+                }
+              
                 if (vm.label === "RELATIONSHIP" && result.currentItem.value === "Non-Employee" && vm.isoCount > 0) {
-	                result.isoCount = vm.isoCount;
+                    result.isoCount = vm.isoCount;
                 }
                 $uibModalInstance.close(result);
             });
         }
 
+        const filterSkipNextIfSame = <T, K extends keyof T>(arr: T[], key: K): T[] => {
+            const result: T[] = [];
+
+            for (let i = 0; i < arr.length; i++) {
+                // Check if the current object's key value is the same as the previous object's key value
+                if (i > 0 && arr[i][key] === arr[i - 1][key]) {
+                    // Skip the next object
+                    vm.deletedItems.push(arr[i]);
+                    continue;
+                }
+                // Add the current object to the result array
+                result.push(arr[i]);
+            }
+
+            return result;
+        };
+
         vm.cancel = function () {
             $uibModalInstance.dismiss('cancel');
         }
+
+        vm.limitTo = (event, maxLength) => {
+            if (event.target.value.length === maxLength)
+                event.preventDefault();
+        };
 
         function convertDateToUTC(date) {
             return new Date(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), date.getUTCHours(), date.getUTCMinutes(), date.getUTCSeconds());
@@ -230,15 +262,15 @@
             return (date.getMonth() + 1) + '/' + date.getDate() + '/' + date.getFullYear();
         }
 
-        $scope.$watch(function() {
-                return $scope.historyBodyForm.$valid;
-            },
-            function(newVal) {
+        $scope.$watch(function () {
+            return $scope.historyBodyForm.$valid;
+        },
+            function (newVal) {
                 if (vm.label === "STATUS") {
                     if (newVal) {
-                            vm.historicalItems.forEach(function(item) {
-                                item.class = "";
-                            });
+                        vm.historicalItems.forEach(function (item) {
+                            item.class = "";
+                        });
 
                     }
                 }

@@ -384,6 +384,41 @@ namespace EM.UI.MVC.Controllers
 
         [HttpGet]
         [Transaction(Web = true)]
+        public async Task<ActionResult> SignInSection16Portal()
+        {
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
+            var ui = await api.GetDataAsync<UserSessionUIDetailDTO>("account/ui").ConfigureAwait(false);
+
+            _logger.WithPii().Information("account/ui data: {UserSessionUiDetail}", JsonConvert.SerializeObject(ui));
+
+            if (ui.Data == null) return RedirectToAction("Login", "Account", new { Area = "" });
+            // figure out where we're going
+            var redirectHelper = new LegacyRedirectHelper(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var redirectLocation = redirectHelper.RedirectWithBearerToken(Request,ui.Data.Section16PortalUrl);
+            _logger.Information("Redirecting to {@RedirectLocation}", redirectLocation);
+            return redirectLocation;
+        }
+
+        [HttpGet]
+        [Transaction(Web = true)]
+        public async Task<ActionResult> SignInInvestorView()
+        {
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
+            var ui = await api.GetDataAsync<UserSessionUIDetailDTO>("account/ui").ConfigureAwait(false);
+
+            _logger.WithPii().Information("account/ui data: {UserSessionUiDetail}", JsonConvert.SerializeObject(ui));
+
+            if (ui.Data == null) return RedirectToAction("Login", "Account", new { Area = "" });
+            // figure out where we're going
+            var redirectHelper = new LegacyRedirectHelper(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var redirectLocation = redirectHelper.RedirectWithBearerToken(Request, ui.Data.InvestorViewUrl);
+            _logger.Warning("Redirecting to {@RedirectLocation}", redirectLocation);
+            return redirectLocation;
+        }
+
+
+        [HttpGet]
+        [Transaction(Web = true)]
         public ActionResult SessionTimeout()
         {
             var isSsoEnabled = UserSession.IsSsoEnabled;

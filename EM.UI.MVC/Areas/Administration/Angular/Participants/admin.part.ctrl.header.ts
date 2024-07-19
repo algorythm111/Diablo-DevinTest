@@ -76,11 +76,22 @@
             // clear errors
             uiAlertsService.clearAlerts();
 
+
             // check validation            
             var isValid = vm.participantService.validationContext.isValid();
 
             if (isValid) {
 
+                if (vm.participantService.equityHolderAttributes) {
+                    vm.participantService.equityHolder.equityHolderAttributes = vm.participantService.equityHolderAttributes.filter(pa => pa.isDirty).map(pa => {
+                        return {
+                            attributeId: pa.attributeId,
+                            value: pa.value,
+                            asOfDate: pa.asOfDate === "" ? null : pa.asOfDate
+                        };
+                    });
+                }
+                
                 if (vm.isNewParticipant) {
                     vm.participantService.equityHolder.residentialAddress.addressType = 'residential';
                     vm.participantService.equityHolder.businessAddress.addressType = 'work';
@@ -103,6 +114,8 @@
                         uiAlertsService.addInfo("Saving...");
 
                         vm.updateParticipant();
+                        vm.participantService.applyRetirementDatetoAllGrants = false;
+                        vm.participantService.applyTaxRetirementDatetoAllGrants = false;
                     } else {
 
                         vm.participantService.validationContext.persistTabErrors = true;
@@ -153,6 +166,10 @@
                         return;
                     }
 
+                    if (resp.successfulWithWarnings) {
+                        uiAlertsService.createWarningAlerts(resp.warnings);
+                    }
+
                     var saveLongShares = vm.participantService.saveLongSharesInformation(longSharesDataDto);
                     saveLongShares.then(function (reponse) {
                         if (!reponse.successful) {
@@ -198,7 +215,9 @@
                         uiAlertsService.createErrorAlert(resp.errors[0]);
                         return;
                     }
-
+                    if (resp.successfulWithWarnings) {
+                        uiAlertsService.createWarningAlerts(resp.warnings);
+                    }
                     // totango tacking
                     if (useTotango) {
                         totango.track("Update Participant", totangoModules.participant);

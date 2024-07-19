@@ -1,22 +1,20 @@
-﻿using System.Data;
-using System.Data.Entity;
-using System.Data.Entity.Infrastructure;
-using System.Threading;
-using System.Threading.Tasks;
-using EM.Entities.Accounting;
+﻿using EM.Entities.Accounting;
 using EM.Entities.Analytics;
 using EM.Entities.Audits;
 using EM.Entities.Awards;
+using EM.Entities.BatchStatus;
 using EM.Entities.Brokers;
 using EM.Entities.Communications;
 using EM.Entities.Companies;
 using EM.Entities.CompanyContacts;
 using EM.Entities.Connectors;
 using EM.Entities.Documents;
+using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Equityholders;
 using EM.Entities.ESPP;
 using EM.Entities.Exercises;
 using EM.Entities.Features;
+using EM.Entities.FieldLevelRestriction;
 using EM.Entities.FxRates;
 using EM.Entities.Home;
 using EM.Entities.Importer;
@@ -42,6 +40,12 @@ using EM.Entities.TransferAgent;
 using EM.Entities.Users;
 using EM.Entities.Views;
 using EM.Entities.Workflow;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Data.Entity.Infrastructure;
+using System.Threading;
+using System.Threading.Tasks;
 
 namespace EM.Entities
 {
@@ -56,6 +60,25 @@ namespace EM.Entities
         DbSet<TA_LETTER> TA_LETTERS { get; set; }
         DbSet<TA_LETTER_TEMPLATE> TA_LETTER_TEMPLATES { get; set; }
         DbSet<TA_LETTER_LOG> TA_LETTER_LOG { get; set; }
+
+        DbSet<EMS_EQUITYHOLDER_ATTRIBUTE> EMS_EQUITYHOLDER_ATTRIBUTE { get; set; }
+        DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING> EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING { get; set; }
+        DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY { get; set; }
+        DbSet<EMS_EQUITYHOLDER_MASK_GROUP> EMS_EQUITYHOLDER_MASK_GROUP { get; set; }
+        DbSet<EMS_EQUITYHOLDER_MASK_FIELD> EMS_EQUITYHOLDER_MASK_FIELD { get; set; }
+        DbSet<EMS_EQUITYHOLDER_MASK_ENTITY> EMS_EQUITYHOLDER_MASK_ENTITY { get; set; }
+        DbSet<EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE> EMS_EQUITYHOLDER_MASK_ATTRIBUTE_VALUE { get; set; }
+        DbSet<EMS_EQUITYHOLDER_MASK_GROUP_VALUE> EMS_EQUITYHOLDER_MASK_GROUP_VALUE { get; set; }
+        DbSet<EMS_EQUITYHOLDER_MASK_FIELD_VALUE> EMS_EQUITYHOLDER_MASK_FIELD_VALUE { get; set; }
+        DbSet<EMS_EQUITYHOLDER_MASK_USER_MAPPING> EMS_EQUITYHOLDER_MASK_USER_MAPPING { get; set; }
+        DbSet<EMS_EQUITYHOLDER_FILTER_USER_MAPPING> EMS_EQUITYHOLDER_FILTER_USER_MAPPINGS { get; set; }
+        DbSet<EMS_REPORT_RESTRICTION_CATEGORY_VALUE> EMS_REPORT_RESTRICTION_CATEGORY_VALUE { get; set; }
+        DbSet<EMS_REPORT_RESTRICTION_ENTITY> EMS_REPORT_RESTRICTION_ENTITY { get; set; }
+        DbSet<EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE> EMS_REPORT_RESTRICTION_SUBCATEGORY_VALUE { get; set; }
+        DbSet<EMS_REPORT_RESTRICTION_REPORT_VALUE> EMS_REPORT_RESTRICTION_REPORT_VALUE { get; set; }
+        DbSet<EMS_REPORT_RESTRICTION_USER_MAPPING> EMS_REPORT_RESTRICTION_USER_MAPPING { get; set; }
+
+        DbSet<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA { get; set; }
 
         #region Common
         DbSet<EMS_FISCAL_PERIOD> EMS_FISCAL_PERIOD { get; set; }
@@ -170,6 +193,12 @@ namespace EM.Entities
         DbSet<EMS_AWARD_TYPE> EMS_AWARD_TYPES { get; set; }
         DbSet<EMS_AWARD> EMS_AWARDS { get; set; }
         DbSet<EMS_AWARD_LOAN> EMS_AWARD_LOANS { get; set; }
+        DbSet<EMS_EQUITYHOLDER_FILTERS> EMS_EQUITYHOLDER_FILTERS { get; set; }
+        DbSet<EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUE> EMS_EQUITYHOLDER_FILTER_ATTRIBUTE_VALUES { get; set; }
+        DbSet<EMS_EQUITYHOLDER_FILTER_FIELD_VALUE> EMS_EQUITYHOLDER_FILTER_FIELD_VALUES { get; set; }
+        DbSet<EMS_EQUITYHOLDER_FILTER_FIELD> EMS_EQUITYHOLDER_FILTER_FIELDS { get; set; }
+
+        //DbSet<EMS_EQUITYHOLDER_FILTER_USER_MAPPING> EMS_EQUITYHOLDER_FILTER_USER_MAPPINGS { get; set; }
         DbSet<BS__EMS_NQSO_STATE_LIMITATIONS> BS__EMS_NQSO_STATE_LIMITATIONS { get; set; }
         DbSet<EMS_OPTION_TRANSFER> EMS_OPTION_TRANSFERS { get; set; }
         DbSet<EMS_AWARDTYPE_TRNXTYPE> EMS_AWARDTYPE_TRNXTYPES { get; set; }
@@ -367,6 +396,7 @@ namespace EM.Entities
         DbSet<BS__EMS_STOCK_OPT_EXER_NXT_NUM> BS__EMS_STOCK_OPT_EXER_NXT_NUM { get; set; }
         DbSet<EMS_OPTION_FAIR_VALUE_DETAILS> EMS_OPTION_FAIR_VALUE_DETAILS { get; set; }
         DbSet<EMS_OPTION_CANCELLATION> EMS_OPTION_CANCELLATIONS { get; set; }
+        DbSet<EMS_RE_BATCH_RPT> EMS_RE_BATCH_RPT { get; set; }
         DbSet<EMS_OPT_EXP_OVR> EMS_OPT_EXP_OVR { get; set; }
         DbSet<EMS_OPTION_GRANT_PARAMETER> EMS_OPTION_GRANT_PARAMETERS { get; set; }
         DbSet<EMS_OPTION_TERM_ACTION> EMS_OPTION_TERM_ACTIONS { get; set; }
@@ -542,9 +572,12 @@ namespace EM.Entities
         DbSet<DOCUMENT_ENVELOPE_RCPT_LINK> DOCUMENT_ENVELOPE_RCPT_LINKS { get; set; }
         DbSet<DOCUMENT_ENVELOPE_MESSAGE> DOCUMENT_ENVELOPE_MESSAGES { get; set; }
         DbSet<DOCUMENT_ENVELOPE_RELEASE_QUEUE> DOCUMENT_ENVELOPE_RELEASE_QUEUE { get; set; }
+        DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_PROCESS { get; set; }
+        DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT { get; set; }
+        DbSet<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_FAILURE_RECORDS { get; set; }
 
         #endregion
-        
+
         // Company Contact related properties
         #region Company Contact related properties
         DbSet<COMPANY_CONTACT> COMPANY_CONTACT { get; set; }
@@ -579,6 +612,14 @@ namespace EM.Entities
         DbSet<EMS_PROP_PLAN_PROVISION> EMS_PROP_PLAN_PROVISIONS { get; set; }
         DbSet<EMS_PROP_PLAN_TERM_ACTION> EMS_PROP_PLAN_TERM_ACTIONS { get; set; }
         DbSet<EMS_REPORT_JSON_DATA> EMS_REPORT_JSON_DATA { get; set; }
+
+        #region Company Plan Rules
+        DbSet<BS__EMS_COMPANY_RULE> BS__EMS_COMPANY_RULE { get; set; }
+        DbSet<BS__EMS_PLAN_COMPANY_RULE> BS__EMS_PLAN_COMPANY_RULE { get; set; }
+        DbSet<BS__EMS_RULE_GRANT_TYPE_MAPPING> BS__EMS_RULE_GRANT_TYPE_MAPPING { get; set; }
+        DbSet<BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING> BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING { get; set; }
+        #endregion
+
 
         #region Investor View
 
