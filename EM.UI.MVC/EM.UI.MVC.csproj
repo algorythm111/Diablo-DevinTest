@@ -448,7 +448,6 @@
     <None Include="Areas\Settings\Content\_company.scss" />
     <Content Include="Areas\Dashboard\Angular\dashboard.svc.dashboardGateway.js" />
     <Content Include="Areas\Dashboard\Angular\dashboard.svc.dashboardService.js" />
-    <Content Include="Areas\Reports\Angular\GenerateReport\reports.ctrl.generate.js" />
     <Content Include="Areas\Reports\Angular\ModernizeReportBuilder\reports.modernize.builder.ctrl.js" />
     <Content Include="Content\newprimary.css">
       <DependentUpon>newprimary.scss</DependentUpon>
@@ -472,7 +471,6 @@
     <Content Include="Views\Angular\_Layout.cshtml" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardGateway.ts" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardService.ts" />
-    <TypeScriptCompile Include="Areas\Reports\Angular\GenerateReportPartial\reports.ctrl.generatePartial.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\GenerateReport\reports.ctrl.generate.ts" />
     <TypeScriptCompile Include="Areas\Reports\Angular\ModernizeReportBuilder\reports.modernize.builder.ctrl.ts" />
     <Content Include="Content\Styles\angular-ui-grid\index.css">
@@ -845,10 +843,8 @@
     <Content Include="Areas\Dashboard\Angular\dashboard.svc.dashboardGateway.js.map" />
     <Content Include="Areas\Dashboard\Angular\dashboard.svc.dashboardService.js.map" />
     <Content Include="Areas\Dashboard\Views\Dashboard\Index.cshtml" />
-    <Content Include="Areas\Reports\Views\GenerateReport\Index.cshtml" />
-    <Content Include="Areas\Reports\Angular\GenerateReport\reports.ctrl.generate.js.map" />
     <Content Include="Areas\Edit\Content\styles.css" />
-    <Content Include="Areas\Reports\Views\GenerateReportPartial\Index.cshtml" />
+    <Content Include="Areas\Reports\Views\GenerateReport\Index.cshtml" />
     <None Include="Areas\Administration\Content\styles.scss" />
     <None Include="Content\Styles\angular-material\index.scss" />
     <None Include="Content\Styles\angular-material\_variables.scss" />

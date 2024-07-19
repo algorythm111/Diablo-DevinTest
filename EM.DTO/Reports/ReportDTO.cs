@@ -51,7 +51,7 @@ namespace EM.DTO.Reports
         public string TxtFileName { get; set; }
         public bool ExcludeReportParameters { get; set; }
         public bool ShowParametersOnReports { get; set; }
-        public string LogiReportId { get; set; }
+        public string SymphonyReportId { get; set; }
 
         public ReportDTO()
         {

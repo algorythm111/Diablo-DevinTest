@@ -3208,7 +3208,7 @@ namespace EM.Entities.Repositories
                 CapAnalyticsRelativeFlag = x.CAPANALYTICSRELATIVEFLAG,
                 EnableCSVFlag = x.ENABLECSVFLAG,
                 EnableTXTFlag = x.ENABLETXTFLAG,
-                LogiReportId = x.LOGIREPORTID,
+                SymphonyReportId = x.SYMPHONYREPORTID,
             });
 
             var reports = new List<Report>();
@@ -3248,7 +3248,7 @@ namespace EM.Entities.Repositories
                 report.CategoryId = (int?)entity.CategoryId;
                 report.SubCategoryId = (int?)entity.SubCategoryId;
                 report.CapAnalyticsRelativeFlag = entity.CapAnalyticsRelativeFlag.ToUpper() == "Y";
-                report.LogiReportId = entity.LogiReportId;
+                report.SymphonyReportId = entity.SymphonyReportId;
 
                 if (!string.IsNullOrEmpty(entity.AwardTypes))
                 {

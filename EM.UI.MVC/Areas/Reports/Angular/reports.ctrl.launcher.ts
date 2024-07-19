@@ -3,8 +3,8 @@
 
     angular.module("reports").controller("launchReportController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$scope", "$uibModal", "uiGridConstants", "uiAlertsService", "downloadFileSvc", "validationService", "$timeout", "profileState", "$localStorage", "roleEnum", "deleteService", "reportPopupSvc", "$location"];
-    function ctrlFn(reportSvc, reportGatewaySvc, $scope, $uibModal, uiGridConstants, uiAlertsService, downloadFileSvc, validationService, $timeout, profileState, $localStorage, roleEnum, deleteService, reportPopupSvc, $location) {
+    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$scope", "$uibModal", "uiGridConstants", "uiAlertsService", "downloadFileSvc", "validationService", "$timeout", "profileState", "$localStorage", "roleEnum", "deleteService"];//, "reportPopupSvc", "$location"];
+    function ctrlFn(reportSvc, reportGatewaySvc, $scope, $uibModal, uiGridConstants, uiAlertsService, downloadFileSvc, validationService, $timeout, profileState, $localStorage, roleEnum, deleteService) {//, reportPopupSvc, $location) {
 
         var vm = this;
         var profileStorage = $localStorage["userProfileLocal"];
@@ -12,8 +12,8 @@
         vm.hideInteractive = profileStorage["hideInteractive"] === "Y";
         vm.hideVersion1 = profileStorage["hideInteractiveV1"] === "Y";
         uiAlertsService.clearAlerts();
-        vm.reportDundasId = '';
-        vm.dundasLogonToken = '';
+        //vm.reportDundasId = '';
+        //vm.dundasLogonToken = '';
 
         currentContext.set("REPORTS.RUNREPORTS");
 
@@ -26,9 +26,9 @@
 
         vm.catSaveState = "SAVE CATEGORIZATION";
 
-        var protocol = $location.protocol();
-        var host = $location.host();
-        var dundasReportUrl = protocol + "://" + host + "/em/Reports/DundasReport";
+        //var protocol = $location.protocol();
+        //var host = $location.host();
+        //var dundasReportUrl = protocol + "://" + host + "/em/Reports/DundasReport";
 
         //for keepAlive
         vm.lastTimeUpdate = new Date();
@@ -43,15 +43,15 @@
             vm.reportService.initializeData(reportCode);
         };
 
-        var promise = reportSvc.getDundasReport(reportSvc.reportCode);
-        promise.then(function (response) {
-            if (response.dundasReportId != null) {
-                var action = _.find(vm.actionList, function (action) { return action.displayName === "RUN DUNDAS"; });
-                if (action) {
-                    action.hide = false;
-                }
-            }
-        });
+        //var promise = reportSvc.getDundasReport(reportSvc.reportCode);
+        //promise.then(function (response) {
+        //    if (response.dundasReportId != null) {
+        //        var action = _.find(vm.actionList, function (action) { return action.displayName === "RUN DUNDAS"; });
+        //        if (action) {
+        //            action.hide = false;
+        //        }
+        //    }
+        //});
 
         vm.quickLook = function () {
             var cshid = vm.reportService.getCSHID(vm.reportService.reportCode);
@@ -293,25 +293,25 @@
             });
         };
 
-        vm.runDundas = function (withOutKeepAlive) {
-            if (!withOutKeepAlive) {
-                if (vm.keepAlive(true, 6)) {
-                    return;
-                }
-            }
-            let isValid = validateFields();
-            if (!isValid) return;
-            reportSvc.isInitialized.initialized = false;
-            vm.totangoLogging(reportSvc.reportCode);
-            let promise = reportSvc.getDundasReport(reportSvc.reportCode);
-            promise.then(function (response) {
-                let script = "listenDundasReport('" + response.logonToken + "', '" + response.dundasReportId + "', '"
-                    + reportSvc.reportCode + "', '" + response.companyId + "', '"
-                    + response.reportBeginDate + "', '" + response.reportEndDate + "');";
-                reportPopupSvc.popUpPrint("", dundasReportUrl, reportSvc.reportCode, [script]);
-                reportSvc.isInitialized.initialized = true;
-            });
-        };
+        //vm.runDundas = function (withOutKeepAlive) {
+        //    if (!withOutKeepAlive) {
+        //        if (vm.keepAlive(true, 6)) {
+        //            return;
+        //        }
+        //    }
+        //    let isValid = validateFields();
+        //    if (!isValid) return;
+        //    reportSvc.isInitialized.initialized = false;
+        //    vm.totangoLogging(reportSvc.reportCode);
+        //    let promise = reportSvc.getDundasReport(reportSvc.reportCode);
+        //    promise.then(function (response) {
+        //        let script = "listenDundasReport('" + response.logonToken + "', '" + response.dundasReportId + "', '"
+        //            + reportSvc.reportCode + "', '" + response.companyId + "', '"
+        //            + response.reportBeginDate + "', '" + response.reportEndDate + "');";
+        //        reportPopupSvc.popUpPrint("", dundasReportUrl, reportSvc.reportCode, [script]);
+        //        reportSvc.isInitialized.initialized = true;
+        //    });
+        //};
 
         vm.keepAlive = function(noCompareTime, action) {
             var currTime = new Date();
@@ -346,11 +346,11 @@
                                 vm.runHandsFree(true);
                                 break;
                             }
-                        case 6:
-                            {
-                                vm.runDundas(true);
-                                break;
-                            }
+                        //case 6:
+                        //    {
+                        //        vm.runDundas(true);
+                        //        break;
+                        //    }
                         default:
                             {
                                 console.log("Session time is updated");
@@ -452,13 +452,13 @@
                 disabled: true,
                 origDisable: true
             },
-            {
-                displayName: "RUN DUNDAS",
-                action: vm.runDundas,
-                hide: true,
-                disabled: true,
-                origDisable: true
-            },
+            //{
+            //    displayName: "RUN DUNDAS",
+            //    action: vm.runDundas,
+            //    hide: true,
+            //    disabled: true,
+            //    origDisable: true
+            //},
             {
                 displayName: "DELETE REPORT",
                 action: vm.deleteReport,
@@ -640,13 +640,11 @@
                             var isDeleted = vm.reportService.reportCode.slice(0, 4) == "USER";
                             action.hide = !isDeleted;
                             action.disabled = !isDeleted;
-                        } else if (action.displayName === "RUN DUNDAS") {
-                            //Below line Commented by Shravan as suggested by Sean to enable 'Run DUNDAS' for all report in new interactive tool
-                            //If it is a BIRT report and not new Interactive then disable New Standard reports
-                            action.disabled = newVal.isCustomBirt && !newVal.isInteractive;
-                            //If New Standard is currently visible but the report is not batchable or new interactive then hide New Standard
-                            if (!action.hide && !newVal.isReportBatchable && !newVal.isInteractive)
-                                action.hide = true;
+                        //} else if (action.displayName === "RUN DUNDAS") {
+                        //    action.disabled = newVal.isCustomBirt && !newVal.isInteractive;
+                        //    //If New Standard is currently visible but the report is not batchable or new interactive then hide New Standard
+                        //    if (!action.hide && !newVal.isReportBatchable && !newVal.isInteractive)
+                        //        action.hide = true;
                         } else {
                             // action.displayName === "RUN HANDS-FREE"
                             action.disabled = !newVal.isReportBatchable && !newVal.isInteractive;

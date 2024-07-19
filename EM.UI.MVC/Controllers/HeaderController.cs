@@ -576,35 +576,25 @@ namespace EM.UI.MVC.Controllers
                 Action = "Index",
                 ElementId = "auditLogsNavLink"
             };
-            var reportGenerate = new NavigationLinkViewModel()
-            {
-                Caption = "GENERATE REPORTS",
-                SortOrder = 1,
-                IsVisible = whiteList.Contains("REPORTS.GENERATEREPORT"),
-                Area = "Reports",
-                Controller = "Reports",
-                Action = "GenerateReport",
-                ElementId = "generateReportNavLink"
-            };
             var reportCustom = new NavigationLinkViewModel()
             {
                 Caption = "CUSTOM REPORT BUILDER",
-                SortOrder = 4,
+                SortOrder = 5,
                 IsVisible = whiteList.Contains("REPORTS.CUSTOMREPORT"),
                 Area = "Reports",
                 Controller = "Reports",
                 Action = "CustomReportBuilder",
                 ElementId = "customReportBuilderNavLink"
             };
-            var reportGeneratePartial = new NavigationLinkViewModel()
+            var reportGenerate = new NavigationLinkViewModel()
             {
-                Caption = "GENERATE REPORTS PARTIAL",
-                SortOrder = 1,
-                IsVisible = whiteList.Contains("REPORTS.GENERATEREPORTPARTIAL"),
+                Caption = "GENERATE REPORTS",
+                SortOrder = 4,
+                IsVisible = whiteList.Contains("REPORTS.GENERATEREPORT"),
                 Area = "Reports",
                 Controller = "Reports",
-                Action = "GenerateReportPartial",
-                ElementId = "generateReportPartialNavLink"
+                Action = "GenerateReport",
+                ElementId = "generateReportNavLink"
             };
             //var batchReportConsole = new NavigationLinkViewModel()
             //{
@@ -623,7 +613,7 @@ namespace EM.UI.MVC.Controllers
             reports.SubLinks.Add(reportBuilder);
             reports.SubLinks.Add(reportCustom);
             reports.SubLinks.Add(auditHistory);
-            reports.SubLinks.Add(reportGeneratePartial);
+            //reports.SubLinks.Add(reportGeneratePartial);
 
             // Settings
             var settings = new NavigationLinkViewModel
