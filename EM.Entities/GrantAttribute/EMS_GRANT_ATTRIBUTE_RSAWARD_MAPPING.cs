@@ -17,7 +17,7 @@ namespace EM.Entities.GrantAttribute
         public decimal Id { get; set; }
         public decimal CompanyId { get; set; }
         public decimal RSAwardId { get; set; }
-        public int GrantAttributeId { get; set; }
+        public decimal GrantAttributeId { get; set; }
         public string GrantAttributeValue { get; set; }
         public string Source { get; set; }
 
