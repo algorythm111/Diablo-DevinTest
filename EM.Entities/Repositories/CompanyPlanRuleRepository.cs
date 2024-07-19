@@ -463,7 +463,7 @@ namespace EM.Entities.Repositories
 
         public List<CompanyRuleGrantTypeMappingDTO> GetGrantTypes()
         {
-            var awardListEntities = context.EMS_AWARD_TYPES.Distinct(x => x.SECONDARYCODE).Select(x => new
+            var awardListEntities = context.EMS_AWARD_TYPES.Distinct(x => x.SECONDARYCODE).Where(y => y.SECONDARYCODE != "DIV" && y.SECONDARYCODE != "DSU" && y.SECONDARYCODE != "PIU") .Select(x => new
             {
                 AwardTypeName = x.SECONDARYCODE,
                 EMSAwardTypeID = x.EMSAWARDTYPEID

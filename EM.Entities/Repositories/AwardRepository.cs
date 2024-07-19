@@ -4309,6 +4309,10 @@ namespace EM.Entities.Repositories
                 entity.LASTMODEMPSALESREPID = userId;
                 entity.LASTMODCOMPANYFIRMID = 0;
                 entity.LASTMODDATETIME = DateTime.Now;
+                if (!createNew)
+                {
+                    context.SaveChanges();
+                }
                 var recaldate = _companyPlanRuleRepository.GetCalculatedGrantREDate(model.PlanId, model.Id, false, false);
                 bool isReblank = false;
 
