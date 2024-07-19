@@ -10,7 +10,7 @@ namespace EM.Services.Attributes
     /// <summary>
     /// If present, RouteAccessValidator will not check security level of the user. This is useful for readonly role that needs to run report
     /// </summary>
-    [AttributeUsage(AttributeTargets.Method, AllowMultiple = false, Inherited = true)]
+    [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method, AllowMultiple = false, Inherited = true)]
     public class SkipReadOnlyCheckAttribute : ActionFilterAttribute
     {
     }

@@ -1820,7 +1820,7 @@ namespace EM.Entities.Repositories
                     }
                     else
                     {
-                        Log.Error("Typecode not found: {bo.TypeCode} ", bo.TypeCode);
+                        Log.Error("Typecode not found: {bo_TypeCode} ", bo.TypeCode);
                         result.Errors.Add("Unable to find notification type code.");
                         throw new Exception("Type not found");
                     }

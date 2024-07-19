@@ -1,11 +1,10 @@
-﻿(function () {
+﻿(() => {
 
     angular.module('util').filter('companyDate', filterFactoryFunction);
 
-    filterFactoryFunction.$inject = ["$filter", "profileState"];
+    filterFactoryFunction.$inject = ['dateFilter', 'profileState'];
 
-    function filterFactoryFunction($filter: ng.IFilterService, profileState: ProfileState) {
-        const filterDate = $filter('date');
+    function filterFactoryFunction(dateFilter: ng.IFilterDate, profileState: ProfileState) {
         const format = getDateFormat(profileState.storage?.companyDateFormat);
         return (input) => {
             if (!input) return input;
@@ -13,7 +12,7 @@
             if (isNaN(date.getTime())) {
                 date = input;
             }
-            return filterDate(date, format);
+            return dateFilter(date, format);
         };
     }
 

@@ -1,10 +1,9 @@
 ﻿using EM.BusinessLogic.Common.Validation;
+using EM.BusinessLogic.EquityHolderAttribute.Validation;
+using EM.BusinessLogic.Equityholders.Enums;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
-using EM.BusinessLogic.Equityholders.Enums;
 using NewRelic.Api.Agent;
-using EM.BusinessLogic.Interfaces.Persistence;
-using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Equityholders.Validation
 {
@@ -39,6 +38,8 @@ namespace EM.BusinessLogic.Equityholders.Validation
                                                .WithMessage("Invalid Compensation Currencies");
 
             RuleForEach(x => x.Beneficiaries).SetValidator(new EquityHolderBeneficiaryValidator(repo));
+
+            RuleForEach(x => x.EquityHolderAttributes).SetValidator(new EquityHolderAttributeMappingValidator());
         }
 
         [Trace]

@@ -13,13 +13,10 @@ namespace EM.LegacyBridge
         [Transaction]
         public HttpCookie CreateEncryptedSUIDCookie(string suid, string host)
         {
-            string key = "SUID";
-            string value = suid;
-         
-            key = LegacyCryptoHelper.Encrypt(key);
-            value = LegacyCryptoHelper.Encrypt(value);
+            string key = GetEncryptedSUIDCookieName();
 
-            key = HttpUtility.UrlEncode(key);
+            string value = suid;
+            value = LegacyCryptoHelper.Encrypt(value);
             value = HttpUtility.UrlEncode(value);
 
             var cookie = new HttpCookie(key, value)
@@ -35,10 +32,8 @@ namespace EM.LegacyBridge
         [Transaction]
         public static string ReadEncryptedSUIDCookie(HttpRequestBase request)
         {
-            string key = "SUID";
-
-            key = LegacyCryptoHelper.Encrypt(key);
-            key = HttpUtility.UrlEncode(key);
+            string key = GetEncryptedSUIDCookieName();
+            
             HttpCookie httpCookie = null;
             if (request != null) if (key != null) httpCookie = request.Cookies[key];
             if (httpCookie != null)
@@ -61,6 +56,11 @@ namespace EM.LegacyBridge
             return value;
         }
 
+        [Transaction]
+        public static string GetEncryptedSUIDCookieName()
+        {
+            return HttpUtility.UrlEncode(LegacyCryptoHelper.Encrypt("SUID"));
+        }
    
 
         private bool disposed;

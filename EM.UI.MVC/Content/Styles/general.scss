@@ -923,7 +923,7 @@ div[id="reports.audit"] {
 }
 
 .custom-columns {
-    height: 80vh;
+    height: calc(100vh - 192px);
     overflow: scroll;
 }
 
@@ -1104,4 +1104,11 @@ div[id="reports.audit"] {
 .font-grey-1-2 {
     color: #37474F;
     font-size: 1.2em;
+}
+
+.active-tree-node {
+    padding: 3px;
+    background-color: $isw-primary-green;
+    color: #fff;
+    border-radius: 2px;
 }

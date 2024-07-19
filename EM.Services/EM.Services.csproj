@@ -560,9 +560,12 @@
     <Compile Include="Controllers\AnalyticsController.cs" />
     <Compile Include="Controllers\AccountingController.cs" />
     <Compile Include="Controllers\AuditTableController.cs" />
+    <Compile Include="Controllers\BatchJobStatusController.cs" />
     <Compile Include="Controllers\CapControlsController.cs" />
     <Compile Include="Controllers\ContentSecurityPolicyController.cs" />
     <Compile Include="Controllers\DocumentEditorController.cs" />
+    <Compile Include="Controllers\FieldLevelRestrictionFilteringController.cs" />
+    <Compile Include="Controllers\FieldLevelRestrictionMaskingController.cs" />
     <Compile Include="Controllers\DashboardController.cs" />
     <Compile Include="Controllers\FileManagerController.cs" />
     <Compile Include="Controllers\CompanyContactController.cs" />
@@ -574,10 +577,14 @@
     <Compile Include="Controllers\FeatureFlagController.cs" />
     <Compile Include="Controllers\InvestorFirmsController.cs" />
     <Compile Include="Controllers\LongSharesController.cs" />
+    <Compile Include="Controllers\EquityHolderAttributeMappingController.cs" />
+    <Compile Include="Controllers\EquityHolderAttributeController.cs" />
     <Compile Include="Controllers\ParticipantPortalController.cs" />
     <Compile Include="Controllers\PartnerController.cs" />
     <Compile Include="Controllers\PreclearanceController.cs" />
     <Compile Include="Controllers\DevOpsController.cs" />
+    <Compile Include="Controllers\ReportRestrictionController.cs" />
+    <Compile Include="Controllers\RestrictionController.cs" />
     <Compile Include="Controllers\SeedCapitalController.cs" />
     <Compile Include="Controllers\DividendController.cs" />
     <Compile Include="Controllers\DocumentController.cs" />
@@ -591,6 +598,7 @@
     <Compile Include="Controllers\SchemaPropertiesController.cs" />
     <Compile Include="Controllers\SearchController.cs" />
     <Compile Include="Controllers\Section16Controller.cs" />
+    <Compile Include="Controllers\CompanyPlanRuleController.cs" />
     <Compile Include="Controllers\TaxController.cs" />
     <Compile Include="Controllers\TransactionController.cs" />
     <Compile Include="Controllers\UserAccountController.cs" />
@@ -615,6 +623,7 @@
     <Compile Include="Models\Currency.cs" />
     <Compile Include="Models\CurrencyRate.cs" />
     <Compile Include="Models\CurrencyRatesDTO.cs" />
+    <Compile Include="Providers\BearerAuthenticationProvider.cs" />
     <Compile Include="Providers\CurrencyRates\CurrencyRateByDateRangeRequest.cs" />
     <Compile Include="Providers\CurrencyRates\CurrencyRateByDateRangeResponse.cs" />
     <Compile Include="Providers\CurrencyRates\CurrencyRateResponse.cs" />
@@ -653,6 +662,7 @@
     <Compile Include="Security\IPValidator.cs" />
     <Compile Include="Security\OracleSessionRefresher.cs" />
     <Compile Include="Security\RouteAccessValidator.cs" />
+    <Compile Include="Security\ValidateAntiForgeryTokenAttribute.cs" />
     <Compile Include="Startup.cs" />
   </ItemGroup>
   <ItemGroup>

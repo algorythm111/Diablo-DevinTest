@@ -24,11 +24,6 @@
     height: 35px;
 }
 
-.form-control[disabled].btn-primary {
-    background-color: #92c39b;
-    color: #fff;
-}
-
 .btn-primary-inverse {
     @include button-inverse($certent-btn-primary, #fff, darken($btn-primary-bg, 5%),lighten($certent-btn-primary,10%));
 }
@@ -115,9 +110,4 @@
         border-color: transparent;
         color: $btn-default-color;
     }
-}
-
-.btn.btn-secondary.pull-right {
-    z-index: 5;
-    position: sticky;
 }
