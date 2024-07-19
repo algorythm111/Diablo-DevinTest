@@ -43,9 +43,9 @@
 
         public readonly scheduleOptions = [
             { id: 'N', label: 'None' },
-            { id: 'T17', label: '5 p.m. ET' }, // per Briant, display Eastern Time regardless of the user's local time zone.
-            { id: 'T19', label: '7 p.m. ET' },
-            { id: 'T22', label: '10 p.m. ET' },
+            { id: 'T17', label: '5 p.m. EST' }, // per Briant, display Eastern Time regardless of the user's local time zone.
+            { id: 'T19', label: '7 p.m. EST' },
+            { id: 'T22', label: '10 p.m. EST' },
         ]
 
         private mergeFields = [

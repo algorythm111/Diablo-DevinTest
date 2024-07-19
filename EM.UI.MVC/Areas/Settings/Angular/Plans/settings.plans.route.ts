@@ -38,6 +38,15 @@
             }
         });
 
+        $stateProvider.state('RetirementEligibility', {
+            url: '/RetirementEligibility',
+            templateUrl: '/EM/Areas/Settings/Angular/Plans/settings.plans.tmpl.retirementEligibility.html',
+            controller: 'settingsPlansReController as ctrl',
+            onEnter: function () {
+                currentContext.set('SETTINGS.PLANS.PLANDETAILS.RETIREMENTELIGIBILITY');
+            }
+        });
+
         $stateProvider.state('Rounding', {
             url: '/Rounding',
             templateUrl: '/EM/Areas/Settings/Angular/Plans/settings.plans.tmpl.rounding.html',

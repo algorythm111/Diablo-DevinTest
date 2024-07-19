@@ -47,6 +47,11 @@
                             <a href="#" role="tab" ui-sref="FMV" ui-sref-active="tab-title-active">FMV</a>
                         </li>
 
+                        <li role="presentation" ng-if="headerCtrl.reTabVisible"
+                            ng-class="headerCtrl.planService.validationContext.reForm || !headerCtrl.planService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
+                            <a href="#" role="tab" ui-sref="RetirementEligibility" ui-sref-active="tab-title-active">Retirement Eligibility</a>
+                        </li>
+
                         <li role="presentation" ng-if="headerCtrl.roundingTabVisible"
                             ng-class="headerCtrl.planService.validationContext.roundingForm || !headerCtrl.planService.validationContext.persistTabErrors ? '' : 'tab-title-error'">
                             <a href="#" role="tab" ui-sref="Rounding" ui-sref-active="tab-title-active">Precision/Rounding</a>
