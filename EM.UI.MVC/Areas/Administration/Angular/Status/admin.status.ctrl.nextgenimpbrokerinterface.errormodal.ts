@@ -1,38 +1,44 @@
-(function () {
-    'use strict';
-    angular.module("admin.status").controller("statusNextGenImpBrokerErrModalController", modalCtrl);
+namespace admin.status {
 
-    modalCtrl.$inject = ["statusGateway", "$uibModalInstance", "gatewaySvc", "brokerlog", "downloadFileSvc", "modalAlertService"];
-    function modalCtrl(statusGateway, $uibModalInstance, gatewaySvc, brokerlog, downloadFileSvc, modalAlertService) {
-        modalAlertService.clearAlerts();
-        var me = this;
-        me.statusGateway = statusGateway;
-        me.gateway = gatewaySvc;
-        me.downloadFileSvc = downloadFileSvc;
-        me.initialized = false;
-        me.transferId = brokerlog.id;
-        me.connectorFileId = brokerlog.connectorFileId;
-        me.fileType = brokerlog.fileType;
-        me.data = [];
-        me.columns = [];
-        me.columns.push({ id: -1, value: 'Row number' });
-        me.columns.push({ id: -1, value: getHeaderName(brokerlog.fileType) });
-        me.columns.push({ id: -1, value: 'Field' });
-        me.columns.push({ id: -1, value: 'Message' });
-        me.isDownloadImpRecBtnDisabled = false;
+    class StatusNextGenImpBrokerErrModalController {
 
-        var dataPromise = statusGateway.getTransferErrors(me.transferId, me.connectorFileId);
-        dataPromise.then(function (result) {
-            me.data = result.data.sort((a, b) => a.fileRecNum - b.fileRecNum)
-            me.initialized = true;
-        });
+        initialized = false;
+        transferId = null;
+        connectorFileId = null;
+        data = [];
+        columns = [];
+        isDownloadImpRecBtnDisabled = false;
+        fileType: string;
 
-        me.ok = function () {
-            $uibModalInstance.close(null);
+        // Injection notation needed for proper minification
+        public static $inject: string[] = [
+            'statusGateway',
+            '$uibModalInstance',
+            'gatewaySvc',
+            'brokerlog',
+            'downloadFileSvc',
+            'modalAlertService'
+        ];
+
+        constructor(
+            private readonly statusGateway,
+            private readonly $uibModalInstance: ng.ui.bootstrap.IModalInstanceService,
+            private readonly gatewaySvc: GatewayService,
+            private readonly brokerlog,
+            private readonly downloadFileSvc: util.interfaces.IDownloadService,
+            private readonly modalAlertService
+        ) {
+            this.init();
         }
-        me.getExportData = function () {
+
+        //#region Methods: Public
+        public ok() {
+            this.$uibModalInstance.close(null);
+        }
+
+        public getExportData () {
             var exportData = [];
-            me.data.forEach(function (item) {
+            this.data.forEach((item) => {
                 var exportItem = {
                     fileRecNum: item.fileRecNum,
                     key: item.errorKey,
@@ -44,37 +50,66 @@
             return exportData;
         }
 
-        me.getExportHeader = function () {
-            return ["RowNumber", getHeaderName(me.fileType), "Field", "Message"];
+        public getExportHeader() {
+            var header = ["RowNumber", this.getHeaderName(this.fileType), "Field", "Message"];
+            return header;
         }
-        
-        me.downloadFile = function () {
-            me.isDownloadImpRecBtnDisabled = true;
-            var promise = statusGateway.downloadFile(me.transferId);
-            promise.then(function (data) {
+
+        public downloadFile () {
+            this.isDownloadImpRecBtnDisabled = true;
+            var promise = this.statusGateway.downloadFile(this.transferId);
+            promise.then((data) => {
                 var headers = data.headers;
                 var fileName = headers["content-disposition"].split("=").splice(-1)[0];
                 var contentType = headers["content-type"];
 
-                me.downloadFileSvc.downloadFile(data.data, fileName, contentType);
-            }).catch(function () {
-                modalAlertService.clearAlerts();
+                this.downloadFileSvc.downloadFile(data.data, fileName, contentType);
+            }).catch(() => {
+                this.modalAlertService.clearAlerts();
                 var alert = { type: "danger", message: "Unable to download the file." };
-                modalAlertService.addNewAlert(alert);
-            }).finally(function () {
-                me.isDownloadImpRecBtnDisabled = false;
+                this.modalAlertService.addNewAlert(alert);
+            }).finally(() => {
+                this.isDownloadImpRecBtnDisabled = false;
             });
         };
-    }
-})();
+        //#endregion
 
-function getHeaderName(fileType: string): string {
-    switch (fileType) {
-        case 'Transaction':
-            return 'Grant Number';
-        case 'Participant Information Data - OS':
-            return 'Participant Id';
-        default:
-            return 'Unique Id';
+        //#region Methods: Private
+        private init() {
+            this.modalAlertService.clearAlerts();
+            this.transferId = this.brokerlog.id;
+            this.connectorFileId = this.brokerlog.connectorFileId;
+            this.columns.push({ id: -1, value: 'Row number' });
+            this.columns.push({ id: -1, value: this.getHeaderName(this.brokerlog.fileType) });
+            this.columns.push({ id: -1, value: 'Field' });
+            this.columns.push({ id: -1, value: 'Message' });
+            this.isDownloadImpRecBtnDisabled = false;
+            this.fileType = this.brokerlog.fileType;
+
+            var dataPromise = this.statusGateway.getTransferErrors(this.transferId, this.connectorFileId);
+            dataPromise.then((result) => {
+                var transferErrors = this.gatewaySvc.propToArray(result.data);
+                transferErrors.forEach((item) => this.data.push(item.value));
+                this.data = this.data.sort((a, b) => a.fileRecNum - b.fileRecNum);
+                this.initialized = true;
+            });
+        }
+
+        private getHeaderName(fileType: string): string {
+            switch (fileType) {
+                case 'Transaction':
+                    return 'Grant Number';
+                case 'Participant Information Data - OS':
+                    return 'Participant Id';
+                default:
+                    return 'Unique Id';
+            }
+        }
+        //#endregion
     }
+
+    (function () {
+        angular.module('admin.status')
+            .controller('StatusNextGenImpBrokerErrModalController', StatusNextGenImpBrokerErrModalController);
+    })();
 }

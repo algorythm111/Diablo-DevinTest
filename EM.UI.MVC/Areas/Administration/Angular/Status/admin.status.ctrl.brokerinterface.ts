@@ -236,7 +236,7 @@
                 if (fileTypes.includes(row.fileType)) {
                     var modalInstance = $uibModal.open({
                         templateUrl: nextGenImpDetailTemplate,
-                        controller: 'statusNextGenImpBrokerErrModalController',
+                        controller: 'StatusNextGenImpBrokerErrModalController',
                         controllerAs: 'ctrl',
                         size: 'bulk-edit',
                         scope: $scope,
@@ -252,7 +252,7 @@
                 else {
                     var modalInstance = $uibModal.open({
                         templateUrl: nextGenExpDetailTemplate,
-                        controller: 'statusNextGenExpBrokerErrModalController',
+                        controller: 'StatusNextGenExpBrokerErrModalController',
                         controllerAs: 'ctrl',
                         size: 'bulk-edit',
                         scope: $scope,
