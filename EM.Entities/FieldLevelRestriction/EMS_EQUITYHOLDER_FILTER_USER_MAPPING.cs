@@ -1,0 +1,24 @@
+﻿using System;
+using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace EM.Entities.FieldLevelRestriction
+{
+    [Table("EMS_EQUITYHOLDER_FILTER_USER_MAPPING")]
+    public partial class EMS_EQUITYHOLDER_FILTER_USER_MAPPING
+    {
+        [Key]
+        public long ID { get; set; }
+        public long FILTERID { get; set; }
+        public long USERID { get; set; }
+        public long? USERROLEID { get; set; }
+        public DateTime CREATIONDATE { get; set; }
+        public long CREATEDBYUSERID { get; set; }
+        public DateTime LASTMODDATETIME { get; set; }
+        public long LASTMODUSERID { get; set; }
+    }
+}

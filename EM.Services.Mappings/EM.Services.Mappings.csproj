@@ -12,10 +12,6 @@
     <TargetFrameworkVersion>v4.7.1</TargetFrameworkVersion>
     <FileAlignment>512</FileAlignment>
     <Deterministic>true</Deterministic>
-    <SccProjectName>SAK</SccProjectName>
-    <SccLocalPath>SAK</SccLocalPath>
-    <SccAuxPath>SAK</SccAuxPath>
-    <SccProvider>SAK</SccProvider>
     <TargetFrameworkProfile />
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
@@ -280,6 +276,10 @@
     <Compile Include="FromDTO\ESPP\FromESPPVolatilityRateOptionsDTOProfile.cs" />
     <Compile Include="FromDTO\ESPP\ReverseESPPEnumMapping.cs" />
     <Compile Include="FromDTO\Awards\FromPerformanceProfitInterestDTOProfile.cs" />
+    <Compile Include="FromDTO\FieldLevelRestriction\FromFieldLevelRestrictionFilterDTOProfile.cs" />
+    <Compile Include="FromDTO\FieldLevelRestriction\FromFieldLevelRestrictionFilterFieldValuesDTOProfile.cs" />
+    <Compile Include="FromDTO\FieldLevelRestriction\FromFieldLevelRestrictionFilterParAttributesDTOProfile.cs" />
+    <Compile Include="FromDTO\FieldLevelRestriction\FromUserRestrictionRequestDTOProfile.cs" />
     <Compile Include="FromDTO\FxRates\FromFxRateToCreateDTOProfile.cs" />
     <Compile Include="FromDTO\FxRates\FromFxRateToUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\GrantAttribute\FromGrantAttributeCreateDtoProfile.cs" />
@@ -296,11 +296,11 @@
     <Compile Include="FromDTO\Lookup\FromLookupValueDTOProfile.cs" />
     <Compile Include="FromDTO\Lookup\FromLookupCategoryValueDTOProfile.cs" />
     <Compile Include="FromDTO\Notifications\FromNotificationTokenDTOProfile.cs" />
-    <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeCreateDtoProfile.cs" />
-    <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeDisplayOrderUpdateDtoProfile.cs" />
-    <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeMappingHistoryDtoProfile.cs" />
-    <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeMappingDtoProfile.cs" />
-    <Compile Include="FromDTO\ParticipantAttribute\FromParticipantAttributeUpdateDtoProfile.cs" />
+    <Compile Include="FromDTO\EquityHolderAttribute\FromEquityHolderAttributeCreateDtoProfile.cs" />
+    <Compile Include="FromDTO\EquityHolderAttribute\FromEquityHolderAttributeDisplayOrderUpdateDtoProfile.cs" />
+    <Compile Include="FromDTO\EquityHolderAttribute\FromEquityHolderAttributeMappingHistoryDtoProfile.cs" />
+    <Compile Include="FromDTO\EquityHolderAttribute\FromEquityHolderAttributeMappingDtoProfile.cs" />
+    <Compile Include="FromDTO\EquityHolderAttribute\FromEquityHolderAttributeUpdateDtoProfile.cs" />
     <Compile Include="FromDTO\Plans\FromAwardTerminationConfigurationDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromExercisePaymentShareElectionConfigurationDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromFairMarketValueDefinitionDTOProfile.cs" />
@@ -315,6 +315,9 @@
     <Compile Include="FromDTO\Plans\FromTaxElectionTextDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\FromTerminationConfigurationDTOProfile.cs" />
     <Compile Include="FromDTO\Plans\ReversePlanEnumMapping.cs" />
+    <Compile Include="FromDTO\ReportRestriction\FromReportRestrictionCategoriesUpdateDTOProfile.cs" />
+    <Compile Include="FromDTO\ReportRestriction\FromReportRestrictionCreateDTOProfile.cs" />
+    <Compile Include="FromDTO\ReportRestriction\FromReportRestrictionUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\Reports\FromBatchReportDTOProfile.cs" />
     <Compile Include="FromDTO\Reports\FromBatchReportEntryDTOProfile.cs" />
     <Compile Include="FromDTO\Reports\FromBatchReportQueueEntryDTOProfile.cs" />
@@ -632,6 +635,7 @@
     <Compile Include="ToDTO\Documents\ToEnvelopeEventDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\Enums\ToEquityHolderRelationshipEnumProfile.cs" />
     <Compile Include="ToDTO\Equityholders\Enums\ToEquityHolderStatusEnumProfile.cs" />
+    <Compile Include="ToDTO\EquityHolderAttribute\ToEquityHolderAttributeParticipantMappingDto.cs" />
     <Compile Include="ToDTO\Equityholders\ToEquityHolderGroupDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\ToEquityHolderGroupMemberDTOProfile.cs" />
     <Compile Include="ToDTO\Equityholders\ToEquityHolderBeneficiaryDTOProfile.cs" />
@@ -717,6 +721,16 @@
     <Compile Include="ToDTO\ESPP\ToESPPVolatilityRateDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToESPPVolatilityRateOptionsDTOProfile.cs" />
     <Compile Include="ToDTO\ESPP\ToPrimitiveDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToFieldLevelFiltersDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToFieldLevelRestrictionFilterDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToFieldLevelRestrictionFilterFieldValuesDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToFieldLevelRestrictionFilterParAttributesDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToParentAttributeCategoryDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToPartciapantAttributeCategoryDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToParticipantAttributeValuesDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToStatictAttributeCategoryDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToStatictAttributeCategoryValuesDTOProfile.cs" />
+    <Compile Include="ToDTO\FieldLevelRestrictionFilter\ToUserRestrictionResponseDTOProfile.cs" />
     <Compile Include="ToDTO\FxRates\ToFxRateViewResultDTOProfile.cs" />
     <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeDataTypeDtoProfile.cs" />
     <Compile Include="ToDTO\GrantAttribute\ToGrantAttributeGetDtoProfile.cs" />
@@ -759,10 +773,12 @@
     <Compile Include="ToDTO\Merge\Enums\ToTagGroupEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Notifications\Enums\ToNotificationGroupCodeEnumProfile.cs" />
     <Compile Include="ToDTO\Notifications\ToNotificationTokenAttemptResultDTOProfile.cs" />
-    <Compile Include="ToDTO\ParticipantAttribute\ToParticipantAttributeAutoComplete.cs" />
-    <Compile Include="ToDTO\ParticipantAttribute\ToParticipantAttributeGetDtoProfile.cs" />
-    <Compile Include="ToDTO\ParticipantAttribute\ToParticipantAttributeMappingHistoryDtoProfile.cs" />
-    <Compile Include="ToDTO\ParticipantAttribute\ToParticipantAttributeMappingDtoProfile.cs" />
+    <Compile Include="ToDTO\EquityHolderAttribute\ToEquityHolderAttributeAutoComplete.cs" />
+    <Compile Include="ToDTO\EquityHolderAttribute\ToEquityHolderAttributeGetDtoProfile.cs" />
+    <Compile Include="ToDTO\EquityHolderAttribute\ToEquityHolderAttributeMappingHistoryDtoProfile.cs" />
+    <Compile Include="ToDTO\EquityHolderAttribute\ToEquityHolderAttributeMappingDtoProfile.cs" />
+    <Compile Include="ToDTO\EquityHolderAttribute\ToEquityHolderAttributeNameGetDtoProfile.cs" />
+    <Compile Include="ToDTO\EquityHolderAttribute\ToEquityHolderParticipantValuesGetDtoProfile.cs" />
     <Compile Include="ToDTO\PartnerIntegration\ToPartnerDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToExchangeClosedRuleEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\Enums\ToExpenseAllocationEnumDTOProfile.cs" />
@@ -800,6 +816,8 @@
     <Compile Include="ToDTO\Plans\ToTaxElectionTextDTOProfile.cs" />
     <Compile Include="ToDTO\Plans\ToTerminationConfigurationDTOProfile.cs" />
     <Compile Include="ToDTO\Preclearance\ToPreclearanceRequestDTO.cs" />
+    <Compile Include="ToDTO\ReportRestriction\ToReportRestrictionCategoryDTOProfile.cs" />
+    <Compile Include="ToDTO\ReportRestriction\ToReportRestrictonEntitiesDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\Enums\ToExternalUserFlagEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\Enums\ToFilterTypeEnumDTOProfile.cs" />
     <Compile Include="ToDTO\Reports\Enums\ToFtpFlagEnumDTOProfile.cs" />

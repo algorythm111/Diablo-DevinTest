@@ -20,6 +20,17 @@ namespace EM.BusinessLogic.DomainServices
         }
 
         [Transaction]
+        public ISaveResult<Guid> GetErrorResultGeneric(ValidationResult sourceValidationErrors)
+        {
+            var errorResult = new ErrorResultGeneric<Guid>();
+            foreach (var err in sourceValidationErrors.Errors)
+            {
+                errorResult.Errors.Add(err.ErrorMessage);
+            }
+            return errorResult;
+        }
+
+        [Transaction]
         public ISaveResult GetErrorResult(IList<string> errors)
         {
             var errorResult = new ErrorResult();

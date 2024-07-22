@@ -199,6 +199,7 @@ namespace EM.Entities.Awards
         public string POSTADOPTEXPALLOC { get; set; }
 
         public DateTime? RETELIGIBILITYDATE { get; set; }
+        public DateTime? TAXATIONREDATE { get; set; }
 
         public decimal PERCENTTODEFER { get; set; }
 
@@ -226,6 +227,12 @@ namespace EM.Entities.Awards
         public decimal? GRANTPRICE { get; set; }
 
         public decimal? EXITVESTTRIGGERMULTIPLE { get; set; }
+
+        public string TAXATIONRETIREMENTELIGIBLE { get; set; }
+        public Guid? RULEUID { get; set; }
+        public Guid? TAXATIONRULEUID { get; set; }
+        public DateTime? RULEUIDLASTMODDATETIME { get; set; }
+        public DateTime? TAXATIONRULEUIDLASTMODDATETIME { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 

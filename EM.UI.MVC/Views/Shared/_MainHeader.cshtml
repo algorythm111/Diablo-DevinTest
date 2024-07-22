@@ -11,13 +11,13 @@
     var isTdaEnv = BrandingHelper.IsTdaBrand();
 }
 
-<nav class="navbar navbar-default @colorScheme" ng-app="nav" ngCspNonce="@Html.CSPNonce()">
+<nav class="navbar navbar-default @colorScheme" role="navigation" ng-app="nav" ngCspNonce="@Html.CSPNonce()">
     <div class="container-fluid" ng-controller="navController as ctrl">
         @* header *@
         <div class="navbar-header">
             @if (isTdaEnv || isBamlEnv)
             {
-                <button ng-cloak type="button" class="navbar-toggle float-left top-buffer5" data-toggle="collapse" data-target=".navbar-collapse">
+                <button ng-cloak type="button" class="navbar-toggle float-left top-buffer5" ng-click="isNavCollapsed = !isNavCollapsed">
                     @foreach (var item in Model.NavigationLinks)
                     {
                         <span class="icon-bar"></span>
@@ -37,7 +37,7 @@
                     }
                     else
                     {
-                        <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo.png" data-toggle="collapse" data-target=".navbar-collapse" />
+                        <img src="~/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/logo.png" ng-click="isNavCollapsed = !isNavCollapsed"/>
                     }
                 </a>
 
@@ -50,7 +50,7 @@
 
         @* actual nav items. *@
 
-        <div class="navbar-collapse collapse responsive-nav">
+        <div class="navbar-collapse collapse responsive-nav" uib-collapse="isNavCollapsed">
 
             @* Dynamic menu items *@
             <ul class="nav navbar-nav">
@@ -103,11 +103,15 @@
                         {
                             if (Request.Url.ToString().Contains(item.Caption))
                             {
-                              <li>@Html.ActionLink(item.Caption.ToLower(), item.Action, item.Controller, new { Area = item.Area }, new { @class = "navbar-item certent-navbar-active", id = item.ElementId })</li>
+                                <li>
+                                    <a class="navbar-item certent-navbar-active" href="/em/@item.Controller/@item.Action" id="@item.ElementId">@item.Caption.ToLower()</a>
+                                </li>
                             }
                             else
                             {
-                              <li>@Html.ActionLink(item.Caption.ToLower(), item.Action, item.Controller, new { Area = item.Area }, new { @class = "navbar-item", id = item.ElementId })</li>
+                                <li>
+                                    <a class="navbar-item" href="/em/@item.Controller/@item.Action" id="@item.ElementId">@item.Caption.ToLower()</a>
+                                </li>
                             }
                         }
                     }
@@ -127,8 +131,8 @@
         <ul class="nav navbar-nav nav-pills fixed-menu-items hidden-xs" ng-cloak>
 
             <li ng-show="!ctrl.isSmallWindow">
-                <div class="search-box search-box-dropdown input-group" id="searchBox">
-                    <input type="text"
+                <div class="search-box search-box-dropdown input-group">
+                    <input type="text" id="searchBox"
                            ng-model="ctrl.searchText"
                            placeholder=""
                            uib-typeahead="result.displayValue as (result.displayValue | sanitizeString) for result in ctrl.search($viewValue)"
@@ -156,8 +160,8 @@
                     <i class="cancel-icon" ng-if="ctrl.searchText" ng-class="ctrl.searchSvc.isLoading? 'fa fa-circle-o-notch fa-spin fa-fw' : 'fa fa-times-circle'" ng-click="ctrl.clearSearchText()" aria-hidden="true"></i>
                     <img ng-if="!ctrl.searchText" src="/em/Content/assets/@BrandingHelper.GetBrandClass(companyName.ToLower())/icon-search-on.svg" ng-click="ctrl.clearSearchText()" alt="search" class="search-icon" />
                 </div>
-                <div class="search-box search-box-dropdown input-group" id="searchBox" ng-if="ctrl.shouldShowInputBox">
-                    <input type="text"
+                <div class="search-box search-box-dropdown input-group" ng-if="ctrl.shouldShowInputBox">
+                    <input type="text" id="searchBox-sm"
                            ng-model="ctrl.searchText"
                            placeholder=""
                            uib-typeahead="result.displayValue as (result.displayValue | sanitizeString) for result in ctrl.searchSvc.search($viewValue)"

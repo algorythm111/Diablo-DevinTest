@@ -1,17 +1,13 @@
 ﻿using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.ParticipantAttribute;
 using EM.BusinessLogic.Services;
 using EM.Entities.Results;
 using EM.Tests.Fixtures;
 using EM.Tests.Helpers;
 using FluentAssertions;
 using NSubstitute;
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Xunit;
 

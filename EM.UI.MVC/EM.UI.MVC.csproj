@@ -20,10 +20,6 @@
     <IISExpressAnonymousAuthentication />
     <IISExpressWindowsAuthentication />
     <IISExpressUseClassicPipelineMode />
-    <SccProjectName>SAK</SccProjectName>
-    <SccLocalPath>SAK</SccLocalPath>
-    <SccAuxPath>SAK</SccAuxPath>
-    <SccProvider>SAK</SccProvider>
     <UseGlobalApplicationHostFile />
     <MvcBuildViews>True</MvcBuildViews>
     <NuGetPackageImportStamp>
@@ -434,36 +430,36 @@
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\Grants\admin.comms.tmpl.grantsList.html" />
     <Content Include="Areas\Administration\Angular\Communications\OnlineGrantCommunications\SeedCapital\admin.comms.tmpl.seedCapitalList.html" />
     <Content Include="Areas\Administration\Angular\Communications\PreclearanceAttestation\admin.comms.tmpl.preclearanceAttestation.main.html" />
+    <Content Include="Areas\Administration\Angular\Status\admin.status.tmpl.batchstatus.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.tmpl.html" />
+    <Content Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.tmpl.html" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ApplyRestrictions\settings.restrictions.ctrl.apply-restrictions.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.ctrl.filtering.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.svc.filteringGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.svc.filteringService.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.ctrl.masking.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.svc.maskingGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.svc.maskingService.ts" />
+    <Content Include="Areas\Settings\Angular\Restrictions\ApplyRestrictions\settings.restrictions.tmpl.apply-restrictions.html" />
+    <Content Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.tmpl.reportRestriction.html" />
+    <Content Include="Areas\Settings\Angular\Restrictions\Filtering\settings.restrictions.tmpl.filtering.html" />
     <Content Include="Areas\Administration\Content\styles.css">
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.alerts.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.milestones.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.news.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.announcement.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.batchReports.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.esppMilestones.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.esppUploadStatus.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.pricechart.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.shareBalance.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.text.html" />
-    <Content Include="Areas\Dashboard\Angular\dashboard.tmpl.widget.upcoming.html" />
-    <Content Include="Areas\Dashboard\Content\dashboard.css" />
-    <Content Include="Areas\Dashboard\Models\deleteme.txt" />
     <Content Include="Areas\Reports\Content\styles.css">
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
     <Content Include="Areas\SessionProfile\Content\styles.css" />
+    <None Include="Areas\Settings\Content\retirementEligibility.scss" />
     <Content Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.tmpl.detail.html" />
     <Content Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.tmpl.list.html" />
     <Content Include="Areas\Settings\Content\styles.css">
       <DependentUpon>styles.scss</DependentUpon>
     </Content>
-    <Content Include="Areas\Dashboard\Views\Dashboard\Index.cshtml" />
-    <Content Include="Areas\Dashboard\Views\Shared\_DashboardLayout.cshtml" />
-    <Content Include="Areas\Dashboard\Views\web.config" />
+    <Content Include="Areas\Administration\Content\_esppOfferingPeriods.scss" />
     <None Include="Areas\Reports\Content\styles.scss" />
     <None Include="Areas\Settings\Content\styles.scss" />
+    <Content Include="Areas\Settings\Content\_accounting.scss" />
     <None Include="Areas\Settings\Content\_company.scss" />
     <Content Include="Content\newprimary.css">
       <DependentUpon>newprimary.scss</DependentUpon>
@@ -477,6 +473,9 @@
     <Content Include="Content\primary.min.css">
       <DependentUpon>primary.css</DependentUpon>
     </Content>
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\mergeFieldHelp.modal.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\runOptions.modal.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Administration\Angular\Status\admin.status.ctrl.batchstatus.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\editControlNumber.modal.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\index.d.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.svc.ts" />
@@ -502,6 +501,21 @@
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.module.ts" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardGateway.ts" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardService.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.retirementEligibility.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.ruleDetail.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Service.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.svc.Gateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.ruleList.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.ctrl.reportRestriction.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.svc.reportRestrictionGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\ReportRestriction\settings.restrictions.svc.reportRestrictionService.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\setings.restrictions.route.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.ctrl.header.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.module.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.svc.restrictionService.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.svc.restrictionsGateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.participantattributemapping.svc.Gateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.participantattributemapping.svc.Service.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ctrl.detail.ts" />
@@ -509,17 +523,27 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.svc.Gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.svc.Service.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ts" />
+    <Content Include="Views\Shared\_AntiForgeryToken.cshtml" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.ctrl.detail.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.ctrl.list.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.svc.Gateway.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.svc.Service.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\GrantAttribute\settings.util.grantattribute.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
+    <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.retirementEligibility.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\ruledetails.partials\settings.util.retirementeligibility.tmpl.qualification.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\ruledetails.partials\settings.util.retirementeligibility.tmpl.derivation.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.tmpl.rules.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.tmpl.ruledetail.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\editControlNumber.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.setup.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.list.tmpl.html" />
+    <Content Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.tmpl.masking.html" />
     <Content Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.tmpl.detail.html" />
     <Content Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.tmpl.list.html" />
+    <Content Include="Scripts\Angular\modules\uicomponents\participantAttributeData.html" />
+    <Content Include="Scripts\Angular\modules\uicomponents\participantAttributePopUp.html" />
+    <Content Include="Scripts\Angular\modules\uicomponents\treeView.template.html" />
     <Content Include="Views\Account\ResetPassword.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.ctrl.header.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Communications\admin.comms.ctrl.notificationcenter.ts" />
@@ -849,14 +873,14 @@
     <Content Include="Content\assets\siebert\icon-user-on.svg" />
     <Content Include="Content\assets\siebert\logo.png" />
     <Content Include="Content\assets\siebert\trans-background.png" />
-    <Content Include="Content\Styles\intl-tel-input\index.scss" />
+    <None Include="Content\Styles\intl-tel-input\index.scss" />
     <Content Include="Areas\Administration\Views\FileManager\Index.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.module.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\FileManager\admin.fileManager.ctrl.uploadFileConfirmation.ts" />
     <None Include="Areas\Administration\Content\_fileManager.scss" />
     <Content Include="Content\.npmrc" />
     <Content Include="Content\Fonts\NeueHaasDisplayLight.ttf" />
-    <Content Include="Content\Styles\siebert.scss" />
+    <None Include="Content\Styles\siebert.scss" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.espplans.ctrl.list.js.map" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.accounting.js.map" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.electionsettings.js.map" />
@@ -872,11 +896,26 @@
     <Content Include="Areas\Edit\Views\web.config" />
     <Content Include="Areas\Edit\Content\styles.css" />
     <None Include="Areas\Administration\Content\styles.scss" />
+    <None Include="Content\Styles\angular-material\_variables.scss" />
+    <None Include="Content\Styles\angular-material\index.scss" />
+    <None Include="Content\Styles\angular-ui-grid\_ui-grid-variables.less" />
+    <None Include="Content\Styles\angular-ui-grid\ct-ui-grid.less" />
+    <None Include="Content\Styles\angular-ui-grid\index.less" />
+    <None Include="Content\Styles\angular-ui-grid\less_vars.less" />
     <None Include="Content\Styles\awesome-bootstrap-checkbox\index.scss" />
-    <None Include="Content\Styles\Brand\_certent.scss" />
-    <None Include="Content\Styles\Brand\_siebert.scss" />
+    <None Include="Content\Styles\bootstrap\_alerts.scss" />
+    <None Include="Content\Styles\bootstrap\_breadcrumbs.scss" />
+    <None Include="Content\Styles\bootstrap\_buttons.scss" />
+    <None Include="Content\Styles\bootstrap\_dropdowns.scss" />
+    <None Include="Content\Styles\bootstrap\_form.scss" />
+    <None Include="Content\Styles\bootstrap\_modals.scss" />
+    <None Include="Content\Styles\bootstrap\_popovers.scss" />
+    <None Include="Content\Styles\bootstrap\_type.scss" />
+    <None Include="Content\Styles\bootstrap\index.scss" />
     <None Include="Content\Styles\Brand\_baml.scss" />
+    <None Include="Content\Styles\Brand\_certent.scss" />
     <None Include="Content\Styles\Brand\_easi.scss" />
+    <None Include="Content\Styles\Brand\_siebert.scss" />
     <None Include="Content\Styles\ej2\siebert.scss" />
     <None Include="Content\Styles\ej2\baml.scss" />
     <None Include="Content\Styles\ej2\theme\_fabric.scss" />
@@ -903,6 +942,7 @@
     <Content Include="Content\Styles\ej2\siebert.min.css">
       <DependentUpon>siebert.css</DependentUpon>
     </Content>
+    <Content Include="Areas\Settings\Views\Restrictions\Index.cshtml" />
     <None Include="compilerconfig.json.bindings">
       <Link>compilerconfig.json.bindings</Link>
     </None>
@@ -927,16 +967,21 @@
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formatted-numbers\formattedNumbers.dir.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\forminput.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\formselect.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\listpage.filet.booltochar.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\listpage.types.d.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\datePickerInlineEdit.tmpl.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\ui-grid-customizations\ui-grid.core.custom.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\treeView.ts" />
     <Content Include="Scripts\jquery-csp-fix.js" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributeData.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\participantAttributePopup.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\subgrid.dir.list.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\ui-grid-customizations\ui-grid.exporter.custom.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\wizard.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\index.d.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDeu.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyShare.ts" />
+    <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.formatAttributesArraytoString.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.suffix.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.companyDate.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\util\util.filter.sanitizeHtml.ts" />
@@ -952,6 +997,8 @@
     <None Include="Scripts\jquery.validate-vsdoc.js" />
     <Content Include="Scripts\jquery.validate.js" />
     <Content Include="Scripts\jquery.validate.min.js" />
+    <Content Include="Views\Angular\Index.cshtml" />
+    <Content Include="Views\Angular\_Layout.cshtml" />
     <Content Include="Views\Error\NotFound.cshtml" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\CarveOut\AllocationEditPage\admin.analytics.allocation-edit-page.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Analytics\OutcomeScenario\ExecuteOutcomeScenario\admin.analytics.ctrl.execute-outcome-scenario.ts" />
@@ -1347,7 +1394,6 @@
     <Content Include="Areas\Reports\JQWidgets\customjqx.js" />
     <Content Include="Areas\Reports\JQWidgets\gateway.js" />
     <Content Include="Areas\Reports\JQWidgets\jqxinitilization.js" />
-    <Content Include="Areas\Reports\JQWidgets\scripts\bootstrap.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jquery-3.3.1.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jquery.dform-1.1.0.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxbuttons.js" />
@@ -1381,7 +1427,6 @@
     <Content Include="Areas\Reports\JQWidgets\scripts\jqxwindow.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\moment.min.js" />
     <Content Include="Areas\Reports\JQWidgets\scripts\snackbar.js" />
-    <Content Include="Areas\Reports\JQWidgets\styles\bootstrap.css" />
     <Content Include="Areas\Reports\JQWidgets\styles\images\backgroundTop.png" />
     <Content Include="Areas\Reports\JQWidgets\styles\images\backImage.png" />
     <Content Include="Areas\Reports\JQWidgets\styles\images\bg_black.png" />
@@ -2217,28 +2262,28 @@
     <Content Include="Content\Certent\widget-4.jpg" />
     <Content Include="Content\Fonts\glyphicons-halflings-regular.svg" />
     <Content Include="Areas\Settings\Views\Securities\Index.cshtml" />
-    <Content Include="Content\DmStyles\styles\bootstrap.scss" />
-    <Content Include="Content\DmStyles\styles\ct-main.scss" />
-    <Content Include="Content\DmStyles\styles\mixins\_ct-progressbars.scss" />
-    <Content Include="Content\DmStyles\styles\mixins\_ct-radioscheckboxes.scss" />
-    <Content Include="Content\DmStyles\styles\_ct-badge-icon.scss" />
-    <Content Include="Content\DmStyles\styles\_ct-bootstrap-variables.scss" />
-    <Content Include="Content\DmStyles\styles\_ct-breadcrumbs.scss" />
-    <Content Include="Content\DmStyles\styles\_ct-buttons.scss" />
-    <Content Include="Content\DmStyles\styles\_ct-checkboxes.scss" />
-    <Content Include="Content\DmStyles\styles\_ct-colors.scss" />
-    <Content Include="Content\DmStyles\styles\_ct-debug.scss" />
-    <Content Include="Content\DmStyles\styles\_ct-file-upload.scss" />
-    <Content Include="Content\DmStyles\styles\_ct-login.scss" />
-    <Content Include="Content\DmStyles\styles\_ct-main-nav.scss" />
-    <Content Include="Content\DmStyles\styles\_ct-modal.scss" />
-    <Content Include="Content\DmStyles\styles\_ct-popovers.scss" />
-    <Content Include="Content\DmStyles\styles\_ct-progress.scss" />
-    <Content Include="Content\DmStyles\styles\_ct-projects.scss" />
-    <Content Include="Content\DmStyles\styles\_ct-radiobuttons.scss" />
-    <Content Include="Content\DmStyles\styles\_ct-reports.scss" />
-    <Content Include="Content\DmStyles\styles\_ct-timeline.scss" />
-    <Content Include="Content\DmStyles\styles\_ct-validation.scss" />
+    <None Include="Content\DmStyles\styles\bootstrap.scss" />
+    <None Include="Content\DmStyles\styles\ct-main.scss" />
+    <None Include="Content\DmStyles\styles\mixins\_ct-progressbars.scss" />
+    <None Include="Content\DmStyles\styles\mixins\_ct-radioscheckboxes.scss" />
+    <None Include="Content\DmStyles\styles\_ct-badge-icon.scss" />
+    <None Include="Content\DmStyles\styles\_ct-bootstrap-variables.scss" />
+    <None Include="Content\DmStyles\styles\_ct-breadcrumbs.scss" />
+    <None Include="Content\DmStyles\styles\_ct-buttons.scss" />
+    <None Include="Content\DmStyles\styles\_ct-checkboxes.scss" />
+    <None Include="Content\DmStyles\styles\_ct-colors.scss" />
+    <None Include="Content\DmStyles\styles\_ct-debug.scss" />
+    <None Include="Content\DmStyles\styles\_ct-file-upload.scss" />
+    <None Include="Content\DmStyles\styles\_ct-login.scss" />
+    <None Include="Content\DmStyles\styles\_ct-main-nav.scss" />
+    <None Include="Content\DmStyles\styles\_ct-modal.scss" />
+    <None Include="Content\DmStyles\styles\_ct-popovers.scss" />
+    <None Include="Content\DmStyles\styles\_ct-progress.scss" />
+    <None Include="Content\DmStyles\styles\_ct-projects.scss" />
+    <None Include="Content\DmStyles\styles\_ct-radiobuttons.scss" />
+    <None Include="Content\DmStyles\styles\_ct-reports.scss" />
+    <None Include="Content\DmStyles\styles\_ct-timeline.scss" />
+    <None Include="Content\DmStyles\styles\_ct-validation.scss" />
     <Content Include="Areas\StyleGuide\Views\web.config" />
     <Content Include="Areas\StyleGuide\Views\StyleGuide\StyleGuide.cshtml" />
     <None Include="Content\newprimary.scss" />
@@ -2280,19 +2325,15 @@
     <Content Include="Scripts\Angular\modules\uicomponents\modalAlerts.svc.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\uiAlerts.svc.ts" />
     <Content Include="Scripts\Angular\modules\uicomponents\uic.run.templateloader.js" />
-    <None Include="Content\Styles\angular-ui-grid\index.less" />
     <Content Include="Areas\Settings\Views\Utilities\Index.cshtml" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Company\settings.company.svc.companyService.ts" />
     <Content Include="Areas\Settings\Views\Securities\SecurityDetail.cshtml" />
     <Content Include="Areas\Administration\Views\Participants\ParticipantDetail.cshtml" />
     <None Include="Content\Styles\Areas\navs.scss" />
     <Content Include="Areas\Administration\Views\Grants\Detail.cshtml" />
-    <Content Include="Content\Styles\Areas\Accounting\accountingstyles.scss" />
-    <None Include="Content\Styles\angular-ui-grid\ct-ui-grid.less" />
-    <None Include="Content\Styles\angular-ui-grid\less_vars.less" />
-    <Content Include="Content\Styles\Mixins\_inverse-button.scss" />
-    <Content Include="Content\Styles\general.scss" />
-    <Content Include="Content\Styles\Mixins\_v-align.scss" />
+    <None Include="Content\Styles\Mixins\_inverse-button.scss" />
+    <None Include="Content\Styles\general.scss" />
+    <None Include="Content\Styles\Mixins\_v-align.scss" />
     <Content Include="Content\Site.css" />
     <Content Include="Content\LegacyStyles\Areas\login-legacy.css">
       <DependentUpon>login-legacy.scss</DependentUpon>
@@ -2376,7 +2417,7 @@
     </Content>
     <Content Include="Areas\Reports\Views\Shared\_AuditHistoryLayout.cshtml" />
     <Content Include="Areas\Reports\Views\ReportBuilder\Index.cshtml" />
-    <Content Include="Content\Styles\_wizard.scss" />
+    <None Include="Content\Styles\_wizard.scss" />
     <None Include="Areas\Reports\Content\_report-builder.scss" />
     <Content Include="Areas\Administration\Views\DocumentManagement\Index.cshtml" />
     <Content Include="Areas\Settings\Views\Company\CompanyContactDetails.cshtml" />
@@ -2390,7 +2431,7 @@
     <Content Include="Areas\Administration\Views\Analytics\CarveOut.cshtml" />
     <Content Include="Areas\Administration\Views\Analytics\CarveOutAllocation.cshtml" />
     <Content Include="Areas\Administration\Views\Analytics\CarveOutAllocationDetail.cshtml" />
-    <Content Include="Content\Styles\overlap.scss" />
+    <None Include="Content\Styles\overlap.scss" />
     <Content Include="Areas\Settings\Views\InvestorFirms\Index.cshtml" />
     <Content Include="Scripts\jquery.unobtrusive-ajax.js" />
     <Content Include="Scripts\jquery.unobtrusive-ajax.min.js" />
@@ -2520,25 +2561,25 @@
     <None Include="compilerconfig.json.defaults">
       <DependentUpon>compilerconfig.json</DependentUpon>
     </None>
-    <Content Include="Content\LegacyStyles\Areas\login.scss" />
-    <Content Include="Content\LegacyStyles\GlobalSCSS\Mixins\_radius.scss" />
-    <Content Include="Content\LegacyStyles\GlobalSCSS\_card.scss" />
-    <Content Include="Content\LegacyStyles\GlobalSCSS\_icons.scss" />
-    <Content Include="Content\LegacyStyles\GlobalSCSS\_pagemain.scss" />
-    <Content Include="Content\LegacyStyles\GlobalSCSS\_type.scss" />
+    <None Include="Content\LegacyStyles\Areas\login.scss" />
+    <None Include="Content\LegacyStyles\GlobalSCSS\Mixins\_radius.scss" />
+    <None Include="Content\LegacyStyles\GlobalSCSS\_card.scss" />
+    <None Include="Content\LegacyStyles\GlobalSCSS\_icons.scss" />
+    <None Include="Content\LegacyStyles\GlobalSCSS\_pagemain.scss" />
+    <None Include="Content\LegacyStyles\GlobalSCSS\_type.scss" />
     <None Include="Content\primary.scss" />
-    <Content Include="Content\LegacyStyles\_bootstrapvariables.scss" />
+    <None Include="Content\LegacyStyles\_bootstrapvariables.scss" />
     <None Include="Content\legacy.scss" />
-    <Content Include="Content\LegacyStyles\_bootstrapvariables-legacy.scss" />
-    <Content Include="Content\LegacyStyles\Areas\login-legacy.scss" />
+    <None Include="Content\LegacyStyles\_bootstrapvariables-legacy.scss" />
+    <None Include="Content\LegacyStyles\Areas\login-legacy.scss" />
     <Content Include="Content\Fonts\FontAwesome.otf" />
     <Content Include="Content\Fonts\fontawesome-webfont.woff2" />
     <Content Include="Content\Fonts\fontawesome-webfont.woff" />
     <Content Include="Content\Fonts\fontawesome-webfont.ttf" />
     <Content Include="Content\Fonts\fontawesome-webfont.eot" />
-    <Content Include="Content\LegacyStyles\treasure-overlay-spinner.scss" />
-    <Content Include="Content\LegacyStyles\treasure-overlay-spinner-legacy.scss" />
-    <Content Include="Content\LegacyStyles\GlobalSCSS\_form-legacy.scss" />
+    <None Include="Content\LegacyStyles\treasure-overlay-spinner.scss" />
+    <None Include="Content\LegacyStyles\treasure-overlay-spinner-legacy.scss" />
+    <None Include="Content\LegacyStyles\GlobalSCSS\_form-legacy.scss" />
     <Content Include="Content\LegacyStyles\Areas\login-legacy.css.map">
       <DependentUpon>login-legacy.css</DependentUpon>
     </Content>
@@ -2546,10 +2587,9 @@
       <SubType>Designer</SubType>
     </Content>
     <Content Include="Scripts\Angular\modules\util\util.drtv.autofocus.js" />
-    <Content Include="Content\Styles\_card.scss" />
-    <Content Include="Content\Styles\_icons.scss" />
-    <Content Include="Content\Styles\_pagemain.scss" />
-    <Content Include="Content\Styles\_type.scss" />
+    <None Include="Content\Styles\_card.scss" />
+    <None Include="Content\Styles\_icons.scss" />
+    <None Include="Content\Styles\_pagemain.scss" />
     <None Include="Content\Styles\Areas\Login\login.scss" />
     <Content Include="Content\Styles\Areas\Login\login.css">
       <DependentUpon>login.scss</DependentUpon>
@@ -2557,21 +2597,14 @@
     <Content Include="Content\Styles\Areas\Login\login.min.css">
       <DependentUpon>login.css</DependentUpon>
     </Content>
-    <Content Include="Content\Styles\Areas\admin.scss" />
-    <Content Include="Content\Styles\Areas\header.scss" />
+    <None Include="Content\Styles\Areas\header.scss" />
     <None Include="Content\Styles\treasure-overlay-spinner\index.scss" />
-    <Content Include="Content\Styles\_bootstrapvariables.scss" />
-    <Content Include="Content\Styles\Mixins\_radius.scss" />
-    <Content Include="Content\Styles\_form.scss" />
-    <Content Include="Content\Styles\_scrollbar.scss" />
-    <None Include="Content\Styles\_buttons.scss" />
-    <None Include="Content\Styles\angular-ui-grid\_ui-grid-variables.less" />
-    <Content Include="Content\Styles\_dropdowns.scss" />
-    <Content Include="Content\Styles\_ct-multiselect.scss" />
-    <Content Include="Content\Styles\_ct-tour.scss" />
-    <Content Include="Content\Styles\_alerts.scss" />
-    <Content Include="Content\Styles\_modals.scss" />
-    <Content Include="Content\Styles\datepicker.scss" />
+    <None Include="Content\Styles\_bootstrapvariables.scss" />
+    <None Include="Content\Styles\Mixins\_radius.scss" />
+    <None Include="Content\Styles\_scrollbar.scss" />
+    <None Include="Content\Styles\_ct-multiselect.scss" />
+    <None Include="Content\Styles\_ct-tour.scss" />
+    <None Include="Content\Styles\datepicker.scss" />
     <Content Include="Web.config">
       <SubType>Designer</SubType>
     </Content>
@@ -2581,7 +2614,7 @@
     <Content Include="Views\Account\ChangePassword.cshtml" />
     <None Include="Areas\Settings\Content\_plan.scss" />
     <Content Include="Scripts\Angular\modules\util\util.reportPopupSvc.js" />
-    <Content Include="Content\Styles\baml.scss" />
+    <None Include="Content\Styles\baml.scss" />
     <Content Include="Views\Account\LoggedOff.cshtml" />
     <Content Include="Views\Shared\_AntiClickjacking.cshtml" />
     <Content Include="Views\Shared\_ReportEventListeners.cshtml" />
@@ -2620,8 +2653,6 @@
     <Compile Include="Areas\Administration\Controllers\StatusController.cs" />
     <Compile Include="Areas\Administration\Controllers\TransactionsController.cs" />
     <Compile Include="Areas\Administration\Models\GrantDetailViewModel.cs" />
-    <Compile Include="Areas\Dashboard\Controllers\DashboardController.cs" />
-    <Compile Include="Areas\Dashboard\DashboardAreaRegistration.cs" />
     <Compile Include="Areas\DeveloperOperations\Controllers\AuditTableController.cs" />
     <Compile Include="Areas\DeveloperOperations\Controllers\CompanyInformationController.cs" />
     <Compile Include="Areas\DeveloperOperations\Controllers\PerformanceMonitorController.cs" />
@@ -2643,6 +2674,7 @@
     <Compile Include="Areas\Settings\Controllers\ESPPPlanController.cs" />
     <Compile Include="Areas\Settings\Controllers\ESPPSalariesController.cs" />
     <Compile Include="Areas\Settings\Controllers\InvestorFirmsController.cs" />
+    <Compile Include="Areas\Settings\Controllers\RestrictionsController.cs" />
     <Compile Include="Areas\Settings\Controllers\UtilitiesController.cs" />
     <Compile Include="Areas\Settings\Controllers\SecurityController.cs" />
     <Compile Include="Areas\Settings\Models\PlanDetailViewModel.cs" />
@@ -2777,6 +2809,7 @@
     <Folder Include="Areas\SessionProfile\Views\Shared\" />
     <Folder Include="Areas\StyleGuide\Models\" />
     <Folder Include="Areas\StyleGuide\Views\Shared\" />
+    <Folder Include="Views\Angular\" />
     <Folder Include="Views\ReportHelper\" />
   </ItemGroup>
   <ItemGroup>

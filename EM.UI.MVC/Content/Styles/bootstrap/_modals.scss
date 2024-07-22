@@ -1,0 +1,220 @@
+.modal-xl {
+    width: 1200px;
+}
+
+.modal-xl-auto {
+    width: 1200px;
+
+    & .modal-body {
+        height: auto !important;
+    }
+
+    @media screen and (max-width: 1236px) {
+        width: calc(100% - 24px);
+    }
+}
+
+.modal-md {
+    width: 498px;
+
+    & .modal-body {
+        height: auto !important;
+    }
+}
+
+.modal-sm {
+    width: 400px;
+    padding: 80px 0 80px 0;
+
+    & .modal-content {
+        height: 80%;
+    }
+
+    & .modal-body {
+        height: auto !important;
+    }
+
+    & .modal-footer {
+        height: 22%;
+    }
+}
+
+.modal-multiline {
+    & .modal-body {
+        white-space: pre-wrap;
+    }
+}
+
+.modal-bulk-edit {
+    width: 95%;
+}
+
+.modal-medium {
+    width: 65%;
+
+    & .modal-body {
+        height: auto !important;
+    }
+}
+
+.modal-part-canc {
+    & .modal-body {
+        height: 10vh !important;
+    }
+}
+
+.modal-RS-delete-events {
+    & .modal-body {
+        height: auto !important;
+    }
+}
+
+.modal-new-grant-confirm {
+    width: 95%;
+}
+
+.modal-help-page {
+    width: 100%;
+
+    & .modal-content {
+        height: 100%;
+    }
+
+    & .modal-body {
+        height: 540px !important;
+    }
+
+    & .modal-footer {
+        height: 22%;
+    }
+}
+
+
+@media (min-width: 768px) {
+    .modal-enrollment-period {
+        width: 540px;
+        margin: 30px auto;
+
+        & .modal-content {
+            height: 80%;
+        }
+
+        & .modal-body {
+            height: 540px !important;
+        }
+
+        & .modal-footer {
+            height: 22%;
+            margin-right: 15px;
+        }
+    }
+}
+
+
+@media (min-width: 992px) {
+    .modal-enrollment-period {
+        width: 700px;
+
+        & .modal-content {
+            height: 80%;
+        }
+
+        & .modal-body {
+            height: 540px !important;
+        }
+
+        & .modal-footer {
+            height: 22%;
+            margin-right: 15px;
+        }
+    }
+}
+
+
+.modal-contribution {
+    width: 25%;
+
+    & .modal-content {
+        height: 50%;
+    }
+
+    & .modal-body {
+        height: 540px !important;
+    }
+
+    & .modal-footer {
+        height: 22%;
+    }
+}
+
+.modal-auditHistoryCompare {
+    width: 75%;
+}
+
+.modal-full {
+    width: 100%;
+    height: 100%;
+}
+
+.modal-multiselect .modal-body {
+    height: 340px;
+}
+
+@media print {
+
+    .col-sm-1, .col-sm-2, .col-sm-3, .col-sm-4, .col-sm-5, .col-sm-6, .col-sm-7, .col-sm-8, .col-sm-9, .col-sm-10, .col-sm-11, .col-sm-12 {
+        float: left !important;
+    }
+
+    .col-sm-12 {
+        width: 100%;
+    }
+
+    .col-sm-11 {
+        width: 91.66666666666666%;
+    }
+
+    .col-sm-10 {
+        width: 83.33333333333334%;
+    }
+
+    .col-sm-9 {
+        width: 75%;
+    }
+
+    .col-sm-8 {
+        width: 66.66666666666666%;
+    }
+
+    .col-sm-7 {
+        width: 58.333333333333336%;
+    }
+
+    .col-sm-6 {
+        width: 50%;
+    }
+
+    .col-sm-5 {
+        width: 41.66666666666667%;
+    }
+
+    .col-sm-4 {
+        width: 33.33333333333333%;
+    }
+
+    .col-sm-3 {
+        width: 25%;
+    }
+
+    .col-sm-2 {
+        width: 16.666666666666664%;
+    }
+
+    .col-sm-1 {
+        width: 8.333333333333332%;
+    }
+
+    .no-print {
+        visibility: hidden;
+    }
+}

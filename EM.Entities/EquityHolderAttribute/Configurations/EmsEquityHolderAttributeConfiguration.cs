@@ -1,0 +1,104 @@
+﻿using System.ComponentModel.DataAnnotations.Schema;
+using System.Data.Entity.ModelConfiguration;
+
+namespace EM.Entities.EquityHolderAttribute.Configurations
+{
+    /// <summary>
+    /// Allows configuration to be performed on the <see cref="EMS_EQUITYHOLDER_ATTRIBUTE"/> type.    
+    /// </summary>
+    /// <inheritdoc cref="EntityTypeConfiguration{TEntityType}" />
+    public class EmsEquityHolderAttributeConfiguration : EntityTypeConfiguration<EMS_EQUITYHOLDER_ATTRIBUTE>
+    {
+        private const string DefaultTableName = "EMS_EQUITYHOLDER_ATTRIBUTE";
+        private const string Id = "ID";
+        private const string CompanyId = "COMPANYID";
+        private const string AttributeName = "ATTRIBUTENAME";
+        private const string Description = "DESCRIPTION";
+        private const string IsTracked = "ISTRACKED";
+        private const string DisplayOrder = "DISPLAYORDER";
+        private const string SecurityMatrixEnabled = "SECURITYMATRIXENABLED";
+        private const string Disable = "DISABLE";
+        private const string LastModDateTime = "LASTMODDATETIME";
+        private const string LastModUserId = "LASTMODUSERID";
+
+        private const string UniqueConstraintName = "EMS_EQUITYHOLDER_ATTRIBUTE_COMPANY_ATTRIBUTENAME_UK";
+
+        public EmsEquityHolderAttributeConfiguration(string tableName = DefaultTableName)
+        {
+            // Table and key mappings
+            ToTable(tableName)
+                .HasKey(k => k.ID)
+                .HasIndex(u => new { u.COMPANYID, u.ATTRIBUTENAME }).IsUnique().HasName(UniqueConstraintName);
+
+            //Property Mappings
+            Property(e => e.ID)
+                .HasColumnName(Id)
+                .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity)
+                .IsRequired();
+
+            Property(v => v.COMPANYID)
+                .HasColumnName(CompanyId)
+                .HasPrecision(38, 0)
+                .IsRequired();
+
+            Property(v => v.ATTRIBUTENAME)
+                .HasColumnName(AttributeName)
+                .HasMaxLength(50)
+                .IsFixedLength()
+                .IsUnicode(false)
+                .IsRequired();
+
+            Property(v => v.DESCRIPTION)
+                .HasColumnName(Description)
+                .HasMaxLength(100)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(v => v.ISTRACKED)
+                .HasColumnName(IsTracked)
+                .HasMaxLength(1)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(v => v.DISPLAYORDER)
+                .HasColumnName(DisplayOrder)
+                .IsRequired();
+
+            Property(v => v.SECURITYMATRIXENABLED)
+                .HasColumnName(SecurityMatrixEnabled)
+                .HasMaxLength(1)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Property(v => v.DISABLE)
+                .HasColumnName(Disable)
+                .HasMaxLength(1)
+                .IsFixedLength()
+                .IsUnicode(false);
+
+            Ignore(i => i.SOURCE);
+
+            Property(v => v.LASTMODDATETIME)
+                .HasColumnName(LastModDateTime)
+                .IsRequired();
+
+            Property(v => v.LASTMODUSERID)
+                .HasPrecision(38, 0)
+                .HasColumnName(LastModUserId);
+
+            HasRequired(e => e.BS__EMS_COMPANY)
+                .WithMany()
+                .HasForeignKey(e => e.COMPANYID)
+                .WillCascadeOnDelete(true);
+
+            HasRequired(e => e.BS__EMS_USER)
+                .WithMany()
+                .HasForeignKey(e => e.LASTMODUSERID)
+                .WillCascadeOnDelete(false);
+
+            HasMany(e => e.EMS_PARTICIPANT_ATTRIBUTE_PARTICIPANT_MAPPINGS)
+                .WithRequired(r => r.EMS_EQUITYHOLDER_ATTRIBUTE)
+                .HasForeignKey(k => k.EQUITYHOLDERATTRIBUTEID);
+        }
+    }
+}
