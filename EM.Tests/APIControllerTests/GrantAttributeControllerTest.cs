@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -26,6 +27,7 @@ namespace EM.Tests.APIControllerTests
         private const int ROLE_ID = 22; // SOA
 
         private readonly IGrantAttributeService _grantAttributeService;
+        private readonly CancellationTokenSource _tokenSource = new CancellationTokenSource();
 
         public GrantAttributeControllerTest()
         {
@@ -266,6 +268,47 @@ namespace EM.Tests.APIControllerTests
             gaCreated.Errors[0]
                 .Should()
                 .Be(InvalidCreateParam);
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task UpdateGrantDisplayOrderAsync_Test()
+        {
+            // Arrange.
+            var sut = GenerateGrantAttributeController(_grantAttributeService);
+            var updateDto = new List<GrantAttributeDisplayOrderUpdateDTO>{
+                new GrantAttributeDisplayOrderUpdateDTO()
+                {
+                    Id = 1,
+                    DisplayOrder = 1
+                },
+                new GrantAttributeDisplayOrderUpdateDTO()
+                {
+                    Id = 2,
+                    DisplayOrder = 2
+                }
+            };
+
+
+            //Act.
+            var response = await sut.UpdateGrantAttributeDisplayOrderAsync(updateDto, _tokenSource.Token);
+
+            // Assert.
+            var paUpdate = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            _tokenSource.Dispose();
+
+            paUpdate
+                .Should()
+                .NotBeNull();
+
+            paUpdate.Successful
+                .Should()
+                .BeTrue();
+
+            paUpdate.Errors.Count
+                .Should()
+                .Be(0);
         }
 
         public static IEnumerable<object[]> GrantAttributeData()

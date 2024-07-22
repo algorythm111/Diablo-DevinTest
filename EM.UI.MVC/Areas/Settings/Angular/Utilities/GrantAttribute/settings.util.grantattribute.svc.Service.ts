@@ -9,12 +9,16 @@ namespace settings.utilities {
 
 
         public getGrantAttributes() {
-            let getGrantAttributesPromise = this.grantAttributeGatewaySvc.getGrantAttributes();
+            const getGrantAttributesPromise = this.grantAttributeGatewaySvc.getGrantAttributes();
             return getGrantAttributesPromise;
         }
 
+        public updateGrantAttributeOrder(grantAttributesReorderList: IGrantAttributeUpdateDisplayOrder[]): IPromise<ISaveResult> {
+            return this.grantAttributeGatewaySvc.updateGrantAttributeOrder(grantAttributesReorderList);
+        }
+
         public createGrantAttribute(grantAttribute) {
-            let createGatewaySvcPromise = this.grantAttributeGatewaySvc.createGrantAttribute(grantAttribute);
+            const createGatewaySvcPromise = this.grantAttributeGatewaySvc.createGrantAttribute(grantAttribute);
             return createGatewaySvcPromise;
         }
 
@@ -27,7 +31,7 @@ namespace settings.utilities {
         }
 
         public deleteGrantAttribute(grantAttributeId) {
-            let deletePromise = this.grantAttributeGatewaySvc.deleteGrantAttribute(grantAttributeId);
+            const deletePromise = this.grantAttributeGatewaySvc.deleteGrantAttribute(grantAttributeId);
             return deletePromise;
         }
     }

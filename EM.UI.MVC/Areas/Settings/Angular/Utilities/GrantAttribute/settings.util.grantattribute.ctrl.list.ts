@@ -1,79 +1,70 @@
 namespace settings.utilities {
     class GrantAttributeListController {
-        public static readonly $inject = ["utilitiesMainSvc", "grantAttributeSvc", "$state", "uiAlertsService", "$localStorage"];
+        public static readonly $inject = ["utilitiesMainSvc", "grantAttributeSvc", "$state", "uiAlertsService"];
         datasourcepromise: any;
-        pageName: string;
-        selectedGrantAttributes: any;
-        spinner: any;
-        columnDefs: any;
-        viewDetail: any;
-        formatDate: any;
-        actionList: Readonly<uic.types.ICallbackAction[]>;
-        $state: any;
-        $localStorage: any;
+        pageName = "Grant Attributes";
+        selectedGrantAttributes: IGrantAttributeGet[] = [];
+        columnDefs: uiGrid.IColumnDef[] = [
+            { field: 'name', displayName: 'NAME', visible: true },
+            { field: 'description', displayName: 'DESCRIPTION', visible: true },
+            { field: 'disable', displayName: 'DISABLE', visible: true },
+            { field: 'lastModDateTime', displayName: 'Last Modified', cellFilter: "companyDate", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: false },
+        ];
+        viewDetail = function (rowEntity) {
+            this.$state.go("GrantAttribute.Details", { id: rowEntity.id });
+        };
+
+        actionList: Readonly<uic.types.ICallbackAction[]> = [
+            {
+                displayName: "Save",
+                action: () => this.saveReordering(),
+                safeForReadOnly: false
+            },
+            {
+                displayName: "Create New",
+                action: () => this.addNew(),
+                safeForReadOnly: false
+            }
+        ];
         refreshAfterDelDirFn: Function;
-        uiAlertsService: any;
-        constructor(utilitiesMainSvc, private grantAttributeSvc, $state, uiAlertsService, $localStorage) {
+        constructor(private utilitiesMainSvc: MainUtilitiesService, private grantAttributeSvc: GrantAttributeService, private $state: ng.ui.IStateService, private uiAlertsService: uic.UiAlertsService) {
             this.datasourcepromise = this.grantAttributeSvc.getGrantAttributes();
-            this.uiAlertsService = uiAlertsService;
             // Transforming data to show in grid
             this.datasourcepromise.then((grantAttributes) => {
                 for (let grantAttribute of grantAttributes.data) {
                     this.dataTransformOnGrid(grantAttribute);
                 }
             });
-
-            this.uiAlertsService.clearAlerts();
-            this.pageName = "Grant Attributes";
-            this.$state = $state;
-            this.$localStorage = $localStorage;
-            this.selectedGrantAttributes = [];
-            this.actionList = [
-                {
-                    displayName: "Create New",
-                    action: this.addNew,
-                    safeForReadOnly: false
-                }
-            ];
-            this.spinner = {
-                active: true
-            };
-            this.columnDefs = [
-                { field: 'name', displayName: 'NAME', visible: true },
-                { field: 'description', displayName: 'DESCRIPTION', visible: true },
-                { field: 'disable', displayName: 'DISABLE', visible: true },
-                { field: 'lastModDateTime', displayName: 'Last Modified', cellFilter: "companyDate", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: false },
-            ];
-
-            utilitiesMainSvc.isInitialized.intialized = true;
-
-            this.viewDetail = function (rowEntity) {
-                $state.go("GrantAttribute.Details", { id: rowEntity.id });
-            }
-            this.formatDate = (value) => {
-                let date = value;
-                let dateFormat = angular.isDefined(this.$localStorage.companyDateFormat) ? this.$localStorage.companyDateFormat.toUpperCase() : 'MM/DD/YYYY';
-                let formattedDate = moment(date).format(dateFormat);
-                return formattedDate;
-            }
+            this.datasourcepromise.finally(() => {
+                this.utilitiesMainSvc.isInitialized.intialized = true;
+            });
         }
         dataTransformOnGrid(grantAttribute: IGrantAttributeGet) {
             if (grantAttribute.disable) grantAttribute.disable = grantAttribute.disable == 'Y' ? "Yes" : "No";
-            if (grantAttribute.lastModDateTime) grantAttribute.lastModDateTime = this.formatDate(new Date(grantAttribute.lastModDateTime));
         }
         addNew = () => {
             this.$state.go("GrantAttribute.Details");
         }
 
         saveReordering = () => {
-            let paData;
             this.datasourcepromise.then((grantAttributesData) => {
                 this.uiAlertsService.clearAlerts();
-                paData = grantAttributesData.data.filter(pa => pa.isDirty).map(pa => {
+                this.uiAlertsService.createSavingAlert();
+                const grantAttributeData = grantAttributesData.data.filter(ga => ga.isDirty).map(ga => {
                     return {
-                        id: pa.id,
-                        displayOrder: pa.displayOrder
+                        id: ga.id,
+                        displayOrder: ga.displayOrder
                     }
+                });
+                this.grantAttributeSvc.updateGrantAttributeOrder(grantAttributeData).then((result) => {
+                    if (result.successful) {
+                        grantAttributesData.data.map(ga => ga.isDirty = false);
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createSavedAlert();
+                    }
+                }).catch((error) => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(error);
                 });
             });
         }

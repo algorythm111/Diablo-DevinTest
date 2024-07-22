@@ -283,6 +283,7 @@
     <Compile Include="FromDTO\FxRates\FromFxRateToCreateDTOProfile.cs" />
     <Compile Include="FromDTO\FxRates\FromFxRateToUpdateDTOProfile.cs" />
     <Compile Include="FromDTO\GrantAttribute\FromGrantAttributeCreateDtoProfile.cs" />
+    <Compile Include="FromDTO\GrantAttribute\FromGrantAttributeDisplayOrderUpdateDtoProfile.cs" />
     <Compile Include="FromDTO\Home\FromDashboardMessageDTOProfile.cs" />
     <Compile Include="FromDTO\Home\FromESPPMilestoneDTOProfile.cs" />
     <Compile Include="FromDTO\Home\ReverseWidgetMapping.cs" />
