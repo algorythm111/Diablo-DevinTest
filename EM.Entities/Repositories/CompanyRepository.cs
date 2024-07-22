@@ -34,6 +34,13 @@
                           ,'             `---------'
                         ,'
 *****************************************************************************/
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
 using EM.BusinessLogic.Brokers;
 using EM.BusinessLogic.Brokers.Enums;
 using EM.BusinessLogic.Common;
@@ -45,8 +52,6 @@ using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Transactions.Enums;
-using EM.DTO.Brokers;
-using EM.DTO.Users;
 using EM.Entities.Brokers;
 using EM.Entities.Companies;
 using EM.Entities.DataAccess;
@@ -62,15 +67,6 @@ using Isopoh.Cryptography.Argon2;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
-using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Security.Cryptography;
-using System.Text;
-using System.Threading;
-using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
 {
@@ -107,13 +103,16 @@ namespace EM.Entities.Repositories
         [Transaction]
         public Company GetBasicCompanyById(int companyId)
         {
+            var capControlsOn = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_CAPS_CONTROL", "ON")
+                .Equals("ON", StringComparison.OrdinalIgnoreCase);
+            var LongSharesEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.LongShares);
             var isFxRatesEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.EnableForeignExchangeRate);
             var entity = context.BS__EMS_COMPANIES.AsExpandable().Where(x => x.COMPANYID == companyId).Select(c => new
             {
                 Id = c.COMPANYID,
                 CompanyName = c.COMPANYNAME,
                 DateFormat = c.BS__LOOKUP_VALUE.Where(lv => lv.COMPANYID == c.COMPANYID && lv.LOOKUPCATEGORYID == 25 && lv.VALUE == "DATE").Max(lv => lv.DESCRIPTION),
-                Status = c.STATUS,
+                IsActive = c.STATUS.ToUpper().Equals("A"),
                 SetupPeriodEndDate = c.SETUPPERIODENDDATE,
                 DeuPrecision = c.DEUPRECISION,
                 ClientCompanyId = c.CLIENTCOMPANYID,
@@ -121,12 +120,14 @@ namespace EM.Entities.Repositories
                 State = c.STATE,
                 ChannelPartnerId = c.CHANNELPARTNERID,
                 HideEquityholderCode = c.HIDEPARTICIPANTID,
-                ShowChat = c.SHOWCHAT,
-                publiclyTraded = c.PUBLICLYTRADED,
+                ShowChat = c.SHOWCHAT.ToUpper().Equals("Y"),
+                PubliclyTradedFlag = c.PUBLICLYTRADED.ToUpper().Equals("Y"),
                 HideInteractive = c.EMS_COMPANY_EXTENDED.HIDEINTERACTIVE,
                 HideInteractiveV1 = c.EMS_COMPANY_EXTENDED.HIDEINTERACTIVEV1,
-                EnablePGV = c.PEERGROUPVOLATILITYENABLEDFLAG,
+                EnablePGV = c.PEERGROUPVOLATILITYENABLEDFLAG.ToUpper().Equals("Y"),
+                IsCapTableAnalyticsCompany = capControlsOn && c.CAPTABLEANALYTICSFLAG.ToUpper().Equals("Y"),
                 FxRatesEnabled = isFxRatesEnabled.Invoke(c),
+                EnableLongShares = LongSharesEnabled.Invoke(c),
                 ShowParametersOnReports = c.SHOWPARAMETERSONREPORTS,
                 c.ALLOWMULTICURRENCY,
                 c.EXCHANGERATEBASIS,
@@ -137,9 +138,22 @@ namespace EM.Entities.Repositories
                                             .Any(innerLv => innerLv.LOOKUPCATEGORYID == 24    // 24 -> BaseCurrency
                                                     && lv.VALUE == innerLv.VALUE))
                             .Select(lv => lv.DESCRIPTION.Substring(2, 3))
-                            .FirstOrDefault()
-            }).FirstOrDefault();
+                            .FirstOrDefault(),
 
+                ConnectorTypes = context.EMS_CONNECTOR_COMPANY
+                    .Where(x => x.COMPANYID == companyId)
+                    .Select(x => x.EMS_CONNECTOR.EMS_CONNECTOR_TYPE.CONNECTORTYPECODE)
+                    .ToList(),
+
+                ShowBrokerJurisdiction = context.EMS_CONNECTOR_COMPANY.Any(
+                    x => x.COMPANYID == companyId
+                      && x.EMS_CONNECTOR.COMPANYID == 101846
+                      && x.EMS_CONNECTOR.EMS_CONNECTOR_TYPE.CONNECTORTYPECODE.ToLower() == "broker"
+                      && x.EMS_CONNECTOR.EMS_CONNECTOR_INTERFACE_TYPE.CONNECTORINTERFACETYPECODE.ToLower() == "bdbi"),
+
+                LegacyHRPC = context.EMS_INTG.Any(x => x.COMPANYID == companyId),
+
+            }).FirstOrDefault();
 
             var internalId = context.Database.SqlQuery<int>("SELECT nt.INTERNALID FROM NETSUITE_CUST_DATA nt, BS__EMS_COMPANY cc WHERE cc.companyid = :companyId AND trim(nt.CUSTENTITY_EASI_EMS_ID) = to_char(cc.companyid)", companyId).FirstOrDefault();
 
@@ -149,17 +163,17 @@ namespace EM.Entities.Repositories
                 CompanyName = entity.CompanyName,
                 ClientCompanyId = entity.ClientCompanyId,
                 DateFormat = DateFormatTranslator.TranslateDateFormat(entity.DateFormat),
-                IsActive = entity.Status == "A",
-                ConnectorTypes = context.EMS_CONNECTOR_COMPANY.Where(x => x.COMPANYID == companyId).Select(x => x.EMS_CONNECTOR.EMS_CONNECTOR_TYPE.CONNECTORTYPECODE).ToList(),
-                LegacyHRPC = context.EMS_INTG.Count(x => x.COMPANYID == companyId) > 0 ? true : false,
-                IsCapTableAnalyticsCompany = IsCapTableAnalyticsCompany(companyId),
-                ShowBrokerJurisdiction = GetShowBrokerJurisdictionFlag(companyId),
+                IsActive = entity.IsActive,
+                ConnectorTypes = entity.ConnectorTypes,
+                LegacyHRPC = entity.LegacyHRPC,
+                IsCapTableAnalyticsCompany = entity.IsCapTableAnalyticsCompany,
+                ShowBrokerJurisdiction = entity.ShowBrokerJurisdiction,
                 SetupPeriodEndDate = entity.SetupPeriodEndDate,
                 DeuPrecision = entity.DeuPrecision.ToInt(),
                 ChannelPartnerId = entity.ChannelPartnerId.ToInt(),
                 HideEquityholderCode = entity.HideEquityholderCode,
-                PubliclyTradedFlag = entity.publiclyTraded?.ToUpper() == "Y",
-                ShowChat = entity.ShowChat == "Y" ? true : false,
+                PubliclyTradedFlag = entity.PubliclyTradedFlag,
+                ShowChat = entity.ShowChat,
                 NetsuiteInternalId = internalId,
                 CompanyAddress = new Address()
                 {
@@ -175,8 +189,8 @@ namespace EM.Entities.Repositories
                 } : null,
                 HideInteractive = entity.HideInteractive,
                 HideInteractiveV1 = entity.HideInteractiveV1,
-                EnablePGV = entity.EnablePGV.Equals("y", StringComparison.InvariantCultureIgnoreCase),
-                EnableLongShares = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyId).Enabled
+                EnablePGV = entity.EnablePGV,
+                EnableLongShares = entity.EnableLongShares,
             };
         }
 
@@ -586,43 +600,12 @@ namespace EM.Entities.Repositories
             return "A";
         }
 
-        [Obsolete]
-        [Transaction]
-        public string GetCompanyName(int companyId)
-        {
-            return context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
-                    .Select(x => x.COMPANYNAME)
-                    .FirstOrDefault();
-        }
-
         [Transaction]
         public string GetCompanyClientId(int companyId)
         {
             return context.BS__EMS_COMPANIES.Where(x => x.COMPANYID == companyId)
                     .Select(x => x.CLIENTCOMPANYID)
                     .FirstOrDefault();
-        }
-
-        [Obsolete]
-        [Transaction]
-        public Address GetCompanyAddress(int companyId)
-        {
-            var entity = context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId);
-            if (entity != null)
-            {
-                var address = new Address();
-                address.AddressLine1 = entity.ADDRESSLINE1;
-                address.AddressLine2 = entity.ADDRESSLINE2;
-                address.AsOfDate = DateTime.Now;
-                address.AddressType = AddressType.Work;
-                address.City = entity.CITY;
-                address.State = entity.STATE ?? " ";
-                address.PostalCode = entity.ZIPCODE;
-                address.Country = entity.COUNTRY;
-                address.Phone = entity.PHONE;
-                return address;
-            }
-            return new Address();
         }
 
         [Transaction]
@@ -847,14 +830,6 @@ namespace EM.Entities.Repositories
             return data;
         }
 
-        [Obsolete]
-        [Transaction]
-        public int GetMaxPlanSharePrecision(int companyId)
-        {
-            var plans = context.BS__EMS_STOCK_OPTION_PLANS.Where(x => x.BS__EMS_SECURITIES.COMPANYID == companyId);
-            return plans.Any() ? plans.Max(x => x.SHAREPRECISION).ToInt() : 0;
-        }
-
         [Transaction]
         public bool IsPublicCompany(int companyId)
         {
@@ -895,73 +870,17 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public async Task<UserProfileDTO> GetCompanyProfileInfoAsync(int companyId, int userId, CancellationToken token = default)
-        {
-            var isPrivateMarketSchemaPropEnabled = _schemaPropertiesRepository.GetSchemaPropertyValueByName("ENABLE_PRIVATE_MARKET")
-                .Equals("ON", StringComparison.OrdinalIgnoreCase);
-            var isCapTableAnalyticsFeatureEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.EnableCapTableAnalytics);
-            var isFasOrIrsfExpenseRewriteFeatureEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.FAS_IFRS_EXPENSE_REWRITE);
-            var isForeignExchangeRateFeatureEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.EnableForeignExchangeRate);
-            var isEsppTradeRestrictionsFeatureEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.EnablePreClearance);
-            var isOnBoardingFeatureEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.Onboarding);
-            var isPreClearanceFeatureEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.EnablePreClearance);
-            var isPiuFeatureEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.ProfitInterestUnits);
-            var isUtxFeatureEnabled = FeatureDal.IsCompanyFeatureEnabledSelector(FeatureCode.UniversalTransactionInterface);
-
-            return await context.BS__EMS_COMPANIES.AsExpandable().AsNoTracking()
-                .Where(c => c.COMPANYID == companyId)
-                .Select(c => new UserProfileDTO
-                {
-                    BrokerPartner = context.PARTINT_ISSUERS
-                        .Where(pi => pi.COMPANYID == c.COMPANYID && pi.PARTINT_PARTNER != null)
-                        .Select(pi => new BrokerPartnerDTO
-                            {
-                                CompanyId = pi.PARTINT_PARTNER.COMPANYID,
-                                CompanyName = pi.PARTINT_PARTNER.BS__EMS_COMPANY.COMPANYNAME
-                            })
-                        .FirstOrDefault(),
-                    CapTableAnalyticsEnabled = isCapTableAnalyticsFeatureEnabled.Invoke(c),
-                    CompanyCount = context.BS__EMS_COMPANY_ROLE_USERS
-                        .Where(cru => cru.USERID == userId)
-                        .Select(cru => cru.COMPANYID)
-                        .Distinct()
-                        .Count(),
-                    EnableAuditUI = c.EMS_COMPANY_EXTENDED.ENABLEAUDITUI == "N",
-                    EnableStatisticalVolatality = c.EMS_COMPANY_EXTENDED.HIDESTATISTICALVOLATILITY == "N",
-                    EsppTradeRestrictionsEnabled = isEsppTradeRestrictionsFeatureEnabled.Invoke(c),
-                    ExerciseAgreementType = c.EMS_COMPANY_EXTENDED.EXERCISEAGREEMENTTYPE,
-                    FasOrIrsfExpenseRewrite = isFasOrIrsfExpenseRewriteFeatureEnabled.Invoke(c),
-                    ForeignExchangeRateEnabled = isForeignExchangeRateFeatureEnabled.Invoke(c),
-                    OnBoardingEnabled = isOnBoardingFeatureEnabled.Invoke(c),
-                    PreClearanceEnabled = isPreClearanceFeatureEnabled.Invoke(c),
-                    SetFMVWithDBJob = c.SETFMVWITHDBJOB == "Y",
-                    ShowPIU = isPiuFeatureEnabled.Invoke(c) && isPrivateMarketSchemaPropEnabled,
-                    UtxEnabled = isUtxFeatureEnabled.Invoke(c)
-                })
-                .FirstOrDefaultAsync(token);
-        }
-
-        [Transaction]
         public int GetAccessCount(int userId)
         {
             var count = context.BS__EMS_COMPANY_ROLE_USERS.Where(x => x.USERID == userId).Select(x => x.COMPANYID).Distinct().Count();
             return count;
         }
 
-        [Obsolete]
         [Transaction]
         public bool IsAuditUIEnabled(int companyId)
         {
             var enableAuditUI = context.EMS_COMPANY_EXTENDED.Where(x => x.COMPANYID == companyId).Select(x => x.ENABLEAUDITUI).FirstOrDefault();
             return enableAuditUI?.ToUpper() == "Y";
-        }
-
-        [Obsolete]
-        [Transaction]
-        public bool EnabledStatisticalVolatality(int companyId)
-        {
-            return context.EMS_COMPANY_EXTENDED.Where(x => x.COMPANYID == companyId)
-                .Select(x => x.HIDESTATISTICALVOLATILITY).FirstOrDefault()?.ToUpper() == "N";
         }
 
         [Transaction]
@@ -986,22 +905,6 @@ namespace EM.Entities.Repositories
             return foreignExchangeRateFeature.Enabled;
         }
 
-        [Obsolete]
-        [Transaction]
-        public bool IsEsppTradeRestrictionsEnabled(int companyId)
-        {
-            var feature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableEsppTradeRestrictions, companyId);
-            return feature.Enabled;
-        }
-
-        [Obsolete]
-        [Transaction]
-        public bool IsPreClearanceEnabled(int companyId)
-        {
-            var preClearanceFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId);
-            return preClearanceFeature.Enabled;
-        }
-
         [Transaction]
         public bool IsCapTableAnalyticsEnabled(int companyId)
         {
@@ -1022,13 +925,6 @@ namespace EM.Entities.Repositories
                         CompanyId = o.PARTINT_PARTNER.COMPANYID,
                         CompanyName = o.PARTINT_PARTNER.BS__EMS_COMPANY.COMPANYNAME
                     } : null).FirstOrDefault();
-        }
-
-        [Obsolete]
-        [Transaction]
-        public string GetExerciseAgreementType(int companyId)
-        {
-            return context.EMS_COMPANY_EXTENDED.FirstOrDefault(x => x.COMPANYID == companyId)?.EXERCISEAGREEMENTTYPE;
         }
 
         /// <summary>
@@ -1109,13 +1005,6 @@ namespace EM.Entities.Repositories
             return context.BS__EMS_COMPANIES
                 .Where(c => companyId.Contains(c.COMPANYID))
                 .ToDictionary(c => c.COMPANYID, c => c.TICKERSYMBOL);
-        }
-
-        [Obsolete]
-        [Transaction]
-        public bool IsUtxEnabled(int companyId)
-        {
-            return _featureRepository.IsFeatureEnabled(FeatureCode.UniversalTransactionInterface, companyId).Enabled;
         }
 
         [Transaction]
@@ -1354,12 +1243,6 @@ namespace EM.Entities.Repositories
                 }
             }
             return result;
-        }
-
-        [Transaction]
-        public bool IsFeatureEnabled(FeatureCode featureCode, int companyId)
-        {
-            return _featureRepository.IsFeatureEnabled(featureCode, companyId).Enabled;
         }
 
         #region private custom methods
@@ -1939,7 +1822,7 @@ namespace EM.Entities.Repositories
                 {
                     GetCurrencySymbols(companyId).TryGetValue(countryCode.ToUpperInvariant(), out isoSymbol);
                 }
-                
+
             }
             var currencyQuery = securityCurrencyQuery
                 .Union(planCurrencyQuery)
@@ -3582,18 +3465,6 @@ namespace EM.Entities.Repositories
             return ci;
         }
 
-        [Trace]
-        private bool GetShowBrokerJurisdictionFlag(int companyId)
-        {
-            bool showBrokerJurisdiction = false;
-            int cnt = context.EMS_CONNECTOR_COMPANY.Count(x => x.COMPANYID == companyId &&
-                                                          x.EMS_CONNECTOR.COMPANYID == 101846 &&
-                                                          x.EMS_CONNECTOR.EMS_CONNECTOR_TYPE.CONNECTORTYPECODE.ToLower() == "broker" &&
-                                                          x.EMS_CONNECTOR.EMS_CONNECTOR_INTERFACE_TYPE.CONNECTORINTERFACETYPECODE.ToLower() == "bdbi");
-            showBrokerJurisdiction = (cnt > 0);
-            return showBrokerJurisdiction;
-
-        }
         #endregion
 
         #endregion

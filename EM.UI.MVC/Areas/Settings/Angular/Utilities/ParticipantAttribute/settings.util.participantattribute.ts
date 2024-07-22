@@ -1,10 +1,12 @@
 ﻿namespace settings.utilities {
-    export interface IParticipantAttributeCreate {
+    export interface IParticipantAttributeBase {
         name: string,
-        description: string,
-        isTracked: string,
-        securityMatrixEnabled: string,
-        disable: string
+        description: string
+    }
+    export interface IParticipantAttributeCreate extends IParticipantAttributeBase {
+        isTracked: boolean,
+        securityMatrixEnabled: boolean,
+        disable: boolean
     }
     export interface IParticipantAttributeUpdate extends IParticipantAttributeCreate {
         id: number

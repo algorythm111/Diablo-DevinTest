@@ -195,20 +195,17 @@ namespace EM.UI.MVC.Controllers
         [Transaction(Web = true)]
         public PartialViewResult Navigation()
         {
-
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
-            var requestUri = HttpContext.Request.Url;
 
             // get whitelist  
-            HttpStatusCode code;
-            var whiteList = Task.Run(() => api.GetData<List<string>>("menu/whitelist", null, out code));
+            var whiteList = api.GetData<List<string>>("menu/whitelist", null, out HttpStatusCode _);
 
             //TODO - use proper API call. This is hard coded for testing! <-- BULLSHIT THIS IS GOING TO PROD
-            var viewModel = CreateNavItems(whiteList.Result);
+            var viewModel = CreateNavItems(whiteList);
             viewModel.RoleId = UserSession.Role.Id;
             viewModel.RoleName = UserSession.Role.Name;
-            viewModel.BrokerPartnerId = UserSession.BrokerPartner != null ? (int?)UserSession.BrokerPartner.CompanyId : null;
-            viewModel.BrokerPartnerName = UserSession.BrokerPartner != null ? UserSession.BrokerPartner.CompanyName : null;
+            viewModel.BrokerPartnerId = (int?)UserSession.BrokerPartner?.CompanyId;
+            viewModel.BrokerPartnerName = UserSession.BrokerPartner?.CompanyName;
 
             return PartialView("_MainHeader", viewModel);
         }
@@ -236,20 +233,20 @@ namespace EM.UI.MVC.Controllers
             string urlForPost = ConfigurationManager.AppSettings.Get("NetSuiteSSOUrlForPost");
             var xml = new XmlDocument();
             HttpStatusCode code;
-          
+
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
             var _response = api.CallMethod<string>("menu/IsSalesforceSamlSSOEnabled", HttpMethod.Get, out code);
             if (_response.ToBool())
-            {                
+            {
                 DefaultLandingUrl = ConfigurationManager.AppSettings.Get("Saleforce_SSO_Relay_State");
                 urlForPost = ConfigurationManager.AppSettings.Get("Saleforce_SSO_Url_For_Post");
-                 _response = api.CallMethod<string>("menu/salesforceSAML", HttpMethod.Get, out code);
+                _response = api.CallMethod<string>("menu/salesforceSAML", HttpMethod.Get, out code);
             }
             else
             {
                 _response = api.CallMethod<string>("menu/netsuiteSAML", HttpMethod.Get, out code);
             }
-            if(code == HttpStatusCode.Forbidden)
+            if (code == HttpStatusCode.Forbidden)
             {
                 throw new Exception("Failed to Open a Case");
             }
@@ -636,6 +633,7 @@ namespace EM.UI.MVC.Controllers
                 Action = "Index",
                 ElementId = "companySettingsNavLink"
             };
+
             var securities = new NavigationLinkViewModel()
             {
                 Caption = "SECURITIES",
@@ -749,8 +747,19 @@ namespace EM.UI.MVC.Controllers
                 SortOrder = 11,
                 ElementId = "investorFirmsNavLink"
             };
+            var restrictions = new NavigationLinkViewModel()
+            {
+                Caption = "APPLY RESTRICTIONS",
+                SortOrder = 12,
+                IsVisible = whiteList.Contains("SETTINGS.RESTRICTIONS"),
+                Area = "Settings",
+                Controller = "Restrictions",
+                Action = "Index",
+                ElementId = "applyRestrictionsNavLink"
+            };
 
             settings.SubLinks.Add(company);
+            settings.SubLinks.Add(restrictions);
             settings.SubLinks.Add(esppPlans);
             settings.SubLinks.Add(esppparticipantportal);
             settings.SubLinks.Add(esppsalaries);

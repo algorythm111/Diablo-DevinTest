@@ -13,20 +13,13 @@ namespace EM.BusinessLogic.Features
             _featureRepository = featureRepository;
         }
 
-        public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus)
+        public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus, List<FeatureCode> feaCodes)
         {
-            if (this.IsFeatureEnabled(companyId))
+            if (feaCodes.Contains(FeatureCode.FileManager))
             {
                 return accessibleMenus;
             }
             return base.FilterAccessibleMenus(FeatureFilterKey.FileManagerAccessibleMenus, accessibleMenus);
-        }
-
-        [Trace]
-        private bool IsFeatureEnabled(int companyId)
-        {
-            IsFeatureEnabledResult fileManagerFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.FileManager, companyId);
-            return fileManagerFeatureEnabled.Enabled;
         }
     }
 }

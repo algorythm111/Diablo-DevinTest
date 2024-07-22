@@ -26,6 +26,7 @@ using System.Security.Cryptography;
 using NewRelic.Api.Agent;
 using System.Data.Entity;
 using EM.BusinessLogic.Communications;
+using EM.Entities.Brokers;
 
 namespace EM.Entities.Repositories
 {
@@ -1118,9 +1119,12 @@ namespace EM.Entities.Repositories
                         };
                     }
                     var err = new TransferJobError();
-                    err.Field = !string.IsNullOrEmpty(exportKeyName)
-                        ? exportKeyName
-                        : exportKeyNames.TryGetValue(entity.EXPORTTYPE, out var exportKeyNameFromTable) ? exportKeyNameFromTable : "";
+
+                    var validationKeyname = String.IsNullOrEmpty(exportKeyName)
+                        ? exportKeyNames.FirstOrDefault(x => x.CONNECTORFILEID == connectorFileId || x.EXPORTTYPE == entity.EXPORTTYPE)
+                        : null;
+                    err.Field = validationKeyname?.EXPORTKEYNAME ?? exportKeyName;
+
                     err.ErrorType = entity.SEVERITY;
                     err.ErrorKey = entity.EXPORTKEY;
                     err.Message = string.Join(", ", errTexts);
@@ -1133,10 +1137,9 @@ namespace EM.Entities.Repositories
             }
         }
 
-        private Dictionary<string, string> GetExportKeyNames()
+        private List<EMS_BROKER_VALIDATION_KEYNAME> GetExportKeyNames()
         {
-            return context.EMS_BROKER_VALIDATION_KEYNAME
-                .ToDictionary(x => x.EXPORTTYPE, x => x.EXPORTKEYNAME);
+            return context.EMS_BROKER_VALIDATION_KEYNAME.ToList();
         }
 
         [Transaction]
@@ -1934,12 +1937,21 @@ namespace EM.Entities.Repositories
         [Trace]
         private bool ImportFileCopy(string source, string destination, string file)
         {
-            var domain = context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME == "SECUREFTPDOMAIN").Select(x => x.KEYVALUE).FirstOrDefault() ?? "";
-            var user = context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME == "SECUREFTPUSER").Select(x => x.KEYVALUE).FirstOrDefault() ?? "";
-            var pass = context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME == "SECUREFTPPASSWORD").Select(x => x.KEYVALUE).FirstOrDefault() ?? "";
+            try
+            {
+                if (!Directory.Exists(destination))
+                {
+                    Directory.CreateDirectory(destination);
+                }
 
-            var impersonation = new ImpersonationContext();
-            return impersonation.FileCopy(domain, user, pass, source, destination, file);
+                File.Copy(source, file, true);
+                return true;
+            }
+            catch (SystemException exception)
+            {
+                Log.Error(exception, "An error occurred during an import file copy operation");
+                return false;
+            }
         }
 
         [Trace]
@@ -2443,20 +2455,7 @@ namespace EM.Entities.Repositories
             {
                 KeyValue = x.KEYVALUE
             }).FirstOrDefault();
-            var ftpDomain =
-                context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftpdomain").Select(x => new
-                {
-                    KeyValue = x.KEYVALUE
-                }).FirstOrDefault();
-            var ftpUser = context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftpuser").Select(x => new
-            {
-                KeyValue = x.KEYVALUE
-            }).FirstOrDefault();
-            var ftpPassword =
-                context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftppassword").Select(x => new
-                {
-                    KeyValue = x.KEYVALUE
-                }).FirstOrDefault();
+
             var transferName = (from tq in context.EMS_TRANSFER_QUEUE
                                 join ccf in context.EMS_CONNECTOR_COMPANY_FILES on tq.CONNECTORCOMPANYFILEID equals ccf.CONNECTORCOMPANYFILEID
                                 join cf in context.EMS_CONNECTOR_FILES on ccf.CONNECTORFILEID equals cf.CONNECTORFILEID
@@ -2467,30 +2466,23 @@ namespace EM.Entities.Repositories
             var fileName = $"Rejected_{transferName}_" + transferQueueId + ".txt";
             var fullFileName = directory + fileName;
 
-            var ic = new ImpersonationContext();
-            if (ic.ImpersonateValidUser(ftpUser.KeyValue, ftpDomain.KeyValue, ftpPassword.KeyValue))
+            if (File.Exists(fullFileName))
             {
-                if (File.Exists(fullFileName))
+                document = new Document
                 {
-                    document = new Document
-                    {
-                        FileName = fileName
-                    };
+                    FileName = fileName
+                };
 
-                    using (
-                        var input =
-                            new MemoryStream(ic.ReadAllBytes(fullFileName, ftpDomain.KeyValue, ftpUser.KeyValue,
-                                ftpPassword.KeyValue)))
+                using (var input = new MemoryStream(File.ReadAllBytes(fullFileName)))
+                {
+                    using (var ms = new MemoryStream())
                     {
-                        using (var ms = new MemoryStream())
-                        {
-                            input.CopyTo(ms);
-                            document.DocumentData = ms.ToArray();
-                        }
+                        input.CopyTo(ms);
+                        document.DocumentData = ms.ToArray();
                     }
                 }
-                ic.UndoImpersonation();
             }
+
             return document;
         }
     }

@@ -1,21 +1,4 @@
-﻿using EM.BusinessLogic.Companies.Enums;
-using EM.BusinessLogic.Features.Enums;
-using EM.BusinessLogic.Home;
-using EM.BusinessLogic.Home.Enums;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Menus;
-using EM.BusinessLogic.Users;
-using EM.DTO.Users;
-using EM.Entities.Companies;
-using EM.Entities.Helpers;
-using EM.Entities.Home;
-using EM.Entities.Results;
-using EM.Utilities.Extensions;
-using NewRelic.Api.Agent;
-using Oracle.ManagedDataAccess.Client;
-using Serilog;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
@@ -24,6 +7,22 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using EM.BusinessLogic.Companies.Enums;
+using EM.BusinessLogic.Features.Enums;
+using EM.BusinessLogic.Home;
+using EM.BusinessLogic.Home.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Menus;
+using EM.BusinessLogic.Users;
+using EM.Entities.Companies;
+using EM.Entities.Helpers;
+using EM.Entities.Home;
+using EM.Entities.Results;
+using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
+using Oracle.ManagedDataAccess.Client;
+using Serilog;
 
 namespace EM.Entities.Repositories
 {
@@ -62,63 +61,62 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public List<string> GetAccessibleMenus(int roleId, int companyId, int userId)
+        public async Task<List<string>> GetAccessibleMenus(int roleId, int companyId, List<FeatureCode> features, bool enableAuditUI, bool isCapTableAnalyticsEnabled, CancellationToken token = default)
         {
-            var paths = context.EMS_VIEW_ROUTE_SECURITY.Where(x => x.ROLEID == roleId && x.VISIBLE != "N").Select(x => x.ROUTE).ToList();
-            var enableAuditUI = context.EMS_COMPANY_EXTENDED.Where(x => x.COMPANYID == companyId).Select(x => x.ENABLEAUDITUI).FirstOrDefault();
+            // DEV NOTE: Do not add database roundtrips to this method.
 
-            if (enableAuditUI?.ToUpper() == "N")
+            var paths = await context.EMS_VIEW_ROUTE_SECURITY.Where(x => x.ROLEID == roleId && x.VISIBLE != "N")
+                .Select(x => x.ROUTE).OrderBy(x => x).ToListAsync(token);
+
+            var isMulticurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
+
+            var isPleClearanceEnabled = features.Contains(FeatureCode.EnablePreClearance);
+            var isOnboardingEnabled = features.Contains(FeatureCode.Onboarding);
+            var isLongSharesEnabled = features.Contains(FeatureCode.LongShares);
+            var isDocumentManagementEnabled = features.Contains(FeatureCode.DocumentManagement);
+
+            if (!enableAuditUI)
             {
-                var itemToRemove = paths.SingleOrDefault(p => p == "REPORTS.AUDITLOGS");
-                paths.Remove(itemToRemove);
+                paths.RemoveAll(p => p == "REPORTS.AUDITLOGS");
             }
 
             // this path is only for 'United Technologies Corporation' but we don't have a CompanyId field in the DB
+            // TODO this company does not exist any more? remove?
             if (companyId != 113271)
             {
-                var itemToRemove = paths.SingleOrDefault(p => p == "SETTINGS.ACCOUNTING.RECHARGEDETAILS");
-                paths.Remove(itemToRemove);
+                paths.RemoveAll(p => p == "SETTINGS.ACCOUNTING.RECHARGEDETAILS");
             }
 
-            if (!_featureRepository.IsMulticurrencyEnabled(companyId))
+            if (!isMulticurrencyEnabled)
             {
-                var itemToRemove = paths.SingleOrDefault(p => p == "SETTINGS.UTILITIES.FOREIGNEXCHANGERATES");
-                paths.Remove(itemToRemove);
+                paths.RemoveAll(p => p == "SETTINGS.UTILITIES.FOREIGNEXCHANGERATES");
             }
 
-            var pleclearanceRequestFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnablePreClearance, companyId);
-
-            if (!pleclearanceRequestFeature.Enabled)
+            if (!isPleClearanceEnabled)
             {
                 paths.RemoveAll(p => p == "ADMINISTRATION.STATUS.PRECLEARANCEREQUESTS"
                                   || p == "ADMINISTRATION.COMMUNICATIONS.PRECLEARANCEATTESTATION");
             }
 
-            var capTableAnalyticsFeature = _featureRepository.IsFeatureEnabled(FeatureCode.EnableCapTableAnalytics, companyId).Enabled
-                && _userRepository.IsCapTableAnalyticsEnabled(userId);
-
-            if (!capTableAnalyticsFeature)
+            if (!isCapTableAnalyticsEnabled)
             {
-                paths.RemoveAll(p => p == "ADMINISTRATION.ANALYTICS" || p == "SETTINGS.SECURITIES.SECURITYDETAIL.RIGHTS" || p == "SETTINGS.PLANS.PLANDETAILS.RIGHTS");
+                paths.RemoveAll(p => p == "ADMINISTRATION.ANALYTICS"
+                                  || p == "SETTINGS.SECURITIES.SECURITYDETAIL.RIGHTS"
+                                  || p == "SETTINGS.PLANS.PLANDETAILS.RIGHTS");
             }
-
-            var isOnboardingEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.Onboarding, companyId).Enabled;
-            var isLongSharesEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.LongShares, companyId).Enabled;
-            var isDocumentManagementEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.DocumentManagement, companyId).Enabled;
 
             if (!isOnboardingEnabled)
             {
                 paths.RemoveAll(p => p == "ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.ACTIVATIONNOTIFICATIONS");
             }
 
-            if (!isOnboardingEnabled && !isLongSharesEnabled && !isDocumentManagementEnabled && !pleclearanceRequestFeature.Enabled)
+            if (!isOnboardingEnabled && !isLongSharesEnabled && !isDocumentManagementEnabled && !isPleClearanceEnabled)
             {
-                paths.RemoveAll(
-                    p => p == "ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.NOTIFICATIONSTATUS"
-                      || p == "ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.AUTOMATEDNOTIFICATIONS");
+                paths.RemoveAll(p => p == "ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.NOTIFICATIONSTATUS"
+                                  || p == "ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.AUTOMATEDNOTIFICATIONS");
             }
 
-            return paths.OrderBy(x => x).ToList();
+            return paths;
         }
 
         /// <summary>
@@ -911,24 +909,6 @@ namespace EM.Entities.Repositories
                 context.BS__EMS_COMPANY_ROLES.Where(x => x.ROLEID == roleId && x.COMPANYID == companyId)
                     .Select(x => x.ENABLECLASSICUX).FirstOrDefault();
             return environmentFlag == "ON" && companyLevelFlag == "Y";
-        }
-
-        public async Task<UserProfileDTO> GetSiteProfileInfoAsync(int companyId, int roleId, CancellationToken token = default)
-        {
-            var enableClassicQuery = context.BS__EMS_COMPANY_ROLES.AsNoTracking()
-                .Where(cr => cr.COMPANYID == companyId && cr.ROLEID == roleId);
-            return new UserProfileDTO
-            {
-                ReadonlyMenusForRole = await context.EMS_VIEW_ROUTE_SECURITY.AsNoTracking()
-                    .Where(x => x.ROLEID == roleId && x.VISIBLE != "N" && x.ISREADONLY == "Y")
-                    .Select(x => x.ROUTE)
-                    .ToListAsync(token),
-                ShowClassicExperienceSwitcher = await enableClassicQuery.AnyAsync(token) && 
-                                                (await enableClassicQuery.Select(cr => cr.ENABLECLASSICUX).FirstAsync(token))
-                                                    .Equals("Y", StringComparison.OrdinalIgnoreCase) && 
-                                                _schemaPropertiesRepository.GetSchemaPropertyValueByName("LEGACY_LOGIN_TO_DIABLO_REDIRECT")
-                                                    .Equals("ON", StringComparison.OrdinalIgnoreCase)
-            };
         }
     }
 }

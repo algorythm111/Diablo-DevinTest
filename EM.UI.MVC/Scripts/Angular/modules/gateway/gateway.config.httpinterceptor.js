@@ -42,6 +42,8 @@
                 var url = config.url;
                 if(isApiCall(url)) {
                     $log.debug("REQUEST made to " + url + ":" + angular.toJson(config));
+                    config.headers = config.headers || {};
+                    config.headers['csrf-token'] = $('meta[name="csrf-token"]').attr('content');
                 }
                 return config;
             },

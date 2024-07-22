@@ -1167,6 +1167,7 @@ namespace EM.Entities.Repositories
 
                 entity.SECURITYID = plan.Security.Id;
                 entity.STOCKOPTIONPLANNAME = plan.PlanName;
+                entity.CLIENTPLANNAME = plan.ClientPlanName;
                 entity.CLIENTOPTIONPLANID = plan.CompanyPlanId;
                 entity.EFFECTIVEDATE = plan.EffectiveDate.Date;
                 entity.EXPIRATIONYEARS = plan.PlanExpirationYears;
@@ -1733,7 +1734,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private void UpdatePlanLevelNextNumber(int nextNumber, int planId)
+        private void UpdatePlanLevelNextNumber(long nextNumber, int planId)
         {
             BS__EMS_OPTION_GRANT_NEXT_NUM nextnumEntity =
                 context.BS__EMS_OPTION_GRANT_NEXT_NUMS.FirstOrDefault(x => x.STOCKOPTIONPLANID == planId && x.OPTIONTYPECODE.Trim() == "Plan");
@@ -2130,6 +2131,7 @@ namespace EM.Entities.Repositories
                     Id = x.STOCKOPTIONPLANID,
                     SecurityId = x.SECURITYID ?? 0,
                     PlanName = x.STOCKOPTIONPLANNAME,
+                    ClientPlanName = x.CLIENTPLANNAME,
                     PlanCurrency = x.PLANCURRENCY, // TODO Default Currency Value - Company Baseline Currency [ Setting>Company>General ]
                     CompanyPlanId = x.CLIENTOPTIONPLANID,
                     EffectiveDate = x.EFFECTIVEDATE,
@@ -2200,6 +2202,7 @@ namespace EM.Entities.Repositories
                 plan.Id = entity.Id.ToInt();
                 plan.CompanyId = companyId;
                 plan.PlanName = entity.PlanName;
+                plan.ClientPlanName = entity.ClientPlanName;
                 plan.PlanCurrency = entity.PlanCurrency;
                 plan.PlanExpirationYears = entity.PlanExpirationYears?.ToInt() ?? 0;
                 plan.Security = new Security
@@ -2220,7 +2223,7 @@ namespace EM.Entities.Repositories
                 plan.GrantNumberPrefixLevel = translator.TranslateGrantNumberLevel(entity.GrantNumberPrefixLevel);
                 plan.GrantNumberSuffixLevel = translator.TranslateGrantNumberLevel(entity.GrantNumberSuffixLevel);
                 plan.PlanLevelGrantPrefix = entity.PlanLevelGrantPrefix ?? "";
-                plan.PlanLevelNextGrantNumber = entity.PlanLevelNextGrantNumbers.ToList().Select(x => x.NEXTNUMBER).FirstOrDefault().ToInt();
+                plan.PlanLevelNextGrantNumber = entity.PlanLevelNextGrantNumbers.ToList().Select(x => x.NEXTNUMBER).FirstOrDefault().ToInt64();
                 plan.PlanlevelGrantSuffix = entity.PlanlevelGrantSuffix ?? "";
                 plan.CalculateVolatilityDynamically = entity.CalcVolatilityDynamically;
                 plan.VolatilityLookbackYears = entity.VolatilityLookbackYears?.ToDecimal();
@@ -2430,7 +2433,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private void UpdateProposedPlanLevelNextNumber(int nextNumber, int planId)
+        private void UpdateProposedPlanLevelNextNumber(long nextNumber, int planId)
         {
             EMS_PROP_OPTION_GRANT_NEXT_NUM nextnumEntity =
                 context.EMS_PROP_OPTION_GRANT_NEXT_NUMS.FirstOrDefault(x => x.PROPOSEDPLANID == planId && x.OPTIONTYPECODE.Trim() == "P");
@@ -2831,7 +2834,7 @@ namespace EM.Entities.Repositories
                 plan.GrantNumberPrefixLevel = translator.TranslateGrantNumberLevel(entity.GrantNumberPrefixLevel);
                 plan.GrantNumberSuffixLevel = translator.TranslateGrantNumberLevel(entity.GrantNumberSuffixLevel);
                 plan.PlanLevelGrantPrefix = entity.PlanLevelGrantPrefix ?? "";
-                plan.PlanLevelNextGrantNumber = entity.PlanLevelNextGrantNumbers.ToList().Select(x => x.NEXTNUMBER).FirstOrDefault().ToInt();
+                plan.PlanLevelNextGrantNumber = entity.PlanLevelNextGrantNumbers.ToList().Select(x => x.NEXTNUMBER).FirstOrDefault().ToInt64();
                 plan.PlanlevelGrantSuffix = entity.PlanlevelGrantSuffix ?? "";
                 plan.CalculateVolatilityDynamically = entity.CalcVolatilityDynamically;
                 plan.VolatilityLookbackYears = entity.VolatilityLookbackYears?.ToDecimal();

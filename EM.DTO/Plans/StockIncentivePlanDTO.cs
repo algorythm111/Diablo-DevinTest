@@ -13,6 +13,7 @@ namespace EM.DTO.Plans
         public bool IsProposed { get; set; }
         public int CompanyId { get; set; }
         public string PlanName { get; set; }
+        public string ClientPlanName { get; set; }
         public string PlanCurrency { get; set; }
         public int PlanExpirationYears { get; set; }
         public decimal CurrentReserveShares { get; set; }
@@ -30,7 +31,7 @@ namespace EM.DTO.Plans
         public string GrantNumberPrefixLevel { get; set; } // enum
         public string GrantNumberSuffixLevel { get; set; } // enum
         public string PlanLevelGrantPrefix { get; set; }
-        public int PlanLevelNextGrantNumber { get; set; }
+        public long PlanLevelNextGrantNumber { get; set; }
         public string PlanlevelGrantSuffix { get; set; }
         public bool CalculateVolatilityDynamically { get; set; }
         public decimal? VolatilityLookbackYears { get; set; }

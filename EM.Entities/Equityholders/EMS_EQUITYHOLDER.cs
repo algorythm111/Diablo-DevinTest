@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
+using EM.Entities.Analytics;
 using EM.Entities.Awards;
 using EM.Entities.Companies;
 using EM.Entities.Lookups;
@@ -99,6 +100,7 @@ namespace EM.Entities.Equityholders
         public DateTime? DATEOFBIRTH { get; set; }
 
         public DateTime? RETELIGIBILITYDATE { get; set; }
+        public DateTime? TAXATIONREDATE { get; set; }
 
         [Required]
         [StringLength(1)]

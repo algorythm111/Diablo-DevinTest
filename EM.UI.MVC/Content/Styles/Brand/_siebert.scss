@@ -1,15 +1,28 @@
-// Siebert colors as defined in their style guidelines
+// Siebert colors as defined in their style guidelines, see file: Siebert_Brand2022_Presentation[32].pdf
+
 
 // Fonts
 
-$font-family: -apple-system, 'Neue Haas Grotesk Display Pro', Helvetica, Arial, sans-serif !default;
+$font-family: -apple-system, 'Neue Haas Grotesk Display Pro', Helvetica, Arial, sans-serif !default; // Proxima Nova?
 
 // Colors
 
-$blue-1: #0066A6;
-$blue-2: #2677AB;
-$blue-3: #3E95D1;
-$blue-4: #0D66A6;
-$black: #000000;
-$white: #ffffff;
-$border: #4141411D;
+$neutral-primary: #020403; // Usage: main palette
+$neutral-text: #232020; // Usage: main text
+$neutral-secondary: #646F76; // Usage: secondary text
+$neutral-tertiary: #6F767B; // Usage: muted text
+$neutral-border: #CBD0D4; // Usage: charts
+$neutral-line: #DFE4E8; // Usage: secondary buttons, charts
+$neutral-background: #EDF0F2; // Usage: background for text boxes
+
+
+$primary-blue: #0066A6; // Usage: title text, icons, chart main
+$primary-blue-1: #0169A5; // from pentone
+$primary-blue-2: #0072A8; // from PDF
+
+$royal-blue: #0052C1; // chart accent
+
+
+$chat-4: #82AE3F; // Usage: chart
+$primary-green: #77BC1F; // main palette
+$chat-4: #84CB20; // Usage: chart accent

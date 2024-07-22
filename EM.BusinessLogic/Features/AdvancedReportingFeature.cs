@@ -17,21 +17,14 @@ namespace EM.BusinessLogic.Features
         }
 
         [Transaction]
-        public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus)
+        public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus, List<FeatureCode> feaCodes)
         {
             // Checking if EnableAdvanceCustomReporting is enabled in ems_feature_company
-            if (this.IsFeatureEnabled(companyId))
+            if (feaCodes.Contains(FeatureCode.EnableAdvanceCustomReporting))
             {
                 return accessibleMenus;
             }
             return base.FilterAccessibleMenus(FeatureFilterKey.EnableAdvanceCustomReportingAccessibleMenus, accessibleMenus);
-        }
-
-        [Trace]
-        private bool IsFeatureEnabled(int companyId)
-        {
-            IsFeatureEnabledResult advancedReportingFeatureEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableAdvanceCustomReporting, companyId);
-            return advancedReportingFeatureEnabled.Enabled;
         }
     }
 }

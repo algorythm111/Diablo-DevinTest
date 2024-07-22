@@ -3,13 +3,15 @@ using System.Collections.Generic;
 using System.Configuration;
 using System.Linq;
 using System.Net.Http;
-using System.Reflection;
 using System.Security.Cryptography;
+using System.Threading;
+using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 using System.Xml;
 using AutoMapper;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Menus;
@@ -21,7 +23,6 @@ using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
 using NewRelic.Api.Agent;
-using Serilog;
 
 namespace EM.Services.Controllers
 {
@@ -35,23 +36,28 @@ namespace EM.Services.Controllers
         private readonly ISiteRepository _siteRepository;
         private readonly IBrokerRepository _brokerRepository;
         private readonly IFeatureService _featureService;
+        private readonly IFeatureRepository _featureRepository;
         private readonly IUserRepository _userRepo;
+        private readonly ICompanyRepository _companyRepository;
 
         /// <summary>
         /// Default ctor
         /// </summary>
-        /// <param name="siteRepository"></param>
-        /// <param name="brokerRepository"></param>
-        /// <param name="featureService"></param>
-        /// <param name="_userRepository"></param>
-
-        public MenuController(ISiteRepository siteRepository, IBrokerRepository brokerRepository, IFeatureService featureService, IUserRepository _userRepository) 
+        public MenuController(
+            ISiteRepository siteRepository,
+            IBrokerRepository brokerRepository,
+            IFeatureService featureService,
+            IFeatureRepository featureRepository,
+            ICompanyRepository companyRepository,
+            IUserRepository _userRepository)
             : base()
         {
             _siteRepository = siteRepository;
             _brokerRepository = brokerRepository;
             _featureService = featureService;
+            _featureRepository = featureRepository;
             _userRepo = _userRepository;
+            _companyRepository = companyRepository;
         }
 
         /// <summary>
@@ -91,10 +97,14 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(List<string>))]
         [Route("whitelist")]
         [Transaction(Web = true)]
-        public HttpResponseMessage GetWhiteList()
+        public async Task<HttpResponseMessage> GetWhiteList(CancellationToken token)
         {
-            var accessibleMenus = _siteRepository.GetAccessibleMenus(SessionVars.RoleID, SessionVars.CompanyID, SessionVars.UserID);
-            var whiteList = _featureService.FilterAccessibleMenus(SessionVars.CompanyID, accessibleMenus);
+            var features = await _featureRepository.GetEnabledFeatureCodes(SessionVars.CompanyID, token);
+            var enableAuditUI = _companyRepository.IsAuditUIEnabled(SessionVars.CompanyID);
+            var isCapTableAnalyticsEnabled = features.Contains(FeatureCode.EnableCapTableAnalytics)
+                && _userRepo.IsCapTableAnalyticsEnabled(SessionVars.UserID);
+            var accessibleMenus = await _siteRepository.GetAccessibleMenus(SessionVars.RoleID, SessionVars.CompanyID, features, enableAuditUI, isCapTableAnalyticsEnabled, token);
+            var whiteList = _featureService.FilterAccessibleMenus(SessionVars.CompanyID, accessibleMenus, features);
             return Request.CreateResponse(whiteList);
         }
 
@@ -198,7 +208,7 @@ namespace EM.Services.Controllers
             const string issuerIdentifier = "https://www.certent.com/";
             string spNameQualifier = ConfigurationManager.AppSettings.Get("NetSuiteSSOEntityID");
             string email = _userRepo.GetUserEmail(SessionVars.UserID);
-            string account = ConfigurationManager.AppSettings.Get("NetSuiteSSOAccountId"); 
+            string account = ConfigurationManager.AppSettings.Get("NetSuiteSSOAccountId");
             string resipientUri = ConfigurationManager.AppSettings.Get("NetSuiteRecipientUri");
             string encryptThumbprint = ConfigurationManager.AppSettings.Get("NetSuite_SSO_Encrypting_Cert_Thumbprint");
             string signThumbprint = ConfigurationManager.AppSettings.Get("NetSuite_SSO_Signing_Cert_Thumbprint");
@@ -216,7 +226,7 @@ namespace EM.Services.Controllers
                 _logger.Error(e, SAMLHelper.SAML_PREFIX_FOR_LOGGER + "Failed to create NetSuite's SAML Response");
                 return Request.CreateResponse(System.Net.HttpStatusCode.Forbidden);
             }
-            
+
         }
         /// <summary>
         /// gets the help link with encrypted query string. probably will not work with angular "pages".

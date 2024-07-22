@@ -1,6 +1,5 @@
 ﻿@using System.Configuration
 @using System.Web.Optimization
-@using EM.UI.MVC.Helpers
 @{
     var companyName = !string.IsNullOrEmpty(ConfigurationManager.AppSettings["CompanyName"]) ? ConfigurationManager.AppSettings["CompanyName"] : "";
     var isBamlEnv = companyName.ToLower() == "baml";
@@ -15,7 +14,7 @@
     <meta http-equiv="X-UA-Compatible" content="IE=EmulateIE11" />
     <meta charset="utf-8" />
     <title></title>
-    <link rel="icon" href="@Url.Content("~/Content/assets/" + BrandingHelper.GetBrandClass(companyName.ToLower()) + "/favicon.ico")" />
+    @Html.RenderBrandedFavicon()
     @Styles.Render("~/Areas/Reports/JQWidgets/styles/css")
     <style type="text/css" nonce="@Html.CSPNonce()">
         .text-center {
