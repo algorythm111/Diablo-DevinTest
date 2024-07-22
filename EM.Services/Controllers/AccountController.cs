@@ -646,7 +646,7 @@ namespace EM.Services.Controllers
             if (!session.Validate().IsValid)
                 //return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Invalid user sesson");
                 return Request.CreateResponse(HttpStatusCode.OK, true);
-            var success = session.AssignParticipantCompanyRole(Request.Headers.Authorization.Parameter);
+            var success = session.AssignParticipantCompanyRole(Request.Headers.GetCookies("Access").FirstOrDefault()?.Cookies.FirstOrDefault(c => c.Name == "Access")?.Values["AccessToken"]);
 
             //return !success.Equals("Success") ? Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Unable to set participant settings") : Request.CreateResponse(HttpStatusCode.OK, true);
             return Request.CreateResponse(HttpStatusCode.OK, true);
@@ -798,7 +798,7 @@ namespace EM.Services.Controllers
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
             if (!session.Validate().IsValid)
                 return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Invalid user sesson");
-            var success = session.AssignProxyEquityHolder(equityHolderId, Request.Headers.Authorization.Parameter);
+            var success = session.AssignProxyEquityHolder(equityHolderId, Request.Headers.GetCookies("Access").FirstOrDefault()?.Cookies.FirstOrDefault(c => c.Name == "Access")?.Values["AccessToken"]);
 
             return success ? Request.CreateResponse(HttpStatusCode.OK) : Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Unauthorized proxy equityholder");
         }
