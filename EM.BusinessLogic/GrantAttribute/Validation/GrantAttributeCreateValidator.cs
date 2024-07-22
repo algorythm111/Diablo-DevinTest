@@ -16,7 +16,7 @@ namespace EM.BusinessLogic.GrantAttribute.Validation
             });
 
             RuleFor(x => x.ListOfValues)
-            .Must(res => res == null || res.Count < ListOfValueLimit)
+            .Must(res => res == null || res.Count <= ListOfValueLimit)
             .WithMessage($"List of values can not be grater than {ListOfValueLimit}");
         }
     }
