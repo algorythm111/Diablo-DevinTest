@@ -37,7 +37,7 @@
                     showThumbnail: false,
                     beforeSend: (args) => {
                         args.ajaxSettings.beforeSend = (args) => {
-                            args.httpRequest.setRequestHeader('Authorization', this.authTokenHandler());
+                            args.httpRequest.setRequestHeader('csrf-token', this.authTokenHandler());
                         };
                     },
                     beforeDownload: (args) => {
@@ -77,7 +77,7 @@
             }
 
             private authTokenHandler(): string {
-                return this.fileManagerSvc.getAuthToken();
+                return this.fileManagerSvc.getCsrfToken();
             }
 
             private downloadHanlder(beforeDownloadEventArgs) {

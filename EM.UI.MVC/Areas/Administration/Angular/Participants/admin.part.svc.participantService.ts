@@ -20,7 +20,8 @@
 
         // keeps track of loaded value for Totango 
         me.participantLoadedStatus = "";
-
+        me.applyRetirementDatetoAllGrants = false;
+        me.applyTaxRetirementDatetoAllGrants = false;
         // data structures of the whole participant
         me.isInitialized = { initialized: false };
         me.equityHolder = {};
@@ -103,9 +104,10 @@
         }
 
         me.updateParticipant = function (participant) {
-            var updatePromise = me.participantGateway.updateParticipant(participant);
+            var updatePromise = me.participantGateway.updateParticipant(participant, me.applyRetirementDatetoAllGrants, me.applyTaxRetirementDatetoAllGrants);
             return updatePromise;
         }
+
 
         me.createParticipant = function (participant) {
             var createPromise = me.participantGateway.createParticipant(participant);
@@ -228,8 +230,8 @@
                     me.participantLoadedStatus = me.equityHolder.equityHolderCompanyInfo.status;
                 }
 
-                if (me.equityHolder.participantAttributes) {
-                    me.participantAttributes = me.equityHolder.participantAttributes.map(pa => {
+                if (me.equityHolder.equityHolderAttributes) {
+                    me.equityHolderAttributes = me.equityHolder.equityHolderAttributes.map(pa => {
                         return {
                             ...pa,
                             asOfDate: pa.asOfDate !== undefined ? new Date(pa.asOfDate) : '',
@@ -263,6 +265,9 @@
                 }
                 if (angular.isDefined(result.retirementEligibilityDate) && result.retirementEligibilityDate !== null) {
                     me.equityHolder.retirementEligibilityDate = new Date(result.retirementEligibilityDate);
+                }
+                if (angular.isDefined(result.taxationREDate) && result.taxationREDate !== null) {
+                    me.equityHolder.taxationREDate = new Date(result.taxationREDate);
                 }
                 if (angular.isDefined(result.asOfDate) && result.asOfDate !== null) {
                     me.equityHolder.asOfDate = new Date(result.asOfDate);
@@ -557,6 +562,7 @@
                 me.contactOptions.workAddressDistricts = angular.copy(addressDistricts);
                 me.contactOptions.workAddressCountries = angular.copy(addressCountries);
                 me.updateDropdownsBasedOnSelection();
+                me.updateWorkAddressDropdowns();
 
                 deferred.resolve();
                 return deferred.promise;
@@ -808,6 +814,7 @@
                 referenceField: '',
                 dateOfBirth: null,
                 retirementEligibilityDate: null,
+                taxationREDate: null,
                 transferAgentAccountNumber: '',
                 comments: '',
                 userId: '',

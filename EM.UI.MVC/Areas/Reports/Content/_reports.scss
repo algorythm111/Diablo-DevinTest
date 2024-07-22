@@ -3,7 +3,7 @@
 }
 
 .report-list-link {
-    padding-left:5px;
+    padding-left: 5px;
 }
 
 .quicklook-modal-width .modal-dialog {
@@ -15,7 +15,7 @@
 }
 
 .ri-eye-line {
-    color:#808080
+    color: #808080
 }
 
 .ri-star-line {
@@ -32,11 +32,11 @@
     top: 4px;
 }
 
-.report-multiselect-group button{
+.report-multiselect-group button {
     margin-top: 0px;
 }
 
-.report-searchAndAdd > .form-control{
+.report-searchAndAdd > .form-control {
     z-index: inherit !important;
     pointer-events: none;
 }
@@ -51,16 +51,16 @@
 }
 
 .report-fiscal-periods-from {
-    line-height: 30px; 
-    font-size: 12px; 
-    padding-top: 5px; 
+    line-height: 30px;
+    font-size: 12px;
+    padding-top: 5px;
     left: -10px
 }
 
 .report-fiscal-periods-to {
-    line-height: 30px; 
-    font-size: 12px; 
-    padding-left: 15px; 
+    line-height: 30px;
+    font-size: 12px;
+    padding-left: 15px;
     padding-top: 5px;
 }
 
@@ -69,7 +69,7 @@
 }
 
 .modal-serach-btn {
-    border: 0px;    
+    border: 0px;
 }
 
 .modal-serach-btn .fa-search {
@@ -84,15 +84,16 @@ body .report-table table tbody tr.is-summary {
     background-color: white;
     font-weight: bold;
 }
-body .report-table table.table-condensed >tbody > tr > td {
+
+body .report-table table.table-sm > tbody > tr > td {
     border-top: none;
 }
 
-body .report-table table.table-condensed > tbody > tr.is-summary > td.top-border {
+body .report-table table.table-sm > tbody > tr.is-summary > td.top-border {
     border-top: 1px solid black;
 }
 
-body .report-table table.table-condensed > thead > tr > th {
+body .report-table table.table-sm > thead > tr > th {
     background-color: #ccc;
     color: black;
     border-top: 1px solid black !important;
@@ -100,13 +101,13 @@ body .report-table table.table-condensed > thead > tr > th {
     vertical-align: middle;
 }
 
-.pull-up-5{
-    margin-top:-5px;
+.pull-up-5 {
+    margin-top: -5px;
 }
 
-input.form-control.input-sm.inline-input{
+input.form-control.input-sm.inline-input {
     width: 100px;
-    display:inline;
+    display: inline;
 }
 
 .report-title-ellipsis {

@@ -2,10 +2,6 @@
   <PropertyGroup>
 	<TargetFramework>netstandard2.0</TargetFramework>
     <OutputType>Library</OutputType>
-    <SccProjectName>SAK</SccProjectName>
-    <SccLocalPath>SAK</SccLocalPath>
-    <SccAuxPath>SAK</SccAuxPath>
-    <SccProvider>SAK</SccProvider>
     <_MigrateToProjectGuid>3df06329-d205-4eb9-93e0-0b84c86d0bb9</_MigrateToProjectGuid>
     <AssemblyTitle>EM.DTO</AssemblyTitle>
     <Product>EM.DTO</Product>
@@ -22,5 +18,8 @@
     <PackageReference Include="System.ComponentModel.Annotations" Version="5.0.0" />
     <PackageReference Include="System.Data.DataSetExtensions" Version="4.5.0" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+  </ItemGroup>
+  <ItemGroup>
+    <Folder Include="ParticipantAttribute\" />
   </ItemGroup>
 </Project>

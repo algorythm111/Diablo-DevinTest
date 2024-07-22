@@ -4,14 +4,12 @@ using System.IO;
 using System.Linq;
 using Certent.EM.Logging;
 using EM.BusinessLogic.BackgroundJobs;
-using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities.TransferAgent;
 using EM.Utilities.Helpers;
 using Hangfire;
 using Microsoft.Extensions.Logging;
 using NewRelic.Api.Agent;
-using Serilog;
 
 namespace EM.Entities.BackgroundJobs
 {
@@ -105,16 +103,20 @@ namespace EM.Entities.BackgroundJobs
             if (letterId <= 0) throw new ArgumentException("LetterId must be greater than 0.", nameof(letterId));
             if (date == null) throw new ArgumentNullException(nameof(date));
 
-            try
+            using (_logger.CreateContext(
+                x => x.WithProperty("CompanyId", companyId)
+                      .WithProperty("LetterId", letterId)
+                      .WithProperty("Date", date)))
             {
-                var result = _transactionRepository.RunTaLetter((int)companyId, letterId, date).Result;
-                _logger.LogDebug("TA letter (ID: {LetterId}, CompanyID: {CompanyId}) scheduled run completed: {@Result}",
-                    letterId, companyId, result);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error running scheduled TA Letter {LetterId}, company {CompanyId}",
-                    letterId, companyId);
+                try
+                {
+                    var result = _transactionRepository.RunTaLetter((int)companyId, letterId, date).Result;
+                    _logger.LogDebug("TA letter scheduled run completed: {@Result}", result);
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error running scheduled TA Letter: {Message}", ex.Message);
+                }
             }
         }
 
@@ -124,85 +126,72 @@ namespace EM.Entities.BackgroundJobs
             if (logId <= 0) throw new ArgumentException("LogId must be greater than 0.", nameof(logId));
 
             // Get file and data
-            var item = _oracleContext.TA_LETTER_LOG
+            var query = _oracleContext.TA_LETTER_LOG
                 .Where(x => x.LOGID == logId)
                 .Select(x => new
                 {
                     x.TA_LETTER_LOG_DATA.DATA,
                     x.BS__EMS_COMPANY.CLIENTCOMPANYID,
-                    x.TA_LETTER.LETTERNAME,
+                    x.BS__EMS_COMPANY.COMPANYID,
+                    LETTERNAME = x.TA_LETTER.LETTERNAME ?? "",
+                    LETTERID = (long?)x.TA_LETTER.LETTERID ?? 0,
                     x.SYSENTRYDATE,
-                })
-                .FirstOrDefault();
+                });
+
+            var item = query.FirstOrDefault();
 
             if (item == null || item.DATA == null || item.CLIENTCOMPANYID == null)
             {
-                _logger.LogError("TA letter (logId: {LogId}) upload error: no data", logId);
+                _logger.LogError("TA letter upload error: no data; logId: {LogId}, item: {@Item}", logId, item);
                 return;
             }
 
-            // Get config. TODO cache?
-            var ad = _oracleContext.EMS_APP_DEPLOYMENTS.Where(
-                x => x.KEYNAME.ToUpper() == "SECUREFTPPATH"
-                  || x.KEYNAME.ToUpper() == "SECUREFTPDOMAIN"
-                  || x.KEYNAME.ToUpper() == "SECUREFTPUSER"
-                  || x.KEYNAME.ToUpper() == "SECUREFTPPASSWORD")
-                .ToDictionary(x => x.KEYNAME.ToUpper(), x => x.KEYVALUE);
-
-            _logger.LogDebug("TA letter (logId: {LogId}): retrieved App Deployment config.", logId);
-
-            ad.TryGetValue("SECUREFTPPATH", out string sftpPath);
-            ad.TryGetValue("SECUREFTPDOMAIN", out string ftpDomain);
-            ad.TryGetValue("SECUREFTPUSER", out string ftpUser);
-            ad.TryGetValue("SECUREFTPPASSWORD", out string sftpPassword);
-
-            if (string.IsNullOrWhiteSpace(sftpPath) || string.IsNullOrWhiteSpace(ftpDomain)
-                || string.IsNullOrWhiteSpace(ftpUser) || string.IsNullOrWhiteSpace(sftpPassword))
+            using (_logger.CreateContext(
+                x => x.WithProperty("CompanyId", item.COMPANYID)
+                      .WithProperty("LetterId", item.LETTERID)
+                      .WithProperty("LetterName", item.LETTERNAME)
+                      .WithProperty("LogId", logId)))
             {
-                _logger.LogError("TA letter (logId: {LogId}) upload error: invalid APP_DEPLOYMENT", logId);
-                using (_logger.CreateContext(c => c.WithPii()))
+                var sftpPath = _oracleContext.EMS_APP_DEPLOYMENTS
+                    .Where(x => x.KEYNAME.ToUpper() == "SECUREFTPPATH")
+                    .Select(x => x.KEYVALUE)
+                    .FirstOrDefault();
+
+                _logger.LogTrace("TA letter upload: retrieved App Deployment config");
+
+                if (string.IsNullOrWhiteSpace(sftpPath))
                 {
-                    // Calling WithPii() because of FTP password
-                    _logger.LogError("TA letter (logId: {LogId}) upload error: invalid APP_DEPLOYMENT: {@AppDeployment}", logId, ad);
-                }
-                return;
-            }
-
-            // Build file name
-            string dir = Path.Combine(sftpPath, item.CLIENTCOMPANYID, "TaLetter");
-            string name = PathHelper.SanitizeFileName(item.LETTERNAME);
-            if (string.IsNullOrEmpty(name) || dir.Length + name.Length > 254) name = logId.ToString();
-            string path = Path.Combine(dir, $"{name}.pdf");
-
-            _logger.LogDebug("Uploading TA letter (logId: {LogId}) to {Path}", logId, path);
-
-            // Upload file
-            ImpersonationContext ic = new ImpersonationContext();
-            bool imp = false;
-            try
-            {
-                imp = ic.ImpersonateValidUser(ftpUser, ftpDomain, sftpPassword);
-                if (!imp) throw new InvalidOperationException("Unable to ImpersonateValidUser");
-
-                if (File.GetCreationTime(path) > item.SYSENTRYDATE)
-                {
-                    _logger.LogWarning("TA letter (logId: {LogId}) not uploaded because a newer destination file already exists at {Path}", logId, path);
+                    _logger.LogError("TA letter upload error: invalid SecureFTP path");
                     return;
                 }
 
-                Directory.CreateDirectory(dir);
-                File.WriteAllBytes(path, item.DATA);
+                // Build file name
+                string dir = Path.Combine(sftpPath, item.CLIENTCOMPANYID, "TaLetter");
+                string name = PathHelper.SanitizeFileName(item.LETTERNAME);
+                if (string.IsNullOrEmpty(name) || dir.Length + name.Length > 254) name = logId.ToString();
+                string path = Path.Combine(dir, $"{name}.pdf");
 
-                _logger.LogDebug("TA letter (logId: {LogId}) uploaded", logId);
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, "TA letter (logId: {LogId}) upload error", logId);
-                throw; // throw so that Hangfire retries
-            }
-            finally
-            {
-                if (imp) ic.UndoImpersonation();
+                _logger.LogDebug("Uploading TA letter to {Path}", path);
+
+                // Upload file
+                try
+                {
+                    if (File.GetCreationTime(path) > item.SYSENTRYDATE)
+                    {
+                        _logger.LogWarning("TA letter not uploaded because a newer destination file already exists at {Path}", path);
+                        return;
+                    }
+
+                    Directory.CreateDirectory(dir);
+                    File.WriteAllBytes(path, item.DATA);
+
+                    _logger.LogDebug("TA letter uploaded");
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "TA letter upload error: {Message}", ex.Message);
+                    throw; // throw so that Hangfire retries
+                }
             }
         }
     }

@@ -91,9 +91,8 @@
             }
 
             promise.then((result) => {
-
                 this.uiAlertsService.clearAlerts();
-
+                let ids = result.createdIds;
                 this.grantService.newGrants.forEach((newGrant) => {
                     newGrant.validationMessage = null;
                 });
@@ -104,11 +103,12 @@
 
                 else {
                     var selectedGranteesNum = newGrants.length;
-
                     alert.type = 'success';
                     alert.message = selectedGranteesNum + ' grant(s) have been created in Pending Status. ';
-
                     this.uiAlertsService.addNewAlert(alert);
+
+                    //Set RE for Grants
+                    this.setREForGrants(ids);
 
                     // totango tracking
                     if (useTotango) {
@@ -142,7 +142,6 @@
                 for (var i = 0, j = granteeIds.length; i < j; i++) {
                     lookupTable[granteeIds[i]] = errResponse[i];
                 }
-
                 this.grantService.newGrants.forEach((newGrant) => {
                     newGrant.validationMessage = null;
                     if (newGrant.isSelectedToCreate) {
@@ -156,6 +155,22 @@
             });
             promise.finally(() => {
                 this.isLoading = false;
+            });
+        }
+        private setREForGrants(ids) {
+            const alert: IAlert = {} as IAlert;
+            let setREForGrantsPromise = this.grantService.setREForGrants(ids, this.grantService.planId, this.grantService.grantType);                      
+            setREForGrantsPromise.then((result) => {
+                if (result.successfulWithWarnings && result.warnings.length>0) {
+                    alert.type = 'warning';
+                    alert.message = " " + result.warnings[0];
+                    this.uiAlertsService.addNewAlert(alert);
+                }                
+            });
+            setREForGrantsPromise.catch((err) => {
+                alert.type = 'warning';
+                alert.message = 'Retirement eligibilty is not applied on ' + ids.length + ' grant(s).';
+                this.uiAlertsService.addNewAlert(alert);
             });
         }
 

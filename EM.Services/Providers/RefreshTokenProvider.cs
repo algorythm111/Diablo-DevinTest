@@ -5,10 +5,10 @@ using EM.Entities;
 using EM.Entities.DataAccess;
 using EM.Entities.Helpers;
 using EM.Entities.Repositories;
-using EM.Entities.Repositories.Validation;
 using EM.LegacyBridge;
 using EM.Services.Helpers;
 using EM.Services.Security;
+using EM.Utilities.Extensions;
 using Microsoft.Owin.Security;
 using Microsoft.Owin.Security.Infrastructure;
 using NewRelic.Api.Agent;
@@ -123,7 +123,7 @@ namespace EM.Services.Providers
                             }
 
 
-                            string currentIp = context.Request.RemoteIpAddress;
+                            string currentIp = context.Request.GetClientIpAddress();
                             var validator = new IPValidator(repo);
                             bool valid = validator.IPVerified(sessionVars.IPAddress, sessionVars.ClientIPAddress, currentIp, sessionVars.CompanyID, sessionVars.RoleID);
                             if (!valid)

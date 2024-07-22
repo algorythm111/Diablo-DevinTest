@@ -1,0 +1,22 @@
+.acct-input-btn {
+    background-color: white !important;
+    border: 0px;
+
+    > .fa {
+        color: black !important;
+    }
+}
+
+.acct-input > .form-control {
+    z-index: inherit !important;
+    /*pointer-events: none;*/
+}
+
+.acct-sd-input {
+    width: 39%;
+}
+
+#rechargeLegalEntities .list-group-item {
+    margin-bottom: 0;
+    box-shadow: none;
+}

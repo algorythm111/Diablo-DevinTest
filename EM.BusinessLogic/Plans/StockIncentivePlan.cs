@@ -3,10 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.Awards.Enums;
-using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Plans.Validation;
@@ -23,6 +20,7 @@ namespace EM.BusinessLogic.Plans
         public int CompanyId { get; set; }
         public bool IsProposed { get; set; }
         public string PlanName { get; set; }
+        public string ClientPlanName { get; set; }
         public string PlanCurrency { get; set; }
         public int PlanExpirationYears { get; set; }
         public decimal CurrentReserveShares { get; set; }
@@ -69,7 +67,7 @@ namespace EM.BusinessLogic.Plans
         }
 
         public string PlanLevelGrantPrefix { get; set; }
-        public int PlanLevelNextGrantNumber { get; set; }
+        public long PlanLevelNextGrantNumber { get; set; }
         public string PlanlevelGrantSuffix { get; set; }
         public bool CalculateVolatilityDynamically { get; set; }
         public decimal? VolatilityLookbackYears { get; set; }
