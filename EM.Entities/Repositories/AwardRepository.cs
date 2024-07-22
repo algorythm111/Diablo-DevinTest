@@ -4309,40 +4309,7 @@ namespace EM.Entities.Repositories
                 entity.LASTMODEMPSALESREPID = userId;
                 entity.LASTMODCOMPANYFIRMID = 0;
                 entity.LASTMODDATETIME = DateTime.Now;
-                if (!createNew)
-                {
-                    context.SaveChanges();
-                }
-                var recaldate = _companyPlanRuleRepository.GetCalculatedGrantREDate(model.PlanId, model.Id, false, false);
-                bool isReblank = false;
-
-                if (( stockOptionPlanIdChanged || awardDateChanged) && (model.RuleUid.HasValue || model.RetirementEligibilityDate == null)) //RE RE-Calculate if any of these is changed 
-                {
-                    if (recaldate != null)
-                    {
-                        entity.RETELIGIBILITYDATE = recaldate.Item1;
-                        entity.RULEUID = recaldate.Item2;
-                        entity.RULEUIDLASTMODDATETIME = DateTime.Now;
-                    }
-                    else
-                    {
-                        isReblank = true;
-                    }
-                }
-                if (entity.RETELIGIBILITYDATE != null && entity.RULEUID != null)
-                {
-                    if (recaldate == null || (recaldate != null && entity.RETELIGIBILITYDATE.Value.Date != recaldate.Item1.Value.Date && entity.RULEUID != recaldate.Item2))
-                    { 
-                        isReblank = true;
-                    }
-                }
-                if (isReblank)
-                {
-                    entity.RETELIGIBILITYDATE = null;
-                    entity.RULEUID = null;
-                    result.Warnings.Add("Retirement Eligibility Date is blank.");
-                }
-
+                
                 // ISO specific
                 string taxNQSOFlag = "N";
                 if (model.AwardType == AwardType.ISO)
@@ -4368,6 +4335,36 @@ namespace EM.Entities.Repositories
                 result.RecordsChanged += context.SaveChanges();
                 result.CreatedIds.Add(entity.GRANTID.ToInt());
                 model.Id = result.CreatedIds.First();
+
+                var recaldate = _companyPlanRuleRepository.GetCalculatedGrantREDate(model.PlanId, model.Id, false, false);
+                bool isReblank = false;
+
+                if ((stockOptionPlanIdChanged || awardDateChanged) && (model.RuleUid.HasValue || model.RetirementEligibilityDate == null)) //RE RE-Calculate if any of these is changed 
+                {
+                    if (recaldate != null)
+                    {
+                        entity.RETELIGIBILITYDATE = recaldate.Item1;
+                        entity.RULEUID = recaldate.Item2;
+                        entity.RULEUIDLASTMODDATETIME = DateTime.Now;
+                    }
+                    else
+                    {
+                        isReblank = true;
+                    }
+                }
+                if (entity.RETELIGIBILITYDATE != null && entity.RULEUID != null)
+                {
+                    if (recaldate == null || (recaldate != null && entity.RETELIGIBILITYDATE.Value.Date != recaldate.Item1.Value.Date && entity.RULEUID != recaldate.Item2))
+                    {
+                        isReblank = true;
+                    }
+                }
+                if (isReblank)
+                {
+                    entity.RETELIGIBILITYDATE = null;
+                    entity.RULEUID = null;
+                    result.Warnings.Add("Retirement Eligibility Date is blank.");
+                }
 
                 // save award labels
                 var existingLabels =
@@ -4601,10 +4598,6 @@ namespace EM.Entities.Repositories
                 entity.AWARDCOMMENT = model.AwardComment;
                 entity.AWARDDATE = model.GrantDate.Date;
                 entity.AWARDNUMBER = model.AwardNumber;
-                if(!createNew)
-                {
-                    context.SaveChanges();
-                }
                 //entity.CANCELLATIONDATE = model; // not updated in vb code
                 //entity.CANCELLEDAWARDFV = model;// not updated in vb code
                 //entity.CANCELLEDAWARDID = model;// not updated in vb code
@@ -4650,90 +4643,7 @@ namespace EM.Entities.Repositories
                 entity.RELEASEDATE = model.ReleaseDateAfterDeferral;
 
                 entity.RESTRICTEDSTOCKTYPECODE = awardCode;
-                entity.TAXATIONRETIREMENTELIGIBLE = model.TaxationRetirementEligible ? "Y" : "N";
-                entity.RETELIGIBILITYDATE = model.RetirementEligibilityDate?.Date;
-                entity.RULEUID = model.RetirementEligibilityDate?.Date != null && model.RuleUid != Guid.Empty ? model.RuleUid : null;
-                entity.TAXATIONREDATE = model.TaxationRetirementEligible ?  model.TaxationREDate?.Date : null;
-                entity.TAXATIONRULEUID = model.TaxationREDate?.Date != null && model.TaxationRuleUid != Guid.Empty ? model.TaxationRuleUid : null;
-                var recaldate = _companyPlanRuleRepository.GetCalculatedGrantREDate(model.PlanId, model.Id, true, false);
-                var taxrecaldate = _companyPlanRuleRepository.GetCalculatedGrantREDate(model.PlanId, model.Id, true, true);
-                bool isReblank = false;
-                bool isTaxReblank = false;
-
-                if ((taxationRetirementEligibleChanged || stockOptionPlanIdChanged || awardDateChanged) && ((model.RuleUid.HasValue || model.TaxationRuleUid.HasValue) || model.RetirementEligibilityDate == null || model.TaxationREDate == null)) //RE RE-Calculate if any of these is changed 
-                {
-                    
-                    if (model.RuleUid.HasValue || model.RetirementEligibilityDate == null)
-                    {
-                        if (recaldate != null)
-                        {
-                            entity.RETELIGIBILITYDATE = recaldate.Item1;
-                            entity.RULEUID = recaldate.Item2;
-                            entity.RULEUIDLASTMODDATETIME = DateTime.Now;
-                        }
-                        else
-                        {
-                            entity.RETELIGIBILITYDATE = null;
-                            entity.RULEUID = null;
-                            isReblank = true;
-                        }
-                    }
-                    if ((model.TaxationRuleUid.HasValue || model.TaxationREDate == null ) && model.TaxationRetirementEligible)
-                    {
-                        if(taxrecaldate != null)
-                        {
-                            entity.TAXATIONREDATE = taxrecaldate.Item1;
-                            entity.TAXATIONRULEUID = taxrecaldate.Item2;
-                            entity.TAXATIONRULEUIDLASTMODDATETIME = DateTime.Now;
-                        }
-                        else
-                        {
-                            entity.TAXATIONREDATE = null;
-                            entity.TAXATIONRULEUID = null;
-                            isTaxReblank = true;
-                        }
-                    }
-
-                }
-
-                //check if dates and rules are correct
-                if (entity.RETELIGIBILITYDATE != null && entity.RULEUID != null)
-                {
-                    if (recaldate == null || (recaldate != null && entity.RETELIGIBILITYDATE.Value.Date != recaldate.Item1.Value.Date && entity.RULEUID != recaldate.Item2 ))
-                    {
-                        entity.RETELIGIBILITYDATE = null;
-                        entity.RULEUID = null;
-                        isReblank = true;
-                    }
-
-                }
-
-                //check if dates and rules are correct
-                if (entity.TAXATIONREDATE != null && entity.TAXATIONRULEUID != null && model.TaxationRetirementEligible)
-                {
-                    if (taxrecaldate == null || (taxrecaldate != null && entity.TAXATIONREDATE.Value.Date != taxrecaldate.Item1.Value.Date && entity.TAXATIONRULEUID != taxrecaldate.Item2))
-                    {
-                        entity.TAXATIONREDATE = null;
-                        entity.TAXATIONRULEUID = null;
-                        isTaxReblank = true;
-                    }
-
-                }
-
-                if (isReblank && isTaxReblank)
-                {
-                    result.Warnings.Add("Retirement Eligibility Date and Taxation Retirement Eligibility Date are blank.");
-
-                }
-                else if (isReblank)
-                {
-                    result.Warnings.Add("Retirement Eligibility Date is blank.");
-                }
-                else if (isTaxReblank)
-                {
-                    result.Warnings.Add("Taxation Retirement Eligibility Date is blank.");
-                }
-
+                
                 entity.ROUNDINGRULETODEFER = planTranslator.TranslateRoundingRule(model.DeferralRoundingRule,
                     "EMS_RS_AWARD");
                 entity.SELLSHARESUPONVESTING = "N"; // not updated in vb code. using default value.
@@ -4826,6 +4736,90 @@ namespace EM.Entities.Repositories
                 result.RecordsChanged += context.SaveChanges();
                 result.CreatedIds.Add(entity.RSAWARDID.ToInt());
                 model.Id = result.CreatedIds.First();
+
+                entity.TAXATIONRETIREMENTELIGIBLE = model.TaxationRetirementEligible ? "Y" : "N";
+                entity.RETELIGIBILITYDATE = model.RetirementEligibilityDate?.Date;
+                entity.RULEUID = model.RetirementEligibilityDate?.Date != null && model.RuleUid != Guid.Empty ? model.RuleUid : null;
+                entity.TAXATIONREDATE = model.TaxationRetirementEligible ? model.TaxationREDate?.Date : null;
+                entity.TAXATIONRULEUID = model.TaxationREDate?.Date != null && model.TaxationRuleUid != Guid.Empty ? model.TaxationRuleUid : null;
+                var recaldate = _companyPlanRuleRepository.GetCalculatedGrantREDate(model.PlanId, model.Id, true, false);
+                var taxrecaldate = _companyPlanRuleRepository.GetCalculatedGrantREDate(model.PlanId, model.Id, true, true);
+                bool isReblank = false;
+                bool isTaxReblank = false;
+
+                if ((taxationRetirementEligibleChanged || stockOptionPlanIdChanged || awardDateChanged) && ((model.RuleUid.HasValue || model.TaxationRuleUid.HasValue) || model.RetirementEligibilityDate == null || model.TaxationREDate == null)) //RE RE-Calculate if any of these is changed 
+                {
+
+                    if (model.RuleUid.HasValue || model.RetirementEligibilityDate == null)
+                    {
+                        if (recaldate != null)
+                        {
+                            entity.RETELIGIBILITYDATE = recaldate.Item1;
+                            entity.RULEUID = recaldate.Item2;
+                            entity.RULEUIDLASTMODDATETIME = DateTime.Now;
+                        }
+                        else
+                        {
+                            entity.RETELIGIBILITYDATE = null;
+                            entity.RULEUID = null;
+                            isReblank = true;
+                        }
+                    }
+                    if ((model.TaxationRuleUid.HasValue || model.TaxationREDate == null) && model.TaxationRetirementEligible)
+                    {
+                        if (taxrecaldate != null)
+                        {
+                            entity.TAXATIONREDATE = taxrecaldate.Item1;
+                            entity.TAXATIONRULEUID = taxrecaldate.Item2;
+                            entity.TAXATIONRULEUIDLASTMODDATETIME = DateTime.Now;
+                        }
+                        else
+                        {
+                            entity.TAXATIONREDATE = null;
+                            entity.TAXATIONRULEUID = null;
+                            isTaxReblank = true;
+                        }
+                    }
+
+                }
+
+                //check if dates and rules are correct
+                if (entity.RETELIGIBILITYDATE != null && entity.RULEUID != null)
+                {
+                    if (recaldate == null || (recaldate != null && entity.RETELIGIBILITYDATE.Value.Date != recaldate.Item1.Value.Date && entity.RULEUID != recaldate.Item2))
+                    {
+                        entity.RETELIGIBILITYDATE = null;
+                        entity.RULEUID = null;
+                        isReblank = true;
+                    }
+
+                }
+
+                //check if dates and rules are correct
+                if (entity.TAXATIONREDATE != null && entity.TAXATIONRULEUID != null && model.TaxationRetirementEligible)
+                {
+                    if (taxrecaldate == null || (taxrecaldate != null && entity.TAXATIONREDATE.Value.Date != taxrecaldate.Item1.Value.Date && entity.TAXATIONRULEUID != taxrecaldate.Item2))
+                    {
+                        entity.TAXATIONREDATE = null;
+                        entity.TAXATIONRULEUID = null;
+                        isTaxReblank = true;
+                    }
+
+                }
+
+                if (isReblank && isTaxReblank)
+                {
+                    result.Warnings.Add("Retirement Eligibility Date and Taxation Retirement Eligibility Date are blank.");
+
+                }
+                else if (isReblank)
+                {
+                    result.Warnings.Add("Retirement Eligibility Date is blank.");
+                }
+                else if (isTaxReblank)
+                {
+                    result.Warnings.Add("Taxation Retirement Eligibility Date is blank.");
+                }
 
                 //update performance True Up processed date in vesting schedule segment. This date will be set only for PIU Performance banking awards       
                 if (model is IPerformanceProfitInterest piuPerformanceModel && piuPerformanceModel.PiuPerformanceTrueUpProcessedDate != null)
@@ -5191,7 +5185,7 @@ namespace EM.Entities.Repositories
                 Comment = x.GRANTCOMMENT,
                 RetireEligDate = x.RETELIGIBILITYDATE,
                 Ruleuid = x.RULEUID,
-                ReRuleName = x.RULEUID != null ? context.BS__EMS_COMPANY_RULE.FirstOrDefault(r => r.RULEUID == x.RULEUID).RULEID : null,
+                ReRuleName = x.RULEUID != null ? context.BS__EMS_COMPANY_RULE.Where(r => r.RULEUID == x.RULEUID).Select(r => r.RULEID).FirstOrDefault() : null,
                 ExpenseStartDateFlag = x.EXPENSINGSTARTDATEFLAG,
                 MinPerfFactor =
                 (decimal?)context.EMS_PERF_SEGMENT_METRICS.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID.Value)
