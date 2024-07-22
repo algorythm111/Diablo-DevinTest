@@ -47,11 +47,10 @@ namespace settings.utilities {
         }
 
         saveReordering = () => {
-            let grantAttributeData;
             this.datasourcepromise.then((grantAttributesData) => {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createSavingAlert();
-                grantAttributeData = grantAttributesData.data.filter(ga => ga.isDirty).map(ga => {
+                const grantAttributeData = grantAttributesData.data.filter(ga => ga.isDirty).map(ga => {
                     return {
                         id: ga.id,
                         displayOrder: ga.displayOrder

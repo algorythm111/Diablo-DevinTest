@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -26,13 +27,12 @@ namespace EM.Tests.APIControllerTests
         private const int ROLE_ID = 22; // SOA
 
         private readonly IGrantAttributeService _grantAttributeService;
-        private readonly IGrantAttributeRepository _grantAttributeRepo;
+        private readonly CancellationTokenSource _tokenSource = new CancellationTokenSource();
 
         public GrantAttributeControllerTest()
         {
             AutomapperFixture.Initialize();
             _grantAttributeService = Substitute.For<IGrantAttributeService>();
-            _grantAttributeRepo = Substitute.For<IGrantAttributeRepository>();
         }
 
         [Trait("TestCategory", "IntegrationTest")]
@@ -275,7 +275,7 @@ namespace EM.Tests.APIControllerTests
         public async Task UpdateGrantDisplayOrderAsync_Test()
         {
             // Arrange.
-            var sut = GenerateGrantAttributeController(_grantAttributeService, _grantAttributeRepo);
+            var sut = GenerateGrantAttributeController(_grantAttributeService);
             var updateDto = new List<GrantAttributeDisplayOrderUpdateDTO>{
                 new GrantAttributeDisplayOrderUpdateDTO()
                 {
@@ -289,11 +289,14 @@ namespace EM.Tests.APIControllerTests
                 }
             };
 
+
             //Act.
-            var response = await sut.UpdateGrantAttributeDisplayOrderAsync(updateDto);
+            var response = await sut.UpdateGrantAttributeDisplayOrderAsync(updateDto, _tokenSource.Token);
 
             // Assert.
             var paUpdate = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            _tokenSource.Dispose();
 
             paUpdate
                 .Should()
@@ -326,7 +329,7 @@ namespace EM.Tests.APIControllerTests
         }
 
         private GrantAttributeController GenerateGrantAttributeController(
-            IGrantAttributeService grantAttributeService = null, IGrantAttributeRepository grantAttributeRepository = null)
+            IGrantAttributeService grantAttributeService = null)
         {
             var sUId = SessionScaffolder.DirectSessionGeneration(DefaultUser);
             SessionScaffolder.Setup(sUId, ROLE_ID, COMPANY_ID);
@@ -336,8 +339,7 @@ namespace EM.Tests.APIControllerTests
                 : controllerContextGenerator.GenerateControllerContext(sUId);
 
             var controller =
-                new GrantAttributeController(grantAttributeService ?? GrantAttributeService,
-                grantAttributeRepository ?? GrantAttributeRepository)
+                new GrantAttributeController(grantAttributeService ?? GrantAttributeService)
                 {
                     ControllerContext = context
                 };

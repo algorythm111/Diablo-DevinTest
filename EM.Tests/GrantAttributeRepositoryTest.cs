@@ -7,6 +7,7 @@ using FluentAssertions;
 using NSubstitute;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -21,6 +22,7 @@ namespace EM.Tests
 
         private readonly IOracleContext _dbContextMock;
         private readonly int _userId;
+        private readonly CancellationTokenSource _tokenSource = new CancellationTokenSource();
 
         public GrantAttributeRepositoryTest()
         {
@@ -140,7 +142,7 @@ namespace EM.Tests
 
             var sut = CreateSubjectUnderTest(_dbContextMock);
 
-            var result = await sut.UpdateDisplayOrderAsync(entityToUpdate, COMPANY_ID, _userId);
+            var result = await sut.UpdateAttributeDisplayOrderAsync(entityToUpdate, COMPANY_ID, _userId, _tokenSource.Token);
 
             var allAttributes = sut.GetAllGrantAttributesAsync(COMPANY_ID);
 
@@ -149,7 +151,7 @@ namespace EM.Tests
 
             var updatedDisplayOrderForGA2 = allAttributes.Result.Where(x => x.Id == 2).Select(x => x.DisplayOrder)
                 .FirstOrDefault();
-
+            _tokenSource.Dispose();
             //Assert.
             result.Successful
                 .Should()

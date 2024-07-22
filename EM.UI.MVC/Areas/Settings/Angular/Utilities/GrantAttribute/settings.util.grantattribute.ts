@@ -15,4 +15,9 @@ namespace settings.utilities {
         lasModUserId: number,
         isDirty: boolean
     }
+
+    export interface IGrantAttributeUpdateDisplayOrder {
+        id: number,
+        displayOrder: number
+    }
 }

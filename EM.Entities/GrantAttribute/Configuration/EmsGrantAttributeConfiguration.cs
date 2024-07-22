@@ -32,8 +32,8 @@ namespace EM.Entities.GrantAttribute.Configuration
             //Property Mappings
             Property(e => e.Id)
                 .HasColumnName(Id)
-                .HasPrecision(38, 0)
                 .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity)
+                .HasPrecision(38, 0)
                 .IsRequired();
 
             Property(v => v.CompanyId)

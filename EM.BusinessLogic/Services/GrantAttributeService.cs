@@ -6,6 +6,7 @@ using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services
@@ -57,6 +58,14 @@ namespace EM.BusinessLogic.Services
         {
             var attributes = await _grantAttributeRepo.GetAllGrantAttributesAsync(companyId);
             return attributes;
+        }
+
+        /// <inheritdoc cref="IGrantAttributeService.UpdateAttributeDisplayOrderAsync"/>
+        [Transaction]
+        public async Task<ISaveResult> UpdateAttributeDisplayOrderAsync(IList<GrantAttributeDisplayOrderToUpdate> newGrantAttributeDisplayOrders, int companyId, int userId, CancellationToken ct)
+        {
+            var result = await _grantAttributeRepo.UpdateAttributeDisplayOrderAsync(newGrantAttributeDisplayOrders, companyId, userId, ct);
+            return result;
         }
     }
 }

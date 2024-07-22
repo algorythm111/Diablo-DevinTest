@@ -11,6 +11,7 @@ using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
@@ -67,12 +68,10 @@ namespace EM.Entities.Repositories
             return attributes;
         }
 
-        /// <inheritdoc cref="IGrantAttributeRepository.UpdateDisplayOrderAsync"/>
+        /// <inheritdoc cref="IGrantAttributeRepository.UpdateAttributeDisplayOrderAsync"/>
         [Transaction]
-        public async Task<ISaveResult> UpdateDisplayOrderAsync(IList<GrantAttributeDisplayOrderToUpdate> newGrantAttributeDisplayOrders, int companyId, int userId)
+        public async Task<ISaveResult> UpdateAttributeDisplayOrderAsync(IList<GrantAttributeDisplayOrderToUpdate> newGrantAttributeDisplayOrders, int companyId, int userId, CancellationToken ct)
         {
-            var result = new SaveResult();
-
             var attributeIds = newGrantAttributeDisplayOrders.Select(s => s.Id);
 
             var displayOrderDataToUpdate = context.EMS_GRANT_ATTRIBUTE
@@ -85,8 +84,8 @@ namespace EM.Entities.Repositories
                 grantAttributeOrder.LastModDateTime = DateTime.Now;
                 grantAttributeOrder.LastModUserId = userId;
             }
-            result.RecordsChanged += await context.SaveChangesAsync();
-            return result;
+            int recordsChanged = await context.SaveChangesAsync(ct);
+            return new SaveResult(recordsChanged);
         }
 
         [Trace]

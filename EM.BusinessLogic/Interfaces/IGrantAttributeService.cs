@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces.Results;
 using System.Collections.Generic;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces
@@ -24,5 +25,15 @@ namespace EM.BusinessLogic.Interfaces
         /// </summary>
         /// <param name="companyId"></param>
         Task<IList<GrantAttributeResult>> GetGrantAttributesAsync(int companyId);
+
+        /// <summary>
+        /// Update display order of Grant Attribute
+        /// </summary>
+        /// <param name="newGrantAttributeDisplayOrders"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <param name="ct"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdateAttributeDisplayOrderAsync(IList<GrantAttributeDisplayOrderToUpdate> newGrantAttributeDisplayOrders, int companyId, int userId, CancellationToken ct);
     }
 }
