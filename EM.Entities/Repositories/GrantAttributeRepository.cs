@@ -22,6 +22,7 @@ namespace EM.Entities.Repositories
     public class GrantAttributeRepository : SessionInfoRepository, IGrantAttributeRepository
     {
         private const int LimitReached = 100;
+        private const string InvalidGrantAttributeDefinition = "Invalid grant attribute definition.";
         private readonly string MaxListValueLimit = $"Not more than {LimitReached} list of values are allowed";
         public GrantAttributeRepository(IOracleContext dbContext) : base(dbContext)
         {
@@ -33,6 +34,9 @@ namespace EM.Entities.Repositories
         public async Task<ISaveResult> CreateGrantAttributeAsync(int userId, int companyId,
             GrantAttributeToCreate newGrantAttribute)
         {
+            if (newGrantAttribute is null)
+                return ResultErrorFactory.GetErrorResult(InvalidGrantAttributeDefinition);
+
             if (newGrantAttribute.ListOfValues.Count > LimitReached)
             {
                 return ResultErrorFactory.GetErrorResult(MaxListValueLimit);
