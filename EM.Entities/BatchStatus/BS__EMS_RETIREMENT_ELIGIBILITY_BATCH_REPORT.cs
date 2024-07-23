@@ -23,16 +23,16 @@ namespace EM.Entities.BatchStatus
         [Column(Order = 1)]
         public decimal GRANTNO { get; set; }
 
-        public DateTime REDATE { get; set; }
+        public DateTime? REDATE { get; set; }
 
         public DateTime? TAXATIONREDATE { get; set; }
 
         [StringLength(1)]
         public string ISAWARD { get; set; }
 
-        public Guid RULEUID { get; set; }
+        public long? RULEUID { get; set; }
 
-        public Guid? TAXATIONRULEUID { get; set; }
+        public long? TAXATIONRULEUID { get; set; }
 
         // Navigation properties
         [ForeignKey("BATCHNO")]
