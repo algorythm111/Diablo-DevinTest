@@ -47,6 +47,7 @@ namespace EM.DTO.Users
         public bool ShowPIU { get; set; }
         public bool EnableStatisticalVolatality { get; set; }
         public bool ForeignExchangeRateEnabled { get; set; }
+        public bool DividendProcessingNextgenEnabled { get; set; }
         public bool PreClearanceEnabled { get; set; }
         public bool EsppTradeRestrictionsEnabled { get; set; }
         public bool CapTableAnalyticsEnabled { get; set; }
