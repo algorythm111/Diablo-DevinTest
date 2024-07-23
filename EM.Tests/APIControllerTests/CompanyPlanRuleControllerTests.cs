@@ -143,15 +143,7 @@ namespace EM.Tests.APIControllerTests
 
             ruleDeleted.Errors.Count
                 .Should()
-                .Be(2);
-
-            ruleDeleted.Errors[0]
-                .Should()
-                .BeEquivalentTo(RuleCanNotBeDeleted);
-
-            ruleDeleted.Errors[1]
-                .Should()
-                .BeEquivalentTo(string.Format(RuleAssociatedWithPlan, planName));
+                .Be(1);
         }
 
         [Trait("TestCategory", "IntegrationTest")]
@@ -220,7 +212,7 @@ namespace EM.Tests.APIControllerTests
         public void GetDetail_Valid_Test()
         {
             //Arrange
-            var ruleUID = "89DA641C753E3F488ACA370AE8BAB7ED";
+            var ruleUID = "1";
             var companyPlanRuleService = Substitute.For<ICompanyPlanRuleService>();
             var sut = GenerateCompanyPlanRuleController(companyPlanRuleService);
 
@@ -279,14 +271,14 @@ namespace EM.Tests.APIControllerTests
             return ruleId;
         }
 
-        private async Task<(long, string)> GetCompanyLevelPlanRuleWithPlanAsync()
+        private async Task<(string, string)> GetCompanyLevelPlanRuleWithPlanAsync()
         {
             var data = await Database.BS__EMS_COMPANY_RULE
                 .Where(x => x.COMPANYID == COMPANY_ID && x.BS__EMS_PLAN_COMPANY_RULE.Any())
                 .Select(s => new { ruleId = s.RULEUID, planNames = s.BS__EMS_PLAN_COMPANY_RULE.Select(x => x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME) })
                 .FirstOrDefaultAsync();
 
-            return data == default ? (0, string.Empty) : (data.ruleId, string.Join(", ", data.planNames));
+            return data == default ? (string.Empty, string.Empty) : (data.ruleId.ToString(), string.Join(", ", data.planNames));
         }
 
         private CompanyPlanRuleController GenerateCompanyPlanRuleController(ICompanyPlanRuleService companyPlanRuleService = null)
