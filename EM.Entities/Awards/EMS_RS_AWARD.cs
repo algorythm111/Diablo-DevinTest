@@ -229,8 +229,8 @@ namespace EM.Entities.Awards
         public decimal? EXITVESTTRIGGERMULTIPLE { get; set; }
 
         public string TAXATIONRETIREMENTELIGIBLE { get; set; }
-        public Guid? RULEUID { get; set; }
-        public Guid? TAXATIONRULEUID { get; set; }
+        public long? RULEUID { get; set; }
+        public long? TAXATIONRULEUID { get; set; }
         public DateTime? RULEUIDLASTMODDATETIME { get; set; }
         public DateTime? TAXATIONRULEUIDLASTMODDATETIME { get; set; }
 
@@ -255,7 +255,7 @@ namespace EM.Entities.Awards
         public virtual ICollection<EMS_RS_AWARD_CANCELLATION> EMS_RS_AWARD_CANCELLATION { get; set; }
 
         public virtual ICollection<EMS_RS_AWARD_RELEASED> EMS_RS_AWARD_RELEASED { get; set; }
-        
+
         public virtual ICollection<EMS_RS_AWARD_PARAMETER> EMS_RS_AWARD_PARAMETER { get; set; }
 
         public virtual ICollection<EMS_RSU_DEFERRAL> EMS_RSU_DEFERRAL { get; set; }

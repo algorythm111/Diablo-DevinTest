@@ -107,11 +107,11 @@
         // TODO
     }
 
-    export type PaymentMethodTypes = 
-        "Cash/Check" | 
-        "From Account" | 
-        "Payroll Withholding" | 
-        "Loan" | 
+    export type PaymentMethodTypes =
+        "Cash/Check" |
+        "From Account" |
+        "Payroll Withholding" |
+        "Loan" |
         "Sell to Cover" |
         "Withhold to Cover" |
         "Sell All";
@@ -271,7 +271,7 @@
     }
 
     export interface IRule {
-        ruleUID: string,
+        ruleUID: number,
         ruleId: string,
         ageRange?: string,
         yearsOfService?: string,
@@ -297,18 +297,18 @@
     }
 
     export interface IRemovedRule {
-        ruleUID: string;
+        ruleUID: number;
         stockOptionPlanId: number;
     }
 
     export interface INewRule {
-        ruleUID: string;
+        ruleUID: number;
         priority: number;
         stockOptionPlanId: number;
     }
 
     export interface IUpdatedRule {
-        ruleUID: string;
+        ruleUID: number;
         priority: number;
         stockOptionPlanId: number;
     }
