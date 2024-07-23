@@ -1,6 +1,6 @@
 ﻿(function () {
 
-    angular.module('reports').controller('reportGeneratePartialController', ctrlFn);
+    angular.module('reports').controller('reportGenerateController', ctrlFn);
 
     ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$window", "profileState", "roleEnum"];
     function ctrlFn(reportSvc, reportGatewaySvc, $window, profileState, roleEnum) {
@@ -21,7 +21,7 @@
             if (rowEntity.reportCode === "FORM3921" || rowEntity.reportCode === "FORM3922") {
                 $window.location = "/em/Reports/LaunchFormReport/" + rowEntity.reportCode;
             } else {
-                $window.location = "/em/Reports/LaunchReport/" + rowEntity.reportCode;
+                $window.location = "/em/Reports/LaunchModernizeReport/" + rowEntity.reportCode;
             }
         };
         

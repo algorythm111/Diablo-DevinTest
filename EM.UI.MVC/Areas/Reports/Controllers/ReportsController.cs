@@ -607,6 +607,23 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
             return View("~/Areas/Reports/Views/GenerateReport/Index.cshtml");
         }
+
+
+        [Route("LaunchModernizeReport/{reportCode}")]
+        [Transaction(Web = true)]
+        public ActionResult LaunchModernizeReport(string reportCode)
+        {
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
+            var request = new List<KeyValuePair<string, string>>
+            {
+                    new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
+                    new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent),
+                    new KeyValuePair<string, string>("ReportCode", null)
+                };
+            api.PostDataAsync<SaveResult>("account/log", postValues: request).ConfigureAwait(false);
+            return View();
+        }
+
         #endregion
     }
 }

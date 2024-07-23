@@ -2279,10 +2279,10 @@ namespace EM.Services.Controllers
         [AllowAnonymous]
         public HttpResponseMessage GetAllModernizeReports()
         {
-            var reports = _reportRepository.GetAllAvailableReports(SessionVars.CompanyID, SessionVars.RoleID,
+            var reports = _reportRepository.GetAllSymphonyReports(SessionVars.CompanyID, SessionVars.RoleID,
                 SessionVars.UserID);
             var dtos = Mapper.Map<List<ReportDTO>>(reports);
-            var response = Request.CreateResponseMessage(dtos.FindAll(x => x.SymphonyReportId != null));
+            var response = Request.CreateResponseMessage(dtos);
             return response;
         }
         #endregion
