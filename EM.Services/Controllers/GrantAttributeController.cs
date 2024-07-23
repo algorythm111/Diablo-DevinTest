@@ -10,6 +10,7 @@ using FluentValidation;
 using NewRelic.Api.Agent;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
@@ -115,5 +116,25 @@ namespace EM.Services.Controllers
             var listValue = Mapper.Map<IList<GrantAttributeListValueDto>>(lstGrantAttributeValue);
             return Request.CreateResponseMessage(listValue);
         }
+
+        /// <summary>
+        /// Update display order of Grant Attributes
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPut]
+        [Route("DisplayOrder")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> UpdateGrantAttributeDisplayOrderAsync(IList<GrantAttributeDisplayOrderUpdateDTO> updateOrderDto, CancellationToken ct)
+        {
+            var newGrantAttributeAttributeOrders = Mapper.Map<IList<GrantAttributeDisplayOrderToUpdate>>(updateOrderDto);
+            var result = await _grantAttributeService.UpdateAttributeDisplayOrderAsync(newGrantAttributeAttributeOrders, SessionVars.CompanyID,
+                 SessionVars.UserID, ct);
+            return CreateResponseFromResult(result);
+        }
+
     }
 }

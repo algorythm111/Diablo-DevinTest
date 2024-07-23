@@ -228,13 +228,11 @@ namespace settings.utilities {
         }
 
         addValueForListValue = (data) => {
-            if (this.checkDuplicateData(data))
-                return;
-
             if (this.grantAttribute.dataTypeId == 1) {
                 data = this.convertDateToString(data);
             }
-            
+            if (this.checkDuplicateData(data))
+                return;
             this.grantAttribute.listOfValues.push({ id: 0, value: data });
             this.gridOptions.data = this.grantAttribute.listOfValues;
             this.clearValueBox();

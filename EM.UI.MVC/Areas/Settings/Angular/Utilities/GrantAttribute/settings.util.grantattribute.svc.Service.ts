@@ -12,6 +12,10 @@ namespace settings.utilities {
             return this.grantAttributeGatewaySvc.getGrantAttributes();
         }
 
+        public updateGrantAttributeOrder(grantAttributesReorderList: IGrantAttributeUpdateDisplayOrder[]): IPromise<ISaveResult> {
+            return this.grantAttributeGatewaySvc.updateGrantAttributeOrder(grantAttributesReorderList);
+        }
+
         public createGrantAttribute(grantAttribute) {
             return this.grantAttributeGatewaySvc.createGrantAttribute(grantAttribute);
         }

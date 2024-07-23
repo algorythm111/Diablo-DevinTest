@@ -34,4 +34,9 @@ namespace settings.utilities {
         Number = 2,
         Text = 3
     }
+
+    export interface IGrantAttributeUpdateDisplayOrder {
+        id: number,
+        displayOrder: number
+    }
 }

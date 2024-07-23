@@ -29,6 +29,10 @@ namespace settings.utilities {
             return dataTypes.query().$promise;
         }
 
+        updateGrantAttributeOrder = function (grantAttributesReorderList: IGrantAttributeUpdateDisplayOrder[]): IPromise<ISaveResult>  {
+            return this.gatewaySvc.createResourceWithParams(this.grantAttributeUrl + "/displayorder").update(grantAttributesReorderList).$promise
+        }
+
     }
     angular.module('settings.util')
         .service('grantAttributeGatewaySvc', GrantAttributeGatewayService);
