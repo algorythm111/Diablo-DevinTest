@@ -57,7 +57,7 @@ namespace EM.Identity
             // staging comparsion as you CAN'T use extension methods like this in a store query
             decimal comparisonID = userId.ToDecimal();
             var userEntity = _context.BS__EMS_USERS.FirstOrDefault(x => x.USERID == comparisonID);
-            if (userEntity == null) Task.FromResult<EMUser>(null);
+            if (userEntity == null) return Task.FromResult<EMUser>(null);
 
             var user = new EMUser {UserName = userEntity.LOGINID};
             user.SetId(userEntity.USERID.ToString(CultureInfo.CurrentCulture));
@@ -76,7 +76,7 @@ namespace EM.Identity
 
             if (userEntity == null)
             {
-                Task.FromResult<EMUser>(null);
+               return Task.FromResult<EMUser>(null);
             }
 
             var user = new EMUser
