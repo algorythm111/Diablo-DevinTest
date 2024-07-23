@@ -4282,7 +4282,7 @@ namespace EM.Entities.Repositories
                 entity.ACCELERATEVESTOVERRIDE = model.PlanProvisionOverride.AccelerateVesting ? "Y" : "N";
                 entity.ACCELERATEVESTADDITIONALYEARS = model.PlanProvisionOverride.AccelerateCalendarYears;
                 entity.RETELIGIBILITYDATE = model.RetirementEligibilityDate?.Date;
-                entity.RULEUID = model.RetirementEligibilityDate?.Date != null && model.RuleUid != Guid.Empty ? model.RuleUid : null;
+                entity.RULEUID = model.RetirementEligibilityDate?.Date != null && model.RuleUid != 0 ? model.RuleUid : null;
                 entity.GRANTACTIONSETUPCODE = planTranslator.TranslateGrantActionSetup(model.GrantActionSetup);
                 entity.GRANTPACKAGECODEID =
                     context.BS__LOOKUP_VALUES.Where(x => x.VALUE == model.GrantPackageCode && x.COMPANYID == companyId && x.LOOKUPCATEGORYID == (int)LookupCategory.GrantPackageCode)
@@ -4309,7 +4309,7 @@ namespace EM.Entities.Repositories
                 entity.LASTMODEMPSALESREPID = userId;
                 entity.LASTMODCOMPANYFIRMID = 0;
                 entity.LASTMODDATETIME = DateTime.Now;
-                
+
                 // ISO specific
                 string taxNQSOFlag = "N";
                 if (model.AwardType == AwardType.ISO)
@@ -4505,7 +4505,7 @@ namespace EM.Entities.Repositories
                 }
 
             }
-           
+
             return result;
         }
 
@@ -4643,7 +4643,7 @@ namespace EM.Entities.Repositories
                 entity.RELEASEDATE = model.ReleaseDateAfterDeferral;
 
                 entity.RESTRICTEDSTOCKTYPECODE = awardCode;
-                
+
                 entity.ROUNDINGRULETODEFER = planTranslator.TranslateRoundingRule(model.DeferralRoundingRule,
                     "EMS_RS_AWARD");
                 entity.SELLSHARESUPONVESTING = "N"; // not updated in vb code. using default value.
@@ -5185,7 +5185,7 @@ namespace EM.Entities.Repositories
                 Comment = x.GRANTCOMMENT,
                 RetireEligDate = x.RETELIGIBILITYDATE,
                 Ruleuid = x.RULEUID,
-                ReRuleName = x.BS__EMS_COMPANY_RULE!= null ? x.BS__EMS_COMPANY_RULE.RULEID : null,
+                ReRuleName = x.BS__EMS_COMPANY_RULE != null ? x.BS__EMS_COMPANY_RULE.RULEID : null,
                 ExpenseStartDateFlag = x.EXPENSINGSTARTDATEFLAG,
                 MinPerfFactor =
                 (decimal?)context.EMS_PERF_SEGMENT_METRICS.Where(y => y.PERFSCHEDULEID == x.PERFSCHEDULEID.Value)

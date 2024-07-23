@@ -16,7 +16,7 @@ namespace EM.Entities.Companies
 
         [Key]
         [Column(Order = 1)]
-        public Guid RULEUID { get; set; }
+        public long RULEUID { get; set; }
 
         [ForeignKey("RULEUID")]
         public virtual BS__EMS_COMPANY_RULE BS__EMS_Company_Rule { get; set; }

@@ -7,10 +7,10 @@ namespace EM.Entities.Companies.Configurations
     {
         public BS__EMS_Company_Rule_Configuration()
         {
-            Property(e => e.RULEUID) // Configure RULEUID to generate new GUID
-                 .IsRequired()
-                 .HasColumnType("RAW(16)")
-                 .HasColumnAnnotation("Default", Guid.NewGuid());
+            Property(e => e.RULEUID) // Configured RULEUID to be auto-generated long
+               .IsRequired()
+               .HasDatabaseGeneratedOption(System.ComponentModel.DataAnnotations.Schema.DatabaseGeneratedOption.Identity) // Identity auto-generated
+               .HasColumnType("NUMBER(19,0)");
 
             Property(e => e.COMPANYID)
                 .IsRequired();

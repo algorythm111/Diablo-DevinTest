@@ -32,7 +32,7 @@ namespace EM.Entities.BatchStatus
 
         public Guid RULEUID { get; set; }
 
-        public Guid? TAXATIONRULEUID { get; set; }
+        public long? TAXATIONRULEUID { get; set; }
 
         // Navigation properties
         [ForeignKey("BATCHNO")]

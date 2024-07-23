@@ -71,15 +71,15 @@ namespace EM.DTO.Awards
         public List<GeneralCodesDTO> ConnectorKeyValues { get; set; }
 
         public bool HasLongSharesLots { get; set; }
-        public decimal? ISO422ID {get; set;}
+        public decimal? ISO422ID { get; set; }
         public bool TaxationRetirementEligible { get; set; }
-        public Guid? RuleUid { get; set; }
-        public Guid? TaxationRuleUid { get; set; }
+        public long? RuleUid { get; set; }
+        public long? TaxationRuleUid { get; set; }
         public string RetirementEligibilityRuleName { get; set; }
         public string TaxationRetirementEligibilityRuleName { get; set; }
 
         public BaseAwardDTO()
-        {            
+        {
             EquityHolder = new EquityHolderDTO();
             PlanProvisionOverride = new PlanProvisionOverrideDTO();
             ExpenseOverrides = new List<ExpenseOverrideDTO>();
