@@ -812,7 +812,7 @@ namespace EM.Entities.Repositories
 
         private async Task UnmapRule(int companyId, long ruleUId)
         {
-            var p1 = new OracleParameter("ruleid", OracleDbType.Raw, ruleUId, ParameterDirection.Input);
+            var p1 = new OracleParameter("ruleid", OracleDbType.Long, ruleUId, ParameterDirection.Input);
             var p2 = new OracleParameter("companyId", companyId);
             var parameters = new object[] { p1, p2 };
             await context.Database.ExecuteSqlCommandAsync("UPDATE BS__EMS_OPTION_GRANT SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleid and COMPANYID=:companyId", parameters);
@@ -883,7 +883,7 @@ namespace EM.Entities.Repositories
                 new OracleParameter("InGrantId", OracleDbType.Decimal) { Value = grantOrAwardId },
                 new OracleParameter("InIsTaxRE", OracleDbType.Varchar2) { Value = inIsTaxRe },
                 new OracleParameter("OutCalculatedREDate", OracleDbType.Date, ParameterDirection.Output),
-                new OracleParameter("OutRuleId", OracleDbType.Decimal, ParameterDirection.Output) { Precision = 19, Scale = 0 } // Change to match NUMBER(19,0)
+                new OracleParameter("OutRuleId", OracleDbType.Long, ParameterDirection.Output) 
             };
 
             try

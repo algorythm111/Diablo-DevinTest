@@ -1,16 +1,21 @@
 ﻿using System;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Data.Entity.ModelConfiguration;
 
 namespace EM.Entities.Companies.Configurations
 {
     public class BS__EMS_Company_Rule_Configuration : EntityTypeConfiguration<BS__EMS_COMPANY_RULE>
     {
-        public BS__EMS_Company_Rule_Configuration()
+        private const string DefaultTableName = "BS__EMS_COMPANY_RULE";
+        public BS__EMS_Company_Rule_Configuration(string tableName = DefaultTableName)
         {
+                // Table and key mappings
+            ToTable(tableName)
+                .HasKey(k => k.RULEUID);
+
             Property(e => e.RULEUID) // Configured RULEUID to be auto-generated long
                .IsRequired()
-               .HasDatabaseGeneratedOption(System.ComponentModel.DataAnnotations.Schema.DatabaseGeneratedOption.Identity) // Identity auto-generated
-               .HasColumnType("NUMBER(19,0)");
+               .HasDatabaseGeneratedOption(DatabaseGeneratedOption.Identity); // Identity auto-generated
 
             Property(e => e.COMPANYID)
                 .IsRequired();
