@@ -28,7 +28,7 @@ namespace EM.Tests
             _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
-        [Fact(Skip = "Error throw doesnt work at the moment")]
+        [Fact]
         public async Task CreateGrantAttributeAsync_Fail_Test()
         {
             //Arrange.

@@ -33,8 +33,6 @@ namespace EM.Entities.Repositories
         public async Task<ISaveResult> CreateGrantAttributeAsync(int userId, int companyId,
             GrantAttributeToCreate newGrantAttribute)
         {
-            if (newGrantAttribute == null) throw new ArgumentNullException(nameof(newGrantAttribute));
-
             if (newGrantAttribute.ListOfValues.Count > LimitReached)
             {
                 return ResultErrorFactory.GetErrorResult(MaxListValueLimit);
@@ -72,9 +70,9 @@ namespace EM.Entities.Repositories
             return attributes;
         }
 
-        /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeDataType"/>
+        /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeDataTypeAsync"/>
         [Transaction]
-        public async Task<IList<GrantAttributeDataTypeResult>> GetGrantAttributeDataType()
+        public async Task<IList<GrantAttributeDataTypeResult>> GetGrantAttributeDataTypeAsync()
         {
             var lstGADataType = await context.EMS_GRANT_ATTRIBUTE_DATATYPE
                 .AsNoTracking()
@@ -90,11 +88,11 @@ namespace EM.Entities.Repositories
             return lstGADataType;
         }
 
-        /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeListValue"/>
+        /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeListValueAsync"/>
         [Transaction]
-        public async Task<IList<GrantAttributeListValueResult>> GetGrantAttributeListValue(decimal attributeId)
+        public async Task<IList<GrantAttributeListValueResult>> GetGrantAttributeListValueAsync(decimal attributeId, int companyId)
         {
-            var lstGADataType = await context.EMS_GRANT_ATTRIBUTE_LIST_VALUE.Where(x => x.GrantAttributeId == attributeId)
+            var lstGADataType = await context.EMS_GRANT_ATTRIBUTE_LIST_VALUE.Where(x => x.GrantAttributeId == attributeId && x.EMS_GRANT_ATTRIBUTE.CompanyId == companyId)
                 .AsNoTracking()
                 .AsExpandable()
                 .Select(x => new GrantAttributeListValueResult

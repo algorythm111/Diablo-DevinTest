@@ -10,8 +10,7 @@ namespace settings.utilities {
     export interface IGrantAttributeUpdate extends IGrantAttributeCreate {
         id: number
     }
-    export interface IGrantAttributeGet extends IGrantAttributeCreate {
-        id: number,
+    export interface IGrantAttributeGet extends IGrantAttributeUpdate {
         companyId: number,
         displayOrder: number,
         lastModDateTime: Date,
@@ -28,5 +27,11 @@ namespace settings.utilities {
         id: number,
         code: string,
         name: string
+    }
+
+    export enum GrantAttributeDataTypeEnum {
+        Date = 1,
+        Number = 2,
+        Text = 3
     }
 }

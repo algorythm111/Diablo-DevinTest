@@ -9,13 +9,11 @@ namespace settings.utilities {
 
 
         public getGrantAttributes() {
-            let getGrantAttributesPromise = this.grantAttributeGatewaySvc.getGrantAttributes();
-            return getGrantAttributesPromise;
+            return this.grantAttributeGatewaySvc.getGrantAttributes();
         }
 
         public createGrantAttribute(grantAttribute) {
-            let createGatewaySvcPromise = this.grantAttributeGatewaySvc.createGrantAttribute(grantAttribute);
-            return createGatewaySvcPromise;
+            return this.grantAttributeGatewaySvc.createGrantAttribute(grantAttribute);
         }
 
         public getGrantAttribute(grantAttributeId) {
@@ -27,14 +25,11 @@ namespace settings.utilities {
         }
 
         public deleteGrantAttribute(grantAttributeId) {
-            let deletePromise = this.grantAttributeGatewaySvc.deleteGrantAttribute(grantAttributeId);
-            return deletePromise;
+            return this.grantAttributeGatewaySvc.deleteGrantAttribute(grantAttributeId);
         }
 
         public getDataType() {
-            let getPromise = this.grantAttributeGatewaySvc.getDataType();
-
-            return getPromise;
+            return this.grantAttributeGatewaySvc.getDataType();
         }
     }
 

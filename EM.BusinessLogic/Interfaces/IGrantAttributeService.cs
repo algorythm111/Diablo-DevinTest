@@ -29,12 +29,12 @@ namespace EM.BusinessLogic.Interfaces
         /// Returns all the grant attributes datatypes.
         /// </summary>
         /// <param name=""></param>
-        Task<IList<GrantAttributeDataTypeResult>> GetGrantAttributeDataType();
+        Task<IList<GrantAttributeDataTypeResult>> GetGrantAttributeDataTypeAsync();
 
         /// <summary>
         /// Returns all the grant attributes list value by attributeid.
         /// </summary>
         /// <param name="attributeId"></param>
-        Task<IList<GrantAttributeListValueResult>> GetGrantAttributeListValue(decimal attributeId);
+        Task<IList<GrantAttributeListValueResult>> GetGrantAttributeListValueAsync(decimal attributeId, int companyId);
     }
 }

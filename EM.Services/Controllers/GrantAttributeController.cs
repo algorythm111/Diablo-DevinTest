@@ -93,8 +93,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetGrantAttributeDataTypeAsync()
         {
-            string data = string.Empty;
-            var res = await _grantAttributeService.GetGrantAttributeDataType();
+            var res = await _grantAttributeService.GetGrantAttributeDataTypeAsync();
             var lstDataType = Mapper.Map<IList<GrantAttributeDataTypeDto>>(res);
             return Request.CreateResponseMessage(lstDataType);
         }
@@ -110,10 +109,10 @@ namespace EM.Services.Controllers
         [Route("")]
         [ResponseType(typeof(IList<GrantAttributeDataTypeDto>))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> GetGrantAttributeListValue(decimal attributeId)
+        public async Task<HttpResponseMessage> GetGrantAttributeListValueAsync(decimal attributeId)
         {
-            var res = await _grantAttributeService.GetGrantAttributeListValue(attributeId);
-            var listValue = Mapper.Map<IList<GrantAttributeListValueDto>>(res);
+            var lstGrantAttributeValue = await _grantAttributeService.GetGrantAttributeListValueAsync(attributeId, SessionVars.CompanyID);
+            var listValue = Mapper.Map<IList<GrantAttributeListValueDto>>(lstGrantAttributeValue);
             return Request.CreateResponseMessage(listValue);
         }
     }
