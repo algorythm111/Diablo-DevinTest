@@ -1799,15 +1799,19 @@ namespace EM.Entities.Repositories
         public ISaveResult DeletePurchasePeriodContribution(int companyId, int transactionId)
         {
             var result = new SaveResult();
-            var goodTransactionCode = new List<string> { "PURCHASE", "REFUND" };
-            var ppId = context.Database.SqlQuery<int>("select et.purchaseperiodid FROM ESPP_EMPLOYEE_TRANSACTION et where et.employeetransactionid = " + transactionId).FirstOrDefault();
-            var eqhId = context.Database.SqlQuery<int>("select equityholderid FROM ESPP_EMPLOYEE_TRANSACTION where EMPLOYEETRANSACTIONID = " + transactionId).FirstOrDefault();
+            var goodTransactionCode = new List<string> { "PURCHASE", "REFUND", "TOREFUND", "TOREFUNDF", "TOREFUNDL" };
 
             var entity = context.ESPP_EMPLOYEE_TRANSACTIONS.FirstOrDefault(x =>
                 x.EMPLOYEETRANSACTIONID == transactionId &&
                 x.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.COMPANYID == companyId);
 
-            var isEnabled = context.ESPP_EMPLOYEE_TRANSACTIONS
+            if (entity == null)
+            {
+                result.Errors.Add("Could not find the record to delete");
+                return result;
+            }
+
+            var isEditable = context.ESPP_EMPLOYEE_TRANSACTIONS
                 .Where(eet =>
                     eet.EQUITYHOLDERID == entity.EQUITYHOLDERID &&
                     goodTransactionCode.Contains(eet.TRANSACTIONTYPECODE))
@@ -1823,31 +1827,21 @@ namespace EM.Entities.Repositories
                     transactionId > maxIds.MaxEmployeeTransactionId)
                 .FirstOrDefault();
 
-            if (!isEnabled)
+            if (!isEditable)
             {
                 result.Errors.Add("Cannot delete contributions that have already been used in a purchase. Delete the purchase and then delete the contributions.");
+                return result;
             }
-            else
+
+            try
             {
-                if (entity != null)
-                {
-                    try
-                    {
-                        context.ESPP_EMPLOYEE_TRANSACTIONS.Remove(entity);
-                        result.RecordsChanged += context.SaveChanges();
-                    }
-                    catch (Exception ex)
-                    {
-                        Log.Error(ex, "There was an error deleting contribution");
-                        var errorResult = new SaveResult();
-                        errorResult.Errors.Add("There was an error deleting contribution");
-                        return errorResult;
-                    }
-                }
-                else
-                {
-                    result.Errors.Add("Could not find the record to delete");
-                }
+                context.ESPP_EMPLOYEE_TRANSACTIONS.Remove(entity);
+                result.RecordsChanged += context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "There was an error deleting contribution");
+                result.Errors.Add("There was an error deleting contribution");
             }
 
             return result;
