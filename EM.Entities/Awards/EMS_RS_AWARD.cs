@@ -276,5 +276,9 @@ namespace EM.Entities.Awards
 
         public virtual ICollection<EMS_RS_AWARD_TX_PMNT_METHOD> EMS_RS_AWARD_TX_PMNT_METHOD { get; set; }
         public virtual ICollection<EMS_STOCK_REPURCHASE> EMS_STOCK_REPURCHASE { get; set; }
+
+        public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE_RETIREMENTELIGIBILITY { get; set; }
+        public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE_TAXATIONRETIREMENTELIGIBILITY { get; set; }
+
     }
 }
