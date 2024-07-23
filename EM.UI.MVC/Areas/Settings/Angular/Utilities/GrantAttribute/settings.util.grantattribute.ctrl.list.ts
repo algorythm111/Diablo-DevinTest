@@ -41,8 +41,8 @@ namespace settings.utilities {
             this.columnDefs = [
                 { field: 'name', displayName: 'NAME', visible: true },
                 { field: 'description', displayName: 'DESCRIPTION', visible: true },
-                { field: 'disable', displayName: 'DISABLE', visible: true, cellFilter: "friendlyBoolFilter" },
-                { field: 'listValue', displayName: 'LIST VALUE', visible: true, cellFilter: "friendlyBoolFilter" },
+                { field: 'disable', displayName: 'DISABLE', visible: true, cellFilter: "friendlyBoolFilter", filter: { type: 'select' }, filterCellFiltered: true },
+                { field: 'listValue', displayName: 'LIST VALUE', visible: true, cellFilter: "friendlyBoolFilter", filter: { type: 'select' }, filterCellFiltered: true },
                 { field: 'lastModDateTime', displayName: 'Last Modified', cellFilter: "companyDate", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: false },
             ];
 
