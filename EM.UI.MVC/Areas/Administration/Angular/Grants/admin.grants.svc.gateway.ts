@@ -128,7 +128,7 @@
 
     public getCurrencyExchangeRateResourse(from: string, to: string, date: Date) {
         const res = this.$resource<Primitive<number>>('/EM/api/currency/rate', {}, {
-            query: { method: 'get', isArray: false, cancellable: true, headers: this.gatewaySvc.defaultHeaderAuth() }
+            query: { method: 'get', isArray: false, cancellable: true, headers: this.gatewaySvc.defaultCsrfAuth() }
         });
 
         return res.query({ from: from, to: to, date: date });
@@ -886,6 +886,18 @@
             cancellationId: cancellationId
         });
         return resource.delete().$promise;
+    }
+
+    // set RE For Grants
+    public setREForGrants(grantRetirementEligibility) {
+        const setREForGrantsResource = this.gatewaySvc.createResource('/em/api/RetirementEligibility/rules/setGrantRetirementEligibility');
+        return setREForGrantsResource.set(grantRetirementEligibility).$promise;
+    }
+
+    // Get RE For Grant
+    public getCalculatedGrantREDate(grantRetirementEligibility) {
+        const getCalculatedGrantREDateResource = this.gatewaySvc.createResource('/em/api/RetirementEligibility/rules/getCalculatedGrantREDate');
+        return getCalculatedGrantREDateResource.set(grantRetirementEligibility).$promise;
     }
 }
 

@@ -129,6 +129,35 @@
             const deletePlanResource = this.gatewaySvc.createResourceWithParams(`/EM/api/plan/detail/${planId}`, { isProposed }, false);
             return deletePlanResource.delete().$promise;
         }
+
+        getCompanyRules() {
+            const resource = this.gatewaySvc.createResource(`/EM/api/RetirementEligibility/rules`);
+            const deferredValue = this.$q.defer();
+            const actualPromise = resource.query().$promise;
+            actualPromise.then((result) => {
+                deferredValue.resolve(result.data);
+            });
+            return deferredValue.promise;
+        }
+
+        getPlanRules(planId: number) {
+            const resource = this.gatewaySvc.createResourceWithParams(`/EM/api/RetirementEligibility/rules/Plan/GetPlanRules`, { planId: planId });
+            const deferredValue = this.$q.defer();
+            const actualPromise = resource.query().$promise;
+            actualPromise.then((result) => {    
+                deferredValue.resolve(result.data);
+            });
+            return deferredValue.promise;
+        }
+
+        savePlanRule(newRules: INewRule[], updatedRules: IUpdatedRule[], removedRules: IRemovedRule[], toRecalculateRE: boolean, planId: number) {
+            const savePlanRuleResource = this.gatewaySvc.createResourceWithParams(`/EM/api/RetirementEligibility/rules/Plan/AddRule`, {}, false);
+            return savePlanRuleResource.set({ newRules: newRules, updatedRules: updatedRules, removedRules: removedRules, IsToRecalculate: toRecalculateRE, StockOptionPlanId: planId }).$promise;
+        }
+        getSelectedCategoryValues = function (categoryid) {
+            const getSelectedCategorValuesPromise = this.gatewaySvc.createResourceWithParams('/EM/api/EquityHolderAttributeMapping/:id/participantValues', { id: categoryid }, true);
+            return getSelectedCategorValuesPromise.query({ id: categoryid }).$promise;
+        }
     }
 
     (function () {

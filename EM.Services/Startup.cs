@@ -91,6 +91,8 @@ using Newtonsoft.Json.Converters;
 using Owin;
 using Polly;
 using Serilog;
+using System.Security.Claims;
+using System.Web.Helpers;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
@@ -165,6 +167,9 @@ namespace EM.Services
             // wire up automapper 
             AutoMapperConfiguration.Configure();
 
+            // anti-forgery config
+            AntiForgeryConfig.UniqueClaimTypeIdentifier = ClaimTypes.NameIdentifier;
+
             // setup our http configuration
             HttpConfiguration config = new HttpConfiguration();
 
@@ -197,7 +202,12 @@ namespace EM.Services
             };
 
             // Token Generation
-            app.UseOAuthBearerTokens(OAuthOptions);
+            app.UseOAuthAuthorizationServer(OAuthOptions);
+            app.UseOAuthBearerAuthentication(new OAuthBearerAuthenticationOptions
+            {
+                AccessTokenFormat = OAuthOptions.AccessTokenFormat,
+                Provider = new BearerAuthenticationProvider(),
+            });
 
             app.Use<LoggingMiddleware>();
             app.UseWebApi(config);
@@ -232,6 +242,9 @@ namespace EM.Services
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
+            collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
+            collection.AddScoped<IEquityHolderAttributeRepository, EquityHolderAttributeRepository>();
+            collection.AddScoped<IReportRestrictionRepository, ReportRestrictionRepository>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
             collection.AddScoped<IUserRepository, UserRepository>();
             collection.AddScoped<IUserValidationRepository, UserValidationRepository>();
@@ -248,9 +261,14 @@ namespace EM.Services
             collection.AddScoped<IWorkflowRepository, WorkflowRepository>();
             collection.AddScoped<ITransactionRepository, TransactionRepository>();
             collection.AddScoped<ISiteRepository, SiteRepository>();
+            collection.AddScoped<IRestrictionRepository, RestrictionRepository>();
+            collection.AddScoped<IFieldLevelRestrictionMaskingRepository, FieldLevelRestrictionMaskingRepository>();
+            collection.AddScoped<IFieldLevelRestrictionFilterRepository, FieldLevelRestrictionFilterRepository>();
+            collection.AddScoped<IMaskEntitiesValidationRepository, MaskEntitiesValidationRepository>();
             collection.AddScoped<IESPPRepository, ESPPRepository>();
             collection.AddScoped<IReportRepository, ReportRepository>();
             collection.AddScoped<IDeltaFilesRepository, DeltaFilesRepository>();
+            collection.AddScoped<IBatchJobStatusRepository, BatchJobStatusRepository>();
 
             collection.AddScoped<IAccountingRepository, AccountingRepository>();
             collection.AddScoped<IAwardValidationRepository, AwardValidationRepository>();
@@ -336,6 +354,7 @@ namespace EM.Services
             collection.AddScoped<IFeature, DocumentManagementFeature>();
             collection.AddScoped<IFeature, ProfitInterestFeature>();
             collection.AddScoped<IFeature, FileManagerFeature>();
+            collection.AddScoped<IFeature, SecurityAdminRestrictionFeature>();
             collection.AddScoped<IFeature, ParticipantUserGroupingFeature>();
             collection.AddScoped<IFeature, NotificationFeature>();
             collection.AddScoped<IFeature, AdvancedReportingFeature>();
@@ -368,7 +387,13 @@ namespace EM.Services
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<DocumentEditorService, DocumentEditorService>();
+            collection.AddScoped<IEquityHolderAttributeService, EquityHolderAttributeService>();
+            collection.AddScoped<IEquityHolderAttributeMappingService, EquityHolderAttributeMappingService>();
 
+            collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();
+            collection.AddScoped<IRestrictionService, RestrictionService>();
+            collection.AddScoped<IFieldLevelRestrictionMaskingService, FieldLevelRestrictionMaskingService>();
+            collection.AddScoped<IFieldLevelRestrictionFilterService, FieldLevelRestrictionFilterService>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
@@ -545,6 +570,12 @@ namespace EM.Services
             collection.AddScoped<IPhysicalFileProviderBase, PhysicalFileProvider>();
             collection.AddScoped<IFileManagerService, FileManagerService>();
             collection.AddScoped<IFileManagerRepository, FileManagerRepository>();
+            #endregion
+
+            #region Rules
+            collection.AddScoped<ICompanyPlanRuleRepository, CompanyPlanRuleRepository>();
+            collection.AddScoped<ICompanyPlanRuleService, CompanyPlanRuleService>();
+            collection.AddScoped<ICompanyRuleValidationRepository, CompanyRuleValidationRepository>();
             #endregion
 
             var serviceProvider = collection.BuildServiceProvider(true);

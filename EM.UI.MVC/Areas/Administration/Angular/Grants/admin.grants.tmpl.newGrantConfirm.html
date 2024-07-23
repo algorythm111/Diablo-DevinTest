@@ -103,7 +103,7 @@
                             <div ng-if="ctrl.grantService.useMulticurrencyLayout"
                                  class="form-group col-sm-4 col-md-4 col-lg-2 decreased-padding">
                                 <label class="form-label">GRANT PRICE INPUT</label>
-                                <div ng-class="{'input-group': grant.grantPriceInput.currency}">
+                                <div ng-class="{'input-group': grant.grantPriceInput.currency}"  uib-dropdown>
                                     <input type="text" name="grantPriceInput-{{::$index}}" class="form-control input-sm text-right" ng-model="grant.grantPriceInput.value" required
                                            ng-change="ctrl.calculateGrantPrice(grant, $index)"
                                            element-modifier="inputValModifier" format-numbers precision="16" valuetype="price" />
@@ -111,7 +111,7 @@
                                           class="input-group-addon input-group-addon-dropdown"
                                           tabindex="0"
                                           ng-if="grant.grantPriceInput.currency"
-                                          data-toggle="dropdown"
+                                          uib-dropdown-toggle
                                           aria-haspopup="true"
                                           aria-expanded="false">
                                         {{grant.grantPriceInput.currency}} <span class="caret"></span>

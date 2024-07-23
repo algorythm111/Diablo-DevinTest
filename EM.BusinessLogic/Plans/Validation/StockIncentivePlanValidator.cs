@@ -1,13 +1,10 @@
-﻿using EM.BusinessLogic.Awards.Validation;
-using EM.BusinessLogic.Features.Enums;
-using EM.BusinessLogic.Interfaces.Persistence;
+﻿using System.Collections.Generic;
+using System.Linq;
+using EM.BusinessLogic.Awards.Validation;
 using EM.BusinessLogic.Interfaces.Validation;
-using EM.BusinessLogic.Plans.Enums;
 using EM.BusinessLogic.Taxes.Validation;
 using FluentValidation;
 using NewRelic.Api.Agent;
-using System.Collections.Generic;
-using System.Linq;
 
 namespace EM.BusinessLogic.Plans.Validation
 {
@@ -20,10 +17,10 @@ namespace EM.BusinessLogic.Plans.Validation
 
         public StockIncentivePlanValidator(IPlanValidationRepository repo)
         {
-            RuleFor(x => x.PlanName.Length).LessThanOrEqualTo(50);
+            RuleFor(x => x.PlanName).NotEmpty().MaximumLength(50);
+            RuleFor(x => x.ClientPlanName).MaximumLength(50);
             RuleFor(x => x.CompanyPlanId).Length(0, 10);
             RuleFor(x => x.VolatilityLookbackYears).NotEmpty().When(x => x.CalculateVolatilityDynamically).WithMessage(MissingLookbackYears);
-            RuleFor(x => x.PlanName).NotEmpty();
             RuleFor(x => x.PlanExpirationYears).NotEmpty();
             RuleFor(x => x.GrantNumberLevel).NotNull();
             RuleFor(x => x.GrantNumberPrefixLevel).NotNull();

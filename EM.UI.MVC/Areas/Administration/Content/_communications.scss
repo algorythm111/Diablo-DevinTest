@@ -1,4 +1,6 @@
-﻿.comms-ogc-fileDownload-input > .form-control {
+﻿@import "../../../Content/Styles/bootstrapvariables";
+
+.comms-ogc-fileDownload-input > .form-control {
     z-index: inherit !important;
 }
 
@@ -20,9 +22,32 @@
 }
 
 .comms-optional-card {
-    margin-top:5px;
+    margin-top: 5px;
 }
 
 .notification-template-body-container {
     min-height: 466px;
+
+    iframe {
+        border: 1px solid $input-border;
+        border-radius: $input-border-radius;
+        display: block;
+        height: 374px;
+        padding-right: 1px;
+        width: 100%;
+        min-height: 264px;
+    }
+}
+
+.tags-collapse {
+    padding-left: 1.5rem;
+    line-height: normal;
+}
+
+.rotate {
+    transition: transform .35s ease; // see .collapsing class in bootstrap\_component-animations.scss
+
+    &.rotate-90 {
+        transform: rotate(90deg);
+    }
 }

@@ -199,6 +199,7 @@ namespace EM.Entities.Awards
         public string POSTADOPTEXPALLOC { get; set; }
 
         public DateTime? RETELIGIBILITYDATE { get; set; }
+        public DateTime? TAXATIONREDATE { get; set; }
 
         public decimal PERCENTTODEFER { get; set; }
 
@@ -226,6 +227,12 @@ namespace EM.Entities.Awards
         public decimal? GRANTPRICE { get; set; }
 
         public decimal? EXITVESTTRIGGERMULTIPLE { get; set; }
+
+        public string TAXATIONRETIREMENTELIGIBLE { get; set; }
+        public Guid? RULEUID { get; set; }
+        public Guid? TAXATIONRULEUID { get; set; }
+        public DateTime? RULEUIDLASTMODDATETIME { get; set; }
+        public DateTime? TAXATIONRULEUIDLASTMODDATETIME { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
@@ -269,5 +276,9 @@ namespace EM.Entities.Awards
 
         public virtual ICollection<EMS_RS_AWARD_TX_PMNT_METHOD> EMS_RS_AWARD_TX_PMNT_METHOD { get; set; }
         public virtual ICollection<EMS_STOCK_REPURCHASE> EMS_STOCK_REPURCHASE { get; set; }
+
+        public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE_RETIREMENTELIGIBILITY { get; set; }
+        public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE_TAXATIONRETIREMENTELIGIBILITY { get; set; }
+
     }
 }

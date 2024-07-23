@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Threading.Tasks;
 using System.Threading;
+using System.Threading.Tasks;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Results;
@@ -35,8 +35,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool ResetUserRole(string suid);
         bool AssignRoleToUser(string suid, int roleId);
         UserSession FindUserSessionDetailBySUID(string suid);
-        [Obsolete]
-        UserSession FindUserSessionFullDetailBySUID(string suid, bool includeInnerObjects = false);
+        Task<UserSessionDTO> GetUserSession(string suid, CancellationToken ct = default);
         UserSessionUIDetailDTO GetAccountUI(string suid, int roleId, int companyId);
         ICollection<Company> GetAvailableCompanies(int userId, int roleId);
         bool IsCompanyAvailable(int userId, int roleId, int companyId);
@@ -85,19 +84,19 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<string> AllowableIPAddresses(int roleId, int companyId);
         bool IsSessionExpired(string suid);
         bool IsUXFlagSet(string suid);
-        [Obsolete]
-        bool IsUXFlagSet(int roleId, int CompanyId);
         void LogoutOtherSessions(string suid, string loginId);
-        void UpdateSessionTimestamp(string suid);
-        [Obsolete]
-        List<int> GetCompanies(int userId);
-        ISaveResult LogLogin(SessionValues suid, string url, string browserinfo, string reportCode);
-        bool IsCertentEmployee(int userId);
 
-        [Obsolete]
-        bool HasInvestorRole(int userId);
-        [Obsolete]
-        bool HasSection16Role(int userId);
+        /// <summary>
+        /// Updates the session timestamp with Oracle's SYSDATE and marks the session with LOGFLAG set to 'N'.
+        /// </summary>
+        /// <remarks>
+        /// This method updates the session only if it's a valid and non-expired session.
+        /// </remarks>
+        /// <param name="suid">The session identifier (SUID).</param>
+        /// <returns>True if the session was successfully updated, false otherwise.</returns>
+        /// <exception cref="ArgumentNullException">Thrown if the suid argument is null.</exception>
+        bool UpdateSessionTimestamp(string suid);
+        ISaveResult LogLogin(SessionValues suid, string url, string browserinfo, string reportCode);
         List<UserAccount> GetUserAccounts(int companyId, int pageSize, int page, Dictionary<string, List<string>> filters = null, string sortColumn = "UserId", bool sortDescending = false);
         int CountAllUserAccounts(int companyId, Dictionary<string, List<string>> filters);
         string GetFullUserName(string loginId, int companyId);
@@ -131,7 +130,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
 
         bool IsUserSA(int userId);
         bool IsCapTableAnalyticsEnabled(int userId);
-        Task<UserProfileDTO> GetUserProfileInfoAsync(int userId, CancellationToken token = default);
+        Task<UserProfileDTO> GetUserProfileInfoAsync(int userId, int roleId, int companyId, string suid, CancellationToken token = default);
         Task<bool> CheckForMultipleCompanyAccess(int userId, int roleId);
     }
 }

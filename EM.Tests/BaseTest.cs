@@ -88,7 +88,18 @@ namespace EM.Tests
         public IUserValidationRepository UserValidationRepository => _scope.ServiceProvider.GetService<IUserValidationRepository>();
         public IAwardRepository AwardRepository => _scope.ServiceProvider.GetService<IAwardRepository>();
         public ICompanyRepository CompanyRepository => _scope.ServiceProvider.GetService<ICompanyRepository>();
+        public ICompanyPlanRuleRepository CompanyPlanRuleRepository => _scope.ServiceProvider.GetService<ICompanyPlanRuleRepository>();
+        public ICompanyPlanRuleService CompanyPlanRuleService => _scope.ServiceProvider.GetService<ICompanyPlanRuleService>();
         public IFxRateRepository FxRateRepository => _scope.ServiceProvider.GetService<IFxRateRepository>();
+        public IEquityHolderAttributeRepository EquityHolderAttributeRepository => _scope.ServiceProvider.GetService<IEquityHolderAttributeRepository>();
+        public IEquityHolderAttributeMappingRepository EquityHolderAttributeMappingRepository => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingRepository>();
+        public IEquityHolderAttributeService EquityHolderAttributeService => _scope.ServiceProvider.GetService<IEquityHolderAttributeService>();
+        public IEquityHolderAttributeMappingService EquityHolderAttributeMappingService => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingService>();
+        public IReportRestrictionService ReportRestrictionService => _scope.ServiceProvider.GetService<IReportRestrictionService>();
+        public IReportRestrictionRepository ReportRestrictionRepository => _scope.ServiceProvider.GetService<IReportRestrictionRepository>();
+        public IRestrictionService RestrictionService => _scope.ServiceProvider.GetService<IRestrictionService>();
+        public IRestrictionRepository RestrictionRepository => _scope.ServiceProvider.GetService<IRestrictionRepository>();
+
         public ICurrencyRatesProvider CurrencyRatesProvider => _scope.ServiceProvider.GetService<ICurrencyRatesProvider>();
         public ILegacyRepository LegacyRepository => _scope.ServiceProvider.GetService<ILegacyRepository>();
         public ITaxRepository TaxRepository => _scope.ServiceProvider.GetService<ITaxRepository>();
@@ -110,6 +121,7 @@ namespace EM.Tests
         public IPlanValidationRepository PlanValidationRepository => _scope.ServiceProvider.GetService<IPlanValidationRepository>();
         public ICompanyValidationRepository CompanyValidationRepository => _scope.ServiceProvider.GetService<ICompanyValidationRepository>();
         public IWorkflowRepository WorkflowRepository => _scope.ServiceProvider.GetService<IWorkflowRepository>();
+        public IBatchJobStatusRepository BatchJobStatusRepository => _scope.ServiceProvider.GetService<IBatchJobStatusRepository>();
         public ILookupRepository LookupRepository => _scope.ServiceProvider.GetService<ILookupRepository>();
         public ISection16Repository Section16Repository => _scope.ServiceProvider.GetService<ISection16Repository>();
         public IIntegrationRepository IntegrationRepository => _scope.ServiceProvider.GetService<IIntegrationRepository>();
@@ -183,6 +195,7 @@ namespace EM.Tests
         public IGrantAcceptancePackageUpdateValidator GrantAcceptanceUpdateValidator => _scope.ServiceProvider.GetService<IGrantAcceptancePackageUpdateValidator>();
         public IPackageDeleteValidator PackageDeleteValidator => _scope.ServiceProvider.GetService<IPackageDeleteValidator>();
         public ILongSharesBackgroundJobs LongSharesBackgroundJobs => _scope.ServiceProvider.GetService<ILongSharesBackgroundJobs>();
+        public ITaLetterBackgroundJobs TaLetterBackgroundJobs => _scope.ServiceProvider.GetService<ITaLetterBackgroundJobs>();
         public ICertificateRepresentationPackageCreateValidator CertificateRepresentationPackageCreateValidator => _scope.ServiceProvider.GetService<ICertificateRepresentationPackageCreateValidator>();
         public ISeedCapitalAcceptancePackageCreateValidator SeedCapitalAcceptanceCreateValidator => _scope.ServiceProvider.GetService<ISeedCapitalAcceptancePackageCreateValidator>();
         public ISignaturePackageCreateValidator SignatureCreateValidator => _scope.ServiceProvider.GetService<ISignaturePackageCreateValidator>();
@@ -236,6 +249,11 @@ namespace EM.Tests
             collection.AddScoped<ISessionProvider, SessionProvider>();
 
             // database mappings
+            collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
+            collection.AddScoped<IEquityHolderAttributeRepository, EquityHolderAttributeRepository>();
+            collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
+            collection.AddScoped<IReportRestrictionRepository, ReportRestrictionRepository>();
+            collection.AddScoped<IRestrictionRepository, RestrictionRepository>();
             collection.AddScoped<IMergeService, MergeService>();
             collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<ISessionInfoRepository, SessionInfoRepository>();
@@ -244,6 +262,9 @@ namespace EM.Tests
             collection.AddScoped<IAwardRepository, AwardRepository>();
             collection.AddScoped<ICompanyRepository, CompanyRepository>();
             collection.AddScoped<IFxRateRepository, FxRateRepository>();
+            collection.AddScoped<ICompanyPlanRuleRepository, CompanyPlanRuleRepository>();
+            collection.AddScoped<ICompanyRuleValidationRepository, CompanyRuleValidationRepository>();
+            collection.AddScoped<ICompanyPlanRuleService, CompanyPlanRuleService>();
             collection.AddScoped<ICurrencyRatesProvider, CurrencyRatesProvider>();
             collection.AddScoped<ITaxRepository, TaxRepository>();
             collection.AddScoped<IBrokerRepository, BrokerRepository>();
@@ -254,6 +275,7 @@ namespace EM.Tests
             collection.AddScoped<ILegacyRepository, LegacyRepository>();
             collection.AddScoped<ITransactionRepository, TransactionRepository>();
             collection.AddScoped<IWorkflowRepository, WorkflowRepository>();
+            collection.AddScoped<IBatchJobStatusRepository, BatchJobStatusRepository>();
             collection.AddScoped<ISiteRepository, SiteRepository>();
             collection.AddScoped<IESPPRepository, ESPPRepository>();
             collection.AddScoped<IReportRepository, ReportRepository>();
@@ -334,6 +356,7 @@ namespace EM.Tests
             collection.AddScoped<IFeature, DocumentManagementFeature>();
             collection.AddScoped<IFeature, ProfitInterestFeature>();
             collection.AddScoped<IFeature, FileManagerFeature>();
+            collection.AddScoped<IFeature, SecurityAdminRestrictionFeature>();
             collection.AddScoped<ICompanyContactRepository, CompanyContactRepository>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
             collection.AddScoped<IContactInfoRepository, ContactInfoRepository>();
@@ -363,6 +386,7 @@ namespace EM.Tests
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
             collection.AddScoped<ILongSharesBackgroundJobs, LongSharesBackgroundJobs>();
+            collection.AddScoped<ITaLetterBackgroundJobs, TaLetterBackgroundJobs>();
             collection.AddScoped<INotificationBackgroundJobs, NotificationBackgroundJobs>();
             collection.AddScoped<IEquityHolderEnumTranslator, EquityHolderEnumTranslator>();
             collection.AddSingleton<IPersistenceHelper, PersistenceHelper>();
@@ -429,6 +453,10 @@ namespace EM.Tests
             collection.AddScoped<IAppMonitoringEventService, AppMonitoringEventService>();
             collection.AddScoped<PreclearanceEnumTranslator>();
             collection.AddScoped<IDocumentManagementDal, DocumentManagementDal>();
+            collection.AddScoped<IEquityHolderAttributeService, EquityHolderAttributeService>();
+            collection.AddScoped<IEquityHolderAttributeMappingService, EquityHolderAttributeMappingService>();
+            collection.AddScoped<IReportRestrictionService, ReportRestrictionService>();
+            collection.AddScoped<IRestrictionService, RestrictionService>();
 
             // Xignite
             collection.AddScoped<IXignite, Xignite>();

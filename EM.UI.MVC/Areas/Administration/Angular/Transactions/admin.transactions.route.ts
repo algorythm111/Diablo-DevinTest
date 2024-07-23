@@ -1,7 +1,12 @@
 ﻿module admin.transactions {
     class TransactionsRouteConfig {
         constructor($stateProvider: ng.ui.IStateProvider, $urlRouterProvider: ng.ui.IUrlRouterProvider) {
-            $urlRouterProvider.when("", "Transactions");
+            // default route
+            if (userProfile.roleId === 23 /* ESPP Plan Admin */) {
+                $urlRouterProvider.when("", "Transactions/TaLetter");
+            } else {
+                $urlRouterProvider.when("", "Transactions");
+            }
             $urlRouterProvider.when("/Transactions/Dividends", "/Transactions/Dividends/Summary");
 
             $stateProvider.state("Transactions", {
