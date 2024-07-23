@@ -141,13 +141,17 @@ namespace EM.Tests
                     AttributeName = "GA1",
                     Id = 1,
                     CompanyId = COMPANY_ID,
-                    DisplayOrder = 1
+                    DisplayOrder = 1,
+                    Disable = "N",
+                    ListValue = "N"
                 },
                 new EMS_GRANT_ATTRIBUTE() {
                     AttributeName = "GA2",
                     Id = 2,
                     CompanyId = COMPANY_ID,
-                    DisplayOrder = 2
+                    DisplayOrder = 2,
+                    Disable = "N",
+                    ListValue = "N"
                 }
             });
 
