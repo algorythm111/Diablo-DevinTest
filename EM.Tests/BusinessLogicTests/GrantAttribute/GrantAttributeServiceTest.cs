@@ -45,8 +45,7 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute
                 pa.Add(new GrantAttributeResult
                 {
                     Name = $"GA_{i}",
-                    DisplayOrder = i,
-                    //DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date
+                    DisplayOrder = i
                 });
             }
 

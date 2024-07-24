@@ -2,7 +2,6 @@
 using EM.BusinessLogic.GrantAttribute.Validation;
 using FluentAssertions;
 using System.Collections.Generic;
-using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using Xunit;
 
