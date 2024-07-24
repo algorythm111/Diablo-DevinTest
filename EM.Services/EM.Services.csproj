@@ -664,6 +664,9 @@
     <Content Include="Properties\PublishProfiles\Pack.pubxml" />
     <Content Include="Properties\PublishProfiles\ENGSPL4-Deploy.pubxml" />
     <Content Include="Properties\PublishProfiles\Test.pubxml" />
+    <Content Include="Web.Background.config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </Content>
