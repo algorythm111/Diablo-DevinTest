@@ -54,7 +54,6 @@ namespace settings.utilities {
             "validationService",
             "$stateParams",
             "uiAlertsService",
-            "$uibModal",
             "$state",
             "$confirm",
             "$localStorage"
@@ -66,13 +65,12 @@ namespace settings.utilities {
             private validationService: ValidationService,
             private stateParams: IStateParams,
             private uiAlertsService: uic.UiAlertsService,
-            private $uibModal: ng.ui.bootstrap.IModalService,
             private $state: ng.ui.IStateService,
             private $confirm: IConfirmFactory,
             private localStorage: LocalStorageService
         ) {
             this.$localStorage = this.localStorage;
-            this.grantAttributeId = stateParams?.id;
+            this.grantAttributeId = this.stateParams?.id;
             utilitiesMainService.isInitialized.intialized = false;
             uiAlertsService.clearAlerts();
             this.isCreatingNew = this.isNewItem(this.grantAttributeId);
