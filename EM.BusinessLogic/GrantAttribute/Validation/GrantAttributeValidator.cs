@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.GrantAttribute.Validation
     {
         private const int NameMaxLength = 50;
         private const int DescriptionMaxLength = 100;
-        private const string InvalidValueTypeMessage = "Invalid Grant Attribute data type.";
+        private const string InvalidDataTypeMessage = "Invalid Grant Attribute data type.";
 
         public GrantAttributeValidator()
         {
@@ -22,7 +22,7 @@ namespace EM.BusinessLogic.GrantAttribute.Validation
 
             RuleFor(x => x.DataTypeId)
                     .IsInEnum()
-                    .WithMessage(InvalidValueTypeMessage);
+                    .WithMessage(InvalidDataTypeMessage);
         }
     }
 }
