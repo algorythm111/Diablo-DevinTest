@@ -62,6 +62,15 @@ namespace EM.Tests
                 Name = "Grant Attribute",
                 Description = "Grant Attribute Description",
                 DisplayOrder = 1,
+                DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date,
+                ListOfValues = new List<GrantAttributeListValueResult>
+                {
+                    new GrantAttributeListValueResult
+                    {
+                        Id = 0,
+                        Value = "T1"
+                    }
+                }
             };
 
             //Mock.
@@ -88,7 +97,9 @@ namespace EM.Tests
             //Mock
             _dbContextMock.WithMockData(x => x.EMS_GRANT_ATTRIBUTE, new EMS_GRANT_ATTRIBUTE
             {
-                CompanyId = COMPANY_ID
+                CompanyId = COMPANY_ID,
+                ListValue = "N",
+                Disable = "N"
             });
             //Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
@@ -130,13 +141,17 @@ namespace EM.Tests
                     AttributeName = "GA1",
                     Id = 1,
                     CompanyId = COMPANY_ID,
-                    DisplayOrder = 1
+                    DisplayOrder = 1,
+                    Disable = "N",
+                    ListValue = "N"
                 },
                 new EMS_GRANT_ATTRIBUTE() {
                     AttributeName = "GA2",
                     Id = 2,
                     CompanyId = COMPANY_ID,
-                    DisplayOrder = 2
+                    DisplayOrder = 2,
+                    Disable = "N",
+                    ListValue = "N"
                 }
             });
 

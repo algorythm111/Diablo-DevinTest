@@ -24,6 +24,11 @@ namespace settings.utilities {
             return deleteGrantAttributePromise.delete().$promise;
         }
 
+        getDataType = function () {
+            const dataTypes = this.gatewaySvc.createResource(this.grantAttributeUrl + '/getgrantattributedatatypes');
+            return dataTypes.query().$promise;
+        }
+
         updateGrantAttributeOrder = function (grantAttributesReorderList: IGrantAttributeUpdateDisplayOrder[]): IPromise<ISaveResult>  {
             return this.gatewaySvc.createResourceWithParams(this.grantAttributeUrl + "/displayorder").update(grantAttributesReorderList).$promise
         }

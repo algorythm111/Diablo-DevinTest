@@ -7,7 +7,8 @@ namespace settings.utilities {
         columnDefs: uiGrid.IColumnDef[] = [
             { field: 'name', displayName: 'NAME', visible: true },
             { field: 'description', displayName: 'DESCRIPTION', visible: true },
-            { field: 'disable', displayName: 'DISABLE', visible: true },
+            { field: 'disable', displayName: 'DISABLE', visible: true, cellFilter: "friendlyBoolFilter", filter: { type: 'select' }, filterCellFiltered: true },
+            { field: 'listValue', displayName: 'LIST VALUE', visible: true, cellFilter: "friendlyBoolFilter", filter: { type: 'select' }, filterCellFiltered: true },
             { field: 'lastModDateTime', displayName: 'Last Modified', cellFilter: "companyDate", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: false },
         ];
         viewDetail = function (rowEntity) {
@@ -18,7 +19,8 @@ namespace settings.utilities {
             {
                 displayName: "Save",
                 action: () => this.saveReordering(),
-                safeForReadOnly: false
+                safeForReadOnly: false,
+                disabled: true
             },
             {
                 displayName: "Create New",
@@ -29,18 +31,9 @@ namespace settings.utilities {
         refreshAfterDelDirFn: Function;
         constructor(private utilitiesMainSvc: MainUtilitiesService, private grantAttributeSvc: GrantAttributeService, private $state: ng.ui.IStateService, private uiAlertsService: uic.UiAlertsService) {
             this.datasourcepromise = this.grantAttributeSvc.getGrantAttributes();
-            // Transforming data to show in grid
-            this.datasourcepromise.then((grantAttributes) => {
-                for (let grantAttribute of grantAttributes.data) {
-                    this.dataTransformOnGrid(grantAttribute);
-                }
-            });
             this.datasourcepromise.finally(() => {
                 this.utilitiesMainSvc.isInitialized.intialized = true;
             });
-        }
-        dataTransformOnGrid(grantAttribute: IGrantAttributeGet) {
-            if (grantAttribute.disable) grantAttribute.disable = grantAttribute.disable == 'Y' ? "Yes" : "No";
         }
         addNew = () => {
             this.$state.go("GrantAttribute.Details");
@@ -61,6 +54,10 @@ namespace settings.utilities {
                         grantAttributesData.data.map(ga => ga.isDirty = false);
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.createSavedAlert();
+                        let saveButton = _.find(this.actionList, { displayName: "SAVE" });
+                        if (angular.isDefined(saveButton)) {
+                            saveButton.disabled = true;
+                        }
                     }
                 }).catch((error) => {
                     this.uiAlertsService.clearAlerts();

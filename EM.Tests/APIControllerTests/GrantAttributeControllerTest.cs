@@ -45,7 +45,7 @@ namespace EM.Tests.APIControllerTests
 
             //Act.
             var response = await sut.CreateGrantAttributeAsync(createDto);
-
+           
             // Assert.
             response
                 .Should()
@@ -89,7 +89,7 @@ namespace EM.Tests.APIControllerTests
             var createDto = new GrantAttributeCreateDto
             {
                 Name = grantAttribute.Name,
-                Disable = "N"
+                Disable = false
             };
 
             //Act.
@@ -134,7 +134,7 @@ namespace EM.Tests.APIControllerTests
             var createDto = new GrantAttributeCreateDto
             {
                 Name = grantAttribute.Name.ToLower(),
-                Disable = "N"
+                Disable = false
             };
 
             //Act.
@@ -179,7 +179,7 @@ namespace EM.Tests.APIControllerTests
             var createDto = new GrantAttributeCreateDto
             {
                 Name = grantAttribute.Name.ToUpper(),
-                Disable = "N"
+                Disable = false
             };
 
             //Act.
@@ -323,7 +323,19 @@ namespace EM.Tests.APIControllerTests
                 {
                     Name = name,
                     Description = default,
-                    Disable = "N"
+                    Disable = false,
+                    DataTypeId = 1,
+                    ListOfValues = new List<GrantAttributeListValueDto>
+                    {
+                        new GrantAttributeListValueDto
+                        {
+                            Value = "India"
+                        },
+                        new GrantAttributeListValueDto
+                        {
+                            Value = "UK"
+                        }
+                    }
                 };
             }
         }

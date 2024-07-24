@@ -21,6 +21,7 @@ namespace EM.Entities.GrantAttribute
         
         public DateTime LastModDateTime { get; set; }
         public decimal LastModUserId { get; set; }
+        public string ListValue { get; set; }
 
         public EMS_GRANT_ATTRIBUTE()
         {

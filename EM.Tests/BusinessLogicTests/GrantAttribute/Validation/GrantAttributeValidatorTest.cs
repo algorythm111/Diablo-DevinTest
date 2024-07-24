@@ -38,13 +38,11 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
             {
 
                 yield return (
-                     new GrantAttributeBase(),
+                     new GrantAttributeBase() { DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date},
                      false,
                      new List<string>
                      {
-                        "'Name' must not be empty.",
-                        "'Disable' must not be empty.",
-                        "Disable value must be either Y or N."
+                        "'Name' must not be empty."
                      }
                  );
 
@@ -52,15 +50,12 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                     new GrantAttributeBase
                     {
                         Name = string.Empty,
-                        Disable = string.Empty
+                        DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date 
                     },
                     false,
                     new List<string>
                     {
-                        "'Name' must not be empty.",
-                        "'Disable' must not be empty.",
-                        "'Disable' must be 1 characters in length. You entered 0 characters.",
-                        "Disable value must be either Y or N."
+                        "'Name' must not be empty."
                     }
                 );
 
@@ -68,7 +63,8 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                     new GrantAttributeBase
                     {
                         Name = "GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001",
-                        Disable = "N"
+                        Disable = false,
+                        DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date
                     },
                     false,
                     new List<string>
@@ -82,7 +78,8 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                     {
                         Name = "GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001",
                         Description = "GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001",
-                        Disable = "N"
+                        Disable = false,
+                        DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date
                     },
                     false,
                     new List<string>
@@ -90,41 +87,12 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                         "The length of 'Description' must be 100 characters or fewer. You entered 111 characters."
                     }
                 );
-
-                yield return (
-                    new GrantAttributeBase
-                    {
-                        Name = "GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001",
-                        Description = "GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001",
-                        Disable = "True"
-                    },
-                    false,
-                    new List<string>
-                    {
-                        "Disable value must be either Y or N.",
-                        "'Disable' must be 1 characters in length. You entered 4 characters."
-                    }
-                );
-
-                yield return (
-                    new GrantAttributeBase
-                    {
-                        Name = "GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001",
-                        Description = "GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001",
-                        Disable = "A"
-                    },
-                    false,
-                    new List<string>
-                    {
-                        "Disable value must be either Y or N."
-                    }
-                );
-
                 yield return (
                     new GrantAttributeBase
                     {
                         Name = "GA_001",
-                        Disable = "N"
+                        Disable = false,
+                        DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date
                     },
                     true,
                     new List<string>()
@@ -134,7 +102,8 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                     {
                         Name = "GA_002",
                         Description = "Description for GA_002",
-                        Disable = "Y"
+                        Disable = true,
+                        DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date
                     },
                     true,
                     new List<string>()
