@@ -1,5 +1,6 @@
 ﻿
 using EM.DTO.Logi;
+using EM.DTO.LOGI;
 using EM.LogiServices.Common;
 using EM.LogiServices.Group.Interfaces;
 using System.Collections.Generic;
@@ -9,9 +10,9 @@ namespace EM.LogiServices.Group.Services
 {
     public class GroupPostService : IGroupPostService
     {
-        public async Task<Response<GroupDataDTO>> CreateGroup(GroupDataDTO groupData)
+        public async Task<LogiAPIResponseDTO<GroupDataDTO>> CreateGroup(GroupDataDTO groupData)
         {
-            Response<GroupDataDTO> response = null;
+            LogiAPIResponseDTO<GroupDataDTO> response = null;
             var adminCreds = LogiAPICallHelper.GetLogiAdminCreds();
             if (adminCreds.Length > 0)
             {
@@ -28,7 +29,7 @@ namespace EM.LogiServices.Group.Services
             return response;
         }
 
-        public Task<Response<GroupDataDTO>> CreateGroupMember(string groupId, ModifyGroupOptionsDTO options)
+        public Task<LogiAPIResponseDTO<GroupDataDTO>> CreateGroupMember(string groupId, ModifyGroupOptionsDTO options)
         {
             throw new System.NotImplementedException();
         }
