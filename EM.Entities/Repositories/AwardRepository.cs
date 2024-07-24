@@ -4670,6 +4670,11 @@ namespace EM.Entities.Repositories
                 entity.VESTINGSTOPDATE = model.VestingStopDate?.Date;
                 entity.VESTINGTEMPLATEID = model.VestingTemplateId;
                 //entity.WITHHOLDSHARESFORTAXESFLAG = null; // not set in VB code for award creation
+                entity.TAXATIONRETIREMENTELIGIBLE = model.TaxationRetirementEligible ? "Y" : "N";
+                entity.RETELIGIBILITYDATE = model.RetirementEligibilityDate?.Date;
+                entity.RULEUID = model.RetirementEligibilityDate?.Date != null && model.RuleUid != 0 ? model.RuleUid : null;
+                entity.TAXATIONREDATE = model.TaxationRetirementEligible ? model.TaxationREDate?.Date : null;
+                entity.TAXATIONRULEUID = model.TaxationREDate?.Date != null && model.TaxationRuleUid != 0 ? model.TaxationRuleUid : null;
 
                 // performance specific
                 if (model is IPerformanceRestrictedAward performanceModel && model.AwardType.IsPerformance(true))
@@ -4737,11 +4742,6 @@ namespace EM.Entities.Repositories
                 result.CreatedIds.Add(entity.RSAWARDID.ToInt());
                 model.Id = result.CreatedIds.First();
 
-                entity.TAXATIONRETIREMENTELIGIBLE = model.TaxationRetirementEligible ? "Y" : "N";
-                entity.RETELIGIBILITYDATE = model.RetirementEligibilityDate?.Date;
-                entity.RULEUID = model.RetirementEligibilityDate?.Date != null && model.RuleUid != 0 ? model.RuleUid : 0;
-                entity.TAXATIONREDATE = model.TaxationRetirementEligible ? model.TaxationREDate?.Date : null;
-                entity.TAXATIONRULEUID = model.TaxationREDate?.Date != null && model.TaxationRuleUid != 0 ? model.TaxationRuleUid : 0;
                 var recaldate = _companyPlanRuleRepository.GetCalculatedGrantREDate(model.PlanId, model.Id, true, false);
                 var taxrecaldate = _companyPlanRuleRepository.GetCalculatedGrantREDate(model.PlanId, model.Id, true, true);
                 bool isReblank = false;
@@ -4825,11 +4825,11 @@ namespace EM.Entities.Repositories
                 if (model is IPerformanceProfitInterest piuPerformanceModel && piuPerformanceModel.PiuPerformanceTrueUpProcessedDate != null)
                 {
                     var vestingScheduleSegment = (from award in context.EMS_RS_AWARDS
-                                                  join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on award.VESTINGSCHEDULEID equals segment.VESTINGSCHEDULEID
-                                                  where award.RSAWARDID == entity.RSAWARDID
-                                                  && segment.VESTINGSCHEDULEID == entity.VESTINGSCHEDULEID
-                                                  && segment.DATEPERFORMANCETRUEUPPROCESSED != null
-                                                  select new { segment }).FirstOrDefault();
+                                                    join segment in context.BS__EMS_VESTING_SCHED_SEGMENTS on award.VESTINGSCHEDULEID equals segment.VESTINGSCHEDULEID
+                                                    where award.RSAWARDID == entity.RSAWARDID
+                                                    && segment.VESTINGSCHEDULEID == entity.VESTINGSCHEDULEID
+                                                    && segment.DATEPERFORMANCETRUEUPPROCESSED != null
+                                                    select new { segment }).FirstOrDefault();
 
                     if (vestingScheduleSegment != null)
                     {
@@ -4908,14 +4908,14 @@ namespace EM.Entities.Repositories
 
                     var query =
                         (from awardCodeSet in awardCodeSets
-                         join paymentMethod in context.EMS_RS_AWARD_TX_PMNT_METHODS on
-                                                 new { awardCodeSet.RSAWARDID, awardCodeSet.TRANSACTIONTYPECODE } equals
-                                                 new { paymentMethod.RSAWARDID, paymentMethod.TRANSACTIONTYPECODE } into awardMethodSets
-                         from awardMethodSet in awardMethodSets.DefaultIfEmpty()
-                         select new
-                         {
-                             awardMethodSet
-                         }).FirstOrDefault();
+                            join paymentMethod in context.EMS_RS_AWARD_TX_PMNT_METHODS on
+                                                    new { awardCodeSet.RSAWARDID, awardCodeSet.TRANSACTIONTYPECODE } equals
+                                                    new { paymentMethod.RSAWARDID, paymentMethod.TRANSACTIONTYPECODE } into awardMethodSets
+                            from awardMethodSet in awardMethodSets.DefaultIfEmpty()
+                            select new
+                            {
+                                awardMethodSet
+                            }).FirstOrDefault();
 
                     var taxPaymentMethod = awardTranslator.TranslateAwardPaymentMethod(def.TaxPaymentMethod);
                     var manuallyOverridden = GetDateForManuallyOverridden(model.Id, tranTypeCode, taxPaymentMethod) ?? null;
@@ -4982,9 +4982,9 @@ namespace EM.Entities.Repositories
                 {
                     var cmdParams = new[]
                     {
-                        new OracleParameter("InRSAwardId", OracleDbType.Decimal).Value = entity.RSAWARDID.ToInt(),
-                        new OracleParameter("InUserId", OracleDbType.Decimal).Value = userId
-                    };
+                    new OracleParameter("InRSAwardId", OracleDbType.Decimal).Value = entity.RSAWARDID.ToInt(),
+                    new OracleParameter("InUserId", OracleDbType.Decimal).Value = userId
+                };
                     context.Database.ExecuteSqlCommand("begin pkg_ems_rs_award.merge_rs_tax_payment_methods_from_plan(InRSAwardId => :InRSAwardId, InUserId => :InUserId); end;", cmdParams);
                 }
 
