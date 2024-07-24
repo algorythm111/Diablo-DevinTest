@@ -299,33 +299,39 @@
             });
         };
         vm.onRetirementEligibilityDateChange = function (itemType) {
-            
-            var msg = '';
-            if (itemType === 'RetirementDate') {            
-                msg = `Do you want to apply RETIREMENT ELIGIBILITY DATE to participant's grant without Retirement Eligibility date?`;
-            }
-            else {               
-                msg = `Do you want to apply TAXATION RETIREMENT ELIGIBILITY DATE to participant's grant without Taxation Retirement Eligibility date?`;
-            }
-            $confirm({
-                text: msg, ok: 'Yes', cancel: 'No'
-            },{
-                    size: 'sm'
-            }).then(() => {
-                    if (itemType === 'RetirementDate') {
-                        vm.participantService.applyRetirementDatetoAllGrants = true;
-                    }
-                    else {
-                        vm.participantService.applyTaxRetirementDatetoAllGrants = true;
-                    }
-                }).catch(() => {
-                    if (itemType === 'RetirementDate') {
-                        vm.participantService.applyRetirementDatetoAllGrants = false;
-                    }
-                    else {
-                        vm.participantService.applyTaxRetirementDatetoAllGrants = false;
-                    }
-                });
+            $timeout(function () {
+                var msg = '';
+                var showDialog = false;
+                if (itemType === 'RetirementDate') {
+                    msg = `Do you want to apply RETIREMENT ELIGIBILITY DATE to participant's grant without Retirement Eligibility date?`;
+                    showDialog = vm.participantService.equityHolder.retirementEligibilityDate !== null;
+                }
+                else {
+                    msg = `Do you want to apply TAXATION RETIREMENT ELIGIBILITY DATE to participant's grant without Taxation Retirement Eligibility date?`;
+                    showDialog = vm.participantService.equityHolder.taxationREDate !== null;
+                }
+                if (showDialog) {
+                    $confirm({
+                        text: msg, ok: 'Yes', cancel: 'No'
+                    },{
+                        size: 'sm'
+                    }).then(() => {
+                        if (itemType === 'RetirementDate') {
+                            vm.participantService.applyRetirementDatetoAllGrants = true;
+                        }
+                        else {
+                            vm.participantService.applyTaxRetirementDatetoAllGrants = true;
+                        }
+                    }).catch(() => {
+                        if (itemType === 'RetirementDate') {
+                            vm.participantService.applyRetirementDatetoAllGrants = false;
+                        }
+                        else {
+                            vm.participantService.applyTaxRetirementDatetoAllGrants = false;
+                        }
+                    });
+                }
+            }, 0);            
         };
         vm.terminationDateHistory = function () {
             var modalInstance = $uibModal.open({
