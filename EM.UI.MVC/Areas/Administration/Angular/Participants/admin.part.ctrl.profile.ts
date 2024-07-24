@@ -304,11 +304,11 @@
                 var showDialog = false;
                 if (itemType === 'RetirementDate') {
                     msg = `Do you want to apply RETIREMENT ELIGIBILITY DATE to participant's grant without Retirement Eligibility date?`;
-                    showDialog = vm.participantService.equityHolder.retirementEligibilityDate !== null;
+                    vm.participantService.equityHolder.retirementEligibilityDate !== null ? showDialog = true : vm.participantService.applyRetirementDatetoAllGrants = false;
                 }
                 else {
                     msg = `Do you want to apply TAXATION RETIREMENT ELIGIBILITY DATE to participant's grant without Taxation Retirement Eligibility date?`;
-                    showDialog = vm.participantService.equityHolder.taxationREDate !== null;
+                   vm.participantService.equityHolder.taxationREDate !== null ? showDialog = true : vm.participantService.applyTaxRetirementDatetoAllGrants = false;
                 }
                 if (showDialog) {
                     $confirm({
