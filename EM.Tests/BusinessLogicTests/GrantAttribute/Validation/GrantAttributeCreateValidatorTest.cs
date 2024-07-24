@@ -44,7 +44,8 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                          Name = "GA_001",
                          Disable = false,
                          DisplayOrder = 1,
-                         ListOfValues = default
+                         ListOfValues = default,
+                         DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date
                      },
                      true,
                      new List<string>()
@@ -55,6 +56,7 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                         Name = "GA_002",
                         Disable = false,
                         DisplayOrder = 11,
+                        DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date,
                         ListOfValues = new List<GrantAttributeListValueResult>
                          {
                              new GrantAttributeListValueResult
@@ -73,6 +75,7 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                         Name = "GA_002",
                         Disable = false,
                         DisplayOrder = 11,
+                        DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date,
                         ListOfValues = new List<GrantAttributeListValueResult>(new GrantAttributeListValueResult[101])
                     },
                     false,
