@@ -18,16 +18,12 @@
         vm.columnDefs = vm.reportService.columnDefs;
 
         vm.onclickfunc = function (rowEntity) {
-            if (rowEntity.reportCode === "FORM3921" || rowEntity.reportCode === "FORM3922") {
-                $window.location = "/em/Reports/LaunchFormReport/" + rowEntity.reportCode;
-            } else {
-                $window.location = "/em/Reports/LaunchModernizeReport/" + rowEntity.reportCode;
-            }
+            $window.location = "/em/Reports/LaunchModernizeReport/" + rowEntity.symphonyReportId;
         };
-        
+
         // things to pass into the directive local scope
         vm.gridScopeObjects = {
-            detailClick: function(row) {
+            detailClick: function (row) {
                 vm.onclickfunc(row.entity);
             },
             favoriteClick: function (item) {
