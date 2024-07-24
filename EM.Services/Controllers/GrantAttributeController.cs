@@ -57,7 +57,7 @@ namespace EM.Services.Controllers
             }
 
             var newGrantAttribute = Mapper.Map<GrantAttributeToCreate>(createDto);
-            new GrantAttributeCreateValidator().ValidateAndThrow(newGrantAttribute);
+            await new GrantAttributeCreateValidator().ValidateAndThrowAsync(newGrantAttribute);
             var result = await newGrantAttribute.SaveAsync(_grantAttributeService, SessionVars.CompanyID,
                  SessionVars.UserID);
             return CreateResponseFromResult(result);

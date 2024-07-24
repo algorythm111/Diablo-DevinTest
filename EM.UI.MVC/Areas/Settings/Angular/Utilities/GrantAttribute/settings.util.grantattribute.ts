@@ -4,7 +4,7 @@ namespace settings.utilities {
         description: string,
         disable: boolean,
         listValue: boolean,
-        dataTypeId: number,
+        dataTypeId: GrantAttributeDataTypeEnum,
         listOfValues: IGrantAttributeListOfValues[]
     }
     export interface IGrantAttributeUpdate extends IGrantAttributeCreate {

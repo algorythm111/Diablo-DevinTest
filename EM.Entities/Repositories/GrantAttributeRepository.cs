@@ -143,7 +143,7 @@ namespace EM.Entities.Repositories
                 Disable = newGrantAttribute.Disable.ToDbString().ToUpper(),
                 LastModUserId = userId,
                 LastModDateTime = DateTime.Now,
-                GrantAttributeDataTypeId = newGrantAttribute.DataTypeId,
+                GrantAttributeDataTypeId = (decimal)newGrantAttribute.DataTypeId,
                 ListValue = newGrantAttribute.ListValue.ToDbString().ToUpper(),
                 EMS_GRANT_ATTRIBUTE_LIST_VALUE = GrantAttributeListValueEntity(newGrantAttribute.ListOfValues, userId)
             };

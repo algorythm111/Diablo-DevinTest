@@ -43,7 +43,7 @@ namespace settings.utilities {
         isBtnAddVisible: boolean = true; 
         oldValue: string;
         grantAttributeDataTypeEnum = GrantAttributeDataTypeEnum;
-
+        defaultDateFormat = "MM/DD/YYYY";
         get currentScope() {
             return this.$scope as any;
         }
@@ -215,7 +215,7 @@ namespace settings.utilities {
         onclickFunc = (row) => {
             this.oldValue = row.value;
             this.isBtnAddVisible = false;
-            if (this.grantAttribute.dataTypeId == 1) {
+            if (this.grantAttribute.dataTypeId == GrantAttributeDataTypeEnum.Date) {
                 this.value = this.convertStringToDate(row.value); 
             } else {
                 this.value = row.value;
@@ -228,7 +228,7 @@ namespace settings.utilities {
         }
 
         addValueForListValue = (data) => {
-            if (this.grantAttribute.dataTypeId == 1) {
+            if (this.grantAttribute.dataTypeId == GrantAttributeDataTypeEnum.Date) {
                 data = this.convertDateToString(data);
             }
             if (this.checkDuplicateData(data))
@@ -244,12 +244,12 @@ namespace settings.utilities {
             this.currentScope.grantAttributeDetailForm.value.$setUntouched();
         }
         private convertDateToString(data: Date) {
-            let dateFormat = angular.isDefined(this.$localStorage.companyDateFormat) ? this.$localStorage.companyDateFormat.toUpperCase() : 'MM/DD/YYYY';
+            let dateFormat = angular.isDefined(this.$localStorage.companyDateFormat) ? this.$localStorage.companyDateFormat.toUpperCase() : this.defaultDateFormat;
             return moment(data).format(dateFormat);
         }
 
         private convertStringToDate(data: string) {
-            let dateFormat = angular.isDefined(this.$localStorage.companyDateFormat) ? this.$localStorage.companyDateFormat.toUpperCase() : 'MM/DD/YYYY';
+            let dateFormat = angular.isDefined(this.$localStorage.companyDateFormat) ? this.$localStorage.companyDateFormat.toUpperCase() : this.defaultDateFormat;
             let tempDate = moment(new Date(data), dateFormat);
             return tempDate._d;
         }
@@ -267,7 +267,7 @@ namespace settings.utilities {
         }
 
         updateValueForListValue = (data) => {
-            if (this.grantAttribute.dataTypeId == 1) {
+            if (this.grantAttribute.dataTypeId == GrantAttributeDataTypeEnum.Date) {
                 data = this.convertDateToString(data);
             }
             if (this.checkDuplicateData(data))
@@ -283,7 +283,7 @@ namespace settings.utilities {
         };
 
         deleteValueForListValue = (data) => {
-            if (this.grantAttribute.dataTypeId == 1) {
+            if (this.grantAttribute.dataTypeId == GrantAttributeDataTypeEnum.Date) {
                 data = this.convertDateToString(data);
             }
 

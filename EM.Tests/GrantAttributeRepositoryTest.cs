@@ -62,7 +62,7 @@ namespace EM.Tests
                 Name = "Grant Attribute",
                 Description = "Grant Attribute Description",
                 DisplayOrder = 1,
-                DataTypeId = 1,
+                DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date,
                 ListOfValues = new List<GrantAttributeListValueResult>
                 {
                     new GrantAttributeListValueResult

@@ -38,6 +38,7 @@ namespace EM.BusinessLogic.Interfaces
         /// Returns all the grant attributes list value by attributeid.
         /// </summary>
         /// <param name="attributeId"></param>
+        /// <param name="companyId"></param>
         /// <returns></returns>
         Task<IList<GrantAttributeListValueResult>> GetGrantAttributeListValueAsync(decimal attributeId, int companyId);
 
