@@ -94,6 +94,8 @@ using Serilog;
 using System.Security.Claims;
 using System.Web.Helpers;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
+using EM.LogiServices.Account.Interfaces;
+using EM.LogiServices.Account.Services;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -576,6 +578,12 @@ namespace EM.Services
             collection.AddScoped<ICompanyPlanRuleRepository, CompanyPlanRuleRepository>();
             collection.AddScoped<ICompanyPlanRuleService, CompanyPlanRuleService>();
             collection.AddScoped<ICompanyRuleValidationRepository, CompanyRuleValidationRepository>();
+            #endregion
+
+            #region Logi Symphony
+            collection.AddScoped<ILogiAccountService, LogiAccountService>();
+            collection.AddScoped<IAccountService, AccountService>();
+            collection.AddScoped<ISessionService, SessionService>();
             #endregion
 
             var serviceProvider = collection.BuildServiceProvider(true);

@@ -1,46 +1,67 @@
 ﻿using EM.DTO.LOGI;
 using EM.LogiServices.Account.Interfaces;
+using EM.LogiServices.Common;
 using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using System.Web.Security;
 
 
 namespace EM.LogiServices.Account.Services
 {
-    internal class AccountService : IAccountService
+    public class AccountService : IAccountService
     {
         /// <summary>
         /// Creates Account on Logi Symphony
         /// </summary>
-        /// <param name="emailAddress"></param>
-        /// <param name="userName"></param>
-        /// <param name="seatKind"></param>
-        /// <param name="password"></param>
+        /// <param name="name"></param>
+        /// <param name="userId"></param>
+        /// <param name="companyId"></param>
+        /// <param name="sessionId"></param>
         /// <returns></returns>
-        /// <exception cref="NotImplementedException"></exception>
-        public AccountDataDTO CreateAccount(string emailAddress, string userName, SeatKindDTO seatKind, string password = null)
+        public async Task<LogiAPIResponseDTO<AccountDataDTO>> CreateAccount(string name, int userId, int companyId, string sessionId)
         {
-            throw new NotImplementedException();
+            var headers = LogiAPICallHelper.GetHeader(sessionId);
+            AccountDataDTO accountData = new AccountDataDTO
+            {
+                Name = name,
+                Id = Guid.NewGuid(),
+                AccountType = Constants.DEFAULT_ACCOUNT_TYPE,
+                SeatKind = SeatKindDTO.PowerUser,
+                Password = Membership.GeneratePassword(25, 10),
+                CustomAttributes = new List<CustomAttributeData> {
+                                       new CustomAttributeData
+                                          { Key = Constants.CUSTOM_ATTRIBUTE_USER_ID,
+                                           Value = new Value{
+                                            AttributeId= Constants.CUSTOM_ATTRIBUTE_USER_ID,
+                                            SingleValue= userId.ToString(),
+                                            Values=new List<string>{ userId.ToString() }
+                                            }  },
+                                       new CustomAttributeData
+                                         { Key = Constants.CUSTOM_ATTRIBUTE_COMPANY_ID,
+                                           Value = new Value{
+                                            AttributeId= Constants.CUSTOM_ATTRIBUTE_COMPANY_ID,
+                                            SingleValue= companyId.ToString(),
+                                            Values=new List<string>{ companyId.ToString() }
+                                            }  }
+                }
+            };
+            var response = await LogiAPICallHelper.PostAsync<AccountDataDTO, AccountDataDTO>(accountData, Constants.LOGI_ACCOUNT_ROUTE, headers);
+            return response;
         }
 
         /// <summary>
-        /// check whether Logi Symphony user account exists
+        /// Get Logi Symphony user account by name
         /// /// </summary> 
-        /// <param name="emailAddress"></param>
+        /// <param name="name"></param>
+        /// <param name="sessionId"></param>
         /// <returns></returns>
-        /// <exception cref="NotImplementedException"></exception>
-        public bool HasAccount(string emailAddress)
+        public async Task<LogiAPIResponseDTO<AccountDataDTO>> GetAccountByName(string name, string sessionId)
         {
-            throw new NotImplementedException();
+            var headers = LogiAPICallHelper.GetHeader(sessionId);
+            var response = await LogiAPICallHelper.PostAsync<string, AccountDataDTO>(name, Constants.LOGI_ACCOUNT_NAME_ROUTE, headers);
+            return response;
         }
 
-        /// <summary>
-        /// Log In
-        /// </summary>
-        /// <param name="logOnDto"></param>
-        /// <returns></returns>
-        /// <exception cref="NotImplementedException"></exception>
-        public string LogOn(LogOnDTO logOnDto)
-        {
-            throw new NotImplementedException();
-        }
     }
 }

@@ -1,9 +1,8 @@
 ﻿using EM.BusinessLogic.Interfaces;
-using EM.Services.Attributes;
 using EM.Services.Helpers;
 using NewRelic.Api.Agent;
-using System.Collections.Generic;
 using System.Net.Http;
+using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
 
@@ -14,19 +13,10 @@ namespace EM.Services.Controllers.LogiApiControllers
     {
         private readonly ILogiAccountService _logiAccountService;
 
-
-        [Route("getAccount")]
-        public IEnumerable<string> GetAccount()
+        public LogiAccountController(ILogiAccountService logiAccountService)
         {
-            return new string[] { "value1", "value2" };
+            _logiAccountService = logiAccountService;
         }
-
-        // GET: api/Account/5
-        public string Get(int id)
-        {
-            return "value";
-        }
-
         /// <summary>
         /// Creates a logi account if not exist. Returns session id.
         /// </summary>
@@ -38,22 +28,12 @@ namespace EM.Services.Controllers.LogiApiControllers
         [Route("")]
         [ResponseType(typeof(string))]
         [Transaction(Web = true)]
-        public HttpResponseMessage LogiAccountSession()
+        public async Task<HttpResponseMessage> LogiAccountSession()
         {
-            var result = _logiAccountService.LogiAccountSession(SessionVars.LoginID, SessionVars.CompanyID, SessionVars.RoleID, SessionVars.SecurityLevel);
-            return !result.Successful
-            ? CreateErrorResponse(result.Errors)
-                   : Request.CreateResponseMessage(result);
-        }
-
-        // PUT: api/Account/5
-        public void Put(int id, [FromBody] string value)
-        {
-        }
-
-        // DELETE: api/Account/5
-        public void Delete(int id)
-        {
+            var result = await _logiAccountService.LogiAccountSession(SessionVars.LoginID, SessionVars.UserID,
+                                                                      SessionVars.CompanyID, SessionVars.RoleID, SessionVars.SecurityLevel);
+            return !result.IsSuccess ? Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.Result) :
+                 Request.CreateResponseMessage(result.Result);
         }
     }
 }

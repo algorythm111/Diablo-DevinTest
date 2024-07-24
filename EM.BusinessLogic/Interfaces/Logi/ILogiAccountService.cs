@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Interfaces.Results;
+﻿using EM.DTO.LOGI;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces
 {
@@ -7,11 +8,12 @@ namespace EM.BusinessLogic.Interfaces
         /// <summary>
         /// Creates a logi account if not exist. Returns session id.
         /// </summary>
-        /// <param name="loginId"></param>
+        /// <param name="loginName"></param>
+        /// <param name="userId"></param>
         /// <param name="companyId"></param>
         /// <param name="roleId"></param>
         /// <param name="securityLevel"></param>
         /// <returns></returns>
-        ISaveResult LogiAccountSession(string loginId, int companyId, int roleId, int securityLevel);
+        Task<LogiAPIResponseDTO<string>> LogiAccountSession(string loginName, int userId, int companyId, int roleId, int securityLevel);
     }
 }

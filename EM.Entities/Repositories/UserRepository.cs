@@ -19,6 +19,7 @@ using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Brokers;
 using EM.DTO.Companies;
+using EM.DTO.Logi;
 using EM.DTO.Users;
 using EM.Entities.Companies;
 using EM.Entities.DataAccess;
@@ -2842,6 +2843,44 @@ namespace EM.Entities.Repositories
 
             context.SaveChanges();
             return resetResult;
+        }
+
+        [Transaction]
+        public async Task<Guid> CheckLogiUserMapping(int userId)
+        {
+            var result =
+                await context.LOGI_EMS_USER_MAPPING
+                    .Where(x => x.UserId == userId)
+                    .Select(x => x.LogiAccountId)
+                    .FirstOrDefaultAsync();
+            return result;
+        }
+
+        [Transaction]
+        public void UpdateLogiUserMapping(LogiUserMappingDto logiUser, int loggedInUserId)
+        {
+            var user = context.LOGI_EMS_USER_MAPPING
+                    .Where(x => x.UserId == logiUser.UserId &&
+                    x.LogiAccountId == logiUser.LogiAccountId)
+                    .FirstOrDefaultAsync().Result;
+            //If user exist then just update logi Account Id else create
+            if (user != null)
+            {
+                user.LogiAccountId = logiUser.LogiAccountId;
+            }
+            else
+            {
+                var logiUserMapping = new LOGI_EMS_USER_MAPPING
+                {
+                    UserId = logiUser.UserId,
+                    LogiAccountId = logiUser.LogiAccountId,
+                    LogiAccountName = logiUser.LogiAccountName,
+                    LastModDateTime = DateTime.Now,
+                    LastModUserId = loggedInUserId
+                };
+                context.LOGI_EMS_USER_MAPPING.Add(logiUserMapping);
+            }
+            var result = context.SaveChanges();
         }
 
         [Trace]

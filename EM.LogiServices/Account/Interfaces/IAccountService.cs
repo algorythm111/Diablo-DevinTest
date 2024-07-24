@@ -1,15 +1,16 @@
 ﻿using EM.DTO.LOGI;
+using System.Threading.Tasks;
 
 namespace EM.LogiServices.Account.Interfaces
 {
-    internal interface IAccountService
+    public interface IAccountService
     {
         /// <summary>
-        /// Query Logi Symphony to check whether an EM user has  Logi Symphony account or not
+        /// Get Logi Symphony account by its name 
         /// </summary>
         /// <param name="Id"></param>
-        /// <returns>Returns true if account already exists else returns false</returns>
-        bool HasAccount(string emailAddress);
+        /// <returns>Response of Account data </returns>
+        Task<LogiAPIResponseDTO<AccountDataDTO>> GetAccountByName(string name, string sessionId);
 
         /// <summary>
         /// Creates a new Account in Logi Symphony corresponding to a user in EM 
@@ -18,15 +19,8 @@ namespace EM.LogiServices.Account.Interfaces
         /// <param name="userName"></param>
         /// <param name="seatKind"></param>
         /// <param name="password"></param>
-        /// <returns></returns>
-        AccountDataDTO CreateAccount(string emailAddress, string userName, SeatKindDTO seatKind, string password = null);
-
-        /// <summary>
-        /// This call api to log on to Logi Symphony based on the log on credentilas passed as log on dto
-        /// </summary>
-        /// <param name="logOnDto"></param>
-        /// <returns>session id as string</returns>
-        string LogOn(LogOnDTO logOnDto);
+        /// <returns>Response of Account data </returns>
+        Task<LogiAPIResponseDTO<AccountDataDTO>> CreateAccount(string name, int userId, int companyId, string sessionId);
 
     }
 }
