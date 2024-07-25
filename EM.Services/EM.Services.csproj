@@ -575,6 +575,7 @@
     <Compile Include="Controllers\DocumentManagementController.cs" />
     <Compile Include="Controllers\FeatureFlagController.cs" />
     <Compile Include="Controllers\InvestorFirmsController.cs" />
+    <Compile Include="Controllers\LogiApiControllers\LogiGroupController.cs" />
     <Compile Include="Controllers\LongSharesController.cs" />
     <Compile Include="Controllers\EquityHolderAttributeMappingController.cs" />
     <Compile Include="Controllers\EquityHolderAttributeController.cs" />

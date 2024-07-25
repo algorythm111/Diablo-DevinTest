@@ -52,8 +52,8 @@
     <Compile Include="Account\Services\AccountService.cs" />
     <Compile Include="Common\Constants.cs" />
     <Compile Include="Common\LogiAPICallHelper.cs" />
-    <Compile Include="Group\Interfaces\IGroupPostService.cs" />
-    <Compile Include="Group\Services\GroupPostService.cs" />
+    <Compile Include="Group\Interfaces\ILogiGroupPostService.cs" />
+    <Compile Include="Group\Services\LogiGroupPostService.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup />

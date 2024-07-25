@@ -21,7 +21,7 @@ namespace EM.LogiServices.Account.Services
         /// <returns></returns>
         public async Task<LogiAPIResponseDTO<AccountDataDTO>> CreateAccount(string name, int userId, int companyId, string sessionId)
         {
-            var headers = LogiAPICallHelper.GetHeader(sessionId);
+            var headers = LogiAPICallHelper.GetAuthHeader(sessionId);
             AccountDataDTO accountData = new AccountDataDTO
             {
                 Name = name,
@@ -58,7 +58,7 @@ namespace EM.LogiServices.Account.Services
         /// <returns></returns>
         public async Task<LogiAPIResponseDTO<AccountDataDTO>> GetAccountByName(string name, string sessionId)
         {
-            var headers = LogiAPICallHelper.GetHeader(sessionId);
+            var headers = LogiAPICallHelper.GetAuthHeader(sessionId);
             var response = await LogiAPICallHelper.PostAsync<string, AccountDataDTO>(name, Constants.LOGI_ACCOUNT_NAME_ROUTE, headers);
             return response;
         }

@@ -96,6 +96,9 @@ using System.Web.Helpers;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
 using EM.LogiServices.Account.Interfaces;
 using EM.LogiServices.Account.Services;
+using EM.LogiServices.Group.Interfaces;
+using EM.LogiServices.Group.Services;
+using EM.BusinessLogic.Services.Logi;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -579,13 +582,14 @@ namespace EM.Services
             collection.AddScoped<ICompanyPlanRuleService, CompanyPlanRuleService>();
             collection.AddScoped<ICompanyRuleValidationRepository, CompanyRuleValidationRepository>();
             #endregion
-
             #region Logi Symphony
             collection.AddScoped<ILogiAccountService, LogiAccountService>();
             collection.AddScoped<IAccountService, AccountService>();
             collection.AddScoped<ISessionService, SessionService>();
+            collection.AddScoped<ILogiGroupPostService, LogiGroupPostService>();
+            collection.AddScoped<ILogiGroupService, LogiGroupService>();
             #endregion
-
+            
             var serviceProvider = collection.BuildServiceProvider(true);
             _logger.Information("IoC registration complete");
 

@@ -44,7 +44,7 @@ namespace EM.Services.Services
                 var logiUserResponse = await CreateUserInLogi(name, userId, companyId);
                 if (!logiUserResponse.IsSuccess || logiUserResponse.Result == null)
                 {
-                    return GetError(errorMessage, logiUserResponse.Errors);
+                    return GetError(errorMessage, logiUserResponse.ValidationMessages);
                 }
                 _userRepository.UpdateLogiUserMapping(logiUserResponse.Result, userId);
             }
@@ -73,14 +73,14 @@ namespace EM.Services.Services
             var existingLogiUser = (await _accountService.GetAccountByName(name, adminSession));
             if (!existingLogiUser.IsSuccess)
             {
-                return GetError(existingLogiUser.Errors);
+                return GetError(existingLogiUser.ValidationMessages);
             }
             if (existingLogiUser.Result == null)
             {
                 var account = await _accountService.CreateAccount(name, userId, companyId, adminSession);
                 if (!account.IsSuccess)
                 {
-                    return GetError(account.Errors);
+                    return GetError(account.ValidationMessages);
                 }
                 var accountResult = account.Result;
                 result.LogiAccountId = accountResult.Id;
@@ -98,7 +98,7 @@ namespace EM.Services.Services
         private LogiAPIResponseDTO<LogiUserMappingDto> GetError(IList<string> errors)
         {
             log.Error(string.Join(" ", errors));
-            return new LogiAPIResponseDTO<LogiUserMappingDto>() { Errors = errors, IsSuccess = false };
+            return new LogiAPIResponseDTO<LogiUserMappingDto>() { ValidationMessages = errors, IsSuccess = false };
         }
 
         private async Task<LogiAPIResponseDTO<string>> CreateSession(string name, string logOnTokenError)
@@ -107,14 +107,14 @@ namespace EM.Services.Services
 
             if (!logOnTokenResponse.IsSuccess)
             {
-                return GetError(logOnTokenError, logOnTokenResponse.Errors);
+                return GetError(logOnTokenError, logOnTokenResponse.ValidationMessages);
 
             }
             var logOnToken = new LogOnTokenRequest { LogOnToken = logOnTokenResponse.Result.LogOnToken.ToString() };
             var session = await _sessionService.CreateUserSession(logOnToken);
             if (!session.IsSuccess || string.IsNullOrEmpty(session.Result.SessionId))
             {
-                return GetError(logOnTokenError, session.Errors);
+                return GetError(logOnTokenError, session.ValidationMessages);
             }
             return new LogiAPIResponseDTO<string>() { Result = session.Result.SessionId, IsSuccess = true };
         }
@@ -122,7 +122,7 @@ namespace EM.Services.Services
         private LogiAPIResponseDTO<string> GetError(string logOnTokenError, IList<string> errors)
         {
             log.Error(string.Join(" ", errors));
-            return new LogiAPIResponseDTO<string>() { Result = logOnTokenError, Errors = errors, IsSuccess = false };
+            return new LogiAPIResponseDTO<string>() { Result = logOnTokenError, ValidationMessages = errors, IsSuccess = false };
         }
         private string GenerateUserLogiName(string loginName, int userId)
         {
