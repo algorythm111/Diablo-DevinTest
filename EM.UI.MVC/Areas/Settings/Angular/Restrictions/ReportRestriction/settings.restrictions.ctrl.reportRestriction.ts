@@ -6,6 +6,10 @@
                 displayName: "Save",
                 action: () => this.saveReportRestrictionMembers(),
                 disabled: false,
+            },
+            {
+                displayName: "",
+                action: () => null
             }
         ];
 

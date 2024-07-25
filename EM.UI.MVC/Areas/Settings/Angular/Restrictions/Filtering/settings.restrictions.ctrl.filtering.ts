@@ -18,6 +18,10 @@ namespace settings.restrictions {
                 displayName: "Save",
                 action: () => this.saveFilterSettings(this.selectedFilteringId, this.selectedFilteringIndex),
                 disabled: false,
+            },
+            {
+                displayName: "",
+                action: () => null
             }
         ];
 
