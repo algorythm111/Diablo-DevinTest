@@ -9,7 +9,8 @@
             },
             {
                 displayName: "",
-                action: () => null
+                action: () => null,
+                hide: true
             }
         ];
 
