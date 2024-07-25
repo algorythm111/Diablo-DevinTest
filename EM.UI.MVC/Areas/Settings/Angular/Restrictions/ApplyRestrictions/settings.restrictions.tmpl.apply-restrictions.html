@@ -11,7 +11,7 @@
                     <div class="col-sm-4 master">
                         <div class="master-header">
                             <input type="checkbox" style="padding-right: 4px;" ng-change="ctrl.selectAllUsers($event)" ng-model="ctrl.selectAll">
-                            PARTICIPANTS : {{ctrl.selectedUserCount()}}
+                            USERS : {{ctrl.selectedUserCount()}}
                         </div>
                         <div>
                             <input type="text" ng-model="ctrl.filterKeyword" class="pull-right form-control input-sm" placeholder="Search User" />
@@ -35,7 +35,7 @@
                                         <select name="masking" ng-model="ctrl.selectedMaskId" class="form-control input-sm"
                                                 id="masking" element-modifier="inputValModifier" ng-change="ctrl.restrictionChange(ctrl.selectedMaskId, ctrl.RestrictionType.Masking)"
                                                 ng-options="item.id as item.name for item in ctrl.maskingEntities">
-                                            <option value="">--None--</option>
+                                            <option value="">None</option>
                                         </select>
                                     </div>
                                     <div class="col-sm-4">
@@ -44,7 +44,7 @@
                                         <select name="filtering" ng-model="ctrl.selectedFilterId" class="form-control input-sm"
                                                 id="filtering" element-modifier="inputValModifier" ng-change="ctrl.restrictionChange(ctrl.selectedFilterId, ctrl.RestrictionType.Filtering)"
                                                 ng-options="item.id as item.name for item in ctrl.filteringEntities">
-                                            <option value="">--None--</option>
+                                            <option value="">None</option>
                                         </select>
                                     </div>
                                     <div class="col-sm-4">
@@ -52,7 +52,7 @@
                                         <select name="report-restriction" ng-model="ctrl.selectedReportRestrictionId" class="form-control input-sm"
                                                 id="report-restriction" element-modifier="inputValModifier" ng-change="ctrl.restrictionChange(ctrl.selectedReportRestrictionId, ctrl.RestrictionType.ReportRestriction)"
                                                 ng-options="item.id as item.name for item in ctrl.reportRestrictionEntities">
-                                            <option value="">--None--</option>
+                                            <option value="">None</option>
                                         </select>
                                     </div>
                                 </div>
