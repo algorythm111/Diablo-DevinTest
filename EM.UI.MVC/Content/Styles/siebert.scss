@@ -1,3 +1,5 @@
+@import "../../Content/node_modules/bootstrap-sass/assets/stylesheets/bootstrap/mixins/alerts";
+
 $siebert-blue-1: #0066A6;
 $siebert-blue-2: #2677AB;
 $siebert-blue-3: #3E95D1;
@@ -9,6 +11,10 @@ $siebert-border: #4141411D;
 
 .siebert {
     font-family: 'Neue Haas Grotesk Display Pro', sans-serif;
+
+    .alert-success, .alert-info {
+        @include alert-variant($siebert-white, $siebert-blue-1, $siebert-blue-1);
+    }
 
     .navbar-prod,
     .navbar-non-prod {

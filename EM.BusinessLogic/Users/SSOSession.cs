@@ -152,7 +152,7 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, "Certificate Response: {Provider.CertificateString}. Cannot verify response signature", Provider.CertificateString);
+                    log.Error(ex, "Certificate Response: {Provider_CertificateString}. Cannot verify response signature", Provider.CertificateString);
                     return SSOSignInResult.RESPONSE_SIGNATURE_FAILED;
                 }
 
@@ -235,7 +235,7 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, "SSO Company ID: {ssoCompanyId}, Certificate Response: {Provider.CertificateString}. No public key available for the response", ssoCompanyId, Provider.CertificateString);
+                    log.Error(ex, "SSO Company ID: {ssoCompanyId}, Certificate Response: {Provider_CertificateString}. No public key available for the response", ssoCompanyId, Provider.CertificateString);
                     return SSOSignInResult.UNABLE_TO_IMPORT_PROVIDERS_PUBLIC_KEY_FOR_ASSERTION;
                 }
 
@@ -249,7 +249,7 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, "Certificate Assertion: {Provider.CertificateString}. Cannot verify assertion signature", Provider.CertificateString);
+                    log.Error(ex, "Certificate Assertion: {Provider_CertificateString}. Cannot verify assertion signature", Provider.CertificateString);
                     return SSOSignInResult.ASSERTION_SIGNATURE_FAILED;
                 }
                 signingPresent = true;
@@ -320,7 +320,7 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error(ex, "User Location Type: {Provider.UserLocation}. Unable to map to federated user", Provider.UserLocation);
+                log.Error(ex, "User Location Type: {Provider_UserLocation}. Unable to map to federated user", Provider.UserLocation);
                 switch (Provider.UserLocation)
                 {
                     case SSOLocationType.SAMLAttribute:
@@ -354,7 +354,7 @@ namespace EM.BusinessLogic.Users
             }
             catch (Exception ex)
             {
-                log.Error(ex, "Company Location Type: {Provider.CompanyLocation}. Unable to map to company", Provider.CompanyLocation);
+                log.Error(ex, "Company Location Type: {Provider_CompanyLocation}. Unable to map to company", Provider.CompanyLocation);
                 return SSOSignInResult.COMPANY_ELEMENT_NOT_IN_SSO_PROVIDER_SPECIFIED_LOCATION;
             }
 
@@ -390,7 +390,7 @@ namespace EM.BusinessLogic.Users
                 }
                 catch (Exception ex)
                 {
-                    log.Error(ex, "SAML Issuer: {samlResponse.Issuer.NameIdentifier}. Unable to lookup federated user", samlResponse.Issuer.NameIdentifier);
+                    log.Error(ex, "SAML Issuer: {samlResponse_Issuer_NameIdentifier}. Unable to lookup federated user", samlResponse.Issuer.NameIdentifier);
                     return SSOSignInResult.FEDERATED_USER_LOOKUP_ERROR;
                 }
 
@@ -401,7 +401,7 @@ namespace EM.BusinessLogic.Users
 
                 Issuer = Provider.Issuer;
                 var federatedLoginResult = SSOLogin(ipAddress, 0, 0, SSOLoginType.Federated);
-                log.Debug("Login ID: {LoginId}, Federation User: {federationUser}, SAML Issuer: {samlResponse.Issuer.NameIdentifier}. SAML 2.0 exit", LoginId, federationUser, samlResponse.Issuer.NameIdentifier);
+                log.Debug("Login ID: {LoginId}, Federation User: {federationUser}, SAML Issuer: {samlResponse_Issuer_NameIdentifier}. SAML 2.0 exit", LoginId, federationUser, samlResponse.Issuer.NameIdentifier);
                 return federatedLoginResult;
             }
             // end special handling for TDA
@@ -493,7 +493,7 @@ namespace EM.BusinessLogic.Users
 
             Issuer = Provider.Issuer;
             var loginResult = SSOLogin(ipAddress, roleId, companyId);
-            log.Debug("Login ID: {LoginId}, CompanyID: {companyId}, Federation User: {federationUser}, FederationMapFieldType: {Provider.FederationMapFieldType}, FederationRole: {federationRole}. SAML 1.0 exit", LoginId, companyId, federationUser, Provider.FederationMapFieldType, federationRole);
+            log.Debug("Login ID: {LoginId}, CompanyID: {companyId}, Federation User: {federationUser}, FederationMapFieldType: {Provider_FederationMapFieldType}, FederationRole: {federationRole}. SAML 1.0 exit", LoginId, companyId, federationUser, Provider.FederationMapFieldType, federationRole);
             return loginResult;
         }
 

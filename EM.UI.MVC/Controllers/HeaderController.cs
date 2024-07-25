@@ -633,6 +633,7 @@ namespace EM.UI.MVC.Controllers
                 Action = "Index",
                 ElementId = "companySettingsNavLink"
             };
+
             var securities = new NavigationLinkViewModel()
             {
                 Caption = "SECURITIES",
@@ -746,8 +747,19 @@ namespace EM.UI.MVC.Controllers
                 SortOrder = 11,
                 ElementId = "investorFirmsNavLink"
             };
+            var restrictions = new NavigationLinkViewModel()
+            {
+                Caption = "APPLY RESTRICTIONS",
+                SortOrder = 12,
+                IsVisible = whiteList.Contains("SETTINGS.RESTRICTIONS"),
+                Area = "Settings",
+                Controller = "Restrictions",
+                Action = "Index",
+                ElementId = "applyRestrictionsNavLink"
+            };
 
             settings.SubLinks.Add(company);
+            settings.SubLinks.Add(restrictions);
             settings.SubLinks.Add(esppPlans);
             settings.SubLinks.Add(esppparticipantportal);
             settings.SubLinks.Add(esppsalaries);

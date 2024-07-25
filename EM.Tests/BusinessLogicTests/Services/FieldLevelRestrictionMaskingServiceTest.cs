@@ -1,0 +1,59 @@
+﻿using EM.BusinessLogic.FieldLevelRestriction.Validation;
+using EM.BusinessLogic.Interfaces.Persistence;
+using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Interfaces.Validation;
+using EM.BusinessLogic.Services;
+using EM.DTO.FieldLevelRestriction;
+using EM.Entities.Results;
+using FluentValidation.Results;
+using Moq;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Xunit;
+
+namespace EM.Tests.BusinessLogicTests.Services
+{
+    public class FieldLevelRestrictionMaskingServiceTest
+    {
+        private readonly Mock<IFieldLevelRestrictionMaskingRepository> _mockRepo;
+        private readonly Mock<IMaskEntitiesValidationRepository> _mockValidationRepo;
+        private readonly FieldLevelRestrictionMaskingService _service;
+
+        public FieldLevelRestrictionMaskingServiceTest()
+        {
+            _mockRepo = new Mock<IFieldLevelRestrictionMaskingRepository>();
+            _mockValidationRepo = new Mock<IMaskEntitiesValidationRepository>();
+            _service = new FieldLevelRestrictionMaskingService(_mockRepo.Object, _mockValidationRepo.Object);
+        }
+
+        [Fact]
+        public async Task CreateEntity_WithInvalidInput_ReturnsErrorResult()
+        {
+            // Arrange
+            var maskEntitiesDTO = new MaskEntitiesDTO();
+            var userId = 1;
+            var validationErrors = new List<ValidationFailure>
+            {
+                new ValidationFailure("Mask Name", "'Mask Name' must not be empty."),
+                new ValidationFailure("Company Id", "'Company Id' must not be empty.")
+            };
+            var validationResult = new ValidationResult(validationErrors);
+            var validator = new MaskEntitiesValidator(_mockValidationRepo.Object);
+            SetupMockRepoCreateEntity(new SaveResult());
+
+            // Act
+            var saveResult = await _service.CreateEntity(maskEntitiesDTO, userId);
+
+            // Assert
+            Assert.NotNull(saveResult);
+            Assert.NotEmpty(saveResult.Errors);
+            Assert.Contains("'Mask Name' must not be empty.", saveResult.Errors);
+            Assert.Contains("'Company Id' must not be empty.", saveResult.Errors);
+        }
+
+        private void SetupMockRepoCreateEntity(ISaveResult expectedResult)
+        {
+            _mockRepo.Setup(repo => repo.CreateEntity(It.IsAny<MaskEntitiesDTO>(), It.IsAny<int>())).ReturnsAsync(expectedResult);
+        }
+    }
+}

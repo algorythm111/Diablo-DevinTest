@@ -80,14 +80,19 @@
     padding-bottom: 1rem;
 }
 
-.mt--3px {
-    margin-top: -3px;
-}
-
 .taletter-loader-spacer {
     min-height: 71.8px;
 }
 
 .taletter-run-options-modal-body {
     min-height: 420px; // this is needed to fit the datepicker popup. Alternatively, use datepicker-append-to-body="true".
+}
+
+.taletter-fields-help-modal-body {
+    max-height: calc(100vh - 200px);
+}
+
+.list-padded {
+    line-height: 125%;
+    padding-left: 15px;
 }
