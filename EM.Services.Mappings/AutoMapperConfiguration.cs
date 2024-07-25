@@ -695,6 +695,7 @@ namespace EM.Services.Mappings
                 // Grant Attribute
                 config.AddProfile(new FromGrantAttributeCreateDtoProfile());
                 config.AddProfile(new FromGrantAttributeListValueProfile());
+                config.AddProfile(new FromGrantAttributeUpdateDtoProfile());
 
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());
