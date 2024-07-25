@@ -14,10 +14,6 @@ namespace settings.restrictions{
                 displayName: "Save",
                 action: () => this.saveMaskSettings(),
                 disabled: false,
-            },
-            {
-                displayName: "",
-                action: () => null
             }
         ];
 
