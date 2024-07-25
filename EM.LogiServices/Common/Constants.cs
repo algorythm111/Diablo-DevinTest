@@ -15,6 +15,7 @@
         public const string CUSTOM_ATTRIBUTE_COMPANY_ID = "CompanyID";
         public const string EXPECTED_EXCEPTION_NOT_FOUND = "Dundas.BI.NotFoundException";
         public const string EXPECTED_ACCOUNT_CREATION_ERROR = "Account Creation Failed.";
+        public static readonly string SERVER_ERROR = "Server Error";
 
         // Routes
         public const string LOGI_LOG_ON_ROUTE = "LogOn/";

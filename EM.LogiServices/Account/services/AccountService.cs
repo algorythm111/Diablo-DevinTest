@@ -4,6 +4,7 @@ using EM.LogiServices.Account.Interfaces;
 using EM.LogiServices.Common;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Web.Security;
 
@@ -22,7 +23,7 @@ namespace EM.LogiServices.Account.Services
         /// <returns></returns>
         public async Task<LogiAPIResponseDTO<AccountDataDTO>> CreateAccount(string name, int userId, int companyId, string sessionId)
         {
-            var headers = LogiAPICallHelper.GetHeader(sessionId);
+            var headers = LogiAPICallHelper.GetAuthHeader(sessionId);
             List<CustomAttributeData> customAttributes = await GetCustomAttributes(userId, companyId, headers);
             AccountDataDTO accountData = new AccountDataDTO
             {
@@ -89,11 +90,11 @@ namespace EM.LogiServices.Account.Services
         /// <returns></returns>
         public async Task<LogiAPIResponseDTO<AccountDataDTO>> GetAccountByName(string name, string sessionId)
         {
-            var headers = LogiAPICallHelper.GetHeader(sessionId);
+            var headers = LogiAPICallHelper.GetAuthHeader(sessionId);
             var response = await LogiAPICallHelper.PostAsync<string, AccountDataDTO>(name, Constants.LOGI_ACCOUNT_NAME_ROUTE, headers);
             //Not found is expected exception
-            if (response.LogiServerError != null
-                && response.LogiServerError.ExceptionType.Contains(Constants.EXPECTED_EXCEPTION_NOT_FOUND))
+            if (response.Errors != null
+                && response.Errors.Any(x => x.ExceptionType.Contains(Constants.EXPECTED_EXCEPTION_NOT_FOUND)))
                 response.IsSuccess = true;
 
             return response;

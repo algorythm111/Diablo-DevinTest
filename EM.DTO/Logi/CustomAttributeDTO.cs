@@ -1,5 +1,5 @@
 ﻿
-namespace EM.DTO.Logi
+namespace EM.DTO.LOGI
 {
     /// <summary>
     /// Custom Attribute

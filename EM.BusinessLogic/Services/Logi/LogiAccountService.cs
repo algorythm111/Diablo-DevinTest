@@ -85,14 +85,14 @@ namespace EM.Services.Services
             var existingLogiUser = (await _accountService.GetAccountByName(name, adminSession));
             if (!existingLogiUser.IsSuccess)
             {
-                return CommonService.GetError<LogiUserMappingDto>(log, existingLogiUser.Errors);
+                return CommonService.GetError<LogiUserMappingDto>(log, existingLogiUser.ValidationMessages);
             }
             if (existingLogiUser.Result == null)
             {
                 var account = await _accountService.CreateAccount(name, userId, companyId, adminSession);
                 if (!account.IsSuccess)
                 {
-                    return CommonService.GetError<LogiUserMappingDto>(log, account.Errors);
+                    return CommonService.GetError<LogiUserMappingDto>(log, account.ValidationMessages);
                 }
                 SetLogiDetails(result, account.Result);
             }
@@ -116,13 +116,13 @@ namespace EM.Services.Services
 
             if (!logOnTokenResponse.IsSuccess)
             {
-                return GetError(errorMessage, logOnTokenResponse.Errors);
+                return GetError(errorMessage, logOnTokenResponse.ValidationMessages);
             }
             var logOnToken = new LogOnTokenRequest { LogOnToken = logOnTokenResponse.Result.LogOnToken.ToString() };
             var session = await _sessionService.CreateUserSession(logOnToken);
             if (!session.IsSuccess || string.IsNullOrEmpty(session.Result.SessionId))
             {
-                return GetError(errorMessage, session.Errors);
+                return GetError(errorMessage, session.ValidationMessages);
             }
             return new LogiAPIResponseDTO<string>() { Result = session.Result.SessionId, IsSuccess = true };
         }

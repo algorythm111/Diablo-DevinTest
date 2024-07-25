@@ -13,13 +13,12 @@ namespace EM.Services.Services
         /// Log error and return error
         /// </summary>
         /// <param name="log"></param>
-        /// <param name="logOnTokenError"></param>
-        /// <param name="errors"></param>
+        /// <param name="validationMessages"></param>
         /// <returns></returns>
-        internal static LogiAPIResponseDTO<Type> GetError<Type>(ILogger log, IList<string> errors)
+        internal static LogiAPIResponseDTO<Type> GetError<Type>(ILogger log, IList<string> validationMessages)
         {
-            log.Error(string.Join(" ", errors));
-            return new LogiAPIResponseDTO<Type>() { Errors = errors, IsSuccess = false };
+            log.Error(string.Join(" ", validationMessages));
+            return new LogiAPIResponseDTO<Type>() { ValidationMessages = validationMessages, IsSuccess = false };
         }
 
     }

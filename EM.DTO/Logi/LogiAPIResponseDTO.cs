@@ -2,17 +2,14 @@
 
 namespace EM.DTO.LOGI
 {
-    /// <summary>
-    /// Base Logi API response
-    /// </summary>
-    /// <typeparam name="TResult"></typeparam>
-    public class LogiAPIResponseDTO<TResult>
+    public class LogiAPIResponseDTO : LogiAPIResponseBase
     {
-        public bool IsSuccess { get; set; }
+        public object Result { get; set; }
+    }
 
-        public IList<string> Errors { get; set; }
-
+    public class LogiAPIResponseDTO<TResult> : LogiAPIResponseBase
+    {
         public TResult Result { get; set; }
-        public LogiErrorResponseDto LogiServerError { get; set; }
+
     }
 }

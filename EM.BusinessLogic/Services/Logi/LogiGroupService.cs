@@ -1,34 +1,37 @@
-﻿using EM.BusinessLogic.Interfaces.Logi;
-using EM.BusinessLogic.Interfaces.Results;
-using EM.DTO.Logi;
+﻿using EM.BusinessLogic.Interfaces;
+using EM.DTO.LOGI;
 using EM.LogiServices.Group.Interfaces;
+using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services.Logi
+
 {
     public class LogiGroupService : ILogiGroupService
     {
-        private readonly IGroupPostService _groupService;
+        private readonly ILogiGroupPostService _logiGroupService;
 
-        LogiGroupService(IGroupPostService groupService) {
-            this._groupService = groupService;
+        public LogiGroupService(ILogiGroupPostService groupService)
+        {
+            this._logiGroupService = groupService;
         }
 
-        public ISaveResult AddGroupMembers(string GroupId, ModifyGroupOptionsDTO addOptions)
+        public Task<LogiAPIResponseDTO> AddGroupMembers(string GroupId, ModifyGroupOptionsDTO addOptions)
         {
             throw new System.NotImplementedException();
         }
 
-        public ISaveResult CreatGroup(GroupDataDTO data)
+        public async Task<LogiAPIResponseDTO<GroupDataPostDTO>> CreatGroup(GroupDataPostDTO data)
+        {
+            return await this._logiGroupService.CreateGroup(data);
+        }
+
+
+        public Task<LogiAPIResponseDTO> DeleteGroup(string groupId)
         {
             throw new System.NotImplementedException();
         }
 
-        public ISaveResult DeleteGroup(string groupId)
-        {
-            throw new System.NotImplementedException();
-        }
-
-        public ISaveResult DeleteGroupMembers(string GroupId, ModifyGroupOptionsDTO deleteOptions)
+        public Task<LogiAPIResponseDTO> DeleteGroupMembers(string GroupId, ModifyGroupOptionsDTO deleteOptions)
         {
             throw new System.NotImplementedException();
         }
