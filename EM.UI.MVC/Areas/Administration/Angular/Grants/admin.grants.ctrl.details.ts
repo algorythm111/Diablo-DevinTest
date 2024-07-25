@@ -15,8 +15,7 @@
             "validationService",
             "$timeout",
             "grantGateway",
-            "$localStorage",
-            "$uibModal",
+            "$localStorage"
         ];
 
         constructor(
@@ -27,7 +26,6 @@
             private readonly $timeout: ng.ITimeoutService,
             private readonly grantGateway,
             private readonly $localStorage: LocalStorageService,
-            private readonly $uibModal: ng.ui.bootstrap.IModalService,
         ) {
             // validation
             this.$scope.$watch('newGrantDetailsForm.$valid', (value) => {
@@ -103,6 +101,8 @@
                     this.grantService.awardOptions.grantTypes.push('PIU');
             }
 
+            this.grantService.grant.performanceCycleSegments = [];
+
             this.setNoSecurityCurrencyValidity(true);
             if (this.grantService.grant.planId) {
                 const planPromise = this.grantGateway.getPlan(this.grantService.grant.planId);
@@ -171,18 +171,21 @@
             const templateId = this.grantService.grant.vestingTemplateId as number;
             let invalidTemplateId = true;
             let invalidPerformanceScheduleId = true;
+            this.grantService.grant.performanceCycleSegments = [];
 
             if (this.grantService.grant.performanceAwardType === 'Multiplier' && templateId == null) {
-                this.isPerformanceCycleDisabled = true;
+                this.isPerformanceCycleDisabled = true;                
+                this.grantService.grant.isHybridModel = false;
                 this.grantService.grant.vestingTemplateId = this.grantService.grant.performanceScheduleId;
             }
 
             if (this.grantService.grant.performanceAwardType === 'Multiplier' && templateId >= 0) {
 
                 this.isPerformanceCycleDisabled = true;
+                this.grantService.grant.isHybridModel = false;
                 this.grantService.grant.performanceScheduleId = templateId;
             }
-            else if (this.grantService.grant.performanceAwardType === 'Banking') {
+            else if (this.grantService.grant.performanceAwardType === 'Banking' && !this.grantService.grant.isHybridModel) {
 
                 this.isPerformanceCycleDisabled = false;
 
@@ -236,6 +239,7 @@
             this.grantService.grant.performanceAwardType = null;
             this.grantService.grant.performanceScheduleId = null;
             this.grantService.grant.vestingTemplateId = null;
+            this.grantService.grant.isHybridModel = false;
             this.grantService.grant.employeeAwardAccountingMethod = "Fixed";
             this.loadDefaultGrantAction();
         }
@@ -290,17 +294,6 @@
         private setNoSecurityCurrencyValidity(isValid: boolean) {
             const stockIncentivePlan = this.$scope.newGrantDetailsForm.stockIncentivePlan as ng.INgModelController;
             stockIncentivePlan.$setValidity("requireSecurityCurrency", isValid);
-        }
-
-        public showPerformanceCyclesPopUp() {
-            var uibModalInsance = this.$uibModal.open({
-                templateUrl: "/em/Areas/Administration/Angular/Grants/admin.grants.modal.performanceCyclesGrantModification.html",
-                controller: "adminGrantsCancelReplaceModificationController",
-                controllerAs: "ctrl",
-                size: "xl",
-                backdrop: 'static',
-                keyboard: false
-            });
         }
     }
 

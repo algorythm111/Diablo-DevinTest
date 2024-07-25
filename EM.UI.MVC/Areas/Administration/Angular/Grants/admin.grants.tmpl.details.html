@@ -44,7 +44,7 @@
 
                 <!-- Vesting Template -->
                 <div class="col-sm-4" ng-if="!ctrl.grantService.grant.awardType || ctrl.grantService.grant.awardType !== 'PNQ' &&
-                 (!ctrl.grantService.grant.performanceAwardType || ctrl.grantService.grant.performanceAwardType === 'Multiplier')">
+                 (!ctrl.grantService.grant.performanceAwardType || ctrl.grantService.grant.performanceAwardType === 'Multiplier') || ctrl.grantService.grant.isHybridModel">
                     <div class="form form-group">
                         <label class="control-label" for="vestingTemplate">VESTING TEMPLATE</label>
                         <select id="vestingTemplate" class="form-control input-sm" name="vestingTemplate" element-modifier="inputValModifier" required ng-change="ctrl.performanceCycleSelector()"
@@ -55,7 +55,7 @@
                 </div>
 
                 <!--VESTING Template-->
-                <div class="col-sm-4" ng-if="ctrl.grantService.grant.awardType === 'PNQ' || ctrl.grantService.grant.performanceAwardType === 'Banking'">
+                <div class="col-sm-4" ng-if="ctrl.grantService.grant.awardType === 'PNQ' || (ctrl.grantService.grant.performanceAwardType === 'Banking' && !ctrl.grantService.grant.isHybridModel)">
                     <div class="form form-group">
                         <label class="control-label" for="vestingTemplate">VESTING TEMPLATE</label>
                         <select name="vestingTemplate" ng-model="ctrl.grantService.grant.vestingTemplateId" class="form-control input-sm" required element-modifier="inputValModifier"

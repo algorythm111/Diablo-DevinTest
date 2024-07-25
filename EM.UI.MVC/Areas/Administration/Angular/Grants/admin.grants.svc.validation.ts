@@ -17,6 +17,7 @@
         // new Grant
         isValidGranteesTab: false,
         newGrantDetailsForm: false,
+        performanceCyclesForm: false,
     }
 
     constructor() {

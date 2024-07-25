@@ -59,33 +59,52 @@
                 $localStorage.userProfileLocal.enableLongShares;
         };
 
+        me.checkMPgoNext = function () {
+            // if from was invalid and we never got market price, get it here before moving on. Allow 0 marketPriceAtAward for PIU as it is correct value
+            if (!me.grantService.grant.marketPriceAtAward && !(me.grantService.grant.awardType === 'PIU' && me.grantService.grant.marketPriceAtAward === 0)) {
+                var marketPricePromise = grantService
+                    .getMarketPrice(me.grantService.grant.grantDate,
+                        me.grantService.grant.planId,
+                        me.grantService.grant.awardType);
+                marketPricePromise.then(function (result) {
+                    me.grantService.grant.marketPriceAtAward = result.value;
+                });
+                marketPricePromise.finally(function () {
+                    me.persistAward(false);
+                });
+            } else {
+                me.persistAward(false);
+            }
+        }
         me.nextStep = function () {
             if (me.currentState.includes("Grantees")) {
-                $state.go("Details");
+                    $state.go("Details");
             } else if (me.currentState.includes("Details")) {
-                $state.go("PerformanceCycles");
-            } else if (me.currentState.includes("PerformanceCycles")) {
-                // if from was invalid and we never got market price, get it here before moving on. Allow 0 marketPriceAtAward for PIU as it is correct value
-                if (!me.grantService.grant.marketPriceAtAward && !(me.grantService.grant.awardType === 'PIU' && me.grantService.grant.marketPriceAtAward === 0)) {
-                    var marketPricePromise = grantService
-                        .getMarketPrice(me.grantService.grant.grantDate,
-                            me.grantService.grant.planId,
-                            me.grantService.grant.awardType);
-                    marketPricePromise.then(function (result) {
-                        me.grantService.grant.marketPriceAtAward = result.value;
-                    });
-                    marketPricePromise.finally(function () {
-                        me.persistAward(false);
-                    });
-                } else {
-                    me.persistAward(false);
+                
+                if (me.grantService.grant.isHybridModel) {
+                    if (this.grantService.grant.vestingTemplateId > 0 && this.grantService.grant.planId > 0) {
+                        $state.go("PerformanceCycles");
+                    }
+                    else {
+                        $scope.$broadcast("manualValidation", true);
+                    }
                 }
+                else {
+                    me.checkMPgoNext();
+                }
+            } else if (me.currentState.includes("PerformanceCycles")) {
+                me.checkMPgoNext();
             }
         }
 
         me.previousStep = function () {
             if (me.currentState.includes("Confirm")) {
-                $state.go("PerformanceCycles");
+                if (me.grantService.grant.isHybridModel) {
+                    $state.go("PerformanceCycles");
+                }
+                else {
+                    $state.go("Details");  
+                }
             } else if (me.currentState.includes("PerformanceCycles")) {
                 $state.go("Details");         
             } else if (me.currentState.includes("Details")) {
