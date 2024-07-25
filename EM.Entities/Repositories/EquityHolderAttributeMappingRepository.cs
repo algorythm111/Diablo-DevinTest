@@ -21,7 +21,7 @@ namespace EM.Entities.Repositories
     /// </summary>
     public class EquityHolderAttributeMappingRepository : SessionInfoRepository, IEquityHolderAttributeMappingRepository
     {
-        private const string duplicateAttributeValue = "Value is already present for the date";
+        private const string duplicateAttributeValue = "value is already exist for the date";
         private const string InvalidData = "Invalid Data.";
         private const string InvalidAsOfDate = "Invalid AsOfDate.";
         public EquityHolderAttributeMappingRepository(IOracleContext dbContext) : base(dbContext)
