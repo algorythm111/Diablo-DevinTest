@@ -1799,7 +1799,7 @@ namespace EM.Entities.Repositories
         public ISaveResult DeletePurchasePeriodContribution(int companyId, int transactionId)
         {
             var result = new SaveResult();
-            var goodTransactionCode = new List<string> { "PURCHASE", "TOREFUND", "TOREFUNDF", "TOREFUNDL", "LIMITRESID" };
+            var goodTransactionCode = new List<string> { "PURCHASE", "REFUND", "TOREFUND", "TOREFUNDF", "TOREFUNDL" };
 
             var entity = context.ESPP_EMPLOYEE_TRANSACTIONS.FirstOrDefault(x =>
                 x.EMPLOYEETRANSACTIONID == transactionId &&
@@ -1811,15 +1811,21 @@ namespace EM.Entities.Repositories
                 return result;
             }
 
-            var maxEmployeeTransactionId = context.ESPP_EMPLOYEE_TRANSACTIONS
-                .Where(eet => eet.EQUITYHOLDERID == entity.EQUITYHOLDERID &&
-                               eet.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID ==
-                                   entity.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID &&
-                               eet.PURCHASEID.HasValue &&
-                               goodTransactionCode.Contains(eet.TRANSACTIONTYPECODE))
-                .Max(x => x.EMPLOYEETRANSACTIONID);
-
-            var isEditable = maxEmployeeTransactionId == null || transactionId > maxEmployeeTransactionId;
+            var isEditable = context.ESPP_EMPLOYEE_TRANSACTIONS
+                .Where(eet =>
+                    eet.EQUITYHOLDERID == entity.EQUITYHOLDERID &&
+                    goodTransactionCode.Contains(eet.TRANSACTIONTYPECODE))
+                .GroupBy(eet => new { eet.PURCHASEPERIODID, eet.EQUITYHOLDERID })
+                .Select(g => new
+                {
+                    EquityHolderId = g.Key.EQUITYHOLDERID,
+                    PurchasePeriodId = g.Key.PURCHASEPERIODID,
+                    MaxEmployeeTransactionId = g.Max(x => x.EMPLOYEETRANSACTIONID)
+                })
+                .Select(maxIds =>
+                    maxIds.MaxEmployeeTransactionId == null ||
+                    transactionId > maxIds.MaxEmployeeTransactionId)
+                .FirstOrDefault();
 
             if (!isEditable)
             {
