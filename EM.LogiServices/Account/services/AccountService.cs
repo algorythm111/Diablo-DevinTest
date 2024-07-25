@@ -1,4 +1,5 @@
-﻿using EM.DTO.LOGI;
+﻿using EM.DTO.Logi;
+using EM.DTO.LOGI;
 using EM.LogiServices.Account.Interfaces;
 using EM.LogiServices.Common;
 using System;
@@ -22,6 +23,7 @@ namespace EM.LogiServices.Account.Services
         public async Task<LogiAPIResponseDTO<AccountDataDTO>> CreateAccount(string name, int userId, int companyId, string sessionId)
         {
             var headers = LogiAPICallHelper.GetHeader(sessionId);
+            List<CustomAttributeData> customAttributes = await GetCustomAttributes(userId, companyId, headers);
             AccountDataDTO accountData = new AccountDataDTO
             {
                 Name = name,
@@ -29,25 +31,54 @@ namespace EM.LogiServices.Account.Services
                 AccountType = Constants.DEFAULT_ACCOUNT_TYPE,
                 SeatKind = SeatKindDTO.PowerUser,
                 Password = Membership.GeneratePassword(25, 10),
-                CustomAttributes = new List<CustomAttributeData> {
-                                       new CustomAttributeData
-                                          { Key = Constants.CUSTOM_ATTRIBUTE_USER_ID,
-                                           Value = new Value{
-                                            AttributeId= Constants.CUSTOM_ATTRIBUTE_USER_ID,
-                                            SingleValue= userId.ToString(),
-                                            Values=new List<string>{ userId.ToString() }
-                                            }  },
-                                       new CustomAttributeData
-                                         { Key = Constants.CUSTOM_ATTRIBUTE_COMPANY_ID,
-                                           Value = new Value{
-                                            AttributeId= Constants.CUSTOM_ATTRIBUTE_COMPANY_ID,
-                                            SingleValue= companyId.ToString(),
-                                            Values=new List<string>{ companyId.ToString() }
-                                            }  }
-                }
+                CustomAttributes = customAttributes
             };
             var response = await LogiAPICallHelper.PostAsync<AccountDataDTO, AccountDataDTO>(accountData, Constants.LOGI_ACCOUNT_ROUTE, headers);
             return response;
+        }
+
+        /// <summary>
+        /// Custom Attributes
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="companyId"></param>
+        /// <param name="headers"></param>
+        /// <returns></returns>
+        private async Task<List<CustomAttributeData>> GetCustomAttributes(int userId, int companyId, Dictionary<string, IEnumerable<string>> headers)
+        {
+            var customAttributes = new List<CustomAttributeData>();
+            var response = await LogiAPICallHelper.GetAsync<List<CustomAttributeDTO>>(Constants.LOGI_CUSTOM_ATTRIBUTE_ROUTE, headers);
+            if (response.IsSuccess && response.Result.Count > 0)
+            {
+                foreach (var customAttribute in response.Result)
+                {
+                    if (customAttribute.Value.Name == Constants.CUSTOM_ATTRIBUTE_USER_ID)
+                        customAttributes.Add(SetCustomAttribute(customAttribute, userId));
+                    if (customAttribute.Value.Name == Constants.CUSTOM_ATTRIBUTE_COMPANY_ID)
+                        customAttributes.Add(SetCustomAttribute(customAttribute, companyId));
+                }
+            }
+            return customAttributes;
+        }
+
+        /// <summary>
+        /// Set Custom Attribute Value
+        /// </summary>
+        /// <param name="customAttribute"></param>
+        /// <param name="customAttributeValue"></param>
+        /// <returns></returns>
+        private CustomAttributeData SetCustomAttribute(CustomAttributeDTO customAttribute, int customAttributeValue)
+        {
+            return new CustomAttributeData
+            {
+                Key = customAttribute.Key,
+                Value = new Value
+                {
+                    AttributeId = customAttribute.Key,
+                    SingleValue = customAttributeValue.ToString(),
+                    Values = new List<string> { customAttributeValue.ToString() }
+                }
+            };
         }
 
         /// <summary>
@@ -60,6 +91,11 @@ namespace EM.LogiServices.Account.Services
         {
             var headers = LogiAPICallHelper.GetHeader(sessionId);
             var response = await LogiAPICallHelper.PostAsync<string, AccountDataDTO>(name, Constants.LOGI_ACCOUNT_NAME_ROUTE, headers);
+            //Not found is expected exception
+            if (response.LogiServerError != null
+                && response.LogiServerError.ExceptionType.Contains(Constants.EXPECTED_EXCEPTION_NOT_FOUND))
+                response.IsSuccess = true;
+
             return response;
         }
 

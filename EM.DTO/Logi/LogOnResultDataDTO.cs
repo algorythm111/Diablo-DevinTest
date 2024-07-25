@@ -1,13 +1,16 @@
-﻿namespace EM.DTO.LOGI
+﻿using EM.DTO.Logi;
+
+namespace EM.DTO.LOGI
 {
     /// <summary>
-    /// Log On Token DTO
+    /// LogOn Result Data Dto
     /// </summary>
-    public class LogiErrorResponseDto
+    public class LogOnResultDataDto
     {
-        public string ExceptionMessage { get; set; }
-        public string ExceptionType { get; set; }
-        public string StackTrace { get; set; }
+        public string AdditionalDetails { get; set; }
+        public LogOnFailureReasonDto LogOnFailureReason { get; set; }
+        public string SessionId { get; set; }
+        public string Message { get; set; }
     }
 
 }

@@ -420,6 +420,7 @@
     <Compile Include="Securities\Validation\IsinValidator.cs" />
     <Compile Include="Services\EquityHolderAttributeMappingService.cs" />
     <Compile Include="Services\EquityHolderAttributeService.cs" />
+    <Compile Include="Services\CommonService.cs" />
     <Compile Include="Services\Logi\LogiAccountService.cs" />
     <Compile Include="Services\Logi\LogiGroupService.cs" />
     <Compile Include="Transactions\TaLetterLog.cs" />

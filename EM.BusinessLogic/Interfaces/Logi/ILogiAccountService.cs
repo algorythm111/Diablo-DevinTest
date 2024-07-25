@@ -8,12 +8,8 @@ namespace EM.BusinessLogic.Interfaces
         /// <summary>
         /// Creates a logi account if not exist. Returns session id.
         /// </summary>
-        /// <param name="loginName"></param>
-        /// <param name="userId"></param>
-        /// <param name="companyId"></param>
-        /// <param name="roleId"></param>
-        /// <param name="securityLevel"></param>
+        /// <param name="account"></param>
         /// <returns></returns>
-        Task<LogiAPIResponseDTO<string>> LogiAccountSession(string loginName, int userId, int companyId, int roleId, int securityLevel);
+        Task<LogiAPIResponseDTO<string>> LogiAccountSession(LogiAccountDto account);
     }
 }

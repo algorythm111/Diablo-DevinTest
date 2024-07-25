@@ -37,6 +37,10 @@ namespace EM.LogiServices.Account.Services
             return session;
         }
 
+        /// <summary>
+        /// Get Admin Session
+        /// </summary>
+        /// <returns></returns>
         public async Task<string> GetAdminSession()
         {
             var adminCreds = LogiAPICallHelper.GetLogiAdminCreds();

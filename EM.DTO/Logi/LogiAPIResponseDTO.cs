@@ -2,6 +2,10 @@
 
 namespace EM.DTO.LOGI
 {
+    /// <summary>
+    /// Base Logi API response
+    /// </summary>
+    /// <typeparam name="TResult"></typeparam>
     public class LogiAPIResponseDTO<TResult>
     {
         public bool IsSuccess { get; set; }

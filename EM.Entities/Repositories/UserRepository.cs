@@ -2845,8 +2845,15 @@ namespace EM.Entities.Repositories
             return resetResult;
         }
 
+        #region Logi Symphony
+
+        /// <summary>
+        /// Get Logi Account Id
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <returns></returns>
         [Transaction]
-        public async Task<Guid> CheckLogiUserMapping(int userId)
+        public async Task<Guid> GetLogiAccountId(int userId)
         {
             var result =
                 await context.LOGI_EMS_USER_MAPPING
@@ -2856,6 +2863,11 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        /// <summary>
+        /// Update Logi User Mapping
+        /// </summary>
+        /// <param name="logiUser"></param>
+        /// <param name="loggedInUserId"></param>
         [Transaction]
         public void UpdateLogiUserMapping(LogiUserMappingDto logiUser, int loggedInUserId)
         {
@@ -2882,6 +2894,8 @@ namespace EM.Entities.Repositories
             }
             var result = context.SaveChanges();
         }
+
+        #endregion
 
         [Trace]
         public async Task<bool> CheckForMultipleCompanyAccess(int userId, int roleId)
