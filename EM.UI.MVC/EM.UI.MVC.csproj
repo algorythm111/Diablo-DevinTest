@@ -486,8 +486,6 @@
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\editControlNumber.modal.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.setup.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.list.tmpl.html" />
-    <TypeScriptCompile Include="Areas\Reports\Angular\Dundas\reports.ctrl.reportDundas.ts" />
-    <Content Include="Areas\Reports\Views\Reports\DundasReport.cshtml" />
     <Content Include="Scripts\Embed\dundas.embed.min.js" />
     <Content Include="Scripts\Embed\dundas.embedded.min.js" />
     <Content Include="Views\Account\ResetPassword.cshtml" />

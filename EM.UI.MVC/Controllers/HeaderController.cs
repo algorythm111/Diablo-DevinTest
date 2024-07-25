@@ -613,7 +613,6 @@ namespace EM.UI.MVC.Controllers
             reports.SubLinks.Add(reportBuilder);
             reports.SubLinks.Add(reportCustom);
             reports.SubLinks.Add(auditHistory);
-            //reports.SubLinks.Add(reportGeneratePartial);
 
             // Settings
             var settings = new NavigationLinkViewModel

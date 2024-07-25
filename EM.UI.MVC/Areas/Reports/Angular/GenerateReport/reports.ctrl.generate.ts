@@ -52,6 +52,19 @@
                     "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-title-ellipsis report-text-down-5'>{{row.entity.title}}</div>"
             },
             {
+                field: "isCustomizable",
+                displayName: "CUSTOMIZABLE",
+                width: 150,
+                visible: true,
+                cellFilter: "friendlyBoolFilter",
+                filterCellFiltered: true,
+                filter: {
+                    term: "1",
+                    type: uiGridConstants.filter.SELECT,
+                    selectOptions: [{ value: "Yes", label: "Yes" }, { value: "No", label: "No" }]
+                }
+            },
+            {
                 field: "isFavorite",
                 displayName: "FAVORITE",
                 width: 100,
@@ -94,13 +107,6 @@
             },
             showQuickLook: function (item) {
                 //This code needs to be updated once NextGen documentation is ready for Quick Look.
-
-                //let cshid = vm.reportService.getCSHID(item.reportCode);
-                //if (vm.roleId !== roleEnum.ESPP_Plan_Admin && vm.roleId !== roleEnum.ESPP_ACCOUNTING_ADMIN) {
-                //    MadCap.OpenHelp(cshid, null, null, null, "../help");
-                //} else {
-                //    MadCap.OpenHelp(cshid, null, null, null, "../help_espp");
-                //}
             }
         }
 

@@ -17,9 +17,8 @@
             listenDundasReport(response.logonToken, response.companyId, reportId);
         });
         promise.catch(function (error) {
-            uiAlertsService.clearAlerts();
             if (angular.isDefined(error.data)) {
-                uiAlertsService.addDanger(error.data.message + ": " + error.data.exceptionMessage); 
+                uiAlertsService.danger(error); 
             }
         });
 
