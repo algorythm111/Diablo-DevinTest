@@ -8,11 +8,13 @@ using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Web;
+using EM.LegacyBridge;
 using EM.UI.MVC.Helpers;
 
 namespace EM.UI.MVC.Security
@@ -64,6 +66,7 @@ namespace EM.UI.MVC.Security
 
             if (response.StatusCode != HttpStatusCode.OK)
             {
+                _logger.Error("Error requesting token. Status code = {StatusCodeStr}", response.StatusCode.ToString());
                 throw TokenRequestExceptionFactory.GetException(response, _logger);
             }
 
@@ -74,7 +77,9 @@ namespace EM.UI.MVC.Security
                 var returnValues = JsonConvert.DeserializeObject<Dictionary<string, string>>(responseString);
 
                 // there should be a cookie that came back with SUID. If so, we got a good response.
-                var suidCookie = cookieContainer.GetCookies(new Uri(baseUrl))[0];
+                var suidCookie = cookieContainer.GetCookies(new Uri(baseUrl))[LegacySession.GetEncryptedSUIDCookieName()];
+
+                _logger.Debug("Received SUID cookie {CookieName}", suidCookie?.Name);
                 
                 var accessToken = returnValues["access_token"] ?? "";
                 var expiresIn = returnValues["expires_in"] ?? "2700";
@@ -142,6 +147,8 @@ namespace EM.UI.MVC.Security
         {
             //string domain = suidCookie.Domain;
             DateTime tokenExpiration = DateTime.Now.AddSeconds(expires.ToInt());
+            
+            _logger.Debug("Token expires at {TokenExpiration}", tokenExpiration);
 
             // create SUID cookie
             var secCookie = new HttpCookie(suidCookie.Name, suidCookie.Value);
@@ -178,6 +185,8 @@ namespace EM.UI.MVC.Security
             cookies.Add(secCookie);
             cookies.Add(authCookie);
             cookies.Add(refreshCookie);
+
+            _logger.Debug("Generated cookies: {CookieNames}", string.Join("; ", cookies.Select(c => c.Name)));
 
             return cookies;
         }

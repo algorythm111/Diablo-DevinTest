@@ -12,12 +12,19 @@
         vm.participantService.validationContext.activeForm = 'Profile';
         vm.ctSvc = pptChangeTrackerSvc;
         vm.taxIdVisible = false;
+        vm.applyRetirementDatetoAllGrants = false;
+        vm.applyTaxRetirementDatetoAllGrants = false;
+        vm.participantValueMaxLength = 100;
         vm.latestTaxIdBuffer = "";
         vm.latestEqhCodeBuffer = "";
+        vm.participantAttributeSection = { open: false };
         vm.eqhCodeBuffer = "";
         vm.taxIdBuffer = "";
         vm.particiantInfoDisabled = false; // this is to disable all the regular fields for the participant info
         uiAlertsService.clearAlerts();
+        vm.datasourcepromise;
+        uiAlertsService.clearAlerts();
+        vm.AutoCompleteResult;
 
         if (!vm.participantService.isnewppt && $localStorage.userProfileLocal.hideEqhCode === 'Y' &&
             ($localStorage.userProfileLocal.roleId === roleEnum.ESPP_Plan_Admin || $localStorage.userProfileLocal.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN)) {
@@ -291,7 +298,41 @@
                 });
             });
         };
-
+        vm.onRetirementEligibilityDateChange = function (itemType) {
+            $timeout(function () {
+                var msg = '';
+                var showDialog = false;
+                if (itemType === 'RetirementDate') {
+                    msg = `Do you want to apply RETIREMENT ELIGIBILITY DATE to participant's grant without Retirement Eligibility date?`;
+                    vm.participantService.equityHolder?.retirementEligibilityDate !== null ? showDialog = true : vm.participantService.applyRetirementDatetoAllGrants = false;
+                }
+                else {
+                    msg = `Do you want to apply TAXATION RETIREMENT ELIGIBILITY DATE to participant's grant without Taxation Retirement Eligibility date?`;
+                   vm.participantService.equityHolder?.taxationREDate !== null ? showDialog = true : vm.participantService.applyTaxRetirementDatetoAllGrants = false;
+                }
+                if (showDialog) {
+                    $confirm({
+                        text: msg, ok: 'Yes', cancel: 'No'
+                    },{
+                        size: 'sm'
+                    }).then(() => {
+                        if (itemType === 'RetirementDate') {
+                            vm.participantService.applyRetirementDatetoAllGrants = true;
+                        }
+                        else {
+                            vm.participantService.applyTaxRetirementDatetoAllGrants = true;
+                        }
+                    }).catch(() => {
+                        if (itemType === 'RetirementDate') {
+                            vm.participantService.applyRetirementDatetoAllGrants = false;
+                        }
+                        else {
+                            vm.participantService.applyTaxRetirementDatetoAllGrants = false;
+                        }
+                    });
+                }
+            }, 0);            
+        };
         vm.terminationDateHistory = function () {
             var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
@@ -531,6 +572,96 @@
                 result.changedItems.forEach(function (item) {
                     promises.push(vm.participantGateway.updateCompensationSourceHistory(vm.participantService.equityHolderId, item.asOfDate, item.identifier));
                 });
+                $q.all(promises).then(function () {
+                    deferred.resolve();
+                    vm.participantService.reloadAndReinitializeData();
+                    vm.participantService.isInitialized.initialized = false;
+                });
+            });
+        };
+
+        vm.GetAutocompleteValues = function () {
+            if (!vm.participantAttributeSection.open) {
+                const deferred = $q.defer();
+                const promises = [];
+                promises.push(vm.participantGateway.getParticipantAttributesForAutocomplete());
+                vm.participantService.isInitialized.initialized = false;
+                $q.all(promises).then(function (paMapping) {
+                    vm.participantService.isInitialized.initialized = true;
+                    deferred.resolve();
+                    vm.AutoCompleteResult = paMapping[0].data;
+                });
+            }
+        }
+
+        vm.participantTypeAheadDataSource = function (name) {
+            if (vm.AutoCompleteResult != null && vm.AutoCompleteResult != undefined) {
+                return vm.AutoCompleteResult.find(x => x.name == name)?.attributeValues;
+            }
+        }
+
+        vm.ParticipantAttributeHistory = function (participant) {
+            let historyResult;
+            const modalInstance = $uibModal.open({
+                templateUrl: historyTemplate,
+                controller: 'historyController',
+                controllerAs: 'ctrl',
+                size: '',
+                scope: $scope,
+                // feed these into the controller
+                resolve: {
+                    historicalItems: function () {
+                        historyResult = vm.participantGateway.getParticipantAttributeHistory(vm.participantService.equityHolderId, participant.attributeId);
+                        return historyResult;
+                    },
+                    availableOptions: function () {
+                        return [{ 'isRequired': true, 'allowDeleteItem': participant.name, 'isParticpanAttribute': true }];
+                    },
+                    label: function () {
+                        return participant.name;
+                    },
+                    controlType: function () {
+                        return 'textInput';
+                    },
+                    forceReadOnly: false,
+                    hireDate: function () {
+                        return null;
+                    }
+                }
+            });
+
+            modalInstance.result.then(function (result) {
+                const deferred = $q.defer();
+                const promises = [];
+                // process deleted items first
+
+                let mappingId;
+                let historyIds = [];
+                let historyToUpdates = { "histories": [] };
+                result.deletedItems.forEach(function (item) {
+                    mappingId = item.mappingId;
+                    historyIds.push({
+                        id: item.id,
+                        valueType: item.valueType
+                    });
+                });
+                if (_.some(result.deletedItems)) {
+                    promises.push(vm.participantGateway.deletePAHistory(mappingId, historyIds));
+                }
+                // process updates in chronological order (sorted on the modal)
+                result.changedItems.forEach(function (item) {
+                    historyToUpdates.histories.push({
+                        id: item.id,
+                        mappingId: item.mappingId,
+                        value: item.value,
+                        valueType: item.valueType
+                    });
+                });
+
+                if (_.some(result.changedItems)) {
+                    promises.push(vm.participantGateway.updatePAHistory(historyToUpdates));
+                }
+
                 $q.all(promises).then(function () {
                     deferred.resolve();
                     vm.participantService.reloadAndReinitializeData();
@@ -830,5 +961,14 @@
                     vm.concealEqhCode();
                 });
         }
+
+        vm.setDirty = (pa) => {
+            pa.isDirty = true;
+        }
+
+        vm.limitTo = (event) => {
+            if (event.target.value.length === vm.participantValueMaxLength)
+                event.preventDefault();
+        };
     }
 })();

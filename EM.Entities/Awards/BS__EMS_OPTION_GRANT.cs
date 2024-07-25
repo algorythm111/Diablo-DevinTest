@@ -245,6 +245,8 @@ namespace EM.Entities.Awards
         public string STRAIGHTLINEMETHOD { get; set; }
 
         public DateTime? GRANTACTIONACCEPTBYDATE { get; set; }
+        public long? RULEUID { get; set; }
+        public DateTime? RULEUIDLASTMODDATETIME { get; set; }
 
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
@@ -279,5 +281,6 @@ namespace EM.Entities.Awards
         public virtual ICollection<EMS_RS_AWARD_BANKING> EMS_RS_AWARD_BANKING { get; set; }
 
         public virtual ICollection<EMS_OPTION_DTA_BALANCE> EMS_OPTION_DTA_BALANCE { get; set; }
+        public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE { get; set; }
     }
 }

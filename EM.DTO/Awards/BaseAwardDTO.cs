@@ -24,6 +24,7 @@ namespace EM.DTO.Awards
         public string EmployeeAwardAccountingMethod { get; set; } // enum
         public DateTime AccountingCreateDate { get; set; }
         public DateTime? RetirementEligibilityDate { get; set; }
+        public DateTime? TaxationREDate { get; set; }
         public DateTime SystemEntryDate { get; set; }
         public List<string> AwardLabels { get; set; }
         public string GrantActionSetup { get; set; } // enum
@@ -70,10 +71,15 @@ namespace EM.DTO.Awards
         public List<GeneralCodesDTO> ConnectorKeyValues { get; set; }
 
         public bool HasLongSharesLots { get; set; }
-        public decimal? ISO422ID {get; set;}
+        public decimal? ISO422ID { get; set; }
+        public bool TaxationRetirementEligible { get; set; }
+        public long? RuleUid { get; set; }
+        public long? TaxationRuleUid { get; set; }
+        public string RetirementEligibilityRuleName { get; set; }
+        public string TaxationRetirementEligibilityRuleName { get; set; }
 
         public BaseAwardDTO()
-        {            
+        {
             EquityHolder = new EquityHolderDTO();
             PlanProvisionOverride = new PlanProvisionOverrideDTO();
             ExpenseOverrides = new List<ExpenseOverrideDTO>();

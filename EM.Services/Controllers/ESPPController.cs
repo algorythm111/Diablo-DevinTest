@@ -17,6 +17,7 @@ using EM.Entities.Results;
 using EM.Services.Attributes;
 using EM.Services.Helpers;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
@@ -26,7 +27,6 @@ using System.Net.Http;
 using System.Text;
 using System.Web.Http;
 using System.Web.Http.Description;
-using NewRelic.Api.Agent;
 
 
 namespace EM.Services.Controllers
@@ -971,7 +971,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage SubmitManualExport(ESPPManualExportDTO exp)
         {
             var result = _esppRepository.SubmitExport(exp.ConnectorId, SessionVars.CompanyID, exp.ConnectorFileId,
-                exp.EsppPlanId, exp.OfferingPeriodId, exp.PurchasePeriodId, exp.MasterPurchaseId, exp.DestinationCode, exp.ExportSentItems, false);
+                exp.EsppPlanId, exp.OfferingPeriodId, exp.PurchasePeriodId, exp.MasterPurchaseId, exp.DestinationCode, exp.ExportSentItems, exp.IsDelta, false);
 
             if (result.Successful)
             {
@@ -994,7 +994,7 @@ namespace EM.Services.Controllers
         public HttpResponseMessage SubmitManualExportForce(ESPPManualExportDTO exp)
         {
             var result = _esppRepository.SubmitExport(exp.ConnectorId, SessionVars.CompanyID, exp.ConnectorFileId,
-                exp.EsppPlanId, exp.OfferingPeriodId, exp.PurchasePeriodId, exp.MasterPurchaseId, exp.DestinationCode, exp.ExportSentItems, true);
+                exp.EsppPlanId, exp.OfferingPeriodId, exp.PurchasePeriodId, exp.MasterPurchaseId, exp.DestinationCode, exp.ExportSentItems, exp.IsDelta, true);
 
             if (result.Successful)
             {

@@ -13,12 +13,12 @@
             {
                 displayName: 'Save',
                 action: () => this.savePlan(),
-                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin
+                safeForReadOnly: false
             },
             {
                 displayName: 'Save & Exit',
                 action: () => this.savePlanAndExit(),
-                safeForReadOnly: this.localStorage.roleId == this.roleEnum.Stock_Option_Admin
+                safeForReadOnly: false
             },
             {
                 displayName: 'Exit without Saving',
@@ -70,6 +70,13 @@
 
         get fmvTabVisible() {
             return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.FMV') > -1
+                && !this.isProposed
+                && !this.planService.isProposed;
+        }
+
+        get reTabVisible() {
+            return this.accessibleMenus.indexOf('SETTINGS.PLANS.PLANDETAILS.RETIREMENTELIGIBILITY') > -1
+                && this.planService.planId > 0
                 && !this.isProposed
                 && !this.planService.isProposed;
         }
@@ -140,12 +147,72 @@
 
             if (this.isNewPlan) {
                 this.actionList.pop();
+                this.actionList = this.actionList.filter(x => x.displayName !== 'Save & Trigger');
             }
         }
 
         closeAlert(index) {
             this.uiAlertsService.closeAlert(index);
         };
+
+        persistPlanRules() {
+            this.planService.planRules = this.planService.planRules.map((rule, index) => ({
+                ...rule,
+                priority: index + 1,
+            }));
+
+            this.planService.newRules = this.planService.planRules
+                .filter(r => {
+                    return this.planService.planRulesCopy.findIndex(rc => r.ruleUID == rc.ruleUID) < 0;
+                })
+                .map(r => ({
+                    ruleUID: r.ruleUID,
+                    priority: r.priority,
+                    stockOptionPlanId: this.planService.planId
+                }));
+
+            this.planService.removedRules = this.planService.planRulesCopy
+                .filter(rc => {
+                    return this.planService.planRules.findIndex(r => r.ruleUID == rc.ruleUID) < 0;
+                })
+                .map(r => ({
+                    ruleUID: r.ruleUID,
+                    stockOptionPlanId: this.planService.planId
+                }));
+
+            this.planService.updatedRules = this.planService.planRules
+                .filter(r => {
+                    return this.planService.planRulesCopy.findIndex(rc => r.ruleUID == rc.ruleUID && r.priority != rc.priority) > -1;
+                })
+                .map(r => ({
+                    ruleUID: r.ruleUID,
+                    priority: r.priority,
+                    stockOptionPlanId: this.planService.planId
+                }));
+
+            if (this.planService.newRules.length === 0 && this.planService.updatedRules.length === 0 && this.planService.removedRules.length === 0 && this.planSvc.toRecalculateRE == false ) return;
+
+            const promise = this.planSvc.savePlanRules();
+            this.uiAlertsService.addInfo('Saving Retirement Eligibility Rules...');
+            promise.then(() => {
+                this.planService.newRules = [];
+                this.planService.updatedRules = [];
+                this.planService.removedRules = [];
+                this.planService.initializePlanRules().then(() => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.success(this.planSvc.toRecalculateRE ? 'Job has been submitted successfully!' : 'Rules updated successfully!');
+                });   
+            });
+            promise.catch((err) => {
+                this.planService.initializePlanRules().then(() => {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createErrorAlert(err);
+                });
+                this.planService.newRules = [];
+                this.planService.updatedRules = [];
+                this.planService.removedRules = [];
+            });
+        }
 
         persistPlan(shouldExit) {
             this.uiAlertsService.clearAlerts();
@@ -186,7 +253,9 @@
                     this.createPlan();
                 } else {
                     this.updatePlan();
+                    this.persistPlanRules();
                 }
+
             } else {
                 this.planService.validationContext.persistTabErrors = true;
 

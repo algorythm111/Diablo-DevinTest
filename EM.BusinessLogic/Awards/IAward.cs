@@ -39,6 +39,9 @@ namespace EM.BusinessLogic.Awards
         DateTime AccountingCreateDate { get; set; }
 
         DateTime? RetirementEligibilityDate { get; set; }
+        DateTime? TaxationREDate { get; set; }
+        long? RuleUid { get; set; }
+        long? TaxationRuleUid { get; set; }
         DateTime SystemEntryDate { get; set; }
         List<string> AwardLabels { get; set; }
         GrantActionSetup GrantActionSetup { get; set; }
@@ -80,6 +83,9 @@ namespace EM.BusinessLogic.Awards
         List<GeneralCodes> GrantCodes { get; set; }
         List<GeneralCodes> ConnectorKeyValues { get; set; }
         bool HasLongSharesLots { get; set; }
+        bool TaxationRetirementEligible { get; set; }
+        string RetirementEligibilityRuleName { get; set; }
+        string TaxationRetirementEligibilityRuleName { get; set; }
 
         void Forfeit();
         void Transfer();

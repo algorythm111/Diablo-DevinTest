@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using EM.Services.Mappings.FromDTO;
 using EM.Services.Mappings.FromDTO.Accounting;
 using EM.Services.Mappings.FromDTO.Analytics;
 using EM.Services.Mappings.FromDTO.Awards;
@@ -8,15 +9,18 @@ using EM.Services.Mappings.FromDTO.Communications;
 using EM.Services.Mappings.FromDTO.Companies;
 using EM.Services.Mappings.FromDTO.Connectors;
 using EM.Services.Mappings.FromDTO.Dividend;
+using EM.Services.Mappings.FromDTO.EquityHolderAttribute;
 using EM.Services.Mappings.FromDTO.Equityholders;
 using EM.Services.Mappings.FromDTO.ESPP;
 using EM.Services.Mappings.FromDTO.ESPPProvider;
+using EM.Services.Mappings.FromDTO.FieldLevelRestriction;
 using EM.Services.Mappings.FromDTO.FxRates;
 using EM.Services.Mappings.FromDTO.Home;
 using EM.Services.Mappings.FromDTO.LongShares;
 using EM.Services.Mappings.FromDTO.Lookup;
 using EM.Services.Mappings.FromDTO.Notifications;
 using EM.Services.Mappings.FromDTO.Plans;
+using EM.Services.Mappings.FromDTO.ReportRestriction;
 using EM.Services.Mappings.FromDTO.Reports;
 using EM.Services.Mappings.FromDTO.Securities;
 using EM.Services.Mappings.FromDTO.Taxes;
@@ -42,11 +46,13 @@ using EM.Services.Mappings.ToDTO.Companies.Enums;
 using EM.Services.Mappings.ToDTO.Connectors;
 using EM.Services.Mappings.ToDTO.Connectors.Enums;
 using EM.Services.Mappings.ToDTO.Dividend;
+using EM.Services.Mappings.ToDTO.EquityHolderAttribute;
 using EM.Services.Mappings.ToDTO.Equityholders;
 using EM.Services.Mappings.ToDTO.Equityholders.Enums;
 using EM.Services.Mappings.ToDTO.ESPP;
 using EM.Services.Mappings.ToDTO.ESPP.Enums;
 using EM.Services.Mappings.ToDTO.ESPPProvider;
+using EM.Services.Mappings.ToDTO.FieldLevelRestrictionFilter;
 using EM.Services.Mappings.ToDTO.FxRates;
 using EM.Services.Mappings.ToDTO.Home;
 using EM.Services.Mappings.ToDTO.Home.Enum;
@@ -62,6 +68,7 @@ using EM.Services.Mappings.ToDTO.PartnerIntegration;
 using EM.Services.Mappings.ToDTO.Plans;
 using EM.Services.Mappings.ToDTO.Plans.Enums;
 using EM.Services.Mappings.ToDTO.Preclearance;
+using EM.Services.Mappings.ToDTO.ReportRestriction;
 using EM.Services.Mappings.ToDTO.Reports;
 using EM.Services.Mappings.ToDTO.Reports.Enums;
 using EM.Services.Mappings.ToDTO.Section16;
@@ -340,6 +347,22 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToESPPTransferFileDTOProfile());
                 config.AddProfile(new ToESPPTransferStatusEventDTOProfile());
 
+                //fieldlevel restrictionsfilter
+                config.AddProfile(new ToParentAttributeCategoryDTOProfile());
+                config.AddProfile(new ToPartciapantAttributeCategoryDTOProfile());
+                config.AddProfile(new ToStatictAttributeCategoryDTOProfile());
+                config.AddProfile(new ToStatictAttributeCategoryValuesDTOProfile());
+                config.AddProfile(new ToParticipantAttributeValuesDTOProfile());
+                config.AddProfile(new FromFieldLevelRestrictionFilterDTOProfile());
+                config.AddProfile(new FromFieldLevelRestrictionFilterParAttributesDTOProfile());
+                config.AddProfile(new FromFieldLevelRestrictionFilterFieldValuesDTOProfile());
+                config.AddProfile(new ToFieldLevelFiltersDTOProfile());
+                config.AddProfile(new ToFieldLevelRestrictionFilterDTOProfile());
+                config.AddProfile(new ToFieldLevelRestrictionFilterParAttributesDTOProfile());
+                config.AddProfile(new ToFieldLevelRestrictionFilterFieldValuesDTOProfile());
+                
+
+
                 // awards
                 config.AddProfile(new ToBaseAwardDTOProfile());
                 config.AddProfile(new ToStockOptionDTOProfile());
@@ -560,6 +583,10 @@ namespace EM.Services.Mappings
                 config.AddProfile(new ToInteractiveReportDTOProfile());
                 config.AddProfile(new ToInteractiveReportResultDTOProfile());
 
+                // Report Restriction
+                config.AddProfile(new ToReportRestrictonEntitiesDTOProfile());
+                config.AddProfile(new ToReportRestrictionCategoryDTOProfile());
+                config.AddProfile(new ToUserRestrictionResponseDTOProfile());
 
                 //cap table analytics
                 config.AddProfile(new ToCapTableInfoDTOProfile());
@@ -680,6 +707,13 @@ namespace EM.Services.Mappings
                 //Fx rates
                 config.AddProfile(new FromFxRateToCreateDTOProfile());
                 config.AddProfile(new FromFxRateToUpdateDTOProfile());
+
+                // Participant Attribute
+                config.AddProfile(new FromEquityHolderAttributeCreateDtoProfile());
+                config.AddProfile(new FromEquityHolderAttributeMappingDtoProfile());
+                config.AddProfile(new FromEquityHolderAttributeUpdateDtoProfile());
+                config.AddProfile(new FromEquityHolderAttributeDisplayOrderUpdateDtoProfile());
+                config.AddProfile(new FromEquityHolderAttributeMappingHistoryDtoProfile());
 
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());
@@ -901,6 +935,12 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromScheduleBatchOptionsDTOProfile());
                 config.AddProfile(new FromFormReportFilterDTOProfile());
 
+                // Report Restriction
+                config.AddProfile(new FromReportRestrictionCreateDTOProfile());
+                config.AddProfile(new FromReportRestrictionUpdateDTOProfile());
+                config.AddProfile(new FromReportRestrictionCategoriesUpdateDTOProfile());
+                config.AddProfile(new FromUserRestrictionRequestDTOProfile());
+
                 // taxes
                 config.AddProfile(new FromTaxPaymentConfigurationDTOProfile());
                 config.AddProfile(new FromTaxEntityDTOProfile());
@@ -1033,6 +1073,15 @@ namespace EM.Services.Mappings
                 config.AddProfile(new FromNotificationTemplateDTOProfile());
                 config.AddProfile(new ToNotificationTokenAttemptResultDTOProfile());
                 config.AddProfile(new ToNotificationGroupCodeEnumProfile());
+
+                //Participant Attribute
+                config.AddProfile(new ToEquityHolderAttributeGetDtoProfile());
+                config.AddProfile(new ToEquityHolderAttributeMappingDtoProfile());
+                config.AddProfile(new ToEquityHolderAttributeParticipantMappingDto());
+                config.AddProfile(new ToEquityHolderAttributeAutoComplete());
+                config.AddProfile(new ToEquityHolderAttributeMappingHistoryDtoProfile());
+                config.AddProfile(new ToEquityHolderAttributeNameGetDtoProfile());
+                config.AddProfile(new ToEquityHolderParticipantValuesGetDtoProfile());
 
                 // Merge
                 config.AddProfile(new ToTagGroupEnumDTOProfile());

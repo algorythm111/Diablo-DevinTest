@@ -199,6 +199,7 @@ namespace EM.Entities.Awards
         public string POSTADOPTEXPALLOC { get; set; }
 
         public DateTime? RETELIGIBILITYDATE { get; set; }
+        public DateTime? TAXATIONREDATE { get; set; }
 
         public decimal PERCENTTODEFER { get; set; }
 
@@ -227,6 +228,12 @@ namespace EM.Entities.Awards
 
         public decimal? EXITVESTTRIGGERMULTIPLE { get; set; }
 
+        public string TAXATIONRETIREMENTELIGIBLE { get; set; }
+        public long? RULEUID { get; set; }
+        public long? TAXATIONRULEUID { get; set; }
+        public DateTime? RULEUIDLASTMODDATETIME { get; set; }
+        public DateTime? TAXATIONRULEUIDLASTMODDATETIME { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual ICollection<BS__EMS_SECURITY_ISSUE> BS__EMS_SECURITY_ISSUE { get; set; }
@@ -248,7 +255,7 @@ namespace EM.Entities.Awards
         public virtual ICollection<EMS_RS_AWARD_CANCELLATION> EMS_RS_AWARD_CANCELLATION { get; set; }
 
         public virtual ICollection<EMS_RS_AWARD_RELEASED> EMS_RS_AWARD_RELEASED { get; set; }
-        
+
         public virtual ICollection<EMS_RS_AWARD_PARAMETER> EMS_RS_AWARD_PARAMETER { get; set; }
 
         public virtual ICollection<EMS_RSU_DEFERRAL> EMS_RSU_DEFERRAL { get; set; }
@@ -269,5 +276,9 @@ namespace EM.Entities.Awards
 
         public virtual ICollection<EMS_RS_AWARD_TX_PMNT_METHOD> EMS_RS_AWARD_TX_PMNT_METHOD { get; set; }
         public virtual ICollection<EMS_STOCK_REPURCHASE> EMS_STOCK_REPURCHASE { get; set; }
+
+        public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE_RETIREMENTELIGIBILITY { get; set; }
+        public virtual BS__EMS_COMPANY_RULE BS__EMS_COMPANY_RULE_TAXATIONRETIREMENTELIGIBILITY { get; set; }
+
     }
 }

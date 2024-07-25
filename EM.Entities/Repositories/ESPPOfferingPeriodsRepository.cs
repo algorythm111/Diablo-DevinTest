@@ -1799,47 +1799,45 @@ namespace EM.Entities.Repositories
         public ISaveResult DeletePurchasePeriodContribution(int companyId, int transactionId)
         {
             var result = new SaveResult();
-            // check if the contribution is tied to a purchase
-            var goodTransactionCode = new List<string> { "PURCHASE", "REFUND" };
-            var ppId = context.Database.SqlQuery<int>("select et.purchaseperiodid FROM ESPP_EMPLOYEE_TRANSACTION  et where et.employeetransactionid =  " + transactionId).FirstOrDefault();
-            var eqhId = context.Database.SqlQuery<int>("select equityholderid  FROM ESPP_EMPLOYEE_TRANSACTION   where EMPLOYEETRANSACTIONID = " + transactionId).FirstOrDefault();
+            var goodTransactionCode = new List<string> { "PURCHASE", "TOREFUND", "TOREFUNDF", "TOREFUNDL", "LIMITRESID" };
 
-            var transactions = context.ESPP_EMPLOYEE_TRANSACTIONS.Where(x =>
-                x.PURCHASEPERIODID == ppId && x.EQUITYHOLDERID == eqhId
-                                                         && goodTransactionCode.Contains(x.TRANSACTIONTYPECODE)
-                                                         && x.PURCHASEID != null).ToList();
+            var entity = context.ESPP_EMPLOYEE_TRANSACTIONS.FirstOrDefault(x =>
+                x.EMPLOYEETRANSACTIONID == transactionId &&
+                x.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.COMPANYID == companyId);
 
-            if (transactions.Count > 0)
+            if (entity == null)
             {
-                result.Errors.Add("Cannot delete contributions that has already been used in a purchase. Delete the purchase and then delete the contributions.");
+                result.Errors.Add("Could not find the record to delete");
+                return result;
             }
-            else
+
+            var maxEmployeeTransactionId = context.ESPP_EMPLOYEE_TRANSACTIONS
+                .Where(eet => eet.EQUITYHOLDERID == entity.EQUITYHOLDERID &&
+                               eet.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID ==
+                                   entity.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID &&
+                               eet.PURCHASEID.HasValue &&
+                               goodTransactionCode.Contains(eet.TRANSACTIONTYPECODE))
+                .Max(x => x.EMPLOYEETRANSACTIONID);
+
+            var isEditable = maxEmployeeTransactionId == null || transactionId > maxEmployeeTransactionId;
+
+            if (!isEditable)
             {
-                var entity =
-                    context.ESPP_EMPLOYEE_TRANSACTIONS.FirstOrDefault(
-                        x =>
-                            x.EMPLOYEETRANSACTIONID == transactionId &&
-                            x.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.COMPANYID == companyId);
-                if (entity != null)
-                {
-                    try
-                    {
-                        context.ESPP_EMPLOYEE_TRANSACTIONS.Remove(entity);
-                        result.RecordsChanged += context.SaveChanges();
-                    }
-                    catch (Exception ex)
-                    {
-                        Log.Error(ex, "There was an error deleting contribution");
-                        var errorResult = new SaveResult();
-                        errorResult.Errors.Add("There was an error deleting contribution");
-                        return errorResult;
-                    }
-                }
-                else
-                {
-                    result.Errors.Add("Could not find the record to delete");
-                }
+                result.Errors.Add("Cannot delete contributions that have already been used in a purchase. Delete the purchase and then delete the contributions.");
+                return result;
             }
+
+            try
+            {
+                context.ESPP_EMPLOYEE_TRANSACTIONS.Remove(entity);
+                result.RecordsChanged += context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, "There was an error deleting contribution");
+                result.Errors.Add("There was an error deleting contribution");
+            }
+
             return result;
         }
 

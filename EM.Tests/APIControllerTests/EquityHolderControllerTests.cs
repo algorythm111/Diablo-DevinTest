@@ -33,7 +33,8 @@ namespace EM.Tests.APIControllerTests
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new EquityHolderController(EquityHolderRepository, AwardRepository, TaxRepository, EquityHolderValidationRepository,
                 PartnerIntegrationRepository, UserRepository, EquityHolderGroupRepository, FeatureRepository, this.GetLogger<EquityHolderController>(),
-                LongSharesRepository) { ControllerContext = context };
+                LongSharesRepository, EquityHolderAttributeMappingRepository)
+            { ControllerContext = context };
 
             var response = controller.GetEquityholders(10, 1, DateTime.Now, null);
             var result = response.Content.ReadAsAsync<MetaData<List<EquityHolderDTO>>>().Result;
@@ -60,7 +61,8 @@ namespace EM.Tests.APIControllerTests
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new EquityHolderController(EquityHolderRepository, AwardRepository, TaxRepository, EquityHolderValidationRepository,
                 PartnerIntegrationRepository, UserRepository, EquityHolderGroupRepository, FeatureRepository, this.GetLogger<EquityHolderController>(),
-                LongSharesRepository) { ControllerContext = context };
+                LongSharesRepository, EquityHolderAttributeMappingRepository)
+            { ControllerContext = context };
 
             var result = controller.GetEquityholder(equityHolderId, asOfDate);
             var equityHolder = result.Content.ReadAsAsync<EquityHolderDTO>().Result;
@@ -88,7 +90,6 @@ namespace EM.Tests.APIControllerTests
             Assert.False(equityHolder.EquityHolderCompanyInfo.IsOfficer);
             Assert.True(equityHolder.EquityHolderCompanyInfo.IsBlackoutInsider);
             Assert.False(equityHolder.EquityHolderCompanyInfo.IsDirector);
-            Assert.False(equityHolder.EquityHolderCompanyInfo.IsNamedExecutive);
             Assert.False(equityHolder.EquityHolderCompanyInfo.IsOver10PercentOwner);
             Assert.True(equityHolder.EquityHolderCompanyInfo.IsSection16Insider);
             Assert.NotNull(equityHolder.EquityHolderCompanyInfo.HireDate);
@@ -109,7 +110,8 @@ namespace EM.Tests.APIControllerTests
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new EquityHolderController(EquityHolderRepository, AwardRepository, TaxRepository, EquityHolderValidationRepository,
                 PartnerIntegrationRepository, UserRepository, EquityHolderGroupRepository, FeatureRepository, this.GetLogger<EquityHolderController>(),
-                LongSharesRepository) { ControllerContext = context };
+                LongSharesRepository, EquityHolderAttributeMappingRepository)
+            { ControllerContext = context };
             // this guy has null values in fields where you wouldn't normally expect it in Oracle
             var result = controller.GetEquityholder(541953, DateTime.Now);
             var data = result.Content.ReadAsAsync<EquityHolderDTO>().Result;
@@ -134,7 +136,8 @@ namespace EM.Tests.APIControllerTests
             var context = new ContextGenerator().GenerateControllerContext(suid);
             var controller = new EquityHolderController(EquityHolderRepository, AwardRepository, TaxRepository, EquityHolderValidationRepository,
                 PartnerIntegrationRepository, UserRepository, EquityHolderGroupRepository, FeatureRepository, this.GetLogger<EquityHolderController>(),
-                LongSharesRepository) { ControllerContext = context };
+                LongSharesRepository, EquityHolderAttributeMappingRepository)
+            { ControllerContext = context };
             // go fetch greg from ABCC
             var result = controller.GetEquityholder(equityHolderId, DateTime.Now);
             var data = result.Content.ReadAsAsync<EquityHolderDTO>().Result;
