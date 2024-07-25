@@ -425,7 +425,7 @@ namespace EM.Entities.Repositories
             //If track entity then validate if value is available for same date then throw error msg
             if (IsValueAvailableForSameDate(attributeValues, equityHolderAttributeMapping.AttributeId, equityHolderAttributeMapping.AsOfDate, equityHolderAttributeMapping.Value) && equityHolderAttributeMapping.AsOfDate.HasValue)
             {
-                result.AddError($"{paData?.EMS_EQUITYHOLDER_ATTRIBUTE.ATTRIBUTENAME}#: {duplicateAttributeValue} {equityHolderAttributeMapping.AsOfDate.Value.ToString("MM/dd/yyyy")}#");
+                result.AddError($"{paData?.EMS_EQUITYHOLDER_ATTRIBUTE.ATTRIBUTENAME}: {duplicateAttributeValue} {equityHolderAttributeMapping.AsOfDate.Value.ToString("MM/dd/yyyy")}");
                 return result;
             }
 
