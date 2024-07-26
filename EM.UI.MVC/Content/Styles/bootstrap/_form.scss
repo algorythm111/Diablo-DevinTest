@@ -1,0 +1,120 @@
+﻿@import "../bootstrapvariables";
+
+//TODO not used? remove?
+@mixin vertical-center {
+    display: inline-block;
+    vertical-align: middle;
+    float: none;
+}
+
+label.dbl_height_label {
+    height: $input-height-base;
+    vertical-align: bottom;
+    display: table-cell;
+}
+
+.checkbox label, .radio label {
+    margin-bottom: 0;
+    padding-left: 2px;
+    margin-top: 3px;
+}
+
+.form-group button {
+    margin-top: 5px;
+}
+
+.checkbox label::after, .checkbox label::before, .radio label::after, .radio label::before {
+    margin-top: -3px;
+}
+
+//TODO move to ui-grid styles
+.ui-grid-cell-focus {
+    outline: 0;
+    background-color: transparent;
+}
+
+label {
+    font-family: 'Inter', sans-serif;
+    font-size: .9em;
+    color: $certent-text-light;
+    font-weight: 500;
+}
+
+label.row_leader {
+    height: $input-height-base;
+    vertical-align: bottom;
+    display: table-cell;
+}
+
+//bootstrap sets width to auto with the form-control class and disregards the col-sm-1 width percentage.
+//this should en-force the col-sm-1 width
+.form-control.col-sm-1 {
+    width: 8.3333%;
+}
+
+
+
+.form.form-group .description-text {
+    display: block;
+    padding: 5px 0px;
+    color: #555;
+    font-size: 14px;
+}
+
+// Overriding default bootstrap styling for .input-sm to match our styleguide
+input.input-sm, select.input-sm {
+    height: 40px;
+    padding: 10px 15px 11px 15px;
+}
+
+// Brings the associated checkbox closer to its related input field
+.attachedCheckbox {
+    margin-bottom: 30px;
+    margin-top: -15px;
+}
+
+
+// forms formatting:
+.form-control {
+    font-size: 14px;
+    line-height: 1;
+    box-shadow: none !important;
+
+    &:focus {
+        outline: 2px solid $isw-state-blue-light;
+    }
+
+    &:hover {
+        border-color: $input-border-focus;
+    }
+
+    &[disabled], &[readonly], fieldset[disabled] & {
+        border-color: $input-border;
+        outline: none;
+    }
+
+    .has-error & {
+        &:focus {
+            outline-color: $isw-destructive-light;
+        }
+
+        &:hover {
+            border-color: $isw-error-red;
+        }
+    }
+
+    .has-warning & {
+        &:focus {
+            outline-color: $isw-warning-light;
+        }
+
+        &:hover {
+            border-color: $isw-warning-orange;
+        }
+    }
+}
+
+.help-block {
+    line-height: normal;
+    color: $gray-light;
+}

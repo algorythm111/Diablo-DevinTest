@@ -35,7 +35,7 @@ namespace EM.BusinessLogic.Transactions.Validation
         }
     }
 
-    public class TaLetterValidator : AbstractValidator<TaLetter>
+    internal class TaLetterValidator : AbstractValidator<TaLetter>
     {
         public TaLetterValidator()
         {
@@ -43,7 +43,7 @@ namespace EM.BusinessLogic.Transactions.Validation
         }
     }
 
-    public class TaLetterControlNumberValidator : AbstractValidator<TaLetter>
+    internal class TaLetterControlNumberValidator : AbstractValidator<TaLetter>
     {
         public TaLetterControlNumberValidator()
         {
@@ -52,14 +52,13 @@ namespace EM.BusinessLogic.Transactions.Validation
         }
     }
 
-    public class TaLetterTemplateValidator : AbstractValidator<TaLetter>
+    internal class TaLetterTemplateValidator : AbstractValidator<TaLetter>
     {
         public TaLetterTemplateValidator()
         {
             RuleFor(x => x.Bytes).NotEmpty();
             RuleFor(x => x.Bytes.Length).LessThanOrEqualTo(20 * 1024 * 1024).When(x => x.Bytes != null);
             RuleFor(x => x.ContentType).MaximumLength(255).NotEmpty();
-            RuleFor(x => x.LetterName).MaximumLength(300).NotEmpty();
         }
     }
 }

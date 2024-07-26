@@ -1,6 +1,3 @@
-IMPORTANT NOTE!
-node_modules are intentionally commited with this tool, since for some reason it's no longer works with latest packages (as of 2021-02-25)
-
 Preparation:
 1. Within current folder, run "npm i" to install npm packages required for ES checker.
 

@@ -10,25 +10,32 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
     height: $certent-main-nav-height;
     width: 100%;
     z-index: 999;
+    border-left: none;
+    border-right: none;
 }
 
 .nav-tabs-title {
     padding-top: 8px;
+    border-bottom-width: 0px;
+
+    a {
+        color: $certent-text-light;
+    }
 }
 
 .nav-tabs > li {
     padding-top: 1px;
 
-    & a:hover {
-        background-color: transparent;
-        color: $isw-primary-blue;
-        border-color: transparent;
-    }
-}
+    a {
+        border-bottom-width: 2px;
 
-.nav > li > a:hover, .nav > li > a:focus:hover {
-    text-decoration: none;
-    color: $isw-primary-blue;
+        &:hover, &:focus {
+            background-color: transparent;
+            color: $isw-primary-blue;
+            border-color: transparent;
+            text-decoration: none;
+        }
+    }
 }
 
 .nav > li > a:hover, .nav > li > a:focus {
@@ -125,6 +132,7 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
 /* Settings */
 .navbar-nav > li > ul > li.ri-company > a:before { content: "\ee3a"; }
 .navbar-nav > li > ul > li.ri-securities > a:before { content: "\eda2"; }
+.navbar-nav > li > ul > li.ri-apply > a:before { content: "\eda2"; }
 .navbar-nav > li > ul > li.ri-plans > a:before { content: "\ed5e"; }
 .navbar-nav > li > ul > li.ri-accounting > a:before { content: "\eb1f"; }
 .navbar-nav > li > ul > li.ri-utilities > a:before { content: "\eebc"; }
@@ -148,8 +156,6 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
 .navbar-prod {
     background-color: $certent-primary;
     border-color: $certent-primary;
-    border-left: none;
-    border-right: none;
 
     & .navbar-nav > li > a {
         color: white;
@@ -176,24 +182,6 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
 
 // this block of css is for non-production theme
 .navbar-non-prod {
-    background-color: $isw-green-darker;
-    border-color: $isw-green-darker;
-    border-left: none;
-    border-right: none;
-
-    & .navbar-nav > li > a {
-        color: white;
-
-        &:hover {
-            color: white;
-            background-color: $isw-green-dark;
-        }
-
-        &:focus {
-            color: white;
-            background-color: $isw-green-dark;
-        }
-    }
 
     & .navbar-brand {
         margin: 10px 0 0 0 !important;
@@ -467,6 +455,15 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
 .static-second-row-tall {
     top: 120px;
     z-index: 5;
+}
+
+.alert-container {
+    background-color: transparent;
+    pointer-events: none;
+
+    .alert {
+        pointer-events: auto;
+    }
 }
 
 .static-third-row {

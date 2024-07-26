@@ -1,0 +1,23 @@
+﻿<script type="text/ng-template" id="tree_item_renderer">
+    <div class="accordion-header" ng-click="vm.toggleAccordion(data)">
+        <i ng-if="data.nodes.length > 0" ng-class="{'fa fa-caret-right': !data.isOpen, 'fa fa-caret-down': data.isOpen}" style="width:9px;"></i>
+        <span ng-if="data.nodes.length == 0" style="padding-left:13px;"></span>
+        <span ng-if="!data.preventSelect">
+            <input type="checkbox" ng-if="data.isSelected != null" ng-model="data.isSelected" ng-click="vm.itemSelected($event, data)">
+            <span><input type="checkbox" ng-click="vm.selectNode($event, data)" ng-if="data.isSelected == null" ng-model="true" style="opacity: 0.5"></span>
+        </span>
+        <span ng-if="data.preventSelect && data.nodes.length == 0">
+            <input type="checkbox" style="visibility: hidden;">
+        </span>
+        <p style="display: inline-block;" ng-click="vm.labelSelected($event, data)" ng-class="{'active-tree-node': data.labelSelectable && data.labelSelected}">{{data.name}}</p>
+    </div>
+    <div class="accordion-content" ng-show="data.isOpen && data.nodes.length > 0">
+        <ul style="list-style-type: none; padding-top: 0px; padding-left: 5px; margin-left: 4px; border-left: 1px dashed #808080; ">
+            <li style="padding-top: 0px; padding-left: 10px;" ng-repeat="data in data.nodes" ng-include="'tree_item_renderer'"></li>
+        </ul>
+    </div>
+</script>
+
+<ul style="list-style-type: none;padding-left: 0;">
+    <li ng-repeat="data in vm.treeSource" ng-include="'tree_item_renderer'"></li>
+</ul>

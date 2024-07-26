@@ -11,22 +11,26 @@ namespace settings.utilities {
 
         //Methods: Public
         getGrantAttributes() {
-            let getGrantAttributesPromise = this.gatewaySvc.createResource(this.grantAttributeUrl);
+            const getGrantAttributesPromise = this.gatewaySvc.createResource(this.grantAttributeUrl);
             return getGrantAttributesPromise.query().$promise;
         }
         createGrantAttribute = function (grantAttribute) {
-            let createGrantAttributePromise = this.gatewaySvc.createResource(this.grantAttributeUrl);
+            const createGrantAttributePromise = this.gatewaySvc.createResource(this.grantAttributeUrl);
             return createGrantAttributePromise.set(grantAttribute).$promise;
         }
 
         deleteGrantAttribute = function (grantAttributeId) {
-            let deleteGrantAttributePromise = this.gatewaySvc.createResourceWithParams(this.grantAttributeUrl + "/:id", { id: grantAttributeId });
+            const deleteGrantAttributePromise = this.gatewaySvc.createResourceWithParams(this.grantAttributeUrl + "/:id", { id: grantAttributeId });
             return deleteGrantAttributePromise.delete().$promise;
         }
 
         getDataType = function () {
-            var dataTypes = this.gatewaySvc.createResource(this.grantAttributeUrl + '/getgrantattributedatatypes');
+            const dataTypes = this.gatewaySvc.createResource(this.grantAttributeUrl + '/getgrantattributedatatypes');
             return dataTypes.query().$promise;
+        }
+
+        updateGrantAttributeOrder = function (grantAttributesReorderList: IGrantAttributeUpdateDisplayOrder[]): IPromise<ISaveResult>  {
+            return this.gatewaySvc.createResourceWithParams(this.grantAttributeUrl + "/displayorder").update(grantAttributesReorderList).$promise
         }
 
     }

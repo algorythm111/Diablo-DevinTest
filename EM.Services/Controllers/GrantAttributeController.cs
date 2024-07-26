@@ -10,6 +10,7 @@ using FluentValidation;
 using NewRelic.Api.Agent;
 using System.Collections.Generic;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
@@ -56,7 +57,7 @@ namespace EM.Services.Controllers
             }
 
             var newGrantAttribute = Mapper.Map<GrantAttributeToCreate>(createDto);
-            new GrantAttributeCreateValidator().ValidateAndThrow(newGrantAttribute);
+            await new GrantAttributeCreateValidator().ValidateAndThrowAsync(newGrantAttribute);
             var result = await newGrantAttribute.SaveAsync(_grantAttributeService, SessionVars.CompanyID,
                  SessionVars.UserID);
             return CreateResponseFromResult(result);
@@ -147,8 +148,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetGrantAttributeDataTypeAsync()
         {
-            string data = string.Empty;
-            var res = await _grantAttributeService.GetGrantAttributeDataType();
+            var res = await _grantAttributeService.GetGrantAttributeDataTypeAsync();
             var lstDataType = Mapper.Map<IList<GrantAttributeDataTypeDto>>(res);
             return Request.CreateResponseMessage(lstDataType);
         }
@@ -164,11 +164,31 @@ namespace EM.Services.Controllers
         [Route("")]
         [ResponseType(typeof(IList<GrantAttributeDataTypeDto>))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> GetGrantAttributeListValue(decimal attributeId)
+        public async Task<HttpResponseMessage> GetGrantAttributeListValueAsync(decimal attributeId)
         {
-            var res = await _grantAttributeService.GetGrantAttributeListValue(attributeId);
-            var listValue = Mapper.Map<IList<GrantAttributeListValueDto>>(res);
+            var lstGrantAttributeValue = await _grantAttributeService.GetGrantAttributeListValueAsync(attributeId, SessionVars.CompanyID);
+            var listValue = Mapper.Map<IList<GrantAttributeListValueDto>>(lstGrantAttributeValue);
             return Request.CreateResponseMessage(listValue);
         }
+
+        /// <summary>
+        /// Update display order of Grant Attributes
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPut]
+        [Route("DisplayOrder")]
+        [ResponseType(typeof(ISaveResult))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> UpdateGrantAttributeDisplayOrderAsync(IList<GrantAttributeDisplayOrderUpdateDTO> updateOrderDto, CancellationToken ct)
+        {
+            var newGrantAttributeAttributeOrders = Mapper.Map<IList<GrantAttributeDisplayOrderToUpdate>>(updateOrderDto);
+            var result = await _grantAttributeService.UpdateAttributeDisplayOrderAsync(newGrantAttributeAttributeOrders, SessionVars.CompanyID,
+                 SessionVars.UserID, ct);
+            return CreateResponseFromResult(result);
+        }
+
     }
 }

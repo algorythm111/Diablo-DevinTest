@@ -14,7 +14,6 @@ namespace EM.Entities.Results
         public IList<string> Warnings { get; set; } = new List<string>();
         public int RecordsChanged { get; set; }
         public List<int> CreatedIds { get; set; } = new List<int>();
-
         public SaveResult()
         {
         }

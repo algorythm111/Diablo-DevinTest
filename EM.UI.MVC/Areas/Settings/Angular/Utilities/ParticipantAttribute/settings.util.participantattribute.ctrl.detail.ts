@@ -2,13 +2,32 @@
     class ParticipantAttributeDetailController {
 
         participantAttribute: IParticipantAttributeCreate;
-        isTracked: boolean = false;
-        securityMatrixEnabled: boolean = false;
-        disable: boolean = false;
         participantAttributeId: number;
-        isCreatingNew: boolean;
+        isCreatingNew: boolean = false;
         validationContext: any = {};
-        actionList: Readonly<uic.types.ICallbackAction[]>;
+        actionList: Readonly<uic.types.ICallbackAction[]> = [
+            {
+                displayName: "Save",
+                action: () => this.saveChanges(),
+                safeForReadOnly: false
+            },
+            {
+                displayName: "Save & Exit",
+                action: () => this.saveChangesAndExit(),
+                safeForReadOnly: false
+            },
+            {
+                displayName: "Exit Without Saving",
+                action: () => this.exitWithoutSaving()
+            },
+            {
+                displayName: "Delete",
+                action: () => this.deleteParticipantAttribute(),
+                safeForReadOnly: false,
+                hide: this.isCreatingNew
+            }
+
+        ];;
         participantAttributeUpdate: IParticipantAttributeUpdate;
         get currentScope() {
             return this.$scope as any;
@@ -20,7 +39,6 @@
             "validationService",
             "$stateParams",
             "uiAlertsService",
-            "$uibModal",
             "$state",
             "$confirm"
         ];
@@ -31,43 +49,14 @@
             private validationService: ValidationService,
             private stateParams: IStateParams,
             private uiAlertsService: uic.UiAlertsService,
-            private $uibModal: ng.ui.bootstrap.IModalService,
             private $state: ng.ui.IStateService,
             private $confirm: IConfirmFactory
         ) {
-            this.participantAttributeId = stateParams?.id;
-            utilitiesMainService.isInitialized.intialized = false;
-            uiAlertsService.clearAlerts();
+            this.participantAttributeId = this.stateParams?.id;
             this.isCreatingNew = this.isNewItem(this.participantAttributeId);
 
             this.setScopeWatchers();
-            this.actionList = [
-                {
-                    displayName: "Save",
-                    action: this.saveChanges,
-                    safeForReadOnly: false
-                },
-                {
-                    displayName: "Save & Exit",
-                    action: this.saveChangesAndExit,
-                    safeForReadOnly: false
-                },
-                {
-                    displayName: "Exit Without Saving",
-                    action: this.exitWithoutSaving
-                },
-                {
-                    displayName: "Delete",
-                    action: this.deleteParticipantAttribute,
-                    safeForReadOnly: false
-                }
 
-            ];
-
-            ///Removing the Delete action button from create flow.
-            if (this.isCreatingNew) {
-                this.actionList = this.actionList.filter(f => f.displayName !== "Delete");
-            }
             if (!this.isNewItem(this.participantAttributeId)) {
                 this.loadData(this.participantAttributeId);
             }
@@ -86,13 +75,10 @@
 
         private loadData(participantAttributeId) {
             this.utilitiesMainService.isInitialized.intialized = false;
-            let getparticipantAttributePromise = this.participantAttributeSvc.getParticipantAttribute(participantAttributeId);
+            const getparticipantAttributePromise = this.participantAttributeSvc.getParticipantAttribute(participantAttributeId);
 
             getparticipantAttributePromise.then(result => {
                 this.participantAttribute = result;
-                this.isTracked = this.participantAttributeSvc.getCheckboxBoolean(result.isTracked);
-                this.disable = this.participantAttributeSvc.getCheckboxBoolean(result.disable);
-                this.securityMatrixEnabled = this.participantAttributeSvc.getCheckboxBoolean(result.securityMatrixEnabled);
             });
             getparticipantAttributePromise.finally(() => {
                 this.utilitiesMainService.isInitialized.intialized = true;
@@ -111,23 +97,24 @@
         };
 
         private persistParticipantAttribute(exitAfterSaving) {
-            let isValid = this.isValid();
-            const alert = {} as IAlert;
+            const isValid = this.isValid();
             if (isValid) {
-                this.utilitiesMainService.isInitialized.intialized = false;
                 this.uiAlertsService.createSavingAlert();
                 this.currentScope.participantAttributeDetailForm.$setPristine();
-                let savePromise = this.savePromise();
+                const savePromise = this.savePromise();
                 savePromise.then((result) => {
                     if (result.successful) {
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.createSavedAlert();
+                        if (exitAfterSaving) {
+                            this.$state.go("ParticipantAttribute", {}, { reload: true });
+                            return;
+                        }
                         if (this.isCreatingNew) {
                             this.participantAttributeId = result.createdIds[0];
                             this.isCreatingNew = false;
-                        }
-                        if (exitAfterSaving) {
-                            this.$state.go("ParticipantAttribute", {}, { reload: true });
+                            this.$state.go("ParticipantAttribute.Details", { id: result.createdIds[0] });
+                            return;
                         }
                     }
                 });
@@ -140,18 +127,12 @@
                 });
 
             } else {
-                this.uiAlertsService.clearAlerts();
-                alert.type = "danger";
-                alert.message = "There are fields missing required for save. See the field(s) indicated below."
-                this.uiAlertsService.addNewAlert(alert);
+                this.uiAlertsService.danger("There are fields missing required for save. See the field(s) indicated below.");
                 this.$scope.$broadcast("manualValidation", true);
             };
         }
         savePromise = () => {
             let savePromise;
-            this.participantAttribute.isTracked = this.participantAttributeSvc.getCheckboxValue(this.isTracked);
-            this.participantAttribute.securityMatrixEnabled = this.participantAttributeSvc.getCheckboxValue(this.securityMatrixEnabled);;
-            this.participantAttribute.disable = this.participantAttributeSvc.getCheckboxValue(this.disable);
             if (this.isCreatingNew) {
                 savePromise = this.participantAttributeSvc.createParticipantAttribute(this.participantAttribute);
             }
@@ -176,16 +157,14 @@
             return !id;
         }
 
-        private delete() {
-            const participantAttribute = this.participantAttribute;
-
-            this.$confirm({ text: `Delete Participant Attribute : ${participantAttribute.name} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
+        private removeParticipantAttribute() {
+            this.$confirm({ text: `Delete Participant Attribute : ${this.participantAttribute.name} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createSavingAlert();
-                let deletePromise = this.participantAttributeSvc.deleteParticipantAttribute(this.participantAttributeId);
+                const deletePromise = this.participantAttributeSvc.deleteParticipantAttribute(this.participantAttributeId);
                 deletePromise.then((result) => {
                     if (result.successful) {
-                        this.uiAlertsService.success(`Participant Attribute deleted: ${participantAttribute.name}`);
+                        this.uiAlertsService.success(`Participant Attribute deleted: ${this.participantAttribute.name}`);
                         this.$state.go("ParticipantAttribute", {}, { reload: true });
                     }
                 }).catch((err) => {
@@ -196,7 +175,7 @@
         }
 
         deleteParticipantAttribute = () => {
-            this.delete();
+            this.removeParticipantAttribute();
         }
 
     }

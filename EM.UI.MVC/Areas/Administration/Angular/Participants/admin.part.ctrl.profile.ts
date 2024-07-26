@@ -3,16 +3,17 @@
         .controller("adminParticipantProfileController", ctrlFn);
 
     //Injection notation needed for proper minification
-    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService", "$q", "$sessionStorage", "$confirm", "participantAttributeMappingSvc"];
-    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q, $sessionStorage, $confirm, participantAttributeMappingSvc) {
+    ctrlFn.$inject = ["participantSvc", "participantGatewaySvc", "$scope", "validationService", "$location", "$uibModal", "$log", "pptChangeTrackerSvc", "$localStorage", "$timeout", "roleEnum", "uiAlertsService", "$q", "$sessionStorage", "$confirm"];
+    function ctrlFn(participantSvc, participantGatewaySvc, $scope, validationService, $location, $uibModal, $log, pptChangeTrackerSvc, $localStorage, $timeout, roleEnum, uiAlertsService, $q, $sessionStorage, $confirm) {
         var vm = this;
         vm.valSvc = validationService;
         vm.participantGateway = participantGatewaySvc;
         vm.participantService = participantSvc;
-        vm.participantAttributeMappingService = participantAttributeMappingSvc;
         vm.participantService.validationContext.activeForm = 'Profile';
         vm.ctSvc = pptChangeTrackerSvc;
         vm.taxIdVisible = false;
+        vm.applyRetirementDatetoAllGrants = false;
+        vm.applyTaxRetirementDatetoAllGrants = false;
         vm.participantValueMaxLength = 100;
         vm.latestTaxIdBuffer = "";
         vm.latestEqhCodeBuffer = "";
@@ -297,7 +298,35 @@
                 });
             });
         };
-
+        vm.onRetirementEligibilityDateChange = function (itemType) {
+            
+            var msg = '';
+            if (itemType === 'RetirementDate') {            
+                msg = `Do you want to apply RETIREMENT ELIGIBILITY DATE to participant's grant without Retirement Eligibility date?`;
+            }
+            else {               
+                msg = `Do you want to apply TAXATION RETIREMENT ELIGIBILITY DATE to participant's grant without Taxation Retirement Eligibility date?`;
+            }
+            $confirm({
+                text: msg, ok: 'Yes', cancel: 'No'
+            },{
+                    size: 'sm'
+            }).then(() => {
+                    if (itemType === 'RetirementDate') {
+                        vm.participantService.applyRetirementDatetoAllGrants = true;
+                    }
+                    else {
+                        vm.participantService.applyTaxRetirementDatetoAllGrants = true;
+                    }
+                }).catch(() => {
+                    if (itemType === 'RetirementDate') {
+                        vm.participantService.applyRetirementDatetoAllGrants = false;
+                    }
+                    else {
+                        vm.participantService.applyTaxRetirementDatetoAllGrants = false;
+                    }
+                });
+        };
         vm.terminationDateHistory = function () {
             var modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
@@ -547,9 +576,9 @@
 
         vm.GetAutocompleteValues = function () {
             if (!vm.participantAttributeSection.open) {
-                var deferred = $q.defer();
-                var promises = [];
-                promises.push(vm.participantAttributeMappingService.getParticipantAttributesForAutocomplete());
+                const deferred = $q.defer();
+                const promises = [];
+                promises.push(vm.participantGateway.getParticipantAttributesForAutocomplete());
                 vm.participantService.isInitialized.initialized = false;
                 $q.all(promises).then(function (paMapping) {
                     vm.participantService.isInitialized.initialized = true;
@@ -567,8 +596,7 @@
 
         vm.ParticipantAttributeHistory = function (participant) {
             let historyResult;
-            let isAlreadyExist = 0;
-            var modalInstance = $uibModal.open({
+            const modalInstance = $uibModal.open({
                 templateUrl: historyTemplate,
                 controller: 'historyController',
                 controllerAs: 'ctrl',
@@ -581,7 +609,7 @@
                         return historyResult;
                     },
                     availableOptions: function () {
-                        return [{ 'isRequired': true, 'allowDeleteItem': participant.name }];
+                        return [{ 'isRequired': true, 'allowDeleteItem': participant.name, 'isParticpanAttribute': true }];
                     },
                     label: function () {
                         return participant.name;
@@ -597,8 +625,8 @@
             });
 
             modalInstance.result.then(function (result) {
-                var deferred = $q.defer();
-                var promises = [];
+                const deferred = $q.defer();
+                const promises = [];
                 // process deleted items first
 
                 let mappingId;
@@ -616,11 +644,6 @@
                 }
                 // process updates in chronological order (sorted on the modal)
                 result.changedItems.forEach(function (item) {
-                    isAlreadyExist = historyResult.$$state.value.data.filter(x => x.value.trim().toUpperCase() == item.value.trim().toUpperCase()).length
-                    if (isAlreadyExist > 1) {
-                        uiAlertsService.createErrorAlert("Duplicate Participant Attribute value is not allowed.");
-                        return;
-                    }
                     historyToUpdates.histories.push({
                         id: item.id,
                         mappingId: item.mappingId,
@@ -629,17 +652,15 @@
                     });
                 });
 
-                if (isAlreadyExist <= 1) {
-                    if (_.some(result.changedItems)) {
-                        promises.push(vm.participantGateway.updatePAHistory(historyToUpdates));
-                    }
-
-                    $q.all(promises).then(function () {
-                        deferred.resolve();
-                        vm.participantService.reloadAndReinitializeData();
-                        vm.participantService.isInitialized.initialized = false;
-                    });
+                if (_.some(result.changedItems)) {
+                    promises.push(vm.participantGateway.updatePAHistory(historyToUpdates));
                 }
+
+                $q.all(promises).then(function () {
+                    deferred.resolve();
+                    vm.participantService.reloadAndReinitializeData();
+                    vm.participantService.isInitialized.initialized = false;
+                });
             });
         };
 

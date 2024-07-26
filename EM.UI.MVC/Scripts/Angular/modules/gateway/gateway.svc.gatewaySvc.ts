@@ -116,7 +116,7 @@ class GatewayService {
     actions.set.headers = angular.extend(actions.set
       .headers ||
       {},
-      { 'Content-Type': 'application/octet-stream' });
+      { 'Content-Type': undefined }); 
     actions.set.transformRequest = [];
     const genericResource = this.$resource(
       endpointUrl,
@@ -234,8 +234,12 @@ class GatewayService {
   }
 
   defaultHeaderAuth() {
-    return { 'Authorization': this.defaultHeaderAuthStr() } as any;
-  }
+    return { /* 'Authorization': this.defaultHeaderAuthStr() */ } as any;
+    }
+
+    defaultCsrfAuth() {
+        return { 'csrf-token':document.querySelector('meta[name="csrf-token"]')?.getAttribute('content')}
+    }
 
   defaultHeaderAuthStr() {
     return 'Bearer ' + this.tokenSvc.getToken();

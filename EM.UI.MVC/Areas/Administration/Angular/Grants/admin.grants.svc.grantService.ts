@@ -418,14 +418,11 @@
                 this.grant.filingDate83b = new Date(this.grant.filingDate83b);
             }
             if (this.grant.retirementEligibilityDate) {
-                //this.retirementEligibilityDateHolder = angular.copy(new Date(this.grant.retirementEligibilityDate));
                 this.grant.retirementEligibilityDate = new Date(this.grant.retirementEligibilityDate);
             }
-            //} else if (vm.grant.equityHolder.retirementEligibilityDate) {
-            //vm.retirementEligibilityDateHolder = angular.copy(new Date(vm.grant.equityHolder.retirementEligibilityDate););
-            //    vm.grant.retirementEligibilityDate = angular
-            //        .copy(new Date(vm.grant.equityHolder.retirementEligibilityDate));
-            //}
+            if (this.grant.taxationREDate) {
+                this.grant.taxationREDate = new Date(this.grant.taxationREDate);
+            }
             if (this.grant.suspenseEffectiveDate) {
                 this.grant.suspenseEffectiveDate = new Date(this.grant.suspenseEffectiveDate);
             }
@@ -897,6 +894,9 @@
         this.grant.piuVestingType = "";
         this.grant.piuReq100PctVesting = false;
         this.grant.piuDistributionMethod = "";
+        this.grant.taxationRetirementEligible = false;
+        this.grant.ruleUid = null;
+        this.grant.taxationRuleUid = null;
     }
 
     public validateIso422d(grantId) {
@@ -1582,6 +1582,44 @@
         const res = this.grantGateway.getCurrencyExchangeRateResourse(from, to, date);
         this._getRateResources[key] = res;
         return res.$promise.then((x: any) => x.value);
+    }
+
+    public setREForGrants(grantIds, planId, grantType) {
+
+        let grantRetirementEligibility: admin.grants.IGrantRetirementEligibility = { grantIds: grantIds, planId: planId, isAward: this.getIsAward(grantType), isTaxRe : false };
+
+        const setREForGrantsPromise = this.grantGateway.setREForGrants(grantRetirementEligibility);
+        return setREForGrantsPromise;
+    }
+
+    public getCalculatedREDate(grantId, planId, grantType, isTaxRe) {
+        
+        let grantRetirementEligibility: admin.grants.IGrantRetirementEligibility = { grantIds: [grantId], planId: planId, isAward: this.getIsAward(grantType), isTaxRe: isTaxRe };
+
+        const getREForGrantsPromise = this.grantGateway.getCalculatedGrantREDate(grantRetirementEligibility);
+        return getREForGrantsPromise;
+    }
+
+    //As grantTypes are defined in FE so setting isAward accordingly
+    private getIsAward(val) {
+        switch (val) {
+            case 'ISO':
+            case 'NQSO':
+            case 'SSAR':
+            case 'CSAR':
+            case 'PNQ':
+                return false;
+            case 'RSA':
+            case 'RSP':
+            case 'RSU':
+            case 'CRSU':
+            case 'PSS':
+            case 'PSU':
+            case 'CPSU':
+            case 'PIU':
+                return true;
+        }
+        return null;
     }
 }
 

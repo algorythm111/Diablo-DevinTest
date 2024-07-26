@@ -1806,7 +1806,8 @@ namespace EM.Entities.Repositories
 
             var transactions = context.ESPP_EMPLOYEE_TRANSACTIONS.Where(x =>
                 x.PURCHASEPERIODID == ppId && x.EQUITYHOLDERID == eqhId
-                                                         && goodTransactionCode.Contains(x.TRANSACTIONTYPECODE)).ToList();
+                                                         && goodTransactionCode.Contains(x.TRANSACTIONTYPECODE)
+                                                         && x.PURCHASEID != null).ToList();
 
             if (transactions.Count > 0)
             {

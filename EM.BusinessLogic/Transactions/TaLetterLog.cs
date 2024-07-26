@@ -9,6 +9,6 @@ namespace EM.BusinessLogic.Transactions
         public string ControlNumber { get; set; }
         public string StatusCode { get; set; }
         public string RunType { get; set; }
-        public DateTime SentDate { get; set; }
+        public DateTimeOffset SentDate { get; set; }
     }
 }

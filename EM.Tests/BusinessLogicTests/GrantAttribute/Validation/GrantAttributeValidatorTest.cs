@@ -38,7 +38,7 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
             {
 
                 yield return (
-                     new GrantAttributeBase(),
+                     new GrantAttributeBase() { DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date},
                      false,
                      new List<string>
                      {
@@ -49,7 +49,8 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                 yield return (
                     new GrantAttributeBase
                     {
-                        Name = string.Empty
+                        Name = string.Empty,
+                        DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date 
                     },
                     false,
                     new List<string>
@@ -62,7 +63,8 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                     new GrantAttributeBase
                     {
                         Name = "GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001",
-                        Disable = false
+                        Disable = false,
+                        DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date
                     },
                     false,
                     new List<string>
@@ -76,7 +78,8 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                     {
                         Name = "GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001",
                         Description = "GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001",
-                        Disable = false
+                        Disable = false,
+                        DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date
                     },
                     false,
                     new List<string>
@@ -88,7 +91,8 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                     new GrantAttributeBase
                     {
                         Name = "GA_001",
-                        Disable = false
+                        Disable = false,
+                        DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date
                     },
                     true,
                     new List<string>()
@@ -98,7 +102,8 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                     {
                         Name = "GA_002",
                         Description = "Description for GA_002",
-                        Disable = true
+                        Disable = true,
+                        DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date
                     },
                     true,
                     new List<string>()

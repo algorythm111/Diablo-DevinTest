@@ -1,17 +1,13 @@
 ﻿using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.Interfaces.Persistence;
-using EM.BusinessLogic.ParticipantAttribute;
 using EM.BusinessLogic.Services;
 using EM.Entities.Results;
 using EM.Tests.Fixtures;
 using EM.Tests.Helpers;
 using FluentAssertions;
 using NSubstitute;
-using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -91,7 +87,8 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute
                     new GrantAttributeResult
                     {
                         Name =  "AlreadyExists",
-                        DisplayOrder = 1
+                        DisplayOrder = 1,
+                        DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date
                     }
                 });
 
@@ -126,7 +123,8 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute
                         new GrantAttributeResult
                         {
                             Name = gaData.name,
-                            DisplayOrder = gaData.displayOrder
+                            DisplayOrder = gaData.displayOrder,
+                            DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date
                         }
                     });
 

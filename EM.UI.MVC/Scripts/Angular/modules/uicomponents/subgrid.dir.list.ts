@@ -1,13 +1,13 @@
 (function () {
     angular.module("uic").directive("subListGrid", dirFn);
-    dirFn.$inject = ["uiGridConstants", "$timeout"];
+    dirFn.$inject = [];
 
-    function dirFn(uiGridConstants, $timeout) {
+    function dirFn() {
 
 
         var controller = function ($scope) {
             this.$onInit = function () {
-                var vm = this;
+                const vm = this;
 
                 vm.selectedrows = this.selectedrows;
                 vm.filteredRows = this.filteredRows;

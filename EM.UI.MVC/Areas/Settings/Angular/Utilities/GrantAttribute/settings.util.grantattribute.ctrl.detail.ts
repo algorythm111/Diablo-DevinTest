@@ -6,23 +6,44 @@ namespace settings.utilities {
             description: "",
             disable: false,
             listValue: false,
-            dataTypeId: 3,
+            dataTypeId: GrantAttributeDataTypeEnum.Text,
             listOfValues: []
         };
         grantAttributeId: number;
         isCreatingNew: boolean;
         lstDataType: IGrantAttributeDataType[] = [];
         validationContext: any = {};
-        actionList: Readonly<uic.types.ICallbackAction[]>;
+        actionList: Readonly<uic.types.ICallbackAction[]> = [
+            {
+                displayName: "Save",
+                action: () => this.saveChanges(),
+                safeForReadOnly: false
+            },
+            {
+                displayName: "Save & Exit",
+                action: () => this.saveChangesAndExit(),
+                safeForReadOnly: false
+            },
+            {
+                displayName: "Exit Without Saving",
+                action: () => this.exitWithoutSaving()
+            }
+        ];
         grantAttributeUpdate: IGrantAttributeUpdate;
         value: any;
         $localStorage: any;
         safeForReadOnly: boolean;
-        gridOptions: any;
-        previousDataTypeId: number = 3; 
+        gridOptions = {
+            columnDefs: [
+                { field: 'value', displayName: 'Value', enableColumnMenu: true, enableCellEdit: false }
+            ],
+            data: []
+        }
+        previousDataTypeId: number = GrantAttributeDataTypeEnum.Text; 
         isBtnAddVisible: boolean = true; 
         oldValue: string;
-
+        grantAttributeDataTypeEnum = GrantAttributeDataTypeEnum;
+        defaultDateFormat = "MM/DD/YYYY";
         get currentScope() {
             return this.$scope as any;
         }
@@ -33,9 +54,9 @@ namespace settings.utilities {
             "validationService",
             "$stateParams",
             "uiAlertsService",
-            "$uibModal",
             "$state",
-            "$confirm"
+            "$confirm",
+            "$localStorage"
         ];
         constructor(
             private $scope: ng.IScope,
@@ -44,39 +65,19 @@ namespace settings.utilities {
             private validationService: ValidationService,
             private stateParams: IStateParams,
             private uiAlertsService: uic.UiAlertsService,
-            private $uibModal: ng.ui.bootstrap.IModalService,
             private $state: ng.ui.IStateService,
             private $confirm: IConfirmFactory,
+            private localStorage: LocalStorageService
         ) {
-            this.grantAttributeId = stateParams?.id;
+            this.$localStorage = this.localStorage;
+            this.grantAttributeId = this.stateParams?.id;
             utilitiesMainService.isInitialized.intialized = false;
             uiAlertsService.clearAlerts();
             this.isCreatingNew = this.isNewItem(this.grantAttributeId);
             this.getDataType();
             this.setScopeWatchers();
-            this.actionList = [
-                {
-                    displayName: "Save",
-                    action: this.saveChanges,
-                    safeForReadOnly: false
-                },
-                {
-                    displayName: "Save & Exit",
-                    action: this.saveChangesAndExit,
-                    safeForReadOnly: false
-                },
-                {
-                    displayName: "Exit Without Saving",
-                    action: this.exitWithoutSaving
-                }
-
-            ];
-
-            this.gridOptions = {
-                columnDefs: [
-                    { field: 'value', displayName: 'Value', enableColumnMenu: true, enableCellEdit: false }
-                ]
-            }
+            
+           
             ///Removing the Delete action button from create flow.
             if (this.isCreatingNew) {
                 this.actionList = this.actionList.filter(f => f.displayName !== "Delete");
@@ -98,11 +99,11 @@ namespace settings.utilities {
         }
 
         private getDataType() {
-            let savePromise = this.grantAttributeSvc.getDataType();
+            const savePromise = this.grantAttributeSvc.getDataType();
             savePromise.then((result) => {
                 this.lstDataType = result.data;
                 if (this.isCreatingNew) {
-                    this.grantAttribute.dataTypeId = 3;
+                    this.grantAttribute.dataTypeId = GrantAttributeDataTypeEnum.Text;
                 }
             });
         }
@@ -126,8 +127,7 @@ namespace settings.utilities {
         changeDatatype = () => {
             if (this.grantAttribute.listOfValues.length > 0) {
                 this.grantAttribute.dataTypeId = this.previousDataTypeId;
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.createErrorAlert("Can not change Data type. Please clear list of values to change Data type.");
+                this.uiAlertsService.danger("Can not change Data type. Please clear list of values to change Data type.");
             } else {
                 this.previousDataTypeId = this.grantAttribute.dataTypeId;
             }
@@ -162,8 +162,7 @@ namespace settings.utilities {
                 });
 
             } else {
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.createErrorAlert("There are fields missing required for save. See the field(s) indicated below.")
+                this.uiAlertsService.danger("There are fields missing required for save. See the field(s) indicated below.")
                 this.$scope.$broadcast("manualValidation", true);
             };
         }
@@ -177,7 +176,6 @@ namespace settings.utilities {
                     description: this.grantAttributeUpdate.description, disable: this.grantAttributeUpdate.disable,
                     id: this.grantAttributeId, name: this.grantAttribute.name, dataTypeId: this.grantAttributeUpdate.dataTypeId,
                     listValue: this.grantAttributeUpdate.listValue, listOfValues: this.grantAttributeUpdate.listOfValues
-
                 };
             }
             return savePromise;
@@ -207,8 +205,7 @@ namespace settings.utilities {
                         this.$state.go("GrantAttribute", {}, { reload: true });
                     }
                 }).catch((err) => {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createErrorAlert(err);
+                    this.uiAlertsService.danger(err);
                 });
             });
         }
@@ -216,7 +213,7 @@ namespace settings.utilities {
         onclickFunc = (row) => {
             this.oldValue = row.value;
             this.isBtnAddVisible = false;
-            if (this.grantAttribute.dataTypeId == 1) {
+            if (this.grantAttribute.dataTypeId == GrantAttributeDataTypeEnum.Date) {
                 this.value = this.convertStringToDate(row.value); 
             } else {
                 this.value = row.value;
@@ -229,7 +226,7 @@ namespace settings.utilities {
         }
 
         addValueForListValue = (data) => {
-            if (this.grantAttribute.dataTypeId == 1) {
+            if (this.grantAttribute.dataTypeId == GrantAttributeDataTypeEnum.Date) {
                 data = this.convertDateToString(data);
             }
             if (this.checkDuplicateData(data))
@@ -245,18 +242,19 @@ namespace settings.utilities {
             this.currentScope.grantAttributeDetailForm.value.$setUntouched();
         }
         private convertDateToString(data: Date) {
-            return moment(data).format('MM/DD/YYYY');
+            let dateFormat = angular.isDefined(this.$localStorage.companyDateFormat) ? this.$localStorage.companyDateFormat.toUpperCase() : this.defaultDateFormat;
+            return moment(data).format(dateFormat);
         }
 
         private convertStringToDate(data: string) {
-            let tempDate = moment(new Date(data), "MM/DD/YYYY");
+            let dateFormat = angular.isDefined(this.$localStorage.companyDateFormat) ? this.$localStorage.companyDateFormat.toUpperCase() : this.defaultDateFormat;
+            let tempDate = moment(new Date(data), dateFormat);
             return tempDate._d;
         }
 
         private checkDuplicateData = (value) => {
             if (this.grantAttribute.listOfValues.find(x => x.value.toString().toUpperCase() == value.toString().toUpperCase())) {
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.createErrorAlert(`Value '${value}' already exist.`);
+                this.uiAlertsService.danger(`Value '${value}' already exist.`);
                 return true;
             }
             return false;
@@ -267,7 +265,7 @@ namespace settings.utilities {
         }
 
         updateValueForListValue = (data) => {
-            if (this.grantAttribute.dataTypeId == 1) {
+            if (this.grantAttribute.dataTypeId == GrantAttributeDataTypeEnum.Date) {
                 data = this.convertDateToString(data);
             }
             if (this.checkDuplicateData(data))
@@ -283,7 +281,7 @@ namespace settings.utilities {
         };
 
         deleteValueForListValue = (data) => {
-            if (this.grantAttribute.dataTypeId == 1) {
+            if (this.grantAttribute.dataTypeId == GrantAttributeDataTypeEnum.Date) {
                 data = this.convertDateToString(data);
             }
 
@@ -295,8 +293,7 @@ namespace settings.utilities {
                 this.toggleBtnFlag();
                 this.clearValueBox();
             } else {
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.createErrorAlert(`Value '${data}' doesn't exist.`);
+                this.uiAlertsService.danger(`Value '${data}' doesn't exist.`);
             }
         }
 

@@ -16,17 +16,12 @@ namespace EM.BusinessLogic.Features
         }
 
         [Transaction]
-        public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus)
+        public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus, List<FeatureCode> feaCodes)
         {
-            var result = IsFeatureEnabled(companyId);
-            return result.Enabled
+            var result = feaCodes.Contains(FeatureCode.InvestorFirmsEnabled);
+            return result
                 ? accessibleMenus
                 : FilterAccessibleMenus(FeatureFilterKey.InvestorViewAccessibleMenus, accessibleMenus);
-        }
-
-        private IsFeatureEnabledResult IsFeatureEnabled(int companyId)
-        {
-            return _featureRepository.IsFeatureEnabled(FeatureCode.InvestorFirmsEnabled, companyId);
         }
     }
 }

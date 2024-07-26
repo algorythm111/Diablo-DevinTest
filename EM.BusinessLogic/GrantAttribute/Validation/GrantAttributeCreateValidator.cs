@@ -6,6 +6,7 @@ namespace EM.BusinessLogic.GrantAttribute.Validation
     {
         private const int ListOfValueLimit = 100;
         private const int ValueMaxLength = 100;
+        private readonly string listOfValueLimitMsg = $"List of values can not be grater than {ListOfValueLimit}";
         public GrantAttributeCreateValidator()
         {
             Include(x => new GrantAttributeValidator());
@@ -16,8 +17,8 @@ namespace EM.BusinessLogic.GrantAttribute.Validation
             });
 
             RuleFor(x => x.ListOfValues)
-            .Must(res => res.Count <= ListOfValueLimit)
-            .WithMessage($"List of values can not be grater than {ListOfValueLimit}");
+            .Must(res => res == null || res.Count <= ListOfValueLimit)
+            .WithMessage(listOfValueLimitMsg);
         }
     }
 }

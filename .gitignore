@@ -152,6 +152,8 @@ EM.Services/EM.Services.XML
 *.vbproj.user
 *.csproj.user
 
+/EM.UI.MVC/Content/syncfusion-license.txt
+
 # Generated files
 /EM.UI.MVC/Content/legacy.css
 /EM.UI.MVC/Content/legacy.min.css
@@ -172,6 +174,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Content/Styles/Areas/Settings/Utilities/settings.vestingtemplates.min.css
 /EM.UI.MVC/Content/Styles/tda.css
 /EM.UI.MVC/Content/Styles/tda.min.css
+/EM.UI.MVC/Content/Styles/general.css
 
 # Generated Syncfusion css files
 /EM.UI.MVC/Content/Styles/ej2/*.css
@@ -506,6 +509,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppintegrations.newexportfilter.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppinterface.export.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.header.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.batchstatus.js
 
 
 
@@ -543,6 +547,7 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Scripts/Angular/modules/util/util.interfaces.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.common.js
 /EM.UI.MVC/Scripts/Angular/modules/util/util.filter.sanitizeString.js
+/EM.UI.MVC/Scripts/Angular/modules/util/util.filter.formatAttributesArraytoString.js
 
 # Multiselect area
 /EM.UI.MVC/Scripts/Angular/modules/multiselect/multiselectDropdown.js
@@ -824,7 +829,8 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/VestingTemplates/settings.util.ctrl.vestingtemplates.main.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/VestingTemplates/settings.util.svc.vestingtemplateGateway.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/VestingTemplates/settings.util.svc.vestingtemplateService.js
-
+#Retirement Eligibility
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/**/*.js
 
 **/uicomponents/validation.js
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/fileUpload.js
@@ -883,16 +889,18 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 /EM.UI.MVC/Areas/Administration/Angular/Grants/*.js.map
 
 #Participant Attribute
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/ParticipantAttribute/settings.util.participantAttribute.ctrl.detail.js
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/ParticipantAttribute/settings.util.participantAttribute.ctrl.list.js
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/ParticipantAttribute/settings.util.participantAttribute.svc.Gateway.js
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/ParticipantAttribute/settings.util.participantAttribute.svc.Service.js
-/EM.UI.MVC/Areas/Settings/Angular/Utilities/ParticipantAttribute/settings.util.participantAttribute.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/ParticipantAttribute/*.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/ParticipantAttribute/*.js.map
+
+#Grant Attribute
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/GrantAttribute/*.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/GrantAttribute/*.js.map
+
+#Restrictions
+/EM.UI.MVC/Areas/Settings/Angular/Restrictions/*.js
+/EM.UI.MVC/Areas/Settings/Angular/Restrictions/*/*.js
 
 
 /EM.UI.MVC/Content/Angular/.vscode
 /EM.UI.MVC/Content/Angular/dist/**/*
-
-
-
-
+/EM.UI.MVC/Areas/Settings/Angular/Plans/settings.plans.ctrl.retirementEligibility.js

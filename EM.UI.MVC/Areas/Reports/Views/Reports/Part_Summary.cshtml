@@ -8,7 +8,8 @@
 <head>
     @Html.Partial("_HeaderCommon", new ViewDataDictionary { { "skipAntiClickjacking", true } })
     @Html.Partial("_ReportEventListeners")
-    <link href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <style type="text/css" nonce="@Html.CSPNonce()">
         .report-table {
             font-size: 10px;
@@ -37,16 +38,16 @@
         }
 
         .exercisetitle {
-            background-color: #ddd;
+            background-color: #ddd !important;
             border-bottom: 1px #aaa solid;
             border-top: 1px #aaa solid !important;
             /*vertical-align: bottom !important;*/
         }
 
         .exercisetitle2 {
-            background-color: #ddd;
+            background-color: #ddd !important;
             border-bottom: 1px #aaa solid;
-            border-top: 1px #aaa  dashed !important;
+            border-top: 1px #aaa dashed !important;
             font-size: 10px !important;
         }
 
@@ -54,10 +55,10 @@
             text-align: center;
         }
 
-        body .report-table table.table-condensed > tbody > tr > td,
-        body .report-table table.table-condensed > tbody > tr > th,
-        body .report-table table.table-condensed > thead > tr > td,
-        body .report-table table.table-condensed > thead > tr > th {
+        body .report-table table.table-sm > tbody > tr > td,
+        body .report-table table.table-sm > tbody > tr > th,
+        body .report-table table.table-sm > thead > tr > td,
+        body .report-table table.table-sm > thead > tr > th {
             padding: 3px;
         }
 
@@ -70,16 +71,16 @@
             font-weight: bold;
         }
 
-        body .report-table table.table-condensed > tbody > tr > td {
+        body .report-table table.table-sm > tbody > tr > td {
             border-top: none;
             font-size: 11px;
         }
 
-        body .report-table table.table-condensed > tbody > tr.is-summary > td.top-border {
+        body .report-table table.table-sm > tbody > tr.is-summary > td.top-border {
             border-top: 1px solid black;
         }
 
-        body .report-table table.table-condensed > thead > tr > th {
+        body .report-table table.table-sm > thead > tr > th {
             background-color: #ccc;
             color: black;
             border-top: 1px solid black !important;
@@ -88,13 +89,9 @@
             font-size: 11px;
         }
 
-        body .report-table table.table-condensed > tbody > tr.is-summary > td {
-            border-top: 1px solid black;
+        body .report-table table.table-sm > tbody > tr.is-summary > td:first-child {
+            border: none;
         }
-
-            body .report-table table.table-condensed > tbody > tr.is-summary > td:first-child {
-                border: none;
-            }
 
         td {
             width: 100px;
@@ -113,357 +110,387 @@
         }
 
         .w-600 {
-            width:600px
+            width: 600px
+        }
+
+        body table.table-sm > tbody > tr > td {
+            border: none !important;
+        }
+
+        .report-header-title {
+            font-size: 18px;
+        }
+
+        .report-header-corner-data {
+            font-size: 12px;
+        }
+
+        .report-header-sub-title {
+            font-size: 14px;
+        }
+
+        .report-header-company {
+            font-size: 24px;
+        }
+
+        .rptLnk {
+            text-decoration: none;
         }
     </style>
 </head>
 <body>
-<div class="modal-header">
-    <div class="container-fluid">
-        @{
-            var reportHeader = "<div class='row'><div class='col-sm-2'><h6 class='modal-title text-left'>Report Run: ";
-            reportHeader += DateTime.Now.ToString("MM/dd/yyyy") + "</h6></div><div class='col-sm-8'><h3 class='modal-title text-center'>";
-            reportHeader += Model.Report.CompanyName + "</h3><h4 class='modal-title text-center'>Participant Summary</h4> <h5 class='modal-title text-center'> As-Of-Date = " + Model.Report.ReportFromDate + " - " + Model.Report.ReportToDate + "</h5>";
-            reportHeader += "</div><div class='col-sm-2'><h6 class='modal-title text-right'>Report Nbr: " + Model.Report.ReportCode + "</h6></div></div>";
-            <div class="non-printable">
-                <div class="row">
-                    <div class="col-sm-3">
-                        <a href="#">
-                            <span class="glyphicon glyphicon-remove" data-fn-close>Close</span>
-                        </a>&nbsp; - &nbsp;
-                        <a href="#">
-                            <span class="glyphicon glyphicon-print" data-fn-print>Print</span>
-                        </a>
+    <div class="modal-header">
+        <div class="container-fluid">
+            @{
+                var reportHeader = "<div class='row'><div class='col-sm-2'><h2 class='report-header-corner-data text-left'>Report Run: ";
+                reportHeader += DateTime.Now.ToString("MM/dd/yyyy") + "</h2></div><div class='col-sm-8'><h2 class='report-header-company text-center'>";
+                reportHeader += Model.Report.CompanyName + "</h2><h2 class='report-header-title text-center'>Participant Summary</h2> <h2 class='report-header-sub-title text-center'> As-Of-Date = " + Model.Report.ReportFromDate + " - " + Model.Report.ReportToDate + "</h2>";
+                reportHeader += "</div><div class='col-sm-2'><h2 class='report-header-corner-data text-right'>Report Nbr: " + Model.Report.ReportCode + "</h2></div></div><hr/>";
+                <div class="non-printable">
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <a class="rptLnk" href="#">
+                                <span data-fn="close">
+                                    <i class="fa fa-times"></i>
+                                    Close
+                                </span>
+                            </a>&nbsp; - &nbsp;
+                            <a class="rptLnk" href="#">
+                                <span data-fn="print">
+                                    <i class="fa fa-print"></i>
+                                    Print
+                                </span>
+                            </a>
+                        </div>
                     </div>
+                    @Html.Raw(reportHeader)
                 </div>
-                @Html.Raw(reportHeader)
-            </div>
-        }
+            }
+        </div>
     </div>
-</div>
-<div class="modal-body">
-    <div class="container-fluid report-table">
-        @if (Model.Messages.Count > 1)
-        {
-            <div class="printable">
-                @Html.Raw(reportHeader)
-            </div>
-            <div class="row">
-                <h4 class="text-center">This report has not been migrated to Diablo. </h4>
-            </div>
-        }
-        else if (Model.DataSetFromJSON.Tables.Count < 1)
-        {
-            <div class="printable">
-                @Html.Raw(reportHeader)
-            </div>
-            <div class="row">
-                <h4 class="text-center">This report has no data.</h4>
-            </div>
-        }
-        else
-        {
-            var currencySymbol = Model.Report.CurrencySymbol;
-            bool firstPage = true;
-            // Each datatable represents a single participant in this model
-            foreach (DataTable dt in Model.DataSetFromJSON.Tables)
+    <div class="modal-body">
+        <div class="container-fluid report-table">
+            @if (Model.Messages.Count > 1)
             {
-                if (dt.Rows.Count != 0)
+                <div class="printable">
+                    @Html.Raw(reportHeader)
+                </div>
+                <div class="row">
+                    <h4 class="text-center">This report has not been migrated to Diablo. </h4>
+                </div>
+            }
+            else if (Model.DataSetFromJSON.Tables.Count < 1)
+            {
+                <div class="printable">
+                    @Html.Raw(reportHeader)
+                </div>
+                <div class="row">
+                    <h4 class="text-center">This report has no data.</h4>
+                </div>
+            }
+            else
+            {
+                var currencySymbol = Model.Report.CurrencySymbol;
+                bool firstPage = true;
+                // Each datatable represents a single participant in this model
+                foreach (DataTable dt in Model.DataSetFromJSON.Tables)
                 {
-                    if (firstPage)
+                    if (dt.Rows.Count != 0)
                     {
-                        firstPage = false;
-                    }
-                    else
-                    {
-                        <div class="page-break-after-always"></div>
-                    }
-
-                    <div class="printable">
-                        @Html.Raw(reportHeader)
-                    </div>
-
-                    // Organize grants and exercises, organization is options[grantid] = {awards with exercise info}
-                    // There's always at least one row with the grantinfo, each row may also correspond to an exercise if the exercise info is populated (sharesExercised is a good check)
-                    var options = new Dictionary<string, List<DataRow>>();
-                    foreach (DataRow row in dt.Rows)
-                    {
-                        if (row["awardTable"].ToString() != "O")
+                        if (firstPage)
                         {
-                            continue;
+                            firstPage = false;
+                        }
+                        else
+                        {
+                            <div class="page-break-after-always"></div>
                         }
 
-                        var awardId = row["awardId"].ToString();
-                        if (!options.ContainsKey(awardId))
+                        <div class="printable">
+                            @Html.Raw(reportHeader)
+                        </div>
+
+                        // Organize grants and exercises, organization is options[grantid] = {awards with exercise info}
+                        // There's always at least one row with the grantinfo, each row may also correspond to an exercise if the exercise info is populated (sharesExercised is a good check)
+                        var options = new Dictionary<string, List<DataRow>>();
+                        foreach (DataRow row in dt.Rows)
                         {
-                            options.Add(awardId, new List<DataRow>());
+                            if (row["awardTable"].ToString() != "O")
+                            {
+                                continue;
+                            }
+
+                            var awardId = row["awardId"].ToString();
+                            if (!options.ContainsKey(awardId))
+                            {
+                                options.Add(awardId, new List<DataRow>());
+                            }
+                            options[awardId].Add(row);
                         }
-                        options[awardId].Add(row);
-                    }
 
-                    // Just grab all RS since they have no exercises that may need to be shown
-                    var rsAwards = dt.Rows.Cast<DataRow>().Where(row => row.Field<string>("awardTable") == "R").ToList();
+                        // Just grab all RS since they have no exercises that may need to be shown
+                        var rsAwards = dt.Rows.Cast<DataRow>().Where(row => row.Field<string>("awardTable") == "R").ToList();
 
-                    // Just grab all Convertible Debt since they have no exercises that may need to be shown
-                    var rsConvertibleDebt = dt.Rows.Cast<DataRow>().Where(row => row.Field<string>("awardTable") == "C").ToList();
+                        // Just grab all Convertible Debt since they have no exercises that may need to be shown
+                        var rsConvertibleDebt = dt.Rows.Cast<DataRow>().Where(row => row.Field<string>("awardTable") == "C").ToList();
 
-                    // Just grab all SAFE since they have no exercises that may need to be shown
-                    var rsSAFE = dt.Rows.Cast<DataRow>().Where(row => row.Field<string>("awardTable") == "F").ToList();
+                        // Just grab all SAFE since they have no exercises that may need to be shown
+                        var rsSAFE = dt.Rows.Cast<DataRow>().Where(row => row.Field<string>("awardTable") == "F").ToList();
 
-                    // Print out the participant's information
-                    var participantRow = dt.Rows[0];
-                    <table class="table table-condensed w-600">
-                        <tbody>
-                            <tr>
-                                <td><b>Name:</b></td>
-                                <td>@(participantRow.Field<string>("name"))</td>
-                                <td><b>Equityholder ID:</b></td>
-                                <td>@(participantRow.Field<string>("equityHolderCode"))</td>
-                            </tr>
-                            <tr>
-                                <td><b>Address:</b></td>
-                                <td>
-                                    @if (!String.IsNullOrEmpty(participantRow.Field<string>("addressline1")))
-                                    {@(participantRow.Field<string>("addressline1"))}
-                                    @if (!String.IsNullOrEmpty(participantRow.Field<string>("addressline2")))
-                                    {@(participantRow.Field<string>("addressline2"))}
-                                    @if (!String.IsNullOrEmpty(participantRow.Field<string>("addressline1")) || !String.IsNullOrEmpty(participantRow.Field<string>("addressline2")))
-                                    {<br />}
-                                    @if (!String.IsNullOrEmpty(participantRow.Field<string>("addressline3")))
-                                    {@(participantRow.Field<string>("addressline3"))<br />}
-                                    @if (!String.IsNullOrEmpty(participantRow.Field<string>("addressline4")))
-                                    {@(participantRow.Field<string>("addressline4"))<br />}
-                                    @if (!String.IsNullOrEmpty(participantRow.Field<string>("districtorregion")))
-                                    {@(participantRow.Field<string>("districtorregion"))<br />}
-                                    @if (!String.IsNullOrEmpty(participantRow.Field<string>("city")))
-                                    {@(participantRow.Field<string>("city"))}
-                                    @if (!String.IsNullOrEmpty(participantRow.Field<string>("stateorprovincecode")))
-                                    {<text>, </text>@(participantRow.Field<string>("stateorprovincecode"))}
-                                    @if (!String.IsNullOrEmpty(participantRow.Field<string>("postalcode")))
-                                    {<text> </text>@(participantRow.Field<string>("postalcode"))}
-                                    @if (!String.IsNullOrEmpty(participantRow.Field<string>("city")) || !String.IsNullOrEmpty(participantRow.Field<string>("stateorprovincecode")) || !String.IsNullOrEmpty(participantRow.Field<string>("postalcode")))
-                                    {<br />}
-                                    @if (!String.IsNullOrEmpty(participantRow.Field<string>("stateorprovincecode")))
-                                    {@(participantRow.Field<string>("countrycode"))}
-                                </td>
-                                <td><b>Employee Type:<br />Relationship:</b></td>
-                                <td>@(participantRow.Field<string>("employeeType"))<br />@(participantRow.Field<string>("RelationshipToCompany"))</td>
-                            </tr>
-                            <tr>
-                                <td><b>Hire Date:</b></td>
-                                <td>@(ReportHelper.GetDisplay(participantRow, "hireDate", ReportHelper.DisplayType.Date))</td>
-                                <td><b>Hire Status:</b></td>
-                                <td>@(participantRow.Field<string>("employeeStatus"))</td>
-                            </tr>
-                            <tr>
-                                <td><b>Term Date:</b></td>
-                                <td>@(ReportHelper.GetDisplay(participantRow, "termDate", ReportHelper.DisplayType.Date))</td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-
-                    // Print out the options and exercises
-                    if (options.Count > 0)
-                    {
-
-                        <b>Options and SARs</b>
-                        <table class="table table-condensed table-striped">
-                            <thead>
-                                <tr>
-                                    <th>Grant Number</th>
-                                    @*<th>Activity Type</th>*@
-                                    <th>Grant Date/Award Type</th>
-                                    <th>Shares Granted</th>
-                                    <th>Grant Price</th>
-                                    <th>Vested Balance/Share Balance</th>
-                                    <th>Shares Exercised/Shares Forfeited</th>
-                                    <th>Last Date to Exercise</th>
-                                    <th>Comment</th>
-                                </tr>
-                            </thead>
+                        // Print out the participant's information
+                        var participantRow = dt.Rows[0];
+                        <table class="table table-sm w-600">
                             <tbody>
-                                @foreach (var exercises in options.Values)
-                                {
-                                    // First print out the grant info (stored on all rows but we're using the first row since it's guaranteed to be there)
-                                    var optionRow = exercises.First();
-                                    <tr class="graybordertop">
-                                        <td>@(optionRow.Field<string>("awardNumber"))</td>
-                                        @*<td>Award</td>*@
-                                        <td>@(ReportHelper.GetDisplay(optionRow, "awardDate", ReportHelper.DisplayType.Date) + " - " + optionRow.Field<string>("awardType"))</td>
-                                        <td>@(ReportHelper.GetDisplay(optionRow, "sharesAwarded", ReportHelper.DisplayType.Integer))</td>
-                                        <td>@(ReportHelper.GetDisplay(optionRow, "grantPrice", ReportHelper.DisplayType.Currency, currencySymbol + "#,##0.000"))</td>
-                                        <td>@(ReportHelper.GetDisplay(optionRow, "sharesVested", ReportHelper.DisplayType.Integer) + " / " + (ReportHelper.GetDisplay(optionRow, "shareBalance", ReportHelper.DisplayType.Integer)))</td>
-                                        <td>@(ReportHelper.GetDisplay(optionRow, "sharesExercised", ReportHelper.DisplayType.Integer) + " / " + ReportHelper.GetDisplay(optionRow, "sharesForfeited", ReportHelper.DisplayType.Integer))</td>
-                                        <td>@(ReportHelper.GetDisplay(optionRow, "lastDateToExercise", ReportHelper.DisplayType.Date))</td>
-                                        <td>@(optionRow.Field<string>("awardComment"))</td>
+                                <tr>
+                                    <td><b>Name:</b></td>
+                                    <td>@(participantRow.Field<string>("name"))</td>
+                                    <td><b>Equityholder ID:</b></td>
+                                    <td>@(participantRow.Field<string>("equityHolderCode"))</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Address:</b></td>
+                                    <td>
+                                        @if (!String.IsNullOrEmpty(participantRow.Field<string>("addressline1")))
+                                        {@(participantRow.Field<string>("addressline1"))}
+                                        @if (!String.IsNullOrEmpty(participantRow.Field<string>("addressline2")))
+                                        {@(participantRow.Field<string>("addressline2"))}
+                                        @if (!String.IsNullOrEmpty(participantRow.Field<string>("addressline1")) || !String.IsNullOrEmpty(participantRow.Field<string>("addressline2")))
+                                        {<br />}
+                                        @if (!String.IsNullOrEmpty(participantRow.Field<string>("addressline3")))
+                                        {@(participantRow.Field<string>("addressline3"))<br />}
+                                        @if (!String.IsNullOrEmpty(participantRow.Field<string>("addressline4")))
+                                        {@(participantRow.Field<string>("addressline4"))<br />}
+                                        @if (!String.IsNullOrEmpty(participantRow.Field<string>("districtorregion")))
+                                        {@(participantRow.Field<string>("districtorregion"))<br />}
+                                        @if (!String.IsNullOrEmpty(participantRow.Field<string>("city")))
+                                        {@(participantRow.Field<string>("city"))}
+                                        @if (!String.IsNullOrEmpty(participantRow.Field<string>("stateorprovincecode")))
+                                        {<text>, </text>@(participantRow.Field<string>("stateorprovincecode"))}
+                                        @if (!String.IsNullOrEmpty(participantRow.Field<string>("postalcode")))
+                                        {<text> </text>@(participantRow.Field<string>("postalcode"))}
+                                        @if (!String.IsNullOrEmpty(participantRow.Field<string>("city")) || !String.IsNullOrEmpty(participantRow.Field<string>("stateorprovincecode")) || !String.IsNullOrEmpty(participantRow.Field<string>("postalcode")))
+                                        {<br />}
+                                        @if (!String.IsNullOrEmpty(participantRow.Field<string>("stateorprovincecode")))
+                                        {@(participantRow.Field<string>("countrycode"))}
+                                    </td>
+                                    <td><b>Employee Type:<br />Relationship:</b></td>
+                                    <td>@(participantRow.Field<string>("employeeType"))<br />@(participantRow.Field<string>("RelationshipToCompany"))</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Hire Date:</b></td>
+                                    <td>@(ReportHelper.GetDisplay(participantRow, "hireDate", ReportHelper.DisplayType.Date))</td>
+                                    <td><b>Hire Status:</b></td>
+                                    <td>@(participantRow.Field<string>("employeeStatus"))</td>
+                                </tr>
+                                <tr>
+                                    <td><b>Term Date:</b></td>
+                                    <td>@(ReportHelper.GetDisplay(participantRow, "termDate", ReportHelper.DisplayType.Date))</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+
+                        // Print out the options and exercises
+                        if (options.Count > 0)
+                        {
+
+                            <b>Options and SARs</b>
+                            <table class="table table-sm table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Grant Number</th>
+                                        @*<th>Activity Type</th>*@
+                                        <th>Grant Date/Award Type</th>
+                                        <th>Shares Granted</th>
+                                        <th>Grant Price</th>
+                                        <th>Vested Balance/Share Balance</th>
+                                        <th>Shares Exercised/Shares Forfeited</th>
+                                        <th>Last Date to Exercise</th>
+                                        <th>Comment</th>
                                     </tr>
-
-                                    if (exercises.Where(row => !row.IsNull("exerciseDate")).Count() > 0)
+                                </thead>
+                                <tbody>
+                                    @foreach (var exercises in options.Values)
                                     {
-                                        <tr>
-                                            <td>&nbsp;</td>
-                                            <td colspan="7">
-                                                <div>
-                                                    <table class="table table-condensed table-striped">
-                                                        <tbody>
-                                                            <tr>
-                                                                <th class="exercise exercisetitle" rowspan="2">Exercise Date</th>
-                                                                <th class="exercise exercisetitle exercisetitlecenter" colspan="3">Shares Exercised</th>
-                                                                <th class="exercise exercisetitle" rowspan="2">Grant Price</th>
-                                                                <th class="exercise exercisetitle" rowspan="2">Exercise Cost</th>
-                                                                <th class="exercise exercisetitle" rowspan="2">FMV@Exercise</th>
-                                                                <th class="exercise exercisetitle" rowspan="2">Exercise Gain</th>
-                                                                <th class="exercise exercisetitle" rowspan="2">Comment</th>
-                                                            </tr>
-                                                            <tr>
-                                                                <th class="exercise exercisetitle2">Total</th>
-                                                                <th class="exercise exercisetitle2">Vested</th>
-                                                                <th class="exercise exercisetitle2">Unvested (Repurchasable) / Repurchased</th>
-                                                            </tr>
-
-
-                                                            @foreach (var exercise in exercises.Where(row => !row.IsNull("exerciseDate")))
-                                                            {
-
-                                                                <tr>
-                                                                    <td class="exercise">@(ReportHelper.GetDisplay(exercise, "exerciseDate", ReportHelper.DisplayType.Date))</td>
-                                                                    <td class="exercise">@(ReportHelper.GetDisplay(exercise, "exerciseShares", ReportHelper.DisplayType.Integer))</td>
-                                                                    <td class="exercise">@(ReportHelper.GetDisplay(exercise, "exerciseSharesVested", ReportHelper.DisplayType.Integer))</td>
-                                                                    <td class="exercise">@(ReportHelper.GetDisplay(exercise, "exerciseSharesUnvested", ReportHelper.DisplayType.Integer) + " / " + ReportHelper.GetDisplay(exercise, "repurchasedShares", ReportHelper.DisplayType.Integer))</td>
-                                                                    <td class="exercise">@(ReportHelper.GetDisplay(exercise, "grantPrice", ReportHelper.DisplayType.Currency, currencySymbol + "#,##0.000"))</td>
-                                                                    <td class="exercise">@(ReportHelper.GetDisplay(exercise, "exerciseCost", ReportHelper.DisplayType.Currency, currencySymbol))</td>
-                                                                    <td class="exercise">@(ReportHelper.GetDisplay(exercise, "marketprice", ReportHelper.DisplayType.Currency, currencySymbol))</td>
-                                                                    <td class="exercise">@(ReportHelper.GetDisplay(exercise, "gain", ReportHelper.DisplayType.Currency, currencySymbol))</td>
-                                                                    <td class="exercise">@(ReportHelper.GetField<string>(exercise, "exerciseComment"))</td>
-                                                                </tr>
-                                                            }
-                                                        </tbody>
-                                                    </table>
-                                                </div>
-                                            </td>
+                                        // First print out the grant info (stored on all rows but we're using the first row since it's guaranteed to be there)
+                                        var optionRow = exercises.First();
+                                        <tr class="graybordertop">
+                                            <td>@(optionRow.Field<string>("awardNumber"))</td>
+                                            @*<td>Award</td>*@
+                                            <td>@(ReportHelper.GetDisplay(optionRow, "awardDate", ReportHelper.DisplayType.Date) + " - " + optionRow.Field<string>("awardType"))</td>
+                                            <td>@(ReportHelper.GetDisplay(optionRow, "sharesAwarded", ReportHelper.DisplayType.Integer))</td>
+                                            <td>@(ReportHelper.GetDisplay(optionRow, "grantPrice", ReportHelper.DisplayType.Currency, currencySymbol + "#,##0.000"))</td>
+                                            <td>@(ReportHelper.GetDisplay(optionRow, "sharesVested", ReportHelper.DisplayType.Integer) + " / " + (ReportHelper.GetDisplay(optionRow, "shareBalance", ReportHelper.DisplayType.Integer)))</td>
+                                            <td>@(ReportHelper.GetDisplay(optionRow, "sharesExercised", ReportHelper.DisplayType.Integer) + " / " + ReportHelper.GetDisplay(optionRow, "sharesForfeited", ReportHelper.DisplayType.Integer))</td>
+                                            <td>@(ReportHelper.GetDisplay(optionRow, "lastDateToExercise", ReportHelper.DisplayType.Date))</td>
+                                            <td>@(optionRow.Field<string>("awardComment"))</td>
                                         </tr>
 
+                                        if (exercises.Where(row => !row.IsNull("exerciseDate")).Count() > 0)
+                                        {
+                                            <tr>
+                                                <td>&nbsp;</td>
+                                                <td colspan="7">
+                                                    <div>
+                                                        <table class="table table-sm">
+                                                            <tbody>
+                                                                <tr>
+                                                                    <th class="exercise exercisetitle" rowspan="2">Exercise Date</th>
+                                                                    <th class="exercise exercisetitle exercisetitlecenter" colspan="3">Shares Exercised</th>
+                                                                    <th class="exercise exercisetitle" rowspan="2">Grant Price</th>
+                                                                    <th class="exercise exercisetitle" rowspan="2">Exercise Cost</th>
+                                                                    <th class="exercise exercisetitle" rowspan="2">FMV@Exercise</th>
+                                                                    <th class="exercise exercisetitle" rowspan="2">Exercise Gain</th>
+                                                                    <th class="exercise exercisetitle" rowspan="2">Comment</th>
+                                                                </tr>
+                                                                <tr>
+                                                                    <th class="exercise exercisetitle2">Total</th>
+                                                                    <th class="exercise exercisetitle2">Vested</th>
+                                                                    <th class="exercise exercisetitle2">Unvested (Repurchasable) / Repurchased</th>
+                                                                </tr>
+
+
+                                                                @foreach (var exercise in exercises.Where(row => !row.IsNull("exerciseDate")))
+                                                                {
+
+                                                                    <tr>
+                                                                        <td class="exercise">@(ReportHelper.GetDisplay(exercise, "exerciseDate", ReportHelper.DisplayType.Date))</td>
+                                                                        <td class="exercise">@(ReportHelper.GetDisplay(exercise, "exerciseShares", ReportHelper.DisplayType.Integer))</td>
+                                                                        <td class="exercise">@(ReportHelper.GetDisplay(exercise, "exerciseSharesVested", ReportHelper.DisplayType.Integer))</td>
+                                                                        <td class="exercise">@(ReportHelper.GetDisplay(exercise, "exerciseSharesUnvested", ReportHelper.DisplayType.Integer) + " / " + ReportHelper.GetDisplay(exercise, "repurchasedShares", ReportHelper.DisplayType.Integer))</td>
+                                                                        <td class="exercise">@(ReportHelper.GetDisplay(exercise, "grantPrice", ReportHelper.DisplayType.Currency, currencySymbol + "#,##0.000"))</td>
+                                                                        <td class="exercise">@(ReportHelper.GetDisplay(exercise, "exerciseCost", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                                                        <td class="exercise">@(ReportHelper.GetDisplay(exercise, "marketprice", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                                                        <td class="exercise">@(ReportHelper.GetDisplay(exercise, "gain", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                                                        <td class="exercise">@(ReportHelper.GetField<string>(exercise, "exerciseComment"))</td>
+                                                                    </tr>
+                                                                }
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </td>
+                                            </tr>
+
+                                        }
                                     }
-                                }
-                            </tbody>
-                        </table>
-                    }
+                                </tbody>
+                            </table>
+                        }
 
-                    // Print out the RS awards
-                    if (rsAwards.Count > 0)
-                    {
-                        <b>Restricted Stock</b>
-                        <table class="table table-condensed table-striped">
-                            <thead>
-                                <tr>
-                                    <th>Award Number</th>
-                                    @*<th>Activity Type</th>*@
-                                    <th>Award Date/Award Type</th>
-                                    <th>Shares Awarded</th>
-                                    <th>FMV at Award/Purchase Price</th>
-                                    <th>Shares Vested</th>
-                                    <th>Shares Forfeited</th>
-                                    <th>Unvested</th>
-                                    <th>Comment</th>
-                                    <th>PIU Shares Repurchased</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var rs in rsAwards)
-                                {
+                        // Print out the RS awards
+                        if (rsAwards.Count > 0)
+                        {
+                            <b>Restricted Stock</b>
+                            <table class="table table-sm table-striped">
+                                <thead>
                                     <tr>
-                                        <td>@(rs.Field<string>("awardNumber"))</td>
-                                        @*<td>Award</td>*@
-                                        <td>@(ReportHelper.GetDisplay(rs, "awardDate", ReportHelper.DisplayType.Date) + "-" + rs.Field<string>("awardType"))</td>
-                                        <td>@(ReportHelper.GetDisplay(rs, "sharesAwarded", ReportHelper.DisplayType.Integer))</td>
-                                        <td>@(ReportHelper.GetDisplay(rs, "marketPriceAtAward", ReportHelper.DisplayType.Currency, currencySymbol) + " / " + ReportHelper.GetDisplay(rs, "purchasePrice", ReportHelper.DisplayType.Currency, currencySymbol))</td>
-                                        <td>@(ReportHelper.GetDisplay(rs, "sharesVested", ReportHelper.DisplayType.Integer))</td>
-                                        <td>@(ReportHelper.GetDisplay(rs, "sharesForfeited", ReportHelper.DisplayType.Integer))</td>
-                                        <td>@(ReportHelper.GetDisplay(rs, "unvested", ReportHelper.DisplayType.Integer))</td>
-                                        <td>@(rs.Field<string>("awardComment"))</td>
-                                        <td>@(ReportHelper.GetDisplay(rs, "piusharesrepurchased", ReportHelper.DisplayType.Integer))</td>
+                                        <th>Award Number</th>
+                                        @*<th>Activity Type</th>*@
+                                        <th>Award Date/Award Type</th>
+                                        <th>Shares Awarded</th>
+                                        <th>FMV at Award/Purchase Price</th>
+                                        <th>Shares Vested</th>
+                                        <th>Shares Forfeited</th>
+                                        <th>Unvested</th>
+                                        <th>Comment</th>
+                                        <th>PIU Shares Repurchased</th>
                                     </tr>
-                                }
-                            </tbody>
-                        </table>
-                    }
+                                </thead>
+                                <tbody>
+                                    @foreach (var rs in rsAwards)
+                                    {
+                                        <tr>
+                                            <td>@(rs.Field<string>("awardNumber"))</td>
+                                            @*<td>Award</td>*@
+                                            <td>@(ReportHelper.GetDisplay(rs, "awardDate", ReportHelper.DisplayType.Date) + "-" + rs.Field<string>("awardType"))</td>
+                                            <td>@(ReportHelper.GetDisplay(rs, "sharesAwarded", ReportHelper.DisplayType.Integer))</td>
+                                            <td>@(ReportHelper.GetDisplay(rs, "marketPriceAtAward", ReportHelper.DisplayType.Currency, currencySymbol) + " / " + ReportHelper.GetDisplay(rs, "purchasePrice", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                            <td>@(ReportHelper.GetDisplay(rs, "sharesVested", ReportHelper.DisplayType.Integer))</td>
+                                            <td>@(ReportHelper.GetDisplay(rs, "sharesForfeited", ReportHelper.DisplayType.Integer))</td>
+                                            <td>@(ReportHelper.GetDisplay(rs, "unvested", ReportHelper.DisplayType.Integer))</td>
+                                            <td>@(rs.Field<string>("awardComment"))</td>
+                                            <td>@(ReportHelper.GetDisplay(rs, "piusharesrepurchased", ReportHelper.DisplayType.Integer))</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
 
-                    // Print out the Convertible Debt
-                    if (rsConvertibleDebt.Count > 0)
-                    {
-                        <b>Convertible Debt</b>
-                        <table class="table table-condensed table-striped">
-                            <thead>
-                                <tr>
-                                    <th>Convertible Debt Id</th>
-                                    <th>Issue Date</th>
-                                    <th>Principal Invested</th>
-                                    <th>Interest Accrued</th>
-                                    <th>Estimated Conversion Price</th>
-                                    <th>Estimated Conversion Shares</th>
-                                    <th>Discount %</th>
-                                    <th>Converted</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var cd in rsConvertibleDebt)
-                                {
-                                <tr>
-                                    <td>@(cd.Field<string>("convertibledebtid"))</td>
-                                    <td>@(ReportHelper.GetDisplay(cd, "issuedate", ReportHelper.DisplayType.Date))</td>
-                                    <td>@(ReportHelper.GetDisplay(cd, "principalinvested", ReportHelper.DisplayType.Currency, currencySymbol))</td>
-                                    <td>@(ReportHelper.GetDisplay(cd, "interestaccrued", ReportHelper.DisplayType.Currency, currencySymbol))</td>
-                                    <td>@(ReportHelper.GetDisplay(cd, "estimatedconversionprice", ReportHelper.DisplayType.Currency, currencySymbol))</td>
-                                    <td>@(ReportHelper.GetDisplay(cd, "estimatedconversionshares", ReportHelper.DisplayType.Integer))</td>
-                                    <td>@(ReportHelper.GetDisplay(cd, "discountpercentage", ReportHelper.DisplayType.Integer))</td>
-                                    <td>@(cd.Field<string>("converted"))</td>
-                                </tr>
-                                }
-                            </tbody>
-                        </table>
-                    }
+                        // Print out the Convertible Debt
+                        if (rsConvertibleDebt.Count > 0)
+                        {
+                            <b>Convertible Debt</b>
+                            <table class="table table-sm table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Convertible Debt Id</th>
+                                        <th>Issue Date</th>
+                                        <th>Principal Invested</th>
+                                        <th>Interest Accrued</th>
+                                        <th>Estimated Conversion Price</th>
+                                        <th>Estimated Conversion Shares</th>
+                                        <th>Discount %</th>
+                                        <th>Converted</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var cd in rsConvertibleDebt)
+                                    {
+                                        <tr>
+                                            <td>@(cd.Field<string>("convertibledebtid"))</td>
+                                            <td>@(ReportHelper.GetDisplay(cd, "issuedate", ReportHelper.DisplayType.Date))</td>
+                                            <td>@(ReportHelper.GetDisplay(cd, "principalinvested", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                            <td>@(ReportHelper.GetDisplay(cd, "interestaccrued", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                            <td>@(ReportHelper.GetDisplay(cd, "estimatedconversionprice", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                            <td>@(ReportHelper.GetDisplay(cd, "estimatedconversionshares", ReportHelper.DisplayType.Integer))</td>
+                                            <td>@(ReportHelper.GetDisplay(cd, "discountpercentage", ReportHelper.DisplayType.Integer))</td>
+                                            <td>@(cd.Field<string>("converted"))</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
 
-                    // Print out the SAFE
-                    if (rsSAFE.Count > 0)
-                    {
-                        <b>SAFE</b>
-                        <table class="table table-condensed table-striped">
-                            <thead>
-                                <tr>
-                                    <th>SAFE Id</th>
-                                    <th>Issue Date</th>
-                                    <th>Principal Invested</th>
-                                    <th>Estimated Conversion Price</th>
-                                    <th>Esitmated Conversion Shares</th>
-                                    <th>Discount %</th>
-                                    <th>Converted</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach (var safe in rsSAFE)
-                                {
-                                <tr>
-                                    <td>@(safe.Field<string>("convertibledebtid"))</td>
-                                    <td>@(ReportHelper.GetDisplay(safe, "issuedate", ReportHelper.DisplayType.Date))</td>
-                                    <td>@(ReportHelper.GetDisplay(safe, "principalinvested", ReportHelper.DisplayType.Currency, currencySymbol))</td>
-                                    <td>@(ReportHelper.GetDisplay(safe, "estimatedconversionprice", ReportHelper.DisplayType.Currency, currencySymbol))</td>
-                                    <td>@(ReportHelper.GetDisplay(safe, "estimatedconversionshares", ReportHelper.DisplayType.Integer))</td>
-                                    <td>@(ReportHelper.GetDisplay(safe, "discountpercentage", ReportHelper.DisplayType.Integer))</td>
-                                    <td>@(safe.Field<string>("converted"))</td>
-                                </tr>
-                                }
-                            </tbody>
-                        </table>
-                    }
+                        // Print out the SAFE
+                        if (rsSAFE.Count > 0)
+                        {
+                            <b>SAFE</b>
+                            <table class="table table-sm table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>SAFE Id</th>
+                                        <th>Issue Date</th>
+                                        <th>Principal Invested</th>
+                                        <th>Estimated Conversion Price</th>
+                                        <th>Esitmated Conversion Shares</th>
+                                        <th>Discount %</th>
+                                        <th>Converted</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var safe in rsSAFE)
+                                    {
+                                        <tr>
+                                            <td>@(safe.Field<string>("convertibledebtid"))</td>
+                                            <td>@(ReportHelper.GetDisplay(safe, "issuedate", ReportHelper.DisplayType.Date))</td>
+                                            <td>@(ReportHelper.GetDisplay(safe, "principalinvested", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                            <td>@(ReportHelper.GetDisplay(safe, "estimatedconversionprice", ReportHelper.DisplayType.Currency, currencySymbol))</td>
+                                            <td>@(ReportHelper.GetDisplay(safe, "estimatedconversionshares", ReportHelper.DisplayType.Integer))</td>
+                                            <td>@(ReportHelper.GetDisplay(safe, "discountpercentage", ReportHelper.DisplayType.Integer))</td>
+                                            <td>@(safe.Field<string>("converted"))</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
 
-                    <div class="b-bottom-4"></div>
-                    <br />
-                    <br />
+                        <div class="b-bottom-4"></div>
+                        <br />
+                        <br />
+                    }
                 }
             }
-        }
+        </div>
     </div>
-</div>
 </body>
 </html>
