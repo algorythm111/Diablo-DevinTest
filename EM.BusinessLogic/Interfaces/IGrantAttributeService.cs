@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces.Results;
 using System.Collections.Generic;
+using System.Net;
 using System.Threading;
 using System.Threading.Tasks;
 
@@ -48,5 +49,30 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="ct"></param>
         /// <returns></returns>
         Task<ISaveResult> UpdateAttributeDisplayOrderAsync(IList<GrantAttributeDisplayOrderToUpdate> newGrantAttributeDisplayOrders, int companyId, int userId, CancellationToken ct);
+
+        /// <summary>
+        /// Updates a grant attribute
+        /// </summary>
+        /// <param name="grantAttributeToUpdate"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdateGrantAttributeAsync(GrantAttributeToUpdate grantAttributeToUpdate, int companyId, int userId);
+
+        /// <summary>
+        /// Deletes the grant attribute with given Id
+        /// </summary>
+        /// <param name="Id"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> DeleteGrantAttributeAsync(decimal Id, int companyId);
+
+        /// <summary>
+        /// Gets a grant attribute by Id
+        /// </summary>
+        /// <param name="Id"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<GrantAttributeResult> GetGrantAttributeByIdAsync(decimal Id, int companyId);
     }
 }

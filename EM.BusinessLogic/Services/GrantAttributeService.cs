@@ -52,6 +52,29 @@ namespace EM.BusinessLogic.Services
             return result;
         }
 
+        /// <inheritdoc cref="IGrantAttributeService.UpdateGrantAttributeAsync"/>
+        [Transaction]
+        public async Task<ISaveResult> UpdateGrantAttributeAsync(GrantAttributeToUpdate grantAttributeToUpdate, int companyId, int userId)
+        {            
+            var result = await _grantAttributeRepo.UpdateGrantAttributeAsync(userId, companyId, grantAttributeToUpdate);
+            return result;
+        }
+
+        /// <inheritdoc cref="IGrantAttributeService.DeleteGrantAttributeAsync"/>
+        [Transaction]
+        public async Task<ISaveResult> DeleteGrantAttributeAsync(decimal Id, int companyId)
+        {
+            return await _grantAttributeRepo.DeleteGrantAttributeAsync(Id, companyId);
+        }
+
+        /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributesAsync"/>
+        [Transaction]
+        public async Task<GrantAttributeResult> GetGrantAttributeByIdAsync(decimal Id, int companyId)
+        {
+            var grantAttribute = await _grantAttributeRepo.GetGrantAttributeByIdAsync(Id, companyId);
+            return grantAttribute;
+        }
+
         /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributesAsync"/>
         [Transaction]
         public async Task<IList<GrantAttributeResult>> GetGrantAttributesAsync(int companyId)

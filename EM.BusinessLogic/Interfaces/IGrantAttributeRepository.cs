@@ -51,5 +51,31 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="ct"></param>
         /// <returns></returns>
         Task<ISaveResult> UpdateAttributeDisplayOrderAsync(IList<GrantAttributeDisplayOrderToUpdate> newGrantAttributeDisplayOrders, int companyId, int userId, CancellationToken ct);
+
+        /// <summary>
+        /// Updates a grant attribute
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <param name="companyId"></param>
+        /// <param name="grantAttributeToUpdate"></param>
+        /// <returns></returns>
+        Task<ISaveResult> UpdateGrantAttributeAsync(int userId, int companyId, GrantAttributeToUpdate grantAttributeToUpdate);
+
+        /// <summary>
+        /// Deletes the grant attribute with given Id
+        /// </summary>
+        /// <param name="Id"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<ISaveResult> DeleteGrantAttributeAsync(decimal Id, int companyId);
+
+        /// <summary>
+        /// Gets a grant attribute by Id
+        /// </summary>
+        /// <param name="Id"></param>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
+        Task<GrantAttributeResult> GetGrantAttributeByIdAsync(decimal Id, int companyId);
+
     }
 }
