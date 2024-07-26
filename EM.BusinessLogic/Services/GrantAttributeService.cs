@@ -52,9 +52,9 @@ namespace EM.BusinessLogic.Services
             return result;
         }
 
-        /// <inheritdoc cref="IGrantAttributeService.UpdateParticipantAttributeAsync"/>
+        /// <inheritdoc cref="IGrantAttributeService.UpdateGrantAttributeAsync"/>
         [Transaction]
-        public async Task<ISaveResult> UpdateParticipantAttributeAsync(GrantAttributeToUpdate grantAttributeToUpdate, int companyId, int userId)
+        public async Task<ISaveResult> UpdateGrantAttributeAsync(GrantAttributeToUpdate grantAttributeToUpdate, int companyId, int userId)
         {            
             var result = await _grantAttributeRepo.UpdateGrantAttributeAsync(userId, companyId, grantAttributeToUpdate);
             return result;

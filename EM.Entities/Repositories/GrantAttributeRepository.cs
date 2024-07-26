@@ -120,7 +120,7 @@ namespace EM.Entities.Repositories
                 return result;
             }
         }
-
+        
         [Trace]
         private IQueryable<EMS_GRANT_ATTRIBUTE> GetGrantAttributesByCompanyId(int companyId)
         {

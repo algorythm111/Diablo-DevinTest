@@ -13,10 +13,17 @@ namespace EM.BusinessLogic.GrantAttribute
 
         public List<GrantAttributeListValueDto> DeletedListOfValues { get; set; }
 
+        /// <summary>
+        /// Update Grant Attribute
+        /// </summary>
+        /// <param name="service"></param>
+        /// <param name="companyId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
         [Transaction]
         public virtual async Task<ISaveResult> UpdateAsync(IGrantAttributeService service, int companyId, int userId)
         {            
-            return await service.UpdateParticipantAttributeAsync(this, companyId, userId);            
+            return await service.UpdateGrantAttributeAsync(this, companyId, userId);            
         }       
     }
 }

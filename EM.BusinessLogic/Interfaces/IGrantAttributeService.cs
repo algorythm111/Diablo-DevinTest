@@ -57,12 +57,13 @@ namespace EM.BusinessLogic.Interfaces
         /// <param name="companyId"></param>
         /// <param name="userId"></param>
         /// <returns></returns>
-        Task<ISaveResult> UpdateParticipantAttributeAsync(GrantAttributeToUpdate grantAttributeToUpdate, int companyId, int userId);
+        Task<ISaveResult> UpdateGrantAttributeAsync(GrantAttributeToUpdate grantAttributeToUpdate, int companyId, int userId);
 
         /// <summary>
         /// Deletes the grant attribute with given Id
         /// </summary>
         /// <param name="Id"></param>
+        /// <param name="companyId"></param>
         /// <returns></returns>
         Task<ISaveResult> DeleteGrantAttributeAsync(decimal Id, int companyId);
 
@@ -70,6 +71,7 @@ namespace EM.BusinessLogic.Interfaces
         /// Gets a grant attribute by Id
         /// </summary>
         /// <param name="Id"></param>
+        /// <param name="companyId"></param>
         /// <returns></returns>
         Task<GrantAttributeResult> GetGrantAttributeByIdAsync(decimal Id, int companyId);
     }
