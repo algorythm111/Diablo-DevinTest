@@ -41,12 +41,14 @@ namespace EM.Services.Services
             //Check user exist
             var logiId = await _userRepository.GetLogiAccountId(account.UserId);
             var errorMessage = LogiServices.Common.Constants.EXPECTED_ACCOUNT_CREATION_ERROR;
+            //TODO: Naming convention needs to discuss
             var name = GenerateUserLogiName(account.LoginName, account.UserId);
 
             //If not exist create user and update mapping table
             if (logiId == Guid.Empty)
             {
                 var userDetail = _userRepository.GetNameAndEmailOfUser(account.UserId);
+                //TODO: Need to check shall we create all users or only those users which have email address and display name
                 userDetail.UserId = account.UserId;
                 userDetail.Name = name;
                 userDetail.CompanyId = account.CompanyId;
