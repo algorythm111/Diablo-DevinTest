@@ -573,8 +573,13 @@ namespace EM.Tests.APIControllerTests
         private EquityHolderAttributeController GenerateEquityHolderAttributeController(
             IEquityHolderAttributeService equityHolderAttributeService = null)
         {
-            var sUId = SessionScaffolder.DirectSessionGeneration(DefaultUser);
-            SessionScaffolder.Setup(sUId, ROLE_ID, COMPANY_ID);
+            string sUId = string.Empty;
+            if (equityHolderAttributeService == null)
+            {
+                sUId = SessionScaffolder.DirectSessionGeneration(DefaultUser);
+                SessionScaffolder.Setup(sUId, ROLE_ID, COMPANY_ID);
+            }
+
             var controllerContextGenerator = new ContextGenerator();
             var context = string.IsNullOrEmpty(sUId)
                 ? controllerContextGenerator.GenerateEmptyControllerContext()
