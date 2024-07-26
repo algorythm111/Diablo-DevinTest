@@ -19,7 +19,7 @@ namespace EM.LogiServices.Account.Services
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
         /// <param name="sessionId"></param>
-        /// <returns></returns>
+        /// <returns>LogiAPIResponseDTO<AccountDataDTO></returns>
         public async Task<LogiAPIResponseDTO<AccountDataDTO>> CreateAccount(UserDetailDTO userDetail, string sessionId)
         {
             var headers = LogiAPICallHelper.GetAuthHeader(sessionId);
@@ -45,7 +45,7 @@ namespace EM.LogiServices.Account.Services
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
         /// <param name="headers"></param>
-        /// <returns></returns>
+        /// <returns>List<CustomAttributeData></returns>
         private async Task<List<CustomAttributeData>> GetCustomAttributes(int userId, int companyId, Dictionary<string, IEnumerable<string>> headers)
         {
             var customAttributes = new List<CustomAttributeData>();
@@ -68,7 +68,7 @@ namespace EM.LogiServices.Account.Services
         /// </summary>
         /// <param name="customAttribute"></param>
         /// <param name="customAttributeValue"></param>
-        /// <returns></returns>
+        /// <returns>CustomAttributeData</returns>
         private CustomAttributeData SetCustomAttribute(CustomAttributeDTO customAttribute, int customAttributeValue)
         {
             return new CustomAttributeData
@@ -88,7 +88,7 @@ namespace EM.LogiServices.Account.Services
         /// /// </summary> 
         /// <param name="name"></param>
         /// <param name="sessionId"></param>
-        /// <returns></returns>
+        /// <returns>LogiAPIResponseDTO<AccountDataDTO></returns>
         public async Task<LogiAPIResponseDTO<AccountDataDTO>> GetAccountByName(string name, string sessionId)
         {
             var headers = LogiAPICallHelper.GetAuthHeader(sessionId);

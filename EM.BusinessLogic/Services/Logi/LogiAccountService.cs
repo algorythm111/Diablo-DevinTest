@@ -34,7 +34,7 @@ namespace EM.Services.Services
         /// Responsible for creating user on logi if not exist and return session
         /// </summary>
         /// <param name="account"></param>
-        /// <returns></returns>
+        /// <returns>Session Id with response of LogiAPIResponseDTO</returns>
         [Transaction]
         public async Task<LogiAPIResponseDTO<string>> LogiAccountSession(LogiAccountDto account)
         {
@@ -53,7 +53,7 @@ namespace EM.Services.Services
                 var logiUserResponse = await CreateUserInLogi(userDetail);
                 if (!logiUserResponse.IsSuccess || logiUserResponse.Result == null)
                 {
-                    return GetError(errorMessage, new List<string>() {errorMessage });
+                    return GetError(errorMessage, new List<string>() { errorMessage });
                 }
                 _userRepository.UpdateLogiUserMapping(logiUserResponse.Result, account.UserId);
             }
@@ -69,7 +69,7 @@ namespace EM.Services.Services
         /// <param name="name"></param>
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
-        /// <returns></returns>
+        /// <returns>LogiUserMappingDto with response of LogiAPIResponseDTO</returns>
         private async Task<LogiAPIResponseDTO<LogiUserMappingDto>> CreateUserInLogi(UserDetailDTO userDetail)
         {
             var adminSession = await _sessionService.GetAdminSession();
@@ -112,7 +112,7 @@ namespace EM.Services.Services
         /// </summary>
         /// <param name="name"></param>
         /// <param name="errorMessage"></param>
-        /// <returns></returns>
+        /// <returns>session with response of LogiAPIResponseDTO</returns>
         private async Task<LogiAPIResponseDTO<string>> CreateSession(string name, string errorMessage)
         {
             var logOnTokenResponse = await _sessionService.CreateLogOnToken(name);

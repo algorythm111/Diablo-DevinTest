@@ -41,7 +41,7 @@ namespace EM.LogiServices.Common
         /// </summary>
         /// <param name="accountName"></param>
         /// <param name="password"></param>
-        /// <returns></returns>
+        /// <returns>token id</returns>
         public static async Task<string> GetAdminLoginToken(string accountName, string password)
         {
             string sessionId = string.Empty;
@@ -174,7 +174,7 @@ namespace EM.LogiServices.Common
         /// Short hand to get the auth header
         /// </summary>
         /// <param name="sessionId"></param>
-        /// <returns></returns>
+        /// <returns>Dictionary<string, IEnumerable<string>></returns>
         public static Dictionary<string, IEnumerable<string>> GetAuthHeader(string sessionId)
         {
             return new Dictionary<string, IEnumerable<string>>
@@ -188,7 +188,7 @@ namespace EM.LogiServices.Common
         /// <typeparam name="Type"></typeparam>
         /// <param name="json"></param>
         /// <param name="result"></param>
-        /// <returns></returns>
+        /// <returns>bool</returns>
         private static bool TryParseJson<Type>(string json, out Type result)
         {
             var settings = new JsonSerializerSettings
@@ -232,7 +232,7 @@ namespace EM.LogiServices.Common
         /// </summary>
         /// <typeparam name="TResult"></typeparam>
         /// <param name="response"></param>
-        /// <returns></returns>
+        /// <returns>LogiAPIResponseDTO<TResult></returns>
         private static LogiAPIResponseDTO<TResult> ProcessResponse<TResult>(HttpResponseMessage response)
         {
             LogiAPIResponseDTO<TResult> result = new LogiAPIResponseDTO<TResult>();
