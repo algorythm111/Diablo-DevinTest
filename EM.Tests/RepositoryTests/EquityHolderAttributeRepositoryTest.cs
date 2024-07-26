@@ -4,7 +4,6 @@ using EM.Entities;
 using EM.Entities.EquityHolderAttribute;
 using EM.Entities.FieldLevelRestriction;
 using EM.Entities.Repositories;
-using EM.Tests.Helpers;
 using FluentAssertions;
 using NSubstitute;
 using System.Collections.Generic;
@@ -22,13 +21,14 @@ namespace EM.Tests.RepositoryTests
 
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const int PARTICIPANT_ATTRIBUTE_ID = 1;
+        private const int USER_ID = 1;
 
         private readonly IOracleContext _dbContextMock;
         private readonly ICompanyPlanRuleRepository _companyPlanRuleRepository;
         private readonly IFieldLevelRestrictionMaskingRepository _fieldLevelRestrictionMaskingRepository;
         private readonly IFieldLevelRestrictionFilterRepository _fieldLevelRestrictionFilterRepository;
 
-        private readonly int _userId;
+
 
         public EquityHolderAttributeRepositoryTest()
         {
@@ -36,7 +36,6 @@ namespace EM.Tests.RepositoryTests
             _companyPlanRuleRepository = Substitute.For<ICompanyPlanRuleRepository>();
             _fieldLevelRestrictionMaskingRepository = Substitute.For<IFieldLevelRestrictionMaskingRepository>();
             _fieldLevelRestrictionFilterRepository = Substitute.For<IFieldLevelRestrictionFilterRepository>();
-            _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
         [Fact]
@@ -46,7 +45,7 @@ namespace EM.Tests.RepositoryTests
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.CreateEquityHolderAttributeAsync(_userId, COMPANY_ID, default);
+            var result = await sut.CreateEquityHolderAttributeAsync(USER_ID, COMPANY_ID, default);
 
             //Assert.
             result.Successful
@@ -81,7 +80,7 @@ namespace EM.Tests.RepositoryTests
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.CreateEquityHolderAttributeAsync(_userId, COMPANY_ID, entityToCreate);
+            var result = await sut.CreateEquityHolderAttributeAsync(USER_ID, COMPANY_ID, entityToCreate);
 
             //Assert.
             result.Successful
@@ -162,7 +161,7 @@ namespace EM.Tests.RepositoryTests
             });
 
             //Act
-            var sut = CreateSubjectUnderTest(_dbContextMock, _companyPlanRuleRepository,_fieldLevelRestrictionMaskingRepository,_fieldLevelRestrictionFilterRepository);
+            var sut = CreateSubjectUnderTest(_dbContextMock, _companyPlanRuleRepository, _fieldLevelRestrictionMaskingRepository, _fieldLevelRestrictionFilterRepository);
             var result = await sut.DeleteEquityHolderAttributeAsync(PARTICIPANT_ATTRIBUTE_ID, COMPANY_ID);
 
             //Assert
@@ -239,7 +238,7 @@ namespace EM.Tests.RepositoryTests
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.UpdateEquityHolderAttributeAsync(_userId, COMPANY_ID, entityToUpdate);
+            var result = await sut.UpdateEquityHolderAttributeAsync(USER_ID, COMPANY_ID, entityToUpdate);
 
             //Assert.
             result.Successful
@@ -299,7 +298,7 @@ namespace EM.Tests.RepositoryTests
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.UpdateEquityHolderAttributeDisplayOrderAsync(entityToUpdate, COMPANY_ID, _userId);
+            var result = await sut.UpdateEquityHolderAttributeDisplayOrderAsync(entityToUpdate, COMPANY_ID, USER_ID);
 
             //Assert.
             result.Successful
