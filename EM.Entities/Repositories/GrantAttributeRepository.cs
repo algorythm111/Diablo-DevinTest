@@ -191,7 +191,7 @@ namespace EM.Entities.Repositories
                 DisplayOrder = grantAttribute.DisplayOrder,
                 Disable = grantAttribute.Disable.ToUpper().Equals("y"),
                 LastModDateTime = grantAttribute.LastModDateTime,
-                LastModUserId = grantAttribute.LastModUserId,
+                LastModifiedUserId = grantAttribute.LastModUserId,
                 ListValue = grantAttribute.ListValue.ToUpper().Equals("y"),
                 ListOfValues = grantAttribute.EMS_GRANT_ATTRIBUTE_LIST_VALUE.Select(x => new GrantAttributeListValueResult
                 {

@@ -9,7 +9,7 @@ namespace EM.BusinessLogic.GrantAttribute
         public decimal CompanyId { get; set; }
         public decimal DisplayOrder { get; set; }
         public DateTime LastModDateTime { get; set; }
-        public decimal LastModUserId { get; set; }
+        public decimal LastModifiedUserId { get; set; }
         public List<GrantAttributeListValueResult> ListOfValues { get; set;}
     }
 }
