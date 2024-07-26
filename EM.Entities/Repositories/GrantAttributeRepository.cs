@@ -121,6 +121,11 @@ namespace EM.Entities.Repositories
             }
         }
         
+        /// <summary>
+        /// To get the grant attribute by given Company Id
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <returns></returns>
         [Trace]
         private IQueryable<EMS_GRANT_ATTRIBUTE> GetGrantAttributesByCompanyId(int companyId)
         {
