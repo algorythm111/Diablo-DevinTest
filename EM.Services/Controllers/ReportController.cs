@@ -2094,46 +2094,6 @@ namespace EM.Services.Controllers
         #region DundasReport
 
         /// <summary>
-        /// Gets a report by report code
-        /// </summary>
-        /// <returns></returns>
-        /// <response code="200">OK</response>
-        [HttpPost]
-        [Route("dundas/reportId/{reportCode}")]
-        [ResponseType(typeof(string))]
-        [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo       
-        [Transaction(Web = true)]
-        public HttpResponseMessage GetDundasReport(string reportCode, ReportFilterGraphDTO filterGraph)
-        {
-            DundasReportDTO response = new DundasReportDTO();
-            response.ReportCode = reportCode;
-            response.SessionId = SessionVars.SUID;
-            response.CompanyId = SessionVars.CompanyID;
-            response.LogonToken = GetDundasLogonToken();
-
-            if (filterGraph.Filters.Count == 0)
-            {
-                response.DundasReportId = GetDundasReportId(reportCode);
-            }
-            else
-            {
-                response.DundasReportId = GetDundasReportId(reportCode);
-                response.ReportBeginDate = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportDateRange").ReportFilterItems[0].Value ?? null;
-                response.ReportEndDate = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportDateRange").ReportFilterItems[1].Value ?? null;
-
-                var bo = Mapper.Map<ReportFilterGraph>(filterGraph);
-                var reportResponseFormat = filterGraph.Filters.FirstOrDefault(x => x.FilterCode == "ReportType")?.ReportFilterItems.First().Id ?? "html";
-
-                var runReport =
-                    _reportRepository.RunDundasReport(SessionVars.SUID, SessionVars.RoleID, SessionVars.UserID,
-                        SessionVars.CompanyID, ReportType.Standard, bo, reportResponseFormat) as ReportResult;
-                var dtoReport = Mapper.Map<ReportResultDTO>(runReport);
-            }
-
-            return Request.CreateResponse(response);
-        }
-
-        /// <summary>
         /// Get details for Customize Dundas report
         /// </summary>
         /// <returns></returns>
@@ -2240,32 +2200,6 @@ namespace EM.Services.Controllers
             return logOnToken.ToString();
         }
 
-        private string GetDundasReportId(string reportCode)
-        {
-            string dundasFileId = null;
-            if (!string.IsNullOrEmpty(reportCode))
-            {
-                switch (reportCode)
-                {
-                    case "ADMIN006":
-                        dundasFileId = "ccf2f1dd-110a-4c3a-aab5-00acc27e35d3";
-                        break;
-                    case "ACT_OPT_GRANTED":
-                        //dundasReportId = "a63379ca-06bf-4a96-ab4c-306f7ee8ed3c";
-                        dundasFileId = "d82dc22f-3e69-4aba-85d8-0f3c7a339544";
-                        break;
-                    case "SA_Vesting_Detail":
-                        dundasFileId = "adfeb9b5-8c4b-44f9-bfa1-c2fa0d0ba68f";
-                        break;
-                    default:
-                        dundasFileId = null;
-                        break;
-                }
-                return dundasFileId;
-            }
-            return dundasFileId;
-        }
-
         /// <summary>
         /// Gets a list of all available modernize reports
         /// </summary>
@@ -2279,10 +2213,10 @@ namespace EM.Services.Controllers
         [AllowAnonymous]
         public HttpResponseMessage GetAllModernizeReports()
         {
-            var reports = _reportRepository.GetAllAvailableReports(SessionVars.CompanyID, SessionVars.RoleID,
+            var reports = _reportRepository.GetAllSymphonyReports(SessionVars.CompanyID, SessionVars.RoleID,
                 SessionVars.UserID);
             var dtos = Mapper.Map<List<ReportDTO>>(reports);
-            var response = Request.CreateResponseMessage(dtos.FindAll(x => x.SymphonyReportId != null));
+            var response = Request.CreateResponseMessage(dtos);
             return response;
         }
         #endregion

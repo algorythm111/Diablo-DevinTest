@@ -115,5 +115,6 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         string GetJobRunTime(int jobId);
 
         ISaveResult RunDundasReport(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph, string responseFormat);
+        List<Report> GetAllSymphonyReports(int companyId, int roleId, int userId);
     }
 }

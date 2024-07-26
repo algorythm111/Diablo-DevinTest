@@ -1,9 +1,9 @@
 ﻿(function () {
 
-    angular.module('reports').controller('reportGeneratePartialController', ctrlFn);
+    angular.module('reports').controller('reportGenerateController', ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$window", "profileState", "roleEnum"];
-    function ctrlFn(reportSvc, reportGatewaySvc, $window, profileState, roleEnum) {
+    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$window", "profileState", "roleEnum", "uiGridConstants"];
+    function ctrlFn(reportSvc, reportGatewaySvc, $window, profileState, roleEnum, uiGridConstants) {
         let vm = this;
 
         currentContext.set("REPORTS");
@@ -15,19 +15,90 @@
         vm.detailRelativeUrl = '';
         vm.roleId = profileState.storage.roleId;
 
-        vm.columnDefs = vm.reportService.columnDefs;
+        vm.generateReportColumnDefs = [
+            {
+                field: "category",
+                displayName: "CATEGORY",
+                visible: true,
+                minWidth: 100,
+                filter: { type: "select" },
+                cellTemplate:
+                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-text-down-5'>{{row.entity.category}}</div>"
+            },
+            {
+                field: "subCategory",
+                displayName: "SUBCATEGORY",
+                visible: true,
+                minWidth: 125,
+                filter: { type: "select" },
+                child: true,
+                cellTemplate:
+                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-text-down-5'>{{row.entity.subCategory}}</div>"
+            },
+            {
+                field: "reportCode",
+                displayName: "REPORT CODE",
+                visible: false,
+                minWidth: 50,
+                cellTemplate:
+                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-text-down-5'>{{row.entity.reportCode}}</div>"
+            },
+            {
+                field: "title",
+                displayName: "REPORT TITLE",
+                visible: true,
+                minWidth: 400,
+                cellTemplate:
+                    "<div ng-click=\"grid.appScope.detailClick(row, $event)\" class='report-title-ellipsis report-text-down-5'>{{row.entity.title}}</div>"
+            },
+            {
+                field: "isCustomizable",
+                displayName: "CUSTOMIZABLE",
+                width: 150,
+                visible: true,
+                cellFilter: "friendlyBoolFilter",
+                filterCellFiltered: true,
+                filter: {
+                    term: "1",
+                    type: uiGridConstants.filter.SELECT,
+                    selectOptions: [{ value: "Yes", label: "Yes" }, { value: "No", label: "No" }]
+                }
+            },
+            {
+                field: "isFavorite",
+                displayName: "FAVORITE",
+                width: 100,
+                visible: true,
+                cellFilter: "friendlyBoolFilter",
+                filterCellFiltered: true,
+                filter: {
+                    term: "1",
+                    type: uiGridConstants.filter.SELECT,
+                    selectOptions: [{ value: "Yes", label: "Yes" }, { value: "No", label: "No" }]
+                },
+                cellTemplate:
+                    "<div class='text-center'><i ng-class='{\"ri-star-fill ri-2x\": row.entity.isFavorite, \"ri-star-line ri-2x\": !row.entity.isFavorite }' aria-hidden='true' ng-click='grid.appScope.favoriteClick(row.entity)'></i></div>"
+            },
+            {
+                field: "reportCode",
+                displayName: "QUICK LOOK",
+                visible: true,
+                filteringDisabled: true,
+                width: 108,
+                cellTemplate:
+                    "<div class='text-center'><i ng-class='{\"ri-search-eye-line ri-2x report-icon-not-favorite\": true }' aria-hidden='true' ng-click='grid.appScope.showQuickLook(row.entity)'><a href='#' onclick='grid.appScope.showQuickLook(row.entity)'></a></i></div>"
+            }
+        ];
+
+        vm.columnDefs = vm.generateReportColumnDefs;
 
         vm.onclickfunc = function (rowEntity) {
-            if (rowEntity.reportCode === "FORM3921" || rowEntity.reportCode === "FORM3922") {
-                $window.location = "/em/Reports/LaunchFormReport/" + rowEntity.reportCode;
-            } else {
-                $window.location = "/em/Reports/LaunchReport/" + rowEntity.reportCode;
-            }
+            $window.location = "/em/Reports/LaunchModernizeReport/" + rowEntity.symphonyReportId;
         };
-        
+
         // things to pass into the directive local scope
         vm.gridScopeObjects = {
-            detailClick: function(row) {
+            detailClick: function (row) {
                 vm.onclickfunc(row.entity);
             },
             favoriteClick: function (item) {
@@ -35,12 +106,7 @@
                 let promise = vm.gateway.updateFavorite(item);
             },
             showQuickLook: function (item) {
-                let cshid = vm.reportService.getCSHID(item.reportCode);
-                if (vm.roleId !== roleEnum.ESPP_Plan_Admin && vm.roleId !== roleEnum.ESPP_ACCOUNTING_ADMIN) {
-                    MadCap.OpenHelp(cshid, null, null, null, "../help");
-                } else {
-                    MadCap.OpenHelp(cshid, null, null, null, "../help_espp");
-                }
+                //This code needs to be updated once NextGen documentation is ready for Quick Look.
             }
         }
 

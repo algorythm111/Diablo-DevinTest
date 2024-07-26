@@ -456,6 +456,7 @@
     </Content>
     <Content Include="Areas\Administration\Content\_esppOfferingPeriods.scss" />
     <None Include="Areas\Reports\Content\styles.scss" />
+    <Content Include="Areas\Reports\Views\Reports\LaunchModernizeReport.cshtml" />
     <None Include="Areas\Settings\Content\styles.scss" />
     <Content Include="Areas\Settings\Content\_accounting.scss" />
     <None Include="Areas\Settings\Content\_company.scss" />
@@ -531,6 +532,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.svc.Service.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ts" />
     <Content Include="Views\Shared\_AntiForgeryToken.cshtml" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.launchModernize.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.retirementEligibility.html" />
     <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\ruledetails.partials\settings.util.retirementeligibility.tmpl.qualification.html" />
@@ -546,8 +548,6 @@
     <Content Include="Scripts\Angular\modules\uicomponents\participantAttributeData.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\participantAttributePopUp.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\treeView.template.html" />
-    <TypeScriptCompile Include="Areas\Reports\Angular\Dundas\reports.ctrl.reportDundas.ts" />
-    <Content Include="Areas\Reports\Views\Reports\DundasReport.cshtml" />
     <Content Include="Scripts\Embed\dundas.embed.min.js" />
     <Content Include="Scripts\Embed\dundas.embedded.min.js" />
     <Content Include="Views\Account\ResetPassword.cshtml" />

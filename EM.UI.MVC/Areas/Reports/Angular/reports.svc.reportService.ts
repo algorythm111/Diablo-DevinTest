@@ -995,37 +995,23 @@
             };
         }
 
-        me.getDundasReport = function (reportCode: any) {
-            let filterObj: any = null;
-            filterObj = getCleanFilters();
-
-            let getDundasReportPromise = me.gateway.getDundasReport(reportCode, filterObj);
-            getDundasReportPromise.then(function (response) {
-                console.log(response); //To Be Deleted when final check-in
-            });
-            return getDundasReportPromise;
-        };
-
         me.getCustomizeDundasReport = function () {
-            let getDundasReportPromise = me.gateway.getCustomizeDundasReport();
-            getDundasReportPromise.then(function (response) {
-                console.log(response); //To Be Deleted when final check-in
+            let getCustomizeDundasReport = me.gateway.getCustomizeDundasReport();
+            getCustomizeDundasReport.then(function (response) {
             });
-            return getDundasReportPromise;
+            return getCustomizeDundasReport;
         };
 
         me.getGenerateDundasReport = function () {
-            let getDundasReportPromise = me.gateway.getGenerateDundasReport();
-            getDundasReportPromise.then(function (response) {
-                console.log(response); //To Be Deleted when final check-in
+            let getGenerateDundasReport = me.gateway.getGenerateDundasReport();
+            getGenerateDundasReport.then(function (response) {
             });
-            return getDundasReportPromise;
+            return getGenerateDundasReport;
         };
 
         me.getAllModernizeReports = function () {
             let getAllModernizeReportPromise = me.gateway.getAllModernizeReports();
             getAllModernizeReportPromise.then(function (response) {
-                console.log(response); //To Be Deleted when final check-in
             });
             return getAllModernizeReportPromise;
         };

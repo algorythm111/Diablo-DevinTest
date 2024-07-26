@@ -2,7 +2,7 @@
     Layout = "~/Areas/Reports/Views/Shared/_ReportLayout.cshtml";
 }
 <div id="reports">
-    <div ng-controller="reportGeneratePartialController as ctrl">
+    <div ng-controller="reportGenerateController as ctrl">
 
         @* Directive controls list page *@
         @*onclickfunc="ctrl.onclickfunc"*@
@@ -10,7 +10,7 @@
         <list-page name="{{ctrl.pageName}}"
                    datasourcepromise="ctrl.datasourcePromise"
                    actionlist="ctrl.actionList"
-                   columndefs="ctrl.columnDefs"
+                   columndefs="ctrl.generateReportColumnDefs"
                    preventrowclick="true"
                    hideactionbuttons="true"
                    prevent-row-selection="true"

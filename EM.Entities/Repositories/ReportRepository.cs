@@ -9401,6 +9401,14 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        //
+        [Transaction]
+        public List<Report> GetAllSymphonyReports(int companyId, int roleId, int userId)
+        {
+            var reports = QueryReports(companyId, roleId, userId, false, false, "", false);
+            return reports.FindAll(x => x.SymphonyReportId != null);
+        }
+
         /// <summary>
         /// This medthod is used to save data in ems_report_filters table & not in ems_report_xml_params table
         /// </summary>

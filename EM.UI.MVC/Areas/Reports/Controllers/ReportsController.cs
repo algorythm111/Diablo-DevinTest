@@ -570,29 +570,6 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             return View("~/Areas/Reports/Views/CustomReportBuilder/Index.cshtml");
         }
 
-        //[Route("dundasReport")]
-        //[Transaction(Web = true)]
-        //public ActionResult DundasReport()
-        //{
-        //    var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
-
-        //    var urlReferrer = HttpContext?.Request.UrlReferrer?.ToString();
-        //    var lastIndexOf = urlReferrer != null && urlReferrer.ToLower().Contains("/em/reports/launchreport/")
-        //        ? urlReferrer.LastIndexOf("/", StringComparison.OrdinalIgnoreCase) + 1
-        //        : -1;
-
-        //    var reportCode = lastIndexOf > 0 ? urlReferrer?.Substring(lastIndexOf) : null;
-
-        //    var request = new List<KeyValuePair<string, string>>
-        //        {
-        //            new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
-        //            new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent),
-        //            new KeyValuePair<string, string>("ReportCode", reportCode)
-        //        };
-        //    api.PostDataAsync<SaveResult>("account/log", postValues: request).ConfigureAwait(false);
-        //    return View();
-        //}
-
         [Route("GenerateReport")]
         [Transaction(Web = true)]
         public ActionResult GenerateReport()
@@ -607,6 +584,23 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
             return View("~/Areas/Reports/Views/GenerateReport/Index.cshtml");
         }
+
+
+        [Route("LaunchModernizeReport/{reportCode}")]
+        [Transaction(Web = true)]
+        public ActionResult LaunchModernizeReport(string reportCode)
+        {
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
+            var request = new List<KeyValuePair<string, string>>
+            {
+                    new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
+                    new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent),
+                    new KeyValuePair<string, string>("ReportCode", null)
+                };
+            api.PostDataAsync<SaveResult>("account/log", postValues: request).ConfigureAwait(false);
+            return View();
+        }
+
         #endregion
     }
 }
