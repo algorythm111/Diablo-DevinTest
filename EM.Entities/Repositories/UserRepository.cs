@@ -2865,7 +2865,7 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// Get Logi Account Id
+        /// Get Name and Email of User
         /// </summary>
         /// <param name="userId"></param>
         /// <returns></returns>
