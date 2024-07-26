@@ -471,7 +471,7 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
 
 .static-third-row {
     top: 151px;
-    z-index: 4;
+    z-index: 6;
     background-color: transparent;
     max-width: 80%;
 
@@ -486,7 +486,7 @@ $certent-main-nav-height: $certent-navbar-item-height + 2px;
 .static-third-row-tall {
     max-height: 5.7rem;
     top: 158px;
-    z-index: 4;
+    z-index: 6;
 }
 
 // Adjust page content down to accomodate fixed navbar
