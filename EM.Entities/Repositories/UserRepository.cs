@@ -9,6 +9,7 @@ using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web.UI.WebControls;
+using EM.BusinessLogic.CapControls;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
@@ -19,7 +20,7 @@ using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Brokers;
 using EM.DTO.Companies;
-using EM.DTO.Logi;
+using EM.DTO.LOGI;
 using EM.DTO.Users;
 using EM.Entities.Companies;
 using EM.Entities.DataAccess;
@@ -2861,6 +2862,31 @@ namespace EM.Entities.Repositories
                     .Select(x => x.LogiAccountId)
                     .FirstOrDefaultAsync();
             return result;
+        }
+
+        /// <summary>
+        /// Get Logi Account Id
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        [Transaction]
+        public UserDetailDTO GetNameAndEmailOfUser(int userId)
+        {
+            var userDetails = new UserDetailDTO();
+            var userResponse = context.BS__EMS_USERS.Where(usr => usr.USERID == userId)
+                               .Join(context.BS__EMS_CONTACT_INFO, user => user.CONTACTINFOID,
+                                   contact => contact.CONTACTINFOID, (user, contact) => new
+                                   {
+                                       FirstName = contact.FIRSTNAME,
+                                       LastName = contact.LASTNAME,
+                                       EmailAddress = contact.EMAILADDRESS
+                                   }).FirstOrDefault();
+            if (userResponse != null)
+            {
+                userDetails.DisplayName = $"{userResponse.FirstName} {userResponse.LastName}";
+                userDetails.EmailAddress = userResponse.EmailAddress;
+            }
+            return userDetails;
         }
 
         /// <summary>

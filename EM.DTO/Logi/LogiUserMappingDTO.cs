@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace EM.DTO.Logi
+namespace EM.DTO.LOGI
 {
     public class LogiUserMappingDto
     {

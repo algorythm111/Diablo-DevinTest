@@ -1,5 +1,4 @@
-﻿using EM.DTO.Logi;
-using EM.DTO.LOGI;
+﻿using EM.DTO.LOGI;
 using EM.LogiServices.Account.Interfaces;
 using EM.LogiServices.Common;
 using System;
@@ -21,17 +20,19 @@ namespace EM.LogiServices.Account.Services
         /// <param name="companyId"></param>
         /// <param name="sessionId"></param>
         /// <returns></returns>
-        public async Task<LogiAPIResponseDTO<AccountDataDTO>> CreateAccount(string name, int userId, int companyId, string sessionId)
+        public async Task<LogiAPIResponseDTO<AccountDataDTO>> CreateAccount(UserDetailDTO userDetail, string sessionId)
         {
             var headers = LogiAPICallHelper.GetAuthHeader(sessionId);
-            List<CustomAttributeData> customAttributes = await GetCustomAttributes(userId, companyId, headers);
+            List<CustomAttributeData> customAttributes = await GetCustomAttributes(userDetail.UserId, userDetail.CompanyId, headers);
             AccountDataDTO accountData = new AccountDataDTO
             {
-                Name = name,
+                Name = userDetail.Name,
                 Id = Guid.NewGuid(),
                 AccountType = Constants.DEFAULT_ACCOUNT_TYPE,
                 SeatKind = SeatKindDTO.PowerUser,
                 Password = Membership.GeneratePassword(25, 10),
+                DisplayName = userDetail.DisplayName,
+                EmailAddress=userDetail.EmailAddress,
                 CustomAttributes = customAttributes
             };
             var response = await LogiAPICallHelper.PostAsync<AccountDataDTO, AccountDataDTO>(accountData, Constants.LOGI_ACCOUNT_ROUTE, headers);

@@ -55,9 +55,10 @@ namespace EM.LogiServices.Common
             };
             var response = await PostAsync<LogOnDTO, LogOnResultDataDto>(logonOptions, Constants.LOGI_LOG_ON_ROUTE);
             if (response.StatusCode != HttpStatusCode.OK
-                || response.Result != null)
+                || response.Result == null)
                 return string.Empty;
-            return response.Result.SessionId;
+            sessionId = response.Result.SessionId;
+            return sessionId;
         }
 
         /// <summary>
@@ -94,7 +95,7 @@ namespace EM.LogiServices.Common
         /// Get data from the specified http resource url
         /// </summary>
         /// <typeparam name="TResult"></typeparam>
-        /// <param name="uri">Url of the http resource.</param>
+        /// <param name="resourcePath">Resource path of the http resource.</param>
         /// <param name="headers">Contains the required http headers to be set.</param>
         /// <returns>Task of Generic type</returns>
         public static async Task<LogiAPIResponseDTO<TResult>> GetAsync<TResult>(string resourcePath, Dictionary<string, IEnumerable<string>> headers)
@@ -122,7 +123,7 @@ namespace EM.LogiServices.Common
         /// <typeparam name="TInput"></typeparam>
         /// <typeparam name="TResult"></typeparam>
         /// <param name="postData"></param>
-        /// <param name="uri">Url of the http resource.</param>
+        /// <param name="resourcePath">resource Path of the http resource.</param>
         /// <param name="headers">Contains the required http headers to be set</param>
         /// <returns>Task of Generic type</returns>
         public static async Task<LogiAPIResponseDTO<TResult>> PutAsync<TInput, TResult>(TInput postData, string resourcePath, Dictionary<string, IEnumerable<string>> headers)
@@ -148,7 +149,7 @@ namespace EM.LogiServices.Common
         /// Deletes an existing http resource.
         /// </summary>
         /// <typeparam name="TResult"></typeparam>
-        /// <param name="uri">Url of the http resource.</param>
+        /// <param name="resourcePath">resourcePath of the http resource.</param>
         /// <param name="headers">Contains the required http headers to be set.</param>
         /// <returns>Task of Generic type</returns>
         public static async Task<LogiAPIResponseDTO<TResult>> DeleteAsync<TResult>(string resourcePath, Dictionary<string, IEnumerable<string>> headers)
@@ -190,14 +191,13 @@ namespace EM.LogiServices.Common
         /// <returns></returns>
         private static bool TryParseJson<Type>(string json, out Type result)
         {
-            bool success = true;
             var settings = new JsonSerializerSettings
             {
-                Error = (sender, args) => { success = false; args.ErrorContext.Handled = true; },
+                Error = (sender, args) => { args.ErrorContext.Handled = true; },
                 MissingMemberHandling = MissingMemberHandling.Error
             };
             result = JsonConvert.DeserializeObject<Type>(json, settings);
-            return success;
+            return result != null;
         }
 
 
@@ -242,13 +242,14 @@ namespace EM.LogiServices.Common
 
             if (response.StatusCode != HttpStatusCode.OK)
             {
-                LogiErrorResponseDto error = new LogiErrorResponseDto();
+                LogiErrorResponseDto error;
                 if (jsonStringRes != null && TryParseJson(jsonStringRes, out error))
                 {
                     result.Errors.Add(error);
                 }
                 else
                 {
+                    error = new LogiErrorResponseDto();
                     if (jsonStringRes != null)
                     {
                         error.Errors.Add(jsonStringRes);

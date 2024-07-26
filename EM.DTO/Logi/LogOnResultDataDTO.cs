@@ -1,6 +1,4 @@
-﻿using EM.DTO.Logi;
-
-namespace EM.DTO.LOGI
+﻿namespace EM.DTO.LOGI
 {
     /// <summary>
     /// LogOn Result Data Dto

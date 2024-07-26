@@ -1,6 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
-using EM.DTO.Logi;
 using EM.DTO.LOGI;
 using EM.LogiServices.Account.Interfaces;
 using NewRelic.Api.Agent;
@@ -47,7 +46,11 @@ namespace EM.Services.Services
             //If not exist create user and update mapping table
             if (logiId == Guid.Empty)
             {
-                var logiUserResponse = await CreateUserInLogi(name, account.UserId, account.CompanyId);
+                var userDetail = _userRepository.GetNameAndEmailOfUser(account.UserId);
+                userDetail.UserId = account.UserId;
+                userDetail.Name = name;
+                userDetail.CompanyId = account.CompanyId;
+                var logiUserResponse = await CreateUserInLogi(userDetail);
                 if (!logiUserResponse.IsSuccess || logiUserResponse.Result == null)
                 {
                     return GetError(errorMessage, [errorMessage]);
@@ -67,7 +70,7 @@ namespace EM.Services.Services
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
         /// <returns></returns>
-        private async Task<LogiAPIResponseDTO<LogiUserMappingDto>> CreateUserInLogi(string name, int userId, int companyId)
+        private async Task<LogiAPIResponseDTO<LogiUserMappingDto>> CreateUserInLogi(UserDetailDTO userDetail)
         {
             var adminSession = await _sessionService.GetAdminSession();
             if (string.IsNullOrEmpty(adminSession))
@@ -77,19 +80,19 @@ namespace EM.Services.Services
             }
             LogiUserMappingDto result = new LogiUserMappingDto()
             {
-                CompanyId = companyId,
-                UserId = userId
+                CompanyId = userDetail.CompanyId,
+                UserId = userDetail.UserId
             };
 
             //Check user exist in Logi
-            var existingLogiUser = (await _accountService.GetAccountByName(name, adminSession));
+            var existingLogiUser = (await _accountService.GetAccountByName(userDetail.Name, adminSession));
             if (!existingLogiUser.IsSuccess)
             {
                 return CommonService.GetError<LogiUserMappingDto>(log, existingLogiUser.ValidationMessages);
             }
             if (existingLogiUser.Result == null)
             {
-                var account = await _accountService.CreateAccount(name, userId, companyId, adminSession);
+                var account = await _accountService.CreateAccount(userDetail, adminSession);
                 if (!account.IsSuccess)
                 {
                     return CommonService.GetError<LogiUserMappingDto>(log, account.ValidationMessages);
@@ -100,7 +103,7 @@ namespace EM.Services.Services
             {
                 SetLogiDetails(result, existingLogiUser.Result);
             }
-            _userRepository.UpdateLogiUserMapping(result, userId);
+            _userRepository.UpdateLogiUserMapping(result, userDetail.UserId);
             return new LogiAPIResponseDTO<LogiUserMappingDto>() { Result = result, IsSuccess = true };
         }
 
