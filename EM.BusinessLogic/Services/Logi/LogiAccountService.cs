@@ -53,7 +53,7 @@ namespace EM.Services.Services
                 var logiUserResponse = await CreateUserInLogi(userDetail);
                 if (!logiUserResponse.IsSuccess || logiUserResponse.Result == null)
                 {
-                    return GetError(errorMessage, [errorMessage]);
+                    return GetError(errorMessage, new List<string>() {errorMessage });
                 }
                 _userRepository.UpdateLogiUserMapping(logiUserResponse.Result, account.UserId);
             }
@@ -76,7 +76,7 @@ namespace EM.Services.Services
             if (string.IsNullOrEmpty(adminSession))
             {
                 var errorMessage = "Error in Admin session on Logi Symphony";
-                return CommonService.GetError<LogiUserMappingDto>(log, [errorMessage]);
+                return CommonService.GetError<LogiUserMappingDto>(log, new List<string>() { errorMessage });
             }
             LogiUserMappingDto result = new LogiUserMappingDto()
             {
