@@ -1,16 +1,17 @@
-﻿using EM.DTO.Logi;
+﻿using System.Collections.Generic;
 
 namespace EM.DTO.LOGI
 {
     /// <summary>
-    /// Log On Token DTO
+    /// Logi Error Response
     /// </summary>
-    public class LogOnResultDataDto
+    public class LogiErrorResponseDto
     {
-        public string AdditionalDetails { get; set; }
-        public LogOnFailureReasonDto LogOnFailureReason { get; set; }
-        public string SessionId { get; set; }
-        public string Message { get; set; }
+        public string ExceptionMessage { get; set; }
+        public string ExceptionType { get; set; }
+        public string StackTrace { get; set; }
+        public LogiErrorResponseDto InnerException { get; set; } = null;
+        public IList<string> Errors { get; set; } = new List<string>();
     }
 
 }

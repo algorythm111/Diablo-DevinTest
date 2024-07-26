@@ -9,6 +9,7 @@ using System.Security.Cryptography;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Web.UI.WebControls;
+using EM.BusinessLogic.CapControls;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
@@ -19,7 +20,7 @@ using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Brokers;
 using EM.DTO.Companies;
-using EM.DTO.Logi;
+using EM.DTO.LOGI;
 using EM.DTO.Users;
 using EM.Entities.Companies;
 using EM.Entities.DataAccess;
@@ -2845,8 +2846,15 @@ namespace EM.Entities.Repositories
             return resetResult;
         }
 
+        #region Logi Symphony
+
+        /// <summary>
+        /// Get Logi Account Id
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <returns></returns>
         [Transaction]
-        public async Task<Guid> CheckLogiUserMapping(int userId)
+        public async Task<Guid> GetLogiAccountId(int userId)
         {
             var result =
                 await context.LOGI_EMS_USER_MAPPING
@@ -2856,6 +2864,36 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+        /// <summary>
+        /// Get Name and Email of User
+        /// </summary>
+        /// <param name="userId"></param>
+        /// <returns></returns>
+        [Transaction]
+        public UserDetailDTO GetNameAndEmailOfUser(int userId)
+        {
+            var userDetails = new UserDetailDTO();
+            var userResponse = context.BS__EMS_USERS.Where(usr => usr.USERID == userId)
+                               .Join(context.BS__EMS_CONTACT_INFO, user => user.CONTACTINFOID,
+                                   contact => contact.CONTACTINFOID, (user, contact) => new
+                                   {
+                                       FirstName = contact.FIRSTNAME,
+                                       LastName = contact.LASTNAME,
+                                       EmailAddress = contact.EMAILADDRESS
+                                   }).FirstOrDefault();
+            if (userResponse != null)
+            {
+                userDetails.DisplayName = $"{userResponse.FirstName} {userResponse.LastName}";
+                userDetails.EmailAddress = userResponse.EmailAddress;
+            }
+            return userDetails;
+        }
+
+        /// <summary>
+        /// Update Logi User Mapping
+        /// </summary>
+        /// <param name="logiUser"></param>
+        /// <param name="loggedInUserId"></param>
         [Transaction]
         public void UpdateLogiUserMapping(LogiUserMappingDto logiUser, int loggedInUserId)
         {
@@ -2882,6 +2920,8 @@ namespace EM.Entities.Repositories
             }
             var result = context.SaveChanges();
         }
+
+        #endregion
 
         [Trace]
         public async Task<bool> CheckForMultipleCompanyAccess(int userId, int roleId)

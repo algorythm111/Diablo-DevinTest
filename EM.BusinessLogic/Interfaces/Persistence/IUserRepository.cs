@@ -7,7 +7,7 @@ using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Users.Enums;
-using EM.DTO.Logi;
+using EM.DTO.LOGI;
 using EM.DTO.Users;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
@@ -133,7 +133,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool IsCapTableAnalyticsEnabled(int userId);
         Task<UserProfileDTO> GetUserProfileInfoAsync(int userId, int roleId, int companyId, string suid, CancellationToken token = default);
         Task<bool> CheckForMultipleCompanyAccess(int userId, int roleId);
-        Task<Guid> CheckLogiUserMapping(int userId);
+        Task<Guid> GetLogiAccountId(int userId);
+        UserDetailDTO GetNameAndEmailOfUser(int userId);
         void UpdateLogiUserMapping(LogiUserMappingDto logiUser, int loggedInUserId);
     }
 }

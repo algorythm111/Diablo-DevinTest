@@ -30,13 +30,17 @@ namespace EM.LogiServices.Account.Services
         /// Create a user session
         /// </summary>
         /// <param name="value"></param>
-        /// <returns></returns>
+        /// <returns>LogiAPIResponseDTO<LogOnResultDataDto></returns>
         public async Task<LogiAPIResponseDTO<LogOnResultDataDto>> CreateUserSession(LogOnTokenRequest logOnToken)
         {
             var session = await LogiAPICallHelper.PostAsync<LogOnTokenRequest, LogOnResultDataDto>(logOnToken, Constants.LOGI_LOG_ON_ROUTE);
             return session;
         }
 
+        /// <summary>
+        /// Get Admin Session
+        /// </summary>
+        /// <returns>session id</returns>
         public async Task<string> GetAdminSession()
         {
             var adminCreds = LogiAPICallHelper.GetLogiAdminCreds();

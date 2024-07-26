@@ -9,19 +9,19 @@ namespace EM.LogiServices.Account.Interfaces
         /// Create LogOn Token
         /// </summary>
         /// <param name="name"></param>
-        /// <returns></returns>
+        /// <returns>LogiAPIResponseDTO<LogOnTokenResponseDto></returns>
         Task<LogiAPIResponseDTO<LogOnTokenResponseDto>> CreateLogOnToken(string name);
         /// <summary>
         /// Create a user session
         /// </summary>
         /// <param name="logOnToken"></param>
-        /// <returns></returns>
+        /// <returns>LogiAPIResponseDTO<LogOnResultDataDto></returns>
         Task<LogiAPIResponseDTO<LogOnResultDataDto>> CreateUserSession(LogOnTokenRequest logOnToken);
 
         /// <summary>
         /// Get Admin Session
         /// </summary>
-        /// <returns></returns>
+        /// <returns>session id</returns>
         Task<string> GetAdminSession();
 
     }

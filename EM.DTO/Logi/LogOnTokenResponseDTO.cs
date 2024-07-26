@@ -1,5 +1,4 @@
-﻿using EM.DTO.Logi;
-using System;
+﻿using System;
 using System.Collections.Generic;
 
 namespace EM.DTO.LOGI

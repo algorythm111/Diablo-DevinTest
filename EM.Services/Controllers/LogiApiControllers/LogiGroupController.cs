@@ -12,7 +12,6 @@ namespace EM.Services.Controllers.LogiApiControllers
     public class LogiGroupController : BaseController
     {
         private readonly ILogiGroupService _logiGroupService;
-        private static readonly Serilog.ILogger _logger = Serilog.Log.ForContext<LogiGroupController>();
 
 
         public LogiGroupController(ILogiGroupService logiGroupService)

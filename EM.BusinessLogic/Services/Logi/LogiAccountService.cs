@@ -1,6 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Persistence;
-using EM.DTO.Logi;
 using EM.DTO.LOGI;
 using EM.LogiServices.Account.Interfaces;
 using NewRelic.Api.Agent;
@@ -31,22 +30,34 @@ namespace EM.Services.Services
             _sessionService = sessionService;
         }
 
+        /// <summary>
+        /// Responsible for creating user on logi if not exist and return session
+        /// </summary>
+        /// <param name="account"></param>
+        /// <returns>Session Id with response of LogiAPIResponseDTO</returns>
         [Transaction]
-        public async Task<LogiAPIResponseDTO<string>> LogiAccountSession(string loginName, int userId, int companyId, int roleId, int securityLevel)
+        public async Task<LogiAPIResponseDTO<string>> LogiAccountSession(LogiAccountDto account)
         {
             //Check user exist
-            var logiId = await _userRepository.CheckLogiUserMapping(userId);
-            var name = GenerateUserLogiName(loginName, userId);
-            var errorMessage = "Account Creation Failed.";
+            var logiId = await _userRepository.GetLogiAccountId(account.UserId);
+            var errorMessage = LogiServices.Common.Constants.EXPECTED_ACCOUNT_CREATION_ERROR;
+            //TODO: Naming convention needs to discuss
+            var name = GenerateUserLogiName(account.LoginName, account.UserId);
+
             //If not exist create user and update mapping table
             if (logiId == Guid.Empty)
             {
-                var logiUserResponse = await CreateUserInLogi(name, userId, companyId);
+                var userDetail = _userRepository.GetNameAndEmailOfUser(account.UserId);
+                //TODO: Need to check shall we create all users or only those users which have email address and display name
+                userDetail.UserId = account.UserId;
+                userDetail.Name = name;
+                userDetail.CompanyId = account.CompanyId;
+                var logiUserResponse = await CreateUserInLogi(userDetail);
                 if (!logiUserResponse.IsSuccess || logiUserResponse.Result == null)
                 {
-                    return GetError(errorMessage, logiUserResponse.ValidationMessages);
+                    return GetError(errorMessage, new List<string>() { errorMessage });
                 }
-                _userRepository.UpdateLogiUserMapping(logiUserResponse.Result, userId);
+                _userRepository.UpdateLogiUserMapping(logiUserResponse.Result, account.UserId);
             }
 
             //Create session
@@ -54,75 +65,83 @@ namespace EM.Services.Services
             return session;
         }
 
-        private async Task<LogiAPIResponseDTO<LogiUserMappingDto>> CreateUserInLogi(string name, int userId, int companyId)
+        /// <summary>
+        /// Create User in Logi if not exist else fetch existing user
+        /// </summary>
+        /// <param name="name"></param>
+        /// <param name="userId"></param>
+        /// <param name="companyId"></param>
+        /// <returns>LogiUserMappingDto with response of LogiAPIResponseDTO</returns>
+        private async Task<LogiAPIResponseDTO<LogiUserMappingDto>> CreateUserInLogi(UserDetailDTO userDetail)
         {
             var adminSession = await _sessionService.GetAdminSession();
             if (string.IsNullOrEmpty(adminSession))
             {
                 var errorMessage = "Error in Admin session on Logi Symphony";
-                return GetError([errorMessage]);
-
+                return CommonService.GetError<LogiUserMappingDto>(log, new List<string>() { errorMessage });
             }
-            LogiUserMappingDto result = new()
+            LogiUserMappingDto result = new LogiUserMappingDto()
             {
-                CompanyId = companyId,
-                UserId = userId
+                CompanyId = userDetail.CompanyId,
+                UserId = userDetail.UserId
             };
 
             //Check user exist in Logi
-            var existingLogiUser = (await _accountService.GetAccountByName(name, adminSession));
+            var existingLogiUser = (await _accountService.GetAccountByName(userDetail.Name, adminSession));
             if (!existingLogiUser.IsSuccess)
             {
-                return GetError(existingLogiUser.ValidationMessages);
+                return CommonService.GetError<LogiUserMappingDto>(log, existingLogiUser.ValidationMessages);
             }
             if (existingLogiUser.Result == null)
             {
-                var account = await _accountService.CreateAccount(name, userId, companyId, adminSession);
+                var account = await _accountService.CreateAccount(userDetail, adminSession);
                 if (!account.IsSuccess)
                 {
-                    return GetError(account.ValidationMessages);
+                    return CommonService.GetError<LogiUserMappingDto>(log, account.ValidationMessages);
                 }
-                var accountResult = account.Result;
-                result.LogiAccountId = accountResult.Id;
-                result.LogiAccountName = accountResult.Name;
+                SetLogiDetails(result, account.Result);
             }
             else
             {
-                result.LogiAccountId = existingLogiUser.Result.Id;
-                result.LogiAccountName = existingLogiUser.Result.Name;
+                SetLogiDetails(result, existingLogiUser.Result);
             }
-            _userRepository.UpdateLogiUserMapping(result, userId);
+            _userRepository.UpdateLogiUserMapping(result, userDetail.UserId);
             return new LogiAPIResponseDTO<LogiUserMappingDto>() { Result = result, IsSuccess = true };
         }
 
-        private LogiAPIResponseDTO<LogiUserMappingDto> GetError(IList<string> errors)
-        {
-            log.Error(string.Join(" ", errors));
-            return new LogiAPIResponseDTO<LogiUserMappingDto>() { ValidationMessages = errors, IsSuccess = false };
-        }
-
-        private async Task<LogiAPIResponseDTO<string>> CreateSession(string name, string logOnTokenError)
+        /// <summary>
+        /// Create LogOn User session
+        /// </summary>
+        /// <param name="name"></param>
+        /// <param name="errorMessage"></param>
+        /// <returns>session with response of LogiAPIResponseDTO</returns>
+        private async Task<LogiAPIResponseDTO<string>> CreateSession(string name, string errorMessage)
         {
             var logOnTokenResponse = await _sessionService.CreateLogOnToken(name);
 
             if (!logOnTokenResponse.IsSuccess)
             {
-                return GetError(logOnTokenError, logOnTokenResponse.ValidationMessages);
-
+                return GetError(errorMessage, logOnTokenResponse.ValidationMessages);
             }
             var logOnToken = new LogOnTokenRequest { LogOnToken = logOnTokenResponse.Result.LogOnToken.ToString() };
             var session = await _sessionService.CreateUserSession(logOnToken);
             if (!session.IsSuccess || string.IsNullOrEmpty(session.Result.SessionId))
             {
-                return GetError(logOnTokenError, session.ValidationMessages);
+                return GetError(errorMessage, session.ValidationMessages);
             }
             return new LogiAPIResponseDTO<string>() { Result = session.Result.SessionId, IsSuccess = true };
         }
 
-        private LogiAPIResponseDTO<string> GetError(string logOnTokenError, IList<string> errors)
+        private void SetLogiDetails(LogiUserMappingDto result, AccountDataDTO accountResult)
         {
-            log.Error(string.Join(" ", errors));
-            return new LogiAPIResponseDTO<string>() { Result = logOnTokenError, ValidationMessages = errors, IsSuccess = false };
+            result.LogiAccountId = accountResult.Id;
+            result.LogiAccountName = accountResult.Name;
+        }
+        private LogiAPIResponseDTO<string> GetError(string errorMessage, IList<string> errors)
+        {
+            var errorResponse = CommonService.GetError<string>(log, errors);
+            errorResponse.Result = errorMessage;
+            return errorResponse;
         }
         private string GenerateUserLogiName(string loginName, int userId)
         {

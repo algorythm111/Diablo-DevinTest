@@ -1,8 +1,4 @@
-﻿
-using System;
-using System.Collections.Generic;
-
-namespace EM.DTO.LOGI
+﻿namespace EM.DTO.LOGI
 {
     public class GroupDataPostDTO
     {

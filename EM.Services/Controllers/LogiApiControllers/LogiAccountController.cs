@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces;
+using EM.DTO.LOGI;
 using EM.Services.Helpers;
 using NewRelic.Api.Agent;
 using System.Net.Http;
@@ -30,8 +31,9 @@ namespace EM.Services.Controllers.LogiApiControllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> LogiAccountSession()
         {
-            var result = await _logiAccountService.LogiAccountSession(SessionVars.LoginID, SessionVars.UserID,
+            LogiAccountDto account = new LogiAccountDto(SessionVars.LoginID, SessionVars.UserID,
                                                                       SessionVars.CompanyID, SessionVars.RoleID, SessionVars.SecurityLevel);
+            var result = await _logiAccountService.LogiAccountSession(account);
             return !result.IsSuccess ? Request.CreateErrorResponse(System.Net.HttpStatusCode.BadRequest, result.Result) :
                  Request.CreateResponseMessage(result.Result);
         }

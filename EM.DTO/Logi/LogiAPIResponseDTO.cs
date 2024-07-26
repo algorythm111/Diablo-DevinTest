@@ -2,7 +2,7 @@
 {
     public class LogiAPIResponseDTO : LogiAPIResponseBase
     {
-        public object Result { get; set; }
+       
     }
 
     public class LogiAPIResponseDTO<TResult> : LogiAPIResponseBase

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Configuration;
 using System.Net;
 using System.Net.Http;
 using System.Text;
@@ -19,7 +20,7 @@ namespace EM.LogiServices.Common
         /// <returns>string url </returns>
         public static string GetAppBaseUrl()
         {
-            string logiBaseUrl = "https://logidevng.certent.com/managed/"; //TODO: ConfigurationManager.AppSettings[Constants.LOGI_BASE_URL_KEY];
+            string logiBaseUrl = ConfigurationManager.AppSettings[Constants.LOGI_BASE_URL_KEY];
             return logiBaseUrl;
         }
 
@@ -29,9 +30,10 @@ namespace EM.LogiServices.Common
         /// <returns>string[]</returns>
         public static string[] GetLogiAdminCreds()
         {
-            var bytes = Convert.FromBase64String("Z2F1dGFtLnJha3NoaXQsQWRtaW5fUmVwMHJ0JA==");
+            var admin = ConfigurationManager.AppSettings[Constants.ADMINCREDS];
+            var bytes = Convert.FromBase64String(admin);
             var stringValue = Encoding.UTF8.GetString(bytes);
-            return !String.IsNullOrWhiteSpace(stringValue) ? stringValue.Split(',') : null;
+            return string.IsNullOrWhiteSpace(stringValue) ? Array.Empty<string>() : stringValue.Split(',');
         }
 
         /// <summary>
@@ -39,7 +41,7 @@ namespace EM.LogiServices.Common
         /// </summary>
         /// <param name="accountName"></param>
         /// <param name="password"></param>
-        /// <returns></returns>
+        /// <returns>token id</returns>
         public static async Task<string> GetAdminLoginToken(string accountName, string password)
         {
             string sessionId = string.Empty;
@@ -51,25 +53,11 @@ namespace EM.LogiServices.Common
                 DeleteOtherSessions = true,
                 isWindowsLogOn = false
             };
-            var requestBodyAsString = JsonConvert.SerializeObject(logonOptions);
-            StringContent content =
-                new StringContent(
-                    requestBodyAsString,
-                    Encoding.UTF8,
-                    Constants.APPLICATION_TYPE_JSON
-                );
-            using (var httpClient = new HttpClient())
-            {
-                var response = await httpClient.PostAsync(GetAppBaseUrl() + Constants.LOGI_LOG_ON_ROUTE, content);
-                if (response.StatusCode != HttpStatusCode.OK)
-                    return string.Empty;
-
-                var jsonString =
-                    response.Content.ReadAsStringAsync().Result;
-                var obj = JsonConvert.DeserializeObject<LogOnResultDataDto>(jsonString);
-                sessionId = obj.SessionId;
-            }
-
+            var response = await PostAsync<LogOnDTO, LogOnResultDataDto>(logonOptions, Constants.LOGI_LOG_ON_ROUTE);
+            if (response.StatusCode != HttpStatusCode.OK
+                || response.Result == null)
+                return string.Empty;
+            sessionId = response.Result.SessionId;
             return sessionId;
         }
 
@@ -107,7 +95,7 @@ namespace EM.LogiServices.Common
         /// Get data from the specified http resource url
         /// </summary>
         /// <typeparam name="TResult"></typeparam>
-        /// <param name="uri">Url of the http resource.</param>
+        /// <param name="resourcePath">Resource path of the http resource.</param>
         /// <param name="headers">Contains the required http headers to be set.</param>
         /// <returns>Task of Generic type</returns>
         public static async Task<LogiAPIResponseDTO<TResult>> GetAsync<TResult>(string resourcePath, Dictionary<string, IEnumerable<string>> headers)
@@ -135,7 +123,7 @@ namespace EM.LogiServices.Common
         /// <typeparam name="TInput"></typeparam>
         /// <typeparam name="TResult"></typeparam>
         /// <param name="postData"></param>
-        /// <param name="uri">Url of the http resource.</param>
+        /// <param name="resourcePath">resource Path of the http resource.</param>
         /// <param name="headers">Contains the required http headers to be set</param>
         /// <returns>Task of Generic type</returns>
         public static async Task<LogiAPIResponseDTO<TResult>> PutAsync<TInput, TResult>(TInput postData, string resourcePath, Dictionary<string, IEnumerable<string>> headers)
@@ -161,7 +149,7 @@ namespace EM.LogiServices.Common
         /// Deletes an existing http resource.
         /// </summary>
         /// <typeparam name="TResult"></typeparam>
-        /// <param name="uri">Url of the http resource.</param>
+        /// <param name="resourcePath">resourcePath of the http resource.</param>
         /// <param name="headers">Contains the required http headers to be set.</param>
         /// <returns>Task of Generic type</returns>
         public static async Task<LogiAPIResponseDTO<TResult>> DeleteAsync<TResult>(string resourcePath, Dictionary<string, IEnumerable<string>> headers)
@@ -186,7 +174,7 @@ namespace EM.LogiServices.Common
         /// Short hand to get the auth header
         /// </summary>
         /// <param name="sessionId"></param>
-        /// <returns></returns>
+        /// <returns>Dictionary<string, IEnumerable<string>></returns>
         public static Dictionary<string, IEnumerable<string>> GetAuthHeader(string sessionId)
         {
             return new Dictionary<string, IEnumerable<string>>
@@ -200,36 +188,18 @@ namespace EM.LogiServices.Common
         /// <typeparam name="Type"></typeparam>
         /// <param name="json"></param>
         /// <param name="result"></param>
-        /// <returns></returns>
+        /// <returns>bool</returns>
         private static bool TryParseJson<Type>(string json, out Type result)
         {
-            bool success = true;
             var settings = new JsonSerializerSettings
             {
-                Error = (sender, args) => { success = false; args.ErrorContext.Handled = true; },
+                Error = (sender, args) => { args.ErrorContext.Handled = true; },
                 MissingMemberHandling = MissingMemberHandling.Error
             };
             result = JsonConvert.DeserializeObject<Type>(json, settings);
-            return success;
+            return result != null;
         }
 
-        /// <summary>
-        /// Set the API LogiAPIResponseDTO result
-        /// </summary>
-        /// <typeparam name="TResult"></typeparam>
-        /// <param name="response"></param>
-        /// <param name="httpResponse"></param>
-        private static void SetResponse<TResult>(LogiAPIResponseDTO<TResult> response, HttpResponseMessage httpResponse, bool isDelete = false)
-        {
-            if (httpResponse.StatusCode == System.Net.HttpStatusCode.OK)
-            {
-                response.IsSuccess = true;
-                if (!isDelete)
-                {
-                    response.Result = JsonConvert.DeserializeObject<TResult>(httpResponse.Content.ReadAsStringAsync().Result);
-                }
-            }
-        }
 
         /// <summary>
         /// Prepare the HttpContent as String Content
@@ -262,7 +232,7 @@ namespace EM.LogiServices.Common
         /// </summary>
         /// <typeparam name="TResult"></typeparam>
         /// <param name="response"></param>
-        /// <returns></returns>
+        /// <returns>LogiAPIResponseDTO<TResult></returns>
         private static LogiAPIResponseDTO<TResult> ProcessResponse<TResult>(HttpResponseMessage response)
         {
             LogiAPIResponseDTO<TResult> result = new LogiAPIResponseDTO<TResult>();
@@ -272,13 +242,14 @@ namespace EM.LogiServices.Common
 
             if (response.StatusCode != HttpStatusCode.OK)
             {
-                LogiErrorResponseDto error = new LogiErrorResponseDto();
+                LogiErrorResponseDto error;
                 if (jsonStringRes != null && TryParseJson(jsonStringRes, out error))
                 {
                     result.Errors.Add(error);
                 }
                 else
                 {
+                    error = new LogiErrorResponseDto();
                     if (jsonStringRes != null)
                     {
                         error.Errors.Add(jsonStringRes);

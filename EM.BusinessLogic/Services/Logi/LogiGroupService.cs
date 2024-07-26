@@ -10,7 +10,8 @@ namespace EM.BusinessLogic.Services.Logi
     {
         private readonly ILogiGroupPostService _logiGroupService;
 
-        public LogiGroupService(ILogiGroupPostService groupService) {
+        public LogiGroupService(ILogiGroupPostService groupService)
+        {
             this._logiGroupService = groupService;
         }
 
@@ -24,7 +25,7 @@ namespace EM.BusinessLogic.Services.Logi
             return await this._logiGroupService.CreateGroup(data);
         }
 
-       
+
         public Task<LogiAPIResponseDTO> DeleteGroup(string groupId)
         {
             throw new System.NotImplementedException();
