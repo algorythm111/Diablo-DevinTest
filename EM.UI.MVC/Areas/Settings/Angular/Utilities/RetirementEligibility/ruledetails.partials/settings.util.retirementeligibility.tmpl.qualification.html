@@ -5,7 +5,7 @@
                 <label for="rule.ruleId" class="form-label text-uppercase">
                     Rule Id
                 </label>
-                <input type="text" id="rule.ruleId" maxlength="10" name="rule.id" class="input-sm form-control" ng-model="ctrl.rule.ruleId" required="required" element-modifier="inputValModifier" />
+                <input type="text" id="rule.ruleId" ng-maxlength="10" name="rule.id" class="input-sm form-control" ng-model="ctrl.rule.ruleId" required="required" element-modifier="inputValModifier" />
             </div>
         </div>
 
@@ -61,7 +61,7 @@
                         <label for="rule.servicePeriodFrom" class="inside-form-inline"> From:</label>
                         <input title="FROM" min="0" type="number" ng-maxlength="3" ng-required="ctrl.validateRequiredFrom()" ng-disabled="!ctrl.selectedServicePeriodType || ctrl.selectedServicePeriodType.length == 0" id="rule.servicePeriodFrom" name="rule.servicePeriodFrom" ng-model="ctrl.rule.yearsOfServiceFrom" class="input-sm form-control inside-form-inline inside-input-width" placeholder="{{ctrl.selectedServicePeriodType.placeholder ? ctrl.selectedServicePeriodType.placeholder : ''}}" element-modifier="inputValModifier" />
                         <label for="rule.servicePeriodTo" class="inside-form-inline inside-margin-left"> To:</label>
-                        <input title="TO" min="0" type="number" ng-maxlength="3" ng-required="ctrl.validateRequiredTo(ctrl.rule.yearsOfServiceFrom)" ng-disabled="ctrl.validateDisabled(ctrl.rule.yearsOfServiceFrom)" id="rule.servicePeriodTo" name="rule.servicePeriodTo" ng-model="ctrl.rule.yearsOfServiceTo" class="input-sm form-control inside-form-inline inside-input-width" placeholder="{{ctrl.selectedServicePeriodType.placeholder ? ctrl.selectedServicePeriodType.placeholder : ''}}" ng-min="ctrl.rule.yearsOfServiceFrom" element-modifier="inputValModifier" />
+                        <input title="TO" ng-min="1" type="number" ng-maxlength="3" ng-required="ctrl.validateRequiredTo(ctrl.rule.yearsOfServiceFrom)" ng-disabled="ctrl.validateDisabled(ctrl.rule.yearsOfServiceFrom)" id="rule.servicePeriodTo" name="rule.servicePeriodTo" ng-model="ctrl.rule.yearsOfServiceTo" class="input-sm form-control inside-form-inline inside-input-width" placeholder="{{ctrl.selectedServicePeriodType.placeholder ? ctrl.selectedServicePeriodType.placeholder : ''}}" ng-min="ctrl.rule.yearsOfServiceFrom" element-modifier="inputValModifier" />
                         <select id="servicePeriodType" class="input-sm form-control inside-margin-left inside-form-inline" name="servicePeriodType" element-modifier="inputValModifier"
                                 ng-model="ctrl.selectedServicePeriodType" ng-options=" type.value for type in ctrl.yearMonthDays track by type.key">
                         </select>
@@ -111,7 +111,7 @@
 
                         <label for="rule.grantHoldingPeriodTo" class="inside-form-inline inside-margin-left"> To:</label>
 
-                        <input title="TO" min="0" type="number" ng-maxlength="3" ng-required="ctrl.validateRequiredTo(ctrl.rule.grantHoldingPeriodFrom)" ng-disabled="ctrl.validateDisabled(ctrl.rule.grantHoldingPeriodFrom)" id="rule.grantHoldingPeriodTo" name="rule.grantHoldingPeriodTo" ng-model="ctrl.rule.grantHoldingPeriodTo" class="input-sm form-control inside-form-inline inside-input-width" placeholder="{{ctrl.selectedGrantHoldingPeriodType.placeholder ? ctrl.selectedGrantHoldingPeriodType.placeholder : ''}}" ng-min="ctrl.rule.grantHoldingPeriodFrom" element-modifier="inputValModifier" />
+                        <input title="TO" ng-min="1" type="number" ng-maxlength="3" ng-required="ctrl.validateRequiredTo(ctrl.rule.grantHoldingPeriodFrom)" ng-disabled="ctrl.validateDisabled(ctrl.rule.grantHoldingPeriodFrom)" id="rule.grantHoldingPeriodTo" name="rule.grantHoldingPeriodTo" ng-model="ctrl.rule.grantHoldingPeriodTo" class="input-sm form-control inside-form-inline inside-input-width" placeholder="{{ctrl.selectedGrantHoldingPeriodType.placeholder ? ctrl.selectedGrantHoldingPeriodType.placeholder : ''}}" ng-min="ctrl.rule.grantHoldingPeriodFrom" element-modifier="inputValModifier" />
 
                         <select id="grantHoldingPeriodType" class="input-sm form-control inside-margin-left inside-form-inline" name="grantHoldingPeriodType" element-modifier="inputValModifier"
                                 ng-model="ctrl.selectedGrantHoldingPeriodType" ng-options=" type.value for type in ctrl.yearMonthDays track by type.key">

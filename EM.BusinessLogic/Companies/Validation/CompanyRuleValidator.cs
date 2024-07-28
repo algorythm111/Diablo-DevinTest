@@ -12,7 +12,7 @@ using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Companies.Validation
 {
-    public class CompanyRuleValidator :  AbstractValidator<CompanyRuleDTO>
+    public class CompanyRuleValidator : AbstractValidator<CompanyRuleDTO>
     {
         public const string uniqueRule = "Please add unique name to Rule, this name is already in use";
         public CompanyRuleValidator(ICompanyRuleValidationRepository repo)
@@ -23,7 +23,7 @@ namespace EM.BusinessLogic.Companies.Validation
         }
 
         [Transaction]
-        public bool IsNameUnique(ICompanyRuleValidationRepository repo, string name, int companyId, Guid ruleUId)
+        public bool IsNameUnique(ICompanyRuleValidationRepository repo, string name, int companyId, long ruleUId)
         {
             return !repo.IsDuplicateName(name, companyId, ruleUId);
         }

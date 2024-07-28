@@ -10,7 +10,7 @@ namespace EM.Entities.Companies
     {
         [Key]
         [Column(Order = 0)]
-        public Guid RULEUID { get; set; }
+        public long RULEUID { get; set; }
 
         [Key]
         [Column(Order = 1)]

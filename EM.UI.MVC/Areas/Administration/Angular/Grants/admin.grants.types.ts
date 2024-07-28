@@ -273,8 +273,8 @@
         vestingStartDate: string | Date,
         vestingTemplateId: number | "",
         taxationRetirementEligible: boolean;
-        ruleUid: string;
-        taxationRuleUid: string;
+        ruleUid: number;
+        taxationRuleUid: number;
         retirementEligibilityRuleName: string;
         taxationRetirementEligibilityRuleName: string;
     }
@@ -303,7 +303,7 @@
         isAward: boolean;
         isTaxRe: boolean;
     }
-   
+
     export const enum GrantActionSetup {
         None = "None",
         Acknowledgement = "Acknowledgement",
