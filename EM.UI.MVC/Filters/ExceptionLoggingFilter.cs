@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using System;
+using System.Net;
 using System.Web.Mvc;
 using System.Web.Routing;
 using EM.UI.MVC.Exceptions;
@@ -27,6 +28,13 @@ namespace EM.UI.MVC.Filters
         [Transaction]
         public override void OnException(ExceptionContext filterContext)
         {
+            // ignore cancellation errors as these fire when a browser moves on without waiting for a response
+            if (filterContext.Exception is OperationCanceledException)
+            {
+                base.OnException(filterContext);
+                return;
+            }
+
             var expired = IsSessionExpired(filterContext);
             if (expired)
             {
@@ -45,51 +53,47 @@ namespace EM.UI.MVC.Filters
 
                 _logger.Error(filterContext.Exception, "Unhandled exception: {ExceptionMessage}", filterContext.Exception.Message);
 
-                // ignore cancellation errors as these fire when a browser moves on without waiting for a response
-                if (filterContext.Exception.Message != "The operation was canceled.")
+                var exceptionDetail = new ExceptionDetail();
+                exceptionDetail.Action = filterContext.RouteData.Values["action"].ToString();
+                exceptionDetail.Controller = filterContext.RouteData.Values["controller"].ToString();
+                exceptionDetail.Exception = filterContext.Exception;
+
+                _logger.Error(
+                    filterContext.Exception,
+                    "Unhandled MVC exception. Action = {action}, Controller = {controller}",
+                    exceptionDetail.Action,
+                    exceptionDetail.Controller);
+
+                filterContext.ExceptionHandled = true;
+
+                var model = new UnexpectedErrorViewModel();
+                model.DebugEnabled = false;
+                try
                 {
-                    var exceptionDetail = new ExceptionDetail();
-                    exceptionDetail.Action = filterContext.RouteData.Values["action"].ToString();
-                    exceptionDetail.Controller = filterContext.RouteData.Values["controller"].ToString();
-                    exceptionDetail.Exception = filterContext.Exception;
-
-                    _logger.Error(
-                        filterContext.Exception,
-                        "Unhandled MVC exception. Action = {action}, Controller = {controller}", 
-                        exceptionDetail.Action, 
-                        exceptionDetail.Controller);
-
-                    filterContext.ExceptionHandled = true;
-
-                    var model = new UnexpectedErrorViewModel();
-                    model.DebugEnabled = false;
-                    try
-                    {
-                        model.Action = exceptionDetail.Action;
-                        model.Controller = exceptionDetail.Controller;
-                        model.Message = exceptionDetail.Exception.Message;
-                        model.StackTrace = exceptionDetail.Exception.StackTrace;
+                    model.Action = exceptionDetail.Action;
+                    model.Controller = exceptionDetail.Controller;
+                    model.Message = exceptionDetail.Exception.Message;
+                    model.StackTrace = exceptionDetail.Exception.StackTrace;
 
 #if DEBUG
-                        model.DebugEnabled = true;
+                    model.DebugEnabled = true;
 #endif
 
-                        var viewData = new ViewDataDictionary(model);
-                        ViewResultBase viewResult = new ViewResult();
-                        viewResult.ViewName = "UnexpectedError";
-                        viewResult.ViewData = viewData;
-                        filterContext.RouteData.Values["controller"] = "Error";
-                        filterContext.RouteData.Values["area"] = "";
-                        filterContext.Result = viewResult;
-                    }
-                    catch
-                    {
-                        var failsafeRedirect = new RouteValueDictionary();
-                        failsafeRedirect.Add("controller", "Error");
-                        failsafeRedirect.Add("action", "UnexpectedError");
-                        failsafeRedirect.Add("area", "");
-                        filterContext.Result = new RedirectToRouteResult(failsafeRedirect);
-                    }
+                    var viewData = new ViewDataDictionary(model);
+                    ViewResultBase viewResult = new ViewResult();
+                    viewResult.ViewName = "UnexpectedError";
+                    viewResult.ViewData = viewData;
+                    filterContext.RouteData.Values["controller"] = "Error";
+                    filterContext.RouteData.Values["area"] = "";
+                    filterContext.Result = viewResult;
+                }
+                catch
+                {
+                    var failsafeRedirect = new RouteValueDictionary();
+                    failsafeRedirect.Add("controller", "Error");
+                    failsafeRedirect.Add("action", "UnexpectedError");
+                    failsafeRedirect.Add("area", "");
+                    filterContext.Result = new RedirectToRouteResult(failsafeRedirect);
                 }
             }
             base.OnException(filterContext);

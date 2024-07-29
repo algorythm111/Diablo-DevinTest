@@ -798,6 +798,7 @@ namespace EM.Entities.Repositories
             return message;
         }
 
+        [Obsolete]
         [Transaction]
         public string GetVersionInfo()
         {
