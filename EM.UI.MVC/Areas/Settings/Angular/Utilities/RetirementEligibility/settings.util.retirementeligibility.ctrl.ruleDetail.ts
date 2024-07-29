@@ -18,7 +18,7 @@
         attributes: IParticipantAttributes[];
         validationContext: any = {};
         actionList: Readonly<uic.types.ICallbackAction[]>;
-        selectedGrantDateType: IType = this.grantDateTypes[0];
+        selectedGrantDateType: IType;
         grantDate: Date;
         getYearMonthDays(key): IType[] {
             let yearMonthDays = [{ key: "Y", value: "YEARS", placeholder: "Years" }, { key: "M", value: "MONTHS", placeholder: "Months" },
@@ -301,11 +301,12 @@
             this.rule.applyToFRRE = this.applyToFR;
             this.rule.applyToTaxationRE = this.applyToTaxation;
             this.rule.participantAttributes = this.retirementEligibilitySvc.participantAttributeDetails;
-            if (this.grantDate)
+            if (this.grantDate && this.selectedGrantDateType)
                 this.rule.grantDateSelectionType = this.selectedGrantDateType.key;
             else {
                 this.rule.grantDateSelectionType = null;
                 this.selectedGrantDateType = null;
+                this.grantDate = null;
             }
             this.rule.grantDate = this.grantDate;
             if (this.isCreatingNew)
