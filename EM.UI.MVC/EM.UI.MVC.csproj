@@ -2523,7 +2523,7 @@
     <Content Include="Content\LegacyStyles\Areas\login-legacy.css.map">
       <DependentUpon>login-legacy.css</DependentUpon>
     </Content>
-    <Content Include="database.config">
+    <Content Include="database.Debug.config">
       <SubType>Designer</SubType>
     </Content>
     <Content Include="Scripts\Angular\modules\util\util.drtv.autofocus.js" />

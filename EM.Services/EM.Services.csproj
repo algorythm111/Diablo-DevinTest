@@ -654,7 +654,7 @@
     <Compile Include="Startup.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="database.config">
+    <Content Include="database.Debug.config">
       <SubType>Designer</SubType>
     </Content>
     <Content Include="EM.Services.dll.Release.config">
