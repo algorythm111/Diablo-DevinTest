@@ -181,7 +181,7 @@ namespace EM.Entities.Repositories
 
             csv.AppendLine("Report Company : " + companyName);
             csv.AppendLine("Report Name : " + "Grant RE Batch Report");
-            csv.AppendLine("Report Run Date : " + System.DateTime.UtcNow);
+            csv.AppendLine("Report Run Date : " + DateTime.Now.ToString("MM/dd/yyyy HH:mm:ss tt"));
             csv.AppendLine("Batch No : " + batchNo);
             csv.AppendLine();
 
