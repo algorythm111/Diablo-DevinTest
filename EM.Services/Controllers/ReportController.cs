@@ -2110,7 +2110,8 @@ namespace EM.Services.Controllers
             response.CompanyId = SessionVars.CompanyID;
             response.LogonToken = GetDundasLogonToken();
             response.DundasReportId = null;
-            
+            response.SymphonyManagedUrl = System.Configuration.ConfigurationManager.AppSettings["SymphonyManagedUrl"];
+
             return Request.CreateResponse(response);
         }
 
@@ -2131,6 +2132,7 @@ namespace EM.Services.Controllers
             response.CompanyId = SessionVars.CompanyID;
             response.LogonToken = GetDundasLogonToken();
             response.DundasReportId = null;
+            response.SymphonyManagedUrl = System.Configuration.ConfigurationManager.AppSettings["SymphonyManagedUrl"];
 
             return Request.CreateResponse(response);
         }

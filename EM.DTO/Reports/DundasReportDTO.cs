@@ -11,6 +11,7 @@ namespace EM.DTO.Reports
         public long CompanyId { get; set; }
         public string ReportBeginDate { get; set; }
         public string ReportEndDate { get; set; }
+        public string SymphonyManagedUrl { get; set; }
     }
 
 
