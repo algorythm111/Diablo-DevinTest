@@ -1,23 +1,31 @@
-﻿using EM.BusinessLogic.ESPP;
-using EM.BusinessLogic.Interfaces.Persistence;
-using System;
+﻿using System;
 using System.Collections.Generic;
+using System.Data;
+using System.Data.Entity;
 using System.Linq;
+using System.Linq.Expressions;
+using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.ESPP.Enums;
+using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities.ESPP;
 using EM.Entities.Helpers;
 using EM.Utilities.Extensions;
 using LinqKit;
-using System.Linq.Expressions;
-using System.Data;
-using EM.Entities.Functions;
 using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
     public class ESPPTransactionsMoneyAmountRepository : SessionInfoRepository, IESPPTransactionsMoneyAmountRepository
     {
+        private const string PayrollLocationKey = "PAYROLL LOCATION";
+        private const string PayrollSiteIdKey = "PAYROLL SITE ID";
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<ESPPTransactionsMoneyAmountRepository>();
+
+        private static readonly object equityHolderPropIdsLock = new object();
+        private static bool equityHolderPropIdsInit = false;
+        private static decimal payrollLocationPropId;
+        private static decimal payrollSiteIdPropId;
+
         private readonly IFeatureRepository _featureRepository;
         private readonly IOracleFunctions _oracleFunctions;
 
@@ -25,6 +33,30 @@ namespace EM.Entities.Repositories
         {
             _featureRepository = featureRepository ?? throw new ArgumentException(nameof(featureRepository));
             _oracleFunctions = oracleFunctions ?? throw new ArgumentException(nameof(oracleFunctions));
+        }
+
+        private (decimal PayrollLocationPropId, decimal PayrollSiteIdPropId) GetEquityHolderPropIds()
+        {
+            if (!equityHolderPropIdsInit)
+            {
+                lock (equityHolderPropIdsLock)
+                {
+                    if (!equityHolderPropIdsInit)
+                    {
+                        var dict = context.EMS_CONNECTOR_KEYS
+                            .Where(x => x.EMS_CONNECTOR_KEYNAME.KEYNAME == PayrollLocationKey
+                                     || x.EMS_CONNECTOR_KEYNAME.KEYNAME == PayrollSiteIdKey)
+                            .ToDictionary(x => x.EMS_CONNECTOR_KEYNAME.KEYNAME, x => x.CONNECTORKEYID);
+
+                        dict.TryGetValue(PayrollLocationKey, out payrollLocationPropId);
+                        dict.TryGetValue(PayrollSiteIdKey, out payrollSiteIdPropId);
+                        equityHolderPropIdsInit = true;
+                        Log.Debug("EquityHolderPropIds initialized: {@EquityHolderPropIds}", dict);
+                    }
+                }
+            }
+
+            return (payrollLocationPropId, payrollSiteIdPropId);
         }
 
         [Transaction]
@@ -70,6 +102,7 @@ namespace EM.Entities.Repositories
             var events = new List<ESPPTransactionsMoneyAmount>();
             Expression<Func<decimal, decimal, string>> F_WRAP_PAYROLL_SITE_ID = _oracleFunctions.F_WRAP_PAYROLL_SITE_ID;
             bool isMultiCurrencyEnabled = _featureRepository.IsMulticurrencyEnabled(companyId);
+            var (payrollLocationKeyId, payrollSiteIdKeyId) = GetEquityHolderPropIds();
 
             var predicate = PredicateBuilder.True<ESPP_EMPLOYEE_TRANSACTION>();
             var typeCodes = new List<String>()
@@ -125,8 +158,8 @@ namespace EM.Entities.Repositories
                 PurchPrice =
                     x.TRANSACTIONTYPECODE == "PURCHASE"
                         ? x.PURCHASEPRICE
-                        : null
-                ,PayrollSiteId = F_WRAP_PAYROLL_SITE_ID.Invoke(x.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYID, x.EMS_EQUITYHOLDER.EQUITYHOLDERID),
+                        : null,
+                PayrollSiteId = x.EMS_EQUITYHOLDER.EMS_CONNECTOR_EQHOLDER_PROPS.Where(p => p.CONNECTORKEYID == payrollSiteIdKeyId).Select(p => p.VALUE).FirstOrDefault(),
                 PlanSecurityCurrency = isMultiCurrencyEnabled ? x.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY : null
 
             }).Sort(GetSortforEvents(sortColumn), sortDescending);
@@ -137,7 +170,7 @@ namespace EM.Entities.Repositories
             {
                 var trans = new ESPPTransactionsMoneyAmount();
                 trans.EquityHolderId = entity.EquityholderId;
-                trans.EquityHolderName = !String.IsNullOrEmpty(entity.OwnerName)? entity.OwnerName : entity.LastName + ", " + entity.FirstName;
+                trans.EquityHolderName = !String.IsNullOrEmpty(entity.OwnerName) ? entity.OwnerName : entity.LastName + ", " + entity.FirstName;
                 trans.EquityHolderCode = entity.EqhCode;
                 trans.PlanId = entity.PlanId;
                 trans.PlanName = entity.PlanName;
@@ -224,7 +257,8 @@ namespace EM.Entities.Repositories
                 if (filters.ContainsKey("payrollSiteId"))
                 {
                     var searchItem = filters["payrollSiteId"].FirstOrDefault();
-                    predicate = predicate.And(x => _oracleFunctions.F_WRAP_PAYROLL_SITE_ID.Invoke(x.EMS_EQUITYHOLDER.BS__EMS_COMPANY.COMPANYID, x.EMS_EQUITYHOLDER.EQUITYHOLDERID).Contains(searchItem));
+                    var (payrollLocationKeyId, payrollSiteIdKeyId) = GetEquityHolderPropIds();
+                    predicate = predicate.And(x => x.EMS_EQUITYHOLDER.EMS_CONNECTOR_EQHOLDER_PROPS.Any(p => p.CONNECTORKEYID == payrollSiteIdKeyId && p.VALUE.Contains(searchItem)));
                 }
                 if (filters.ContainsKey("planName"))
                 {
@@ -302,7 +336,7 @@ namespace EM.Entities.Repositories
 
                 if (filters.ContainsKey("purchasePeriodEndDate"))
                 {
-                    if (filters["purchasePeriodEndDate"][0] !=  null && filters["purchasePeriodEndDate"][0] != "")
+                    if (filters["purchasePeriodEndDate"][0] != null && filters["purchasePeriodEndDate"][0] != "")
                     {
                         var startDate = filters["purchasePeriodEndDate"][0].ToDateTime();
                         predicate = predicate.And(x => x.ESPP_PURCHASE_PERIOD.PERIODENDDATE >= startDate);
@@ -330,14 +364,16 @@ namespace EM.Entities.Repositories
 
                 if (filters.ContainsKey("amount"))
                 {
-                    var searchItem = filters["amount"].FirstOrDefault().ToString().Replace(",","");
+                    var searchItem = filters["amount"].FirstOrDefault().ToString().Replace(",", "");
                     var numericPart = searchItem.WithoutLetters();
                     var currencyPart = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
-                    if(!string.IsNullOrEmpty(numericPart)) {
+                    if (!string.IsNullOrEmpty(numericPart))
+                    {
                         var searchNumber = numericPart.ToDecimal();
                         predicate = predicate.And(x => x.TRANSACTIONAMOUNTUS == searchNumber || (int)x.TRANSACTIONAMOUNTUS == searchNumber);
                     }
-                    if (!string.IsNullOrEmpty(currencyPart)) {
+                    if (!string.IsNullOrEmpty(currencyPart))
+                    {
                         predicate = predicate.And(x => x.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.ESPP_PLAN.BS__EMS_SECURITIES.STOCKEXCHANGECURRENCY.StartsWith(currencyPart));
                     }
                 }
@@ -374,7 +410,7 @@ namespace EM.Entities.Repositories
                     if (!string.IsNullOrEmpty(numericPart))
                     {
                         var searchNumber = numericPart.ToDecimal();
-                        predicate = predicate.And(x => 
+                        predicate = predicate.And(x =>
                         x.ESPP_PURCHASE_PERIOD.FAIRMARKETVALUEATGRANTDATE == searchNumber || (int)x.ESPP_PURCHASE_PERIOD.FAIRMARKETVALUEATGRANTDATE == searchNumber
                         );
                     }
@@ -389,10 +425,10 @@ namespace EM.Entities.Repositories
                     var searchItem = filters["purchaseDateFmv"].FirstOrDefault().ToString().Replace(",", "");
                     var numericPart = searchItem.WithoutLetters();
                     var currencyPart = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
-                    if(!string.IsNullOrEmpty(numericPart))
+                    if (!string.IsNullOrEmpty(numericPart))
                     {
                         var searchNumber = numericPart.ToDecimal();
-                        predicate = predicate.And(x => 
+                        predicate = predicate.And(x =>
                         x.ESPP_PURCHASE.FMVONPURCHDATE == searchNumber || (int)x.ESPP_PURCHASE.FMVONPURCHDATE == searchNumber
                         );
                     }
@@ -407,10 +443,10 @@ namespace EM.Entities.Repositories
                     var searchItem = filters["purchasePrice"].FirstOrDefault().ToString().Replace(",", "");
                     var numericPart = searchItem.WithoutLetters();
                     var currencyPart = searchItem.TakeLetters().Truncate(3).ToUpperInvariant();
-                    if(!string.IsNullOrEmpty(numericPart))
+                    if (!string.IsNullOrEmpty(numericPart))
                     {
                         var searchNumber = numericPart.ToDecimal();
-                        predicate = predicate.And(x => 
+                        predicate = predicate.And(x =>
                         x.PURCHASEPRICE == searchNumber || (int)x.PURCHASEPRICE == searchNumber
                         );
                     }
