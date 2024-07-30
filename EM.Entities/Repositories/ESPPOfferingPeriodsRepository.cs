@@ -1834,7 +1834,7 @@ namespace EM.Entities.Repositories
             }
             catch (Exception ex)
             {
-                Log.Error(ex, $"There was an error deleting contribution. Transaction ID: {transactionId}", transactionId);
+                Log.Error(ex, $"There was an error deleting contribution with Transaction Id: {transactionId}", transactionId);
                 result.Errors.Add("There was an error deleting contribution");
             }
 
