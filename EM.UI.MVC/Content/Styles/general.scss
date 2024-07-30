@@ -542,6 +542,7 @@ body {
 }
 
 // audit history
+// TODO move to Areas/Reports/Content
 div[id="reports.audit"] {
     .static-second-row div:first-of-type {
         display: flex;
@@ -692,6 +693,7 @@ div[id="reports.audit"] {
     }
 }
 
+// not used? remove?
 #auditColumnChooser {
     .list-group.bounded-height {
         max-height: calc(100vh - 330px);
@@ -923,8 +925,9 @@ div[id="reports.audit"] {
 }
 
 .custom-columns {
-    height: 80vh;
+    height: calc(100vh - 192px);
     overflow: scroll;
+    padding-bottom: 0;
 }
 
 /* column chooser */
@@ -934,53 +937,30 @@ div[id="reports.audit"] {
             &.list-group {
                 max-width: 98%; // prevent right-most border on li items from overflowing parent container
                 padding-bottom: 1px; // prevent vertical scroll bar on last item hover & drag-n-drop
+                max-height: calc(100vh - 278px);
+                overflow-y: scroll;
             }
         }
 
         li {
             text-transform: capitalize;
-
-            &:active,
-            &:focus,
-            &:hover {
-                border-color: $isw-primary-blue;
-                color: $isw-primary-blue;
-            }
-
-            &:active,
-            &:focus {
-                background-color: $isw-state-blue-light;
-            }
-
-            &:hover {
-                background-color: $isw-state-blue-lighter;
-            }
+            user-select: none;
         }
 
         .list-group-item {
-            z-index: 0 !important;
+            outline: none;
 
-            &.active,
-            &:focus,
-            &:hover {
-                background-color: $isw-state-blue-lighter;
-                border-color: $isw-primary-blue;
-                color: $isw-primary-blue;
-                z-index: 100 !important;
+            &:hover:not(.active) { // Hover state
+                background-color: $list-group-hover-bg;
             }
 
-            &.active {
-
-                &:focus,
-                &:hover {
-                    background-color: $isw-state-blue-light;
-                }
+            &.ui-sortable-helper {
+                z-index: 100 !important;
             }
 
             &.ui-sortable-handle {
                 &:active {
                     cursor: grabbing;
-                    z-index: 101 !important;
                 }
 
                 i {
@@ -1088,20 +1068,14 @@ div[id="reports.audit"] {
     }
 }
 
-.h-10 {
-    height: 10px;
-}
-
-.overflow-scroll {
-    overflow: scroll;
-}
-
-.actuate-container-border {
-    border-width: 1px;
-    border-style: solid;
-}
-
 .font-grey-1-2 {
     color: #37474F;
     font-size: 1.2em;
+}
+
+.active-tree-node {
+    padding: 3px;
+    background-color: $isw-primary-green;
+    color: #fff;
+    border-radius: 2px;
 }

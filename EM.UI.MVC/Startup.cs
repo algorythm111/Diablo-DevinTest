@@ -32,13 +32,14 @@ namespace EM.UI.MVC
                 {
                     // Certain pages (currently Syncfusion ej2 and Help) require the use of inline styles 
                     string path = context.Request.Uri.AbsolutePath;
-                    bool allowInlineStyles = path.StartsWith("/em/help", StringComparison.OrdinalIgnoreCase)
+                    bool allowUnsafeAttributesInCsp = path.StartsWith("/em/help", StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(path, "/em/Reports/Loader", StringComparison.OrdinalIgnoreCase)
                         || string.Equals(path, "/em/Edit/Document", StringComparison.OrdinalIgnoreCase)
                         || string.Equals(path, "/em/Administration/FileManager/Index", StringComparison.OrdinalIgnoreCase);
 
                     context.Set("CSPNonce", cspHelper.Nonce);
-                    context.Response.Headers.Add("Content-Security-Policy", new[] { cspHelper.GetCSP(allowInlineStyles) });
-                    context.Response.Headers.Add("Content-Security-Policy-Report-Only", new[] { cspHelper.GetCSPRO(allowInlineStyles) });
+                    context.Response.Headers.Add("Content-Security-Policy", new[] { cspHelper.GetCSP(allowUnsafeAttributesInCsp) });
+                    context.Response.Headers.Add("Content-Security-Policy-Report-Only", new[] { cspHelper.GetCSPRO(allowUnsafeAttributesInCsp) });
                 }
                 return next();
             });

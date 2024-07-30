@@ -4,8 +4,11 @@
     const terminationAwardTypes = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'RSA', 'RSP', 'RSU', 'PSU', 'PSS', 'PNQ', 'CRSU', 'CPSU', 'PIU'];
     let namingRuleAwardTypes = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ', 'RSA', 'RSP', 'RSU', 'PSU', 'PSS', 'CPSU', 'CRSU', 'PIU'];
     const optionPlanProvisions = ['ISO', 'NQSO', 'CSAR', 'SSAR', 'PNQ'];
+    const grantTypes = { A: "After", B: "Before" };
 
     export class PlanService {
+        private grantNumberIncrMax = 0xFFFFFFFF;// 32-bit integer max
+        public planLevelNextGrantNumberMax = this.grantNumberIncrMax;
 
         // we track which plan ID we are on
         planId = 0;
@@ -50,6 +53,7 @@
             persistTabErrors: false, // should the tabs stay an ugly red due to errors?
             profileForm: true,
             fmvForm: true,
+            reForm: true,
             roundingForm: true,
             transactionsForm: true,
             accountingForm: true,
@@ -66,6 +70,19 @@
                     && this.validationContext.rightsForm;
             }
         }
+
+
+        // RE Rules
+        rules: IRule[];
+        removedRules = [] as IRemovedRule[];
+        newRules = [] as INewRule[];
+        updatedRules = [] as IUpdatedRule[];
+        planRulesCopy = [] as IPlanRule[];
+        planRules = [] as IPlanRule[];
+        participantAttributes = [] as IParticipantAttributes[];
+        allRuleDetails = [] as IPlanRule[];
+        //RecalculateRE flag
+        toRecalculateRE = false;
 
         get showPIU() {
             return this.$localStorage.userProfileLocal.showPIU;
@@ -91,7 +108,10 @@
             private planGatewaySvc: PlanGetawayService,
             private $q: ng.IQService,
             private $localStorage: LocalStorageService
-        ) { }
+        )
+        {
+
+        }
 
         formatShareNumber() {
             return 'formatNumberLocale:' + this.sharePrecision;
@@ -186,6 +206,21 @@
             return getPlanExercisePackageListPromise;
         }
 
+        getCompanyPlans() {
+            const getCompanyRulesPromise = this.planGatewaySvc.getCompanyRules();
+            return getCompanyRulesPromise;
+        }
+
+        getPlanRules() {
+            const getPlanRulesPromise = this.planGatewaySvc.getPlanRules(this.planId);
+            return getPlanRulesPromise;
+        }
+
+        savePlanRules() {
+            const savePlanRulesPromise = this.planGatewaySvc.savePlanRule(this.newRules, this.updatedRules, this.removedRules, this.toRecalculateRE, this.planId);
+            return savePlanRulesPromise;
+        }
+
         updatePlan(plan) {
             const updatePromise = this.planGatewaySvc.updatePlan(plan);
             return updatePromise;
@@ -264,6 +299,7 @@
             }
             this.initializeSecurityList();
             this.initializeVestingTemplateList();
+            this.initializeCompanyRules();
 
             this.planId = -1;
             this.securityList = [];
@@ -305,6 +341,7 @@
             this.planDetail.piuCashDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
             this.planDetail.piuStockDistAccountingType = PiuDistributionAccountingType.BlackScholesModel;
             this.planDetail.piuStockDistAccountingMethod = PiuDistributionAccountingMethod.Variable;
+            this.planRules = [];
             
 
             this.planProvisions = [
@@ -431,6 +468,7 @@
             promise.then((result) => {
                 this.planDetail = result;
                 this.isProposed = result.isProposed;
+                this.planLevelNextGrantNumberMax = Math.min((result.planLevelNextGrantNumber || 0) + this.grantNumberIncrMax, Number.MAX_SAFE_INTEGER);
                 this.planDetail.effectiveDate = new Date(result.effectiveDate);
                 if (!this.planDetail.releaseTerm) {
                     this.planDetail.releaseTerm = {} as IReleaseTerm;
@@ -650,6 +688,116 @@
             return promise;
         }
 
+        private initializeCompanyRules() {
+            const promise = this.getCompanyPlans();            
+            promise.then((result: any[]) => {
+                let res = [];
+                for (let rule of result) {
+                    let grantDetail = ((!rule.grantDateSelectionType) ? '' : grantTypes[rule.grantDateSelectionType]) + ' ' + ((!rule.grantDate) ? '' : rule?.grantDate);
+                    res.push({
+                        ruleUID: rule.ruleUID,
+                        ruleId: rule.ruleId,
+                        applyToRE: rule.applyToFRRE,
+                        applyToTaxFicaRE: rule.applyToTaxationRE,
+                        ageRange: (!rule.ageRangeFrom) ? '' : rule.ageRangeFrom + ' to ' + rule.ageRangeTo + (rule.ageRangeType == 'Y' ? ' Years' : (rule.ageRangeType == 'M' ? ' Months' : ' Days')),
+                        yearsOfService: (rule.yearsOfServiceFrom === undefined || rule.yearsOfServiceFrom === null) ? '' : rule.yearsOfServiceFrom + ' to ' + rule.yearsOfServiceTo + (rule.yearsOfServiceType == 'Y' ? ' Years' : (rule.yearsOfServiceType == 'M' ? ' Months' : ' Days')),
+                        grantHoldPeriod: (rule.grantHoldingPeriodFrom === undefined || rule.grantHoldingPeriodFrom === null) ? '' : rule.grantHoldingPeriodFrom + ' to ' + rule.grantHoldingPeriodTo + (rule.grantHoldingPeriodType == 'Y' ? ' Years' : (rule.grantHoldingPeriodType == 'M' ? ' Months' : ' Days')),
+                        applicableGrantTypes: (!rule.companyRuleGrantTypeMappings) ? '' : rule.companyRuleGrantTypeMappings.map(y => y.awardTypeName).sort().join(', '),
+                        ageDerivation: (!rule.ageRangeDerivation) ? '' : rule.ageRangeDerivation + (rule.ageRangeTypeDerivation == 'Y' ? ' Years' : (rule.ageRangeTypeDerivation == 'M' ? ' Months' : ' Days')),
+                        yearsOfServiceDerivation: (rule.yearsOfServiceDerivation === undefined || rule.yearsOfServiceDerivation === null) ? '' : rule.yearsOfServiceDerivation + (rule.yearsOfServiceTypeDerivation == 'Y' ? ' Years' : (rule.yearsOfServiceTypeDerivation == 'M' ? ' Months' : ' Days')),
+                        grantHoldingPeriodDerivation: (rule.grantHoldingPeriodDerivation === undefined || rule.grantHoldingPeriodDerivation === null) ? '' : rule.grantHoldingPeriodDerivation + (rule.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days')),
+                        grantDetails: grantDetail
+                    });
+                }
+                this.rules = res;
+                this.allRuleDetails = result;
+            });
+            return promise;
+        }
+
+        public initializePlanRules() {
+            const promise = this.getPlanRules();
+            this.planRules = [];            
+            promise.then((result: any[]) => {
+                let res = [];
+                result.forEach((rule, index) => {
+                    let grantDetail = ((!rule.companyRuleDTO?.grantDateSelectionType) ? '' : grantTypes[rule.companyRuleDTO?.grantDateSelectionType]) + ' ' + ((!rule.companyRuleDTO?.grantDate) ? '' : rule.companyRuleDTO?.grantDate);
+                    let apiresponse = 0;
+                    let attributes = rule.companyRuleDTO?.participantAttributes;
+                    if (attributes?.length > 0) {
+                        attributes?.forEach(
+                            (each) => {
+                                let paDropdownValues = this.getSelectedCategoryValues(each.participantAttributeId);
+                                paDropdownValues.then(result1 => {
+                                    apiresponse++;
+                                    let allDropdownValuesFromAPI = [];
+                                    let unavailableSelectedValues = [];
+                                    let selectedValuesfromAPI = [];
+                                    result1.forEach(each => {
+                                        allDropdownValuesFromAPI.push({
+                                            equityHolderAttributeValue: each.equityHolderAttributeValue,
+                                            disabled: false
+                                        })
+                                    });
+                                    let unavailableValues = each.participantAttributeValues.filter(selectedValue =>
+                                        !allDropdownValuesFromAPI.some(val =>
+                                            val.equityHolderAttributeValue === selectedValue));
+                                    unavailableValues.forEach(eachDelVal => {
+                                        unavailableSelectedValues.push({
+                                            equityHolderAttributeValue: eachDelVal,
+                                            disabled: true
+                                        })
+                                    });
+                                    each.participantAttributeDropdownValues = [...allDropdownValuesFromAPI, ...unavailableSelectedValues];
+                                    each.participantAttributeValues.filter(selectedValue => {
+                                        let valueAvailable = allDropdownValuesFromAPI.find(val => val.equityHolderAttributeValue === selectedValue);
+                                        if (valueAvailable) {
+                                            selectedValuesfromAPI.push({
+                                                equityHolderAttributeValue: valueAvailable.equityHolderAttributeValue,
+                                                disabled: false
+                                            });
+                                        } else {
+                                            selectedValuesfromAPI.push({
+                                                equityHolderAttributeValue: selectedValue,
+                                                disabled: true
+                                            });
+                                        }
+                                    });
+                                    each.participantAttributeValues = selectedValuesfromAPI;
+                                })
+                                    .catch((err) => {
+                                        apiresponse++;
+                                    });
+                                paDropdownValues.finally(() => {
+                                    if (apiresponse === attributes.length) {
+                                        res[index].participantAttributes = attributes;
+                                    }
+                                });
+                            });
+                    }
+                    res.push({
+                        ruleUID: rule.ruleUId,
+                        ruleId: rule.companyRuleDTO?.ruleId,
+                        priority: rule.priority,
+                        applyToRE: rule.companyRuleDTO?.applyToFRRE,
+                        applyToTaxFicaRE: rule.companyRuleDTO?.applyToTaxationRE,
+                        ageRange: (!rule.companyRuleDTO?.ageRangeFrom) ? '' : rule.companyRuleDTO?.ageRangeFrom + ' to ' + rule.companyRuleDTO?.ageRangeTo + (rule.companyRuleDTO?.ageRangeType == 'Y' ? ' Years' : (rule.companyRuleDTO?.ageRangeType == 'M' ? ' Months' : ' Days')),
+                        yearsOfService: (rule.companyRuleDTO?.yearsOfServiceFrom === undefined || rule.companyRuleDTO?.yearsOfServiceFrom === null) ? '' : rule.companyRuleDTO?.yearsOfServiceFrom + ' to ' + rule.companyRuleDTO?.yearsOfServiceTo + (rule.companyRuleDTO?.yearsOfServiceType == 'Y' ? ' Years' : (rule.companyRuleDTO?.yearsOfServiceType == 'M' ? ' Months' : ' Days')),
+                        grantHoldPeriod: (rule.companyRuleDTO?.grantHoldingPeriodFrom === undefined || rule.companyRuleDTO?.grantHoldingPeriodFrom === null) ? '' : rule.companyRuleDTO?.grantHoldingPeriodFrom + ' to ' + rule.companyRuleDTO?.grantHoldingPeriodTo + (rule.companyRuleDTO?.grantHoldingPeriodType == 'Y' ? ' Years' : (rule.companyRuleDTO?.grantHoldingPeriodType == 'M' ? ' Months' : ' Days')),
+                        applicableGrantTypes: (!rule.companyRuleDTO?.companyRuleGrantTypeMappings) ? '' : rule.companyRuleDTO?.companyRuleGrantTypeMappings.map(y => y.awardTypeName).sort().join(', '),
+                        ageDerivation: (!rule.companyRuleDTO?.ageRangeDerivation) ? '' : rule.companyRuleDTO?.ageRangeDerivation + (rule.companyRuleDTO?.ageRangeTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.ageRangeTypeDerivation == 'M' ? ' Months' : ' Days')),
+                        yearsOfServiceDerivation: (rule.companyRuleDTO?.yearsOfServiceDerivation === undefined || rule.companyRuleDTO?.yearsOfServiceDerivation === null) ? '' : rule.companyRuleDTO?.yearsOfServiceDerivation + (rule.companyRuleDTO?.yearsOfServiceTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.yearsOfServiceTypeDerivation == 'M' ? ' Months' : ' Days')),
+                        grantHoldingPeriodDerivation: (rule.companyRuleDTO?.grantHoldingPeriodDerivation === undefined || rule.companyRuleDTO?.grantHoldingPeriodDerivation === null) ? '' : rule.companyRuleDTO?.grantHoldingPeriodDerivation + (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'Y' ? ' Years' : (rule.companyRuleDTO?.grantHoldingPeriodTypeDerivation == 'M' ? ' Months' : ' Days')),
+                        participantAttributes: attributes,
+                        grantDetails: grantDetail
+                    });
+                });
+                this.planRules = res;
+                this.planRulesCopy = JSON.parse(JSON.stringify(this.planRules));
+            });
+            return promise;
+        }
+
         private initializePlanExercisePackages() {
             const promise = this.getPlanExercisePackageList();
             promise.then((result: any[]) => {
@@ -693,6 +841,8 @@
             promises.push(this.initializeSecurityList());
             promises.push(this.initializePlanReserveShares());
             promises.push(this.initializePlanExercisePackages());
+            promises.push(this.initializeCompanyRules());
+            promises.push(this.initializePlanRules());
 
             // everything in here will run after all data loads have finished
             this.$q.all(promises).then(() => {
@@ -829,6 +979,12 @@
                 { fairMarketValueType: { valueType: 'Performance PIU Gross Cash Value', fairMarketValueCategory: FmvCategory.ProfitInterest }, basis: FmvBasis.Average, priceDay: PriceDay.PriorDay, exchangeClosedRule: ExchangeCloseRule.FirstBusinessDayPrior }
             ];
         }
+
+        public getSelectedCategoryValues(categoryid) {
+            let getSelectedCategorValuesPromise = this.planGatewaySvc.getSelectedCategoryValues(categoryid);
+            return getSelectedCategorValuesPromise;
+        }
+
     }
 
     (function () {

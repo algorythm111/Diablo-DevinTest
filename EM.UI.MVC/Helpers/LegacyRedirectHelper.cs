@@ -26,13 +26,13 @@ namespace EM.UI.MVC.Helpers
         }
 
         [Transaction]
-        public ActionResult DetermineRedirect(bool isEmployeeOnly, 
-            bool useLegacyPortal, 
+        public ActionResult DetermineRedirect(bool isEmployeeOnly,
+            bool useLegacyPortal,
             HttpRequestBase request,
             int sessionId,
-            bool isSSO, 
-            bool hasMultipleRoles, 
-            bool hasMultipleCompanies = false, 
+            bool isSSO,
+            bool hasMultipleRoles,
+            bool hasMultipleCompanies = false,
             bool useNewLook = false,
             bool hasInvestorViewRole = false,
             bool hasSection16Role = false,
@@ -46,13 +46,13 @@ namespace EM.UI.MVC.Helpers
             if ((isEmployeeOnly || isSSO) && !hasMultipleRoles)
             {
                 var api = new API(_apiPath, _bearerToken, request.Cookies);
-                
+
 
                 // lock in the employee role/company for this session
                 HttpStatusCode code;
                 var roleParams = new List<KeyValuePair<string, string>>();
                 api.CallMethod<bool>("account/participant", HttpMethod.Post, out code, roleParams);
-                
+
                 if (useLegacyPortal)
                 {
                     var legacyLocation = baseUri + ConfigurationManager.AppSettings["DEFAULT_EMPLOYEE_PAGE"];
@@ -60,6 +60,7 @@ namespace EM.UI.MVC.Helpers
                     var actualLegacyUrl = legacyUri.AbsolutePath + "?suid=" + suid;
                     return new RedirectResult(actualLegacyUrl);
                 }
+
                 var newLocation = baseUri + ConfigurationManager.AppSettings["NEW_PPT_PORTAL"];
                 var newUri = new Uri(newLocation);
                 var actualNewUrl = $"{newUri.AbsolutePath}?sessionid={sessionId}";
@@ -87,8 +88,8 @@ namespace EM.UI.MVC.Helpers
             if (useNewLook)
             {
                 RouteValueDictionary newRouting = new RouteValueDictionary();
-                newRouting.Add("Area", "Dashboard");
-                newRouting.Add("Controller", "Dashboard");
+                newRouting.Add("Area", string.Empty);
+                newRouting.Add("Controller", "Angular");
                 newRouting.Add("Action", "Index");
                 return new RedirectToRouteResult(newRouting);
             }
@@ -100,13 +101,13 @@ namespace EM.UI.MVC.Helpers
         }
 
         [Transaction]
-        public ActionResult DetermineEmRedirect(bool isEmployeeOnly, 
-            bool useLegacyPortal, 
+        public ActionResult DetermineEmRedirect(bool isEmployeeOnly,
+            bool useLegacyPortal,
             HttpRequestBase request,
             int sessionId,
-            bool isSso, 
-            bool hasMultipleRoles, 
-            bool hasMultipleCompanies = false, 
+            bool isSso,
+            bool hasMultipleRoles,
+            bool hasMultipleCompanies = false,
             bool useNewLook = false,
             bool hasInvestorViewRole = false,
             bool hasSection16Role = false,
@@ -125,7 +126,7 @@ namespace EM.UI.MVC.Helpers
                 // lock in the employee role/company for this session
                 var roleParams = new List<KeyValuePair<string, string>>();
                 api.CallMethod<bool>("account/participant", HttpMethod.Post, out code, roleParams);
-                
+
                 if (useLegacyPortal)
                 {
                     var legacyLocation = baseUri + ConfigurationManager.AppSettings["DEFAULT_EMPLOYEE_PAGE"];
@@ -155,7 +156,7 @@ namespace EM.UI.MVC.Helpers
                             out code,
                             new List<KeyValuePair<string, string>>
                             {
-                                    new KeyValuePair<string, string>("roleID", role.Id.ToString())
+                                new KeyValuePair<string, string>("roleID", role.Id.ToString())
                             });
                         if (companies.Data.Count == 1)
                         {
@@ -177,11 +178,11 @@ namespace EM.UI.MVC.Helpers
 #endif
                                         return new RedirectResult(fullUrl);
                                     }
-                                    
+
                                     RouteValueDictionary newRouting = new RouteValueDictionary
                                     {
-                                        {"Area", "Dashboard"},
-                                        {"Controller", "Dashboard"},
+                                        {"Area", string.Empty},
+                                        {"Controller", "Angular"},
                                         {"Action", "Index"}
                                     };
                                     return new RedirectToRouteResult(newRouting);
@@ -218,8 +219,8 @@ namespace EM.UI.MVC.Helpers
             {
                 RouteValueDictionary newRouting = new RouteValueDictionary
                 {
-                    {"Area", "Dashboard"},
-                    {"Controller", "Dashboard"},
+                    {"Area", string.Empty},
+                    {"Controller", "Angular"},
                     {"Action", "Index"}
                 };
                 return new RedirectToRouteResult(newRouting);
@@ -237,5 +238,18 @@ namespace EM.UI.MVC.Helpers
             return new RedirectResult(defaultLocationUriActualLegacyUrl);
         }
 
+        [Transaction]
+        public ActionResult RedirectWithBearerToken(
+            HttpRequestBase request,
+            string url = null)
+        {
+            var baseUri = request.Url.GetLeftPart(UriPartial.Authority);
+            var fullUrl = baseUri + url + "?token=" + _bearerToken;
+#if DEBUG
+            fullUrl = url + "?token=" + _bearerToken;
+#endif
+            return new RedirectResult(fullUrl);
+
+        }
     }
 }

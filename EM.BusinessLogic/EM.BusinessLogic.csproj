@@ -71,8 +71,8 @@
     <Reference Include="FluentValidation, Version=9.0.0.0, Culture=neutral, PublicKeyToken=7de548da2fbae0f0, processorArchitecture=MSIL">
       <HintPath>..\packages\FluentValidation.9.3.0\lib\net461\FluentValidation.dll</HintPath>
     </Reference>
-    <Reference Include="Hangfire.Core, Version=1.5.3.0, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Hangfire.Core.1.5.3\lib\net45\Hangfire.Core.dll</HintPath>
+    <Reference Include="Hangfire.Core, Version=1.7.37.0, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Hangfire.Core.1.7.37\lib\net46\Hangfire.Core.dll</HintPath>
     </Reference>
     <Reference Include="Humanizer, Version=2.8.0.0, Culture=neutral, PublicKeyToken=979442b78dfc278e, processorArchitecture=MSIL">
       <HintPath>..\packages\Humanizer.Core.2.8.26\lib\netstandard2.0\Humanizer.dll</HintPath>
@@ -80,8 +80,8 @@
     <Reference Include="LinqKit, Version=1.1.3.1, Culture=neutral, PublicKeyToken=bc217f8844052a91, processorArchitecture=MSIL">
       <HintPath>..\packages\LinqKit.1.1.3.1\lib\net45\LinqKit.dll</HintPath>
     </Reference>
-    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.7.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
+    <Reference Include="Microsoft.Bcl.AsyncInterfaces, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.Bcl.AsyncInterfaces.8.0.0\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll</HintPath>
     </Reference>
     <Reference Include="Microsoft.DotNet.PlatformAbstractions, Version=2.1.0.0, Culture=neutral, PublicKeyToken=adb9793829ddae60, processorArchitecture=MSIL">
       <HintPath>..\packages\Microsoft.DotNet.PlatformAbstractions.2.1.0\lib\net45\Microsoft.DotNet.PlatformAbstractions.dll</HintPath>
@@ -133,7 +133,7 @@
       <HintPath>..\packages\Newtonsoft.Json.13.0.3\lib\net45\Newtonsoft.Json.dll</HintPath>
     </Reference>
     <Reference Include="Oracle.ManagedDataAccess, Version=4.122.21.1, Culture=neutral, PublicKeyToken=89b483f429c47342, processorArchitecture=MSIL">
-      <HintPath>..\packages\Oracle.ManagedDataAccess.21.10.0\lib\net462\Oracle.ManagedDataAccess.dll</HintPath>
+      <HintPath>..\packages\Oracle.ManagedDataAccess.21.15.0\lib\net462\Oracle.ManagedDataAccess.dll</HintPath>
     </Reference>
     <Reference Include="Owin, Version=1.0.0.0, Culture=neutral, PublicKeyToken=f0ebd12fd5e55cc5, processorArchitecture=MSIL">
       <HintPath>..\packages\Owin.1.0\lib\net40\Owin.dll</HintPath>
@@ -226,6 +226,9 @@
     </Reference>
     <Reference Include="System.Drawing" />
     <Reference Include="System.EnterpriseServices" />
+    <Reference Include="System.Formats.Asn1, Version=8.0.0.1, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Formats.Asn1.8.0.1\lib\net462\System.Formats.Asn1.dll</HintPath>
+    </Reference>
     <Reference Include="System.IO, Version=4.1.1.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.IO.4.3.0\lib\net462\System.IO.dll</HintPath>
       <Private>False</Private>
@@ -273,11 +276,11 @@
       <Private>False</Private>
     </Reference>
     <Reference Include="System.ServiceModel" />
-    <Reference Include="System.Text.Encodings.Web, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Text.Encodings.Web.7.0.0\lib\net462\System.Text.Encodings.Web.dll</HintPath>
+    <Reference Include="System.Text.Encodings.Web, Version=8.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Encodings.Web.8.0.0\lib\net462\System.Text.Encodings.Web.dll</HintPath>
     </Reference>
-    <Reference Include="System.Text.Json, Version=7.0.0.0, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
-      <HintPath>..\packages\System.Text.Json.7.0.0\lib\net462\System.Text.Json.dll</HintPath>
+    <Reference Include="System.Text.Json, Version=8.0.0.4, Culture=neutral, PublicKeyToken=cc7b13ffcd2ddd51, processorArchitecture=MSIL">
+      <HintPath>..\packages\System.Text.Json.8.0.4\lib\net462\System.Text.Json.dll</HintPath>
     </Reference>
     <Reference Include="System.Text.RegularExpressions, Version=4.1.0.0, Culture=neutral, PublicKeyToken=b03f5f7f11d50a3a, processorArchitecture=MSIL">
       <HintPath>..\packages\System.Text.RegularExpressions.4.3.1\lib\net463\System.Text.RegularExpressions.dll</HintPath>
@@ -325,6 +328,8 @@
     <Compile Include="Accounting\ValuationAssumptions\StatisticalVolatilityRatePricingDetails.cs" />
     <Compile Include="Awards\CurrencyInput.cs" />
     <Compile Include="Awards\Validation\GrantPriceInputValidator.cs" />
+    <Compile Include="Companies\Validation\CompanyRuleValidator.cs" />
+    <Compile Include="DomainServices\ErrorResultGeneric.cs" />
     <Compile Include="BackgroundJobs\ITaLetterBackgroundJobs.cs" />
     <Compile Include="BackgroundJobs\IDeltaFilesBackgroundJobs.cs" />
     <Compile Include="DomainServices\XIgnite\Models\XigniteAdjustmentMethod.cs" />
@@ -337,8 +342,24 @@
     <Compile Include="DomainServices\XIgnite\Xignite.cs" />
     <Compile Include="DomainServices\XIgnite\XigniteClient.cs" />
     <Compile Include="DomainServices\XIgnite\XigniteConfiguration.cs" />
+    <Compile Include="Enums\BatchJobStatus.cs" />
+    <Compile Include="Enums\EquityHolderAttributeValue.cs" />
+    <Compile Include="EquityHolderAttribute\EquityHolderAttributeEquityHolderMappingResult.cs" />
+    <Compile Include="EquityHolderAttribute\EquityHolderAttributeNameResult.cs" />
     <Compile Include="ESPP\Validation\ESPPElectionSettingsValidator.cs" />
     <Compile Include="Features\AdvancedReportingFeature.cs" />
+    <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilter.cs" />
+    <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilterFiledValues.cs" />
+    <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilterParticipantAttributes.cs" />
+    <Compile Include="FieldLevelRestriction\ParentAttributeCategory.cs" />
+    <Compile Include="FieldLevelRestriction\UserRestrictionsToSave.cs" />
+    <Compile Include="FieldLevelRestriction\UserRestrictionsToGet.cs" />
+    <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionBase.cs" />
+    <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionCreateValidator.cs" />
+    <Compile Include="FieldLevelRestriction\Validation\FieldLevelRestrictionToCreate.cs" />
+    <Compile Include="FieldLevelRestriction\Validation\MaskEntitiesValidator.cs" />
+    <Compile Include="Features\SecurityAdminRestrictionFeature.cs" />
+    <Compile Include="FieldLevelRestriction\Validation\UserRestrictionsToSaveValidator.cs" />
     <Compile Include="FxRates\FxRateViewResult.cs" />
     <Compile Include="FxRates\FxRateBase.cs" />
     <Compile Include="FxRates\FxRateToCreate.cs" />
@@ -353,12 +374,61 @@
     <Compile Include="Companies\CurrencyInfo.cs" />
     <Compile Include="Companies\Enums\ExchangeRateBasis.cs" />
     <Compile Include="Companies\Validation\CurrencySettingsValidator.cs" />
+    <Compile Include="Interfaces\Persistence\IBatchJobStatusRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ICompanyPlanRuleRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IEquityHolderAttributeMappingRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IEquityHolderAttributeRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionFilterRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionMaskingRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFxRateRepository.cs" />
+    <Compile Include="Interfaces\Results\ISaveResultGeneric.cs" />
+    <Compile Include="Interfaces\Services\ICompanyPlanRuleService.cs" />
+    <Compile Include="Interfaces\Validation\ICompanyRuleValidationRepository.cs" />
+    <Compile Include="Interfaces\Services\IEquityHolderAttributeMappingService.cs" />
+    <Compile Include="Interfaces\Services\IEquityHolderAttributeService.cs" />
+    <Compile Include="Interfaces\Persistence\IReportRestrictionRepository.cs" />
+    <Compile Include="Interfaces\Persistence\IRestrictionRepository.cs" />
+    <Compile Include="Interfaces\Services\IFieldLevelRestrictionFilterService.cs" />
+    <Compile Include="Interfaces\Services\IFieldLevelRestrictionMaskingService.cs" />
+    <Compile Include="Interfaces\Services\IReportRestrictionService.cs" />
+    <Compile Include="Interfaces\Services\IRestrictionService.cs" />
+    <Compile Include="Interfaces\Validation\IMaskEntitiesValidationRepository.cs" />
     <Compile Include="Interfaces\Validation\IUserValidationRepository.cs" />
+    <Compile Include="EquityHolderAttribute\EquityHolderAttributeAutoCompleteResult.cs" />
+    <Compile Include="EquityHolderAttribute\EquityHolderAttributeBase.cs" />
+    <Compile Include="EquityHolderAttribute\EquityHolderAttributeDisplayOrderToUpdate.cs" />
+    <Compile Include="EquityHolderAttribute\EquityHolderAttributeHistoryValueToUpdate.cs" />
+    <Compile Include="EquityHolderAttribute\EquityHolderAttributeMappingCreate.cs" />
+    <Compile Include="EquityHolderAttribute\EquityHolderAttributeHistoryToUpdate.cs" />
+    <Compile Include="EquityHolderAttribute\EquityHolderAttributeHistoryResult.cs" />
+    <Compile Include="EquityHolderAttribute\EquityHolderAttributeMappingResult.cs" />
+    <Compile Include="EquityHolderAttribute\EquityHolderAttributeResult.cs" />
+    <Compile Include="EquityHolderAttribute\EquityHolderAttributeToCreate.cs" />
+    <Compile Include="EquityHolderAttribute\EquityHolderAttributeValueType.cs" />
+    <Compile Include="EquityHolderAttribute\Validation\EquityHolderAttributeHistoryValidator.cs" />
+    <Compile Include="EquityHolderAttribute\Validation\EquityHolderAttributeMappingValidator.cs" />
+    <Compile Include="EquityHolderAttribute\EquityHolderAttributeToUpdate.cs" />
+    <Compile Include="EquityHolderAttribute\Validation\EquityHolderAttributeUpdateValidator.cs" />
+    <Compile Include="EquityHolderAttribute\Validation\EquityHolderAttributeValidator.cs" />
+    <Compile Include="EquityHolderAttribute\Validation\EquityHolderAttributeCreateValidator.cs" />
+    <Compile Include="ReportRestriction\ReportRestrictionCategoriesToUpdate.cs" />
+    <Compile Include="ReportRestriction\ReportRestrictionCategory.cs" />
+    <Compile Include="ReportRestriction\ReportRestrictionResult.cs" />
+    <Compile Include="ReportRestriction\ReportRestrictionToCreate.cs" />
+    <Compile Include="ReportRestriction\ReportRestrictionToUpdate.cs" />
+    <Compile Include="ReportRestriction\Validation\ReportRestrictionCreateValidator.cs" />
+    <Compile Include="ReportRestriction\Validation\ReportRestrictionUpdateValidator.cs" />
     <Compile Include="Securities\Validation\IsinValidator.cs" />
+    <Compile Include="Services\EquityHolderAttributeMappingService.cs" />
+    <Compile Include="Services\EquityHolderAttributeService.cs" />
     <Compile Include="Transactions\TaLetterLog.cs" />
     <Compile Include="Transactions\TaLetter.cs" />
     <Compile Include="Transactions\Validation\TaLetterValidators.cs" />
+    <Compile Include="Services\FieldLevelRestrictionFilterService.cs" />
+    <Compile Include="Services\FieldLevelRestrictionMaskingService.cs" />
+    <Compile Include="Services\ReportRestrictionService.cs" />
+    <Compile Include="Services\RestrictionService.cs" />
+    <Compile Include="Services\CompanyPlanRuleService.cs" />
     <Compile Include="Users\Validation\ChangePasswordDtoValidator.cs" />
     <Compile Include="Users\Validation\ResetPasswordDtoValidator.cs" />
     <Compile Include="Users\Validation\ChangePasswordBaseDtoValidator.cs" />
@@ -1226,7 +1296,6 @@
     <Compile Include="Communications\DocumentLink.cs" />
     <Compile Include="Dividends\Validations\DEUValidator.cs" />
     <Compile Include="DomainServices\BoxIntegration.cs" />
-    <Compile Include="DomainServices\ImpersonationContext.cs" />
     <Compile Include="DomainServices\SearchResult.cs" />
     <Compile Include="Dividends\Validations\DividendValidator.cs" />
     <Compile Include="Equityholders\EquityHolderBulkUpdate.cs" />

@@ -30,7 +30,7 @@
   <Target Name="BuildDiablo">
     <MSBuild Projects="%(ItemsToBuildForDiablo.Identity)" Targets="Build" Properties="Configuration=$(Configuration);Platform=$(Platform);OutDir=$(BUILD_BINARIESDIRECTORY)" />
     <CallTarget Targets="NpmPrune" Condition=" '$(BUILD_SOURCEBRANCHNAME)' != 'merge' " />
-    <CallTarget Targets="CleanSyncfusion" Condition=" '$(BUILD_SOURCEBRANCHNAME)' != 'merge' " />
+    <CallTarget Targets="CleanNodeModules" Condition=" '$(BUILD_SOURCEBRANCHNAME)' != 'merge' " />
     <CallTarget Targets="CopyBinariesForPartnerIntegration" Condition=" '$(BUILD_SOURCEBRANCHNAME)' != 'merge' " />
   </Target>
 
@@ -62,7 +62,7 @@
           DestinationFolder="$(EMPartnerSharedBinDir)"
           OverwriteReadOnlyFiles="true" />
   </Target>
-  
+
   <Target Name="TransformConfigs">
     <ItemGroup>
       <ConfigsToTransform Include="$(BUILD_BINARIESDIRECTORY)\_PublishedWebsites\**\web.config" />
@@ -88,7 +88,7 @@
     <Exec Command="npm prune --production" WorkingDirectory="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content" />
   </Target>
 
-  <Target Name="CleanSyncfusion">
+  <Target Name="CleanNodeModules">
     <!-- Remove unused files from @syncfusion npm package to reduce atrifact size. 
          This operation reduces the size of this folder from 262 MB to 7.3 MB -->
     <ItemGroup>
@@ -102,6 +102,30 @@
       <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\@syncfusion\**\src\**" />
       <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\@syncfusion\**\styles\**" />
       <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\@syncfusion\*\*.*" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\angular-input-masks\src\**\*.*" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\angular-material\layouts\**\*.*" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\angular-material\modules\**\*.*" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\angular-ui-bootstrap\src\**\*.*" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\angular-ui-grid\node_modules\**\*.*" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\core-js\**\*.*" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\d3\src\**\*.*" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\date-fns\**\*.*" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\jquery\src\**\*.*" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\jquery-ui\external\**\*.*" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\moment\min\**\*.*" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\moment\src\**\*.*" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\nvd3\examples\**\*.*" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\nvd3\src\**\*.*" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\nvd3\test\**\*.*" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\remixicon\fonts\remixicon.glyph.json" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\remixicon\fonts\remixicon.symbol.svg" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\remixicon\icons\**\*.*" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\tinymce\plugins\emoticons\**\*.*" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\underscore\*\*.*" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\**\*.map" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\**\*.scss" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\**\*.less" />
+      <FilesToDelete Include="$(BUILD_SOURCESDIRECTORY)\EM.UI.MVC\Content\node_modules\**\*.ts" />
     </ItemGroup>
     <Delete Files="@(FilesToDelete)" />
   </Target>

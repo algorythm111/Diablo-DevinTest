@@ -134,12 +134,13 @@ namespace EM.Services.Controllers
                     return Request.CreateErrorResponse(HttpStatusCode.BadRequest, SSOSignInResult.NO_SAML_RESPONSE.ToString());
                 }
 
+                var clientIpWithoutPort = clientIp.RemovePortFromIpAddress();
 
                 var packagedResult = new SSOSignInResultDTO();
                 var ssoSession = new SSOSession(_userRepo, _companyRepo, _legacyRepository, _schemaPropertiesRepository);
 
                 ssoSession.SetSessionIdentifier(ssoLogId, messageCount);
-                var result = ssoSession.SAMLSignIn(parsedXml, clientIp, ssoLogId);
+                var result = ssoSession.SAMLSignIn(parsedXml, clientIpWithoutPort, ssoLogId);
                 if (result != SSOSignInResult.SUCCESS)
                 {
                     Log.Debug($"SSO sign-in failed. Result: {result}, Error Code: {ssoLogId}", ssoLogId);
@@ -150,7 +151,7 @@ namespace EM.Services.Controllers
                 }
 
                 // generate a token response + cookies
-                var tokenResponse = CreateTokens(ssoSession.SUID, ssoSession.LoginId, clientIp);
+                var tokenResponse = CreateTokens(ssoSession.SUID, ssoSession.LoginId, clientIpWithoutPort);
 
                 var legacySession = new LegacySession();
                 var oldCookie = legacySession.CreateEncryptedSUIDCookie(ssoSession.SUID, Request.RequestUri.Host);
@@ -645,7 +646,7 @@ namespace EM.Services.Controllers
             if (!session.Validate().IsValid)
                 //return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Invalid user sesson");
                 return Request.CreateResponse(HttpStatusCode.OK, true);
-            var success = session.AssignParticipantCompanyRole(Request.Headers.Authorization.Parameter);
+            var success = session.AssignParticipantCompanyRole(Request.Headers.GetCookies("Access").FirstOrDefault()?.Cookies.FirstOrDefault(c => c.Name == "Access")?.Values["AccessToken"]);
 
             //return !success.Equals("Success") ? Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Unable to set participant settings") : Request.CreateResponse(HttpStatusCode.OK, true);
             return Request.CreateResponse(HttpStatusCode.OK, true);
@@ -797,7 +798,7 @@ namespace EM.Services.Controllers
             var session = _userRepo.FindUserSessionDetailBySUID(SessionVars.SUID);
             if (!session.Validate().IsValid)
                 return Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Invalid user sesson");
-            var success = session.AssignProxyEquityHolder(equityHolderId, Request.Headers.Authorization.Parameter);
+            var success = session.AssignProxyEquityHolder(equityHolderId, Request.Headers.GetCookies("Access").FirstOrDefault()?.Cookies.FirstOrDefault(c => c.Name == "Access")?.Values["AccessToken"]);
 
             return success ? Request.CreateResponse(HttpStatusCode.OK) : Request.CreateErrorResponse(HttpStatusCode.Forbidden, "Unauthorized proxy equityholder");
         }
@@ -1087,6 +1088,21 @@ namespace EM.Services.Controllers
                 _logger.LogError(ex, "Failed to check if a user with userId = {userId} and roleId = {roleId} has access to multiple companies", SessionVars.UserID, SessionVars.RoleID);
                 return Request.CreateErrorResponse(HttpStatusCode.InternalServerError, "Something went wrong. Please try again after some time.");
             }
+        }
+
+        /// <summary>
+        /// This endpoint returns the anti forgery token
+        /// </summary>
+        /// <returns></returns>
+        [HttpGet]
+        [Route("antiForgeryToken")]
+        [ResponseType(typeof(string))]
+        [SkipURLCheck]
+        [Transaction(Web = true)]
+        public HttpResponseMessage AntiForgeryToken()
+        {
+            var antiForgeryToken = TokenHelper.GetAntiForgeryToken();
+            return Request.CreateResponse(HttpStatusCode.OK, antiForgeryToken);
         }
 
         private IAuthenticationManager Authentication

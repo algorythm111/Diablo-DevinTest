@@ -265,13 +265,18 @@
         systemEntryDate: string | Date,
         targetSharesGranted: number,
         taxableEvents: Array<any>;
+        taxationREDate: string | Date,
         treatmentOfUnvestedSharesOnTerm: any;
         validationMessage: string;
         vestingScheduleId: number,
         vestingSchedules: Array<any>;
         vestingStartDate: string | Date,
         vestingTemplateId: number | "",
-        
+        taxationRetirementEligible: boolean;
+        ruleUid: number;
+        taxationRuleUid: number;
+        retirementEligibilityRuleName: string;
+        taxationRetirementEligibilityRuleName: string;
     }
 
     export interface CurrencyInput {
@@ -290,6 +295,13 @@
     export interface IRestrictedAwardDto extends IGrant {
         // TODO: fill this in as needed
         grantPrice: number;
+    }
+
+    export interface IGrantRetirementEligibility {
+        grantIds: number[];
+        planId: number;
+        isAward: boolean;
+        isTaxRe: boolean;
     }
 
     export const enum GrantActionSetup {

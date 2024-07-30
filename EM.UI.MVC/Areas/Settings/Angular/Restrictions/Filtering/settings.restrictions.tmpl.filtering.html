@@ -1,0 +1,134 @@
+﻿<div class="tabbedlist" ui-view="main">
+    <div class="row title-bar right-buffer-sm left-buffer-sm">
+        <div class="col-sm-4 pull-left">
+            <h1>Filtering</h1>
+        </div>
+        <div class="col-sm-2 pull-right text-right">
+            <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
+        </div>
+    </div>
+    <br />
+    <div class="row title-bar right-buffer-sm left-buffer-sm">
+        <div class="col-md-3">
+            <div class="form form-group">
+                <label class="control-label" for="filterName">NAME</label>
+                <input type="text"
+                       class="form-control input-sm"
+                       name="filterName"
+                       id="filterName"
+                       element-modifier="inputValModifier"
+                       maxlength="50"
+                       ng-model="ctrl.newFilterName" />
+            </div>
+        </div>
+        <div class="col-md-2">
+            <label></label>
+            <div class="form form-group">
+                <button type="button" class="form-control input-sm btn btn-primary" id="addFiltering" ng-click="ctrl.saveFilterEntity()">
+                    ADD NEW
+                </button>
+            </div>
+        </div>
+        <div class="col-md-2">
+            <label></label>
+            <div class="form form-group">
+                <button type="button" class="form-control input-sm btn btn-destructive" id="deleteFiltering" ng-click="ctrl.deleteFilterEntities()" ng-disabled="(ctrl.filteringEntities|filter:{selected:true}).length == 0">
+                    DELETE SELECTED
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card card-default right-buffer-sm left-buffer-sm top-buffer20">
+        <div class="card-body">
+            <div class="row">
+                <div class="master-detail">
+                    <div class="col-sm-4 master">
+                        <div class="master-header">NAME</div>
+                        <div class="master-body">
+                            <div ng-repeat="me in ctrl.filteringEntities">
+                                <div class="master-item" ng-class="{'selected-item': ctrl.selectedFilteringIndex == $index}" ng-click="ctrl.filterEntitySelected(me.id, $index)">
+                                    <div ng-if="!me.underEdit">
+                                        <input type="checkbox" style="padding-right: 4px;" ng-click="ctrl.stopClickEvent($event)" ng-model="me.selected">
+                                        <span title="{{me.name}}"
+                                              tooltip-bottom>
+                                            {{me.name}}
+                                        </span>
+                                        <i ng-click="ctrl.editFilterEntity($event, me)" class="fa fa-edit pull-right"></i>
+                                    </div>
+                                    <div ng-if="me.underEdit">
+                                        <div class="row">
+                                            <div class="col-md-8">
+                                                <input type="text" class="form-control" ng-model="me.editName" maxlength="50" ng-click="ctrl.stopClickEvent($event)" />
+                                            </div>
+                                            <div class="col-md-2">
+                                                <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.updatefilterEntity($event, me)" ng-disabled="me.name == me.editName">
+                                                    <i class="fa fa-check-square-o"></i>
+                                                </button>
+                                            </div>
+                                            <div class="col-md-2">
+                                                <button type="button" class="form-control input-sm btn btn-danger" ng-click="ctrl.cancelEdit($event, me)">
+                                                    <i class="fa fa-close"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-8 detail">
+                        <div class="detail-header">SETTINGS</div>
+                        <div class="detail-body">
+                            <div class="detail-item" ng-if="ctrl.selectedFilteringId != -1">
+                                <br />
+                                <div class="col-md-6">
+                                    <b>
+                                        <tree-view tree-source="ctrl.filterMembers" label-select="ctrl.labelSelected(node)" select-node-override="ctrl.preventDefault(event, node)">
+                                        </tree-view>
+                                    </b>
+                                </div>
+                                <div class="col-md-6" ng-if="ctrl.selectedFilterMemberName != '' && (ctrl.attributeCategory || ctrl.staticCategory)">
+                                    <b>{{ctrl.selectedFilterMemberName}}</b>
+                                    <hr />
+                                    <div class="form form-group">
+                                        <multiselect name="dropdown-filter-values"
+                                                     id="dropdown-filter-values"
+                                                     class="multiselect"
+                                                     options="item.key as item.particpantAttributeValue for item in ctrl.attributeCategory.values"
+                                                     header="-- Select --"
+                                                     selected-header="Selected"
+                                                     multiple="true"
+                                                     show-all="true"
+                                                     complex-models="true"
+                                                     ng-model="ctrl.attributeCategory.selected"
+                                                     ng-if="ctrl.selectedFilterMemberType == 'PA'"
+                                                     enable-filter="true"
+                                                     ng-change="ctrl.attributeCategoryValueChange(ctrl.attributeCategory)"
+                                                     element-modifier="inputValModifier">
+                                        </multiselect>
+                                        <multiselect name="dropdown-filter-values"
+                                                     id="dropdown-filter-values"
+                                                     class="multiselect"
+                                                     options="item.key as item.fieldName for item in ctrl.staticCategory.values"
+                                                     header="-- Select --"
+                                                     selected-header="Selected"
+                                                     multiple="true"
+                                                     show-all="true"
+                                                     complex-models="true"
+                                                     ng-model="ctrl.staticCategory.selected"
+                                                     ng-if="ctrl.selectedFilterMemberType == 'SA'"
+                                                     enable-filter="true"
+                                                     ng-change="ctrl.staticCategoryValueChange(ctrl.staticCategory)"
+                                                     element-modifier="inputValModifier">
+                                        </multiselect>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

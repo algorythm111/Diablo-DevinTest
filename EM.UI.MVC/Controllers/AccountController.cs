@@ -30,18 +30,13 @@ namespace EM.UI.MVC.Controllers
         [AllowAnonymous]
         [HttpGet]
         [Transaction(Web = true)]
-        public async Task<ViewResult> Login(string community, CancellationToken cancelToken)
+        public async Task<ViewResult> Login(string community, CancellationToken mvcCancellationToken)
         {
             try
             {
                 _logger.Verbose("Initializing login sequence");
-                CancellationToken disconnectedToken = Response.ClientDisconnectedToken;
-                var sourceToken = CancellationTokenSource.CreateLinkedTokenSource(cancelToken, disconnectedToken);
-                if (sourceToken.IsCancellationRequested)
-                {
-                    _logger.Debug("[LOGIN] Redirecting to legacy login");
-                    return View("legacyLogin");
-                }
+                var cancellationToken = CancellationTokenSource.CreateLinkedTokenSource(mvcCancellationToken, Response.ClientDisconnectedToken).Token;
+                cancellationToken.ThrowIfCancellationRequested();
 
                 // nuke all cookies on login page. you will be forced to login.
                 _logger.Debug("[LOGIN] Clearing cookies");
@@ -58,30 +53,25 @@ namespace EM.UI.MVC.Controllers
                     UserCache.InvalidateUserSessionCache(bearerToken);
                 }
 
-                var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
-                var helper = new VersionHelper(api, _logger);
-                LoginUserViewModel model = new LoginUserViewModel();
                 _logger.Debug("[LOGIN] Getting version info");
-                var versionTask = helper.GetVersionInfoAsync(sourceToken.Token).ConfigureAwait(false);
-
-                var feVersion = ConfigurationManager.AppSettings["FRONT_END_VERSION_NUMBER"];
-                if (string.IsNullOrEmpty(feVersion)) feVersion = "";
-                string backendVersion = await versionTask;
-                _logger.Debug("[LOGIN] Backend Version is {backendVersion}, FE Version is {feVersion}", backendVersion, feVersion);
-                if (string.IsNullOrEmpty(backendVersion))
+                string beVersion = await DatabaseHelper.GetBackendVersionAsync(cancellationToken);
+                if (string.IsNullOrEmpty(beVersion))
                 {
                     _logger.Debug("[LOGIN] Backend Version empty. Redirecting to ServerError");
                     return View("ServerError");
                 }
 
-                string displayVersion = string.Format("FE: {0}", feVersion) + " " + backendVersion;
-                _logger.Verbose("[LOGIN] VersionInfo is {displayVersion}", displayVersion);
-                model.VersionInfo = displayVersion;
+                string feVersion = ConfigurationManager.AppSettings["FRONT_END_VERSION_NUMBER"];
+                LoginUserViewModel model = new LoginUserViewModel()
+                {
+                    VersionInfo = $"FE: {feVersion} -- BE: {beVersion}",
+                };
+                _logger.Debug("[LOGIN] Version Info: {VersionInfo}", model.VersionInfo);
 
                 // we need to see if we should use the "sys" look or the "new" look for the login sequence. 
                 // after the login, the database will handle if the UX is turned on/off for a role/company
                 _logger.Verbose("[LOGIN] Checking ShouldUseNewLook");
-                var useNewLook = await ShouldUseNewLook();
+                bool useNewLook = await DatabaseHelper.IsNewLoginEnabledAsync(cancellationToken);
 
                 _logger.Debug("[LOGIN] useNewLook is {useNewLook}", useNewLook);
                 if (useNewLook)
@@ -92,9 +82,10 @@ namespace EM.UI.MVC.Controllers
 
                 _logger.Debug("Loading login page");
 
+                var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
                 var cssHelper = new CustomCSSHelper(api);
                 _logger.Debug("[LOGIN] Getting customCSS");
-                var cssTask = cssHelper.GetCustomCSSAsync(sourceToken.Token).ConfigureAwait(false);
+                var cssTask = cssHelper.GetCustomCSSAsync(cancellationToken).ConfigureAwait(false);
                 model.CustomCSS = await cssTask ?? new List<string>();
 
                 if (!string.IsNullOrEmpty(community)) model.CommunityReturnURL = community;
@@ -102,7 +93,7 @@ namespace EM.UI.MVC.Controllers
                 _logger.Debug("Login page has loaded");
                 return View("legacyLogin", model);
             }
-            catch (Exception ex)
+            catch (Exception ex) when (!(ex is OperationCanceledException))
             {
                 _logger.Error(ex, "[LOGIN] Failed to return Login!");
                 throw ex;
@@ -114,17 +105,17 @@ namespace EM.UI.MVC.Controllers
         [ValidateAntiForgeryToken]
         [MultipleButton(Name = "LoginSubmit", Argument = "Login")]
         [Transaction(Web = true)]
-        public async Task<ActionResult> Login(LoginUserViewModel model, string returnUrl, CancellationToken cancelToken)
+        [AsyncTimeout(300000)] // Allow EM.Services to start
+        public async Task<ActionResult> Login(LoginUserViewModel model, string returnUrl, CancellationToken mvcCancellationToken)
         {
             _logger.Debug("Starting POST of login attempt");
-            CancellationToken disconnectedToken = Response.ClientDisconnectedToken;
-            var sourceToken = CancellationTokenSource.CreateLinkedTokenSource(cancelToken, disconnectedToken);
-            if (sourceToken.IsCancellationRequested) return RedirectToAction("Login", "Account", new { Area = "" });
+            var cancellationToken = CancellationTokenSource.CreateLinkedTokenSource(mvcCancellationToken, Response.ClientDisconnectedToken).Token;
+            cancellationToken.ThrowIfCancellationRequested();
 
             // nuke cookies before logging in
             _logger.Debug("Clearing cookies");
             Response.ClearCookies(Request);
-            var useNewLook = await ShouldUseNewLook();
+            var useNewLook = await DatabaseHelper.IsNewLoginEnabledAsync(cancellationToken);
 
             if (string.IsNullOrEmpty(model.UserName) || string.IsNullOrEmpty(model.Password))
             {
@@ -176,7 +167,7 @@ namespace EM.UI.MVC.Controllers
             // load up our UI data
             _logger.Debug("Getting UI info after submitting login");
             var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
-            var ui = await api.GetDataAsync<UserSessionUIDetailDTO>("account/ui", cancelToken: sourceToken.Token).ConfigureAwait(false);
+            var ui = await api.GetDataAsync<UserSessionUIDetailDTO>("account/ui", cancelToken: cancellationToken).ConfigureAwait(false);
             if (ui.Data == null) return RedirectToAction("Login", "Account", new { Area = "" });
 
             // are we sso?
@@ -302,17 +293,15 @@ namespace EM.UI.MVC.Controllers
         public async Task<ViewResult> ForgotPassword(LoginUserViewModel model)
         {
             LoginUserViewModel newModel = new LoginUserViewModel();
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
-            var helper = new VersionHelper(api, _logger);
 
-            var backendVersion = await helper.GetVersionInfoAsync();
-            var useNewLook = await ShouldUseNewLook();
+            var beVersion = await DatabaseHelper.GetBackendVersionAsync();
+
             // get front end version from web.config
             var feVersion = ConfigurationManager.AppSettings["FRONT_END_VERSION_NUMBER"];
             if (string.IsNullOrEmpty(feVersion)) feVersion = "";
-            string displayVersion = string.Format("FE: {0}", feVersion) + " " + backendVersion;
-            model.VersionInfo = displayVersion;
+            model.VersionInfo = $"FE: {feVersion} -- BE: {beVersion}";
 
+            var useNewLook = await DatabaseHelper.IsNewLoginEnabledAsync();
             if (string.IsNullOrEmpty(model.UserName))
             {
                 newModel.ErrorMessage = "Please enter your login ID";
@@ -328,6 +317,7 @@ namespace EM.UI.MVC.Controllers
                 HttpStatusCode code;
                 var parameters = new List<KeyValuePair<string, string>>();
                 parameters.Add(new KeyValuePair<string, string>("", model.UserName));
+                var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
                 string message = api.CallMethod<string>("account/password", HttpMethod.Post, out code, parameters);
                 newModel.ErrorMessage = message;
             }
@@ -384,6 +374,41 @@ namespace EM.UI.MVC.Controllers
 
         [HttpGet]
         [Transaction(Web = true)]
+        public async Task<ActionResult> SignInSection16Portal()
+        {
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
+            var ui = await api.GetDataAsync<UserSessionUIDetailDTO>("account/ui").ConfigureAwait(false);
+
+            _logger.WithPii().Information("account/ui data: {UserSessionUiDetail}", JsonConvert.SerializeObject(ui));
+
+            if (ui.Data == null) return RedirectToAction("Login", "Account", new { Area = "" });
+            // figure out where we're going
+            var redirectHelper = new LegacyRedirectHelper(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var redirectLocation = redirectHelper.RedirectWithBearerToken(Request, ui.Data.Section16PortalUrl);
+            _logger.Information("Redirecting to {@RedirectLocation}", redirectLocation);
+            return redirectLocation;
+        }
+
+        [HttpGet]
+        [Transaction(Web = true)]
+        public async Task<ActionResult> SignInInvestorView()
+        {
+            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
+            var ui = await api.GetDataAsync<UserSessionUIDetailDTO>("account/ui").ConfigureAwait(false);
+
+            _logger.WithPii().Information("account/ui data: {UserSessionUiDetail}", JsonConvert.SerializeObject(ui));
+
+            if (ui.Data == null) return RedirectToAction("Login", "Account", new { Area = "" });
+            // figure out where we're going
+            var redirectHelper = new LegacyRedirectHelper(HttpContext.GetAPIPath(), HttpContext.GetBearerToken());
+            var redirectLocation = redirectHelper.RedirectWithBearerToken(Request, ui.Data.InvestorViewUrl);
+            _logger.Warning("Redirecting to {@RedirectLocation}", redirectLocation);
+            return redirectLocation;
+        }
+
+
+        [HttpGet]
+        [Transaction(Web = true)]
         public ActionResult SessionTimeout()
         {
             var isSsoEnabled = UserSession.IsSsoEnabled;
@@ -396,20 +421,6 @@ namespace EM.UI.MVC.Controllers
         public ActionResult LoggedOff()
         {
             return View("LoggedOff");
-        }
-
-        [Trace]
-        private async Task<bool> ShouldUseNewLook()
-        {
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
-            var useNewLookResponse = await api.GetDataAsync<string>("home/login");
-            if (useNewLookResponse.StatusCode != HttpStatusCode.OK || useNewLookResponse.Data == null)
-            {
-                // if we fail here, something is critically wrong. display the error page so the monitors will trigger
-                throw new ApplicationException("API offline");
-            }
-            if (useNewLookResponse.Data.ToUpper() == "Y") return true;
-            return false;
         }
 
         [Trace]

@@ -69,6 +69,7 @@
         whenToApplyDefaultRSTaxPaymentMethod: string;
         enablePiu: boolean;
         planCurrency: string;
+        planRules: IPlanRule[];
     }
 
     export interface IVestingTemplateSlice {
@@ -106,11 +107,11 @@
         // TODO
     }
 
-    export type PaymentMethodTypes = 
-        "Cash/Check" | 
-        "From Account" | 
-        "Payroll Withholding" | 
-        "Loan" | 
+    export type PaymentMethodTypes =
+        "Cash/Check" |
+        "From Account" |
+        "Payroll Withholding" |
+        "Loan" |
         "Sell to Cover" |
         "Withhold to Cover" |
         "Sell All";
@@ -263,6 +264,57 @@
         roundingCategory: RoundingCategory;
         roundingResidualTreatment: RoundingResidualTreatment;
         displayName: string;
+    }
+
+    export interface IPlanRuleMetaData {
+        isAccordianOpen?: boolean;
+    }
+
+    export interface IRule {
+        ruleUID: number,
+        ruleId: string,
+        ageRange?: string,
+        yearsOfService?: string,
+        grantHoldPeriod?: string,
+        applicableGrantTypes?: string,
+        applyToRE?: boolean,
+        applyToTaxFicaRE?: boolean,
+        ageDerivation?: string,
+        yearsOfServiceDerivation?: string,
+        grantHoldingPeriodDerivation?: string,
+        participantAttributes?: IParticipantAttributes[]
+    }
+
+    export interface IParticipantAttributes {
+        participantAttributeName: string,
+        participantAttributeValues: string[],
+        participantAttributeDropdownValues?: IParticipantAttributeValueDetails[],
+        participantAttributeId: number,
+    }
+    export interface IParticipantAttributeValueDetails {
+        disabled: boolean;
+        equityHolderAttributeValue: string;
+    }
+
+    export interface IRemovedRule {
+        ruleUID: number;
+        stockOptionPlanId: number;
+    }
+
+    export interface INewRule {
+        ruleUID: number;
+        priority: number;
+        stockOptionPlanId: number;
+    }
+
+    export interface IUpdatedRule {
+        ruleUID: number;
+        priority: number;
+        stockOptionPlanId: number;
+    }
+
+    export interface IPlanRule extends IRule, IPlanRuleMetaData {
+        priority: number;
     }
 
     export enum PiuDistributionMethod {

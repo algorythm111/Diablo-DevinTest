@@ -15,6 +15,17 @@ namespace EM.UI.MVC
 
             bundles.IgnoreList.Ignore("*.spec.js");
 
+            bundles.Add(new Bundle("~/bundles/AngularApp")
+                .Include(
+                    $"~/Content/Angular/dist/{companyName}/runtime*",
+                    $"~/Content/Angular/dist/{companyName}/polyfills*",
+                    $"~/Content/Angular/dist/{companyName}/scripts*",
+                    $"~/Content/Angular/dist/{companyName}/vendor*",
+                    $"~/Content/Angular/dist/{companyName}/main*"));
+
+            bundles.Add(new StyleBundle("~/Content/AngularApp")
+                .Include($"~/Content/Angular/dist/{companyName}/styles*"));
+
             bundles.Add(new ScriptBundle("~/bundles/jquery").Include(
                 "~/Scripts/jquery-{version}.js",
                 "~/Scripts/jquery.unobtrusive-ajax.js")
@@ -72,6 +83,7 @@ namespace EM.UI.MVC
                     "~/Content/node_modules/angular-ui-grid/ui-grid.tree-view.js",
                     "~/Content/node_modules/angular-ui-grid/ui-grid.validate.js"
                 )
+                .Include("~/Content/node_modules/ui-grid-draggable-rows/js/draggable-rows.js")
                 .Include("~/Content/node_modules/angular-auto-validate/dist/jcs-auto-validate.js")
                 .Include("~/Content/node_modules/angular-local-storage/dist/angular-local-storage.js")
                 .Include("~/Content/node_modules/angular-ui-sortable/src/sortable.js")
@@ -209,7 +221,9 @@ namespace EM.UI.MVC
             // Custom theme for Syncfusion's EJ2 library.
             // Using Bundle class because StyleBundle produces minify errors.
             // Minified file certent.min.css, baml.min.css, etc, is used automatically when EnableOptimizations = true.
-            bundles.Add(new Bundle("~/Content/css/ej2").IncludeDirectory("~/Content/Styles/ej2", $"{companyName}.css"));
+            bundles.Add(new Bundle("~/Content/css/ej2").IncludeDirectory("~/Content/Styles/ej2", "certent.css"));
+            bundles.Add(new Bundle("~/Content/css/baml/ej2").IncludeDirectory("~/Content/Styles/ej2", "baml.css"));
+            bundles.Add(new Bundle("~/Content/css/siebert/ej2").IncludeDirectory("~/Content/Styles/ej2", "siebert.css"));
 
             bundles.Add(new ScriptBundle("~/bundles/js/Hotkeys/")
                 .Include("~/Scripts/jquery.shortcut.2.01.B.js")
@@ -235,7 +249,9 @@ namespace EM.UI.MVC
 
             // Using Bundle class because StyleBundle produces minify errors.
             // Minified file primary.min.css is used automatically when EnableOptimizations = true.
-            bundles.Add(new Bundle("~/Content/primaryCss").Include("~/Content/primary.css"));
+            bundles.Add(new Bundle("~/Content/primaryCss")
+                .Include("~/Content/primary.css")
+            );
 
             bundles.Add(new StyleBundle("~/Content/legacyCss")
                 .Include("~/Content/LegacyStyles/treasure-overlay-spinner-legacy.css")

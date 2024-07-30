@@ -10,6 +10,8 @@
         me.profile = profile;
         me.esppOptions = {};
         me.exportItem = {};
+        me.enableDeltaExport = profile.enableDeltaExport;
+        me.isDelta = 'false';
         me.deliverTo = "K";
         me.includePrevious = false;
         me.loadcomplete = false;
@@ -87,6 +89,7 @@
             me.exportItem.MasterPurchaseId = 0;
             me.exportItem.DestinationCode = me.deliverTo;
             me.exportItem.ExportSentItems = me.includePrevious;
+            me.exportItem.IsDelta = me.isDelta;
             $uibModalInstance.close(me.exportItem);
         }
 

@@ -4,7 +4,6 @@ using System.IO;
 using System.Linq;
 using Certent.EM.Logging;
 using EM.BusinessLogic.BackgroundJobs;
-using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.Entities.TransferAgent;
 using EM.Utilities.Helpers;
@@ -80,7 +79,6 @@ namespace EM.Entities.BackgroundJobs
         [Transaction]
         private void EnqueueTaLetters(DateTime date, IEnumerable<TA_LETTER> entitiesToProcess)
         {
-            if (date == null) throw new ArgumentNullException(nameof(date));
             if (entitiesToProcess == null) throw new ArgumentNullException(nameof(entitiesToProcess));
 
             var jobIds = new List<string>();
@@ -102,7 +100,6 @@ namespace EM.Entities.BackgroundJobs
         {
             if (companyId <= 0) throw new ArgumentException("CompanyId must be greater than 0.", nameof(companyId));
             if (letterId <= 0) throw new ArgumentException("LetterId must be greater than 0.", nameof(letterId));
-            if (date == null) throw new ArgumentNullException(nameof(date));
 
             using (_logger.CreateContext(
                 x => x.WithProperty("CompanyId", companyId)
@@ -127,18 +124,19 @@ namespace EM.Entities.BackgroundJobs
             if (logId <= 0) throw new ArgumentException("LogId must be greater than 0.", nameof(logId));
 
             // Get file and data
-            var item = _oracleContext.TA_LETTER_LOG
+            var query = _oracleContext.TA_LETTER_LOG
                 .Where(x => x.LOGID == logId)
                 .Select(x => new
                 {
                     x.TA_LETTER_LOG_DATA.DATA,
                     x.BS__EMS_COMPANY.CLIENTCOMPANYID,
                     x.BS__EMS_COMPANY.COMPANYID,
-                    LETTERNAME = x.TA_LETTER.LETTERNAME ?? string.Empty,
+                    LETTERNAME = x.TA_LETTER.LETTERNAME ?? "",
                     LETTERID = (long?)x.TA_LETTER.LETTERID ?? 0,
                     x.SYSENTRYDATE,
-                })
-                .FirstOrDefault();
+                });
+
+            var item = query.FirstOrDefault();
 
             if (item == null || item.DATA == null || item.CLIENTCOMPANYID == null)
             {
@@ -152,25 +150,16 @@ namespace EM.Entities.BackgroundJobs
                       .WithProperty("LetterName", item.LETTERNAME)
                       .WithProperty("LogId", logId)))
             {
-                // Get config. TODO cache?
-                var ad = _oracleContext.EMS_APP_DEPLOYMENTS.Where(
-                    x => x.KEYNAME.ToUpper() == "SECUREFTPPATH"
-                      || x.KEYNAME.ToUpper() == "SECUREFTPDOMAIN"
-                      || x.KEYNAME.ToUpper() == "SECUREFTPUSER"
-                      || x.KEYNAME.ToUpper() == "SECUREFTPPASSWORD")
-                    .ToDictionary(x => x.KEYNAME.ToUpper(), x => x.KEYVALUE);
+                var sftpPath = _oracleContext.EMS_APP_DEPLOYMENTS
+                    .Where(x => x.KEYNAME.ToUpper() == "SECUREFTPPATH")
+                    .Select(x => x.KEYVALUE)
+                    .FirstOrDefault();
 
                 _logger.LogTrace("TA letter upload: retrieved App Deployment config");
 
-                ad.TryGetValue("SECUREFTPPATH", out string sftpPath);
-                ad.TryGetValue("SECUREFTPDOMAIN", out string ftpDomain);
-                ad.TryGetValue("SECUREFTPUSER", out string ftpUser);
-                ad.TryGetValue("SECUREFTPPASSWORD", out string sftpPassword);
-
-                if (string.IsNullOrWhiteSpace(sftpPath) || string.IsNullOrWhiteSpace(ftpDomain)
-                    || string.IsNullOrWhiteSpace(ftpUser) || string.IsNullOrWhiteSpace(sftpPassword))
+                if (string.IsNullOrWhiteSpace(sftpPath))
                 {
-                    _logger.LogError("TA letter upload error: invalid App Deployment config");
+                    _logger.LogError("TA letter upload error: invalid SecureFTP path");
                     return;
                 }
 
@@ -183,14 +172,8 @@ namespace EM.Entities.BackgroundJobs
                 _logger.LogDebug("Uploading TA letter to {Path}", path);
 
                 // Upload file
-                // TODO ImpersonationContext won't work in Azure cloud.
-                ImpersonationContext ic = new ImpersonationContext();
-                bool imp = false;
                 try
                 {
-                    imp = ic.ImpersonateValidUser(ftpUser, ftpDomain, sftpPassword);
-                    if (!imp) throw new InvalidOperationException("Unable to ImpersonateValidUser");
-
                     if (File.GetCreationTime(path) > item.SYSENTRYDATE)
                     {
                         _logger.LogWarning("TA letter not uploaded because a newer destination file already exists at {Path}", path);
@@ -206,10 +189,6 @@ namespace EM.Entities.BackgroundJobs
                 {
                     _logger.LogError(ex, "TA letter upload error: {Message}", ex.Message);
                     throw; // throw so that Hangfire retries
-                }
-                finally
-                {
-                    if (imp) ic.UndoImpersonation();
                 }
             }
         }

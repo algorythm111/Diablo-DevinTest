@@ -1154,18 +1154,6 @@ namespace EM.Entities.Repositories
             {
                 KeyValue = x.KEYVALUE
             }).FirstOrDefaultAsync();
-            var ftpDomain = await context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftpdomain").Select(x => new
-            {
-                KeyValue = x.KEYVALUE
-            }).FirstOrDefaultAsync();
-            var ftpUser = await context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftpuser").Select(x => new
-            {
-                KeyValue = x.KEYVALUE
-            }).FirstOrDefaultAsync();
-            var ftpPassword = await context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftppassword").Select(x => new
-            {
-                KeyValue = x.KEYVALUE
-            }).FirstOrDefaultAsync();
 
             var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\";
 
@@ -1175,18 +1163,13 @@ namespace EM.Entities.Repositories
 
             var reportFolder = ConfigurationManager.AppSettings["Int_Report_Folder"];
 
-            var ic = new ImpersonationContext();
             string[] allFiles = { };
             string[] batchFiles = { };
-            if (ic.ImpersonateValidUser(ftpUser.KeyValue, ftpDomain.KeyValue, ftpPassword.KeyValue))
-            {
-                if (Directory.Exists(fileName))
-                {
-                    allFiles = Directory.GetFiles(fileName, "*.*", SearchOption.AllDirectories);
-                    allFiles = allFiles.Select(x => x.ToUpper()).ToArray();
-                }
 
-                ic.UndoImpersonation();
+            if (Directory.Exists(fileName))
+            {
+                allFiles = Directory.GetFiles(fileName, "*.*", SearchOption.AllDirectories);
+                allFiles = allFiles.Select(x => x.ToUpper()).ToArray();
             }
 
             var entityList = new List<BatchReportQueueEntry>();
@@ -1807,20 +1790,6 @@ namespace EM.Entities.Repositories
             {
                 KeyValue = x.KEYVALUE
             }).FirstOrDefault();
-            var ftpDomain =
-                context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftpdomain").Select(x => new
-                {
-                    KeyValue = x.KEYVALUE
-                }).FirstOrDefault();
-            var ftpUser = context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftpuser").Select(x => new
-            {
-                KeyValue = x.KEYVALUE
-            }).FirstOrDefault();
-            var ftpPassword =
-                context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftppassword").Select(x => new
-                {
-                    KeyValue = x.KEYVALUE
-                }).FirstOrDefault();
 
             var fileName = $"{deploymentInfo.KeyValue}\\{ftpInfo.ClientCompanyId}\\";
 
@@ -1931,17 +1900,9 @@ namespace EM.Entities.Repositories
 
             fileName += document.FileName;
 
-            var ic = new ImpersonationContext();
-            using (
-                var input =
-                    new MemoryStream(ic.ReadAllBytes(fileName, ftpDomain.KeyValue, ftpUser.KeyValue,
-                        ftpPassword.KeyValue)))
+            using (var input = new MemoryStream(File.ReadAllBytes(fileName)))
             {
-                using (var ms = new MemoryStream())
-                {
-                    input.CopyTo(ms);
-                    document.DocumentData = ms.ToArray();
-                }
+                document.DocumentData = input.ToArray();
             }
 
             return document;
@@ -2067,13 +2028,25 @@ namespace EM.Entities.Repositories
                     break;
             }
 
-            string outMsg = "";
+            var deploymentInfo =
+                    context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftppath").Select(x => new
+                    {
+                        KeyValue = x.KEYVALUE
+                    }).FirstOrDefault();
 
-            if (FileTransfer.DeleteFile(ftpServerIp.KeyValue, ftpInfo.ClientCompanyId,
-                    ftpInfo.FtpPassword.NullIfEmpty() ?? "N/A", fileName, ref outMsg) == -1)
+            string outMsg = string.Empty;
+            bool fileDeleted = false;
+
+            try 
             {
-                var ic = new ImpersonationContext();
+                File.Delete(Path.Combine(deploymentInfo.KeyValue, ftpInfo.ClientCompanyId, fileName));
+                fileDeleted = true;
+            } catch (SystemException exc)
+            {
+                outMsg = exc.Message;
+            }
 
+            if (!fileDeleted) {
                 var p_JobId = new OracleParameter("jobid", OracleDbType.Int64).Value = jobId;
                 var parameters = new[] { p_JobId };
 
@@ -2128,128 +2101,103 @@ namespace EM.Entities.Repositories
                             parameters)
                         .FirstOrDefault();
 
-                var deploymentInfo =
-                    context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftppath").Select(x => new
-                    {
-                        KeyValue = x.KEYVALUE
-                    }).FirstOrDefault();
-                var ftpDomain = context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftpdomain").Select(x => new
+                if (fileType == 1)
                 {
-                    KeyValue = x.KEYVALUE
-                }).FirstOrDefault();
-                var ftpUser = context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftpuser").Select(x => new
+                    if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + PdfFileName))
+                    {
+                        File.Delete(batchReport.Path.FirstOrDefault() + "\\" + PdfFileName);
+                    }
+                }
+                else if (fileType == 2)
                 {
-                    KeyValue = x.KEYVALUE
-                }).FirstOrDefault();
-                var ftpPassword = context.EMS_APP_DEPLOYMENTS.Where(x => x.KEYNAME.ToLower() == "secureftppassword").Select(x => new
+                    if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CsvFileName))
+                    {
+                        File.Delete(batchReport.Path.FirstOrDefault() + "\\" + CsvFileName);
+                    }
+                }
+                else if (fileType == 3)
                 {
-                    KeyValue = x.KEYVALUE
-                }).FirstOrDefault();
-
-
-                if (ic.ImpersonateValidUser(ftpUser.KeyValue, ftpDomain.KeyValue, ftpPassword.KeyValue))
+                    if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + HtmlFileName))
+                    {
+                        File.Delete(batchReport.Path.FirstOrDefault() + "\\" + HtmlFileName);
+                    }
+                }
+                else if (fileType == 4)
                 {
-                    if (fileType == 1)
+                    if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XlsxFileName))
                     {
-                        if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + PdfFileName))
-                        {
-                            File.Delete(batchReport.Path.FirstOrDefault() + "\\" + PdfFileName);
-                        }
+                        File.Delete(batchReport.Path.FirstOrDefault() + "\\" + XlsxFileName);
                     }
-                    else if (fileType == 2)
+                }
+                else if (fileType == 5)
+                {
+                    if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName))
                     {
-                        if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CsvFileName))
-                        {
-                            File.Delete(batchReport.Path.FirstOrDefault() + "\\" + CsvFileName);
-                        }
+                        File.Delete(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName);
                     }
-                    else if (fileType == 3)
+                }
+                else if (fileType == 6)
+                {
+                    if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvFileName))
                     {
-                        if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + HtmlFileName))
-                        {
-                            File.Delete(batchReport.Path.FirstOrDefault() + "\\" + HtmlFileName);
-                        }
+                        File.Delete(batchReport.Path.FirstOrDefault() + "\\" + CcsvFileName);
                     }
-                    else if (fileType == 4)
+                }
+                else if (fileType == 7)
+                {
+                    if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XxlsxFileName))
                     {
-                        if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XlsxFileName))
-                        {
-                            File.Delete(batchReport.Path.FirstOrDefault() + "\\" + XlsxFileName);
-                        }
+                        File.Delete(batchReport.Path.FirstOrDefault() + "\\" + XxlsxFileName);
                     }
-                    else if (fileType == 5)
+                }
+                else if (fileType == 8)
+                {
+                    if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CsvZipFileName))
                     {
-                        if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName))
-                        {
-                            File.Delete(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName);
-                        }
+                        File.Delete(batchReport.Path.FirstOrDefault() + "\\" + CsvZipFileName);
                     }
-                    else if (fileType == 6)
+                }
+                else if (fileType == 9)
+                {
+                    if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvZipFileName))
                     {
-                        if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvFileName))
-                        {
-                            File.Delete(batchReport.Path.FirstOrDefault() + "\\" + CcsvFileName);
-                        }
+                        File.Delete(batchReport.Path.FirstOrDefault() + "\\" + TsvZipFileName);
                     }
-                    else if (fileType == 7)
+                }
+                else if (fileType == 10)
+                {
+                    if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvZipFileName))
                     {
-                        if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XxlsxFileName))
-                        {
-                            File.Delete(batchReport.Path.FirstOrDefault() + "\\" + XxlsxFileName);
-                        }
+                        File.Delete(batchReport.Path.FirstOrDefault() + "\\" + CcsvZipFileName);
                     }
-                    else if (fileType == 8)
-                    {
-                        if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CsvZipFileName))
-                        {
-                            File.Delete(batchReport.Path.FirstOrDefault() + "\\" + CsvZipFileName);
-                        }
-                    }
-                    else if (fileType == 9)
-                    {
-                        if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvZipFileName))
-                        {
-                            File.Delete(batchReport.Path.FirstOrDefault() + "\\" + TsvZipFileName);
-                        }
-                    }
-                    else if (fileType == 10)
-                    {
-                        if (File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvZipFileName))
-                        {
-                            File.Delete(batchReport.Path.FirstOrDefault() + "\\" + CcsvZipFileName);
-                        }
-                    }
-                    else
-                    {
-                        outMsg = "Unable to delete file.";
-                    }
-
-                    if (!File.Exists(batchReport.Path.FirstOrDefault() + "\\" + PdfFileName)
-                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CsvFileName)
-                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + HtmlFileName)
-                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XlsxFileName)
-                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName)
-                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvFileName)
-                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XxlsxFileName)
-                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CsvZipFileName)
-                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvZipFileName)
-                        && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvZipFileName))
-                    {
-                        //if all files don't exist then set the status to D
-
-                        var sql = @"update EMS_JOB_QUEUE
-                               set jobstatus = 'D'
-                             where jobid = :jobid";
-
-                        context.Database.ExecuteSqlCommand(sql, parameters);
-
-                    }
-
-                    ic.UndoImpersonation();
+                }
+                else
+                {
+                    outMsg = "Unable to delete file.";
                 }
 
-            };
+                if (!File.Exists(batchReport.Path.FirstOrDefault() + "\\" + PdfFileName)
+                    && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CsvFileName)
+                    && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + HtmlFileName)
+                    && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XlsxFileName)
+                    && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvFileName)
+                    && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvFileName)
+                    && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + XxlsxFileName)
+                    && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CsvZipFileName)
+                    && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + CcsvZipFileName)
+                    && !File.Exists(batchReport.Path.FirstOrDefault() + "\\" + TsvZipFileName))
+                {
+                    //if all files don't exist then set the status to D
 
+                    var sql = @"update EMS_JOB_QUEUE
+                           set jobstatus = 'D'
+                         where jobid = :jobid";
+
+                    context.Database.ExecuteSqlCommand(sql, parameters);
+
+                }
+            }
+            
             var result = new SaveResult();
             result.Messages.Add(outMsg);
             return result;

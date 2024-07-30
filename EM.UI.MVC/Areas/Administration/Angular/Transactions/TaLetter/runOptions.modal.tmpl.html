@@ -1,0 +1,36 @@
+﻿<div class="modal-header">
+    <button type="button" class="close" data-dismiss="modal" aria-label="Close" ng-click="ctrl.cancel('close')">
+        <span aria-hidden="true">&times;</span>
+    </button>
+    <h3 class="modal-title">Run Transfer Agent Letter</h3>
+</div>
+<div class="modal-body taletter-run-options-modal-body">
+    <div ng-form="ctrl.runForm">
+        <div class="row">
+            <div class="form-group col-sm-12">
+                <label class="control-label" for="asOfDate">AS OF DATE</label>
+                <date-picker-input input-id="asOfDate" input-name="asOfDate" date-model="ctrl.asOfDate" is-required="true">
+                </date-picker-input>
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-sm-12">
+                <label class="control-label" for="name">LETTER NAME</label>
+                <input type="text" class="form-control input-sm" name="name" id="name"
+                       ng-value="ctrl.template.letterName" readonly />
+            </div>
+        </div>
+        <div class="row">
+            <div class="form-group col-sm-12">
+                <label class="control-label" for="ctrlnum">NEXT CONTROL NUMBER &dagger;</label>
+                <input type="text" class="form-control input-sm" name="ctrlnum" id="ctrlnum"
+                       ng-value="(ctrl.template.controlNumberPrefix || '') + ctrl.template.controlNumber" readonly />
+                <span id="helpBlock" class="help-block">&dagger; This control number is an estimate and may be updated when the final transfer agent letter is created.</span>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="modal-footer">
+    <button class="btn btn-primary btn-sm" ng-click="ctrl.ok()" ng-disabled="ctrl.runForm.$invalid" disable-for-readonly>Run Manually</button>
+    <button class="btn btn-secondary btn-sm" ng-click="ctrl.cancel()">Cancel</button>
+</div>
