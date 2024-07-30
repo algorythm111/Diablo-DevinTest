@@ -428,7 +428,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private List<BatchReport> QueryBatchReports(int companyId, int? roleId = null, int? batchReportId = null)
         {
-            var reportFolder = ConfigurationManager.AppSettings["Int_Report_Folder"];
+            var reportFolder = ConfigurationManager.AppSettings["Int_Report_Folder"].TrimEnd('\\');
             var predicate = PredicateBuilder.True<EMS_REPORT_BATCH>();
             predicate = predicate.And(x => x.RUNONCEBATCHFLAG == "N");
             predicate = predicate.And(x => x.COMPANYID == companyId);
@@ -441,7 +441,7 @@ namespace EM.Entities.Repositories
             {
                 ReportBatchId = b.REPORTBATCHID,
                 BatchName = b.BATCHNAME,
-                DestinationFolder = b.DESTINATIONFOLDER.Replace(reportFolder.TrimEnd('\\') + "\\", "~\\"),
+                DestinationFolder = b.DESTINATIONFOLDER.Replace(reportFolder + "\\", "~\\"),
                 CompanyName = b.BS__EMS_COMPANY.COMPANYNAME,
                 CompanyId = b.COMPANYID,
                 AppendJobNum = b.APPENDJOBNBRFLAG == "Y",
