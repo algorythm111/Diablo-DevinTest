@@ -1,9 +1,7 @@
 @import '../../../Content/Styles/bootstrapvariables';
 
-$report-builder-border-color: #E4E4E4;
-
 %report-builder__col-card {
-    border: 1px solid $report-builder-border-color;
+    border: 1px solid $panel-default-border;
     border-radius: 5px;
 }
 

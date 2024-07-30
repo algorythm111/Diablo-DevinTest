@@ -542,6 +542,7 @@ body {
 }
 
 // audit history
+// TODO move to Areas/Reports/Content
 div[id="reports.audit"] {
     .static-second-row div:first-of-type {
         display: flex;
@@ -692,6 +693,7 @@ div[id="reports.audit"] {
     }
 }
 
+// not used? remove?
 #auditColumnChooser {
     .list-group.bounded-height {
         max-height: calc(100vh - 330px);
@@ -1064,19 +1066,6 @@ div[id="reports.audit"] {
         padding-left: 5px;
         padding-right: 5px;
     }
-}
-
-.h-10 {
-    height: 10px;
-}
-
-.overflow-scroll {
-    overflow: scroll;
-}
-
-.actuate-container-border {
-    border-width: 1px;
-    border-style: solid;
 }
 
 .font-grey-1-2 {
