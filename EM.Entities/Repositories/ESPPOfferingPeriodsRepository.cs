@@ -1477,7 +1477,7 @@ namespace EM.Entities.Repositories
 
             var UserAuthenticationList = new List<Dictionary<int, string>>();
             var UserAuthenticationEntities = context.EMS_COMPANY_AUTH.Where(x => x.COMPANYID == companyId);
-            if (UserAuthenticationEntities == null)
+            if (!UserAuthenticationEntities.Any())
             {
                 var item = new Dictionary<int, string> { { 1, null } };
                 UserAuthenticationList.Add(item);
@@ -5593,12 +5593,6 @@ namespace EM.Entities.Repositories
                 context.ESPP_ELIGIBILITIES.Add(entity);
                 entity.ELIGIBILITYID = eligibility.Id;
                 entity.COMPANYID = companyId;
-            }
-
-            if (entity == null)
-            {
-                result.Errors.Add("Unable to find the eligibility detail to update");
-                return result;
             }
 
             entity.FIRSTNAME = eligibility.FirstName;

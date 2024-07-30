@@ -130,7 +130,7 @@ namespace EM.Services.Controllers
             try
             {
                 var status = HttpStatusCode.OK;
-                var errors = new List<string>();
+                var errors = new List<string>(); // Need to add an entry whenever status is not equal to HttpStatusCode.Ok
                 var notificationToken = Mapper.Map<NotificationToken>(notificationTokenDTO);
                 if (notificationToken == null)
                 {
@@ -179,7 +179,7 @@ namespace EM.Services.Controllers
                 if (status != HttpStatusCode.OK)
                 {
                     _notificationRepository.IncrementNotificationTokenAttempts(notificationToken);
-                    return (errors.Count > 0) ? Request.CreateErrorResponse(status, string.Join(", ", errors)) : Request.CreateErrorResponse(status, "Unknown error");
+                    return Request.CreateErrorResponse(status, string.Join(", ", errors));
                 }
                 var result = _notificationRepository.AttemptNotificationToken(notificationToken);
                 return Request.CreateResponse(Mapper.Map<NotificationTokenAttemptResultDTO>(result));
