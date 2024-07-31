@@ -17,12 +17,12 @@ namespace EM.Tests.BusinessLogicTests.EquityHolderAttribute
     {
         private const int COMPANY_ID = 106371; // ABCC Sample Company
         private const int EQUITYHOLDERTATTRIBUTEID = 1;
+        private const int USER_ID = 1;
 
         private readonly IEquityHolderAttributeRepository _equityHolderAttributeRepo;
         private readonly IEquityHolderAttributeMappingRepository _equityHolderAttributeMappingRepo;
         private readonly EquityHolderAttributeToCreate _equityHolderAttributeToCreate;
         private readonly EquityHolderAttributeToUpdate _equityHolderAttributeToUpdate;
-        private readonly int _userId;
 
         public EquityHolderAttributeServiceTest()
         {
@@ -31,7 +31,6 @@ namespace EM.Tests.BusinessLogicTests.EquityHolderAttribute
             _equityHolderAttributeMappingRepo = Substitute.For<IEquityHolderAttributeMappingRepository>();
             _equityHolderAttributeToCreate = Substitute.For<EquityHolderAttributeToCreate>();
             _equityHolderAttributeToUpdate = Substitute.For<EquityHolderAttributeToUpdate>();
-            _userId = SessionScaffolder.GetUserId("ENGR");
         }
 
         [Theory]
@@ -57,7 +56,7 @@ namespace EM.Tests.BusinessLogicTests.EquityHolderAttribute
             _equityHolderAttributeToCreate.Name = $"{paData.name}_Mock";
 
             // Act
-            var result = await sut.CreateEquityHolderAttributeAsync(_equityHolderAttributeToCreate, COMPANY_ID, _userId);
+            var result = await sut.CreateEquityHolderAttributeAsync(_equityHolderAttributeToCreate, COMPANY_ID, USER_ID);
 
             // Assert.
             result.Successful
@@ -76,11 +75,11 @@ namespace EM.Tests.BusinessLogicTests.EquityHolderAttribute
             var sut = CreateSubjectUnderTest(_equityHolderAttributeRepo);
 
             // Mock           
-            _equityHolderAttributeRepo.UpdateEquityHolderAttributeDisplayOrderAsync(default, COMPANY_ID, _userId)
+            _equityHolderAttributeRepo.UpdateEquityHolderAttributeDisplayOrderAsync(default, COMPANY_ID, USER_ID)
                  .Returns(new SaveResult());
 
             // Act
-            var result = await sut.UpdateEquityHolderAttributeDisplayOrderAsync(default, COMPANY_ID, _userId);
+            var result = await sut.UpdateEquityHolderAttributeDisplayOrderAsync(default, COMPANY_ID, USER_ID);
 
             // Assert.
             result.Successful
@@ -125,7 +124,7 @@ namespace EM.Tests.BusinessLogicTests.EquityHolderAttribute
                                         .Returns(new SaveResult());
 
             // Act
-            var result = await sut.UpdateEquityHolderAttributeAsync(_equityHolderAttributeToUpdate, COMPANY_ID, _userId);
+            var result = await sut.UpdateEquityHolderAttributeAsync(_equityHolderAttributeToUpdate, COMPANY_ID, USER_ID);
 
             // Assert.
             result.Successful

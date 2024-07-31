@@ -36,13 +36,13 @@ namespace EM.Tests.RepositoryTests
         public async Task DeleteCompanyLevelPlanRuleAsync_Invalid_Test()
         {
             //Arrange.
-            var idToDelete = Guid.NewGuid();
+
             _dbContextMock.WithMockData(x =>
                 x.BS__EMS_COMPANY_RULE, new BS__EMS_COMPANY_RULE());
 
             // Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, _userId, idToDelete);
+            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, _userId, 0);
 
             // Assert.
             result.Successful
@@ -63,7 +63,7 @@ namespace EM.Tests.RepositoryTests
         public async Task DeleteCompanyLevelPlanRuleAsync_Test()
         {
             //Arrange.
-            var companyPlanRuleId = Guid.NewGuid();
+            var companyPlanRuleId = 1;
             _dbContextMock.WithMockData(x =>
                 x.BS__EMS_COMPANY_RULE, new BS__EMS_COMPANY_RULE
                 {
@@ -85,7 +85,7 @@ namespace EM.Tests.RepositoryTests
         public void GetRule_Test()
         {
             //Arrange
-            var ruleUID = Guid.Parse("1c64da89-3e75-483f-8aca-370ae8bab7ed");
+            var ruleUID = 1;
             _dbContextMock.WithMockData(x =>
                 x.BS__EMS_COMPANY_RULE, new BS__EMS_COMPANY_RULE
                 {
@@ -180,7 +180,7 @@ namespace EM.Tests.RepositoryTests
         public void GetRules_Test()
         {
             //Arrange
-            var ruleUID = Guid.Parse("1c64da89-3e75-483f-8aca-370ae8bab7ed");
+            var ruleUID = 1;
             _dbContextMock.WithMockData(x =>
                 x.BS__EMS_COMPANY_RULE, new BS__EMS_COMPANY_RULE
                 {
@@ -275,7 +275,7 @@ namespace EM.Tests.RepositoryTests
         public void CreateRule_Test()
         {
             //Arrange
-            var ruleUID = Guid.NewGuid();
+            var ruleUID = 1;
             var CompanyRuleDto = new CompanyRuleDTO
             {
                 RuleUID = ruleUID,
@@ -324,11 +324,11 @@ namespace EM.Tests.RepositoryTests
 
             _companyPlanRuleRepositoryMock.CreateRule(Arg.Any<CompanyRuleDTO>(), Arg.Any<int>()).ReturnsForAnyArgs(ci =>
             {
-                var saveResult = Substitute.For<ISaveResult<Guid>>();
+                var saveResult = Substitute.For<ISaveResult<long>>();
                 try
                 {
                     var CompanyRuleDTOdb = new BS__EMS_COMPANY_RULE();
-                    saveResult.CreatedIds.Returns(new List<Guid> { CompanyRuleDTOdb.RULEUID });
+                    saveResult.CreatedIds.Returns(new List<long> { CompanyRuleDTOdb.RULEUID });
                     saveResult.Errors.Returns(new List<string>());
                     saveResult.Messages.Returns(new List<string>());
                     saveResult.RecordsChanged.Returns(1);
@@ -353,7 +353,7 @@ namespace EM.Tests.RepositoryTests
         public void UpdateRule_Test()
         {
             //Arrange
-            var ruleUID = Guid.NewGuid();
+            var ruleUID = 1;
             var CompanyRuleDto = new CompanyRuleDTO
             {
                 RuleUID = ruleUID,

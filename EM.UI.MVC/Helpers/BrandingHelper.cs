@@ -1,5 +1,4 @@
 ﻿using NewRelic.Api.Agent;
-using Oracle.ManagedDataAccess.Client;
 using Serilog;
 using System;
 using System.Configuration;
@@ -97,30 +96,14 @@ namespace EM.UI.MVC.Helpers
                     if (string.IsNullOrEmpty(brandingUrls))
                     {
                         logger.Debug("[BrandingHelper] Reading Branding Urls from DB for {brandingUrlsKey}", brandingUrlsKey);
-                        var connectionString = ConfigurationManager.ConnectionStrings["OracleContext"]?.ConnectionString;
-                        if (connectionString != null)
+                        try
                         {
-                            var sql = $"SELECT VALUE FROM EMS_SCHEMA_PROPERTY WHERE NAME = '{brandingUrlsKey}'";
-                            try
-                            {
-                                using (var con = new OracleConnection(connectionString))
-                                {
-                                    con.Open();
-                                    using (var cmd = new OracleCommand(sql, con))
-                                    {
-                                        var res = cmd.ExecuteScalar();
-                                        if (res != null)
-                                        {
-                                            brandingUrls = res.ToString();
-                                            logger.Debug("[BrandingHelper] Branding Urls from DB {brandingUrls}", brandingUrls);
-                                        }
-                                    }
-                                }
-                            }
-                            catch (Exception e)
-                            {
-                                logger.Error(e, "[BrandingHelper] Error while read {brandingUrls} Schema property", brandingUrlsKey);
-                            }
+                            brandingUrls = DatabaseHelper.GetSchemaPropertyAsync(brandingUrlsKey).Result;
+                            logger.Debug("[BrandingHelper] Branding Urls from DB {brandingUrls}", brandingUrls);
+                        }
+                        catch (Exception e)
+                        {
+                            logger.Error(e, "[BrandingHelper] Error while read {brandingUrls} Schema property", brandingUrlsKey);
                         }
 
                         if (!string.IsNullOrEmpty(brandingUrls))

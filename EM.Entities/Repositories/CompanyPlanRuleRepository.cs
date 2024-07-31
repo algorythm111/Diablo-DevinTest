@@ -34,7 +34,7 @@ namespace EM.Entities.Repositories
         {
         }
 
-        public string GetRuleId(Guid RuleUid)
+        public string GetRuleId(long RuleUid)
         {
             return context.BS__EMS_COMPANY_RULE.FirstOrDefault(y => y.RULEUID == RuleUid).RULEID;
         }
@@ -151,9 +151,9 @@ namespace EM.Entities.Repositories
             }
 
             return companyRuleDTOs;
-        }       
+        }
 
-            public CompanyRuleDTO GetRule(Guid ruleUID)
+        public CompanyRuleDTO GetRule(long ruleUID)
         {
             var rule = context.BS__EMS_COMPANY_RULE.Where(a => a.RULEUID == ruleUID).Select(x =>
                 new
@@ -270,19 +270,18 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult<Guid> CreateRule(CompanyRuleDTO CompanyRuleDTO, int userId)
+        public ISaveResult<long> CreateRule(CompanyRuleDTO CompanyRuleDTO, int userId)
         {
-            var result = new SaveResult<Guid>();
+            var result = new SaveResult<long>();
             using (var trans = context.Database.BeginTransaction())
             {
                 try
                 {
                     var CompanyRuleDTOdb = new BS__EMS_COMPANY_RULE();
-                    CompanyRuleDTOdb.RULEUID = Guid.NewGuid();
                     MapRulesToEntity(CompanyRuleDTO, userId, CompanyRuleDTOdb);
                     context.BS__EMS_COMPANY_RULE.Add(CompanyRuleDTOdb);
                     result.RecordsChanged = context.SaveChanges();
-                    result.CreatedIds = new List<Guid> { CompanyRuleDTOdb.RULEUID };
+                    result.CreatedIds = new List<long> { CompanyRuleDTOdb.RULEUID };
 
                     foreach (var ruleGrantTypeMapping in CompanyRuleDTO.CompanyRuleGrantTypeMappings)
                     {
@@ -294,9 +293,9 @@ namespace EM.Entities.Repositories
                         context.SaveChanges();
                     }
 
-                    foreach(var paMapping in CompanyRuleDTO.ParticipantAttributes)
-                    {                       
-                        foreach(var paValue in paMapping.ParticipantAttributeValues)
+                    foreach (var paMapping in CompanyRuleDTO.ParticipantAttributes)
+                    {
+                        foreach (var paValue in paMapping.ParticipantAttributeValues)
                         {
                             var rulePAMappingDb = new BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING();
                             rulePAMappingDb.RULEUID = CompanyRuleDTOdb.RULEUID;
@@ -304,7 +303,7 @@ namespace EM.Entities.Repositories
                             rulePAMappingDb.EQUITYHOLDERATTRIBUTEVALUE = paValue;
 
                             context.BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING.Add(rulePAMappingDb);
-                            context.SaveChanges();  
+                            context.SaveChanges();
                         }
                     }
                 }
@@ -327,7 +326,7 @@ namespace EM.Entities.Repositories
         public async Task<ISaveResult> UpdateRule(CompanyRuleDTO CompanyRuleDTO, int userId)
         {
             var result = new SaveResult();
-            if (CompanyRuleDTO != null && CompanyRuleDTO.RuleUID != Guid.Empty)
+            if (CompanyRuleDTO != null && CompanyRuleDTO.RuleUID != null)
             {
                 List<PlanRuleDTO> impactedPlanRulesDTOS = new List<PlanRuleDTO>();
                 using (var trans = context.Database.BeginTransaction())
@@ -365,7 +364,7 @@ namespace EM.Entities.Repositories
                         //delete existing values for a specific participantID and RULEUID types and re-add
                         var paMapped = context.BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING.Where(x => x.RULEUID == CompanyRuleDTO.RuleUID);
 
-                        foreach(var pa in CompanyRuleDTO.ParticipantAttributes)
+                        foreach (var pa in CompanyRuleDTO.ParticipantAttributes)
                         {
                             var paMappingsToRemove = paMapped.Where(x => x.EQUITYHOLDERATTRIBUTEID == pa.ParticipantAttributeId);
                             context.BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING.RemoveRange(paMappingsToRemove);
@@ -402,7 +401,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public async Task<ISaveResult> RecalculateCompanyRules(int companyId, int userId, Guid[] ruleUids)
+        public async Task<ISaveResult> RecalculateCompanyRules(int companyId, int userId, long[] ruleUids)
         {
             var result = new SaveResult();
             try
@@ -434,7 +433,7 @@ namespace EM.Entities.Repositories
 
                             foreach (var ruleidinplan in ruleuids)
                             {
-                                var p1 = new OracleParameter("ruleuid", OracleDbType.Raw, ruleidinplan, ParameterDirection.Input);
+                                var p1 = new OracleParameter("ruleuid", OracleDbType.Decimal, ruleidinplan, ParameterDirection.Input);
                                 var p2 = new OracleParameter("companyId", companyId);
                                 var parameters = new object[] { p1, p2 };
                                 await context.Database.ExecuteSqlCommandAsync("UPDATE BS__EMS_OPTION_GRANT SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleuid and COMPANYID=:companyId", parameters);
@@ -463,7 +462,7 @@ namespace EM.Entities.Repositories
 
         public List<CompanyRuleGrantTypeMappingDTO> GetGrantTypes()
         {
-            var awardListEntities = context.EMS_AWARD_TYPES.Distinct(x => x.SECONDARYCODE).Select(x => new
+            var awardListEntities = context.EMS_AWARD_TYPES.Distinct(x => x.SECONDARYCODE).Where(y => y.SECONDARYCODE != "DIV" && y.SECONDARYCODE != "DSU" && y.SECONDARYCODE != "PIU").Select(x => new
             {
                 AwardTypeName = x.SECONDARYCODE,
                 EMSAwardTypeID = x.EMSAWARDTYPEID
@@ -512,7 +511,7 @@ namespace EM.Entities.Repositories
 
         /// <inheritdoc cref="ICompanyPlanRuleRepository.DeleteCompanyLevelPlanRuleAsync"/>
         [Transaction]
-        public async Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, int userId, Guid ruleId)
+        public async Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, int userId, long ruleId)
         {
             var result = new SaveResult();
             try
@@ -524,8 +523,8 @@ namespace EM.Entities.Repositories
                     return result;
                 }
 
-                    context.BS__EMS_COMPANY_RULE.Remove(rule);
-                    await context.SaveChangesAsync();                
+                context.BS__EMS_COMPANY_RULE.Remove(rule);
+                await context.SaveChangesAsync();
             }
             catch (Exception ex)
             {
@@ -540,7 +539,7 @@ namespace EM.Entities.Repositories
 
         /// <inheritdoc cref="ICompanyPlanRuleRepository.GetCompanyLevelPlanRuleAsync"/>
         [Transaction]
-        public async Task<(Guid, string)> GetCompanyLevelPlanRuleAsync(int companyId, Guid ruleId)
+        public async Task<(long, string)> GetCompanyLevelPlanRuleAsync(int companyId, long ruleId)
         {
             var rule = await GetCompanyLevelPlanRuleQuery(companyId, ruleId).AsNoTracking()
                 .Select(s => new
@@ -550,7 +549,7 @@ namespace EM.Entities.Repositories
                 })
                 .FirstOrDefaultAsync();
 
-            return rule == default ? (Guid.Empty, string.Empty) : (rule.ruleId, string.Join(", ", rule.planNames));
+            return rule == default ? (0, string.Empty) : (rule.ruleId, string.Join(", ", rule.planNames));
         }
 
         /// <summary>
@@ -560,7 +559,7 @@ namespace EM.Entities.Repositories
         /// <param name="ruleId"></param>
         /// <returns></returns>
         [Trace]
-        private IQueryable<BS__EMS_COMPANY_RULE> GetCompanyLevelPlanRuleQuery(int companyId, Guid ruleId)
+        private IQueryable<BS__EMS_COMPANY_RULE> GetCompanyLevelPlanRuleQuery(int companyId, long ruleId)
         {
             var predicate = PredicateBuilder.True<BS__EMS_COMPANY_RULE>();
             predicate = predicate.And(x => x.COMPANYID == companyId);
@@ -643,21 +642,21 @@ namespace EM.Entities.Repositories
                 companyRuleDTO.CompanyId = rule.CompanyId.ToInt();
                 companyRuleDTO.RuleId = rule.RuleId;
                 companyRuleDTO.AgeRangeType = rule.AgeRangeType;
-                companyRuleDTO.AgeRangeFrom = rule.AgeRangeFrom.ToInt();
-                companyRuleDTO.AgeRangeTo = rule.AgeRangeTo.ToInt();
+                companyRuleDTO.AgeRangeFrom = rule.AgeRangeFrom?.ToInt();
+                companyRuleDTO.AgeRangeTo = rule.AgeRangeTo?.ToInt();
                 companyRuleDTO.YearsOfServiceType = rule.YearsOfServiceType;
-                companyRuleDTO.YearsOfServiceFrom = rule.YearsOfServiceFrom.ToInt();
-                companyRuleDTO.YearsOfServiceTo = rule.YearsOfServiceTo.ToInt();
+                companyRuleDTO.YearsOfServiceFrom = rule.YearsOfServiceFrom?.ToInt();
+                companyRuleDTO.YearsOfServiceTo = rule.YearsOfServiceTo?.ToInt();
                 companyRuleDTO.GrantHoldingPeriodType = rule.GrantHoldingPeriodType;
-                companyRuleDTO.GrantHoldingPeriodFrom = rule.GrantHoldingPeriodFrom.ToInt();
-                companyRuleDTO.GrantHoldingPeriodTo = rule.GrantHoldingPeriodTo.ToInt();
-                companyRuleDTO.AgeRangeDerivation = rule.AgeRangeDerivation.ToInt();
+                companyRuleDTO.GrantHoldingPeriodFrom = rule.GrantHoldingPeriodFrom?.ToInt();
+                companyRuleDTO.GrantHoldingPeriodTo = rule.GrantHoldingPeriodTo?.ToInt();
+                companyRuleDTO.AgeRangeDerivation = rule.AgeRangeDerivation?.ToInt();
                 companyRuleDTO.AgeRangeTypeDerivation = rule.AgeRangeTypeDerivation;
                 companyRuleDTO.GrantDate = rule.GrantDate;
                 companyRuleDTO.GrantDateSelectionType = rule.GrantDateSelectionType;
-                companyRuleDTO.YearsOfServiceDerivation = rule.YearsOfServiceDerivation.ToInt();
+                companyRuleDTO.YearsOfServiceDerivation = rule.YearsOfServiceDerivation?.ToInt();
                 companyRuleDTO.YearsOfServiceTypeDerivation = rule.YearsOfServiceTypeDerivation;
-                companyRuleDTO.GrantHoldingPeriodDerivation = rule.GrantHoldingPeriodDerivation.ToInt();
+                companyRuleDTO.GrantHoldingPeriodDerivation = rule.GrantHoldingPeriodDerivation?.ToInt();
                 companyRuleDTO.GrantHoldingPeriodTypeDerivation = rule.GrantHoldingPeriodTypeDerivation;
                 companyRuleDTO.ApplyToFRRE = rule.ApplyToFRRE == "Y" ? true : false;
                 companyRuleDTO.ApplyToTaxationRE = rule.ApplyToTaxFicaRE == "Y" ? true : false;
@@ -804,16 +803,16 @@ namespace EM.Entities.Repositories
         public async Task ReCalculateAll(int companyId, int stockOptionPlanId)
         {
             var planRules = context.BS__EMS_PLAN_COMPANY_RULE.Where(x => x.STOCKOPTIONPLANID == stockOptionPlanId).OrderBy(x => x.PRIORITYOFRULE).ToList();
-            foreach(var rule in planRules)
+            foreach (var rule in planRules)
             {
                 await UnmapRule(companyId, rule.RULEUID);
             }
             await context.SaveChangesAsync();
         }
 
-        private async Task UnmapRule(int companyId, Guid ruleUId)
+        private async Task UnmapRule(int companyId, long ruleUId)
         {
-            var p1 = new OracleParameter("ruleid", OracleDbType.Raw, ruleUId, ParameterDirection.Input);
+            var p1 = new OracleParameter("ruleid", OracleDbType.Int64, ruleUId, ParameterDirection.Input);
             var p2 = new OracleParameter("companyId", companyId);
             var parameters = new object[] { p1, p2 };
             await context.Database.ExecuteSqlCommandAsync("UPDATE BS__EMS_OPTION_GRANT SET RETELIGIBILITYDATE = NULL, RULEUID = NULL WHERE RULEUID = :ruleid and COMPANYID=:companyId", parameters);
@@ -873,7 +872,7 @@ namespace EM.Entities.Repositories
 
             return result;
         }
-        public Tuple<DateTime?, Guid?> GetCalculatedGrantREDate(int planId, int grantOrAwardId, bool isAward, bool isTaxRe)
+        public Tuple<DateTime?, long?> GetCalculatedGrantREDate(int planId, int grantOrAwardId, bool isAward, bool isTaxRe)
         {
             var inIsAward = isAward ? 'Y' : 'N';
             var inIsTaxRe = isTaxRe ? 'Y' : 'N';
@@ -884,7 +883,7 @@ namespace EM.Entities.Repositories
                 new OracleParameter("InGrantId", OracleDbType.Decimal) { Value = grantOrAwardId },
                 new OracleParameter("InIsTaxRE", OracleDbType.Varchar2) { Value = inIsTaxRe },
                 new OracleParameter("OutCalculatedREDate", OracleDbType.Date, ParameterDirection.Output),
-                new OracleParameter("OutRuleId", OracleDbType.Raw, ParameterDirection.Output) { Size = 16 } // Size set to 16 bytes
+                new OracleParameter("OutRuleId", OracleDbType.Int64, ParameterDirection.Output) 
             };
 
             try
@@ -899,14 +898,15 @@ namespace EM.Entities.Repositories
                                                                     "END;", oracleParams);
 
                 DateTime? calculatedREDate = null;
-                Guid? ruleUid = null;
+                long? ruleUid = null;
 
                 if (oracleParams[4].Value != null)
                 {
                     calculatedREDate = DateTime.ParseExact(oracleParams[4].Value.ToString(), "MM/dd/yyyy HH:mm:ss", CultureInfo.InvariantCulture);
-                    OracleBinary oracleBinary = (OracleBinary)oracleParams[5].Value;
-                    byte[] rawBytes = oracleBinary.Value;
-                    ruleUid = new Guid(rawBytes); // Convert raw bytes to Guid
+                    if (oracleParams[5].Value != null)
+                    {
+                        ruleUid = oracleParams[5].Value.ToInt64();
+                    }
                     return Tuple.Create(calculatedREDate, ruleUid);
                 }
             }
@@ -916,7 +916,6 @@ namespace EM.Entities.Repositories
             }
             return null;
         }
-
 
         /// <summary>
         /// This calls rule engine for planid and company id
@@ -958,7 +957,7 @@ namespace EM.Entities.Repositories
                         return result; // return because If already one job is pending to run with status as 0 then that job will handle all the scenarios which new job will do, Hence new job becomes unnecessary if it been triggered by same user for same plan and company id. 
                     }
                 }
-               
+
                 // Generate a new PK
                 ISequence seq = context.GetSequence("BATCH_SEQ");
                 decimal primaryKey = seq.GetNextVal();
@@ -997,11 +996,11 @@ namespace EM.Entities.Repositories
                                                                      "InTriggeredBy => :InTriggeredBy);" +
                                                                      "END;", batchParameters);
                         }
-                           
+
                     });
                 }
 
-                    return result;
+                return result;
             }
             catch (Exception ex)
             {

@@ -16,7 +16,7 @@
     }
     export interface IRule {
         //Qualification
-        ruleUID: string,
+        ruleUID: number,
         companyId: string,
         ruleId: string,
         applyToFRRE: boolean,
@@ -41,11 +41,11 @@
         grantHoldingPeriodTypeDerivation: string,
         grantHoldingPeriodDerivation: number,
         participantAttributes: IParticipantAttributes[]
-      }
+    }
     export interface ICompanyRuleGrantTypeMappings {
         emsAwardTypeID: number,
         awardTypeName: string,
-        ruleUID: string
+        ruleUID: number
     }
     export interface IType {
         key: string,

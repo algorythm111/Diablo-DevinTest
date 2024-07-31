@@ -1,0 +1,30 @@
+﻿<div class="modal-header">
+    <h3 class="modal-title">Error Detail</h3>
+</div>
+<div class="modal-body" ng-form="errorDetailForm">
+    <treasure-overlay-spinner active="!ctrl.initialized">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th ng-repeat="col in ctrl.columns">{{col.value}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr ng-repeat="row in ctrl.data">
+                    <td>{{row.field}}</td>
+                    <td>{{row.errorType}}</td>
+                    <td>{{row.errorKey}}</td>
+                    <td>{{row.message}}</td>
+                    <td>{{row.recordType}}</td>
+                </tr>
+            </tbody>
+        </table>
+
+    </treasure-overlay-spinner>
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-primary" ng-csv="ctrl.getExportData()" filename="errors.csv" csv-header="ctrl.getExportHeader()">Export</button>
+    <button class="btn btn-secondary pull-right" type="button" ng-click="ctrl.ok()">
+        Close
+    </button>
+</div>

@@ -102,7 +102,7 @@ namespace EM.Imports.UploadDocuments.Services
                     var record = _uploadDocumentsDal.GetRecord(runLogId, stagingInfo.FirstUnprocessedFileRecordNumber.Value, DateFormatOracle).FirstOrDefault();
                     if (record == null)
                     {
-                        _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)UploadDocumentsErrorCode.RowLevelError, errorMessage: "Staged record not found.");
+                        _validateService.InsertErrorLog(runLogId, 0, ImportErrorType.CustomErrorMessage, (int)UploadDocumentsErrorCode.RowLevelError, errorMessage: "Staged record not found.");
                         continue;
                     }
                     if (IsValid(record, clientCompanyId, out decimal categoryId, out string mimeType, out RecipientDynamicType recipientDynamicType))
