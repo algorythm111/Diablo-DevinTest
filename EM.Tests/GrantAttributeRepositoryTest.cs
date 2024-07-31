@@ -7,6 +7,7 @@ using FluentAssertions;
 using NSubstitute;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -21,6 +22,7 @@ namespace EM.Tests
 
         private readonly IOracleContext _dbContextMock;
         private readonly int _userId;
+        private readonly CancellationTokenSource _tokenSource = new CancellationTokenSource();
 
         public GrantAttributeRepositoryTest()
         {
@@ -60,6 +62,15 @@ namespace EM.Tests
                 Name = "Grant Attribute",
                 Description = "Grant Attribute Description",
                 DisplayOrder = 1,
+                DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date,
+                ListOfValues = new List<GrantAttributeListValueResult>
+                {
+                    new GrantAttributeListValueResult
+                    {
+                        Id = 0,
+                        Value = "T1"
+                    }
+                }
             };
 
             //Mock.
@@ -86,7 +97,9 @@ namespace EM.Tests
             //Mock
             _dbContextMock.WithMockData(x => x.EMS_GRANT_ATTRIBUTE, new EMS_GRANT_ATTRIBUTE
             {
-                CompanyId = COMPANY_ID
+                CompanyId = COMPANY_ID,
+                ListValue = "N",
+                Disable = "N"
             });
             //Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
@@ -98,6 +111,75 @@ namespace EM.Tests
             result.Should().ContainSingle(x => x.CompanyId == COMPANY_ID);
 
         }
+
+
+        [Fact]
+        public async Task ReorderGrantAttributeAsync_Test()
+        {
+            //Arrange.
+
+            // Act
+
+            var entityToUpdate = new List<GrantAttributeDisplayOrderToUpdate>()
+            {
+                new GrantAttributeDisplayOrderToUpdate()
+                {
+                    Id = 1,
+                    DisplayOrder = 2
+                },
+                new GrantAttributeDisplayOrderToUpdate()
+                {
+                    Id = 2,
+                    DisplayOrder = 1
+                }
+            };
+
+            _dbContextMock.WithMockData(g => g.EMS_GRANT_ATTRIBUTE, new List<EMS_GRANT_ATTRIBUTE>()
+            {
+                new EMS_GRANT_ATTRIBUTE()
+                {
+                    AttributeName = "GA1",
+                    Id = 1,
+                    CompanyId = COMPANY_ID,
+                    DisplayOrder = 1,
+                    Disable = "N",
+                    ListValue = "N"
+                },
+                new EMS_GRANT_ATTRIBUTE() {
+                    AttributeName = "GA2",
+                    Id = 2,
+                    CompanyId = COMPANY_ID,
+                    DisplayOrder = 2,
+                    Disable = "N",
+                    ListValue = "N"
+                }
+            });
+
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+
+            var result = await sut.UpdateAttributeDisplayOrderAsync(entityToUpdate, COMPANY_ID, _userId, _tokenSource.Token);
+
+            var allAttributes = sut.GetAllGrantAttributesAsync(COMPANY_ID);
+
+            var updatedDisplayOrderForGA1 = allAttributes.Result.Where(x => x.Id == 1).Select(x => x.DisplayOrder)
+                .FirstOrDefault();
+
+            var updatedDisplayOrderForGA2 = allAttributes.Result.Where(x => x.Id == 2).Select(x => x.DisplayOrder)
+                .FirstOrDefault();
+            _tokenSource.Dispose();
+            //Assert.
+            result.Successful
+                .Should()
+                .BeTrue();
+
+            result.Errors.Count
+                .Should()
+                .Be(0);
+
+            updatedDisplayOrderForGA1.Should().Be(2);
+            updatedDisplayOrderForGA2.Should().Be(1);
+        }
+
 
         public static IEnumerable<object[]> GetCodeAndDisplayOrder()
         {

@@ -87,7 +87,8 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute
                     new GrantAttributeResult
                     {
                         Name =  "AlreadyExists",
-                        DisplayOrder = 1
+                        DisplayOrder = 1,
+                        DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date
                     }
                 });
 
@@ -122,7 +123,8 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute
                         new GrantAttributeResult
                         {
                             Name = gaData.name,
-                            DisplayOrder = gaData.displayOrder
+                            DisplayOrder = gaData.displayOrder,
+                            DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date
                         }
                     });
 

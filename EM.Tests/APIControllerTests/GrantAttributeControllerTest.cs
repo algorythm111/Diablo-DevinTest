@@ -13,6 +13,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
+using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -26,6 +27,7 @@ namespace EM.Tests.APIControllerTests
         private const int ROLE_ID = 22; // SOA
 
         private readonly IGrantAttributeService _grantAttributeService;
+        private readonly CancellationTokenSource _tokenSource = new CancellationTokenSource();
 
         public GrantAttributeControllerTest()
         {
@@ -43,7 +45,7 @@ namespace EM.Tests.APIControllerTests
 
             //Act.
             var response = await sut.CreateGrantAttributeAsync(createDto);
-
+           
             // Assert.
             response
                 .Should()
@@ -87,7 +89,7 @@ namespace EM.Tests.APIControllerTests
             var createDto = new GrantAttributeCreateDto
             {
                 Name = grantAttribute.Name,
-                Disable = "N"
+                Disable = false
             };
 
             //Act.
@@ -132,7 +134,7 @@ namespace EM.Tests.APIControllerTests
             var createDto = new GrantAttributeCreateDto
             {
                 Name = grantAttribute.Name.ToLower(),
-                Disable = "N"
+                Disable = false
             };
 
             //Act.
@@ -177,7 +179,7 @@ namespace EM.Tests.APIControllerTests
             var createDto = new GrantAttributeCreateDto
             {
                 Name = grantAttribute.Name.ToUpper(),
-                Disable = "N"
+                Disable = false
             };
 
             //Act.
@@ -268,6 +270,47 @@ namespace EM.Tests.APIControllerTests
                 .Be(InvalidCreateParam);
         }
 
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task UpdateGrantDisplayOrderAsync_Test()
+        {
+            // Arrange.
+            var sut = GenerateGrantAttributeController(_grantAttributeService);
+            var updateDto = new List<GrantAttributeDisplayOrderUpdateDTO>{
+                new GrantAttributeDisplayOrderUpdateDTO()
+                {
+                    Id = 1,
+                    DisplayOrder = 1
+                },
+                new GrantAttributeDisplayOrderUpdateDTO()
+                {
+                    Id = 2,
+                    DisplayOrder = 2
+                }
+            };
+
+
+            //Act.
+            var response = await sut.UpdateGrantAttributeDisplayOrderAsync(updateDto, _tokenSource.Token);
+
+            // Assert.
+            var paUpdate = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            _tokenSource.Dispose();
+
+            paUpdate
+                .Should()
+                .NotBeNull();
+
+            paUpdate.Successful
+                .Should()
+                .BeTrue();
+
+            paUpdate.Errors.Count
+                .Should()
+                .Be(0);
+        }
+
         public static IEnumerable<object[]> GrantAttributeData()
         {
             var randomNumber = new Random().Next(0, 150);
@@ -280,7 +323,19 @@ namespace EM.Tests.APIControllerTests
                 {
                     Name = name,
                     Description = default,
-                    Disable = "N"
+                    Disable = false,
+                    DataTypeId = 1,
+                    ListOfValues = new List<GrantAttributeListValueDto>
+                    {
+                        new GrantAttributeListValueDto
+                        {
+                            Value = "India"
+                        },
+                        new GrantAttributeListValueDto
+                        {
+                            Value = "UK"
+                        }
+                    }
                 };
             }
         }

@@ -720,6 +720,9 @@ namespace EM.Services.Mappings
                 
                 // Grant Attribute
                 config.AddProfile(new FromGrantAttributeCreateDtoProfile());
+                config.AddProfile(new FromGrantAttributeListValueProfile());
+                config.AddProfile(new FromGrantAttributeUpdateDtoProfile());
+                config.AddProfile(new FromGrantAttributeDisplayOrderUpdateDtoProfile());
 
                 // analytics
                 config.AddProfile(new FromEquityDetailDTOProfile());
@@ -1091,6 +1094,8 @@ namespace EM.Services.Mappings
 
                 // Grant Attribute
                 config.AddProfile(new ToGrantAttributeGetDtoProfile());
+                config.AddProfile(new ToGrantAttributeDataTypeDtoProfile());
+                config.AddProfile(new ToGrantAttributeListValueDtoProfile());
 
                 // Merge
                 config.AddProfile(new ToTagGroupEnumDTOProfile());

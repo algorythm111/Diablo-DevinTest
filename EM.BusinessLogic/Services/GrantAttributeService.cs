@@ -6,6 +6,7 @@ using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services
@@ -51,12 +52,59 @@ namespace EM.BusinessLogic.Services
             return result;
         }
 
+        /// <inheritdoc cref="IGrantAttributeService.UpdateGrantAttributeAsync"/>
+        [Transaction]
+        public async Task<ISaveResult> UpdateGrantAttributeAsync(GrantAttributeToUpdate grantAttributeToUpdate, int companyId, int userId)
+        {            
+            var result = await _grantAttributeRepo.UpdateGrantAttributeAsync(userId, companyId, grantAttributeToUpdate);
+            return result;
+        }
+
+        /// <inheritdoc cref="IGrantAttributeService.DeleteGrantAttributeAsync"/>
+        [Transaction]
+        public async Task<ISaveResult> DeleteGrantAttributeAsync(decimal Id, int companyId)
+        {
+            return await _grantAttributeRepo.DeleteGrantAttributeAsync(Id, companyId);
+        }
+
+        /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributesAsync"/>
+        [Transaction]
+        public async Task<GrantAttributeResult> GetGrantAttributeByIdAsync(decimal Id, int companyId)
+        {
+            var grantAttribute = await _grantAttributeRepo.GetGrantAttributeByIdAsync(Id, companyId);
+            return grantAttribute;
+        }
+
         /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributesAsync"/>
         [Transaction]
         public async Task<IList<GrantAttributeResult>> GetGrantAttributesAsync(int companyId)
         {
             var attributes = await _grantAttributeRepo.GetAllGrantAttributesAsync(companyId);
             return attributes;
+        }
+
+        /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributeDataTypeAsync"/>
+        [Transaction]
+        public async Task<IList<GrantAttributeDataTypeResult>> GetGrantAttributeDataTypeAsync()
+        {
+            var lstDataType = await _grantAttributeRepo.GetGrantAttributeDataTypeAsync();
+            return lstDataType;
+        }
+
+        /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributeListValueAsync"/>
+        [Transaction]
+        public async Task<IList<GrantAttributeListValueResult>> GetGrantAttributeListValueAsync(decimal attributeId, int companyId)
+        {
+            var listValue = await _grantAttributeRepo.GetGrantAttributeListValueAsync(attributeId, companyId);
+            return listValue;
+        }
+
+        /// <inheritdoc cref="IGrantAttributeService.UpdateAttributeDisplayOrderAsync"/>
+        [Transaction]
+        public async Task<ISaveResult> UpdateAttributeDisplayOrderAsync(IList<GrantAttributeDisplayOrderToUpdate> newGrantAttributeDisplayOrders, int companyId, int userId, CancellationToken ct)
+        {
+            var result = await _grantAttributeRepo.UpdateAttributeDisplayOrderAsync(newGrantAttributeDisplayOrders, companyId, userId, ct);
+            return result;
         }
     }
 }
