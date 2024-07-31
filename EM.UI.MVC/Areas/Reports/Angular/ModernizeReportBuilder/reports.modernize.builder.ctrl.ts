@@ -11,7 +11,7 @@
         let promise = reportSvc.getCustomizeDundasReport(reportSvc.reportCode);
         promise.then(function (response) {
             reportSvc.isInitialized.initialized = true;
-            listenDundasReport(response.logonToken, response.companyId, response.symphonyUrl);
+            listenDundasReport(response.logonToken, response.companyId, response.symphonyManagedUrl);
         });
         promise.catch(function (error) {
             if (angular.isDefined(error.data)) {
@@ -20,14 +20,14 @@
         });
         
         document.addEventListener("DOMContentLoaded", function (event) { });
-        function listenDundasReport(dundasLogonToken, companyId, symphonyUrl) {
+        function listenDundasReport(dundasLogonToken, companyId, symphonyManagedUrl) {
             let parmaters = [];
             if (isNullAndUndefined(companyId) == "N") {
                 parmaters.push(new dundas.embed.ParameterValue("CompanyId", companyId));
             }
 
             let embedOptions = {
-                dundasBIUrl: symphonyUrl,
+                dundasBIUrl: symphonyManagedUrl,
                 controllerType: dundas.embed.ControllerType.DASHBOARD,
                 fileSystemId: null,
                 logonTokenId: dundasLogonToken,
