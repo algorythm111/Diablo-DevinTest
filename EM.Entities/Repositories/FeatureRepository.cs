@@ -191,5 +191,19 @@ namespace EM.Entities.Repositories
                                      && "Y".Equals(x.ENABLED, StringComparison.InvariantCultureIgnoreCase));
             return new IsFeatureEnabledResult(mappedFeature, companyFeature != null, false, null);
         }
+
+
+        [Transaction]
+        public bool IsAdvancedCustomReportingEnabled(int companyId)
+        {
+            string featureCode = new FeatureCodeEnumTranslator()
+                .TranslateFeatureCode(FeatureCode.EnableAdvanceCustomReporting).ToUpper();
+
+            return context.BS__EMS_COMPANIES.Any(
+                c => c.COMPANYID == companyId
+                  && c.EMS_FEATURE_COMPANY.Any(
+                      f => f.EMS_FEATURE.FEATURECODE.ToUpper() == featureCode
+                        && f.ENABLED.ToUpper() == "Y"));
+        }
     }
 }

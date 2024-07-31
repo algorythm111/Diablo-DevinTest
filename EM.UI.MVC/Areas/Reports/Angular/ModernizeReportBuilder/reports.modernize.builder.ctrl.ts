@@ -2,8 +2,8 @@
 
     angular.module("reports").controller("modernizeReportBuilderController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "$scope"];
-    function ctrlFn(reportSvc, $scope) {
+    ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService"];
+    function ctrlFn(reportSvc, $scope, uiAlertsService) {
         let ctrl = this;
 
         ctrl.reportService = reportSvc;
@@ -11,20 +11,23 @@
         let promise = reportSvc.getCustomizeDundasReport(reportSvc.reportCode);
         promise.then(function (response) {
             reportSvc.isInitialized.initialized = true;
-            listenDundasReport(response.logonToken, response.companyId);
+            listenDundasReport(response.logonToken, response.companyId, response.symphonyManagedUrl);
         });
-
-        //Dundas script
-        let dundasBIUrl = 'https://logidevng.certent.com/managed/';
+        promise.catch(function (error) {
+            if (angular.isDefined(error.data)) {
+                uiAlertsService.danger(error);
+            }
+        });
+        
         document.addEventListener("DOMContentLoaded", function (event) { });
-        function listenDundasReport(dundasLogonToken, companyId) {
+        function listenDundasReport(dundasLogonToken, companyId, symphonyManagedUrl) {
             let parmaters = [];
             if (isNullAndUndefined(companyId) == "N") {
                 parmaters.push(new dundas.embed.ParameterValue("CompanyId", companyId));
             }
 
             let embedOptions = {
-                dundasBIUrl: dundasBIUrl,
+                dundasBIUrl: symphonyManagedUrl,
                 controllerType: dundas.embed.ControllerType.DASHBOARD,
                 fileSystemId: null,
                 logonTokenId: dundasLogonToken,

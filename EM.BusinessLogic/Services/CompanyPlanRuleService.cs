@@ -35,14 +35,14 @@ namespace EM.BusinessLogic.Services
             _companyRuleValidationRepository = companyRuleValidationRepository;
         }
 
-        public ISaveResult<Guid> CreateRule(CompanyRuleDTO companyRuleDTO, int userId)
+        public ISaveResult<long> CreateRule(CompanyRuleDTO companyRuleDTO, int userId)
         {
             CompanyRuleValidator validator = new CompanyRuleValidator(_companyRuleValidationRepository);
             validator.ValidateAndThrow(companyRuleDTO);
             return _companyPlanRuleRepository.CreateRule(companyRuleDTO, userId);
         }
 
-        public CompanyRuleDTO GetRule(Guid ruleUID)
+        public CompanyRuleDTO GetRule(long ruleUID)
         {
             if (ruleUID != null)
             {
@@ -70,11 +70,11 @@ namespace EM.BusinessLogic.Services
 
         /// <inheritdoc cref="ICompanyPlanRuleService.DeleteCompanyLevelPlanRuleAsync"/>
         [Transaction]
-        public async Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, int userId, Guid ruleId)
+        public async Task<ISaveResult> DeleteCompanyLevelPlanRuleAsync(int companyId, int userId, long ruleId)
         {
             var errResult = new ResultErrorFactory();
             var (id, planName) = await _companyPlanRuleRepository.GetCompanyLevelPlanRuleAsync(companyId, ruleId);
-            if (id == Guid.Empty)
+            if (id == 0)
             {
                 return errResult.GetErrorResult(new[] { RuleNotFound });
             }
@@ -120,7 +120,7 @@ namespace EM.BusinessLogic.Services
             }
         }
 
-        public async Task<ISaveResult> RecalculateCompanyRules(int companyId, int userId, Guid[] ruleUids)
+        public async Task<ISaveResult> RecalculateCompanyRules(int companyId, int userId, long[] ruleUids)
         {
             return await _companyPlanRuleRepository.RecalculateCompanyRules(companyId, userId, ruleUids);
         }
@@ -179,12 +179,12 @@ namespace EM.BusinessLogic.Services
             if (planId > 0 && grantOrAwardId > 0)
             {
                 GrantRetirementEligibilityRecalRuleMappingDTO grantRERecalRule = new GrantRetirementEligibilityRecalRuleMappingDTO();
-                var caldate =  _companyPlanRuleRepository.GetCalculatedGrantREDate(planId, grantOrAwardId, isAward, isTaxRe);
-                if(caldate != null && caldate.Item1 != null && caldate.Item2 != null)
+                var caldate = _companyPlanRuleRepository.GetCalculatedGrantREDate(planId, grantOrAwardId, isAward, isTaxRe);
+                if (caldate != null && caldate.Item1 != null && caldate.Item2 != 0)
                 {
                     grantRERecalRule.ReCalculatedDate = caldate.Item1.Value;
-                    grantRERecalRule.RuleUId = caldate.Item2.Value;
-                    grantRERecalRule.RuleName =  _companyPlanRuleRepository.GetRuleId(caldate.Item2.Value);
+                    grantRERecalRule.RuleUId = (long)caldate.Item2;
+                    grantRERecalRule.RuleName = _companyPlanRuleRepository.GetRuleId(caldate.Item2.Value);
                 }
                 return grantRERecalRule;
 

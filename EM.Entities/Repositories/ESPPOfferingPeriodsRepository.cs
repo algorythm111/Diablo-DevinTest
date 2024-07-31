@@ -1799,27 +1799,34 @@ namespace EM.Entities.Repositories
         public ISaveResult DeletePurchasePeriodContribution(int companyId, int transactionId)
         {
             var result = new SaveResult();
-            // check if the contribution is tied to a purchase
             var goodTransactionCode = new List<string> { "PURCHASE", "REFUND" };
-            var ppId = context.Database.SqlQuery<int>("select et.purchaseperiodid FROM ESPP_EMPLOYEE_TRANSACTION  et where et.employeetransactionid =  " + transactionId).FirstOrDefault();
-            var eqhId = context.Database.SqlQuery<int>("select equityholderid  FROM ESPP_EMPLOYEE_TRANSACTION   where EMPLOYEETRANSACTIONID = " + transactionId).FirstOrDefault();
+
+            var ppId = context.Database.SqlQuery<int>(
+                "select et.purchaseperiodid FROM ESPP_EMPLOYEE_TRANSACTION et where et.employeetransactionid = " + transactionId
+            ).FirstOrDefault();
+
+            var eqhId = context.Database.SqlQuery<int>(
+                "select equityholderid FROM ESPP_EMPLOYEE_TRANSACTION where EMPLOYEETRANSACTIONID = " + transactionId
+            ).FirstOrDefault();
 
             var transactions = context.ESPP_EMPLOYEE_TRANSACTIONS.Where(x =>
-                x.PURCHASEPERIODID == ppId && x.EQUITYHOLDERID == eqhId
-                                                         && goodTransactionCode.Contains(x.TRANSACTIONTYPECODE)
-                                                         && x.PURCHASEID != null).ToList();
+                x.PURCHASEPERIODID == ppId &&
+                x.EQUITYHOLDERID == eqhId &&
+                goodTransactionCode.Contains(x.TRANSACTIONTYPECODE)
+            ).ToList();
 
             if (transactions.Count > 0)
             {
-                result.Errors.Add("Cannot delete contributions that has already been used in a purchase. Delete the purchase and then delete the contributions.");
+                result.Errors.Add("Cannot delete contributions that have already been used in a purchase. Delete the purchase and then delete the contributions.");
             }
             else
             {
-                var entity =
-                    context.ESPP_EMPLOYEE_TRANSACTIONS.FirstOrDefault(
-                        x =>
-                            x.EMPLOYEETRANSACTIONID == transactionId &&
-                            x.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.COMPANYID == companyId);
+                var entity = context.ESPP_EMPLOYEE_TRANSACTIONS.FirstOrDefault(
+                    x =>
+                        x.EMPLOYEETRANSACTIONID == transactionId &&
+                        x.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.COMPANYID == companyId
+                );
+
                 if (entity != null)
                 {
                     try
@@ -1840,6 +1847,7 @@ namespace EM.Entities.Repositories
                     result.Errors.Add("Could not find the record to delete");
                 }
             }
+
             return result;
         }
 

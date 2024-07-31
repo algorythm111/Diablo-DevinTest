@@ -1,7 +1,4 @@
-﻿using System;
-using EM.DTO.Equityholders;
-
-namespace EM.DTO.ESPP
+﻿namespace EM.DTO.ESPP
 {
     public class ESPPManualExportDTO
     {
@@ -13,5 +10,6 @@ namespace EM.DTO.ESPP
         public int MasterPurchaseId { get; set; }
         public string DestinationCode { get; set; }
         public bool ExportSentItems { get; set; }
+        public bool IsDelta { get; set; }
     }
 }

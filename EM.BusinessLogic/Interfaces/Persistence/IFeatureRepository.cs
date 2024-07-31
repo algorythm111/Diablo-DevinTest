@@ -25,5 +25,12 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         /// and the multi-currency company setting is on, and at least one currency is added to 
         /// company settings, False otherwise.</returns>
         bool IsMulticurrencyEnabled(int companyId);
+
+        /// <summary>
+        /// Checks if Advanced Custom Reporting via Symphony is enabled or not.
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <returns>True if enabled, false if disabled</returns>
+        bool IsAdvancedCustomReportingEnabled(int companyId);
     }
 }
