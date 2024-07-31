@@ -878,7 +878,6 @@
     <None Include="Areas\Administration\Content\_fileManager.scss" />
     <Content Include="Content\.npmrc" />
     <Content Include="Content\Fonts\NeueHaasDisplayLight.ttf" />
-    <None Include="Content\Styles\siebert.scss" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.espplans.ctrl.list.js.map" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.accounting.js.map" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.electionsettings.js.map" />
@@ -913,7 +912,6 @@
     <None Include="Content\Styles\Brand\_baml.scss" />
     <None Include="Content\Styles\Brand\_certent.scss" />
     <None Include="Content\Styles\Brand\_easi.scss" />
-    <None Include="Content\Styles\Brand\_siebert.scss" />
     <None Include="Content\Styles\ej2\siebert.scss" />
     <None Include="Content\Styles\ej2\baml.scss" />
     <None Include="Content\Styles\ej2\theme\_fabric.scss" />
