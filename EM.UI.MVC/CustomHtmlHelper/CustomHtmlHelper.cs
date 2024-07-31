@@ -63,8 +63,7 @@ namespace EM.UI.MVC.CustomHtmlHelper
         {
             if (htmlHelper == null) throw new ArgumentNullException(nameof(htmlHelper));
 
-            string path = BrandingHelper.IsSiebertBrand() ? "~/Content/css/siebert/ej2"
-                        : BrandingHelper.IsBamlBrand() ? "~/Content/css/baml/ej2"
+            string path = BrandingHelper.IsBamlBrand() ? "~/Content/css/baml/ej2"
                         : "~/Content/css/ej2"; // TODO add NextGen
 
             return Styles.Render(path);
