@@ -681,7 +681,7 @@
     <Compile Include="Startup.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="database.config">
+    <Content Include="database.Debug.config">
       <SubType>Designer</SubType>
     </Content>
     <Content Include="EM.Services.dll.Release.config">
@@ -691,6 +691,9 @@
     <Content Include="Properties\PublishProfiles\Pack.pubxml" />
     <Content Include="Properties\PublishProfiles\ENGSPL4-Deploy.pubxml" />
     <Content Include="Properties\PublishProfiles\Test.pubxml" />
+    <Content Include="Web.Background.config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </Content>
@@ -765,9 +768,6 @@
     <Content Include="libman.json" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="app.config">
-      <SubType>Designer</SubType>
-    </Content>
     <Content Include="App_Data\SpellCheck\customDict.dic" />
     <Content Include="App_Data\SpellCheck\en_US.aff" />
     <Content Include="App_Data\SpellCheck\en_US.dic" />
