@@ -333,6 +333,7 @@ namespace EM.Entities.Repositories
         [Transaction]
         public async Task<ISaveResult> DeleteReportRestrictionAsync(decimal[] restrictionIds)
         {
+            List<string> failedEntityNames = new List<string>();
             var result = new SaveResult();
             foreach (var restrictionId in restrictionIds)
             {
@@ -350,12 +351,18 @@ namespace EM.Entities.Repositories
 
                 if (mappings)
                 {
-                    result.Errors.Add($"Cannot delete report restriction entity {restriction.RESTRICTIONNAME} as it has associated user mappings.");
+                    failedEntityNames.Add(restriction.RESTRICTIONNAME);
                     continue;
                 }
 
                 restriction.ISDELETED = "Y";
             }
+
+            if (failedEntityNames.Count > 0)
+            {
+                result.Errors.Add($"Cannot delete report restriction entities {string.Join(", ", failedEntityNames)} due to associated user mappings.");
+            }
+
             await context.SaveChangesAsync();
             return result;
         }

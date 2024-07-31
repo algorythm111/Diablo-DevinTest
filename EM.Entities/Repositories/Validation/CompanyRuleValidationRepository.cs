@@ -9,13 +9,13 @@ namespace EM.Entities.Repositories.Validation
     {
         public CompanyRuleValidationRepository(IOracleContext oracleContext) : base(oracleContext)
         {
-            
+
         }
 
         [Transaction]
-        public bool IsDuplicateName(string ruleId, int companyId, Guid ruleUId)
+        public bool IsDuplicateName(string ruleId, int companyId, long ruleUId)
         {
-            return context.BS__EMS_COMPANY_RULE.Any(x => x.COMPANYID == companyId && x.RULEID == ruleId.Trim() && (x.RULEUID == Guid.Empty || x.RULEUID != ruleUId));
+            return context.BS__EMS_COMPANY_RULE.Any(x => x.COMPANYID == companyId && x.RULEID == ruleId.Trim() && (x.RULEUID < 0 || x.RULEUID != ruleUId));
         }
     }
 }

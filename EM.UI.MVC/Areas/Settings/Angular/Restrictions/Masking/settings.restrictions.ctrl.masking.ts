@@ -17,7 +17,8 @@ namespace settings.restrictions{
             },
             {
                 displayName: "",
-                action: () => null
+                action: () => null,
+                hide: true
             }
         ];
 
@@ -157,14 +158,13 @@ namespace settings.restrictions{
                 let maskIds = this.maskingEntities.filter((m) => m.selected).map((m) => m.id);
                 this.restrictionSvc.isLoading = true;
                 this.maskingSvc.deleteMaskEntities(maskIds).then((res) => {
-                    if (res.successful && res.errors.length == 0) {
-                        this.selectedMaskingIndex = -1;
-                        this.selectedMaskingId = -1;
-                        this.maskMembers = [];
-                        this.maskingEntities = [];
-                        this.isTabDirty = false;
-                        this.getMaskingEntities();
-
+                    this.selectedMaskingIndex = -1;
+                    this.selectedMaskingId = -1;
+                    this.maskMembers = [];
+                    this.maskingEntities = [];
+                    this.isTabDirty = false;
+                    this.getMaskingEntities();
+                    if (res.successful && res.errors.length == 0) {                        
                         this.uiAlertsService.addNewAlert({
                             type: 'success',
                             message: 'Deleted Successfully'

@@ -40,8 +40,8 @@ namespace EM.BusinessLogic.Awards
 
         DateTime? RetirementEligibilityDate { get; set; }
         DateTime? TaxationREDate { get; set; }
-        Guid? RuleUid { get; set; }
-        Guid? TaxationRuleUid { get; set; }
+        long? RuleUid { get; set; }
+        long? TaxationRuleUid { get; set; }
         DateTime SystemEntryDate { get; set; }
         List<string> AwardLabels { get; set; }
         GrantActionSetup GrantActionSetup { get; set; }

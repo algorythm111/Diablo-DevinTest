@@ -104,10 +104,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 			if (entityName == null && firstName != null && lastName != null)
 			{
 				string middle = (middleName != null ? middleName + ' ' : "");
-				if (!displayLastNameFirst)
-					fullName = firstName + ' ' + middle + lastName + (suffix == null ? "" : " " + suffix);
-				else
-					fullName = lastName + ", " + firstName + " " + middle + (suffix == null ? "" : suffix);
+				fullName = firstName + ' ' + middle + lastName + (suffix == null ? "" : " " + suffix);
 			}
 
 			/*
@@ -129,10 +126,8 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 			ClientData.PullData(ProcedureNames.fnGetSortName);
 			bool sortBylastName = false; //ClientData.ClientConfigurationData.SortBylastName;
 			string sortName = entityName;
-			if (entityName == null && !sortBylastName)
+			if (entityName == null)
 				sortName = firstName + " " + (middleName + " " ?? "") + lastName + (suffix == null ? "" : " " + suffix);
-			else if (entityName == null && sortBylastName)
-				sortName = lastName + ", " + firstName + " " + (middleName + " " ?? "") + (suffix == null ? "" : " " + suffix);
 			/*
 			WHEN @sEntityName IS NULL AND @bSortBylastName = 0
 				THEN @sFirstName + ' ' + ISNULL(@sMiddleName + ' ', '') + @sLastName + CASE WHEN @sSuffix IS NULL THEN '' ELSE ' ' + @sSuffix END

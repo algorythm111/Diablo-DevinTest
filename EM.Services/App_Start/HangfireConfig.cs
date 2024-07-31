@@ -31,10 +31,16 @@ namespace EM.Services
 
             try
             {
+                var options = new FluentNHibernateStorageOptions
+                {
+                    UpdateSchema = false
+                };
+
                 GlobalConfiguration.Configuration.UseLogProvider(new HangfireLogProvider());
-                var storage = FluentNHibernateStorageFactory.For(ProviderTypeEnum.OracleClient10Managed, "OracleContext");
+                var storage = FluentNHibernateStorageFactory.For(ProviderTypeEnum.OracleClient10Managed, "OracleContext", options);
                 GlobalConfiguration.Configuration.UseStorage(storage);
                 GlobalConfiguration.Configuration.UseActivator(new ContainerJobActivator(serviceProvider));
+                GlobalConfiguration.Configuration.UseSimpleAssemblyNameTypeSerializer();
                 GlobalJobFilters.Filters.Add(new AutomaticRetryAttribute { Attempts = 5 });
                 GlobalJobFilters.Filters.Add(new LogJobAttribute());
                 // Disable concurrency to avoid race conditions

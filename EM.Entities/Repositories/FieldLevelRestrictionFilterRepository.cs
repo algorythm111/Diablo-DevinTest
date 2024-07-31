@@ -21,6 +21,7 @@ namespace EM.Entities.Repositories
 {
     public class FieldLevelRestrictionFilterRepository : SessionInfoRepository, IFieldLevelRestrictionFilterRepository
     {
+        private const string FilterEntityNotFound = "Could not find the filter entity to delete.";
 
         public FieldLevelRestrictionFilterRepository(IOracleContext dbContext) : base(dbContext)
         {
@@ -37,7 +38,9 @@ namespace EM.Entities.Repositories
 
             var filterIds = lstFilters.Select(f => f.FilterId).ToList();
 
-            var lstAttributeCategory = context.EMS_EQUITYHOLDER_ATTRIBUTE.Where(a => a.COMPANYID == decCompanyId && a.SECURITYMATRIXENABLED == "Y").Select(a => new PartciapantAttributeCategory
+            var lstAttributeCategory = context.EMS_EQUITYHOLDER_ATTRIBUTE
+                .Where(a => a.COMPANYID == decCompanyId && a.SECURITYMATRIXENABLED.ToUpper().Equals("Y") && a.DISABLE.ToUpper().Equals("N"))
+                .Select(a => new PartciapantAttributeCategory
             {
                 AttributeCategoryId = a.ID,
                 AttributeCategoryName = a.ATTRIBUTENAME,
@@ -280,6 +283,7 @@ namespace EM.Entities.Repositories
         [Transaction]
         public ISaveResult DeleteParticipantFilter(int userId, List<int> filterIds)
         {
+            List<string> failedEntityNames = new List<string>();
             var result = new SaveResult();
 
             try
@@ -287,6 +291,11 @@ namespace EM.Entities.Repositories
                 foreach (var entityId in filterIds)
                 {
                     var filter = context.EMS_EQUITYHOLDER_FILTERS.Where(x => x.ID == entityId).FirstOrDefault();
+                    if (filter is null)
+                    {
+                        result.Errors.Add(FilterEntityNotFound);
+                        return result;
+                    }
 
                     // Check if there are entries in EMS_PARTICIPANT_FILTER_USER_MAPPINGS
                     var mappings = context.EMS_EQUITYHOLDER_FILTER_USER_MAPPINGS
@@ -295,7 +304,7 @@ namespace EM.Entities.Repositories
 
                     if (mappings)
                     {
-                        result.Errors.Add($"Cannot delete filter entity {filter.FILTERNAME} as it has associated user mappings.");
+                        failedEntityNames.Add(filter.FILTERNAME);
                         continue;
                     }
 
@@ -304,6 +313,12 @@ namespace EM.Entities.Repositories
                     filter.LASTMODDATETIME = DateTime.Now;
 
                 }
+
+                if (failedEntityNames.Count > 0)
+                {
+                    result.Errors.Add($"Cannot delete filter entities {string.Join(", ", failedEntityNames)} due to associated user mappings.");
+                }
+
                 context.SaveChanges();
             }
 
