@@ -21,7 +21,7 @@ namespace EM.Entities.Repositories
     /// </summary>
     public class EquityHolderAttributeMappingRepository : SessionInfoRepository, IEquityHolderAttributeMappingRepository
     {
-        private const string duplicateAttributeValue = "Value is already present for the date {0}";
+        private const string duplicateAttributeValue = "value is already exist for the date";
         private const string InvalidData = "Invalid Data.";
         private const string InvalidAsOfDate = "Invalid AsOfDate.";
         public EquityHolderAttributeMappingRepository(IOracleContext dbContext) : base(dbContext)
@@ -425,7 +425,7 @@ namespace EM.Entities.Repositories
             //If track entity then validate if value is available for same date then throw error msg
             if (IsValueAvailableForSameDate(attributeValues, equityHolderAttributeMapping.AttributeId, equityHolderAttributeMapping.AsOfDate, equityHolderAttributeMapping.Value) && equityHolderAttributeMapping.AsOfDate.HasValue)
             {
-                result.AddError(string.Format(duplicateAttributeValue, equityHolderAttributeMapping.AsOfDate.Value.ToString("MM/dd/yyyy")));
+                result.AddError($"{paData?.EMS_EQUITYHOLDER_ATTRIBUTE.ATTRIBUTENAME}: {duplicateAttributeValue} {equityHolderAttributeMapping.AsOfDate.Value.ToString("MM/dd/yyyy")}");
                 return result;
             }
 

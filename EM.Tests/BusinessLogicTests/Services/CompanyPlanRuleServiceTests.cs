@@ -44,14 +44,13 @@ namespace EM.Tests.BusinessLogicTests.Services
         public async Task DeleteCompanyLevelPlanRuleAsync_Invalid_Test()
         {
             //Arrange.
-            var idToDelete = Guid.Empty;
             var sut = CreateSubjectUnderTest(_companyPlanRuleRepo);
 
             // Mock
-            _companyPlanRuleRepo.GetCompanyLevelPlanRuleAsync(Arg.Any<int>(), Arg.Any<Guid>()).Returns((Guid.Empty, string.Empty));
+            _companyPlanRuleRepo.GetCompanyLevelPlanRuleAsync(Arg.Any<int>(), Arg.Any<long>()).Returns((0, string.Empty));
 
             // Act
-            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, _userId, idToDelete);
+            var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, _userId, 0);
 
             // Assert.
             result.Successful
@@ -71,11 +70,11 @@ namespace EM.Tests.BusinessLogicTests.Services
         public async Task DeleteCompanyLevelPlanRuleAsync_AssociatedWithPlan_Test()
         {
             //Arrange.
-            var idToDelete = Guid.NewGuid();
+            var idToDelete = 1;
             var sut = CreateSubjectUnderTest(_companyPlanRuleRepo);
 
             // Mock
-            _companyPlanRuleRepo.GetCompanyLevelPlanRuleAsync(Arg.Any<int>(), Arg.Any<Guid>()).Returns((idToDelete, PlanName));
+            _companyPlanRuleRepo.GetCompanyLevelPlanRuleAsync(Arg.Any<int>(), Arg.Any<long>()).Returns((idToDelete, PlanName));
 
             // Act
             var result = await sut.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, _userId, idToDelete);
@@ -102,11 +101,11 @@ namespace EM.Tests.BusinessLogicTests.Services
         public async Task DeleteCompanyLevelPlanRuleAsync_Test()
         {
             //Arrange.
-            var idToDelete = Guid.NewGuid();
+            var idToDelete = 1;
             var sut = CreateSubjectUnderTest(_companyPlanRuleRepo);
 
             // Mock
-            _companyPlanRuleRepo.GetCompanyLevelPlanRuleAsync(Arg.Any<int>(), Arg.Any<Guid>())
+            _companyPlanRuleRepo.GetCompanyLevelPlanRuleAsync(Arg.Any<int>(), Arg.Any<long>())
                 .Returns((idToDelete, string.Empty));
             _companyPlanRuleRepo.DeleteCompanyLevelPlanRuleAsync(COMPANY_ID, _userId, idToDelete)
                 .Returns(new SaveResult());
@@ -127,7 +126,7 @@ namespace EM.Tests.BusinessLogicTests.Services
         public void CreateRule_ValidationFailure_IfCompanyIdIsEmpty_ThrowsValidationException()
         {
             // Arrange
-            var ruleUID = Guid.NewGuid();
+            var ruleUID = 1;
             var companyRuleDto = new CompanyRuleDTO
             {
                 RuleUID = ruleUID,
@@ -184,7 +183,7 @@ namespace EM.Tests.BusinessLogicTests.Services
         public void CreateRule_ValidationFailure_IfRuleIdIsEmpty_ThrowsValidationException()
         {
             // Arrange
-            var ruleUID = Guid.NewGuid();
+            var ruleUID = 1;
             var companyRuleDto = new CompanyRuleDTO
             {
                 RuleUID = ruleUID,
@@ -242,7 +241,7 @@ namespace EM.Tests.BusinessLogicTests.Services
         public void CreateRule_ValidationSuccess_CallsRepositoryMethod()
         {
             // Arrange
-            var ruleUID = Guid.NewGuid();
+            var ruleUID = 1;
             var companyRuleDto = new CompanyRuleDTO
             {
                 RuleUID = ruleUID,
@@ -290,7 +289,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             };
             CompanyRuleValidator validator = new CompanyRuleValidator(_companyRuleValidationRepo);
             var validatorResult = validator.Validate(companyRuleDto);
-            _companyPlanRuleRepo.CreateRule(companyRuleDto, _userId).Returns(new SaveResult<Guid>());
+            _companyPlanRuleRepo.CreateRule(companyRuleDto, _userId).Returns(new SaveResult<long>());
             var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
 
             // Act
@@ -306,7 +305,7 @@ namespace EM.Tests.BusinessLogicTests.Services
         public void GetRule_ValidRuleId_ReturnsCompanyRuleDto()
         {
             // Arrange
-            var ruleUid = Guid.Parse("0B800FDC6A3B7B4AB8C0862712D20991");
+            var ruleUid = long.Parse("2");
             _companyPlanRuleRepo.GetRule(ruleUid).Returns(new CompanyRuleDTO());
             var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
 
@@ -321,7 +320,7 @@ namespace EM.Tests.BusinessLogicTests.Services
         public async Task UpdateRule_ValidationFailure_IfRuleIdIsEmpty_ThrowsValidationException()
         {
             // Arrange
-            var ruleUID = Guid.NewGuid();
+            var ruleUID = 1;
             var companyRuleDto = new CompanyRuleDTO
             {
                 RuleUID = ruleUID,
@@ -378,7 +377,7 @@ namespace EM.Tests.BusinessLogicTests.Services
         public async Task UpdateRule_ValidationFailure_IfCompanyIdIsEmpty_ThrowsValidationException()
         {
             // Arrange
-            var ruleUID = Guid.NewGuid();
+            var ruleUID = 1;
             var companyRuleDto = new CompanyRuleDTO
             {
                 RuleUID = ruleUID,
@@ -436,7 +435,7 @@ namespace EM.Tests.BusinessLogicTests.Services
         public async Task UpdateRule_ValidationSuccess_CallsRepositoryMethod()
         {
             // Arrange
-            var ruleUID = Guid.NewGuid();
+            var ruleUID = 1;
             var companyRuleDto = new CompanyRuleDTO
             {
                 RuleUID = ruleUID,
@@ -481,9 +480,9 @@ namespace EM.Tests.BusinessLogicTests.Services
                 GrantHoldingPeriodDerivation = 35,
                 GrantHoldingPeriodTypeDerivation = "Y",
                 GrantDateSelectionType = null
-            }; 
+            };
             CompanyRuleValidator validator = new CompanyRuleValidator(_companyRuleValidationRepo);
-            var validatorResult = validator.Validate(companyRuleDto); 
+            var validatorResult = validator.Validate(companyRuleDto);
             _companyPlanRuleRepo.UpdateRule(companyRuleDto, _userId).Returns(new SaveResult());
             var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
 
@@ -492,7 +491,7 @@ namespace EM.Tests.BusinessLogicTests.Services
 
             // Assert
             validatorResult.IsValid.Should().BeTrue();
-            result.Should().NotBeNull();          
+            result.Should().NotBeNull();
             await _companyPlanRuleRepo.Received(1).UpdateRule(companyRuleDto, _userId);
         }
 
@@ -568,7 +567,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             // Arrange
             var companyId = 153600;
             var userId = 3821265;
-            var ruleUids = new[] { Guid.Parse("FD2BE685A1653C41A4F3E5734F2459D1"), Guid.Parse("D9E511F01256F14B87AD2300DC3C7EB8") };
+            var ruleUids = new[] { long.Parse("1"), long.Parse("2") };
             var expectedResult = new SaveResult();
             _companyPlanRuleRepo.RecalculateCompanyRules(companyId, userId, ruleUids).Returns(expectedResult);
             var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
@@ -587,7 +586,7 @@ namespace EM.Tests.BusinessLogicTests.Services
         {
             // Arrange
             var planId = 1442884;
-            var grantOrAwardId = 10504910; 
+            var grantOrAwardId = 10504910;
             var isAward = false;
             var isTaxRe = false;
             DateTime? expectedDate;
@@ -605,10 +604,10 @@ namespace EM.Tests.BusinessLogicTests.Services
                 expectedDate = null;
             }
 
-            Guid? expectedRuleId = Guid.Parse("0B800FDC6A3B7B4AB8C0862712D20991");
+            long? expectedRuleId = long.Parse("1");
             _companyPlanRuleRepo.GetCalculatedGrantREDate(planId, grantOrAwardId, isAward, isTaxRe)
             .Returns(Tuple.Create(expectedDate, expectedRuleId));
-            _companyPlanRuleRepo.GetRuleId(Arg.Any<Guid>()).Returns("QARE120#@!");
+            _companyPlanRuleRepo.GetRuleId(Arg.Any<long>()).Returns("QARE120#@!");
             var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
 
             // Act
@@ -618,7 +617,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             result.Should().NotBeNull();
             result.Should().BeOfType<GrantRetirementEligibilityRecalRuleMappingDTO>();
             _companyPlanRuleRepo.Received(1).GetCalculatedGrantREDate(planId, grantOrAwardId, isAward, isTaxRe);
-            _companyPlanRuleRepo.Received(1).GetRuleId(Arg.Any<Guid>());
+            _companyPlanRuleRepo.Received(1).GetRuleId(Arg.Any<long>());
         }
 
         [Fact]
@@ -630,7 +629,7 @@ namespace EM.Tests.BusinessLogicTests.Services
             var isAward = false;
             var isTaxRe = false;
             _companyPlanRuleRepo.GetCalculatedGrantREDate(planId, grantOrAwardId, isAward, isTaxRe).ReturnsNull();
-            _companyPlanRuleRepo.GetRuleId(Arg.Any<Guid>()).ReturnsNull();
+            _companyPlanRuleRepo.GetRuleId(Arg.Any<long>()).ReturnsNull();
             var service = new CompanyPlanRuleService(_companyPlanRuleRepo, _companyRuleValidationRepo);
 
             // Act

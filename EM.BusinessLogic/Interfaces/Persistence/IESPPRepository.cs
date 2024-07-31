@@ -1,7 +1,7 @@
-﻿using System.Collections.Generic;
-using EM.BusinessLogic.Awards;
+﻿using EM.BusinessLogic.Awards;
 using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.Interfaces.Results;
+using System.Collections.Generic;
 
 namespace EM.BusinessLogic.Interfaces.Persistence
 {
@@ -14,7 +14,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         string OfferingPeriodNotActivatedMessage(int companyId);
         string PlanTermContribUndefinedMessage(int companyId);
         ISaveResult SubmitExport(int connectorId, int companyId, int connectorFileId, int esppPlanId,
-            int offeringPeriodId, int purchasePeriodId, int masterPurchaseId, string destinationCode, bool exportSentItems, bool forceExport);
+            int offeringPeriodId, int purchasePeriodId, int masterPurchaseId, string destinationCode, bool exportSentItems, bool isDelta, bool forceExport);
         List<EquityHolderESPPPurchase> GetEquityHolderEsppPurchases(int equityHolderId);
 
     }

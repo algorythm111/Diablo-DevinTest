@@ -15,7 +15,7 @@ namespace EM.Entities.Connectors
 
         public decimal CONNECTORKEYID { get; set; }
         
-        [StringLength(200)]
+        [StringLength(255)]
         public string VALUE { get; set; }
 
         public DateTime? LASTMODIFIEDDATE { get; set; }

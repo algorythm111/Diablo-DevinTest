@@ -53,6 +53,9 @@ namespace EM.Entities.Brokers.Configurations
 
                 Property(e => e.FIELDNAME)
                 .IsUnicode(false);
+
+                Property(e => e.RECORDTYPE)
+                .IsUnicode(false);
         }
     }
 }

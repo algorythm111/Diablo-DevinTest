@@ -15,6 +15,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         List<MenuItem> GetMenuItems(string suid, int companyId);
         List<MenuSearchResult> SearchForLinks(string suid, int companyId, string prefixText, int searchLimit);
         string GetHomePageText(int roleId, string suid);
+        [Obsolete]
         string GetVersionInfo();
         IEnumerable<int> GetCustomCSSIds(string suid = "", int companyId = 0);
         int GetChannelPartnerId(string urlDomainPrefix, int companyId = 0);

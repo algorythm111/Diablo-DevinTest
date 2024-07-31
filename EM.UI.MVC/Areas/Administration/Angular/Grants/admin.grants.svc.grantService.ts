@@ -1617,6 +1617,12 @@
             case 'PSU':
             case 'CPSU':
             case 'PIU':
+            case 'CPSUB':
+            case 'CPSUM':
+            case 'PSSB':
+            case 'PSSM':
+            case 'PSUB':
+            case 'PSUM':
                 return true;
         }
         return null;

@@ -8,6 +8,6 @@ namespace EM.BusinessLogic.Interfaces.Validation
 {
     public interface ICompanyRuleValidationRepository
     {
-        bool IsDuplicateName(string name, int companyId, Guid ruleUId);
+        bool IsDuplicateName(string name, int companyId, long ruleUId);
     }
 }

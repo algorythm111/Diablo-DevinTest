@@ -33,6 +33,7 @@ namespace EM.UI.MVC
                     // Certain pages (currently Syncfusion ej2 and Help) require the use of inline styles 
                     string path = context.Request.Uri.AbsolutePath;
                     bool allowUnsafeAttributesInCsp = path.StartsWith("/em/help", StringComparison.OrdinalIgnoreCase)
+                        || string.Equals(path, "/em/Reports/Loader", StringComparison.OrdinalIgnoreCase)
                         || string.Equals(path, "/em/Edit/Document", StringComparison.OrdinalIgnoreCase)
                         || string.Equals(path, "/em/Administration/FileManager/Index", StringComparison.OrdinalIgnoreCase);
 

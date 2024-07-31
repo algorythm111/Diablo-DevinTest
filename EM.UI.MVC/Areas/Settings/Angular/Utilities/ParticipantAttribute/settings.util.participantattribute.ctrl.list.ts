@@ -8,7 +8,7 @@
             { field: 'name', displayName: 'NAME', visible: true },
             { field: 'description', displayName: 'DESCRIPTION', visible: true },
             { field: 'isTracked', displayName: 'TRACKED', visible: true, cellFilter: "friendlyBoolFilter", filter: { type: 'select' }, filterCellFiltered: true },
-            { field: 'securityMatrixEnabled', displayName: 'SECURITY MATRIX', visible: true, cellFilter: "friendlyBoolFilter", filter: { type: 'select' }, filterCellFiltered: true },
+            { field: 'securityMatrixEnabled', displayName: 'SECURITY PARAMETER', visible: true, cellFilter: "friendlyBoolFilter", filter: { type: 'select' }, filterCellFiltered: true },
             { field: 'disable', displayName: 'DISABLE', visible: true, cellFilter: "friendlyBoolFilter", filter: { type: 'select' }, filterCellFiltered: true },
             { field: 'lastModDateTime', displayName: 'Last Modified', cellFilter: "companyDate", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: false },
         ];

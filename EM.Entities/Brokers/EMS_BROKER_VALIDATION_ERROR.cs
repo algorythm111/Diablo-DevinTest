@@ -45,6 +45,9 @@ namespace EM.Entities.Brokers
         [StringLength(100)]
         public string FIELDNAME { get; set; }
 
+        [StringLength(1)]
+        public string RECORDTYPE { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual EMS_BROKER EMS_BROKER { get; set; }

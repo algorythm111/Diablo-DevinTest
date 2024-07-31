@@ -93,6 +93,8 @@ namespace EM.Tests
         public IFxRateRepository FxRateRepository => _scope.ServiceProvider.GetService<IFxRateRepository>();
         public IEquityHolderAttributeRepository EquityHolderAttributeRepository => _scope.ServiceProvider.GetService<IEquityHolderAttributeRepository>();
         public IEquityHolderAttributeMappingRepository EquityHolderAttributeMappingRepository => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingRepository>();
+        public IFieldLevelRestrictionMaskingRepository FieldLevelRestrictionMaskingRepository => _scope.ServiceProvider.GetService<IFieldLevelRestrictionMaskingRepository>();
+        public IFieldLevelRestrictionFilterRepository FieldLevelRestrictionFilterRepository => _scope.ServiceProvider.GetService<IFieldLevelRestrictionFilterRepository>();
         public IEquityHolderAttributeService EquityHolderAttributeService => _scope.ServiceProvider.GetService<IEquityHolderAttributeService>();
         public IEquityHolderAttributeMappingService EquityHolderAttributeMappingService => _scope.ServiceProvider.GetService<IEquityHolderAttributeMappingService>();
         public IReportRestrictionService ReportRestrictionService => _scope.ServiceProvider.GetService<IReportRestrictionService>();
@@ -253,6 +255,8 @@ namespace EM.Tests
             collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
             collection.AddScoped<IEquityHolderAttributeRepository, EquityHolderAttributeRepository>();
             collection.AddScoped<IEquityHolderAttributeMappingRepository, EquityHolderAttributeMappingRepository>();
+            collection.AddScoped<IFieldLevelRestrictionMaskingRepository, FieldLevelRestrictionMaskingRepository>();
+            collection.AddScoped<IFieldLevelRestrictionFilterRepository, FieldLevelRestrictionFilterRepository>();
             collection.AddScoped<IReportRestrictionRepository, ReportRestrictionRepository>();
             collection.AddScoped<IRestrictionRepository, RestrictionRepository>();
             collection.AddScoped<IMergeService, MergeService>();

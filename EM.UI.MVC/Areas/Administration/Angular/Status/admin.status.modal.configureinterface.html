@@ -32,7 +32,13 @@
             <div class="col-sm-3">
                 <div class="form form-group">
                     <label class="control-label" for="brokerClientId">BROKER - CLIENT ID</label>
-                    <input type="text" class="form-control input-sm" id="brokerClientId" name="brokerClientId" ng-model="ctrl.brokerProfile.connectorClientId" element-modifier="inputValModifier" />
+                    <input type="text" 
+                           class="form-control input-sm" 
+                           maxlength="50"
+                           id="brokerClientId" 
+                           name="brokerClientId"
+                           ng-model="ctrl.brokerProfile.connectorClientId" 
+                           element-modifier="inputValModifier" />
                 </div>
             </div>
             <div class="col-sm-3" ng-if="ctrl.brokerProfile.connectorCompanyName == 'BAML'">
@@ -52,7 +58,12 @@
             <div class="col-sm-3" ng-if="ctrl.brokerProfile.showExportFileNamePrefixField">
                 <div class="form form-group">
                     <label class="control-label" for="brokerClientId">EXPORT FILE NAME PREFIX</label>
-                    <input type="text" class="form-control input-sm" id="fileNamePrefix" name="fileNamePrefix" ng-model="ctrl.brokerProfile.fileNamePrefix" element-modifier="inputValModifier" />
+                    <input type="text" 
+                           class="form-control input-sm" 
+                           id="fileNamePrefix" 
+                           name="fileNamePrefix" 
+                           ng-model="ctrl.brokerProfile.fileNamePrefix" 
+                           element-modifier="inputValModifier" />
                 </div>
             </div>
             <div class="col-sm-3" ng-if="ctrl.showCustomFileNameCompanyIdentifier">

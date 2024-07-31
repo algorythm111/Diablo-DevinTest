@@ -8,5 +8,6 @@
         public string Message { get; set; }
         public decimal? FileRecNum { get; set; }
         public string FieldName { get; set; }
+        public string RecordType { get; set; }
     }
 }

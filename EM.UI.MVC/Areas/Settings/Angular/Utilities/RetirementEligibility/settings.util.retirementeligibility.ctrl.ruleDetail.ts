@@ -13,12 +13,12 @@
         selectedGrantHoldingPeriodTypeDerivation: IType = this.getYearMonthDays("Y")[0];
         selectedServicePeriodTypeDerivation: IType = this.getYearMonthDays("Y")[0];
         selectedGrantTypes: ICompanyRuleGrantTypeMappings[];
-        ruleUId: string;
+        ruleUId: number;
         isCreatingNew: boolean;
         attributes: IParticipantAttributes[];
         validationContext: any = {};
         actionList: Readonly<uic.types.ICallbackAction[]>;
-        selectedGrantDateType: IType = this.grantDateTypes[0];
+        selectedGrantDateType: IType;
         grantDate: Date;
         getYearMonthDays(key): IType[] {
             let yearMonthDays = [{ key: "Y", value: "YEARS", placeholder: "Years" }, { key: "M", value: "MONTHS", placeholder: "Months" },
@@ -58,7 +58,7 @@
             uiAlertsService.clearAlerts();
             this.isCreatingNew = this.isNewItem(this.ruleUId);
             this.retirementEligibilitySvc.isCreatingNew = this.isCreatingNew;
-             let grantTypePromise = this.retirementEligibilitySvc.getGrantTypes();
+            let grantTypePromise = this.retirementEligibilitySvc.getGrantTypes();
             grantTypePromise.then(result => {
                 this.grantTypes = result.data;
             });
@@ -110,7 +110,7 @@
             });
 
         }
-       
+
         private loadData(ruleUId) {
             this.utilitiesMainService.isInitialized.intialized = false;
             let getRetirementEligibilityPromise = this.retirementEligibilitySvc.getRuleDetails(ruleUId);
@@ -200,7 +200,7 @@
                 if (this.rule.grantDateSelectionType)
                     this.selectedGrantDateType = this.grantDateTypes.filter(i => i.key === this.rule.grantDateSelectionType)[0];
                 if (this.rule.grantDate)
-                    this.grantDate = new Date(this.rule.grantDate); 
+                    this.grantDate = new Date(this.rule.grantDate);
             });
         }
 
@@ -301,11 +301,12 @@
             this.rule.applyToFRRE = this.applyToFR;
             this.rule.applyToTaxationRE = this.applyToTaxation;
             this.rule.participantAttributes = this.retirementEligibilitySvc.participantAttributeDetails;
-            if (this.grantDate)
+            if (this.grantDate && this.selectedGrantDateType)
                 this.rule.grantDateSelectionType = this.selectedGrantDateType.key;
             else {
                 this.rule.grantDateSelectionType = null;
                 this.selectedGrantDateType = null;
+                this.grantDate = null;
             }
             this.rule.grantDate = this.grantDate;
             if (this.isCreatingNew)
@@ -360,7 +361,7 @@
 
     }
     interface IStateParams extends ng.ui.IStateService {
-        id: string;
+        id: number;
     }
     angular.module("settings.util")
         .controller("settingsUtilRuleDetailController", RuleDetailController);
