@@ -386,6 +386,7 @@ namespace EM.Tests
             collection.AddSingleton<IFileService, FileService>();
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
             collection.AddScoped<IFeature, InvestorLinkingFeature>();
+            collection.AddScoped<IFeature, EnableRetirementEligibilityRule>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();

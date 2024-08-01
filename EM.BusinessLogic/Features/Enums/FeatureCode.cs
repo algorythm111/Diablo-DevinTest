@@ -20,5 +20,6 @@
         EnableAdvanceCustomReporting,
         SecurityAdminRestriction,
         Restrictions,
+       EnableRetirementEligibilityRule
     }
 }
