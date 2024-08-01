@@ -326,7 +326,7 @@
                 loginId: this.loginId,
                 isReadOnly: this.profileState.isReadOnly,
                 mergeFields: this.mergeFields,
-                headers: [this.gatewaySvc.defaultHeaderAuth()],
+                headers: [this.gatewaySvc.defaultCsrfAuth()],
                 data: data,
                 documentName: documentName,
                 documentId: documentId,
