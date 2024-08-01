@@ -1072,7 +1072,8 @@ namespace EM.Entities.Repositories
                                 x.SEVERITY,
                                 x.EXPORTTYPE,
                                 x.FILERECNUM,
-                                x.FIELDNAME
+                                x.FIELDNAME,
+                                x.RECORDTYPE
                             }).ToList();
 
                 string exportKeyName = "";
@@ -1130,6 +1131,7 @@ namespace EM.Entities.Repositories
                     err.Message = string.Join(", ", errTexts);
                     err.FileRecNum = entity.FILERECNUM;
                     err.FieldName = entity.FIELDNAME;
+                    err.RecordType = entity.RECORDTYPE;
                     errList.Add(err);
                 }
 

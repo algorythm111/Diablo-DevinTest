@@ -13,7 +13,7 @@ namespace EM.Entities.Companies
     public partial class BS__EMS_COMPANY_RULE
     {
         [Key]
-        public Guid RULEUID { get; set; }
+        public long RULEUID { get; set; }
 
         [Required]
         public decimal? COMPANYID { get; set; }
@@ -91,7 +91,7 @@ namespace EM.Entities.Companies
         public virtual ICollection<BS__EMS_RULE_GRANT_TYPE_MAPPING> BS__EMS_RULE_GRANT_TYPE_MAPPING { get; set; }
 
         public virtual ICollection<BS__EMS_RULE_EQUITYHOLDER_ATTRIBUTE_MAPPING> BS__EMS_RULE_PA_MAPPING { get; set; }
-        
+
         public virtual ICollection<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT_RE { get; set; }
         public virtual ICollection<BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT> BS__EMS_RETIREMENT_ELIGIBILITY_BATCH_REPORT_TAXRE { get; set; }
 

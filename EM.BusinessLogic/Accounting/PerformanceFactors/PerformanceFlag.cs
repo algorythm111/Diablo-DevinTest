@@ -25,15 +25,9 @@ namespace EM.BusinessLogic.Accounting.PerformanceFactors
         [Transaction]
         public ISaveResult Save(IAccountingRepository accountingRepository)
         {
-            if (IsValid)
-            {
-                return accountingRepository.SavePerformanceFlag(this);
-            }
             var result = Validate();
             if (IsValid)
-            {
-                return Save(accountingRepository);
-            }
+                return accountingRepository.SavePerformanceFlag(this);
 
             var errFac = new ResultErrorFactory();
             return errFac.GetErrorResult(result);

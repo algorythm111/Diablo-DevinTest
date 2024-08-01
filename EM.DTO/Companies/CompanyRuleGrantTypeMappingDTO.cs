@@ -8,6 +8,6 @@ namespace EM.DTO.Companies
     {
         public int EMSAwardTypeID { get; set; }
         public string AwardTypeName { get; set; }
-        public Guid RuleUID { get; set; }
+        public long RuleUID { get; set; }
     }
 }

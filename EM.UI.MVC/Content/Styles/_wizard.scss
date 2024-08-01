@@ -1,20 +1,21 @@
 @import 'bootstrap/type';
 @import 'bootstrapvariables';
+@import '../node_modules/bootstrap-sass/assets/stylesheets/bootstrap/mixins/vendor-prefixes';
 
-$certent-wizard: #E4E4E4 !default;
 $card-padding: 1rem;
 
 .wizard {
     background-color: white;
-    border: 1px solid $certent-wizard;
+    border: 1px solid $panel-default-border;
     border-radius: 5px;
     margin-bottom: 1rem;
+    @include box-shadow(0 4px 8px rgb(0 0 0 / 8%));
 
     &__container {
     }
 
     &__header {
-        border-bottom: 1px solid $certent-wizard;
+        border-bottom: 1px solid $panel-default-border;
 
         &-title {
             padding: 2rem $card-padding;
@@ -22,7 +23,7 @@ $card-padding: 1rem;
         }
 
         &-steps {
-            border-top: 1px solid $certent-wizard;
+            border-top: 1px solid $panel-default-border;
         }
 
         &-step {
@@ -60,7 +61,7 @@ $card-padding: 1rem;
     }
 
     &__footer {
-        border-top: 1px solid $certent-card;
+        border-top: 1px solid $panel-default-border;
         padding: 2rem $card-padding;
     }
 
@@ -70,7 +71,7 @@ $card-padding: 1rem;
         padding: 10px 15px;
         margin-bottom: -1px;
         background-color: #fff;
-        border: 1px solid #ddd;
+        border: 1px solid $panel-default-border;
 
         i {
             position: relative;

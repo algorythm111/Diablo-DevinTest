@@ -26,14 +26,14 @@ namespace EM.BusinessLogic.Awards
         public int CompanyId { get; set; }
         public int PlanId { get; set; }
         public string PlanName { get; set; }
-        
+
         public int VestingScheduleId { get; set; }
         public int VestingTemplateId { get; set; }
         public string VestingTemplateName { get; set; }
         public string AwardComment { get; set; }
         public string StockExchangeCurrency { get; set; }
         public EmployeeAwardAccountingMethod EmployeeAwardAccountingMethod { get; set; }
-        public DateTime AccountingCreateDate { get; set; } 
+        public DateTime AccountingCreateDate { get; set; }
         public DateTime? RetirementEligibilityDate { get; set; }
         public DateTime? TaxationREDate { get; set; }
         public DateTime SystemEntryDate { get; set; }
@@ -79,8 +79,8 @@ namespace EM.BusinessLogic.Awards
         public List<GeneralCodes> ConnectorKeyValues { get; set; }
         public bool TaxationRetirementEligible { get; set; }
         public bool HasLongSharesLots { get; set; }
-        public Guid? RuleUid { get; set; }
-        public Guid? TaxationRuleUid { get; set; }
+        public long? RuleUid { get; set; }
+        public long? TaxationRuleUid { get; set; }
         public string RetirementEligibilityRuleName { get; set; }
         public string TaxationRetirementEligibilityRuleName { get; set; }
 

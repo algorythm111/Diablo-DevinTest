@@ -1380,7 +1380,7 @@ namespace EM.Entities.Repositories
                 entity.REQUIRESAMEPAYMENTMETHOD = companyBrokerSettings.RequireSamePaymentMethod ? "Y" : "N";
 
                 var brokercompanyfeeEntity = context.EMS_COMPANY_BROKER_FEES.Where(t => t.COMPANYBROKERID == entity.COMPANYBROKERID).ToList();
-                if (brokercompanyfeeEntity != null)
+                if (brokercompanyfeeEntity.Any())
                 {
                     foreach (var record in brokercompanyfeeEntity)
                     {
@@ -1398,7 +1398,7 @@ namespace EM.Entities.Repositories
                         }
                     }
                 }
-                else if (brokercompanyfeeEntity == null && companyBrokerSettings.BrokerFees.Any())
+                else if (companyBrokerSettings.BrokerFees.Any())
                 {
                     var key = context.Database.SqlQuery<decimal>("SELECT SEQ_EMS_COBRKR_FEES_ID.NEXTVAL FROM DUAL").First();
                     foreach (var brokerFee in companyBrokerSettings.BrokerFees)

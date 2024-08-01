@@ -6,7 +6,7 @@ namespace EM.DTO.Awards
 {
     public class GrantRetirementEligibilityRecalRuleMappingDTO
     {
-        public Guid RuleUId { get; set; }
+        public long RuleUId { get; set; }
         public string RuleName { get; set; }
         public DateTime ReCalculatedDate { get; set; }
     }

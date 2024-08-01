@@ -94,6 +94,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<string>))]
         [HttpGet]
         [Transaction(Web = true)]
+        [Obsolete]
         public HttpResponseMessage GetVersionInfo()
         {
             _logger.Debug("Starting GetVersionInfo. Executing _siteRepository.GetVersionInfo()");

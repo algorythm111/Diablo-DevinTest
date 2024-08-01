@@ -5,6 +5,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 using EM.Entities.Analytics;
 using EM.Entities.Awards;
 using EM.Entities.Companies;
+using EM.Entities.Connectors;
 using EM.Entities.Lookups;
 using EM.Entities.Plans;
 using EM.Entities.Section16;
@@ -202,5 +203,8 @@ namespace EM.Entities.Equityholders
         public virtual ICollection<EMS_EQUITYHOLDER_GROUP> EMS_EQUITYHOLDER_GROUP { get; set; }
         public virtual ICollection<EMS_EQUITYHOLDER_GROUP_MEMBER> EMS_EQUITYHOLDER_GROUP_MEMBERSHIPS { get; set; }
         public virtual ICollection<EQUITYHOLDER_COMPANY_CONTACT> EQUITYHOLDER_COMPANY_CONTACTS { get; set; }
+
+        [InverseProperty(nameof(EMS_CONNECTOR_EQHOLDER_PROP.EMS_EQUITYHOLDER))]
+        public virtual ICollection<EMS_CONNECTOR_EQHOLDER_PROP> EMS_CONNECTOR_EQHOLDER_PROPS { get; set; } = new HashSet<EMS_CONNECTOR_EQHOLDER_PROP>();
     }
 }

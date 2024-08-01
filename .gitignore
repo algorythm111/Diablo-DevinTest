@@ -481,7 +481,8 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.errormodal.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.nextgenbrokererrordetail.js
-/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.nextgenbrokerinterface.errormodal.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.nextgenimpbrokerinterface.errormodal.js
+/EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.nextgenexpbrokerinterface.errormodal.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.brokerinterface.esppfiles.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppinterface.enabledisablefile.js
 /EM.UI.MVC/Areas/Administration/Angular/Status/admin.status.ctrl.esppinterface.import.js

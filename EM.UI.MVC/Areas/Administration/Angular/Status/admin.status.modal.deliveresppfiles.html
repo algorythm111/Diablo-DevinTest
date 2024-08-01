@@ -84,6 +84,18 @@
             </div>
         </div>
     </div>
+    <div class="col-sm-12" ng-if="ctrl.enableDeltaExport">
+        <div class="form form-group">
+            <div class="radio radio-primary">
+                <input type="radio" id="FullFile" name="FullFile" ng-model="ctrl.isDelta" value="false">
+                <label class="control-label" for="FullFile">Produce Full File</label>
+            </div>
+            <div class="radio radio-primary">
+                <input type="radio" id="DeltaFile" name="DeltaFile" ng-model="ctrl.isDelta" value="true">
+                <label class="control-label" for="DeltaFile">Produce Delta File</label>
+            </div>
+        </div>
+    </div>
 </div>
 <div class="modal-footer">
     <button class="btn btn-primary" type="button" ng-if="ctrl.loadcomplete && ctrl.esppOptions.offeringPeriodId && ctrl.esppOptions.purchasePeriodId && (ctrl.esppOptions.masterPurchaseId || !ctrl.hideIncludePreviouslySentRecords)" ng-click="ctrl.ok()">
