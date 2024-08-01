@@ -35,12 +35,17 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<ImportRunLog> GetUploadLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount)
         {
+            var nextGenSource = "NextGen";
+            string[] discardedFileNames = { "newtxns", "optextax" };
             var runLogs =
                 (from se in context.EMS_IMPORT_SECURITY
                     join mi in context.IMP_MASTERINPUTS on se.MASTERINPUTID equals mi.MASTERINPUTID
                     select new { se.ROLEID, mi.FILETYPE })
                 .Where(x => x.ROLEID == roleId)
-                .SelectMany(x => context.IMP_RUNLOG.Where(y => y.COMPANYID == companyId && y.FILENAME.ToLower().StartsWith((x.FILETYPE + "_").ToLower())));
+                .SelectMany(x => context.IMP_RUNLOG.Where(y => y.COMPANYID == companyId && 
+                                                               y.FILENAME.ToLower().StartsWith((x.FILETYPE + "_").ToLower()) &&
+                                                               !(y.SOURCE == nextGenSource &&
+                                                                discardedFileNames.Contains((y.FILENAME.Substring(0, y.FILENAME.IndexOf("_"))).Replace("_", "")))));
             totalCount = runLogs.Count();
 
             var page = runLogs
