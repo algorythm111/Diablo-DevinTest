@@ -30,6 +30,7 @@ using System.Text.RegularExpressions;
 using NewRelic.Api.Agent;
 using System.Threading.Tasks;
 using System.Web.Script.Serialization;
+using System.Configuration;
 
 namespace EM.Services.Controllers
 {
@@ -2110,7 +2111,7 @@ namespace EM.Services.Controllers
             response.CompanyId = SessionVars.CompanyID;
             response.LogonToken = GetDundasLogonToken();
             response.DundasReportId = null;
-            response.SymphonyManagedUrl = System.Configuration.ConfigurationManager.AppSettings["SymphonyManagedUrl"];
+            response.SymphonyManagedUrl = ConfigurationManager.AppSettings.Get("SymphonyManagedUrl");
 
             return Request.CreateResponse(response);
         }
@@ -2132,7 +2133,7 @@ namespace EM.Services.Controllers
             response.CompanyId = SessionVars.CompanyID;
             response.LogonToken = GetDundasLogonToken();
             response.DundasReportId = null;
-            response.SymphonyManagedUrl = System.Configuration.ConfigurationManager.AppSettings["SymphonyManagedUrl"];
+            response.SymphonyManagedUrl = ConfigurationManager.AppSettings.Get("SymphonyManagedUrl");
 
             return Request.CreateResponse(response);
         }
