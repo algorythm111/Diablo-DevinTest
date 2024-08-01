@@ -2376,9 +2376,6 @@
     <Content Include="Scripts\Angular\modules\util\util.polyfills.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\uicomponents.types.ts" />
     <TypeScriptCompile Include="Scripts\currentContext.ts" />
-    <Content Include="App.config">
-      <SubType>Designer</SubType>
-    </Content>
     <Content Include="Areas\Administration\Content\_uploadStatus.scss" />
     <Content Include="Areas\Settings\Views\DashboardEditor\Index.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\InteractiveReport.cshtml" />
@@ -2570,7 +2567,7 @@
     <Content Include="Content\LegacyStyles\Areas\login-legacy.css.map">
       <DependentUpon>login-legacy.css</DependentUpon>
     </Content>
-    <Content Include="database.config">
+    <Content Include="database.Debug.config">
       <SubType>Designer</SubType>
     </Content>
     <Content Include="Scripts\Angular\modules\util\util.drtv.autofocus.js" />
