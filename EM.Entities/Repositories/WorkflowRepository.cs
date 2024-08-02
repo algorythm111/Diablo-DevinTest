@@ -9,7 +9,6 @@ using System.Linq.Expressions;
 using System.Text.RegularExpressions;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
-using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Workflow;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
@@ -35,8 +34,6 @@ namespace EM.Entities.Repositories
         [Transaction]
         public List<ImportRunLog> GetUploadLogs(int roleId, int companyId, int pageSize, int pageNum, out int totalCount)
         {
-            var nextGenSource = "NextGen";
-            string[] discardedFileNames = { "newtxns", "optextax" };
             var runLogs =
                 (from se in context.EMS_IMPORT_SECURITY
                     join mi in context.IMP_MASTERINPUTS on se.MASTERINPUTID equals mi.MASTERINPUTID
@@ -44,8 +41,7 @@ namespace EM.Entities.Repositories
                 .Where(x => x.ROLEID == roleId)
                 .SelectMany(x => context.IMP_RUNLOG.Where(y => y.COMPANYID == companyId && 
                                                                y.FILENAME.ToLower().StartsWith((x.FILETYPE + "_").ToLower()) &&
-                                                               !(y.SOURCE == nextGenSource &&
-                                                                discardedFileNames.Contains((y.FILENAME.Substring(0, y.FILENAME.IndexOf("_"))).Replace("_", "")))));
+                                                               y.HIDDENFLAG == "N"));
             totalCount = runLogs.Count();
 
             var page = runLogs
