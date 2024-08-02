@@ -165,7 +165,7 @@ namespace EM.Tests
         public INotificationDal NotificationDal => _scope.ServiceProvider.GetService<INotificationDal>();
         public INotificationQualifierRepository NotificationQualifierRepository => _scope.ServiceProvider.GetService<INotificationQualifierRepository>();
         public INotificationQualifierDal NotificationQualifierDal => _scope.ServiceProvider.GetService<INotificationQualifierDal>();
-        public ISendgrid Sendgrid => _scope.ServiceProvider.GetService<ISendgrid>();
+        public IEmailService EmailService => _scope.ServiceProvider.GetService<IEmailService>();
         public ITokenStoreRepository TokenStoreRepository => _scope.ServiceProvider.GetService<ITokenStoreRepository>();
         public IPartnerIntegrationRepository PartnerIntegrationRepository => _scope.ServiceProvider.GetService<IPartnerIntegrationRepository>();
         public IFeatureRepository FeatureRepository => _scope.ServiceProvider.GetService<IFeatureRepository>();
@@ -325,11 +325,12 @@ namespace EM.Tests
             collection.AddScoped<ICapControlsRepository, CapControlsRepository>();
             collection.AddScoped<ISeedCapitalRepository, SeedCapitalRepository>();
             collection.AddScoped<ISeedCapitalCalculatorService, SeedCapitalCalculatorService>();
+            collection.AddScoped<ISandboxEmailRepository, SandboxEmailRepository>();
             collection.AddScoped<INotificationRepository, NotificationRepository>();
             collection.AddScoped<INotificationDal, NotificationDal>();
             collection.AddScoped<INotificationQualifierRepository, NotificationQualifierRepository>();
             collection.AddScoped<INotificationQualifierDal, NotificationQualifierDal>();
-            collection.AddScoped<ISendgrid, Sendgrid>();
+            collection.AddScoped<IEmailService, SendGridEmailService>();
             collection.AddScoped<ITokenStoreRepository, TokenStoreRepository>();
             collection.AddScoped<IPartnerIntegrationRepository, PartnerIntegrationRepository>();
             collection.AddScoped<IFeatureRepository, FeatureRepository>();
