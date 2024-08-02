@@ -87,6 +87,10 @@ input[type="text"].ui-grid-filter-input {
     box-sizing: border-box;
     padding: 0;
     border: 0;
+
+    &::placeholder {
+        color: @isw-tertiary;
+    }
 }
 
 /*#endregion */
@@ -477,10 +481,6 @@ select.ui-grid-filter-select {
         background-color: #007ac9;
     }
 }
-// .ui-grid-all-selected:hover {
-//     outline: #007ac9;
-//     outline-offset: 1px;
-// }
 
 .dropdown-menu {
     float: right;
