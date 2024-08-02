@@ -12,7 +12,8 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ParticipantUserGroupingAccessibleMenus = 5,
         FileManagerAccessibleMenus = 7,
         EnableAdvanceCustomReportingAccessibleMenus = 8,
-        SecurityAdminAccessibleMenus = 9
+        SecurityAdminAccessibleMenus = 9,
+        RetirementEligibilityRuleAccessibleMenus = 10
     }
 
     public interface IFeatureFilterRepository
