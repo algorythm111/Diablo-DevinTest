@@ -1,5 +1,13 @@
 ﻿@import 'less_vars.less';
 
+// use remixicon's check-fill icon for grid checkboxes
+.ui-grid-icon-ok:before {
+    font-family: 'remixicon';
+    font-weight: 700;
+    font-size: 16px;
+    content: '\EB7A'; // check-fill
+    margin: -2px 0 0 0;
+}
 
 /*#region footer.less */
 
@@ -282,17 +290,6 @@ list-page .custom-grid,
 
     > div[class^="checkbox"] {
         margin-top: 6px;
-    }
-}
-
-.checkbox.checkbox-primary {
-    &label {
-        background-color: #007ac9 !important;
-        outline: none;
-    }
-
-    & > input[type="checkbox"] {
-        display: none !important;
     }
 }
 
