@@ -3253,10 +3253,16 @@ namespace EM.Entities.Repositories
 
                 // update beneficiaries
                 PersistEquityHolderBeneficiaries(entity, equityHolder, userId, companyId);
-                if (applyRetirementDatetoAllGrants && equityHolder.RetirementEligibilityDate.HasValue)
+                bool retirementEligibilityRuleEnabled = _featureRepo.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
+                
+                if (retirementEligibilityRuleEnabled && applyRetirementDatetoAllGrants && equityHolder.RetirementEligibilityDate.HasValue)
+                { 
                     UpdateRetirementEligibilityDatetoAllGrants(equityHolderId, companyId, equityHolder.RetirementEligibilityDate.Value);
-                if (applyTaxRetirementDatetoAllGrants && equityHolder.TaxationREDate.HasValue)
+                }
+                if (retirementEligibilityRuleEnabled && applyTaxRetirementDatetoAllGrants && equityHolder.TaxationREDate.HasValue)
+                {
                     UpdateTaxationREdatetoAwards(equityHolderId, companyId, equityHolder.TaxationREDate.Value);
+                }
                 // update date sensitive things
                 UpdateEquityHolderLookups(equityHolder, userId, companyId);
 
@@ -3290,38 +3296,42 @@ namespace EM.Entities.Repositories
 
                 try
                 {
-                    result.RecordsChanged += context.SaveChanges();
-
-                    if (!createNew)
+                    if (retirementEligibilityRuleEnabled)
                     {
-                        updatedPAM = _paMappingRepo.GetAllEquityHolderAttributesLabels(companyId, equityHolderId);
+                        result.RecordsChanged += context.SaveChanges();
 
-                        isPAValueChanged = originalPAM.Join(updatedPAM,
-                               Ori => Ori.AttributeId,
-                               mod => mod.AttributeId,
-                               (Ori, mod) => new
-                               {
-                                   originalValue = Ori.Value,
-                                   updatedValue = mod.Value
-                               }).Any(PAM => PAM.originalValue != PAM.updatedValue);
-
-                        if (isDOBChanged || hireDateChanges || isPAValueChanged)
+                        if (!createNew)
                         {
-                            string failedGrants = GrantUpdateRETaxREDate(equityHolderId, companyId);
-                            if (!string.IsNullOrWhiteSpace(failedGrants))
+                            updatedPAM = _paMappingRepo.GetAllEquityHolderAttributesLabels(companyId, equityHolderId);
+
+                            isPAValueChanged = originalPAM.Join(updatedPAM,
+                                   Ori => Ori.AttributeId,
+                                   mod => mod.AttributeId,
+                                   (Ori, mod) => new
+                                   {
+                                       originalValue = Ori.Value,
+                                       updatedValue = mod.Value
+                                   }).Any(PAM => PAM.originalValue != PAM.updatedValue);
+
+                            if (isDOBChanged || hireDateChanges || isPAValueChanged)
                             {
-                                var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
-                                if (failedGrantsArr.Length > 2)
+                                string failedGrants = GrantUpdateRETaxREDate(equityHolderId, companyId);
+                                if (!string.IsNullOrWhiteSpace(failedGrants))
                                 {
-                                    result.Warnings.Add("Blank Retirement Eligibility Date for grants : " + failedGrantsArr[0] + ", " + failedGrantsArr[1] + "...");
-                                }
-                                else
-                                {
-                                    result.Warnings.Add("Blank Retirement Eligibility Date for grant : " + string.Join(", ", failedGrantsArr));
+                                    var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
+                                    if (failedGrantsArr.Length > 2)
+                                    {
+                                        result.Warnings.Add("Blank Retirement Eligibility Date for grants : " + failedGrantsArr[0] + ", " + failedGrantsArr[1] + "...");
+                                    }
+                                    else
+                                    {
+                                        result.Warnings.Add("Blank Retirement Eligibility Date for grant : " + string.Join(", ", failedGrantsArr));
+                                    }
                                 }
                             }
                         }
                     }
+
                     result.RecordsChanged += context.SaveChanges();
                     trans.Commit();
 
