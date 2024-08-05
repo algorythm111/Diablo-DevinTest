@@ -10,7 +10,8 @@ namespace EM.Services.Mappings.FromDTO.GrantAttribute
         [Trace]
         protected override void Configure()
         {
-            Mapper.CreateMap<GrantAttributeUpdateDto, GrantAttributeToUpdate>();
+            Mapper.CreateMap<GrantAttributeUpdateDto, GrantAttributeToUpdate>()
+                  .ForMember(dest => dest.DataTypeId, opt => opt.MapFrom(src=> (int)src.DataTypeId));
         }
     }
 }

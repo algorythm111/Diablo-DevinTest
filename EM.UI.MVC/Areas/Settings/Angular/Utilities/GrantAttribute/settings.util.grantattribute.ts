@@ -8,7 +8,8 @@ namespace settings.utilities {
         listOfValues: IGrantAttributeListOfValues[]
     }
     export interface IGrantAttributeUpdate extends IGrantAttributeCreate {
-        id: number
+        id: number,
+        deletedListOfValues: IGrantAttributeListOfValues[]
     }
     export interface IGrantAttributeGet extends IGrantAttributeUpdate {
         companyId: number,

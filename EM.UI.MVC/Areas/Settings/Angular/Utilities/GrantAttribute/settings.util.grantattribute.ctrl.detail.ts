@@ -9,8 +9,10 @@ namespace settings.utilities {
             dataTypeId: GrantAttributeDataTypeEnum.Text,
             listOfValues: []
         };
+        deleteListOfValues: IGrantAttributeListOfValues[] = [];
+        modifiedListOfValues: IGrantAttributeListOfValues[] = [];
         grantAttributeId: number;
-        isCreatingNew: boolean;
+        isCreatingNew: boolean = false;
         lstDataType: IGrantAttributeDataType[] = [];
         validationContext: any = {};
         actionList: Readonly<uic.types.ICallbackAction[]> = [
@@ -27,6 +29,12 @@ namespace settings.utilities {
             {
                 displayName: "Exit Without Saving",
                 action: () => this.exitWithoutSaving()
+            },
+            {
+                displayName: "Delete",
+                action: () => this.deleteGrantAttribute(),
+                safeForReadOnly: false,
+                hide: () => this.isCreatingNew
             }
         ];
         grantAttributeUpdate: IGrantAttributeUpdate;
@@ -43,7 +51,6 @@ namespace settings.utilities {
         isBtnAddVisible: boolean = true; 
         oldValue: string;
         grantAttributeDataTypeEnum = GrantAttributeDataTypeEnum;
-        defaultDateFormat = "MM/DD/YYYY";
         get currentScope() {
             return this.$scope as any;
         }
@@ -77,11 +84,6 @@ namespace settings.utilities {
             this.getDataType();
             this.setScopeWatchers();
             
-           
-            ///Removing the Delete action button from create flow.
-            if (this.isCreatingNew) {
-                this.actionList = this.actionList.filter(f => f.displayName !== "Delete");
-            }
             if (!this.isNewItem(this.grantAttributeId)) {
                 this.loadData(this.grantAttributeId);
             }
@@ -109,7 +111,16 @@ namespace settings.utilities {
         }
 
         private loadData(grantAttributeId) {
-            // TODO: Load data after deleting grant attribute
+            this.utilitiesMainService.isInitialized.intialized = false;
+            const getGrantAttributePromise = this.grantAttributeSvc.getGrantAttributeById(grantAttributeId);
+
+            getGrantAttributePromise.then(result => {
+                this.grantAttribute = result;
+                this.gridOptions.data = this.grantAttribute.listOfValues;
+            });
+            getGrantAttributePromise.finally(() => {
+                this.utilitiesMainService.isInitialized.intialized = true;
+            });
         }
 
         saveChanges = () => {
@@ -129,6 +140,9 @@ namespace settings.utilities {
                 this.grantAttribute.dataTypeId = this.previousDataTypeId;
                 this.uiAlertsService.danger("Can not change Data type. Please clear list of values to change Data type.");
             } else {
+                if (this.grantAttribute.dataTypeId == GrantAttributeDataTypeEnum.Date) {
+                    this.grantAttribute.listValue = false;
+                }
                 this.previousDataTypeId = this.grantAttribute.dataTypeId;
             }
         }
@@ -147,6 +161,7 @@ namespace settings.utilities {
                         if (this.isCreatingNew) {
                             this.grantAttributeId = result.createdIds[0];
                             this.isCreatingNew = false;
+                            this.$state.go("GrantAttribute.Details", { id: this.grantAttributeId });
                         }
                         if (exitAfterSaving) {
                             this.$state.go("GrantAttribute", {}, { reload: true });
@@ -173,10 +188,11 @@ namespace settings.utilities {
             }
             else {
                 this.grantAttributeUpdate = {
-                    description: this.grantAttributeUpdate.description, disable: this.grantAttributeUpdate.disable,
-                    id: this.grantAttributeId, name: this.grantAttribute.name, dataTypeId: this.grantAttributeUpdate.dataTypeId,
-                    listValue: this.grantAttributeUpdate.listValue, listOfValues: this.grantAttributeUpdate.listOfValues
+                    description: this.grantAttribute.description, disable: this.grantAttribute.disable,
+                    id: this.grantAttributeId, name: this.grantAttribute.name, dataTypeId: this.grantAttribute.dataTypeId,
+                    listValue: this.grantAttribute.listValue, listOfValues: this.modifiedListOfValues, deletedListOfValues: this.deleteListOfValues
                 };
+                savePromise = this.grantAttributeSvc.updateGrantAttribute(this.grantAttributeUpdate);
             }
             return savePromise;
         }
@@ -213,12 +229,7 @@ namespace settings.utilities {
         onclickFunc = (row) => {
             this.oldValue = row.value;
             this.isBtnAddVisible = false;
-            if (this.grantAttribute.dataTypeId == GrantAttributeDataTypeEnum.Date) {
-                this.value = this.convertStringToDate(row.value); 
-            } else {
                 this.value = row.value;
-            }
-
         };
 
         deleteGrantAttribute = () => {
@@ -226,12 +237,11 @@ namespace settings.utilities {
         }
 
         addValueForListValue = (data) => {
-            if (this.grantAttribute.dataTypeId == GrantAttributeDataTypeEnum.Date) {
-                data = this.convertDateToString(data);
-            }
             if (this.checkDuplicateData(data))
                 return;
             this.grantAttribute.listOfValues.push({ id: 0, value: data });
+            if (!this.isCreatingNew)
+                this.modifiedListOfValues.push({ id: 0, value: data });
             this.gridOptions.data = this.grantAttribute.listOfValues;
             this.clearValueBox();
         };
@@ -240,16 +250,6 @@ namespace settings.utilities {
             this.value = "";
             this.currentScope.grantAttributeDetailForm.value.$setPristine();
             this.currentScope.grantAttributeDetailForm.value.$setUntouched();
-        }
-        private convertDateToString(data: Date) {
-            let dateFormat = angular.isDefined(this.$localStorage.companyDateFormat) ? this.$localStorage.companyDateFormat.toUpperCase() : this.defaultDateFormat;
-            return moment(data).format(dateFormat);
-        }
-
-        private convertStringToDate(data: string) {
-            let dateFormat = angular.isDefined(this.$localStorage.companyDateFormat) ? this.$localStorage.companyDateFormat.toUpperCase() : this.defaultDateFormat;
-            let tempDate = moment(new Date(data), dateFormat);
-            return tempDate._d;
         }
 
         private checkDuplicateData = (value) => {
@@ -265,15 +265,22 @@ namespace settings.utilities {
         }
 
         updateValueForListValue = (data) => {
-            if (this.grantAttribute.dataTypeId == GrantAttributeDataTypeEnum.Date) {
-                data = this.convertDateToString(data);
-            }
             if (this.checkDuplicateData(data))
                 return;
-
             const item = this.grantAttribute.listOfValues.find(item => item.value === this.oldValue);
             if (item) {
                 item.value = data;
+                if (!this.isCreatingNew) {
+                    const modifyData = this.modifiedListOfValues.find(item =>
+                        item.id === 0 ? item.value === this.oldValue : item.value === data
+                    );
+
+                    if (item.id === 0 && modifyData) {
+                        modifyData.value = data;
+                    } else if (item.id > 0 && !modifyData) {
+                        this.modifiedListOfValues.push(item);
+                    }
+                }
             }
             
             this.toggleBtnFlag();
@@ -281,12 +288,22 @@ namespace settings.utilities {
         };
 
         deleteValueForListValue = (data) => {
-            if (this.grantAttribute.dataTypeId == GrantAttributeDataTypeEnum.Date) {
-                data = this.convertDateToString(data);
-            }
-
             const index = this.grantAttribute.listOfValues.findIndex(item => item.value === data);
             if (index !== -1) {
+                if (!this.isCreatingNew) {
+                    const item = this.grantAttribute.listOfValues.find((item) => item.value === data);
+
+                    if (item) {
+                        if (item.id === 0) {
+                            const index = this.modifiedListOfValues.findIndex((modifiedItem) => modifiedItem.value === data);
+                            if (index !== -1) {
+                                this.modifiedListOfValues.splice(index, 1);
+                            }
+                        } else {
+                            this.deleteListOfValues.push(item);
+                        }
+                    }
+                }
                 this.grantAttribute.listOfValues.splice(index, 1);
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.success(`'${data}' deleted from the list of values.`);
