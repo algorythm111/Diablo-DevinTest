@@ -33,7 +33,7 @@ namespace EM.UI.MVC
 
             bundles.Add(new ScriptBundle("~/bundles/jqueryval").Include(
                  "~/Scripts/jquery.validate*")
-            );           
+            );
 
             bundles.Add(new ScriptBundle("~/bundles/angular")
                 .Include("~/Content/node_modules/jquery/dist/jquery.js")
@@ -134,8 +134,11 @@ namespace EM.UI.MVC
                 .IncludeDirectory("~/Scripts/Angular/modules/header", "*.js")
                 .Include("~/Scripts/userProfile.js")
                 .Include("~/Scripts/currentContext.js")
-                .Include("~/Scripts/csh.js")
                 .Include("~/Scripts/Angular/modules/pendo/pendo.module.js")
+            );
+
+            bundles.Add(new Bundle("~/bundles/js/csh")
+                .Include("~/Scripts/csh.js") // MadCap v13.0.6142.28919 produces minify errors.
             );
 
             bundles.Add(new ScriptBundle("~/bundles/js/contivio")

@@ -2295,7 +2295,6 @@
     <Content Include="Scripts\Angular\modules\uicomponents\actionsdropdown.template.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\customcolumns.controller.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\customcolumns.template.html" />
-    <Content Include="Scripts\Angular\modules\uicomponents\customFilterDorpDown.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\datePickerInput.template.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\dateRange.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\dateRange.template.html" />
