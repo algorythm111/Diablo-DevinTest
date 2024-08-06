@@ -24,7 +24,7 @@
                 displayName: "Delete",
                 action: () => this.deleteParticipantAttribute(),
                 safeForReadOnly: false,
-                hide: this.isCreatingNew
+                hide: () => this.isCreatingNew
             }
 
         ];;
