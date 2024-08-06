@@ -3158,13 +3158,13 @@ namespace EM.Entities.Repositories
                 EnableCSVFlag = x.ENABLECSVFLAG,
                 EnableTXTFlag = x.ENABLETXTFLAG
             });
-            bool retirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId).Enabled;
+            bool? retirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId)?.Enabled;
             var reports = new List<Report>();
             var reportTranslator = new ReportEnumTranslator();
             var awardTranslator = new AwardEnumTranslator();
             foreach (var entity in entities)
             {
-                if (!retirementEligibilityRuleEnabled && entity.ReportCode == "GRANTRERULE")
+                if (retirementEligibilityRuleEnabled.HasValue && retirementEligibilityRuleEnabled.Value == false && entity.ReportCode == "GRANTRERULE")
                 {
                     continue;
                 }
