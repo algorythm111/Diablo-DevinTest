@@ -31,6 +31,6 @@ namespace EM.Services.Constants
          /// <summary>
         /// The Dundas BI Dashboard Widget ID
         /// </summary>
-        public const string DundasBIDashboard = "8fd16792-8838-41f5-9ae9-9fcab78b9ef1";
+        public const string DundasDashboardId = "8fd16792-8838-41f5-9ae9-9fcab78b9ef1";
     }
 }
