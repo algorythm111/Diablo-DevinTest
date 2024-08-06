@@ -40,6 +40,7 @@ using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Reports;
@@ -3157,12 +3158,16 @@ namespace EM.Entities.Repositories
                 EnableCSVFlag = x.ENABLECSVFLAG,
                 EnableTXTFlag = x.ENABLETXTFLAG
             });
-
+            bool? retirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId)?.Enabled;
             var reports = new List<Report>();
             var reportTranslator = new ReportEnumTranslator();
             var awardTranslator = new AwardEnumTranslator();
             foreach (var entity in entities)
             {
+                if (retirementEligibilityRuleEnabled.HasValue && retirementEligibilityRuleEnabled.Value == false && entity.ReportCode == "GRANTRERULE")
+                {
+                    continue;
+                }
                 var report = new Report();
                 if (entity.CompanyId.ToInt() != 0)
                 {
