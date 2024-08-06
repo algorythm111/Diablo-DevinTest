@@ -299,8 +299,9 @@
             }
             this.initializeSecurityList();
             this.initializeVestingTemplateList();
-            this.initializeCompanyRules();
-
+            if (this.$localStorage.userProfileLocal.enableRetirementEligibilityRule) {
+                this.initializeCompanyRules();
+            }
             this.planId = -1;
             this.securityList = [];
             this.planDetail = {} as IStockIncentivePlan;
@@ -842,7 +843,9 @@
             promises.push(this.initializePlanReserveShares());
             promises.push(this.initializePlanExercisePackages());
             promises.push(this.initializeCompanyRules());
-            promises.push(this.initializePlanRules());
+            if (this.$localStorage.userProfileLocal.enableRetirementEligibilityRule) {
+                promises.push(this.initializePlanRules());
+            }
 
             // everything in here will run after all data loads have finished
             this.$q.all(promises).then(() => {

@@ -156,62 +156,65 @@
         };
 
         persistPlanRules() {
-            this.planService.planRules = this.planService.planRules.map((rule, index) => ({
-                ...rule,
-                priority: index + 1,
-            }));
-
-            this.planService.newRules = this.planService.planRules
-                .filter(r => {
-                    return this.planService.planRulesCopy.findIndex(rc => r.ruleUID == rc.ruleUID) < 0;
-                })
-                .map(r => ({
-                    ruleUID: r.ruleUID,
-                    priority: r.priority,
-                    stockOptionPlanId: this.planService.planId
+            if (this.$localStorage.userProfileLocal.enableRetirementEligibilityRule) {
+                this.planService.planRules = this.planService.planRules.map((rule, index) => ({
+                    ...rule,
+                    priority: index + 1,
                 }));
 
-            this.planService.removedRules = this.planService.planRulesCopy
-                .filter(rc => {
-                    return this.planService.planRules.findIndex(r => r.ruleUID == rc.ruleUID) < 0;
-                })
-                .map(r => ({
-                    ruleUID: r.ruleUID,
-                    stockOptionPlanId: this.planService.planId
-                }));
+                this.planService.newRules = this.planService.planRules
+                    .filter(r => {
+                        return this.planService.planRulesCopy.findIndex(rc => r.ruleUID == rc.ruleUID) < 0;
+                    })
+                    .map(r => ({
+                        ruleUID: r.ruleUID,
+                        priority: r.priority,
+                        stockOptionPlanId: this.planService.planId
+                    }));
 
-            this.planService.updatedRules = this.planService.planRules
-                .filter(r => {
-                    return this.planService.planRulesCopy.findIndex(rc => r.ruleUID == rc.ruleUID && r.priority != rc.priority) > -1;
-                })
-                .map(r => ({
-                    ruleUID: r.ruleUID,
-                    priority: r.priority,
-                    stockOptionPlanId: this.planService.planId
-                }));
+                this.planService.removedRules = this.planService.planRulesCopy
+                    .filter(rc => {
+                        return this.planService.planRules.findIndex(r => r.ruleUID == rc.ruleUID) < 0;
+                    })
+                    .map(r => ({
+                        ruleUID: r.ruleUID,
+                        stockOptionPlanId: this.planService.planId
+                    }));
 
-            if (this.planService.newRules.length === 0 && this.planService.updatedRules.length === 0 && this.planService.removedRules.length === 0 && this.planSvc.toRecalculateRE == false ) return;
+                this.planService.updatedRules = this.planService.planRules
+                    .filter(r => {
+                        return this.planService.planRulesCopy.findIndex(rc => r.ruleUID == rc.ruleUID && r.priority != rc.priority) > -1;
+                    })
+                    .map(r => ({
+                        ruleUID: r.ruleUID,
+                        priority: r.priority,
+                        stockOptionPlanId: this.planService.planId
+                    }));
 
-            const promise = this.planSvc.savePlanRules();
-            this.uiAlertsService.addInfo('Saving Retirement Eligibility Rules...');
-            promise.then(() => {
-                this.planService.newRules = [];
-                this.planService.updatedRules = [];
-                this.planService.removedRules = [];
-                this.planService.initializePlanRules().then(() => {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.success(this.planSvc.toRecalculateRE ? 'Job has been submitted successfully!' : 'Rules updated successfully!');
-                });   
-            });
-            promise.catch((err) => {
-                this.planService.initializePlanRules().then(() => {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createErrorAlert(err);
+                if (this.planService.newRules.length === 0 && this.planService.updatedRules.length === 0 && this.planService.removedRules.length === 0 && this.planSvc.toRecalculateRE == false) return;
+
+                const promise = this.planSvc.savePlanRules();
+                this.uiAlertsService.addInfo('Saving Retirement Eligibility Rules...');
+                promise.then(() => {
+                    this.planService.newRules = [];
+                    this.planService.updatedRules = [];
+                    this.planService.removedRules = [];
+                    this.planService.initializePlanRules().then(() => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.success(this.planSvc.toRecalculateRE ? 'Job has been submitted successfully!' : 'Rules updated successfully!');
+                    });
                 });
-                this.planService.newRules = [];
-                this.planService.updatedRules = [];
-                this.planService.removedRules = [];
-            });
+                promise.catch((err) => {
+                    this.planService.initializePlanRules().then(() => {
+                        this.uiAlertsService.clearAlerts();
+                        this.uiAlertsService.createErrorAlert(err);
+                    });
+                    this.planService.newRules = [];
+                    this.planService.updatedRules = [];
+                    this.planService.removedRules = [];
+                });
+            }
+            
         }
 
         persistPlan(shouldExit) {
