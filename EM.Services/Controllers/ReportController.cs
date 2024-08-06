@@ -2152,7 +2152,7 @@ namespace EM.Services.Controllers
                 };
 
             // Create the REST logon endpoint URI.
-            UriBuilder uriBuilder = new UriBuilder(Constants.Constants.DundasBIServerUri);
+            UriBuilder uriBuilder = new UriBuilder(ConfigurationManager.AppSettings.Get("SymphonyManagedUrl"));
             uriBuilder.Path = uriBuilder.Path.TrimEnd('/') + "/api/LogOn/Token/";
             Uri logonEndpoint = uriBuilder.Uri;
 
