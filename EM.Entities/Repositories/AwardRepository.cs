@@ -5394,7 +5394,7 @@ namespace EM.Entities.Repositories
                 award.EquityHolder.ReferenceField = entity.EquityHolder.REFERENCEFIELD ?? "";
                 award.EquityHolder.DateOfBirth = entity.EquityHolder.DATEOFBIRTH?.Date;
                 award.EquityHolder.RetirementEligibilityDate = entity.EquityHolder.RETELIGIBILITYDATE?.Date;
-                if (!retirementEligibilityRuleEnabled)
+                if (retirementEligibilityRuleEnabled)
                 {
                     award.RetirementEligibilityDate = entity.RetireEligDate?.Date;
                 }
@@ -6530,7 +6530,7 @@ namespace EM.Entities.Repositories
                 award.TaxationRetirementEligible = entity.TaxationRetirementEligible == "Y";
                 award.EquityHolder.RetirementEligibilityDate = entity.EquityHolder.RETELIGIBILITYDATE?.Date;
                 award.EquityHolder.TaxationREDate = !award.TaxationRetirementEligible ? null : entity.EquityHolder.TAXATIONREDATE?.Date;
-                if(!retirementEligibilityRuleEnabled)
+                if(retirementEligibilityRuleEnabled)
                 {
                     award.RetirementEligibilityDate = entity.RetireEligDate?.Date;
 

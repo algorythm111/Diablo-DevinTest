@@ -973,5 +973,8 @@
             if (event.target.value.length === vm.participantValueMaxLength)
                 event.preventDefault();
         };
+        vm.isTaxationDateApplicablePart = () => {
+            return $localStorage.userProfileLocal.enableRetirementEligibilityRule;
+        }
     }
 })();

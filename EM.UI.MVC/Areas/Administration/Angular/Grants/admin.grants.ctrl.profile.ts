@@ -213,10 +213,6 @@
                     if (response.status === 400) setNoExchangeRateValidity(false);
                 });
         }
-
-         me.isTaxationDateApplicable = function () {
-            return ["ISO", "NQSO", "PNQ", "CSAR", "SSAR", "PIU"].indexOf(this.grantService.grant.awardType) < 0;
-        }
         // Controller logic
         me.handleTaxationRetirementEligibleChange = function () {
             if (!me.grantService.grant.taxationRetirementEligible) {
@@ -336,83 +332,88 @@
         }
 
         me.isTaxationDateApplicable = () => {
-            return ["ISO", "NQSO", "PNQ", "CSAR", "SSAR", "PIU"].indexOf(me.grantService.grant.awardType) < 0;
+            return me.grantService.enableRetirementEligibilityRule && ["ISO", "NQSO", "PNQ", "CSAR", "SSAR", "PIU"].indexOf(me.grantService.grant.awardType) < 0;
         }
 
         me.calculateTaxREDate = () => {
-            me.loadingTaxationREDate = true;
-            $timeout(function () {
-                $scope.displayErrorMsg = false;
-                me.loadingTaxationREDate = false;
-            }, 1000);
+            if (me.grantService.enableRetirementEligibilityRule) {
+                me.loadingTaxationREDate = true;
+                $timeout(function () {
+                    $scope.displayErrorMsg = false;
+                    me.loadingTaxationREDate = false;
+                }, 1000);
 
-            var rePromise = me.grantService.getCalculatedREDate(me.grantService.grantId, me.grantService.grant.planId, me.grantService.grant.awardType, true);
-            rePromise.then(function (result) {
-                if (result) {
-                    if (result.ruleName) {
-                        me.grantService.retirementEligibilityDateHolder = result;
+                var rePromise = me.grantService.getCalculatedREDate(me.grantService.grantId, me.grantService.grant.planId, me.grantService.grant.awardType, true);
+                rePromise.then(function (result) {
+                    if (result) {
+                        if (result.ruleName) {
+                            me.grantService.retirementEligibilityDateHolder = result;
+                        }
                     }
-                }
-                else {
-                    me.grantService.retirementEligibilityDateHolder = null;
-                }
+                    else {
+                        me.grantService.retirementEligibilityDateHolder = null;
+                    }
 
-                if (me.grantService.retirementEligibilityDateHolder) {
-                    let datere = parseDate(me.grantService.retirementEligibilityDateHolder.reCalculatedDate);
-                    let recaldate = new Date(datere);
-                    me.grantService.grant.taxationREDate = angular.copy(recaldate);
-                    me.grantService.grant.taxationRuleUid = me.grantService.retirementEligibilityDateHolder.ruleUId;
-                    me.grantService.grant.taxationRetirementEligibilityRuleName = me.grantService.retirementEligibilityDateHolder.ruleName;
-                    me.grantService.retirementEligibilityDateHolder = null;
-                }
-                else if (me.grantService.grant.equityHolder.taxationREDate) {
-                    me.grantService.grant.taxationREDate = new Date(me.grantService.grant.equityHolder.taxationREDate);
-                }
-                else {
-                    const alert: IAlert = {} as IAlert;
-                    alert.type = 'warning';
-                    alert.message = 'Unable to calculate Taxation Retirement Eligibility date.';
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.addNewAlert(alert);
-                }
-            });
+                    if (me.grantService.retirementEligibilityDateHolder) {
+                        let datere = parseDate(me.grantService.retirementEligibilityDateHolder.reCalculatedDate);
+                        let recaldate = new Date(datere);
+                        me.grantService.grant.taxationREDate = angular.copy(recaldate);
+                        me.grantService.grant.taxationRuleUid = me.grantService.retirementEligibilityDateHolder.ruleUId;
+                        me.grantService.grant.taxationRetirementEligibilityRuleName = me.grantService.retirementEligibilityDateHolder.ruleName;
+                        me.grantService.retirementEligibilityDateHolder = null;
+                    }
+                    else if (me.grantService.grant.equityHolder.taxationREDate) {
+                        me.grantService.grant.taxationREDate = new Date(me.grantService.grant.equityHolder.taxationREDate);
+                    }
+                    else {
+                        const alert: IAlert = {} as IAlert;
+                        alert.type = 'warning';
+                        alert.message = 'Unable to calculate Taxation Retirement Eligibility date.';
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.addNewAlert(alert);
+                    }
+                });
+            }
+            
         };
 
         me.calculateREDate = () => {
-            me.loadingREDate = true;
-            $timeout(function () {
-                $scope.displayErrorMsg = false;
-                me.loadingREDate = false;
-            }, 1000);
-            var rePromise = me.grantService.getCalculatedREDate(me.grantService.grantId, me.grantService.grant.planId, me.grantService.grant.awardType, false);
-            rePromise.then(function (result) {
-                if (result) {
-                    if (result.ruleName) {
-                        me.grantService.retirementEligibilityDateHolder = result;
+            if (me.grantService.enableRetirementEligibilityRule) {
+                me.loadingREDate = true;
+                $timeout(function () {
+                    $scope.displayErrorMsg = false;
+                    me.loadingREDate = false;
+                }, 1000);
+                var rePromise = me.grantService.getCalculatedREDate(me.grantService.grantId, me.grantService.grant.planId, me.grantService.grant.awardType, false);
+                rePromise.then(function (result) {
+                    if (result) {
+                        if (result.ruleName) {
+                            me.grantService.retirementEligibilityDateHolder = result;
+                        }
                     }
-                }
-                else {
-                    me.grantService.retirementEligibilityDateHolder = null;
-                }
-                if (me.grantService.retirementEligibilityDateHolder) {
-                    let datere = parseDate(me.grantService.retirementEligibilityDateHolder.reCalculatedDate);
-                    let recaldate = new Date(datere);
-                    me.grantService.grant.retirementEligibilityDate = angular.copy(recaldate);
-                    me.grantService.grant.ruleUid = me.grantService.retirementEligibilityDateHolder.ruleUId;
-                    me.grantService.grant.retirementEligibilityRuleName = me.grantService.retirementEligibilityDateHolder.ruleName;
-                    me.grantService.retirementEligibilityDateHolder = null;
-                }
-                else if (me.grantService.grant.equityHolder.retirementEligibilityDate) {
-                    me.grantService.grant.retirementEligibilityDate = new Date(me.grantService.grant.equityHolder.retirementEligibilityDate);
-                }
-                else {
-                    const alert: IAlert = {} as IAlert;
-                    alert.type = 'warning';
-                    alert.message = 'Unable to calculate Retirement Eligibility date.';
-                    uiAlertsService.clearAlerts();
-                    uiAlertsService.addNewAlert(alert);
-                }
-            });
+                    else {
+                        me.grantService.retirementEligibilityDateHolder = null;
+                    }
+                    if (me.grantService.retirementEligibilityDateHolder) {
+                        let datere = parseDate(me.grantService.retirementEligibilityDateHolder.reCalculatedDate);
+                        let recaldate = new Date(datere);
+                        me.grantService.grant.retirementEligibilityDate = angular.copy(recaldate);
+                        me.grantService.grant.ruleUid = me.grantService.retirementEligibilityDateHolder.ruleUId;
+                        me.grantService.grant.retirementEligibilityRuleName = me.grantService.retirementEligibilityDateHolder.ruleName;
+                        me.grantService.retirementEligibilityDateHolder = null;
+                    }
+                    else if (me.grantService.grant.equityHolder.retirementEligibilityDate) {
+                        me.grantService.grant.retirementEligibilityDate = new Date(me.grantService.grant.equityHolder.retirementEligibilityDate);
+                    }
+                    else {
+                        const alert: IAlert = {} as IAlert;
+                        alert.type = 'warning';
+                        alert.message = 'Unable to calculate Retirement Eligibility date.';
+                        uiAlertsService.clearAlerts();
+                        uiAlertsService.addNewAlert(alert);
+                    }
+                });
+            }
         };
 
         // Assuming the result is stored in a variable named 'result'
