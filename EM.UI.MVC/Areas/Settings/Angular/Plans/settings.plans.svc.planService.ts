@@ -842,8 +842,8 @@
             promises.push(this.initializeSecurityList());
             promises.push(this.initializePlanReserveShares());
             promises.push(this.initializePlanExercisePackages());
-            promises.push(this.initializeCompanyRules());
             if (this.$localStorage.userProfileLocal.enableRetirementEligibilityRule) {
+                promises.push(this.initializeCompanyRules());
                 promises.push(this.initializePlanRules());
             }
 
