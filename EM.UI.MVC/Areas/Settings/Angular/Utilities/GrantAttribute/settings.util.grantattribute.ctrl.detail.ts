@@ -47,8 +47,8 @@ namespace settings.utilities {
             ],
             data: []
         }
-        previousDataTypeId: number = GrantAttributeDataTypeEnum.Text; 
-        isBtnAddVisible: boolean = true; 
+        previousDataTypeId: number = GrantAttributeDataTypeEnum.Text;
+        isBtnAddVisible: boolean = true;
         oldValue: string;
         grantAttributeDataTypeEnum = GrantAttributeDataTypeEnum;
         get currentScope() {
@@ -83,7 +83,7 @@ namespace settings.utilities {
             this.isCreatingNew = this.isNewItem(this.grantAttributeId);
             this.getDataType();
             this.setScopeWatchers();
-            
+
             if (!this.isNewItem(this.grantAttributeId)) {
                 this.loadData(this.grantAttributeId);
             }
@@ -134,7 +134,7 @@ namespace settings.utilities {
             return this.validationContext.grantAttributeDetailForm
         };
 
-       
+
         changeDatatype = () => {
             if (this.grantAttribute.listOfValues.length > 0) {
                 this.grantAttribute.dataTypeId = this.previousDataTypeId;
@@ -229,7 +229,7 @@ namespace settings.utilities {
         onclickFunc = (row) => {
             this.oldValue = row.value;
             this.isBtnAddVisible = false;
-                this.value = row.value;
+            this.value = row.value;
         };
 
         deleteGrantAttribute = () => {
@@ -271,38 +271,30 @@ namespace settings.utilities {
             if (item) {
                 item.value = data;
                 if (!this.isCreatingNew) {
-                    const modifyData = this.modifiedListOfValues.find(item =>
-                        item.id === 0 ? item.value === this.oldValue : item.value === data
-                    );
-
-                    if (item.id === 0 && modifyData) {
-                        modifyData.value = data;
-                    } else if (item.id > 0 && !modifyData) {
-                        this.modifiedListOfValues.push(item);
-                    }
+                    this.updateListValue(item, data);
                 }
             }
-            
+
             this.toggleBtnFlag();
             this.clearValueBox();
         };
+
+        private updateListValue(item: IGrantAttributeListOfValues, data) {
+            const modifyData = this.modifiedListOfValues.find(item =>
+                item.id === 0 ? item.value === this.oldValue : item.value === data
+            );
+            if (item.id === 0 && modifyData) {
+                modifyData.value = data;
+            } else if (item.id > 0 && !modifyData) {
+                this.modifiedListOfValues.push(item);
+            }
+        }
 
         deleteValueForListValue = (data) => {
             const index = this.grantAttribute.listOfValues.findIndex(item => item.value === data);
             if (index !== -1) {
                 if (!this.isCreatingNew) {
-                    const item = this.grantAttribute.listOfValues.find((item) => item.value === data);
-
-                    if (item) {
-                        if (item.id === 0) {
-                            const index = this.modifiedListOfValues.findIndex((modifiedItem) => modifiedItem.value === data);
-                            if (index !== -1) {
-                                this.modifiedListOfValues.splice(index, 1);
-                            }
-                        } else {
-                            this.deleteListOfValues.push(item);
-                        }
-                    }
+                    this.removeValueForUpdate(data);
                 }
                 this.grantAttribute.listOfValues.splice(index, 1);
                 this.uiAlertsService.clearAlerts();
@@ -311,6 +303,21 @@ namespace settings.utilities {
                 this.clearValueBox();
             } else {
                 this.uiAlertsService.danger(`Value '${data}' doesn't exist.`);
+            }
+        }
+
+        private removeValueForUpdate(data) {
+            const item = this.grantAttribute.listOfValues.find((item) => item.value === data);
+
+            if (item) {
+                if (item.id === 0) {
+                    const index = this.modifiedListOfValues.findIndex((modifiedItem) => modifiedItem.value === data);
+                    if (index !== -1) {
+                        this.modifiedListOfValues.splice(index, 1);
+                    }
+                } else {
+                    this.deleteListOfValues.push(item);
+                }
             }
         }
 

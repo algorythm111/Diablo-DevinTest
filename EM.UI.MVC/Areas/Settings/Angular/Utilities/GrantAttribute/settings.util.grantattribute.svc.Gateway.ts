@@ -38,7 +38,7 @@ namespace settings.utilities {
             return getParticipantAttributePromise.query().$promise;
         }
 
-        updateParticipantAttribute = function (grantAttribute) {
+        updateParticipantAttribute(grantAttribute) {
             const updateGrantAttributePromise = this.gatewaySvc.createResourceWithParams(this.grantAttributeUrl + "/:id");
             return updateGrantAttributePromise.update(grantAttribute).$promise;
         }
