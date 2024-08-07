@@ -19,14 +19,12 @@
         vm.accessibleMenus = vm.localStorage["accessibleMenus"];
 
         vm.hideAction = false;
-
         //Hide the menus for ESPP PLan Admin role and ESPP accounting admin
         if (vm.localStorage.roleId === roleEnum.ESPP_Plan_Admin || vm.localStorage.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
             vm.hideAction = true;
         }
 
         vm.currentState = $state;
-
         // TODO: update this to use state params
         var pathArray = $window.location.pathname.split('/');
         var equityholderId = pathArray.pop();
@@ -44,7 +42,6 @@
         else if (vm.participantService.equityholderId !== equityholderId) {
             $scope.partDataInitalizedPromise = vm.participantService.initializeData(equityholderId);
         }
-
 
         vm.closeAlert = function (index) {
             uiAlertsService.closeAlert(index);
@@ -200,8 +197,6 @@
                             vm.participantService.equityHolder.participantAdvisor.id = resp.createdIds[0];
                         }
                         uiAlertsService.addSuccess("Update successful");
-
-
                     });
                 });
             }
@@ -268,7 +263,7 @@
                                 }
                             }
                         });
-                    }      
+                    }
 
                     let oldAttributes = vm.participantService.oldEquityHolderAttributes;
 
@@ -278,8 +273,8 @@
                         previousAttributes.forEach(item => {
                             oldAttributes = updatedEquityHolder(item, oldAttributes);
                         });
-                    }  
-                    
+                    }
+
                 });
             }
 
@@ -402,7 +397,7 @@
                 uibModalInsance.result.then(function (result) {
                     if (result) {
                         if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
-                            $scope.showEmploymentChangeAlert("save");                                                 
+                            $scope.showEmploymentChangeAlert("save");
                         } else {
                             vm.persistParticipant(false);
                         }
@@ -429,7 +424,7 @@
                 uibModalInsance.result.then(function (result) {
                     if (result) {
                         if (vm.participantService.equityHolder.equityHolderCompanyInfo.relationship === "Non-Employee" && vm.participantService.isEmployee && vm.isoCount > 0) {
-                            $scope.showEmploymentChangeAlert("saveandexit");                           
+                            $scope.showEmploymentChangeAlert("saveandexit");
                         } else {
                             vm.persistParticipant(true);
                         }
@@ -734,17 +729,17 @@
             });
 
             return matchedId;
-        }            
+        }
 
         const validateAttribute = (newAttr) => {
 
-            let oldAttributes = vm.participantService.oldEquityHolderAttributes;                   
+            let oldAttributes = vm.participantService.oldEquityHolderAttributes;
 
             const oldAttr = oldAttributes.find(oldAttr => oldAttr.attributeId === newAttr.attributeId);
 
             if (newAttr?.value.trim() === "" && (oldAttr?.value === undefined || oldAttr.value.trim() === "")) {
                 return false;
-            }                  
+            }
 
             return true;
         };
@@ -753,10 +748,10 @@
 
             const newAttributes = vm.participantService.equityHolderAttributes.filter(pa => pa.isDirty);
 
-            const filteredAttributes = newAttributes.filter(newAttr => {                
+            const filteredAttributes = newAttributes.filter(newAttr => {
 
                 return validateAttribute(newAttr);
-               
+
             });
 
             return filteredAttributes;
