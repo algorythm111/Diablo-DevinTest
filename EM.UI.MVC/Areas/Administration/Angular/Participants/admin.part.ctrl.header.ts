@@ -19,6 +19,7 @@
         vm.accessibleMenus = vm.localStorage["accessibleMenus"];
 
         vm.hideAction = false;
+        vm.oldAttributes = [];
         //Hide the menus for ESPP PLan Admin role and ESPP accounting admin
         if (vm.localStorage.roleId === roleEnum.ESPP_Plan_Admin || vm.localStorage.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
             vm.hideAction = true;
@@ -264,17 +265,7 @@
                             }
                         });
                     }
-
-                    let oldAttributes = vm.participantService.oldEquityHolderAttributes;
-
-                    const previousAttributes = vm.participantService.equityHolder.equityHolderAttributes;
-
-                    if (previousAttributes !== oldAttributes) {
-                        previousAttributes.forEach(item => {
-                            oldAttributes = updatedEquityHolder(item, oldAttributes);
-                        });
-                    }
-
+                    setoldEquityHolderAttributes();                    
                 });
             }
 
@@ -289,6 +280,19 @@
                 };
                 vm.participantService.isInitialized.initialized = true;
             });
+        }
+
+        const setoldEquityHolderAttributes = () => {
+
+            vm.oldAttributes = vm.participantService.oldEquityHolderAttributes;
+
+            const previousAttributes = vm.participantService.equityHolder.equityHolderAttributes;
+
+            if (previousAttributes !== vm.oldAttributes) {
+                previousAttributes.forEach(item => {
+                    vm.oldAttributes = updatedEquityHolder(item, vm.oldAttributes);
+                });
+            }
         }
 
         const updatedEquityHolder = (item, oldAttributes) => {
@@ -733,9 +737,7 @@
 
         const validateAttribute = (newAttr) => {
 
-            let oldAttributes = vm.participantService.oldEquityHolderAttributes;
-
-            const oldAttr = oldAttributes.find(oldAttr => oldAttr.attributeId === newAttr.attributeId);
+            const oldAttr = vm.oldAttributes.find(oldAttr => oldAttr.attributeId === newAttr.attributeId);
 
             if (newAttr?.value.trim() === "" && (oldAttr?.value === undefined || oldAttr.value.trim() === "")) {
                 return false;
