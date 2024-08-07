@@ -179,7 +179,7 @@
     <div class="modal-body hidden" id="rptFooter">
         <div class="row form-group" id="soaControls">
             <div class="col-sm-12 text-end">
-                <button class="btn btn-primary m-8 saveReportClick" data-bs-toggle="modal" data-bs-target="#save-report-modal" type="button" id="btnSave">SAVE REPORT</button>
+                <button class="btn btn-primary m-8 saveReportClick" type="button" id="btnSave">SAVE REPORT</button>
                 <button class="btn btn-danger m-8 deleteReport" type="button" id="btnDelete">DELETE REPORT</button>
             </div>
         </div>
@@ -919,7 +919,8 @@
                     document.getElementById("reportSubcategory").value = reportBuilderModel.subCategoryId;
                     saveReport(true);
                 } else {
-                    $('#save-report-modal').modal();
+                    var saveReportModal = new bootstrap.Modal(document.getElementById('save-report-modal'));
+                    saveReportModal.show();
                 }
             };
 
