@@ -335,6 +335,10 @@
             return me.grantService.enableRetirementEligibilityRule && ["ISO", "NQSO", "PNQ", "CSAR", "SSAR", "PIU"].indexOf(me.grantService.grant.awardType) < 0;
         }
 
+        me.isRuleRecalculateApplicable = () => {
+            return me.grantService.enableRetirementEligibilityRule;
+        }
+
         me.calculateTaxREDate = () => {
             if (me.grantService.enableRetirementEligibilityRule) {
                 me.loadingTaxationREDate = true;
