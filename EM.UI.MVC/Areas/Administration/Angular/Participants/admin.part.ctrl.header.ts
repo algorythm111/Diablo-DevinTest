@@ -268,12 +268,18 @@
                                 }
                             }
                         });
+                    }      
+
+                    let oldAttributes = vm.participantService.oldEquityHolderAttributes;
+
+                    const previousAttributes = vm.participantService.equityHolder.equityHolderAttributes;
+
+                    if (previousAttributes !== oldAttributes) {
+                        previousAttributes.forEach(item => {
+                            oldAttributes = updatedEquityHolder(item, oldAttributes);
+                        });
                     }  
-
-                    vm.participantService.equityHolderAttributes.forEach((pa) => {
-                        pa.isDirty = false
-                    });
-
+                    
                 });
             }
 
@@ -288,6 +294,16 @@
                 };
                 vm.participantService.isInitialized.initialized = true;
             });
+        }
+
+        const updatedEquityHolder = (item, oldAttributes) => {
+            oldAttributes.map(pa => {
+                if (pa.attributeId === item.attributeId) {
+                    pa.value = item.value;
+                    pa.asOfDate = item.asOfDate;
+                }
+            });
+            return oldAttributes;
         }
 
         vm.createParticipant = function () {
@@ -718,50 +734,17 @@
             });
 
             return matchedId;
-        }     
-
-        const areDatesEqual = (date1: Date, date2: Date): boolean => {
-            return date1.getFullYear() === date2.getFullYear() &&
-                date1.getMonth() === date2.getMonth() &&
-                date1.getDate() === date2.getDate();
-        }
-
-        const updatedEquityHolder = (item, oldAttributes) => {
-            oldAttributes.map(pa => {
-                if (pa.attributeId === item.attributeId) {
-                    pa.value = item.value;
-                    pa.asOfDate = item.asOfDate;
-                }
-            });
-            return oldAttributes;
-        }
+        }            
 
         const validateAttribute = (newAttr) => {
 
-            let oldAttributes = vm.participantService.oldEquityHolderAttributes;
-
-            const previousAttributes = vm.participantService.equityHolder.equityHolderAttributes;
-
-            if (previousAttributes !== oldAttributes) {
-                previousAttributes.forEach(item => {
-                    oldAttributes = updatedEquityHolder(item, oldAttributes);
-                });
-            }           
+            let oldAttributes = vm.participantService.oldEquityHolderAttributes;                   
 
             const oldAttr = oldAttributes.find(oldAttr => oldAttr.attributeId === newAttr.attributeId);
 
             if (newAttr?.value.trim() === "" && (oldAttr?.value === undefined || oldAttr.value.trim() === "")) {
                 return false;
-            }
-
-            if (oldAttr?.value && !newAttr.isTracked && newAttr.value && oldAttr.value.trim() === newAttr.value.trim()) {
-                return false;
-            }
-        
-            if (oldAttr?.value && newAttr.isTracked && newAttr.value && oldAttr.value.trim() === newAttr.value.trim()
-                && areDatesEqual(new Date(oldAttr.asOfDate), newAttr.asOfDate)) {
-                return false;
-            }           
+            }                  
 
             return true;
         };
