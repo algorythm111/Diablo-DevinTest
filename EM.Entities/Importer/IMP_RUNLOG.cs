@@ -63,6 +63,9 @@ namespace EM.Entities.Importer
         [StringLength(50)]
         public string SOURCE { get; set; }
 
+        [StringLength(1)]
+        public string HIDDENFLAG { get; set; }
+
         public virtual BS__EMS_COMPANY BS__EMS_COMPANY { get; set; }
 
         public virtual ICollection<IMP_ERRORLOG> IMP_ERRORLOG { get; set; }

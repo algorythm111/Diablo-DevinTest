@@ -34,15 +34,15 @@
         uicModule.config(["$mdThemingProvider", $mdThemingProvider => $mdThemingProvider.setNonce(nonce)]);
 
         // Add nonce to Ui-Grid styles
-        uicModule.run(($templateCache: ng.ITemplateCacheService) => {
-            for(const tplName of ['ui-grid/ui-grid', 'ui-grid/uiGridMenu']) {
+        uicModule.run(['$templateCache', ($templateCache: ng.ITemplateCacheService) => {
+            for (const tplName of ['ui-grid/ui-grid', 'ui-grid/uiGridMenu']) {
                 let tplString: string = $templateCache.get(tplName);
                 if (!tplString) continue;
 
                 tplString = tplString.replace('<style ui-grid-style', `<style ${nonceAttr} ui-grid-style`);
                 $templateCache.put(tplName, tplString);
             };
-        });
+        }]);
     }
 
     $(() => {

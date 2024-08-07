@@ -220,7 +220,7 @@ namespace EM.BusinessLogic.CapControls.WaterfallAnalysis
 		{
 			return CheckValidation(null);
 		}
-		public bool CheckValidation(AllClientData clientData = null)
+		public bool CheckValidation(AllClientData clientData)
 		{
 			InvalidCloseDate = false;
 
