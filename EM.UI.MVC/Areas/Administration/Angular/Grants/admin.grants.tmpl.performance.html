@@ -1,4 +1,15 @@
 ﻿<div ng-form="detailForm.performanceForm" class="container-fluid" ng-class="headerCtrl.useExpandedSize ? 'full-width' : ''">
+    <div class="row" ng-if="false">
+        <div class="bottom-buffer col-sm-1 col-sm-offset-10">
+            <button class="btn btn-primary pull-right" ng-click="ctrl.modifyScheduleAndPerformanceCycles()">
+                Modify
+            </button>
+        </div>
+        <div class="bottom-buffer col-sm-1">
+            <button class="btn btn-secondary pull-right" ng-click="ctrl.toggleAll()">{{ctrl.toggleAllText}}</button>
+        </div>
+
+    </div>
     <div class="row">
         <div class="bottom-buffer col-sm-2 pull-right">
             <i ng-if="!$parent.headerCtrl.useExpandedSize" class="fa fa-expand pull-right grant-expand-icon" aria-hidden="true" ng-click="ctrl.expandBody()"></i>
@@ -36,7 +47,7 @@
                             </div>
 
                             <!-- Minimum Performance Factor:(%) -->
-                            <div class="col-sm-3">
+                            <div class="col-sm-3" ng-if="!ctrl.grantService.grant.isHybridModel">
                                 <div class="form form-group">
                                     <label class="control-label" for="minPerfFactor">MINIMUM PERFORMANCE FACTOR</label>
                                     <input type="number" class="form-control input-sm" id="minPerfFactor" name="minPerfFactor"
@@ -45,7 +56,7 @@
                             </div>
 
                             <!-- Maximum Performance Factor:(%) -->
-                            <div class="col-sm-3">
+                            <div class="col-sm-3" ng-if="!ctrl.grantService.grant.isHybridModel">
                                 <div class="form form-group">
                                     <label class="control-label" for="maxPerfFactor">MAXIMUM PERFORMANCE FACTOR</label>
                                     <input type="number" class="form-control input-sm" id="maxPerfFactor" name="maxPerfFactor"
@@ -143,11 +154,17 @@
 
                     <div class="row">
                         <p class="left-buffer grant-section-title">Performance Cycle Segments</p>
-                        <div ng-if="ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'CPSUB'">
+                        <div ng-if="(ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'CPSUB') && !ctrl.grantService.grant.isHybridModel">
                             <grant-list options="ctrl.cycleGridOptionsWithDEU" onclickfunc="ctrl.onClickPerfCycleSegment" customclass="grant-detail-column-wrap"></grant-list>
                         </div>
-                        <div ng-if="ctrl.grantService.grant.awardType !== 'PSUM' && ctrl.grantService.grant.awardType !== 'PSUB' && ctrl.grantService.grant.awardType !== 'CPSUM' && ctrl.grantService.grant.awardType !== 'CPSUB'">
+                        <div ng-if="(ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'CPSUB') && ctrl.grantService.grant.isHybridModel">
+                            <grant-list options="ctrl.cycleGridOptionsWithDEUHybrid" onclickfunc="ctrl.onClickPerfCycleSegment" customclass="grant-detail-column-wrap"></grant-list>
+                        </div>
+                        <div ng-if="(ctrl.grantService.grant.awardType !== 'PSUM' && ctrl.grantService.grant.awardType !== 'PSUB' && ctrl.grantService.grant.awardType !== 'CPSUM' && ctrl.grantService.grant.awardType !== 'CPSUB') && !ctrl.grantService.grant.isHybridModel">
                             <grant-list options="ctrl.cycleGridOptionsWithoutDEU" onclickfunc="ctrl.onClickPerfCycleSegment" customclass="grant-detail-column-wrap"></grant-list>
+                        </div>
+                        <div ng-if="(ctrl.grantService.grant.awardType !== 'PSUM' && ctrl.grantService.grant.awardType !== 'PSUB' && ctrl.grantService.grant.awardType !== 'CPSUM' && ctrl.grantService.grant.awardType !== 'CPSUB') && ctrl.grantService.grant.isHybridModel">
+                            <grant-list options="ctrl.cycleGridOptionsWithoutDEUHybrid" onclickfunc="ctrl.onClickPerfCycleSegment" customclass="grant-detail-column-wrap"></grant-list>
                         </div>
                     </div>
 
@@ -155,14 +172,18 @@
 
                     <div class="row">
                         <p class="left-buffer grant-section-title">Performance Metric Segments</p>
-                        <div ng-if="ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'CPSUB'">
-
+                        <div ng-if="(ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'CPSUB') && !ctrl.grantService.grant.isHybridModel">
                             <grant-list options="ctrl.metricGridOptionsWithDEU" customclass="grant-detail-column-wrap"></grant-list>
                         </div>
-                        <div ng-if="ctrl.grantService.grant.awardType !== 'PSUM' && ctrl.grantService.grant.awardType !== 'PSUB' && ctrl.grantService.grant.awardType !== 'CPSUM' && ctrl.grantService.grant.awardType !== 'CPSUB'">
+                        <div ng-if="(ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'CPSUB') && ctrl.grantService.grant.isHybridModel">
+                            <grant-list options="ctrl.metricGridOptionsWithDEUHybrid" customclass="grant-detail-column-wrap"></grant-list>
+                        </div>
+                        <div ng-if="(ctrl.grantService.grant.awardType !== 'PSUM' && ctrl.grantService.grant.awardType !== 'PSUB' && ctrl.grantService.grant.awardType !== 'CPSUM' && ctrl.grantService.grant.awardType !== 'CPSUB') && !ctrl.grantService.grant.isHybridModel">
                             <grant-list options="ctrl.metricGridOptionsWithoutDEU" customclass="grant-detail-column-wrap"></grant-list>
                         </div>
-
+                        <div ng-if="(ctrl.grantService.grant.awardType !== 'PSUM' && ctrl.grantService.grant.awardType !== 'PSUB' && ctrl.grantService.grant.awardType !== 'CPSUM' && ctrl.grantService.grant.awardType !== 'CPSUB') && ctrl.grantService.grant.isHybridModel">
+                            <grant-list options="ctrl.metricGridOptionsWithoutDEUHybrid" customclass="grant-detail-column-wrap"></grant-list>
+                        </div>
                     </div>
 
                     <hr />

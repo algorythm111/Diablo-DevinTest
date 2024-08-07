@@ -54,6 +54,7 @@ namespace EM.BusinessLogic.Awards
         public DateTime? VestDate { get; set; }
         public decimal? PerformanceCancelledShares { get; set; }
         public decimal? PerformanceIncrementalShares { get; set; }
+        public bool IsHybridModel { get; set; }
 
         protected PerformanceStockOption()
         {

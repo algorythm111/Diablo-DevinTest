@@ -5,6 +5,7 @@
             "grantService",
             "grantValidationService",
             "$scope",
+            "$state",
             "validationService",
         ];
 
@@ -12,8 +13,12 @@
             public readonly grantService: GrantService, // used in html template!
             private readonly valSvc: GrantValidationService,
             private readonly $scope,
+            private readonly $state,
             private readonly validationService: ValidationService,
         ) {
+            if (!this.grantService.grant.isHybridModel) {
+                this.$state.go("Grantees");
+            }
             // validation
             this.$scope.$watch('performanceCyclesForm.$valid', (value) => {
 
@@ -130,10 +135,17 @@
             }
         }
 
-        public onPerformanceScheduleChange(index: number) {
+        public onPerformanceScheduleChange(segment: any) {
 
-            let perfSchedule = this.grantService.awardOptions.performanceSchedules.find(x => x.id == this.grantService.grant.performanceCycleSegments[index].performanceScheduleId);
-            this.grantService.grant.performanceCycleSegments[index].performanceMetricSegments = [];
+            segment.performanceMetricSegments = [];
+            segment.cycleScheduleName = "";
+
+            if (!segment.performanceScheduleId) {
+                this.addNewCycle(0, segment.cycleNumber);
+                return;
+            }
+
+            let perfSchedule = this.grantService.awardOptions.performanceSchedules.find(x => x.id == segment.performanceScheduleId);           
 
             perfSchedule.performanceCycleSegments[0].performanceMetricSegments.forEach((value) => {
                 let performanceMetricSegment = {} as any;
@@ -143,9 +155,10 @@
                 performanceMetricSegment.percentOfCycleSegmentShares = value.percentOfCycleSegmentShares;
                 performanceMetricSegment.metricNumber = value.metricNumber;
                 performanceMetricSegment.performanceScheduleId = perfSchedule.id;
-                performanceMetricSegment.metricName = 'Hybrid';       
+                performanceMetricSegment.performanceTreatmentType = value.performanceTreatmentType;       
+                performanceMetricSegment.metricName = value.metricName;       
 
-                this.grantService.grant.performanceCycleSegments[index].performanceMetricSegments.push(performanceMetricSegment);
+                segment.performanceMetricSegments.push(performanceMetricSegment);
             });
         }
 
@@ -172,8 +185,6 @@
                 }
             }
         }
-
-
     }
 
     angular.module('admin.grants').controller('adminGrantsPerformanceCyclesController', AdminGrantsPerformanceCyclesController);

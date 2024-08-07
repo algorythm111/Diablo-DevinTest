@@ -209,7 +209,7 @@
                             <div class="row" ng-form="addPerfmetricForm">
 
                                 <!-- Metric -->
-                                <div class="form-group col-sm-2">
+                                <div class="form-group col-sm-1">
                                     <label class="form-label" for="metrics">METRIC</label>
                                     <input type="number" id="metrics" name="metrics" class="form-control input-sm" ng-model="ctrl.performanceMetricSegment.metricNumber" readonly />
                                 </div>
@@ -225,7 +225,13 @@
                                     <label class="form-label" for="metricPercentage">PERCENTAGE OF CYCLE SHARES</label>
                                     <input type="number" id="metricPercentage" name="metricPercentage" class="form-control input-sm" ng-model="ctrl.performanceMetricSegment.percentOfCycleSegmentShares" required element-modifier="inputValModifier" />
                                 </div>
-
+                                <!-- PERFORMANCE TREATMENT TYPE -->
+                                <div class="form form-group col-sm-2">
+                                    <label class="form-label" for="performanceTreatmentType">PERFORMANCE TREATMENT TYPE</label>
+                                    <select id="performanceTreatmentType" class="form-control input-sm" name="performanceTreatmentType" element-modifier="inputValModifier" required
+                                            ng-model="ctrl.performanceMetricSegment.performanceTreatmentType"
+                                            ng-options="item as item + ' based' for item in ctrl.performanceTreatmentTypes"></select>
+                                </div>
                                 <!-- Minimum Perf. Factor -->
                                 <div class="form-group col-sm-2">
                                     <label class="form-label" for="minFactor">MINIMUM PERF. FACTOR</label>
@@ -239,7 +245,7 @@
                                 </div>
 
                                 <!-- add button-->
-                                <div class="form-group col-sm-2">
+                                <div class="form-group col-sm-1">
                                     <label></label>
                                     <button type="button" class="form-control btn btn-primary" ng-click="ctrl.addMetric()">Add New</button>
                                 </div>
@@ -249,7 +255,7 @@
 
                             <!-- cycle header area -->
                             <div class="row">
-                                <div class="form-group col-sm-2">
+                                <div class="form-group col-sm-1">
                                     <label class="form-label">METRIC</label>
                                 </div>
                                 <div class="form-group col-sm-2">
@@ -259,6 +265,9 @@
                                     <label class="form-label">PERCENTAGE OF CYCLE SHARES</label>
                                 </div>
                                 <div class="form-group col-sm-2">
+                                    <label class="form-label">PERFORMANCE TREATMENT TYPE</label>
+                                </div>
+                                <div class="form-group col-sm-2">
                                     <label class="form-label">MINIMUM PERF. FACTOR</label>
                                 </div>
                                 <div class="form-group col-sm-2">
@@ -266,55 +275,62 @@
                                 </div>
                             </div>
 
-                            <div ng-form="perfmetricForm">
+                                <div ng-form="perfmetricForm">
 
-                                <div class="row" ng-repeat="perfmetric in ctrl.performanceMetrics track by $index">
+                                    <div class="row" ng-repeat="perfmetric in ctrl.performanceMetrics track by $index">
 
-                                    <!-- Metric -->
-                                    <div class="form-group col-sm-2">
-                                        <input type="number" name="metric{{::$index}}" class="form-control input-sm" ng-model="perfmetric.metricNumber" readonly />
+                                        <!-- Metric -->
+                                        <div class="form-group col-sm-1">
+                                            <input type="number" name="metric{{::$index}}" class="form-control input-sm" ng-model="perfmetric.metricNumber" readonly />
+                                        </div>
+
+                                        <!-- Metric Name -->
+                                        <div class="form-group col-sm-2">
+                                            <input type="text" name="metricName{{::$index}}" class="form-control input-sm" ng-model="perfmetric.metricName" required element-modifier="inputValModifier" />
+                                        </div>
+
+                                        <!-- Percentage -->
+                                        <div class="form-group col-sm-2">
+                                            <input type="number" name="metricPercentage{{::$index}}" class="form-control input-sm" ng-change="ctrl.recalculateMetricCycleTotal()" ng-model="perfmetric.percentOfCycleSegmentShares" required element-modifier="inputValModifier" />
+                                        </div>
+
+                                        <!-- PERFORMANCE TREATMENT TYPE -->
+                                        <div class="form form-group col-sm-2">
+                                            <select id="performanceTreatmentType-{{$index}}" class="form-control input-sm" name="performanceTreatmentType-{{$index}}" element-modifier="inputValModifier" required
+                                                    ng-model="perfmetric.performanceTreatmentType"
+                                                    ng-options="item as item + ' based' for item in ctrl.performanceTreatmentTypes"></select>
+                                        </div>
+
+                                        <!-- Min Factor -->
+                                        <div class="form-group col-sm-2">
+                                            <input type="number" name="minFactor{{::$index}}" class="form-control input-sm" ng-model="perfmetric.minimumPerformanceFactor" required element-modifier="inputValModifier" />
+                                        </div>
+
+                                        <!-- Max Factor -->
+                                        <div class="form-group col-sm-2">
+                                            <input type="number" name="maxFactor{{::$index}}" class="form-control input-sm" ng-model="perfmetric.maximumPerformanceFactor" required element-modifier="inputValModifier" />
+                                        </div>
+
+                                        <!-- Delete Button-->
+                                        <div class="form-group col-sm-1">
+                                            <button type="button" class="form-control btn btn-destructive" ng-click="ctrl.deleteMetric($index)">Delete</button>
+                                        </div>
+
                                     </div>
-
-                                    <!-- Metric Name -->
-                                    <div class="form-group col-sm-2">
-                                        <input type="text" name="metricName{{::$index}}" class="form-control input-sm" ng-model="perfmetric.metricName" required element-modifier="inputValModifier" />
-                                    </div>
-
-                                    <!-- Percentage -->
-                                    <div class="form-group col-sm-2">
-                                        <input type="number" name="metricPercentage{{::$index}}" class="form-control input-sm" ng-change="ctrl.recalculateMetricCycleTotal()" ng-model="perfmetric.percentOfCycleSegmentShares" required element-modifier="inputValModifier" />
-                                    </div>
-
-                                    <!-- Min Factor -->
-                                    <div class="form-group col-sm-2">
-                                        <input type="number" name="minFactor{{::$index}}" class="form-control input-sm" ng-model="perfmetric.minimumPerformanceFactor" required element-modifier="inputValModifier" />
-                                    </div>
-
-                                    <!-- Max Factor -->
-                                    <div class="form-group col-sm-2">
-                                        <input type="number" name="maxFactor{{::$index}}" class="form-control input-sm" ng-model="perfmetric.maximumPerformanceFactor" required element-modifier="inputValModifier"/>
-                                    </div>
-
-                                    <!-- Delete Button-->
-                                    <div class="form-group col-sm-2">
-                                        <button type="button" class="form-control btn btn-destructive" ng-click="ctrl.deleteMetric($index)">Delete</button>
-                                    </div>
-
                                 </div>
-                            </div>
 
-                            <!-- Performance Metric Total Percentage -->
-                            <div ng-if="ctrl.performanceMetrics.length">
-                                <div class="row">
-                                    <div class="col-sm-2 col-sm-offset-4">
-                                        <div class="form form-group">
-                                            <label class="control-label" for="totalMetricPercent">TOTAL (%)</label>
-                                            <input type="number" id="totalMetricPercent" name="totalMetricPercent" class="form-control input-sm" ng-model="ctrl.perfmetricTotalPercent" readonly />
+                                <!-- Performance Metric Total Percentage -->
+                                <div ng-if="ctrl.performanceMetrics.length">
+                                    <div class="row">
+                                        <div class="col-sm-2 col-sm-offset-4">
+                                            <div class="form form-group">
+                                                <label class="control-label" for="totalMetricPercent">TOTAL (%)</label>
+                                                <input type="number" id="totalMetricPercent" name="totalMetricPercent" class="form-control input-sm" ng-model="ctrl.perfmetricTotalPercent" readonly />
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                        </div>
                     </uib-accordion-group>
 
                 </uib-accordion>

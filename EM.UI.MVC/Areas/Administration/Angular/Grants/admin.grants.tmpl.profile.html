@@ -204,7 +204,7 @@
                                     <label class="control-label" for="vestingTemplate">VESTING TEMPLATE</label>
                                     <select id="vestingTemplate" class="form-control input-sm" name="vestingTemplate" element-modifier="inputValModifier" ng-change="ctrl.settingPerformanceCycleForMultiplier()"
                                             ng-model="ctrl.grantService.grant.originaVestingTemplateId" ng-options="item.id as item.scheduleName for item in ctrl.grantService.awardOptions.vestingTemplates"
-                                            ng-disabled="ctrl.totalExercise + ctrl.grantService.grant.sharesReleased + ctrl.grantService.grant.sharesRepurchased > 0"></select>
+                                            ng-disabled="ctrl.totalExercise + ctrl.grantService.grant.sharesReleased + ctrl.grantService.grant.sharesRepurchased > 0 || ctrl.grantService.grant.isHybridModel"></select>
                                 </div>
                             </div>
 
@@ -560,8 +560,8 @@
                                 </div>
                             </div>
 
-                            <div ng-if="ctrl.grantService.grant.awardType === 'PSSM' || ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'PNQ' ||
-                                 ctrl.grantService.grant.awardType === 'PSSB' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUB' ||(ctrl.grantService.grant.awardType === 'PIU' && ctrl.grantService.grant.piuVestingType === 'Performance Based') ">
+                            <div ng-if="(ctrl.grantService.grant.awardType === 'PSSM' || ctrl.grantService.grant.awardType === 'PSUM' || ctrl.grantService.grant.awardType === 'CPSUM' || ctrl.grantService.grant.awardType === 'PNQ' ||
+                                 ctrl.grantService.grant.awardType === 'PSSB' || ctrl.grantService.grant.awardType === 'PSUB' || ctrl.grantService.grant.awardType === 'CPSUB' ||(ctrl.grantService.grant.awardType === 'PIU' && ctrl.grantService.grant.piuVestingType === 'Performance Based'))&& !ctrl.grantService.grant.isHybridModel ">
                                 <!--PERFORMANCE TYPE-->
                                 <div class="col-sm-3">
                                     <div class="form form-group">

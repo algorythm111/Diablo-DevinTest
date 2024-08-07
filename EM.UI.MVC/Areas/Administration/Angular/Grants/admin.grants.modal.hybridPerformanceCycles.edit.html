@@ -1,0 +1,279 @@
+﻿<!-- send notification header -->
+<div class="modal-header">
+    <h3 class="modal-title">Modify Vesting Schedule and Performance Cycles</h3>
+</div>
+<div class="modal-body">
+    <div class="card card-default" ng-form="adminGrantVestingScheduleModificationForm">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="control-label" for="idnumber">ID NUMBER</label>
+                        <input type="text" class="form-control input-sm" name="idnumber" id="idnumber" ng-model="ctrl.data.awardNumber" ng-disabled="true" />
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="control-label" for="sharesgranted">SHARES</label>
+                        <input type="text" class="form-control input-sm" name="sharesgranted" id="sharesgranted" ng-model="ctrl.data.schedule.shares" ng-disabled="true" valuetype="shares" format-numbers />
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="form-label">
+                            VESTING START DATE
+                        </label>
+                        <date-picker-input input-name="vestingstartdate" is-required="true" date-model="ctrl.data.vestingStartDate"></date-picker-input>
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label></label>
+                        <div class="checkbox checkbox-primary">
+                            <input type="checkbox" class="form-control input-sm" ng-model="ctrl.data.schedule.isGAAPModified" id="gaapmodification" ng-disabled="ctrl.data.schedule.isOriginal" />
+                            <label class="form-label" for="gaapmodification">GAAP MODIFICATION</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="control-label" for="numberofrows">ROWS</label>
+                        <input class="form-control input-sm" type="number" id="numberofrows" name="numberofrows" ng-model="ctrl.noOfRows" min="0" max="5" />
+                    </div>
+                </div>
+                <div class="col-sm-3">
+                    <div class="form form-group">
+                        <label class="form-label"></label>
+                        <button class="form-control input-sm btn btn-primary" ng-click="ctrl.addRow()" ng-disabled="ctrl.noOfRows === 0">Add Row(s)</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-2">
+                    <div class="form-group">
+                        <label class="form-label">
+                            SEGMENT #
+                        </label>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label">
+                            SHARES
+                        </label>
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form-group">
+                        <label class="form-label">
+                            VEST DATE
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="row" ng-repeat="schedule in ctrl.data.schedule.vestingSegments track by $index">
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <input class="form-control input-sm" type="number" ng-model="schedule.segmentNumber" min="0" ng-disabled="true" id="segmentNumber-{{$index}}" required />
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form form-group" ng-if="!$last">
+                        <input class="form-control input-sm" type="text" min="0" valuetype="shares" format-numbers ng-model="schedule.shares" ng-disabled="schedule.processed" element-modifier="inputValModifier" ng-change="ctrl.onSharesChange($index)" id="shares-{{$index}}" required />
+                    </div>
+                    <div class="form form-group" ng-if="$last">
+                        <input class="form-control input-sm" type="text" min="0" valuetype="shares" format-numbers ng-model="schedule.shares" ng-disabled="$last" element-modifier="inputValModifier" id="shares-last-{{$index}}" required />
+                    </div>
+                </div>
+                <div class="col-sm-4">
+                    <div class="form form-group">
+                        <date-picker-input input-name="vestDate" is-required="true" date-model="schedule.vestDate" is-disabled="schedule.processed" element-modifier="inputValModifier" id="vesdate-{{$index}}"></date-picker-input>
+                    </div>
+                </div>
+                <div class="col-sm-2">
+                    <div class="form form-group">
+                        <button class="btn btn-destructive" type="button" id="deleteSegment-{{$index}}" ng-click="ctrl.deleteSegment($index)" ng-if="schedule.noDeleteRequired">Delete</button>
+                    </div>
+                </div>
+                <div class="row" ng-repeat="schedule in ctrl.data.schedule.vestingSegments track by $index">
+                </div>
+            </div>
+            <div ng-repeat="segment in ctrl.data.performanceCycleSegments track by $index">
+                <div class="row">
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Segment #
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Vest Date
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label class="form-label">
+                                % of Granted Shares
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Performance Cycle
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2">
+                        <div class="form form-group">
+                            <input class="form-control input-sm" type="text" ng-model="segment.cycleNumber" ng-disabled="true" id="segmentNumber-{{$index}}" />
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form form-group">
+                            <date-picker-input input-id="segmentVestDate-{{$index}}"
+                                               input-name="segmentVestDate-{{$index}}"
+                                               date-model="segment.cycleEndDate"
+                                               is-required="true"></date-picker-input>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form form-group">
+                            <input class="form-control input-sm" type="text" ng-model="segment.percentSharesGranted" ng-disabled="true" id="segmentVestingPercent-{{$index}}" />
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form form-group">
+                            <select id="performanceCycle-{{$index}}" name="performanceCycle-{{$index}}" class="form-control input-sm"
+                                    ng-model="segment.performanceScheduleId"
+                                    ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.performanceSchedules | filter : ctrl.filterForSelectedPlan()"
+                                    ng-change="ctrl.onPerformanceScheduleChange($index)"
+                                    element-modifier="inputValModifier">
+                                <option value=""></option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Cycle Number
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Vest Date
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Min
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Max
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label class="form-label">
+                                Performance Treatment Type
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form-group">
+                            <label class="form-label">
+                                % of Segment Shares
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                <div class="row" ng-repeat="cycle in segment.performanceMetricSegments track by $index">
+                    <div class="col-sm-2">
+                        <div class="form form-group">
+                            <input class="form-control input-sm" type="number" ng-model="cycle.metricNumber" min="0" ng-disabled="true" id="cycleNumber-{{$index}}" />
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form form-group">
+                            <date-picker-input input-id="vestDate-{{$index}}"
+                                               input-name="vestDate-{{$index}}"
+                                               date-model="segment.cycleEndDate"                                               
+                                               is-readonly="true"
+                                               is-required="true"></date-picker-input>
+                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form form-group">
+                            <input class="form-control input-sm" type="number" ng-model="cycle.minimumPerformanceFactor" min="0" id="min-{{$index}}" required />
+                        </div>
+                    </div>
+                    <div class="col-sm-1">
+                        <div class="form form-group">
+                            <input class="form-control input-sm" type="number" ng-model="cycle.maximumPerformanceFactor" min="0" id="max-{{$index}}" required />
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
+                        <div class="form form-group">
+                            <select id="performanceTreatmentType-{{$index}}" class="form-control input-sm" name="performanceTreatmentType-{{$index}}" element-modifier="inputValModifier" required
+                                    ng-model="cycle.performanceTreatmentType"
+                                    ng-options="item as item + ' based' for item in ctrl.grantService.awardOptions.performanceTreatmentTypes"></select>
+                        </div>
+                    </div>
+
+                    <div class="col-sm-2">
+                        <div class="form form-group" ng-if="!$last">
+                            <input class="form-control input-sm" type="number" ng-model="cycle.percentOfCycleSegmentShares" min="0" id="persentOfShares-{{$index}}" required focus-On="focusTextInput-{{$indexForCycle}}" />
+                        </div>
+                        <div class="form form-group" ng-if="$last">
+                            <input class="form-control input-sm" type="number" ng-model="cycle.percentOfCycleSegmentShares" min="0" id="persentOfShares-last-{{$index}}" required ng-focus="ctrl.addNewCycle(cycle.metricNumber, segment.cycleNumber)" ng-change="ctrl.onPersentOfSharesChange($index)" />
+                        </div>
+                    </div>
+
+                    <div class="col-sm-1">
+                        <div class="form form-group">
+                            <button class="btn btn-secondary" type="button" id="deleteSegment-{{$index}}" ng-click="ctrl.deleteCycle(cycle.metricNumber, segment.cycleNumber)" ng-if="$index > 0">Delete</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row" ng-if="!$last">
+                    <div class="form form-group">
+                    </div>
+                </div>
+
+            </div>
+        </div>
+</div>
+<div class="grant-modal-footer">
+    <div class="col-sm-4 col-sm-offset-2">
+        <label class="control-label">TOTAL SHARES</label>
+        <input class="form-control input-sm" type="text" ng-model="ctrl.totalShares" element-modifier="inputValModifier" ng-disabled="true" valuetype="shares" format-numbers />
+    </div>
+</div><!-- send notification footer -->
+<div class="modal-footer">
+    <button class="btn btn-primary" type="button" ng-click="ctrl.save()" ng-disabled="ctrl.data.schedule.lockAll">
+        Save
+    </button>
+    <button class="btn btn-secondary" type="button" ng-click="ctrl.exit()">Exit</button>
+</div>

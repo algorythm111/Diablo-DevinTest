@@ -21,6 +21,7 @@
         vm.cycleDetailSection = { open: true };
         vm.cycleSegmentDetailSection = { open: true };
         vm.toggleAllText = "Collapse All";
+        vm.performanceTreatmentTypes = ["Market", "Performance"];
         vm.toggleAll = function() {
             if (vm.toggleAllText === "Collapse All") {
                 vm.cycleDetailSection.open = vm.cycleSegmentDetailSection.open = false;
@@ -51,6 +52,7 @@
                         perfcycleSegmentObj.metricNumber = metric.metricNumber;
                         perfcycleSegmentObj.metricName = metric.metricName;
                         perfcycleSegmentObj.percentOfCycleSegmentShares = metric.percentOfCycleSegmentShares;
+                        perfcycleSegmentObj.performanceTreatmentType = metric.performanceTreatmentType;
                         perfcycleSegmentObj.minimumPerformanceFactor = metric.minimumPerformanceFactor;
                         perfcycleSegmentObj.maximumPerformanceFactor = metric.maximumPerformanceFactor;
                         vm.convertedCycleSegments.push(angular.copy(perfcycleSegmentObj));
@@ -133,6 +135,7 @@
                         var performanceMetricSegment = cycleSegment.performanceMetricSegments[i];
                         performanceMetricSegment.minimumPerformanceFactor = vm.convertedCycleSegments[curIndex].minimumPerformanceFactor;
                         performanceMetricSegment.maximumPerformanceFactor = vm.convertedCycleSegments[curIndex].maximumPerformanceFactor;
+                        performanceMetricSegment.performanceTreatmentType = vm.convertedCycleSegments[curIndex].performanceTreatmentType;
                         curIndex++;
                     }
 

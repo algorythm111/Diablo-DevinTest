@@ -21,6 +21,7 @@
         vm.cycleSegmentSection = { open: true };
         vm.metricSection = { open: true };
         vm.toggleAllText = "Collapse All";
+        vm.performanceTreatmentTypes = ["Market", "Performance"];
         vm.toggleAll = function() {
             if (vm.toggleAllText === "Collapse All") {
                 vm.cycleSection.open = vm.cycleSegmentSection.open =
@@ -330,6 +331,7 @@
                 vm.performanceMetricSegment.metricNumber++;
                 vm.performanceMetricSegment.metricName = "";
                 vm.performanceMetricSegment.percentOfCycleSegmentShares = 0;
+                vm.performanceMetricSegment.performanceTreatmentType = "";
                 vm.performanceMetricSegment.minimumPerformanceFactor = 0;
                 vm.performanceMetricSegment.maximumPerformanceFactor = 0;
 

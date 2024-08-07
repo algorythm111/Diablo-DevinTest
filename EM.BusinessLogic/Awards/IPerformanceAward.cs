@@ -25,6 +25,7 @@ namespace EM.BusinessLogic.Awards
         decimal SharesWithheldForTaxes { get; set; }
         decimal ActualSharesEarned { get; }
         decimal NetSharesIssued { get; }
+        bool IsHybridModel { get; set; }
         List<PerformanceCycleSegment> PerformanceCycleSegments { get; set; }
     }
 }

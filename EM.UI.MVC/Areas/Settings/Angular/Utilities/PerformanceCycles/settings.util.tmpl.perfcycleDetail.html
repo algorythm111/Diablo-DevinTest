@@ -105,11 +105,14 @@
                     </div>
                     <div class="form-group col-sm-1">
                         <label class="form-label">% OF SEGMENT SHARES</label>
+                    </div> 
+                    <div class="form-group col-sm-2">
+                        <label class="form-label">PERFORMANCE TREATMENT TYPE</label>
                     </div>
-                    <div class="form-group col-sm-2 settings-perfcycle-detail-list-field">
+                    <div class="form-group col-sm-1 settings-perfcycle-detail-list-field">
                         <label class="form-label">MINIMUM PERF. FACTOR</label>
                     </div>
-                    <div class="form-group col-sm-2 settings-perfcycle-detail-list-field">
+                    <div class="form-group col-sm-1 settings-perfcycle-detail-list-field">
                         <label class="form-label">MAXIMUM PERF. FACTOR</label>
                     </div>
                 </div>
@@ -121,42 +124,49 @@
 
                     <!-- CYCLE NUMBER -->
                     <div class="form-group col-sm-1">
-                        <input type="number" name="cycleNumber{{::$index}}" class="form-control input-sm" ng-model="segment.cycleNumber" readonly/>
+                        <input type="number" name="cycleNumber{{::$index}}" class="form-control input-sm" ng-model="segment.cycleNumber" readonly />
                     </div>
 
                     <!-- METRIC NUMBER -->
                     <div class="form-group col-sm-1">
-                        <input type="number" name="metricNumber{{::$index}}" class="form-control input-sm" ng-model="segment.metricNumber" required element-modifier="inputValModifier" readonly/>
+                        <input type="number" name="metricNumber{{::$index}}" class="form-control input-sm" ng-model="segment.metricNumber" required element-modifier="inputValModifier" readonly />
                     </div>
 
                     <!-- TIME PERIOD -->
                     <div class="form-group col-sm-1">
-                        <input type="text" name="timePeriod{{::$index}}" class="form-control input-sm" ng-model="segment.timePeriod" required element-modifier="inputValModifier" readonly/>
+                        <input type="text" name="timePeriod{{::$index}}" class="form-control input-sm" ng-model="segment.timePeriod" required element-modifier="inputValModifier" readonly />
                     </div>
 
                     <!-- % OF GRANTED SHARES -->
                     <div class="form-group col-sm-1">
-                        <input type="number" name="grantedShares{{::$index}}" class="form-control input-sm" ng-model="segment.percentSharesGranted" required element-modifier="inputValModifier" readonly/>
+                        <input type="number" name="grantedShares{{::$index}}" class="form-control input-sm" ng-model="segment.percentSharesGranted" required element-modifier="inputValModifier" readonly />
                     </div>
 
                     <!-- METRIC NAME -->
                     <div class="form-group col-sm-2">
-                        <input type="text" name="metricName{{::$index}}" class="form-control input-sm" ng-model="segment.metricName" required element-modifier="inputValModifier" readonly/>
+                        <input type="text" name="metricName{{::$index}}" class="form-control input-sm" ng-model="segment.metricName" required element-modifier="inputValModifier" readonly />
                     </div>
 
                     <!-- % OF SEGMENT SHARES -->
                     <div class="form-group col-sm-1">
-                        <input type="number" name="segmentShares{{::$index}}" class="form-control input-sm" ng-model="segment.percentOfCycleSegmentShares" required element-modifier="inputValModifier" readonly/>
+                        <input type="number" name="segmentShares{{::$index}}" class="form-control input-sm" ng-model="segment.percentOfCycleSegmentShares" required element-modifier="inputValModifier" readonly />
+                    </div>
+
+                    <!-- PERFORMANCE TREATMENT TYPE -->
+                    <div class="form form-group col-sm-2">
+                        <select id="performanceTreatmentType-{{$index}}" class="form-control input-sm" name="performanceTreatmentType-{{$index}}" element-modifier="inputValModifier" required
+                                ng-model="segment.performanceTreatmentType"
+                                ng-options="item as item + ' based' for item in ctrl.performanceTreatmentTypes"></select>
                     </div>
 
                     <!-- MINIMUM PERF. FACTOR -->
-                    <div class="form-group col-sm-2">
-                        <input type="number" name="minFactor{{::$index}}" class="form-control input-sm" ng-model="segment.minimumPerformanceFactor" required element-modifier="inputValModifier"/>
+                    <div class="form-group col-sm-1">
+                        <input type="number" name="minFactor{{::$index}}" class="form-control input-sm" ng-model="segment.minimumPerformanceFactor" required element-modifier="inputValModifier" />
                     </div>
 
                     <!-- MAXIMUM PERF. FACTOR -->
-                    <div class="form-group col-sm-2">
-                        <input type="number" name="maxFactor{{::$index}}" class="form-control input-sm" ng-model="segment.maximumPerformanceFactor" required element-modifier="inputValModifier"/>
+                    <div class="form-group col-sm-1">
+                        <input type="number" name="maxFactor{{::$index}}" class="form-control input-sm" ng-model="segment.maximumPerformanceFactor" required element-modifier="inputValModifier" />
                     </div>
 
                 </div>

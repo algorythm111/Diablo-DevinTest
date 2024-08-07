@@ -61,7 +61,7 @@
                         <select id="performanceCycle-{{$index}}" name="performanceCycle-{{$index}}" class="form-control input-sm"
                                 ng-model="segment.performanceScheduleId"
                                 ng-options="item.id as item.value for item in ctrl.grantService.awardOptions.performanceSchedules | filter : ctrl.filterForSelectedPlan()"
-                                ng-change="ctrl.onPerformanceScheduleChange($index)"
+                                ng-change="ctrl.onPerformanceScheduleChange(segment)"
                                 element-modifier="inputValModifier">
                             <option value=""></option>
                         </select>
@@ -129,34 +129,34 @@
                 </div>
                 <div class="col-sm-1">
                     <div class="form form-group">
-                        <input class="form-control input-sm" type="number" ng-model="cycle.minimumPerformanceFactor" min="0" id="min-{{$index}}" required />
+                        <input class="form-control input-sm" type="number" ng-model="cycle.minimumPerformanceFactor" ng-disabled="segment.performanceScheduleId" min="0" id="min-{{$index}}" required />
                     </div>
                 </div>
                 <div class="col-sm-1">
                     <div class="form form-group">
-                        <input class="form-control input-sm" type="number" ng-model="cycle.maximumPerformanceFactor" min="0" id="max-{{$index}}" required />
+                        <input class="form-control input-sm" type="number" ng-model="cycle.maximumPerformanceFactor" ng-disabled="segment.performanceScheduleId" min="0" id="max-{{$index}}" required />
                     </div>
                 </div>
                 <div class="col-sm-2">
                     <div class="form form-group">
                         <select id="performanceTreatmentType-{{$indexForCycle}}" class="form-control input-sm" name="performanceTreatmentType-{{$index}}" element-modifier="inputValModifier" required
-                                ng-model="cycle.performanceTreatmentType"
+                                ng-model="cycle.performanceTreatmentType" ng-disabled="segment.performanceScheduleId"
                                 ng-options="item as item + ' based' for item in ctrl.grantService.awardOptions.performanceTreatmentTypes"></select>
                     </div>
                 </div>
 
                 <div class="col-sm-2">
                     <div class="form form-group" ng-if="!$last">
-                        <input class="form-control input-sm" type="number" ng-model="cycle.percentOfCycleSegmentShares" min="0" id="persentOfShares-{{$index}}" required focus-On="focusTextInput-{{$indexForCycle}}" />
+                        <input class="form-control input-sm" type="number" ng-model="cycle.percentOfCycleSegmentShares" ng-disabled="segment.performanceScheduleId" min="0" id="persentOfShares-{{$index}}" required focus-On="focusTextInput-{{$indexForCycle}}" />
                     </div>
                     <div class="form form-group" ng-if="$last">
-                        <input class="form-control input-sm" type="number" ng-model="cycle.percentOfCycleSegmentShares" min="0" id="persentOfShares-last-{{$index}}" required ng-focus="ctrl.addNewCycle(cycle.metricNumber, segment.cycleNumber)" ng-change="ctrl.onPersentOfSharesChange($index)" />
+                        <input class="form-control input-sm" type="number" ng-model="cycle.percentOfCycleSegmentShares" ng-disabled="segment.performanceScheduleId" min="0" id="persentOfShares-last-{{$index}}" required ng-focus="ctrl.addNewCycle(cycle.metricNumber, segment.cycleNumber)" ng-change="ctrl.onPersentOfSharesChange($index)" />
                     </div>
                 </div>
 
                 <div class="col-sm-1">
                     <div class="form form-group">
-                        <button class="btn btn-secondary" type="button" id="deleteSegment-{{$index}}" ng-click="ctrl.deleteCycle(cycle.metricNumber, segment.cycleNumber)" ng-if="$index > 0">Delete</button>
+                        <button class="btn btn-secondary" type="button" id="deleteSegment-{{$index}}" ng-click="ctrl.deleteCycle(cycle.metricNumber, segment.cycleNumber)" ng-if="$index > 0 && !segment.performanceScheduleId">Delete</button>
                     </div>
                 </div>
             </div>
