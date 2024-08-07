@@ -41,7 +41,7 @@ namespace EM.Services.Attributes
 
                     if (!enabled)
                     {
-                        actionContext.Response = actionContext.Request.CreateErrorResponse(HttpStatusCode.BadRequest, "This operation is not allowed.");
+                        actionContext.Response = actionContext.Request.CreateErrorResponse(HttpStatusCode.BadRequest, $"This operation is not allowed as the {_featurecode} feature flag is disabled.");
                         return;
                     }
                 }
