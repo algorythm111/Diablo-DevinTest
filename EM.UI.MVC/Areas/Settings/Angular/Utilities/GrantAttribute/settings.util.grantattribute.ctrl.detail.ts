@@ -139,47 +139,47 @@ namespace settings.utilities {
             if (this.grantAttribute.listOfValues.length > 0) {
                 this.grantAttribute.dataTypeId = this.previousDataTypeId;
                 this.uiAlertsService.danger("Can not change Data type. Please clear list of values to change Data type.");
-            } else {
-                if (this.grantAttribute.dataTypeId == GrantAttributeDataTypeEnum.Date) {
-                    this.grantAttribute.listValue = false;
-                }
-                this.previousDataTypeId = this.grantAttribute.dataTypeId;
+                return;
             }
+            if (this.grantAttribute.dataTypeId == GrantAttributeDataTypeEnum.Date) {
+                this.grantAttribute.listValue = false;
+            }
+            this.previousDataTypeId = this.grantAttribute.dataTypeId;
         }
 
         private persistGrantAttribute(exitAfterSaving) {
             let isValid = this.isValid();
-            if (isValid) {
-                this.utilitiesMainService.isInitialized.intialized = false;
-                this.uiAlertsService.createSavingAlert();
-                this.currentScope.grantAttributeDetailForm.$setPristine();
-                let savePromise = this.savePromise();
-                savePromise.then((result) => {
-                    if (result.successful) {
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.createSavedAlert();
-                        if (this.isCreatingNew) {
-                            this.grantAttributeId = result.createdIds[0];
-                            this.isCreatingNew = false;
-                            this.$state.go("GrantAttribute.Details", { id: this.grantAttributeId });
-                        }
-                        if (exitAfterSaving) {
-                            this.$state.go("GrantAttribute", {}, { reload: true });
-                        }
-                    }
-                });
-                savePromise.catch((err) => {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createErrorAlert(err);
-                });
-                savePromise.finally(() => {
-                    this.utilitiesMainService.isInitialized.intialized = true;
-                });
-
-            } else {
+            if (!isValid) {
                 this.uiAlertsService.danger("There are fields missing required for save. See the field(s) indicated below.")
                 this.$scope.$broadcast("manualValidation", true);
-            };
+                return;
+            }
+
+            this.utilitiesMainService.isInitialized.intialized = false;
+            this.uiAlertsService.createSavingAlert();
+            this.currentScope.grantAttributeDetailForm.$setPristine();
+            let savePromise = this.savePromise();
+            savePromise.then((result) => {
+                if (result.successful) {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createSavedAlert();
+                    if (this.isCreatingNew) {
+                        this.grantAttributeId = result.createdIds[0];
+                        this.isCreatingNew = false;
+                        this.$state.go("GrantAttribute.Details", { id: this.grantAttributeId });
+                    }
+                    if (exitAfterSaving) {
+                        this.$state.go("GrantAttribute", {}, { reload: true });
+                    }
+                }
+            });
+            savePromise.catch((err) => {
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert(err);
+            });
+            savePromise.finally(() => {
+                this.utilitiesMainService.isInitialized.intialized = true;
+            });
         }
         savePromise = () => {
             let savePromise;
@@ -188,9 +188,14 @@ namespace settings.utilities {
             }
             else {
                 this.grantAttributeUpdate = {
-                    description: this.grantAttribute.description, disable: this.grantAttribute.disable,
-                    id: this.grantAttributeId, name: this.grantAttribute.name, dataTypeId: this.grantAttribute.dataTypeId,
-                    listValue: this.grantAttribute.listValue, listOfValues: this.modifiedListOfValues, deletedListOfValues: this.deleteListOfValues
+                    description: this.grantAttribute.description,
+                    disable: this.grantAttribute.disable,
+                    id: this.grantAttributeId,
+                    name: this.grantAttribute.name,
+                    dataTypeId: this.grantAttribute.dataTypeId,
+                    listValue: this.grantAttribute.listValue,
+                    listOfValues: this.modifiedListOfValues,
+                    deletedListOfValues: this.deleteListOfValues
                 };
                 savePromise = this.grantAttributeSvc.updateGrantAttribute(this.grantAttributeUpdate);
             }
@@ -292,18 +297,18 @@ namespace settings.utilities {
 
         deleteValueForListValue = (data) => {
             const index = this.grantAttribute.listOfValues.findIndex(item => item.value === data);
-            if (index !== -1) {
-                if (!this.isCreatingNew) {
-                    this.removeValueForUpdate(data);
-                }
-                this.grantAttribute.listOfValues.splice(index, 1);
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.success(`'${data}' deleted from the list of values.`);
-                this.toggleBtnFlag();
-                this.clearValueBox();
-            } else {
+            if (index === -1) {
                 this.uiAlertsService.danger(`Value '${data}' doesn't exist.`);
+                return;
             }
+            if (!this.isCreatingNew) {
+                this.removeValueForUpdate(data);
+            }
+            this.grantAttribute.listOfValues.splice(index, 1);
+            this.uiAlertsService.clearAlerts();
+            this.uiAlertsService.success(`'${data}' deleted from the list of values.`);
+            this.toggleBtnFlag();
+            this.clearValueBox();
         }
 
         private removeValueForUpdate(data) {
