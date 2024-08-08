@@ -27,10 +27,10 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         bool IsMulticurrencyEnabled(int companyId);
 
         /// <summary>
-        /// Checks if Advanced Custom Reporting via Symphony is enabled or not.
+        /// Checks if Logi Symphony Reporting is enabled or not.
         /// </summary>
         /// <param name="companyId"></param>
         /// <returns>True if enabled, false if disabled</returns>
-        bool IsAdvancedCustomReportingEnabled(int companyId);
+        bool IsLogiReportingEnabled(int companyId);
     }
 }

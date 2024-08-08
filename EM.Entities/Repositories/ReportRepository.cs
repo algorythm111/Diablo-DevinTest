@@ -3156,7 +3156,7 @@ namespace EM.Entities.Repositories
                 CapAnalyticsRelativeFlag = x.CAPANALYTICSRELATIVEFLAG,
                 EnableCSVFlag = x.ENABLECSVFLAG,
                 EnableTXTFlag = x.ENABLETXTFLAG,
-                SymphonyReportId = x.SYMPHONYREPORTID,
+                LogiReportId = x.LOGIREPORTID,
             });
 
             var reports = new List<Report>();
@@ -3196,7 +3196,7 @@ namespace EM.Entities.Repositories
                 report.CategoryId = (int?)entity.CategoryId;
                 report.SubCategoryId = (int?)entity.SubCategoryId;
                 report.CapAnalyticsRelativeFlag = entity.CapAnalyticsRelativeFlag.ToUpper() == "Y";
-                report.SymphonyReportId = entity.SymphonyReportId;
+                report.LogiReportId = entity.LogiReportId;
 
                 if (!string.IsNullOrEmpty(entity.AwardTypes))
                 {
@@ -9356,57 +9356,18 @@ namespace EM.Entities.Repositories
             return reportCode + "_" + seqNumber.ToString();
         }
 
+        /// <summary>
+        /// Get all Logi migrated reports
+        /// </summary>
+        /// <param name="companyId"></param>
+        /// <param name="roleId"></param>
+        /// <param name="userId"></param>
+        /// <returns></returns>
         [Transaction]
-        public ISaveResult RunDundasReport(string sessionId, int roleId, int userId, int companyId, ReportType reportType, ReportFilterGraph filterGraph, string reportResponseFormat)
-        {
-            var result = new ReportResult
-            {
-                Report = new Report(roleId, userId, filterGraph.ReportCode, companyId, filterGraph.IsSummary,
-                                    reportType, filterGraph.IsCustomBirt, filterGraph.IsBirtReport, reportResponseFormat)
-                {
-                    CompanyName =
-                        context.BS__EMS_COMPANIES.FirstOrDefault(x => x.COMPANYID == companyId)?.COMPANYNAME ?? "",
-                    CurrencySymbol = GetCurrencySymbol(companyId)
-                },
-                ReportSupport = new ReportSupport("N")
-                {
-                    PrmAcctStandard = "Y",
-                    PrmTwoClass = "Y",
-                    BlnSummaryOnly = filterGraph.IsSummary,
-                    StrReportCode = filterGraph.ReportCode
-                }
-            };
-
-            result.BuildReportResultWithFilterGraphV1(filterGraph, companyId, validFilters: validFilters);
-
-            using (var ctx = context.Database.Connection)
-            {
-                ctx.Open();
-
-                #region SAVING INTO EMS_REPORT_XML_PARAMS
-
-                CreateNewEvent(sessionId, "E_View in browser button click", filterGraph.ReportCode, userId,
-                    result.Conditions);
-
-                SaveReportFilters(result.ReportParameters, sessionId, result.Report.ReportCode, result.Report);
-
-                CreateNewEvent(sessionId, "E_report filters saved", result.Report.ReportCode, userId);
-
-                #endregion
-
-                ctx.Close();
-            }
-            context.Dispose();
-
-            return result;
-        }
-
-        //
-        [Transaction]
-        public List<Report> GetAllSymphonyReports(int companyId, int roleId, int userId)
+        public List<Report> GetAllLogiReports(int companyId, int roleId, int userId)
         {
             var reports = QueryReports(companyId, roleId, userId, false, false, "", false);
-            return reports.FindAll(x => x.SymphonyReportId != null);
+            return reports.FindAll(x => x.LogiReportId != null);
         }
 
         /// <summary>

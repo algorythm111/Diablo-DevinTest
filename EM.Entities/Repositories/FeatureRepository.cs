@@ -194,10 +194,10 @@ namespace EM.Entities.Repositories
 
 
         [Transaction]
-        public bool IsAdvancedCustomReportingEnabled(int companyId)
+        public bool IsLogiReportingEnabled(int companyId)
         {
             string featureCode = new FeatureCodeEnumTranslator()
-                .TranslateFeatureCode(FeatureCode.EnableAdvanceCustomReporting).ToUpper();
+                .TranslateFeatureCode(FeatureCode.EnableLogiReporting).ToUpper();
 
             return context.BS__EMS_COMPANIES.Any(
                 c => c.COMPANYID == companyId

@@ -12,8 +12,6 @@
         vm.hideInteractive = profileStorage["hideInteractive"] === "Y";
         vm.hideVersion1 = profileStorage["hideInteractiveV1"] === "Y";
         uiAlertsService.clearAlerts();
-        //vm.reportDundasId = '';
-        //vm.dundasLogonToken = '';
 
         currentContext.set("REPORTS.RUNREPORTS");
 
@@ -25,10 +23,6 @@
         vm.roleId = profileState.storage.roleId;
 
         vm.catSaveState = "SAVE CATEGORIZATION";
-
-        //var protocol = $location.protocol();
-        //var host = $location.host();
-        //var dundasReportUrl = protocol + "://" + host + "/em/Reports/DundasReport";
 
         //for keepAlive
         vm.lastTimeUpdate = new Date();
@@ -598,11 +592,6 @@
                             var isDeleted = vm.reportService.reportCode.slice(0, 4) == "USER";
                             action.hide = !isDeleted;
                             action.disabled = !isDeleted;
-                        //} else if (action.displayName === "RUN DUNDAS") {
-                        //    action.disabled = newVal.isCustomBirt && !newVal.isInteractive;
-                        //    //If New Standard is currently visible but the report is not batchable or new interactive then hide New Standard
-                        //    if (!action.hide && !newVal.isReportBatchable && !newVal.isInteractive)
-                        //        action.hide = true;
                         } else {
                             // action.displayName === "RUN HANDS-FREE"
                             action.disabled = !newVal.isReportBatchable && !newVal.isInteractive;

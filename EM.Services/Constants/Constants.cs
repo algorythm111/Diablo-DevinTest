@@ -9,14 +9,14 @@ namespace EM.Services.Constants
     {
 
         /// <summary>
-        /// The Dundas BI viewer username.
+        /// The Logi viewer username. This is Tempory and will be removed once Logi Logon API is integrated
         /// </summary>
-        public const string DundasBIViewerUsername = "rswaminathan_power";
+        public const string LogiUsername = "rswaminathan_power";
 
         /// <summary>
-        /// The Dundas BI viewer password.
+        /// The Logi viewer password. This is Tempory and will be removed once Logi Logon API is integrated
         /// </summary>
-        public const string DundasBIViewerPassword = "P@ssword1";
+        public const string LogiPassword = "P@ssword1";
 
         /// <summary>
         /// The view options represent are defined in the dundas.viewoptions.js in the instance folder.

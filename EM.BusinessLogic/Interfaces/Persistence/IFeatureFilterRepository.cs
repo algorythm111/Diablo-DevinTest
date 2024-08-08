@@ -11,7 +11,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         ProfitInterestUnitsAccessibleMenus = 4,
         ParticipantUserGroupingAccessibleMenus = 5,
         FileManagerAccessibleMenus = 7,
-        EnableAdvanceCustomReportingAccessibleMenus = 8,
+        EnableLogiReportingAccessibleMenus = 8,
         SecurityAdminAccessibleMenus = 9
     }
 

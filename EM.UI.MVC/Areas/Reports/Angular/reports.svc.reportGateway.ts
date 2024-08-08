@@ -130,21 +130,21 @@
             return deleteReport.query().$promise;
         };
 
-        me.getCustomizeDundasReport = function () {
-            let getCustomizeDundasReport = gatewaySvc
-                .createResourceWithParams("/EM/api/reports/dundas/customize", null, false);
-            return getCustomizeDundasReport.set().$promise;
+        me.getCustomizeLogiReport = function () {
+            let getCustomizeLogiReport = gatewaySvc
+                .createResourceWithParams("/EM/api/reports/logi/customize", null, false);
+            return getCustomizeLogiReport.set().$promise;
         };
 
-        me.getGenerateDundasReport = function () {
-            let getGenerateDundasReport = gatewaySvc
-                .createResourceWithParams("/EM/api/reports/dundas/generate", null, false);
-            return getGenerateDundasReport.set().$promise;
+        me.getGenerateLogiReport = function () {
+            let getGenerateLogiReport = gatewaySvc
+                .createResourceWithParams("/EM/api/reports/logi/generate", null, false);
+            return getGenerateLogiReport.set().$promise;
         };
 
-        me.getAllModernizeReports = function () {
-            let getAllModernizeReportsResource = gatewaySvc.createResource("/EM/api/reports/reportsAllModernize");
-            return getAllModernizeReportsResource.query().$promise;
+        me.getAllLogiReports = function () {
+            let getAllLogiReportsResource = gatewaySvc.createResource("/EM/api/reports/reportsAllLogi");
+            return getAllLogiReportsResource.query().$promise;
         };
         
     }

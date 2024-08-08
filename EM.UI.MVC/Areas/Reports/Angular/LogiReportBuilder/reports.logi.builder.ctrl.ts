@@ -1,46 +1,42 @@
-﻿(function () {
+(function () {
 
-    angular.module("reports").controller("launchModernizeReportController", ctrlFn);
+    angular.module("reports").controller("logiReportBuilderController", ctrlFn);
 
     ctrlFn.$inject = ["reportSvc", "$scope", "uiAlertsService"];
     function ctrlFn(reportSvc, $scope, uiAlertsService) {
         let ctrl = this;
+
         ctrl.reportService = reportSvc;
-
-        let pathArray = window.location.pathname.split("/");
-        let reportId = pathArray.pop();
-
         reportSvc.isInitialized.initialized = false;
-        let promise = reportSvc.getGenerateDundasReport(reportId);
+        let promise = reportSvc.getCustomizeLogiReport(reportSvc.reportCode);
         promise.then(function (response) {
             reportSvc.isInitialized.initialized = true;
-            listenDundasReport(response.logonToken, response.companyId, reportId, response.symphonyManagedUrl);
+            listenLogiReport(response.logonToken, response.companyId, response.logiManagedUrl);
         });
         promise.catch(function (error) {
             if (angular.isDefined(error.data)) {
-                uiAlertsService.danger(error); 
+                uiAlertsService.danger(error);
             }
         });
         
         document.addEventListener("DOMContentLoaded", function (event) { });
-        function listenDundasReport(dundasLogonToken, companyId, symphonyReportId, symphonyManagedUrl) {
+        function listenLogiReport(logonToken, companyId, logiManagedUrl) {
             let parmaters = [];
             if (isNullAndUndefined(companyId) == "N") {
                 parmaters.push(new dundas.embed.ParameterValue("CompanyId", companyId));
             }
 
             let embedOptions = {
-                dundasBIUrl: symphonyManagedUrl,
+                dundasBIUrl: logiManagedUrl,
                 controllerType: dundas.embed.ControllerType.DASHBOARD,
-                fileSystemId: symphonyReportId,
-                logonTokenId: dundasLogonToken,
-                viewOptions: dundas.embed.ViewOptions.VIEW_ONLY,
+                fileSystemId: null,
+                logonTokenId: logonToken,
+                viewOptions: dundas.embed.ViewOptions.NONE,
                 parameterValues: parmaters,
-                otherUrlParameterOptions: [new dundas.embed.UrlParameterOption("e", "false"),
-                new dundas.embed.UrlParameterOption("vo", "viewonly")],
+                otherUrlParameterOptions: [new dundas.embed.UrlParameterOption("e", "true")],
             };
 
-            let dundasApp = dundas.embed.create(document.getElementById('GenerateBIReport'), embedOptions);
+            let dundasApp = dundas.embed.create(document.getElementById('CustomizeBIReport'), embedOptions);
             dundasApp.load();
         };
         function isNullAndUndefined(value) {

@@ -116,9 +116,9 @@ namespace EM.Entities.Repositories
                                   || p == "ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.AUTOMATEDNOTIFICATIONS");
             }
 
-            // We are hididng existing Run Reports & Report Builder when Symphony Adv Custom reporting is enabled.
-            var IsAdvancedCustomReportingEnabled = _featureRepository.IsAdvancedCustomReportingEnabled(companyId);
-            if (IsAdvancedCustomReportingEnabled)
+            // We are hididng existing Run Reports & Report Builder when Logi reporting is enabled.
+            var IsLogiReportingEnabled = _featureRepository.IsLogiReportingEnabled(companyId);
+            if (IsLogiReportingEnabled)
             {
                 paths.RemoveAll(p => p == "REPORTS.RUNREPORTS" || p == "REPORTS.REPORTBUILDER");
             }

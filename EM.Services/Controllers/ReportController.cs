@@ -2092,67 +2092,67 @@ namespace EM.Services.Controllers
         #endregion`
 
 
-        #region DundasReport
+        #region LogiReport
 
         /// <summary>
-        /// Get details for Customize Dundas report
+        /// Get details for Customize Logi report
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
         [HttpPost]
-        [Route("dundas/customize")]
+        [Route("logi/customize")]
         [ResponseType(typeof(string))]
         [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo       
         [Transaction(Web = true)]
-        public HttpResponseMessage GetCustomizeDundasReport()
+        public HttpResponseMessage GetCustomizeLogiReport()
         {
-            DundasReportDTO response = new DundasReportDTO();
+            LogiReportDTO response = new LogiReportDTO();
             response.SessionId = SessionVars.SUID;
             response.CompanyId = SessionVars.CompanyID;
-            response.LogonToken = GetDundasLogonToken();
-            response.DundasReportId = null;
-            response.SymphonyManagedUrl = ConfigurationManager.AppSettings.Get("SymphonyManagedUrl");
+            response.LogonToken = GetLogiDundasLogonToken();
+            response.LogiReportId = null;
+            response.LogiManagedUrl = ConfigurationManager.AppSettings.Get("LogiManagedUrl");
 
             return Request.CreateResponse(response);
         }
 
         /// <summary>
-        /// Get details for Generate Dundas report
+        /// Get details for Generate Logi report
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
         [HttpPost]
-        [Route("dundas/generate")]
+        [Route("logi/generate")]
         [ResponseType(typeof(string))]
         [SkipURLCheck] // report code is string and will break route lookup. protection is done in repo       
         [Transaction(Web = true)]
-        public HttpResponseMessage GetGenerateDundasReport()
+        public HttpResponseMessage GetGenerateLogiReport()
         {
-            DundasReportDTO response = new DundasReportDTO();
+            LogiReportDTO response = new LogiReportDTO();
             response.SessionId = SessionVars.SUID;
             response.CompanyId = SessionVars.CompanyID;
-            response.LogonToken = GetDundasLogonToken();
-            response.DundasReportId = null;
-            response.SymphonyManagedUrl = ConfigurationManager.AppSettings.Get("SymphonyManagedUrl");
+            response.LogonToken = GetLogiDundasLogonToken();
+            response.LogiReportId = null;
+            response.LogiManagedUrl = ConfigurationManager.AppSettings.Get("LogiManagedUrl");
 
             return Request.CreateResponse(response);
         }
 
         /// <summary>
-        /// This function calls Dundas API with credential to get Logon Token Id so that Dundas Report can be loaded directly.
+        /// This function calls Logi Dundas API with credential to get Logon Token Id so that Dundas Report can be loaded directly.
         /// </summary>
         /// <returns></returns>
-        private string GetDundasLogonToken()
+        private string GetLogiDundasLogonToken()
         {
             var logOnTokenOptions =
                 new
                 {
-                    accountName = Constants.Constants.DundasBIViewerUsername,
-                    password = Constants.Constants.DundasBIViewerPassword,
+                    accountName = Constants.Constants.LogiUsername,
+                    password = Constants.Constants.LogiPassword,
                 };
 
             // Create the REST logon endpoint URI.
-            UriBuilder uriBuilder = new UriBuilder(ConfigurationManager.AppSettings.Get("SymphonyManagedUrl"));
+            UriBuilder uriBuilder = new UriBuilder(ConfigurationManager.AppSettings.Get("LogiManagedUrl"));
             uriBuilder.Path = uriBuilder.Path.TrimEnd('/') + "/api/LogOn/Token/";
             Uri logonEndpoint = uriBuilder.Uri;
 
@@ -2204,19 +2204,19 @@ namespace EM.Services.Controllers
         }
 
         /// <summary>
-        /// Gets a list of all available modernize reports
+        /// Gets a list of all available Logi reports
         /// </summary>
         /// <returns></returns>
         /// <response code="200">OK</response>
         /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token</response>
         [HttpGet]
-        [Route("reportsAllModernize")]
+        [Route("reportsAllLogi")]
         [ResponseType(typeof(MetaData<List<ReportDTO>>))]
         [Transaction(Web = true)]
         [AllowAnonymous]
-        public HttpResponseMessage GetAllModernizeReports()
+        public HttpResponseMessage GetAllLogiReports()
         {
-            var reports = _reportRepository.GetAllSymphonyReports(SessionVars.CompanyID, SessionVars.RoleID,
+            var reports = _reportRepository.GetAllLogiReports(SessionVars.CompanyID, SessionVars.RoleID,
                 SessionVars.UserID);
             var dtos = Mapper.Map<List<ReportDTO>>(reports);
             var response = Request.CreateResponseMessage(dtos);

@@ -93,7 +93,7 @@
         vm.columnDefs = vm.generateReportColumnDefs;
 
         vm.onclickfunc = function (rowEntity) {
-            $window.location = "/em/Reports/LaunchModernizeReport/" + rowEntity.symphonyReportId;
+            $window.location = "/em/Reports/LaunchLogiReport/" + rowEntity.logiReportId;
         };
 
         // things to pass into the directive local scope
@@ -111,7 +111,7 @@
         }
 
         // Data load
-        let dataPromise = reportGatewaySvc.getAllModernizeReports();
+        let dataPromise = reportGatewaySvc.getAllLogiReports();
         vm.datasourcePromise = dataPromise;
 
     }
