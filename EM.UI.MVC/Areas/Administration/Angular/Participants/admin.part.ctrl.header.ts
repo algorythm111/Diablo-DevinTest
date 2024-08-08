@@ -265,7 +265,7 @@
                             }
                         });
                     }
-                    setoldEquityHolderAttributes();                    
+                    setOldEquityHolderAttributes();                    
                 });
             }
 
@@ -282,7 +282,7 @@
             });
         }
 
-        const setoldEquityHolderAttributes = () => {
+        const setOldEquityHolderAttributes = () => {
 
             vm.oldAttributes = vm.participantService.oldEquityHolderAttributes;
 
