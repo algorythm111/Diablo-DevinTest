@@ -63,3 +63,23 @@ li.e-de-floating-menuitem.e-de-floating-bullet-menuitem-md.e-de-list-items.e-de-
 .e-input-group:has(> input:focus) {
     border: 1px solid $input-active-border-color !important;
 }
+
+// polish file manager upload dialog
+#filemanager_upload_dialog_dialog-content {
+    padding-bottom: 25px;
+    border-bottom-left-radius: $dialog-border-radius;
+    border-bottom-right-radius: $dialog-border-radius;
+
+    .e-upload {
+        border: none;
+        outline: $list-bottom-border;
+
+        .e-upload-files {
+            border-top: none;
+
+            .e-upload-file-list:last-of-type {
+                border-bottom: none;
+            }
+        }
+    }
+}

@@ -16,15 +16,9 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         [Transaction]
         public ISaveResult Save(IAccountingRepository accountingRepository, int userId)
         {
-            if (IsValid)
-            {
-                return accountingRepository.SavePeerGroupProfile(this, userId);
-            }
             var result = Validate();
             if (IsValid)
-            {
-                return Save(accountingRepository, userId);
-            }
+                return accountingRepository.SavePeerGroupProfile(this, userId);
 
             var errResult = new ResultErrorFactory();
             return errResult.GetErrorResult(result);

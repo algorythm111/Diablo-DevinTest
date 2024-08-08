@@ -389,7 +389,7 @@ namespace EM.Entities.Helpers
             {
                 return (FixTimeInForce)value.Value;
             }
-            throw new ArgumentException(string.Format("Unable to translate \"{0}\" to a {1} enumeration", value.HasValue ? value.Value.ToString() : "null", nameof(FixTimeInForce)));
+            throw new ArgumentException(string.Format("Unable to translate \"{0}\" to a {1} enumeration", value.Value.ToString(), nameof(FixTimeInForce)));
         }
 
         [Transaction]

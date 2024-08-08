@@ -2,6 +2,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
+using System.Security.Claims;
+using System.Web.Helpers;
 using System.Web.Http;
 using System.Web.Http.Dependencies;
 using System.Web.Http.Dispatcher;
@@ -91,8 +93,6 @@ using Newtonsoft.Json.Converters;
 using Owin;
 using Polly;
 using Serilog;
-using System.Security.Claims;
-using System.Web.Helpers;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
@@ -153,18 +153,7 @@ namespace EM.Services
             //app.UseCors(CorsOptions.AllowAll);
 
 
-            string sendgridSandboxMode = "";
-            // pre-heat EF
-            using (var context = new OracleContext())
-            {
-                _logger.Information("Entity Framework is initializing from OWIN...");
-                context.Database.Initialize(false);
-                _logger.Information("Entity Framework initialized from OWIN");
-
-                sendgridSandboxMode = context.EMS_SCHEMA_PROPERTIES.FirstOrDefault(a => a.NAME.ToUpper() == "SENDGRID_SANDBOXMODE")?.VALUE;
-            }
-
-            // wire up automapper 
+            // wire up AutoMapper 
             AutoMapperConfiguration.Configure();
 
             // anti-forgery config
@@ -174,7 +163,7 @@ namespace EM.Services
             HttpConfiguration config = new HttpConfiguration();
 
             // wire up IOC
-            var serviceProvider = this.GetServiceProvider(config, sendgridSandboxMode);
+            var serviceProvider = this.GetServiceProvider(config);
             WebApiConfig.Register(config, new DependencyResolver(serviceProvider));
 
             app.RegisterHangfire(serviceProvider);
@@ -214,7 +203,7 @@ namespace EM.Services
         }
 
         [Trace]
-        private ServiceProvider GetServiceProvider(HttpConfiguration config, string sendgridSandboxMode)
+        private ServiceProvider GetServiceProvider(HttpConfiguration config)
         {
             _logger.Information("Registering IoC...");
             var collection = new ServiceCollection();
@@ -317,6 +306,7 @@ namespace EM.Services
             collection.AddScoped<ISeedCapitalRepository, SeedCapitalRepository>();
             collection.AddScoped<ISeedCapitalPaymentsRepository, SeedCapitalPaymentsRepository>();
             collection.AddScoped<ISeedCapitalTransactionRepository, SeedCapitalTransactionRepository>();
+            collection.AddScoped<ISandboxEmailRepository, SandboxEmailRepository>();
             collection.AddScoped<INotificationRepository, NotificationRepository>();
             collection.AddScoped<INotificationService, NotificationService>();
             collection.AddScoped<INotificationDal, NotificationDal>();
@@ -358,6 +348,7 @@ namespace EM.Services
             collection.AddScoped<IFeature, ParticipantUserGroupingFeature>();
             collection.AddScoped<IFeature, NotificationFeature>();
             collection.AddScoped<IFeature, AdvancedReportingFeature>();
+            collection.AddScoped<IFeature, EnableRetirementEligibilityRule>();
             collection.AddScoped<IFeature, CustomImportFeature>();
             collection.AddScoped<IFeatureFilterRepository, FeatureFilterRepository>();
             collection.AddScoped<IFeatureDal, FeatureDal>();
@@ -504,17 +495,7 @@ namespace EM.Services
             collection.AddHttpClient("general-client");
             collection.AddScoped<IDocMgmtEnvelopeService, EnvelopeService>();
             collection.AddScoped<IPhoneNumberUtil, PhoneNumberUtilProxy>();
-
-            //conditional registration
-            if (string.IsNullOrWhiteSpace(sendgridSandboxMode) || sendgridSandboxMode.ToUpper() == "ON")
-            {
-                _logger.Information("Sendgrid sandboxmode registered");
-                collection.AddScoped<ISendgrid, SendgridSandbox>();
-            }
-            else
-            {
-                collection.AddScoped<ISendgrid, Sendgrid>();
-            }
+            collection.AddScoped<IEmailService, SendGridEmailService>();
 
             // non-db dependency injection
             collection.AddScoped<IPathProvider, ServerPathProvider>();
@@ -624,7 +605,7 @@ namespace EM.Services
     }
 
     /// <summary>
-    /// Override for integrating SimpleInjectorScope with hangfire
+    /// Override for integrating SimpleInjectorScope with Hangfire
     /// </summary>
     internal class ScopeResolver : JobActivatorScope
     {

@@ -53,23 +53,23 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Correlation.Abstractions, Version=24.2.0.8, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.24.2.0.8\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.24.4.0.5\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Correlation.NewRelic, Version=24.2.0.8, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.NewRelic.24.2.0.8\lib\net471\Certent.EM.Correlation.NewRelic.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.NewRelic, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.NewRelic.24.4.0.5\lib\net471\Certent.EM.Correlation.NewRelic.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Abstractions, Version=24.2.0.8, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Abstractions.24.2.0.8\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Abstractions.24.4.0.5\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.NewRelic, Version=24.2.0.8, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.NewRelic.24.2.0.8\lib\net471\Certent.EM.Logging.NewRelic.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.NewRelic, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.NewRelic.24.4.0.5\lib\net471\Certent.EM.Logging.NewRelic.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Oracle, Version=24.2.0.8, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Oracle.24.2.0.8\lib\net471\Certent.EM.Logging.Oracle.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Oracle, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Oracle.24.4.0.5\lib\net471\Certent.EM.Logging.Oracle.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Standard, Version=24.2.0.8, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Standard.24.2.0.8\lib\net471\Certent.EM.Logging.Standard.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Standard, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Standard.24.4.0.5\lib\net471\Certent.EM.Logging.Standard.dll</HintPath>
     </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <HintPath>..\EM.BusinessLogic\Libs\ComponentSpace.SAML2.dll</HintPath>
@@ -880,7 +880,6 @@
     <None Include="Areas\Administration\Content\_fileManager.scss" />
     <Content Include="Content\.npmrc" />
     <Content Include="Content\Fonts\NeueHaasDisplayLight.ttf" />
-    <None Include="Content\Styles\siebert.scss" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.espplans.ctrl.list.js.map" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.accounting.js.map" />
     <Content Include="Areas\Settings\Angular\ESPP Plans\settings.esppplans.ctrl.electionsettings.js.map" />
@@ -915,11 +914,8 @@
     <None Include="Content\Styles\Brand\_baml.scss" />
     <None Include="Content\Styles\Brand\_certent.scss" />
     <None Include="Content\Styles\Brand\_easi.scss" />
-    <None Include="Content\Styles\Brand\_siebert.scss" />
-    <None Include="Content\Styles\ej2\siebert.scss" />
     <None Include="Content\Styles\ej2\baml.scss" />
     <None Include="Content\Styles\ej2\theme\_fabric.scss" />
-    <None Include="Content\Styles\ej2\_siebert.vars.scss" />
     <None Include="Content\Styles\ej2\_certent.vars.scss" />
     <None Include="Content\Styles\ej2\certent.scss" />
     <None Include="Content\Styles\ej2\_baml.vars.scss" />
@@ -935,12 +931,6 @@
     </Content>
     <Content Include="Content\Styles\ej2\certent.min.css">
       <DependentUpon>certent.css</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\ej2\siebert.css">
-      <DependentUpon>siebert.scss</DependentUpon>
-    </Content>
-    <Content Include="Content\Styles\ej2\siebert.min.css">
-      <DependentUpon>siebert.css</DependentUpon>
     </Content>
     <Content Include="Areas\Settings\Views\Restrictions\Index.cshtml" />
     <None Include="compilerconfig.json.bindings">
@@ -2307,7 +2297,6 @@
     <Content Include="Scripts\Angular\modules\uicomponents\actionsdropdown.template.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\customcolumns.controller.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\customcolumns.template.html" />
-    <Content Include="Scripts\Angular\modules\uicomponents\customFilterDorpDown.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\datePickerInput.template.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\dateRange.js" />
     <Content Include="Scripts\Angular\modules\uicomponents\dateRange.template.html" />
@@ -2388,9 +2377,6 @@
     <Content Include="Scripts\Angular\modules\util\util.polyfills.js" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\uicomponents.types.ts" />
     <TypeScriptCompile Include="Scripts\currentContext.ts" />
-    <Content Include="App.config">
-      <SubType>Designer</SubType>
-    </Content>
     <Content Include="Areas\Administration\Content\_uploadStatus.scss" />
     <Content Include="Areas\Settings\Views\DashboardEditor\Index.cshtml" />
     <Content Include="Areas\Reports\Views\Reports\InteractiveReport.cshtml" />
@@ -2582,7 +2568,7 @@
     <Content Include="Content\LegacyStyles\Areas\login-legacy.css.map">
       <DependentUpon>login-legacy.css</DependentUpon>
     </Content>
-    <Content Include="database.config">
+    <Content Include="database.Debug.config">
       <SubType>Designer</SubType>
     </Content>
     <Content Include="Scripts\Angular\modules\util\util.drtv.autofocus.js" />

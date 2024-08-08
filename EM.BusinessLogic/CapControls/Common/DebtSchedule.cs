@@ -92,9 +92,6 @@ namespace EM.BusinessLogic.CapControls.Common
         [Transaction]
         public decimal GetInterestRate(DateTime curDate, int period, short freqMonthAdd, short freqPeriodPerYear, bool inRemain, DebtFreqency freq, DebtDaysYears dayYears)
         {
-            if (DebtSchedule.Count < 0)
-                return 0;
-
             decimal ir = 0;
             decimal pir = 0;
 

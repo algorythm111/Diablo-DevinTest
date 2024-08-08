@@ -19,12 +19,11 @@
         vm.accessibleMenus = vm.localStorage["accessibleMenus"];
 
         vm.hideAction = false;
+        vm.oldAttributes = [];
         //Hide the menus for ESPP PLan Admin role and ESPP accounting admin
         if (vm.localStorage.roleId === roleEnum.ESPP_Plan_Admin || vm.localStorage.roleId === roleEnum.ESPP_ACCOUNTING_ADMIN) {
             vm.hideAction = true;
         }
-
-
 
         vm.currentState = $state;
         // TODO: update this to use state params
@@ -83,7 +82,8 @@
             if (isValid) {
 
                 if (vm.participantService.equityHolderAttributes) {
-                    vm.participantService.equityHolder.equityHolderAttributes = vm.participantService.equityHolderAttributes.filter(pa => pa.isDirty).map(pa => {
+                    const filteredAttributes = validateEquityHolderAttributeValues();
+                    vm.participantService.equityHolder.equityHolderAttributes = filteredAttributes.map(pa => {
                         return {
                             attributeId: pa.attributeId,
                             value: pa.value,
@@ -91,7 +91,7 @@
                         };
                     });
                 }
-                
+
                 if (vm.isNewParticipant) {
                     vm.participantService.equityHolder.residentialAddress.addressType = 'residential';
                     vm.participantService.equityHolder.businessAddress.addressType = 'work';
@@ -265,9 +265,9 @@
                             }
                         });
                     }
+                    setOldEquityHolderAttributes();                    
                 });
             }
-
 
             promise.catch(function (err) {
                 uiAlertsService.createErrorAlert(err);
@@ -280,6 +280,29 @@
                 };
                 vm.participantService.isInitialized.initialized = true;
             });
+        }
+
+        const setOldEquityHolderAttributes = () => {
+
+            vm.oldAttributes = vm.participantService.oldEquityHolderAttributes;
+
+            const previousAttributes = vm.participantService.equityHolder.equityHolderAttributes;
+
+            if (previousAttributes !== vm.oldAttributes) {
+                previousAttributes.forEach(item => {
+                    vm.oldAttributes = updatedEquityHolder(item, vm.oldAttributes);
+                });
+            }
+        }
+
+        const updatedEquityHolder = (item, oldAttributes) => {
+            oldAttributes.map(pa => {
+                if (pa.attributeId === item.attributeId) {
+                    pa.value = item.value;
+                    pa.asOfDate = item.asOfDate;
+                }
+            });
+            return oldAttributes;
         }
 
         vm.createParticipant = function () {
@@ -710,6 +733,30 @@
             });
 
             return matchedId;
+        }
+
+        const validateAttribute = (newAttr) => {
+
+            const oldAttr = vm.oldAttributes.find(oldAttr => oldAttr.attributeId === newAttr.attributeId);
+
+            if (newAttr?.value.trim() === "" && (oldAttr?.value === undefined || oldAttr.value.trim() === "")) {
+                return false;
+            }
+
+            return true;
+        };
+
+        const validateEquityHolderAttributeValues = () => {
+
+            const newAttributes = vm.participantService.equityHolderAttributes.filter(pa => pa.isDirty);
+
+            const filteredAttributes = newAttributes.filter(newAttr => {
+
+                return validateAttribute(newAttr);
+
+            });
+
+            return filteredAttributes;
         }
     }
 })();

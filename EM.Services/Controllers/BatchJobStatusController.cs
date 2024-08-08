@@ -5,9 +5,11 @@ using System.Net.Http;
 using System.Web.Http;
 using System.Web.Http.Description;
 using AutoMapper;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO;
 using EM.DTO.BatchStatus;
+using EM.Services.Attributes;
 using EM.Services.Helpers;
 using NewRelic.Api.Agent;
 
@@ -17,6 +19,7 @@ namespace EM.Services.Controllers
     /// 
     /// </summary>
     [RoutePrefix("batchstatus")]
+    [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
     public class BatchJobStatusController : BaseController
     {
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<BatchJobStatusController>();

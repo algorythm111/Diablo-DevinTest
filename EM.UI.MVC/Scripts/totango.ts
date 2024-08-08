@@ -1,11 +1,11 @@
 ﻿if (userProfile && userProfile.enableTotango) {
     // 152506 is Certent Admin Services
     if (userProfile["channelPartnerId"] === 152506 || !userProfile["certentEmployee"]) {
-        useTotango = true;
+        window.useTotango = true;
     }
 }
 
-if (userProfile && useTotango) {
+if (userProfile && window.useTotango) {
 
     var productIds = {
         EMSADM: 312, // em.certent.com

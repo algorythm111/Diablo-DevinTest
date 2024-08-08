@@ -40,6 +40,7 @@ using EM.BusinessLogic.Communications;
 using EM.BusinessLogic.CompanyContacts;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
+using EM.BusinessLogic.Features.Enums;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
 using EM.BusinessLogic.Reports;
@@ -428,7 +429,7 @@ namespace EM.Entities.Repositories
         [Trace]
         private List<BatchReport> QueryBatchReports(int companyId, int? roleId = null, int? batchReportId = null)
         {
-            var reportFolder = ConfigurationManager.AppSettings["Int_Report_Folder"];
+            var reportFolder = ConfigurationManager.AppSettings["Int_Report_Folder"].TrimEnd('\\');
             var predicate = PredicateBuilder.True<EMS_REPORT_BATCH>();
             predicate = predicate.And(x => x.RUNONCEBATCHFLAG == "N");
             predicate = predicate.And(x => x.COMPANYID == companyId);
@@ -441,7 +442,7 @@ namespace EM.Entities.Repositories
             {
                 ReportBatchId = b.REPORTBATCHID,
                 BatchName = b.BATCHNAME,
-                DestinationFolder = b.DESTINATIONFOLDER.Replace(reportFolder, "~\\"),
+                DestinationFolder = b.DESTINATIONFOLDER.Replace(reportFolder + "\\", "~\\"),
                 CompanyName = b.BS__EMS_COMPANY.COMPANYNAME,
                 CompanyId = b.COMPANYID,
                 AppendJobNum = b.APPENDJOBNBRFLAG == "Y",
@@ -1212,7 +1213,7 @@ namespace EM.Entities.Repositories
                 batchEntry.IncludeCsvZip = e.IncludeCsvZip == "Y";
                 batchEntry.IncludeCcsvZip = e.IncludeCcsvZip == "Y";
                 batchEntry.IncludeTSVZip = e.IncludeTsvZip == "Y";
-                batchEntry.DestinationFolder = e.DestinationFolder.Replace(reportFolder, "~\\");
+                batchEntry.DestinationFolder = e.DestinationFolder.Replace(reportFolder.TrimEnd('\\') + "\\", "~\\");
                 batchEntry.TotalRunTime = e.JobQueueLogDates.ToString();
                 //Added as part of CEM-28833 - View on Run time and Number of Records (1020) to get the records processed count .
                 batchEntry.RecordsProcessed = e.RecordsProcessed.ToString();
@@ -1797,7 +1798,7 @@ namespace EM.Entities.Repositories
             {
                 var internalpath = ConfigurationManager.AppSettings["INT_REPORT_FOLDER"];
 
-                fileName = batchReport.Path.First().Replace(internalpath, deploymentInfo.KeyValue + "\\") + "\\";
+                fileName = batchReport.Path.First().Replace(internalpath.TrimEnd('\\') + "\\", deploymentInfo.KeyValue + "\\") + "\\";
             }
 
 #if DEBUG
@@ -3157,12 +3158,16 @@ namespace EM.Entities.Repositories
                 EnableCSVFlag = x.ENABLECSVFLAG,
                 EnableTXTFlag = x.ENABLETXTFLAG
             });
-
+            bool? retirementEligibilityRuleEnabled = _featureRepository.IsFeatureEnabled(FeatureCode.EnableRetirementEligibilityRule, companyId)?.Enabled;
             var reports = new List<Report>();
             var reportTranslator = new ReportEnumTranslator();
             var awardTranslator = new AwardEnumTranslator();
             foreach (var entity in entities)
             {
+                if (retirementEligibilityRuleEnabled.HasValue && retirementEligibilityRuleEnabled.Value == false && entity.ReportCode == "GRANTRERULE")
+                {
+                    continue;
+                }
                 var report = new Report();
                 if (entity.CompanyId.ToInt() != 0)
                 {
@@ -3971,7 +3976,7 @@ namespace EM.Entities.Repositories
             ReportType reportType, ReportFilterGraph filterGraph, string reportResponseFormat)
         {
             // folder for temporary run standard reports
-            var reportTypeFolder = "\\_RunStandardTemp";
+            var reportTypeFolder = "_RunStandardTemp";
 
             var result = new ReportResult
             {
@@ -4035,7 +4040,7 @@ namespace EM.Entities.Repositories
             var batch = new BatchReport
             {
                 CompanyId = companyId,
-                DestinationFolder = $"{reportFolder}{clientCompanyId}{reportTypeFolder}",
+                DestinationFolder = Path.Combine(reportFolder, clientCompanyId, reportTypeFolder),
                 UserId = userId,
                 RoleId = roleId,
                 RunBatchOnce = true,
@@ -4922,7 +4927,7 @@ namespace EM.Entities.Repositories
             var batch = new BatchReport
             {
                 CompanyId = companyId,
-                DestinationFolder = $"{reportFolder}{clientCompanyId}",
+                DestinationFolder = Path.Combine(reportFolder, clientCompanyId),
                 UserId = userId,
                 RoleId = roleId,
                 RunBatchOnce = true,
