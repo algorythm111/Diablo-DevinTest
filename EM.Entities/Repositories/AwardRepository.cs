@@ -4757,36 +4757,32 @@ namespace EM.Entities.Repositories
 
                     if ((stockOptionPlanIdChanged || awardDateChanged) && (model.RuleUid.HasValue || model.RetirementEligibilityDate == null)) //RE RE-Calculate if any of these is changed 
                     {
-
-                            if (recaldate != null)
-                            {
-                                entity.RETELIGIBILITYDATE = recaldate.Item1;
-                                entity.RULEUID = recaldate.Item2;
-                                entity.RULEUIDLASTMODDATETIME = DateTime.Now;
-                            }
-                            else
-                            {
-                                entity.RETELIGIBILITYDATE = null;
-                                entity.RULEUID = null;
-                                isReblank = true;
-                            }
-                    }
-                    if ((taxationRetirementEligibleChanged || stockOptionPlanIdChanged || awardDateChanged) && (model.TaxationRuleUid.HasValue || model.TaxationREDate == null)) //RE RE-Calculate if any of these is changed 
-                    {
-                        if (model.TaxationRetirementEligible)
+                        if (recaldate != null)
                         {
-                            if (taxrecaldate != null)
-                            {
-                                entity.TAXATIONREDATE = taxrecaldate.Item1;
-                                entity.TAXATIONRULEUID = taxrecaldate.Item2;
-                                entity.TAXATIONRULEUIDLASTMODDATETIME = DateTime.Now;
-                            }
-                            else
-                            {
-                                entity.TAXATIONREDATE = null;
-                                entity.TAXATIONRULEUID = null;
-                                isTaxReblank = true;
-                            }
+                            entity.RETELIGIBILITYDATE = recaldate.Item1;
+                            entity.RULEUID = recaldate.Item2;
+                            entity.RULEUIDLASTMODDATETIME = DateTime.Now;
+                        }
+                        else
+                        {
+                            entity.RETELIGIBILITYDATE = null;
+                            entity.RULEUID = null;
+                            isReblank = true;
+                        }
+                    }
+                    if ((taxationRetirementEligibleChanged || stockOptionPlanIdChanged || awardDateChanged) && (model.TaxationRuleUid.HasValue || model.TaxationREDate == null) && model.TaxationRetirementEligible) //RE RE-Calculate if any of these is changed 
+                    {
+                        if (taxrecaldate != null)
+                        {
+                            entity.TAXATIONREDATE = taxrecaldate.Item1;
+                            entity.TAXATIONRULEUID = taxrecaldate.Item2;
+                            entity.TAXATIONRULEUIDLASTMODDATETIME = DateTime.Now;
+                        }
+                        else
+                        {
+                            entity.TAXATIONREDATE = null;
+                            entity.TAXATIONRULEUID = null;
+                            isTaxReblank = true;
                         }
 
                     }
