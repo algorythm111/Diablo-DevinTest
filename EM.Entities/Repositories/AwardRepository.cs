@@ -4368,6 +4368,7 @@ namespace EM.Entities.Repositories
                         entity.RULEUID = null;
                         result.Warnings.Add("Retirement Eligibility Date is blank.");
                     }
+                    entity.RULEUID = entity.RULEUID == 0 ? null : entity.RULEUID;
                 }
 
                 // save award labels
@@ -4754,11 +4755,9 @@ namespace EM.Entities.Repositories
                     bool isReblank = false;
                     bool isTaxReblank = false;
 
-                    if ((taxationRetirementEligibleChanged || stockOptionPlanIdChanged || awardDateChanged) && ((model.RuleUid.HasValue || model.TaxationRuleUid.HasValue) || model.RetirementEligibilityDate == null || model.TaxationREDate == null)) //RE RE-Calculate if any of these is changed 
+                    if ((stockOptionPlanIdChanged || awardDateChanged) && (model.RuleUid.HasValue || model.RetirementEligibilityDate == null)) //RE RE-Calculate if any of these is changed 
                     {
 
-                        if (model.RuleUid.HasValue || model.RetirementEligibilityDate == null)
-                        {
                             if (recaldate != null)
                             {
                                 entity.RETELIGIBILITYDATE = recaldate.Item1;
@@ -4771,8 +4770,10 @@ namespace EM.Entities.Repositories
                                 entity.RULEUID = null;
                                 isReblank = true;
                             }
-                        }
-                        if ((model.TaxationRuleUid.HasValue || model.TaxationREDate == null) && model.TaxationRetirementEligible)
+                    }
+                    if ((taxationRetirementEligibleChanged || stockOptionPlanIdChanged || awardDateChanged) && (model.TaxationRuleUid.HasValue || model.TaxationREDate == null)) //RE RE-Calculate if any of these is changed 
+                    {
+                        if (model.TaxationRetirementEligible)
                         {
                             if (taxrecaldate != null)
                             {
@@ -4827,6 +4828,8 @@ namespace EM.Entities.Repositories
                     {
                         result.Warnings.Add("Taxation Retirement Eligibility Date is blank.");
                     }
+                    entity.RULEUID = entity.RULEUID == 0 ? null : entity.RULEUID;
+                    entity.TAXATIONRULEUID = entity.TAXATIONRULEUID == 0 ? null : entity.TAXATIONRULEUID;
 
                 }
 
