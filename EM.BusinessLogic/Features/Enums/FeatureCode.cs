@@ -8,6 +8,7 @@
         DocumentManagement,
         UniversalTransactionInterface,
         ProfitInterestUnits,
+        EnableCustomImport,
         EnableForeignExchangeRate,
         EnableEsppTradeRestrictions,
         EnablePreClearance,
