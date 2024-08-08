@@ -1,187 +1,86 @@
-﻿<div class="row" ng-form="modelingForm">
-    <div class="col-sm-12">
-        <treasure-overlay-spinner active="!ctrl.isInitialized">
-            <uib-accordion close-others="false">
-                <uib-accordion-group class="card-body card-default card-section" is-open="true">
-                    <uib-accordion-heading>
-                        <span class="card-heading no-border">Fair Value</span>
-                    </uib-accordion-heading>
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="dateRange">Monthly/Quarterly/Yearly</label>
-                                    <select id="dateRange" class="form-control input-sm" name="dateRange" element-modifier="inputValModifier" required
-                                            ></select>
-
-                                </div>
-                            </div>
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="fairValue">Fair Value</label>
-                                    <div class="radio radio-primary">
-                                        <input type="radio" name="computedFairValue" id="computedFairValue" element-modifier="inputValModifier"
-                                               value="C"
-                                                />
-                                        <label for="computedFairValue" class="control-label">Compute Fair Value</label>
-                                    </div>
-                                    <div class="radio radio-primary">
-                                        <input type="radio" name="computedFairValue" id="computedFairValue" element-modifier="inputValModifier"
-                                               value="M"
-                                                />
-                                        <label for="computedFairValue" class="control-label">Enter Fair Value</label>
+﻿<div class="row justify-content-center">
+    <div class="col-sm-3">
+                    <div class="card shadow-sm" style="padding:5%">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-sm-10">
+                                    <div class="form-inline">
+                                        <div class="radio radio-primary mr-4">
+                                            <input class="form-check-input" type="radio" name="layout" id="newLayout" value="newLayout" 
+                                                   ng-click="ctrl.layoutOptionOnClick('newLayout')">
+                                            <label class="form-check-label" for="newLayout">Create New Layout</label>
+                                        </div>
+                                        <div class="radio radio-primary">
+                                            <input class="form-check-input" type="radio" name="layout" id="savedLayout" value="savedLayout" 
+                                                   ng-click="ctrl.layoutOptionOnClick('savedLayout')" checked>
+                                            <label class="form-check-label" for="savedLayout">Use Saved Layout</label>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="fairValueShare">Fair Value/Share</label>
-                                    <input type="number" class="form-control input-sm input-sm" name="fairValueShare" id="fairValueShare" element-modifier="inputValModifier"
-                                            />
+                            <hr />
+                            <div class="row">
+                                <div class="col-sm-4">
+                                    <h6 class="form-label" for="fileType">File Type</h6>
+                                </div>
+                                <div class="col-sm-8">
+                                    <div class="form form-group">
+                                        <select class="form-control input-sm" style="width: 100%; font-size:12px" name="fileType" id="fileType"
+                                                ng-model="ctrl.selectedFileType"
+                                                ng-options="item for item in ctrl.fileTypes">
+                                            <!--<option value="value">Value</option>-->
+                                        </select>
+                                    </div>
+                                    </div>
+                                </div>
+                            <div class="row">
+                                <div class="col-sm-8"></div>
+                                <div class="col-sm-4" style="display: flex; justify-content: flex-end;">
+                                    <div class="form form-group form-inline">
+                                        <div class="checkbox checkbox-primary">
+                                            <input class="checkbox-primary" type="checkbox" id="modifyLayout" 
+                                                   ng-disabled="!ctrl.isModifyLayoutEnabled" 
+                                                   ng-click="ctrl.modifyLayoutOnClick()" 
+                                                   ng-checked="ctrl.isModifyLayoutChecked"/>
+                                            <label for="modifyLayout">Modify Layout</label>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="exercisePrice">Exercise Price</label>
-                                    <input type="number" class="form-control input-sm" name="exercisePrice" id="exercisePrice" element-modifier="inputValModifier"
-                                            />
+                            <div class="row">
+                                <div class="col-sm-4">
+                                    <h6 class="form-label" for="action">Action</h6>
+                                </div>
+                                <div class="col-sm-8">
+                                    <div class="radio radio-primary">
+                                        <input class="form-check-input" type="radio" name="action" id="validateOnly" checked>
+                                        <label class="form-check-label" for="validateOnly">Validate for Errors Only</label>
+                                    </div>
+                                    <div class="radio radio-primary">
+                                        <input class="form-check-input" type="radio" name="action" id="importNoError">
+                                        <label class="form-check-label" for="importNoError">Import if No Errors</label>
+                                    </div>
+                                    <div class="radio radio-primary">
+                                        <input class="form-check-input" type="radio" name="action" id="importSkipError">
+                                        <label class="form-check-label" for="importSkipError">Import, skipping errors</label>
+                                    </div>
                                 </div>
                             </div>
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="marketPrice">Market Price</label>
-                                    <input type="number" class="form-control input-sm" name="marketPrice" id="marketPrice" element-modifier="inputValModifier"
-                                            />
+                            <div class="row" style="margin-top: 2%">
+                                <div class="col-sm-12">
+                                    <file-upload as-element="true" loaded-file="" accepted-types="ctrl.acceptedTypes.types" custom-class="comms-file-upload"></file-upload>
                                 </div>
                             </div>
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="pricingTerm">Pricing Term</label>
-                                    <input type="number" class="form-control input-sm" name="pricingTerm" id="pricingTerm" element-modifier="inputValModifier"
-                                           />
-                                </div>
-                            </div>
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="volatilityRate">Volatility Rate (%)</label>
-                                    <input type="number" class="form-control input-sm" name="volatilityRate" id="volatilityRate" element-modifier="inputValModifier"
-                                            />
-                                </div>
-                            </div>
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="dividendRate">Dividend Rate (%)</label>
-                                    <input type="number" class="form-control input-sm" name="dividendRate" id="dividendRate" element-modifier="inputValModifier"
-                                            />
-                                </div>
-                            </div>
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="riskFreeRate">Risk Free Rate (%)</label>
-                                    <input type="number" class="form-control input-sm" name="riskFreeRate" id="riskFreeRate" element-modifier="inputValModifier"
-                                            />
-                                </div>
-                            </div>
-                        </div>
-                        <br /><br />
-                        <h1>Expense Parameters</h1>
-                        <div class="row">
-                            <div class="col-sm-4">
-                                <label class="control-label" for="forfeitureRateMethod">Forfeiture Rate Method</label>
-                                <div class="radio radio-primary">
-                                    <input type="radio" name="compounded" id="compounded" element-modifier="inputValModifier"
-                                           value="C"
-                                            />
-                                    <label for="compounded" class="control-label">Compounded</label>
-                                </div>
-                                <div class="radio radio-primary">
-                                    <input type="radio" name="hyperbolic" id="hyperbolic" element-modifier="inputValModifier"
-                                           value="H"
-                                            />
-                                    <label for="hyperbolic" class="control-label">Hyperbolic</label>
-                                </div>
-                            </div>
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="grantDate">Grant Date</label>
-                                    <date-picker-input input-id="grantDate" input-name="grantDate" is-required="true"
-                                                       date-model="ctrl.expenseModel.expenseParams.grantDate"></date-picker-input>
-                                </div>
-                            </div>
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="sharesGranted">Shares Granted</label>
-                                    <input type="number" class="form-control input-sm" name="sharesGranted" id="sharesGranted" element-modifier="inputValModifier"
-                                           required
-                                            />
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="forfeitureRate">Forfeiture Rate (%)</label>
-                                    <input type="number" class="form-control input-sm" name="forfeitureRate" id="forfeitureRate" element-modifier="inputValModifier"
-                                           />
-                                </div>
-                            </div>
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="effectiveDate">Effective Date</label>
-                                    <date-picker-input input-id="effectiveDate" input-name="effectiveDate" is-required="ctrl.expenseModel.expenseParams.forfeitureRate !==  null"
-                                                       date-model="ctrl.expenseModel.expenseParams.effectiveDate"></date-picker-input>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="forfeitureRate1">Forfeiture Rate (%)</label>
-                                    <input type="number" class="form-control input-sm" name="forfeitureRate1" id="forfeitureRate1" element-modifier="inputValModifier"
-                                           />
-                                </div>
-                            </div>
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label" for="effectiveDate1">Effective Date</label>
-                                    <date-picker-input input-id="effectiveDate1" input-name="effectiveDate1" is-required="ctrl.expenseModel.expenseParams.forfeitureRate1 !== null"
-                                                       date-model="ctrl.expenseModel.expenseParams.effectiveDate1"></date-picker-input>
-                                </div>
-                            </div>
-                        </div>
-                        <br /><br />
-                        <h1>Vesting Tranches</h1>
-                        <div class="row">
-                            <div class="col-sm-2 col-sm-offset-10">
-                                <button class="btn btn-primary" >Add Tranche</button>
-                            </div>
-                        </div>
-                        <div class="row" >
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label">Shares Vested</label>
-                                    <input type="number" class="form-control input-sm" required
-                                           ng-model="tranche.sharesVested" />
-                                </div>
-                            </div>
-                            <div class="col-sm-4">
-                                <div class="form form-group">
-                                    <label class="control-label">Date Vested</label>
-                                    <date-picker-input input-id="dateVested" input-name="dateVested" is-required="true"
-                                                       date-model="tranche.dateVested"></date-picker-input>
-                                </div>
-                            </div>
-                            <div class="col-sm-2">
-                                <div class="form form-group">
-                                    <label class="control-label">&nbsp;</label>
-                                    <button class="btn btn-destructive form-control input-sm" >Delete</button>
+                            <div class="row" style="margin-top: 15px;">
+                                <div class="col-sm-8"></div>
+                                <div class="col-sm-4" style="display: flex; justify-content: flex-end;">
+                                    <div class="form-check">
+                                        <button class="btn btn-success" type="button">Continue</button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </uib-accordion-group>
-            </uib-accordion>
-        </treasure-overlay-spinner>
+                    </div>
     </div>
+</div>

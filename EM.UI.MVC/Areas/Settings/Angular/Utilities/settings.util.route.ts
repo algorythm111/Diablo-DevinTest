@@ -258,7 +258,7 @@
                 url: "/CustomImport",
                 templateUrl:
                     "/EM/Areas/Settings/Angular/Utilities/CustomImport/settings.util.customimport.tmpl.html",
-                controller: "settingsUtilitiesCustomImportController as ctrl",
+                controller: "SettingsUtilitiesCustomImportController as ctrl",
                 onEnter: function () {
                     currentContext.set('SETTINGS.UTILITIES.CUSTOMIMPORT');
                 }
