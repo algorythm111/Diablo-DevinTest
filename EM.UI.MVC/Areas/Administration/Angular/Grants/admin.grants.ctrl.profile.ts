@@ -368,6 +368,8 @@
                     }
                     else if (me.grantService.grant.equityHolder.taxationREDate) {
                         me.grantService.grant.taxationREDate = new Date(me.grantService.grant.equityHolder.taxationREDate);
+                        me.grantService.grant.taxationRuleUid = null;
+                        me.grantService.grant.taxationRetirementEligibilityRuleName = null;
                     }
                     else {
                         const alert: IAlert = {} as IAlert;
@@ -408,6 +410,8 @@
                     }
                     else if (me.grantService.grant.equityHolder.retirementEligibilityDate) {
                         me.grantService.grant.retirementEligibilityDate = new Date(me.grantService.grant.equityHolder.retirementEligibilityDate);
+                        me.grantService.grant.ruleUid = null;
+                        me.grantService.grant.retirementEligibilityRuleName = null;
                     }
                     else {
                         const alert: IAlert = {} as IAlert;
