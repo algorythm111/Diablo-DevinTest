@@ -74,6 +74,7 @@ namespace EM.Entities.Repositories
             var isOnboardingEnabled = features.Contains(FeatureCode.Onboarding);
             var isLongSharesEnabled = features.Contains(FeatureCode.LongShares);
             var isDocumentManagementEnabled = features.Contains(FeatureCode.DocumentManagement);
+            var IsLogiReportingEnabled = features.Contains(FeatureCode.EnableLogiReporting);
 
             if (!enableAuditUI)
             {
@@ -117,7 +118,6 @@ namespace EM.Entities.Repositories
             }
 
             // We are hididng existing Run Reports & Report Builder when Logi reporting is enabled.
-            var IsLogiReportingEnabled = _featureRepository.IsLogiReportingEnabled(companyId);
             if (IsLogiReportingEnabled)
             {
                 paths.RemoveAll(p => p == "REPORTS.RUNREPORTS" || p == "REPORTS.REPORTBUILDER");
