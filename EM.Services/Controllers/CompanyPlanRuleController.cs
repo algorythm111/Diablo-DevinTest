@@ -6,6 +6,7 @@ using EM.DTO.Awards;
 using EM.DTO.Companies;
 using EM.DTO.Plans;
 using EM.Entities.Results;
+using EM.Services.Attributes;
 using EM.Services.Helpers;
 using NewRelic.Api.Agent;
 using System;
@@ -16,6 +17,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Web.Http;
 using System.Web.Http.Description;
+using EM.BusinessLogic.Features.Enums;
 
 namespace EM.Services.Controllers
 {
@@ -23,6 +25,7 @@ namespace EM.Services.Controllers
     /// All Rules related to retirement eligibility
     /// </summary>
     [RoutePrefix("RetirementEligibility")]
+    [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
     public class CompanyPlanRuleController : BaseController
     {
         private const string InValidRule = "Invalid Rule.";

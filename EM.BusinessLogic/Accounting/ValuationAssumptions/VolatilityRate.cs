@@ -26,19 +26,10 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         [Transaction]
         public ISaveResult Save(IAccountingRepository accountingRepository)
         {
-            if (IsValid)
-            {
-                if (Id == 0)
-                {
-                    return accountingRepository.SaveVolatilityRate(this, true);
-                }
-                return accountingRepository.SaveVolatilityRate(this, false);
-            }
             var result = Validate();
             if (IsValid)
-            {
-                return Save(accountingRepository);
-            }
+                    return accountingRepository.SaveVolatilityRate(this, Id == 0);
+
             var errFac = new ResultErrorFactory();
             return errFac.GetErrorResult(result);
         }

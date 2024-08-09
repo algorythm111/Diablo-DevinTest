@@ -4618,7 +4618,6 @@ namespace EM.Entities.Repositories
             var id = context.GetSequence("seq_ems_participant_docs").GetNextVal();
             var counter = GetParticipantDocumentCounter(companyId);
             var length = documentData?.Length ?? 0;
-            length = length < 0 ? 0 : length;
             context.EMS_PARTICIPANT_DOCUMENTS.Add(new EMS_PARTICIPANT_DOCUMENT()
             {
                 ACCEPTANCEREQUIRED = existing.ACCEPTANCEREQUIRED,
@@ -4660,7 +4659,6 @@ namespace EM.Entities.Repositories
         {
             var existing = context.EMS_PARTICIPANT_DOCUMENTS.Single(x => x.DOCID == docId && x.COMPANYID == companyId);
             var length = documentData?.Length ?? 0;
-            length = length < 0 ? 0 : length;
             existing.CONTENTTYPE = contentType ?? existing.CONTENTTYPE;
             existing.FILENAME = fileName ?? existing.FILENAME;
             existing.FILESIZE = length;

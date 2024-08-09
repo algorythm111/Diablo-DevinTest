@@ -20,5 +20,6 @@
         EnableLogiReporting,
         SecurityAdminRestriction,
         Restrictions,
+        EnableRetirementEligibilityRule
     }
 }
