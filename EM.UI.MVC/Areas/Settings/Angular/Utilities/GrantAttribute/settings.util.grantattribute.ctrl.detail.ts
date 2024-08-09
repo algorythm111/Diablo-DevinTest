@@ -118,6 +118,9 @@ namespace settings.utilities {
                 this.grantAttribute = result;
                 this.gridOptions.data = this.grantAttribute.listOfValues;
             });
+            getGrantAttributePromise.catch((err) => {
+                this.uiAlertsService.danger(err);
+            });
             getGrantAttributePromise.finally(() => {
                 this.utilitiesMainService.isInitialized.intialized = true;
             });
@@ -310,7 +313,6 @@ namespace settings.utilities {
 
         private removeValueForUpdate(data) {
             const item = this.grantAttribute.listOfValues.find((item) => item.value === data);
-
             if (item) {
                 if (item.id === 0) {
                     const index = this.modifiedListOfValues.findIndex((modifiedItem) => modifiedItem.value === data);
