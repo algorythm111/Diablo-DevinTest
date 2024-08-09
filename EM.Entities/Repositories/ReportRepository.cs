@@ -9371,53 +9371,6 @@ namespace EM.Entities.Repositories
         }
 
         /// <summary>
-        /// This medthod is used to save data in ems_report_filters table & not in ems_report_xml_params table
-        /// </summary>
-        /// <param name="reportParameters"></param>
-        /// <param name="sessionId"></param>
-        /// <param name="reportCode"></param>
-        /// <param name="report"></param>
-        [Trace]
-        private void SaveReportFilters(List<ReportParameter> reportParameters, string sessionId, string reportCode,
-            Report report)
-        {
-            if (reportParameters == null)
-                return;
-
-            var existing =
-                context.EMS_REPORT_FILTERS.Where(x => x.SESSIONID == sessionId && x.REPORTCODE == reportCode);
-            if (existing.Any())
-            {
-                context.EMS_REPORT_FILTERS.RemoveRange(existing);
-                context.SaveChanges();
-            }
-
-            foreach (var param in reportParameters)
-            {
-                //SAVE INTO EMS REPORT XML PARAMS  
-                var parameters = BuildParametersForReportParams(param);
-                try
-                {
-                    parameters = BuildParametersForReportFilter(param, sessionId, reportCode);
-                    context.Database.ExecuteSqlCommand("BEGIN PKG_EMS_REPORT_PARAMETER.SAVE_REPORT_FILTERS(" +
-                                                        "sessionid => :sessionid," +
-                                                        "rptcode => :rptcode," +
-                                                        "p_paramcode => :p_paramcode," +
-                                                        "p_paramvalue => :p_paramvalue," +
-                                                        "p_paramid => :p_paramid," +
-                                                        "p_paramfromdate => :p_paramfromdate," +
-                                                        "p_paramtodate => :p_paramtodate);" +
-                                                        "END;", parameters);
-
-                }
-                catch (Exception ex)
-                {
-                    Log.Error(ex, "Error saving params into ems_report_filters temp table: {ExceptionMessage}", ex.Message);
-                }
-            }
-        }
-
-        /// <summary>
         /// Get parametersOnReport from company
         /// </summary>
         /// <param name="companyId"></param>
