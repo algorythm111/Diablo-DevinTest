@@ -553,20 +553,12 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
             return result;
         }
 
-        #region "Dundas Changes"
+        #region "Logi Changes"
 
         [Route("CustomReportBuilder")]
         [Transaction(Web = true)]
         public ActionResult CustomReportBuilder()
         {
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
-            var request = new List<KeyValuePair<string, string>>
-                {
-                    new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
-                    new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent)
-                };
-            var companyId = UserSession.Company.Id;
-
             return View("~/Areas/Reports/Views/CustomReportBuilder/Index.cshtml");
         }
 
@@ -574,30 +566,14 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
         [Transaction(Web = true)]
         public ActionResult GenerateReport()
         {
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
-            var request = new List<KeyValuePair<string, string>>
-                {
-                    new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
-                    new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent)
-                };
-            var companyId = UserSession.Company.Id;
-
             return View("~/Areas/Reports/Views/GenerateReport/Index.cshtml");
         }
 
 
-        [Route("LaunchModernizeReport/{reportCode}")]
+        [Route("LaunchLogiReport/{reportCode}")]
         [Transaction(Web = true)]
-        public ActionResult LaunchModernizeReport(string reportCode)
+        public ActionResult LaunchLogiReport(string reportCode)
         {
-            var api = new API(HttpContext.GetAPIPath(), HttpContext.GetBearerToken(), HttpContext.Request.Cookies);
-            var request = new List<KeyValuePair<string, string>>
-            {
-                    new KeyValuePair<string, string>("Url", HttpContext?.Request.Url?.ToString()),
-                    new KeyValuePair<string, string>("UserAgent", HttpContext?.Request.UserAgent),
-                    new KeyValuePair<string, string>("ReportCode", null)
-                };
-            api.PostDataAsync<SaveResult>("account/log", postValues: request).ConfigureAwait(false);
             return View();
         }
 

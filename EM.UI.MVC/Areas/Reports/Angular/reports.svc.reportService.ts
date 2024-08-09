@@ -995,25 +995,25 @@
             };
         }
 
-        me.getCustomizeDundasReport = function () {
-            let getCustomizeDundasReport = me.gateway.getCustomizeDundasReport();
-            getCustomizeDundasReport.then(function (response) {
+        me.getCustomizeLogiReport = function () {
+            let getCustomizeLogiReport = me.gateway.getCustomizeLogiReport();
+            getCustomizeLogiReport.then(function (response) {
             });
-            return getCustomizeDundasReport;
+            return getCustomizeLogiReport;
         };
 
-        me.getGenerateDundasReport = function () {
-            let getGenerateDundasReport = me.gateway.getGenerateDundasReport();
-            getGenerateDundasReport.then(function (response) {
+        me.getGenerateLogiReport = function () {
+            let getGenerateLogiReport = me.gateway.getGenerateLogiReport();
+            getGenerateLogiReport.then(function (response) {
             });
-            return getGenerateDundasReport;
+            return getGenerateLogiReport;
         };
 
-        me.getAllModernizeReports = function () {
-            let getAllModernizeReportPromise = me.gateway.getAllModernizeReports();
-            getAllModernizeReportPromise.then(function (response) {
+        me.getAllLogiReports = function () {
+            let getAllLogiReportPromise = me.gateway.getAllLogiReports();
+            getAllLogiReportPromise.then(function (response) {
             });
-            return getAllModernizeReportPromise;
+            return getAllLogiReportPromise;
         };
     }
 

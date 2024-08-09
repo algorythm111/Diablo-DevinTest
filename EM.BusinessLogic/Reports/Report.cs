@@ -124,7 +124,7 @@ namespace EM.BusinessLogic.Reports
         public bool IsCustomizable { get; set; }
         public bool HasReportURL { get; set; }
         public string ReportOrigin { get; set; }
-        public string SymphonyReportId { get; set; }
+        public string LogiReportId { get; set; }
 
         public Report()
         {

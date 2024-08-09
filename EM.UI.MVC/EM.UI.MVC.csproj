@@ -460,11 +460,10 @@
     </Content>
     <Content Include="Areas\Administration\Content\_esppOfferingPeriods.scss" />
     <None Include="Areas\Reports\Content\styles.scss" />
-    <Content Include="Areas\Reports\Views\Reports\LaunchModernizeReport.cshtml" />
+    <Content Include="Areas\Reports\Views\Reports\LaunchLogiReport.cshtml" />
     <None Include="Areas\Settings\Content\styles.scss" />
     <Content Include="Areas\Settings\Content\_accounting.scss" />
     <None Include="Areas\Settings\Content\_company.scss" />
-    <Content Include="Areas\Reports\Angular\ModernizeReportBuilder\reports.modernize.builder.ctrl.js" />
     <Content Include="Content\newprimary.css">
       <DependentUpon>newprimary.scss</DependentUpon>
     </Content>
@@ -489,7 +488,7 @@
     <Content Include="Views\Angular\Index.cshtml" />
     <Content Include="Views\Angular\_Layout.cshtml" />
     <TypeScriptCompile Include="Areas\Reports\Angular\GenerateReport\reports.ctrl.generate.ts" />
-    <TypeScriptCompile Include="Areas\Reports\Angular\ModernizeReportBuilder\reports.modernize.builder.ctrl.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\LogiReportBuilder\reports.logi.builder.ctrl.ts" />
     <Content Include="Content\Styles\angular-ui-grid\index.css">
       <DependentUpon>index.less</DependentUpon>
     </Content>
@@ -520,7 +519,7 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.svc.Service.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.participantattribute.ts" />
     <Content Include="Views\Shared\_AntiForgeryToken.cshtml" />
-    <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.launchModernize.ts" />
+    <TypeScriptCompile Include="Areas\Reports\Angular\reports.ctrl.launchLogi.ts" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.retirementEligibility.html" />
     <Content Include="Areas\Settings\Angular\Utilities\RetirementEligibility\ruledetails.partials\settings.util.retirementeligibility.tmpl.qualification.html" />
@@ -889,7 +888,6 @@
     <Content Include="Areas\Reports\Views\CustomReportBuilder\Index.cshtml" />
     <Content Include="Areas\Edit\Views\Document\Index.cshtml" />
     <Content Include="Areas\Edit\Views\web.config" />
-    <Content Include="Areas\Reports\Angular\ModernizeReportBuilder\reports.modernize.builder.ctrl.js.map" />
     <Content Include="Areas\Edit\Content\styles.css" />
     <Content Include="Areas\Reports\Views\GenerateReport\Index.cshtml" />
     <None Include="Areas\Administration\Content\styles.scss" />

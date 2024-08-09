@@ -131,7 +131,7 @@ namespace EM.Entities.Reports
 
         public string IsMultiCurrencyReport { get; set; }
 
-        public string SYMPHONYREPORTID { get; set; }
+        public string LOGIREPORTID { get; set; }
 
         public virtual ICollection<EMS_REPORT_DISPLAY_PARM_GROUP> EMS_REPORT_DISPLAY_PARM_GROUP { get; set; }
 
