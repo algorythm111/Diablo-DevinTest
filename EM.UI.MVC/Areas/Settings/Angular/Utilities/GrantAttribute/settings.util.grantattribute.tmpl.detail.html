@@ -49,7 +49,7 @@
             </div>
             <div class="form-group col-sm-2 margin-top15" >
                 <div class="checkbox checkbox-primary">
-                    <input type="checkbox" id="listvalue" ng-disabled ="ctrl.grantAttribute.dataTypeId === ctrl.grantAttributeDataTypeEnum.Date" ng-model="ctrl.grantAttribute.listValue" />
+                    <input type="checkbox" ng-change="ctrl.chkLstValueChange()" id="listvalue" ng-disabled ="ctrl.grantAttribute.dataTypeId === ctrl.grantAttributeDataTypeEnum.Date" ng-model="ctrl.grantAttribute.listValue" />
                     <label for="listvalue" class="form-label text-uppercase">List Value</label>
                 </div>
             </div>

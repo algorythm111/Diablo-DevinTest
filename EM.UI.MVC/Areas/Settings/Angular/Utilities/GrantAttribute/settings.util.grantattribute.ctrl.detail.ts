@@ -329,6 +329,15 @@ namespace settings.utilities {
             this.toggleBtnFlag();
             this.clearValueBox();
         }
+
+        chkLstValueChange = () => {
+            if (this.grantAttribute.listValue == false && this.grantAttribute.listOfValues.length > 0) {
+                this.grantAttribute.listValue = true;
+                this.uiAlertsService.danger("Can not change List Value. Please clear list of values to change List Value.");
+                return;
+            }
+        }
+
     }
     interface IStateParams extends ng.ui.IStateService {
         id: number;
