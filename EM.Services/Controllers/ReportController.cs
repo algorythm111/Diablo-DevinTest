@@ -2147,8 +2147,10 @@ namespace EM.Services.Controllers
             var logOnTokenOptions =
                 new
                 {
-                    accountName = Constants.Constants.LogiUsername,
-                    password = Constants.Constants.LogiPassword,
+                    //Note: These values were removed from constant file as per review comment.
+                    //Also these are hard coded for short period of time since these will be actually coming from Logi Dundas Logon Api.
+                    accountName = "rswaminathan_power", 
+                    password = "P@ssword1",
                 };
 
             // Create the REST logon endpoint URI.
