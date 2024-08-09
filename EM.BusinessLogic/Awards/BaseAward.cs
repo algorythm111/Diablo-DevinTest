@@ -86,7 +86,7 @@ namespace EM.BusinessLogic.Awards
 
         public abstract void Forfeit();
         public abstract void Transfer();
-        public abstract ISaveResult Delete(IAwardRepository repo, int companyId, int equityHolderId);
+        public abstract ISaveResult Delete(IAwardRepository repo, int companyId, int userId);
         public abstract ValidationResult Validate(IAwardValidationRepository repo);
 
         protected BaseAward()

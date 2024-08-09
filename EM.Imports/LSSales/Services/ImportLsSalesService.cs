@@ -84,7 +84,7 @@ namespace EM.Imports.LSSales.Services
                     var record = _importLsSalesDal.GetRecord(runLogId, stagingInfo.FirstUnprocessedFileRecordNumber.Value, DateFormatOracle).FirstOrDefault();
                     if (record == null)
                     {
-                        _validateService.InsertErrorLog(record.RunLogid, record.FileRecNum, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.RowLevelError, errorMessage: "Staged record not found.");
+                        _validateService.InsertErrorLog(runLogId, 0, ImportErrorType.CustomErrorMessage, (int)LsSalesErrorCode.RowLevelError, errorMessage: "Staged record not found.");
                         continue;
                     }
 

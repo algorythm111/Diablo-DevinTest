@@ -712,7 +712,7 @@
             data.reportTitle = me.report.name;
             window.constructObj = {
                 data: data,
-                token: tokenSvc.getToken(),
+                token: gatewaySvc.defaultCsrfAuth()['csrf-token'],
                 url: saveInteractiveUrl,
                 computedColumnUrl: customColumnUrl,
                 deleteCustomColumnUrl: deleteuColumnUrl,

@@ -453,9 +453,9 @@
             let fieldCode = ' MERGEFIELD  ' + fieldName.replace(/[\r\n]+/g, '');
 
             // date and number format; user can change it in MS Word: open .docx file, press Alt+F9, edit merge fields
-            if (fieldName.indexOf('Date') > -1) {
+            if (fieldName.toUpperCase().indexOf('DATE') > -1) {
                 fieldCode += ' \\@ MM/dd/yyyy'; // month and day with leading zeros: 01/31/2000
-            } else if (fieldName.indexOf('Shares') > -1) {
+            } else if (fieldName.toUpperCase().indexOf('SHARES') > -1) {
                 fieldCode += ' \\# #,0'; // whole number with comma thousand separator: 123456.78 -> 123,457
             }
 

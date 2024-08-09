@@ -148,10 +148,6 @@ namespace EM.Services.Providers.CurrencyRates
         private CurrencyRateByDateRangeRequest GetCurrencyRateByDateRangeRequest(
             Currency currency, DateTime startDate, DateTime endDate)
         {
-            if (endDate == null || startDate == null)
-            {
-                throw new ArgumentNullException("DateRange", "Date Range Cannot be empty");
-            }
             var request = new CurrencyRateByDateRangeRequest()
             {
                 Currency = BaseCurrencyCode,

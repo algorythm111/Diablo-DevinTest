@@ -1,7 +1,76 @@
 @import "../bootstrapvariables";
 @import "../../node_modules/bootstrap-sass/assets/stylesheets/bootstrap/mixins";
+
+$font-family-icon: 'remixicon';
+$check-icon: "\EB7A"; // check-fill
+
 @import "../../node_modules/awesome-bootstrap-checkbox/awesome-bootstrap-checkbox";
 
 @include checkbox-variant('.checkbox-primary', $brand-info);
 @include checkbox-variant-indeterminate('.checkbox-primary', $brand-info);
 @include radio-variant('.radio-primary', $brand-info);
+
+.checkbox {
+    label {
+        &::after {
+            font-size: 15px;
+            font-weight: 700;
+            padding-top: 1px;
+            padding-left: 1px;
+        }
+    }
+}
+
+.checkbox, .radio {
+    input[type="checkbox"],
+    input[type="radio"] {
+        cursor: pointer;
+
+        &:disabled {
+            &, + label {
+                cursor: $cursor-disabled;
+            }
+        }
+    }
+
+    label {
+        margin-bottom: 0;
+        padding-left: 2px;
+        margin-top: 3px;
+
+        &::after, &::before {
+            margin-top: -3px;
+        }
+    }
+}
+
+.checkbox-primary input[type=checkbox]:not(:disabled) {
+    &:checked {
+        &:hover, &:focus {
+            + label::before {
+                outline: 2px solid $isw-state-blue-light;
+                outline-offset: 0;
+                background-color: #026AAE;
+                border-color: #026AAE;
+            }
+        }
+    }
+
+    &:hover {
+        + label::before {
+            border-color: $brand-info;
+        }
+    }
+
+    &:focus {
+        + label::before {
+            border-color: $brand-info;
+            outline: 2px solid $isw-state-blue-light;
+            outline-offset: 0;
+        }
+    }
+}
+
+.radio-primary input[type=radio]:hover:not(:disabled) + label::before {
+    border-color: $brand-info;
+}
