@@ -28,7 +28,7 @@ namespace EM.BusinessLogic.Accounting.ValuationAssumptions
         {
             var result = Validate();
             if (IsValid)
-                    return accountingRepository.SaveVolatilityRate(this, Id == 0);
+                return accountingRepository.SaveVolatilityRate(this, Id == 0);
 
             var errFac = new ResultErrorFactory();
             return errFac.GetErrorResult(result);
