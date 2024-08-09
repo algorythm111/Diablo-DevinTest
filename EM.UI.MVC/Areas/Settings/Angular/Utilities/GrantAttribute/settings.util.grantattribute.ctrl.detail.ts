@@ -273,13 +273,10 @@ namespace settings.utilities {
             if (this.checkDuplicateData(data))
                 return;
             const item = this.grantAttribute.listOfValues.find(item => item.value === this.oldValue);
-            if (item) {
-                item.value = data;
-                if (!this.isCreatingNew) {
-                    this.updateListValue(item, data);
-                }
+            item.value = data;
+            if (!this.isCreatingNew) {
+                this.updateListValue(item, data);
             }
-
             this.toggleBtnFlag();
             this.clearValueBox();
         };
