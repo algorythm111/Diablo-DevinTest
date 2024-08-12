@@ -6,12 +6,12 @@
                                 <div class="col-sm-10">
                                     <div class="form-inline">
                                         <div class="radio radio-primary">
-                                            <input class="form-check-input" type="radio" name="layout" id="newLayout" ng-value="false" 
+                                            <input class="form-check-input" type="radio" name="layout" id="newLayout" ng-value="false"
                                                    ng-model="ctrl.isNewLayout">
                                             <label class="form-check-label" for="newLayout">Create New Layout</label>
                                         </div>
                                         <div class="radio radio-primary">
-                                            <input class="form-check-input" type="radio" name="layout" id="savedLayout" ng-value="true"    
+                                            <input class="form-check-input" type="radio" name="layout" id="savedLayout" ng-value="true"
                                                    ng-model="ctrl.isNewLayout" checked>
                                             <label class="form-check-label" for="savedLayout">Use Saved Layout</label>
                                         </div>
@@ -52,7 +52,7 @@
                                 </div>
                                 <div class="col-sm-8">
                                     <div class="radio radio-primary">
-                                        <input class="form-check-input" type="radio" name="action" id="validateOnly" 
+                                        <input class="form-check-input" type="radio" name="action" id="validateOnly"
                                                ng-model="ctrl.selectedAction" ng-value="ctrl.ActionType.ValidateForError" checked>
                                         <label class="form-check-label" for="validateOnly">Validate for Errors Only</label>
                                     </div>
@@ -68,7 +68,8 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="row" style="margin-top: 2%">
+                            <div class="row-spacer"></div>
+                            <div class="row">
                                 <div class="col-sm-12">
                                     <file-upload as-element="true" loaded-file="" accepted-types="ctrl.acceptedTypes" custom-class="comms-file-upload"></file-upload>
                                 </div>
