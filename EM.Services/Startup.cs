@@ -349,6 +349,7 @@ namespace EM.Services
             collection.AddScoped<IFeature, NotificationFeature>();
             collection.AddScoped<IFeature, AdvancedReportingFeature>();
             collection.AddScoped<IFeature, EnableRetirementEligibilityRule>();
+            collection.AddScoped<IFeature, CustomImportFeature>();
             collection.AddScoped<IFeatureFilterRepository, FeatureFilterRepository>();
             collection.AddScoped<IFeatureDal, FeatureDal>();
             collection.AddScoped<ICompanyContactService, CompanyContactService>();
