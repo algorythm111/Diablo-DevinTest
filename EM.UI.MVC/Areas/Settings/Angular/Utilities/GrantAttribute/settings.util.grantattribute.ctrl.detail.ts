@@ -164,7 +164,6 @@ namespace settings.utilities {
             let savePromise = this.savePromise();
             savePromise.then((result) => {
                 if (result.successful) {
-                    this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createSavedAlert();
                     if (this.isCreatingNew) {
                         this.grantAttributeId = result.createdIds[0];
