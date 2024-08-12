@@ -1,4 +1,4 @@
-declare namespace settings.utilities {
+namespace settings.utilities {
 
     export enum Action {
         ValidateForError = 1,
