@@ -521,11 +521,11 @@
     <TypeScriptCompile Include="Areas\Settings\Angular\Restrictions\settings.restrictions.types.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.participantattributemapping.svc.Gateway.ts" />
     <TypeScriptCompile Include="Areas\Administration\Angular\Participants\admin.part.participantattributemapping.svc.Service.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.equityholderattribute.ctrl.detail.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.equityholderattribute.ctrl.list.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.equityholderattribute.svc.Gateway.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.equityholderattribute.svc.Service.ts" />
-    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.equityholderattribute.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.ctrl.detail.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.ctrl.list.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.svc.Gateway.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.svc.Service.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.ts" />
     <Content Include="Views\Shared\_AntiForgeryToken.cshtml" />
     <TypeScriptCompile Include="Scripts\Angular\modules\uicomponents\integer.ts" />
     <Content Include="Areas\Settings\Angular\Plans\settings.plans.tmpl.retirementEligibility.html" />
@@ -537,8 +537,8 @@
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.setup.tmpl.html" />
     <Content Include="Areas\Administration\Angular\Transactions\TaLetter\taletter.list.tmpl.html" />
     <Content Include="Areas\Settings\Angular\Restrictions\Masking\settings.restrictions.tmpl.masking.html" />
-    <Content Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.equityholderattribute.tmpl.detail.html" />
-    <Content Include="Areas\Settings\Angular\Utilities\ParticipantAttribute\settings.util.equityholderattribute.tmpl.list.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.tmpl.detail.html" />
+    <Content Include="Areas\Settings\Angular\Utilities\EquityHolderAttribute\settings.util.equityholderattribute.tmpl.list.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\participantAttributeData.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\participantAttributePopUp.html" />
     <Content Include="Scripts\Angular\modules\uicomponents\treeView.template.html" />

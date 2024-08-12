@@ -616,6 +616,7 @@
     <Compile Include="EquityHolderAttribute\Configurations\EmsEquityHolderAttributeFutureDataConfiguration.cs" />
     <Compile Include="EquityHolderAttribute\Configurations\EmsEquityHolderAttributeHistoryConfiguration.cs" />
     <Compile Include="EquityHolderAttribute\Configurations\EmsEquityHolderAttributeMappingConfiguration.cs" />
+    <Compile Include="EquityHolderAttribute\EquityHolderAttributeUpdateTrackedEntity.cs" />
     <Compile Include="Equityholders\Configurations\EMS_EQH_TAX_DISTRIBUTION_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_EQUITYHOLDER_GROUP_Configuration.cs" />
     <Compile Include="Equityholders\Configurations\EMS_EQUITYHOLDER_GROUP_MEMBER_Configuration.cs" />

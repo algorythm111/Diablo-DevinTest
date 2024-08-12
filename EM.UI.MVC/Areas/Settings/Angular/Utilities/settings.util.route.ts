@@ -290,7 +290,7 @@
 
         $stateProvider.state('ParticipantAttribute', {
             url: '/ParticipantAttribute',
-            templateUrl: '/EM/Areas/Settings/Angular/Utilities/ParticipantAttribute/settings.util.equityholderattribute.tmpl.list.html',
+            templateUrl: '/EM/Areas/Settings/Angular/Utilities/EquityHolderAttribute/settings.util.equityholderattribute.tmpl.list.html',
             controller: 'utilEquityHolderAttributeListController as ctrl',
             onEnter: function () {
                 currentContext.set('SETTINGS.UTILITIES.PARTICIPANTATTRIBUTE');
@@ -302,7 +302,7 @@
                 url: '/Details/:id',
                 views: {
                     "main@ParticipantAttribute": {
-                        templateUrl: '/EM/Areas/Settings/Angular/Utilities/ParticipantAttribute/settings.util.equityholderattribute.tmpl.detail.html',
+                        templateUrl: '/EM/Areas/Settings/Angular/Utilities/EquityHolderAttribute/settings.util.equityholderattribute.tmpl.detail.html',
                         controller: 'settingsUtilEquityHolderAttributeDetailController as ctrl'
                     }
                 },

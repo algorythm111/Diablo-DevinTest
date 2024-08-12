@@ -3,6 +3,9 @@ using EM.BusinessLogic.EquityHolderAttribute;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Users;
+using EM.DTO.Companies;
+using EM.DTO.EquityHolderAttribute;
 using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
@@ -82,6 +85,9 @@ namespace EM.Entities.Repositories
                 .AsExpandable()
                 .Where(x => mappingIds.Contains(x.EQUITYHOLDERATTRIBUTEMAPPINGID))
                 .ToList();
+            //list 
+            var parameters = new EquityHolderAttributeUpdateTrackedEntity();
+            var equityHolderData = new EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING();
 
             foreach (var pa in equityHolder.EquityHolderAttributes)
             {
@@ -91,6 +97,7 @@ namespace EM.Entities.Repositories
                 var equityHolderAttributeData = mappingValues
                     .Find(f => f.EQUITYHOLDERATTRIBUTEID == pa.AttributeId);
 
+                equityHolderData = equityHolderAttributeData;
                 if (equityHolderAttributeData == null)
                 {
                     //creating new PA mapping when already not exists.
@@ -107,14 +114,30 @@ namespace EM.Entities.Repositories
                     };
                     context.EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING.Add(equityHolderAttributeData);
                 }
+                
                 else if (equityHolderAttributeData.EMS_EQUITYHOLDER_ATTRIBUTE.ISTRACKED.ToUpper().Equals("Y"))
                 {
+                    parameters.AsOfDate.Add(pa.AsOfDate);
+                    parameters.Value.Add(pa.Value);
+                    parameters.AttributeId.Add(pa.AttributeId);
+                    parameters.CompanyId = companyId;
+                    parameters.EquityHolderId = equityHolderId;
+                    
                     TrackedEntityUpdate(userId, pa, historicalMappingData, equityHolderAttributeData, futureMappingData);
                 }
                 else
                 {
                     NonTrackedEntityUpdate(userId, equityHolderAttributeData, pa);
                 }
+                
+            }
+            if (equityHolderData.EMS_EQUITYHOLDER_ATTRIBUTE.ISTRACKED.ToUpper().Equals("Y"))
+            {
+                if (parameters.Value.Count > 0)
+                {
+                    EquityHolderAttributeMappingHistoryNew(userId, parameters);
+                }
+                
             }
             return result;
         }
@@ -335,7 +358,12 @@ namespace EM.Entities.Repositories
             context.Database.ExecuteSqlCommand("BEGIN PKG_EQUITYHOLDER_ATTRIBUTE.UPDATE_TRACKED_ATTR(:p0, :p1, :p2, :p3, :p4, :p5, :p6); END;",
                 equityHolderAttributeMappingData.EQUITYHOLDERID, equityHolderAttributeMappingData.COMPANYID, paNewValue.AttributeId, paNewValue.Value, paNewValue.AsOfDate, "USER", userId);
         }
-
+        [Trace]
+        private void EquityHolderAttributeMappingHistoryNew(int userId,  EquityHolderAttributeUpdateTrackedEntity parameters)
+        {
+            context.Database.ExecuteSqlCommandAsync("BEGIN UPDATE_TRACKED_ENTITY_BULK(:p0, :p1, :p2, :p3, :p4, :p5, :p6); END;",
+                parameters.EquityHolderId, parameters.CompanyId, parameters.AttributeId, parameters.Value, parameters.AsOfDate, "USER", userId);
+        }
         [Trace]
         private static void NonTrackedEntityUpdate(int userId, EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING equityHolderData,
             EquityHolderAttributeMappingCreate pa)
@@ -395,11 +423,11 @@ namespace EM.Entities.Repositories
                     }
                 }
             }
-            else
-            {
-                //Adding PA history data for tracked entity.
-                EquityHolderAttributeMappingHistory(userId, equityHolderData, pa);
-            }
+            //else
+            //{
+            //    //Adding PA history data for tracked entity.
+            //    EquityHolderAttributeMappingHistory(userId, equityHolderData, pa);
+            //}
         }
 
         [Trace]
