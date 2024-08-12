@@ -506,6 +506,7 @@
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardGateway.ts" />
     <TypeScriptCompile Include="Areas\Dashboard\Angular\dashboard.svc.dashboardService.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Plans\settings.plans.ctrl.retirementEligibility.ts" />
+    <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.types.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\CustomImport\settings.util.customimport.ctrl.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ctrl.ruleDetail.ts" />
     <TypeScriptCompile Include="Areas\Settings\Angular\Utilities\RetirementEligibility\settings.util.retirementeligibility.ts" />

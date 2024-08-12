@@ -4,8 +4,12 @@ namespace settings.utilities {
         isInitialized = true;
         isModifyLayoutEnabled = true;
         isModifyLayoutChecked = false;
-        acceptedTypes = { types: [] };
-        fileTypes = [];
+        isNewLayout = true;
+        acceptedTypes = <string[]>[];
+        selectedAction : Action;
+        ActionType = Action;
+        
+        fileTypes = <FileType[]>[];    
 
         public static readonly $inject = [
             "utilitiesMainSvc"
@@ -18,26 +22,36 @@ namespace settings.utilities {
         }
 
         //#region Methods: Public
-        public layoutOptionOnClick(checkValue: string) : void{
-            if (checkValue === 'newLayout') {
-                this.isModifyLayoutEnabled = false;
-                this.isModifyLayoutChecked = false;
-                this.fileTypes = this.acceptedTypes.types;
-            } else {
-                this.isModifyLayoutEnabled = true;
-                this.fileTypes = []; // TODO : to be implemented later
-            }
-        }
+        public filterFileTypes() {
+            if (this.isNewLayout)
+                return this.fileTypes.filter(x => x.type === 'custom');
+            return this.fileTypes.filter(x => x.type === 'default');
+        };
 
-        public modifyLayoutOnClick(): void {
-            this.isModifyLayoutChecked = !this.isModifyLayoutChecked;
-        }
         //#endregion
 
         //#region Methods: Private
         private init() : void{
             this.utilitiesMainService.isInitialized.intialized = true;
-            this.acceptedTypes.types = ["xls", "xlsx", "csv", "psv", "txt"];
+            this.acceptedTypes = ["xls", "xlsx", "csv", "psv", "txt"];
+            this.selectedAction = Action.ValidateForError;
+            this.fileTypes = [
+                {
+                    type: "custom",
+                    fileName: "custom_file_1",
+                },
+                {
+                    type: "custom",
+                    fileName: "custom_file_2",
+                },
+                {
+                    type: "default",
+                    fileName: "default_file_1",
+                },
+                {
+                    type: "default",
+                    fileName: "default_file_1",
+                }];
         }
         //#endregion
 

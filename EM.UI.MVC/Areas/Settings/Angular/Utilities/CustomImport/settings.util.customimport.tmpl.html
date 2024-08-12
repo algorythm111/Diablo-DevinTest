@@ -5,14 +5,14 @@
                             <div class="row">
                                 <div class="col-sm-10">
                                     <div class="form-inline">
-                                        <div class="radio radio-primary mr-4">
-                                            <input class="form-check-input" type="radio" name="layout" id="newLayout" value="newLayout" 
-                                                   ng-click="ctrl.layoutOptionOnClick('newLayout')">
+                                        <div class="radio radio-primary">
+                                            <input class="form-check-input" type="radio" name="layout" id="newLayout" ng-value="false" 
+                                                   ng-model="ctrl.isNewLayout">
                                             <label class="form-check-label" for="newLayout">Create New Layout</label>
                                         </div>
                                         <div class="radio radio-primary">
-                                            <input class="form-check-input" type="radio" name="layout" id="savedLayout" value="savedLayout" 
-                                                   ng-click="ctrl.layoutOptionOnClick('savedLayout')" checked>
+                                            <input class="form-check-input" type="radio" name="layout" id="savedLayout" ng-value="true"    
+                                                   ng-model="ctrl.isNewLayout" checked>
                                             <label class="form-check-label" for="savedLayout">Use Saved Layout</label>
                                         </div>
                                     </div>
@@ -27,21 +27,20 @@
                                     <div class="form form-group">
                                         <select class="form-control input-sm" style="width: 100%; font-size:12px" name="fileType" id="fileType"
                                                 ng-model="ctrl.selectedFileType"
-                                                ng-options="item for item in ctrl.fileTypes">
-                                            <!--<option value="value">Value</option>-->
+                                                ng-options="item.fileName for item in ctrl.filterFileTypes()">
                                         </select>
                                     </div>
-                                    </div>
                                 </div>
+                            </div>
                             <div class="row">
                                 <div class="col-sm-8"></div>
-                                <div class="col-sm-4" style="display: flex; justify-content: flex-end;">
+                                <div class="col-sm-4 pull-right">
                                     <div class="form form-group form-inline">
                                         <div class="checkbox checkbox-primary">
-                                            <input class="checkbox-primary" type="checkbox" id="modifyLayout" 
-                                                   ng-disabled="!ctrl.isModifyLayoutEnabled" 
-                                                   ng-click="ctrl.modifyLayoutOnClick()" 
-                                                   ng-checked="ctrl.isModifyLayoutChecked"/>
+                                            <input class="checkbox-primary" type="checkbox" id="modifyLayout"
+                                                   ng-disabled="!ctrl.isNewLayout"
+                                                   ng-model="ctrl.isModifyLayoutChecked"
+                                                   ng-checked="ctrl.isModifyLayoutChecked && ctrl.isNewLayout" />
                                             <label for="modifyLayout">Modify Layout</label>
                                         </div>
                                     </div>
@@ -53,27 +52,31 @@
                                 </div>
                                 <div class="col-sm-8">
                                     <div class="radio radio-primary">
-                                        <input class="form-check-input" type="radio" name="action" id="validateOnly" checked>
+                                        <input class="form-check-input" type="radio" name="action" id="validateOnly" 
+                                               ng-model="ctrl.selectedAction" ng-value="ctrl.ActionType.ValidateForError" checked>
                                         <label class="form-check-label" for="validateOnly">Validate for Errors Only</label>
                                     </div>
                                     <div class="radio radio-primary">
-                                        <input class="form-check-input" type="radio" name="action" id="importNoError">
+                                        <input class="form-check-input" type="radio" name="action" id="importNoError"
+                                               ng-model="ctrl.selectedAction" ng-value="ctrl.ActionType.ImportNoError">
                                         <label class="form-check-label" for="importNoError">Import if No Errors</label>
                                     </div>
                                     <div class="radio radio-primary">
-                                        <input class="form-check-input" type="radio" name="action" id="importSkipError">
+                                        <input class="form-check-input" type="radio" name="action" id="importSkipError"
+                                               ng-model="ctrl.selectedAction" ng-value="ctrl.ActionType.ImportSkipError">
                                         <label class="form-check-label" for="importSkipError">Import, skipping errors</label>
                                     </div>
                                 </div>
                             </div>
                             <div class="row" style="margin-top: 2%">
                                 <div class="col-sm-12">
-                                    <file-upload as-element="true" loaded-file="" accepted-types="ctrl.acceptedTypes.types" custom-class="comms-file-upload"></file-upload>
+                                    <file-upload as-element="true" loaded-file="" accepted-types="ctrl.acceptedTypes" custom-class="comms-file-upload"></file-upload>
                                 </div>
                             </div>
-                            <div class="row" style="margin-top: 15px;">
+                            <div class="row-spacer"></div>
+                            <div class="row">
                                 <div class="col-sm-8"></div>
-                                <div class="col-sm-4" style="display: flex; justify-content: flex-end;">
+                                <div class="col-sm-4 col-sm-offset-9">
                                     <div class="form-check">
                                         <button class="btn btn-success" type="button">Continue</button>
                                     </div>

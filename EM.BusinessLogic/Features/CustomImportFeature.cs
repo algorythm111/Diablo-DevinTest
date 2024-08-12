@@ -25,7 +25,7 @@ namespace EM.BusinessLogic.Features
                 return accessibleMenus;
             }
 
-            return this.FilterAccessibleMenus(FeatureFilterKey.EnableCustomImport, accessibleMenus);
+            return this.FilterAccessibleMenus(FeatureFilterKey.CustomImport, accessibleMenus);
         }
 
         [Trace]

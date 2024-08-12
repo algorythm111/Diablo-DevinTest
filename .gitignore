@@ -831,6 +831,7 @@ EM.UI.MVC/Scripts/Angular/decorators/*.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/VestingTemplates/settings.util.svc.vestingtemplateGateway.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/VestingTemplates/settings.util.svc.vestingtemplateService.js
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/CustomImport/settings.util.customimport.ctrl.js
+/EM.UI.MVC/Areas/Settings/Angular/Utilities/CustomImport/settings.util.customimport.types.js
 #Retirement Eligibility
 /EM.UI.MVC/Areas/Settings/Angular/Utilities/RetirementEligibility/**/*.js
 
