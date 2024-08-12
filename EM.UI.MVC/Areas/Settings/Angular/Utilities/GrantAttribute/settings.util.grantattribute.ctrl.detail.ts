@@ -164,6 +164,7 @@ namespace settings.utilities {
             let savePromise = this.savePromise();
             savePromise.then((result) => {
                 if (result.successful) {
+                    this.uiAlertsService.clearAlerts();
                     this.uiAlertsService.createSavedAlert();
                     if (this.isCreatingNew) {
                         this.grantAttributeId = result.createdIds[0];
@@ -304,7 +305,6 @@ namespace settings.utilities {
                 this.removeValueForUpdate(data);
             }
             this.grantAttribute.listOfValues.splice(index, 1);
-            this.uiAlertsService.clearAlerts();
             this.uiAlertsService.success(`'${data}' deleted from the list of values.`);
             this.toggleBtnFlag();
             this.clearValueBox();
