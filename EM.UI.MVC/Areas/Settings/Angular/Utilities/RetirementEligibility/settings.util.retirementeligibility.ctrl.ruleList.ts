@@ -53,8 +53,8 @@
             this.columnDefs = [
                 { field: 'ruleId', displayName: 'RULE ID', visible: true },
                 { field: 'applicableAwardTypes', displayName: 'APPLICABLE GRANT TYPES', visible: true },
-                { field: 'applyToFRRE', displayName: 'APPLY TO R.E', visible: true, cellFilter: 'friendlyBoolToCharFilter' },
-                { field: 'applyToTaxationRE', displayName: 'APPLY TO TAXATION R.E', visible: true, cellFilter: 'friendlyBoolToCharFilter' },
+                { field: 'applyToFRRE', displayName: 'APPLY TO R.E', visible: true, filter: { type: 'select' }, cellFilter: 'friendlyBoolToCharFilter', filterCellFiltered: true },
+                { field: 'applyToTaxationRE', displayName: 'APPLY TO TAXATION R.E', visible: true, filter: { type: 'select' }, cellFilter: 'friendlyBoolToCharFilter', filterCellFiltered: true },
                 { field: 'ageRangeFrom', displayName: 'AGE FROM', visible: false, filterCellFiltered: true, cellFilter: 'suffix:(row.entity.ageRangeType || entity.ageRangeType)' },
                 { field: 'ageRangeTo', displayName: 'AGE TO', visible: false, filterCellFiltered: true, cellFilter: 'suffix:(row.entity.ageRangeType || entity.ageRangeType)' },
                 { field: 'ageRangeType', displayName: 'AGE UNIT', visible: false },
