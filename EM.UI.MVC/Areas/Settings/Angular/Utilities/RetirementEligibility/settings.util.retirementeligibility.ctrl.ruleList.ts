@@ -64,7 +64,6 @@
                 { field: 'grantHoldingPeriodFrom', displayName: 'GRANT HOLDING PERIOD FROM', visible: false },
                 { field: 'grantHoldingPeriodTo', displayName: 'GRANT HOLDING PERIOD TO', visible: false },
                 { field: 'grantHoldingPeriodType', displayName: 'GRANT HOLDING PERIOD UNIT', visible: false },
-                { field: 'participantAttribute', displayName: 'PARTICIPANT ATTRIBUTE', visible: false },
                 { field: 'ageRangeDerivation', displayName: 'AGE DERIVATION', visible: true, filterCellFiltered: true, cellFilter: 'suffix:(row.entity.ageRangeTypeDerivation || entity.ageRangeTypeDerivation)' },
                 { field: 'ageRangeTypeDerivation', displayName: 'AGE RANGE DERIVATION UNIT', visible: false },
                 { field: 'yearsOfServiceDerivation', displayName: 'PERIOD OF SERVICE DERIVATION', visible: true, filterCellFiltered: true, cellFilter: 'suffix:(row.entity.yearsOfServiceTypeDerivation || entity.yearsOfServiceTypeDerivation)' },
