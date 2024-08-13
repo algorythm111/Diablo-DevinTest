@@ -2,6 +2,9 @@
 
 namespace EM.DTO.LOGI
 {
+    /// <summary>
+    /// Logi User Mapping DTO
+    /// </summary>
     public class LogiUserMappingDto
     {
         public int UserId { get; set; }

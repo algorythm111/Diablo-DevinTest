@@ -1,16 +1,15 @@
-﻿
-using EM.DTO.LOGI;
+﻿using EM.DTO.LOGI;
 using System.Threading.Tasks;
 
-namespace EM.BusinessLogic.Interfaces
+namespace EM.BusinessLogic.Interfaces.Logi
 {
     public interface ILogiGroupService
     {
-        Task<LogiAPIResponseDTO<GroupDataPostDTO>> CreatGroup(GroupDataPostDTO data);
+        Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreatGroup(LogiGroupDataPostDTO data);
 
-        Task<LogiAPIResponseDTO> AddGroupMembers(string GroupId, ModifyGroupOptionsDTO addOptions);
+        Task<LogiAPIResponseDTO> AddGroupMembers(string GroupId, LogiModifyGroupOptionsDTO addOptions);
 
-        Task<LogiAPIResponseDTO> DeleteGroupMembers(string GroupId, ModifyGroupOptionsDTO deleteOptions);
+        Task<LogiAPIResponseDTO> DeleteGroupMembers(string GroupId, LogiModifyGroupOptionsDTO deleteOptions);
 
         Task<LogiAPIResponseDTO> DeleteGroup(string groupId);
 

@@ -3,6 +3,9 @@ using System.Net;
 
 namespace EM.DTO.LOGI
 {
+    /// <summary>
+    /// Logi API response Base
+    /// </summary>
     public abstract class LogiAPIResponseBase
     {
         public bool IsSuccess { get; set; }

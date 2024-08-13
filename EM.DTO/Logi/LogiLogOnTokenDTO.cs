@@ -3,7 +3,7 @@
     /// <summary>
     /// Log On Token DTO
     /// </summary>
-    public class LogOnTokenDto
+    public class LogiLogOnTokenDTO
     {
         public string EffectiveAccountName { get; set; }
         public string AccountName { get; set; }

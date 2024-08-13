@@ -1,4 +1,4 @@
-﻿using EM.BusinessLogic.Interfaces;
+﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.DTO.LOGI;
 using EM.LogiServices.Group.Interfaces;
 using System.Threading.Tasks;
@@ -15,12 +15,12 @@ namespace EM.BusinessLogic.Services.Logi
             this._logiGroupService = groupService;
         }
 
-        public Task<LogiAPIResponseDTO> AddGroupMembers(string GroupId, ModifyGroupOptionsDTO addOptions)
+        public Task<LogiAPIResponseDTO> AddGroupMembers(string GroupId, LogiModifyGroupOptionsDTO addOptions)
         {
             throw new System.NotImplementedException();
         }
 
-        public async Task<LogiAPIResponseDTO<GroupDataPostDTO>> CreatGroup(GroupDataPostDTO data)
+        public async Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreatGroup(LogiGroupDataPostDTO data)
         {
             return await this._logiGroupService.CreateGroup(data);
         }
@@ -31,7 +31,7 @@ namespace EM.BusinessLogic.Services.Logi
             throw new System.NotImplementedException();
         }
 
-        public Task<LogiAPIResponseDTO> DeleteGroupMembers(string GroupId, ModifyGroupOptionsDTO deleteOptions)
+        public Task<LogiAPIResponseDTO> DeleteGroupMembers(string GroupId, LogiModifyGroupOptionsDTO deleteOptions)
         {
             throw new System.NotImplementedException();
         }

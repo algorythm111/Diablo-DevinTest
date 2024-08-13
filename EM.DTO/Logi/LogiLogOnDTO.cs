@@ -3,7 +3,7 @@
     /// <summary>
     /// Log On DTO
     /// </summary>
-    public class LogOnDTO
+    public class LogiLogOnDTO
     {
         // Username
         public string AccountName { get; set; }

@@ -1,6 +1,6 @@
 ﻿namespace EM.DTO.LOGI
 {
-    public enum LogOnFailureReasonDto
+    public enum LogiLogOnFailureReasonDTO
     {
         Other = -1,
         None = 0,

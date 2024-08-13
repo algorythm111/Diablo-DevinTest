@@ -2870,9 +2870,9 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <returns></returns>
         [Transaction]
-        public UserDetailDTO GetNameAndEmailOfUser(int userId)
+        public LogiUserDetailDTO GetNameAndEmailOfUser(int userId)
         {
-            var userDetails = new UserDetailDTO();
+            var userDetails = new LogiUserDetailDTO();
             var userResponse = context.BS__EMS_USERS.Where(usr => usr.USERID == userId)
                                .Join(context.BS__EMS_CONTACT_INFO, user => user.CONTACTINFOID,
                                    contact => contact.CONTACTINFOID, (user, contact) => new

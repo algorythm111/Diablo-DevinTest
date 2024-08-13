@@ -1,4 +1,4 @@
-﻿using EM.BusinessLogic.Interfaces;
+﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.DTO.LOGI;
 using System.Web.Http;
 using System.Net.Http;
@@ -25,7 +25,7 @@ namespace EM.Services.Controllers.LogiApiControllers
         [ResponseType(typeof(string))]
         [Transaction(Web = true)]
         // POST: api/LogiGroup
-        public async Task<HttpResponseMessage> Post([FromBody] GroupDataPostDTO value)
+        public async Task<HttpResponseMessage> Post([FromBody] LogiGroupDataPostDTO value)
         {
             var result = await _logiGroupService.CreatGroup(value);
             return Request.CreateResponse(result.StatusCode, result);

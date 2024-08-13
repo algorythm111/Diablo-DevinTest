@@ -2,7 +2,10 @@
 
 namespace EM.DTO.LOGI
 {
-    public class ModifyGroupOptionsDTO
+    /// <summary>
+    /// Logi Modify Group Options DTO
+    /// </summary>
+    public class LogiModifyGroupOptionsDTO
     {
         public Guid[] AccountIds { get; set; }
 

@@ -1,7 +1,7 @@
 ﻿
 namespace EM.DTO.LOGI
 {
-    public enum GroupKindDTO
+    public enum LogiGroupKindDTO
     {
         BuiltIn = 0,
         TenantAdministrators = 10,

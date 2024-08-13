@@ -9,9 +9,9 @@ namespace EM.LogiServices.Group.Services
 {
     public class LogiGroupPostService : ILogiGroupPostService
     {
-        public async Task<LogiAPIResponseDTO<GroupDataPostDTO>> CreateGroup(GroupDataPostDTO groupData)
+        public async Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreateGroup(LogiGroupDataPostDTO groupData)
         {
-            LogiAPIResponseDTO<GroupDataPostDTO> response = new LogiAPIResponseDTO<GroupDataPostDTO>();
+            LogiAPIResponseDTO<LogiGroupDataPostDTO> response = new LogiAPIResponseDTO<LogiGroupDataPostDTO>();
             var adminCreds = LogiAPICallHelper.GetLogiAdminCreds();
             if (adminCreds!= null && adminCreds.Length > 0)
             {
@@ -22,7 +22,7 @@ namespace EM.LogiServices.Group.Services
                 var headers = new Dictionary<string, IEnumerable<string>>();
                 headers.Add("Authorization", new string[] { $"Bearer {token}" });
 
-                response = await LogiAPICallHelper.PostAsync<GroupDataPostDTO, GroupDataPostDTO>(groupData, Constants.LOGI_GROUP_ROUTE, headers);
+                response = await LogiAPICallHelper.PostAsync<LogiGroupDataPostDTO, LogiGroupDataPostDTO>(groupData, LogiConstants.LOGI_GROUP_ROUTE, headers);
             }
 
             return response;

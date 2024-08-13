@@ -1,5 +1,4 @@
-﻿using EM.BusinessLogic.Interfaces;
-using EM.BusinessLogic.Interfaces.Persistence;
+﻿using EM.BusinessLogic.Interfaces.Persistence;
 using EM.DTO.LOGI;
 using EM.LogiServices.Account.Interfaces;
 using NewRelic.Api.Agent;
@@ -7,23 +6,23 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 
-namespace EM.Services.Services
+namespace EM.BusinessLogic.Services.Logi
 {
     /// <summary>
     /// Manage Logi Account
     /// </summary>
-    public class LogiAccountService : ILogiAccountService
+    public class LogiAccountService : BusinessLogic.Interfaces.Logi.ILogiAccountService
     {
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<LogiAccountService>();
 
         private readonly IUserRepository _userRepository;
-        private readonly IAccountService _accountService;
-        private readonly ISessionService _sessionService;
+        private readonly ILogiAccountService _accountService;
+        private readonly ILogiSessionService _sessionService;
 
         public LogiAccountService(
             IUserRepository userRepository,
-            IAccountService accountService,
-            ISessionService sessionService)
+            ILogiAccountService accountService,
+            ILogiSessionService sessionService)
         {
             _userRepository = userRepository;
             _accountService = accountService;
@@ -36,21 +35,19 @@ namespace EM.Services.Services
         /// <param name="account"></param>
         /// <returns>Session Id with response of LogiAPIResponseDTO</returns>
         [Transaction]
-        public async Task<LogiAPIResponseDTO<string>> LogiAccountSession(LogiAccountDto account)
+        public async Task<LogiAPIResponseDTO<string>> AccountSession(LogiAccountDto account)
         {
             //Check user exist
             var logiId = await _userRepository.GetLogiAccountId(account.UserId);
-            var errorMessage = LogiServices.Common.Constants.EXPECTED_ACCOUNT_CREATION_ERROR;
-            //TODO: Naming convention needs to discuss
-            var name = GenerateUserLogiName(account.LoginName, account.UserId);
-
+            var errorMessage = LogiServices.Common.LogiConstants.EXPECTED_ACCOUNT_CREATION_ERROR;
+            
             //If not exist create user and update mapping table
             if (logiId == Guid.Empty)
             {
                 var userDetail = _userRepository.GetNameAndEmailOfUser(account.UserId);
                 //TODO: Need to check shall we create all users or only those users which have email address and display name
                 userDetail.UserId = account.UserId;
-                userDetail.Name = name;
+                userDetail.Name = account.LoginName;
                 userDetail.CompanyId = account.CompanyId;
                 var logiUserResponse = await CreateUserInLogi(userDetail);
                 if (!logiUserResponse.IsSuccess || logiUserResponse.Result == null)
@@ -61,7 +58,7 @@ namespace EM.Services.Services
             }
 
             //Create session
-            var session = await CreateSession(name, errorMessage);
+            var session = await CreateSession(account.LoginName, errorMessage);
             return session;
         }
 
@@ -72,12 +69,12 @@ namespace EM.Services.Services
         /// <param name="userId"></param>
         /// <param name="companyId"></param>
         /// <returns>LogiUserMappingDto with response of LogiAPIResponseDTO</returns>
-        private async Task<LogiAPIResponseDTO<LogiUserMappingDto>> CreateUserInLogi(UserDetailDTO userDetail)
+        private async Task<LogiAPIResponseDTO<LogiUserMappingDto>> CreateUserInLogi(LogiUserDetailDTO userDetail)
         {
             var adminSession = await _sessionService.GetAdminSession();
             if (string.IsNullOrEmpty(adminSession))
             {
-                var errorMessage = "Error in Admin session on Logi Symphony";
+                var errorMessage = LogiServices.Common.LogiConstants.EXPECTED_ADMIN_SESSION_ERROR;
                 return CommonService.GetError<LogiUserMappingDto>(log, new List<string>() { errorMessage });
             }
             LogiUserMappingDto result = new LogiUserMappingDto()
@@ -132,7 +129,7 @@ namespace EM.Services.Services
             return new LogiAPIResponseDTO<string>() { Result = session.Result.SessionId, IsSuccess = true };
         }
 
-        private void SetLogiDetails(LogiUserMappingDto result, AccountDataDTO accountResult)
+        private void SetLogiDetails(LogiUserMappingDto result, LogiAccountDataDTO accountResult)
         {
             result.LogiAccountId = accountResult.Id;
             result.LogiAccountName = accountResult.Name;
@@ -142,11 +139,6 @@ namespace EM.Services.Services
             var errorResponse = CommonService.GetError<string>(log, errors);
             errorResponse.Result = errorMessage;
             return errorResponse;
-        }
-        private string GenerateUserLogiName(string loginName, int userId)
-        {
-            //Sample Format of name will be loginId.U1234
-            return $"{loginName.ToLower()}.U{userId}";
         }
     }
 }

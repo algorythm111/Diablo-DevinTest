@@ -6,7 +6,7 @@ namespace EM.DTO.LOGI
     /// <summary>
     /// Account Data dto used for creating new account on to Logi Symphony
     /// </summary>
-    public class AccountDataDTO
+    public class LogiAccountDataDTO
     {
         public Guid Id { get; set; }
         public string Name { get; set; }
@@ -15,7 +15,7 @@ namespace EM.DTO.LOGI
         public bool IsGlobal { get; set; } = true;
         public bool TrackLogOnHistory { get; set; } = true;
         public int LogOnCount { get; set; }
-        public SeatKindDTO SeatKind { get; set; }
+        public LogiSeatKindDTO SeatKind { get; set; }
         public bool IsSeatReserved { get; set; } = false;
         public string Password { get; set; }
         public bool CanChangePassword { get; set; } = false;

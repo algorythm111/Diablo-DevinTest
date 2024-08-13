@@ -6,7 +6,7 @@ namespace EM.LogiServices.Group.Interfaces
 {
     public interface ILogiGroupPostService
     {
-        Task<LogiAPIResponseDTO<GroupDataPostDTO>> CreateGroup(GroupDataPostDTO groupData);
+        Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreateGroup(LogiGroupDataPostDTO groupData);
 
     }
 }
