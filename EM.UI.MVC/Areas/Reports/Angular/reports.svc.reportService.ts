@@ -49,7 +49,7 @@
         me.optionsLoaded = false;
         me.responseAsByteArray = false;
         me.criteriaName = "",
-            me.reportCode = "";
+        me.reportCode = "";
 
         // for form
         me.formFilterObj = initFormFilterObj();
@@ -994,6 +994,27 @@
                 pageTitle: ""
             };
         }
+
+        me.getCustomizeLogiReport = function () {
+            let getCustomizeLogiReport = me.gateway.getCustomizeLogiReport();
+            getCustomizeLogiReport.then(function (response) {
+            });
+            return getCustomizeLogiReport;
+        };
+
+        me.getGenerateLogiReport = function () {
+            let getGenerateLogiReport = me.gateway.getGenerateLogiReport();
+            getGenerateLogiReport.then(function (response) {
+            });
+            return getGenerateLogiReport;
+        };
+
+        me.getAllLogiReports = function () {
+            let getAllLogiReportPromise = me.gateway.getAllLogiReports();
+            getAllLogiReportPromise.then(function (response) {
+            });
+            return getAllLogiReportPromise;
+        };
     }
 
 })();

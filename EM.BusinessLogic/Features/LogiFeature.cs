@@ -6,12 +6,12 @@ using NewRelic.Api.Agent;
 namespace EM.BusinessLogic.Features
 {
     /// <summary>
-    /// This class is used to enable or disabled Advanced Reporting Feature which used Logi Symphony Reporting.
+    /// This class is used to enable or disabled Logi Feature which used Logi Symphony Reporting.
     /// </summary>
-    public class AdvancedReportingFeature : BaseFeature
+    public class LogiFeature : BaseFeature
     {
         private readonly IFeatureRepository _featureRepository;
-        public AdvancedReportingFeature(IFeatureFilterRepository featureFilterRepository, IFeatureRepository featureRepository) : base(featureFilterRepository)
+        public LogiFeature(IFeatureFilterRepository featureFilterRepository, IFeatureRepository featureRepository) : base(featureFilterRepository)
         {
             _featureRepository = featureRepository;
         }
@@ -19,12 +19,12 @@ namespace EM.BusinessLogic.Features
         [Transaction]
         public override IEnumerable<string> FilterAccessibleMenus(int companyId, IEnumerable<string> accessibleMenus, List<FeatureCode> feaCodes)
         {
-            // Checking if EnableAdvanceCustomReporting is enabled in ems_feature_company
-            if (feaCodes.Contains(FeatureCode.EnableAdvanceCustomReporting))
+            // Checking if EnableLogiReporting is enabled in ems_feature_company
+            if (feaCodes.Contains(FeatureCode.EnableLogiReporting))
             {
                 return accessibleMenus;
             }
-            return base.FilterAccessibleMenus(FeatureFilterKey.EnableAdvanceCustomReportingAccessibleMenus, accessibleMenus);
+            return base.FilterAccessibleMenus(FeatureFilterKey.EnableLogiReportingAccessibleMenus, accessibleMenus);
         }
     }
 }

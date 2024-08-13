@@ -8,6 +8,7 @@
         DocumentManagement,
         UniversalTransactionInterface,
         ProfitInterestUnits,
+        EnableCustomImport,
         EnableForeignExchangeRate,
         EnableEsppTradeRestrictions,
         EnablePreClearance,
@@ -17,7 +18,7 @@
         FileManager,
         FAS_IFRS_EXPENSE_REWRITE,
         Section16StandAlone,
-        EnableAdvanceCustomReporting,
+        EnableLogiReporting,
         SecurityAdminRestriction,
         Restrictions,
         EnableRetirementEligibilityRule

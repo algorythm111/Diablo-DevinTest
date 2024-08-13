@@ -3,8 +3,8 @@
 
     angular.module("reports").controller("launchReportController", ctrlFn);
 
-    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$scope", "$uibModal", "uiGridConstants", "uiAlertsService", "downloadFileSvc", "validationService", "$timeout", "profileState", "$localStorage", "roleEnum", "deleteService"];
-    function ctrlFn(reportSvc, reportGatewaySvc, $scope, $uibModal, uiGridConstants, uiAlertsService, downloadFileSvc, validationService, $timeout, profileState, $localStorage, roleEnum, deleteService) {
+    ctrlFn.$inject = ["reportSvc", "reportGatewaySvc", "$scope", "$uibModal", "uiGridConstants", "uiAlertsService", "downloadFileSvc", "validationService", "$timeout", "profileState", "$localStorage", "roleEnum", "deleteService"];//, "reportPopupSvc", "$location"];
+    function ctrlFn(reportSvc, reportGatewaySvc, $scope, $uibModal, uiGridConstants, uiAlertsService, downloadFileSvc, validationService, $timeout, profileState, $localStorage, roleEnum, deleteService) {//, reportPopupSvc, $location) {
 
         var vm = this;
         var profileStorage = $localStorage["userProfileLocal"];
@@ -27,7 +27,6 @@
         //for keepAlive
         vm.lastTimeUpdate = new Date();
         vm.waitingTime = 15 * 60000;
-
 
         var pathArray = window.location.pathname.split("/");
         var reportCode = pathArray.pop();
@@ -277,7 +276,7 @@
                 size: "sm",
             });
         };
-
+        
         vm.keepAlive = function(noCompareTime, action) {
             var currTime = new Date();
             if (getNextUpdateTime() <= currTime || noCompareTime) {

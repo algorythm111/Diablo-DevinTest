@@ -25,7 +25,6 @@ namespace EM.Services.Controllers
     /// All Rules related to retirement eligibility
     /// </summary>
     [RoutePrefix("RetirementEligibility")]
-    [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
     public class CompanyPlanRuleController : BaseController
     {
         private const string InValidRule = "Invalid Rule.";
@@ -54,6 +53,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
         [Route("rules/detail")]
         [Transaction(Web = true)]
+        [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
         public HttpResponseMessage Detail([FromUri] string ruleUID)
         {
             var id = long.Parse(ruleUID);
@@ -73,6 +73,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
         [Route("rules/create")]
         [Transaction(Web = true)]
+        [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
         public HttpResponseMessage CreateRule(CompanyRuleDTO CompanyRuleDTO)
         {
             CompanyRuleDTO.CompanyId = SessionVars.CompanyID;
@@ -94,6 +95,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
         [Route("rules/update")]
         [Transaction(Web = true)]
+        [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
         public async Task<HttpResponseMessage> UpdateRule(CompanyRuleDTO CompanyRuleDTO)
         {
             CompanyRuleDTO.CompanyId = SessionVars.CompanyID;
@@ -116,6 +118,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
         [Route("rules/update")]
         [Transaction(Web = true)]
+        [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
         public async Task<HttpResponseMessage> RecalculateCompanyRules(long[] ruleUids)
         {
             var result = await _companyPlanRuleService.RecalculateCompanyRules(SessionVars.CompanyID, SessionVars.UserID, ruleUids);
@@ -157,6 +160,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
         [Route("rules/GetGrantTypes")]
         [Transaction(Web = true)]
+        [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
         public HttpResponseMessage GetGrantTypes()
         {
             var rules = _companyPlanRuleService.GetGrantTypes();
@@ -177,6 +181,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
         [Route("rules")]
         [Transaction(Web = true)]
+        [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
         public HttpResponseMessage GetRules()
         {
             var rules = _companyPlanRuleService.GetRules(SessionVars.CompanyID);
@@ -194,6 +199,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<PlanRuleDTO>>))]
         [Route("rules/Plan/GetPlanRules")]
         [Transaction(Web = true)]
+        [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
         public HttpResponseMessage GetPlanRules(int planId)
         {
             var rules = _companyPlanRuleService.GetPlanRules(planId);
@@ -211,6 +217,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<PlanRuleDTO>>))]
         [Route("rules/Plan/AddRule")]
         [Transaction(Web = true)]
+        [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
         public async Task<HttpResponseMessage> SavePlanRule(SavePlanRuleDTO savePlanRuleDTO)
         {
             var result = savePlanRuleDTO.IsToRecalculate ? await _companyPlanRuleService.SavePlanRuleAndRecalculate(savePlanRuleDTO, SessionVars.CompanyID, SessionVars.UserID) :
@@ -237,6 +244,7 @@ namespace EM.Services.Controllers
         [HttpDelete]
         [Route("rules")]
         [ResponseType(typeof(ISaveResult))]
+        [FeatureFlagEnabledFilter(FeatureCode.EnableRetirementEligibilityRule)]
         public async Task<HttpResponseMessage> DeleteCompanyLevelPlanRuleAsync([FromUri] string ruleId)
         {
             ISaveResult result;

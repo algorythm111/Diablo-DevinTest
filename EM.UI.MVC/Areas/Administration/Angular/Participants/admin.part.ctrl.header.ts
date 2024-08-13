@@ -170,6 +170,10 @@
                         uiAlertsService.createWarningAlerts(resp.warnings);
                     }
 
+                    if (resp.successful) {
+                        setOldEquityHolderAttributes();
+                    }
+
                     var saveLongShares = vm.participantService.saveLongSharesInformation(longSharesDataDto);
                     saveLongShares.then(function (reponse) {
                         if (!reponse.successful) {
@@ -218,6 +222,10 @@
                     if (resp.successfulWithWarnings) {
                         uiAlertsService.createWarningAlerts(resp.warnings);
                     }
+                    if (resp.successful) {
+                        setOldEquityHolderAttributes();
+                    }
+
                     // totango tacking
                     if (useTotango) {
                         totango.track("Update Participant", totangoModules.participant);
@@ -264,8 +272,7 @@
                                 }
                             }
                         });
-                    }
-                    setOldEquityHolderAttributes();                    
+                    }                                       
                 });
             }
 
@@ -288,7 +295,7 @@
 
             const previousAttributes = vm.participantService.equityHolder.equityHolderAttributes;
 
-            if (previousAttributes !== vm.oldAttributes) {
+            if (previousAttributes && previousAttributes !== vm.oldAttributes) {
                 previousAttributes.forEach(item => {
                     vm.oldAttributes = updatedEquityHolder(item, vm.oldAttributes);
                 });
@@ -737,9 +744,14 @@
 
         const validateAttribute = (newAttr) => {
 
+            if (!vm.oldAttributes.length) {
+                vm.oldAttributes = vm.participantService.oldEquityHolderAttributes;
+            }
+
             const oldAttr = vm.oldAttributes.find(oldAttr => oldAttr.attributeId === newAttr.attributeId);
 
-            if (newAttr?.value.trim() === "" && (oldAttr?.value === undefined || oldAttr.value.trim() === "")) {
+            if (((newAttr?.asOfDate == null && newAttr.value === undefined) || newAttr?.value?.trim() === "")
+                && (oldAttr?.value === undefined || oldAttr.value.trim() === "")) {
                 return false;
             }
 
