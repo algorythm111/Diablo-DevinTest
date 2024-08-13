@@ -273,7 +273,7 @@
         }
 
         public isTaxationDateApplicable() {
-            return ["ISO", "NQSO", "PNQ", "CSAR", "SSAR", "PIU"].indexOf(this.grantService.grant.awardType) < 0;
+            return this.grantService.enableRetirementEligibilityRule && ["ISO", "NQSO", "PNQ", "CSAR", "SSAR", "PIU"].indexOf(this.grantService.grant.awardType) < 0;
         }
 
         private setNoExchangeRateValidity(isValid: boolean) {

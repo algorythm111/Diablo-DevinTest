@@ -42,6 +42,7 @@
         me.contactOptions.workAddressDistricts = [];
         me.contactOptions.workAddressCountries = [];
         me.participantAtributes = [];
+        me.oldEquityHolderAttributes = [];
         // shared validation context
         me.validationContext = {};
         me.validationContext.activeForm = "Profile"; // which form are we looking at?
@@ -220,6 +221,7 @@
 
                 me.equityHolder = angular.copy(result);
 
+                me.oldEquityHolderAttributes = me.equityHolder.equityHolderAttributes;
                 if (!me.equityHolder.equityHolderInfo) {
                     me.equityHolder.equityHolderInfo = {};
                 }
