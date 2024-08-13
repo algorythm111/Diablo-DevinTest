@@ -87,7 +87,7 @@
                             </div>
                         </div>
                         <div class="col-sm-3">
-                            <div class="form form-group">
+                            <div class="form form-group" ng-if="ctrl.isTaxationDateApplicablePart()">
                                 <label class="form-label" for="taxationREDate">TAXATION RETIREMENT ELIGIBILITY DATE</label>
                                 <date-picker-input input-id="taxationREDate" input-name="taxationREDate" is-required="false" is-disabled="ctrl.particiantInfoDisabled"
                                                    date-change="ctrl.onRetirementEligibilityDateChange('TaxRetirementDate')" date-model="ctrl.participantService.equityHolder.taxationREDate"></date-picker-input>

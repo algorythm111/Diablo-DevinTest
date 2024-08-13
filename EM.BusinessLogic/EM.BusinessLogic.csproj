@@ -43,20 +43,20 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.AppMonitoring, Version=23.3.3.9, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.AppMonitoring.23.3.3.9\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
+    <Reference Include="Certent.EM.AppMonitoring, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.AppMonitoring.24.4.0.5\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Correlation.Abstractions, Version=23.3.3.9, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.23.3.3.9\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.24.4.0.5\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=23.3.3.9, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.23.3.3.9\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.24.4.0.5\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Abstractions, Version=23.3.3.9, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Abstractions.23.3.3.9\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Abstractions.24.4.0.5\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Oracle, Version=23.3.3.9, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Oracle.23.3.3.9\lib\net471\Certent.EM.Logging.Oracle.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Oracle, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Oracle.24.4.0.5\lib\net471\Certent.EM.Logging.Oracle.dll</HintPath>
     </Reference>
     <Reference Include="ComponentSpace.SAML2">
       <SpecificVersion>False</SpecificVersion>
@@ -159,8 +159,8 @@
     <Reference Include="RestSharp, Version=106.15.0.0, Culture=neutral, PublicKeyToken=598062e77f915f75, processorArchitecture=MSIL">
       <HintPath>..\packages\RestSharp.106.15.0\lib\net452\RestSharp.dll</HintPath>
     </Reference>
-    <Reference Include="SendGrid, Version=9.10.0.0, Culture=neutral, PublicKeyToken=4f047e93159395ca, processorArchitecture=MSIL">
-      <HintPath>..\packages\Sendgrid.9.10.0\lib\net452\SendGrid.dll</HintPath>
+    <Reference Include="SendGrid, Version=9.29.3.0, Culture=neutral, PublicKeyToken=4f047e93159395ca, processorArchitecture=MSIL">
+      <HintPath>..\packages\SendGrid.9.29.3\lib\net452\SendGrid.dll</HintPath>
     </Reference>
     <Reference Include="Serilog, Version=2.0.0.0, Culture=neutral, PublicKeyToken=24c2f752a8e58a10, processorArchitecture=MSIL">
       <HintPath>..\packages\Serilog.2.12.0\lib\net47\Serilog.dll</HintPath>
@@ -349,7 +349,9 @@
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeEquityHolderMappingResult.cs" />
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeNameResult.cs" />
     <Compile Include="ESPP\Validation\ESPPElectionSettingsValidator.cs" />
-    <Compile Include="Features\AdvancedReportingFeature.cs" />
+    <Compile Include="Features\EnableRetirementEligibilityRuleFeature.cs" />
+	  <Compile Include="Features\LogiFeature.cs" />
+    <Compile Include="Features\CustomImportFeature.cs" />
     <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilter.cs" />
     <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilterFiledValues.cs" />
     <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilterParticipantAttributes.cs" />
@@ -383,6 +385,7 @@
     <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionFilterRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFieldLevelRestrictionMaskingRepository.cs" />
     <Compile Include="Interfaces\Persistence\IFxRateRepository.cs" />
+    <Compile Include="Interfaces\Persistence\ISandboxEmailRepository.cs" />
     <Compile Include="Interfaces\Results\ISaveResultGeneric.cs" />
     <Compile Include="Interfaces\Services\ICompanyPlanRuleService.cs" />
     <Compile Include="Interfaces\Validation\ICompanyRuleValidationRepository.cs" />
@@ -867,7 +870,7 @@
     <Compile Include="Documents\SecurityTransactionSlice.cs" />
     <Compile Include="DomainServices\ValidationResultExtensions.cs" />
     <Compile Include="DomainServices\ISaveResultExtensions.cs" />
-    <Compile Include="DomainServices\SendgridRequestValidator.cs" />
+    <Compile Include="DomainServices\SendGridRequestValidator.cs" />
     <Compile Include="Equityholders\EquityHolderBeneficiary.cs" />
     <Compile Include="Equityholders\EquityHolderGroup.cs" />
     <Compile Include="Equityholders\EquityHolderGroupMember.cs" />
@@ -1040,6 +1043,7 @@
     <Compile Include="Notifications\Enums\NotificationQueueType.cs" />
     <Compile Include="Notifications\INotificationWebHookBodyReader.cs" />
     <Compile Include="Notifications\EmailAttachment.cs" />
+    <Compile Include="Notifications\MailAddress.cs" />
     <Compile Include="Notifications\NotificationEmailSandbox.cs" />
     <Compile Include="Notifications\SendgridEvent.cs" />
     <Compile Include="Notifications\SendGridWebhookBodyReader.cs" />
@@ -1060,8 +1064,7 @@
     <Compile Include="DomainServices\PartnerAPIClient.cs" />
     <Compile Include="DomainServices\PartnerAPIClientFactory.cs" />
     <Compile Include="DomainServices\PartnerApiTokenCache.cs" />
-    <Compile Include="DomainServices\Sendgrid.cs" />
-    <Compile Include="DomainServices\SendgridSandbox.cs" />
+    <Compile Include="DomainServices\SendGridEmailService.cs" />
     <Compile Include="Enums\FIXEngineReturnCode.cs" />
     <Compile Include="Enums\FixTransactionType.cs" />
     <Compile Include="Companies\Enums\RoundingTreatment.cs" />
@@ -1330,7 +1333,7 @@
     <Compile Include="Interfaces\ICustomCodes.cs" />
     <Compile Include="Interfaces\IFIXService.cs" />
     <Compile Include="Interfaces\IPartnerAPIClient.cs" />
-    <Compile Include="Interfaces\ISendgrid.cs" />
+    <Compile Include="Interfaces\IEmailService.cs" />
     <Compile Include="Interfaces\Persistence\IAuditTableRepository.cs" />
     <Compile Include="Interfaces\Persistence\INotificationQualifierRepository.cs" />
     <Compile Include="Interfaces\Persistence\IOrderRepository.cs" />

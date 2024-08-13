@@ -96,7 +96,7 @@ namespace EM.BusinessLogic.Transactions
 
         /// <summary>
         /// "ControlNumber" --> { MERGEFIELD ControlNumber \* MERGEFORMAT }
-        /// "Date" --> { MERGEFIELD Date \@ MM/dd/yyyy \* MERGEFORMAT }
+        /// "DATE" --> { MERGEFIELD DATE \@ MM/dd/yyyy \* MERGEFORMAT }
         /// "SharesExercised" --> { MERGEFIELD SharesExercised \# #,0 \* MERGEFORMAT }
         /// </summary>
         /// <param name="fieldName"></param>
@@ -105,11 +105,11 @@ namespace EM.BusinessLogic.Transactions
         {
             var fieldOptions = "";
 
-            if (fieldName.Contains("Date"))
+            if (fieldName.IndexOf("Date", StringComparison.OrdinalIgnoreCase) > -1)
             {
                 fieldOptions = " \\@ MM/dd/yyyy";
             }
-            else if (fieldName.Contains("Shares"))
+            else if (fieldName.IndexOf("Shares", StringComparison.OrdinalIgnoreCase) > -1)
             {
                 fieldOptions = " \\# #,0";
             }

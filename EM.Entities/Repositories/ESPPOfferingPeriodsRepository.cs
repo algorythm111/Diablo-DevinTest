@@ -1,4 +1,5 @@
-﻿using EM.BusinessLogic.Companies.Enums;
+﻿using Certent.EM.Logging;
+using EM.BusinessLogic.Companies.Enums;
 using EM.BusinessLogic.Equityholders;
 using EM.BusinessLogic.ESPP;
 using EM.BusinessLogic.ESPP.Enums;
@@ -1798,57 +1799,52 @@ namespace EM.Entities.Repositories
         [Transaction]
         public ISaveResult DeletePurchasePeriodContribution(int companyId, int transactionId)
         {
-            var result = new SaveResult();
-            var goodTransactionCode = new List<string> { "PURCHASE", "REFUND" };
-
-            var ppId = context.Database.SqlQuery<int>(
-                "select et.purchaseperiodid FROM ESPP_EMPLOYEE_TRANSACTION et where et.employeetransactionid = " + transactionId
-            ).FirstOrDefault();
-
-            var eqhId = context.Database.SqlQuery<int>(
-                "select equityholderid FROM ESPP_EMPLOYEE_TRANSACTION where EMPLOYEETRANSACTIONID = " + transactionId
-            ).FirstOrDefault();
-
-            var transactions = context.ESPP_EMPLOYEE_TRANSACTIONS.Where(x =>
-                x.PURCHASEPERIODID == ppId &&
-                x.EQUITYHOLDERID == eqhId &&
-                goodTransactionCode.Contains(x.TRANSACTIONTYPECODE)
-            ).ToList();
-
-            if (transactions.Count > 0)
+            using (Log.CreateContext(cb => cb.WithProperty("TransactionId", transactionId)))
             {
-                result.Errors.Add("Cannot delete contributions that have already been used in a purchase. Delete the purchase and then delete the contributions.");
-            }
-            else
-            {
-                var entity = context.ESPP_EMPLOYEE_TRANSACTIONS.FirstOrDefault(
-                    x =>
-                        x.EMPLOYEETRANSACTIONID == transactionId &&
-                        x.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.COMPANYID == companyId
-                );
+                var result = new SaveResult();
+                var goodTransactionCode = new List<string> { "PURCHASE", "TOREFUND", "TOREFUNDF", "TOREFUNDL", "LIMITRESID" };
 
-                if (entity != null)
-                {
-                    try
-                    {
-                        context.ESPP_EMPLOYEE_TRANSACTIONS.Remove(entity);
-                        result.RecordsChanged += context.SaveChanges();
-                    }
-                    catch (Exception ex)
-                    {
-                        Log.Error(ex, "There was an error deleting contribution");
-                        var errorResult = new SaveResult();
-                        errorResult.Errors.Add("There was an error deleting contribution");
-                        return errorResult;
-                    }
-                }
-                else
-                {
-                    result.Errors.Add("Could not find the record to delete");
-                }
-            }
+                var entity = context.ESPP_EMPLOYEE_TRANSACTIONS.FirstOrDefault(x =>
+                    x.EMPLOYEETRANSACTIONID == transactionId &&
+                    x.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.COMPANYID == companyId);
 
-            return result;
+                if (entity == null)
+                {
+                    Log.Debug("Could not find the record to delete.");
+                    result.Errors.Add("Could not find the record to delete.");
+                    return result;
+                }
+
+                var maxEmployeeTransactionId = context.ESPP_EMPLOYEE_TRANSACTIONS
+                    .Where(eet => eet.EQUITYHOLDERID == entity.EQUITYHOLDERID &&
+                                   eet.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID ==
+                                       entity.ESPP_PURCHASE_PERIOD.ESPP_OFFERING_PERIOD.OFFERINGPERIODID &&
+                                   eet.PURCHASEID.HasValue &&
+                                   goodTransactionCode.Contains(eet.TRANSACTIONTYPECODE))
+                    .Max(x => x.EMPLOYEETRANSACTIONID);
+
+                var isEditable = maxEmployeeTransactionId == null || transactionId > maxEmployeeTransactionId;
+
+                if (!isEditable)
+                {
+                    Log.Debug("Cannot delete contributions that have already been used in a purchase. Delete the purchase and then delete the contributions.");
+                    result.Errors.Add("Cannot delete contributions that have already been used in a purchase. Delete the purchase and then delete the contributions.");
+                    return result;
+                }
+
+                try
+                {
+                    context.ESPP_EMPLOYEE_TRANSACTIONS.Remove(entity);
+                    result.RecordsChanged += context.SaveChanges();
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, $"There was an error deleting contribution.");
+                    result.Errors.Add("There was an error deleting contribution.");
+                }
+
+                return result;
+            }     
         }
 
         [Trace]

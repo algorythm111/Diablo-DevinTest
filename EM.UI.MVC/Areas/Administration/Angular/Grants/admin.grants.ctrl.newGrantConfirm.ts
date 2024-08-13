@@ -107,8 +107,10 @@
                     alert.message = selectedGranteesNum + ' grant(s) have been created in Pending Status. ';
                     this.uiAlertsService.addNewAlert(alert);
 
-                    //Set RE for Grants
-                    this.setREForGrants(ids);
+                    if (this.grantService.enableRetirementEligibilityRule) {
+                        //Set RE for Grants
+                        this.setREForGrants(ids);
+                    }
 
                     // totango tracking
                     if (useTotango) {

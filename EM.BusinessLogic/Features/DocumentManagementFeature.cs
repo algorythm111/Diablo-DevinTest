@@ -68,14 +68,14 @@ namespace EM.BusinessLogic.Features
         }
 
         [Transaction]
-        public override IEnumerable<UserProfileFeatures> FilterUserProfileFeatures(decimal companyId, IEnumerable<UserProfileFeatures> userProfileFeatures, List<FeatureCode> feaCodes)
+        public override IEnumerable<UserProfileFeatures> FilterUserProfileFeatures(decimal companyId, IEnumerable<UserProfileFeatures> features, List<FeatureCode> feaCodes)
         {
             if (!this.IsFeatureEnabled(feaCodes))
             {
-                userProfileFeatures = userProfileFeatures.Except(supportedUserProfileFeatures);
+                features = features.Except(supportedUserProfileFeatures);
             }
 
-            return base.FilterUserProfileFeatures(companyId, userProfileFeatures, feaCodes);
+            return base.FilterUserProfileFeatures(companyId, features, feaCodes);
         }
 
         [Transaction]

@@ -39,7 +39,7 @@ namespace EM.Services.Controllers
         private readonly IPartnerIntegrationRepository _partnerIntegrationRepository;
         private readonly IEquityHolderRepository _equityHolderRepository;
         private readonly NotificationEnumTranslator _notificationEnumTranslator;
-        private readonly ISendgrid _sendgrid;
+        private readonly IEmailService _sendgrid;
         private readonly IFeatureService _featureService;
         private readonly ICorrelationService _correlationService;
         private readonly INotificationService _notificationService;
@@ -52,7 +52,7 @@ namespace EM.Services.Controllers
             INotificationRepository notificationRepository, IFeatureRepository featureRepository,
             IPartnerIntegrationRepository partnerIntegrationRepository, IEquityHolderRepository equityHolderRepository,
             NotificationEnumTranslator notificationEnumTranslator,
-            ISendgrid sendGrid,
+            IEmailService sendGrid,
             IFeatureService featureService,
             INotificationService notificationService,
             ICorrelationService correlationService)
@@ -284,8 +284,7 @@ namespace EM.Services.Controllers
             _correlationService.CorrelateData(new CorrelatedData(true, $"{nameof(NotificationController)}.{nameof(EmailStatusWebhook)}.Body", body));
 
             _logger.LogDebug("Webhook received (Request URI: {AbsoluteUri})", this.Request?.RequestUri?.AbsoluteUri ?? "null");
-            string sendgridWebhookKey = _notificationRepository.GetSendgridWebhookKey();
-            bool auhtorized = _sendgrid.Authorize(this.Request.Headers, body, sendgridWebhookKey);
+            bool auhtorized = _sendgrid.Authorize(this.Request.Headers, body);
             if (auhtorized)
             {
                 try

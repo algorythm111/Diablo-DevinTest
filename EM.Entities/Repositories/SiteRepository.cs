@@ -74,6 +74,7 @@ namespace EM.Entities.Repositories
             var isOnboardingEnabled = features.Contains(FeatureCode.Onboarding);
             var isLongSharesEnabled = features.Contains(FeatureCode.LongShares);
             var isDocumentManagementEnabled = features.Contains(FeatureCode.DocumentManagement);
+            var IsLogiReportingEnabled = features.Contains(FeatureCode.EnableLogiReporting);
             var isPeriodEndCLoseEnabled = features.Contains(FeatureCode.ENABLE_PERIOD_END_CLOSE);
 
             if (!enableAuditUI)
@@ -115,6 +116,12 @@ namespace EM.Entities.Repositories
             {
                 paths.RemoveAll(p => p == "ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.NOTIFICATIONSTATUS"
                                   || p == "ADMINISTRATION.COMMUNICATION.NOTIFICATIONCENTER.AUTOMATEDNOTIFICATIONS");
+            }
+
+            // We are hididng existing Run Reports & Report Builder when Logi reporting is enabled.
+            if (IsLogiReportingEnabled)
+            {
+                paths.RemoveAll(p => p == "REPORTS.RUNREPORTS" || p == "REPORTS.REPORTBUILDER");
             }
 
             if (!isPeriodEndCLoseEnabled)
