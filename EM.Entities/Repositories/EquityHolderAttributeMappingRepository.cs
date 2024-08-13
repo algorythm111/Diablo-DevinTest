@@ -11,10 +11,12 @@ using EM.Entities.Helpers;
 using EM.Entities.Results;
 using LinqKit;
 using NewRelic.Api.Agent;
+using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
+using System.Numerics;
 using System.Threading.Tasks;
 
 namespace EM.Entities.Repositories
@@ -86,9 +88,7 @@ namespace EM.Entities.Repositories
                 .Where(x => mappingIds.Contains(x.EQUITYHOLDERATTRIBUTEMAPPINGID))
                 .ToList();
             //list 
-            var parameters = new EquityHolderAttributeUpdateTrackedEntity();
-            var equityHolderData = new EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING();
-
+            EquityHolderAttributeUpdateTrackedEntity parameters = new EquityHolderAttributeUpdateTrackedEntity();
             foreach (var pa in equityHolder.EquityHolderAttributes)
             {
                 result = ValidateMappingData(mappingValues, pa, attributes);
@@ -97,7 +97,7 @@ namespace EM.Entities.Repositories
                 var equityHolderAttributeData = mappingValues
                     .Find(f => f.EQUITYHOLDERATTRIBUTEID == pa.AttributeId);
 
-                equityHolderData = equityHolderAttributeData;
+                
                 if (equityHolderAttributeData == null)
                 {
                     //creating new PA mapping when already not exists.
@@ -117,13 +117,8 @@ namespace EM.Entities.Repositories
                 
                 else if (equityHolderAttributeData.EMS_EQUITYHOLDER_ATTRIBUTE.ISTRACKED.ToUpper().Equals("Y"))
                 {
-                    parameters.AsOfDate.Add(pa.AsOfDate);
-                    parameters.Value.Add(pa.Value);
-                    parameters.AttributeId.Add(pa.AttributeId);
-                    parameters.CompanyId = companyId;
-                    parameters.EquityHolderId = equityHolderId;
                     
-                    TrackedEntityUpdate(userId, pa, historicalMappingData, equityHolderAttributeData, futureMappingData);
+                    TrackedEntityUpdate(userId, pa, historicalMappingData, equityHolderAttributeData, futureMappingData,parameters);
                 }
                 else
                 {
@@ -131,14 +126,11 @@ namespace EM.Entities.Repositories
                 }
                 
             }
-            if (equityHolderData.EMS_EQUITYHOLDER_ATTRIBUTE.ISTRACKED.ToUpper().Equals("Y"))
+            if (parameters.Value.Any())
             {
-                if (parameters.Value.Count > 0)
-                {
-                    EquityHolderAttributeMappingHistoryNew(userId, parameters);
-                }
-                
+                    EquityHolderAttributeMappingHistoryNew(userId, parameters,companyId,equityHolder);
             }
+            
             return result;
         }
 
@@ -359,10 +351,30 @@ namespace EM.Entities.Repositories
                 equityHolderAttributeMappingData.EQUITYHOLDERID, equityHolderAttributeMappingData.COMPANYID, paNewValue.AttributeId, paNewValue.Value, paNewValue.AsOfDate, "USER", userId);
         }
         [Trace]
-        private void EquityHolderAttributeMappingHistoryNew(int userId,  EquityHolderAttributeUpdateTrackedEntity parameters)
+        private void EquityHolderAttributeMappingHistoryNew(int userId,  EquityHolderAttributeUpdateTrackedEntity parameters,int companyId, EquityHolder equityHolder)
         {
-            context.Database.ExecuteSqlCommandAsync("BEGIN UPDATE_TRACKED_ENTITY_BULK(:p0, :p1, :p2, :p3, :p4, :p5, :p6); END;",
-                parameters.EquityHolderId, parameters.CompanyId, parameters.AttributeId, parameters.Value, parameters.AsOfDate, "USER", userId);
+            string sourcevalue = "USER";
+            var oracleParametersList = new object[]
+                {
+                    new OracleParameter("IN_EQUITYHOLDERID", OracleDbType.Decimal) { Value = equityHolder.EquityHolderId },
+                    new OracleParameter("IN_COMPANYID", OracleDbType.Decimal) { Value = companyId },
+                    parameters.AsOfDate,
+                    parameters.AttributeId,
+                    parameters.Value,
+                    new OracleParameter("IN_SOURCE", OracleDbType.Char) { Value = sourcevalue },
+                    new OracleParameter("IN_USERID", OracleDbType.Decimal) { Value = userId },
+
+                };
+            context.Database.ExecuteSqlCommandAsync("BEGIN " + "UPDATE_TRACKED_ENTITY_BULK(" +
+                                                                    "IN_EQUITYHOLDERID => :equityHolder.EquityHolderId,"+
+                                                                    "IN_COMPANYID => :companyId," +
+                                                                    "IN_ATTRIBUTEID => :parameters.AttributeId," +
+                                                                    "IN_ASOFDATE => :parametersTest.AsOfDate," +
+                                                                    "IN_ATTRIBUTEVALUE => :parameters.Value," +
+                                                                    "IN_SOURCE => :sourcevalue," +
+                                                                    "InUserId => :userId" +
+                                                                    "END;", oracleParametersList);
+            
         }
         [Trace]
         private static void NonTrackedEntityUpdate(int userId, EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING equityHolderData,
@@ -386,7 +398,7 @@ namespace EM.Entities.Repositories
 
         [Trace]
         private void TrackedEntityUpdate(int userId, EquityHolderAttributeMappingCreate pa, IEnumerable<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY> historicalMappingData,
-            EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING equityHolderData, IEnumerable<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> futureMappingData)
+            EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING equityHolderData, IEnumerable<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> futureMappingData, EquityHolderAttributeUpdateTrackedEntity parameters)
         {
             if (string.IsNullOrWhiteSpace(pa.Value))
             {
@@ -423,11 +435,15 @@ namespace EM.Entities.Repositories
                     }
                 }
             }
-            //else
-            //{
-            //    //Adding PA history data for tracked entity.
-            //    EquityHolderAttributeMappingHistory(userId, equityHolderData, pa);
-            //}
+            else
+            {
+
+                parameters.AsOfDate.Add(pa.AsOfDate);
+                parameters.Value.Add(pa.Value);
+                parameters.AttributeId.Add(pa.AttributeId);
+                //Adding PA history data for tracked entity.
+               // EquityHolderAttributeMappingHistory(userId, equityHolderData, pa);
+            }
         }
 
         [Trace]
