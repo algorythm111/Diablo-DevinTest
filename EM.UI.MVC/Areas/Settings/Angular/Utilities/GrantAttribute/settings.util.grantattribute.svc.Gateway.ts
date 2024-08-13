@@ -20,7 +20,7 @@ namespace settings.utilities {
         }
 
         deleteGrantAttribute = function (grantAttributeId) {
-            const deleteGrantAttributePromise = this.gatewaySvc.createResourceWithParams(this.grantAttributeUrl + "/delete", { id: grantAttributeId });
+            const deleteGrantAttributePromise = this.gatewaySvc.createResourceWithParams(this.grantAttributeUrl, { id: grantAttributeId });
             return deleteGrantAttributePromise.delete().$promise;
         }
 
