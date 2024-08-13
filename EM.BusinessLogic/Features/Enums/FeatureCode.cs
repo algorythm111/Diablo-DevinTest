@@ -20,5 +20,6 @@
         EnableAdvanceCustomReporting,
         SecurityAdminRestriction,
         Restrictions,
+        ENABLE_PERIOD_END_CLOSE,
     }
 }

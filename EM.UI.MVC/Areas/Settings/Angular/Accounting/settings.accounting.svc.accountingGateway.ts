@@ -540,5 +540,31 @@
             var crPromise = gatewaySvc.createResourceWithParams('/EM/api/accounting/rechargedetails/countryrules/delete/:id', { id: id });
             return crPromise.delete().$promise;
         }
+
+        //Period End Close (Snapshot)
+        me.getPeriodEndCloseListPromise = function () {
+            var resource = gatewaySvc.createResource('/EM/api/accounting/PeriodEndClose');
+            return resource.query().$promise;
+            //return result.data;
+        }
+
+        me.GetPrevPeriodEndCloseListPromise = function (fiscalPeriodId) {
+            var resource = gatewaySvc.createResourceWithParams('/EM/api/accounting/PrevPeriodEndClose/:fiscalPeriodId', { fiscalPeriodId: fiscalPeriodId });
+            return resource.query().$promise;
+        }
+
+        me.createPeriodEndClosePromise = function (periodEndClose) {
+            var resource = gatewaySvc.createResource('/EM/api/accounting/PeriodEndClose');
+            return resource.set(periodEndClose).$promise;
+        }
+
+        me.reportPeriodEndClosePromise = function (id) {
+            var resource = gatewaySvc.createResourceWithParams('/EM/api/accounting/PeriodEndClose/:id', { id: id });
+            return resource.update(id).$promise;
+        }
+        me.inactivatePeriodEndClosePromise = function (id) {
+            var resource = gatewaySvc.createResourceWithParams('/EM/api/accounting/PeriodEndClose/:id', { id: id });
+            return resource.delete(id).$promise;
+        }
     }
 })();
