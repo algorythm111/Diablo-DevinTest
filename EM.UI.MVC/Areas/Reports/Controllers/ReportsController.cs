@@ -552,5 +552,31 @@ namespace EM.UI.MVC.Areas.Reports.Controllers
 
             return result;
         }
+
+        #region "Logi Changes"
+
+        [Route("CustomReportBuilder")]
+        [Transaction(Web = true)]
+        public ActionResult CustomReportBuilder()
+        {
+            return View("~/Areas/Reports/Views/CustomReportBuilder/Index.cshtml");
+        }
+
+        [Route("GenerateReport")]
+        [Transaction(Web = true)]
+        public ActionResult GenerateReport()
+        {
+            return View("~/Areas/Reports/Views/GenerateReport/Index.cshtml");
+        }
+
+
+        [Route("LaunchLogiReport/{reportCode}")]
+        [Transaction(Web = true)]
+        public ActionResult LaunchLogiReport(string reportCode)
+        {
+            return View();
+        }
+
+        #endregion
     }
 }
