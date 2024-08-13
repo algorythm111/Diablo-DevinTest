@@ -289,7 +289,7 @@
             });
         }
 
-        function setOldEquityHolderAttributes(){
+        const setOldEquityHolderAttributes = () => {
 
             vm.oldAttributes = vm.participantService.oldEquityHolderAttributes;
 
@@ -302,7 +302,7 @@
             }
         }
 
-        function updatedEquityHolder(item, oldAttributes){
+        const updatedEquityHolder = (item, oldAttributes) => {
             oldAttributes.map(pa => {
                 if (pa.attributeId === item.attributeId) {
                     pa.value = item.value;
