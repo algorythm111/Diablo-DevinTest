@@ -494,7 +494,7 @@ namespace EM.BusinessLogic.CapControls.AnalyticsCalculation
 					{
 						if (j.tt.TransactionTypeID == TransactionTypes.TransferEquity && j.tt.NewIssueDate <= theCalcDate)
 							sisId = SeriesIssueStatus.TransferredGifted;
-						else if (j.tt.TransactionTypeID.In(optionSarWarrant) && j.tt.TotalUnits > j.tt.UnitsExercisedPF && j.tt.UnitsExercisedPF > 0 & j.inc.StartDate <= theCalcDate)
+						else if (j.tt.TransactionTypeID.In(optionSarWarrant) && j.tt.TotalUnits > j.tt.UnitsExercisedPF && j.tt.UnitsExercisedPF > 0 && j.inc.StartDate <= theCalcDate)
 							sisId = SeriesIssueStatus.PartiallyExercised;
 						else if (j.tt.TransactionTypeID.In(optionSarWarrant) && j.tt.TotalUnits == j.tt.UnitsExercisedPF && j.tt.UnitsExercisedPF > 0 && j.inc.StartDate <= theCalcDate)
 							sisId = SeriesIssueStatus.FullyExercised;

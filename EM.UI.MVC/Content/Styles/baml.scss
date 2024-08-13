@@ -211,7 +211,7 @@ body.baml {
         color: #ffffff !important;
         box-shadow: none;
 
-        h1 a, h1 i, .disabled-gray {
+        h1 a, h1 i, .disabled-gray, .breadcrumb > li > a, .breadcrumb > .active, .breadcrumb > li + li:before {
             color: #ffffff !important;
         }
 

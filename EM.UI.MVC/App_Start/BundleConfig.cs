@@ -33,7 +33,7 @@ namespace EM.UI.MVC
 
             bundles.Add(new ScriptBundle("~/bundles/jqueryval").Include(
                  "~/Scripts/jquery.validate*")
-            );           
+            );
 
             bundles.Add(new ScriptBundle("~/bundles/angular")
                 .Include("~/Content/node_modules/jquery/dist/jquery.js")
@@ -134,8 +134,11 @@ namespace EM.UI.MVC
                 .IncludeDirectory("~/Scripts/Angular/modules/header", "*.js")
                 .Include("~/Scripts/userProfile.js")
                 .Include("~/Scripts/currentContext.js")
-                .Include("~/Scripts/csh.js")
                 .Include("~/Scripts/Angular/modules/pendo/pendo.module.js")
+            );
+
+            bundles.Add(new Bundle("~/bundles/js/csh")
+                .Include("~/Scripts/csh.js") // MadCap v13.0.6142.28919 produces minify errors.
             );
 
             bundles.Add(new ScriptBundle("~/bundles/js/contivio")
@@ -223,7 +226,6 @@ namespace EM.UI.MVC
             // Minified file certent.min.css, baml.min.css, etc, is used automatically when EnableOptimizations = true.
             bundles.Add(new Bundle("~/Content/css/ej2").IncludeDirectory("~/Content/Styles/ej2", "certent.css"));
             bundles.Add(new Bundle("~/Content/css/baml/ej2").IncludeDirectory("~/Content/Styles/ej2", "baml.css"));
-            bundles.Add(new Bundle("~/Content/css/siebert/ej2").IncludeDirectory("~/Content/Styles/ej2", "siebert.css"));
 
             bundles.Add(new ScriptBundle("~/bundles/js/Hotkeys/")
                 .Include("~/Scripts/jquery.shortcut.2.01.B.js")
