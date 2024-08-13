@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 
 namespace EM.LogiServices.Account.Interfaces
 {
-    public interface IAccountService
+    public interface ILogiAccountService
     {
         /// <summary>
         /// Get Logi Symphony account by its name 
@@ -11,7 +11,7 @@ namespace EM.LogiServices.Account.Interfaces
         /// <param name="name"></param>
         /// <param name="sessionId"></param>
         /// <returns>Response of Account data </returns>
-        Task<LogiAPIResponseDTO<AccountDataDTO>> GetAccountByName(string name, string sessionId);
+        Task<LogiAPIResponseDTO<LogiAccountDataDTO>> GetAccountByName(string name, string sessionId);
 
         /// <summary>
         /// Creates a new Account in Logi Symphony corresponding to a user in EM 
@@ -19,7 +19,7 @@ namespace EM.LogiServices.Account.Interfaces
         /// <param name="userDetail"></param>
         /// <param name="sessionId"></param>
         /// <returns>Response of Account data </returns>
-        Task<LogiAPIResponseDTO<AccountDataDTO>> CreateAccount(UserDetailDTO userDetail, string sessionId);
+        Task<LogiAPIResponseDTO<LogiAccountDataDTO>> CreateAccount(LogiUserDetailDTO userDetail, string sessionId);
 
     }
 }

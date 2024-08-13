@@ -1,7 +1,7 @@
 ﻿using EM.DTO.LOGI;
 using System.Threading.Tasks;
 
-namespace EM.BusinessLogic.Interfaces
+namespace EM.BusinessLogic.Interfaces.Logi
 {
     public interface ILogiAccountService
     {
@@ -10,6 +10,6 @@ namespace EM.BusinessLogic.Interfaces
         /// </summary>
         /// <param name="account"></param>
         /// <returns></returns>
-        Task<LogiAPIResponseDTO<string>> LogiAccountSession(LogiAccountDto account);
+        Task<LogiAPIResponseDTO<string>> AccountSession(LogiAccountDto account);
     }
 }

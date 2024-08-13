@@ -6,24 +6,24 @@ using System.Threading.Tasks;
 
 namespace EM.LogiServices.Account.Services
 {
-    public class SessionService : ISessionService
+    public class LogiSessionService : ILogiSessionService
     {
         /// <summary>
         /// Create Log on Token
         /// </summary>
         /// <param name="name"></param>
         /// <returns><Response<LogOnTokenResponseDto></returns>
-        public async Task<LogiAPIResponseDTO<LogOnTokenResponseDto>> CreateLogOnToken(string name)
+        public async Task<LogiAPIResponseDTO<LogiLogOnTokenResponseDTO>> CreateLogOnToken(string name)
         {
             var admin = LogiAPICallHelper.GetLogiAdminCreds();
-            var logOn = new LogOnTokenDto
+            var logOn = new LogiLogOnTokenDTO
             {
                 EffectiveAccountName = name,
                 AccountName = admin[0],
                 Password = admin[1],
                 isWindowsLogOn = false,
             };
-            return await LogiAPICallHelper.PostAsync<LogOnTokenDto, LogOnTokenResponseDto>(logOn, Constants.LOGI_LOG_ON_TOKEN);
+            return await LogiAPICallHelper.PostAsync<LogiLogOnTokenDTO, LogiLogOnTokenResponseDTO>(logOn, LogiConstants.LOGI_LOG_ON_TOKEN);
         }
 
         /// <summary>
@@ -31,9 +31,9 @@ namespace EM.LogiServices.Account.Services
         /// </summary>
         /// <param name="value"></param>
         /// <returns>LogiAPIResponseDTO<LogOnResultDataDto></returns>
-        public async Task<LogiAPIResponseDTO<LogOnResultDataDto>> CreateUserSession(LogOnTokenRequest logOnToken)
+        public async Task<LogiAPIResponseDTO<LogiLogOnResultDataDTO>> CreateUserSession(LogOnTokenRequest logOnToken)
         {
-            var session = await LogiAPICallHelper.PostAsync<LogOnTokenRequest, LogOnResultDataDto>(logOnToken, Constants.LOGI_LOG_ON_ROUTE);
+            var session = await LogiAPICallHelper.PostAsync<LogOnTokenRequest, LogiLogOnResultDataDTO>(logOnToken, LogiConstants.LOGI_LOG_ON_ROUTE);
             return session;
         }
 

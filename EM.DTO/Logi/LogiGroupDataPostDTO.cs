@@ -1,6 +1,9 @@
 ﻿namespace EM.DTO.LOGI
 {
-    public class GroupDataPostDTO
+    /// <summary>
+    /// Logi Group Data Post DTO
+    /// </summary>
+    public class LogiGroupDataPostDTO
     {
         public string Name { get; set; }
 
@@ -14,9 +17,9 @@
 
         public string ProjectId { get; set; } = string.Empty;
 
-        public GroupKindDTO GroupKind { get; set; }
+        public LogiGroupKindDTO GroupKind { get; set; }
 
-        public SeatKindDTO SeatKind { get; set; }
+        public LogiSeatKindDTO SeatKind { get; set; }
 
         public string TeanantId { get; set; } = string.Empty;
 

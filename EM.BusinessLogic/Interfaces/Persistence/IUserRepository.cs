@@ -134,7 +134,7 @@ namespace EM.BusinessLogic.Interfaces.Persistence
         Task<UserProfileDTO> GetUserProfileInfoAsync(int userId, int roleId, int companyId, string suid, CancellationToken token = default);
         Task<bool> CheckForMultipleCompanyAccess(int userId, int roleId);
         Task<Guid> GetLogiAccountId(int userId);
-        UserDetailDTO GetNameAndEmailOfUser(int userId);
+        LogiUserDetailDTO GetNameAndEmailOfUser(int userId);
         void UpdateLogiUserMapping(LogiUserMappingDto logiUser, int loggedInUserId);
     }
 }

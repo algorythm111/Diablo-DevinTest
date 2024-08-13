@@ -99,6 +99,7 @@ using EM.LogiServices.Account.Services;
 using EM.LogiServices.Group.Interfaces;
 using EM.LogiServices.Group.Services;
 using EM.BusinessLogic.Services.Logi;
+using EM.BusinessLogic.Interfaces.Logi;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -565,9 +566,9 @@ namespace EM.Services
             collection.AddScoped<ICompanyRuleValidationRepository, CompanyRuleValidationRepository>();
             #endregion
             #region Logi Symphony
-            collection.AddScoped<ILogiAccountService, LogiAccountService>();
-            collection.AddScoped<IAccountService, AccountService>();
-            collection.AddScoped<ISessionService, SessionService>();
+            collection.AddScoped<LogiServices.Account.Interfaces.ILogiAccountService, LogiServices.Account.Services.LogiAccountService>();
+            collection.AddScoped<BusinessLogic.Interfaces.Logi.ILogiAccountService, BusinessLogic.Services.Logi.LogiAccountService>();
+            collection.AddScoped<ILogiSessionService, LogiSessionService>();
             collection.AddScoped<ILogiGroupPostService, LogiGroupPostService>();
             collection.AddScoped<ILogiGroupService, LogiGroupService>();
             #endregion

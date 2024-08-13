@@ -2,7 +2,7 @@
 using Serilog;
 using System.Collections.Generic;
 
-namespace EM.Services.Services
+namespace EM.BusinessLogic.Services
 {
     /// <summary>
     /// Manage common methods which can be share across services

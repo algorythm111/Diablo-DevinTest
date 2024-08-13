@@ -4,13 +4,13 @@ namespace EM.DTO.LOGI
     /// <summary>
     /// Custom Attribute
     /// </summary>
-    public  class CustomAttributeDTO
+    public  class LogiCustomAttributeDTO
     {
         public string Key { get; set; }
         public string UIClassName { get; set; }
-        public CustomAttributeValue Value { get; set; }
+        public LogiCustomAttributeValue Value { get; set; }
     }
-    public class CustomAttributeValue 
+    public class LogiCustomAttributeValue
     {
         public string Description { get; set; }
         public string Id { get; set; }

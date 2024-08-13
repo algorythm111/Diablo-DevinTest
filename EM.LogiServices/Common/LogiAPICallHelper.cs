@@ -20,7 +20,7 @@ namespace EM.LogiServices.Common
         /// <returns>string url </returns>
         public static string GetAppBaseUrl()
         {
-            string logiBaseUrl = ConfigurationManager.AppSettings[Constants.LOGI_BASE_URL_KEY];
+            string logiBaseUrl = ConfigurationManager.AppSettings[LogiConstants.LOGI_MAPNAGED_API_URL_KEY];
             return logiBaseUrl;
         }
 
@@ -30,7 +30,7 @@ namespace EM.LogiServices.Common
         /// <returns>string[]</returns>
         public static string[] GetLogiAdminCreds()
         {
-            var admin = ConfigurationManager.AppSettings[Constants.ADMINCREDS];
+            var admin = ConfigurationManager.AppSettings[LogiConstants.ADMINCREDS];
             var bytes = Convert.FromBase64String(admin);
             var stringValue = Encoding.UTF8.GetString(bytes);
             return string.IsNullOrWhiteSpace(stringValue) ? Array.Empty<string>() : stringValue.Split(',');
@@ -45,7 +45,7 @@ namespace EM.LogiServices.Common
         public static async Task<string> GetAdminLoginToken(string accountName, string password)
         {
             string sessionId = string.Empty;
-            var logonOptions = new LogOnDTO
+            var logonOptions = new LogiLogOnDTO
             {
                 AccountName = accountName,
                 Password = password,
@@ -53,7 +53,7 @@ namespace EM.LogiServices.Common
                 DeleteOtherSessions = true,
                 isWindowsLogOn = false
             };
-            var response = await PostAsync<LogOnDTO, LogOnResultDataDto>(logonOptions, Constants.LOGI_LOG_ON_ROUTE);
+            var response = await PostAsync<LogiLogOnDTO, LogiLogOnResultDataDTO>(logonOptions, LogiConstants.LOGI_LOG_ON_ROUTE);
             if (response.StatusCode != HttpStatusCode.OK
                 || response.Result == null)
                 return string.Empty;
@@ -210,7 +210,7 @@ namespace EM.LogiServices.Common
         {
             string json = JsonConvert.SerializeObject(postData);
             var httpContent = new StringContent(json, Encoding.UTF8,
-                    Constants.APPLICATION_TYPE_JSON);
+                    LogiConstants.APPLICATION_TYPE_JSON);
             return httpContent;
         }
 
@@ -256,7 +256,7 @@ namespace EM.LogiServices.Common
                     }
                     else
                     {
-                        error.Errors.Add(Constants.SERVER_ERROR);
+                        error.Errors.Add(LogiConstants.SERVER_ERROR);
                     }
                     result.Errors.Add(error);
 
