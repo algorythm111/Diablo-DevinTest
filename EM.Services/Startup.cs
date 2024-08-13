@@ -348,6 +348,7 @@ namespace EM.Services
             collection.AddScoped<IFeature, ParticipantUserGroupingFeature>();
             collection.AddScoped<IFeature, NotificationFeature>();
             collection.AddScoped<IFeature, EnableRetirementEligibilityRule>();
+            collection.AddScoped<IFeature, CustomImportFeature>();
             collection.AddScoped<IFeature, LogiFeature>();
             collection.AddScoped<IFeatureFilterRepository, FeatureFilterRepository>();
             collection.AddScoped<IFeatureDal, FeatureDal>();
