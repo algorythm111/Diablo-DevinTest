@@ -26,6 +26,7 @@ namespace EM.Entities.Repositories
         private const string InvalidGrantAttributeDefinition = "Invalid grant attribute definition.";
         private readonly string MaxListValueLimit = $"Not more than {LimitReached} list of values are allowed";
         private const string NameAlreadyExists = "Grant Attribute name already exists.";
+        private const string GrantAttributeExistInMapping = "The Grant Attribute cannot be deleted as it contains grant data.";
 
         public GrantAttributeRepository(IOracleContext dbContext) : base(dbContext)
         {
@@ -56,15 +57,14 @@ namespace EM.Entities.Repositories
         /// <inheritdoc cref="IGrantAttributeRepository.UpdateGrantAttributeAsync"/>
         [Transaction]
         public async Task<ISaveResult> UpdateGrantAttributeAsync(int userId, int companyId, GrantAttributeToUpdate grantAttributeToUpdate)
-        {           
+        {
             using (var transaction = context.BeginTransaction())
-            {               
+            {
                 var oldGrantAttribute = await context.EMS_GRANT_ATTRIBUTE
-               .Include(x => x.EMS_GRANT_ATTRIBUTE_LIST_VALUE)
-               .FirstOrDefaultAsync(a => a.Id == grantAttributeToUpdate.Id && a.Disable == "N" && a.CompanyId == companyId);
+               .FirstOrDefaultAsync(a => a.Id == grantAttributeToUpdate.Id && a.CompanyId == companyId);
 
                 if (oldGrantAttribute is null)
-                    return ResultErrorFactory.GetErrorResult(InvalidGrantAttributeDefinition);               
+                    return ResultErrorFactory.GetErrorResult(InvalidGrantAttributeDefinition);
 
                 //Validating if grant attribute name already exists.
                 oldGrantAttribute.AttributeName = oldGrantAttribute.AttributeName.Trim();//Trimming name to maintain uniqueness.
@@ -88,8 +88,8 @@ namespace EM.Entities.Repositories
                 {
                     if (val.Id == 0)
                     {
-                        context.EMS_GRANT_ATTRIBUTE_LIST_VALUE.Add(new EMS_GRANT_ATTRIBUTE_LIST_VALUE
-                        { Id = 0, Value = val.Value, GrantAttributeId = oldGrantAttribute.Id, LastModDateTime = DateTime.Now, LastModUserId = userId });
+                        oldGrantAttribute.EMS_GRANT_ATTRIBUTE_LIST_VALUE.Add(new EMS_GRANT_ATTRIBUTE_LIST_VALUE
+                        { Value = val.Value, GrantAttributeId = oldGrantAttribute.Id, LastModDateTime = DateTime.Now, LastModUserId = userId });
                     }
                     else
                     {
@@ -114,13 +114,13 @@ namespace EM.Entities.Repositories
                 {
                     return ResultErrorFactory.GetErrorResult(MaxListValueLimit);
                 }
-
-                result.RecordsChanged += await context.SaveChangesAsync();
+                int recordsChanged = await context.SaveChangesAsync();
                 transaction.Commit();
-                return result;
+
+                return new SaveResult(recordsChanged);
             }
         }
-        
+
         /// <summary>
         /// To get the grant attribute by given Company Id
         /// </summary>
@@ -137,20 +137,30 @@ namespace EM.Entities.Repositories
         [Transaction]
         public async Task<ISaveResult> DeleteGrantAttributeAsync(decimal Id, int companyId)
         {
-            var result = new SaveResult();           
+            var result = new SaveResult();
 
             var data = await context.EMS_GRANT_ATTRIBUTE.AsExpandable()
                    .FirstOrDefaultAsync(x => x.Id == Id && x.CompanyId == companyId);
 
             if (data == null) return result;
 
+            var grantAttributeAwardMapping = data.EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING.
+                Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N"));
+
+            var grantAttributeOptionMapping = data.EMS_GRANT_ATTRIBUTE_OPTION_MAPPING.
+                Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N"));
+
+            if (grantAttributeAwardMapping || grantAttributeOptionMapping)
+                return ResultErrorFactory.GetErrorResult(GrantAttributeExistInMapping);
+
             //update the display orders of the Grant Attributes listed after the attribute which is deleted,
             //to keep the display orders consistent, as the display order is used in dragging functionality                        
-            //To be added once drag and drop functionality is added
+            await UpdateDisplayOrderOnDelete(data.CompanyId, data.DisplayOrder);
 
             context.EMS_GRANT_ATTRIBUTE.Remove(data);
-            await context.SaveChangesAsync();
-            return result;           
+            int recordsChanged = await context.SaveChangesAsync();
+
+            return new SaveResult(recordsChanged);
         }
 
         /// <inheritdoc cref="IGrantAttributeRepository.GetAllGrantAttributesAsync"/>
@@ -162,7 +172,7 @@ namespace EM.Entities.Repositories
                 .AsExpandable()
                 .Where(a => a.CompanyId == companyId)
                 .Select(x => new GrantAttributeResult
-                {
+                { 
                     Id = x.Id,
                     CompanyId = x.CompanyId,
                     Name = x.AttributeName,
@@ -184,7 +194,7 @@ namespace EM.Entities.Repositories
             var grantAttribute = await context.EMS_GRANT_ATTRIBUTE
                 .AsNoTracking()
                 .AsExpandable()
-                .Where(a => a.Id == Id && a.Disable == "N" && a.CompanyId == companyId)                
+                .Where(a => a.Id == Id && a.CompanyId == companyId)
                 .FirstOrDefaultAsync();
 
             var grantAttributeResult = new GrantAttributeResult
@@ -193,11 +203,11 @@ namespace EM.Entities.Repositories
                 CompanyId = grantAttribute.CompanyId,
                 Name = grantAttribute.AttributeName,
                 Description = grantAttribute.Description,
+                DataTypeId = (BusinessLogic.Enums.GrantAttributeDataType)grantAttribute.GrantAttributeDataTypeId,
                 DisplayOrder = grantAttribute.DisplayOrder,
-                Disable = grantAttribute.Disable.ToUpper().Equals("y"),
+                Disable = grantAttribute.Disable.ToUpper().Equals("Y"),
                 LastModDateTime = grantAttribute.LastModDateTime,
-                LastModifiedUserId = grantAttribute.LastModUserId,
-                ListValue = grantAttribute.ListValue.ToUpper().Equals("y"),
+                ListValue = grantAttribute.ListValue.ToUpper().Equals("Y"),
                 ListOfValues = grantAttribute.EMS_GRANT_ATTRIBUTE_LIST_VALUE.Select(x => new GrantAttributeListValueResult
                 {
                     Id = x.Id,
@@ -241,6 +251,18 @@ namespace EM.Entities.Repositories
                 .OrderBy(x => x.Id)
                 .ToListAsync();
             return lstGADataType;
+        }
+
+        //update the display orders of other the Grant Attributes after an attribute is deleted
+        [Trace]
+        private async Task UpdateDisplayOrderOnDelete(decimal companyId, decimal displayOrder)
+        {
+            var allGrantAttributes = await context.EMS_GRANT_ATTRIBUTE.AsExpandable().Where(c => c.CompanyId == companyId && c.DisplayOrder > displayOrder).ToListAsync();
+
+            foreach (var grantOrder in allGrantAttributes)
+            {
+                grantOrder.DisplayOrder--;
+            }
         }
 
         /// <inheritdoc cref="IGrantAttributeRepository.UpdateAttributeDisplayOrderAsync"/>
