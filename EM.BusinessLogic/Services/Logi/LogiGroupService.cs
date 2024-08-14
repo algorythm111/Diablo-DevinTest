@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.DTO.Logi;
 using EM.LogiServices.Group.Interfaces;
+using System;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services.Logi
@@ -23,6 +24,11 @@ namespace EM.BusinessLogic.Services.Logi
         public async Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreatGroup(LogiGroupDataPostDTO data)
         {
             return await this._logiGroupService.CreateGroup(data);
+        }
+
+        public async Task<LogiAPIResponseDTO<string>> AddGroupMember(Guid GroupId, AddGroupMemberDTO groupData)
+        {
+            return await this._logiGroupService.AddGroupMember(GroupId, groupData);
         }
 
 

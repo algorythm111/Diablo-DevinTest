@@ -1,4 +1,5 @@
 ﻿using EM.DTO.Logi;
+using System;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Interfaces.Logi
@@ -13,5 +14,6 @@ namespace EM.BusinessLogic.Interfaces.Logi
 
         Task<LogiAPIResponseDTO> DeleteGroup(string groupId);
 
+        Task<LogiAPIResponseDTO<string>> AddGroupMember(Guid GroupId, AddGroupMemberDTO groupData);
     }
 }

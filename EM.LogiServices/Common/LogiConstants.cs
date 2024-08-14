@@ -24,5 +24,6 @@
         public const string LOGI_ACCOUNT_NAME_ROUTE = LOGI_ACCOUNT_ROUTE + "Name/";
         public const string LOGI_LOG_ON_TOKEN = LOGI_LOG_ON_ROUTE + "Token/";
         public const string LOGI_CUSTOM_ATTRIBUTE_ROUTE = "customattributes/";
+        public const string LOGI_ADD_GROUPMEMBERS = "Group/AddMembers/";
     }
 }
