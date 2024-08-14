@@ -1,5 +1,5 @@
 ﻿
-using EM.DTO.LOGI;
+using EM.DTO.Logi;
 using System.Threading.Tasks;
 
 namespace EM.LogiServices.Group.Interfaces

@@ -348,7 +348,7 @@
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeNameResult.cs" />
     <Compile Include="ESPP\Validation\ESPPElectionSettingsValidator.cs" />
     <Compile Include="Features\EnableRetirementEligibilityRuleFeature.cs" />
-	  <Compile Include="Features\LogiFeature.cs" />
+    <Compile Include="Features\LogiFeature.cs" />
     <Compile Include="Features\CustomImportFeature.cs" />
     <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilter.cs" />
     <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilterFiledValues.cs" />
@@ -386,6 +386,7 @@
     <Compile Include="Interfaces\Logi\ILogiAccountService.cs" />
     <Compile Include="Interfaces\Persistence\IFxRateRepository.cs" />
     <Compile Include="Interfaces\Persistence\ISandboxEmailRepository.cs" />
+    <Compile Include="Interfaces\Logi\ILogiUserRepository.cs" />
     <Compile Include="Interfaces\Results\ISaveResultGeneric.cs" />
     <Compile Include="Interfaces\Services\ICompanyPlanRuleService.cs" />
     <Compile Include="Interfaces\Validation\ICompanyRuleValidationRepository.cs" />

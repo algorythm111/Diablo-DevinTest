@@ -5,7 +5,7 @@ using System.Net;
 using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
-using EM.DTO.LOGI;
+using EM.DTO.Logi;
 using Newtonsoft.Json;
 namespace EM.LogiServices.Common
 {

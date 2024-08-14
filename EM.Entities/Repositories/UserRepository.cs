@@ -1,15 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Configuration;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Linq.Expressions;
-using System.Security.Cryptography;
-using System.Threading;
-using System.Threading.Tasks;
-using System.Web.UI.WebControls;
-using EM.BusinessLogic.CapControls;
+﻿using EM.BusinessLogic.CapControls;
 using EM.BusinessLogic.Companies;
 using EM.BusinessLogic.DomainServices;
 using EM.BusinessLogic.Enums;
@@ -20,7 +9,6 @@ using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Brokers;
 using EM.DTO.Companies;
-using EM.DTO.LOGI;
 using EM.DTO.Users;
 using EM.Entities.Companies;
 using EM.Entities.DataAccess;
@@ -33,6 +21,17 @@ using EM.Utilities.Helpers;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
+using System;
+using System.Collections.Generic;
+using System.Configuration;
+using System.Data;
+using System.Data.Entity;
+using System.Linq;
+using System.Linq.Expressions;
+using System.Security.Cryptography;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Web.UI.WebControls;
 
 namespace EM.Entities.Repositories
 {
@@ -2845,83 +2844,6 @@ namespace EM.Entities.Repositories
             context.SaveChanges();
             return resetResult;
         }
-
-        #region Logi Symphony
-
-        /// <summary>
-        /// Get Logi Account Id
-        /// </summary>
-        /// <param name="userId"></param>
-        /// <returns></returns>
-        [Transaction]
-        public async Task<Guid> GetLogiAccountId(int userId)
-        {
-            var result =
-                await context.LOGI_EMS_USER_MAPPING
-                    .Where(x => x.UserId == userId)
-                    .Select(x => x.LogiAccountId)
-                    .FirstOrDefaultAsync();
-            return result;
-        }
-
-        /// <summary>
-        /// Get Name and Email of User
-        /// </summary>
-        /// <param name="userId"></param>
-        /// <returns></returns>
-        [Transaction]
-        public LogiUserDetailDTO GetNameAndEmailOfUser(int userId)
-        {
-            var userDetails = new LogiUserDetailDTO();
-            var userResponse = context.BS__EMS_USERS.Where(usr => usr.USERID == userId)
-                               .Join(context.BS__EMS_CONTACT_INFO, user => user.CONTACTINFOID,
-                                   contact => contact.CONTACTINFOID, (user, contact) => new
-                                   {
-                                       FirstName = contact.FIRSTNAME,
-                                       LastName = contact.LASTNAME,
-                                       EmailAddress = contact.EMAILADDRESS
-                                   }).FirstOrDefault();
-            if (userResponse != null)
-            {
-                userDetails.DisplayName = $"{userResponse.FirstName} {userResponse.LastName}";
-                userDetails.EmailAddress = userResponse.EmailAddress;
-            }
-            return userDetails;
-        }
-
-        /// <summary>
-        /// Update Logi User Mapping
-        /// </summary>
-        /// <param name="logiUser"></param>
-        /// <param name="loggedInUserId"></param>
-        [Transaction]
-        public void UpdateLogiUserMapping(LogiUserMappingDto logiUser, int loggedInUserId)
-        {
-            var user = context.LOGI_EMS_USER_MAPPING
-                    .Where(x => x.UserId == logiUser.UserId &&
-                    x.LogiAccountId == logiUser.LogiAccountId)
-                    .FirstOrDefaultAsync().Result;
-            //If user exist then just update logi Account Id else create
-            if (user != null)
-            {
-                user.LogiAccountId = logiUser.LogiAccountId;
-            }
-            else
-            {
-                var logiUserMapping = new LOGI_EMS_USER_MAPPING
-                {
-                    UserId = logiUser.UserId,
-                    LogiAccountId = logiUser.LogiAccountId,
-                    LogiAccountName = logiUser.LogiAccountName,
-                    LastModDateTime = DateTime.Now,
-                    LastModUserId = loggedInUserId
-                };
-                context.LOGI_EMS_USER_MAPPING.Add(logiUserMapping);
-            }
-            var result = context.SaveChanges();
-        }
-
-        #endregion
 
         [Trace]
         public async Task<bool> CheckForMultipleCompanyAccess(int userId, int roleId)

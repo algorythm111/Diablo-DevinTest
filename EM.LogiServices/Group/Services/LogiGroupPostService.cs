@@ -1,5 +1,5 @@
 ﻿
-using EM.DTO.LOGI;
+using EM.DTO.Logi;
 using EM.LogiServices.Common;
 using EM.LogiServices.Group.Interfaces;
 using System.Collections.Generic;

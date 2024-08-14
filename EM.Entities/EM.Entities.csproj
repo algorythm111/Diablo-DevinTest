@@ -1344,6 +1344,7 @@
     <Compile Include="Repositories\ReportRestrictionRepository.cs" />
     <Compile Include="Repositories\RestrictionRepository.cs" />
     <Compile Include="Repositories\SandboxEmailRepository.cs" />
+    <Compile Include="Repositories\Logi\LogiUserRepository.cs" />
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Repositories\Validation\ConnectorValidationRepository.cs" />
     <Compile Include="Repositories\Validation\MaskEntitiesValidationRepository.cs" />

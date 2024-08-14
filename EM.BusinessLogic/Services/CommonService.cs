@@ -1,4 +1,4 @@
-﻿using EM.DTO.LOGI;
+﻿using EM.DTO.Logi;
 using Serilog;
 using System.Collections.Generic;
 

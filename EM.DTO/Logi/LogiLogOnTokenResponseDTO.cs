@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace EM.DTO.LOGI
+namespace EM.DTO.Logi
 {
     /// <summary>
     /// Log On Token DTO

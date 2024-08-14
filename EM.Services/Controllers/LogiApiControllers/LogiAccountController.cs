@@ -1,5 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
-using EM.DTO.LOGI;
+using EM.DTO.Logi;
 using EM.Services.Helpers;
 using NewRelic.Api.Agent;
 using System.Net.Http;

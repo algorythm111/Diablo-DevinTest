@@ -1,5 +1,5 @@
 ﻿
-namespace EM.DTO.LOGI
+namespace EM.DTO.Logi
 {
     public enum LogiGroupKindDTO
     {
