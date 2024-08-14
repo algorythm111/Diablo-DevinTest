@@ -1,5 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
-using EM.DTO.LOGI;
+using EM.DTO.Logi;
 using System.Web.Http;
 using System.Net.Http;
 using System.Threading.Tasks;

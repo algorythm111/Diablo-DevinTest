@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using System.Net;
 
-namespace EM.DTO.LOGI
+namespace EM.DTO.Logi
 {
     /// <summary>
     /// Logi API response Base

@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-namespace EM.DTO.LOGI
+namespace EM.DTO.Logi
 {
     /// <summary>
     /// Logi Error Response

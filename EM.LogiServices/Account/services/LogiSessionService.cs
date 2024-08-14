@@ -1,4 +1,4 @@
-﻿using EM.DTO.LOGI;
+﻿using EM.DTO.Logi;
 using EM.LogiServices.Account.Interfaces;
 using EM.LogiServices.Common;
 using System.Threading.Tasks;

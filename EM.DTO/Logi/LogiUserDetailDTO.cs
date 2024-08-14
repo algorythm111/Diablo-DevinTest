@@ -1,4 +1,4 @@
-﻿namespace EM.DTO.LOGI
+﻿namespace EM.DTO.Logi
 {
     /// <summary>
     /// Required User Details for Logi Account Creation

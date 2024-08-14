@@ -1,5 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
-using EM.DTO.LOGI;
+using EM.DTO.Logi;
 using EM.LogiServices.Group.Interfaces;
 using System.Threading.Tasks;
 

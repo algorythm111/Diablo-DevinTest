@@ -1,6 +1,6 @@
 ﻿using System;
 
-namespace EM.DTO.LOGI
+namespace EM.DTO.Logi
 {
     /// <summary>
     /// Logi Modify Group Options DTO

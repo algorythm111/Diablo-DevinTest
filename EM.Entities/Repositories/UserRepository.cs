@@ -20,7 +20,7 @@ using EM.BusinessLogic.Users;
 using EM.BusinessLogic.Users.Enums;
 using EM.DTO.Brokers;
 using EM.DTO.Companies;
-using EM.DTO.LOGI;
+using EM.DTO.Logi;
 using EM.DTO.Users;
 using EM.Entities.Companies;
 using EM.Entities.DataAccess;
@@ -2870,7 +2870,7 @@ namespace EM.Entities.Repositories
         /// <param name="userId"></param>
         /// <returns></returns>
         [Transaction]
-        public LogiUserDetailDTO GetNameAndEmailOfUser(int userId)
+        public LogiUserDetailDTO GetLogiNameAndEmailOfUser(int userId)
         {
             var userDetails = new LogiUserDetailDTO();
             var userResponse = context.BS__EMS_USERS.Where(usr => usr.USERID == userId)
@@ -2918,7 +2918,7 @@ namespace EM.Entities.Repositories
                 };
                 context.LOGI_EMS_USER_MAPPING.Add(logiUserMapping);
             }
-            var result = context.SaveChanges();
+            context.SaveChanges();
         }
 
         #endregion

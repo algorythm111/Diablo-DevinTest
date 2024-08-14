@@ -1,5 +1,5 @@
 ﻿using EM.BusinessLogic.Interfaces.Persistence;
-using EM.DTO.LOGI;
+using EM.DTO.Logi;
 using EM.LogiServices.Account.Interfaces;
 using NewRelic.Api.Agent;
 using System;
@@ -44,7 +44,7 @@ namespace EM.BusinessLogic.Services.Logi
             //If not exist create user and update mapping table
             if (logiId == Guid.Empty)
             {
-                var userDetail = _userRepository.GetNameAndEmailOfUser(account.UserId);
+                var userDetail = _userRepository.GetLogiNameAndEmailOfUser(account.UserId);
                 //TODO: Need to check shall we create all users or only those users which have email address and display name
                 userDetail.UserId = account.UserId;
                 userDetail.Name = account.LoginName;

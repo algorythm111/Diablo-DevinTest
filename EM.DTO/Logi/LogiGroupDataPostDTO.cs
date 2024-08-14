@@ -1,4 +1,4 @@
-﻿namespace EM.DTO.LOGI
+﻿namespace EM.DTO.Logi
 {
     /// <summary>
     /// Logi Group Data Post DTO

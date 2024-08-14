@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace EM.DTO.LOGI
+namespace EM.DTO.Logi
 {
     /// <summary>
     /// Account Data dto used for creating new account on to Logi Symphony
