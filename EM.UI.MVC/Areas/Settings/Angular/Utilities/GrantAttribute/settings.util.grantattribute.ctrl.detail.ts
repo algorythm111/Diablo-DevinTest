@@ -169,8 +169,8 @@ namespace settings.utilities {
                     if (this.isCreatingNew) {
                         this.grantAttributeId = result.createdIds[0];
                         this.isCreatingNew = false;
-                        this.$state.go("GrantAttribute.Details", { id: this.grantAttributeId });
                     }
+                    this.$state.go("GrantAttribute.Details", { id: this.grantAttributeId });
                     if (exitAfterSaving) {
                         this.$state.go("GrantAttribute", {}, { reload: true });
                     }
