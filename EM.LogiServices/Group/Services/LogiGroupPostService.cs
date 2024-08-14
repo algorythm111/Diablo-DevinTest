@@ -13,12 +13,9 @@ namespace EM.LogiServices.Group.Services
         {
             LogiAPIResponseDTO<LogiGroupDataPostDTO> response = new LogiAPIResponseDTO<LogiGroupDataPostDTO>();
             var adminCreds = LogiAPICallHelper.GetLogiAdminCreds();
-            if (adminCreds!= null && adminCreds.Length > 0)
+            if (string.IsNullOrWhiteSpace(adminCreds.userName) && string.IsNullOrWhiteSpace(adminCreds.password))
             {
-                var userame = adminCreds[0];
-                var pwd = adminCreds[1];
-
-                var token = await LogiAPICallHelper.GetAdminLoginToken(userame, pwd);
+                var token = await LogiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
                 var headers = new Dictionary<string, IEnumerable<string>>();
                 headers.Add("Authorization", new string[] { $"Bearer {token}" });
 
