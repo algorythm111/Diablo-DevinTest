@@ -27,13 +27,19 @@ namespace EM.LogiServices.Common
         /// <summary>
         /// Get Logi Admin Credentials
         /// </summary>
-        /// <returns>string[]</returns>
-        public static string[] GetLogiAdminCreds()
+        /// <returns>(string userName, string password)</returns>
+        public static (string userName, string password) GetLogiAdminCreds()
         {
             var admin = ConfigurationManager.AppSettings[LogiConstants.ADMINCREDS];
             var bytes = Convert.FromBase64String(admin);
             var stringValue = Encoding.UTF8.GetString(bytes);
-            return string.IsNullOrWhiteSpace(stringValue) ? Array.Empty<string>() : stringValue.Split(',');
+            var userNamePwd = !String.IsNullOrWhiteSpace(stringValue) ? stringValue.Split(',') : null;
+            if (userNamePwd != null)
+            {
+                result = (userNamePwd[0], userNamePwd[1]);
+            }
+            return result;
+
         }
 
         /// <summary>
