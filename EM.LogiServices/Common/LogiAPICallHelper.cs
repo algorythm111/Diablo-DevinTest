@@ -30,6 +30,7 @@ namespace EM.LogiServices.Common
         /// <returns>(string userName, string password)</returns>
         public static (string userName, string password) GetLogiAdminCreds()
         {
+            var result = ("", "");
             var admin = ConfigurationManager.AppSettings[LogiConstants.ADMINCREDS];
             var bytes = Convert.FromBase64String(admin);
             var stringValue = Encoding.UTF8.GetString(bytes);
