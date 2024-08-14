@@ -19,7 +19,7 @@
             return getRulesPromise.query().$promise;
         }
         getRule(ruleUId) {
-            let getRulePromise = this.gatewaySvc.createResourceWithParams('/EM/api/RetirementEligibility/rules/detail/?ruleUID='+ ruleUId.toUpperCase());
+            let getRulePromise = this.gatewaySvc.createResourceWithParams('/EM/api/RetirementEligibility/rules/detail/?ruleUID=' + ruleUId);
             return getRulePromise.query().$promise;
         }
 
@@ -29,7 +29,7 @@
         }
         recalculateRules = function (rules) {
             let recalculateRulePromise = this.gatewaySvc.createResource('/EM/api/RetirementEligibility/rules/update');
-            return  recalculateRulePromise.set(rules).$promise;
+            return recalculateRulePromise.set(rules).$promise;
         }
         updateRule = function (rule) {
             let updateRulePromise = this.gatewaySvc.createResourceWithParams('/EM/api/RetirementEligibility/rules/update');
@@ -37,7 +37,7 @@
         }
 
         deleteRule = function (ruleId) {
-            let deleteRulePromise = this.gatewaySvc.createResourceWithParams(this.reRuleUrl, { ruleId: ruleId.toUpperCase() });
+            let deleteRulePromise = this.gatewaySvc.createResourceWithParams(this.reRuleUrl, { ruleId: ruleId });
             return deleteRulePromise.delete().$promise;
         }
         getCategoryName = function () {

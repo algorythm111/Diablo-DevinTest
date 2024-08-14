@@ -5,11 +5,11 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
+using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using NewRelic.Api.Agent;
 
 namespace EM.Entities.Repositories
 {
@@ -19,7 +19,7 @@ namespace EM.Entities.Repositories
 
         public ESPPRepository(IOracleContext databaseContext) : base(databaseContext)
         {
-            
+
         }
 
         [Transaction]
@@ -67,7 +67,7 @@ namespace EM.Entities.Repositories
                     {
                         data.EmployeeEnrollments = parameters.EsppEnrollmentRepository.GetESPPEnrollments(parameters.CompanyId, equityHolder.Id);
 #if DEBUG
-                        recordCount += data.EmployeeEnrollments.Count;                  
+                        recordCount += data.EmployeeEnrollments.Count;
 #endif
                     }
                     //}, () =>
@@ -309,8 +309,8 @@ namespace EM.Entities.Repositories
                     ClientPlanID = entity.CLIENTESPPPLANID,
                     EnrollmentsRollForward = entity.ROLL_FORWARD_TO_NEW_OFFERING
                 };
-                if (entity.EFFECTIVEDATE != null) p.EffectiveDate = (DateTime) entity.EFFECTIVEDATE;
-                if (entity.EXPIRATIONDATE != null) p.ExpirationDate = (DateTime) entity.EXPIRATIONDATE;
+                if (entity.EFFECTIVEDATE != null) p.EffectiveDate = (DateTime)entity.EFFECTIVEDATE;
+                if (entity.EXPIRATIONDATE != null) p.ExpirationDate = (DateTime)entity.EXPIRATIONDATE;
                 p.OfferingPeriodDurationMonths = Convert.ToInt32(entity.OFFERINGDURATION);
                 p.OfferingPeriodUnits = entity.OFFERINGUNITS;
                 p.PurchaseDurationMonths = Convert.ToInt32(entity.PURCHASEDURATION);
@@ -328,7 +328,7 @@ namespace EM.Entities.Repositories
                         p.EsppPurchasePriceBasis = BusinessLogic.ESPP.Enums.ESPPPurchasePriceBasis.LowerOfGrantDateFMVorPurchaseDateFMV;
                         break;
                 }
-                if (entity.DISCOUNTRATE != null) p.DiscountRate = (decimal) entity.DISCOUNTRATE;
+                if (entity.DISCOUNTRATE != null) p.DiscountRate = (decimal)entity.DISCOUNTRATE;
 
                 plans.Add(p);
             }
@@ -364,8 +364,8 @@ namespace EM.Entities.Repositories
                     EsppPlanId = Convert.ToInt32(entity.PlanId),
                     OfferingPeriodID = Convert.ToInt32(entity.OfferingPeriodID),
                     OfferingPeriodNumber = entity.OfferingPeriodNumber,
-                    BeginDate = (DateTime) entity.BeginDate,
-                    EndDate = (DateTime) entity.EndDate,
+                    BeginDate = (DateTime)entity.BeginDate,
+                    EndDate = (DateTime)entity.EndDate,
                     UseCertentForEligibility = entity.UseCertentForEligibility == "Y",
                     OfferingPeriodUserCode1 = entity.OfferingPeriodUserCode1,
                     OfferingPeriodUserCode2 = entity.OfferingPeriodUserCode2
@@ -428,7 +428,7 @@ namespace EM.Entities.Repositories
         }
 
         [Transaction]
-        public ISaveResult SubmitExport(int connectorId, int companyId, int connectorFileId, int esppPlanId, int offeringPeriodId, int purchasePeriodId, int masterPurchaseId, string destinationCode, bool exportSentItems, bool forceExport)
+        public ISaveResult SubmitExport(int connectorId, int companyId, int connectorFileId, int esppPlanId, int offeringPeriodId, int purchasePeriodId, int masterPurchaseId, string destinationCode, bool exportSentItems, bool isDelta, bool forceExport)
         {
             var result = new SaveResult();
 
@@ -441,9 +441,24 @@ namespace EM.Entities.Repositories
             var in_masterpurchaseid = new OracleParameter("in_masterpurchaseid", masterPurchaseId);
             var in_destinationcode = new OracleParameter("in_destinationcode", destinationCode);
             var in_exportsentitems = new OracleParameter("in_exportsentitems", exportSentItems ? "Y" : "N");
+            var in_isdelta = new OracleParameter("in_isdelta", isDelta ? "Y" : "N");
             var in_forceexport = new OracleParameter("in_forceexport", forceExport ? "Y" : "N");
 
-            var parameters = new object[] {in_connectorid, in_companyid, in_fileid, in_planid, in_offeringperiodid, in_purchaseperiodid, in_destinationcode, in_exportsentitems, in_forceexport, in_masterpurchaseid };
+            var parameters = new object[]
+            {
+                in_connectorid,
+                in_companyid,
+                in_fileid,
+                in_planid,
+                in_offeringperiodid,
+                in_purchaseperiodid,
+                in_destinationcode,
+                in_exportsentitems,
+                in_isdelta,
+                in_forceexport,
+                in_masterpurchaseid
+            };
+
             try
             {
                 context.Database.ExecuteSqlCommand("BEGIN pkg_ems_connector_interface.sp_espp_manual_export(" +
@@ -455,6 +470,7 @@ namespace EM.Entities.Repositories
                                                    "in_purchaseperiodid => :in_purchaseperiodid," +
                                                    "in_destinationcode => :in_destinationcode," +
                                                    "in_exportsentitems => :in_exportsentitems," +
+                                                   "in_isdelta => :in_isdelta," +
                                                    "in_forceexport => :in_forceexport," +
                                                    "in_masterpurchaseid => :in_masterpurchaseid); END;", parameters);
             }

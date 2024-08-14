@@ -81,8 +81,8 @@ namespace EM.Services.Controllers
 
             var updateGrantAttribute = Mapper.Map<GrantAttributeToUpdate>(updateDto);
             await new GrantAttributeUpdateValidator().ValidateAndThrowAsync(updateGrantAttribute);
-            var result = await updateGrantAttribute.UpdateAsync(_grantAttributeService, SessionVars.CompanyID,
-                 SessionVars.UserID);
+            var result = await _grantAttributeService.UpdateGrantAttributeAsync(updateGrantAttribute, SessionVars.CompanyID, SessionVars.UserID);
+
             return CreateResponseFromResult(result);
         }
 
@@ -92,13 +92,13 @@ namespace EM.Services.Controllers
         /// <param name="Id"></param>
         /// <returns></returns>
         [HttpDelete]
-        [Route("delete")]
+        [Route("")]
         [ResponseType(typeof(ISaveResult))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> DeleteGrantAttributesAsync(decimal Id)
-        {                        
-                var result = await _grantAttributeService.DeleteGrantAttributeAsync(Id, SessionVars.CompanyID);
-                return Request.CreateResponse(result);                       
+        {
+            var result = await _grantAttributeService.DeleteGrantAttributeAsync(Id, SessionVars.CompanyID);
+            return Request.CreateResponse(result);
         }
 
         /// <summary>
@@ -111,10 +111,10 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(GrantAttributeGetDto))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetGrantAttributeByIdAsync(decimal Id)
-        {                        
-                var attribute = await _grantAttributeService.GetGrantAttributeByIdAsync(Id, SessionVars.CompanyID);
-                var grantAttribute = Mapper.Map<GrantAttributeGetDto>(attribute);
-                return Request.CreateResponse(grantAttribute);           
+        {
+            var attribute = await _grantAttributeService.GetGrantAttributeByIdAsync(Id, SessionVars.CompanyID);
+            var grantAttribute = Mapper.Map<GrantAttributeGetDto>(attribute);
+            return Request.CreateResponse(grantAttribute);
         }
 
         /// <summary>

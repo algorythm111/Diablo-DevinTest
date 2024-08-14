@@ -17,7 +17,8 @@ namespace settings.restrictions{
             },
             {
                 displayName: "",
-                action: () => null
+                action: () => null,
+                hide: true
             }
         ];
 

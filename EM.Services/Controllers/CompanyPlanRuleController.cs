@@ -53,7 +53,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public HttpResponseMessage Detail([FromUri] string ruleUID)
         {
-            var id = Guid.Parse(ruleUID);
+            var id = long.Parse(ruleUID);
             var rule = _companyPlanRuleService.GetRule(id);
             var response = Request.CreateResponseMessage(rule);
             return response;
@@ -113,7 +113,7 @@ namespace EM.Services.Controllers
         [ResponseType(typeof(MetaData<List<CompanyRuleDTO>>))]
         [Route("rules/update")]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> RecalculateCompanyRules(Guid[] ruleUids)
+        public async Task<HttpResponseMessage> RecalculateCompanyRules(long[] ruleUids)
         {
             var result = await _companyPlanRuleService.RecalculateCompanyRules(SessionVars.CompanyID, SessionVars.UserID, ruleUids);
             if (!result.Successful)
@@ -136,7 +136,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> GetCalculatedGrantREDate(GrantRetirementEligibilityDto grantReDto)
         {
-            var result =  _companyPlanRuleService.GetCalculatedGrantREDate(grantReDto.PlanId, grantReDto.GrantIds.FirstOrDefault(), grantReDto.IsAward, grantReDto.IsTaxRe);
+            var result = _companyPlanRuleService.GetCalculatedGrantREDate(grantReDto.PlanId, grantReDto.GrantIds.FirstOrDefault(), grantReDto.IsAward, grantReDto.IsTaxRe);
             if (result == null)
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, result);
@@ -238,7 +238,7 @@ namespace EM.Services.Controllers
         {
             ISaveResult result;
             var errResult = new ResultErrorFactory();
-            if (!Guid.TryParse(ruleId, out var id))
+            if (!long.TryParse(ruleId, out var id))
             {
                 return Request.CreateResponse(HttpStatusCode.BadRequest, errResult.GetErrorResult(new[] { InValidRule }));
             }
@@ -265,7 +265,7 @@ namespace EM.Services.Controllers
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> SetGrantRetirementEligibilityAsync(GrantRetirementEligibilityDto grantRetirementEligibility)
         {
-            var result = await _companyPlanRuleService.SetGrantRetirementEligibilityAsync(grantRetirementEligibility.GrantIds, grantRetirementEligibility.PlanId,grantRetirementEligibility.IsAward, SessionVars.CompanyID, SessionVars.UserID);
+            var result = await _companyPlanRuleService.SetGrantRetirementEligibilityAsync(grantRetirementEligibility.GrantIds, grantRetirementEligibility.PlanId, grantRetirementEligibility.IsAward, SessionVars.CompanyID, SessionVars.UserID);
             return Request.CreateResponse(!result.Successful ? HttpStatusCode.BadRequest : HttpStatusCode.OK, result);
         }
         #endregion

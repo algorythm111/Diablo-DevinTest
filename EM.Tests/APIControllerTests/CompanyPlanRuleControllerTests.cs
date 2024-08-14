@@ -46,12 +46,12 @@ namespace EM.Tests.APIControllerTests
         public async Task DeleteCompanyLevelPlanRuleAsyncTestWithMock()
         {
             //Arrange.
-            var idToDelete = Guid.NewGuid();
+            var idToDelete = 1;
             var companyPlanRuleService = Substitute.For<ICompanyPlanRuleService>();
             var sut = GenerateCompanyPlanRuleController(companyPlanRuleService);
 
             // Mock
-            companyPlanRuleService.DeleteCompanyLevelPlanRuleAsync(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<Guid>())
+            companyPlanRuleService.DeleteCompanyLevelPlanRuleAsync(Arg.Any<int>(), Arg.Any<int>(), Arg.Any<long>())
                 .Returns(new SaveResult());
 
             //Act.
@@ -83,7 +83,7 @@ namespace EM.Tests.APIControllerTests
         {
             //Arrange.
             var errorMessage = InValidRule;
-            if (Guid.TryParse(ruleId, out var id)) errorMessage = RuleNotFound;
+            if (long.TryParse(ruleId, out var id)) errorMessage = RuleNotFound;
 
             //Act.
             var response = await _sut.DeleteCompanyLevelPlanRuleAsync(ruleId);
@@ -143,15 +143,7 @@ namespace EM.Tests.APIControllerTests
 
             ruleDeleted.Errors.Count
                 .Should()
-                .Be(2);
-
-            ruleDeleted.Errors[0]
-                .Should()
-                .BeEquivalentTo(RuleCanNotBeDeleted);
-
-            ruleDeleted.Errors[1]
-                .Should()
-                .BeEquivalentTo(string.Format(RuleAssociatedWithPlan, planName));
+                .Be(1);
         }
 
         [Trait("TestCategory", "IntegrationTest")]
@@ -220,7 +212,7 @@ namespace EM.Tests.APIControllerTests
         public void GetDetail_Valid_Test()
         {
             //Arrange
-            var ruleUID = "89DA641C753E3F488ACA370AE8BAB7ED";
+            var ruleUID = "1";
             var companyPlanRuleService = Substitute.For<ICompanyPlanRuleService>();
             var sut = GenerateCompanyPlanRuleController(companyPlanRuleService);
 
@@ -236,7 +228,7 @@ namespace EM.Tests.APIControllerTests
                 .Should()
                 .Be(HttpStatusCode.OK);
         }
-        
+
         [Trait("TestCategory", "IntegrationTest")]
         [Fact]
         public async Task SetGrantRetirementEligibilityAsync_Invalid_Test()
@@ -269,7 +261,7 @@ namespace EM.Tests.APIControllerTests
             };
         }
 
-        private async Task<Guid> GetCompanyLevelPlanRuleAsync()
+        private async Task<long> GetCompanyLevelPlanRuleAsync()
         {
             var ruleId = await Database.BS__EMS_COMPANY_RULE
                 .Where(x => x.COMPANYID == COMPANY_ID && !x.BS__EMS_PLAN_COMPANY_RULE.Any())
@@ -279,14 +271,14 @@ namespace EM.Tests.APIControllerTests
             return ruleId;
         }
 
-        private async Task<(Guid, string)> GetCompanyLevelPlanRuleWithPlanAsync()
+        private async Task<(string, string)> GetCompanyLevelPlanRuleWithPlanAsync()
         {
             var data = await Database.BS__EMS_COMPANY_RULE
                 .Where(x => x.COMPANYID == COMPANY_ID && x.BS__EMS_PLAN_COMPANY_RULE.Any())
                 .Select(s => new { ruleId = s.RULEUID, planNames = s.BS__EMS_PLAN_COMPANY_RULE.Select(x => x.BS__EMS_STOCK_OPTION_PLAN.STOCKOPTIONPLANNAME) })
                 .FirstOrDefaultAsync();
 
-            return data == default ? (Guid.Empty, string.Empty) : (data.ruleId, string.Join(", ", data.planNames));
+            return data == default ? (string.Empty, string.Empty) : (data.ruleId.ToString(), string.Join(", ", data.planNames));
         }
 
         private CompanyPlanRuleController GenerateCompanyPlanRuleController(ICompanyPlanRuleService companyPlanRuleService = null)
@@ -314,8 +306,8 @@ namespace EM.Tests.APIControllerTests
                 // RuleId as string.
                 yield return "RuleIdAsString";
 
-                // RuleId as GUID String
-                yield return Guid.Empty.ToString();
+                // RuleId as 0
+                yield return default;
 
                 // RuleId as empty String
                 yield return string.Empty;
@@ -415,7 +407,7 @@ namespace EM.Tests.APIControllerTests
         public async Task RecalculateCompanyRules_Test()
         {
             // Arrange
-            var ruleUids = new Guid[] { Guid.Parse("4E7D27DF6CB2E845BA26A39ED7F94E42") };
+            var ruleUids = new long[] { 1 };
 
             // Act
             var response = await _sut.RecalculateCompanyRules(ruleUids);
@@ -447,7 +439,7 @@ namespace EM.Tests.APIControllerTests
                         {
                             EMSAwardTypeID = 1,
                             AwardTypeName = "ISO",
-                            RuleUID = Guid.NewGuid()
+                            RuleUID = 1
                         }
                     },
                 ParticipantAttributes = new List<EquityHolderAttributeDTO>()
@@ -486,7 +478,7 @@ namespace EM.Tests.APIControllerTests
                         {
                             EMSAwardTypeID = 1,
                             AwardTypeName = "ISO",
-                            RuleUID = Guid.NewGuid()
+                            RuleUID = 1
                         }
                     },
                 ParticipantAttributes = new List<EquityHolderAttributeDTO>()

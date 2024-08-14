@@ -12,7 +12,7 @@ namespace EM.Entities.GrantAttribute.Configuration
         private const string DefaultTableName = "EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING";
         private const string Id = "ID";
         private const string CompanyId = "COMPANYID";
-        private const string RSAwardId = "RSAwardId";
+        private const string RSAwardId = "RSAWARDID";
         private const string AttributeId = "GRANTATTRIBUTEID";
         private const string AttributeValue = "GRANTATTRIBUTEVALUE";
         private const string LastModDateTime = "LASTMODDATETIME";

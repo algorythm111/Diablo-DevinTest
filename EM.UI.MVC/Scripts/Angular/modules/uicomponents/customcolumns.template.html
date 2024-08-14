@@ -13,9 +13,9 @@
     </div>
     <div class="row">
         <div class="col-sm-5">
-            <ul class="list-group bounded-height">
-                <li ng-repeat="aCol in ctrl.availableColumns track by $index" class="list-group-item" 
-                   ng-click="ctrl.clickAvailableColumn(aCol, $event)"  ng-class="{active:ctrl.currentAvailableColumns.indexOf(aCol) > -1}">{{aCol.toLowerCase()}}</li>
+            <ul class="list-group">
+                <li ng-repeat="aCol in ctrl.availableColumns track by $index" class="list-group-item"
+                    ng-click="ctrl.clickAvailableColumn(aCol, $event)" ng-class="{active:ctrl.currentAvailableColumns.indexOf(aCol) > -1}">{{aCol.toLowerCase()}}</li>
             </ul>
         </div>
         <div class="col-sm-2">
@@ -31,7 +31,7 @@
             </div>
         </div>
         <div class="col-sm-5">
-            <ul class="list-group bounded-height" ui-sortable ng-model="ctrl.selectedColumns">
+            <ul class="list-group" ui-sortable ng-model="ctrl.selectedColumns">
                 <li ng-repeat="sCol in ctrl.selectedColumns track by $index" class="list-group-item"
                     ng-click="ctrl.clickSelectedColumn(sCol, $event)" ng-class="{active: ctrl.currentSelectedColumns.indexOf(sCol) > -1}"><i class="ri-more-2-fill"></i>{{sCol.toLowerCase()}}</li>
             </ul>

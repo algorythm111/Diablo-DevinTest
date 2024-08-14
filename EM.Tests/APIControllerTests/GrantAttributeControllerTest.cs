@@ -1,4 +1,6 @@
-﻿using EM.BusinessLogic.Interfaces;
+﻿using EM.BusinessLogic.EquityHolderAttribute;
+using EM.BusinessLogic.GrantAttribute;
+using EM.BusinessLogic.Interfaces;
 using EM.DTO;
 using EM.DTO.GrantAttribute;
 using EM.Entities.Results;
@@ -310,6 +312,172 @@ namespace EM.Tests.APIControllerTests
                 .Should()
                 .Be(0);
         }
+
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task UpdateGrantAttributeAsync_Test()
+        {
+            // Arrange.
+            var sut = GenerateGrantAttributeController(_grantAttributeService);
+            var updateDto = new GrantAttributeUpdateDto
+            {
+                Id = 1,
+                Name = "Name",
+                Description = "Description",
+                Disable = false,
+                ListValue = true,
+                DataTypeId = 3,
+                ListOfValues = new List<GrantAttributeListValueDto> {
+                    new GrantAttributeListValueDto
+                    {
+                          Id = 0,
+                          Value = "Test"
+                    },
+                    new GrantAttributeListValueDto
+                    {
+                        Id=1,
+                        Value ="TestEdited"
+                    }
+                },
+                DeletedListOfValues = new List<GrantAttributeListValueDto>
+                {
+                    new GrantAttributeListValueDto
+                    {
+                        Id = 1,
+                        Value ="Test"
+                    }
+                }
+            };
+
+            //Act.
+            var response = await sut.UpdateGrantAttributeAsync(updateDto);
+
+            // Assert.
+            var updatedGrantAttribute = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            updatedGrantAttribute
+                .Should()
+                .NotBeNull();
+
+            updatedGrantAttribute.Successful
+                .Should()
+                .BeTrue();
+
+            updatedGrantAttribute.Errors.Count
+                .Should()
+                .Be(0);
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task UpdateGrantAttributeAsync_Invalid_Test()
+        {
+            // Arrange.
+            var sut = GenerateGrantAttributeController(_grantAttributeService);
+
+            //Act.
+            var response = await sut.UpdateGrantAttributeAsync(default);
+
+            // Assert.
+            response
+                .Should()
+                .BeAssignableTo<HttpResponseMessage>();
+
+            response.StatusCode
+                .Should()
+                .Be(HttpStatusCode.BadRequest);
+
+            var gaCreated = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            gaCreated
+                .Should()
+                .NotBeNull();
+
+            gaCreated.Successful
+                .Should()
+                .BeFalse();
+
+            gaCreated.Errors.Count
+                .Should()
+                .Be(1);
+
+            gaCreated.Errors[0]
+                .Should()
+                .Be(InvalidCreateParam);
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task DeleteGrantAttributeAsync_Test()
+        {
+            // Arrange.
+            var sut = GenerateGrantAttributeController(_grantAttributeService);
+            decimal id = 1;
+
+            //Act.
+            var response = await sut.DeleteGrantAttributesAsync(id);
+
+            // Assert.
+            var updatedGrantAttribute = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            updatedGrantAttribute
+                .Should()
+                .NotBeNull();
+
+            updatedGrantAttribute.Successful
+                .Should()
+                .BeTrue();
+
+            updatedGrantAttribute.Errors.Count
+                .Should()
+                .Be(0);
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task DeleteGrantAttributeAsync_Invalid_Test()
+        {
+            // Arrange.
+            var sut = GenerateGrantAttributeController(_grantAttributeService);
+
+            //Act.
+            var response = await sut.DeleteGrantAttributesAsync(0);
+
+            // Assert.
+            var updatedGrantAttribute = JsonConvert.DeserializeObject<SaveResult>(await response.Content.ReadAsStringAsync());
+
+            updatedGrantAttribute
+                .Should()
+                .NotBeNull();
+
+            updatedGrantAttribute.Successful
+                .Should()
+                .BeTrue();
+
+            updatedGrantAttribute.Errors.Count
+                .Should()
+                .Be(0);
+        }
+
+        [Trait("TestCategory", "UnitTest")]
+        [Fact]
+        public async Task GetGrantAttributeById_Test()
+        {
+            //Arrange.           
+            var sut = GenerateGrantAttributeController(_grantAttributeService);
+            _grantAttributeService.GetGrantAttributeByIdAsync(default, COMPANY_ID)
+                .Returns(new GrantAttributeResult());
+
+            //Act
+            var response = await sut.GetGrantAttributeByIdAsync(default);
+
+            //Assert
+            response.Should().BeAssignableTo<HttpResponseMessage>();
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            var result = JsonConvert.DeserializeObject<MetaData<List<GrantAttributeGetDto>>>(await response.Content.ReadAsStringAsync());
+
+            result.Should().NotBeNull();
+        }       
 
         public static IEnumerable<object[]> GrantAttributeData()
         {
