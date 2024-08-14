@@ -304,10 +304,12 @@
   <ItemGroup>
     <Compile Include="Accounting\Enums\PerformanceFlagType.cs" />
     <Compile Include="Accounting\PerformanceFactors\AnalyticsPerformanceFactor.cs" />
+    <Compile Include="Accounting\PeriodsEndClose\PeriodEndClose.cs" />
     <Compile Include="Accounting\RechargeDetails\CountryRule.cs" />
     <Compile Include="Accounting\RechargeDetails\ExerciseMarketValue.cs" />
     <Compile Include="Accounting\RechargeDetails\LegalEntity.cs" />
     <Compile Include="Accounting\Validations\AnalyticsPerformanceFactorValidator.cs" />
+    <Compile Include="Accounting\Validations\PeriodEndCloseValidator.cs" />
     <Compile Include="Accounting\Validations\LegalEntityValidator.cs" />
     <Compile Include="Accounting\Validations\DividendRateValidator.cs" />
     <Compile Include="Accounting\Validations\CountryRuleValidator.cs" />

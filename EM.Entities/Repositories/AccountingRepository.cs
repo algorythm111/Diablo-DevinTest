@@ -13,6 +13,7 @@ using System.Linq;
 using System.Text;
 using EM.BusinessLogic.Accounting;
 using EM.BusinessLogic.Accounting.Enums;
+using EM.BusinessLogic.Accounting.PeriodsEndClose;
 using EM.BusinessLogic.Accounting.RechargeDetails;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.DomainServices.XIgnite.Models;
@@ -28,6 +29,12 @@ using Oracle.ManagedDataAccess.Client;
 using EM.BusinessLogic.Taxes;
 using NewRelic.Api.Agent;
 using EM.BusinessLogic.Users;
+using EM.DTO.Accounting.PeriodsEndClose;
+using Superpower.Model;
+using System.Runtime.Remoting.Contexts;
+using EM.BusinessLogic.com.netsuite.webservices;
+using EM.BusinessLogic.Enums;
+using Syncfusion.DocIO.DLS;
 
 namespace EM.Entities.Repositories
 {
@@ -3852,6 +3859,178 @@ namespace EM.Entities.Repositories
             return result;
         }
 
+
+
+        #endregion
+
+        #region Period End Close (Snapshot)
+        [Transaction]
+        public List<PeriodEndClose> GetPeriodEndCloseList(int companyId)
+        {
+            /*var entities = context.EMS_FISCAL_PERIOD.Where(x => x.COMPANYID == companyId).AsExpandable().Select(
+                x => new
+                {
+                    Id = x.FISCALPERIODID,
+                    CompanyId = x.COMPANYID,
+                    StartDate = x.FISCALPERIODSTART,
+                    EndDate = x.FISCALPERIODEND,
+                    Code = x.FISCALPERIODCODE,
+                    Frequency = x.MONTHQUARTERFLAG
+                }
+            ).ToList();*/
+
+            //TODO: Query DB to get all PeriodEndClose and Include PredecessorName
+            var entities = new List<PeriodEndClose>()
+            {
+                new PeriodEndClose() { Id = 1, Name = "2022Y_FAS_08092024_1546_Name-1", AccountingStandard = "F", StartDate =  DateTime.Now,
+                    EndDate = new DateTime(2022, 4, 30), PredecessorId = null, Active = true, FiscalPeriodId = 10, FutureProjection = false, Reported = true,
+                    RunTimeEnd = DateTime.Now, RunTimeStart = DateTime.Now
+                },
+                new PeriodEndClose() { Id = 2, Name = "2023Y_IFRS_08092024_1546_Name-2", AccountingStandard = "I", StartDate =  DateTime.Now,
+                    EndDate = new DateTime(2023, 4, 30), PredecessorId = 1, PredecessorName = "2022Y_FAS_08092024_1546_Name", Active = true, FiscalPeriodId = 50, FutureProjection = true, Reported = false,
+                    RunTimeEnd = DateTime.Now, RunTimeStart = DateTime.Now }
+            };
+
+            var periodEndClose = new List<PeriodEndClose>();
+            foreach (var entity in entities)
+            {
+                var bo = new PeriodEndClose
+                {
+                    Id = entity.Id,
+                    Name = entity.Name,
+                    StartDate = entity.StartDate.ToDateTime(),
+                    EndDate = entity.EndDate.ToDateTime(),
+                    PredecessorId = entity.PredecessorId,
+                    PredecessorName = entity.PredecessorName,
+                    AccountingStandard = entity.AccountingStandard,
+                    Active = entity.Active,
+                    FiscalPeriodId = entity.FiscalPeriodId,
+                    FutureProjection = entity.FutureProjection,
+                    Reported = entity.Reported,
+                    RunTimeEnd = entity.RunTimeEnd,
+                    RunTimeStart = entity.RunTimeStart
+                };
+                periodEndClose.Add(bo);
+            }
+            return periodEndClose;
+        }
+
+        [Transaction]
+        public PeriodEndClose GetPeriodEndCloseOrDefault(int id)
+        {
+            /*var entities = context.EMS_FISCAL_PERIOD.Where(x => x.COMPANYID == companyId).AsExpandable().Select(
+                x => new
+                {
+                    Id = x.FISCALPERIODID,
+                    CompanyId = x.COMPANYID,
+                    StartDate = x.FISCALPERIODSTART,
+                    EndDate = x.FISCALPERIODEND,
+                    Code = x.FISCALPERIODCODE,
+                    Frequency = x.MONTHQUARTERFLAG
+                }
+            ).ToList();*/
+
+            //TODO: Query DB to get PeriodEndClose Include PredecessorName
+            var entity = new PeriodEndClose()
+            {
+                Id = id, Name = "Name-1", AccountingStandard = "F", StartDate = DateTime.Now,
+                EndDate = new DateTime(2022, 4, 30), PredecessorId = null, Active = true, FiscalPeriodId = 5, FutureProjection = false, Reported = true,
+                RunTimeEnd = DateTime.Now, RunTimeStart = DateTime.Now
+            };
+
+            return new PeriodEndClose
+            {
+                Id = entity.Id,
+                Name = entity.Name,
+                StartDate = entity.StartDate.ToDateTime(),
+                EndDate = entity.EndDate.ToDateTime(),
+                PredecessorId = entity.PredecessorId,
+                PredecessorName = entity.PredecessorName,
+                AccountingStandard = entity.AccountingStandard,
+                Active = entity.Active,
+                FiscalPeriodId = entity.FiscalPeriodId,
+                FutureProjection = entity.FutureProjection,
+                Reported = entity.Reported,
+                RunTimeEnd = entity.RunTimeEnd,
+                RunTimeStart = entity.RunTimeStart
+            };
+        }
+
+        public List<PeriodEndClose> GetPrevPeriodEndCloseList(int fiscalPeriodId, int companyId)
+        {
+            var fiscalPeriod = context.EMS_FISCAL_PERIOD.FirstOrDefault(x => x.FISCALPERIODID == fiscalPeriodId);
+
+            if (fiscalPeriod == null)
+                throw new Exception($"Fiscal Period {fiscalPeriodId} does not exist");
+
+            var yearOfThePrevious = fiscalPeriod.FISCALPERIODSTART.GetValueOrDefault().AddMonths(-1).Year;
+
+            var query = context.EMS_FISCAL_PERIOD.Where(x => x.COMPANYID == companyId && x.MONTHQUARTERFLAG == fiscalPeriod.MONTHQUARTERFLAG);
+
+            switch (new AccountingEnumTranslator().TranslateFiscalPeriodFrequency(fiscalPeriod.MONTHQUARTERFLAG))
+            {
+                case FiscalPeriodFrequency.Yearly:
+                    query = query.Where(x => x.FISCALPERIODEND.Value.Year == fiscalPeriod.FISCALPERIODSTART.Value.Year - 1);
+                    break;
+                case FiscalPeriodFrequency.Quarterly:
+                case FiscalPeriodFrequency.Monthly:
+                {
+                    query = query.Where(x => x.FISCALPERIODEND.Value.Month == fiscalPeriod.FISCALPERIODSTART.Value.Month - 1
+                                             && x.FISCALPERIODEND.Value.Year == yearOfThePrevious);
+                } break;
+            }
+
+           var prevFiscalPeriod = query.AsExpandable().Select(
+                x => new
+                {
+                    Id = x.FISCALPERIODID,
+                    CompanyId = x.COMPANYID,
+                    StartDate = x.FISCALPERIODSTART,
+                    EndDate = x.FISCALPERIODEND,
+                    Code = x.FISCALPERIODCODE,
+                    Frequency = x.MONTHQUARTERFLAG
+                }
+            ).ToList().OrderByDescending(x => x.EndDate).FirstOrDefault();
+
+            //TODO: Search on PeriodEndClose table where uses the prevFiscalPeriod (Only Reported=YES can be used as Prev-PeriodEndClose)
+            return new List<PeriodEndClose>()
+            {
+                new PeriodEndClose()
+                {
+                    Id = 1,
+                    Name = "Name-1",
+                    AccountingStandard = "F",
+                    StartDate = DateTime.Now,
+                    EndDate = new DateTime(2022, 4, 30),
+                    PredecessorId = null,
+                    Active = true,
+                    FiscalPeriodId = 5,
+                    FutureProjection = false,
+                    Reported = true,
+                    RunTimeEnd = DateTime.Now,
+                    RunTimeStart = DateTime.Now
+                }
+            };
+        }
+
+
+
+        public ISaveResult CreatePeriodEndClose(PeriodEndClose periodEndClose)
+        {
+            //TODO Save periodEndClose
+            var result = new SaveResult();
+            //result.RecordsChanged += context.SaveChanges();
+            result.CreatedIds.Add(1);
+            return result;
+        }
+
+        public ISaveResult UpdatePeriodEndClose(PeriodEndClose periodEndClose)
+        {
+            //TODO Update periodEndClose
+            var result = new SaveResult();
+            result.RecordsChanged += 1;
+            return result;
+        }
 
 
         #endregion
