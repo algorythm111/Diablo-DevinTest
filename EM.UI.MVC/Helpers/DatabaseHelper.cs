@@ -42,6 +42,13 @@ order by INSTALL_DATE DESC
             return schemaPropValue?.ToString();
         }
 
+        public static async Task<string> GetDbaBrand(CancellationToken ct = default)
+        {
+            const string sql = "select F_DBA_GET_EMENVIRONMENT from dual";
+            var dbEnvironment = await ExecuteScalarAsync(sql, null, ct);
+            return dbEnvironment?.ToString();
+        }
+
         [Trace]
         private static async Task<object> ExecuteScalarAsync(string sql, Array paramArray, CancellationToken ct)
         {
