@@ -100,6 +100,7 @@ using EM.LogiServices.Group.Interfaces;
 using EM.LogiServices.Group.Services;
 using EM.BusinessLogic.Services.Logi;
 using EM.BusinessLogic.Interfaces.Logi;
+using EM.Entities.Repositories.Logi;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -392,6 +393,7 @@ namespace EM.Services
             collection.AddScoped<IRestrictionService, RestrictionService>();
             collection.AddScoped<IFieldLevelRestrictionMaskingService, FieldLevelRestrictionMaskingService>();
             collection.AddScoped<IFieldLevelRestrictionFilterService, FieldLevelRestrictionFilterService>();
+            collection.AddScoped<ILogiUserRepository, LogiUserRepository>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();

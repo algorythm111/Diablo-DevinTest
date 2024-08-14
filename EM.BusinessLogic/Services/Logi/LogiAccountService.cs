@@ -1,4 +1,4 @@
-﻿using EM.BusinessLogic.Interfaces.Persistence;
+﻿using ILogi = EM.BusinessLogic.Interfaces.Logi;
 using EM.DTO.Logi;
 using EM.LogiServices.Account.Interfaces;
 using NewRelic.Api.Agent;
@@ -11,20 +11,19 @@ namespace EM.BusinessLogic.Services.Logi
     /// <summary>
     /// Manage Logi Account
     /// </summary>
-    public class LogiAccountService : BusinessLogic.Interfaces.Logi.ILogiAccountService
+    public class LogiAccountService : ILogi.ILogiAccountService
     {
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<LogiAccountService>();
 
-        private readonly IUserRepository _userRepository;
+        private readonly ILogi.ILogiUserRepository _logiUserRepository;
         private readonly ILogiAccountService _accountService;
         private readonly ILogiSessionService _sessionService;
-
         public LogiAccountService(
-            IUserRepository userRepository,
+            ILogi.ILogiUserRepository logiUserRepository,
             ILogiAccountService accountService,
             ILogiSessionService sessionService)
         {
-            _userRepository = userRepository;
+            _logiUserRepository = logiUserRepository;
             _accountService = accountService;
             _sessionService = sessionService;
         }
@@ -38,13 +37,13 @@ namespace EM.BusinessLogic.Services.Logi
         public async Task<LogiAPIResponseDTO<string>> AccountSession(LogiAccountDto account)
         {
             //Check user exist
-            var logiId = await _userRepository.GetLogiAccountId(account.UserId);
+            var logiId = await _logiUserRepository.GetLogiAccountId(account.UserId);
             var errorMessage = LogiServices.Common.LogiConstants.EXPECTED_ACCOUNT_CREATION_ERROR;
             
             //If not exist create user and update mapping table
             if (logiId == Guid.Empty)
             {
-                var userDetail = _userRepository.GetLogiNameAndEmailOfUser(account.UserId);
+                var userDetail = _logiUserRepository.GetNameAndEmailOfUser(account.UserId);
                 //TODO: Need to check shall we create all users or only those users which have email address and display name
                 userDetail.UserId = account.UserId;
                 userDetail.Name = account.LoginName;
@@ -54,7 +53,7 @@ namespace EM.BusinessLogic.Services.Logi
                 {
                     return GetError(errorMessage, new List<string>() { errorMessage });
                 }
-                _userRepository.UpdateLogiUserMapping(logiUserResponse.Result, account.UserId);
+                _logiUserRepository.UpdateLogiUserMapping(logiUserResponse.Result, account.UserId);
             }
 
             //Create session
@@ -102,7 +101,7 @@ namespace EM.BusinessLogic.Services.Logi
             {
                 SetLogiDetails(result, existingLogiUser.Result);
             }
-            _userRepository.UpdateLogiUserMapping(result, userDetail.UserId);
+            _logiUserRepository.UpdateLogiUserMapping(result, userDetail.UserId);
             return new LogiAPIResponseDTO<LogiUserMappingDto>() { Result = result, IsSuccess = true };
         }
 
