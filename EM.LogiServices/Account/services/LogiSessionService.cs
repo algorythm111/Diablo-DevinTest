@@ -19,8 +19,8 @@ namespace EM.LogiServices.Account.Services
             var logOn = new LogiLogOnTokenDTO
             {
                 EffectiveAccountName = name,
-                AccountName = admin[0],
-                Password = admin[1],
+                AccountName = admin.userName,
+                Password = admin.password,
                 isWindowsLogOn = false,
             };
             return await LogiAPICallHelper.PostAsync<LogiLogOnTokenDTO, LogiLogOnTokenResponseDTO>(logOn, LogiConstants.LOGI_LOG_ON_TOKEN);
@@ -44,8 +44,8 @@ namespace EM.LogiServices.Account.Services
         public async Task<string> GetAdminSession()
         {
             var adminCreds = LogiAPICallHelper.GetLogiAdminCreds();
-            var userame = adminCreds[0];
-            var password = adminCreds[1];
+            var userame = adminCreds.userName;
+            var password = adminCreds.password;
             var adminSession = await LogiAPICallHelper.GetAdminLoginToken(userame, password);
             return adminSession;
         }
