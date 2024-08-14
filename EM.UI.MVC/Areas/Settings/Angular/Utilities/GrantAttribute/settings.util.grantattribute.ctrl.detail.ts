@@ -9,8 +9,10 @@ namespace settings.utilities {
             dataTypeId: GrantAttributeDataTypeEnum.Text,
             listOfValues: []
         };
+        deleteListOfValues: IGrantAttributeListOfValues[] = [];
+        modifiedListOfValues: IGrantAttributeListOfValues[] = [];
         grantAttributeId: number;
-        isCreatingNew: boolean;
+        isCreatingNew: boolean = false;
         lstDataType: IGrantAttributeDataType[] = [];
         validationContext: any = {};
         actionList: Readonly<uic.types.ICallbackAction[]> = [
@@ -27,6 +29,12 @@ namespace settings.utilities {
             {
                 displayName: "Exit Without Saving",
                 action: () => this.exitWithoutSaving()
+            },
+            {
+                displayName: "Delete",
+                action: () => this.deleteGrantAttribute(),
+                safeForReadOnly: false,
+                hide: () => this.isCreatingNew
             }
         ];
         grantAttributeUpdate: IGrantAttributeUpdate;
@@ -39,11 +47,10 @@ namespace settings.utilities {
             ],
             data: []
         }
-        previousDataTypeId: number = GrantAttributeDataTypeEnum.Text; 
-        isBtnAddVisible: boolean = true; 
+        previousDataTypeId: number = GrantAttributeDataTypeEnum.Text;
+        isBtnAddVisible: boolean = true;
         oldValue: string;
         grantAttributeDataTypeEnum = GrantAttributeDataTypeEnum;
-        defaultDateFormat = "MM/DD/YYYY";
         get currentScope() {
             return this.$scope as any;
         }
@@ -76,12 +83,7 @@ namespace settings.utilities {
             this.isCreatingNew = this.isNewItem(this.grantAttributeId);
             this.getDataType();
             this.setScopeWatchers();
-            
-           
-            ///Removing the Delete action button from create flow.
-            if (this.isCreatingNew) {
-                this.actionList = this.actionList.filter(f => f.displayName !== "Delete");
-            }
+
             if (!this.isNewItem(this.grantAttributeId)) {
                 this.loadData(this.grantAttributeId);
             }
@@ -109,7 +111,19 @@ namespace settings.utilities {
         }
 
         private loadData(grantAttributeId) {
-            // TODO: Load data after deleting grant attribute
+            this.utilitiesMainService.isInitialized.intialized = false;
+            const getGrantAttributePromise = this.grantAttributeSvc.getGrantAttributeById(grantAttributeId);
+
+            getGrantAttributePromise.then(result => {
+                this.grantAttribute = result;
+                this.gridOptions.data = this.grantAttribute.listOfValues;
+            });
+            getGrantAttributePromise.catch((err) => {
+                this.uiAlertsService.danger(err);
+            });
+            getGrantAttributePromise.finally(() => {
+                this.utilitiesMainService.isInitialized.intialized = true;
+            });
         }
 
         saveChanges = () => {
@@ -123,48 +137,52 @@ namespace settings.utilities {
             return this.validationContext.grantAttributeDetailForm
         };
 
-       
+
         changeDatatype = () => {
             if (this.grantAttribute.listOfValues.length > 0) {
                 this.grantAttribute.dataTypeId = this.previousDataTypeId;
                 this.uiAlertsService.danger("Can not change Data type. Please clear list of values to change Data type.");
-            } else {
-                this.previousDataTypeId = this.grantAttribute.dataTypeId;
+                return;
             }
+            if (this.grantAttribute.dataTypeId == GrantAttributeDataTypeEnum.Date) {
+                this.grantAttribute.listValue = false;
+            }
+            this.previousDataTypeId = this.grantAttribute.dataTypeId;
         }
 
         private persistGrantAttribute(exitAfterSaving) {
             let isValid = this.isValid();
-            if (isValid) {
-                this.utilitiesMainService.isInitialized.intialized = false;
-                this.uiAlertsService.createSavingAlert();
-                this.currentScope.grantAttributeDetailForm.$setPristine();
-                let savePromise = this.savePromise();
-                savePromise.then((result) => {
-                    if (result.successful) {
-                        this.uiAlertsService.clearAlerts();
-                        this.uiAlertsService.createSavedAlert();
-                        if (this.isCreatingNew) {
-                            this.grantAttributeId = result.createdIds[0];
-                            this.isCreatingNew = false;
-                        }
-                        if (exitAfterSaving) {
-                            this.$state.go("GrantAttribute", {}, { reload: true });
-                        }
-                    }
-                });
-                savePromise.catch((err) => {
-                    this.uiAlertsService.clearAlerts();
-                    this.uiAlertsService.createErrorAlert(err);
-                });
-                savePromise.finally(() => {
-                    this.utilitiesMainService.isInitialized.intialized = true;
-                });
-
-            } else {
+            if (!isValid) {
                 this.uiAlertsService.danger("There are fields missing required for save. See the field(s) indicated below.")
                 this.$scope.$broadcast("manualValidation", true);
-            };
+                return;
+            }
+
+            this.utilitiesMainService.isInitialized.intialized = false;
+            this.uiAlertsService.createSavingAlert();
+            this.currentScope.grantAttributeDetailForm.$setPristine();
+            let savePromise = this.savePromise();
+            savePromise.then((result) => {
+                if (result.successful) {
+                    this.uiAlertsService.clearAlerts();
+                    this.uiAlertsService.createSavedAlert();
+                    if (this.isCreatingNew) {
+                        this.grantAttributeId = result.createdIds[0];
+                        this.isCreatingNew = false;
+                    }
+                    this.$state.go("GrantAttribute.Details", { id: this.grantAttributeId });
+                    if (exitAfterSaving) {
+                        this.$state.go("GrantAttribute", {}, { reload: true });
+                    }
+                }
+            });
+            savePromise.catch((err) => {
+                this.uiAlertsService.clearAlerts();
+                this.uiAlertsService.createErrorAlert(err);
+            });
+            savePromise.finally(() => {
+                this.utilitiesMainService.isInitialized.intialized = true;
+            });
         }
         savePromise = () => {
             let savePromise;
@@ -173,10 +191,16 @@ namespace settings.utilities {
             }
             else {
                 this.grantAttributeUpdate = {
-                    description: this.grantAttributeUpdate.description, disable: this.grantAttributeUpdate.disable,
-                    id: this.grantAttributeId, name: this.grantAttribute.name, dataTypeId: this.grantAttributeUpdate.dataTypeId,
-                    listValue: this.grantAttributeUpdate.listValue, listOfValues: this.grantAttributeUpdate.listOfValues
+                    description: this.grantAttribute.description,
+                    disable: this.grantAttribute.disable,
+                    id: this.grantAttributeId,
+                    name: this.grantAttribute.name,
+                    dataTypeId: this.grantAttribute.dataTypeId,
+                    listValue: this.grantAttribute.listValue,
+                    listOfValues: this.modifiedListOfValues,
+                    deletedListOfValues: this.deleteListOfValues
                 };
+                savePromise = this.grantAttributeSvc.updateGrantAttribute(this.grantAttributeUpdate);
             }
             return savePromise;
         }
@@ -213,12 +237,7 @@ namespace settings.utilities {
         onclickFunc = (row) => {
             this.oldValue = row.value;
             this.isBtnAddVisible = false;
-            if (this.grantAttribute.dataTypeId == GrantAttributeDataTypeEnum.Date) {
-                this.value = this.convertStringToDate(row.value); 
-            } else {
-                this.value = row.value;
-            }
-
+            this.value = row.value;
         };
 
         deleteGrantAttribute = () => {
@@ -226,12 +245,11 @@ namespace settings.utilities {
         }
 
         addValueForListValue = (data) => {
-            if (this.grantAttribute.dataTypeId == GrantAttributeDataTypeEnum.Date) {
-                data = this.convertDateToString(data);
-            }
             if (this.checkDuplicateData(data))
                 return;
             this.grantAttribute.listOfValues.push({ id: 0, value: data });
+            if (!this.isCreatingNew)
+                this.modifiedListOfValues.push({ id: 0, value: data });
             this.gridOptions.data = this.grantAttribute.listOfValues;
             this.clearValueBox();
         };
@@ -240,16 +258,6 @@ namespace settings.utilities {
             this.value = "";
             this.currentScope.grantAttributeDetailForm.value.$setPristine();
             this.currentScope.grantAttributeDetailForm.value.$setUntouched();
-        }
-        private convertDateToString(data: Date) {
-            let dateFormat = angular.isDefined(this.$localStorage.companyDateFormat) ? this.$localStorage.companyDateFormat.toUpperCase() : this.defaultDateFormat;
-            return moment(data).format(dateFormat);
-        }
-
-        private convertStringToDate(data: string) {
-            let dateFormat = angular.isDefined(this.$localStorage.companyDateFormat) ? this.$localStorage.companyDateFormat.toUpperCase() : this.defaultDateFormat;
-            let tempDate = moment(new Date(data), dateFormat);
-            return tempDate._d;
         }
 
         private checkDuplicateData = (value) => {
@@ -265,35 +273,54 @@ namespace settings.utilities {
         }
 
         updateValueForListValue = (data) => {
-            if (this.grantAttribute.dataTypeId == GrantAttributeDataTypeEnum.Date) {
-                data = this.convertDateToString(data);
-            }
             if (this.checkDuplicateData(data))
                 return;
-
             const item = this.grantAttribute.listOfValues.find(item => item.value === this.oldValue);
-            if (item) {
-                item.value = data;
+            item.value = data;
+            if (!this.isCreatingNew) {
+                this.updateListValue(item, data);
             }
-            
             this.toggleBtnFlag();
             this.clearValueBox();
         };
 
-        deleteValueForListValue = (data) => {
-            if (this.grantAttribute.dataTypeId == GrantAttributeDataTypeEnum.Date) {
-                data = this.convertDateToString(data);
+        private updateListValue(item: IGrantAttributeListOfValues, data) {
+            const modifyData = this.modifiedListOfValues.find(item =>
+                item.id === 0 ? item.value === this.oldValue : item.value === data
+            );
+            if (item.id === 0 && modifyData) {
+                modifyData.value = data;
+            } else if (item.id > 0 && !modifyData) {
+                this.modifiedListOfValues.push(item);
             }
+        }
 
+        deleteValueForListValue = (data) => {
             const index = this.grantAttribute.listOfValues.findIndex(item => item.value === data);
-            if (index !== -1) {
-                this.grantAttribute.listOfValues.splice(index, 1);
-                this.uiAlertsService.clearAlerts();
-                this.uiAlertsService.success(`'${data}' deleted from the list of values.`);
-                this.toggleBtnFlag();
-                this.clearValueBox();
-            } else {
+            if (index === -1) {
                 this.uiAlertsService.danger(`Value '${data}' doesn't exist.`);
+                return;
+            }
+            if (!this.isCreatingNew) {
+                this.removeValueForUpdate(data);
+            }
+            this.grantAttribute.listOfValues.splice(index, 1);
+            this.uiAlertsService.success(`'${data}' deleted from the list of values.`);
+            this.toggleBtnFlag();
+            this.clearValueBox();
+        }
+
+        private removeValueForUpdate(data) {
+            const item = this.grantAttribute.listOfValues.find((item) => item.value === data);
+            if (item) {
+                if (item.id === 0) {
+                    const index = this.modifiedListOfValues.findIndex((modifiedItem) => modifiedItem.value === data);
+                    if (index !== -1) {
+                        this.modifiedListOfValues.splice(index, 1);
+                    }
+                } else {
+                    this.deleteListOfValues.push(item);
+                }
             }
         }
 
@@ -301,6 +328,15 @@ namespace settings.utilities {
             this.toggleBtnFlag();
             this.clearValueBox();
         }
+
+        chkLstValueChange = () => {
+            if (this.grantAttribute.listValue == false && this.grantAttribute.listOfValues.length > 0) {
+                this.grantAttribute.listValue = true;
+                this.uiAlertsService.danger("Can not change List Value. Please clear list of values to change List Value.");
+                return;
+            }
+        }
+
     }
     interface IStateParams extends ng.ui.IStateService {
         id: number;

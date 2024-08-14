@@ -20,7 +20,7 @@ namespace settings.utilities {
         }
 
         deleteGrantAttribute = function (grantAttributeId) {
-            const deleteGrantAttributePromise = this.gatewaySvc.createResourceWithParams(this.grantAttributeUrl + "/:id", { id: grantAttributeId });
+            const deleteGrantAttributePromise = this.gatewaySvc.createResourceWithParams(this.grantAttributeUrl, { id: grantAttributeId });
             return deleteGrantAttributePromise.delete().$promise;
         }
 
@@ -31,6 +31,16 @@ namespace settings.utilities {
 
         updateGrantAttributeOrder = function (grantAttributesReorderList: IGrantAttributeUpdateDisplayOrder[]): IPromise<ISaveResult>  {
             return this.gatewaySvc.createResourceWithParams(this.grantAttributeUrl + "/displayorder").update(grantAttributesReorderList).$promise
+        }
+
+        getGrantAttributeById(grantAttributeId) {
+            const getParticipantAttributePromise = this.gatewaySvc.createResourceWithParams(this.grantAttributeUrl +"/id", { id: grantAttributeId });
+            return getParticipantAttributePromise.query().$promise;
+        }
+
+        updateParticipantAttribute(grantAttribute) {
+            const updateGrantAttributePromise = this.gatewaySvc.createResourceWithParams(this.grantAttributeUrl + "/:id");
+            return updateGrantAttributePromise.update(grantAttribute).$promise;
         }
 
     }

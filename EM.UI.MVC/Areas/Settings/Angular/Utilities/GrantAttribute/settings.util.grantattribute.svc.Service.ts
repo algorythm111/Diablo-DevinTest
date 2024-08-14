@@ -20,12 +20,8 @@ namespace settings.utilities {
             return this.grantAttributeGatewaySvc.createGrantAttribute(grantAttribute);
         }
 
-        public getGrantAttribute(grantAttributeId) {
-            // TODOL Implement code for Insert
-        }
-
         public updateGrantAttribute(grantAttribute) {
-            // TODO: Implemet code for Update
+            return this.grantAttributeGatewaySvc.updateParticipantAttribute(grantAttribute);
         }
 
         public deleteGrantAttribute(grantAttributeId) {
@@ -34,6 +30,11 @@ namespace settings.utilities {
 
         public getDataType() {
             return this.grantAttributeGatewaySvc.getDataType();
+        }
+
+
+        public getGrantAttributeById(participantAttributeId) {
+            return this.grantAttributeGatewaySvc.getGrantAttributeById(participantAttributeId);
         }
     }
 

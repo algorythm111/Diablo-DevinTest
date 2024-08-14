@@ -11,7 +11,8 @@ namespace settings.utilities {
             { field: 'listValue', displayName: 'LIST VALUE', visible: true, cellFilter: "friendlyBoolFilter", filter: { type: 'select' }, filterCellFiltered: true },
             { field: 'lastModDateTime', displayName: 'Last Modified', cellFilter: "companyDate", type: 'date', cellClass: 'grid-align-center', headerCellClass: 'grid-align-center', visible: false },
         ];
-        viewDetail = function (rowEntity) {
+
+        viewDetail = (rowEntity) => {
             this.$state.go("GrantAttribute.Details", { id: rowEntity.id });
         };
 
