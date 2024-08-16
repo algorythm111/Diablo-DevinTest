@@ -10,6 +10,8 @@ namespace EM.LogiServices.Group.Services
 {
     public class LogiGroupPostService : ILogiGroupPostService
     {
+        private  const string LOGI_GROUP_ROUTE = "Group/";
+
         public async Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreateGroup(LogiGroupDataPostDTO groupData)
         {
             LogiAPIResponseDTO<LogiGroupDataPostDTO> response = new LogiAPIResponseDTO<LogiGroupDataPostDTO>();
@@ -17,10 +19,9 @@ namespace EM.LogiServices.Group.Services
             if (string.IsNullOrWhiteSpace(adminCreds.userName) && string.IsNullOrWhiteSpace(adminCreds.password))
             {
                 var token = await LogiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
-                var headers = new Dictionary<string, IEnumerable<string>>();
-                headers.Add("Authorization", new string[] { $"Bearer {token}" });
+                var headers = LogiAPICallHelper.GetAuthHeader(token); ;
 
-                response = await LogiAPICallHelper.PostAsync<LogiGroupDataPostDTO, LogiGroupDataPostDTO>(groupData, LogiConstants.LOGI_GROUP_ROUTE, headers);
+                response = await LogiAPICallHelper.PostAsync<LogiGroupDataPostDTO, LogiGroupDataPostDTO>(groupData, LOGI_GROUP_ROUTE, headers);
             }
 
             return response;

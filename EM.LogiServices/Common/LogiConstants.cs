@@ -16,12 +16,11 @@
         public const string EXPECTED_ACCOUNT_CREATION_ERROR = "Account Creation Failed.";
         public const string EXPECTED_ADMIN_SESSION_ERROR = "Error in Admin session on Logi Symphony.";
         public static readonly string SERVER_ERROR = "Server Error";
+        public static readonly string AUTHORIZATION = "Authorization";
+        public static readonly string BEARER = "Bearer";
 
         // Routes
         public const string LOGI_LOG_ON_ROUTE = "LogOn/";
-        public const string LOGI_GROUP_ROUTE = "Group/";
-        public const string LOGI_ACCOUNT_ROUTE = "Account/";
-        public const string LOGI_ACCOUNT_NAME_ROUTE = LOGI_ACCOUNT_ROUTE + "Name/";
         public const string LOGI_LOG_ON_TOKEN = LOGI_LOG_ON_ROUTE + "Token/";
         public const string LOGI_CUSTOM_ATTRIBUTE_ROUTE = "customattributes/";
         public const string LOGI_ADD_GROUPMEMBERS = "Group/AddMembers/";
