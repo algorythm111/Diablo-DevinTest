@@ -61,6 +61,7 @@ using EM.Services.Services;
 using EM.Tests.Helpers;
 using EM.Utilities;
 using EM.Utilities.Interfaces;
+using Medallion.Threading;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -246,6 +247,8 @@ namespace EM.Tests
             collection.AddSingleton<IOracleFunctions, OracleFunctionsProxy>();
             // replace line above with nsub registration to decouple tests from live db connection and have pure unit tests
             //container.Register(() => NSubstitute.Substitute.For<IOracleContext>(), );
+
+            collection.AddSingleton<IDistributedLockProvider>(_ => NSubstitute.Substitute.For<IDistributedLockProvider>());
 
             //session providers
             collection.AddScoped<ISessionProvider, SessionProvider>();
