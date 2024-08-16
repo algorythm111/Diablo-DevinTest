@@ -68,6 +68,10 @@ namespace EM.Services
 
             // this will convert user defined oracle exceptions into 400 BadRequest with SaveResult
             config.Filters.Add(new OracleExceptionFilterAttribute());
+            
+            // this will change HttpStatusCode to 400 for unsuccessful SaveResult.
+            // TODO uncomment after testing!
+            //config.Filters.Add(new SaveResultErrorHandlerFilter());
 
             // this will convert dates passed through url to utc
             config.ParameterBindingRules.Add(typeof(DateTime), des => new DateTimeParameterBinding(des));

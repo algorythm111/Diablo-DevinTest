@@ -566,6 +566,7 @@
     <Compile Include="App_Start\HangfireConfig.cs" />
     <Compile Include="App_Start\WebApiConfig.cs" />
     <Compile Include="Attributes\ExceptionLoggingFilter.cs" />
+    <Compile Include="Attributes\SaveResultErrorHandlerFilter.cs" />
     <Compile Include="Attributes\OracleExceptionFilterAttribute.cs" />
     <Compile Include="Attributes\FeatureFlagEnabledFilter.cs" />
     <Compile Include="Attributes\ValidationExceptionFilterAttribute.cs" />

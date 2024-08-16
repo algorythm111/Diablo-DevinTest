@@ -9,4 +9,5 @@ interface TaLetterTemplate {
     isRunning: boolean;
     letterName: string;
     schedule: 'N' | 'T17' | 'T19' | 'T22' | 'F';
+    editorWindow?: Window;
 }

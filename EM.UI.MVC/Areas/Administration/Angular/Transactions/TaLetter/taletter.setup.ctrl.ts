@@ -204,7 +204,10 @@
             if (template.id) {
                 this.isLoading = true;
                 this.taLetterService.downloadTemplate(template.id)
-                    .catch(this.serverErrorHandler)
+                    .catch(e => {
+                        if (e.status === 400) this.uiAlertsService.danger('TA letter not found. Please refresh this page or contact support for assistance.');
+                        else this.serverErrorHandler(e);
+                    })
                     .finally(() => this.isLoading = false);
             } else {
                 this.downloadFileSvc.downloadFile(template.$$file, template.$$file.name, template.$$file.type);
@@ -227,18 +230,20 @@
         };
 
         editTemplate = (template: TaLetterTemplate) => {
-            if (template.id) {
+            if (template.editorWindow?.closed === false) {
+                template.editorWindow.focus();
+            } else if (template.id) {
                 this.isLoading = true;
                 this.uiAlertsService.clearAlerts();
                 this.taLetterService.getTemplateAsSfdt(template.id)
                     .then(response => {
                         const sfdtJson = angular.toJson(response);
-                        this.openDocumentEditorWindow(sfdtJson, template.letterName, template.id);
+                        template.editorWindow = this.openDocumentEditorWindow(sfdtJson, template.letterName, template.id);
                     })
                     .catch(this.serverErrorHandler)
                     .finally(() => this.isLoading = false);
             } else if (template.$$sfdt) {
-                this.openDocumentEditorWindow(template.$$sfdt, template.letterName, template.$$hashKey);
+                template.editorWindow = this.openDocumentEditorWindow(template.$$sfdt, template.letterName, template.$$hashKey);
             }
         };
 
@@ -274,7 +279,10 @@
                 .then(x => {
                     const t1 = this.templates.find(t => t.id === template.id);
                     const t2 = x.data.find(t => t.id === template.id);
-                    if (!t1 || !t2) return;
+                    if (!t1 || !t2) {
+                        this.uiAlertsService.danger('TA letter not found. Please refresh this page or contact support for assistance.');
+                        return;
+                    }
                     t1.controlNumber = t2.controlNumber;
                     t1.controlNumberPrefix = t2.controlNumberPrefix;
                     this.$uibModal.open({
@@ -306,7 +314,7 @@
             ev.preventDefault();
         };
 
-        private openDocumentEditorWindow = (data?: string, documentName?: string, documentId?) => {
+        private openDocumentEditorWindow = (data?: string, documentName?: string, documentId?, errors?: string[]) => {
             const url = this.getCurrentOrigin() + '/em/Edit/Document';
             const specs = [
                 'left=20',
@@ -330,9 +338,11 @@
                 data: data,
                 documentName: documentName,
                 documentId: documentId,
+                errors: errors,
             } as EditDocumentConstructObj;
 
             wnd.focus();
+            return wnd;
         };
 
         private getCurrentOrigin = () => {
@@ -348,14 +358,14 @@
                 && (x.id === event.data.documentId || x.$$hashKey === event.data.documentId));
             if (template) {
                 template.letterName = event.data.documentName;
-                template.$$file = new File([event.data.blob], template.letterName);
+                template.$$file = new File([event.data.blob], template.letterName, { type: event.data.contentType });
                 template.$$sfdt = event.data.sfdt;
                 template.isDirty = true;
             } else {
                 let fileName = event.data.documentName;
                 if (!fileName.toLowerCase().endsWith('.docx')) fileName += '.docx';
                 const file = new File([event.data.blob], fileName);
-                template = this.createNewTemplate(event.data.documentName, file, event.data.documentId, event.data.sfdt);
+                template = this.createNewTemplate(event.data.documentName, file, event.data.sfdt);
                 this.templates.push(template);
                 this.$scope.$apply();
             }
@@ -376,7 +386,17 @@
                         })
                         .catch(this.serverErrorHandler)
                         .finally(() => this.isLoading = false);
-                }).catch(this.serverErrorHandler);
+                }).catch(e => {
+                    if (e.status === 400 && e.data.errors?.length) {
+                        this.openDocumentEditorWindow(event.data.sfdt, event.data.documentName, event.data.documentId, e.data.errors);
+                        this.isLoading = false;
+                        this.uiAlertsService.clearAlerts();
+                    } else {
+                        // download file in case of error to prevent data loss
+                        this.downloadFileSvc.downloadFile(event.data.blob, event.data.documentName, event.data.contentType);
+                        this.serverErrorHandler(e);
+                    }
+                });
         };
 
         private save = (exit?: boolean) => {
@@ -416,9 +436,9 @@
             return this.$state.go('Transactions.TaLetter');
         };
 
-        private createNewTemplate = (name: string, file: File, id?: number | string, sfdt?: string) => {
+        private createNewTemplate = (name: string, file: File, sfdt?: string) => {
             return {
-                id,
+                id: void 0,
                 letterName: name,
                 schedule: 'N',
                 $$file: file,

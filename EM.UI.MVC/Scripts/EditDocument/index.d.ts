@@ -6,11 +6,13 @@ interface EditDocumentConstructObj {
     isReadOnly?: boolean;
     mergeFields?: MergeFieldModel[];
     headers?: { [key: string]: string }[];
+    errors?: string[];
 }
 
 interface EditDocumentMessage {
     sfdt: string,
     blob: Blob,
+    contentType: string,
     documentId: number | string,
     documentName: string,
 }

@@ -1638,12 +1638,13 @@ namespace EM.Services.Controllers
         [HttpGet]
         [Route("taletter/{id:long}/file")]
         [Transaction(Web = true)]
+        [SaveResultErrorHandlerFilter]
         public async Task<HttpResponseMessage> GetTaLetterFile(long id, CancellationToken ct)
         {
             var document = await _transactionRepository.GetTaLetter(SessionVars.CompanyID, id, ct);
             if (document == null || document.Bytes == null || document.Bytes.Length == 0)
             {
-                return Request.CreateResponse(HttpStatusCode.NotFound);
+                return Request.CreateResponse(ResultErrorFactory.GetErrorResult("File not found or invalid."));
             }
 
             if (Request.Headers.Accept.Contains(new MediaTypeWithQualityHeaderValue("application/json")))
@@ -1665,6 +1666,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("taletter")]
         [Transaction(Web = true)]
+        [SaveResultErrorHandlerFilter]
         public async Task<HttpResponseMessage> CreateTaLetter(CancellationToken ct)
         {
             var formatter = _httpConfiguration.Formatters.JsonFormatter;
@@ -1695,6 +1697,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("taletter/{id:long}")]
         [Transaction(Web = true)]
+        [SaveResultErrorHandlerFilter]
         public async Task<HttpResponseMessage> UpdateTaLetter([FromUri] long id, TaLetterDTO dto, CancellationToken ct)
         {
             var model = Mapper.Map<TaLetter>(dto);
@@ -1709,6 +1712,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("taletter/{id:long}/file")]
         [Transaction(Web = true)]
+        [SaveResultErrorHandlerFilter]
         public async Task<HttpResponseMessage> UpdateTaLetterFile([FromUri] long id, CancellationToken ct)
         {
             var formatter = _httpConfiguration.Formatters.JsonFormatter;
@@ -1740,6 +1744,7 @@ namespace EM.Services.Controllers
         [HttpPut]
         [Route("taletter/{id:long}/controlnumber")]
         [Transaction(Web = true)]
+        [SaveResultErrorHandlerFilter]
         public async Task<HttpResponseMessage> UpdateTaLetterControlNumber([FromUri] long id, TaLetterDTO dto, CancellationToken ct = default)
         {
             var model = Mapper.Map<TaLetter>(dto);
@@ -1749,14 +1754,14 @@ namespace EM.Services.Controllers
 
             ISaveResult saveResult = await _transactionRepository
                 .UpdateTaLetterControlNumber(SessionVars.CompanyID, model, SessionVars.UserID, ct);
-            var statusCode = saveResult.Successful ? HttpStatusCode.OK : HttpStatusCode.BadRequest;
 
-            return Request.CreateResponse(statusCode, saveResult);
+            return Request.CreateResponse(saveResult);
         }
 
         [HttpDelete]
         [Route("taletter/{id:long}")]
         [Transaction(Web = true)]
+        [SaveResultErrorHandlerFilter]
         public async Task<HttpResponseMessage> DeleteTaLetter(long id, CancellationToken ct)
         {
             ISaveResult result = await _transactionRepository.DeleteTaLetter(SessionVars.CompanyID, id, ct);
@@ -1766,6 +1771,7 @@ namespace EM.Services.Controllers
         [HttpPost]
         [Route("taletter/{id:long}/run")]
         [Transaction(Web = true)]
+        [SaveResultErrorHandlerFilter]
         public async Task<HttpResponseMessage> RunTaLetter(long id, PrimitiveDTO date, CancellationToken ct)
         {
             if (!DateTime.TryParse(date?.Value.ToString(), out DateTime asOfDate)) asOfDate = DateTime.Now.Date;

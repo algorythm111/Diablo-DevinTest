@@ -5,6 +5,22 @@
 
         // handle page refresh
         if (constructObj) {
+            // show error toasts, if any
+            if (Array.isArray(constructObj.errors)) {
+                for (let errorMessage of constructObj.errors) {
+                    new ej.notifications.ToastUtility.show({
+                        content: errorMessage,
+                        target: document.body,
+                        position: { X: 'Center', Y: 'Top' },
+                        cssClass: 'e-toast-danger',
+                        icon: 'e-icons e-circle-close-fill',
+                        timeOut: 0,
+                        showCloseButton: true,
+                        width: '46%',
+                    });
+                }
+                delete constructObj.errors;
+            }
             sessionStorage.setItem("de-constructObj", JSON.stringify(constructObj));
         } else {
             const json = sessionStorage.getItem("de-constructObj");
@@ -128,6 +144,16 @@
                 editor.open(constructObj.data);
             }
 
+            editor.selectionChange = (args) => {
+                // fix cursor blinking while moving
+                const el = document.getElementsByClassName('e-de-cursor-animation').item(0) as HTMLElement;
+                if (el) {
+                    el.style.animation = 'none';
+                    el.offsetHeight; /* trigger reflow */
+                    el.style.animation = null;
+                }
+            }
+
             if (!isReadOnly) {
                 editor.contentChange = (args) => {
                     window.addEventListener('beforeunload', beforeUnloadHandler);
@@ -143,7 +169,7 @@
                 if (!!mergeFields) {
                     const menuItems = [
                         {
-                            text: 'Insert/Edit Field...',
+                            text: 'Insert/Edit Field&hellip;',
                             id: 'insert_tag',
                             iconCss: 'e-icons e-de-cnt-track',
                         },
@@ -230,7 +256,7 @@
                 {
                     buttonModel: { isPrimary: true, content: 'Insert Field', disabled: true },
                     click: () => {
-                        const fieldName = comboBoxObj.value;
+                        const fieldName = comboBoxObj.value?.trim();
                         if (fieldName) {
                             editor.editorHistory.beginUndoAction();
                             if (checkboxObj.checked) insertMergeField(fieldName);
@@ -265,10 +291,16 @@
                     allowFiltering: true,
                     filterType: 'Contains',
                     noRecordsTemplate: '',
-                    placeholder: 'Type or select a merge field...',
+                    placeholder: 'Type or select a merge field&hellip;',
                     change: () => {
                         const btn = dialogObj.getButtons(0);
-                        if (btn) btn.disabled = !comboBoxObj.value;
+                        const val = comboBoxObj.value;
+                        if (btn) btn.disabled = !val || val.trim() === '' || /\s/g.test(val.trim());
+                    },
+                    filtering: e => {
+                        const btn = dialogObj.getButtons(0);
+                        const val = e.text;
+                        if (btn) btn.disabled = !val || val.trim() === '' || /\s/g.test(val.trim());
                     },
                 });
                 comboBoxObj.appendTo('#list');
@@ -359,6 +391,8 @@
                             editor.documentName = textBoxObj.value;
                             saveAsdialogObj.hide();
                             postDocumentToOpener();
+                        } else {
+                            textBoxObj.focusIn();
                         }
                     }
                 },
@@ -375,9 +409,17 @@
             animationSettings: { effect: 'None' },
             beforeOpen: () => {
                 // Init TextBox for document name input field
-                textBoxObj = new ej.inputs.TextBox();
+                textBoxObj = new ej.inputs.TextBox({
+                    placeholder: 'Type the document name&hellip; (required)',
+                    input: e => {
+                        const btn = saveAsdialogObj.getButtons(0);
+                        if (btn) btn.disabled = !e.value || e.value.trim() === '';
+                    },
+                });
                 textBoxObj.appendTo('#documentName');
                 document.getElementById('saveAsDialogContent').classList.remove('invisible');
+                const btn = saveAsdialogObj.getButtons(0);
+                if (btn) btn.disabled = !textBoxObj.value;
                 setTimeout(() => textBoxObj.focusIn());
             },
             beforeClose: () => {
@@ -405,6 +447,7 @@
                 const message: EditDocumentMessage = {
                     sfdt: sfdt,
                     blob: blob,
+                    contentType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
                     documentId: constructObj?.documentId,
                     documentName: editor.documentName,
                 };
@@ -450,7 +493,7 @@
         }
 
         function insertMergeField(fieldName: string) {
-            let fieldCode = ' MERGEFIELD  ' + fieldName.replace(/[\r\n]+/g, '');
+            let fieldCode = ' MERGEFIELD  ' + fieldName.replace(/[\r\n\s]+/g, '');
 
             // date and number format; user can change it in MS Word: open .docx file, press Alt+F9, edit merge fields
             if (fieldName.toUpperCase().indexOf('DATE') > -1) {

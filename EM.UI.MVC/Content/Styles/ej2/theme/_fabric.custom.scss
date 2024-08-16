@@ -5,6 +5,29 @@
 // For general theme customization, modify the variables in the corresponding *.vars.scss files.
 // Editing this file is primarily for bug fixes.
 
+//fix cursor blinking
+.e-de-cursor-animation {
+  animation-name: FadeInFadeOut2;
+}
+
+@keyframes FadeInFadeOut2 {
+  from {
+    opacity: 1;
+  }
+  49% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+  99% {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
 // fix tab-bars in document editor options pane
 .e-de-op .e-tab .e-tab-header .e-toolbar-item .e-tab-wrap {
     border: 1px solid $tbar-default-bg !important;
@@ -80,6 +103,31 @@ li.e-de-floating-menuitem.e-de-floating-bullet-menuitem-md.e-de-list-items.e-de-
             .e-upload-file-list:last-of-type {
                 border-bottom: none;
             }
+        }
+    }
+}
+
+
+// toasts
+.e-toast-container {
+    .e-toast {
+        border-left-width: 5px;
+        border-left-style: solid;
+
+        &.e-toast-info {
+            border-left-color: $toast-info-color;
+        }
+
+        &.e-toast-success {
+            border-left-color: $toast-success-color;
+        }
+
+        &.e-toast-warning {
+            border-left-color: $toast-warning-color;
+        }
+
+        &.e-toast-danger {
+            border-left-color: $toast-danger-color;
         }
     }
 }
