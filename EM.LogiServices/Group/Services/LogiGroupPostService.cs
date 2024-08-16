@@ -10,7 +10,7 @@ namespace EM.LogiServices.Group.Services
 {
     public class LogiGroupPostService : ILogiGroupPostService
     {
-        private  const string LOGI_GROUP_ROUTE = "Group/";
+        private const string LOGI_GROUP_ROUTE = "Group/";
 
         public async Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreateGroup(LogiGroupDataPostDTO groupData)
         {
@@ -27,20 +27,56 @@ namespace EM.LogiServices.Group.Services
             return response;
         }
 
-        public async Task<LogiAPIResponseDTO<string>> AddGroupMember(Guid GroupId, AddGroupMemberDTO groupData)
+        public async Task<LogiAPIResponseDTO<string>> AddGroupMember(Guid groupId, AddGroupMemberDTO groupData)
         {
             LogiAPIResponseDTO<string> response = new LogiAPIResponseDTO<string>();
             var adminCreds = LogiAPICallHelper.GetLogiAdminCreds();
-            if (string.IsNullOrWhiteSpace(adminCreds.userName) && string.IsNullOrWhiteSpace(adminCreds.password))
+            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
             {
                 var token = await LogiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
-                var headers = new Dictionary<string, IEnumerable<string>>();
-                headers.Add("Authorization", new string[] { $"Bearer {token}" });
+                var headers = new Dictionary<string, IEnumerable<string>>
+                {
+                    { "Authorization", new string[] { $"Bearer {token}" } }
+                };
 
-                response = await LogiAPICallHelper.PostAsync<AddGroupMemberDTO, string>(groupData, LogiConstants.LOGI_ADD_GROUPMEMBERS+ $"/{GroupId}/", headers);
+                response = await LogiAPICallHelper.PostAsync<AddGroupMemberDTO, string>(groupData, "Group/AddMembers/" + $"/{groupId}/", headers);
             }
             return response;
 
+        }
+
+        public async Task<LogiAPIResponseDTO<string>> DeleteGroup(string groupId)
+        {
+            LogiAPIResponseDTO<string> response = new LogiAPIResponseDTO<string>();
+            var adminCreds = LogiAPICallHelper.GetLogiAdminCreds();
+            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
+            {
+                var token = await LogiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
+                var headers = new Dictionary<string, IEnumerable<string>>
+                {
+                    { "Authorization", new string[] { $"Bearer {token}" } }
+                };
+
+                response = await LogiAPICallHelper.DeleteAsync<string>(LogiConstants.LOGI_DELETE_GROUP + $"/{groupId}/", headers);
+            }
+            return response;
+        }
+
+        public async Task<LogiAPIResponseDTO<string>> RemoveGroupMembers(string groupId, LogiModifyGroupOptionsDTO deleteOptions)
+        {
+            LogiAPIResponseDTO<string> response = new LogiAPIResponseDTO<string>();
+            var adminCreds = LogiAPICallHelper.GetLogiAdminCreds();
+            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
+            {
+                var token = await LogiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
+                var headers = new Dictionary<string, IEnumerable<string>>
+                {
+                    { "Authorization", new string[] { $"Bearer {token}" } }
+                };
+
+                response = await LogiAPICallHelper.PostAsync<LogiModifyGroupOptionsDTO, string>(deleteOptions, LogiConstants.LOGI_REMOVE_GROUPMEMBERS + $"/{groupId}/", headers);
+            }
+            return response;
         }
     }
 }

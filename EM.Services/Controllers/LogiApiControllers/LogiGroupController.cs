@@ -1,12 +1,11 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.DTO.Logi;
-using System.Web.Http;
+using NewRelic.Api.Agent;
+using System;
 using System.Net.Http;
 using System.Threading.Tasks;
+using System.Web.Http;
 using System.Web.Http.Description;
-using NewRelic.Api.Agent;
-using EM.DTO.Logi;
-using System;
 
 namespace EM.Services.Controllers.LogiApiControllers
 {
@@ -44,5 +43,26 @@ namespace EM.Services.Controllers.LogiApiControllers
             return Request.CreateResponse(result.StatusCode, result);
         }
 
+        [HttpDelete]
+        [Route("")]
+        [ResponseType(typeof (string))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> DeleteGroup(string groupId)
+        {
+            var result = await _logiGroupService.DeleteGroup(groupId);
+            return Request.CreateResponse(result.StatusCode, result);
+        }
+
+
+        [HttpPost]
+        [Route("DeleteGroupMembers")]
+        [ResponseType(typeof(string))]
+        [Transaction(Web = true)]
+        // POST: api/LogiGroup
+        public async Task<HttpResponseMessage> DeleteGroupMembers(string groupId, LogiModifyGroupOptionsDTO deleteOptions)
+        {
+            var result = await _logiGroupService.DeleteGroupMembers(groupId, deleteOptions);
+            return Request.CreateResponse(result.StatusCode, result);
+        }
     }
 }

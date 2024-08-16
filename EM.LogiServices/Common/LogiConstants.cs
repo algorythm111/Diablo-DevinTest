@@ -24,5 +24,7 @@
         public const string LOGI_LOG_ON_TOKEN = LOGI_LOG_ON_ROUTE + "Token/";
         public const string LOGI_CUSTOM_ATTRIBUTE_ROUTE = "customattributes/";
         public const string LOGI_ADD_GROUPMEMBERS = "Group/AddMembers/";
+        public const string LOGI_DELETE_GROUP = "Group/";
+        public const string LOGI_REMOVE_GROUPMEMBERS = "Group/RemoveMembers/";
     }
 }

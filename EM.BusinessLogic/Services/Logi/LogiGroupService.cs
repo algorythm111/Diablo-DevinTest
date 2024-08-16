@@ -32,14 +32,14 @@ namespace EM.BusinessLogic.Services.Logi
         }
 
 
-        public Task<LogiAPIResponseDTO> DeleteGroup(string groupId)
+        public async Task<LogiAPIResponseDTO<string>> DeleteGroup(string groupId)
         {
-            throw new System.NotImplementedException();
+            return await this._logiGroupService.DeleteGroup(groupId);
         }
 
-        public Task<LogiAPIResponseDTO> DeleteGroupMembers(string GroupId, LogiModifyGroupOptionsDTO deleteOptions)
+        public async Task<LogiAPIResponseDTO<string>> DeleteGroupMembers(string groupId, LogiModifyGroupOptionsDTO deleteOptions)
         {
-            throw new System.NotImplementedException();
+            return await this._logiGroupService.RemoveGroupMembers(groupId, deleteOptions);
         }
     }
 }

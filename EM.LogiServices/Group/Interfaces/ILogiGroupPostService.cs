@@ -9,7 +9,10 @@ namespace EM.LogiServices.Group.Interfaces
     {
         Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreateGroup(LogiGroupDataPostDTO groupData);
 
-        Task<LogiAPIResponseDTO<string>> AddGroupMember(Guid GroupId, AddGroupMemberDTO groupData);
+        Task<LogiAPIResponseDTO<string>> AddGroupMember(Guid groupId, AddGroupMemberDTO groupData);
 
+        Task<LogiAPIResponseDTO<string>> DeleteGroup(string groupId);
+
+        Task<LogiAPIResponseDTO<string>> RemoveGroupMembers(string groupId, LogiModifyGroupOptionsDTO deleteOptions);
     }
 }
