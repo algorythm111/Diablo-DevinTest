@@ -1,14 +1,15 @@
 (() => {
     document.addEventListener("DOMContentLoaded", (event) => {
         const openerWindow = window.opener as Window;
-        let constructObj = window.constructObj as EditDocumentConstructObj;
+        const h = new URLSearchParams(window.location.search)?.get('h');
+        let constructObj = h && openerWindow.constructObjs && openerWindow.constructObjs[h] as EditDocumentConstructObj;
 
         // handle page refresh
         if (constructObj) {
             // show error toasts, if any
             if (Array.isArray(constructObj.errors)) {
                 for (let errorMessage of constructObj.errors) {
-                    new ej.notifications.ToastUtility.show({
+                    ej.notifications.ToastUtility.show({
                         content: errorMessage,
                         target: document.body,
                         position: { X: 'Center', Y: 'Top' },
@@ -22,9 +23,16 @@
                 delete constructObj.errors;
             }
             sessionStorage.setItem("de-constructObj", JSON.stringify(constructObj));
+            delete openerWindow.constructObjs[h];
         } else {
             const json = sessionStorage.getItem("de-constructObj");
-            if (json) constructObj = JSON.parse(json);
+            if (json) {
+                constructObj = JSON.parse(json);
+            } else {
+                // no data: exiting...
+                window.close();
+                return;
+            }
         }
 
         const documentName = constructObj?.documentName;

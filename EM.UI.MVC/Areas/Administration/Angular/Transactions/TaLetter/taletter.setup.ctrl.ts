@@ -91,7 +91,7 @@
 
         static readonly $inject = [
             '$confirm',
-            '$location',
+            '$window',
             '$state',
             '$scope',
             '$uibModal',
@@ -104,7 +104,7 @@
 
         constructor(
             private readonly $confirm: IConfirmFactory,
-            private readonly $location: ng.ILocationService,
+            private readonly $window: ng.IWindowService,
             private readonly $state: ng.ui.IStateService,
             private readonly $scope: IScope,
             private readonly $uibModal: ng.ui.bootstrap.IModalService,
@@ -315,7 +315,22 @@
         };
 
         private openDocumentEditorWindow = (data?: string, documentName?: string, documentId?, errors?: string[]) => {
-            const url = this.getCurrentOrigin() + '/em/Edit/Document';
+            const uid = crypto.randomUUID();
+            if (!this.$window.constructObjs || typeof this.$window.constructObjs !== 'object') {
+                this.$window.constructObjs = {};
+            }
+            this.$window.constructObjs[uid] = {
+                loginId: this.loginId,
+                isReadOnly: this.profileState.isReadOnly,
+                mergeFields: this.mergeFields,
+                headers: [this.gatewaySvc.defaultCsrfAuth()],
+                data: data,
+                documentName: documentName,
+                documentId: documentId,
+                errors: errors,
+            } as EditDocumentConstructObj;
+
+            const url = `/em/Edit/Document?h=${uid}`;
             const specs = [
                 'left=20',
                 'top=20',
@@ -328,31 +343,27 @@
                 'status=no',
                 'toolbar=no',
             ];
-            const wnd = window.open(url, '_blank', specs.join(','));
 
-            wnd.constructObj = {
-                loginId: this.loginId,
-                isReadOnly: this.profileState.isReadOnly,
-                mergeFields: this.mergeFields,
-                headers: [this.gatewaySvc.defaultCsrfAuth()],
-                data: data,
-                documentName: documentName,
-                documentId: documentId,
-                errors: errors,
-            } as EditDocumentConstructObj;
+            const wnd = this.$window.open(url, '_blank', specs.join());
 
-            wnd.focus();
+            if (wnd) {
+                wnd.focus();
+            } else {
+                // This is needed for Firefox v128.
+                const msg = 'Pop-ups are blocked. To view this content, please enable pop-ups for our website.';
+                this.$confirm({ title: 'Pop-ups blocked', text: msg, ok: 'Edit Template', }, { size: 'sm' })
+                    .then(() => {
+                        const wnd = this.$window.open(url, '_blank', specs.join());
+                        if (wnd) wnd.focus();
+                        else this.uiAlertsService.warning(msg);
+                    });
+            }
+
             return wnd;
         };
 
-        private getCurrentOrigin = () => {
-            const protocol = this.$location.protocol();
-            const host = this.$location.host();
-            return `${protocol}://${host}`;
-        };
-
         private receiveMessage = (event: MessageEvent<EditDocumentMessage>): any => {
-            if (event.origin !== this.getCurrentOrigin() || !event.data.blob || !event.data.sfdt) return;
+            if (event.origin !== this.$window.location.origin || !event.data?.blob || !event.data.sfdt) return;
 
             let template = this.templates.find(x => event.data.documentId
                 && (x.id === event.data.documentId || x.$$hashKey === event.data.documentId));
