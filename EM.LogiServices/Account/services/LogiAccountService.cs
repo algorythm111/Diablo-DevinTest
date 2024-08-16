@@ -12,6 +12,9 @@ namespace EM.LogiServices.Account.Services
 {
     public class LogiAccountService : ILogiAccountService
     {
+        private const string LOGI_ACCOUNT_ROUTE = "Account/";
+        private const string LOGI_ACCOUNT_NAME_ROUTE = LOGI_ACCOUNT_ROUTE + "Name/";
+
         /// <summary>
         /// Creates Account on Logi Symphony
         /// </summary>
@@ -35,7 +38,7 @@ namespace EM.LogiServices.Account.Services
                 EmailAddress=userDetail.EmailAddress,
                 CustomAttributes = customAttributes
             };
-            var response = await LogiAPICallHelper.PostAsync<LogiAccountDataDTO, LogiAccountDataDTO>(accountData, LogiConstants.LOGI_ACCOUNT_ROUTE, headers);
+            var response = await LogiAPICallHelper.PostAsync<LogiAccountDataDTO, LogiAccountDataDTO>(accountData, LOGI_ACCOUNT_ROUTE, headers);
             return response;
         }
 
@@ -92,7 +95,7 @@ namespace EM.LogiServices.Account.Services
         public async Task<LogiAPIResponseDTO<LogiAccountDataDTO>> GetAccountByName(string name, string sessionId)
         {
             var headers = LogiAPICallHelper.GetAuthHeader(sessionId);
-            var response = await LogiAPICallHelper.PostAsync<string, LogiAccountDataDTO>(name, LogiConstants.LOGI_ACCOUNT_NAME_ROUTE, headers);
+            var response = await LogiAPICallHelper.PostAsync<string, LogiAccountDataDTO>(name, LOGI_ACCOUNT_NAME_ROUTE, headers);
             //Not found is expected exception
             if (response.Errors != null
                 && response.Errors.Any(x => x.ExceptionType.Contains(LogiConstants.EXPECTED_EXCEPTION_NOT_FOUND)))

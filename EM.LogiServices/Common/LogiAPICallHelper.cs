@@ -186,9 +186,10 @@ namespace EM.LogiServices.Common
         {
             return new Dictionary<string, IEnumerable<string>>
             {
-                { "Authorization", new string[] { $"Bearer {sessionId}" } }
+                { LogiConstants.AUTHORIZATION, new string[] { $"{LogiConstants.BEARER} {sessionId}" } }
             };
         }
+
         /// <summary>
         /// TryParseJson
         /// </summary>
