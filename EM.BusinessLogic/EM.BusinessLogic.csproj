@@ -428,6 +428,8 @@
     <Compile Include="Services\EquityHolderAttributeService.cs" />
     <Compile Include="Transactions\TaLetterLog.cs" />
     <Compile Include="Transactions\TaLetter.cs" />
+    <Compile Include="Transactions\Validation\TaLetterFieldsValidator.cs" />
+    <Compile Include="Transactions\Validation\WordDocumentValidator.cs" />
     <Compile Include="Transactions\Validation\TaLetterValidators.cs" />
     <Compile Include="Services\FieldLevelRestrictionFilterService.cs" />
     <Compile Include="Services\FieldLevelRestrictionMaskingService.cs" />

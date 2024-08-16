@@ -88,9 +88,8 @@
      * @returns
      */
     updateTaLetter = (model: TaLetterTemplate) => {
-        const url = '/EM/api/transaction/taletter/:id';
-        const resource = this.gatewaySvc.createResourceWithParams(url, { id: model.id });
-        return resource.update(model).$promise as Promise<ISaveResult>;
+        const url = `/EM/api/transaction/taletter/${model.id}`;
+        return this.$http.put<ISaveResult>(url, model);
     };
 
     /**

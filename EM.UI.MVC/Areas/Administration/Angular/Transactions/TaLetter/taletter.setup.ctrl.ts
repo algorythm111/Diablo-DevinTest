@@ -413,11 +413,20 @@
 
             this.isLoading = true;
             this.uiAlertsService.clearAndSaving();
-            Promise.all(promises)
-                .then(() => {
-                    const count = promises.filter(x => x).length;
-                    if (count) this.uiAlertsService.success(`Saved ${count} template(s).`);
-                    else this.uiAlertsService.clearAlerts();
+            Promise.all<ng.IHttpPromise<ISaveResult>>(promises.map(x => x?.catch(e => e)))
+                .then((results) => {
+                    this.uiAlertsService.clearAlerts();
+                    const fulfilled = results.filter(x => x?.data?.successful);
+                    const rejected = results.filter(x => x?.data?.successful === false);
+
+                    if (fulfilled.length && !rejected.length) {
+                        this.uiAlertsService.success(`Saved ${fulfilled.length} template(s).`);
+                    } else if (fulfilled.length && rejected.length) {
+                        this.uiAlertsService.warning(`Saved ${fulfilled.length} template(s), but ${rejected.length} template(s) failed.`);
+                    }
+
+                    const errors = rejected.reduce((a, v) => a.concat(v.data.errors), [] as string[]);
+                    errors.forEach(e => this.uiAlertsService.addDanger(e));
 
                     if (exit) {
                         this.exit().then(_ => this.uiAlertsService.clearAlerts());
