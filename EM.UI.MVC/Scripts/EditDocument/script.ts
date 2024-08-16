@@ -94,6 +94,9 @@
             if (idx > -1) toolbarItems.splice(idx, 1);
         }
 
+        // Disable the animation for all components, regardless of the individual component's animation settings.
+        ej.base.setGlobalAnimation(ej.base.GlobalAnimationMode.Disable);
+
         // Initialize Document Editor component.
         // https://ej2.syncfusion.com/documentation/api/document-editor-container/
         const container/*: DocumentEditorContainer*/ = new ej.documenteditor.DocumentEditorContainer({
@@ -277,17 +280,21 @@
             ],
             target: document.querySelector('body'),
             width: '550px',
-            animationSettings: { effect: 'None' },
             beforeOpen: () => {
                 checkboxObj = new ej.buttons.CheckBox({
-                    label: 'Insert as an advanced merge field', enablePersistence: true,
+                    label: 'Use advanced merge fields for custom formatting',
+                    enablePersistence: true,
+                    change: (e) => {
+                        comboBoxObj.dataSource = getMergeFieldsComboBoxDataSource(e.checked);
+                        comboBoxObj.dataBind();
+                    },
                 });
                 checkboxObj.appendTo("#checkbox");
 
                 // Init ComboBox with merge fields.
                 comboBoxObj = new ej.dropdowns.ComboBox({
-                    dataSource: mergeFields,
-                    fields: { groupBy: 'category', text: 'field', value: 'field' },
+                    dataSource: getMergeFieldsComboBoxDataSource(checkboxObj.checked),
+                    fields: { groupBy: 'category', text: 'text', value: 'field' },
                     allowFiltering: true,
                     filterType: 'Contains',
                     noRecordsTemplate: '',
@@ -351,7 +358,6 @@
             ],
             target: document.querySelector('body'),
             width: '550px',
-            animationSettings: { effect: 'None' },
             beforeOpen: () => {
                 const fieldInfo/*: FieldInfo*/ = editor.selection.getFieldInfo();
                 editFieldObj = new ej.inputs.TextBox({
@@ -406,7 +412,6 @@
             ],
             target: document.querySelector('body'),
             width: '550px',
-            animationSettings: { effect: 'None' },
             beforeOpen: () => {
                 // Init TextBox for document name input field
                 textBoxObj = new ej.inputs.TextBox({
@@ -463,7 +468,6 @@
                         showCloseIcon: true,
                         closeOnEscape: true,
                         isDraggable: true,
-                        animationSettings: { effect: 'None' }
                     });
                 }
             });
@@ -474,6 +478,14 @@
             const fileName = editor.documentName ?? 'Untitled';
             const format = 'Docx'; // FormatType: 'Docx', Html', 'Txt' 'Sfdt', 'Dotx', 'Rtf'
             editor.save(fileName, format);
+        }
+
+        function getMergeFieldsComboBoxDataSource(isAdvancedField: boolean) {
+            return mergeFields.map(x => ({
+                category: x.category,
+                field: x.field,
+                text: isAdvancedField ? x.field : '[[' + x.field + ']]',
+            }));
         }
 
         function openMergeFieldDialog() {
