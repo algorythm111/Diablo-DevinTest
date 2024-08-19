@@ -375,7 +375,7 @@
             } else {
                 let fileName = event.data.documentName;
                 if (!fileName.toLowerCase().endsWith('.docx')) fileName += '.docx';
-                const file = new File([event.data.blob], fileName);
+                const file = new File([event.data.blob], fileName, { type: event.data.contentType });
                 template = this.createNewTemplate(event.data.documentName, file, event.data.sfdt);
                 this.templates.push(template);
                 this.$scope.$apply();
@@ -386,18 +386,18 @@
             this.taLetterService.createOrUpdateTaLetterWithFile(template)
                 .then(saveResult => {
                     const id = saveResult.data.createdIds[0];
+                    template.id = id;
                     this.uiAlertsService.success(`Template "${template.letterName}" saved successfully.`)
                     this.taLetterService.getTaLetters()
                         .then(response => {
-                            const t = response.data.find(q => q.id === id);
-                            const idx = +template.id
-                                ? this.templates.findIndex(w => w.id === id)
-                                : this.templates.findIndex(w => !+w.id && w.letterName === t.letterName) // TODO need a better way to identify it
-                            this.templates[idx] = t;
+                            const idx = this.templates.findIndex(w => w.id === id);
+                            if (idx > -1) this.templates[idx] = response.data.find(q => q.id === id);
                         })
                         .catch(this.serverErrorHandler)
                         .finally(() => this.isLoading = false);
                 }).catch(e => {
+                    if (!+template.id) this.templates.pop();
+
                     if (e.status === 400 && e.data.errors?.length) {
                         this.openDocumentEditorWindow(event.data.sfdt, event.data.documentName, event.data.documentId, e.data.errors);
                         this.isLoading = false;

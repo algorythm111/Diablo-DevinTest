@@ -7,25 +7,29 @@
 
 //fix cursor blinking
 .e-de-cursor-animation {
-  animation-name: FadeInFadeOut2;
+    animation-name: FadeInFadeOut2;
 }
 
 @keyframes FadeInFadeOut2 {
-  from {
-    opacity: 1;
-  }
-  49% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
-  99% {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+    from {
+        opacity: 1;
+    }
+
+    49% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0;
+    }
+
+    99% {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 // fix tab-bars in document editor options pane
@@ -128,6 +132,10 @@ li.e-de-floating-menuitem.e-de-floating-bullet-menuitem-md.e-de-list-items.e-de-
 
         &.e-toast-danger {
             border-left-color: $toast-danger-color;
+        }
+
+        .e-toast-message {
+            width: initial;
         }
     }
 }

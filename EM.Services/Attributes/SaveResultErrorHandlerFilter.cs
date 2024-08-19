@@ -1,4 +1,5 @@
-﻿using System.Net;
+﻿using System;
+using System.Net;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -14,21 +15,30 @@ namespace EM.Services.Attributes
     /// </summary>
     public class SaveResultErrorHandlerFilter : ActionFilterAttribute
     {
+        private static readonly Serilog.ILogger Logger = Serilog.Log.ForContext<SaveResultErrorHandlerFilter>();
+
         [Transaction]
-        public override Task OnActionExecutedAsync(HttpActionExecutedContext context, CancellationToken cancellationToken)
+        public override async Task OnActionExecutedAsync(HttpActionExecutedContext context, CancellationToken cancellationToken)
         {
-            if (context.Response.Content is ObjectContent<ISaveResult> content)
+            try
             {
-                if (content.Value is ISaveResult saveResult && !saveResult.Successful)
+                if (context.Response?.Content is ObjectContent<ISaveResult> content)
                 {
-                    if (context.Response.IsSuccessStatusCode)
+                    if (content.Value is ISaveResult saveResult && !saveResult.Successful)
                     {
-                        context.Response.StatusCode = HttpStatusCode.BadRequest;
+                        if (context.Response.IsSuccessStatusCode)
+                        {
+                            context.Response.StatusCode = HttpStatusCode.BadRequest;
+                        }
                     }
                 }
             }
+            catch (Exception ex)
+            {
+                Logger.Error(ex, "Exception in SaveResultErrorHandlerFilter: {Message}", ex.Message);
+            }
 
-            return base.OnActionExecutedAsync(context, cancellationToken);
+            await base.OnActionExecutedAsync(context, cancellationToken);
         }
     }
 }
