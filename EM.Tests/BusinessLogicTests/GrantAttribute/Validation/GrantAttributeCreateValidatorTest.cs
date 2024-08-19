@@ -1,5 +1,6 @@
 ﻿using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.GrantAttribute.Validation;
+using EM.DTO.GrantAttribute.Enums;
 using FluentAssertions;
 using System.Collections.Generic;
 using System.Linq;
@@ -45,7 +46,7 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                          Disable = false,
                          DisplayOrder = 1,
                          ListOfValues = default,
-                         DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date
+                         DataTypeId = GrantAttributeDataType.Date
                      },
                      true,
                      new List<string>()
@@ -56,7 +57,7 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                         Name = "GA_002",
                         Disable = false,
                         DisplayOrder = 11,
-                        DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date,
+                        DataTypeId = GrantAttributeDataType.Date,
                         ListOfValues = new List<GrantAttributeListValueResult>
                          {
                              new GrantAttributeListValueResult
@@ -75,11 +76,83 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute.Validation
                         Name = "GA_002",
                         Disable = false,
                         DisplayOrder = 11,
-                        DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date,
+                        DataTypeId = GrantAttributeDataType.Date,
                         ListOfValues = new List<GrantAttributeListValueResult>(new GrantAttributeListValueResult[101])
                     },
                     false,
                     new List<string> { ListOfValueLimit }
+                );
+
+                yield return (
+                     new GrantAttributeToCreate() { DataTypeId = GrantAttributeDataType.Date },
+                     false,
+                     new List<string>
+                     {
+                        "'Name' must not be empty."
+                     }
+                 );
+
+                yield return (
+                    new GrantAttributeToCreate
+                    {
+                        Name = string.Empty,
+                        DataTypeId = GrantAttributeDataType.Date
+                    },
+                    false,
+                    new List<string>
+                    {
+                        "'Name' must not be empty."
+                    }
+                );
+
+                yield return (
+                    new GrantAttributeToCreate
+                    {
+                        Name = "GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001",
+                        Disable = false,
+                        DataTypeId = GrantAttributeDataType.Date
+                    },
+                    false,
+                    new List<string>
+                    {
+                        "The length of 'Name' must be 50 characters or fewer. You entered 55 characters."
+                    }
+                );
+
+                yield return (
+                    new GrantAttributeToCreate
+                    {
+                        Name = "GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001",
+                        Description = "GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001 GA_001",
+                        Disable = false,
+                        DataTypeId = GrantAttributeDataType.Date
+                    },
+                    false,
+                    new List<string>
+                    {
+                        "The length of 'Description' must be 100 characters or fewer. You entered 111 characters."
+                    }
+                );
+                yield return (
+                    new GrantAttributeToCreate
+                    {
+                        Name = "GA_001",
+                        Disable = false,
+                        DataTypeId = GrantAttributeDataType.Date
+                    },
+                    true,
+                    new List<string>()
+                );
+                yield return (
+                    new GrantAttributeToCreate
+                    {
+                        Name = "GA_002",
+                        Description = "Description for GA_002",
+                        Disable = true,
+                        DataTypeId = GrantAttributeDataType.Date
+                    },
+                    true,
+                    new List<string>()
                 );
             }
         }

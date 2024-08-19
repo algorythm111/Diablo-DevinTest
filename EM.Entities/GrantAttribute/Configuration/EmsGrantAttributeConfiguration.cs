@@ -107,11 +107,11 @@ namespace EM.Entities.GrantAttribute.Configuration
                 .WithRequired(r => r.EMS_GRANT_ATTRIBUTE)
                 .HasForeignKey(k => k.GrantAttributeId);
 
-            HasMany(e => e.EMS_GRANT_ATTRIBUTE_OPTION_MAPPING)
+            HasMany(e => e.EMS_GRANT_ATTRIBUTE_OPTION_GRANT)
                 .WithRequired(r => r.EMS_GRANT_ATTRIBUTE)
                 .HasForeignKey(k => k.GrantAttributeId);
 
-            HasMany(e => e.EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING)
+            HasMany(e => e.EMS_GRANT_ATTRIBUTE_RS_AWARD)
                 .WithRequired(r => r.EMS_GRANT_ATTRIBUTE)
                 .HasForeignKey(k => k.GrantAttributeId);
         }

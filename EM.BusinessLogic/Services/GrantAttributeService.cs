@@ -31,25 +31,7 @@ namespace EM.BusinessLogic.Services
         [Transaction]
         public async Task<ISaveResult> CreateGrantAttributeAsync(GrantAttributeToCreate newGrantAttribute, int companyId, int userId)
         {
-            var allGrants = await _grantAttributeRepo.GetAllGrantAttributesAsync(companyId);
-
-            //Validating if grant attribute limit reached.
-            if (allGrants.Count >= LimitReached)
-                return ResultErrorFactory.GetErrorResult(LimitReachedMessage);
-
-            //Validating if grant attribute name already exists.
-            newGrantAttribute.Name = newGrantAttribute.Name.Trim();//Trimming name to maintain uniqueness.
-            if (allGrants.Any(s => s.Name.Equals(newGrantAttribute.Name, StringComparison.OrdinalIgnoreCase)))
-                return ResultErrorFactory.GetErrorResult(NameAlreadyExists);
-
-            if (!string.IsNullOrWhiteSpace(newGrantAttribute.Description))
-                newGrantAttribute.Description = newGrantAttribute.Description.Trim();//Trimming description to maintain uniqueness.
-            var displayOrder = allGrants.Select(s => s.DisplayOrder).ToList();
-            newGrantAttribute.DisplayOrder = displayOrder.Any() ? displayOrder.Max() + 1 : 1;
-
-            var result = await _grantAttributeRepo.CreateGrantAttributeAsync(userId, companyId, newGrantAttribute);
-
-            return result;
+            return await _grantAttributeRepo.CreateGrantAttributeAsync(userId, companyId, newGrantAttribute);
         }
 
         /// <inheritdoc cref="IGrantAttributeService.UpdateGrantAttributeAsync"/>
@@ -77,25 +59,25 @@ namespace EM.BusinessLogic.Services
 
         /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributesAsync"/>
         [Transaction]
-        public async Task<IList<GrantAttributeResult>> GetGrantAttributesAsync(int companyId)
+        public async Task<IList<GrantAttributeResult>> GetGrantAttributesAsync(int companyId, CancellationToken ct)
         {
-            var attributes = await _grantAttributeRepo.GetAllGrantAttributesAsync(companyId);
+            var attributes = await _grantAttributeRepo.GetAllGrantAttributesAsync(companyId, ct);
             return attributes;
         }
 
         /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributeDataTypeAsync"/>
         [Transaction]
-        public async Task<IList<GrantAttributeDataTypeResult>> GetGrantAttributeDataTypeAsync()
+        public async Task<IList<GrantAttributeDataTypeResult>> GetGrantAttributeDataTypeAsync(CancellationToken ct)
         {
-            var lstDataType = await _grantAttributeRepo.GetGrantAttributeDataTypeAsync();
+            var lstDataType = await _grantAttributeRepo.GetGrantAttributeDataTypeAsync(ct);
             return lstDataType;
         }
 
         /// <inheritdoc cref="IGrantAttributeService.GetGrantAttributeListValueAsync"/>
         [Transaction]
-        public async Task<IList<GrantAttributeListValueResult>> GetGrantAttributeListValueAsync(decimal attributeId, int companyId)
+        public async Task<IList<GrantAttributeListValueResult>> GetGrantAttributeListValueAsync(decimal attributeId, int companyId, CancellationToken ct)
         {
-            var listValue = await _grantAttributeRepo.GetGrantAttributeListValueAsync(attributeId, companyId);
+            var listValue = await _grantAttributeRepo.GetGrantAttributeListValueAsync(attributeId, companyId, ct);
             return listValue;
         }
 

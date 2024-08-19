@@ -24,20 +24,22 @@ namespace EM.BusinessLogic.Interfaces
         /// Returns all the grant attributes of a specified company.
         /// </summary>
         /// <param name="companyId"></param>
-        Task<IList<GrantAttributeResult>> GetGrantAttributesAsync(int companyId);
+        /// <param name="ct"></param>
+        Task<IList<GrantAttributeResult>> GetGrantAttributesAsync(int companyId, CancellationToken ct);
 
         /// <summary>
         /// Returns all the grant attributes datatypes.
         /// </summary>
-        /// <param name=""></param>
-        Task<IList<GrantAttributeDataTypeResult>> GetGrantAttributeDataTypeAsync();
+        /// <param name="ct"></param>
+        Task<IList<GrantAttributeDataTypeResult>> GetGrantAttributeDataTypeAsync(CancellationToken ct);
 
         /// <summary>
         /// Returns all the grant attributes list value by attributeid.
         /// </summary>
         /// <param name="attributeId"></param>
         /// <param name="companyId"></param>
-        Task<IList<GrantAttributeListValueResult>> GetGrantAttributeListValueAsync(decimal attributeId, int companyId);
+        /// <param name="ct"></param>
+        Task<IList<GrantAttributeListValueResult>> GetGrantAttributeListValueAsync(decimal attributeId, int companyId, CancellationToken ct);
 
         /// <summary>
         /// Update display order of Grant Attribute

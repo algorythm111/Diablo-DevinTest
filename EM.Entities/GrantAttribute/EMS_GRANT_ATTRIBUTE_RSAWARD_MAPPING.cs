@@ -10,9 +10,9 @@ using System.Threading.Tasks;
 namespace EM.Entities.GrantAttribute
 {
     /// <summary>
-    /// Defined POCO class for EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING entity type.
+    /// Defined POCO class for EMS_GRANT_ATTRIBUTE_RS_AWARD entity type.
     /// </summary>
-    public class EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING
+    public class EMS_GRANT_ATTRIBUTE_RS_AWARD
     {
         public decimal Id { get; set; }
         public decimal CompanyId { get; set; }

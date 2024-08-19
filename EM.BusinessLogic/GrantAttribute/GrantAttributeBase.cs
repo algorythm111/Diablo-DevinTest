@@ -1,8 +1,8 @@
-﻿using EM.BusinessLogic.Enums;
+﻿using EM.DTO.GrantAttribute.Enums;
 
 namespace EM.BusinessLogic.GrantAttribute
 {
-    public class GrantAttributeBase
+    public abstract class GrantAttributeBase
     {
         public string Name { get; set; }
         public string Description { get; set; }

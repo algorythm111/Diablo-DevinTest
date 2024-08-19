@@ -4,12 +4,12 @@ using System.Data.Entity.ModelConfiguration;
 namespace EM.Entities.GrantAttribute.Configuration
 {
     /// <summary>
-    /// Allows configuration to be performed on the <see cref="EMS_GRANT_ATTRIBUTE_OPTION_MAPPING"/> type.    
+    /// Allows configuration to be performed on the <see cref="EMS_GRANT_ATTRIBUTE_OPTION_GRANT"/> type.    
     /// </summary>
     /// <inheritdoc cref="EntityTypeConfiguration{TEntityType}" />
-    public class EmsGrantAttributeOptionMappingConfiguration : EntityTypeConfiguration<EMS_GRANT_ATTRIBUTE_OPTION_MAPPING>
+    public class EmsGrantAttributeOptionMappingConfiguration : EntityTypeConfiguration<EMS_GRANT_ATTRIBUTE_OPTION_GRANT>
     {
-        private const string DefaultTableName = "EMS_GRANT_ATTRIBUTE_OPTION_MAPPING";
+        private const string DefaultTableName = "EMS_GRANT_ATTRIBUTE_OPTION_GRANT";
         private const string Id = "ID";
         private const string CompanyId = "COMPANYID";
         private const string GrantId = "GRANTID";
@@ -18,7 +18,7 @@ namespace EM.Entities.GrantAttribute.Configuration
         private const string LastModDateTime = "LASTMODDATETIME";
         private const string LastModUserId = "LASTMODUSERID";
 
-        private const string UniqueConstraintName = "EMS_GRANT_ATTRIBUTE_OPTION_MAPPING_COMPANY_GRANT_GA_UK";
+        private const string UniqueConstraintName = "EMS_GRANT_ATTRIBUTE_OPTION_GRANT_COMPANY_GRANT_GA_UK";
 
         public EmsGrantAttributeOptionMappingConfiguration(string tableName = DefaultTableName)
         {

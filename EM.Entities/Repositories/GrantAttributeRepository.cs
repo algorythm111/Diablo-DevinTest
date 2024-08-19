@@ -2,6 +2,7 @@
 using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.DTO.GrantAttribute.Enums;
 using EM.Entities.GrantAttribute;
 using EM.Entities.Results;
 using EM.Utilities.Extensions;
@@ -26,6 +27,8 @@ namespace EM.Entities.Repositories
         private const string InvalidGrantAttributeDefinition = "Invalid grant attribute definition.";
         private readonly string MaxListValueLimit = $"Not more than {LimitReached} list of values are allowed";
         private const string NameAlreadyExists = "Grant Attribute name already exists.";
+        private const string LimitReachedMessage = "Only 150 grant attributes can be defined.";
+        private const int GrantAttributeLimitReached = 150;
         private const string GrantAttributeExistInMapping = "The Grant Attribute cannot be deleted as it contains grant data.";
 
         public GrantAttributeRepository(IOracleContext dbContext) : base(dbContext)
@@ -38,20 +41,37 @@ namespace EM.Entities.Repositories
         public async Task<ISaveResult> CreateGrantAttributeAsync(int userId, int companyId,
             GrantAttributeToCreate newGrantAttribute)
         {
-            if (newGrantAttribute is null)
-                return ResultErrorFactory.GetErrorResult(InvalidGrantAttributeDefinition);
-
-            if (newGrantAttribute.ListOfValues.Count > LimitReached)
+            using (var transaction = context.BeginTransaction())
             {
-                return ResultErrorFactory.GetErrorResult(MaxListValueLimit);
-            }
+                if (newGrantAttribute is null)
+                    return ResultErrorFactory.GetErrorResult(InvalidGrantAttributeDefinition);
 
-            var result = new SaveResult();
-            var entity = CreateNewEntity(userId, companyId, newGrantAttribute);
-            context.EMS_GRANT_ATTRIBUTE.Add(entity);
-            result.RecordsChanged += await context.SaveChangesAsync();
-            result.CreatedIds.Add((int)entity.Id);
-            return result;
+                //Validating if grant attribute limit reached.
+                var allGrants = await GetAllGrantAttributesAsync(companyId, default);
+
+                if (allGrants.Count >= GrantAttributeLimitReached)
+                    return ResultErrorFactory.GetErrorResult(LimitReachedMessage);
+
+                //Validating if grant attribute list of values limit reached.
+                if (newGrantAttribute.ListOfValues?.Count > LimitReached)
+                {
+                    return ResultErrorFactory.GetErrorResult(MaxListValueLimit);
+                }
+                //Validating if grant attribute name already exists.
+                if (allGrants.Any(s => s.Name.Equals(newGrantAttribute.Name.Trim(), StringComparison.OrdinalIgnoreCase)))
+                    return ResultErrorFactory.GetErrorResult(NameAlreadyExists);
+
+                var displayOrder = allGrants.Select(s => s.DisplayOrder).ToList();
+                newGrantAttribute.DisplayOrder = displayOrder.Any() ? displayOrder.Max() + 1 : 1;
+
+                var result = new SaveResult();
+                var entity = CreateNewEntity(userId, companyId, newGrantAttribute);
+                context.EMS_GRANT_ATTRIBUTE.Add(entity);
+
+                int recordsChanged = await context.SaveChangesAsync();
+                transaction.Commit();
+                return new SaveResult(recordsChanged, (int)entity.Id);
+            }
         }
 
         /// <inheritdoc cref="IGrantAttributeRepository.UpdateGrantAttributeAsync"/>
@@ -165,7 +185,7 @@ namespace EM.Entities.Repositories
 
         /// <inheritdoc cref="IGrantAttributeRepository.GetAllGrantAttributesAsync"/>
         [Transaction]
-        public async Task<IList<GrantAttributeResult>> GetAllGrantAttributesAsync(int companyId)
+        public async Task<IList<GrantAttributeResult>> GetAllGrantAttributesAsync(int companyId, CancellationToken ct)
         {
             var attributes = await context.EMS_GRANT_ATTRIBUTE
                 .AsNoTracking()
@@ -183,7 +203,7 @@ namespace EM.Entities.Repositories
                     ListValue = x.ListValue.ToUpper().Equals("Y")
                 })
                 .OrderBy(x => x.DisplayOrder)
-                .ToListAsync();
+                .ToListAsync(ct);
             return attributes;
         }
 
@@ -206,8 +226,9 @@ namespace EM.Entities.Repositories
                 DataTypeId = (BusinessLogic.Enums.GrantAttributeDataType)grantAttribute.GrantAttributeDataTypeId,
                 DisplayOrder = grantAttribute.DisplayOrder,
                 Disable = grantAttribute.Disable.ToUpper().Equals("Y"),
-                LastModDateTime = grantAttribute.LastModDateTime,
+                LastModDateTime = grantAttribute.LastModDateTime,               
                 ListValue = grantAttribute.ListValue.ToUpper().Equals("Y"),
+                DataTypeId = (GrantAttributeDataType)grantAttribute.GrantAttributeDataTypeId,
                 ListOfValues = grantAttribute.EMS_GRANT_ATTRIBUTE_LIST_VALUE.Select(x => new GrantAttributeListValueResult
                 {
                     Id = x.Id,
@@ -220,7 +241,7 @@ namespace EM.Entities.Repositories
 
         /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeDataTypeAsync"/>
         [Transaction]
-        public async Task<IList<GrantAttributeDataTypeResult>> GetGrantAttributeDataTypeAsync()
+        public async Task<IList<GrantAttributeDataTypeResult>> GetGrantAttributeDataTypeAsync(CancellationToken ct)
         {
             var lstGADataType = await context.EMS_GRANT_ATTRIBUTE_DATATYPE
                 .AsNoTracking()
@@ -232,13 +253,13 @@ namespace EM.Entities.Repositories
                     Name = x.Name
                 })
                 .OrderBy(x => x.Name)
-                .ToListAsync();
+                .ToListAsync(ct);
             return lstGADataType;
         }
 
         /// <inheritdoc cref="IGrantAttributeRepository.GetGrantAttributeListValueAsync"/>
         [Transaction]
-        public async Task<IList<GrantAttributeListValueResult>> GetGrantAttributeListValueAsync(decimal attributeId, int companyId)
+        public async Task<IList<GrantAttributeListValueResult>> GetGrantAttributeListValueAsync(decimal attributeId, int companyId, CancellationToken ct)
         {
             var lstGADataType = await context.EMS_GRANT_ATTRIBUTE_LIST_VALUE.Where(x => x.GrantAttributeId == attributeId && x.EMS_GRANT_ATTRIBUTE.CompanyId == companyId)
                 .AsNoTracking()
@@ -249,7 +270,7 @@ namespace EM.Entities.Repositories
                     Value = x.Value
                 })
                 .OrderBy(x => x.Id)
-                .ToListAsync();
+                .ToListAsync(ct);
             return lstGADataType;
         }
 
@@ -293,12 +314,12 @@ namespace EM.Entities.Repositories
             {
                 CompanyId = companyId,
                 AttributeName = newGrantAttribute.Name,
-                Description = newGrantAttribute.Description,
+                Description = newGrantAttribute.Description.Trim(),
                 DisplayOrder = newGrantAttribute.DisplayOrder,
                 Disable = newGrantAttribute.Disable.ToDbString().ToUpper(),
                 LastModUserId = userId,
                 LastModDateTime = DateTime.Now,
-                GrantAttributeDataTypeId = (decimal)newGrantAttribute.DataTypeId,
+                GrantAttributeDataTypeId = (int)newGrantAttribute.DataTypeId,
                 ListValue = newGrantAttribute.ListValue.ToDbString().ToUpper(),
                 EMS_GRANT_ATTRIBUTE_LIST_VALUE = GrantAttributeListValueEntity(newGrantAttribute.ListOfValues, userId)
             };

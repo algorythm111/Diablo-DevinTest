@@ -7,9 +7,9 @@ using System;
 namespace EM.Entities.GrantAttribute
 {
     /// <summary>
-    /// Defined POCO class for EMS_GRANT_ATTRIBUTE_OPTION_MAPPING entity type.
+    /// Defined POCO class for EMS_GRANT_ATTRIBUTE_OPTION_GRANT entity type.
     /// </summary>
-    public class EMS_GRANT_ATTRIBUTE_OPTION_MAPPING
+    public class EMS_GRANT_ATTRIBUTE_OPTION_GRANT
     {
         public decimal Id { get; set; }
         public decimal CompanyId { get; set; }

@@ -3,6 +3,7 @@ using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
 using EM.DTO;
 using EM.DTO.GrantAttribute;
+using EM.DTO.GrantAttribute.Enums;
 using EM.Entities.Results;
 using EM.Services.Controllers;
 using EM.Tests.Fixtures;
@@ -86,7 +87,8 @@ namespace EM.Tests.APIControllerTests
         {
             //Arrange.
             var sut = GenerateGrantAttributeController();
-            var grantAttributes = await GrantAttributeService.GetGrantAttributesAsync(COMPANY_ID);
+            var grantAttributes = await GrantAttributeService.GetGrantAttributesAsync(COMPANY_ID, _tokenSource.Token);
+            _tokenSource.Dispose();
             var grantAttribute = grantAttributes[0];
             var createDto = new GrantAttributeCreateDto
             {
@@ -131,7 +133,8 @@ namespace EM.Tests.APIControllerTests
         {
             //Arrange.
             var sut = GenerateGrantAttributeController();
-            var grantAttributes = await GrantAttributeService.GetGrantAttributesAsync(COMPANY_ID);
+            var grantAttributes = await GrantAttributeService.GetGrantAttributesAsync(COMPANY_ID, _tokenSource.Token);
+            _tokenSource.Dispose();
             var grantAttribute = grantAttributes[0];
             var createDto = new GrantAttributeCreateDto
             {
@@ -176,7 +179,8 @@ namespace EM.Tests.APIControllerTests
         {
             //Arrange.
             var sut = GenerateGrantAttributeController();
-            var grantAttributes = await GrantAttributeService.GetGrantAttributesAsync(COMPANY_ID);
+            var grantAttributes = await GrantAttributeService.GetGrantAttributesAsync(COMPANY_ID, _tokenSource.Token);
+            _tokenSource.Dispose();
             var grantAttribute = grantAttributes[0];
             var createDto = new GrantAttributeCreateDto
             {
@@ -223,8 +227,8 @@ namespace EM.Tests.APIControllerTests
             var sut = GenerateGrantAttributeController();
 
             //Act
-            var response = await sut.GetGrantAttributesAsync();
-
+            var response = await sut.GetGrantAttributesAsync(_tokenSource.Token);
+            _tokenSource.Dispose();
             //Assert
             response.Should().BeAssignableTo<HttpResponseMessage>();
             response.StatusCode.Should().Be(HttpStatusCode.OK);
@@ -492,7 +496,7 @@ namespace EM.Tests.APIControllerTests
                     Name = name,
                     Description = default,
                     Disable = false,
-                    DataTypeId = 1,
+                    DataTypeId = GrantAttributeDataType.Date,
                     ListOfValues = new List<GrantAttributeListValueDto>
                     {
                         new GrantAttributeListValueDto

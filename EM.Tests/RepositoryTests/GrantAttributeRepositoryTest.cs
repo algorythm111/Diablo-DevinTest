@@ -1,4 +1,5 @@
 ﻿using EM.BusinessLogic.GrantAttribute;
+using EM.DTO.GrantAttribute.Enums;
 using EM.Entities;
 using EM.Entities.GrantAttribute;
 using EM.Entities.Repositories;
@@ -17,6 +18,8 @@ namespace EM.Tests
     public class GrantAttributeRepositoryTest : BaseTest
     {
         private const string InvalidGrantAttributeDefinition = "Invalid grant attribute definition.";
+        private const string GrantAttributeLimitReachedMessage = "Only 150 grant attributes can be defined.";
+        private const string NameAlreadyExists = "Grant Attribute name already exists.";
 
         private const int COMPANY_ID = 106371; // ABCC Sample Company
 
@@ -62,7 +65,7 @@ namespace EM.Tests
                 Name = "Grant Attribute",
                 Description = "Grant Attribute Description",
                 DisplayOrder = 1,
-                DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date,
+                DataTypeId = GrantAttributeDataType.Date,
                 ListOfValues = new List<GrantAttributeListValueResult>
                 {
                     new GrantAttributeListValueResult
@@ -103,7 +106,8 @@ namespace EM.Tests
             });
             //Act
             var sut = CreateSubjectUnderTest(_dbContextMock);
-            var result = await sut.GetAllGrantAttributesAsync(COMPANY_ID);
+            var result = await sut.GetAllGrantAttributesAsync(COMPANY_ID, _tokenSource.Token);
+            _tokenSource.Dispose();
 
             //Assert.
             result.Should().NotBeNull();
@@ -159,7 +163,7 @@ namespace EM.Tests
 
             var result = await sut.UpdateAttributeDisplayOrderAsync(entityToUpdate, COMPANY_ID, _userId, _tokenSource.Token);
 
-            var allAttributes = sut.GetAllGrantAttributesAsync(COMPANY_ID);
+            var allAttributes = sut.GetAllGrantAttributesAsync(COMPANY_ID, _tokenSource.Token);
 
             var updatedDisplayOrderForGA1 = allAttributes.Result.Where(x => x.Id == 1).Select(x => x.DisplayOrder)
                 .FirstOrDefault();
@@ -178,6 +182,105 @@ namespace EM.Tests
 
             updatedDisplayOrderForGA1.Should().Be(2);
             updatedDisplayOrderForGA2.Should().Be(1);
+        }
+
+        [Theory]
+        [InlineData(150)]
+        [InlineData(151)]
+        public async Task CreateGrantAttributeAsync_LimitReached_Test(int limitReached)
+        {
+            //Arrange.
+            var entityToCreate = new GrantAttributeToCreate
+            {
+                Name = "Grant Attribute",
+                Description = "Grant Attribute Description",
+                DisplayOrder = 1,
+                DataTypeId = GrantAttributeDataType.Date,
+                ListOfValues = new List<GrantAttributeListValueResult>
+                {
+                    new GrantAttributeListValueResult
+                    {
+                        Id = 0,
+                        Value = "T1"
+                    }
+                }
+            };
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var pa = new List<EMS_GRANT_ATTRIBUTE>();
+
+            for (var i = 1; i <= limitReached; i++)
+            {
+                pa.Add(new EMS_GRANT_ATTRIBUTE
+                {
+                    AttributeName = $"GA_{i}",
+                    DisplayOrder = i,
+                    CompanyId = COMPANY_ID,
+                    Disable = "N",
+                    ListValue = "N"
+                });
+            }
+            // Mock
+            _dbContextMock.WithMockData(g => g.EMS_GRANT_ATTRIBUTE, pa);
+            // Act
+            var result = await sut.CreateGrantAttributeAsync(_userId, COMPANY_ID, entityToCreate);
+
+            // Assert.
+            result.Successful
+                .Should()
+                .BeFalse();
+
+            result.Errors.Count
+                .Should()
+                .Be(1);
+
+            result.Errors[0]
+                .Should()
+                .Be(GrantAttributeLimitReachedMessage);
+        }
+
+        [Theory]
+        [InlineData("AlreadyExists")]
+        [InlineData("ALREADYEXISTS")]
+        [InlineData("alreadyexists")]
+        public async Task CreateGrantAttributeAsync_NameExists_Test(string gaName)
+        {
+            //Arrange.
+            var sut = CreateSubjectUnderTest(_dbContextMock);
+            var entityToCreate = new GrantAttributeToCreate
+            {
+                Name = gaName,
+                Description = "Grant Attribute Description",
+                DisplayOrder = 1,
+                DataTypeId = GrantAttributeDataType.Date,
+                ListOfValues = default
+            };
+
+            // Mock
+            _dbContextMock.WithMockData(g => g.EMS_GRANT_ATTRIBUTE, new List<EMS_GRANT_ATTRIBUTE> {
+               new EMS_GRANT_ATTRIBUTE() {
+                    AttributeName = "AlreadyExists",
+                    Id = 1,
+                    CompanyId = COMPANY_ID,
+                    DisplayOrder = 2,
+                    Disable = "N",
+                    ListValue = "N"
+                }
+            });
+            // Act
+            var result = await sut.CreateGrantAttributeAsync(_userId, COMPANY_ID, entityToCreate);
+
+            // Assert.
+            result.Successful
+                .Should()
+                .BeFalse();
+
+            result.Errors.Count
+                .Should()
+                .Be(1);
+
+            result.Errors[0]
+                .Should()
+                .Be(NameAlreadyExists);
         }
 
 

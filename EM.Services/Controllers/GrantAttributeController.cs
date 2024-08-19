@@ -128,9 +128,9 @@ namespace EM.Services.Controllers
         [Route("")]
         [ResponseType(typeof(IList<GrantAttributeGetDto>))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> GetGrantAttributesAsync()
+        public async Task<HttpResponseMessage> GetGrantAttributesAsync(CancellationToken ct)
         {
-            var attributes = await _grantAttributeService.GetGrantAttributesAsync(SessionVars.CompanyID);
+            var attributes = await _grantAttributeService.GetGrantAttributesAsync(SessionVars.CompanyID, ct);
             var grantAttributes = Mapper.Map<IList<GrantAttributeGetDto>>(attributes);
             return Request.CreateResponseMessage(grantAttributes);
         }
@@ -146,9 +146,9 @@ namespace EM.Services.Controllers
         [Route("getgrantattributedatatypes")]
         [ResponseType(typeof(IList<GrantAttributeDataTypeDto>))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> GetGrantAttributeDataTypeAsync()
+        public async Task<HttpResponseMessage> GetGrantAttributeDataTypeAsync(CancellationToken ct)
         {
-            var res = await _grantAttributeService.GetGrantAttributeDataTypeAsync();
+            var res = await _grantAttributeService.GetGrantAttributeDataTypeAsync(ct);
             var lstDataType = Mapper.Map<IList<GrantAttributeDataTypeDto>>(res);
             return Request.CreateResponseMessage(lstDataType);
         }
@@ -164,9 +164,9 @@ namespace EM.Services.Controllers
         [Route("")]
         [ResponseType(typeof(IList<GrantAttributeDataTypeDto>))]
         [Transaction(Web = true)]
-        public async Task<HttpResponseMessage> GetGrantAttributeListValueAsync(decimal attributeId)
+        public async Task<HttpResponseMessage> GetGrantAttributeListValueAsync(decimal attributeId, CancellationToken ct)
         {
-            var lstGrantAttributeValue = await _grantAttributeService.GetGrantAttributeListValueAsync(attributeId, SessionVars.CompanyID);
+            var lstGrantAttributeValue = await _grantAttributeService.GetGrantAttributeListValueAsync(attributeId, SessionVars.CompanyID, ct);
             var listValue = Mapper.Map<IList<GrantAttributeListValueDto>>(lstGrantAttributeValue);
             return Request.CreateResponseMessage(listValue);
         }

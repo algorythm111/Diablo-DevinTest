@@ -1,6 +1,7 @@
 ﻿using EM.BusinessLogic.GrantAttribute;
 using EM.BusinessLogic.Interfaces;
 using EM.BusinessLogic.Services;
+using EM.DTO.GrantAttribute.Enums;
 using EM.Entities.Results;
 using EM.Tests.Fixtures;
 using EM.Tests.Helpers;
@@ -8,6 +9,7 @@ using FluentAssertions;
 using NSubstitute;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
 
@@ -16,13 +18,12 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute
     [Trait("TestCategory", "UnitTest")]
     public class GrantAttributeServiceTest : BaseTest
     {
-        private const string NameAlreadyExists = "Grant Attribute name already exists.";
-        private const string GrantAttributeLimitReachedMessage = "Only 150 grant attributes can be defined.";
         private const int COMPANY_ID = 106371; // ABCC Sample Company
 
         private readonly IGrantAttributeRepository _grantAttributeRepo;
         private readonly GrantAttributeToCreate _gaToCreate;
         private readonly int _userId;
+        private readonly CancellationTokenSource _tokenSource = new CancellationTokenSource();
 
         public GrantAttributeServiceTest()
         {
@@ -33,83 +34,6 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute
         }
 
         [Theory]
-        [InlineData(150)]
-        [InlineData(151)]
-        public async Task CreateGrantAttributeAsync_LimitReached_Test(int limitReached)
-        {
-            //Arrange.
-            var sut = CreateSubjectUnderTest(_grantAttributeRepo);
-            var pa = new List<GrantAttributeResult>();
-            for (var i = 1; i <= limitReached; i++)
-            {
-                pa.Add(new GrantAttributeResult
-                {
-                    Name = $"GA_{i}",
-                    DisplayOrder = i
-                });
-            }
-
-            // Mock
-            _grantAttributeRepo.GetAllGrantAttributesAsync(Arg.Any<int>())
-                .Returns(pa);
-
-            // Act
-            var result = await sut.CreateGrantAttributeAsync(_gaToCreate, COMPANY_ID, _userId);
-
-            // Assert.
-            result.Successful
-                .Should()
-                .BeFalse();
-
-            result.Errors.Count
-                .Should()
-                .Be(1);
-
-            result.Errors[0]
-                .Should()
-                .Be(GrantAttributeLimitReachedMessage);
-        }
-
-        [Theory]
-        [InlineData("AlreadyExists")]
-        [InlineData("ALREADYEXISTS")]
-        [InlineData("alreadyexists")]
-        public async Task CreateGrantAttributeAsync_NameExists_Test(string gaName)
-        {
-            //Arrange.
-            var sut = CreateSubjectUnderTest(_grantAttributeRepo);
-            _gaToCreate.Name = gaName;
-
-            // Mock
-            _grantAttributeRepo.GetAllGrantAttributesAsync(Arg.Any<int>())
-                .Returns(new List<GrantAttributeResult>
-                {
-                    new GrantAttributeResult
-                    {
-                        Name =  "AlreadyExists",
-                        DisplayOrder = 1,
-                        DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date
-                    }
-                });
-
-            // Act
-            var result = await sut.CreateGrantAttributeAsync(_gaToCreate, COMPANY_ID, _userId);
-
-            // Assert.
-            result.Successful
-                .Should()
-                .BeFalse();
-
-            result.Errors.Count
-                .Should()
-                .Be(1);
-
-            result.Errors[0]
-                .Should()
-                .Be(NameAlreadyExists);
-        }
-
-        [Theory]
         [MemberData(nameof(GrantAttributeData))]
         public async Task CreateGrantAttributeAsync_Test((string name, int displayOrder) gaData)
         {
@@ -117,17 +41,17 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute
             var sut = CreateSubjectUnderTest(_grantAttributeRepo);
 
             // Mock
-            _grantAttributeRepo.GetAllGrantAttributesAsync(Arg.Any<int>())
+            _grantAttributeRepo.GetAllGrantAttributesAsync(Arg.Any<int>(), _tokenSource.Token)
                 .Returns(new List<GrantAttributeResult>
                     {
                         new GrantAttributeResult
                         {
                             Name = gaData.name,
                             DisplayOrder = gaData.displayOrder,
-                            DataTypeId = BusinessLogic.Enums.GrantAttributeDataType.Date
+                            DataTypeId = GrantAttributeDataType.Date
                         }
                     });
-
+            _tokenSource.Dispose();
             _grantAttributeRepo.CreateGrantAttributeAsync(Arg.Any<int>(), Arg.Any<int>(), _gaToCreate)
                  .Returns(new SaveResult());
             _gaToCreate.Name = $"{gaData.name}_Mock";
@@ -151,7 +75,8 @@ namespace EM.Tests.BusinessLogicTests.GrantAttribute
             //Arrange
             var sut = CreateSubjectUnderTest(_grantAttributeRepo);
             //Act
-            var result = await sut.GetGrantAttributesAsync(COMPANY_ID);
+            var result = await sut.GetGrantAttributesAsync(COMPANY_ID, _tokenSource.Token);
+            _tokenSource.Dispose();
             //Assert
             result.Should().NotBeNull();
         }

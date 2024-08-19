@@ -1,4 +1,5 @@
-﻿using EM.Entities.Companies;
+﻿using EM.DTO.GrantAttribute.Enums;
+using EM.Entities.Companies;
 using EM.Entities.Users;
 using System;
 using System.Collections.Generic;
@@ -25,8 +26,8 @@ namespace EM.Entities.GrantAttribute
 
         public EMS_GRANT_ATTRIBUTE()
         {
-            EMS_GRANT_ATTRIBUTE_OPTION_MAPPING = new HashSet<EMS_GRANT_ATTRIBUTE_OPTION_MAPPING>();
-            EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING = new HashSet<EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING>();
+            EMS_GRANT_ATTRIBUTE_OPTION_GRANT = new HashSet<EMS_GRANT_ATTRIBUTE_OPTION_GRANT>();
+            EMS_GRANT_ATTRIBUTE_RS_AWARD = new HashSet<EMS_GRANT_ATTRIBUTE_RS_AWARD>();
             EMS_GRANT_ATTRIBUTE_LIST_VALUE = new HashSet<EMS_GRANT_ATTRIBUTE_LIST_VALUE>();
         }
 
@@ -34,7 +35,7 @@ namespace EM.Entities.GrantAttribute
         public virtual BS__EMS_USER BS__EMS_USER { get; set; }
         public virtual EMS_GRANT_ATTRIBUTE_DATATYPE EMS_GRANT_ATTRIBUTE_DATATYPE { get; set; }
         public virtual ICollection<EMS_GRANT_ATTRIBUTE_LIST_VALUE> EMS_GRANT_ATTRIBUTE_LIST_VALUE { get; set; }
-        public virtual ICollection<EMS_GRANT_ATTRIBUTE_OPTION_MAPPING> EMS_GRANT_ATTRIBUTE_OPTION_MAPPING { get; set; }
-        public virtual ICollection<EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING> EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING { get; set; }
+        public virtual ICollection<EMS_GRANT_ATTRIBUTE_OPTION_GRANT> EMS_GRANT_ATTRIBUTE_OPTION_GRANT { get; set; }
+        public virtual ICollection<EMS_GRANT_ATTRIBUTE_RS_AWARD> EMS_GRANT_ATTRIBUTE_RS_AWARD { get; set; }
     }
 }

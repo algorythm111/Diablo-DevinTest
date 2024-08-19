@@ -4,12 +4,12 @@ using System.Data.Entity.ModelConfiguration;
 namespace EM.Entities.GrantAttribute.Configuration
 {
     /// <summary>
-    /// Allows configuration to be performed on the <see cref="EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING"/> type.    
+    /// Allows configuration to be performed on the <see cref="EMS_GRANT_ATTRIBUTE_RS_AWARD"/> type.    
     /// </summary>
     /// <inheritdoc cref="EntityTypeConfiguration{TEntityType}" />
-    public class EmsGrantAttributeRSAwardMappingConfiguration : EntityTypeConfiguration<EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING>
+    public class EmsGrantAttributeRSAwardMappingConfiguration : EntityTypeConfiguration<EMS_GRANT_ATTRIBUTE_RS_AWARD>
     {
-        private const string DefaultTableName = "EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING";
+        private const string DefaultTableName = "EMS_GRANT_ATTRIBUTE_RS_AWARD";
         private const string Id = "ID";
         private const string CompanyId = "COMPANYID";
         private const string RSAwardId = "RSAWARDID";
@@ -18,7 +18,7 @@ namespace EM.Entities.GrantAttribute.Configuration
         private const string LastModDateTime = "LASTMODDATETIME";
         private const string LastModUserId = "LASTMODUSERID";
 
-        private const string UniqueConstraintName = "EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING_COMPANY_GRANT_GA_UK";
+        private const string UniqueConstraintName = "EMS_GRANT_ATTRIBUTE_RS_AWARD_COMPANY_GRANT_GA_UK";
 
         public EmsGrantAttributeRSAwardMappingConfiguration(string tableName = DefaultTableName)
         {
