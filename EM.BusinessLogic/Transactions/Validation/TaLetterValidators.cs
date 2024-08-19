@@ -56,7 +56,7 @@ namespace EM.BusinessLogic.Transactions.Validation
     {
         public TaLetterTemplateValidator()
         {
-            RuleFor(x => x.Bytes).NotEmpty();
+            RuleFor(x => x.Bytes).NotEmpty().WordDocument().TaLetterFields().WithName(x => x.LetterName);
             RuleFor(x => x.Bytes.Length).LessThanOrEqualTo(20 * 1024 * 1024).When(x => x.Bytes != null);
             RuleFor(x => x.ContentType).MaximumLength(255).NotEmpty();
         }

@@ -42,6 +42,7 @@ using EM.Entities.Workflow;
 using EM.Utilities.Extensions;
 using Hangfire;
 using LinqKit;
+using Medallion.Threading;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
 using Syncfusion.DocIO.DLS;
@@ -67,6 +68,7 @@ namespace EM.Entities.Repositories
         private readonly IPlanRepository _planRepository;
         private readonly IDocumentManagementRepository _documentManagementRepository;
         private readonly IOracleFunctions _oracleFunctions;
+        private readonly IDistributedLockProvider _synchronizationProvider;
 
         public TransactionRepository(
             IOracleContext databaseContext,
@@ -81,7 +83,8 @@ namespace EM.Entities.Repositories
             ILongSharesLotRepository longSharesLotRepository,
             IPlanRepository planRepository,
             IDocumentManagementRepository documentManagementRepository,
-            IOracleFunctions oracleFunctions
+            IOracleFunctions oracleFunctions,
+            IDistributedLockProvider synchronizationProvider
             ) : base(databaseContext)
         {
             _awardRepo = awardRepo;
@@ -96,6 +99,7 @@ namespace EM.Entities.Repositories
             _planRepository = planRepository;
             _documentManagementRepository = documentManagementRepository;
             _oracleFunctions = oracleFunctions;
+            _synchronizationProvider = synchronizationProvider;
         }
 
         /// <summary>
@@ -5211,7 +5215,7 @@ namespace EM.Entities.Repositories
             var entity = await context.TA_LETTERS
                 .FirstOrDefaultAsync(x => x.TA_LETTER_TEMPLATE.COMPANYID == companyID && x.LETTERID == model.Id, ct);
 
-            if (entity == null) return ResultErrorFactory.GetErrorResult("Entity was not found");
+            if (entity == null) return ResultErrorFactory.GetErrorResult("TA letter not found. Please try again or contact support for assistance.");
 
             entity.SCHEDULE = model.Schedule;
             entity.LETTERNAME = model.LetterName;
@@ -5238,7 +5242,7 @@ namespace EM.Entities.Repositories
                 var entity = await context.TA_LETTERS
                     .FirstOrDefaultAsync(x => x.TA_LETTER_TEMPLATE.COMPANYID == companyID && x.LETTERID == model.Id, ct);
 
-                if (entity == null) return ResultErrorFactory.GetErrorResult("Entity was not found.");
+                if (entity == null) return ResultErrorFactory.GetErrorResult("TA letter not found. Please try again or contact support for assistance.");
 
                 if (await context.TA_LETTER_LOG.AnyAsync(x => x.LETTERID == model.Id && x.COMPANYID == companyID && x.CONTROLNUMBER == model.ControlNumber, ct))
                 {
@@ -5319,6 +5323,7 @@ namespace EM.Entities.Repositories
                             .ForContext("IsManual", isManual)
                             .ForContext("Date", currentDate);
 
+            using (await _synchronizationProvider.AcquireLockAsync($"TALETTER-{id}", null, ct))
             using (var tr = context.BeginTransaction())
             {
                 if (!isManual && await context.TA_LETTER_LOG.AnyAsync(

@@ -11,20 +11,24 @@ namespace EM.UI.MVC.Helpers
     public static class BrandingHelper
     {
         private const string SiebertDefaultUrlSection = "DefaultSiebertBrandingUrls";
-        private const string TDADefaultUrlSection = "DefaultTDABrandingUrls";
-        private const string TDABrandingUrlsKey = "SOA_TDA_BRANDING_URLS";
+        private const string TdaDefaultUrlSection = "DefaultTDABrandingUrls";
+        private const string TdaBrandingUrlsKey = "SOA_TDA_BRANDING_URLS";
         private const string SiebertBrandingUrlsKey = "SOA_SIEBERT_BRANDING_URLS";
+        private const string NextGenBrandingKey = "NextGentBrand-B7DA145A-9620-4857-B0FC-CAA442D103B8";
 
-        private static readonly ObjectCache _cache = MemoryCache.Default;
+        private static readonly ObjectCache Cache = MemoryCache.Default;
 
-        private static ILogger logger = Log.Logger.ForContext(typeof(BrandingHelper));
+        private static readonly ILogger Logger = Log.Logger.ForContext(typeof(BrandingHelper));
 
-        public const string TDA_BRAND_CLASS = "tda";
-        public const string BAML_BRAND_CLASS = "baml";
-        public const string SIEBERT_BRAND_CLASS = "siebert";
-        public const string TDA_BRAND_COMPANY = "TD Ameritrade";
+        private const string TDA_BRAND_CLASS = "tda";
+        private const string BAML_BRAND_CLASS = "baml";
+        private const string SIEBERT_BRAND_CLASS = "siebert";
+        private const string TDA_BRAND_COMPANY = "TD Ameritrade";
+        private const string NEXTGEN_BRAND = "nextgen";  
+        
 
-        private static object lockObj = new object();
+        private static readonly object LockUrlObj = new object();
+        private static readonly object LockNextGenObj = new object();
 
         [Transaction]
         public static string GetBrandClass(string companyName)
@@ -35,17 +39,17 @@ namespace EM.UI.MVC.Helpers
         }
 
         [Transaction]
-        public static bool IsSiteBrandedBy(string urlsSectionForAppSettings, string brandingUrlsKey)
+        private static bool IsSiteBrandedBy(string urlsSectionForAppSettings, string brandingUrlsKey)
         {
-            var IsSiteBranded = false;
+            var isSiteBranded = false;
 
             try
             {
                 string brandingUrlsFromAppSettings = ConfigurationManager.AppSettings.Get(urlsSectionForAppSettings);
-                logger.Verbose("[BrandingHelper] Branding Urls from AppSettings: {urls}", brandingUrlsFromAppSettings ?? "NULL");
+                Logger.Verbose("[BrandingHelper] Branding Urls from AppSettings: {urls}", brandingUrlsFromAppSettings ?? "NULL");
 
                 string brandingUrls = !string.IsNullOrEmpty(brandingUrlsFromAppSettings) ? brandingUrlsFromAppSettings : GetBrandingUrlsFromDatabase(brandingUrlsKey);
-                logger.Verbose("[BrandingHelper] Branding Urls: {brandingUrls}", brandingUrls);
+                Logger.Verbose("[BrandingHelper] Branding Urls: {brandingUrls}", brandingUrls);
 
                 if (!string.IsNullOrEmpty(brandingUrls))
                 {
@@ -54,22 +58,22 @@ namespace EM.UI.MVC.Helpers
 
                     if (tdaBrandingUrlsList.Any(url => host.Contains(url)))
                     {
-                        logger.Verbose("[BrandingHelper] Host matched with one of the branding urls from {brandingUrlsKey}", brandingUrlsKey);
-                        IsSiteBranded = true;
+                        Logger.Verbose("[BrandingHelper] Host matched with one of the branding urls from {brandingUrlsKey}", brandingUrlsKey);
+                        isSiteBranded = true;
                     }
                 }
             }
             catch (Exception e)
             {
-                logger.Error(e, "[BrandingHelper] Error while request {brandingUrlsKey} Schema property", brandingUrlsKey);
+                Logger.Error(e, "[BrandingHelper] Error while request {brandingUrlsKey} Schema property", brandingUrlsKey);
             }
 
-            return IsSiteBranded;
+            return isSiteBranded;
         }
 
         public static bool IsTdaBrand()
         {
-            return IsSiteBrandedBy(TDADefaultUrlSection, TDABrandingUrlsKey);
+            return IsSiteBrandedBy(TdaDefaultUrlSection, TdaBrandingUrlsKey);
         }
 
         public static bool IsSiebertBrand()
@@ -83,49 +87,90 @@ namespace EM.UI.MVC.Helpers
             return companyName.ToLower() == BAML_BRAND_CLASS;
         }
 
+        public static bool IsNextGenBrand()
+        {
+            var isNextGenBrand = false;
+            
+            try
+            {
+                lock (LockNextGenObj)
+                {
+                    var brandingValue = GetBrandingValueFromCache(NextGenBrandingKey);
+
+                    if (string.IsNullOrEmpty(brandingValue))
+                    {
+                        Logger.Debug("[BrandingHelper] Reading the Branding info from DB For NextGen Brand");
+                        try
+                        {
+                            brandingValue = DatabaseHelper.GetDbaBrand().Result;
+                            Logger.Debug("[BrandingHelper] Branding read from the DB is {brandingValue}", brandingValue);
+                        }
+                        catch (Exception e)
+                        {
+                            Logger.Error(e, "[BrandingHelper] Error while getting NextGen Brand Info");
+                        }
+                        
+                        if (!string.IsNullOrEmpty(brandingValue))
+                        {
+                            Cache.Set(NextGenBrandingKey, brandingValue, new CacheItemPolicy());
+                        }
+                    }
+
+                    isNextGenBrand = !string.IsNullOrEmpty(brandingValue) &&
+                                     brandingValue.Equals(NEXTGEN_BRAND, StringComparison.OrdinalIgnoreCase);
+                }
+            }
+            catch (Exception e)
+            {
+                Logger.Error(e, "[BrandingHelper] Error while getting NextGen Brand Info");
+            }
+            
+            return isNextGenBrand;
+        }
+
         private static string GetBrandingUrlsFromDatabase(string brandingUrlsKey)
         {
             string brandingUrls = string.Empty;
 
             try
             {
-                lock (lockObj)
+                lock (LockUrlObj)
                 {
-                    brandingUrls = GetBrandingUrlsFromCache(brandingUrlsKey);
+                    brandingUrls = GetBrandingValueFromCache(brandingUrlsKey);
 
                     if (string.IsNullOrEmpty(brandingUrls))
                     {
-                        logger.Debug("[BrandingHelper] Reading Branding Urls from DB for {brandingUrlsKey}", brandingUrlsKey);
+                        Logger.Debug("[BrandingHelper] Reading Branding Urls from DB for {brandingUrlsKey}", brandingUrlsKey);
                         try
                         {
                             brandingUrls = DatabaseHelper.GetSchemaPropertyAsync(brandingUrlsKey).Result;
-                            logger.Debug("[BrandingHelper] Branding Urls from DB {brandingUrls}", brandingUrls);
+                            Logger.Debug("[BrandingHelper] Branding Urls from DB {brandingUrls}", brandingUrls);
                         }
                         catch (Exception e)
                         {
-                            logger.Error(e, "[BrandingHelper] Error while read {brandingUrls} Schema property", brandingUrlsKey);
+                            Logger.Error(e, "[BrandingHelper] Error while read {brandingUrls} Schema property", brandingUrlsKey);
                         }
 
                         if (!string.IsNullOrEmpty(brandingUrls))
-                            _cache.Set(brandingUrlsKey, brandingUrls, new CacheItemPolicy());
+                            Cache.Set(brandingUrlsKey, brandingUrls, new CacheItemPolicy());
 
-                        logger.Debug("[BrandingHelper] {brandingUrls} from API: {brandingUrls}", brandingUrlsKey, brandingUrls);
+                        Logger.Debug("[BrandingHelper] {brandingUrls} from API: {brandingUrls}", brandingUrlsKey, brandingUrls);
                     }
 
                 }
             }
             catch (Exception e)
             {
-                logger.Error(e, "[BrandingHelper] Error while read {brandingUrls} Schema property", brandingUrlsKey);
+                Logger.Error(e, "[BrandingHelper] Error while read {brandingUrls} Schema property", brandingUrlsKey);
             }
 
             return brandingUrls;
         }
 
         [Trace]
-        private static string GetBrandingUrlsFromCache(string brandingUrlsKey)
+        private static string GetBrandingValueFromCache(string brandingKey)
         {
-            object cacheValue = _cache.Get(brandingUrlsKey);
+            object cacheValue = Cache.Get(brandingKey);
             return cacheValue != null ? cacheValue.ToString() : string.Empty;
         }
     }

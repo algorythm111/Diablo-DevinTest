@@ -34,7 +34,6 @@ namespace settings.utilities {
         private init() : void{
             this.utilitiesMainService.isInitialized.intialized = true;
             this.acceptedTypes = ["xls", "xlsx", "csv", "psv", "txt"];
-            this.selectedAction = Action.ValidateForError;
             this.fileTypes = [
                 {
                     type: "custom",

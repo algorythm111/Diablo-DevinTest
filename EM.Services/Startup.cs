@@ -80,6 +80,8 @@ using EM.Utilities.Extensions;
 using EM.Utilities.Interfaces;
 using EM.Utilities.Middleware;
 using Hangfire;
+using Medallion.Threading;
+using Medallion.Threading.Oracle;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -231,8 +233,10 @@ namespace EM.Services
             });
 
             // connection
+            string connectionString = ConfigurationManager.ConnectionStrings["OracleContext"].ConnectionString;
             collection.AddScoped<IOracleContext, OracleContext>();
             collection.AddSingleton<IOracleFunctions, OracleFunctionsProxy>();
+            collection.AddSingleton<IDistributedLockProvider>(_ => new OracleDistributedSynchronizationProvider(connectionString));
 
             //session providers
             collection.AddScoped<ISessionProvider, SessionProvider>();
@@ -544,8 +548,8 @@ namespace EM.Services
             #endregion
 
             collection.AddScoped<IDocumentManagementNotificationRepository, DocumentManagementNotificationRepository>();
-            collection.AddScoped<ICorrelationProvider>(x => new NewRelicCorrelationProvider(ConfigurationManager.ConnectionStrings["OracleContext"].ConnectionString, 3000));
-            collection.AddScoped<ICorrelationStorage>(x => new OracleStore(ConfigurationManager.ConnectionStrings["OracleContext"].ConnectionString));
+            collection.AddScoped<ICorrelationProvider>(x => new NewRelicCorrelationProvider(connectionString, 3000));
+            collection.AddScoped<ICorrelationStorage>(x => new OracleStore(connectionString));
             collection.AddScoped<ICorrelationService, CorrelationService>();
 
             #region Investor View
