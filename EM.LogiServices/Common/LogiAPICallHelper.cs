@@ -12,7 +12,7 @@ namespace EM.LogiServices.Common
     /// <summary>
     /// Rest Client helper
     /// </summary>
-    public class LogiAPICallHelper
+    public static class LogiAPICallHelper
     {
         private static HttpClient httpClient = new HttpClient();
         /// <summary>
