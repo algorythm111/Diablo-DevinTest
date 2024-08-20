@@ -14,7 +14,7 @@ namespace EM.BusinessLogic.Transactions.Validation
 
         protected override string GetDefaultMessageTemplate()
         {
-            return "'{PropertyName}' contains invalid merge fields.";
+            return "The '{PropertyName}' template contains invalid merge fields.";
         }
 
         protected override bool IsValid(PropertyValidatorContext context)
@@ -43,7 +43,7 @@ namespace EM.BusinessLogic.Transactions.Validation
                 }
                 catch (Exception e)
                 {
-                    Log.Error(e, "TaLetterFieldsValidator error: " + e.Message);
+                    Log.Error(e, "TaLetterFieldsValidator error: {Message}", e.Message);
                 }
             }
             return false;
