@@ -12,8 +12,9 @@ namespace EM.LogiServices.Common
     /// <summary>
     /// Rest Client helper
     /// </summary>
-    public static class LogiAPICallHelper
+    public class LogiAPICallHelper
     {
+        private static HttpClient httpClient = new HttpClient();
         /// <summary>
         /// Get the base url from the the settings
         /// </summary>
@@ -81,8 +82,6 @@ namespace EM.LogiServices.Common
         {
             LogiAPIResponseDTO<TResult> returnResult = new LogiAPIResponseDTO<TResult>();
             StringContent httpContent = GetHttpContent(postData);
-            using (HttpClient httpClient = new HttpClient())
-            {
                 if (headers != null)
                 {
                     AddHeaders(headers, httpClient);
@@ -92,7 +91,6 @@ namespace EM.LogiServices.Common
                 {
                     returnResult = ProcessResponse<TResult>(response);
                 }
-            }
             return returnResult;
         }
 
@@ -110,16 +108,12 @@ namespace EM.LogiServices.Common
         {
             LogiAPIResponseDTO<TResult> returnResult = new LogiAPIResponseDTO<TResult>();
             HttpResponseMessage httpResponse = null;
-            using (HttpClient httpClient = new HttpClient())
-            {
                 AddHeaders(headers, httpClient);
                 string url = GetAppBaseUrl() + resourcePath;
                 using (httpResponse = await httpClient.GetAsync(url))
                 {
                     returnResult = ProcessResponse<TResult>(httpResponse);
                 }
-
-            }
 
             return returnResult;
         }
@@ -138,8 +132,6 @@ namespace EM.LogiServices.Common
             LogiAPIResponseDTO<TResult> returnResult = new LogiAPIResponseDTO<TResult>();
             HttpResponseMessage httpResponse = null;
             StringContent httpContent = GetHttpContent(postData);
-            using (HttpClient httpClient = new HttpClient())
-            {
                 AddHeaders(headers, httpClient);
                 string url = GetAppBaseUrl() + resourcePath;
                 using (httpResponse = await httpClient.PutAsync(url, httpContent))
@@ -147,7 +139,6 @@ namespace EM.LogiServices.Common
                     returnResult = ProcessResponse<TResult>(httpResponse);
                 }
 
-            }
 
             return returnResult;
         }
@@ -163,15 +154,13 @@ namespace EM.LogiServices.Common
         {
             LogiAPIResponseDTO<TResult> returnResult = new LogiAPIResponseDTO<TResult>();
             HttpResponseMessage httpResponse = null;
-            using (HttpClient httpClient = new HttpClient())
-            {
+            
                 AddHeaders(headers, httpClient);
                 string url = GetAppBaseUrl() + resourcePath;
                 using (httpResponse = await httpClient.DeleteAsync(url))
                 {
                     returnResult = ProcessResponse<TResult>(httpResponse);
                 }
-            }
 
             return returnResult;
 
