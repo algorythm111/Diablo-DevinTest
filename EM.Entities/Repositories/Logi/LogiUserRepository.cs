@@ -15,6 +15,9 @@ namespace EM.Entities.Repositories.Logi
     /// </summary>
     public class LogiUserRepository : SessionInfoRepository, ILogiUserRepository
     {
+        private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<LogiUserRepository>();
+        private const string ERROR_MESSAGE = "Error during updating logi symphony user mapping on EM database.";
+
         public LogiUserRepository(IOracleContext databaseContext) : base(databaseContext)
         {
 
@@ -67,7 +70,7 @@ namespace EM.Entities.Repositories.Logi
         /// <param name="logiUser"></param>
         /// <param name="loggedInUserId"></param>
         [Transaction]
-        public void UpdateLogiUserMapping(LogiUserMappingDto logiUser, int loggedInUserId)
+        public bool UpdateLogiUserMapping(LogiUserMappingDto logiUser, int loggedInUserId)
         {
             var user = context.LOGI_EMS_USER_MAPPING
                     .Where(x => x.UserId == logiUser.UserId &&
@@ -90,7 +93,16 @@ namespace EM.Entities.Repositories.Logi
                 };
                 context.LOGI_EMS_USER_MAPPING.Add(logiUserMapping);
             }
-            context.SaveChanges();
+            try
+            {
+                context.SaveChanges();
+                return true;
+            }
+            catch (Exception ex)
+            {
+                Log.Error(ex, ERROR_MESSAGE);
+                return false;
+            }
         }
 
     }

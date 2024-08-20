@@ -8,6 +8,6 @@ namespace EM.BusinessLogic.Interfaces.Logi
     {
         Task<Guid> GetLogiAccountId(int userId);
         LogiUserDetailDTO GetNameAndEmailOfUser(int userId);
-        void UpdateLogiUserMapping(LogiUserMappingDto logiUser, int loggedInUserId);
+        bool UpdateLogiUserMapping(LogiUserMappingDto logiUser, int loggedInUserId);
     }
 }
