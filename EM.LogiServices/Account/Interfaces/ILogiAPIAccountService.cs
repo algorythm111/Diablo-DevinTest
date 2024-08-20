@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 
 namespace EM.LogiServices.Account.Interfaces
 {
-    public interface ILogiAPIAccountService
+    public interface ILogiApiAccountService
     {
         /// <summary>
         /// Get Logi Symphony account by its name 

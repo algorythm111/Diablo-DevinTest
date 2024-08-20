@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace EM.LogiServices.Account.Services
 {
-    public class LogiAPISessionService : ILogiAPISessionService
+    public class LogiApiSessionService : ILogiApiSessionService
     {
         /// <summary>
         /// Create Log on Token

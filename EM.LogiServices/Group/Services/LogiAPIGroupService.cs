@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace EM.LogiServices.Group.Services
 {
-    public class LogiGroupPostService : ILogiGroupPostService
+    public class LogiApiGroupService : ILogiApiGroupService
     {
         private  const string LOGI_GROUP_ROUTE = "Group/";
 

@@ -16,7 +16,7 @@ namespace EM.Entities.Repositories.Logi
     public class LogiUserRepository : SessionInfoRepository, ILogiUserRepository
     {
         private static readonly Serilog.ILogger Log = Serilog.Log.ForContext<LogiUserRepository>();
-        private const string ERROR_MESSAGE = "Error during updating logi symphony user mapping on EM";
+        private const string ERROR_MESSAGE = "Error during updating logi symphony user mapping on EM database.";
 
         public LogiUserRepository(IOracleContext databaseContext) : base(databaseContext)
         {

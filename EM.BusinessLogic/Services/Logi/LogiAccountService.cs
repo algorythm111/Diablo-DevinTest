@@ -17,16 +17,16 @@ namespace EM.BusinessLogic.Services.Logi
         private static readonly Serilog.ILogger log = Serilog.Log.ForContext<LogiAccountService>();
 
         private readonly ILogi.ILogiUserRepository _logiUserRepository;
-        private readonly ILogiAPIAccountService _accountService;
-        private readonly ILogiAPISessionService _sessionService;
+        private readonly ILogiApiAccountService _accountService;
+        private readonly ILogiApiSessionService _sessionService;
         private const string CREATE_ACCOUNT_MESSAGE = "Creating account in Logi Symphony";
         private const string UPDATE_USER_MAPPING_MESSAGE = "Update account in EM database";
         private const string CREATE_LOGI_LOGIN_TOKEN_MESSAGE = "Logging to Logi Symphony...";
         private const string CREATE_LOGI_USER_SESSION_MESSAGE = "Create Logi Symphony user session.";
         public LogiAccountService(
             ILogi.ILogiUserRepository logiUserRepository,
-            ILogiAPIAccountService accountService,
-            ILogiAPISessionService sessionService)
+            ILogiApiAccountService accountService,
+            ILogiApiSessionService sessionService)
         {
             _logiUserRepository = logiUserRepository;
             _accountService = accountService;

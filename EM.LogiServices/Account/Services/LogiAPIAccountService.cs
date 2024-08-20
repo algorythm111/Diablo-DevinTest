@@ -10,7 +10,7 @@ using System.Web.Security;
 
 namespace EM.LogiServices.Account.Services
 {
-    public class LogiAPIAccountService : ILogiAPIAccountService
+    public class LogiApiAccountService : ILogiApiAccountService
     {
         private const string LOGI_ACCOUNT_ROUTE = "Account/";
         private const string LOGI_ACCOUNT_NAME_ROUTE = LOGI_ACCOUNT_ROUTE + "Name/";

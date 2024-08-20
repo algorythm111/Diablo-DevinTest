@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 
 namespace EM.LogiServices.Group.Interfaces
 {
-    public interface ILogiGroupPostService
+    public interface ILogiApiGroupService
     {
         Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreateGroup(LogiGroupDataPostDTO groupData);
 
