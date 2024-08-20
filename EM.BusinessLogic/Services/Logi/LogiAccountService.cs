@@ -20,9 +20,9 @@ namespace EM.BusinessLogic.Services.Logi
         private readonly ILogiAPIAccountService _accountService;
         private readonly ILogiAPISessionService _sessionService;
         private const string CREATE_ACCOUNT_MESSAGE = "Creating account in Logi Symphony";
-        private const string UPDATE_USER_MAPPING_MESSAGE = "Update account in EM Database";
+        private const string UPDATE_USER_MAPPING_MESSAGE = "Update account in EM database";
         private const string CREATE_LOGI_LOGIN_TOKEN_MESSAGE = "Logging to Logi Symphony...";
-        private const string CREATE_LOGI_USER_SESSION_MESSAGE = "Create Logi Symphony USER Session.";
+        private const string CREATE_LOGI_USER_SESSION_MESSAGE = "Create Logi Symphony user session.";
         public LogiAccountService(
             ILogi.ILogiUserRepository logiUserRepository,
             ILogiAPIAccountService accountService,
