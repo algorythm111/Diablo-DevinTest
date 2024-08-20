@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 
 namespace EM.LogiServices.Account.Interfaces
 {
-    public interface ILogiSessionService
+    public interface ILogiAPISessionService
     {
         /// <summary>
         /// Create LogOn Token

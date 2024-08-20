@@ -572,9 +572,9 @@ namespace EM.Services
             collection.AddScoped<ICompanyRuleValidationRepository, CompanyRuleValidationRepository>();
             #endregion
             #region Logi Symphony
-            collection.AddScoped<LogiServices.Account.Interfaces.ILogiAccountService, LogiServices.Account.Services.LogiAccountService>();
-            collection.AddScoped<BusinessLogic.Interfaces.Logi.ILogiAccountService, BusinessLogic.Services.Logi.LogiAccountService>();
-            collection.AddScoped<ILogiSessionService, LogiSessionService>();
+            collection.AddScoped<ILogiAPIAccountService, LogiAPIAccountService>();
+            collection.AddScoped<ILogiAccountService, LogiAccountService>();
+            collection.AddScoped<ILogiAPISessionService, LogiAPISessionService>();
             collection.AddScoped<ILogiGroupPostService, LogiGroupPostService>();
             collection.AddScoped<ILogiGroupService, LogiGroupService>();
             #endregion
