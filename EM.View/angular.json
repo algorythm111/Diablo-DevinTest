@@ -68,7 +68,7 @@
               "extractLicenses": false,
               "sourceMap": true,
               "namedChunks": true,
-              "outputPath": "../Content/Angular/dist/certent",
+              "outputPath": "../EM.UI.MVC/Content/Angular/dist/certent",
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
@@ -97,7 +97,7 @@
               "extractLicenses": false,
               "sourceMap": true,
               "namedChunks": true,
-              "outputPath": "../Content/Angular/dist/baml",
+              "outputPath": "../EM.UI.MVC/Content/Angular/dist/baml",
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
@@ -126,7 +126,7 @@
               "extractLicenses": false,
               "sourceMap": true,
               "namedChunks": true,
-              "outputPath": "../Content/Angular/dist/tda",
+              "outputPath": "../EM.UI.MVC/Content/Angular/dist/tda",
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
@@ -155,7 +155,7 @@
               "extractLicenses": false,
               "sourceMap": true,
               "namedChunks": true,
-              "outputPath": "../Content/Angular/dist/easi",
+              "outputPath": "../EM.UI.MVC/Content/Angular/dist/easi",
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
@@ -184,7 +184,7 @@
               "extractLicenses": false,
               "sourceMap": true,
               "namedChunks": true,
-              "outputPath": "../Content/Angular/dist/siebert",
+              "outputPath": "../EM.UI.MVC/Content/Angular/dist/siebert",
               "fileReplacements": [
                 {
                   "replace": "src/environments/environment.ts",
