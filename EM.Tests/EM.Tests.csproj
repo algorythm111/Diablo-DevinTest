@@ -568,7 +568,7 @@
     <Compile Include="Helpers\TestPathProvider.cs" />
     <Compile Include="Helpers\TokenGenerator.cs" />
     <Compile Include="HelperTests\ReflectionHelperTests.cs" />
-    <Compile Include="LogiSymphonyServiceTest\LogiGroupServiceTest.cs" />
+    <Compile Include="LogiServiceTests\LogiGroupServiceTest.cs" />
     <Compile Include="MappingTests\DocumentManagementMapperTests.cs" />
     <Compile Include="MappingTests\ESPPNotificationMapperTests.cs" />
     <Compile Include="MappingTests\LookupMapperTests.cs" />
