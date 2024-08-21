@@ -14,6 +14,7 @@ using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
 using System;
 using System.Collections.Generic;
+using System.Data;
 using System.Data.Entity;
 using System.Linq;
 using System.Numerics;
@@ -97,7 +98,6 @@ namespace EM.Entities.Repositories
                 var equityHolderAttributeData = mappingValues
                     .Find(f => f.EQUITYHOLDERATTRIBUTEID == pa.AttributeId);
 
-                
                 if (equityHolderAttributeData == null)
                 {
                     //creating new PA mapping when already not exists.
@@ -354,27 +354,47 @@ namespace EM.Entities.Repositories
         private void EquityHolderAttributeMappingHistoryNew(int userId,  EquityHolderAttributeUpdateTrackedEntity parameters,int companyId, EquityHolder equityHolder)
         {
             string sourcevalue = "USER";
+            var inAsofDate = new OracleParameter("IN_ASOFDATE", OracleDbType.Date) {
+                Direction = ParameterDirection.Input,
+                CollectionType = OracleCollectionType.PLSQLAssociativeArray,
+                Value = parameters.AsOfDate.ToArray(),
+                Size = parameters.AsOfDate.Count,
+                ArrayBindStatus = Enumerable.Repeat(OracleParameterStatus.Success, parameters.AsOfDate.Count).ToArray()
+            };
+            var inAttributeIds = new OracleParameter("IN_ATTRIBUTEID", OracleDbType.Decimal) {
+                Direction = ParameterDirection.Input,
+                CollectionType = OracleCollectionType.PLSQLAssociativeArray,
+                Value = parameters.AttributeId.ToArray(),
+                Size = parameters.AttributeId.Count,
+                ArrayBindStatus = Enumerable.Repeat(OracleParameterStatus.Success, parameters.AttributeId.Count).ToArray()
+            };
+            var inValues = new OracleParameter("IN_ATTRIBUTEVALUE", OracleDbType.Varchar2) {
+                Direction = ParameterDirection.Input,
+                CollectionType = OracleCollectionType.PLSQLAssociativeArray,
+                Value = parameters.Value.ToArray(),
+                Size = parameters.Value.Count,
+                ArrayBindStatus = Enumerable.Repeat(OracleParameterStatus.Success, parameters.Value.Count).ToArray()
+            };
             var oracleParametersList = new object[]
                 {
-                    new OracleParameter("IN_EQUITYHOLDERID", OracleDbType.Decimal) { Value = equityHolder.EquityHolderId },
+                    new OracleParameter("IN_EQUITYHOLDERID", OracleDbType.Decimal) { Value = equityHolder.Id },
                     new OracleParameter("IN_COMPANYID", OracleDbType.Decimal) { Value = companyId },
-                    parameters.AsOfDate,
-                    parameters.AttributeId,
-                    parameters.Value,
-                    new OracleParameter("IN_SOURCE", OracleDbType.Char) { Value = sourcevalue },
-                    new OracleParameter("IN_USERID", OracleDbType.Decimal) { Value = userId },
-
+                    inAttributeIds,
+                    inValues,
+                    inAsofDate,
+                    new OracleParameter("IN_SOURCE", OracleDbType.Varchar2) { Value = sourcevalue },
+                    new OracleParameter("IN_USERID", OracleDbType.Decimal) { Value = userId }
                 };
-            context.Database.ExecuteSqlCommandAsync("BEGIN " + "UPDATE_TRACKED_ENTITY_BULK(" +
-                                                                    "IN_EQUITYHOLDERID => :equityHolder.EquityHolderId,"+
-                                                                    "IN_COMPANYID => :companyId," +
-                                                                    "IN_ATTRIBUTEID => :parameters.AttributeId," +
-                                                                    "IN_ASOFDATE => :parametersTest.AsOfDate," +
-                                                                    "IN_ATTRIBUTEVALUE => :parameters.Value," +
-                                                                    "IN_SOURCE => :sourcevalue," +
-                                                                    "InUserId => :userId" +
+            context.Database.ExecuteSqlCommand("BEGIN " + "PKG_EQUITYHOLDER_ATTRIBUTE.UPDATE_TRACKED_ENTITY_BULK(" +
+                                                                    "IN_EQUITYHOLDERID => :IN_EQUITYHOLDERID," +
+                                                                    "IN_COMPANYID => :IN_COMPANYID," +
+                                                                    "IN_ATTRIBUTEID => :IN_ATTRIBUTEID," +
+                                                                    "IN_ATTRIBUTEVALUE => :IN_ATTRIBUTEVALUE," +
+                                                                    "IN_ASOFDATE => :IN_ASOFDATE," +
+                                                                    "IN_SOURCE => :IN_SOURCE," +
+                                                                    "IN_USERID => :IN_USERID);" +
                                                                     "END;", oracleParametersList);
-            
+
         }
         [Trace]
         private static void NonTrackedEntityUpdate(int userId, EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING equityHolderData,
@@ -438,7 +458,7 @@ namespace EM.Entities.Repositories
             else
             {
 
-                parameters.AsOfDate.Add(pa.AsOfDate);
+                parameters.AsOfDate.Add((DateTime)pa.AsOfDate);
                 parameters.Value.Add(pa.Value);
                 parameters.AttributeId.Add(pa.AttributeId);
                 //Adding PA history data for tracked entity.

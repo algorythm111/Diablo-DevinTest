@@ -8,10 +8,10 @@ namespace EM.BusinessLogic.EquityHolderAttribute
         
         public List<long> AttributeId { get; set; }
         public List<string> Value { get; set; }
-        public List<DateTime?> AsOfDate { get; set; }
+        public List<DateTime> AsOfDate { get; set; }
         public EquityHolderAttributeUpdateTrackedEntity()
         {
-            AsOfDate = new List<DateTime?>();
+            AsOfDate = new List<DateTime>();
             AttributeId = new List<long>();
             Value = new List<string>();
         }
