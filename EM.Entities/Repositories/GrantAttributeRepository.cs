@@ -164,10 +164,10 @@ namespace EM.Entities.Repositories
 
             if (data == null) return result;
 
-            var grantAttributeAwardMapping = data.EMS_GRANT_ATTRIBUTE_RSAWARD_MAPPING.
+            var grantAttributeAwardMapping = data.EMS_GRANT_ATTRIBUTE_RS_AWARD.
                 Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N"));
 
-            var grantAttributeOptionMapping = data.EMS_GRANT_ATTRIBUTE_OPTION_MAPPING.
+            var grantAttributeOptionMapping = data.EMS_GRANT_ATTRIBUTE_OPTION_GRANT.
                 Any(x => x.EMS_GRANT_ATTRIBUTE.Disable.ToUpper().Equals("N"));
 
             if (grantAttributeAwardMapping || grantAttributeOptionMapping)
@@ -223,12 +223,11 @@ namespace EM.Entities.Repositories
                 CompanyId = grantAttribute.CompanyId,
                 Name = grantAttribute.AttributeName,
                 Description = grantAttribute.Description,
-                DataTypeId = (BusinessLogic.Enums.GrantAttributeDataType)grantAttribute.GrantAttributeDataTypeId,
+                DataTypeId = (GrantAttributeDataType)grantAttribute.GrantAttributeDataTypeId,
                 DisplayOrder = grantAttribute.DisplayOrder,
                 Disable = grantAttribute.Disable.ToUpper().Equals("Y"),
                 LastModDateTime = grantAttribute.LastModDateTime,               
                 ListValue = grantAttribute.ListValue.ToUpper().Equals("Y"),
-                DataTypeId = (GrantAttributeDataType)grantAttribute.GrantAttributeDataTypeId,
                 ListOfValues = grantAttribute.EMS_GRANT_ATTRIBUTE_LIST_VALUE.Select(x => new GrantAttributeListValueResult
                 {
                     Id = x.Id,
