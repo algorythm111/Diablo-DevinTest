@@ -330,7 +330,7 @@ namespace EM.Tests.APIControllerTests
                 Description = "Description",
                 Disable = false,
                 ListValue = true,
-                DataTypeId = 3,
+                DataTypeId = GrantAttributeDataType.Date,
                 ListOfValues = new List<GrantAttributeListValueDto> {
                     new GrantAttributeListValueDto
                     {
