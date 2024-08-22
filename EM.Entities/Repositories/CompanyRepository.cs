@@ -2542,6 +2542,10 @@ namespace EM.Entities.Repositories
             entity.PPT_PCW_PIU_UNVESTED = npo.PCWPiuUnvested ? "Y" : "N";
             entity.PPT_PCW_PIU_REPURCHASED = npo.PCWPiuRepurchased ? "Y" : "N";
 
+            entity.PPT_SHOWESTIMATEDVALUES = npo.ShowEstimatedValues ? "Y" : "N";
+            entity.PPT_ESTIMATEDPRICEVALUE1 = npo.EstimatedPriceValue1;
+            entity.PPT_ESTIMATEDPRICEVALUE2 = npo.EstimatedPriceValue2;
+
             // Other Settings
             var os = company.ParticipantPortalConfiguration.OtherSettings;
             entity.PPT_RSTAX_ELECT_WIZ = os.ShowRSTaxElectionWizard ? "Y" : "N";

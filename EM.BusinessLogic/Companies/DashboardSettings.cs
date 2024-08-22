@@ -41,6 +41,9 @@ namespace EM.BusinessLogic.Companies
         public bool PCWPiuVested { get; set; }
         public bool PCWPiuUnvested { get; set; }
         public bool PCWPiuRepurchased { get; set; }
+        public bool ShowEstimatedValues { get; set; }
+        public decimal? EstimatedPriceValue1 { get; set; }
+        public decimal? EstimatedPriceValue2 { get; set; }
 
         public DashboardSettings()
         { }

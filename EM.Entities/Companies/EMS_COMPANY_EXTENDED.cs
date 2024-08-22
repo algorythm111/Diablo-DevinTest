@@ -977,6 +977,9 @@ namespace EM.Entities.Companies
         
         [StringLength(1)]
         public string PPT_DASH_SHOW_BLACKOUT_PERIOD { get; set; }        
+        public string PPT_SHOWESTIMATEDVALUES { get; set; }
+        public decimal? PPT_ESTIMATEDPRICEVALUE1 { get; set; }
+        public decimal? PPT_ESTIMATEDPRICEVALUE2 { get; set; }
 
     }
 }
