@@ -2838,17 +2838,6 @@
   <ItemGroup>
     <TypeScriptCompile Include="Areas\Reports\Angular\reports.routes.ts" />
   </ItemGroup>
-  <PropertyGroup>
-    <SpaRoot>Angular\</SpaRoot>
-    <SpaDist>Content\Angular\dist\</SpaDist>
-    <DefaultItemExcludes>$(DefaultItemExcludes);$(SpaRoot)node_modules\**</DefaultItemExcludes>
-  </PropertyGroup>
-  <ItemGroup>
-    <Content Include="$(SpaRoot)**" />
-    <Content Remove="$(SpaRoot).angular\cache\**" />
-    <Content Remove="$(SpaRoot)node_modules\**" />
-    <Content Remove="$(SpaRoot)dist\**" />
-  </ItemGroup>
   <ProjectExtensions>
     <VisualStudio>
       <FlavorProperties GUID="{349c5851-65df-11da-9384-00065b846f21}">
@@ -2867,13 +2856,6 @@
       </FlavorProperties>
     </VisualStudio>
   </ProjectExtensions>
-  <Target Name="MvcBuildViews" AfterTargets="AfterBuild" Condition="'$(MvcBuildViews)'=='true'">
-    <!-- "<Exec Command="attrib..." to fix build process for MVC with angular folder included -->
-    <!-- https://stackoverflow.com/a/68342912 -->
-    <Exec WorkingDirectory="Angular" Command="attrib +H node_modules" />
-    <AspNetCompiler VirtualPath="temp" PhysicalPath="$(WebProjectOutputDir)" />
-    <Exec WorkingDirectory="Angular" Command="attrib -H node_modules" />
-  </Target>
   <!-- To modify your build process, add your task inside one of the targets below and uncomment it. 
 	   Other similar extension points exist, see Microsoft.Common.targets.
   <Target Name="BeforeBuild">
@@ -2916,20 +2898,6 @@
     <WriteLinesToFile File="$(Ej2LicenseScript)" Lines="$([System.IO.File]::ReadAllText($(Ej2LicenseScript)).Replace('./node_modules/@syncfusion/ej2-base/dist/ej2-base.umd.min.js','./node_modules/@syncfusion/ej2-base/dist/global/ej2-base.min.js'))" Overwrite="true" />
     <Message Text="Running command: $(ExecCommand)" Importance="high" />
     <Exec Command="$(ExecCommand)" WorkingDirectory="Content" />
-  </Target>
-  <PropertyGroup>
-    <NpmInstallAngularStampFile>Angular/node_modules/.install-stamp</NpmInstallAngularStampFile>
-  </PropertyGroup>
-  <Target Name="AngularAppNpmInstall" BeforeTargets="BeforeBuild" Inputs="Angular/package.json" Outputs="$(NpmInstallAngularStampFile)">
-    <Exec Command="npm install" WorkingDirectory="Angular" />
-    <Touch Files="$(NpmInstallAngularStampFile)" AlwaysCreate="true" />
-  </Target>
-  <Target Name="AngularAppBuild" BeforeTargets="BeforeBuild" Inputs="Angular/package.json" Outputs="$(SpaDist)">
-    <ItemGroup>
-      <AngularDistFiles Include="Content/Angular/dist/**/*" />
-    </ItemGroup>
-    <Exec Command="npm run build-all-production" WorkingDirectory="Angular" Condition="'$(Configuration)'!='Debug'" />
-    <Exec Command="npm run build-all" WorkingDirectory="Angular" Condition="'$(Configuration)'=='Debug' And '@(AngularDistFiles)' == ''" />
   </Target>
   <Target Name="EnsureNuGetPackageBuildImports" BeforeTargets="PrepareForBuild">
     <PropertyGroup>
