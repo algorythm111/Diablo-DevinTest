@@ -2,6 +2,7 @@
 using EM.DTO.Logi;
 using EM.LogiServices.Group.Interfaces;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services.Logi
@@ -40,6 +41,11 @@ namespace EM.BusinessLogic.Services.Logi
         public async Task<LogiAPIResponseDTO<string>> RemoveGroupMember(string groupId, LogiModifyGroupOptionsDTO deleteOptions)
         {
             return await this._logiGroupService.RemoveGroupMembers(groupId, deleteOptions);
+        }
+
+        public async Task<LogiAPIResponseDTO<List<List<LogiGetMemberInfoDto>>>> GetGroupMembersAsync(string groupId)
+        {
+            return await this._logiGroupService.GetGroupMembersAsync(groupId);
         }
     }
 }

@@ -45,7 +45,7 @@ namespace EM.Services.Controllers.LogiApiControllers
 
         [HttpDelete]
         [Route("")]
-        [ResponseType(typeof (string))]
+        [ResponseType(typeof(string))]
         [Transaction(Web = true)]
         public async Task<HttpResponseMessage> DeleteGroup(string groupId)
         {
@@ -62,6 +62,16 @@ namespace EM.Services.Controllers.LogiApiControllers
         public async Task<HttpResponseMessage> RemoveGroupMember(string groupId, LogiModifyGroupOptionsDTO deleteOptions)
         {
             var result = await _logiGroupService.RemoveGroupMember(groupId, deleteOptions);
+            return Request.CreateResponse(result.StatusCode, result);
+        }
+
+        [HttpGet]
+        [Route("GetGroupMembers")]
+        [ResponseType(typeof(string))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> GetGroupMembers(string groupId)
+        {
+            var result = await _logiGroupService.GetGroupMembersAsync(groupId);
             return Request.CreateResponse(result.StatusCode, result);
         }
     }

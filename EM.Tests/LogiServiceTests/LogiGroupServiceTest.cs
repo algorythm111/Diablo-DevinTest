@@ -10,13 +10,13 @@ namespace EM.Tests.LogiSymphonyServiceTest
     [Trait("TestCategory", "UnitTest")]
     public class LogiGroupServiceTest
     {
-        private readonly ILogiGroupPostService _logiGroupPostService;
+        private readonly ILogiApiGroupService _logiApiGroupService;
         private const string GROUP_ID = "a63d43b6-efc2-40c0-bb18-4d443ca8560e";
 
         public LogiGroupServiceTest()
         {
             AutomapperFixture.Initialize();
-            _logiGroupPostService = Substitute.For<ILogiGroupPostService>();
+            _logiApiGroupService = Substitute.For<ILogiApiGroupService>();
         }
 
         [Fact]
@@ -24,14 +24,14 @@ namespace EM.Tests.LogiSymphonyServiceTest
         {
             // Arrange
             string successMsg = "Group deleted successfully";
-            _logiGroupPostService.DeleteGroup(GROUP_ID).Returns(new LogiAPIResponseDTO<string>()
+            _logiApiGroupService.DeleteGroup(GROUP_ID).Returns(new LogiAPIResponseDTO<string>()
             {
                 IsSuccess = true,
                 Result = successMsg
             });
 
             // Act
-            var result = await _logiGroupPostService.DeleteGroup(GROUP_ID);
+            var result = await _logiApiGroupService.DeleteGroup(GROUP_ID);
 
             // Assert
             Assert.NotNull(result);
@@ -43,12 +43,12 @@ namespace EM.Tests.LogiSymphonyServiceTest
         public async Task DeleteGroup_ShouldReturnFailureResponse()
         {
             // Arrange
-            _logiGroupPostService.DeleteGroup(GROUP_ID).Returns(new LogiAPIResponseDTO<string>()
+            _logiApiGroupService.DeleteGroup(GROUP_ID).Returns(new LogiAPIResponseDTO<string>()
             {
                 IsSuccess = false
             });
             // Act
-            var result = await _logiGroupPostService.DeleteGroup(GROUP_ID);
+            var result = await _logiApiGroupService.DeleteGroup(GROUP_ID);
 
             // Assert
             Assert.NotNull(result);
@@ -61,13 +61,13 @@ namespace EM.Tests.LogiSymphonyServiceTest
         {
             // Arrange
             var dto = new LogiModifyGroupOptionsDTO();
-            _logiGroupPostService.RemoveGroupMembers(GROUP_ID, dto).Returns(new LogiAPIResponseDTO<string>()
+            _logiApiGroupService.RemoveGroupMembers(GROUP_ID, dto).Returns(new LogiAPIResponseDTO<string>()
             {
                 IsSuccess = false
             });
 
             // Act
-            var result = await _logiGroupPostService.RemoveGroupMembers(GROUP_ID, dto);
+            var result = await _logiApiGroupService.RemoveGroupMembers(GROUP_ID, dto);
 
             // Assert
             Assert.NotNull(result);
@@ -87,14 +87,14 @@ namespace EM.Tests.LogiSymphonyServiceTest
             {
                 AccountIds = arrAccountIds
             };
-            _logiGroupPostService.RemoveGroupMembers(GROUP_ID, dto).Returns(new LogiAPIResponseDTO<string>()
+            _logiApiGroupService.RemoveGroupMembers(GROUP_ID, dto).Returns(new LogiAPIResponseDTO<string>()
             {
                 IsSuccess = true,
                 Result = successMsg
             });
 
             // Act
-            var result = await _logiGroupPostService.RemoveGroupMembers(GROUP_ID, dto);
+            var result = await _logiApiGroupService.RemoveGroupMembers(GROUP_ID, dto);
 
             // Assert
             Assert.NotNull(result);
@@ -113,14 +113,14 @@ namespace EM.Tests.LogiSymphonyServiceTest
             {
                 AccountIds = arrAccountIds
             };
-            _logiGroupPostService.AddGroupMember(new Guid(GROUP_ID), dto).Returns(new LogiAPIResponseDTO<string>()
+            _logiApiGroupService.AddGroupMember(new Guid(GROUP_ID), dto).Returns(new LogiAPIResponseDTO<string>()
             {
                 IsSuccess = true,
                 Result = successMsg
             });
 
             // Act
-            var result = await _logiGroupPostService.AddGroupMember(new Guid(GROUP_ID), dto);
+            var result = await _logiApiGroupService.AddGroupMember(new Guid(GROUP_ID), dto);
 
             // Assert
             Assert.NotNull(result);

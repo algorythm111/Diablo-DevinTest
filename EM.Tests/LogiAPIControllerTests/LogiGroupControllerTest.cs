@@ -1,0 +1,89 @@
+﻿using EM.BusinessLogic.Interfaces.Logi;
+using EM.DTO.Logi;
+using EM.Services.Controllers.LogiApiControllers;
+using EM.Tests.Helpers;
+using System;
+using System.Threading.Tasks;
+using Xunit;
+
+namespace EM.Tests.LogiAPIControllerTests
+{
+    public class LogiGroupControllerTest : BaseTest
+    {
+        private const string GROUP_ID = "51332f60-bbf8-4783-abbb-4d18fdc10c90"; //Group Name: ESPP Employee 
+        [Trait("TestCategory", "IntegrationTest")]
+        [Fact(Skip = "Used for testing api only.")]
+        public async Task GetGroupMembers_Success()
+        {
+            //Arrange.
+            var sut = GenerateLogiGroupController();
+
+            //Act.
+            var response = await sut.GetGroupMembers(GROUP_ID);
+
+            // Assert.
+            Assert.NotNull(response);
+
+        }
+
+        [Fact(Skip = "Used for testing api only.")]
+        [Trait("TestCategory", "IntegrationTest")]
+        public async Task AddGroupMembers_Success()
+        {
+            //Arrange.
+            var sut = GenerateLogiGroupController();
+            Guid[] arrAccountIds = new Guid[1];
+            arrAccountIds.SetValue(new Guid("2f096cd8-1683-472c-8e4b-bd2e02653e1e"), 0);
+            var dto = new AddGroupMemberDTO
+            {
+                AccountIds = arrAccountIds
+            };
+
+            //Act.
+            var response = await sut.AddGroupMember(new Guid(GROUP_ID), dto);
+
+            // Assert.
+            Assert.NotNull(response);
+
+        }
+
+        [Fact(Skip = "Used for testing api only.")]
+        [Trait("TestCategory", "IntegrationTest")]
+        public async Task RemoveGroupMembers_Success()
+        {
+            //Arrange.
+            var sut = GenerateLogiGroupController();
+            Guid[] arrAccountIds = new Guid[1];
+            arrAccountIds.SetValue(new Guid("2f096cd8-1683-472c-8e4b-bd2e02653e1e"), 0);
+            var dto = new LogiModifyGroupOptionsDTO
+            {
+                AccountIds = arrAccountIds
+            };
+
+            //Act.
+            var response = await sut.RemoveGroupMember(GROUP_ID, dto);
+
+            // Assert.
+            Assert.NotNull(response);
+
+        }
+
+        private LogiGroupController GenerateLogiGroupController(
+           ILogiGroupService logiGroupService = null)
+        {
+            string sUId = string.Empty;
+
+            var controllerContextGenerator = new ContextGenerator();
+            var context = string.IsNullOrEmpty(sUId)
+                ? controllerContextGenerator.GenerateEmptyControllerContext()
+                : controllerContextGenerator.GenerateControllerContext(sUId);
+
+            var controller =
+                new LogiGroupController(logiGroupService ?? LogiGroupService)
+                {
+                };
+
+            return controller;
+        }
+    }
+}

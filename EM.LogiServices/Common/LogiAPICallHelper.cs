@@ -14,7 +14,7 @@ namespace EM.LogiServices.Common
     /// </summary>
     public static class LogiAPICallHelper
     {
-        private static HttpClient httpClient
+        private static HttpClient getHttpClient
         {
             get
             {
@@ -26,7 +26,7 @@ namespace EM.LogiServices.Common
                 return client;
             }
         }
-
+        private static HttpClient httpClient = getHttpClient;
         /// <summary>
         /// Get the base url from the the settings
         /// </summary>

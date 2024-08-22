@@ -3,6 +3,7 @@ using EM.DTO.Logi;
 using EM.LogiServices.Common;
 using EM.LogiServices.Group.Interfaces;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace EM.LogiServices.Group.Services
@@ -86,19 +87,15 @@ namespace EM.LogiServices.Group.Services
             return response;
         }
 
-        public async Task<LogiAPIResponseDTO<string>> GetGroupMembersAsync(string groupId)
+        public async Task<LogiAPIResponseDTO<List<List<LogiGetMemberInfoDto>>>> GetGroupMembersAsync(string groupId)
         {
-            LogiAPIResponseDTO<string> response = new LogiAPIResponseDTO<string>();
+            var response = new LogiAPIResponseDTO<List<List<LogiGetMemberInfoDto>>>();
             var adminCreds = LogiAPICallHelper.GetLogiAdminCreds();
             if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
             {
                 var token = await LogiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
                 var headers = LogiAPICallHelper.GetAuthHeader(token);
-                response = await LogiAPICallHelper.GetAsync<string>(LOGI_FETCH_GROUPMEMBERS + $"/{groupId}/", headers);
-                if (response.IsSuccess)
-                {
-                    response.Result = LOGI_GROUP_REMOVE_GROUP_MEMBERS_SUCCESS;
-                }
+                response = await LogiAPICallHelper.GetAsync<List<List<LogiGetMemberInfoDto>>>(LOGI_FETCH_GROUPMEMBERS + $"/{groupId}/", headers);
             }
             return response;
         }
