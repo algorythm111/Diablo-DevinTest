@@ -2879,9 +2879,10 @@ namespace EM.Entities.Repositories
                 PCWPiuGranted = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_GRANTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWPiuVested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_VESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWPiuUnvested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_UNVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
-                PCWPiuRepurchased = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_REPURCHASED, "Y", StringComparison.InvariantCultureIgnoreCase)
-                //ShowTerminationDetailsOnGrantDetails = String.Equals(entity.N_ShowTerminationDetailsOnGrantDetails, "Y", StringComparison.InvariantCultureIgnoreCase)
-
+                PCWPiuRepurchased = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_REPURCHASED, "Y", StringComparison.InvariantCultureIgnoreCase),
+                ShowEstimatedValues = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_SHOWESTIMATEDVALUES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                EstimatedPriceValue1 = entity.EMS_COMPANY_EXTENDED.PPT_ESTIMATEDPRICEVALUE1,
+                EstimatedPriceValue2 = entity.EMS_COMPANY_EXTENDED.PPT_ESTIMATEDPRICEVALUE2
             };
         }
 
