@@ -33,11 +33,17 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="Certent.EM.Correlation.Abstractions, Version=23.3.3.9, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.23.3.3.9\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.24.4.0.5\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Abstractions, Version=23.3.3.9, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Abstractions.23.3.3.9\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Abstractions.24.4.0.5\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
+    </Reference>
+    <Reference Include="DistributedLock.Core, Version=1.0.0.0, Culture=neutral, PublicKeyToken=12bc08512096ade0, processorArchitecture=MSIL">
+      <HintPath>..\packages\DistributedLock.Core.1.0.7\lib\net462\DistributedLock.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="DistributedLock.Oracle, Version=1.0.0.0, Culture=neutral, PublicKeyToken=12bc08512096ade0, processorArchitecture=MSIL">
+      <HintPath>..\packages\DistributedLock.Oracle.1.0.3\lib\net462\DistributedLock.Oracle.dll</HintPath>
     </Reference>
     <Reference Include="EntityFramework, Version=6.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089, processorArchitecture=MSIL">
       <HintPath>..\packages\EntityFramework.6.2.0\lib\net45\EntityFramework.dll</HintPath>
@@ -1344,6 +1350,7 @@
     <Compile Include="Repositories\PreclearanceRepository.cs" />
     <Compile Include="Repositories\ReportRestrictionRepository.cs" />
     <Compile Include="Repositories\RestrictionRepository.cs" />
+    <Compile Include="Repositories\SandboxEmailRepository.cs" />
     <Compile Include="Repositories\Validation\AnalyticsValidationRepository.cs" />
     <Compile Include="Repositories\Validation\ConnectorValidationRepository.cs" />
     <Compile Include="Repositories\Validation\MaskEntitiesValidationRepository.cs" />

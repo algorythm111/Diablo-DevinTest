@@ -253,6 +253,17 @@
                 }
             });
 
+        $stateProvider.state("CustomImport",
+            {
+                url: "/CustomImport",
+                templateUrl:
+                    "/EM/Areas/Settings/Angular/Utilities/CustomImport/settings.util.customimport.tmpl.html",
+                controller: "SettingsUtilitiesCustomImportController as ctrl",
+                onEnter: function () {
+                    currentContext.set('SETTINGS.UTILITIES.CUSTOMIMPORT');
+                }
+            });
+
         $stateProvider.state("UserGroups",
             {
                 url: "/UserGroups",

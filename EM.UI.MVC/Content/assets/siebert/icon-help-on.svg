@@ -1,15 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 22" width="24" height="22">
-	<defs>
-		<image width="2" height="3" id="img1" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAADAgMAAADEhDYSAAAAAXNSR0IB2cksfwAAAAxQTFRFASFpASFpASFpASFpMMWwWQAAAAR0Uk5TBgXcdZ3R9A0AAAAOSURBVHicYxBgWMDwAQADJgGhcqWQYQAAAABJRU5ErkJggg=="/>
-		<image width="26" height="25" id="img2" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABoAAAAZCAMAAAAYAM5SAAAAAXNSR0IB2cksfwAAAMZQTFRFASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpenhiDwAAAEJ0Uk5TABQ7aAuV2PjMm2DqqToJtf9eEzFMCsGOW7mHiLJW3iXzDMU+PZdvbaCe9DzwL2XKBZSckaUtunh18em9kjBiibfnvM+QuwAAANRJREFUeJyVj2kXgVAQhiOhkJsW2SqRrShrUbb//6cc06Fu84X75XnnPnPmzDDML69UZtlyCf9XuGqtzvP1WpWr0EZoNFviO4itZkPImzaRskIi7XzRyTd2skaZKPR4hchpULVucamupgL1Hl64pwP6A6wGfcBwhNVoCDBMrEwDYI2xGlsAe4LV1AY4M6zmDoBdYLVkAfLKLRrXW6dh4we0CfzvPdsdrXb7LJPDMSuOB5LvO3nhJ4beiZ4RnS9xoutJfDlHxaWut/vj+Xzcb1d8yj/vBTV3EAmPy1aGAAAAAElFTkSuQmCC"/>
-		<image width="10" height="13" id="img3" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAANCAMAAACn6Q83AAAAAXNSR0IB2cksfwAAAEtQTFRFASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpASFpsTQPWAAAABl0Uk5TACpjajGA/+Tc9X9gP0Tf4mYZVWI37zDETtSkILEAAABESURBVHicY2BAAYxMzCwQFisbOwcnF1iMjZuBgYeNF8hk4gMJ8AsACUEhEJNNGKpRhFVUDMISYBOXgAqyssINxs7EAAB40wF7koT8CQAAAABJRU5ErkJggg=="/>
-	</defs>
-	<style>
-		tspan { white-space:pre }
-	</style>
-	<g id="Layer">
-		<use id="Layer" href="#img1" x="11" y="15" />
-		<use id="Layer" href="#img2" x="-1" y="-1" />
-		<use id="Layer" href="#img3" x="7" y="4" />
-	</g>
-</svg>
+<svg width="24" height="22" viewBox="0 0 24 22" xmlns="http://www.w3.org/2000/svg"><title>3A1A51DE-B2E4-4E79-8BBE-309518004ECA</title><g fill="none" fill-rule="evenodd"><path d="M12 15.835c-.529 0-.957.416-.957.927 0 .513.428.927.957.927.528 0 .957-.414.957-.927 0-.511-.429-.927-.957-.927" fill="#FFF"/><path d="M22.522 11.2c0 5.632-4.711 10.198-10.522 10.198-5.81 0-10.522-4.566-10.522-10.198C1.478 5.568 6.19 1.002 12 1.002c5.81 0 10.522 4.566 10.522 10.198z" stroke="#FFF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.13 8.882c0-1.535 1.285-2.781 2.87-2.781 1.584 0 2.87 1.246 2.87 2.781 0 1.536-1.286 2.781-2.87 2.781v2.782" stroke="#FFF" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></g></svg>

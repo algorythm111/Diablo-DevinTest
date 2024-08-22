@@ -17,6 +17,23 @@ namespace EM.UI.MVC.CustomHtmlHelper
             return new HtmlString(owinContext.Get<string>("CSPNonce"));
         }
 
+        public static string GetCSPWithNonce(this HtmlHelper helper)
+        {
+            var owinContext = helper.ViewContext.HttpContext.GetOwinContext();
+            string path = owinContext.Request.Uri.AbsolutePath;
+
+            bool allowUnsafeAttributesInCsp = path.StartsWith("/em/help", StringComparison.OrdinalIgnoreCase)
+                                              || path.Equals("/em/Reports/Loader", StringComparison.OrdinalIgnoreCase)
+                                              || path.Equals("/em/Edit/Document", StringComparison.OrdinalIgnoreCase)
+                                              || path.Equals("/em/Administration/FileManager/Index", StringComparison.OrdinalIgnoreCase);
+
+            CSPHelper cspHelper = new CSPHelper();
+
+            return cspHelper.GetCSP(allowUnsafeAttributesInCsp); ;
+
+        }
+
+
         /// <summary>
         /// Generates an HTML link tag referencing the favicon icon for the current brand.
         /// </summary>
@@ -63,8 +80,7 @@ namespace EM.UI.MVC.CustomHtmlHelper
         {
             if (htmlHelper == null) throw new ArgumentNullException(nameof(htmlHelper));
 
-            string path = BrandingHelper.IsSiebertBrand() ? "~/Content/css/siebert/ej2"
-                        : BrandingHelper.IsBamlBrand() ? "~/Content/css/baml/ej2"
+            string path = BrandingHelper.IsBamlBrand() ? "~/Content/css/baml/ej2"
                         : "~/Content/css/ej2"; // TODO add NextGen
 
             return Styles.Render(path);

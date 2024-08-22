@@ -102,7 +102,7 @@ $dialog-shadow-color: 0 5px 15px rgba($shadow, .5);
 $dialog-header-font-weight: 400;
 $dialog-overlay-opacity: 0;
 $de-par-dlg-hdr-weight: 300;
-
+$dialog-close-button-width: 33px;
 
 // Input
 $input-box-border-color: brand.$neutral-border;
@@ -157,3 +157,16 @@ $spin-fabric-stroke-color: $neutral-quintenaryalt;
 // File Editor
 $fe-tb-focus-bg: $tbar-hover-bg;
 $fe-tb-hover-border-color: $fe-tb-focus-bg;
+
+
+// Toast     
+$toast-position-nrml-distance: 15px;
+$toast-nrml-border-radious: 1px;
+$toast-nrml-padding: 13px;
+$toast-box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
+
+$toast-danger-bg-color: #fff;
+$toast-danger-color: brand.$error;
+$toast-danger-icon-color: $toast-danger-color !default;
+$toast-danger-hover-bg-color: #fff !default;
+$toast-danger-hover-box-shadow: $toast-box-shadow;
