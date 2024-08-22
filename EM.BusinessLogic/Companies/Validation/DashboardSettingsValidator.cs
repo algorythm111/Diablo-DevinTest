@@ -6,13 +6,16 @@ namespace EM.BusinessLogic.Companies.Validation
     {
         public DashboardSettingsValidator()
         {
-            When(ds => ds.ShowEstimatedValues, () =>
-            {
-                When(ds => !ds.EstimatedPriceValue1.HasValue, 
-                    () => RuleFor(ds => ds.EstimatedPriceValue2).NotNull().GreaterThan(0));
-                When(ds => !ds.EstimatedPriceValue2.HasValue, 
-                    () => RuleFor(ds => ds.EstimatedPriceValue1).NotNull().GreaterThan(0));
-            });
+            RuleFor(ds => ds.EstimatedPriceValue1)
+                .NotEmpty()
+                .GreaterThan(0)
+                .When(ds => ds.ShowEstimatedValues && !ds.EstimatedPriceValue2.HasValue)
+                .WithMessage("At least one estimated price value must be specified when 'Show Estimated Price Value' is checked");
+            RuleFor(ds => ds.EstimatedPriceValue2)
+                .NotEmpty()
+                .GreaterThan(0)
+                .When(ds => ds.ShowEstimatedValues && !ds.EstimatedPriceValue1.HasValue)
+                .WithMessage("At least one estimated price value must be specified when 'Show Estimated Price Value' is checked");
         }
     }
 }
