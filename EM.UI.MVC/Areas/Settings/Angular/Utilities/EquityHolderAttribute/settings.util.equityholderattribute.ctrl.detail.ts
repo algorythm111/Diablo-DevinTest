@@ -109,13 +109,13 @@
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.createSavedAlert();
                         if (exitAfterSaving) {
-                            this.$state.go("EquityHolderAttribute", {}, { reload: true });
+                            this.$state.go("ParticipantAttribute", {}, { reload: true });
                             return;
                         }
                         if (this.isCreatingNew) {
                             this.equityHolderAttributeId = result.createdIds[0];
                             this.isCreatingNew = false;
-                            this.$state.go("EquityHolderAttribute.Details", { id: result.createdIds[0] });
+                            this.$state.go("ParticipantAttribute.Details", { id: result.createdIds[0] });
                             return;
                         }
                     }
@@ -167,7 +167,7 @@
                 deletePromise.then((result) => {
                     if (result.successful) {
                         this.uiAlertsService.success(`Participant Attribute deleted: ${this.equityHolderAttribute.name}`);
-                        this.$state.go("EquityHolderAttribute", {}, { reload: true });
+                        this.$state.go("ParticipantAttribute", {}, { reload: true });
                     }
                 }).catch((err) => {
                     this.uiAlertsService.clearAlerts();

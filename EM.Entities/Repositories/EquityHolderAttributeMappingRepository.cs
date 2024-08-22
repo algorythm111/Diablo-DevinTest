@@ -89,7 +89,7 @@ namespace EM.Entities.Repositories
                 .Where(x => mappingIds.Contains(x.EQUITYHOLDERATTRIBUTEMAPPINGID))
                 .ToList();
             //list 
-            EquityHolderAttributeUpdateTrackedEntity parameters = new EquityHolderAttributeUpdateTrackedEntity();
+            List<EquityHolderAttributeMappingCreate> equityHolderAttributeMappingData = new List<EquityHolderAttributeMappingCreate>();
             foreach (var pa in equityHolder.EquityHolderAttributes)
             {
                 result = ValidateMappingData(mappingValues, pa, attributes);
@@ -117,16 +117,16 @@ namespace EM.Entities.Repositories
 
                 else if (equityHolderAttributeData.EMS_EQUITYHOLDER_ATTRIBUTE.ISTRACKED.ToUpper().Equals("Y"))
                 {
-                    TrackedEntityUpdate(userId, pa, historicalMappingData, equityHolderAttributeData, futureMappingData, parameters);
+                    TrackedEntityUpdate(userId, pa, historicalMappingData, equityHolderAttributeData, futureMappingData, equityHolderAttributeMappingData);
                 }
                 else
                 {
                     NonTrackedEntityUpdate(userId, equityHolderAttributeData, pa);
                 }
             }
-            if (parameters.Value.Any())
+            if (equityHolderAttributeMappingData.Count > 0)
             {
-                EquityHolderAttributeMappingHistory(userId, companyId, equityHolder, parameters);
+                EquityHolderAttributeMappingHistory(userId, companyId, equityHolder, equityHolderAttributeMappingData);
             }
             return result;
         }
@@ -342,31 +342,34 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private void EquityHolderAttributeMappingHistory(int userId, int companyId, EquityHolder equityHolder, EquityHolderAttributeUpdateTrackedEntity parameters)
+        private void EquityHolderAttributeMappingHistory(int userId, int companyId, EquityHolder equityHolder, List<EquityHolderAttributeMappingCreate> equityHolderAttributeMappingData)
         {
+            var asOfDates = equityHolderAttributeMappingData.Select(b => b.AsOfDate).ToArray();
+            var attributeIds = equityHolderAttributeMappingData.Select(b => b.AttributeId).ToArray();
+            var attributeValues = equityHolderAttributeMappingData.Select(b => b.Value).ToArray();
             var inAsOfDate = new OracleParameter("IN_ASOFDATE", OracleDbType.Date)
             {
                 Direction = ParameterDirection.Input,
                 CollectionType = OracleCollectionType.PLSQLAssociativeArray,
-                Value = parameters.AsOfDate.ToArray(),
-                Size = parameters.AsOfDate.Count,
-                ArrayBindStatus = Enumerable.Repeat(OracleParameterStatus.Success, parameters.AsOfDate.Count).ToArray()
+                Value = asOfDates,
+                Size = asOfDates.Length,
+                ArrayBindStatus = Enumerable.Repeat(OracleParameterStatus.Success, asOfDates.Length).ToArray()
             };
             var inAttributeIds = new OracleParameter("IN_ATTRIBUTEID", OracleDbType.Decimal)
             {
                 Direction = ParameterDirection.Input,
                 CollectionType = OracleCollectionType.PLSQLAssociativeArray,
-                Value = parameters.AttributeId.ToArray(),
-                Size = parameters.AttributeId.Count,
-                ArrayBindStatus = Enumerable.Repeat(OracleParameterStatus.Success, parameters.AttributeId.Count).ToArray()
+                Value = attributeIds,
+                Size = attributeIds.Length,
+                ArrayBindStatus = Enumerable.Repeat(OracleParameterStatus.Success, attributeIds.Length).ToArray()
             };
             var inValues = new OracleParameter("IN_ATTRIBUTEVALUE", OracleDbType.Varchar2)
             {
                 Direction = ParameterDirection.Input,
                 CollectionType = OracleCollectionType.PLSQLAssociativeArray,
-                Value = parameters.Value.ToArray(),
-                Size = parameters.Value.Count,
-                ArrayBindStatus = Enumerable.Repeat(OracleParameterStatus.Success, parameters.Value.Count).ToArray()
+                Value = attributeValues,
+                Size = attributeValues.Length,
+                ArrayBindStatus = Enumerable.Repeat(OracleParameterStatus.Success, attributeValues.Length).ToArray()
             };
 
             var oracleParametersList = new object[]
@@ -411,7 +414,7 @@ namespace EM.Entities.Repositories
 
         [Trace]
         private void TrackedEntityUpdate(int userId, EquityHolderAttributeMappingCreate pa, IEnumerable<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_HISTORY> historicalMappingData,
-            EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING equityHolderData, IEnumerable<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> futureMappingData, EquityHolderAttributeUpdateTrackedEntity parameters)
+            EMS_EQUITYHOLDER_ATTRIBUTE_EQUITYHOLDER_MAPPING equityHolderData, IEnumerable<EMS_EQUITYHOLDER_ATTRIBUTE_TRACKED_ENTITY_FUTURE_DATA> futureMappingData, List<EquityHolderAttributeMappingCreate> equityHolderAttributeMappingData)
         {
             if (string.IsNullOrWhiteSpace(pa.Value))
             {
@@ -450,10 +453,12 @@ namespace EM.Entities.Repositories
             }
             else
             {
-
-                parameters.AsOfDate.Add((DateTime)pa.AsOfDate);
-                parameters.Value.Add(pa.Value);
-                parameters.AttributeId.Add(pa.AttributeId);
+                equityHolderAttributeMappingData.Add(new EquityHolderAttributeMappingCreate
+                {
+                    Value = pa.Value,
+                    AsOfDate = pa.AsOfDate,
+                    AttributeId = pa.AttributeId,
+                });
             }
         }
 
