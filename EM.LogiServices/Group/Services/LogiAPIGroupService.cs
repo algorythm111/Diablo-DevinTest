@@ -12,6 +12,7 @@ namespace EM.LogiServices.Group.Services
         private const string LOGI_GROUP_ROUTE = "Group/";
         private const string LOGI_ADD_GROUPMEMBERS = "Group/AddMembers/";
         private const string LOGI_REMOVE_GROUPMEMBERS = "Group/RemoveMembers/";
+        private const string LOGI_FETCH_GROUPMEMBERS = "Group/GetMembers/";
         private const string LOGI_GROUP_DELETE_SUCCESS = "Group deleted successfully";
         private const string LOGI_GROUP_REMOVE_GROUP_MEMBERS_SUCCESS = "Group Members deleted successfully";
         private const string LOGI_GROUP_ADD_GROUP_MEMBERS_SUCCESS = "Group Members added successfully";
@@ -77,6 +78,23 @@ namespace EM.LogiServices.Group.Services
                 var token = await LogiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
                 var headers = LogiAPICallHelper.GetAuthHeader(token);
                 response = await LogiAPICallHelper.PostAsync<LogiModifyGroupOptionsDTO, string>(deleteOptions, LOGI_REMOVE_GROUPMEMBERS + $"/{groupId}/", headers);
+                if (response.IsSuccess)
+                {
+                    response.Result = LOGI_GROUP_REMOVE_GROUP_MEMBERS_SUCCESS;
+                }
+            }
+            return response;
+        }
+
+        public async Task<LogiAPIResponseDTO<string>> GetGroupMembersAsync(string groupId)
+        {
+            LogiAPIResponseDTO<string> response = new LogiAPIResponseDTO<string>();
+            var adminCreds = LogiAPICallHelper.GetLogiAdminCreds();
+            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
+            {
+                var token = await LogiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
+                var headers = LogiAPICallHelper.GetAuthHeader(token);
+                response = await LogiAPICallHelper.GetAsync<string>(LOGI_FETCH_GROUPMEMBERS + $"/{groupId}/", headers);
                 if (response.IsSuccess)
                 {
                     response.Result = LOGI_GROUP_REMOVE_GROUP_MEMBERS_SUCCESS;

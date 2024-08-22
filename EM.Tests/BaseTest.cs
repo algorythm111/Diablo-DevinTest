@@ -222,7 +222,7 @@ namespace EM.Tests
         public INotificationBackgroundJobs NotificationBackgroundJobs => _scope.ServiceProvider.GetService<INotificationBackgroundJobs>();
         #region Logi Symphony
         public ILogiGroupService LogiGroupService => _scope.ServiceProvider.GetService<ILogiGroupService>();
-        public ILogiGroupPostService LogiGroupPostService => _scope.ServiceProvider.GetService<ILogiGroupPostService>();
+        public ILogiApiGroupService LogiGroupPostService => _scope.ServiceProvider.GetService<ILogiApiGroupService>();
         #endregion
 
         public SessionScaffolder SessionScaffolder { get; private set; }
@@ -497,7 +497,7 @@ namespace EM.Tests
 
             #region Logi Symphony
             collection.AddScoped<ILogiGroupService, LogiGroupService>();
-            collection.AddScoped<ILogiGroupPostService, LogiGroupPostService>();
+            collection.AddScoped<ILogiApiGroupService, LogiApiGroupService>();
             #endregion
 
             //Add .Net Core Style Configuration
