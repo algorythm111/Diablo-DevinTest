@@ -37,7 +37,7 @@ namespace EM.BusinessLogic.Services.Logi
             return await this._logiGroupService.DeleteGroup(groupId);
         }
 
-        public async Task<LogiAPIResponseDTO<string>> DeleteGroupMembers(string groupId, LogiModifyGroupOptionsDTO deleteOptions)
+        public async Task<LogiAPIResponseDTO<string>> RemoveGroupMember(string groupId, LogiModifyGroupOptionsDTO deleteOptions)
         {
             return await this._logiGroupService.RemoveGroupMembers(groupId, deleteOptions);
         }

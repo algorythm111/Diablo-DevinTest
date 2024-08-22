@@ -3,7 +3,6 @@ using EM.DTO.Logi;
 using EM.LogiServices.Common;
 using EM.LogiServices.Group.Interfaces;
 using System;
-using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace EM.LogiServices.Group.Services
@@ -11,6 +10,11 @@ namespace EM.LogiServices.Group.Services
     public class LogiGroupPostService : ILogiGroupPostService
     {
         private const string LOGI_GROUP_ROUTE = "Group/";
+        private const string LOGI_ADD_GROUPMEMBERS = "Group/AddMembers/";
+        private const string LOGI_REMOVE_GROUPMEMBERS = "Group/RemoveMembers/";
+        private const string LOGI_GROUP_DELETE_SUCCESS = "Group deleted successfully";
+        private const string LOGI_GROUP_REMOVE_GROUP_MEMBERS_SUCCESS = "Group Members deleted successfully";
+        private const string LOGI_GROUP_ADD_GROUP_MEMBERS_SUCCESS = "Group Members added successfully";
 
         public async Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreateGroup(LogiGroupDataPostDTO groupData)
         {
@@ -34,12 +38,13 @@ namespace EM.LogiServices.Group.Services
             if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
             {
                 var token = await LogiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
-                var headers = new Dictionary<string, IEnumerable<string>>
-                {
-                    { "Authorization", new string[] { $"Bearer {token}" } }
-                };
+                var headers = LogiAPICallHelper.GetAuthHeader(token);
 
-                response = await LogiAPICallHelper.PostAsync<AddGroupMemberDTO, string>(groupData, "Group/AddMembers/" + $"/{groupId}/", headers);
+                response = await LogiAPICallHelper.PostAsync<AddGroupMemberDTO, string>(groupData, LOGI_ADD_GROUPMEMBERS + $"/{groupId}/", headers);
+                if (response.IsSuccess)
+                {
+                    response.Result = LOGI_GROUP_ADD_GROUP_MEMBERS_SUCCESS;
+                }
             }
             return response;
 
@@ -52,12 +57,13 @@ namespace EM.LogiServices.Group.Services
             if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
             {
                 var token = await LogiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
-                var headers = new Dictionary<string, IEnumerable<string>>
-                {
-                    { "Authorization", new string[] { $"Bearer {token}" } }
-                };
+                var headers = LogiAPICallHelper.GetAuthHeader(token);
 
-                response = await LogiAPICallHelper.DeleteAsync<string>(LogiConstants.LOGI_DELETE_GROUP + $"/{groupId}/", headers);
+                response = await LogiAPICallHelper.DeleteAsync<string>(LOGI_GROUP_ROUTE + $"/{groupId}/", headers);
+                if (response.IsSuccess)
+                {
+                    response.Result = LOGI_GROUP_DELETE_SUCCESS;
+                }
             }
             return response;
         }
@@ -69,12 +75,12 @@ namespace EM.LogiServices.Group.Services
             if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
             {
                 var token = await LogiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
-                var headers = new Dictionary<string, IEnumerable<string>>
+                var headers = LogiAPICallHelper.GetAuthHeader(token);
+                response = await LogiAPICallHelper.PostAsync<LogiModifyGroupOptionsDTO, string>(deleteOptions, LOGI_REMOVE_GROUPMEMBERS + $"/{groupId}/", headers);
+                if (response.IsSuccess)
                 {
-                    { "Authorization", new string[] { $"Bearer {token}" } }
-                };
-
-                response = await LogiAPICallHelper.PostAsync<LogiModifyGroupOptionsDTO, string>(deleteOptions, LogiConstants.LOGI_REMOVE_GROUPMEMBERS + $"/{groupId}/", headers);
+                    response.Result = LOGI_GROUP_REMOVE_GROUP_MEMBERS_SUCCESS;
+                }
             }
             return response;
         }

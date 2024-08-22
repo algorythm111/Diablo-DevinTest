@@ -10,7 +10,7 @@ namespace EM.BusinessLogic.Interfaces.Logi
 
         Task<LogiAPIResponseDTO> AddGroupMembers(string GroupId, LogiModifyGroupOptionsDTO addOptions);
 
-        Task<LogiAPIResponseDTO<string>> DeleteGroupMembers(string groupId, LogiModifyGroupOptionsDTO deleteOptions);
+        Task<LogiAPIResponseDTO<string>> RemoveGroupMember(string groupId, LogiModifyGroupOptionsDTO deleteOptions);
 
         Task<LogiAPIResponseDTO<string>> DeleteGroup(string groupId);
 

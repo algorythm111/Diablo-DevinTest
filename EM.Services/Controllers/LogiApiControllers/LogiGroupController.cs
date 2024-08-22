@@ -55,13 +55,13 @@ namespace EM.Services.Controllers.LogiApiControllers
 
 
         [HttpPost]
-        [Route("DeleteGroupMembers")]
+        [Route("RemoveGroupMember")]
         [ResponseType(typeof(string))]
         [Transaction(Web = true)]
         // POST: api/LogiGroup
-        public async Task<HttpResponseMessage> DeleteGroupMembers(string groupId, LogiModifyGroupOptionsDTO deleteOptions)
+        public async Task<HttpResponseMessage> RemoveGroupMember(string groupId, LogiModifyGroupOptionsDTO deleteOptions)
         {
-            var result = await _logiGroupService.DeleteGroupMembers(groupId, deleteOptions);
+            var result = await _logiGroupService.RemoveGroupMember(groupId, deleteOptions);
             return Request.CreateResponse(result.StatusCode, result);
         }
     }
