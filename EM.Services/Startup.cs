@@ -80,6 +80,8 @@ using EM.Utilities.Extensions;
 using EM.Utilities.Interfaces;
 using EM.Utilities.Middleware;
 using Hangfire;
+using Medallion.Threading;
+using Medallion.Threading.Oracle;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -231,8 +233,10 @@ namespace EM.Services
             });
 
             // connection
+            string connectionString = ConfigurationManager.ConnectionStrings["OracleContext"].ConnectionString;
             collection.AddScoped<IOracleContext, OracleContext>();
             collection.AddSingleton<IOracleFunctions, OracleFunctionsProxy>();
+            collection.AddSingleton<IDistributedLockProvider>(_ => new OracleDistributedSynchronizationProvider(connectionString));
 
             //session providers
             collection.AddScoped<ISessionProvider, SessionProvider>();
@@ -544,8 +548,8 @@ namespace EM.Services
             #endregion
 
             collection.AddScoped<IDocumentManagementNotificationRepository, DocumentManagementNotificationRepository>();
-            collection.AddScoped<ICorrelationProvider>(x => new NewRelicCorrelationProvider(ConfigurationManager.ConnectionStrings["OracleContext"].ConnectionString, 3000));
-            collection.AddScoped<ICorrelationStorage>(x => new OracleStore(ConfigurationManager.ConnectionStrings["OracleContext"].ConnectionString));
+            collection.AddScoped<ICorrelationProvider>(x => new NewRelicCorrelationProvider(connectionString, 3000));
+            collection.AddScoped<ICorrelationStorage>(x => new OracleStore(connectionString));
             collection.AddScoped<ICorrelationService, CorrelationService>();
 
             #region Investor View
@@ -568,10 +572,10 @@ namespace EM.Services
             collection.AddScoped<ICompanyRuleValidationRepository, CompanyRuleValidationRepository>();
             #endregion
             #region Logi Symphony
-            collection.AddScoped<LogiServices.Account.Interfaces.ILogiAccountService, LogiServices.Account.Services.LogiAccountService>();
-            collection.AddScoped<BusinessLogic.Interfaces.Logi.ILogiAccountService, BusinessLogic.Services.Logi.LogiAccountService>();
-            collection.AddScoped<ILogiSessionService, LogiSessionService>();
-            collection.AddScoped<ILogiGroupPostService, LogiGroupPostService>();
+            collection.AddScoped<ILogiApiAccountService, LogiApiAccountService>();
+            collection.AddScoped<ILogiAccountService, LogiAccountService>();
+            collection.AddScoped<ILogiApiSessionService, LogiApiSessionService>();
+            collection.AddScoped<ILogiApiGroupService, LogiApiGroupService>();
             collection.AddScoped<ILogiGroupService, LogiGroupService>();
             #endregion
             

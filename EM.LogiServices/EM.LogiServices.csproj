@@ -37,6 +37,9 @@
     <Reference Include="System" />
     <Reference Include="System.Configuration" />
     <Reference Include="System.Core" />
+    <Reference Include="System.Net.Http.Formatting, Version=5.2.9.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35, processorArchitecture=MSIL">
+      <HintPath>..\packages\Microsoft.AspNet.WebApi.Client.5.2.9\lib\net45\System.Net.Http.Formatting.dll</HintPath>
+    </Reference>
     <Reference Include="System.Web" />
     <Reference Include="System.Xml.Linq" />
     <Reference Include="System.Data.DataSetExtensions" />
@@ -46,18 +49,19 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
-    <Compile Include="Account\Interfaces\ILogiAccountService.cs" />
-    <Compile Include="Account\Interfaces\ILogiSessionService.cs" />
-    <Compile Include="Account\Services\LogiSessionService.cs" />
-    <Compile Include="Account\Services\LogiAccountService.cs" />
+    <Compile Include="Account\Interfaces\ILogiAPIAccountService.cs" />
+    <Compile Include="Account\Interfaces\ILogiAPISessionService.cs" />
+    <Compile Include="Account\Services\LogiAPISessionService.cs" />
+    <Compile Include="Account\Services\LogiAPIAccountService.cs" />
     <Compile Include="Common\LogiConstants.cs" />
     <Compile Include="Common\LogiAPICallHelper.cs" />
-    <Compile Include="Group\Interfaces\ILogiGroupPostService.cs" />
-    <Compile Include="Group\Services\LogiGroupPostService.cs" />
+    <Compile Include="Group\Interfaces\ILogiAPIGroupService.cs" />
+    <Compile Include="Group\Services\LogiAPIGroupService.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup />
   <ItemGroup>
+    <None Include="app.config" />
     <None Include="packages.config" />
   </ItemGroup>
   <ItemGroup>

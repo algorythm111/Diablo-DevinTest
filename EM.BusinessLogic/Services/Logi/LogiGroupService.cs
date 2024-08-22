@@ -9,9 +9,9 @@ namespace EM.BusinessLogic.Services.Logi
 {
     public class LogiGroupService : ILogiGroupService
     {
-        private readonly ILogiGroupPostService _logiGroupService;
+        private readonly ILogiApiGroupService _logiGroupService;
 
-        public LogiGroupService(ILogiGroupPostService groupService)
+        public LogiGroupService(ILogiApiGroupService groupService)
         {
             this._logiGroupService = groupService;
         }

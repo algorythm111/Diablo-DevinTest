@@ -75,6 +75,7 @@ namespace EM.Entities.Repositories
             var isLongSharesEnabled = features.Contains(FeatureCode.LongShares);
             var isDocumentManagementEnabled = features.Contains(FeatureCode.DocumentManagement);
             var IsLogiReportingEnabled = features.Contains(FeatureCode.EnableLogiReporting);
+            var isPeriodEndCLoseEnabled = features.Contains(FeatureCode.ENABLE_PERIOD_END_CLOSE);
 
             if (!enableAuditUI)
             {
@@ -121,6 +122,11 @@ namespace EM.Entities.Repositories
             if (IsLogiReportingEnabled)
             {
                 paths.RemoveAll(p => p == "REPORTS.RUNREPORTS" || p == "REPORTS.REPORTBUILDER");
+            }
+
+            if (!isPeriodEndCLoseEnabled)
+            {
+                paths.RemoveAll(p => p == "SETTINGS.ACCOUNTING.PERIODENDCLOSE");
             }
 
             return paths;

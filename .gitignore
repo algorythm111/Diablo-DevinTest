@@ -432,13 +432,6 @@ EM.Services/EM.Services.XML
 /EM.UI.MVC/Areas/Settings/Angular/Company/Contacts/*.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.contactList.js
 /EM.UI.MVC/Areas/Settings/Angular/Company/settings.company.ctrl.header.js
-/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.epf.js
-/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.evf.js
-/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.performanceflags.js
-/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.svc.accountingService.js
-/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.settingsPerfSettings.js
-/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.svc.accountingGateway.js
-/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.apf.js
 /EM.UI.MVC/Areas/Settings/Angular/Securities/settings.securities.types.js
 
 # Document Management stuff that's in TypeScript
@@ -567,10 +560,16 @@ serilog.local.json
 /EM.UI.MVC/Scripts/Angular/modules/uicomponents/list-view.js
 
 # Settings - Accounting
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.epf.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.evf.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.performanceflags.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.svc.accountingService.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.settingsPerfSettings.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.svc.accountingGateway.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.apf.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.route.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.module.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.dir.listpage.js
-# Settings - Accounting
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.accountingsetup.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.apf.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.countryrule.js
@@ -601,6 +600,9 @@ serilog.local.json
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.route.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.svc.accountingGateway.js
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.svc.accountingService.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.modeling.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.peerGroupVolatilityDetails.js
+/EM.UI.MVC/Areas/Settings/Angular/Accounting/PeriodEndClose/settings.accounting.ctrl.periodendclose.js
 
 # Settings - Accounting - ESPPForfeiturePercentage
 /EM.UI.MVC/Areas/Settings/Angular/Accounting/ESPPForfeiturePercentage/settings.accounting.ctrl.esppForfeiturePercentage.js
@@ -866,8 +868,6 @@ EM.UI.MVC/Scripts/Angular/modules/uicomponents/forminput.ts
 
 
 /EM.UI.MVC/Areas/Reports/Angular/reports.svc.reportService.js
-/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.modeling.js
-/EM.UI.MVC/Areas/Settings/Angular/Accounting/settings.accounting.ctrl.peerGroupVolatilityDetails.js
 /EM.UI.MVC/Areas/Reports/Angular/BatchReporting/reports.batch.ctrl.batchReportDetails.js
 /EM.UI.MVC/Scripts/Angular/modules/account/account.ctrl.resetPassword.js
 /EM.UI.MVC/Areas/Reports/Angular/*.js
