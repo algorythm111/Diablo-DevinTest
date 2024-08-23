@@ -3315,7 +3315,7 @@ namespace EM.Entities.Repositories
 
                             if (isDOBChanged || hireDateChanges || isPAValueChanged)
                             {
-                                string failedGrants = GrantUpdateRETaxREDate(equityHolderId, companyId);
+                                string failedGrants = _paMappingRepo.GrantUpdateRETaxREDate(equityHolderId, companyId);
                                 if (!string.IsNullOrWhiteSpace(failedGrants))
                                 {
                                     var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
