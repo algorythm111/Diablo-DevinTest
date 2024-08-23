@@ -128,11 +128,11 @@
                             <div class="col-sm-3" ng-if="ctrl.grantService.useMulticurrencyLayout">
                                 <div class="form form-group">
                                     <label class="control-label" for="currencyExchangeRate">CURRENCY EXCHANGE RATE</label>
-                                        <input type="text" class="form-control input-sm text-right"
-                                               name="currencyExchangeRate" id="currencyExchangeRate"
-                                               ng-change="ctrl.calculateGrantPrice(grant)"
-                                               ng-disabled="ctrl.grantService.grant.grantPriceInput.currency === ctrl.grantService.grant.stockExchangeCurrency"
-                                               ng-model="ctrl.grantService.grant.grantPriceInput.exchangeRate" format-numbers precision="16" valuetype="price"/>
+                                    <input type="text" class="form-control input-sm text-right"
+                                           name="currencyExchangeRate" id="currencyExchangeRate"
+                                           ng-change="ctrl.calculateGrantPrice(grant)"
+                                           ng-disabled="ctrl.grantService.grant.grantPriceInput.currency === ctrl.grantService.grant.stockExchangeCurrency"
+                                           ng-model="ctrl.grantService.grant.grantPriceInput.exchangeRate" format-numbers precision="16" valuetype="price" />
                                 </div>
                             </div>
 
@@ -399,8 +399,10 @@
                             <!--RETIREMENT ELIGIBILITY DATE-->
                             <div class="col-sm-3" ng-if="ctrl.grantService.grant.awardType !== 'PIU'">
                                 <div class="form-group">
-                                    <label class="control-label" for="retEligDate">RETIREMENT ELIGIBILITY DATE
-                                        <span ng-if="ctrl.grantService.grant.retirementEligibilityRuleName">({{ctrl.grantService.grant.retirementEligibilityRuleName}})</span> </label>
+                                    <label class="control-label" for="retEligDate">
+                                        RETIREMENT ELIGIBILITY DATE
+                                        <span ng-if="ctrl.grantService.grant.retirementEligibilityRuleName">({{ctrl.grantService.grant.retirementEligibilityRuleName}})</span>
+                                    </label>
                                     <div class="row">
                                         <div class="col-xs-11">
                                             <date-picker-input input-id="retEligDate" input-name="retEligDate" date-change="ctrl.changeREDate()" date-model="ctrl.grantService.grant.retirementEligibilityDate"></date-picker-input>
@@ -419,18 +421,19 @@
                             <!--TAXATION RE DATE-->
                             <div class="col-sm-3" ng-if="ctrl.isTaxationDateApplicable()">
                                 <div class="form-group">
-                                    <label class="control-label" for="taxationREDate">TAXATION RETIREMENT ELIGIBILITY DATE
-                                        <span ng-if="ctrl.grantService.grant.taxationRetirementEligibilityRuleName">({{ctrl.grantService.grant.taxationRetirementEligibilityRuleName}}) </span> </label>
+                                    <label class="control-label" for="taxationREDate">
+                                        TAXATION RETIREMENT ELIGIBILITY DATE
+                                        <span ng-if="ctrl.grantService.grant.taxationRetirementEligibilityRuleName">({{ctrl.grantService.grant.taxationRetirementEligibilityRuleName}}) </span>
+                                    </label>
                                     <div class="row">
                                         <div class="col-xs-11">
-                                            <date-picker-input input-id="taxationREDate" input-name="taxationREDate" date-change="ctrl.changeTaxREDate()"  date-model="ctrl.grantService.grant.taxationREDate" is-disabled="!ctrl.grantService.grant.taxationRetirementEligible"></date-picker-input>
+                                            <date-picker-input input-id="taxationREDate" input-name="taxationREDate" date-change="ctrl.changeTaxREDate()" date-model="ctrl.grantService.grant.taxationREDate" is-disabled="!ctrl.grantService.grant.taxationRetirementEligible"></date-picker-input>
                                         </div>
                                         <div class="col-xs-1 addon-with-datepicker" ng-if="ctrl.grantService.grant.taxationRetirementEligible">
                                             <span class="input-group-addon grants-input-btn" ng-class="{'readonly-enabled': ctrl.isCurrentProfileReadOnly}" ng-click="!ctrl.isCurrentProfileReadOnly && ctrl.calculateTaxREDate()">
-                                                <span class="glyphicon" 
-                                                      ng-class="{'glyphicon-refresh glyphicon-refresh-animate': ctrl.loadingTaxationREDate, 'glyphicon-import': !ctrl.loadingTaxationREDate}" 
-                                                      title="Calculate Taxation Retirement Eligibility Date"
-                                                ></span>
+                                                <span class="glyphicon"
+                                                      ng-class="{'glyphicon-refresh glyphicon-refresh-animate': ctrl.loadingTaxationREDate, 'glyphicon-import': !ctrl.loadingTaxationREDate}"
+                                                      title="Calculate Taxation Retirement Eligibility Date"></span>
                                             </span>
                                         </div>
                                     </div>
@@ -1063,6 +1066,39 @@
                         </div>
                     </div>
                 </uib-accordion-group>
+
+                <!-- Grant Attribute -->
+                <div class="row" ng-if="ctrl.grantService.grant.grantAttributes && ctrl.grantService.grant.grantAttributes.length > 0">
+                    <div class="col-sm-12">
+                        <uib-accordion close-others="false">
+                            <uib-accordion-group class="card card-default card-section" is-open="ctrl.grantAttributeSection.open">
+                                <uib-accordion-heading>
+                                    <span class="card-heading no-border">Grant Attribute</span>
+                                    <i class="pull-right glyphicon" ng-class="{'glyphicon-chevron-down': ctrl.grantAttributeSection.open, 'glyphicon-chevron-right': !ctrl.grantAttributeSection.open}"></i>
+                                </uib-accordion-heading>
+                                <div class="row">
+                                    <div ng-repeat="grantAttribute in ctrl.grantService.grant.grantAttributes track by $index">
+                                        <div class="clearfix" ng-if="$index % 2 == 0"></div>
+                                        <div class="col-sm-6">
+                                            <div class="col-sm-6 form form-group">
+                                                <label class="form-label" for="grantAttributeValue" title={{grantAttribute.description}}>
+                                                    {{grantAttribute.name}}
+                                                </label>
+                                                <date-picker-input input-id="grantAttributeValue" input-name="grantAttributeValue" ng-if="grantAttribute.dataTypeId === GrantAttributeDataType.Date"
+                                                       date-model="ctrl.grantService.grant.grantAttributes[$index].value" date-change="ctrl.setDirty(ctrl.grantService.grant.grantAttributes[$index])"></date-picker-input>
+                                                <input type="text" ng-if="grantAttribute.dataTypeId === GrantAttributeDataType.Number" input-id="grantAttributeValue" input-name="grantAttributeValue" class="form-control input-sm" ng-maxlength="ctrl.grantAttributeValueMaxLength"
+                                                       ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.grantService.grant.grantAttributes[$index])" ng-model="ctrl.grantService.grant.grantAttributes[$index].value" element-modifier="inputValModifier" format-numbers />
+                                                <input type="text" ng-if="grantAttribute.dataTypeId === GrantAttributeDataType.Text" input-id="grantAttributeValue" input-name="grantAttributeValue" class="form-control input-sm" ng-maxlength="ctrl.grantAttributeValueMaxLength"
+                                                       ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.grantService.grant.grantAttributes[$index])" ng-model="ctrl.grantService.grant.grantAttributes[$index].value" element-modifier="inputValModifier" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </uib-accordion-group>
+                        </uib-accordion>
+                    </div>
+                </div>
+
             </uib-accordion>
         </div>
     </div>

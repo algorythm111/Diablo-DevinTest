@@ -1116,6 +1116,15 @@
                     return;
                 }
 
+                if (me.grantService.grant.grantAttributes && grantService.grant.grantAttributes.length > 0) {
+                    me.grantService.grant.grantAttributes = me.grantService.grant.grantAttributes.filter(grantAttribute => grantAttribute.isDirty).map(grantAttribute => {
+                        return {
+                            attributeId: grantAttribute.attributeId,
+                            value: grantAttribute.value
+                        };
+                    });
+                }
+
                 alert.message = "";
 
                 // check if any pre-existing grants had invalid election of "withhold to Cover" for the taxable event

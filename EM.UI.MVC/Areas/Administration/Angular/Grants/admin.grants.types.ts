@@ -277,6 +277,22 @@
         taxationRuleUid: number;
         retirementEligibilityRuleName: string;
         taxationRetirementEligibilityRuleName: string;
+        grantAttributes: Array<GrantAttribute> | null;
+    }
+
+    export interface GrantAttribute {
+        attributeId: number;
+        name: string;
+        description: string;
+        value: string;
+        dataTypeId: GrantAttributeDataType;
+        listValue: boolean;
+    }
+
+    export enum GrantAttributeDataType {
+        Date = 1,
+        Number = 2,
+        Text = 3
     }
 
     export interface CurrencyInput {

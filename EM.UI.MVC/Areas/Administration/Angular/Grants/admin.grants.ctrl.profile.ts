@@ -17,6 +17,8 @@
         me.planProvisionSection = { open: true };
         me.brokerSettings = { open: true };
         me.grantCodesSection = { open: true };
+        me.grantAttributeSection = { open: false };
+        me.grantAttributeValueMaxLength = 100;
         me.connectorKeyValuesSection = { open: true };
 
         me.expenseTypes = ['Grant Date', 'Vesting Start Date'];
@@ -443,5 +445,13 @@
             }
         }
 
+        me.limitTo = (event) => {
+            if (event.target.value.length === me.grantAttributeValueMaxLength)
+                event.preventDefault();
+        };
+
+        me.setDirty = (grantAttribute) => {
+            grantAttribute.isDirty = true;
+        }
     }
 })();
