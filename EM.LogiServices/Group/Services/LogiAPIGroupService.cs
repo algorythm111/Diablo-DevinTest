@@ -22,7 +22,7 @@ namespace EM.LogiServices.Group.Services
         {
             LogiAPIResponseDTO<LogiGroupDataPostDTO> response = new LogiAPIResponseDTO<LogiGroupDataPostDTO>();
             var adminCreds = LogiAPICallHelper.GetLogiAdminCreds();
-            if (string.IsNullOrWhiteSpace(adminCreds.userName) && string.IsNullOrWhiteSpace(adminCreds.password))
+            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
             {
                 var token = await LogiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
                 var headers = LogiAPICallHelper.GetAuthHeader(token); ;
@@ -99,5 +99,21 @@ namespace EM.LogiServices.Group.Services
             }
             return response;
         }
+
+        public async Task<LogiAPIResponseDTO<LogiGroupDataPutDto>> UpdateGroup(LogiGroupDataPutDto groupData)
+        {
+            LogiAPIResponseDTO<LogiGroupDataPutDto> response = new LogiAPIResponseDTO<LogiGroupDataPutDto>();
+            var adminCreds = LogiAPICallHelper.GetLogiAdminCreds();
+            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
+            {
+                var token = await LogiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
+                var headers = LogiAPICallHelper.GetAuthHeader(token); ;
+
+                response = await LogiAPICallHelper.PutAsync<LogiGroupDataPutDto, LogiGroupDataPutDto>(groupData, LOGI_GROUP_ROUTE + $"/{groupData.Id}/", headers);
+            }
+
+            return response;
+        }
+
     }
 }

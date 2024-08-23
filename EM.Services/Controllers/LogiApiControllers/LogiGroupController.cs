@@ -74,5 +74,15 @@ namespace EM.Services.Controllers.LogiApiControllers
             var result = await _logiGroupService.GetGroupMembersAsync(groupId);
             return Request.CreateResponse(result.StatusCode, result);
         }
+
+        [HttpPut]
+        [Route("")]
+        [Transaction(Web = true)]
+        // POST: api/LogiGroup
+        public async Task<HttpResponseMessage> Put([FromBody]LogiGroupDataPutDto value)
+        {
+            var result = await _logiGroupService.UpdateGroup(value);
+            return Request.CreateResponse(result);
+        }
     }
 }

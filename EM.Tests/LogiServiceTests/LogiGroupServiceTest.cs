@@ -3,6 +3,7 @@ using EM.LogiServices.Group.Interfaces;
 using EM.Tests.Fixtures;
 using NSubstitute;
 using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 using Xunit;
 namespace EM.Tests.LogiSymphonyServiceTest
@@ -126,6 +127,46 @@ namespace EM.Tests.LogiSymphonyServiceTest
             Assert.NotNull(result);
             Assert.True(result.IsSuccess);
             Assert.Equal(successMsg, result.Result);
+        }
+
+        [Fact]
+        public async Task UpdateGroup_ShouldReturnSuccessResponse()
+        {
+            // Arrange
+            var dto = new LogiGroupDataPutDto
+            {
+                Id = Guid.NewGuid(),
+                Description = "Test Desc",
+            };
+            _logiApiGroupService.UpdateGroup(dto).Returns(new LogiAPIResponseDTO<LogiGroupDataPutDto>()
+            {
+                IsSuccess = true,
+                Result = new LogiGroupDataPutDto { Id = Guid.NewGuid(), Name = "Test Name"}
+            });
+
+            // Act
+            var result = await _logiApiGroupService.UpdateGroup(dto);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.IsSuccess);
+        }
+
+        [Fact]
+        public async Task GetGroupMembers_ShouldReturnSuccessResponse()
+        {
+            // Arrange
+            _logiApiGroupService.GetGroupMembersAsync(GROUP_ID).Returns(new LogiAPIResponseDTO<List<List<LogiGetMemberInfoDto>>>()
+            {
+                IsSuccess = true,
+            });
+
+            // Act
+            var result = await _logiApiGroupService.GetGroupMembersAsync(GROUP_ID);
+
+            // Assert
+            Assert.NotNull(result);
+            Assert.True(result.IsSuccess);
         }
     }
 }

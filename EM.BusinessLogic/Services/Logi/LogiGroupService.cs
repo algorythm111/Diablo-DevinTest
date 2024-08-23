@@ -47,5 +47,10 @@ namespace EM.BusinessLogic.Services.Logi
         {
             return await this._logiGroupService.GetGroupMembersAsync(groupId);
         }
+
+        public async Task<LogiAPIResponseDTO<LogiGroupDataPutDto>> UpdateGroup(LogiGroupDataPutDto data)
+        {
+            return await this._logiGroupService.UpdateGroup(data);
+        }
     }
 }

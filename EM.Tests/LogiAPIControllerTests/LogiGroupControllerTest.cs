@@ -4,6 +4,7 @@ using EM.Services.Controllers.LogiApiControllers;
 using EM.Tests.Helpers;
 using System;
 using System.Threading.Tasks;
+using System.Web.Http;
 using Xunit;
 
 namespace EM.Tests.LogiAPIControllerTests
@@ -68,6 +69,25 @@ namespace EM.Tests.LogiAPIControllerTests
 
         }
 
+        [Fact]
+        [Trait("TestCategory", "IntegrationTest")]
+        public async Task UpdateGroup_Success()
+        {
+            //Arrange.
+            var sut = GenerateLogiGroupController();
+            var dto = new LogiGroupDataPutDto
+            {
+                Id = new Guid("c965e35d-c46d-458e-a592-af8b607ee9b2"),
+                Description = "Group34 Desc123",
+            };
+            //Act.
+            var response = await sut.Put(dto);
+
+            // Assert.
+            Assert.NotNull(response);
+
+        }
+
         private LogiGroupController GenerateLogiGroupController(
            ILogiGroupService logiGroupService = null)
         {
@@ -81,6 +101,8 @@ namespace EM.Tests.LogiAPIControllerTests
             var controller =
                 new LogiGroupController(logiGroupService ?? LogiGroupService)
                 {
+                    Request = new System.Net.Http.HttpRequestMessage(),
+                    Configuration = new HttpConfiguration()
                 };
 
             return controller;
