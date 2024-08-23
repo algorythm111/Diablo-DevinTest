@@ -114,13 +114,15 @@ $input-group-pressed-color: brand.$neutral-primary;
 $input-hover-bg-color: brand.$primary-blue-lighter;
 
 // Toolbar
-$tbar-default-font-overlay: brand.$neutral-secondary;
-$tbar-default-icon-overlay: brand.$neutral-secondary;
+$tbar-border-size: 0px;
+$tbar-btn-active-bg: $neutral-quintenaryalt;
+$tbar-btn-border-radius: 5px;
+$tbar-nrml-btn-border-radius: $tbar-btn-border-radius;
 $tbar-btn-text-color: brand.$neutral-primary;
 $tbar-btn-text-focus-color: brand.$neutral-primary;
-$tbar-hover-bg: brand.$primary-blue-lighter;
 $tbar-default-bg: brand.$neutral-background-light;
-$tbar-border-size: 0px;
+$tbar-default-font-overlay: brand.$neutral-secondary;
+$tbar-default-icon-overlay: brand.$neutral-secondary;
 $border-size: 0px;
 
 // Menu
@@ -149,21 +151,23 @@ $de-ruler-background-color: brand.$neutral-line;
 $de-ruler-indent-hover: brand.$neutral-secondary;
 $de-ruler-indent-active: brand.$neutral-secondary;
 
-// Spin
+
+// Spinner
 $spin-fabric-stroke-width: 4px;
 $spin-fabric-stroke-color: $neutral-quintenaryalt;
 
 
-// File Editor
-$fe-tb-focus-bg: $tbar-hover-bg;
-$fe-tb-hover-border-color: $fe-tb-focus-bg;
-
-
-// Toast     
+// Toast
 $toast-position-nrml-distance: 15px;
 $toast-nrml-border-radious: 1px;
 $toast-nrml-padding: 13px;
 $toast-box-shadow: rgba(100, 100, 111, 0.2) 0px 7px 29px 0px;
+
+$toast-warning-bg-color: #fff;
+$toast-warning-color: brand.$warning;
+$toast-warning-icon-color: $toast-warning-color !default;
+$toast-warning-hover-bg-color: #fff !default;
+$toast-warning-hover-box-shadow: $toast-box-shadow;
 
 $toast-danger-bg-color: #fff;
 $toast-danger-color: brand.$error;

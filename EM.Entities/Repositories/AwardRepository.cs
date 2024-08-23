@@ -3553,9 +3553,7 @@ namespace EM.Entities.Repositories
                 if (!string.IsNullOrEmpty(number))
                 {
                     var searchNumber = number.ToDecimal();
-                    predicate = predicate.And(x => x.MARKETPRICEATAWARD == searchNumber
-                                                || (int)x.MARKETPRICEATAWARD == searchNumber
-                                                || x.GRANTPRICE == searchNumber
+                    predicate = predicate.And(x => x.GRANTPRICE == searchNumber
                                                 || (int)x.GRANTPRICE == searchNumber);
                 }
 
