@@ -385,7 +385,7 @@
             this.uiAlertsService.clearAndSaving();
             this.taLetterService.createOrUpdateTaLetterWithFile(template)
                 .then(saveResult => {
-                    const id = saveResult.data.createdIds[0];
+                    const id = saveResult.data.createdIds[0] || template.id;
                     template.id = id;
                     this.uiAlertsService.success(`Template "${template.letterName}" saved successfully.`)
                     this.taLetterService.getTaLetters()
