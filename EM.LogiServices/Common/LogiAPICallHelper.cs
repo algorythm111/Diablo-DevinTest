@@ -12,26 +12,19 @@ namespace EM.LogiServices.Common
     /// <summary>
     /// Rest Client helper
     /// </summary>
-    public static class LogiAPICallHelper
+    public class LogiAPICallHelper : ILogiAPICallHelper
     {
-        private static HttpClient getHttpClient
-        {
-            get
-            {
-                // Setting UseCookies to false here allows to send different cookies for different requests withing the same HttpClient instance
-                var handler = new HttpClientHandler { UseCookies = false };
-                var client = HttpClientFactory.Create(handler);
+        private readonly HttpClient _httpClient;
 
-                client.DefaultRequestHeaders.Accept.Clear();
-                return client;
-            }
+        public LogiAPICallHelper(HttpClient client)
+        {
+            this._httpClient = client;
         }
-        private static HttpClient httpClient = getHttpClient;
         /// <summary>
         /// Get the base url from the the settings
         /// </summary>
         /// <returns>string url </returns>
-        public static string GetAppBaseUrl()
+        public string GetAppBaseUrl()
         {
             string logiBaseUrl = ConfigurationManager.AppSettings[LogiConstants.LOGI_MAPNAGED_API_URL_KEY];
             return logiBaseUrl;
@@ -41,7 +34,7 @@ namespace EM.LogiServices.Common
         /// Get Logi Admin Credentials
         /// </summary>
         /// <returns>(string userName, string password)</returns>
-        public static (string userName, string password) GetLogiAdminCreds()
+        public (string userName, string password) GetLogiAdminCreds()
         {
             var result = ("", "");
             var admin = ConfigurationManager.AppSettings[LogiConstants.ADMINCREDS];
@@ -62,7 +55,7 @@ namespace EM.LogiServices.Common
         /// <param name="accountName"></param>
         /// <param name="password"></param>
         /// <returns>token id</returns>
-        public static async Task<string> GetAdminLoginToken(string accountName, string password)
+        public async Task<string> GetAdminLoginToken(string accountName, string password)
         {
             string sessionId = string.Empty;
             var logonOptions = new LogiLogOnDTO
@@ -90,23 +83,21 @@ namespace EM.LogiServices.Common
         /// <param name="uri">Url of the http resource.</param>
         /// <param name="headers">Contains the required headers to be set.</param>
         /// <returns>Task of Generic type</returns>
-        public static async Task<LogiAPIResponseDTO<TResult>> PostAsync<TInput, TResult>(TInput postData, string resourcePath, Dictionary<string, IEnumerable<string>> headers = null)
+        public async Task<LogiAPIResponseDTO<TResult>> PostAsync<TInput, TResult>(TInput postData, string resourcePath, Dictionary<string, IEnumerable<string>> headers = null)
         {
             LogiAPIResponseDTO<TResult> returnResult = new LogiAPIResponseDTO<TResult>();
             StringContent httpContent = GetHttpContent(postData);
             if (headers != null)
             {
-                AddHeaders(headers, httpClient);
+                AddHeaders(headers, _httpClient);
             }
             string url = GetAppBaseUrl() + resourcePath;
-            using (var response = await httpClient.PostAsync(url, httpContent))
+            using (var response = await _httpClient.PostAsync(url, httpContent))
             {
                 returnResult = ProcessResponse<TResult>(response);
             }
             return returnResult;
         }
-
-
 
         /// <summary>
         /// Get data from the specified http resource url
@@ -115,17 +106,17 @@ namespace EM.LogiServices.Common
         /// <param name="resourcePath">Resource path of the http resource.</param>
         /// <param name="headers">Contains the required http headers to be set.</param>
         /// <returns>Task of Generic type</returns>
-        public static async Task<LogiAPIResponseDTO<TResult>> GetAsync<TResult>(string resourcePath, Dictionary<string, IEnumerable<string>> headers)
+        public async Task<LogiAPIResponseDTO<TResult>> GetAsync<TResult>(string resourcePath, Dictionary<string, IEnumerable<string>> headers)
 
         {
             LogiAPIResponseDTO<TResult> returnResult = new LogiAPIResponseDTO<TResult>();
             HttpResponseMessage httpResponse = null;
             if (headers != null)
             {
-                AddHeaders(headers, httpClient);
+                AddHeaders(headers, _httpClient);
             }
             string url = GetAppBaseUrl() + resourcePath;
-            using (httpResponse = await httpClient.GetAsync(url))
+            using (httpResponse = await _httpClient.GetAsync(url))
             {
                 returnResult = ProcessResponse<TResult>(httpResponse);
             }
@@ -142,17 +133,17 @@ namespace EM.LogiServices.Common
         /// <param name="resourcePath">resource Path of the http resource.</param>
         /// <param name="headers">Contains the required http headers to be set</param>
         /// <returns>Task of Generic type</returns>
-        public static async Task<LogiAPIResponseDTO<TResult>> PutAsync<TInput, TResult>(TInput postData, string resourcePath, Dictionary<string, IEnumerable<string>> headers)
+        public async Task<LogiAPIResponseDTO<TResult>> PutAsync<TInput, TResult>(TInput postData, string resourcePath, Dictionary<string, IEnumerable<string>> headers)
         {
             LogiAPIResponseDTO<TResult> returnResult = new LogiAPIResponseDTO<TResult>();
             HttpResponseMessage httpResponse = null;
             StringContent httpContent = GetHttpContent(postData);
             if (headers != null)
             {
-                AddHeaders(headers, httpClient);
+                AddHeaders(headers, _httpClient);
             }
             string url = GetAppBaseUrl() + resourcePath;
-            using (httpResponse = await httpClient.PutAsync(url, httpContent))
+            using (httpResponse = await _httpClient.PutAsync(url, httpContent))
             {
                 returnResult = ProcessResponse<TResult>(httpResponse);
             }
@@ -168,17 +159,17 @@ namespace EM.LogiServices.Common
         /// <param name="resourcePath">resourcePath of the http resource.</param>
         /// <param name="headers">Contains the required http headers to be set.</param>
         /// <returns>Task of Generic type</returns>
-        public static async Task<LogiAPIResponseDTO<TResult>> DeleteAsync<TResult>(string resourcePath, Dictionary<string, IEnumerable<string>> headers)
+        public async Task<LogiAPIResponseDTO<TResult>> DeleteAsync<TResult>(string resourcePath, Dictionary<string, IEnumerable<string>> headers)
         {
             LogiAPIResponseDTO<TResult> returnResult = new LogiAPIResponseDTO<TResult>();
             HttpResponseMessage httpResponse = null;
 
             if (headers != null)
             {
-                AddHeaders(headers, httpClient);
+                AddHeaders(headers, _httpClient);
             }
             string url = GetAppBaseUrl() + resourcePath;
-            using (httpResponse = await httpClient.DeleteAsync(url))
+            using (httpResponse = await _httpClient.DeleteAsync(url))
             {
                 returnResult = ProcessResponse<TResult>(httpResponse);
             }
@@ -192,7 +183,7 @@ namespace EM.LogiServices.Common
         /// </summary>
         /// <param name="sessionId"></param>
         /// <returns>Dictionary<string, IEnumerable<string>></returns>
-        public static Dictionary<string, IEnumerable<string>> GetAuthHeader(string sessionId)
+        public Dictionary<string, IEnumerable<string>> GetAuthHeader(string sessionId)
         {
             return new Dictionary<string, IEnumerable<string>>
             {
@@ -207,7 +198,7 @@ namespace EM.LogiServices.Common
         /// <param name="json"></param>
         /// <param name="result"></param>
         /// <returns>bool</returns>
-        private static bool TryParseJson<Type>(string json, out Type result)
+        private bool TryParseJson<Type>(string json, out Type result)
         {
             var settings = new JsonSerializerSettings
             {
@@ -224,7 +215,7 @@ namespace EM.LogiServices.Common
         /// </summary>
         /// <param name="postData">Payload which is to be converted to string content</param>
         /// <returns>StringContent</returns>
-        private static StringContent GetHttpContent(object postData)
+        private StringContent GetHttpContent(object postData)
         {
             string json = JsonConvert.SerializeObject(postData);
             var httpContent = new StringContent(json, Encoding.UTF8,
@@ -237,7 +228,7 @@ namespace EM.LogiServices.Common
         /// </summary>
         /// <param name="headers">Contains the required http headers to be set</param>
         /// <param name="httpClient"></param>
-        private static void AddHeaders(Dictionary<string, IEnumerable<string>> headers, HttpClient httpClient)
+        private void AddHeaders(Dictionary<string, IEnumerable<string>> headers, HttpClient httpClient)
         {
             httpClient.DefaultRequestHeaders.Clear(); // clear any previously added headers and fill with fresh values
             foreach (var header in headers)
@@ -252,7 +243,7 @@ namespace EM.LogiServices.Common
         /// <typeparam name="TResult"></typeparam>
         /// <param name="response"></param>
         /// <returns>LogiAPIResponseDTO<TResult></returns>
-        private static LogiAPIResponseDTO<TResult> ProcessResponse<TResult>(HttpResponseMessage response)
+        private LogiAPIResponseDTO<TResult> ProcessResponse<TResult>(HttpResponseMessage response)
         {
             LogiAPIResponseDTO<TResult> result = new LogiAPIResponseDTO<TResult>();
 

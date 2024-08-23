@@ -69,7 +69,7 @@ namespace EM.Tests.LogiAPIControllerTests
 
         }
 
-        [Fact]
+        [Fact(Skip = "Used for testing api only.")]
         [Trait("TestCategory", "IntegrationTest")]
         public async Task UpdateGroup_Success()
         {

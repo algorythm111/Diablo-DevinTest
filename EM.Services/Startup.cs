@@ -103,6 +103,7 @@ using EM.LogiServices.Group.Services;
 using EM.BusinessLogic.Services.Logi;
 using EM.BusinessLogic.Interfaces.Logi;
 using EM.Entities.Repositories.Logi;
+using EM.LogiServices.Common;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -572,6 +573,7 @@ namespace EM.Services
             collection.AddScoped<ICompanyRuleValidationRepository, CompanyRuleValidationRepository>();
             #endregion
             #region Logi Symphony
+            collection.AddHttpClient<ILogiAPICallHelper, LogiAPICallHelper>();
             collection.AddScoped<ILogiApiAccountService, LogiApiAccountService>();
             collection.AddScoped<ILogiAccountService, LogiAccountService>();
             collection.AddScoped<ILogiApiSessionService, LogiApiSessionService>();

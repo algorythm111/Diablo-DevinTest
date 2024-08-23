@@ -54,6 +54,7 @@ using EM.Imports.UploadDocuments.DataAccess;
 using EM.Imports.UploadDocuments.DataAccess.Interfaces;
 using EM.Imports.UploadDocuments.Services;
 using EM.Imports.UploadDocuments.Services.Interfaces;
+using EM.LogiServices.Common;
 using EM.LogiServices.Group.Interfaces;
 using EM.LogiServices.Group.Services;
 using EM.Services.Adatpers;
@@ -223,6 +224,7 @@ namespace EM.Tests
         #region Logi Symphony
         public ILogiGroupService LogiGroupService => _scope.ServiceProvider.GetService<ILogiGroupService>();
         public ILogiApiGroupService LogiGroupPostService => _scope.ServiceProvider.GetService<ILogiApiGroupService>();
+        public ILogiAPICallHelper LogiAPICallHelper => _scope.ServiceProvider.GetService<ILogiAPICallHelper>();
         #endregion
 
         public SessionScaffolder SessionScaffolder { get; private set; }
@@ -498,6 +500,7 @@ namespace EM.Tests
             #region Logi Symphony
             collection.AddScoped<ILogiGroupService, LogiGroupService>();
             collection.AddScoped<ILogiApiGroupService, LogiApiGroupService>();
+            collection.AddHttpClient<ILogiAPICallHelper, LogiAPICallHelper>();
             #endregion
 
             //Add .Net Core Style Configuration
