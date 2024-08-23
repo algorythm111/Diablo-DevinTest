@@ -9,17 +9,23 @@ namespace EM.LogiServices.Group.Services
     public class LogiApiGroupService : ILogiApiGroupService
     {
         private  const string LOGI_GROUP_ROUTE = "Group/";
+        private ILogiAPICallHelper _logiAPICallHelper;
+
+        public LogiApiGroupService(ILogiAPICallHelper logiAPICallHelper)
+        {
+            this._logiAPICallHelper = logiAPICallHelper;
+        }
 
         public async Task<LogiAPIResponseDTO<LogiGroupDataPostDTO>> CreateGroup(LogiGroupDataPostDTO groupData)
         {
             LogiAPIResponseDTO<LogiGroupDataPostDTO> response = new LogiAPIResponseDTO<LogiGroupDataPostDTO>();
-            var adminCreds = LogiAPICallHelper.GetLogiAdminCreds();
-            if (string.IsNullOrWhiteSpace(adminCreds.userName) && string.IsNullOrWhiteSpace(adminCreds.password))
+            var adminCreds = _logiAPICallHelper.GetLogiAdminCreds();
+            if (!string.IsNullOrWhiteSpace(adminCreds.userName) && !string.IsNullOrWhiteSpace(adminCreds.password))
             {
-                var token = await LogiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
-                var headers = LogiAPICallHelper.GetAuthHeader(token); ;
+                var token = await _logiAPICallHelper.GetAdminLoginToken(adminCreds.userName, adminCreds.password);
+                var headers = _logiAPICallHelper.GetAuthHeader(token); ;
 
-                response = await LogiAPICallHelper.PostAsync<LogiGroupDataPostDTO, LogiGroupDataPostDTO>(groupData, LOGI_GROUP_ROUTE, headers);
+                response = await _logiAPICallHelper.PostAsync<LogiGroupDataPostDTO, LogiGroupDataPostDTO>(groupData, LOGI_GROUP_ROUTE, headers);
             }
 
             return response;

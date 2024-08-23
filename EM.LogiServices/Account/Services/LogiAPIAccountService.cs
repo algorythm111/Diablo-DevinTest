@@ -14,6 +14,12 @@ namespace EM.LogiServices.Account.Services
     {
         private const string LOGI_ACCOUNT_ROUTE = "Account/";
         private const string LOGI_ACCOUNT_NAME_ROUTE = LOGI_ACCOUNT_ROUTE + "Name/";
+        private ILogiAPICallHelper _logiAPICallHelper;
+
+        public LogiApiAccountService(ILogiAPICallHelper logiAPICallHelper)
+        {
+            this._logiAPICallHelper = logiAPICallHelper;
+        }
 
         /// <summary>
         /// Creates Account on Logi Symphony
@@ -25,7 +31,7 @@ namespace EM.LogiServices.Account.Services
         /// <returns>LogiAPIResponseDTO<AccountDataDTO></returns>
         public async Task<LogiAPIResponseDTO<LogiAccountDataDTO>> CreateAccount(LogiUserDetailDTO userDetail, string sessionId)
         {
-            var headers = LogiAPICallHelper.GetAuthHeader(sessionId);
+            var headers = _logiAPICallHelper.GetAuthHeader(sessionId);
             List<CustomAttributeData> customAttributes = await GetCustomAttributes(userDetail.UserId, userDetail.CompanyId, headers);
             LogiAccountDataDTO accountData = new LogiAccountDataDTO
             {
@@ -38,7 +44,7 @@ namespace EM.LogiServices.Account.Services
                 EmailAddress=userDetail.EmailAddress,
                 CustomAttributes = customAttributes
             };
-            var response = await LogiAPICallHelper.PostAsync<LogiAccountDataDTO, LogiAccountDataDTO>(accountData, LOGI_ACCOUNT_ROUTE, headers);
+            var response = await _logiAPICallHelper.PostAsync<LogiAccountDataDTO, LogiAccountDataDTO>(accountData, LOGI_ACCOUNT_ROUTE, headers);
             return response;
         }
 
@@ -52,7 +58,7 @@ namespace EM.LogiServices.Account.Services
         private async Task<List<CustomAttributeData>> GetCustomAttributes(int userId, int companyId, Dictionary<string, IEnumerable<string>> headers)
         {
             var customAttributes = new List<CustomAttributeData>();
-            var response = await LogiAPICallHelper.GetAsync<List<LogiCustomAttributeDTO>>(LogiConstants.LOGI_CUSTOM_ATTRIBUTE_ROUTE, headers);
+            var response = await _logiAPICallHelper.GetAsync<List<LogiCustomAttributeDTO>>(LogiConstants.LOGI_CUSTOM_ATTRIBUTE_ROUTE, headers);
             if (response.IsSuccess && response.Result.Count > 0)
             {
                 foreach (var customAttribute in response.Result)
@@ -94,8 +100,8 @@ namespace EM.LogiServices.Account.Services
         /// <returns>LogiAPIResponseDTO<AccountDataDTO></returns>
         public async Task<LogiAPIResponseDTO<LogiAccountDataDTO>> GetAccountByName(string name, string sessionId)
         {
-            var headers = LogiAPICallHelper.GetAuthHeader(sessionId);
-            var response = await LogiAPICallHelper.PostAsync<string, LogiAccountDataDTO>(name, LOGI_ACCOUNT_NAME_ROUTE, headers);
+            var headers = _logiAPICallHelper.GetAuthHeader(sessionId);
+            var response = await _logiAPICallHelper.PostAsync<string, LogiAccountDataDTO>(name, LOGI_ACCOUNT_NAME_ROUTE, headers);
             //Not found is expected exception
             if (response.Errors != null
                 && response.Errors.Any(x => x.ExceptionType.Contains(LogiConstants.EXPECTED_EXCEPTION_NOT_FOUND)))
