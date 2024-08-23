@@ -2542,7 +2542,7 @@ namespace EM.Entities.Repositories
             entity.PPT_PCW_PIU_UNVESTED = npo.PCWPiuUnvested ? "Y" : "N";
             entity.PPT_PCW_PIU_REPURCHASED = npo.PCWPiuRepurchased ? "Y" : "N";
 
-            entity.PPT_SHOWESTIMATEDVALUES = npo.ShowEstimatedValues ? "Y" : "N";
+            entity.PPT_SHOWESTIMATEDPRICEVALUE = npo.ShowEstimatedPriceValue ? "Y" : "N";
             entity.PPT_ESTIMATEDPRICEVALUE1 = npo.EstimatedPriceValue1;
             entity.PPT_ESTIMATEDPRICEVALUE2 = npo.EstimatedPriceValue2;
 
@@ -2880,7 +2880,7 @@ namespace EM.Entities.Repositories
                 PCWPiuVested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_VESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWPiuUnvested = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_UNVESTED, "Y", StringComparison.InvariantCultureIgnoreCase),
                 PCWPiuRepurchased = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_PCW_PIU_REPURCHASED, "Y", StringComparison.InvariantCultureIgnoreCase),
-                ShowEstimatedValues = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_SHOWESTIMATEDVALUES, "Y", StringComparison.InvariantCultureIgnoreCase),
+                ShowEstimatedPriceValue = String.Equals(entity.EMS_COMPANY_EXTENDED.PPT_SHOWESTIMATEDPRICEVALUE, "Y", StringComparison.InvariantCultureIgnoreCase),
                 EstimatedPriceValue1 = entity.EMS_COMPANY_EXTENDED.PPT_ESTIMATEDPRICEVALUE1,
                 EstimatedPriceValue2 = entity.EMS_COMPANY_EXTENDED.PPT_ESTIMATEDPRICEVALUE2
             };
