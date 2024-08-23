@@ -3413,38 +3413,6 @@ namespace EM.Entities.Repositories
             return result;
         }
 
-        private string GrantUpdateRETaxREDate(int equityHolderId, int companyId)
-        {
-            var result = new SaveResult();
-            var oracleParams = new[]
-            {
-                new OracleParameter("InEquityHolderId", OracleDbType.Decimal) { Value = equityHolderId },
-                new OracleParameter("InCompanyId", OracleDbType.Decimal) { Value = companyId },
-                new OracleParameter("OutMessage", OracleDbType.Varchar2, ParameterDirection.Output){ Size = 300 }
-            };
-
-            try
-            {
-                context.Database.ExecuteSqlCommand("BEGIN " + "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE_PROCESS.CALCULATE_RE_TAXRE_DATE_AND_UPDATE_GRANTS_BY_PARTICIPANT(" +
-                                                                    "InEquityHolderId => :InEquityHolderId," +
-                                                                    "InCompanyId => :InCompanyId," +
-                                                                    "OutMessage => :OutMessage);" +
-                                                                    "END;", oracleParams);
-
-                if (!((Oracle.ManagedDataAccess.Types.OracleString)oracleParams[2].Value).IsNull)
-                {
-                    return oracleParams[2].Value.ToString();
-                }
-                result.RecordsChanged = context.SaveChanges();
-            }
-            catch (Exception ex)
-            {
-                Log.Warning(ex, "Unable to Update Grant Retirement Eligibility or Taxation Retirement Eligibility date.");
-                result.Warnings.Add("Unable to Update Grant Retirement Eligibility or Taxation Retirement Eligibilitydate.");
-            }
-            return string.Empty;
-        }
-
         [Trace]
         private ISaveResult UpdateCompensationHistory(CompensationEntry compEntry, int companyId, int equityHolderId)
         {
