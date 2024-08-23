@@ -35,6 +35,7 @@ using System.Runtime.Remoting.Contexts;
 using EM.BusinessLogic.com.netsuite.webservices;
 using EM.BusinessLogic.Enums;
 using Syncfusion.DocIO.DLS;
+using EM.BusinessLogic.Accounting.LockDowns;
 
 namespace EM.Entities.Repositories
 {
@@ -3879,16 +3880,20 @@ namespace EM.Entities.Repositories
                 }
             ).ToList();*/
 
-            //TODO: Query DB to get all PeriodEndClose and Include PredecessorName
+            //TODO: Query DB to get all PeriodEndClose and Include PredecessorName and LockdownName
             var entities = new List<PeriodEndClose>()
             {
-                new PeriodEndClose() { Id = 1, Name = "2022Y_FAS_08092024_1546_Name-1", AccountingStandard = "F", StartDate =  DateTime.Now,
+                new PeriodEndClose() { Id = 1, Name = "2022Y_FAS_08092024_1546_Name-1", AccountingStandard = "F", StartDate = new DateTime(2022, 1, 1),
                     EndDate = new DateTime(2022, 4, 30), PredecessorId = null, Active = true, FiscalPeriodId = 10, FutureProjection = false, Reported = true,
-                    RunTimeEnd = DateTime.Now, RunTimeStart = DateTime.Now
+                    RunTimeEnd = DateTime.Now, RunTimeStart = DateTime.Now, CreatedBy = "JHON SOMETHING", LockDownId = 1, LockDownName = "LockDown-1"
                 },
-                new PeriodEndClose() { Id = 2, Name = "2023Y_IFRS_08092024_1546_Name-2", AccountingStandard = "I", StartDate =  DateTime.Now,
+                new PeriodEndClose() { Id = 2, Name = "2023Y_IFRS_08092024_1546_Name-2", AccountingStandard = "I", StartDate = new DateTime(2023, 1, 1),
                     EndDate = new DateTime(2023, 4, 30), PredecessorId = 1, PredecessorName = "2022Y_FAS_08092024_1546_Name", Active = true, FiscalPeriodId = 50, FutureProjection = true, Reported = false,
-                    RunTimeEnd = DateTime.Now, RunTimeStart = DateTime.Now }
+                    RunTimeEnd = DateTime.Now, RunTimeStart = DateTime.Now, CreatedBy = "DAVID SOMETHING", LockDownId = 2, LockDownName = "LockDown-old"
+                },
+                new PeriodEndClose() { Id = 3, Name = "2023Y_IFRS_08092024_1546_Name-3", AccountingStandard = "I", StartDate = new DateTime(2023, 1, 1),
+                    EndDate = new DateTime(2023, 4, 30), PredecessorId = 1, PredecessorName = "2022Y_FAS_08092024_1546_Name", Active = false, FiscalPeriodId = 50, FutureProjection = true, Reported = false,
+                    RunTimeEnd = DateTime.Now, RunTimeStart = DateTime.Now, CreatedBy = "DAVID SOMETHING", LockDownId = 2, LockDownName = "LockDown-old"}
             };
 
             var periodEndClose = new List<PeriodEndClose>();
@@ -3908,7 +3913,10 @@ namespace EM.Entities.Repositories
                     FutureProjection = entity.FutureProjection,
                     Reported = entity.Reported,
                     RunTimeEnd = entity.RunTimeEnd,
-                    RunTimeStart = entity.RunTimeStart
+                    RunTimeStart = entity.RunTimeStart,
+                    CreatedBy = entity.CreatedBy,
+                    LockDownId = entity.LockDownId,
+                    LockDownName = entity.LockDownName
                 };
                 periodEndClose.Add(bo);
             }
@@ -3930,12 +3938,12 @@ namespace EM.Entities.Repositories
                 }
             ).ToList();*/
 
-            //TODO: Query DB to get PeriodEndClose Include PredecessorName
+            //TODO: Query DB to get PeriodEndClose Include PredecessorName and LockdownName
             var entity = new PeriodEndClose()
             {
-                Id = id, Name = "Name-1", AccountingStandard = "F", StartDate = DateTime.Now,
+                Id = id, Name = "Name-1", AccountingStandard = "F", StartDate = new DateTime(2022, 1, 1),
                 EndDate = new DateTime(2022, 4, 30), PredecessorId = null, Active = true, FiscalPeriodId = 5, FutureProjection = false, Reported = true,
-                RunTimeEnd = DateTime.Now, RunTimeStart = DateTime.Now
+                RunTimeEnd = DateTime.Now, RunTimeStart = DateTime.Now, CreatedBy = "ENGR"
             };
 
             return new PeriodEndClose
@@ -3952,7 +3960,10 @@ namespace EM.Entities.Repositories
                 FutureProjection = entity.FutureProjection,
                 Reported = entity.Reported,
                 RunTimeEnd = entity.RunTimeEnd,
-                RunTimeStart = entity.RunTimeStart
+                RunTimeStart = entity.RunTimeStart,
+                CreatedBy = entity.CreatedBy,
+                LockDownId = 1,
+                LockDownName = "LockDown-1"
             };
         }
 
@@ -4000,7 +4011,7 @@ namespace EM.Entities.Repositories
                     Id = 1,
                     Name = "Name-1",
                     AccountingStandard = "F",
-                    StartDate = DateTime.Now,
+                    StartDate =new DateTime(2022, 1, 1),
                     EndDate = new DateTime(2022, 4, 30),
                     PredecessorId = null,
                     Active = true,
@@ -4008,7 +4019,8 @@ namespace EM.Entities.Repositories
                     FutureProjection = false,
                     Reported = true,
                     RunTimeEnd = DateTime.Now,
-                    RunTimeStart = DateTime.Now
+                    RunTimeStart = DateTime.Now,
+                    CreatedBy = "ENGR"
                 }
             };
         }
@@ -4034,5 +4046,34 @@ namespace EM.Entities.Repositories
 
 
         #endregion
+
+        #region LOCKDOWN
+
+        public List<LockDown> GetLockDownList(int periodEndCloseId, int companyId)
+        {
+            var list = new List<LockDown>
+            {
+                new LockDown { Id = 1, AsOfDate = DateTime.Now, Name = "LockDown-1"},
+                new LockDown { Id = 2, AsOfDate = DateTime.Now.AddYears(-10), Name = "LockDown-old" },
+            };
+
+            if (periodEndCloseId <= 0)
+            {
+                return list;//TODO: search LockDown table and return all lockdowns of the companyId
+            }
+
+            var periodEndClose = GetPeriodEndCloseOrDefault(periodEndCloseId);
+            if (periodEndClose == null)
+            {
+                throw new Exception($"PeriodEndClose {periodEndCloseId} does not exist");
+
+            }
+
+            //TODO: return Lockdowns with AsofDate >= than the selected PRIOR PERIOD END CLOSE's Lockdown
+            return list.Where(x => x.AsOfDate >= periodEndClose.StartDate).ToList();
+        }
+
+        #endregion
+
     }
 }

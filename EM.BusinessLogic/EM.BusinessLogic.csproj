@@ -303,6 +303,7 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="Accounting\Enums\PerformanceFlagType.cs" />
+    <Compile Include="Accounting\LockDowns\LockDown.cs" />
     <Compile Include="Accounting\PerformanceFactors\AnalyticsPerformanceFactor.cs" />
     <Compile Include="Accounting\PeriodsEndClose\PeriodEndClose.cs" />
     <Compile Include="Accounting\RechargeDetails\CountryRule.cs" />
@@ -350,7 +351,7 @@
     <Compile Include="EquityHolderAttribute\EquityHolderAttributeNameResult.cs" />
     <Compile Include="ESPP\Validation\ESPPElectionSettingsValidator.cs" />
     <Compile Include="Features\EnableRetirementEligibilityRuleFeature.cs" />
-	  <Compile Include="Features\LogiFeature.cs" />
+    <Compile Include="Features\LogiFeature.cs" />
     <Compile Include="Features\CustomImportFeature.cs" />
     <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilter.cs" />
     <Compile Include="FieldLevelRestriction\FieldLevelRestrictionFilterFiledValues.cs" />

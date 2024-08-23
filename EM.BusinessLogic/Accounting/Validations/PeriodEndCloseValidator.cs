@@ -8,7 +8,7 @@ namespace EM.BusinessLogic.Accounting.Validations
     {
         public PeriodEndCloseValidator(IAccountingRepository accountingRepository)
         {
-            RuleFor(x => x.Name).NotEmpty();
+            RuleFor(x => x.Name).NotEmpty().MaximumLength(100);
             RuleFor(x => x.FiscalPeriodId).GreaterThan(0);
 
             RuleFor(x => x.AccountingStandard).NotEmpty()

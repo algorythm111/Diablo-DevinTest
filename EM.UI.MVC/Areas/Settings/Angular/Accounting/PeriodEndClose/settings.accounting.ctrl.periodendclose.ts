@@ -18,14 +18,66 @@
         vm.newPeriodEndClose.prevSnapShot = null;
         vm.prevSnapShotList = [];
 
-        vm.newPeriodEndClose.name = "";        
+        vm.newPeriodEndClose.lockDown = null;
+        vm.lockDownList = [];
+
+        vm.newPeriodEndClose.name = "-init-";        
         vm.newPeriodEndClose.accountingStandard = "F";//F=FAS or I=IFRS
         vm.newPeriodEndClose.reported = "false";
         vm.newPeriodEndClose.futureProjection = "false";
 
         vm.gridSelectedItems = [];
 
+        vm.activeTab = 1;
+
+        
         //Functions
+        vm.updateTemplateName = function () {
+
+            if (vm.newPeriodEndClose.name == "-init-" || hasTemplateFormat(vm.newPeriodEndClose.name)) {
+
+                const fiscalPeriodCode = vm.newPeriodEndClose.fiscalPeriod.value.split(" - ")[0];
+                var currentName = vm.newPeriodEndClose.name.split("_")[4];
+                if (currentName == null) {
+                    currentName = "";
+                }
+                vm.newPeriodEndClose.name = fiscalPeriodCode + '_' + charToAccountingStandard(vm.newPeriodEndClose.accountingStandard)
+                                            + '_' + getFormattedDate() + '_' + currentName;
+            }
+        }
+
+        function hasTemplateFormat(str) {
+            const regex = /^[\w-]+_(FAS|IFRS)_(\d{8})_(\d{2}:\d{2})_[\w-]*$/;
+            return regex.test(str);
+        }
+
+        function getFormattedDate() {
+            const date = new Date();
+
+            // Get month, day, and year
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const year = date.getFullYear();
+
+            // Get hours and minutes
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+
+            // Format as MM/DD/YYYY HH:mm
+            const formattedDate = `${month}${day}${year}_${hours}:${minutes}`;
+
+            return formattedDate;
+        }
+
+        function charToAccountingStandard(accountingStandard) {
+            if (accountingStandard == 'F') {
+                return 'FAS';
+            }
+            else if (accountingStandard == 'I') {
+                return 'IFRS';
+            }
+        }
+
         vm.loadDropDownFiscalPeriod =  function () {
             var promise = accountingGatewaySvc.getFiscalPeriodsListPromise();
             promise.then(function (data) {
@@ -47,52 +99,79 @@
         }
 
         vm.gridPeriodEndCloseOptions = {
+            enableColumnResizing: true,
             columnDefs: [
                 {
                     field: 'id',
-                    visible: false  
+                    visible: false
                 },
                 {
                     field: 'name',
                     displayName: 'Name',
                     enableColumnMenu: false,
                     enableCellEdit: false,
-                    type: 'text'
+                    type: 'text',
+                    width: '300',       cellTemplate: '<div class="ui-grid-cell-contents" style="width:100%" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'predecessorName',
                     displayName: 'Prior Period End Close',
                     enableColumnMenu: false,
                     enableCellEdit: false,
-                    type: 'text'
+                    type: 'text',
+                    width: '300',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'startDate',
                     displayName: 'Start Date',
                     enableColumnMenu: false,
-                    cellFilter: 'date:"MM/dd/yyyy"',
-                    filterCellFiltered: true,
-                    type: 'date',
-                    enableCellEdit: false,
-                    cellClass: 'grid-align-center',
-                    editableCellTemplate:
-                        "<div><form name=\"inputForm\">" +
-                        "<date-picker-inline-edit input-id=\"startDate\" input-name=\"startDate\" date-model=\"MODEL_COL_FIELD\" no-button=\"true\"></date-picker-inline-edit>" +
-                        "</form></div>"
+                    filterCellFiltered: false,
+                    //cellClass: 'grid-align-center',
+                    type: 'text',
+                    width: '*',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'endDate',
                     displayName: 'End Date',
                     enableColumnMenu: false,
-                    cellFilter: 'date:"MM/dd/yyyy"',
-                    filterCellFiltered: true,
-                    type: 'date',
+                    filterCellFiltered: false,
+                    //cellClass: 'grid-align-center',
+                    type: 'text',
+                    width: '*',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
+                },
+                {
+                    field: 'runTimeStart',
+                    displayName: 'Run Time Start',
+                    enableColumnMenu: false,
+                    filterCellFiltered: false,
+                    //cellClass: 'grid-align-center',
+                    type: 'text',
+                    width: '*',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
+                },
+                {
+                    field: 'runTimeEnd',
+                    displayName: 'Run Time End',
+                    enableColumnMenu: false,
+                    filterCellFiltered: false,
+                    //cellClass: 'grid-align-center',
+                    type: 'text',
+                    width: '*',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
+                },
+                {
+                    field: 'createdBy',
+                    displayName: 'Created By',
+                    enableColumnMenu: false,
                     enableCellEdit: false,
-                    cellClass: 'grid-align-center',
-                    editableCellTemplate:
-                        "<div><form name=\"inputForm\">" +
-                        "<date-picker-inline-edit input-id=\"endDate\" input-name=\"endDate\" date-model=\"MODEL_COL_FIELD\" no-button=\"true\"></date-picker-inline-edit>" +
-                        "</form></div>"
+                    type: 'text',
+                    width: '*',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
+                },
+                {
+                    field: 'lockDownName',
+                    displayName: 'LockDown Used',
+                    enableColumnMenu: false,
+                    enableCellEdit: false,
+                    type: 'text',
+                    width: '*',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'accountingStandard',
@@ -108,7 +187,8 @@
                         "</form>" +
                         "</div>",
                     //editDropdownOptionsFunction: vm.getAccountingStandardGroupOptions,
-                    filter: { type: 'select' }
+                    filter: { type: 'select' },
+                    width: '*',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'reported',
@@ -124,7 +204,8 @@
                         "</form>" +
                         "</div>",
                     //editDropdownOptionsFunction: vm.getAccountingStandardGroupOptions,
-                    filter: { type: 'select' }
+                    filter: { type: 'select' },
+                    width: '*',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'futureProjection',
@@ -140,10 +221,16 @@
                         "</form>" +
                         "</div>",
                     //editDropdownOptionsFunction: vm.getAccountingStandardGroupOptions,
-                    filter: { type: 'select' }
+                    filter: { type: 'select' },
+                    width: '*',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 }
             ]
         };
+
+        vm.gridPeriodEndCloseInactiveOptions = {
+            enableColumnResizing: true,
+            columnDefs: vm.gridPeriodEndCloseOptions.columnDefs
+        }
 
         vm.formatGridDataToShow = function (data) {
             data.forEach(function (item) {
@@ -159,15 +246,36 @@
                 }
                 else {
                     item.futureProjection = 'NO';
-                }               
+                } 
+
+                item.accountingStandard = charToAccountingStandard(item.accountingStandard);
             });
             return data;
         }
 
+        vm.onTabSelect = function (tabIndex) {
+            vm.activeTab = tabIndex;
+        };
+
         vm.loadGrid = function () {
             var promise = accountingGatewaySvc.getPeriodEndCloseListPromise();
             promise.then(function (result) {
-                vm.gridPeriodEndCloseOptions.data = vm.formatGridDataToShow(result.data);
+
+                var activeItems = [];
+                var inActiveItems = [];
+                result.data.forEach(function (item) {
+                    
+                    if (item.active == true) {
+                        activeItems.push(item);
+                    }
+                    else {
+                        inActiveItems.push(item);
+                    }
+                });
+
+                vm.gridPeriodEndCloseOptions.data = vm.formatGridDataToShow(activeItems);
+                vm.gridPeriodEndCloseInactiveOptions.data = vm.formatGridDataToShow(inActiveItems);
+                vm.gridSelectedItems = [];
                 vm.isInitialized = true;
             });
             promise.catch(function (err) {
@@ -200,9 +308,9 @@
                 vm.isInitialized = true;
             }
 
-            if (vm.newPeriodEndClose.name == "") {
+            if (vm.newPeriodEndClose.name == "" || vm.newPeriodEndClose.name == null) {
                 uiAlertsService.clearAlerts();
-                uiAlertsService.createErrorAlert("A value for Expected Term or Days After Vest Field must be selected");
+                uiAlertsService.createErrorAlert("A value for NAME Field must be selected");
                 vm.isInitialized = true;
             }
             else {
@@ -211,9 +319,14 @@
 
                 vm.newPeriodEndClose.fiscalPeriodId = vm.newPeriodEndClose.fiscalPeriod.id;
 
-                if (vm.newPeriodEndClose.prevSnapShot) {
+                if (vm.newPeriodEndClose.prevSnapShot && vm.newPeriodEndClose.prevSnapShot.id > 0) {
                     vm.newPeriodEndClose.predecessorId = vm.newPeriodEndClose.prevSnapShot.id;
-                    vm.newPeriodEndClose.predecessorName = vm.newPeriodEndClose.prevSnapShot.name;
+                    vm.newPeriodEndClose.predecessorName = vm.newPeriodEndClose.prevSnapShot.value;
+                }
+
+                if (vm.newPeriodEndClose.lockDown && vm.newPeriodEndClose.lockDown.id > 0) {
+                    vm.newPeriodEndClose.lockDownId = vm.newPeriodEndClose.lockDown.id;
+                    vm.newPeriodEndClose.lockDownName = vm.newPeriodEndClose.lockDown.value;
                 }
 
                 var promise = accountingGatewaySvc.createPeriodEndClosePromise(vm.newPeriodEndClose);
@@ -304,10 +417,14 @@
             var promise = accountingGatewaySvc.GetPrevPeriodEndCloseListPromise(vm.newPeriodEndClose.fiscalPeriod.id);
             
             promise.then(function (result) {
+                vm.prevSnapShotList = [];
+                vm.prevSnapShotList.push({ id: 0, value: "" });
                 result.data.forEach(function (item) {
                     vm.prevSnapShotList.push({ id: item.id, value: item.name });
                 });
-                vm.newPeriodEndClose.prevSnapShot = null;
+                vm.newPeriodEndClose.prevSnapShot = vm.prevSnapShotList[0];
+                vm.updateTemplateName();
+                vm.onPrevSnapShotDropDownChange();                
             });
             promise.catch(function (err) {
                 console.log(err);
@@ -317,6 +434,38 @@
             promise.finally(function () {
                 vm.isInitialized = true;
             });
+        }
+
+
+        //on Prev-SnapShot DropDown Change
+        vm.onPrevSnapShotDropDownChange = function () {
+
+            vm.isInitialized = false;
+            vm.lockDownList = [];
+
+            var promise = accountingGatewaySvc.GetLockDownListPromise(vm.newPeriodEndClose.prevSnapShot.id);
+
+            promise.then(function (result) {
+                vm.lockDownList = [];
+                vm.lockDownList.push({ id: 0, value: "" });
+                result.data.forEach(function (item) {
+                    vm.lockDownList.push({ id: item.id, value: item.name });
+                });
+                vm.newPeriodEndClose.lockDown = vm.lockDownList[0];
+            });
+            promise.catch(function (err) {
+                console.log(err);
+                uiAlertsService.clearAlerts();
+                uiAlertsService.createErrorAlert(err);
+            });
+            promise.finally(function () {
+                vm.isInitialized = true;
+            });
+        }
+
+        //on AccontingStandard DropDown Change
+        vm.onAccontingStandardDropDownChange = function () {
+            vm.updateTemplateName();
         }
 
     }
