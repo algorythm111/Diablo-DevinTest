@@ -5281,6 +5281,7 @@ namespace EM.Entities.Repositories
 
         public async Task<ISaveResult> DeleteTaLetter(int companyId, long id, CancellationToken ct = default)
         {
+            using (await _synchronizationProvider.AcquireLockAsync($"TALETTER-{id}", null, ct))
             using (var tr = context.BeginTransaction())
             {
                 var query = context.TA_LETTERS
@@ -5341,6 +5342,9 @@ namespace EM.Entities.Repositories
                     .FirstOrDefaultAsync(x => x.TA_LETTER_TEMPLATE.COMPANYID == companyId && x.LETTERID == id, ct);
 
                 if (letter == null) return ResultErrorFactory.GetErrorResult("Entity was not found.");
+
+                var templateData = letter.TA_LETTER_TEMPLATE?.TA_LETTER_TEMPLATE_DATA?.DATA;
+                if (templateData == null || templateData.Length == 0) return ResultErrorFactory.GetErrorResult("TA letter template data is empty.");
 
                 // control number
                 var controlNumber = letter.CONTROLNUMBER;
@@ -5493,7 +5497,7 @@ namespace EM.Entities.Repositories
 
                 // process merge
                 byte[] mergedDoc;
-                using (MemoryStream docStream = new MemoryStream(letter.TA_LETTER_TEMPLATE.TA_LETTER_TEMPLATE_DATA.DATA))
+                using (MemoryStream docStream = new MemoryStream(templateData))
                 {
                     // open doc template
                     var doc = new WordDocument(docStream);
