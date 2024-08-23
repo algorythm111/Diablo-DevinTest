@@ -111,6 +111,12 @@ li.e-de-floating-menuitem.e-de-floating-bullet-menuitem-md.e-de-list-items.e-de-
     }
 }
 
+#filemanager_toolbar.e-toolbar .e-toolbar-item .e-tbar-btn {
+    &:hover, &:focus, &:active {
+        border-radius: 0;
+    }
+}
+
 
 // toasts
 .e-toast-container {
