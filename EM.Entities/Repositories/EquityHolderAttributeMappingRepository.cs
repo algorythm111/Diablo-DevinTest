@@ -9,9 +9,11 @@ using EM.DTO.EquityHolderAttribute;
 using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
+using EM.Utilities;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
+using Serilog;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -30,6 +32,7 @@ namespace EM.Entities.Repositories
         private const string duplicateAttributeValue = "value is already exist for the date";
         private const string InvalidData = "Invalid Data.";
         private const string InvalidAsOfDate = "Invalid AsOfDate.";
+
         public EquityHolderAttributeMappingRepository(IOracleContext dbContext) : base(dbContext)
         {
 
@@ -218,6 +221,20 @@ namespace EM.Entities.Repositories
                     mappingDataToUpdate.EQUITYHOLDERATTRIBUTEVALUE = mappingData.Value;
                     mappingDataToUpdate.LASTMODDATETIME = systemDate;
                     mappingDataToUpdate.LASTMODUSERID = userId;
+
+                    string failedGrants = GrantUpdateRETaxREDate((long)mappingDataToUpdate.EQUITYHOLDERID, companyId);
+                    if (!string.IsNullOrWhiteSpace(failedGrants))
+                    {
+                        var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
+                        if (failedGrantsArr.Length > 2)
+                        {
+                            string.Format(ConstantProvider.BlankMultipleReDates, failedGrantsArr[0], failedGrantsArr[1]);
+                        }
+                        else
+                        {
+                            string.Format(ConstantProvider.BlankReDate, string.Join(", ", failedGrantsArr));
+                        }
+                    }
                 }
             }
             var historyData = historyToUpdate.Histories.Where(c => c.Id != default && c.ValueType == EquityHolderAttributeValue.Historical).ToList();
@@ -538,6 +555,36 @@ namespace EM.Entities.Repositories
                 .ToListAsync();
             return attributeValues;
         }
+        public string GrantUpdateRETaxREDate(long equityHolderId, decimal companyId)
+        {
+            var result = new SaveResult();
+            var oracleParams = new[]
+            {
+                new OracleParameter("InEquityHolderId", OracleDbType.Decimal) { Value = equityHolderId },
+                new OracleParameter("InCompanyId", OracleDbType.Decimal) { Value = companyId },
+                new OracleParameter("OutMessage", OracleDbType.Varchar2, ParameterDirection.Output){ Size = 300 }
+            };
 
+            try
+            {
+                context.Database.ExecuteSqlCommand("BEGIN " + "PKG_RETIREMENT_ELIGIBILITY_RULEENGINE_PROCESS.CALCULATE_RE_TAXRE_DATE_AND_UPDATE_GRANTS_BY_PARTICIPANT(" +
+                                                                    "InEquityHolderId => :InEquityHolderId," +
+                                                                    "InCompanyId => :InCompanyId," +
+                                                                    "OutMessage => :OutMessage);" +
+                                                                    "END;", oracleParams);
+
+                if (!((Oracle.ManagedDataAccess.Types.OracleString)oracleParams[2].Value).IsNull)
+                {
+                    return oracleParams[2].Value.ToString();
+                }
+                result.RecordsChanged = context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                Log.Warning(ex, "Unable to Update Grant Retirement Eligibility or Taxation Retirement Eligibility date.");
+                result.Warnings.Add("Unable to Update Grant Retirement Eligibility or Taxation Retirement Eligibilitydate.");
+            }
+            return string.Empty;
+        }
     }
 }
