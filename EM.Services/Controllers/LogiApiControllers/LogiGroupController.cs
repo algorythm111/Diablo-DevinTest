@@ -1,10 +1,10 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.DTO.Logi;
-using System.Web.Http;
+using NewRelic.Api.Agent;
 using System.Net.Http;
 using System.Threading.Tasks;
+using System.Web.Http;
 using System.Web.Http.Description;
-using NewRelic.Api.Agent;
 
 namespace EM.Services.Controllers.LogiApiControllers
 {
@@ -31,5 +31,23 @@ namespace EM.Services.Controllers.LogiApiControllers
             return Request.CreateResponse(result.StatusCode, result);
         }
 
+
+        /// <summary>
+        /// Sync EM Role(s) with Logi Group(s).
+        /// </summary>
+        /// <returns></returns>
+        /// <response code="200">OK</response>
+        /// <response code="400">Error(s) while syncing EM role(s) with Logi group(s). See validation results.</response>
+        /// <response code="403">Invalid/missing authorization header. You must present a valid Bearer token.</response>
+        /// <response code="500">Unhandled exception occurred.</response>
+        [HttpPost]
+        [Route("SyncRoleToGroup")]
+        [ResponseType(typeof(string))]
+        [Transaction(Web = true)]
+        public async Task<HttpResponseMessage> SyncRoleToGroupAsync()
+        {
+            var result = await _logiGroupService.SyncRoleToGroupAsync();
+            return CreateResponseFromResult(result);
+        }
     }
 }
