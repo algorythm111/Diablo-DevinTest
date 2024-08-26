@@ -126,7 +126,7 @@ namespace EM.Entities.Repositories
             }
             if (equityHolderAttributeMappingData.Count > 0)
             {
-                EquityHolderAttributeMappingHistory(userId, companyId, equityHolder, equityHolderAttributeMappingData);
+                EquityHolderAttributeMappingHistory(userId, companyId, equityHolder.Id, equityHolderAttributeMappingData);
             }
             return result;
         }
@@ -342,7 +342,7 @@ namespace EM.Entities.Repositories
         }
 
         [Trace]
-        private void EquityHolderAttributeMappingHistory(int userId, int companyId, EquityHolder equityHolder, List<EquityHolderAttributeMappingCreate> equityHolderAttributeMappingData)
+        private void EquityHolderAttributeMappingHistory(int userId, int companyId, int equityHolderId, List<EquityHolderAttributeMappingCreate> equityHolderAttributeMappingData)
         {
             var asOfDates = equityHolderAttributeMappingData.Select(b => b.AsOfDate).ToArray();
             var attributeIds = equityHolderAttributeMappingData.Select(b => b.AttributeId).ToArray();
@@ -374,7 +374,7 @@ namespace EM.Entities.Repositories
 
             var oracleParametersList = new object[]
                 {
-                    new OracleParameter("IN_EQUITYHOLDERID", OracleDbType.Decimal) { Value = equityHolder.Id },
+                    new OracleParameter("IN_EQUITYHOLDERID", OracleDbType.Decimal) { Value = equityHolderId },
                     new OracleParameter("IN_COMPANYID", OracleDbType.Decimal) { Value = companyId },
                     inAttributeIds,
                     inValues,
