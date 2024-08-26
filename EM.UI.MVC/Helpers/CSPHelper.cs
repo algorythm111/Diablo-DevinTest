@@ -1,5 +1,6 @@
 ﻿using NewRelic.Api.Agent;
 using System;
+using System.Configuration;
 using System.Security.Cryptography;
 using System.Web.Mvc;
 
@@ -78,9 +79,10 @@ namespace EM.UI.MVC.Helpers
         /// [Transaction]
         private string GetCSPWithNonce(bool allowUnsafeAttributesInCsp)
         {
+            var LogiEnvironmentURL = ConfigurationManager.AppSettings["LogiEnvironmentURL"];
             return "default-src 'self';" +
-                   "base-uri 'self';" +
-                   "object-src 'self';" +
+                   "object-src 'self' " + LogiEnvironmentURL + ";" +
+                   "base-uri 'self' ;" +
                    "connect-src 'self' https://bam.nr-data.net https://app.pendo.io https://acsbapp.com;" +
                    "form-action 'self' https://uschat1.contivio.com https://help.insightsoftware.com;" +
                    "font-src 'self' https://cdnjs.cloudflare.com https://fonts.gstatic.com https://maxcdn.bootstrapcdn.com https://cdn.jsdelivr.net data:;" +
