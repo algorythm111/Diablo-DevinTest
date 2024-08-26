@@ -111,7 +111,8 @@
                     enableColumnMenu: false,
                     enableCellEdit: false,
                     type: 'text',
-                    width: '300',       cellTemplate: '<div class="ui-grid-cell-contents" style="width:100%" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
+                    width: '300',
+                    cellTemplate: '<div class="ui-grid-cell-contents" style="width:100%" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'predecessorName',
@@ -119,23 +120,23 @@
                     enableColumnMenu: false,
                     enableCellEdit: false,
                     type: 'text',
-                    width: '300',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
+                    width: '300',
+                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'startDate',
                     displayName: 'Start Date',
                     enableColumnMenu: false,
                     filterCellFiltered: false,
-                    //cellClass: 'grid-align-center',
                     type: 'text',
-                    width: '*',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
+                    width: '*',
+                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'endDate',
                     displayName: 'End Date',
                     enableColumnMenu: false,
                     filterCellFiltered: false,
-                    //cellClass: 'grid-align-center',
                     type: 'text',
                     width: '*',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
@@ -144,18 +145,18 @@
                     displayName: 'Run Time Start',
                     enableColumnMenu: false,
                     filterCellFiltered: false,
-                    //cellClass: 'grid-align-center',
                     type: 'text',
-                    width: '*',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
+                    width: '*',
+                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'runTimeEnd',
                     displayName: 'Run Time End',
                     enableColumnMenu: false,
                     filterCellFiltered: false,
-                    //cellClass: 'grid-align-center',
                     type: 'text',
-                    width: '*',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
+                    width: '*',
+                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'createdBy',
@@ -163,7 +164,8 @@
                     enableColumnMenu: false,
                     enableCellEdit: false,
                     type: 'text',
-                    width: '*',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
+                    width: '*',
+                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'lockDownName',
@@ -171,7 +173,8 @@
                     enableColumnMenu: false,
                     enableCellEdit: false,
                     type: 'text',
-                    width: '*',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
+                    width: '*',
+                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'accountingStandard',
@@ -186,9 +189,9 @@
                         "</select>" +
                         "</form>" +
                         "</div>",
-                    //editDropdownOptionsFunction: vm.getAccountingStandardGroupOptions,
                     filter: { type: 'select' },
-                    width: '*',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
+                    width: '*',
+                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'reported',
@@ -203,9 +206,9 @@
                         "</select>" +
                         "</form>" +
                         "</div>",
-                    //editDropdownOptionsFunction: vm.getAccountingStandardGroupOptions,
                     filter: { type: 'select' },
-                    width: '*',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
+                    width: '*',
+                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 },
                 {
                     field: 'futureProjection',
@@ -220,9 +223,9 @@
                         "</select>" +
                         "</form>" +
                         "</div>",
-                    //editDropdownOptionsFunction: vm.getAccountingStandardGroupOptions,
                     filter: { type: 'select' },
-                    width: '*',       cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
+                    width: '*',
+                    cellTemplate: '<div class="ui-grid-cell-contents" title="{{COL_FIELD}}">{{COL_FIELD}}</div>', 
                 }
             ]
         };
@@ -308,7 +311,7 @@
                 vm.isInitialized = true;
             }
 
-            if (vm.newPeriodEndClose.name == "" || vm.newPeriodEndClose.name == null) {
+            if (vm.newPeriodEndClose.name == null || vm.newPeriodEndClose.name.trim() == "") {
                 uiAlertsService.clearAlerts();
                 uiAlertsService.createErrorAlert("A value for NAME Field must be selected");
                 vm.isInitialized = true;
