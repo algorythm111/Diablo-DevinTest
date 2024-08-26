@@ -1,9 +1,9 @@
 ﻿namespace settings.utilities {
-    class ParticipantAttributeListController {
-        public static readonly $inject = ["utilitiesMainSvc", "participantAttributeSvc", "$state", "uiAlertsService", "$localStorage"];
+    class EquityHolderAttributeListController {
+        public static readonly $inject = ["utilitiesMainSvc", "equityHolderAttributeSvc", "$state", "uiAlertsService", "$localStorage"];
         datasourcepromise: any;
         pageName = "Participant Attributes";
-        selectedParticipantAttributes: IParticipantAttributeGet[] = [];
+        selectedEquityHolderAttributes: IEquityHolderAttributeGet[] = [];
         columnDefs: uiGrid.IColumnDef[] = [
             { field: 'name', displayName: 'NAME', visible: true },
             { field: 'description', displayName: 'DESCRIPTION', visible: true },
@@ -28,21 +28,21 @@
             }
         ];
         refreshAfterDelDirFn: Function;
-        constructor(private utilitiesMainSvc: MainUtilitiesService, private participantAttributeSvc: ParticipantAttributeService, private $state: ng.ui.IStateService, private uiAlertsService: uic.UiAlertsService) {
+        constructor(private utilitiesMainSvc: MainUtilitiesService, private equityHolderAttributeSvc: EquityHolderAttributeService, private $state: ng.ui.IStateService, private uiAlertsService: uic.UiAlertsService) {
             this.uiAlertsService.clearAlerts(); //Clearing alert message on Participant-Attribute Tab loading if any exists from another Tab operation.
-            this.datasourcepromise = this.participantAttributeSvc.getParticipantAttributes();
+            this.datasourcepromise = this.equityHolderAttributeSvc.getEquityHolderAttributes();
             // Transforming data to show in grid
-            this.datasourcepromise.then((participantAttributes) => {
-                for (let participantAttribute of participantAttributes.data) {
-                    this.dataTransformOnGrid(participantAttribute);
+            this.datasourcepromise.then((equityHolderAttributes) => {
+                for (let equityHolderAttribute of equityHolderAttributes.data) {
+                    this.dataTransformOnGrid(equityHolderAttribute);
                 }
             });
             this.datasourcepromise.finally(() => {
                 this.utilitiesMainSvc.isInitialized.intialized = true;
             });
         }
-        dataTransformOnGrid(participantAttribute: IParticipantAttributeGet) {
-            if (participantAttribute.isDirty) participantAttribute.isDirty = false;
+        dataTransformOnGrid(equityHolderAttribute: IEquityHolderAttributeGet) {
+            if (equityHolderAttribute.isDirty) equityHolderAttribute.isDirty = false;
         }
 
         addNew = () => {
@@ -51,18 +51,18 @@
 
         saveReordering = () => {
             let paData;
-            this.datasourcepromise.then((participantAttributesData) => {
+            this.datasourcepromise.then((equityHolderAttributesData) => {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createSavingAlert();
-                paData = participantAttributesData.data.filter(pa => pa.isDirty).map(pa => {
+                paData = equityHolderAttributesData.data.filter(eh => eh.isDirty).map(eh => {
                     return {
-                        id: pa.id,
-                        displayOrder: pa.displayOrder
+                        id: eh.id,
+                        displayOrder: eh.displayOrder
                     }
                 });
-                this.participantAttributeSvc.updateParticipantAttributeReordering(paData).then((result) => {
+                this.equityHolderAttributeSvc.updateEquityHolderAttributeReordering(paData).then((result) => {
                     if (result.successful) {
-                        participantAttributesData.data.map(pa => pa.isDirty = false);
+                        equityHolderAttributesData.data.map(pa => pa.isDirty = false);
                         this.uiAlertsService.clearAlerts();
                         this.uiAlertsService.createSavedAlert();
                     }
@@ -79,5 +79,5 @@
     }
 
     angular.module("settings.util")
-        .controller("utilParticipantAttributeListController", ParticipantAttributeListController);
+        .controller("utilEquityHolderAttributeListController", EquityHolderAttributeListController);
 }

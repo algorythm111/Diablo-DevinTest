@@ -72,7 +72,7 @@ namespace EM.LogiServices.Group.Services
                 {
                     response.Result = LOGI_GROUP_DELETE_SUCCESS;
                 }
-            }
+        }
             return response;
         }
 

@@ -2,7 +2,7 @@
     document.addEventListener("DOMContentLoaded", (event) => {
         const openerWindow = window.opener as Window;
         const h = new URLSearchParams(window.location.search)?.get('h');
-        let constructObj = h && openerWindow.constructObjs && openerWindow.constructObjs[h] as EditDocumentConstructObj;
+        let constructObj = h && openerWindow?.constructObjs && openerWindow.constructObjs[h] as EditDocumentConstructObj;
 
         // handle page refresh
         if (constructObj) {
@@ -137,6 +137,8 @@
 
         // https://ej2.syncfusion.com/documentation/api/document-editor
         let editor/*: DocumentEditor*/;
+        let isInsertingField = false;
+        let fieldEditToast;
 
         container.created = () => {
             autoResize();
@@ -157,7 +159,7 @@
 
             editor.selectionChange = (args) => {
                 // fix cursor blinking while moving
-                const el = document.getElementsByClassName('e-de-cursor-animation').item(0) as HTMLElement;
+                const el = editor.selection.caret as HTMLElement;
                 if (el) {
                     el.style.animation = 'none';
                     el.offsetHeight; /* trigger reflow */
@@ -169,6 +171,22 @@
                 editor.contentChange = (args) => {
                     window.addEventListener('beforeunload', beforeUnloadHandler);
                     container.toolbar.enableItems(0, true);
+
+                    if (!isInsertingField && editor.selection.isInField && (!fieldEditToast || fieldEditToast.isDestroyed)) {
+                        fieldEditToast = ej.notifications.ToastUtility.show({
+                            title: 'Caution!',
+                            content: "You're modifying a placeholder text for a Merge Field. To edit the merge field right click on the field and select 'Insert/Edit Field&hellip;'",
+                            target: document.body,
+                            position: { X: 'Center', Y: 'Top' },
+                            cssClass: 'e-toast-warning',
+                            icon: 'e-icons e-warning',
+                            timeOut: 0,
+                            showCloseButton: true,
+                            width: '46%',
+                            close: () => { fieldEditToast.destroy(); },
+                        });
+                    }
+                    isInsertingField = false;
                 };
 
                 editor.beforeFileOpen = (args) => {
@@ -524,6 +542,7 @@
 
             fieldCode += '  \\* MERGEFORMAT ';
 
+            isInsertingField = true;
             editor.editor.insertField(fieldCode, getFieldResult(fieldName));
             editor.editor.insertText(' ');
         }
