@@ -29,6 +29,7 @@ namespace EM.Entities.Users
             EMS_COMPANY_EXTENDED = new HashSet<EMS_COMPANY_EXTENDED>();
             //BS__EMS_USER_PASSWORDS = new HashSet<BS__EMS_USER_PASSWORDS>();
             EMS_CARVE_OUT = new HashSet<EMS_CARVE_OUT>();
+            LOGI_EMS_USER_MAPPING = new HashSet<LOGI_EMS_USER_MAPPING>();
         }
 
         [Key]
@@ -130,5 +131,6 @@ namespace EM.Entities.Users
         public virtual ICollection<EMS_EQUITYHOLDER_GROUP> EMS_EQUITYHOLDER_GROUPS_CREATED { get; set; }
         public virtual ICollection<EMS_EQUITYHOLDER_GROUP> EMS_EQUITYHOLDER_GROUPS_LAST_MODIFIED { get; set; }
         public virtual ICollection<EMS_CARVE_OUT> EMS_CARVE_OUT { get; set; }
+        public virtual ICollection<LOGI_EMS_USER_MAPPING> LOGI_EMS_USER_MAPPING { get; set; }
     }
 }

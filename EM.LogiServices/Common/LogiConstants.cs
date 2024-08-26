@@ -1,0 +1,27 @@
+﻿namespace EM.LogiServices.Common
+{
+    /// <summary>
+    /// Contains Logi Contants
+    /// </summary>
+    public static class LogiConstants
+    {
+        public const string LOGI_MAPNAGED_API_URL_KEY = "LogiManagedAPIURL";
+        public const string SESSIONID = "sessionId";
+        public const string APPLICATION_TYPE_JSON = "application/json";
+        public const string ADMINCREDS = "LogiAdCrds";
+        public const string DEFAULT_ACCOUNT_TYPE = "LocalUser";
+        public const string CUSTOM_ATTRIBUTE_USER_ID = "UserId";
+        public const string CUSTOM_ATTRIBUTE_COMPANY_ID = "CompanyID";
+        public const string EXPECTED_EXCEPTION_NOT_FOUND = "Dundas.BI.NotFoundException";
+        public const string EXPECTED_ACCOUNT_CREATION_ERROR = "Account Creation Failed.";
+        public const string EXPECTED_ADMIN_SESSION_ERROR = "Error in Admin session on Logi Symphony.";
+        public static readonly string SERVER_ERROR = "Server Error";
+        public static readonly string AUTHORIZATION = "Authorization";
+        public static readonly string BEARER = "Bearer";
+
+        // Routes
+        public const string LOGI_LOG_ON_ROUTE = "LogOn/";
+        public const string LOGI_LOG_ON_TOKEN = LOGI_LOG_ON_ROUTE + "Token/";
+        public const string LOGI_CUSTOM_ATTRIBUTE_ROUTE = "customattributes/";
+    }
+}

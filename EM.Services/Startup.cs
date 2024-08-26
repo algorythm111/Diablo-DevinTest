@@ -96,6 +96,14 @@ using Owin;
 using Polly;
 using Serilog;
 using ConfigurationManager = System.Configuration.ConfigurationManager;
+using EM.LogiServices.Account.Interfaces;
+using EM.LogiServices.Account.Services;
+using EM.LogiServices.Group.Interfaces;
+using EM.LogiServices.Group.Services;
+using EM.BusinessLogic.Services.Logi;
+using EM.BusinessLogic.Interfaces.Logi;
+using EM.Entities.Repositories.Logi;
+using EM.LogiServices.Common;
 
 [assembly: OwinStartup("SECURE", typeof(EM.Services.Startup))]
 namespace EM.Services
@@ -390,6 +398,7 @@ namespace EM.Services
             collection.AddScoped<IRestrictionService, RestrictionService>();
             collection.AddScoped<IFieldLevelRestrictionMaskingService, FieldLevelRestrictionMaskingService>();
             collection.AddScoped<IFieldLevelRestrictionFilterService, FieldLevelRestrictionFilterService>();
+            collection.AddScoped<ILogiUserRepository, LogiUserRepository>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
@@ -563,7 +572,15 @@ namespace EM.Services
             collection.AddScoped<ICompanyPlanRuleService, CompanyPlanRuleService>();
             collection.AddScoped<ICompanyRuleValidationRepository, CompanyRuleValidationRepository>();
             #endregion
-
+            #region Logi Symphony
+            collection.AddHttpClient<ILogiAPICallHelper, LogiAPICallHelper>();
+            collection.AddScoped<ILogiApiAccountService, LogiApiAccountService>();
+            collection.AddScoped<ILogiAccountService, LogiAccountService>();
+            collection.AddScoped<ILogiApiSessionService, LogiApiSessionService>();
+            collection.AddScoped<ILogiApiGroupService, LogiApiGroupService>();
+            collection.AddScoped<ILogiGroupService, LogiGroupService>();
+            #endregion
+            
             var serviceProvider = collection.BuildServiceProvider(true);
             _logger.Information("IoC registration complete");
 
