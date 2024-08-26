@@ -1,9 +1,9 @@
-﻿<div class="card card-section" ng-form="participantAttributeDetailForm">
+﻿<div class="card card-section" ng-form="equityHolderAttributeDetailForm">
     <div class="card-header">
         <div class="row">
             <div class="col-sm-5 top-buffer10">
                 <a ui-sref="ParticipantAttribute" ui-sref-opts="{ reload: true }" class="disabled-gray">PARTICIPANT ATTRIBUTE</a> <i class="fa fa-angle-right disabled-gray"></i>
-                {{ctrl.isCreatingNew ? "CREATE PARTICIPANT ATTRIBUTE" : ctrl.participantAttribute.name}}
+                {{ctrl.isCreatingNew ? "CREATE PARTICIPANT ATTRIBUTE" : ctrl.equityHolderAttribute.name}}
             </div>
             <div class="col-sm-7 pull-right">
                 <actions-dropdown action-list="ctrl.actionList" action-menu-name="ACTIONS" btn-sz-class="btn-lg"></actions-dropdown>
@@ -20,7 +20,7 @@
                     <label class="form-label text-uppercase">
                         Name
                     </label>
-                    <input type="text" id="participantAttribute.name" name="participantAttribute.name" class="input-sm form-control" maxlength="50" ng-model="ctrl.participantAttribute.name" required="required" title="{{ctrl.participantAttribute.name}}" element-modifier="inputValModifier" />
+                    <input type="text" id="participantAttribute.name" name="participantAttribute.name" class="input-sm form-control" maxlength="50" ng-model="ctrl.equityHolderAttribute.name" required="required" title="{{ctrl.equityHolderAttribute.name}}" element-modifier="inputValModifier" />
                 </div>
             </div>
         </div>
@@ -30,7 +30,7 @@
                     <label class="form-label text-uppercase">
                         Description
                     </label>
-                    <input type="text" id="participantAttribute.description" name="participantAttribute.description" class="input-sm form-control" ng-model="ctrl.participantAttribute.description" maxlength="100" title="{{ctrl.participantAttribute.description}}" element-modifier="inputValModifier" />
+                    <input type="text" id="participantAttribute.description" name="participantAttribute.description" class="input-sm form-control" ng-model="ctrl.equityHolderAttribute.description" maxlength="100" title="{{ctrl.equityHolderAttribute.description}}" element-modifier="inputValModifier" />
                 </div>
             </div>
         </div>
@@ -40,19 +40,19 @@
             <div class="col-sm-4">
                 <div class="form-group col-sm-3">
                     <div class="checkbox checkbox-primary">
-                        <input type="checkbox" id="isTracked" ng-model="ctrl.participantAttribute.isTracked" />
+                        <input type="checkbox" id="isTracked" ng-model="ctrl.equityHolderAttribute.isTracked" />
                         <label for="isTracked" class="form-label text-uppercase">Tracked</label>
                     </div>
                 </div>
                 <div class="form-group col-sm-6">
                     <div class="checkbox checkbox-primary">
-                        <input type="checkbox" id="securityMatrixEnabled" ng-model="ctrl.participantAttribute.securityMatrixEnabled" />
+                        <input type="checkbox" id="securityMatrixEnabled" ng-model="ctrl.equityHolderAttribute.securityMatrixEnabled" />
                         <label for="securityMatrixEnabled" class="form-label text-uppercase">Security Parameter</label>
                     </div>
                 </div>
                 <div class="form-group col-sm-3">
                     <div class="checkbox checkbox-primary">
-                        <input type="checkbox" id="disable" ng-model="ctrl.participantAttribute.disable" />
+                        <input type="checkbox" id="disable" ng-model="ctrl.equityHolderAttribute.disable" />
                         <label for="disable" class="form-label text-uppercase">Disable</label>
                     </div>
                 </div>

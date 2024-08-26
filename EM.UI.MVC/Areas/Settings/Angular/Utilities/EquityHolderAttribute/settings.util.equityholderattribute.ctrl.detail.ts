@@ -1,8 +1,8 @@
 ﻿namespace settings.utilities {
-    class ParticipantAttributeDetailController {
+    class EquityHolderAttributeDetailController {
 
-        participantAttribute: IParticipantAttributeCreate;
-        participantAttributeId: number;
+        equityHolderAttribute: IEquityHolderAttributeCreate;
+        equityHolderAttributeId: number;
         isCreatingNew: boolean = false;
         validationContext: any = {};
         actionList: Readonly<uic.types.ICallbackAction[]> = [
@@ -22,20 +22,20 @@
             },
             {
                 displayName: "Delete",
-                action: () => this.deleteParticipantAttribute(),
+                action: () => this.deleteEquityHolderAttribute(),
                 safeForReadOnly: false,
                 hide: () => this.isCreatingNew
             }
 
         ];;
-        participantAttributeUpdate: IParticipantAttributeUpdate;
+        equityHolderAttributeUpdate: IEquityHolderAttributeUpdate;
         get currentScope() {
             return this.$scope as any;
         }
         public static readonly $inject = [
             "$scope",
             "utilitiesMainSvc",
-            "participantAttributeSvc",
+            "equityHolderAttributeSvc",
             "validationService",
             "$stateParams",
             "uiAlertsService",
@@ -46,7 +46,7 @@
         constructor(
             private $scope: ng.IScope,
             private utilitiesMainService: utilities.MainUtilitiesService,
-            private participantAttributeSvc: utilities.ParticipantAttributeService,
+            private equityHolderAttributeSvc: utilities.EquityHolderAttributeService,
             private validationService: ValidationService,
             private stateParams: IStateParams,
             private uiAlertsService: uic.UiAlertsService,
@@ -54,55 +54,55 @@
             private $state: ng.ui.IStateService,
             private $confirm: IConfirmFactory
         ) {
-            this.participantAttributeId = stateParams?.id;
-            this.isCreatingNew = this.isNewItem(this.participantAttributeId);
+            this.equityHolderAttributeId = stateParams?.id;
+            this.isCreatingNew = this.isNewItem(this.equityHolderAttributeId);
 
             this.setScopeWatchers();
 
-            if (!this.isNewItem(this.participantAttributeId)) {
-                this.loadData(this.participantAttributeId);
+            if (!this.isNewItem(this.equityHolderAttributeId)) {
+                this.loadData(this.equityHolderAttributeId);
             }
         }
 
         private setScopeWatchers() {
-            this.currentScope.$watch('participantAttributeDetailForm.$valid', value => {
+            this.currentScope.$watch('equityHolderAttributeDetailForm.$valid', value => {
                 if (!angular.isUndefined(value)) {
-                    this.validationContext.participantAttributeDetailForm = value;
+                    this.validationContext.equityHolderAttributeDetailForm = value;
                 }
             });
             this.currentScope.$on("manualValidation", () => {
-                this.validationService.setFormDirty(this.currentScope.participantAttributeDetailForm);
+                this.validationService.setFormDirty(this.currentScope.equityHolderAttributeDetailForm);
             });
         }
 
-        private loadData(participantAttributeId) {
+        private loadData(equityHolderAttributeId) {
             this.utilitiesMainService.isInitialized.intialized = false;
-            const getparticipantAttributePromise = this.participantAttributeSvc.getParticipantAttribute(participantAttributeId);
+            const getequityHolderAttributePromise = this.equityHolderAttributeSvc.getEquityHolderAttribute(equityHolderAttributeId);
 
-            getparticipantAttributePromise.then(result => {
-                this.participantAttribute = result;
+            getequityHolderAttributePromise.then(result => {
+                this.equityHolderAttribute = result;
             });
-            getparticipantAttributePromise.finally(() => {
+            getequityHolderAttributePromise.finally(() => {
                 this.utilitiesMainService.isInitialized.intialized = true;
             });
         }
 
         saveChanges = () => {
-            this.persistParticipantAttribute(false);
+            this.persistEquityHolderAttribute(false);
         }
 
         saveChangesAndExit = () => {
-            this.persistParticipantAttribute(true);
+            this.persistEquityHolderAttribute(true);
         }
         private isValid = () => {
-            return this.validationContext.participantAttributeDetailForm
+            return this.validationContext.equityHolderAttributeDetailForm
         };
 
-        private persistParticipantAttribute(exitAfterSaving) {
+        private persistEquityHolderAttribute(exitAfterSaving) {
             const isValid = this.isValid();
             if (isValid) {
                 this.uiAlertsService.createSavingAlert();
-                this.currentScope.participantAttributeDetailForm.$setPristine();
+                this.currentScope.equityHolderAttributeDetailForm.$setPristine();
                 const savePromise = this.savePromise();
                 savePromise.then((result) => {
                     if (result.successful) {
@@ -113,7 +113,7 @@
                             return;
                         }
                         if (this.isCreatingNew) {
-                            this.participantAttributeId = result.createdIds[0];
+                            this.equityHolderAttributeId = result.createdIds[0];
                             this.isCreatingNew = false;
                             this.$state.go("ParticipantAttribute.Details", { id: result.createdIds[0] });
                             return;
@@ -136,16 +136,16 @@
         savePromise = () => {
             let savePromise;
             if (this.isCreatingNew) {
-                savePromise = this.participantAttributeSvc.createParticipantAttribute(this.participantAttribute);
+                savePromise = this.equityHolderAttributeSvc.createEquityHolderAttribute(this.equityHolderAttribute);
             }
             else {
-                this.participantAttributeUpdate = {
-                    description: this.participantAttribute.description, disable: this.participantAttribute.disable,
-                    id: this.participantAttributeId, isTracked: this.participantAttribute.isTracked, name: this.participantAttribute.name,
-                    securityMatrixEnabled: this.participantAttribute.securityMatrixEnabled
+                this.equityHolderAttributeUpdate = {
+                    description: this.equityHolderAttribute.description, disable: this.equityHolderAttribute.disable,
+                    id: this.equityHolderAttributeId, isTracked: this.equityHolderAttribute.isTracked, name: this.equityHolderAttribute.name,
+                    securityMatrixEnabled: this.equityHolderAttribute.securityMatrixEnabled
                 };
 
-                savePromise = this.participantAttributeSvc.updateParticipantAttribute(this.participantAttributeUpdate);
+                savePromise = this.equityHolderAttributeSvc.updateEquityHolderAttribute(this.equityHolderAttributeUpdate);
             }
             return savePromise;
         }
@@ -159,14 +159,14 @@
             return !id;
         }
 
-        private removeParticipantAttribute() {
-            this.$confirm({ text: `Delete Participant Attribute : ${this.participantAttribute.name} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
+        private removeEquityHolderAttribute() {
+            this.$confirm({ text: `Delete Participant Attribute : ${this.equityHolderAttribute.name} ?`, ok: 'Yes', cancel: 'No' }, { size: 'sm' }).then(() => {
                 this.uiAlertsService.clearAlerts();
                 this.uiAlertsService.createSavingAlert();
-                const deletePromise = this.participantAttributeSvc.deleteParticipantAttribute(this.participantAttributeId);
+                const deletePromise = this.equityHolderAttributeSvc.deleteEquityHolderAttribute(this.equityHolderAttributeId);
                 deletePromise.then((result) => {
                     if (result.successful) {
-                        this.uiAlertsService.success(`Participant Attribute deleted: ${this.participantAttribute.name}`);
+                        this.uiAlertsService.success(`Participant Attribute deleted: ${this.equityHolderAttribute.name}`);
                         this.$state.go("ParticipantAttribute", {}, { reload: true });
                     }
                 }).catch((err) => {
@@ -176,8 +176,8 @@
             });
         }
 
-        deleteParticipantAttribute = () => {
-            this.removeParticipantAttribute();
+        deleteEquityHolderAttribute = () => {
+            this.removeEquityHolderAttribute();
         }
 
     }
@@ -185,5 +185,5 @@
         id: number;
     }
     angular.module("settings.util")
-        .controller("settingsUtilParticipantAttributeDetailController", ParticipantAttributeDetailController);
+        .controller("settingsUtilEquityHolderAttributeDetailController", EquityHolderAttributeDetailController);
 }
