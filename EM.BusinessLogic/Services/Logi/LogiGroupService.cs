@@ -1,6 +1,8 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.DTO.Logi;
 using EM.LogiServices.Group.Interfaces;
+using System;
+using System.Collections.Generic;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services.Logi
@@ -25,15 +27,30 @@ namespace EM.BusinessLogic.Services.Logi
             return await this._logiGroupService.CreateGroup(data);
         }
 
-
-        public Task<LogiAPIResponseDTO> DeleteGroup(string groupId)
+        public async Task<LogiAPIResponseDTO<string>> AddGroupMember(Guid GroupId, AddGroupMemberDTO groupData)
         {
-            throw new System.NotImplementedException();
+            return await this._logiGroupService.AddGroupMember(GroupId, groupData);
         }
 
-        public Task<LogiAPIResponseDTO> DeleteGroupMembers(string GroupId, LogiModifyGroupOptionsDTO deleteOptions)
+
+        public async Task<LogiAPIResponseDTO<string>> DeleteGroup(string groupId)
         {
-            throw new System.NotImplementedException();
+            return await this._logiGroupService.DeleteGroup(groupId);
+        }
+
+        public async Task<LogiAPIResponseDTO<string>> RemoveGroupMember(string groupId, LogiModifyGroupOptionsDTO deleteOptions)
+        {
+            return await this._logiGroupService.RemoveGroupMembers(groupId, deleteOptions);
+        }
+
+        public async Task<LogiAPIResponseDTO<List<List<LogiGetMemberInfoDto>>>> GetGroupMembersAsync(string groupId)
+        {
+            return await this._logiGroupService.GetGroupMembersAsync(groupId);
+        }
+
+        public async Task<LogiAPIResponseDTO<LogiGroupDataPutDto>> UpdateGroup(LogiGroupDataPutDto data)
+        {
+            return await this._logiGroupService.UpdateGroup(data);
         }
     }
 }
