@@ -14,7 +14,7 @@
                         target: document.body,
                         position: { X: 'Center', Y: 'Top' },
                         cssClass: 'e-toast-danger',
-                        icon: 'e-icons e-circle-close-fill',
+                        icon: 'e-toast-error-icon',
                         timeOut: 0,
                         showCloseButton: true,
                         width: '46%',
@@ -28,7 +28,7 @@
             const json = sessionStorage.getItem("de-constructObj");
             if (json) {
                 constructObj = JSON.parse(json);
-            } else {
+            } else if (openerWindow) {
                 // no data: exiting...
                 window.close();
                 return;
@@ -137,7 +137,6 @@
 
         // https://ej2.syncfusion.com/documentation/api/document-editor
         let editor/*: DocumentEditor*/;
-        let isInsertingField = false;
         let fieldEditToast;
 
         container.created = () => {
@@ -159,34 +158,41 @@
 
             editor.selectionChange = (args) => {
                 // fix cursor blinking while moving
-                const el = editor.selection.caret as HTMLElement;
-                if (el) {
-                    el.style.animation = 'none';
-                    el.offsetHeight; /* trigger reflow */
-                    el.style.animation = null;
+                const caretElement = args.source.selection.caret as HTMLElement;
+                if (caretElement) {
+                    caretElement.style.animation = 'none';
+                    caretElement.offsetHeight; /* trigger reflow */
+                    caretElement.style.animation = null;
                 }
             }
-
             if (!isReadOnly) {
-                editor.contentChange = (args) => {
+                container.contentChange = (args) => {
                     window.addEventListener('beforeunload', beforeUnloadHandler);
-                    container.toolbar.enableItems(0, true);
+                    args.source.toolbar.enableItems(0, true);
 
-                    if (!isInsertingField && editor.selection.isInField && (!fieldEditToast || fieldEditToast.isDestroyed)) {
-                        fieldEditToast = ej.notifications.ToastUtility.show({
-                            title: 'Caution!',
-                            content: "You're modifying a placeholder text for a Merge Field. To edit the merge field right click on the field and select 'Insert/Edit Field&hellip;'",
-                            target: document.body,
-                            position: { X: 'Center', Y: 'Top' },
-                            cssClass: 'e-toast-warning',
-                            icon: 'e-icons e-warning',
-                            timeOut: 0,
-                            showCloseButton: true,
-                            width: '46%',
-                            close: () => { fieldEditToast.destroy(); },
-                        });
+                    const fieldInfo = args.source.documentEditor.selection.getFieldInfo();
+                    if (fieldInfo) {
+                        if (getFieldResult(getFieldName(fieldInfo.code)) !== fieldInfo.result) {
+                            if (!fieldEditToast || fieldEditToast.isDestroyed) {
+                                fieldEditToast = ej.notifications.ToastUtility.show({
+                                    title: 'Caution!',
+                                    content: "You're modifying a placeholder text for a Merge Field. To edit the merge field, right click on the field and select 'Edit Field&hellip;'",
+                                    target: document.body,
+                                    position: { X: 'Center', Y: 'Top' },
+                                    cssClass: 'e-toast-warning',
+                                    icon: 'e-toast-warning-icon',
+                                    timeOut: 0,
+                                    showCloseButton: true,
+                                    width: '46%',
+                                    close: (args) => {
+                                        args.toastObj.destroy();
+                                    },
+                                });
+                            }
+                        } else if (fieldEditToast) {
+                            fieldEditToast.hide();
+                        }
                     }
-                    isInsertingField = false;
                 };
 
                 editor.beforeFileOpen = (args) => {
@@ -198,26 +204,47 @@
                 if (!!mergeFields) {
                     const menuItems = [
                         {
-                            text: 'Insert/Edit Field&hellip;',
-                            id: 'insert_tag',
+                            text: 'Insert Field&hellip;',
+                            id: '_insert_tag',
+                            iconCss: 'e-icons e-de-cnt-track',
+                        }, {
+                            text: 'Edit Field&hellip;',
+                            id: '_edit_tag',
                             iconCss: 'e-icons e-de-cnt-track',
                         },
-                        { separator: true }
+                        {
+                            separator: true,
+                            id: '_separator_1',
+                        }
                     ];
 
                     editor.contextMenu.addCustomMenu(menuItems, false);
 
-                    editor.customContextMenuSelect = function (args) {
+                    editor.customContextMenuSelect = (args) => {
                         switch (args.id) {
-                            case editor.element.id + 'insert_tag':
+                            case editor.element.id + '_insert_tag':
+                            case editor.element.id + '_edit_tag':
                                 openMergeFieldDialog();
                                 break;
+                        }
+                    };
+
+                    editor.customContextMenuBeforeOpen = (args) => {
+                        const insertTag = document.getElementById(editor.element.id + '_insert_tag');
+                        const editTag = document.getElementById(editor.element.id + '_edit_tag');
+
+                        if (editor.selection.isInField) {
+                            insertTag.style.display = 'none';
+                            editTag.style.display = 'block';
+                        } else {
+                            insertTag.style.display = 'block';
+                            editTag.style.display = 'none';
                         }
                     };
                 }
 
                 // Add keyboard shortcut.
-                editor.keyDown = function (args/*: DocumentEditorKeyDownEventArgs*/) {
+                editor.keyDown = (args/*: DocumentEditorKeyDownEventArgs*/) => {
                     const event = args.event as KeyboardEvent;
                     const keyCode: number = event.which || event.keyCode;
                     const isCtrlKey: boolean = event.ctrlKey || event.metaKey || keyCode === 17;
@@ -252,7 +279,6 @@
                         event.preventDefault();
                     }
                 }
-
                 // Set spell check options.
                 editor.enableSpellCheck = true;
                 editor.spellChecker.languageID = 1033; // 1033 for English (United States)
@@ -261,7 +287,7 @@
                 editor.spellChecker.enableOptimizedSpellCheck = true;
 
                 // Clean spellChecker's data when closing window
-                window.addEventListener('beforeunload', e => {
+                window.addEventListener('beforeunload', _ => {
                     localStorage.removeItem(editor.spellChecker.uniqueKey);
                 });
             }
@@ -284,7 +310,7 @@
             buttons: [
                 {
                     buttonModel: { isPrimary: true, content: 'Insert Field', disabled: true },
-                    click: () => {
+                    click: (e: PointerEvent) => {
                         const fieldName = comboBoxObj.value?.trim();
                         if (fieldName) {
                             editor.editorHistory.beginUndoAction();
@@ -298,7 +324,7 @@
                 },
                 {
                     buttonModel: { isPrimary: false, content: 'Cancel' },
-                    click: () => {
+                    click: (e: PointerEvent) => {
                         dialogObj.hide();
                         editor.focusIn();
                     },
@@ -364,11 +390,11 @@
             buttons: [
                 {
                     buttonModel: { isPrimary: true, content: 'Change Field' },
-                    click: () => {
+                    click: (e: PointerEvent) => {
                         const fieldCode = editFieldObj.value;
-                        const a = /(?<=MERGEFIELD)\s+([A-Za-z][A-Za-z0-9:]*)/.exec(fieldCode);
-                        if (a && a[1]) {
-                            editor.editor.setFieldInfo({ code: fieldCode, result: getFieldResult(a[1]) });
+                        const fieldName = getFieldName(fieldCode);
+                        if (fieldName) {
+                            editor.editor.setFieldInfo({ code: fieldCode, result: getFieldResult(fieldName) });
                             editFieldDialogObj.hide();
                             editor.focusIn();
                         }
@@ -376,7 +402,7 @@
                 },
                 {
                     buttonModel: { isPrimary: false, content: 'Cancel' },
-                    click: () => {
+                    click: (e: PointerEvent) => {
                         editFieldDialogObj.hide();
                         editor.focusIn();
                     },
@@ -418,7 +444,7 @@
             buttons: [
                 {
                     buttonModel: { isPrimary: true, content: 'Save Document' },
-                    click: () => {
+                    click: (e: PointerEvent) => {
                         if (textBoxObj.value) {
                             editor.documentName = textBoxObj.value;
                             saveAsdialogObj.hide();
@@ -430,7 +456,7 @@
                 },
                 {
                     buttonModel: { isPrimary: false, content: 'Cancel' },
-                    click: () => {
+                    click: (e: PointerEvent) => {
                         saveAsdialogObj.hide();
                         editor.focusIn();
                     },
@@ -542,7 +568,6 @@
 
             fieldCode += '  \\* MERGEFORMAT ';
 
-            isInsertingField = true;
             editor.editor.insertField(fieldCode, getFieldResult(fieldName));
             editor.editor.insertText(' ');
         }
@@ -551,6 +576,11 @@
             // Tip: '\u00AB' and '\u00BB' are Double Angle Quotation Marks, MS Word uses these symbols for merge fields
             // We've tried changing it to '[[' and ']]', but this caused formatting problems when merging the document.
             return '\u00AB' + fieldName + '\u00BB';
+        }
+
+        function getFieldName(fieldCode: string) {
+            const a = /(?<=MERGEFIELD)\s+([A-Za-z][A-Za-z0-9:]*)/.exec(fieldCode);
+            return a && a[1];
         }
 
         function print() {
