@@ -566,5 +566,9 @@
             var resource = gatewaySvc.createResourceWithParams('/EM/api/accounting/PeriodEndClose/:id', { id: id });
             return resource.delete(id).$promise;
         }
+        me.GetLockDownListPromise = function (periodEndCloseId) {
+            var resource = gatewaySvc.createResourceWithParams('/EM/api/accounting/LockDown/:periodEndCloseId', { periodEndCloseId: periodEndCloseId });
+            return resource.query().$promise;
+        }
     }
 })();
