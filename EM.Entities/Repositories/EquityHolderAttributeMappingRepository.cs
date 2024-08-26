@@ -6,6 +6,7 @@ using EM.BusinessLogic.Interfaces.Results;
 using EM.Entities.EquityHolderAttribute;
 using EM.Entities.Helpers;
 using EM.Entities.Results;
+using EM.Utilities;
 using LinqKit;
 using NewRelic.Api.Agent;
 using Oracle.ManagedDataAccess.Client;
@@ -27,6 +28,7 @@ namespace EM.Entities.Repositories
         private const string duplicateAttributeValue = "value is already exist for the date";
         private const string InvalidData = "Invalid Data.";
         private const string InvalidAsOfDate = "Invalid AsOfDate.";
+
         public EquityHolderAttributeMappingRepository(IOracleContext dbContext) : base(dbContext)
         {
 
@@ -209,19 +211,19 @@ namespace EM.Entities.Repositories
                     mappingDataToUpdate.EQUITYHOLDERATTRIBUTEVALUE = mappingData.Value;
                     mappingDataToUpdate.LASTMODDATETIME = systemDate;
                     mappingDataToUpdate.LASTMODUSERID = userId;
-                }
 
-                string failedGrants = GrantUpdateRETaxREDate((long)mappingDataToUpdate.EQUITYHOLDERID, companyId);
-                if (!string.IsNullOrWhiteSpace(failedGrants))
-                {
-                    var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
-                    if (failedGrantsArr.Length > 2)
+                    string failedGrants = GrantUpdateRETaxREDate((long)mappingDataToUpdate.EQUITYHOLDERID, companyId);
+                    if (!string.IsNullOrWhiteSpace(failedGrants))
                     {
-                        result.Warnings.Add("Blank Retirement Eligibility Date for grants : " + failedGrantsArr[0] + ", " + failedGrantsArr[1] + "...");
-                    }
-                    else
-                    {
-                        result.Warnings.Add("Blank Retirement Eligibility Date for grant : " + string.Join(", ", failedGrantsArr));
+                        var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
+                        if (failedGrantsArr.Length > 2)
+                        {
+                            string.Format(ConstantProvider.BlankMultipleReDates, failedGrantsArr[0], failedGrantsArr[1]);
+                        }
+                        else
+                        {
+                            string.Format(ConstantProvider.BlankReDate, string.Join(", ", failedGrantsArr));
+                        }
                     }
                 }
             }

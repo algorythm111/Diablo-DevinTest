@@ -39,6 +39,7 @@ using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
 using Z.EntityFramework.Plus;
+using EM.Utilities;
 
 namespace EM.Entities.Repositories
 {
@@ -3321,11 +3322,11 @@ namespace EM.Entities.Repositories
                                     var failedGrantsArr = failedGrants.Split(',').Distinct().ToArray();
                                     if (failedGrantsArr.Length > 2)
                                     {
-                                        result.Warnings.Add("Blank Retirement Eligibility Date for grants : " + failedGrantsArr[0] + ", " + failedGrantsArr[1] + "...");
+                                        string.Format(ConstantProvider.BlankMultipleReDates, failedGrantsArr[0], failedGrantsArr[1]);
                                     }
                                     else
                                     {
-                                        result.Warnings.Add("Blank Retirement Eligibility Date for grant : " + string.Join(", ", failedGrantsArr));
+                                        string.Format(ConstantProvider.BlankReDate, string.Join(", ", failedGrantsArr));
                                     }
                                 }
                             }
