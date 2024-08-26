@@ -17,22 +17,22 @@ namespace EM.Tests.LogiAPIControllerTests
         public async Task GetGroupMembers_Success()
         {
             //Arrange.
-            var sut = GenerateLogiGroupController();
+            var ctrl = GenerateLogiGroupController();
 
             //Act.
-            var response = await sut.GetGroupMembers(GROUP_ID);
+            var response = await ctrl.GetGroupMembers(GROUP_ID);
 
             // Assert.
             Assert.NotNull(response);
 
         }
 
-        [Fact(Skip = "Used for testing api only.")]
+        [Fact]
         [Trait("TestCategory", "IntegrationTest")]
         public async Task AddGroupMembers_Success()
         {
             //Arrange.
-            var sut = GenerateLogiGroupController();
+            var ctrl = GenerateLogiGroupController();
             Guid[] arrAccountIds = new Guid[1];
             arrAccountIds.SetValue(new Guid("2f096cd8-1683-472c-8e4b-bd2e02653e1e"), 0);
             var dto = new AddGroupMemberDTO
@@ -41,7 +41,7 @@ namespace EM.Tests.LogiAPIControllerTests
             };
 
             //Act.
-            var response = await sut.AddGroupMember(new Guid(GROUP_ID), dto);
+            var response = await ctrl.AddGroupMember(new Guid(GROUP_ID), dto);
 
             // Assert.
             Assert.NotNull(response);
@@ -53,7 +53,7 @@ namespace EM.Tests.LogiAPIControllerTests
         public async Task RemoveGroupMembers_Success()
         {
             //Arrange.
-            var sut = GenerateLogiGroupController();
+            var ctrl = GenerateLogiGroupController();
             Guid[] arrAccountIds = new Guid[1];
             arrAccountIds.SetValue(new Guid("2f096cd8-1683-472c-8e4b-bd2e02653e1e"), 0);
             var dto = new LogiModifyGroupOptionsDTO
@@ -62,7 +62,7 @@ namespace EM.Tests.LogiAPIControllerTests
             };
 
             //Act.
-            var response = await sut.RemoveGroupMember(GROUP_ID, dto);
+            var response = await ctrl.RemoveGroupMember(GROUP_ID, dto);
 
             // Assert.
             Assert.NotNull(response);
@@ -74,14 +74,14 @@ namespace EM.Tests.LogiAPIControllerTests
         public async Task UpdateGroup_Success()
         {
             //Arrange.
-            var sut = GenerateLogiGroupController();
+            var ctrl = GenerateLogiGroupController();
             var dto = new LogiGroupDataPutDto
             {
                 Id = new Guid("c965e35d-c46d-458e-a592-af8b607ee9b2"),
                 Description = "Group34 Desc123",
             };
             //Act.
-            var response = await sut.Put(dto);
+            var response = await ctrl.Put(dto);
 
             // Assert.
             Assert.NotNull(response);
