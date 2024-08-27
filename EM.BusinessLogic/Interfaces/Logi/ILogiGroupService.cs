@@ -21,10 +21,12 @@ namespace EM.BusinessLogic.Interfaces.Logi
         Task<LogiAPIResponseDTO<List<List<LogiGetMemberInfoDto>>>> GetGroupMembersAsync(string groupId);
 
         Task<LogiAPIResponseDTO<LogiGroupDataPutDto>> UpdateGroup(LogiGroupDataPutDto data);
+
         /// <summary>
         /// Sync EM Role(s) with Logi Group(s).
         /// </summary>
+        /// <param name="userId"></param>
         /// <returns>ISaveResult</returns>
-        Task<ISaveResult> SyncRoleToGroupAsync();
+        Task<ISaveResult> SyncRoleToGroupAsync(int userId);
     }
 }

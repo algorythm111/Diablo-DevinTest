@@ -1,10 +1,12 @@
 ﻿using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Results;
+using EM.BusinessLogic.Logi;
 using EM.DTO.Logi;
 using EM.LogiServices.Group.Interfaces;
+using NewRelic.Api.Agent;
 using System;
 using System.Collections.Generic;
-using NewRelic.Api.Agent;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace EM.BusinessLogic.Services.Logi
@@ -38,15 +40,41 @@ namespace EM.BusinessLogic.Services.Logi
 
         /// <inheritdoc cref="ILogiGroupService.SyncRoleToGroupAsync"/>
         [Transaction]
-        public async Task<ISaveResult> SyncRoleToGroupAsync()
+        public async Task<ISaveResult> SyncRoleToGroupAsync(int userId)
         {
-            //var result = new SaveResult();
             var allActiveStandardRoles = await _logiGroupRepo.GetAllActiveStandardRoleAsync();
             var allLogiGroups = await _logiGroupRepo.GetAllLogiGroupAsync();
 
-            await _logiGroupRepo.SaveLogiGroupsAsync();
-            await _logiGroupService.CreateGroup(new LogiGroupDataPostDTO());
+            var allEmRoles = allActiveStandardRoles.Select(s => s.RoleId);
+            var logiGroupToDelete = allLogiGroups.Where(c => !allEmRoles.Contains(c.RoleId));
+            foreach (var logiGroup in logiGroupToDelete)
+            {
 
+            }
+
+            ISaveResult response = await CreateLogiGroup(userId, allActiveStandardRoles, allLogiGroups);
+            return response;
+        }
+
+        private async Task<ISaveResult> CreateLogiGroup(int userId, IList<EmRoleResult> allActiveStandardRoles, IList<LogiGroupResult> allLogiGroups)
+        {
+            var alreadyCreatedLogiGroups = allLogiGroups.Select(s => s.RoleId).Distinct();
+            var logiGroupToPersist = new List<LogiGroupToCreate>();
+            var logiGroupToCreate = allActiveStandardRoles.Where(c => !alreadyCreatedLogiGroups.Contains(c.RoleId));
+            foreach (var logiGroup in logiGroupToCreate)
+            {
+                var createdGroupResponse = await _logiGroupService.CreateGroup(new LogiGroupDataPostDTO());
+                if (createdGroupResponse?.IsSuccess ?? false)
+                {
+                    logiGroupToPersist.Add(new LogiGroupToCreate
+                    {
+                        RoleId = logiGroup.RoleId,
+                        GroupId = Guid.NewGuid()
+                    });
+                }
+            }
+            var response = await _logiGroupRepo.SaveLogiGroupsAsync(logiGroupToPersist, userId);
+            return response;
         }
 
         public async Task<LogiAPIResponseDTO<string>> DeleteGroup(string groupId)

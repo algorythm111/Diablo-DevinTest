@@ -59,7 +59,7 @@ namespace EM.Entities.Repositories.Logi
 
         /// <inheritdoc cref="ILogiGroupRepository.SaveLogiGroupsAsync"/>
         [Transaction]
-        public async Task<ISaveResult> SaveLogiGroupsAsync(LogiGroupToCreate[] logiGroups, int userId)
+        public async Task<ISaveResult> SaveLogiGroupsAsync(IEnumerable<LogiGroupToCreate> logiGroups, int userId)
         {
             var systemDate = DateTime.Now;
             var createdIds = new List<int>();
