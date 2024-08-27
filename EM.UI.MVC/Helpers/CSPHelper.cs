@@ -28,7 +28,7 @@ namespace EM.UI.MVC.Helpers
         /// </summary>
         public CSPHelper()
         {
-            Active = BrandingHelper.IsBamlBrand() || BrandingHelper.IsNextGenBrand();
+            Active = BrandingHelper.IsBamlBrand();
             Nonce = Active ? GenerateNonce() : "";
         }
 
