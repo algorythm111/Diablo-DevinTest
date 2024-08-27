@@ -9,7 +9,7 @@
  */
 
 uic.uicModule.config(['$provide', ($provide: ng.auto.IProvideService) => {
-    $provide.decorator('GridOptions', ($delegate) => {
+    $provide.decorator('GridOptions', ['$delegate', ($delegate) => {
         const gridOptions = angular.copy($delegate);
         gridOptions.initialize = function (options) {
             const initOptions = $delegate.initialize(options) as uiGrid.IGridOptions;
@@ -17,13 +17,13 @@ uic.uicModule.config(['$provide', ($provide: ng.auto.IProvideService) => {
             return initOptions;
         };
         return gridOptions;
-    });
+    }]);
 }]);
 
 // Rm inline style from downloadFile
-uic.uicModule.run((uiGridExporterService) => {
+uic.uicModule.run(['uiGridExporterService', (uiGridExporterService) => {
     uiGridExporterService.downloadFile = downloadFile.bind(uiGridExporterService);
-});
+}]);
 
 function downloadFile(fileName, csvContent, columnSeparator, exporterOlderExcelCompatibility, exporterIsExcelCompatible) {
     var D = document,

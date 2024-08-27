@@ -1,0 +1,29 @@
+﻿namespace EM.DTO.Logi
+{
+    /// <summary>
+    /// Logi Group Data Post DTO
+    /// </summary>
+    public class LogiGroupDataPostDTO
+    {
+        public string Name { get; set; }
+
+        public string DisplayName { get; set; } = string.Empty;
+
+        public string AllowedIPAddresses { get; set; }
+
+        public string CultureName { get; set; } = string.Empty;
+
+        public string Description { get; set; } = string.Empty;
+
+        public string ProjectId { get; set; } = string.Empty;
+
+        public LogiGroupKindDTO GroupKind { get; set; }
+
+        public LogiSeatKindDTO SeatKind { get; set; }
+
+        public string TeanantId { get; set; } = string.Empty;
+
+        public string TimeZone { get; set; } = string.Empty;
+
+    }
+}

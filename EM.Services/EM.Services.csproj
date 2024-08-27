@@ -52,35 +52,41 @@
     <Reference Include="AutoMapper, Version=4.1.1.0, Culture=neutral, PublicKeyToken=be96cd2c38ef1005, processorArchitecture=MSIL">
       <HintPath>..\packages\AutoMapper.4.1.1\lib\net45\AutoMapper.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.AppMonitoring, Version=23.3.3.3, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.AppMonitoring.23.3.3.3\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
+    <Reference Include="Certent.EM.AppMonitoring, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.AppMonitoring.24.4.0.5\lib\net471\Certent.EM.AppMonitoring.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Correlation.Abstractions, Version=24.2.0.8, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.24.2.0.8\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.Abstractions.24.4.0.5\lib\netstandard2.0\Certent.EM.Correlation.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Correlation.NewRelic, Version=24.2.0.8, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Correlation.NewRelic.24.2.0.8\lib\net471\Certent.EM.Correlation.NewRelic.dll</HintPath>
+    <Reference Include="Certent.EM.Correlation.NewRelic, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Correlation.NewRelic.24.4.0.5\lib\net471\Certent.EM.Correlation.NewRelic.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=23.3.3.3, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.23.3.3.3\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.Abstractions.24.4.0.5\lib\netstandard2.0\Certent.EM.DocumentManagement.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.DocumentManagement.ESignGenie, Version=23.3.3.3, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.DocumentManagement.ESignGenie.23.3.3.3\lib\netstandard2.0\Certent.EM.DocumentManagement.ESignGenie.dll</HintPath>
+    <Reference Include="Certent.EM.DocumentManagement.ESignGenie, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.DocumentManagement.ESignGenie.24.4.0.5\lib\netstandard2.0\Certent.EM.DocumentManagement.ESignGenie.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Hangfire.Abstractions, Version=23.3.3.3, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Hangfire.Abstractions.23.3.3.3\lib\netstandard2.0\Certent.EM.Hangfire.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Hangfire.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Hangfire.Abstractions.24.4.0.5\lib\netstandard2.0\Certent.EM.Hangfire.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Abstractions, Version=24.2.0.8, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Abstractions.24.2.0.8\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Abstractions, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Abstractions.24.4.0.5\lib\net471\Certent.EM.Logging.Abstractions.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.NewRelic, Version=24.2.0.8, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.NewRelic.24.2.0.8\lib\net471\Certent.EM.Logging.NewRelic.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.NewRelic, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.NewRelic.24.4.0.5\lib\net471\Certent.EM.Logging.NewRelic.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Oracle, Version=24.2.0.8, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Oracle.24.2.0.8\lib\net471\Certent.EM.Logging.Oracle.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Oracle, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Oracle.24.4.0.5\lib\net471\Certent.EM.Logging.Oracle.dll</HintPath>
     </Reference>
-    <Reference Include="Certent.EM.Logging.Standard, Version=24.2.0.8, Culture=neutral, processorArchitecture=MSIL">
-      <HintPath>..\packages\Certent.EM.Logging.Standard.24.2.0.8\lib\net471\Certent.EM.Logging.Standard.dll</HintPath>
+    <Reference Include="Certent.EM.Logging.Standard, Version=24.4.0.5, Culture=neutral, processorArchitecture=MSIL">
+      <HintPath>..\packages\Certent.EM.Logging.Standard.24.4.0.5\lib\net471\Certent.EM.Logging.Standard.dll</HintPath>
+    </Reference>
+    <Reference Include="DistributedLock.Core, Version=1.0.0.0, Culture=neutral, PublicKeyToken=12bc08512096ade0, processorArchitecture=MSIL">
+      <HintPath>..\packages\DistributedLock.Core.1.0.7\lib\net462\DistributedLock.Core.dll</HintPath>
+    </Reference>
+    <Reference Include="DistributedLock.Oracle, Version=1.0.0.0, Culture=neutral, PublicKeyToken=12bc08512096ade0, processorArchitecture=MSIL">
+      <HintPath>..\packages\DistributedLock.Oracle.1.0.3\lib\net462\DistributedLock.Oracle.dll</HintPath>
     </Reference>
     <Reference Include="Elasticsearch.Net, Version=7.0.0.0, Culture=neutral, PublicKeyToken=96c599bbe3e70f5d, processorArchitecture=MSIL">
       <HintPath>..\packages\Elasticsearch.Net.7.17.5\lib\net461\Elasticsearch.Net.dll</HintPath>
@@ -566,7 +572,9 @@
     <Compile Include="App_Start\HangfireConfig.cs" />
     <Compile Include="App_Start\WebApiConfig.cs" />
     <Compile Include="Attributes\ExceptionLoggingFilter.cs" />
+    <Compile Include="Attributes\SaveResultErrorHandlerFilter.cs" />
     <Compile Include="Attributes\OracleExceptionFilterAttribute.cs" />
+    <Compile Include="Attributes\FeatureFlagEnabledFilter.cs" />
     <Compile Include="Attributes\ValidationExceptionFilterAttribute.cs" />
     <Compile Include="Attributes\LoggingActionFilter.cs" />
     <Compile Include="Attributes\ModelErrorLoggingFilter.cs" />
@@ -582,6 +590,7 @@
     <Compile Include="Controllers\DocumentEditorController.cs" />
     <Compile Include="Controllers\FieldLevelRestrictionFilteringController.cs" />
     <Compile Include="Controllers\FieldLevelRestrictionMaskingController.cs" />
+    <Compile Include="Controllers\LogiApiControllers\LogiAccountController.cs" />
     <Compile Include="Controllers\FileManagerController.cs" />
     <Compile Include="Controllers\CompanyContactController.cs" />
     <Compile Include="Controllers\ConnectorController.cs" />
@@ -592,6 +601,7 @@
     <Compile Include="Controllers\FeatureFlagController.cs" />
     <Compile Include="Controllers\GrantAttributeController.cs" />
     <Compile Include="Controllers\InvestorFirmsController.cs" />
+    <Compile Include="Controllers\LogiApiControllers\LogiGroupController.cs" />
     <Compile Include="Controllers\LongSharesController.cs" />
     <Compile Include="Controllers\EquityHolderAttributeMappingController.cs" />
     <Compile Include="Controllers\EquityHolderAttributeController.cs" />
@@ -682,7 +692,7 @@
     <Compile Include="Startup.cs" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="database.config">
+    <Content Include="database.Debug.config">
       <SubType>Designer</SubType>
     </Content>
     <Content Include="EM.Services.dll.Release.config">
@@ -692,6 +702,9 @@
     <Content Include="Properties\PublishProfiles\Pack.pubxml" />
     <Content Include="Properties\PublishProfiles\ENGSPL4-Deploy.pubxml" />
     <Content Include="Properties\PublishProfiles\Test.pubxml" />
+    <Content Include="Web.Background.config">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
     <Content Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </Content>
@@ -734,6 +747,10 @@
       <Project>{b3d0148f-f35d-4a20-9c88-64721d80d7f8}</Project>
       <Name>EM.Imports</Name>
     </ProjectReference>
+    <ProjectReference Include="..\EM.LogiServices\EM.LogiServices.csproj">
+      <Project>{d1d10e47-fb23-440c-af73-1a3ecc53358a}</Project>
+      <Name>EM.LogiServices</Name>
+    </ProjectReference>
     <ProjectReference Include="..\EM.NCalc\EM.NCalc.csproj">
       <Project>{f69f692e-5366-4e16-b8c1-4fdd06a4f2b3}</Project>
       <Name>EM.NCalc</Name>
@@ -767,9 +784,6 @@
     <Content Include="libman.json" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="app.config">
-      <SubType>Designer</SubType>
-    </Content>
     <Content Include="App_Data\SpellCheck\customDict.dic" />
     <Content Include="App_Data\SpellCheck\en_US.aff" />
     <Content Include="App_Data\SpellCheck\en_US.dic" />

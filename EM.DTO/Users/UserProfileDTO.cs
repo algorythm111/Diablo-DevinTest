@@ -54,7 +54,9 @@ namespace EM.DTO.Users
         public bool FasOrIrsfExpenseRewrite { get; set; }
         public bool EnableDocumentManagement { get; set; }
         public bool SetFMVWithDBJob { get; set; }
+        public bool EnableRetirementEligibilityRule { get; set; }
         [JsonProperty(ItemConverterType = typeof(StringEnumConverter))]
         public List<UserProfileFeatures> EnabledFeatures { get; set; }
+        public List<string> MaskingRestrictions { get; set; }
     }
 }

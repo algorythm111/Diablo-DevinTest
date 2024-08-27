@@ -19,6 +19,7 @@ using EM.BusinessLogic.DomainServices.XIgnite;
 using EM.BusinessLogic.Features;
 using EM.BusinessLogic.Features.Interface;
 using EM.BusinessLogic.Interfaces;
+using EM.BusinessLogic.Interfaces.Logi;
 using EM.BusinessLogic.Interfaces.Persistence;
 using EM.BusinessLogic.Interfaces.Services;
 using EM.BusinessLogic.Interfaces.Translators;
@@ -26,6 +27,7 @@ using EM.BusinessLogic.Interfaces.Validation;
 using EM.BusinessLogic.Merge;
 using EM.BusinessLogic.Services;
 using EM.BusinessLogic.Services.Interfaces;
+using EM.BusinessLogic.Services.Logi;
 using EM.Entities;
 using EM.Entities.BackgroundJobs;
 using EM.Entities.DataAccess;
@@ -52,6 +54,9 @@ using EM.Imports.UploadDocuments.DataAccess;
 using EM.Imports.UploadDocuments.DataAccess.Interfaces;
 using EM.Imports.UploadDocuments.Services;
 using EM.Imports.UploadDocuments.Services.Interfaces;
+using EM.LogiServices.Common;
+using EM.LogiServices.Group.Interfaces;
+using EM.LogiServices.Group.Services;
 using EM.Services.Adatpers;
 using EM.Services.Background;
 using EM.Services.Controllers;
@@ -61,6 +66,7 @@ using EM.Services.Services;
 using EM.Tests.Helpers;
 using EM.Utilities;
 using EM.Utilities.Interfaces;
+using Medallion.Threading;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -166,7 +172,7 @@ namespace EM.Tests
         public INotificationDal NotificationDal => _scope.ServiceProvider.GetService<INotificationDal>();
         public INotificationQualifierRepository NotificationQualifierRepository => _scope.ServiceProvider.GetService<INotificationQualifierRepository>();
         public INotificationQualifierDal NotificationQualifierDal => _scope.ServiceProvider.GetService<INotificationQualifierDal>();
-        public ISendgrid Sendgrid => _scope.ServiceProvider.GetService<ISendgrid>();
+        public IEmailService EmailService => _scope.ServiceProvider.GetService<IEmailService>();
         public ITokenStoreRepository TokenStoreRepository => _scope.ServiceProvider.GetService<ITokenStoreRepository>();
         public IPartnerIntegrationRepository PartnerIntegrationRepository => _scope.ServiceProvider.GetService<IPartnerIntegrationRepository>();
         public IFeatureRepository FeatureRepository => _scope.ServiceProvider.GetService<IFeatureRepository>();
@@ -216,6 +222,11 @@ namespace EM.Tests
         public IMergeService MergeService => _scope.ServiceProvider.GetService<IMergeService>();
         public INotificationService NotificationService => _scope.ServiceProvider.GetService<INotificationService>();
         public INotificationBackgroundJobs NotificationBackgroundJobs => _scope.ServiceProvider.GetService<INotificationBackgroundJobs>();
+        #region Logi Symphony
+        public ILogiGroupService LogiGroupService => _scope.ServiceProvider.GetService<ILogiGroupService>();
+        public ILogiApiGroupService LogiGroupPostService => _scope.ServiceProvider.GetService<ILogiApiGroupService>();
+        public ILogiAPICallHelper LogiAPICallHelper => _scope.ServiceProvider.GetService<ILogiAPICallHelper>();
+        #endregion
 
         public SessionScaffolder SessionScaffolder { get; private set; }
 
@@ -247,6 +258,8 @@ namespace EM.Tests
             collection.AddSingleton<IOracleFunctions, OracleFunctionsProxy>();
             // replace line above with nsub registration to decouple tests from live db connection and have pure unit tests
             //container.Register(() => NSubstitute.Substitute.For<IOracleContext>(), );
+
+            collection.AddSingleton<IDistributedLockProvider>(_ => NSubstitute.Substitute.For<IDistributedLockProvider>());
 
             //session providers
             collection.AddScoped<ISessionProvider, SessionProvider>();
@@ -327,11 +340,12 @@ namespace EM.Tests
             collection.AddScoped<ICapControlsRepository, CapControlsRepository>();
             collection.AddScoped<ISeedCapitalRepository, SeedCapitalRepository>();
             collection.AddScoped<ISeedCapitalCalculatorService, SeedCapitalCalculatorService>();
+            collection.AddScoped<ISandboxEmailRepository, SandboxEmailRepository>();
             collection.AddScoped<INotificationRepository, NotificationRepository>();
             collection.AddScoped<INotificationDal, NotificationDal>();
             collection.AddScoped<INotificationQualifierRepository, NotificationQualifierRepository>();
             collection.AddScoped<INotificationQualifierDal, NotificationQualifierDal>();
-            collection.AddScoped<ISendgrid, Sendgrid>();
+            collection.AddScoped<IEmailService, SendGridEmailService>();
             collection.AddScoped<ITokenStoreRepository, TokenStoreRepository>();
             collection.AddScoped<IPartnerIntegrationRepository, PartnerIntegrationRepository>();
             collection.AddScoped<IFeatureRepository, FeatureRepository>();
@@ -388,6 +402,7 @@ namespace EM.Tests
             collection.AddSingleton<IFileService, FileService>();
             collection.AddScoped<IEquityHolderQueryFactory, EquityHolderQueryFactory>();
             collection.AddScoped<IFeature, InvestorLinkingFeature>();
+            collection.AddScoped<IFeature, EnableRetirementEligibilityRule>();
             // Register Partner API client and factory
             collection.AddSingleton<PartnerApiHttpClient>();
             collection.AddSingleton<IPartnerAPIClientFactory, PartnerAPIClientFactory>();
@@ -483,6 +498,12 @@ namespace EM.Tests
             collection.AddScoped<IImportLsSalesDal, ImportLsSalesDal>();
             collection.AddScoped<IImportPPTContactsDal, ImportPPTContactsDal>();
             collection.AddScoped<IImportPPTContactsService, ImportPPTContactsService>();
+            #endregion
+
+            #region Logi Symphony
+            collection.AddScoped<ILogiGroupService, LogiGroupService>();
+            collection.AddScoped<ILogiApiGroupService, LogiApiGroupService>();
+            collection.AddHttpClient<ILogiAPICallHelper, LogiAPICallHelper>();
             #endregion
 
             //Add .Net Core Style Configuration

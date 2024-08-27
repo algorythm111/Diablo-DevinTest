@@ -1,0 +1,22 @@
+﻿@{
+    Layout = "~/Areas/Reports/Views/Shared/_ReportLayout.cshtml";
+}
+<div id="reports">
+    <div ng-controller="reportGenerateController as ctrl">
+
+        @* Directive controls list page *@
+        @*onclickfunc="ctrl.onclickfunc"*@
+        @*preventrowclick="true"*@
+        <list-page name="{{ctrl.pageName}}"
+                   datasourcepromise="ctrl.datasourcePromise"
+                   actionlist="ctrl.actionList"
+                   columndefs="ctrl.generateReportColumnDefs"
+                   preventrowclick="true"
+                   hideactionbuttons="true"
+                   prevent-row-selection="true"
+                   appscopeprovider="ctrl.gridScopeObjects"
+                   datatransformer="ctrl.reportService.dataTransformer">
+        </list-page>
+
+    </div>
+</div>

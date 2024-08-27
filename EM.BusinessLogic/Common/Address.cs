@@ -14,24 +14,6 @@ namespace EM.BusinessLogic.Common
     
         }
 
-        public Address(string addressLine1, string addressLine2, string addressLine3, string addressLine4, string city, string state, string district, 
-                        string postalCode, string country, string phone, string fax, AddressType addressType, DateTime asOfDate)
-        {
-            AddressLine1 = addressLine1;
-            AddressLine2 = addressLine2;
-            AddressLine3 = addressLine3;
-            AddressLine4 = addressLine4;
-            City = city;
-            State = state;
-            District = district;
-            PostalCode = postalCode;
-            Country = country;
-            Phone = phone;
-            Fax = fax;
-            AddressType = addressType;
-            AsOfDate = asOfDate;
-        }
-
         public string AddressLine1 { get; set; }
         public string AddressLine2 { get; set; }
         public string AddressLine3 { get; set; }
@@ -97,18 +79,6 @@ namespace EM.BusinessLogic.Common
                 hashCode = (hashCode*397) ^ AsOfDate.GetHashCode();
                 return hashCode;
             }
-        }
-
-        [Transaction]
-        public static bool operator ==(Address left, Address right)
-        {
-            return Equals(left, right);
-        }
-
-        [Transaction]
-        public static bool operator !=(Address left, Address right)
-        {
-            return !Equals(left, right);
         }
 
         [Transaction]

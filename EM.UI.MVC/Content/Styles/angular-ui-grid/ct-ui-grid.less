@@ -1,5 +1,13 @@
 ﻿@import 'less_vars.less';
 
+// use remixicon's check-fill icon for grid checkboxes
+.ui-grid-icon-ok:before {
+    font-family: 'remixicon';
+    font-weight: 700;
+    font-size: 16px;
+    content: '\EB7A'; // check-fill
+    margin: -2px 0 0 0;
+}
 
 /*#region footer.less */
 
@@ -87,6 +95,10 @@ input[type="text"].ui-grid-filter-input {
     box-sizing: border-box;
     padding: 0;
     border: 0;
+
+    &::placeholder {
+        color: @isw-tertiary;
+    }
 }
 
 /*#endregion */
@@ -281,17 +293,6 @@ list-page .custom-grid,
     }
 }
 
-.checkbox.checkbox-primary {
-    &label {
-        background-color: #007ac9 !important;
-        outline: none;
-    }
-
-    & > input[type="checkbox"] {
-        display: none !important;
-    }
-}
-
 .ui-grid-cell-contents:focus {
     outline: none;
 }
@@ -477,10 +478,6 @@ select.ui-grid-filter-select {
         background-color: #007ac9;
     }
 }
-// .ui-grid-all-selected:hover {
-//     outline: #007ac9;
-//     outline-offset: 1px;
-// }
 
 .dropdown-menu {
     float: right;

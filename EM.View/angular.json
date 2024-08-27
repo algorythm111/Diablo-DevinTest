@@ -1,0 +1,281 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "newProjectRoot": "projects",
+  "projects": {
+    "DiabloAngular": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss"
+        }
+      },
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular-devkit/build-angular:browser",
+          "options": {
+            "outputPath": "dist/output",
+            "index": "src/index.html",
+            "main": "src/main.ts",
+            "polyfills": [
+              "zone.js"
+            ],
+            "tsConfig": "tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              "src/favicon.ico",
+              {
+                "glob": "**/*.html",
+                "input": "src/app/modules/angular-js/",
+                "output": "/em"
+              }
+            ],
+            "styles": [
+              "src/styles.scss",
+              "src/styles.less"
+            ],
+            "scripts": []
+          },
+          "configurations": {
+            "production": {
+              "buildOptimizer": true,
+              "optimization": true,
+              "vendorChunk": false,
+              "extractLicenses": true,
+              "sourceMap": false,
+              "namedChunks": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "5mb",
+                  "maximumError": "8mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "4kb",
+                  "maximumError": "8kb"
+                }
+              ],
+              "outputHashing": "all"
+            },
+            "certent": {
+              "buildOptimizer": false,
+              "optimization": false,
+              "vendorChunk": true,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "outputPath": "../EM.UI.MVC/Content/Angular/dist/certent",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.certent.ts"
+                }
+              ],
+              "stylePreprocessorOptions": {
+                "includePaths": [
+                  "src/styles/type-1/include"
+                ]
+              },
+              "assets": [
+                "src/favicon.ico",
+                "src/assets/images/type-1"
+              ],
+              "styles": [
+                "src/styles.scss",
+                "src/styles.less",
+                "src/styles/type-1/style.scss"
+              ]
+            },
+            "baml": {
+              "buildOptimizer": false,
+              "optimization": false,
+              "vendorChunk": true,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "outputPath": "../EM.UI.MVC/Content/Angular/dist/baml",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.baml.ts"
+                }
+              ],
+              "stylePreprocessorOptions": {
+                "includePaths": [
+                  "src/styles/type-2/include"
+                ]
+              },
+              "assets": [
+                "src/favicon.ico",
+                "src/assets/images/type-2"
+              ],
+              "styles": [
+                "src/styles.scss",
+                "src/styles.less",
+                "src/styles/type-2/style.scss"
+              ]
+            },
+            "tda": {
+              "buildOptimizer": false,
+              "optimization": false,
+              "vendorChunk": true,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "outputPath": "../EM.UI.MVC/Content/Angular/dist/tda",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.tda.ts"
+                }
+              ],
+              "stylePreprocessorOptions": {
+                "includePaths": [
+                  "src/styles/type-3/include"
+                ]
+              },
+              "assets": [
+                "src/favicon.ico",
+                "src/assets/images/type-3"
+              ],
+              "styles": [
+                "src/styles.scss",
+                "src/styles.less",
+                "src/styles/type-3/style.scss"
+              ]
+            },
+            "easi": {
+              "buildOptimizer": false,
+              "optimization": false,
+              "vendorChunk": true,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "outputPath": "../EM.UI.MVC/Content/Angular/dist/easi",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.easi.ts"
+                }
+              ],
+              "stylePreprocessorOptions": {
+                "includePaths": [
+                  "src/styles/type-4/include"
+                ]
+              },
+              "assets": [
+                "src/favicon.ico",
+                "src/assets/images/type-4"
+              ],
+              "styles": [
+                "src/styles.scss",
+                "src/styles.less",
+                "src/styles/type-4/style.scss"
+              ]
+            },
+            "siebert": {
+              "buildOptimizer": false,
+              "optimization": false,
+              "vendorChunk": true,
+              "extractLicenses": false,
+              "sourceMap": true,
+              "namedChunks": true,
+              "outputPath": "../EM.UI.MVC/Content/Angular/dist/siebert",
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.siebert.ts"
+                }
+              ],
+              "stylePreprocessorOptions": {
+                "includePaths": [
+                  "src/styles/type-5/include"
+                ]
+              },
+              "assets": [
+                "src/favicon.ico",
+                "src/assets/images/type-5"
+              ],
+              "styles": [
+                "src/styles.scss",
+                "src/styles.less",
+                "src/styles/type-5/style.scss"
+              ]
+            }
+          },
+          "defaultConfiguration": "certent"
+        },
+        "serve": {
+          "builder": "@angular-devkit/build-angular:dev-server",
+          "configurations": {
+            "certent": {
+              "browserTarget": "DiabloAngular:build:certent"
+            },
+            "baml": {
+              "browserTarget": "DiabloAngular:build:baml"
+            },
+            "tda": {
+              "browserTarget": "DiabloAngular:build:tda"
+            },
+            "easi": {
+              "browserTarget": "DiabloAngular:build:easi"
+            },
+            "siebert": {
+              "browserTarget": "DiabloAngular:build:siebert"
+            }
+          },
+          "defaultConfiguration": "certent"
+        },
+        "extract-i18n": {
+          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "options": {
+            "browserTarget": "DiabloAngular:build"
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "polyfills": [
+              "zone.js",
+              "zone.js/testing"
+            ],
+            "tsConfig": "tsconfig.spec.json",
+            "inlineStyleLanguage": "scss",
+            "assets": [
+              "src/favicon.ico",
+              "src/assets",
+              {
+                "glob": "**/*.html",
+                "input": "src/app/modules/angular-js/",
+                "output": "/em"
+              }
+            ],
+            "styles": [
+              "src/styles.scss",
+              "src/styles.less"
+            ],
+            "scripts": []
+          }
+        },
+        "lint": {
+          "builder": "@angular-eslint/builder:lint",
+          "options": {
+            "lintFilePatterns": [
+              "src/**/*.ts",
+              "src/**/*.html"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "cli": {
+    "schematicCollections": [
+      "@angular-eslint/schematics"
+    ]
+  }
+}

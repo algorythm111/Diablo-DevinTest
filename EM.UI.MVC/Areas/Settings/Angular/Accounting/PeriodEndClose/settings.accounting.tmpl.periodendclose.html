@@ -1,0 +1,183 @@
+﻿<div class="card card-default">
+
+    <!-- card header -->
+    <div class="card-heading">
+        Period End Close Management
+    </div>
+
+    <!-- card body -->
+    <div class="card-body">
+        <div class="row">
+            <div class="col-sm-12">
+                <div class="card-body" ng-controller="periodEndCloseController as ctrl">
+                    <treasure-overlay-spinner active="!ctrl.isInitialized">
+                        
+                        <uib-tabset active="ctrl.activeTabIndex">
+                            <uib-tab heading="Active" ng-click="ctrl.onTabSelect(1)" >
+
+                            </uib-tab>
+                            <uib-tab heading="Inactive" ng-click="ctrl.onTabSelect(2)" >
+                                
+                            </uib-tab>
+                        </uib-tabset>
+
+                        <div ng-if="ctrl.activeTab == 1">
+
+                            <br />
+
+                            <div ng-form="forms.periodEndCloseForm">
+
+                                <div class="row">
+                                    <div class="col-lg-12">
+                                        <div class="row" ng-if="true">
+
+                                            <div class="row">
+                                                <div class="col-lg-2">
+                                                    <div class="form form-group">
+                                                        <label class="control-label" for="fiscalPeriod">FISCAL PERIOD</label>
+                                                        <select id="fiscalPeriod" ng-model="ctrl.newPeriodEndClose.fiscalPeriod" class="form-control input-sm" name="fiscalPeriod"
+                                                                ng-options="group as group.value for group in ctrl.fiscalPeriodList" ng-change="ctrl.onFiscalPeriodDropDownChange()">
+                                                            <!--<option value="">--ALL--</option>-->
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-lg-2">
+                                                    <div class="form form-group">
+                                                        <label class="control-label" for="snapShotName">NAME</label>
+                                                        <input ng-model="ctrl.newPeriodEndClose.name" class="form-control input-sm" id="snapShotName" name="snapShotName"
+                                                               ng-disabled="false"
+                                                               ng-required="true"
+                                                               element-modifier="inputValModifier" />
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-lg-2">
+                                                    <div class="form form-group">
+                                                        <label class="control-label" for="prevSnapShot">PRIOR PERIOD END CLOSE</label>
+                                                        <select id="prevSnapShot" ng-model="ctrl.newPeriodEndClose.prevSnapShot" class="form-control input-sm" name="prevSnapShot"
+                                                                ng-options="group as group.value for group in ctrl.prevSnapShotList" ng-change="ctrl.onPrevSnapShotDropDownChange()">
+                                                            <!--<option value="">--ALL--</option>-->
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-lg-2">
+                                                    <div class="form form-group">
+                                                        <label class="control-label" for="lockDown">LOCKDOWN</label>
+                                                        <select id="lockDown" ng-model="ctrl.newPeriodEndClose.lockDown" class="form-control input-sm" name="lockDown"
+                                                                ng-options="group as group.value for group in ctrl.lockDownList">
+                                                            <!--<option value="">--ALL--</option>-->
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-lg-2" ng-show="true">
+                                                    <div class="form form-group">
+                                                        <label class="control-label" for="accountingStandard">ACCOUNTING STANDARD</label>
+                                                        <select id="accountingStandard" ng-model="ctrl.newPeriodEndClose.accountingStandard" ng-change="ctrl.onAccontingStandardDropDownChange()"
+                                                                class="form-control input-sm"
+                                                                element-modifier="inputValModifier"
+                                                                ng-required="true"
+                                                                name="accountingStandard">
+                                                            <option value="F">FAS</option>
+                                                            <option value="I">IFRS</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-lg-1" ng-show="true">
+                                                    <div class="form form-group">
+                                                        <label class="control-label" for="reported">REPORTED</label>
+                                                        <select id="reported" ng-model="ctrl.newPeriodEndClose.reported" class="form-control input-sm"
+                                                                element-modifier="inputValModifier"
+                                                                ng-required="true"
+                                                                name="reported">
+                                                            <option value="true">YES</option>
+                                                            <option value="false">NO</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-lg-1" ng-show="true">
+                                                    <div class="form form-group">
+                                                        <label class="control-label" for="futureProjection">FUTURE PROJECTION</label>
+                                                        <select id="futureProjection" ng-model="ctrl.newPeriodEndClose.futureProjection" class="form-control input-sm"
+                                                                element-modifier="inputValModifier"
+                                                                ng-required="true"
+                                                                name="futureProjection">
+                                                            <option value="true">YES</option>
+                                                            <option value="false">NO</option>
+                                                        </select>
+                                                    </div>
+                                                </div>
+
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col-sm-12 col-sm-offset-6">
+                                                    <div class="col-sm-2">
+                                                        <div class="form form-group">
+                                                            <label></label>
+                                                            <button type="button" class="form-control input-sm btn btn-primary" ng-click="ctrl.createPeriodEndClose()">ADD NEW</button>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-sm-2">
+                                                        <div class="form form-group">
+                                                            <label></label>
+                                                            <button type="button" class="form-control input-sm btn btn-destructive" ng-disabled="ctrl.gridSelectedItems.length === 0" ng-click="ctrl.markAsInactive()">
+                                                                MARK AS INACTIVE
+                                                            </button>
+                                                        </div>
+                                                    </div>
+
+                                                    <div class="col-sm-2">
+                                                        <div class="form form-group">
+                                                            <label></label>
+                                                            <button type="button" class="form-control input-sm btn"
+                                                                    ng-disabled="ctrl.gridSelectedItems.length === 0"
+                                                                    ng-class="{'btn-secondary': ctrl.gridSelectedItems.length === 0, 'btn-info': ctrl.gridSelectedItems.length > 0}"
+                                                                    ng-click="ctrl.reportSelected()">
+                                                                REPORT SELECTED
+                                                            </button>
+                                                        </div>
+                                                    </div>
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <!--Table-->
+                            <div class="row">
+                                <div class="col-sm-12">
+                                    <accounting-list options="ctrl.gridPeriodEndCloseOptions" selected="ctrl.gridSelectedItems" savechanges="ctrl.saveChangesFn"></accounting-list>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div ng-if="ctrl.activeTab == 2">
+                            <br />
+                            <accounting-list options="ctrl.gridPeriodEndCloseInactiveOptions" selected="" savechanges="ctrl.saveFn"></accounting-list>
+                        </div>
+
+                    </treasure-overlay-spinner>
+                </div>
+
+            </div>
+        </div>
+
+
+    </div>
+</div>
+
+
+
+
+
+

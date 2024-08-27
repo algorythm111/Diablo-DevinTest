@@ -3,6 +3,7 @@ using System.Linq;
 using EM.BusinessLogic.Awards.Enums;
 using EM.BusinessLogic.Interfaces.Validation;
 using FluentValidation;
+using EM.Utilities.Extensions;
 
 namespace EM.BusinessLogic.Awards.Validation
 {
@@ -16,8 +17,8 @@ namespace EM.BusinessLogic.Awards.Validation
             RuleFor(x => x.CycleStartDate).NotEmpty().When(x => x.UseGrantDateForCycleStartFlag == "N");
             RuleFor(x => x.UseGrantDateForCycleStartFlag).NotEmpty();
             RuleFor(x => x).Must(x => repo.IsDuplicateScheduleName(x.CycleScheduleName, companyId)).When(x => x.Id == 0).WithMessage("Duplicate Schedule Name");
-
-            RuleFor(x => x.PerformanceCycleSegments.Sum(y => y.PercentSharesGranted) == 100);
+            
+            RuleFor(x => x.PerformanceCycleSegments.Sum(y => y.PercentSharesGranted)).Must(sum => sum.CompareDouble(100));
             RuleForEach(x => x.PerformanceCycleSegments).SetValidator(new PerformanceCycleSegmentValidator());
 
         }

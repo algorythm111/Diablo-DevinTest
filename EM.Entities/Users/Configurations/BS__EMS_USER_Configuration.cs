@@ -132,6 +132,10 @@ namespace EM.Entities.Users.Configurations
             HasMany(e => e.EMS_CARVE_OUT)
                 .WithRequired(g => g.BS__EMS_USER)
                 .HasForeignKey(g => g.CREATEDBYUSERID);
+
+            HasMany(e => e.LOGI_EMS_USER_MAPPING)
+              .WithRequired(r => r.BS__EMS_USER_USERID)
+              .HasForeignKey(k => k.UserId);
         }
     }
 }
