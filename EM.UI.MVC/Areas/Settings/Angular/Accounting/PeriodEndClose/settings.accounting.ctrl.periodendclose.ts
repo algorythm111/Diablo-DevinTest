@@ -47,7 +47,7 @@
         }
 
         function hasTemplateFormat(str) {
-            const regex = /^[\w-]+_(FAS|IFRS)_(\d{8})_(\d{2}:\d{2})_[\w-]*$/;
+            const regex = /^[\w\s-]+_(FAS|IFRS)_(\d{8})_(\d{2}:\d{2})_[\w-]*$/;
             return regex.test(str);
         }
 
