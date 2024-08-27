@@ -232,7 +232,7 @@ namespace EM.Entities.Repositories
                 {
                     Id = x.Id,
                     Value = x.Value
-                }).ToList()
+                }).OrderBy(x=>x.Value).ToList()
             };
 
             return grantAttributeResult;
