@@ -52,14 +52,14 @@
             <div ng-if="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showEstimatedPriceValue">
               <div class="form-group col-sm-6">
                 <label class="control-label" for="estimatedPriveValue1">Estimate 1</label>
-                <input class="form-control" element-modifier="inputValModifier" format-numbers id="estimatedPriceValue1" name="estimatedPriceValue1"
+                <input class="form-control" element-modifier="inputValModifier" format-numbers id="estimatedPriceValue1" min="0" name="estimatedPriceValue1"
                        ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.estimatedPriceValue1"
                        ng-required="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showEstimatedPriceValue && !ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.estimatedPriceValue2" 
                        type="text" />
               </div>
               <div class="form-group col-sm-6">
                 <label class="control-label" for="estimatedPriveValue2">Estimate 2</label>
-                <input class="form-control" element-modifier="inputValModifier" format-numbers id="estimatedPriceValue2" name="estimatedPriceValue2"
+                <input class="form-control" element-modifier="inputValModifier" format-numbers id="estimatedPriceValue2" min="0" name="estimatedPriceValue2"
                        ng-model="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.estimatedPriceValue2"
                        ng-required="ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.showEstimatedPriceValue && !ctrl.companySvc.company.participantPortalConfiguration.dashboardSettings.estimatedPriceValue1"
                        type="text" />
