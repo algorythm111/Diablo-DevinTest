@@ -4736,7 +4736,7 @@ namespace EM.Entities.Repositories
             #endregion
             //Generate Default ColumnOrderIndex 
             int order = 0;
-            result.ColumnInformation.Select(c => { c.ColumnOrder = order; order++; return c; }).ToList();
+            result.ColumnInformation = result.ColumnInformation.Select(c => { c.ColumnOrder = order; order++; return c; }).ToList();
 
             result.ReportDataSet = GetReportData(emsReport.STOREDPROCNAME, companyId, result, reportSql, roleId, out reportErrors);
             result.StringData = JsonConvert.SerializeObject(result.ReportDataSet, Formatting.Indented);
