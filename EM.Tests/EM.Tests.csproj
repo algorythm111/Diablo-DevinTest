@@ -571,6 +571,8 @@
     <Compile Include="Helpers\TestPathProvider.cs" />
     <Compile Include="Helpers\TokenGenerator.cs" />
     <Compile Include="HelperTests\ReflectionHelperTests.cs" />
+    <Compile Include="LogiAPIControllerTests\LogiGroupControllerTest.cs" />
+    <Compile Include="LogiServiceTests\LogiGroupServiceTest.cs" />
     <Compile Include="MappingTests\DocumentManagementMapperTests.cs" />
     <Compile Include="MappingTests\ESPPNotificationMapperTests.cs" />
     <Compile Include="MappingTests\LookupMapperTests.cs" />
@@ -734,6 +736,10 @@
     <ProjectReference Include="..\EM.LegacyBridge\EM.LegacyBridge.csproj">
       <Project>{bde5db09-ae24-4e60-a61e-8229b1103f30}</Project>
       <Name>EM.LegacyBridge</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\EM.LogiServices\EM.LogiServices.csproj">
+      <Project>{D1D10E47-FB23-440C-AF73-1A3ECC53358A}</Project>
+      <Name>EM.LogiServices</Name>
     </ProjectReference>
     <ProjectReference Include="..\EM.Services.Mappings\EM.Services.Mappings.csproj">
       <Project>{E62A90D9-5636-4475-AA05-C61FCB2F0E1D}</Project>

@@ -650,14 +650,15 @@
                                                 {{ctrl.participantService.equityHolderAttributes[$index].name}}
                                             </label>
                                             <input type="text" input-id="participantValue" uib-typeahead="group for group in ctrl.participantTypeAheadDataSource(ctrl.participantService.equityHolderAttributes[$index].name) | filter:$viewValue | limitTo:10" input-name="participantValue" ng-required="ctrl.participantService.equityHolderAttributes[$index].asOfDate" class="form-control input-sm" ng-maxlength="ctrl.participantValueMaxLength"
-                                                   ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.participantService.equityHolderAttributes[$index])" ng-model="ctrl.participantService.equityHolderAttributes[$index].value" />
+                                                   ng-KeyPress="ctrl.limitTo($event)" ng-change="ctrl.setDirty(ctrl.participantService.equityHolderAttributes[$index])" ng-model="ctrl.participantService.equityHolderAttributes[$index].value" ng-class="{'blur-field': ctrl.participantService.isComponentMasked('pa_' + ctrl.participantService.equityHolderAttributes[$index].name)}" ng-disabled="ctrl.participantService.isComponentMasked('pa_' + ctrl.participantService.equityHolderAttributes[$index].name)"/>
                                         </div>
                                         <div class="col-sm-6">
                                             <div class="form form-group participant-save-as-date" ng-if="ctrl.participantService.equityHolderAttributes[$index].isTracked">
                                                 <label class="form-label" for="participantAttributeAsOf">SAVE AS OF</label>
-                                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="ParticipantAttributeHistory" ng-click="ctrl.ParticipantAttributeHistory(ctrl.participantService.equityHolderAttributes[$index])" title="View History"></span>
+                                                <span class="pull-right icon-btn fa fa-calendar-check-o fa-md " id="ParticipantAttributeHistory" ng-click="ctrl.ParticipantAttributeHistory(ctrl.participantService.equityHolderAttributes[$index])" title="View History" ng-if="!ctrl.participantService.isComponentMasked('pa_' + ctrl.participantService.equityHolderAttributes[$index].name)"></span>
                                                 <date-picker-input input-id="participantAttributeAsOf" input-name="participantAttributeAsOf" is-required="ctrl.participantService.equityHolderAttributes[$index].value"
-                                                                   date-model="ctrl.participantService.equityHolderAttributes[$index].asOfDate" date-change="ctrl.setDirty(ctrl.participantService.equityHolderAttributes[$index])"></date-picker-input>
+                                                                   date-model="ctrl.participantService.equityHolderAttributes[$index].asOfDate" date-change="ctrl.setDirty(ctrl.participantService.equityHolderAttributes[$index])"
+                                                                   ng-class="{'blur-field': ctrl.participantService.isComponentMasked('pa_' + ctrl.participantService.equityHolderAttributes[$index].name)}" is-disabled="ctrl.participantService.isComponentMasked('pa_' + ctrl.participantService.equityHolderAttributes[$index].name)"></date-picker-input>
                                             </div>
 
 

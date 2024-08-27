@@ -251,6 +251,17 @@
             if (index < 0 || index >= this.templates.length) return;
 
             const template = this.templates[index];
+
+            if (template.editorWindow?.closed === false) {
+                const message = "The editor is currently open for this template. Please close it before deleting to avoid losing any unsaved changes.";
+                this.$confirm({ text: message, ok: 'Focus Editor', title: 'Caution' }, { size: "sm" }).then(() => {
+                    if (template.editorWindow?.closed === false) {
+                        template.editorWindow.focus();
+                    }
+                })
+                return;
+            }
+
             const message = 'Deleting this Transfer Agent Letter template cannot be undone. Continue?';
             this.$confirm({ text: message, ok: 'Delete Template' }, { size: "sm" }).then(() => {
                 if (template.id) {
