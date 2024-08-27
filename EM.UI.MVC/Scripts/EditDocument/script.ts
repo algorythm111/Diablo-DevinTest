@@ -48,6 +48,7 @@
                 text: "Save & Close",
                 id: "SaveAndClose",
                 disabled: true,
+                visible: !!openerWindow,
             }, {
                 prefixIcon: "e-de-ctnr-download",
                 tooltipText: "Download the document",
@@ -67,11 +68,20 @@
             'Redo',
             'Separator',
             {
-                prefixIcon: "e-de-cnt-track",
+                prefixIcon: "e-rename-3",
                 tooltipText: "Insert Merge Field (Ctrl+F9)",
                 text: "Merge Field",
                 id: "InsertTag",
                 disabled: isReadOnly,
+                visible: !!mergeFields,
+            },
+            {
+                prefixIcon: "e-conditional-formatting",
+                tooltipText: "Edit Merge Field (Ctrl+F9)",
+                text: "Merge Field",
+                id: "InsertTag",
+                disabled: isReadOnly,
+                visible: false,
             },
             'Image',
             'Table',
@@ -91,16 +101,6 @@
             'Separator',
             'LocalClipboard',
         ];
-
-        if (!openerWindow) {
-            const idx = toolbarItems.findIndex(x => x['id'] === "SaveAndClose");
-            if (idx > -1) toolbarItems.splice(idx, 1);
-        }
-
-        if (!mergeFields) {
-            const idx = toolbarItems.findIndex(x => x['id'] === "InsertTag");
-            if (idx > -1) toolbarItems.splice(idx, 1);
-        }
 
         // Disable the animation for all components, regardless of the individual component's animation settings.
         ej.base.setGlobalAnimation(ej.base.GlobalAnimationMode.Disable);
@@ -164,7 +164,16 @@
                     caretElement.offsetHeight; /* trigger reflow */
                     caretElement.style.animation = null;
                 }
-            }
+
+                if (!!mergeFields) {
+                    setTimeout(() => {
+                        const isInField = args.source.selection.isInField;
+                        container.toolbar.toolbar.hideItem(8, isInField); // Insert Merge Field button
+                        container.toolbar.toolbar.hideItem(9, !isInField); // Edit Merge Field button
+                    });
+                }
+            };
+
             if (!isReadOnly) {
                 container.contentChange = (args) => {
                     window.addEventListener('beforeunload', beforeUnloadHandler);
@@ -198,7 +207,7 @@
                 editor.beforeFileOpen = (args) => {
                     window.addEventListener('beforeunload', beforeUnloadHandler);
                     container.toolbar.enableItems(0, true);
-                }
+                };
 
                 // Add custom right-click menu options.
                 if (!!mergeFields) {
@@ -206,11 +215,11 @@
                         {
                             text: 'Insert Field&hellip;',
                             id: '_insert_tag',
-                            iconCss: 'e-icons e-de-cnt-track',
+                            iconCss: 'e-icons e-rename-3',
                         }, {
                             text: 'Edit Field&hellip;',
                             id: '_edit_tag',
-                            iconCss: 'e-icons e-de-cnt-track',
+                            iconCss: 'e-icons e-conditional-formatting',
                         },
                         {
                             separator: true,
@@ -278,7 +287,8 @@
                         editor.editor.insertField('TIME \\@ "h:mm am/pm"', new Date().toLocaleTimeString());
                         event.preventDefault();
                     }
-                }
+                };
+
                 // Set spell check options.
                 editor.enableSpellCheck = true;
                 editor.spellChecker.languageID = 1033; // 1033 for English (United States)
@@ -599,7 +609,7 @@
                 const h = Math.max(document.documentElement.clientHeight || 0, window.innerHeight || 0);
                 container.height = h;
                 // see also container.resize(w, h);
-            }
+            };
             let timeout: number;
             resize();
             window.addEventListener("resize", (event) => {
