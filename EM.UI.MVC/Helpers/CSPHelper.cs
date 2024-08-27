@@ -82,7 +82,7 @@ namespace EM.UI.MVC.Helpers
           //  var LogiEnvironmentURL = ConfigurationManager.AppSettings["LogiEnvironmentURL"];
             return "default-src 'self';" +
                    "object-src 'self' https://logidevng.certent.com/managed/ https://logidevng.certent.com/ https://logiqang.certent.com/managed/ https://logiqang.certent.com/ ;" +
-                   "frame - src 'self' https://logidevng.certent.com/managed/ https://logidevng.certent.com/ https://logiqang.certent.com/managed/ https://logiqang.certent.com/ ; " +
+                   "frame-src 'self' https://logidevng.certent.com/managed/ https://logidevng.certent.com/ https://logiqang.certent.com/managed/ https://logiqang.certent.com/ ; " +
                    "base-uri 'self' ;" +
                    "connect-src 'self' https://bam.nr-data.net https://app.pendo.io https://acsbapp.com;" +
                    "form-action 'self' https://uschat1.contivio.com https://help.insightsoftware.com;" +
