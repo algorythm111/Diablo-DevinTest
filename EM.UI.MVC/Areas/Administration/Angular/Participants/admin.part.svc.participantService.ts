@@ -77,6 +77,8 @@
         // termination review / closing statment button text. Default is TERMINATION PREVIEW, used for create.
         me.statusReportButtonLabel = "TERMINATION PREVIEW";
 
+        me.maskingRestrictions = $localStorage.userProfileLocal.maskingRestrictions;
+
 
         // api calls
         me.getParticipantList = function (pageSize, pageNum, asOfDate, filters, sort) {
@@ -211,6 +213,10 @@
         me.setCompensationCurrency = function (countryName, currencies) {
             me.compensationCurrency = currencies[countryName.toLowerCase()];
             $rootScope.$broadcast('compensationCurrency', me.compensationCurrency);
+        }
+
+        me.isComponentMasked = (componentName) => {
+            return me.maskingRestrictions.includes(componentName);
         }
 
         // data initialization
