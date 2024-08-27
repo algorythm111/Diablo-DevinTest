@@ -22,6 +22,8 @@
         SecurityAdminRestriction,
         Restrictions,
         EnableRetirementEligibilityRule,
-        ENABLE_PERIOD_END_CLOSE
+        ENABLE_PERIOD_END_CLOSE,
+        EnableGrantTransfer,
+        EnableDividendProcessingNextgen
     }
 }
